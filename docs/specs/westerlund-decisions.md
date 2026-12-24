@@ -788,3 +788,9 @@ Measured on the joined world the same day (3 seeds, a simple player, 1,000 days)
 - Mixed crews (the Maintainer, 2026-12-24): "yes mixed crews build up cohesion over time. faction loyalty can shift with victories and successes to make a crew into an efficient effective force. mass replacing crew can be really bad then"
 - One of the new aliens as crew (the Maintainer, 2026-12-24): "yes, one at most, late and by trust only."
 - Weapon marks (the Maintainer, 2026-12-24): "weapon marks: is this in the game now? faction specific damage? brilliant"
+
+## Answer to the audit of the ideas (the Maintainer, 2026-12-24, about 8:00 AM Central)
+
+- "I like your Recs above but don't get laying hexagons over each other. Auto should absolutely reflect the crew and captain which is why it can't be used until both are experienced/seasoned. explain the overlaid hexes."
+  Read by the builder: the recommendations of `docs/reviews/2026-12-24-westerlund-ideas-audit.md` are approved: new ideas go to a list until one hour of play is good; two results for each crew member with causes on a click; pay at each dock; signs of life and a war that comes to the player; one campaign first; 60 and 30 frames in a second on the laptop, 100 on the desktop; crew members say what pleases their faction. Open: the enemy's hexagon over the own one (explained, no answer yet).
+- Auto fight, new rule: it is locked until captain and crew are seasoned; then its strength is theirs. This replaces the fixed 25 to 30 % in an even fight.
