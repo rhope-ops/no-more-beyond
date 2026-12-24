@@ -1,11 +1,12 @@
 // Your requests: one list of what the Maintainer asked for, and where each thing stands now. The tab Game now shows it. This file is the only home of the list: change a line here when its state changes.
 // [what you asked for, state, where it is or what is missing]. States: live, you (waits for your answer), work, next, later
 export const STATES = { you: 'Waits for your answer', work: 'In work now', next: 'Not started', live: 'You can see it now', later: 'Your list for later' };
-export const AS_OF = 'December 24, 4:55 PM Central';
+export const AS_OF = 'December 24, 5:15 PM Central';
 export const ORDERS = [
   ['Ships and structures', [
-    ['No More Beyond stations again, as a small ringworld', 'work', 'You chose A, the tower. The capital and the colony follow its form next.'],
+    ['No More Beyond stations again, as a small ringworld', 'work', 'You chose A, the tower. The colony is ready below. The capital follows its form next.'],
     ['New middle station for No More Beyond', 'you', 'Three proposals with pictures stand in Pending Approval, first group. You can turn them in World.'],
+    ['A colony on the ground for No More Beyond', 'you', 'Three proposals with pictures stand in Pending Approval, first group. You can turn them in World.'],
     ['New outposts for No More Beyond', 'you', 'Three proposals with pictures stand in Pending Approval, first group. You can turn them in World.'],
     ['Second look for the models that looked like toys', 'live', '86 models have the new look, with the new cargo containers. Ships, Structures.'],
     ['The same new look for 24 more models that share parts', 'live', 'Ships, Structures, and the game. Also the wall of scales, the dock hall and the beam that ends on the shield.'],
@@ -38,7 +39,7 @@ export const ORDERS = [
   ]],
   ['Weapons and fights', [
     ['Violent energy weapons, like Akira', 'live', 'Combat, and in fights of single ships. New heavy sounds are made and come next.'],
-    ['Beams in straight lines that break through everything and go on. No spheres, no waves', 'work', 'Late light and Heavy particle beam are ready: Combat, Energy weapons. The other four films are straight now, but their hits still get stronger. After them: the beams in a fight.'],
+    ['Beams in straight lines that break through everything and go on. No spheres, no waves', 'live', 'All six films in Combat, Energy weapons, and the fights. Next: a fight camera that shows the far side of the hit.'],
     ['No More Beyond throws the scales of its own hull. The rack goes to UIC', 'work', 'Combat, Scales, version c1 still shows the old one.'],
     ['Weapon films without toys. A gravity weapon never hurts its own ship', 'you', 'Three new films stand in Pending Approval and in Combat: Open bow, Gravity mine, Heart failure. The others are in work.'],
     ['Mines, anchors, tethers, jamming, gravity, plasma, fighters in real fights', 'work', 'Built. Faults from the check are in repair.'],

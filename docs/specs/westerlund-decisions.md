@@ -887,3 +887,4 @@ Rule for each text on a screen:
 "1-5 sounds good. let's make the Startide a little understood phenomena believed to be an artifact of the Demis on this region of the galaxy. The XFTs intuitively ride it, some factions like the ASI try to solve it through pure computation but machines can't sense it like humans. others have charts trying to predict it to varying degrees of success. stations might sell their information on it. the Reach seems to understand it the best. NMB, some how, seems to have perfect foreknowledge of it."
 
 - Limits 1 to 5 are approved. Limit 6 (false flag) is not chosen and is not built. The Startide: `docs/tasks/westerlund-startide.md`.
+- 5:07 PM Central: "rec approved for NMB." Read as: No More Beyond gives a date of the Startide one at a time, and only to a captain with an office or their high trust. The form of their colony (three proposals, shown the same minute) stays open.
