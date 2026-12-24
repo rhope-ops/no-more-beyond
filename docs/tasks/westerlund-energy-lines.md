@@ -21,7 +21,7 @@ const REST = { rail: .5,
 ```
 New:
 ```js
-const REST = { 'surge-fire': 3, 'surge-fire2': 3, 'surge-bite': 2, 'surge-strain2': 2, 'surge-cool': 5, rail: .5,
+const REST = { 'surge-fire': 3, 'surge-fire2': 3, 'surge-bite': 2, 'surge-strain2': 2, 'surge-cool': 8, rail: .5,
 ```
 
 ## 2. `previews/westerlund/sound-fight.js`
@@ -47,7 +47,7 @@ this.last = new Map(); this.clock = clock; }
 ```
 New:
 ```js
-this.last = new Map(); this.arms = new Map(); this.clock = clock; }
+this.last = new Map(); this.arms = new Map(); this.dim = new Map(); this.clock = clock; }
 ```
 
 ## 4. `previews/westerlund/sound-fight.js`
@@ -66,7 +66,7 @@ New:
 
 ## 5. `previews/westerlund/sound-fight.js`
 
-A lance or a particle beam gets the heavy sound under the sound of its faction, and its metal cools when it goes dark. The order to fire a particle beam starts the strain, if no such beam is lit: the crew needs about one second to aim.
+A lance or a particle beam gets the heavy sound under the sound of its faction, and its metal cools when it goes dark. A gun that lights again within 2.5 s is the same shot. The order to fire a particle beam starts the strain, if no such beam is lit: the crew needs about one second to aim.
 
 Old:
 ```js
@@ -75,7 +75,7 @@ Old:
 New:
 ```js
     else if (e.kind === 'order' && e.do === 'fire' && e.arm === 'beam') { if (mine && !e.failed && ![...this.arms].some(([k, a]) => a === 'beam' && k.startsWith('0:'))) say('surge-strain2', .6, pan); }
-    else if (e.kind === 'beam' && !e.on) { if (this.arms.delete(`${e.side}:${e.gun}`)) say('surge-cool', .4 * near, pan); }
-    else if (e.kind === 'beam' && (e.arm === 'lance' || e.arm === 'beam')) { this.arms.set(`${e.side}:${e.gun}`, e.arm); say(e.arm === 'lance' ? 'surge-fire' : 'surge-fire2', .8 * near, pan); gun('beam', BEAM[e.arm]); }
+    else if (e.kind === 'beam' && !e.on) { const g = `${e.side}:${e.gun}`; if (this.arms.delete(g)) { this.dim.set(g, this.clock()); say('surge-cool', .4 * near, pan); } }
+    else if (e.kind === 'beam' && (e.arm === 'lance' || e.arm === 'beam')) { const g = `${e.side}:${e.gun}`; this.arms.set(g, e.arm); if (this.clock() - (this.dim.get(g) ?? -99) > 2.5) say(e.arm === 'lance' ? 'surge-fire' : 'surge-fire2', .8 * near, pan); gun('beam', BEAM[e.arm]); }
     else if (e.kind === 'beam' && e.on) gun(
 ```
