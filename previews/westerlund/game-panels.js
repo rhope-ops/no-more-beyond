@@ -12,7 +12,7 @@ import { MAKERS, GRADES, familyOf, priceOf, sayOf } from './makers.js';
 import { DEALS } from './pirates-deals.js';
 import { RIVAL } from './rivals.js';
 import { ACT, PRICE } from './kilo-data.js';
-import { clear } from './clear.js';
+import { clear, recent } from './clear.js';
 export const GOOD = { plate: 'plate', parts: 'machine parts', supplies: 'supplies', fuel: 'fuel', nevenite: 'nevenite', ore: 'ore', ice: 'ice', rare: 'rare metals', gas: 'gas', food: 'food', electronics: 'electronics', missiles: 'missiles', slugs: 'shots', modules: 'modules', salvage: 'old technology', xenotech: 'Xenoform technology' };
 export const WHO = { ...NAMES, pir: 'Pirates', free: 'Free port' };
 const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`), num = (n) => Math.round(n).toLocaleString('en-US'), many = (n, w, l = `${w}s`) => `${num(n)} ${n === 1 ? w : l}`, tons = (kg) => (kg >= 1e5 ? num(kg / 1000) : (kg / 1000).toFixed(1)), up = (t) => t[0].toUpperCase() + t.slice(1);
@@ -23,7 +23,7 @@ const pick = (ui, n, list, label) => { const now = list.some(([k]) => k === ui.f
 const factions = (v, not = []) => Object.keys(v.leaders?.factions || {}).filter((f) => !not.includes(f)).map((f) => [f, WHO[f]]), places = (v, not) => Object.entries(v.map.places).filter(([id, p]) => id !== not && p.kind !== 'gate').map(([id, p]) => [id, p.name]);
 const h = (t) => `<h4>${esc(t)}</h4>`, p = (t, cls) => `<p${cls ? ` class="${cls}"` : ''}>${esc(t)}</p>`, row = (...l) => `<div class="acts">${l.join('')}</div>`;
 // top of the desk: up to 5 urgent lines, each with one number and its cause (clear.js)
-export function summary(v) { const l = clear(v); return l.length ? h('What needs you') + l.map((q) => { const n = num(q.number), hasN = q.says.includes(n); return p(`${q.says}${hasN ? '' : ` (${n} ${q.unit})`}: ${q.cause}${q.until != null ? ` Until day ${q.until}.` : ''}`, q.until === v?.day ? 'warn' : ''); }).join('') : ''; }
+export function summary(v) { const l = clear(v), r = recent(v, 30); return (l.length ? h('What needs you') + l.map((q) => { const n = num(q.number), hasN = q.says.includes(n); return p(`${q.says}${hasN ? '' : ` (${n} ${q.unit})`}: ${q.cause}${q.until != null ? ` Until day ${q.until}.` : ''}`, q.until === v?.day ? 'warn' : ''); }).join('') : '') + (r.length ? `<details><summary>Last 30 days (${r.length})</summary>${r.map((e) => p(`Day ${e.day}: ${e.says}. ${e.cause}`, 'dim')).join('')}</details>` : ''); }
 
 // each tab: html(v, ui) gives '' when it has nothing to show. ui: { form: what is typed, f: a faction, talk: a leader, design: the ship on the table, parts: what this yard sells, cost }
 export const TABS = [
