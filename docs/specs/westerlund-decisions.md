@@ -781,3 +781,4 @@ Measured on the joined world the same day (3 seeds, a simple player, 1,000 days)
 - Machines in a crew count in both places: strongly in the module, weakly on the whole ship.
 - Secrets of a cyborg crew: the player orders them to keep a thing back. They obey, but each secret costs loyalty. A leak comes only when loyalty is very low.
 - Crew diversity (the Maintainer, 2026-12-24): "so within a module not only is there the idea that efficiency scales based on crew type but also crew diversity matters across the module and entire ship. discuss my ideas"
+- ASI, correction (the Maintainer, 2026-12-24): "no, make it so ASI periodically updates its mesh/hive network and notices gaps and then extrapolates. not instant, but multiple times a day or daily. discuss". It replaces "ASI ships like the alien faction do it instantly" for the ASI; the new alien faction stays instant.
