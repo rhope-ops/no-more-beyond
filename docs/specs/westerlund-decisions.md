@@ -788,3 +788,18 @@ Measured on the joined world the same day (3 seeds, a simple player, 1,000 days)
 - Mixed crews (the Maintainer, 2026-12-24): "yes mixed crews build up cohesion over time. faction loyalty can shift with victories and successes to make a crew into an efficient effective force. mass replacing crew can be really bad then"
 - One of the new aliens as crew (the Maintainer, 2026-12-24): "yes, one at most, late and by trust only."
 - Weapon marks (the Maintainer, 2026-12-24): "weapon marks: is this in the game now? faction specific damage? brilliant"
+
+## Answer to the audit of the ideas (the Maintainer, 2026-12-24, about 8:00 AM Central)
+
+- "I like your Recs above but don't get laying hexagons over each other. Auto should absolutely reflect the crew and captain which is why it can't be used until both are experienced/seasoned. explain the overlaid hexes."
+  Read by the builder: the recommendations of `docs/reviews/2026-12-24-westerlund-ideas-audit.md` are approved: new ideas go to a list until one hour of play is good; two results for each crew member with causes on a click; pay at each dock; signs of life and a war that comes to the player; one campaign first; 60 and 30 frames in a second on the laptop, 100 on the desktop; crew members say what pleases their faction. The enemy's hexagon over the own one: yes, see the next section.
+- Auto fight: its strength is that of the captain and the crew. (The lock that stood here is withdrawn, see the next section.)
+
+## Everything so far goes into the game; what comes after is listed (the Maintainer, 2026-12-24, about 8:05 AM Central)
+
+- "yes, show the enemy's hexagon before a fight, but ensure it's not perfectly accurate and quality sensors affect the data along with faction Intel. it would be really, really cool if ships had names and were tracked across the system with meaningful data about their exploits. auto should be available always not locked until a threshold is reached. I want everything so far into the game and anything AFTER THIS MESSAGE to be wait listed"
+- What this sets: (1) the enemy's hexagon shows before a fight, with errors that better sensors and the news of the faction make smaller; (2) each ship has a name, and its deeds are kept and can be followed across the systems; (3) auto fight is always open, and its strength is that of captain and crew; (4) all ideas up to this message are built into the game; (5) each idea after this message goes to a list, `docs/tasks/westerlund-later.md`, and is not built until the Maintainer says so.
+
+### How old the news is (the Maintainer, 2026-12-24, some minutes later; it explains "faction Intel" above, so it is built and not listed)
+
+- "so when you dock you can get new data from your faction if it's available or if the station wants to sell it or if other factions are present. so if your faction hasn't visited this part of space recently your Intel will be dated. there needs to be timelag of a sort"
