@@ -176,7 +176,7 @@ export default {
   },
   fight(w, my, x, setup) {
     const foes = {};
-    for (const q of setup.sides[1] || []) foes[q.id] = enemyProfile(w, q.id, setup.place);
+    for (const q of [...(setup.sides[1] || []), ...(setup.late || []).filter((k) => k.team)]) foes[q.id] = enemyProfile(w, q.id, setup.place);
     const meShip = w.ships[setup.sides[0]?.[0]?.id];
     const foeShip = w.ships[setup.sides[1]?.[0]?.id];
     const firstProf = foeShip ? foes[setup.sides[1][0].id] : null;

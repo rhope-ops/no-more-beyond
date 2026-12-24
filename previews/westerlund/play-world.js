@@ -84,13 +84,12 @@ export function kept(E, S) {
 export function more(E, S) { const d = (S.wear || 0) - E.wear; if (d <= 1e-9) return E; const by = new Map(E.parts); return { ...E, wear: S.wear, parts: fighter({ ...S, wear: 0 }).parts.flatMap((p, i) => { const h = by.get(i) || 0; return p.kind === 'none' ? [] : [[i, h >= 1 ? 1 : r3(Math.min(.99, h + d * HURT))]]; }) }; }
 export const fits = (E, S) => E.hull === S.hull && E.mods === JSON.stringify(S.mods || []); // a refit or another hull gives other parts
 export const apply = (ship, l) => { const by = new Map(l); return { ...ship, parts: ship.parts.map(({ worn, ...q }, i) => { void worn; return by.has(i) ? { ...q, worn: by.get(i) } : q; }) }; };
-function applyProfile(ship, prof, shareK, soft) {
-  if (soft || !prof) return ship;
-  let out = { ...ship, level: prof.level ?? ship.level ?? 1 };
-  if (prof.wear > (ship.wear || 0)) out = { ...out, wear: prof.wear, parts: spread(out.parts, prof.wear) };
-  if (prof.mass < 1) out = tame(out, prof.mass * shareK, true);
-  return out;
-}
+// one enemy for the fight: level, wear and arms of its profile. All enemies together carry the arms of one for each own ship: its share is min(1, own / foes), and mass 1 is what its people usually carry (doctrine.js). Nobody weakens a Xenoform
+const equip = (ship, prof, own, foes) => {
+  const p = prof || { mass: 1 }, k = p.mass * (p.cls === 'xeno' ? 1 : Math.min(1, own / foes)); let out = { ...ship, level: p.level ?? ship.level ?? 1 };
+  if (p.wear > (ship.wear || 0)) out = { ...out, wear: p.wear, parts: spread(out.parts, p.wear) };
+  return k === 1 ? out : tame(out, k * (HABIT[HULLS[ship.hull]?.fleet]?.mass || 1), true);
+};
 function applyStartDist(place, start, teams) {
   if (!start?.d || !Array.isArray(place?.at) || place.at.length < 2) return;
   const x0 = place.at[0][0], firstFoe = teams ? teams.findIndex((t) => t !== 0) : 1;
@@ -129,18 +128,9 @@ export function ready(setup, { soft = SOFT_ENEMIES } = {}) {
     const place = arena(setup, owns, foes);
     late.forEach((q, i) => { setup.at[q.id] = owns.length + foes.length + i; });
     if (setup.styles?.[1]) place.enemy = { ...place.enemy, style: setup.styles[1] };
-    const shareK = foes.length > 0 ? Math.min(1, owns.length / foes.length) : 1;
-    const perFoeMass = soft && foes.length > 0 ? place.mass * (owns.length / foes.length) : place.mass;
-    const tamedFoes = foes.map((f, i) => {
-      if (soft) return tame(f, perFoeMass, true);
-      const id = foeEntries[i]?.id;
-      return applyProfile(f, dangerInfo?.foes?.[id], shareK, false);
-    });
-    const lateShips = late.map((q) => {
-      const s = q.ship.parts ? q.ship : fighter(q.ship, { soft: q.team !== 0 && soft });
-      if (q.team === 0) return s;
-      return soft ? tame(s, perFoeMass, true) : applyProfile(s, dangerInfo?.foes?.[q.id], shareK, false);
-    });
+    const many = foes.length + late.filter((q) => q.team).length, share = Math.min(1, owns.length / many), arm = (f, id) => (soft ? tame(f, place.mass * share, true) : equip(f, dangerInfo?.foes?.[id], owns.length, many)); // who comes late is an enemy too
+    const tamedFoes = foes.map((f, i) => arm(f, foeEntries[i].id));
+    const lateShips = late.map((q) => { const s = q.ship.parts ? q.ship : fighter(q.ship, { soft: q.team && soft }); return q.team ? arm(s, q.id) : s; });
     const all = [...owns, ...tamedFoes, ...lateShips];
     const teams = [...owns.map(() => 0), ...tamedFoes.map(() => 1), ...late.map((q) => q.team ?? 0)];
     const come = late.length ? [...owns.map(() => null), ...tamedFoes.map(() => null), ...late.map((q) => q.come || null)] : null;
@@ -150,7 +140,7 @@ export function ready(setup, { soft = SOFT_ENEMIES } = {}) {
   }
   const [own, enemy] = setup.sides.map((l) => (l[0].ship.parts ? l[0].ship : fighter(l[0].ship, { soft }))), place = arena(setup, own, enemy);
   if (setup.styles?.[1]) place.enemy = { ...place.enemy, style: setup.styles[1] };
-  const foeOut = soft ? tame(enemy, place.mass, true) : applyProfile(enemy, dangerInfo?.foes?.[setup.sides[1]?.[0]?.id], 1, false);
+  const foeOut = soft ? tame(enemy, place.mass, true) : equip(enemy, dangerInfo?.foes?.[setup.sides[1]?.[0]?.id], 1, 1);
   if (dangerInfo?.start) applyStartDist(place, dangerInfo.start, null);
   if (dangerInfo?.sign) place.dangerSign = dangerInfo.sign;
   return { place, own, foe: foeOut };
