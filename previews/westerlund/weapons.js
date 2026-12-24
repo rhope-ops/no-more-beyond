@@ -1,5 +1,6 @@
 // Pure tables and helpers for AG-G8 weapons (ROUND-3.md section 6 & westerlund-mines-and-minds.md section 3).
 // All numbers are samples; every rule reads these tables rather than scattering special cases.
+import { STAFF } from './doctrine.js';
 
 // Table 1: What carries nevenite (Law 1: Gravity well). Plain metal, slugs, lasers and plain hulls carry 0.
 export const NEVEN_CARRIERS = {
@@ -139,3 +140,30 @@ export const JAMMING = {
   heat: 650,         // MJ heat cost to broadcast loud radio
   reload: 9,         // s cooldown (allows continuous jamming at ongoing heat/blindness/beacon cost)
 };
+
+// Table 5: Fighters from a carrier (light craft record inside battle, not a 3rd ship).
+// Law: 40 t hull with 3.5 MN drive => F/m = 87.5 m/s^2 (~8.9 g), 4,000 m/s propellant.
+export const FIGHTERS = {
+  tonnes: 40,        // t per craft
+  len: 25,           // m length
+  driveMass: 6,      // t drive mass
+  driveThrust: 3.5e6,// N (3.5 MN => 87.5 m/s^2)
+  dv: 4000,          // m/s propellant per sortie
+  cruise: 883,       // m/s after 10 s at ~9 g
+  range: 45000,      // m max sortie launch range
+  passDist: 2000,    // m attack pass distance
+  flakRange: 6500,   // m defender flak engagement distance
+  shots: 4,          // passes/salvos of light gun per sortie
+  shotJ: 6e6,        // 6 MJ light gun shot (stopped by live shield, hurts bare hull)
+  shotDeep: .14,     // m steel penetration
+  flak: .45,         // kill chance per flak burst
+  barrageFlak: .8,   // kill chance per flak barrage burst
+  maxLaunch: 8,      // craft per wing launch
+  heat: 420,         // MJ bay launch heat cost
+  reload: 25,        // s carrier bay turnaround cooldown
+};
+
+// STAFF pilot rule: no Union (or other non-AI fleet) craft flies without a live person
+export function fighterPilotNeeded(fleet) {
+  return STAFF[fleet]?.ai === false;
+}

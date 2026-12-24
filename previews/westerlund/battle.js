@@ -6,7 +6,7 @@
 // at: index of a part of the other ship, a list of them (the first that still works; missiles share the list out), or -1 for the citadel.
 import { PARTS, FIT } from './parts.js';
 import { crafted } from './makers.js'; import { Sim, STEP, cleanSpec } from './sim.js';
-import { muster, able, manned, roll as folk, wound, radiate, stun, live, brawl, count, soft, trips, KINDS, pace, craft } from './crew.js'; import { STAFF } from './doctrine.js'; import * as spill from './adrift.js'; import { GRAVITY, MINES, TETHERS, JAMMING, nevenOf, holdNevenOf, gravityPull, makeMine, normalizeMine, mineWakes } from './weapons.js';
+import { muster, able, manned, roll as folk, wound, radiate, stun, live, brawl, count, soft, trips, KINDS, pace, craft } from './crew.js'; import { STAFF } from './doctrine.js'; import * as spill from './adrift.js'; import { GRAVITY, MINES, TETHERS, JAMMING, FIGHTERS, nevenOf, holdNevenOf, gravityPull, makeMine, normalizeMine, mineWakes, fighterPilotNeeded } from './weapons.js';
 export const LONG = 20; // sample: turns
 export const LEAVE_IN = 20, BARE = 5; // an escape: seconds of running until the jump, and seconds without a shield at its end (samples)
 export const TURN = 10, TICK = .1, SUB = Math.round(TICK / STEP);
@@ -104,7 +104,7 @@ const COMES = { pod: POD.speed, miner: POD.speed, cutter: CUTTER.speed, ram: RAM
 export class Battle {
   constructor(ships, { seed = 1, d = 30000, drift = 0, laws = {}, skill = [.5, .5], sims = true, record = true, yaw, exact = false, long = LONG, leave = LEAVE_IN, bare = BARE, quick = null, day = 0, mines = [] } = {}) {
     this.leaveIn = leave; this.bare = bare; this.quick = quick; /* quick: a ship that has just arrived has a hot Folder engine. Who turns to run in its first turn needs only this share of the time: one number for each ship. Nothing: no such rule */ this.many = false; // a place can make the jump slower: rocks and dust near a Folder engine disturb its field (sample)
-    this.seed = seed; this.r = dice(seed * 7919 + 5); this.mind = ships.map((_, k) => (k === 0 ? dice(seed * 104729 + 1) : k === 1 ? dice(seed * 1299709 + 2) : dice(seed * 1299709 + k * 7919 + k + 1))); this.t = 0; this.turns = 0; this.d = d; this.drift = drift; this.laws = { ...LAWS, ...laws }; this.record = record; this.exact = exact; this.long = long; this.log = []; this.fly = []; this.wells = []; this.day = day; this.mines = mines.map((m) => normalizeMine(m)); this.ids = 0; this.over = null;
+    this.seed = seed; this.r = dice(seed * 7919 + 5); this.mind = ships.map((_, k) => (k === 0 ? dice(seed * 104729 + 1) : k === 1 ? dice(seed * 1299709 + 2) : dice(seed * 1299709 + k * 7919 + k + 1))); this.t = 0; this.turns = 0; this.d = d; this.drift = drift; this.laws = { ...LAWS, ...laws }; this.record = record; this.exact = exact; this.long = long; this.log = []; this.fly = []; this.wells = []; this.fighters = []; this.day = day; this.mines = mines.map((m) => normalizeMine(m)); this.ids = 0; this.over = null;
     this.sides = ships.map((ship, k) => this.side(ship, k, skill[k] ?? skill[1] ?? .5, sims && ship.spec ? Object.assign(hulled(new Sim(cleanSpec(ship.spec), seed * 2 + k, ship.wound), ship.wound), { held: true }) : null, yaw?.[k] ?? Math.PI / 2 + (this.r() - .5) * .8));
     for (const S of this.sides) S.rich = () => this.rich(S); for (const S of this.sides) this.worn(S);
     for (const S of this.sides) if (S.ship.low && S.on) { S.Q = this.cap(S) * .5; S.low = true; }
@@ -115,9 +115,10 @@ export class Battle {
     const level = ship.level || 1 /* technology (strength.js) */, cells = ship.parts, P = cells.map((q, i) => { const own = q.level || level /* a group can have ships of two sizes (join() in shipdata.js) */, T = crafted(PARTS[q.part] || {}, q, own) /* maker and grade (makers.js); without them: better() */, s = q.share, kg = Math.max(1, (T.mass || 50) * s * 1000); return whole(q, { part: q.part, kind: q.kind, name: q.name, p: q.p, r: q.r, share: q.share, run: q.run, seats: q.seats, arm: q.arm, level: q.level, plate: q.plate && { ...q.plate, t: q.plate.t * own } /* a better alloy: as good as so many m of steel */, i, T, kg, mw: (T.mw || 0) * s, light: (T.beam || 0) * s, ok: q.kind !== 'none', hurt: q.kind !== 'none' && q.hurt || 0 /* a ship that was repaired on the spot starts with its damage (flyable() in tow.js) */, cap: 0, aim: null, on: none, joint: none, area: Math.PI * q.r ** 2, tiles: q.plate ? new Map() : null, burns: new Map(), told: 0, stun: 0, dose: 0, store: 0, stock: q.kind === 'missiles' ? Math.round((T.load || 0) * s) : 0, shot: none, need: none, hand: none, lock: none, lit: none, litOn: none, calm: none, seen0: none }); });
     const rails = P.filter((p) => p.arm === 'rail' && p.ok); rails.forEach((p, i) => { p.shot = gunShot(p.mw / (p.T.quick ?? 1)); p.need = p.shot.J / GUN.eff; p.cap = p.need * (this.exact ? 0 : p.T.ready ? 1 : i / rails.length); }); // the crews load one after the other
     const of = (kind) => P.filter((p) => p.kind === kind && p.ok), rad = of('radiator'), cold = of('cold')[0], K = rad.length ? Math.max(...rad.map((p) => p.T.kelvin)) : 1200;
-    return { k, ship, level, P, skill, sim, yaw, roll: this.exact ? 0 : this.r() * 6.28, orders: [], crew: muster(ship), K, T: K * .85, T0: K * .85, Tmax: K * HOT, C: ship.fit.loop * level * MJ, cold: cold ? { left: cold.T.sink * cold.share * MJ, full: cold.T.sink * cold.share * MJ, glow: radiated(STORE.doors * (ship.doors ?? (ship.tonnes / 60000) ** (2 / 3)), STORE.at) / 2, p: cold } : null, wide: false, batt: sum(of('battery'), (p) => p.T.hold * p.share) * MJ, hot: false, Q: 0, on: P.some((p) => p.kind === 'shield' && p.ok), why: '', back: Math.min(SHIELD.back, ...of('shield').map((p) => p.T.back ?? 1)), boost: 0, boostEnd: -1, barrage: -1, reload: -1, sand: -1, sands: ship.fit.sand, decoy: -1, decoys: ship.fit.decoy, rollEnd: -1, spin: 0, dodge: [-9, -9, 0, 0], jets: -1, flee: 0, ran: 0, dv: ship.fit.dv ?? 600, want: null, vented: 0, thrust: 0, sealed: false, drives: of('drive'), board: ship.board || BOARD, loot: [], home: [], held: 0, blow: null, locked: false, burst: false, only: ship.crew.length > 0 && ship.crew.every((m) => m.kind === 'machine'), scan: -1, bright: -1, shelter: false, pods: ship.fit.pods, party: { n: 0 }, leech: [], ins: 0, outs: 0, power: 1, dealt: 0, seq: 0, rich: none, nerve: 0, quiet: none, wave: none, leaves: none, quits: none, cover: none, say: none, wants: none, spare: none, doubt: none, mouth: none, ruin: none, full0: none, vain: none, swing: none, drawn: none, rate: none, pulse: none, lines: none, taken: none, off: none, waiting: none, gone: none, feint: none, alone: none, caught: none, tornAt: none, tornIs: none, team: k, end: null, low: false, mark: none, come: none, queue: none, joints: jointsOf(ship).map((j) => ({ ...j, ok: true, hurt: 0 })), detached: [], lastStrike: null, gravity: ship.gravity ?? P.filter((p) => p.arm === 'gravity' || p.part === 'gravity').length, gravNext: -1, folderOff: false, folderUp: -1, mines: ship.mines ?? 0, mineNext: -1, mineAct: ship.mineAct || (ship.fleet === 'mma' ? 'tendrils' : 'fly'), tethers: ship.tethers ?? 0, tetherNext: -1, anchored: null, cutAt: -1, jammer: ship.jammer ?? 0, jamNext: -1, jamEnd: -1,
+    return { k, ship, level, P, skill, sim, yaw, roll: this.exact ? 0 : this.r() * 6.28, orders: [], crew: muster(ship), K, T: K * .85, T0: K * .85, Tmax: K * HOT, C: ship.fit.loop * level * MJ, cold: cold ? { left: cold.T.sink * cold.share * MJ, full: cold.T.sink * cold.share * MJ, glow: radiated(STORE.doors * (ship.doors ?? (ship.tonnes / 60000) ** (2 / 3)), STORE.at) / 2, p: cold } : null, wide: false, batt: sum(of('battery'), (p) => p.T.hold * p.share) * MJ, hot: false, Q: 0, on: P.some((p) => p.kind === 'shield' && p.ok), why: '', back: Math.min(SHIELD.back, ...of('shield').map((p) => p.T.back ?? 1)), boost: 0, boostEnd: -1, barrage: -1, reload: -1, sand: -1, sands: ship.fit.sand, decoy: -1, decoys: ship.fit.decoy, rollEnd: -1, spin: 0, dodge: [-9, -9, 0, 0], jets: -1, flee: 0, ran: 0, dv: ship.fit.dv ?? 600, want: null, vented: 0, thrust: 0, sealed: false, drives: of('drive'), board: ship.board || BOARD, loot: [], home: [], held: 0, blow: null, locked: false, burst: false, only: ship.crew.length > 0 && ship.crew.every((m) => m.kind === 'machine'), scan: -1, bright: -1, shelter: false, pods: ship.fit.pods, party: { n: 0 }, leech: [], ins: 0, outs: 0, power: 1, dealt: 0, seq: 0, rich: none, nerve: 0, quiet: none, wave: none, leaves: none, quits: none, cover: none, say: none, wants: none, spare: none, doubt: none, mouth: none, ruin: none, full0: none, vain: none, swing: none, drawn: none, rate: none, pulse: none, lines: none, taken: none, off: none, waiting: none, gone: none, feint: none, alone: none, caught: none, tornAt: none, tornIs: none, team: k, end: null, low: false, mark: none, come: none, queue: none, joints: jointsOf(ship).map((j) => ({ ...j, ok: true, hurt: 0 })), detached: [], lastStrike: null, gravity: ship.gravity ?? P.filter((p) => p.arm === 'gravity' || p.part === 'gravity').length, gravNext: -1, folderOff: false, folderUp: -1, mines: ship.mines ?? 0, mineNext: -1, mineAct: ship.mineAct || (ship.fleet === 'mma' ? 'tendrils' : 'fly'), tethers: ship.tethers ?? 0, tetherNext: -1, anchored: null, cutAt: -1, jammer: ship.jammer ?? 0, jamNext: -1, jamEnd: -1, fighters: ship.fighters ?? 0, fighterNext: -1,
       guns: P.filter((p) => p.arm), rads: rad, shields: of('shield'), flaks: of('flak'), belts: of('belt'), reactors: of('reactor'), batts: of('battery'), sensors: of('sensor'), bridges: of('bridge'), relays: of('relay'), jobs: ['bridge', 'reactor', 'gun', 'flak', 'shield', 'missiles', 'sensor', 'drive'].flatMap((q) => P.filter((p) => p.kind === q && p.run === 'inter')) };
   }
+  bayOk(S) { const bays = S.P.filter((p) => p.kind === 'bay'); return bays.length ? bays.some((p) => p.ok) : !S.end; }
   jammed(S, target = null) { const F = target || this.mark(S); return !!F && F.jamEnd > this.t && this.hostile(S, F) && this.away(S, F) <= JAMMING.range && this.away(S, F) > JAMMING.burnThrough; }
   anchoredPair(A, B) { return !!A?.anchored && !!B?.anchored && A.anchored.with === B.k && B.anchored.with === A.k; }
   unanchor(A, B, why = 'broken') { if (A?.anchored) { A.anchored = null; A.cutAt = -1; } if (B?.anchored) { B.anchored = null; B.cutAt = -1; } if (A) this.tell('unanchored', A.k, { with: B?.k ?? -1, why }, `Anchor cables break (${why})`); }
@@ -239,6 +240,8 @@ export class Battle {
       case 'tether': { if (!(S.tethers > 0) || t < S.tetherNext) { say('Anchors not ready', { failed: true }); break; } if (!F || F.end || !this.hostile(S, F) || this.away(S, F) > TETHERS.range) { say('Target out of anchor range', { failed: true }); break; } S.tethers--; S.tetherNext = t + TETHERS.reload; const e = TETHERS.heat * MJ; S.T += e / S.C; S.ins += e; this.send(S, { kind: 'anchor', to: F.k, from: -1, at: -1, t1: t + this.away(S, F) / TETHERS.speed }); say(`${S.ship.name} fires anchors`); break; }
       case 'cut_cables': { if (!S.anchored) { say('Not anchored', { failed: true }); break; } const tool = S.guns.some((p) => (p.arm === 'laser' || p.arm === 'lance') && this.runs(S, p)) || S.flaks.some((p) => this.runs(S, p)); if (!tool) { say('No laser or flak works to cut cables', { failed: true }); break; } S.cutAt = t + TETHERS.cutSecs; say('Cutting the anchor cables'); break; }
       case 'jam': { if (!(S.jammer > 0) || t < S.jamNext) { say('Jammer not ready', { failed: true }); break; } S.jammer--; S.jamEnd = t + JAMMING.duration; S.jamNext = t + JAMMING.reload; S.bright = Math.max(S.bright, S.jamEnd); const e = JAMMING.heat * MJ; S.T += e / S.C; S.ins += e; this.tell('jam', S.k, { until: S.jamEnd }, `${S.ship.name} broadcasts loud radio noise`); break; }
+      case 'fighters': { if (!(S.fighters > 0) || t < S.fighterNext || !this.bayOk(S)) { say('Fighters not ready', { failed: true }); break; } if (!F || F.end || !this.hostile(S, F) || this.away(S, F) > FIGHTERS.range) { say('No fighter target in range', { failed: true }); break; } let n = Math.min(o.n ?? FIGHTERS.maxLaunch, S.fighters), pilots = []; if (fighterPilotNeeded(S.ship.fleet)) { const free = S.crew.filter((m) => able(m) && !m.flying); n = Math.min(n, free.length); if (!(n > 0)) { say('No live pilot available for fighters', { failed: true }); break; } pilots = free.slice(0, n); for (const m of pilots) m.flying = true; } S.fighters -= n; S.fighterNext = t + FIGHTERS.reload; const e = FIGHTERS.heat * MJ; S.T += e / S.C; S.ins += e; const id = ++this.ids; this.fighters.push({ id, side: S.k, on: F.k, n, state: 'out', d: this.away(S, F), speed: 0, propellant: FIGHTERS.dv, shots: FIGHTERS.shots, pilots, flakAt: 0, shotAt: 0 }); this.tell('fighters', S.k, { id, on: F.k, n }, `${S.ship.name} launches ${n} fighters`); break; }
+      case 'recall': { let n = 0; for (const w of this.fighters) if (w.side === S.k && (w.state === 'out' || w.state === 'fight')) { w.state = w.propellant > w.speed ? 'return' : 'dry'; n += w.n; } say(n ? `Recalling ${n} fighters` : 'No fighters out to recall', { n }); break; }
     }
   }
   send(S, o) { const to = o.to ?? this.mark(S)?.k ?? 1 - S.k, m = whole(o, { id: ++this.ids, side: S.k, to, t0: this.t, c: this.closing(S, this.foe(S, { on: to })), kind: o.kind, from: o.from, at: o.at, joint: o.joint ?? none, t1: o.t1, J: none, long: none, wide: none, burst: none, dead: none, late: none, jamSelf: o.jamSelf ?? none }); if (!this.laws.flight) m.t1 = this.t + .05; this.fly.push(m); this.tell('launch', S.k, { id: m.id, what: m.kind, from: m.from, at: m.at, t1: m.t1 }); return m; }
@@ -470,12 +473,92 @@ export class Battle {
     }
   }
 
+  stepFighters(h) {
+    const accel = FIGHTERS.driveThrust / (FIGHTERS.tonnes * 1000), t = this.t;
+    for (const w of this.fighters) {
+      if (w.state === 'lost' || w.state === 'dry' || w.state === 'landed') continue;
+      const S = this.sides[w.side], F = this.sides[w.on];
+      const dist0 = S && F ? this.away(S, F) : 20000;
+      const hitFlak = () => {
+        if (!F || F.end || w.n <= 0 || t < w.flakAt) return;
+        const big = t < F.barrage, guns = big || t >= F.reload ? sum(F.flaks, (p) => (this.runs(F, p) ? p.T.rate * p.share * (1 - p.hurt) : 0)) * F.power * (big ? FLAK.barrage : 1) : 0;
+        if (!(guns > .1)) return;
+        w.flakAt = t + (big ? FLAK.each / FLAK.barrage : FLAK.each);
+        const shots = Math.min(w.n, Math.max(1, Math.round(guns * FLAK.each)));
+        const pKill = big ? FIGHTERS.barrageFlak : FIGHTERS.flak;
+        for (let i = 0; i < shots && w.n > 0; i++) {
+          if (this.r() < pKill) {
+            w.n--;
+            const pilot = w.pilots.pop();
+            if (pilot) { pilot.state = 'dead'; pilot.flying = false; }
+            this.tell('flak', F.k, { id: w.id, what: 'fighter' }, 'Flak shoots down a fighter');
+          }
+        }
+        if (w.n <= 0) { w.state = 'lost'; this.tell('fighters_lost', w.side, { id: w.id }, 'Fighter wing destroyed'); }
+      };
+      if (w.state === 'out') {
+        if (!F || F.end) { w.state = w.propellant > w.speed ? 'return' : 'dry'; continue; }
+        if (w.speed < FIGHTERS.cruise && w.propellant > 0) {
+          const dv = Math.min(accel * h, FIGHTERS.cruise - w.speed, w.propellant);
+          w.speed += dv; w.propellant -= dv;
+        }
+        w.d = Math.max(0, w.d - w.speed * h);
+        if (w.d <= FIGHTERS.flakRange) hitFlak();
+        if (w.state === 'out' && w.d <= FIGHTERS.passDist) { w.state = 'fight'; w.shotAt = t; }
+        continue;
+      }
+      if (w.state === 'fight') {
+        if (!F || F.end) { w.state = w.propellant > w.speed ? 'return' : 'dry'; continue; }
+        hitFlak();
+        if (w.state !== 'fight' || w.n <= 0) continue;
+        if (t >= w.shotAt) {
+          w.shotAt = t + 1.0;
+          w.shots--;
+          const J = w.n * FIGHTERS.shotJ, cause = { id: `ftr:${w.id}`, by: -1, text: 'fighter guns' };
+          if (!this.absorb(F, J, cause)) {
+            const targetP = F.P.find((p) => p.ok && (p.kind === 'radiator' || p.kind === 'sensor' || p.kind === 'flak' || p.kind === 'gun')) || F.P.find((p) => p.ok && p.kind !== 'none');
+            if (targetP) this.pierce(F, targetP.p, this.los(F, S), J, FIGHTERS.shotDeep, cause, .5);
+            this.tell('fighter_hit', F.k, { id: w.id, n: w.n, J }, `${w.n} fighters strafe ${F.ship.name}`);
+          } else {
+            this.tell('stopped', F.k, { by: 'shield', what: 'fighter', id: w.id, J });
+          }
+        }
+        if (w.shots <= 0) {
+          const turn = Math.min(w.propellant, w.speed * 1.5);
+          w.propellant -= turn;
+          w.state = w.propellant > 0 ? 'return' : 'dry';
+        }
+        continue;
+      }
+      if (w.state === 'return') {
+        if (w.speed < FIGHTERS.cruise && w.propellant > 0) {
+          const dv = Math.min(accel * h, FIGHTERS.cruise - w.speed, w.propellant);
+          w.speed += dv; w.propellant -= dv;
+        }
+        w.d += w.speed * h;
+        if (w.d >= dist0) {
+          w.propellant = Math.max(0, w.propellant - w.speed);
+          if (S && !S.end && this.bayOk(S)) {
+            S.fighters += w.n;
+            for (const m of w.pilots) m.flying = false;
+            w.pilots = [];
+            w.state = 'landed';
+            this.tell('fighters_return', S.k, { id: w.id, n: w.n }, `${w.n} fighters return to bay`);
+          } else {
+            w.state = 'dry';
+          }
+        }
+      }
+    }
+  }
+
   tick() {
     const h = TICK, end = this.t + h; for (const S of this.here()) while (S.orders.length && S.orders[0].t <= this.t + 1e-9) this.obey(S, S.orders.shift());
     for (const S of this.here()) this.engine(S, h); for (const S of this.here()) this.flak(S, h);
     if (!this.placed && this.mines.length && this.n % 2 === 0) this.stepMines();
     if (this.wells.length) this.stepWells(h);
     if (this.sides.some((S) => S.anchored)) this.stepAnchors(h);
+    if (this.fighters.length) this.stepFighters(h);
     if (this.fly.length) { const due = this.fly.filter((m) => m.dead || m.t1 <= end); if (due.length) { this.fly = this.fly.filter((m) => !m.dead && m.t1 > end); const t = this.t; for (const m of due.filter((q) => !q.dead).sort((a, b) => a.t1 - b.t1 || a.id - b.id)) { this.t = m.t1; this.land(m); } this.t = t; } } // swept: a slug lands at its own time, not at the end of a step
     for (const S of this.here()) if (S.thrust && S.dv > 0) this.drift = clamp(this.drift + S.thrust * this.push(S) * h, -2000, 2000);
     this.t = end; this.d += this.drift * h; const floor = this.anchoredPair(this.sides[0], this.sides[1]) ? TETHERS.minDist : 3000; if (this.d < floor) { this.d = floor; this.drift = Math.max(0, this.drift); } this.n = (this.n || 0) + 1;
@@ -553,7 +636,7 @@ export function look(b, k, plan = null, F = b.mark(b.sides[k])) { // F: the ship
   const S = b.sides[k], r = dice(b.seed * 6151 + b.turns * 389 + k * 97 + 11 + (b.many ? F.k * 7919 : 0)), w = b.wit(S), eye0 = S.scan >= b.turns && S.sensors.some((p) => b.runs(S, p)) ? 1.2 : !S.sensors.length ? .85 : S.sensors.some((p) => b.runs(S, p)) ? .9 : .2, eye = S.jamEnd > b.t ? .15 : b.jammed(S, F) ? eye0 * .4 : eye0, q = Math.min(1, eye * (.6 + .4 * w)), fog = (x, e) => clamp(x + (r() - .5) * 2 * e * (1 - q), 0, 1.5), full = sum(F.shields, (p) => (p.ok ? p.T.store * p.share * (1 - p.hurt) : 0)) * MJ;
   const missiles = b.fly.filter((m) => m.to === k && m.kind !== 'slug').map((m) => ({ kind: m.kind, eta: m.t1 - b.t })).sort((a, c) => a.eta - c.eta), leaks = (plan || []).filter(() => r() < .25 + .5 * q).map((o) => ({ do: o.do, arm: o.arm, n: o.n && Math.round(o.n * (.8 + .4 * r())), t: clamp((o.t || 0) + (r() - .5) * 3 * (1 - q), 0, 10) }));
   const way = b.los(F, S), clear = (p) => { let l = null; for (const x of b.line(F, p.p, way)) if (x.q.ok || x.box) { l = x; break; } return !l || l.q === p; }; // a part behind another part cannot be hit until one of the ships turns
-  return { k, on: F.k, d: b.away(S, F), drift: -b.closing(S, F), c: b.closing(S, F), push: b.push(S), t: b.t, turn: b.turns, q, missiles, leaks, own: S, out: spill.outside(b, k), wells: b.wells.filter((W) => W.t1 > b.t).length, mines: b.mines.filter((m) => m.live).length, anchored: !!S.anchored, jamming: S.jamEnd > b.t, foe: { fleet: F.ship.fleet, name: F.ship.name, tonnes: F.ship.tonnes, lastStrike: F.lastStrike && !F.lastStrike.done ? F.lastStrike.mode : null, gravity: F.gravity || 0, mines: F.mines || 0, tethers: F.tethers || 0, anchored: !!F.anchored, jammer: F.jammer || 0, jamming: F.jamEnd > b.t, only: F.only, notable: F.crew.some((m) => m.notable && m.state !== 'dead'), flees: F.flee > 0 ? { bare: b.leaves(F) - b.bares(F) - F.ran, jump: b.leaves(F) - F.ran } : null, soft: F.crew.some(soft), trips: F.crew.some(trips), parts: F.P.filter((p) => p.kind !== 'none').map((p) => ({ i: p.i, kind: p.kind, arm: p.arm, name: p.name, p: p.p, seats: p.seats, run: p.run, open: p.ok && clear(p), plate: p.plate?.t || 0, mw: p.shot ? p.shot.J / GUN.charge / MJ : p.light, kg: p.kg, ok: p.ok, hurt: Math.round(fog(p.hurt, .4) * 5) / 5, alien: alien(p, F.ship.fleet), special: special(p), people: q > .5 ? F.crew.filter((m) => m.at === p.i && able(m)).length : null })), joints: (F.joints || []).map((j) => ({ j: j.j, unit: j.unit, name: j.name, hold: j.hold, p: j.p, r: j.r, ok: j.ok, hurt: Math.round(j.hurt * 5) / 5, parts: j.parts, cans: j.cans })), bridge: F.bridges.some((p) => b.runs(F, p)), citadel: q > .5 ? F.crew.filter((m) => m.at < 0 && able(m)).length : null,
+  return { k, on: F.k, d: b.away(S, F), drift: -b.closing(S, F), c: b.closing(S, F), push: b.push(S), t: b.t, turn: b.turns, q, missiles, leaks, own: S, out: spill.outside(b, k), wells: b.wells.filter((W) => W.t1 > b.t).length, mines: b.mines.filter((m) => m.live).length, anchored: !!S.anchored, jamming: S.jamEnd > b.t, fighters: S.fighters || 0, fightersOut: b.fighters.filter((w) => w.side === k && (w.state === 'out' || w.state === 'fight' || w.state === 'return')).reduce((a, w) => a + w.n, 0), fightersIn: b.fighters.filter((w) => w.on === k && (w.state === 'out' || w.state === 'fight')).reduce((a, w) => a + w.n, 0), fightersNear: b.fighters.some((w) => w.on === k && (w.state === 'out' || w.state === 'fight') && w.d <= FIGHTERS.flakRange), foe: { fleet: F.ship.fleet, name: F.ship.name, tonnes: F.ship.tonnes, lastStrike: F.lastStrike && !F.lastStrike.done ? F.lastStrike.mode : null, gravity: F.gravity || 0, mines: F.mines || 0, tethers: F.tethers || 0, anchored: !!F.anchored, jammer: F.jammer || 0, jamming: F.jamEnd > b.t, fighters: F.fighters || 0, only: F.only, notable: F.crew.some((m) => m.notable && m.state !== 'dead'), flees: F.flee > 0 ? { bare: b.leaves(F) - b.bares(F) - F.ran, jump: b.leaves(F) - F.ran } : null, soft: F.crew.some(soft), trips: F.crew.some(trips), parts: F.P.filter((p) => p.kind !== 'none').map((p) => ({ i: p.i, kind: p.kind, arm: p.arm, name: p.name, p: p.p, seats: p.seats, run: p.run, open: p.ok && clear(p), plate: p.plate?.t || 0, mw: p.shot ? p.shot.J / GUN.charge / MJ : p.light, kg: p.kg, ok: p.ok, hurt: Math.round(fog(p.hurt, .4) * 5) / 5, alien: alien(p, F.ship.fleet), special: special(p), people: q > .5 ? F.crew.filter((m) => m.at === p.i && able(m)).length : null })), joints: (F.joints || []).map((j) => ({ j: j.j, unit: j.unit, name: j.name, hold: j.hold, p: j.p, r: j.r, ok: j.ok, hurt: Math.round(j.hurt * 5) / 5, parts: j.parts, cans: j.cans })), bridge: F.bridges.some((p) => b.runs(F, p)), citadel: q > .5 ? F.crew.filter((m) => m.at < 0 && able(m)).length : null,
     shield: { has: full > 0, on: F.on, cap: full, Q: F.shields.length ? fog(F.Q / Math.max(1, full), .3) * full : 0, cool: sum(F.shields, (p) => (p.ok ? p.T.cool * p.share * (1 - p.hurt) : 0)) * MJ * b.rad(F), broke: F.why === 'full', stun: F.shields.some((p) => p.ok) ? Math.max(0, F.on ? 0 : F.held - b.t, Math.min(...F.shields.filter((p) => p.ok).map((p) => p.stun)) - b.t) : 0 }, hot: F.hot, wide: F.wide, flak: { barrage: Math.max(0, F.barrage - b.t), silent: Math.max(0, F.reload - Math.max(b.t, F.barrage)) } } }; // flak: seconds that its barrage still runs, and seconds of silence after it. A wall of muzzle flashes is plain to see
 }
 const wantLastStrike = (v) => {
@@ -624,18 +707,19 @@ export function plan(v, style = 'full', r = Math.random) {
   if (S.cover && S.cover < v.t + 10) { if (stock) say({ t: Math.max(0, S.cover - v.t), do: 'missiles', at: aim('flak').slice(0, 6) }); S.cover = 0; }
   // ---- defence. Each measure has a price, so it waits for the attack that it is made for
   const cap = sum(S.shields, (p) => (p.ok ? p.T.store * p.share : 0)) * MJ, in0 = v.missiles.filter((m) => m.kind === 'missile'), inT = v.missiles.filter((m) => m.kind === 'tendril'), eta = in0[0]?.eta ?? 1e9, cool = sum(S.shields, (p) => (p.ok ? p.T.cool * p.share : 0)) * MJ;
-  const gravThreat = (v.foe.gravity || 0) > 0 || (v.wells || 0) > 0, mineThreat = (v.mines || 0) > 0 || (v.foe.mines || 0) > 0, tetherThreat = (v.foe.tethers || 0) > 0;
+  const gravThreat = (v.foe.gravity || 0) > 0 || (v.wells || 0) > 0, mineThreat = (v.mines || 0) > 0 || (v.foe.mines || 0) > 0, tetherThreat = (v.foe.tethers || 0) > 0, fighterThreat = (v.fightersIn || 0) > 0 || (v.foe.fighters || 0) > 0;
   if (S.gravity > 0 && v.t >= (S.gravNext || 0) && v.d <= GRAVITY.range && !(v.wells > 0) && (in0.length >= 2 || foe.some((p) => p.kind === 'folder' || p.kind === 'reactor'))) say({ t: 0, do: 'gravity', on: v.on });
   if (S.mines > 0 && v.t >= (S.mineNext || 0) && v.d <= 16000) say({ t: 0, do: 'mine', act: S.mineAct, on: v.on });
   if (S.tethers > 0 && !S.anchored && v.t >= (S.tetherNext || 0) && v.d <= TETHERS.range && !v.foe.shield.on) say({ t: 0, do: 'tether', on: v.on });
   if (S.jammer > 0 && v.t >= (S.jamNext || 0) && v.d > JAMMING.burnThrough && v.d <= JAMMING.range && (in0.length >= 2 || !S.on)) say({ t: 0, do: 'jam' });
+  if (S.fighters > 0 && v.t >= (S.fighterNext || 0) && v.d <= FIGHTERS.range && !(v.foe.flak?.barrage > 0)) say({ t: 0, do: 'fighters', on: v.on });
   if (v.foe.jamming && v.d > JAMMING.burnThrough && !S.flee && S.dv > 0) go(v.c < 300 ? -1 : 0);
   else if (S.thrust === -1 && v.d <= JAMMING.burnThrough && !Y.near && !S.flee) go(0);
   if (S.anchored) { if (!(S.cutAt > 0) && (S.guns.some((p) => (p.arm === 'laser' || p.arm === 'lance') && p.ok) || S.flaks.some((p) => p.ok))) say({ t: 0, do: 'cut_cables' }); else { say({ t: 0, do: 'burn', way: 1 }); say({ t: 0, do: 'roll', dur: 10 }); } }
   if (gravThreat && !S.folderOff && !S.flee && S.P.some((p) => p.kind === 'folder' && p.ok)) say({ t: 0, do: 'folder', on: false });
-  if (inT.length && inT[0].eta < 12) say({ t: 0, do: 'barrage' });
+  if ((inT.length && inT[0].eta < 12) || (v.fightersNear && in0.length <= 3)) say({ t: 0, do: 'barrage' });
   if (mineThreat && S.scan < v.turn && S.sensors.some((p) => p.ok) && v.turn === 0) say({ t: 0, do: 'scan' });
-  if (cap && (Y.shed || Y.guard)) { const late = eta < 10; if (S.why === 'order') { const t = S.Q > .15 * cap ? (S.Q - .15 * cap) / cool : 0, up = Math.min(t, Math.max(0, eta - 1.5)); if (up < 10) say({ t: up, do: 'raise' }); } else if (S.on && S.Q > .6 * cap && eta > 12 && !gravThreat && !mineThreat && !tetherThreat) { const t = (S.Q - .15 * cap) / cool, up = Math.min(t, Math.max(0, eta - 1.5)); say({ t: 0, do: 'drop' }); if (up < 9.9) say({ t: up, do: 'raise' }); } if (Y.guard && late && S.on && S.Q + in0.length * .6 * (jet().J + jet().dust) > cap * .95) say({ t: Math.max(0, eta - .6), do: 'overcharge' }); }
+  if (cap && (Y.shed || Y.guard)) { const late = eta < 10; if (S.why === 'order') { const t = S.Q > .15 * cap ? (S.Q - .15 * cap) / cool : 0, up = Math.min(t, Math.max(0, eta - 1.5)); if (up < 10) say({ t: up, do: 'raise' }); } else if (S.on && S.Q > .6 * cap && eta > 12 && !gravThreat && !mineThreat && !tetherThreat && !fighterThreat) { const t = (S.Q - .15 * cap) / cool, up = Math.min(t, Math.max(0, eta - 1.5)); say({ t: 0, do: 'drop' }); if (up < 9.9) say({ t: up, do: 'raise' }); } if (Y.guard && late && S.on && S.Q + in0.length * .6 * (jet().J + jet().dust) > cap * .95) say({ t: Math.max(0, eta - .6), do: 'overcharge' }); }
   if (Y.guard) { /* a barrage empties the magazines, so it waits for a real salvo. A few missiles are work for the flak as it is */ if (in0.length > 10 && eta < 14.5) say({ t: clamp(eta - 5, 0, 9.9), do: 'barrage' }); if (in0.length > 3 && eta < 11) say({ t: Math.max(0, eta - 1.6), do: 'decoy' }); if (S.hot && !S.vented) say({ t: 0, do: 'vent' }); if (!S.on && S.why === 'full' && by.arms().some((p) => p.arm === 'laser') && S.sands > 0 && !Y.laser) say({ t: 0, do: 'sand' }); }
   const ls = wantLastStrike(v); if (ls) { for (let i = l.length - 1; i >= 0; i--) if (l[i].do === 'flee' || l[i].do === 'burn') l.splice(i, 1); l.unshift({ t: 0, do: 'last', mode: ls }); }
   l.push(...spill.wishes(v)); return l.sort((a, b) => a.t - b.t);
@@ -645,11 +729,12 @@ export function plan(v, style = 'full', r = Math.random) {
 export const AUTO = { orders: 5, think: 3, salvo: 1, eye: .35, late: .2, start: 1 };
 export function auto(v, r = Math.random) {
   const S = v.own, M = (S.alone ??= { at: null, saw: [] }), foe = v.foe.parts.filter((p) => p.ok), l = [], saw = M.saw, stock = sum(S.P, (p) => p.stock); M.saw = []; const need = (o) => M.saw.push({ t: r() * 4, ...o }), in0 = v.missiles.filter((m) => m.kind === 'missile'), inT = v.missiles.filter((m) => m.kind === 'tendril');
-  if (S.hot && !S.vented) need({ do: 'vent' }); const eta = in0[0]?.eta ?? 99; if (in0.length > 10 && eta < 14) l.push({ t: clamp(eta - 5 + AUTO.late, 0, 9.9), do: 'barrage' }); if (inT.length && inT[0].eta < 12) l.push({ t: 0, do: 'barrage' }); if (in0.length > 8 && eta < 10 && S.on) l.push({ t: clamp(eta - .6, 0, 9.9), do: 'overcharge' }); if (in0.length > 3 && eta < 10) l.push({ t: clamp(eta - 1.6 + AUTO.late, 0, 9.9), do: 'decoy' }); if (v.missiles.some((m) => m.kind === 'ram' || m.kind === 'pod') && !S.sealed) need({ do: 'seal' }); l.push(...saw); // what it saw a turn ago
+  if (S.hot && !S.vented) need({ do: 'vent' }); const eta = in0[0]?.eta ?? 99; if (in0.length > 10 && eta < 14) l.push({ t: clamp(eta - 5 + AUTO.late, 0, 9.9), do: 'barrage' }); if ((inT.length && inT[0].eta < 12) || (v.fightersNear && in0.length <= 3)) l.push({ t: 0, do: 'barrage' }); if (in0.length > 8 && eta < 10 && S.on) l.push({ t: clamp(eta - .6, 0, 9.9), do: 'overcharge' }); if (in0.length > 3 && eta < 10) l.push({ t: clamp(eta - 1.6 + AUTO.late, 0, 9.9), do: 'decoy' }); if (v.missiles.some((m) => m.kind === 'ram' || m.kind === 'pod') && !S.sealed) need({ do: 'seal' }); l.push(...saw); // what it saw a turn ago
   if (S.gravity > 0 && v.t >= (S.gravNext || 0) && v.d <= GRAVITY.range && !(v.wells > 0) && (in0.length >= 2 || foe.some((p) => p.kind === 'folder' || p.kind === 'reactor')) && l.length < AUTO.orders) l.push({ t: 0, do: 'gravity', ...(v.on != null && { on: v.on }) });
   if (S.mines > 0 && v.t >= (S.mineNext || 0) && v.d <= 16000 && l.length < AUTO.orders) l.push({ t: 0, do: 'mine', act: S.mineAct, ...(v.on != null && { on: v.on }) });
   if (S.tethers > 0 && !S.anchored && v.t >= (S.tetherNext || 0) && v.d <= TETHERS.range && !v.foe.shield.on && l.length < AUTO.orders) l.push({ t: 0, do: 'tether', ...(v.on != null && { on: v.on }) });
   if (S.jammer > 0 && v.t >= (S.jamNext || 0) && v.d > JAMMING.burnThrough && v.d <= JAMMING.range && (in0.length >= 2 || !S.on) && l.length < AUTO.orders) l.push({ t: 0, do: 'jam' });
+  if (S.fighters > 0 && v.t >= (S.fighterNext || 0) && v.d <= FIGHTERS.range && !(v.foe.flak?.barrage > 0) && l.length < AUTO.orders) l.push({ t: 0, do: 'fighters', ...(v.on != null && { on: v.on }) });
   if (v.foe.jamming && v.d > JAMMING.burnThrough && !S.flee && S.dv > 0 && l.length < AUTO.orders) { const way = v.c < 300 ? -1 : 0; if (way !== (S.thrust || 0)) l.push({ t: 0, do: 'burn', way }); }
   else if (S.thrust === -1 && v.d <= JAMMING.burnThrough && !S.flee && l.length < AUTO.orders) l.push({ t: 0, do: 'burn', way: 0 });
   if (S.anchored && l.length < AUTO.orders) { if (!(S.cutAt > 0) && (S.guns.some((p) => (p.arm === 'laser' || p.arm === 'lance') && p.ok) || S.flaks.some((p) => p.ok))) l.push({ t: 0, do: 'cut_cables' }); else l.push({ t: 0, do: 'burn', way: 1 }, { t: 0, do: 'roll', dur: 10 }); }

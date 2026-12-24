@@ -8,7 +8,7 @@ import { makeField } from './field-make.js';
 import { Melee, shipOrders } from './melee.js';
 import { sight } from './sight.js';
 import { SHIPS } from './battle-ships.js';
-import { GRAVITY, MINES, TETHERS, JAMMING, nevenOf, makeMine, hasMineSign, grantMineSign } from './weapons.js';
+import { GRAVITY, MINES, TETHERS, JAMMING, FIGHTERS, nevenOf, makeMine, hasMineSign, grantMineSign, fighterPilotNeeded } from './weapons.js';
 import { Game } from './game-core.js';
 import { field as hexField } from './game-sight.js';
 import map from './game-map.js';
@@ -382,4 +382,70 @@ test('AG-G8.4 Jamming (Law 6, noise only): passes shield, jams foe spread/missil
   }
   const jRate = jWins / 200;
   assert.ok(jRate <= 0.60, `Jamming 3v3 win rate against countering equal side must be <= 60%, got ${(jRate * 100).toFixed(1)}% (${jWins}-${cWins})`);
+});
+
+test('AG-G8.5 Fighters (from carrier): light craft record, 9g F/m law, Union pilot rule, flak & shield counter, 3v3 Melee <=60%', () => {
+  // 1. Physics law check: F / m ~ 9 g (40 t, 3.5 MN -> 87.5 m/s^2) and 4,000 m/s propellant
+  const accel = FIGHTERS.driveThrust / (FIGHTERS.tonnes * 1000);
+  assert.ok(Math.abs(accel - 87.5) < 1, `Fighter acceleration must follow F/m ~ 87.5 m/s^2, got ${accel}`);
+  assert.equal(FIGHTERS.dv, 4000);
+
+  // 2. Pilot rule from STAFF: Union (exu) requires a live person; AI fleet (gfd) flies with 0 pilots
+  assert.equal(fighterPilotNeeded('exu'), true, 'Union fighters must require a live pilot');
+  assert.equal(fighterPilotNeeded('gfd'), false, 'Federation AI fleet may fly fighters with 0 pilots');
+  const deadUnion = clone(R, { fleet: 'exu', fighters: 8 });
+  const bNoPilot = new Battle([deadUnion, clone(R)], { seed: 21, d: 20000, sims: false, record: true });
+  for (const m of bNoPilot.sides[0].crew) m.state = 'dead';
+  bNoPilot.obey(bNoPilot.sides[0], { t: 0, do: 'fighters', on: 1 });
+  assert.equal(bNoPilot.fighters.length, 0, 'Union carrier with no live crew must launch 0 fighters');
+
+  const deadFed = clone(R, { fleet: 'gfd', fighters: 8 });
+  const bDrone = new Battle([deadFed, clone(R)], { seed: 21, d: 20000, sims: false, record: true });
+  for (const m of bDrone.sides[0].crew) m.state = 'dead';
+  bDrone.obey(bDrone.sides[0], { t: 0, do: 'fighters', on: 1 });
+  assert.equal(bDrone.fighters.length, 1, 'Federation AI carrier may launch drone fighters with 0 live crew');
+
+  // 3. Sortie lifecycle: out -> fight -> return -> carrier bay (light craft record, not a 3rd ship)
+  const bSortie = new Battle([clone(R, { fleet: 'exu', fighters: 8 }), clone(R)], { seed: 22, d: 25000, sims: false, record: true });
+  assert.equal(bSortie.sides.length, 2, 'Fighters must stay a light craft record, not a 3rd ship');
+  bSortie.sides[1].flaks.forEach((p) => { p.ok = false; });
+  bSortie.sides[1].on = false; bSortie.sides[1].why = 'order';
+  bSortie.turn([[{ t: 0, do: 'fighters', on: 1 }], []]);
+  assert.equal(bSortie.fighters.length, 1, 'Fighter wing created');
+  const wing = bSortie.fighters[0];
+  assert.ok(['out', 'fight', 'return'].includes(wing.state), `Wing state must be active, got ${wing.state}`);
+  assert.equal(wing.pilots.length, wing.n, 'Union wing must assign 1 live pilot per craft');
+  for (let i = 0; i < 12 && !bSortie.over; i++) bSortie.turn([[], []]);
+  const hits = bSortie.log.filter((e) => e.kind === 'fighter_hit');
+  assert.ok(hits.length > 0, 'Unopposed fighters against shield-off target must score hits');
+  assert.ok(bSortie.sides[0].fighters > 0, 'Surviving fighters must return to carrier bay');
+
+  // 4. Flak barrage counter kills fighters
+  const bFlak = new Battle([clone(R, { fleet: 'gfd', fighters: 8 }), clone(R)], { seed: 23, d: 12000, sims: false, record: true });
+  bFlak.turn([[{ t: 0, do: 'fighters', on: 1 }], []]);
+  bFlak.turn([[], [{ t: 1, do: 'barrage' }]]);
+  for (let i = 0; i < 3 && !bFlak.over; i++) bFlak.turn([[], []]);
+  const shotDown = bFlak.log.filter((e) => e.kind === 'flak' && e.what === 'fighter');
+  assert.ok(shotDown.length > 0, 'Flak barrage must shoot down attacking fighters');
+
+  // 5. Melee 3v3 balance check: 200 fights with fixed seeds, carrier side <= 60% against equal countering side
+  let fWins = 0, cWins = 0;
+  for (let i = 0; i < 200; i++) {
+    const ships = [
+      clone(R, { name: 'F1', fleet: 'gfd', fighters: 8 }), clone(R, { name: 'F2', fleet: 'gfd', fighters: 8 }), clone(R, { name: 'F3', fleet: 'gfd', fighters: 8 }),
+      clone(R, { name: 'C1', fleet: 'gfd' }), clone(R, { name: 'C2', fleet: 'gfd' }), clone(R, { name: 'C3', fleet: 'gfd' }),
+    ];
+    const m = new Melee(ships, {
+      seed: 5000 + i, teams: [0, 0, 0, 1, 1, 1], sims: false, record: false,
+      at: [[-12000, -1500, 0], [-12000, 0, 0], [-12000, 1500, 0], [12000, -1500, 0], [12000, 0, 0], [12000, 1500, 0]],
+    });
+    while (!m.over && m.turns < 25) {
+      const orders = m.sides.map((S, k) => (S.end ? [] : shipOrders(m, k, { style: 'full' }).orders));
+      m.turn(orders);
+    }
+    if (m.over?.winner === 0) fWins++;
+    else if (m.over?.winner === 1) cWins++;
+  }
+  const fRate = fWins / 200;
+  assert.ok(fRate <= 0.60, `Fighters 3v3 win rate against countering equal side must be <= 60%, got ${(fRate * 100).toFixed(1)}% (${fWins}-${cWins})`);
 });
