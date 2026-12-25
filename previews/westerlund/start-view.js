@@ -1,0 +1,15 @@
+// A ship on a slow turntable: a hull of a yard, or a design of the ship builder made from its own parts. Used by far-start.js.
+import { THREE, SUN, makeSky, addLights, starlight, lens } from './stage.js'; import { model } from './game-models.js'; import { raise } from './yard-ship.js'; import { loadKit } from './show-panels-build.js';
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), CALM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const onScreen = (d) => ({ n: d.n, name: d.name, armor: [], list: d.parts.map(([id, x, t = 0], uid) => ({ uid, id, x, t })) });
+// {g, len, free}: the model of a ship of the player. A design needs a reactor before it is a ship
+export async function shipModel(ship) {
+  if (ship.design) { if (!ship.design.parts.some(([id]) => id.startsWith('reactor'))) return null; const m = raise(onScreen(ship.design), await loadKit()); return { g: m.G, len: ship.design.n * 12, free: () => m.G.traverse((o) => { o.geometry?.dispose(); }) }; }
+  const G = await model(...ship.model); return { g: G.userData.instance().g, len: G.userData.len, free: () => {} };
+}
+export class StartView {
+  constructor(canvas) { const R = this.R = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }), S = this.S = new THREE.Scene(); this.canvas = canvas; lens(R, null, { exposure: 1.35 }); R.setPixelRatio(Math.min(1.5, devicePixelRatio || 1)); makeSky(R, S, { size: 512, stars: 2400, dust: .3 }); const L = addLights(S, 1024); L.sun.castShadow = false; L.sun.position.copy(SUN).multiplyScalar(2000); starlight(S, L); this.cam = new THREE.PerspectiveCamera(30, 1, 1, 2e5); this.yaw = .8; this.pit = .3; this.key = null; this.dirty = true; }
+  async show(key, ship) { if (key === this.key) return; this.key = key; let m = null; try { m = ship && await shipModel(ship); } catch (e) { console.error(e); } if (key !== this.key) return m?.free(); if (this.now) { this.S.remove(this.now.g); this.now.free(); } this.now = m; if (m) { const box = new THREE.Box3().setFromObject(m.g), mid = box.getCenter(V()), size = box.getSize(V()); m.g.position.sub(mid); this.r = size.length() / 2; this.S.add(m.g); } this.canvas.hidden = !m; this.dirty = true; }
+  drag(x, y) { this.yaw -= x * 4; this.pit = Math.min(1.4, Math.max(-1.4, this.pit + y * 3)); this.held = 1; this.dirty = true; }
+  draw(dt) { const W = this.canvas.clientWidth, H = this.canvas.clientHeight; if (!W || !H || !this.now) return; if (W !== this.W || H !== this.H) { this.W = W; this.H = H; this.R.setSize(W, H, false); this.cam.aspect = W / H; this.cam.updateProjectionMatrix(); this.dirty = true; } if (!CALM && !this.held) { this.yaw += dt * .12; this.dirty = true; } if (!this.dirty) return; this.dirty = false; const f = Math.tan(this.cam.fov * Math.PI / 360), d = this.r * 1.02 / f / Math.min(1.35, this.cam.aspect); this.cam.position.set(Math.sin(this.yaw) * Math.cos(this.pit), Math.sin(this.pit), Math.cos(this.yaw) * Math.cos(this.pit)).multiplyScalar(d); this.cam.lookAt(0, 0, 0); this.R.render(this.S, this.cam); }
+}
