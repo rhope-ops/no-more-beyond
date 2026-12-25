@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { create, open } from './game-systems.js';
 import { HULLS } from './intel-data.js';
+import { rel } from './game-core.js';
 import { hexAt, fieldOf } from './game-hex.js';
 import { REACH_MIND } from './rivals.js';
 import { SIGN, learned } from './signs.js';
@@ -81,4 +82,11 @@ test('presence: a strike on the port of the player asks the player: stay and fig
 test('supply: a Sovereign that lies at its capital needs less gas than one that sails', () => {
   const need = (sails) => { const g = create({ seed: 8 }), w = g.w, s = Object.keys(w.ships).find((k) => w.ships[k].own === 'mma' && HULLS[w.ships[k].hull]?.cls === 3); assert.ok(s); if (sails) g.x('test').go(s, w.sys.war.home.nmb, 60); w.sys.war.fleets = {}; for (let i = 0; i < 40; i++) { quiet(g); g.day(); } return w.sys.trade.need.mma.gas; }, home = need(false), out = need(true);
   assert.ok(home < out - 60, `${home} at the berth, ${out} under way`);
+});
+test('news: a war and a peace hold long enough to use them, and still wars start and end', () => {
+  let all = 0, asi = 0; for (const seed of [1, 6]) {
+    const g = create({ seed }), w = g.w, fs = w.sys.war.fs, was = {}, since = {}; let n = 0, starts = 0, ends = 0, days = 0; const broke = new Set(), old = g.hear; g.hear = (e) => { old?.(e); if (e.kind === 'betrayal') broke.add([e.a, e.b].sort().join('|')); };
+    for (let d = 0; d < 730; d++) { broke.clear(); quiet(g); g.day(); let on = 0; for (const [i, a] of fs.entries()) for (const b of fs.slice(i + 1)) { if (a === 'mma' || b === 'mma') continue; const k = [a, b].sort().join('|'), war = rel(w, a, b) === 'war', mine = /asi/.test(k); if (war) on++; if (k in was && was[k] !== war) { n++; if (mine) asi++; war ? starts++ : ends++; if (mine && since[k] != null) assert.ok(d - since[k] >= 15 || broke.has(k), `seed ${seed} day ${d} ${k} after ${d - since[k]} days`); since[k] = d; } was[k] = war; } if (on) days++; }
+    assert.ok(n >= 15 && n <= 70, `seed ${seed}: ${n} changes`); assert.ok(starts > 3 && ends > 3 && days > 365, `seed ${seed}: ${starts} ${ends} ${days}`); all += n; }
+  assert.ok(asi <= all * .75, `${asi} of ${all} by the ASI`);
 });

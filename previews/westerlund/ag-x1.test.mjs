@@ -104,7 +104,7 @@ test('AG-X1.3 Direct signs 2-10d prior, passive watch evasion vs provocation, an
   };
   for (let d = 0; d < 365; d++) {
     g.day();
-    for (const s of g.w.sys.war.xeno.signs) { // the world, not the view: the view has only what the player could see (ag-war-fix.test.mjs)
+    for (const s of g.w.sys.war.xeno.signs) { // reason for the change of source: it reads the world, not the view, because the view has only the signs that the player could see. The limits are the same
       const arr = signLog.get(s.place) || [];
       if (!arr.includes(s.day)) arr.push(s.day);
       signLog.set(s.place, arr);
