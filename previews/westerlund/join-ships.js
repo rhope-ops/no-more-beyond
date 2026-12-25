@@ -34,9 +34,10 @@ const WORK = ['job:great', 'role:trader', 'role:salvage'];
 const keep = (w, R, S) => { if (R.j != null || !S) return R; R.j = WORK.find((t) => S.tags?.includes(t)) || ''; if (given(S)) R.n = given(S); if (R.f === 'me') R.p = styleOf(w, S, 'me'); return R; };
 const enter = (w, my, s, f) => keep(w, rec(my.L, s, { f, h: w.ships[s]?.hull ?? null }), w.ships[s]);
 const mine = (w) => w.ships[w.me.ship];
-function met(w, my, s) { const S = w.ships[s]; if (!S || S.own === 'me') return; const R = enter(w, my, s, S.own); R.m = 1; if (S.at != null) look(my.L, s, w.day, S.at); }
+const as = (S) => ({ wear: Math.round((S?.wear || 0) * 100) / 100, crew: S?.crew || 0 }); // how it looks today, for the hexagon of a later meeting
+function met(w, my, s) { const S = w.ships[s]; if (!S || S.own === 'me') return; const R = enter(w, my, s, S.own); R.m = 1; if (S.at != null) look(my.L, s, w.day, S.at, as(S)); }
 // the ships of the register that lie where the player is
-function watch(w, my) { const at = mine(w)?.at; if (at == null) return; for (const id in my.L.ships) { const S = w.ships[id]; if (S && S.at === at && S.own !== 'me' && S.state !== 'wreck' && (w.places[at] || S.own !== 'pir')) { if (my.L.ships[id].f === S.own) look(my.L, id, w.day, at); } } }
+function watch(w, my) { const at = mine(w)?.at; if (at == null) return; for (const id in my.L.ships) { const S = w.ships[id]; if (S && S.at === at && S.own !== 'me' && S.state !== 'wreck' && (w.places[at] || S.own !== 'pir')) { if (my.L.ships[id].f === S.own) look(my.L, id, w.day, at, as(S)); } } }
 const steady = (w) => { const r = new Set((w.sys.rivals?.list || []).map((q) => q.ship)); return (id, R) => !!R.m || r.has(id) || HULLS[R.h]?.cls === 3 || R.f === 'me'; };
 
 function battle(w, my, x, e) {
@@ -48,7 +49,7 @@ function battle(w, my, x, e) {
   for (const s of lost) { const k = e.sides[0].includes(s) ? 0 : e.sides[1].includes(s) ? 1 : -1; if (k < 0) continue; const by = kill(s); if (by && w.ships[by]) { put(by, 1 - k, 'beat', T[s] ?? null); busy.add(by); } put(s, k, 'lost', by ? T[by] ?? null : null); if (L.ships[s]) L.ships[s].d = day; }
   e.sides.forEach((l, k) => { const left = l.filter((s) => !gone.has(s) && !taken.includes(s) && !out.includes(s)), lead = T[e.sides[1 - k].find((s) => T[s])] ?? null; if (l.length >= GROUP && left.length === 1) { put(left[0], k, 'alone', lead); return; } for (const s of left) if (fled.includes(s) && !busy.has(s)) put(s, k, 'fled', lead); if (e.won === k && w.places[place]?.own && left.length) { const s = left.find((q) => !busy.has(q) && F[k][l.indexOf(q)] === w.places[place].own); if (s) put(s, k, 'held', F[1 - k][0] ? `@${F[1 - k][0]}` : null); } });
   // each side has seen the other one
-  e.sides.forEach((l, k) => l.forEach((s) => { if (!L.ships[s]) return; if (e.mine) { if (F[k][l.indexOf(s)] !== 'me') look(L, s, day, place); return; } for (const f of new Set(F[1 - k])) if (f && STYLE[f] && f !== 'xft') { const h = tells(f, 1 - k); if (h != null) note(L, s, f, day, place, h); } }));
+  e.sides.forEach((l, k) => l.forEach((s) => { if (!L.ships[s]) return; if (e.mine) { if (F[k][l.indexOf(s)] !== 'me') look(L, s, day, place, as(w.ships[s])); return; } for (const f of new Set(F[1 - k])) if (f && STYLE[f] && f !== 'xft') { const h = tells(f, 1 - k); if (h != null) note(L, s, f, day, place, h, as(w.ships[s])); } }));
 }
 
 // ---------- what a dock offers
@@ -93,7 +94,7 @@ export default {
     }
     for (const s in my.L.ships) keep(w, my.L.ships[s], w.ships[s]); // for a register of an older save
     // what the eyes of the factions saw today and yesterday (the staffs of game-war.js)
-    const W = w.sys.war; if (w.day % 2 === 0) for (const f in W?.K || {}) if (home(w, f)) for (const [id, q] of W.K[f].fleets) if (w.day - q.d < 2 && W.fleets[id]?.at === q.site) for (const s of W.fleets[id].ships) if (my.L.ships[s] && my.L.ships[s].d == null) note(my.L, s, f, q.d, q.site, w.day);
+    const W = w.sys.war; if (w.day % 2 === 0) for (const f in W?.K || {}) if (home(w, f)) for (const [id, q] of W.K[f].fleets) if (w.day - q.d < 2 && W.fleets[id]?.at === q.site) for (const s of W.fleets[id].ships) if (my.L.ships[s] && my.L.ships[s].d == null) note(my.L, s, f, q.d, q.site, w.day, as(w.ships[s]));
     // a load that pirates took: join-pirates.js counts it on the ship of the leader and says nothing more
     for (const g of w.sys.pirates?.P?.groups || []) for (const { id: s } of g.ships) { const S = w.ships[s]; if (!S || !(S.robbed > (my.rob[s] || 0))) continue; my.rob[s] = S.robbed; const at = S.at ?? S.from, prey = STYLE[g.did?.f] ? g.did.f : w.places[at]?.own, who = STYLE[prey] ? prey : null; enter(w, my, s, S.own); add(my.L, s, [w.day, at, 'robbed', who && `@${who}`, who ? learns(w, my, x, who, at, true) : null, 0]); }
     if (Object.keys(my.L.ships).length > LOG.ships || w.day % 10 === 0) prune(my.L, w.day, steady(w)); if (w.day % 10 === 0) { for (const s in my.out) if (!w.ships[s] || w.ships[s].state === 'wreck') delete my.out[s]; for (const s in my.rob) if (!w.ships[s]) delete my.rob[s]; }
@@ -103,7 +104,7 @@ export default {
     arrive(w, my, x, e) {
       const S = w.ships[e.ship], P = w.places[e.at]; if (!S) return; if (e.ship === w.me.ship) { watch(w, my); const f = w.me.faction; if (P?.own === f && my.know[f]) bring(my.at, e.at, f, my.know[f].h); return; } if (!P) return;
       if (STYLE[S.own] && P.own) { if (my.out[e.ship] != null && S.tags.includes('role:trader')) bring(my.at, e.at, S.own, my.out[e.ship]); /* a freighter brings the files to the dock. A warship keeps them on board: it tells who asks it */ const day = lies(w, my, e.at, S.own); if (day != null && !(my.out[e.ship] >= day)) my.out[e.ship] = day; }
-      const by = P.own === 'free' ? 'spc' : P.own; if (my.L.ships[e.ship] && STYLE[by] && S.own !== 'me') { const H = home(w, by), n = H && road(w, my, x, by, e.at, H, false); if (n != null && H) note(my.L, e.ship, by, w.day, e.at, w.day + n); }
+      const by = P.own === 'free' ? 'spc' : P.own; if (my.L.ships[e.ship] && STYLE[by] && S.own !== 'me') { const H = home(w, by), n = H && road(w, my, x, by, e.at, H, false); if (n != null && H) note(my.L, e.ship, by, w.day, e.at, w.day + n, as(S)); }
     },
     meet(w, my, x, e) { met(w, my, e.ship); },
     'fight.end'(w, my, x, e) { battle(w, my, x, e); },

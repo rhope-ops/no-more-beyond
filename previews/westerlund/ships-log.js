@@ -1,6 +1,6 @@
 // The register of the ships: what a ship did, when its people at home learned it, where it was seen, and what of that the player has heard. Pure: plain data in, plain data out, no dice. join-ships.js fills it from the world. Tests: ships-log.test.mjs
 //   fresh()                            an empty register: { ships: { id: ship } }
-//   ship: { f: owner, h: hull, e: [deeds], s: { faction: [[day, place, home]] }, m: 1 it met the player, d: the day of its end, b: the kind of its by-name }
+//   ship: { f: owner, h: hull, e: [deeds], s: { faction: [[day, place, home, as]] }, in s.me [day, place, flag, who told it ('me': own eyes), as]. as: { wear, crew } of the ship on that day, m: 1 it met the player, d: the day of its end, b: the kind of its by-name }
 //         n: the name that somebody gave it, j: its work (a tag) or '', p: the style of its name while it flies for the player. The page reads these and never the ship itself, so nothing unseen changes it
 //   deed: [day, place, what, other, home, told, old]   other: a ship (token() of ship-names.js), '@faction' or null. home: the day on which its people at home knew it, null: never. told: 1, the player knows it. old: at 'owner', who had the ship before; at 'lost' 1: it was repaired after that
 //   rec(L, id, { f, h })               the ship, new when it is not there
@@ -21,7 +21,7 @@ export const BYNAME = { beat: ['the Hammer', 'the Long Arm', 'the Reaper', 'Hard
 export const fresh = () => ({ ships: {} });
 export function rec(L, id, { f, h }) { return (L.ships[id] ??= { f, h, e: [], s: {} }); }
 export function add(L, id, d) { const R = L.ships[id]; R.e.push(d); if (R.e.length > LOG.deeds) R.e.shift(); if (d[5]) { d[5] = 0; tell(L, id, d); } return d; }
-export function note(L, id, by, day, place, home) { const l = (L.ships[id].s[by] ??= []), k = l[0]; if (k && k[0] > day) return; if (k && k[0] === day) l.shift(); l.unshift([day, place, home]); if (l.length > LOG.seen) l.length = LOG.seen; }
+export function note(L, id, by, day, place, home, ...more) { const l = (L.ships[id].s[by] ??= []), k = l[0]; if (k && k[0] > day) return; if (k && k[0] === day) l.shift(); l.unshift([day, place, home, ...more]); if (l.length > LOG.seen) l.length = LOG.seen; }
 export function alive(R) { delete R.d; for (const e of R.e) if (e[2] === 'lost') e[6] = 1; }
 export const owns = (R, i) => { for (let k = i; k < R.e.length; k++) if (R.e[k][2] === 'owner') return R.e[k][6]; return R.f; };
 const ownerOn = (R, day) => { const i = R.e.findIndex((e) => e[2] === 'owner' && e[0] > day); return i < 0 ? R.f : R.e[i][6]; };
@@ -35,10 +35,10 @@ const open = (e, day) => !e[5] && e[4] != null && e[4] <= day;
 export function news(L, f, day, here = []) { for (const id in L.ships) { const R = L.ships[id], own = here.includes(id); for (let i = 0; i < R.e.length; i++) if (!R.e[i][5] && (own && owns(R, i) === f || open(R.e[i], day) && file(R, i) === f)) return true; if (R.s[f]?.some((q) => q[2] != null && q[2] <= day && q[0] > (R.s.me?.[0]?.[0] ?? -1))) return true; } return false; }
 export function hear(L, f, day, here = []) {
   let n = 0; for (const id in L.ships) { const R = L.ships[id], own = here.includes(id); R.e.forEach((e, i) => { if ((own && owns(R, i) === f || open(e, day) && file(R, i) === f) && tell(L, id, e)) n++; });
-    const q = R.s[f]?.find((k) => k[2] != null && k[2] <= day); if (q && q[0] > (R.s.me?.[0]?.[0] ?? -1)) { note(L, id, 'me', q[0], q[1], ownerOn(R, q[0])); n++; } } return n;
+    const q = R.s[f]?.find((k) => k[2] != null && k[2] <= day); if (q && q[0] > (R.s.me?.[0]?.[0] ?? -1)) { note(L, id, 'me', q[0], q[1], ownerOn(R, q[0]), f, ...q.slice(3)); n++; } } return n;
 }
 // the player sees it with its own eyes
-export const look = (L, id, day, place) => note(L, id, 'me', day, place, L.ships[id].f);
+export const look = (L, id, day, place, as) => note(L, id, 'me', day, place, L.ships[id].f, 'me', ...(as ? [as] : []));
 const sum = (l, f) => l.reduce((a, q) => a + f(q), 0);
 export function prune(L, day, stays = () => false) {
   for (const id in L.ships) if (L.ships[id].d != null && day - L.ships[id].d > LOG.dead && !stays(id, L.ships[id])) delete L.ships[id];

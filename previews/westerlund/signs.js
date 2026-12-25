@@ -24,8 +24,8 @@ const nameAt = (w, hex, at) => { if (w.places[at] && !w.places[at].tags.includes
 
 export function note(w, my, k, at, more = {}) {
   const hex = hexAt(w, at); if (!hex || hex.includes('.o:')) return null; const book = my.signs ??= {}, id = `${k}/${hex}`, was = book[id], same = was && w.day - was.day <= HEAR.cold; if (!same) { delete my.told?.[id]; } if (!same || more.a !== undefined && (was.a !== (more.a ?? null) || was.b !== (more.b ?? null))) delete my.knew?.[id]; /* another fight at an old place: nobody has told of it yet */
-  // h: the same event as it stood on each of the last days. Far away one hears an older day of it, and a long raid is heard while it goes on
-  const h = same ? was.h || [last(was)] : [], s = book[id] = { k, at, hex, day: w.day, first: same ? was.first : w.day, n: (same ? was.n : 0) + (more.n ?? 1), a: more.a ?? null, b: more.b ?? null, won: more.won ?? null, lost: (same ? was.lost : 0) + (more.lost || 0) }; s.h = [...h.filter((q) => q.day !== w.day), last(s)]; while (s.h[1] && w.day - s.h[1].day >= HEAR.late) s.h.shift();
+  // h: the same event as it stood on each of the last days. Far away one hears an older day of it, and a long raid is heard while it goes on. After a pause the last event stays until the new one can be heard
+  const h = same ? was.h || [last(was)] : was ? [last(was)] : [], s = book[id] = { k, at, hex, day: w.day, first: same ? was.first : w.day, n: (same ? was.n : 0) + (more.n ?? 1), a: more.a ?? null, b: more.b ?? null, won: more.won ?? null, lost: (same ? was.lost : 0) + (more.lost || 0) }; s.h = [...h.filter((q) => q.day !== w.day), last(s)]; while (s.h[1] && w.day - s.h[1].day >= HEAR.late) s.h.shift();
   const all = Object.keys(book); if (all.length > HEAR.most) { const old = all.filter((q) => q !== id).sort((p, q) => book[p].day - book[q].day || (p < q ? -1 : 1))[0]; delete book[old]; delete my.knew?.[old]; } return s;
 }
 const last = ({ day, n, a, b, won, lost }) => ({ day, n, a, b, won, lost });

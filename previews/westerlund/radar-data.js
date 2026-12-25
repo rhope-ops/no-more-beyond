@@ -32,7 +32,7 @@ export function foeFacts(w, id, then = null) {
 const CONF = .9; // sample: how sure a fresh report is
 export function newsOf(w, id) {
   const R = w.sys.log?.L?.ships?.[id]; if (!R) return null; const old = (q) => q && q[0] < w.day, saw = (R.s?.me || []).find(old), did = R.e.filter((e) => e[5] && old(e)).at(-1), q = saw && !(did?.[0] > saw[0]) ? saw : did && [did[0], did[1]]; if (!q) return null;
-  return { day: q[0], from: !q[3] ? 'Reports' : q[3] === w.me.faction ? 'Your faction' : q[3], conf: CONF, facts: foeFacts(w, id, q[4] || asBuilt(w, id)) };
+  return { day: q[0], from: !q[3] ? 'Reports' : q[3] === 'me' ? 'You saw it' : q[3] === w.me.faction ? 'Your faction' : q[3], conf: CONF, facts: foeFacts(w, id, { ...asBuilt(w, id), ...q[4] }) };
 }
 export const asBuilt = (w, id) => ({ wear: 0, crew: HULLS[w.ships[id]?.hull]?.crew?.length || 0, mods: [], gone: [] });
 export function onScale(f, size) {
