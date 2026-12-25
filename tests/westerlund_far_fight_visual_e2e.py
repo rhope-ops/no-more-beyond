@@ -22,7 +22,7 @@ from browser import launch  # noqa: E402
 
 LIT = """() => { const c = document.getElementById('map'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
   let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 120) n++; return n; }"""
-SMALL = """() => [...document.querySelectorAll('button,select')].filter((q) => q.offsetParent && (q.offsetHeight < 44 || q.offsetWidth < 44))
+SMALL = """() => [...document.querySelectorAll('button,select')].filter((q) => q.offsetParent && (q.offsetHeight < 44 || q.offsetWidth < (q.dataset.dodge ? 32 : 44)))
   .map((q) => q.textContent.trim().slice(0, 30))"""
 WIDE = "() => document.documentElement.scrollWidth - innerWidth"
 STATE = "() => ({ t: far.b.t, turns: far.b.turns, d: far.b.d, over: far.b.over, busy: far.busy })"

@@ -20,8 +20,8 @@ const MIND = new Set(['fire', 'hold', 'missiles', 'dodge', 'guard', 'go']); // a
 const velocity = (S) => [S.vel[0], S.vel[1], S.vy], from = (S, F) => [F.at[0] - S.at[0], F.at[1] - S.at[1], F.y - S.y], less = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 export const far = (Base) => class extends Base {
   constructor(ships, { captain = [], ambush = null, start = FAR.start, laws = {}, ...o } = {}) {
-    const turned = o.yaw || ships.map((_, k) => ((o.teams?.[k] ?? k) ? -1 : 1) * Math.PI / 2 + (o.seed ?? 1) * 7 % 9 / 10 - .4); /* both show the same side at the same angle, a little to the bow or the stern: .2 rad more for one ship moves its share of wins by 10 points */
-    super(ships, { at: ships.map((_, k) => { const team = o.teams?.[k] ?? k; return [team ? start : 0, ships.slice(0, k).filter((_, j) => (o.teams?.[j] ?? j) === team).length * 5000]; }), long: FAR.long, leave: FAR.jump.turns * FAR.secs, ...o, yaw: turned, laws: { ...laws, far: FAR } });
+    const turned = o.yaw || ships.map((_, k) => ((o.teams?.[k] ?? ships[k].team ?? Math.min(k, 1)) ? -1 : 1) * Math.PI / 2 + (o.seed ?? 1) * 7 % 9 / 10 - .4); /* both show the same side at the same angle, a little to the bow or the stern: .2 rad more for one ship moves its share of wins by 10 points */
+    super(ships, { at: ships.map((_, k) => { const team = o.teams?.[k] ?? ships[k].team ?? Math.min(k, 1); return [team ? start : 0, ships.slice(0, k).filter((_, j) => (o.teams?.[j] ?? ships[j].team ?? Math.min(j, 1)) === team).length * 5000]; }), long: FAR.long, leave: FAR.jump.turns * FAR.secs, ...o, yaw: turned, laws: { ...laws, far: FAR } });
     for (const S of this.sides) { S.armed = S.guns.some((p) => p.arm === 'rail') || S.P.some((p) => p.stock > 0); /* a ship that never had a weapon for far away does not lose by having none */ S.captain = clamp(captain[S.k] ?? Math.round(S.skill * 4), 0, 4); S.dv = S.tank = FAR.dv * (S.ship.fit.dv > 0 ? 1 : 0); S.burnt = 0; S.hardEnd = -99; S.acc = null; S.guard = {}; S.dodge = NONE; S.go = null; for (const p of S.guns) if (p.need) p.cap = ambush?.on === S.k ? 0 : p.need; }
     this.first = this.sides.map((S) => this.energy(S)); if (ambush) this.trap(ambush);
   }
@@ -41,8 +41,8 @@ export const far = (Base) => class extends Base {
     const T = Math.max(o.t || 0, ...l.map((q, i) => q.ready + q.fly(d - c * q.ready, c) - i * (o.apart || 0))); return l.map((q, i) => { const land = T + i * (o.apart || 0); let t = q.ready; for (let n = 0; n < 6; n++) t = Math.max(q.ready, land - q.fly(Math.max(0, d - c * t), c)); return { ...q.o, t }; });
   }
   loads0(S, p) { return p.need ? Math.max(0, p.need - p.cap) / (p.mw * MJ * Math.max(.05, 1 - p.hurt) * (p.run === 'inter' ? Math.max(.05, this.team(S, 'gunnery')) : 1)) / Math.max(.1, S.power) : 0; } // s until the gun is loaded, as engine() in battle.js loads it
-  // what the screen and a captain ask before a shot: s until it can leave, s of flight, chance to hit as the target flies now, and m of its cone
-  ask(S, F, p) { const c = this.closing(S, F), d = this.away(S, F), g = this.pushed(F.k) / G; if (p === 'missiles') return { ready: 0, secs: missileTime(d, c), chance: 1, cone: 0 }; const secs = p.arm === 'rail' ? shellTime(d, c) : 0, e = this.eyes(S); return { ready: this.loads0(S, p), secs, chance: secs ? chance(secs, g, e) : 1, cone: cone(secs, this.pushed(F.k), e) }; }
+  // what the screen and a captain ask before a shot: s until it can leave, s of flight, chance to hit a target that uses its thrust and does not dodge, and m of its cone
+  ask(S, F, p) { const c = this.closing(S, F), d = this.away(S, F), g = Math.max(this.push(F), this.pushed(F.k)) * FAR.duty / G; if (p === 'missiles') return { ready: 0, secs: missileTime(d, c), chance: 1, cone: 0 }; const secs = p.arm === 'rail' ? shellTime(d, c) : 0, e = this.eyes(S); return { ready: this.loads0(S, p), secs, chance: secs ? chance(secs, g, e) : 1, cone: cone(secs, g * G, e) }; }
   eyes(S) { return eye({ level: S.level, skill: this.wit(S), blind: S.sensors.length > 0 && !S.sensors.some((p) => this.runs(S, p)) }); }
   comes(S) { return this.fly.filter((m) => m.to === S.k && KINDS.has(m.kind) && !m.dead && this.against(S, m)).sort((a, b) => a.t1 - b.t1); } // shells too: the flash of a railgun is plain to see
   obey(S, o) {
@@ -81,12 +81,14 @@ export const far = (Base) => class extends Base {
   // ---- motion
   push(S) { return super.push(S) > 0 ? thrust(S.ship.tonnes) * this.agile(S) : 0; }
   shade(S) { const F = this.foe(S, { on: S.go?.on }); if (!F) return null; let to = null, best = Infinity; for (const q of this.rocks.bodies) { const { c, r } = q.balls[0]; if (r < S.ship.len) continue; const w = [c[0] - F.at[0], c[2] - F.at[1], c[1] - F.y], n = len(w) || 1, m = (r + S.ship.len) / n, p = [c[0] + w[0] * m, c[2] + w[1] * m, c[1] + w[2] * m], d = Math.hypot(p[0] - S.at[0], p[1] - S.at[1], p[2] - S.y); if (d < best) { best = d; to = p; } } return to; }
+  // a dodge that is planned: the hard thrust stops in time for it
+  calm(S) { const m = S.plan && this.fly.find((q) => q.id === S.plan.of && !q.dead); return !!m && m.t1 - this.t - S.plan.lead < FAR.dodge.settle + H * 2; }
   // the pilot: the speed that he wants, and the push that brings it. law: he can always stop where he wants to
   helm(S) {
-    const g = S.go, F = g && this.foe(S, { on: g.on }), hard = !!g?.hard && !S.hot; S.k1 = hard ? FAR.g.hard : 1; S.acc = null; S.thrust = 0; if (!g || g.move === 'coast' || g.move === 'bow' || !(S.dv > 0)) return; const a = this.push(S) * S.k1; if (!(a > 0)) return; let want, v = velocity(S), slack = a * H * .6;
+    const g = S.go, F = g && this.foe(S, { on: g.on }), hard = !!g?.hard && !S.hot && !this.calm(S); S.k1 = hard ? FAR.g.hard : 1; S.acc = null; S.thrust = 0; if (!g || g.move === 'coast' || g.move === 'bow' || !(S.dv > 0)) return; const a = this.push(S) * S.k1; if (!(a > 0)) return; let want, v = velocity(S), slack = a * H * .6;
     if (g.move === 'point' || g.move === 'cover') { const to = g.move === 'cover' ? this.shade(S) : g.to; if (!to) return; const r = [to[0] - S.at[0], to[1] - S.at[1], (to[2] ?? S.y) - S.y], d = len(r) || 1, w = d < 50 ? 0 : Math.min(approach(d, a), (S.dv / Math.sqrt(S.k1) + len(v)) * .48); want = r.map((x) => x / d * w); }
     else { if (!F) return; const r = from(S, F), d = len(r) || 1, u = r.map((x) => x / d); v = less(v, velocity(F)); if (g.move === 'match') want = [0, 0, 0]; else if (g.move === 'open') { if (S.dv < S.tank * .1 && !S.flee) return; want = u.map((x) => -x * 1e6); }
-      else if (g.move === 'circle') { g.near ??= d; const e = [-u[1], u[0], 0], n = len(e) || 1, side = Math.floor(this.t / FAR.secs) % 2 ? 1 : -1, w = side * a * FAR.secs / 2, in0 = clamp((d - g.near) / FAR.secs, -1, 1) * Math.min(a * FAR.secs / 4, approach(Math.abs(d - g.near), a)); want = u.map((x, k) => x * in0 + e[k] / n * w * 1.2); }
+      else if (g.move === 'circle' && Math.abs(d - (g.near ??= d)) <= g.near * .15) { /* first it goes there, then it stays there */ const e = [-u[1], u[0], 0], n = len(e) || 1, side = Math.floor(this.t / FAR.secs) % 2 ? 1 : -1, w = side * a * FAR.secs / 2, in0 = clamp((d - g.near) / FAR.secs, -1, 1) * Math.min(a * FAR.secs / 4, approach(Math.abs(d - g.near), a)); want = u.map((x, k) => x * in0 + e[k] / n * w * 1.2); }
       else { const R = g.near ?? FAR.near, w = d > R ? Math.min(approach(d - R, a), (S.dv / Math.sqrt(S.k1) + Math.max(0, dot(v, u))) * .48) : -approach(R - d, a) * .5; want = u.map((x) => x * w); } }
     const e = less(want, v), n = len(e); if (n < slack) return; S.acc = e.map((x) => x / n); S.thrust = 1; if (hard) { S.hardEnd = this.t + H; if (S.flee && S.hardTurn !== this.turns) { S.hardTurn = this.turns; this.back(S); } }
   }
