@@ -1,5 +1,5 @@
 // Westerlund shipyard: compare, turn, listen, pick. Picks: db "picks" when the page has it, always localStorage too.
-import { THREE, makeSky, addLights, fitSun, backlight } from './stage.js';
+import { THREE, makeSky, addLights, fitSun, backlight, newLight } from './stage.js';
 import { Wreck } from './fx-live.js';
 import { LEVEL } from './fx-core.js';
 import { Yard, assemble } from './yard.js';
@@ -88,7 +88,7 @@ const S = { own: true, tab: 'ships', f: 'f2-spc', view: 'nine', lines: true, kin
 if (!store.get('wl-state', {}).kind) Object.assign(S, { f: 'f2-spc', view: 'nine' }); // first visit since the new fleets: start there
 if (S.fresh !== 4) Object.assign(S, { fresh: 4, kind: 'ship', lang: 'N', view: 'nine', n: '1', size: {}, type: {} }); // the first visit since the ships stand by size and type
 const list = () => catalog(S.f.slice(3)), sec = () => (S.tab === 'structures' ? 'struct' : 'ship'), hulls = () => S.tab === 'ships' || S.tab === 'structures'; // sec: ship or struct, the half of the catalog in view
-const SETS_ = (kind) => (alone(kind) ? (kind === 'port' && (S.f === 'f2-cng' || S.f === 'f2-mma') ? ['P'] : kind === 'port' && S.f === 'f2-asi' ? ['A'] : ['A', 'B']) : ['N']); if (!FLEETS.some((x) => x[0] === S.f)) S.f = 'f2-cng';
+const SETS_ = (kind) => (alone(kind) ? (kind === 'port' && ['f2-cng', 'f2-mma', 'f2-nmb'].includes(S.f) ? ['P'] : kind === 'port' && S.f === 'f2-asi' ? ['A'] : ['A', 'B']) : ['N']); if (!FLEETS.some((x) => x[0] === S.f)) S.f = 'f2-cng';
 if (S.motion !== true && S.motion !== false) S.motion = null; // null: the page decides from the frame rate and the reduced-motion setting
 const fleet = () => FLEETS.find((x) => x[0] === S.f), item = () => (alone() ? null : list()[S.n - 1]), key = (n) => (alone() ? S.kind + n : `new${n}`), K3 = () => (S.kind === 'mod' ? 'mod' : S.kind === 'port' ? `station${S.n}` : key(S.n)), inPort = () => S.kind === 'port' && port.on; function alone(kind = S.kind) { return kind === 'mod' || kind === 'port'; }
 if (!WEAPONS[S.gun]) S.gun = 'missile'; 
@@ -98,19 +98,19 @@ const NS = () => (alone() ? sizes().map((_, i) => String(i + 1)) : inType().map(
 const cells = () => NS().map((n, i) => ({ id: SETS_(S.kind)[0], c: key(n), n, x: i % wide(), y: Math.floor(i / wide()) }));
 
 const COUNT = { 'f2-mma': ['kills', 'Confirmed kills', 'A ship of the Reach gets warpaint only after a confirmed kill in combat: one ring round the body for each kill. From 5 kills on it has the full paint of its pilot', [0, 1, 4, 12, 38]], 'f2-spc': ['raids', 'Ships robbed', 'The Spacers paint one small ship for each ship that they robbed or took, in the shape and color of its faction', [0, 1, 4, 11, 27]] };
-const keep = () => store.set('wl-state', { fresh: S.fresh, tab: S.tab, f: S.f, view: S.view, lines: S.lines, kind: S.kind, lang: S.lang, n: S.n, size: S.size, type: S.type, motion: S.motion, gun: S.gun, place: S.place, show: S.show, sound: S.sound, inside: S.inside, pend: S.pend, now: S.now, paint: S.paint, coat: S.coat, kills: S.kills, raids: S.raids, lite: S.lite });
+const keep = () => store.set('wl-state', { fresh: S.fresh, tab: S.tab, f: S.f, view: S.view, lines: S.lines, kind: S.kind, lang: S.lang, n: S.n, size: S.size, type: S.type, motion: S.motion, gun: S.gun, place: S.place, show: S.show, sound: S.sound, inside: S.inside, pend: S.pend, now: S.now, paint: S.paint, coat: S.coat, kills: S.kills, raids: S.raids, lite: S.lite, light: S.light });
 const rows = () => Math.max(1, ...cells().map((q) => q.y + 1)), half = () => (shown.length < 6 ? shown.length : Math.ceil(shown.length / 2)); // half: models in the left column of the view of true sizes
 const real = (f, id, c) => { const q = id === 'N' && catalog(f.slice(3))[c.slice(3) - 1]; return q ? [q.set, q.key] : [id, c]; }; // the model behind a number of the catalog
 const shipKey = (f, id, c) => { const [s, k] = real(f, id, c); return `fleet2-${f.slice(3)}-${s}-${k}`; };
 
 // ---------- renderer
-const canvas = $('#gl'), stage = $('#stage'); let R, scene, lights, cam, composer, bloom, sky, wreck, dead = false;
+const canvas = $('#gl'), stage = $('#stage'); let R, scene, lights, cam, composer, bloom, sky, wreck, starry, dead = false;
 try {
   R = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: true });
   R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap; R.shadowMap.autoUpdate = false;
   scene = new THREE.Scene(); sky = makeSky(R, scene); lights = addLights(scene, 2048); cam = new THREE.PerspectiveCamera(26, 1, 1, 4e5);
   composer = new EffectComposer(R, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 })); composer.addPass(new RenderPass(scene, cam)); wreck = new Wreck(scene, cam, lights.sun); bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), .32, .55, .82); const hp = bloom.materialHighPassFilter, tx = 'vec4 texel = texture2D( tDiffuse, vUv );'; if (!hp.fragmentShader.includes(tx)) console.warn('The glow guard did not apply.'); hp.fragmentShader = hp.fragmentShader.replace(tx, tx + ' if (!(dot(abs(texel.rgb), vec3(1.)) < 1e3)) texel = vec4(0., 0., 0., 1.);'); // the glow spreads one invalid pixel into a black box: drop it first
-  composer.addPass(bloom); composer.addPass(new OutputPass());
+  composer.addPass(bloom); composer.addPass(new OutputPass()); starry = newLight(R, bloom);
 } catch { dead = true; $('#load').textContent = 'This browser could not start 3D graphics. Turn on hardware acceleration in the browser settings, then open the page again.'; }
 const mods = {}, cache = new Map();
 // metres in one pixel at the middle of the box; h: height of the picture in pixels, unit: metres in one unit of the model
@@ -137,14 +137,14 @@ let proposed = false; const hasDraft = () => S.view === 'one' && !!item() && dra
 async function ship(f, id, c, big = false, draft = false) { const g = await make(f, id, c, draft), [set, key] = real(f, id, c); if (S.paint === false && f !== 'f2-mma') bare(g); else await paintShip(g, { fleet: f.slice(3), set, key, seed: S.coat || 1, big, kills: S.kills || 0, raids: S.raids || 0 }); return g; }
 async function make(f, id, c, draft = false) {
   [id, c] = real(f, id, c);
-  draft &&= drafted.has(`${f.slice(3)}-${id}-${c}`); const key = `${f}-${id}${c}${draft ? '+' : ''}`; if (cache.has(key)) { const g = cache.get(key); cache.delete(key); cache.set(key, g); return g; }
+  draft &&= draft === 'film' || drafted.has(`${f.slice(3)}-${id}-${c}`); const key = `${f}-${id}${c}${draft ? '+' : ''}`; if (cache.has(key)) { const g = cache.get(key); cache.delete(key); cache.set(key, g); return g; }
   const m = await loadMod(f), [name, role, fn] = m.models[id][c], { pal, look } = id === 'P' ? m.next : id === 'S' ? m.rig : m, k = new Yard(pal, 'ABRKYD'.indexOf(id) * 31 + c.length * 7 + (+c.slice(-1) || 0) + 3); if (draft) k.draft = true; fn(k); const G = assemble(k, look, 'ABRKYD'.indexOf(id) * 3 + (+c.slice(-1) || 0) + 1, f.slice(3), /^(station|colony|yard|def)/.test(c)); Object.assign(G.userData, { name: name + formOf(f, id), role, about: m.langs[id] }); if (id === 'K') dress(G); const paintOn = ((id === 'P' || id === 'K') && m.next?.dress) || m.dress; if (paintOn) { G.userData.arm?.(); paintOn(THREE, G); } /* arm() makes the material that can break: the fleet's own surface must go on that one too */ if (k.info.finish) await k.info.finish(THREE, G, calm); else if (id === 'Y') await atWork(G, m, c, k, f); cache.set(key, G); trim(); return G;
 }
 
 // ---------- combat, world and interface: nine versions of each element
 // A film gets a copy of a model. The copy shares its geometry with the model of the Ships tab, so that model stays in memory while a copy lives (instance() counts them)
 const sound = new Sound(S, keep);
-const show = new Show({ closed: () => trim(-4), sound, root: $('#show'), el, rate, note: noteBox, calm, state: S, keep, ship: async (f, set, key) => { const g = await ship(`f2-${f}`, set, key), u = g.userData; return { ...u.instance(), box: u.box, len: u.len, marks: u.marks, info: u.info, u }; } });
+const show = new Show({ closed: () => trim(-4), sound, root: $('#show'), el, rate, note: noteBox, calm, state: S, keep, ship: async (f, set, key, draft) => { const g = await ship(`f2-${f}`, set, key, false, draft), u = g.userData; return { ...u.instance(), box: u.box, len: u.len, marks: u.marks, info: u.info, u }; } });
 show.onready = () => { paint(); noteSync(); };
 
 // ---------- camera: exact fit of a box from any angle
@@ -172,7 +172,7 @@ async function rebuild() {
   try {
     if (S.view === 'nine') { const got = [], all = cells(); for (const q of all) { L.textContent = `Building: ${got.length} of ${all.length}`; await breathe(); if (me !== job) return; got.push(await ship(S.f, q.id, q.c)); if (me !== job) return; } clear(); shown = got; for (const g of got) { g.visible = false; scene.add(g); } }
     else if (S.view === 'one') { L.textContent = 'Building the ship'; await breathe(); const g = await ship(S.f, S.lang, K3(), S.kind !== 'port', proposed && hasDraft()); if (me !== job) return; if (S.kind === 'port') { await openPort(me, g, L); if (me !== job) return; } else { clear(); if (g.userData.fleet && S.kind !== 'mod' && !g.userData.colony) { g.userData.arm(); g.userData.fresh = true; } shown = [g]; scene.add(g); settleIn(g); allBox.copy(g.userData.box); if (S.kind === 'struct' && g.userData.fleet) life = { s: new States(THREE, g, { scene, fleet: S.f.slice(3), kind: /^[a-z]+/.exec(item().key)[0], calm, capital: item().key === 'colony1' }), id: 'work', x: 0, play: false }; } }
-    else { const g = []; for (const c of NS().map(key)) { L.textContent = `Building the ships: ${g.length} of ${NS().length}`; await breathe(); if (me !== job) return; g.push(await ship(S.f, 'N', c)); } if (colony()) for (const [l, c] of [['A', 'station3'], S.f === 'f2-nmb' ? ['P', 'ship3'] : [['f2-exu', 'f2-mma'].includes(S.f) ? 'P' : 'A', 'ship4']]) if ((await loadMod(S.f)).models[l]?.[c]) g.push(await ship(S.f, l, c)); if (me !== job) return; clear(); shown = g; allBox.makeEmpty();
+    else { const g = []; for (const c of NS().map(key)) { L.textContent = `Building the ships: ${g.length} of ${NS().length}`; await breathe(); if (me !== job) return; g.push(await ship(S.f, 'N', c)); } if (colony()) for (const [l, c] of [S.f === 'f2-nmb' ? ['P', 'station2'] : ['A', 'station3'], S.f === 'f2-nmb' ? ['P', 'ship3'] : [['f2-exu', 'f2-mma'].includes(S.f) ? 'P' : 'A', 'ship4']]) if ((await loadMod(S.f)).models[l]?.[c]) g.push(await ship(S.f, l, c)); if (me !== job) return; clear(); shown = g; allBox.makeEmpty();
       const H = half(), real = (q) => (colony() && !q.userData.unit ? 1 / UNIT : 1), W = Math.max(...g.slice(0, H).map((q) => q.userData.len * real(q))), gap = W * .16; (H < g.length ? [0, H] : [0]).forEach((o) => { let y = 0; for (let i = Math.min(H, g.length - o) - 1; i >= 0; i--) { const q = g[o + i], s = o ? 1 : real(q), b = q.userData.box; q.scale.setScalar(s); const h = (b.max.y - b.min.y) * s; q.position.set(o ? gap / 2 - b.min.x * s : -gap / 2 - W - b.min.x * s, y - b.min.y * s, -(b.max.z + b.min.z) / 2 * s); y += h + W * .055; scene.add(q); q.updateMatrixWorld(true); allBox.union(new THREE.Box3().copy(b).applyMatrix4(q.matrixWorld)); } }); }
     if (S.view === 'size' && colony()) { // the capital on the left, the rest in a column beside it
       const at = (q, x, y) => { const b = q.userData.box, s = q.scale.x; q.position.set(x - b.min.x * s, y - b.min.y * s, -(b.max.z + b.min.z) / 2 * s); q.updateMatrixWorld(true); allBox.union(new THREE.Box3().copy(b).applyMatrix4(q.matrixWorld)); }, tall = (q) => (q.userData.box.max.y - q.userData.box.min.y) * q.scale.y, [big, ...rest] = shown, gap = big.userData.len * .07, H = rest.reduce((n, q) => n + tall(q) + gap, -gap); let y = Math.max(0, (tall(big) - H) / 2) + H; allBox.makeEmpty(); at(big, 0, Math.max(0, (H - tall(big)) / 2)); for (const q of rest) { y -= tall(q); at(q, big.userData.box.max.x - big.userData.box.min.x + gap * 1.5, y); y -= gap; } }
@@ -334,13 +334,16 @@ function logs(u) {
 const few = () => alone() || NS().length < 2; // one model alone has nothing to compare with
 // the paint of the ships: on or off, and the next seed. Two factions count on the hull, no other faction does: it is undignified (the Maintainer, 2026-12-22)
 $('#paint').onclick = () => { S.paint = S.paint === false; keep(); rebuild(); }; $('#kills').onclick = () => { const [k, , , L] = COUNT[S.f]; S.paint = true; S[k] = L[(L.indexOf(S[k] || 0) + 1) % L.length]; keep(); rebuild(); };
+// the light of today or the new one: for the ships and for the films (stage.js, newLight)
+function lamp() { starry?.set(S.light === 'new'); for (const b of $$('#light button')) b.setAttribute('aria-pressed', b.dataset.light === (S.light === 'new' ? 'new' : 'now')); dirty = show.dirty = true; }
+for (const b of $$('#light button')) b.onclick = () => { S.light = b.dataset.light; keep(); lamp(); };
 $('#coat').onclick = () => { S.paint = true; S.coat = (S.coat || 1) + 1; keep(); rebuild(); };
 const fits = () => { // a choice that this faction does not have goes to the nearest one that it has
   const k = sec(); S.size ??= {}; S.type ??= {}; if (alone()) { if ((S.kind === 'mod' ? fleet()[4] : shut()) || (S.kind === 'mod' ? k !== 'ship' || NEW_ONLY.includes(S.f.slice(3)) : k !== 'struct')) Object.assign(S, { kind: k, view: 'nine' }); } if (!alone()) { S.kind = k; const z = SHELVES[k].filter((x) => list().some((q) => q.sec === k && q.size === x)); if (!z.includes(S.size[k])) S.size[k] = z.includes('Small') ? 'Small' : z[0]; if (!wanted().some((q) => q.type === S.type[k])) S.type[k] = ''; if (S.view === 'size' && few()) S.view = 'nine'; }
   if (!SETS_(S.kind).includes(S.lang)) S.lang = SETS_(S.kind)[0]; const n = NS(); if (n.length && !n.includes(S.n)) S.n = n[0]; if (alone()) S.view = 'one'; };
 function go(ch) { const nine = S.view; if (ch.n || ch.f) proposed = false; Object.assign(S, ch); fits(); if (ch.view && ch.view !== nine) { orbit.zoom = 1; Q.cost = 0; if (!noCard && Q.slow) { Q.slow = false; Q.s = Math.max(Q.s, .5); } settle(); size(); } keep(); rebuild(); }
 // at: one film of a tab of films, opened at once
-function tab(t, at = null) { const y = $('#pending').scrollTop; S.tab = t; const h = hulls(), was = S.kind; if (h) { fits(); if (was !== S.kind) { S.view = alone() ? 'one' : 'nine'; } } keep(); $('#ships').hidden = !h; for (const id of ['now', 'music', 'sounds', 'pending']) $(`#${id}`).hidden = id !== t; $('#show').hidden = !GROUPS[t]; $('#show').setAttribute('aria-label', GROUPS[t] || ''); show.close(); nowPage.close(); if (t === 'now') nowPage.open(); if (GROUPS[t]) show.open(t, at, () => { tab('pending'); $('#pending').scrollTop = y; }); if (t === 'pending') pending.open(); for (const b of $$('#tabs button')) b.setAttribute('aria-pressed', b.dataset.tab === t); if (location.hash.slice(1) !== t) history.replaceState(null, '', `#${t}`); if (h) { size(); if (!shown.length || was !== S.kind) rebuild(); } }
+function tab(t, at = null) { const y = $('#pending').scrollTop; S.tab = t; const h = hulls(), was = S.kind; if (h) { fits(); if (was !== S.kind) { S.view = alone() ? 'one' : 'nine'; } } keep(); $('#ships').hidden = !h; for (const id of ['now', 'music', 'sounds', 'pending']) $(`#${id}`).hidden = id !== t; $('#show').hidden = !GROUPS[t]; $('#light').hidden = !h && !GROUPS[t]; $('#show').setAttribute('aria-label', GROUPS[t] || ''); show.close(); nowPage.close(); if (t === 'now') nowPage.open(); if (GROUPS[t]) show.open(t, at, () => { tab('pending'); $('#pending').scrollTop = y; }); if (t === 'pending') pending.open(); for (const b of $$('#tabs button')) b.setAttribute('aria-pressed', b.dataset.tab === t); if (location.hash.slice(1) !== t) history.replaceState(null, '', `#${t}`); if (h) { size(); if (!shown.length || was !== S.kind) rebuild(); } }
 $('#fleets').append(...FLEETS.map(([f, n]) => { const b = el('button', { onclick: () => go({ f }) }, n, el('small')); b.dataset.f = f; return b; }));
 
 
@@ -381,5 +384,5 @@ soundList();
 
 // The screen's own rate, from about 12 empty frames before the first ship is built
 if (!dead && !document.hidden) await new Promise((r) => { const g = []; let l = 0, over = false; setTimeout(() => { over = true; r(); }, 700); const f = (t) => { if (over) return; if (l) g.push(t - l); l = t; if (g.length < 12) requestAnimationFrame(f); else { Q.refresh = Math.max(4, Math.min(34, g.sort((x, y) => x - y)[3])); settle(); r(); } }; requestAnimationFrame(f); });
-new ResizeObserver(size).observe(stage); tab([location.hash.slice(1), S.tab].find((t) => TABS.includes(t)) || 'ships'); paint(); if (!dead) requestAnimationFrame(frame);
+lamp(); new ResizeObserver(size).observe(stage); tab([location.hash.slice(1), S.tab].find((t) => TABS.includes(t)) || 'ships'); paint(); if (!dead) requestAnimationFrame(frame);
 window.wl = { show, R, scene, cam, composer, bloom, size, get shown() { return shown; }, S, go, orbit, Q, pace, settle, picks };

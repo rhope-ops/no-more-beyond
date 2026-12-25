@@ -16,7 +16,7 @@ export const soon = (b) => (b.leaves(b.sides[0]) < b.leaveIn ? `Hot Folder engin
 export const heat = (S) => Math.max(0, (S.T - S.T0) / (S.Tmax - S.T0));
 // what the hop out costs now, in kg
 export const jump = (b, burn = NEV) => { const S = b.sides[0]; return Math.round(burn * S.ship.tonnes / 1000 * (1 + HASTE * b.turns + heat(S))); };
-// one fight to its end, one turn for each next(), so that the page never waits long. how: 'auto' | 'flee'. { good: won, or got away. lost: parts, hot: the most heat on the way }
+// one fight to its end, one turn for each next(), so that the page never waits long. how: 'auto' | 'flee'. { good: won, or got away. lost: parts, hot: the most heat on the way, won: the side that won in a fight of two ships, or null }
 export function* trial(id, ships, how, o = {}) {
   const eyes = new Eyes(), see = (v, b) => eyes.see(v, b);
   if (ships.length > 2) {
@@ -38,7 +38,7 @@ export function* trial(id, ships, how, o = {}) {
     const fled = !!(b.sides[0].flee && (b.sides[0].end?.how === 'leaves' || (b.over?.how === 'leaves' && b.over?.winner !== teams[0])));
     return { good: how === 'flee' ? fled : b.over?.winner === teams[0], lost: b.sides[0].P.filter((p) => p.kind !== 'none' && !p.ok).length, hot, kg: jump(b) };
   }
-  const m = match(id, ships, { ...o, style: null, see, sims: false }) /* this crew knows no more than the real one */, b = m.b; let hot = 0; for (let n = 0; n < 30 && !b.over; n++) { m.next(); b.turn([how === 'flee' ? fleeOrders(b, see) : autoOrders(b, see), m.enemy]); hot = Math.max(hot, heat(b.sides[0])); yield; } return { good: how === 'flee' ? b.over?.how === 'leaves' && b.over.winner === 1 : b.over?.winner === 0, lost: b.sides[0].P.filter((p) => p.kind !== 'none' && !p.ok).length, hot, kg: jump(b) };
+  const m = match(id, ships, { ...o, style: null, see, sims: false }) /* this crew knows no more than the real one */, b = m.b; let hot = 0; for (let n = 0; n < 30 && !b.over; n++) { m.next(); b.turn([how === 'flee' ? fleeOrders(b, see) : autoOrders(b, see), m.enemy]); hot = Math.max(hot, heat(b.sides[0])); yield; } return { good: how === 'flee' ? b.over?.how === 'leaves' && b.over.winner === 1 : b.over?.winner === 0, won: b.over?.winner ?? null, lost: b.sides[0].P.filter((p) => p.kind !== 'none' && !p.ok).length, hot, kg: jump(b) };
 }
 export const turns = (g) => { let q; do q = g.next(); while (!q.done); return q.value; }; // the whole fight at once
 // law: Wilson interval, 80%. A few fights give a wide range, and the screen shows the range

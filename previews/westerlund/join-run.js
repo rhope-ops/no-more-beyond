@@ -3,7 +3,7 @@
 import { newRun, start, steps, open, found, failed, wrecked, lose, home, leave, stay, ofCampaign } from './run.js';
 import { newHunt, hold, sight, told, untold, deliver, drop, give, act, refuse, knows, holding, HUNTERS, MIND } from './hunt.js';
 
-const HATE = -100, FIND = .7; // the chance that a source gives what it has (sample)
+export const FIND = .7; const HATE = -100; // the chance that a source gives what it has (sample)
 // each step and the home world at a place. A world with many star systems (place.system) gives each its own system.
 // A world with one system, the first playable version, gives each its own place there, as far as there are enough
 function picker(places, x) {

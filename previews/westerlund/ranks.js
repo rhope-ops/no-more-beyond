@@ -10,7 +10,7 @@ const ALL = {
   field: 'c1 1 cells',
   guns: 'a1 1 dark a3 1 shards c1 3 good c2 3 good c3 2 dark l1 3 good l2 3 good l3 3 good', missiles: 'a1 1 dark a2 3 good a3 2 dark c1 3 good c2 1 dark c3 2 plain l1 3 good l2 3 good l3 1 dark',
   shields: 'a1 3 good a2 2 plain a3 2 dark c2 2 plain l1 3 good l2 3 good l3 3 good', scales: 'a1 3 good a2 2 dark a3 3 good c3 2 plain l1 1 bone l2 1 bone',
-  gravity: 'a1 3 good a3 3 good c1 3 good c2 3 good c3 2 plain l1 3 good l2 3 good l3 3 good', disable: 'a1 2 plain a2 2 type a3 1 dark c1 3 good c2 2 plain c3 2 marble l1 1 plain l2 2 plain l3 2 plain',
+  gravity: 'a1 3 good a3 3 good c1 3 good c2 3 good c3 2 plain l1 3 good l2 3 good', disable: 'a1 2 plain a2 2 type a3 1 dark c1 3 good c2 2 plain c3 2 marble l1 1 plain l2 2 plain l3 2 plain',
   pulse: 'c1 3 good', reach: 'a1 2 plain c1 2 plain l1 3 good',
   hold: 'a1 1 boxes a2 2 boxes c1 2 dark c2 3 good c3 2 plain l1 1 plain l2 2 plain l3 2 plain', smash: 'a1 2 fire a2 1 smoke a3 2 plain c1 2 plain c2 3 good l1 2 beam l2 2 beam',
   heat: 'a1 1 plain c1 2 plain l1 3 good', board: 'a1 1 plain a2 1 smoke a3 2 plain c2 2 plain c3 2 plain l1 2 smoke l2 1 smoke l3 1 dark', modules: 'a1 2 dark a3 2 plain c1 2 dark c2 3 good c3 1 dark l1 2 plain l2 2 dark l3 3 good',

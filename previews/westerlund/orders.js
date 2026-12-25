@@ -1,16 +1,15 @@
 // Your requests: one list of what the Maintainer asked for, and where each thing stands now. The tab Game now shows it. This file is the only home of the list: change a line here when its state changes.
 // [what you asked for, state, where it is or what is missing]. States: live, you (waits for your answer), work, next, later
 export const STATES = { you: 'Waits for your answer', work: 'In work now', next: 'Not started', live: 'You can see it now', later: 'Your list for later' };
-export const AS_OF = 'December 24, 8:24 PM Central';
+export const AS_OF = 'December 25, 1:11 AM Central';
 export const ORDERS = [
   ['Ships and structures', [
-    ['No More Beyond stations again, as a small ringworld', 'work', 'You chose A, the tower. The outpost and the middle station are ready below.'],
-    ['New middle station for No More Beyond', 'you', 'Three proposals with pictures stand in Pending Approval, first group. You can turn them in World.'],
-    ['A base of the Demiurges on a comet that goes round its star', 'work', 'You chose C, Direction marker. It becomes the only one, and its tallest leaf and its shadows get a repair.'],
-    ['Colonies for No More Beyond: in an asteroid, in an ice rock, on a moon', 'work', 'You chose A, The span, for Market Depth. It is being built from its history. The asteroid and the ice rock are out.'],
-    ['New stations for No More Beyond, in three sizes', 'work', 'You chose the ribbon (small), the bow (middle) and the tower (large). They take the place of the old stations.'],
-    ['Perdition’s Reach more gruesome: teeth, mouths, a squid that eats through a hull', 'work', 'First as studies, in two directions. Your approved ships stay until you say Yes.'],
-    ['Your notes on the films, 5:19 to 5:28 PM', 'work', 'New on the page: Open bow with a slug that leaves the mouth. The Crown and It bites both are gone. In work: every beam exactly on the line of its barrel, Old heat lance, Plasma throat, Joined beam, and Reach ships that bleed.'],
+    ['No More Beyond stations again, as a small ringworld', 'live', 'Structures, No More Beyond: the tower city “Invisible Hand” with its ring. It is in the game model too.'],
+    ['A base of the Demiurges on a comet that goes round its star', 'you', 'Pending Approval: the Direction marker, made again. It is the only version now.'],
+    ['Colonies for No More Beyond: Market Depth', 'you', 'Pending Approval: three finished pictures of the form that you chose, The span. The asteroid, the ice rock and the moon are out.'],
+    ['New stations for No More Beyond, in three sizes', 'live', 'Structures: the ribbon (small), “Comparative Advantage” (middle) and “Invisible Hand” (large). The old ones are gone.'],
+    ['Perdition’s Reach more gruesome: teeth, mouths, a squid that eats through a hull', 'work', 'Two studies are in Pending Approval: the hand and the belly. Your approved ships stay until you say Yes.'],
+    ['Your notes on the films, 5:19 to 5:28 PM', 'you', 'All made again: each beam lies on the line of its barrel, no streaks, Reach ships bleed, bone caps and a flesh mouth on Plasma throat, no ship goes through another in Joined beam, and a real well for the Navy gun. Pending Approval.'],
     ['The inside of a Reach ship: the pilot is the ship, and there is no crew', 'work', 'It gets the picture Nerves of the ship hub in place of a bridge.'],
     ['Plain names: Xenoforms by their weapon, Demiurge ships by what people think they are for', 'live', 'Such as Heavy Lance, Quad Laser Base, Presumed Observatory.'],
     ['Second look for the models that looked like toys', 'live', '86 models have the new look, with the new cargo containers. Ships, Structures.'],
@@ -19,9 +18,9 @@ export const ORDERS = [
     ['No dust on the Navy tug', 'live', 'Ships, Jovian Systems Navy.'],
     ['Yards and forts: Seat of Power, Shade Tree, Market Street, Navy fort C', 'next', 'You said Yes. They must still become real models.'],
     ['Fleet Review and Sunny Side again', 'next', 'You said Maybe. They need a better version.'],
-    ['A new model for the Xenoform ship that you refused (role 8)', 'next', ''],
-    ['The Meridian must look like a real telescope', 'next', ''],
-    ['First Nerve must grow over a large moon or over much of a planet', 'next', ''],
+    ['A new model for the Xenoform siege ship that you refused', 'you', 'Pending Approval, Ships: three new forms.'],
+    ['The Meridian must look like a real telescope', 'you', 'Pending Approval, giant structures: made again.'],
+    ['First Nerve must grow over a large moon or over much of a planet', 'you', 'Pending Approval, giant structures: it covers a whole moon now.'],
     ['The Crown, The Due Date, Open Question, The Long Watch and Quorum as you chose them', 'next', 'The rules are in the game. The forms are not.'],
     ['Demiurge ships bud and iris, ruins well and hanging sea', 'next', 'You said Yes. They have new names.'],
     ['A new alien faction', 'next', 'You refused all six directions. New ones must come.'],
@@ -39,14 +38,19 @@ export const ORDERS = [
     ['A different way to negotiate with each faction, in one common style', 'live', 'Game now, Talks. Ten factions and the pirates.'],
     ['Each line says who speaks. Only a Reach ship talks as itself', 'live', 'Game now, Talks. Also in the tab Interface.'],
     ['The talks inside the playable game', 'next', 'The game still trades with a simple list of goods.'],
-    ['Interface 3, In the place: find its faults and repair them', 'live', 'Game now, Talks, trade, map and fight. Your own direction is still open.'],
+    ['Interface 3, In the place: find its faults and repair them', 'live', 'Game now, Talks, trade, map and fight. You choose the next step for each screen on the page Westerlund screens.'],
+    ['Every screen of the game in a Falling Frontier version, and in a free version', 'work', 'A page of its own: Westerlund screens. All 32 screens have both versions.'],
     ['Main menu: your ship, other letters, one button to go on', 'live', 'Interface, Main menu, The crossing. The other menus that you refused are gone.'],
+  ]],
+  ['The look: Dune, Falling Frontier, Star Citizen', [
+    ['New light: one star, a real shadow side, planets with air', 'you', 'Press Light: new at the top of the page, on Ships, Structures and Combat. Pending Approval has the pictures.'],
+    ['Calm surfaces: large plain areas, detail only where it matters', 'next', 'Each faction gets a picture before and after. An approved ship changes only after your Yes.'],
   ]],
   ['Weapons and fights', [
     ['Violent energy weapons, like Akira', 'live', 'Combat, and in fights of single ships. New heavy sounds are made and come next.'],
     ['Beams in straight lines that break through everything and go on. No spheres, no waves', 'live', 'All six films in Combat, Energy weapons, and the fights. Next: a fight camera that shows the far side of the hit.'],
-    ['No More Beyond throws the scales of its own hull. The rack goes to UIC', 'work', 'Combat, Scales, version c1 still shows the old one.'],
-    ['Weapon films without toys. A gravity weapon never hurts its own ship', 'work', 'You answered all gravity films. No More Beyond has the slug and the UIC has the missile. In work: a later, weaker copy of the missile.'],
+    ['No More Beyond throws the scales of its own hull. The rack goes to UIC', 'work', 'Deep brake is made again without racks: Pending Approval. Combat, Scales, version c1 still shows the old one.'],
+    ['Weapon films without toys. A gravity weapon never hurts its own ship', 'work', 'You answered all gravity films. No More Beyond has the slug and the UIC has the missile. New: the later, weaker copy of the missile, six films of mines, and one neven film. Pending Approval. The films of strikes, anchors and the other neven weapons are not made again yet.'],
     ['Mines, anchors, tethers, jamming, gravity, plasma, fighters in real fights', 'work', 'Built. Faults from the check are in repair.'],
     ['Neven weapons: buy, smuggle, steal, later make', 'next', ''],
     ['Boarding ships with anchors and marines on the hull', 'next', 'The films exist. The rules do not.'],
