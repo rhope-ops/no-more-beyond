@@ -43,8 +43,10 @@ export function* trial(id, ships, how, o = {}) {
 export const turns = (g) => { let q; do q = g.next(); while (!q.done); return q.value; }; // the whole fight at once
 // law: Wilson interval, 80%. A few fights give a wide range, and the screen shows the range
 export const range = (k, n) => { if (!n) return [0, 1]; const z = 1.28, p = k / n, d = 1 + z * z / n, c = p + z * z / 2 / n, w = z * Math.sqrt(p * (1 - p) / n + z * z / 4 / n / n); return [Math.max(0, (c - w) / d), Math.min(1, (c + w) / d)]; };
+// what the screen counts for the player: who wanted to flee is also safe when the enemy went first (rows of two ships only). ran: the enemy got away, so the player keeps the place and no wreck
+export const seen = (how, r) => ({ ...r, good: r.good || how === 'flee' && r.won === 0, ran: how === 'auto' && r.won === 0 && ['breaks off', 'leaves'].includes(r.way) });
 // adds one fight to a table { n, good, lost, hot }, so that the page can make one between two pictures
-export const add = (t, r) => { t.n++; t.good += r.good; t.lost += r.lost; t.hot += r.hot; t.kg = Math.max(t.kg || 0, r.kg); return t; };
+export const add = (t, r) => { t.n++; t.good += r.good; t.lost += r.lost; t.hot += r.hot; if (r.ran) t.ran = (t.ran || 0) + 1; t.kg = Math.max(t.kg || 0, r.kg); return t; };
 export const empty = () => ({ n: 0, good: 0, lost: 0, hot: 0, kg: 0 });
 
 // ---- which defenses can work now, by the same conditions as obey() in battle.js: { order: { no: reason or '', from: the first second at which it works } }

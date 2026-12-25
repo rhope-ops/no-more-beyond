@@ -9,13 +9,14 @@ import { dress } from './intel.js';
 import { PARTS } from './parts.js';
 import { dataOf, isOurs } from './join-yard.js';
 import { cls } from './game-map.js';
+import { hauler, role } from './space.js';
 import { arena, result, roster } from './game-arena.js';
 import { looks } from './game-core.js';
 import { jump } from './play-choice.js';
 import { aftermath, flown } from './adrift.js';
 import { fieldOf, hexAt, content } from './game-hex.js';
 import { DANGER, frac, sightOf, startDistance, strengthSign } from './danger.js';
-import { extractHexMines, loadOf } from './weapons.js';
+import { CARRIES, extractHexMines, loadOf } from './weapons.js';
 // Gather all ships for a world meeting: own second ships & escorts travel with the player, meeting group joins, nearby friends arrive late.
 export function gather(w, sides, place, { maxLate = 2, maxExtra = 2 } = {}) {
   const own = [...(sides[0] || [])], foe = [...(sides[1] || [])];
@@ -123,8 +124,12 @@ function applyStartDist(place, start, teams) {
 function meetAt(setup, place, owns, foes, teams) {
   const [lo, hi] = DANGER.quick, n = teams?.length || 2; place.quick = Array.from({ length: n }, (_, k) => lo + (hi - lo) * frac(`hot/${setup.seed}/${setup.place}/${k}`)); // for each ship, one time: the page shows it, and its small fights count with it
   const { dust = 0, foes: P } = setup.danger, rocks = place.rocks?.length || 0, id = setup.sides[1][0].id; applyStartDist(place, startDistance(owns, foes, { seed: setup.seed, at: setup.place, dust, rocks }), teams);
-  place.dangerSign = strengthSign(owns[0], foes[0], P?.[id], { quality: Math.max(...owns.map((s) => sightOf(s, { dust, rocks }).quality)), own: owns.length, foe: foes.length });
+  place.dangerSign = strengthSign(owns[0], foes[0], P?.[id], { quality: Math.max(...owns.map((s) => sightOf(s, { dust, rocks }).quality)), own: owns.length, foe: foes.length, arms: foes.some(hasArms) });
 }
+// a gun, missiles or a weapon of weapons.js on board. A convoy has none of them: flak and shields only defend it
+const SPECIAL = new Set(Object.values(CARRIES).flatMap((c) => Object.keys(c)));
+export const hasArms = (ship) => ship.parts.some((p) => p.arm && p.kind !== 'none') || Object.keys(ship).some((k) => SPECIAL.has(k) && ship[k]);
+export const armsNow = (w, id) => { const S = w.ships[id], f = fighter(S), r = role(S); return hasArms(load(r ? hauler(f, r) : f, id)); }; // on the map, before a fight: a freighter has bays in place of its guns, as fight() of join-salvage.js gives them
 // the sight of a ship of the world as it is now, with the damage of its last fight. For the sign before a fight
 export function sightNow(w, id) { const S = w.ships[id], E = w.sys.damage?.ships?.[id], k = hexAt(w, id), ship = fighter(S); return sightOf(E && fits(E, S) ? apply(ship, kept(E, S)) : ship, { dust: k ? content(w, k).dust : 0 }); }
 // the weapons of weapons.js that a ship of a faction carries, by its name in the world. The player's ship has what is in it, and a ship that is not from the world has none

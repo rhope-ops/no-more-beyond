@@ -191,8 +191,9 @@ export function enemyProfile(w, foeId, place) {
   return { cls, zone, level: p.level, mass: p.mass, wear: p.wear, label, where };
 }
 
-// The sign of the strength of the enemy, before the choice. It leaks no exact numbers. own, foe: how many ships on each side. quality: how good the sensors of the player see (sightOf)
-export function strengthSign(ownShip, foeShip, profile, { quality = .7, own = 1, foe = 1 } = {}) {
+// The sign of the strength of the enemy, before the choice. It leaks no exact numbers. own, foe: how many ships on each side. arms: false when no enemy carries a weapon (hasArms). quality: how good the sensors of the player see (sightOf)
+export function strengthSign(ownShip, foeShip, profile, { quality = .7, own = 1, foe = 1, arms = true } = {}) {
+  if (!arms) return { sign: 'Unarmed', why: [foe > 1 && `${foe} ships`, profile?.where, 'no weapons, it usually runs'].filter(Boolean).join(', '), quality, band: 'low' }; // a convoy: its size is no threat
   const ownSize = ownShip ? (HULLS[ownShip.hull]?.cls ?? ownShip.cls ?? 0) : 0;
   const foeSize = foeShip ? (HULLS[foeShip.hull]?.cls ?? foeShip.cls ?? 0) : 0;
   const ownWear = ownShip?.wear || 0;
