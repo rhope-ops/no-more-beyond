@@ -4,7 +4,7 @@ import { duel } from './one-fight.js';
 import { VIEW } from './screens-view.js';
 export default function (el) {
   const TURNS = duel({ seed: 11 }), F = TURNS, START = F.view(); F.run(); const l = F.film(), L10 = F.line(), END = 10, calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-  let t = 0, go = false, raf = 0, last = 0, drag = false, live = null, seat = null, seen = 0 /* second that the 3D scene shows */, gone = false, want = null, more = true, rest = 0, dull = false;
+  let t = 0, go = false, raf = 0, last = 0, drag = false, live = null, seat = null, seen = 0 /* second that the 3D scene shows */, gone = false, want = null, more = true;
   const lost = l.filter((e) => e.kind === 'lost'), off = l.find((e) => e.kind === 'shield' && e.side === 1 && !e.on)?.t ?? 99, now = () => L10[Math.min(L10.length - 1, Math.round(t * 10))], done = (s) => lost.filter((e) => e.side === s && e.t <= t);
   const act = (n) => { if (n === 'play') { if (t >= END) aim(0); go = !go; last = 0; if (go) wake(); } else if (n === 'end') { go = false; aim(END); } k.draw(); };
   const words = () => { const s = done(1).length, m = done(0).length, lose = (q) => (q === 1 ? 'one part' : `${q} parts`); return t < off ? 'Your shots fill its shield.' : `${s ? `Its shield is off, and it loses ${lose(s)}.` : 'Its shield goes off.'}${m ? ` You lose ${lose(m)}.` : ''}`; };
@@ -30,27 +30,29 @@ export default function (el) {
   function move() { const T = k.on?.querySelector('.track'); if (!T) return; T.querySelector('.head').setAttribute('transform', `translate(${t / END * T.clientWidth} 0)`); T.setAttribute('aria-valuenow', t.toFixed(1)); text('.now', t.toFixed(1)); text('.st0', state(true)); text('.st1', state(false)); }
   const marks = [off, ...lost.map((e) => e.t), END], phase = () => marks.filter((m) => m <= t).length; let ph = 0; const to = (x) => { t = clip(x, 0, END); const p = phase(); if (p !== ph) { ph = p; k.draw(); } else move(); }, aim = (x) => { to(x); want = t; wake(); };
   // ---------- the 3D scene
-  const box = () => [k.el.clientWidth, k.el.clientHeight, 1], low = () => [Math.round(k.el.clientWidth * .55), Math.round(k.el.clientHeight * .55), 1] /* the hulls while the clock runs: fewer points, no long pause */, glass = document.createElement('canvas'), base = document.createElement('canvas'), wide = () => { live.fov = 2 * Math.atan(Math.tan(VIEW.fov * Math.PI / 360) * k.h / (1000 * k.z)) * 180 / Math.PI; }; for (const c of [base, glass]) c.className = 'live';
-  const keep = () => { const g = base.getContext('2d'); base.width = glass.width; base.height = glass.height; g.drawImage(glass, 0, 0); };
-  function begin() { seat = duel({ seed: 11 }).stage(); live.begin(seat.b); seat.t0 = seat.b.t; seen = 0; more = true; wide(); live.still(...box()); keep(); live.ready(...low(), base); seat.begin(); }
+  const box = () => [k.el.clientWidth, k.el.clientHeight, 1], glass = document.createElement('canvas'), base = document.createElement('canvas'), wide = () => { live.fov = 2 * Math.atan(Math.tan(VIEW.fov * Math.PI / 360) * k.h / (1000 * k.z)) * 180 / Math.PI; }; for (const c of [base, glass]) c.className = 'live';
+  const keep = () => { if (live.split) return; live.still(...box()); const g = base.getContext('2d'); base.width = glass.width; base.height = glass.height; g.drawImage(glass, 0, 0); };
+  // what happens in these ten seconds, worked out on a copy of the fight and in small parts. The hulls break in their pictures before the clock runs
+  const nap = () => new Promise((ok) => setTimeout(ok)); let log = null, turn = 0, busy = false;
+  async function known() { const { b, begin: first } = duel({ seed: 11 }).stage(); first(); await nap(); for (let s = performance.now(); b.tock();) if (performance.now() - s > 8) { await nap(); if (gone) return; s = performance.now(); } log = b.end().events; }
+  // the turn from its first second. The clock waits until the first picture is there
+  async function begin() { const my = ++turn; busy = true; seat = duel({ seed: 11 }).stage(); live.begin(seat.b); seat.t0 = seat.b.t; seen = 0; more = true; wide(); keep(); await live.ready(...box(), base, log); if (gone || my !== turn) return; seat.begin(); busy = false; wake(); }
   async function raise() {
-    try { const { Live } = await import('./free-live.js'); if (gone) return; const q = await Live.make(glass, VIEW.ships, { ...VIEW, closed: () => gone }); if (!q || gone) { q?.free(); return; } live = q; k.size(); wide(); live.begin(duel({ seed: 11 }).stage().b); live.probe(...box()); begin(); live.stage.warm(() => live.paint()); k.pic.after(base, glass); k.el.dataset.live = '1'; k.pic.src = 'stills/screens/film.jpg'; paint(); if (calm) aim(END); else if (!drag && want == null) { go = true; last = 0; k.draw(); wake(); } }
+    try { const { Live } = await import('./free-live.js'); if (gone) return; const q = await Live.make(glass, VIEW.ships, { ...VIEW, closed: () => gone }); if (!q || gone) { q?.free(); return; } await known(); if (gone) { q.free(); return; } live = q; busy = true; k.size(); wide(); live.begin(duel({ seed: 11 }).stage().b); await live.probe(...box()); if (gone) return; await begin(); if (gone) return; paint(); k.pic.after(base, glass); k.el.dataset.live = '1'; k.pic.src = 'stills/screens/film.jpg'; if (calm) aim(END); else if (!drag && want == null) { go = true; last = 0; k.draw(); } wake(); }
     catch (e) { if (!gone) { console.warn('No live scene here:', e.message); k.el.dataset.live = '0'; } }
   }
   const step = () => { more = live.tock(); seen = seat.b.t - seat.t0; if (!more) { seat.b.end(); live.old = true; } };
-  const paint = () => { if (dull && (go || drag)) { dull = false; live.ready(...low(), base); } live.draw(clip(1 - (seen - t) / .1), seat.t0 + Math.min(t, seen)); };
+  const paint = () => { live.draw(clip(1 - (seen - t) / .1), seat.t0 + Math.min(t, seen)); };
   // each picture: the clock, then as many steps of the rules as it needs. A pull back begins the turn again and goes there in pieces, so that no picture waits
   function tick(at) {
-    raf = 0; if (gone || !k.on) return; if (go) { const h = last ? Math.min(.25, (at - last) / 1000) : 0; last = at; to(t + h); if (t >= END) { go = false; k.draw(); } }
-    if (live) { if (t < seen - .15) begin(); const s = performance.now(); while (more && seen < t && performance.now() - s < 24) step(); if (more && seen < t - .1) { wake(); if (!go) return; } want = null; if (!go && !more && t >= END) live.still(...box()), keep(), live.ready(...low(), base), k.el.dataset.rest = '1'; else paint(); }
-    clearTimeout(rest); if (go) wake(); else if (live && !want && t < END) rest = setTimeout(sharp, 350);
+    raf = 0; if (gone || !k.on) return; if (live && busy) { last = 0; return; } if (go) { const h = last ? Math.min(.25, (at - last) / 1000) : 0; last = at; to(t + h); if (t >= END) { go = false; k.draw(); } }
+    if (live) { if (t < seen - .15) { last = 0; begin(); return; } const s = performance.now(); while (more && seen < t && performance.now() - s < 24) step(); if (more && seen < t - .1) { wake(); if (!go) return; } want = null; paint(); if (!go && !more && t >= END) { const my = turn; keep(); live.rest(base).then(() => { if (!gone && my === turn) k.el.dataset.rest = '1'; }); return; } }
+    if (go) wake(); else if (live) k.el.dataset.rest = '1';
   }
-  // when the clock stands, the hulls come back with all their points
-  const sharp = () => { if (go || drag || gone || !live) return; const was = live.split; live.split = false; live.size(...box()); if (t < .05) live.still(...box()); else paint(); live.split = was; dull = was; k.el.dataset.rest = '1'; };
   const wake = () => { delete k.el.dataset.rest; raf ||= requestAnimationFrame(tick); };
   const k = new Kit(el, 'film', draw, act), pull = (e) => { const b = k.on.querySelector('.track').getBoundingClientRect(); go = false; aim((e.clientX - b.left) / b.width * END); }; k.pic.src = 'stills/screens/film-start.jpg';
   k.el.addEventListener('pointerdown', (e) => { if (!e.target.closest('.track')) return; e.preventDefault(); drag = true; k.el.setPointerCapture(e.pointerId); pull(e); k.draw(); }); k.el.addEventListener('pointermove', (e) => { if (drag) pull(e); }); for (const n of ['pointerup', 'pointercancel']) k.el.addEventListener(n, () => { drag = false; });
   k.el.addEventListener('keydown', (e) => { const d = { ArrowRight: .5, ArrowUp: .5, ArrowLeft: -.5, ArrowDown: -.5 }[e.key]; if (!e.target.closest('.track') || !(d || e.key === ' ')) return; e.preventDefault(); if (d) { go = false; aim(t + d); k.draw(); } else act('play'); });
-  const see = new ResizeObserver(() => { if (live && seen === 0) { k.size(); begin(); paint(); } else if (live) aim(t), begin(); }); see.observe(el); k.draw(); setTimeout(raise, 60);
-  return () => { gone = true; go = false; cancelAnimationFrame(raf); clearTimeout(rest); see.disconnect(); live?.free(); k.close(); };
+  const see = new ResizeObserver(() => { if (!live || busy && !seat) return; k.size(); want = t; begin(); }); see.observe(el); k.draw(); setTimeout(raise, 60);
+  return () => { gone = true; go = false; cancelAnimationFrame(raf); see.disconnect(); live?.free(); k.close(); };
 }

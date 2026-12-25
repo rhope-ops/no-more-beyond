@@ -19,10 +19,10 @@ export async function own(w, node, at, pre = 'm-') {
   at.ship = [...node.localToWorld(V()).toArray(), D.n * 6]; at.nose = node.localToWorld(V(D.n * 6, 0, 0)).toArray(); at.tail = node.localToWorld(V(-D.n * 6 - 6, 0, 0)).toArray(); return { K, D, ...m };
 }
 // one shape of the yard: f(k) draws it with the tools of yard.js
-const made = (K, f, node, look = 'exu', seed = 5) => { const y = new K.Yard({ slab: '#7d868d', nev: K.fleets[look].pal.trim, ...K.fleets[look].pal }, seed); f(y); const G = K.assemble(y, K.fleets[look].look, seed, 'nmb'); node.add(G); return G; };
+export const made = (K, f, node, look = 'exu', seed = 5) => { const y = new K.Yard({ slab: '#7d868d', nev: K.fleets[look].pal.trim, ...K.fleets[look].pal }, seed); f(y); const G = K.assemble(y, K.fleets[look].look, seed, 'nmb'); node.add(G); return G; };
 const lamp = (S, p, c, k, d = 900) => { const l = new THREE.PointLight(c, k, d, 1.6); l.position.set(...p); S.scene.add(l); return l; };
 // a room of the hub with its people, and the light that hub-view.js gives them. at['p<n>'] = the head of the person n
-async function chamber(ctx, name, C, more) {
+export async function chamber(ctx, name, C, more) {
   const R = ctx.R, r = DESIGNS[name], scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(r.lens, 1.92, r.near || .06, 200), art = new RoomArt(THREE, R), A = art.mesh(name), g = new THREE.Group(), at = {}, P = C.id.map((id, i) => ({ id, kind: C.kind[i], dept: C.dept[i], bed: 0, on: true, mood: 60, level: 1 })); scene.add(g); scene.background = new THREE.Color('#05080b');
   while (A.jobs.length) if (!A.jobs[0]()) A.jobs.shift(); await A.ready; g.add(new THREE.Mesh(A.geo, A.mat)); art.tell({ name: 'Second Shift', n: 14, wear: 0, hold: {}, load: 0, people: { n: P.length, on: P.length, off: 0, hurt: 0, short: 0, kinds: {}, mood: 60 }, mods: [] });
   const staff = new Staff(g, r, { weight: 'none' }); await bodiesFor(P); await staff.open(P); for (let i = 0; i < 40; i++) staff.step(.05);
@@ -58,8 +58,8 @@ export const SCENES = {
     const S = space(ctx, null, { fov: 27, near: 8, key: 6.5, fill: 2, sun: V(-.35, .75, .5) }), { scene, cam } = S, at = {}, L = ['jsn', 'cng', 'uic', 'asi', 'mma', 'gfd', 'exu', 'spc']; S.L.fill.color.set('#8fa8c8'); S.L.fill.groundColor.set('#4a5a74');
     scene.add(air({ a: '#0a131b', b: '#1f3646', warm: '#a8805f', at: [.5, 1.02], reach: .42, dust: .85, scale: .7, seed: 45.1, gain: .9 }), stars(900, 51, .8));
     const put = async (f, l, x, z, size) => { let s; for (const a of l) { try { s = await S.ship(f, ...a); break; } catch { /* the next model */ } } if (!s) return; const d = s.box.getSize(V()), q = size / Math.max(d.x, d.y * 2.2, d.z * 1.5), c = s.box.getCenter(V()); s.node.scale.setScalar(q); s.node.rotation.set(0, -.35, 0); s.node.updateMatrixWorld(true); s.node.position.set(x, 0, z).sub(c.multiplyScalar(q).applyEuler(s.node.rotation)); s.burn(.2, 0); at[f] = [x, 0, z, size / 2]; };
-    for (const [i, f] of L.entries()) { const a = (i / L.length) * TAU - Math.PI / 2; await put(f, f === 'uic' || f === 'asi' ? [['A', 'ship3'], ['A', 'ship2']] : f === 'cng' ? [['P', 'role5'], ['P', 'ship2'], ['A', 'ship2']] : f === 'gfd' ? [['A', 'ship2']] : [['P', 'ship2'], ['A', 'ship2']], Math.cos(a) * 535, Math.sin(a) * 370 + 20, f === 'cng' ? 260 : 205); if (at[f] && f !== 'exu') lamp(S, [at[f][0] - 60, 170, at[f][2] + 150], '#e8f0ff', { asi: 90000, mma: 0, jsn: 14000, spc: 9000, uic: 5000 }[f] || 14000, 420); } await put('nmb', [['P', 'ship2']], 0, 20, 190);
-    cam.position.set(-128, 1010, 1570); cam.lookAt(-128, -14, 66); cam.updateMatrixWorld(); return { scene, cam, at, dispose: () => S.free(), step(t) { for (const s of S.ships) s.burn(.2, t); } };
+    for (const [i, f] of L.entries()) { const a = (i / L.length) * TAU - Math.PI / 2; await put(f, f === 'uic' || f === 'asi' ? [['A', 'ship3'], ['A', 'ship2']] : f === 'cng' ? [['P', 'role5'], ['P', 'ship2'], ['A', 'ship2']] : f === 'gfd' ? [['A', 'ship2']] : [['P', 'ship2'], ['A', 'ship2']], Math.cos(a) * 500, Math.sin(a) * 370 + 20, f === 'cng' ? 260 : 205); if (at[f] && f !== 'exu') lamp(S, [at[f][0] - 60, 170, at[f][2] + 150], '#e8f0ff', { asi: 90000, mma: 0, jsn: 14000, spc: 9000, uic: 5000 }[f] || 14000, 420); } await put('nmb', [['P', 'ship2']], 0, 20, 190);
+    cam.position.set(-172, 1010, 1570); cam.lookAt(-172, -14, 66); cam.updateMatrixWorld(); return { scene, cam, at, dispose: () => S.free(), step(t) { for (const s of S.ships) s.burn(.2, t); } };
   },
   // 14: the ship that the player attacked. It got away
   async law(ctx) {
@@ -70,8 +70,6 @@ export const SCENES = {
   },
   // 13: the hold of the own ship with its four people
   crew: (ctx, w) => chamber(ctx, 'hold1', w.view.crew.crew.people, (cam, scene) => { cam.position.set(7.2, 1.95, .55); cam.lookAt(-1.4, 1.25, -2.05); for (const [x, y, z, k] of [[2.6, 2.6, .3, 9], [-2.4, 2.8, .2, 10], [5.6, 2.4, -1.0, 5]]) { const l = new THREE.PointLight('#dfeaff', k, 9, 1.7); l.position.set(x, y, z); scene.add(l); } }),
-  // 27: the room of the reactor with the four people
-  room: (ctx, w) => chamber(ctx, 'reactor', w.view.crew.crew.people),
   // 17: the star system from low over the plane. The ways to the work rise over it
   async work(ctx, w) { const v = await SYS.system(ctx, w), c = v.cam, C = V(-25, -20, 10); c.fov = 26; c.position.set(330, 330, 940); c.lookAt(C); c.updateProjectionMatrix(); c.updateMatrixWorld(); v.scene.children.find((x) => x.renderOrder === -10)?.removeFromParent(); const s = V().project(c); v.scene.add(air({ a: '#0b131a', b: '#22323c', warm: '#d98a55', at: [(s.x + 1) / 2, (s.y + 1) / 2], reach: .3, dust: .95, scale: .8, seed: 71.4, flat: 1.8, gain: .95 })); return v; },
   // 16: a laboratory
