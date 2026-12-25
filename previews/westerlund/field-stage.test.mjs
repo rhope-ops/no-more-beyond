@@ -81,6 +81,14 @@ else {
     assert.notEqual(lookOf({ arm: 'lance', T: { breaks: 'x' } }, 'nmb'), lookOf({ arm: 'lance', T: {} }, 'nmb'));
   });
   const near2 = (l) => Math.hypot(l[0] - l[3], l[2] - l[5]) > 5000; // a line from ship to ship
+  // real ships with real turrets. The guns of a side stand at real places of the hull, the target is all round it
+  test('the barrel of a turret follows its target: the light lies on its axis and starts in the middle of its mouth', async () => {
+    const { Yard, assemble } = await import('./yard.js'), bad = []; let turns = 0; for (const [f, l, key] of [['nmb', 'P', 'role5'], ['exu', 'P', 'role5'], ['jsn', 'A', 'ship2']]) {
+      const M = await import(l === 'P' ? `./new-${f}.js` : `./fleet-${f}.js`), y = new Yard(M.pal, 3); M.models[l][key][2](y); const G = assemble(y, M.look, 1, f), u = G.userData; u.arm(); const x = { G, u, len: u.len, dark() {} };
+      for (let i = 0; i < 12; i++) for (const y1 of [-600, 0, 600]) { const o = heavies(); o.st.ships[0] = x; const w = i * Math.PI / 6, S = o.b.sides[0], T = o.b.sides[1]; T.at = [Math.cos(w) * 5000, Math.sin(w) * 5000, y1]; o.st.ships[1].G.position.set(T.at[0], y1, T.at[1]); o.st.ships[1].G.updateMatrixWorld(true); G.updateMatrixWorld(true); u.step(0, false); x.held = null;
+        const p = gun(S, 'lance'); beam(o, 0, p, true, 10); o.st.draw(11, 1.5); const m = o.st.bores.get(p).m, q = o.st.heavy.slots[0]; if (!m?.mount) { bad.push(`${f} ${i}: no turret`); continue; } turns++; m.now(); const to = V(T.at[0] + 40, y1, T.at[1]), off = m.d.angleTo(to.sub(m.p)) * 180 / Math.PI, skew = m.d.angleTo(q.m.d) * 180 / Math.PI; if (!(off < .1) || !(skew < .1) || !(q.m.p.distanceTo(m.p) < .01)) bad.push(`${f} ${i} ${y1}: ${off} degrees off the target, ${skew} degrees between barrel and light, ${q.m.p.distanceTo(m.p)} m from the mouth`); } }
+    assert.equal(turns, 108); assert.deepEqual(bad, []);
+  });
   test('two heavy shots at a time: the third gun keeps its line', () => { const o = heavies(), l = [0, 1, 2].map((i) => gun(o.b.sides[0], 'lance', i)); for (const p of l) beam(o, 0, p, true, 10); o.st.draw(11, 1.5); assert.equal(o.st.heavy.surge.n, 2); assert.equal(o.lines.filter(near2).length, 1); });
   test('a lance that the rules switch on and off with each tick is one shot, not a row of flashes', () => {
     const run = (dark, lit) => { const o = heavies(), p = gun(o.b.sides[0], 'lance'); let t = 10; for (; t < 40; t += dark + lit) { beam(o, 0, p, true, t); o.st.draw(t, 1.5); beam(o, 0, p, false, t + lit); o.st.draw(t + lit, 1.5); } return o.st.heavy.opened; };
