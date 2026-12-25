@@ -2,7 +2,8 @@
 //   const unmount = await mount(el, 5);   el: an empty box with a size. The screen follows its size. unmount() stops everything and leaves el as it was
 // Screens so far: 5 one star system, 11 trade in a port, 29 the plan of a fight
 import { image, rope, mix, ease, clamp } from './free-kit.js';
-const SCREENS = { 5: () => import('./free-map.js').then((m) => m.Chart), 11: () => import('./free-trade.js').then((m) => m.Trade), 29: () => import('./free-fight.js').then((m) => m.Fight), 31: () => import('./free-fight.js').then((m) => m.Film) };
+const battle = (k) => () => import('./free-battle.js').then((m) => m[k]);
+const SCREENS = { 5: () => import('./free-map.js').then((m) => m.Chart), 11: () => import('./free-trade.js').then((m) => m.Trade), 28: battle('Before'), 29: () => import('./free-fight.js').then((m) => m.Fight), 30: battle('Many'), 31: () => import('./free-fight.js').then((m) => m.Film), 32: battle('After') };
 export const NUMBERS = Object.keys(SCREENS).map(Number);
 let css; const style = () => (css ??= new Promise((ok) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./free.css', import.meta.url).href; l.onload = l.onerror = ok; document.head.append(l); }));
 
