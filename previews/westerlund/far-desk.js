@@ -15,8 +15,9 @@ export function ordersOf(b, d) {
   for (const p of rails(b)) if (p.ok) { const g = d.guns[p.i]; l.push(g.hold ? { do: 'hold', gun: p.i } : { do: 'fire', gun: p.i, at, on: 1, keep: true, t: g.t }); }
   for (const arm of new Set(light(b).map((p) => p.arm))) l.push(shines(b, d) ? { do: 'fire', arm, at, on: 1 } : { do: 'hold', arm });
   const n = Math.min(left, d.missiles.n), two = d.missiles.second > 0 && n > 1, a = two ? Math.ceil(n / 2) : n, to = at.slice(0, 4); if (a) l.push({ do: 'missiles', n: a, at: to, on: 1, t: d.missiles.t }); if (two) l.push({ do: 'missiles', n: n - a, at: to, on: 1, t: d.missiles.t + d.missiles.second });
+  if (d.dodge) l.push({ do: 'dodge', ...d.dodge }); /* before the move: hard thrust waits for it */ else if (S.plan) l.push({ do: 'dodge', of: -1 }); /* no shell: the plan is off */
   const near = MOVES.find((m) => m[0] === d.move)[2] * 1000, go = S.go || {}; if (go.move !== d.move || !!go.hard !== !!d.hard || near && go.near !== near) l.push({ do: 'go', move: d.move, on: 1, ...(near && { near }), hard: d.hard });
-  if (d.vent && !S.vented) l.push({ do: 'vent' }); if (d.dodge) l.push({ do: 'dodge', ...d.dodge }); else if (S.plan) l.push({ do: 'dodge', of: -1 }); /* no shell: the plan is off */ l.push({ do: 'guard', dodge: d.guard.dodge, flak: d.guard.flak ? 3 : 0, decoy: d.guard.decoy ? 3 : 0 }); if (d.flee && !S.flee) l.push({ do: 'flee' }); if (!d.flee && S.flee) l.push({ do: 'stay' }); return l;
+  if (d.vent && !S.vented) l.push({ do: 'vent' }); l.push({ do: 'guard', dodge: d.guard.dodge, flak: d.guard.flak ? 3 : 0, decoy: d.guard.decoy ? 3 : 0 }); if (d.flee && !S.flee) l.push({ do: 'flee' }); if (!d.flee && S.flee) l.push({ do: 'stay' }); return l;
 }
 // after a turn: what was ordered for one time is gone, what goes on stays
 export function next(b, d) { for (const g of Object.values(d.guns)) g.t = 0; d.missiles = { n: 0, t: 0, second: d.missiles.second }; d.dodge = own(b).plan ? { ...own(b).plan } : null; d.vent = false; if (typeof d.aim === 'number' && !foe(b).P[d.aim].ok) d.aim = 'arms'; d.flee = !!own(b).flee; return d; }
@@ -30,7 +31,7 @@ export function weapons(b) {
 }
 export const missileSecs = (b) => missileTime(b.away(own(b), foe(b)), b.closing(own(b), foe(b)));
 // the thrust in g that the ship will use, by the move that is set
-export const mine = (b, d) => (d?.move === 'coast' ? 0 : b.push(own(b)) / 10 * (d?.hard ? FAR.g.hard : 1));
+export const mine = (b, d) => (d?.move === 'coast' ? 0 : b.push(own(b)) / 10 * (d?.hard ? 1.05 : 1)); // sample, measured: with hard thrust it coasts for the rest of the way, so over a long flight the mean is almost the same
 // the share of his shells that hit when he sends them now, as I can know it: his class, a usual crew, and whether his sensor is gone
 export const danger = (b, d) => { const F = foe(b); return chance(shellTime(b.d, b.closing(own(b), F)), mine(b, d), eye({ level: F.level, blind: F.sensors.length > 0 && !F.sensors.some((p) => p.ok) })); };
 // what comes: { id, slug, t (s from now), p (chance to hit), seen }. Not seen: the shells that he can send when his guns are loaded again
