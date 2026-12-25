@@ -8,7 +8,7 @@ export const GROUPS = [
   ['Found', [T('search', 'Search'), T('wrecks', 'Wrecks and salvage'), T('works', 'Structures'), T('rescue', 'Pod, rescue and tow')]],
   ['Talk', [T('talk', 'A deal'), T('xeno', 'A Xenoform')]],
   ['Ship', [T('hub', 'Your ship'), T('room', 'One room')]],
-  ['Fight', [T('before', 'Before the fight'), T('plan', 'Fight plan', 'plan'), T('large', 'A large battle'), T('film', 'Ten seconds run'), T('after', 'After the fight')]],
+  ['Fight', [T('before', 'Before the fight', 'before'), T('plan', 'Fight plan', 'plan'), T('large', 'A large battle', 'large'), T('film', 'Ten seconds run', 'film'), T('after', 'After the fight', 'after')]],
 ];
 export const ALL = GROUPS.flatMap(([, l]) => l); ALL.forEach((q, i) => { q.n = i + 1; });
 export const by = (id) => ALL.find((q) => q.id === id);
