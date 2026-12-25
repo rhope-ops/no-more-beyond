@@ -896,7 +896,7 @@ Rule for each text on a screen:
 
 - Outpost of No More Beyond: A, the ribbon. The tower and the ribbon become live models. The middle station has no answer yet.
 - Inside of Perdition's Reach: No. "the pilot of a Reach ship IS the ship. it doesnt have crew. "Nerves" from ship hub is how the pilot will "crew" its ship." (The same as the decision of 2026-12-22, "the pilot is the ship".)
-- Names: "Demi ships have no flowery names. same for XFTs. XFTs are named by their weapon system and Demis are named for their assumed/presumed purpose." It holds for all of them, not only for the bud and the iris.
+- 2026-12-24, on names: "Demi ships have no flowery names. same for XFTs. XFTs are named by their weapon system and Demis are named for their assumed/presumed purpose." So a Xenoform has the name of its main weapon (Lance: the one gun along its axis), and one without a weapon the name of what it does. A ship or ruin of the Demiurges is "Presumed ...". The names are in `fleet-xft.js`, `roles-xft.js`, `works-xft.js`, `colony-xft.js`, `fleet-dem.js` and `demi-form.js`; reviews from before this day keep the old ones. This also answers the open question about new names for the bud and the iris.
 
 **2026-12-24, 5:18 to 5:28 PM Central, in the tab ("i left notes. please review and fix."):**
 
