@@ -82,7 +82,7 @@ function fall(w, my, x, k, by) {
 }
 
 // ---------- strikes: real ships that wait at home. While they are away their state is `away`, so the war does not use them
-const able = (w, f, at) => Object.keys(w.ships).filter((s) => { const q = w.ships[s]; return q.own === f && q.at === at && q.state === 'fit' && q.wear < .15 && q.tags.includes('can:fight') && HULLS[q.hull]; });
+const able = (w, f, at) => Object.keys(w.ships).filter((s) => { const q = w.ships[s]; return q.own === f && q.at === at && q.state === 'fit' && q.wear < .15 && q.tags.includes('can:fight') && !q.tags.includes('sovereign') && HULLS[q.hull] && HULLS[q.hull].cls !== 3; });
 const force = (w, f, l) => ({ f, ships: l.map((s) => ({ id: s, hull: w.ships[s].hull, packs: w.ships[s].mods.slice(-1), wear: w.ships[s].wear })) });
 const garrison = (w, my, k) => { const s = my.strikes.find((q) => q.k === k.id && q.phase === 'stay'), l = s ? s.ships.filter((q) => w.ships[q]?.at === k.hex && w.ships[q].own === k.f && w.ships[q].state !== 'wreck') : []; return k.f === k.by ? able(w, k.f, home(w, k.f)) : l; };
 const aim = (k, f) => (k.by === f && k.f !== f ? 'retake' : RULES[f] || null);
