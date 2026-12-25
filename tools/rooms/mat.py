@@ -115,7 +115,7 @@ def skin(L, glove=None):
     col = t.mix(t.math('MULTIPLY', nail, .55), col, (.52, .33, .27) if sum(L['skin']) > .6 else (.30, .17, .13))
     h = t.math('ADD', t.math('MULTIPLY', t.step(0, .22, cell), .55), t.math('MULTIPLY', t.step(0, .25, fine), .22))
     h = t.math('SUBTRACT', h, t.math('MULTIPLY', t.step(.36, .05, pore), .65))
-    h = t.math('ADD', h, t.math('MULTIPLY', mid, 1.1))
+    h = t.math('ADD', h, t.math('MULTIPLY', mid, .45))
     crease = t.noise(t.scale(p, (1, 1, .12)), 900, 3)
     h = t.math('ADD', h, t.math('MULTIPLY', t.math('MULTIPLY', crease, lip), 2.2))
     h = t.math('MULTIPLY', h, t.math('SUBTRACT', 1., t.math('MULTIPLY', nail, .93)))
@@ -215,15 +215,19 @@ def cloth(kind, W, at):
     h = t.math('SUBTRACT', h, t.math('MULTIPLY', seam, .0016))
     h = t.math('ADD', h, t.math('MULTIPLY', stitch, .0005))
     h = t.math('ADD', h, t.math('MULTIPLY', pucker, .0011))
+    # small creases that the drape is too coarse to give
+    for size, deep, warp in ((15, .0065, .8), (34, .0026, 1.2)):
+        ridge = t.math('SUBTRACT', 1., t.math('ABSOLUTE', t.math('SUBTRACT', t.math('MULTIPLY', t.noise(t.scale(p, (1, 1, .55)), size, 3, warp=warp), 2.), 1.)))
+        h = t.math('ADD', h, t.math('MULTIPLY', t.math('POWER', ridge, 5.), deep))
     col = t.mix(t.step(.35, .7, big), [v * .85 for v in base], [v * 1.15 for v in base])
     col = t.mix(t.math('MULTIPLY', t.step(-.2, 1., weave), .5), col, t.mix(1., col, (1.6, 1.6, 1.6), 'MULTIPLY'))
     dust = t.math('MULTIPLY', t.math('MULTIPLY', t.step(.42, .75, t.noise(p, 23, 6, .7)), t.step(-.35, .5, hollow)), W.get('dust', .07))
     col = t.mix(dust, col, (.17, .155, .14))
-    rub = t.math('MULTIPLY', t.math('MULTIPLY', t.step(-.12, -.6, hollow), t.step(.35, .65, t.noise(p, 130, 4))), W.get('rub', .30))
+    rub = t.math('MULTIPLY', t.math('MULTIPLY', t.step(-.12, -.6, hollow), t.step(.35, .65, t.noise(p, 130, 4))), W.get('rub', .12))
     col = t.mix(rub, col, [min(1, v * 3.2 + .02) for v in base])
     col = t.mix(t.math('MULTIPLY', stitch, .5), col, [v * 2.5 + .015 for v in base])
     col = t.mix(t.math('MULTIPLY', seam, .6), col, (.004, .004, .004))
-    rough = t.math('SUBTRACT', W.get('rough', .78), t.math('MULTIPLY', rub, .5))
+    rough = t.math('SUBTRACT', W.get('rough', .92), t.math('MULTIPLY', rub, .5))
     return t.end(t.bsdf(Base_Color=col, Roughness=rough, Specular_IOR_Level=.35, Sheen_Weight=W.get('sheen', .25), Sheen_Roughness=.45, Sheen_Tint=(.8, .8, .85, 1), Normal=t.bump(h, 1., .9)))
 
 
@@ -323,8 +327,8 @@ def liquid(rough=.055):
     n = t.noise(w, 40, 4)
     pull = t.attr('pull')  # nevenite under the liquid: it shows where the loom pulls and the film is thin
     vein = t.math('ADD', .35, t.math('MULTIPLY', t.step(.35, .70, t.noise(w, 60, 4)), .9))
-    c = (.045, .044, .050) if rough < .1 else (.17, .165, .17)
-    return t.end(t.bsdf(Base_Color=c, Emission_Color=(.50, .25, 1.), Emission_Strength=t.math('MULTIPLY', t.math('MULTIPLY', pull, vein), .62), Metallic=.85, Roughness=t.math('ADD', rough, t.math('MULTIPLY', t.step(.5, .8, n), .09)), Coat_Weight=.6 if rough < .1 else .15, Coat_Roughness=.02 if rough < .1 else .08))
+    c = (.045, .044, .050) if rough < .1 else (.30, .285, .265)
+    return t.end(t.bsdf(Base_Color=c, Emission_Color=(.50, .25, 1.), Emission_Strength=t.math('MULTIPLY', t.math('MULTIPLY', pull, vein), .30), Metallic=.85 if rough < .1 else .15, Roughness=t.math('ADD', rough, t.math('MULTIPLY', t.step(.5, .8, n), .09)), Coat_Weight=.6 if rough < .1 else .15, Coat_Roughness=.02 if rough < .1 else .08))
 
 
 def light(name, c, power):

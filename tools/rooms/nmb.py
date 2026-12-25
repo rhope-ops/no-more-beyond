@@ -246,8 +246,8 @@ def table(M, x0=-2.6):
         c0 = np.floor(a - off)
         for c in (c0, c0 + 1):
             best = np.minimum(best, np.hypot(a - (c + off), (b_ - r) * (3 ** .5 / 2)))
-    ring = sm(.05, .30, f) * sm(.97, .62, f)
-    spike = np.maximum(0, 1 - best / .56) ** 1.55 * ring * (.010 + .040 * f)
+    ring = sm(.18, .42, f) * sm(.97, .62, f)
+    spike = np.maximum(0, 1 - best / .56) ** 1.55 * ring * (.006 + .026 * f)
     rim = (1 - (2 * gy - 1) ** 12) ** .5 * (1 - np.clip((2 * (gx - x0) / (4.35 - x0) - 1), -1, 1) ** 60) ** .5
     swell = .055 * f ** 2.4 + .0012 * np.sin(gx * 9 + Y * 14) + .0010 * np.sin(gx * 23 - Y * 31)
     Z = TOP + .0008 + (.0095 + swell + spike) * rim
@@ -377,7 +377,7 @@ def materials():
     m = mat
     return dict(frame=m.metal('frame', (.020, .020, .022), rough=.40, wear=.55), panel=m.metal('panel', (.030, .030, .032), rough=.50, wear=.45, dirt=.8), hull=m.metal('hull', (.014, .014, .016), rough=.36, wear=.35, dirt=.7),
                 steel=m.metal('steel', (.30, .29, .28), rough=.34, wear=.5, paint=False), brass=m.metal('brass', (.23, .19, .145), rough=.30, wear=.7, paint=False), needle=m.metal('needle', (.36, .35, .37), rough=.18, wear=.2, paint=False, dirt=.2),
-                floor=m.stone('floor', slab=(1.35, 1.35)), stone=m.stone('stone', (.030, .029, .030), rough=.5, wet_=.2), table=m.table(), liquid=m.liquid(), cast=m.liquid(.33), ore=m.nevenite(9.), planet=m.planet(), below=m.light('below', (1., .62, .30), .35), plate=m.metal('plate', (.034, .035, .037), rough=.46, wear=.12, dirt=.5, scale=.35),
+                floor=m.stone('floor', slab=(1.35, 1.35)), stone=m.stone('stone', (.030, .029, .030), rough=.5, wet_=.2), table=m.table(), liquid=m.liquid(), cast=m.liquid(.48), ore=m.nevenite(9.), planet=m.planet(), below=m.light('below', (1., .62, .30), .35), plate=m.metal('plate', (.034, .035, .037), rough=.46, wear=.12, dirt=.5, scale=.35),
                 rubber=m.metal('rubber', (.012, .012, .012), rough=.55, wear=.1), cup=m.metal('cup', (.05, .048, .045), rough=.35, wear=.8), screen=m.screen(power=1.1), glow=m.light('glow', (1., .90, .76), 6.))
 
 
@@ -387,10 +387,10 @@ SHOTS = {
     # over the edge of the blade: the crew leans over its fleet, the star behind them
     'room': dict(cam=((-4.30, -2.45, 1.62), (1.45, -.62, 1.62), 38, 2.0, (.25, -.05, 1.4)),
                  people=[('lead', -.62, EDGE, 0), ('hand', .36, EDGE, 0), ('slate', 1.50, EDGE + .05, 10), ('wait', 2.35, -2.22, 192), ('walk', 7.9, -1.30, 84)],
-                 key=1., star=1., loom=.12, expo=.45),
+                 key=1., star=1., loom=.12, expo=.6),
     # one man at work, along the blade
-    'figure': dict(near='slate', cam=((1.20, -3.40, 1.18), (5.44, -.62, .90), 82, 2.8, (5.38, -.68, 1.4)),
-                   people=[('slate', 5.40, -.62, 14), ('wait', 8.3, .22, 205)], key=.8, star=1.3, loom=.8, expo=.65),
+    'figure': dict(near='slate', cam=((1.20, -3.40, 1.18), (5.55, -.79, .90), 82, 2.8, (5.38, -.68, 1.4)),
+                   people=[('slate', 5.40, -.62, 14)], key=.8, star=1.3, loom=.8, expo=.65),
     'face': dict(near='face', cam=((-.12, -1.60, 1.63), (.395, .13, 1.590), 150, 7., (.44, .04, 1.62)), people=[('face', .40, EDGE + .02, 0), ('slate', 2.6, 1.3, 40)], key=.26, star=2.4, loom=.7, work=.35, sy=.088, expo=.25),
     # from the other side of the edge, low: faces over the fleet
     'across': dict(cam=((1.9, -3.55, 1.12), (-.45, .1, 1.28), 60, 2.4, (-.4, .15, 1.5)),
@@ -427,7 +427,7 @@ def build(shot, opt):
     for i, (a, b, h, l, t, kind) in enumerate(FLEET):  # the same glow as light on the ships
         c, n = np.cos(np.radians(t)), np.sin(np.radians(t))
         for q in ((-.3, 0, .3) if kind == 'flag' else (0,)):
-            v = kit.area('under', (a + q * l * c, b + q * l * n, TOP + .034), (a + q * l * c, b + q * l * n, 3), (l * (.28 if kind == 'flag' else .8), l * .22), 1.3 * l * l * g('under') * (.33 if kind == 'flag' else 1), (.54, .29, 1.), None, roll=0)
+            v = kit.area('under', (a + q * l * c, b + q * l * n, TOP + .034), (a + q * l * c, b + q * l * n, 3), (l * (.28 if kind == 'flag' else .8), l * .22), .7 * l * l * g('under') * (.33 if kind == 'flag' else 1), (.54, .29, 1.), None, roll=0)
             v.rotation_euler = (np.pi, 0, -np.radians(t))
     if g('work'):
         lamps(M, 9. * g('work'))

@@ -371,6 +371,13 @@ def make(name, spec, pose, out, wear, div=2, quick=False):
     F = [tuple(p.vertices) for p in o.data.polygons]
     M = cloth.normals(P, F)
     flat = M * [1, 0, 1]
+    for e in (-1, 1):  # the toe is low and round, not a block
+        s = P[:, 2] * e > 0
+        tip, mid = P[s][:, 0].max(), np.median(P[s & (Y < .05)][:, 2])
+        k = sm(tip - .085, tip, P[:, 0]) * sm(.13, .08, Y) * s
+        P[:, 2] = P[:, 2] + (mid - P[:, 2]) * .42 * k ** 1.6
+        P[:, 1] = P[:, 1] - np.maximum(0, Y - .012) * .42 * k
+    Y = P[:, 1] - SOLE
     # a sole with an edge, two straps, a cuff, and creases where the ankle bends
     P = P + flat * (.0035 * sm(.032, .024, Y) * sm(-.004, .004, Y))[:, None]
     band = lambda a, b: sm(a, a + .003, Y) * sm(b, b - .003, Y)
@@ -613,8 +620,8 @@ def strands(K, near, rng, n):
     w = g[[t.find(x)[1] for x in r]]
     pull = L.get('clump', .25 if st == 'curly' else .55) * np.linspace(0, 1, k)[None, :, None] ** 1.3 * (.4 + .6 * rng.random((n, 1, 1)))
     path = path + (path[w] - path) * pull
-    fly = rng.random(n) < .03
-    path[fly] += (np.linspace(0, 1, k)[None, :, None] ** 2) * rng.normal(size=(fly.sum(), 1, 3)) * .006
+    fly = rng.random(n) < L.get('fly', .07)
+    path[fly] += (np.linspace(0, 1, k)[None, :, None] ** 2) * rng.normal(size=(fly.sum(), 1, 3)) * .008
     if st == 'tied':
         c = K.c + np.array([-.105, .026, 0])
         m, kk, rad = n // 5, k, L.get('knot', .03)

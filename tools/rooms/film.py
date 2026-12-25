@@ -4,7 +4,7 @@ from PIL import Image
 from scipy.ndimage import gaussian_filter, zoom
 
 
-def grade(raw, out, grain=1., seed=3, toe=.055, curve=.45, vig=.28, glow=.10):
+def grade(raw, out, grain=1., seed=3, toe=.040, curve=.45, vig=.28, glow=.10):
     im = np.asarray(Image.open(raw).convert('RGB')).astype(np.float32) / 255 if not str(raw).endswith('.npy') else np.load(raw)
     h, w, _ = im.shape
     lin = np.clip(im, 0, 1) ** 2.2
