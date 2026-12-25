@@ -11,8 +11,8 @@ CREW = {
     # the lead: both hands on the table, the weight on them, she looks along the fleet
     'lead': (D(seed=22, tall=1.72, deep=.9,
                shape=D(sex=0, age=55, muscle=.52, weight=.46, race=(.15, .15, .70), extra={**face(rect=.35, lean=.35, hump=.25, bag=.25, nosethin=.2), 'cheek/cheek-bones-incr': .3}),
-               look=D(skin=(.43, .27, .195), hair=(.045, .036, .030), grey=.55, lip=.35, tired=.6, style='back', back=.25, len=.013, side=.45, strand=.065, ramp=.05, wild=.5, n=46000, browdark=.7, iris=(.06, .085, .09))),
-             D(shift=(-.13, -.035, .03), hips=(16, 0, 3), back=(24, 4, -2), head=(-16, 38, 4), gaze=(9, 12), lids=7,
+               look=D(skin=(.42, .285, .215), hair=(.045, .036, .030), grey=.55, lip=.35, tired=.6, style='tied', back=.10, len=.019, side=.6, knot=.031, strand=.085, ramp=.05, wild=.8, n=60000, browdark=.7, iris=(.06, .085, .09))),
+             D(shift=(-.13, -.035, .03), hips=(16, 0, 3), back=(24, 4, -2), head=(-20, -10, 3), gaze=(9, -10), lids=7,
                shoulderL=(9, 4), shoulderR=(13, 4),
                handL=((EDGE + .075, TOP + .050, -.31), (.88, -.10, -.42), (0.05, -1, 0), (-.5, .15, -1)),
                handR=((EDGE + .10, TOP + .050, .25), (.95, -.10, .30), (0.05, -1, 0), (-.6, .15, 1)),
@@ -32,7 +32,7 @@ CREW = {
     # the slate: a woman who writes while she looks up at the table
     'slate': (D(seed=27, tall=1.67, deep=.5,
                 shape=D(sex=0, age=33, muscle=.5, weight=.48, race=(.1, .8, .1), extra=face(oval=.3)),
-                look=D(skin=(.42, .265, .175), hair=(.012, .010, .010), lip=.5, style='tied', len=.010, knot=.030, strand=.075, wild=.35, n=46000, iris=(.035, .02, .012))),
+                look=D(skin=(.42, .265, .175), hair=(.026, .019, .015), lip=.5, style='tied', len=.018, side=.6, soft=.018, knot=.033, strand=.085, wild=.8, n=60000, iris=(.035, .02, .012))),
               D(shift=(-.02, -.012, -.05), hips=(-2, 0, -4), back=(6, 6, 3), head=(22, 6, -4), gaze=(10, 4), lids=10,
                 handL=((.235, 1.075, -.045), (.35, .10, .93), (.0, 1, .12), (-.4, -1, -.55)),
                 handR=((.275, 1.185, .145), (.62, -.42, -.66), (-.25, -.85, .1), (-.35, -.8, 1)),
@@ -42,7 +42,7 @@ CREW = {
     # he waits for the numbers: arms folded low, one hip out
     'wait': (D(seed=15, tall=1.86, deep=.9,
                shape=D(sex=1, age=60, muscle=.55, weight=.58, race=(0, 0, 1), extra=face(square=.3, lean=.1, bag=.3, nosebig=.2)),
-               look=D(skin=(.42, .265, .19), hair=(.06, .05, .045), grey=.8, stubble=.9, back=.45, tired=.6, style='back', len=.010, side=.6, strand=.045, wild=.5, n=42000, iris=(.07, .09, .10))),
+               look=D(skin=(.42, .265, .19), hair=(.06, .05, .045), grey=.8, stubble=.9, back=.20, tired=.6, style='back', len=.020, side=.6, strand=.060, wild=.8, n=56000, iris=(.07, .09, .10))),
              D(shift=(-.02, -.02, .07), hips=(-3, 0, 6), back=(5, -14, -5), head=(12, -24, -3), gaze=(8, -8), lids=9,
                handL=((.245, 1.175, .085), (.10, .22, .97), (-.85, .1, .1), (-.2, -.9, -.9)),
                handR=((.300, 1.115, -.075), (.12, .16, -.98), (-.85, .1, -.1), (-.2, -.9, .9)),
@@ -58,7 +58,7 @@ CREW = {
 CREW['face'] = (dict(CREW['lead'][0]), D(shift=(-.05, -.01, .02), hips=(3, -6, 2), back=(8, -14, -2), head=(3, -22, -4), gaze=(1, -7), lids=8, shoulderL=(2, 2), shoulderR=(6, 0),
                 handL=((EDGE + .03, TOP + .055, -.29), (.93, -.14, -.3), (.05, -1, 0), (-.6, 0, -1)), handR=((EDGE + .02, TOP + .055, .26), (.95, -.14, .2), (.05, -1, 0), (-.6, 0, 1)),
                 footL=(-.10, -.12, -10, 0, 0), footR=(.03, .13, 12, 0, 0)), CREW['lead'][2])
-CREW['face'][0]['look'] = {**CREW['lead'][0]['look'], 'back': -.35, 'len': .019, 'side': .6, 'n': 78000, 'wild': .9, 'soft': .020, 'strand': .075}
+CREW['face'][0]['look'] = {**CREW['lead'][0]['look'], 'back': -.35, 'len': .021, 'side': .6, 'n': 90000, 'wild': .9, 'soft': .020, 'strand': .075}
 CREW['face'][0]['deep'] = 1.25
 DIV = {'face': 3}
 HOLD = {'hand': 'probe', 'slate': 'slate'}
