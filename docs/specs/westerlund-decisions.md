@@ -845,3 +845,88 @@ Source: collection `picks` of the shipyard page, keys `pend-*`, read at 12:32 PM
 - 12:40 to 12:42 PM: the hexagon of the enemy keeps "not known"; talks and main screens in style 3: Yes; names Unopened and Slow Noon of the two Demiurge ships: refused, new names wanted. The rooms of the ship hub: Yes, with this order: "a lot of interiors don't look like they're from a vision of the future, but instead retro 90s spaceships. show me 1 module in every faction's style, as they'd all be different. we'll dial it in from there." The question about votes: "too vague and i dont get the question" (written again).
 - 12:48 PM, about the films: "hard to really judge some films; they have toy-like weapons and silly things, especially the gravity ones. i also thought i said no gravity weapons would hurt the firing ship, but the very first one has a NMB ship with some ring thing losing a ring on use." Rule, confirmed: a gravity weapon never hurts the ship that fires it, not in the rules and not in the picture. The films of mines, strikes, anchors and neven weapons are made again.
 - 12:48 PM, about the No More Beyond stations: "i want to choose again. i feel like the "keep" style station has promise. i want to see a version that's like a mini ringworld, something unbelievably awe-inspiring--NMB is the apex of human civilization." The answers Keep, Valley and One terrace of 12:12 PM do not count any more.
+- Notes on the cards, 12:49 to 1:01 PM (all read at 1:10 PM and then cleared from the page by the order "read my recent comments across the entire shipyard and make updates then remove the comments"; this file keeps them):
+  - End of the hunt for a Demiurge thing: "i dont think this should happen. the game "ends" when the player reaches the homeworld. NG+ has them START with the demiurge module and it can be traded/sold at that point. Sandbox lets them do whatever they want with it at that point. giving it away would still cause other factions to fight for it; there will be a "new" phase of combat at that point where research into Demi tech truly begins in earnest and there's new ships, structures, weapons, etc." Rule from it: a gift does not end the hunt; the factions fight for the thing at its new owner. New Game+ starts with the module. The new phase itself is on the list for later (`westerlund-later.md`).
+  - Small ship after a total loss: "in campaign your own faction would give you a new loan and make you pay for it, or do a quest, or demote you. in sandbox you can be gifted one, or the same. depends. neither a nor b." Rule from it: campaign: a loan to pay back, a quest, or a lower rank, by standing and situation; sandbox: a gift or one of these.
+  - Hexagon of an enemy ship, food, fuel and mood: B, leave these lines out, "you'd probably never know these." This replaces the answer of 12:40 PM (keep "not known").
+  - Growth of factories: "this question is missing context." (asked again with context, `growth-3`)
+  - Ship builder, The crane: "what does "turn" mean? flickering and a weird horrible background sound plus that planet backdrop is bad. update this so it actually makes sense."
+- Rules answered 12:49 to 12:52 PM, new words: the game does not tell before a choice that it helps you to lead (against the recommendation); the Reach signs no peace, never; a council votes about a permission; a Spacers family gives a friend 15 % off and a hated person up to 40 % more; strange goods with a real effect: Yes; the ASI raises its price from 45,000 by 22,500 and then stops for 60 days; menus move; Reach fleets stay 6 to 9 ships, 35 for a great attack; the stories go into the game unread. Station dock: "Through the window" and "Nobody at the counter" Yes, "The pier at night" (l2) No.
+
+### Who speaks (the Maintainer, 2026-12-24, about 1:25 PM Central)
+
+"progress on per faction module, and the trading screens? there's a lot of confusing language where sentences are written like it's the ship talking. that would be true of the Reach. for others not so much. help clarify"
+
+Rule for each text on a screen:
+
+- Only a ship of Perdition's Reach speaks as itself, because it is alive. The ASI speaks as a machine mind, with its name. A Xenoform says nothing: the text tells what it does.
+- For all others a person speaks. The screen shows who it is (The Speaker, The deck boss, The duty officer, Gunner) and puts the words in quotation marks.
+- A line of the game itself has no speaker and no quotation marks. A part of a ship never says "I".
+- Test: `talk.test.mjs`, "a person says each line of a people".
+
+### The shipyard shows what is there now (the Maintainer, 2026-12-24, about 1:35 PM Central)
+
+"there's too much going on at once; the shipyard has sections that aren't current, especially with the updated cargo visuals. i need you to collect my inputs and requests, then push everything to the shipyard so what i see is what it looks like NOW. do you understand?"
+
+- The new first tab, Game now, opens the real pages (ship hub, talks, game). They are not copies.
+- Main menu, 1:31 to 1:32 PM: No to six menus, Maybe to `a2`, Yes to `l3` (finish 3) with this note: "have this show the player's main ship, change the fonts; remove "background and crew" and no need for both continue and "go through"--one or the other". Done. 1:39 PM: No to the map `c1`.
+- No new work starts before the shipyard is current.
+
+**2026-12-24, 3:26 to 3:37 PM Central, in the tab and in the chat:**
+
+"i've made comments; "Bow projector" in the film is still not what i wanted and ignores my directions. show me the new proposals for the new NMB outposts. where are the per-faction modules i asked for? for the energy weapons--don't let them wiggle, keep them in focused, straight lines. don't have them form spheres that eat what they touch, i want to see these beams violently break through anything they touch and keep on going until the weapon is done firing."
+
+- Station of No More Beyond: A, the tower ("Invisible Hand"). The outposts and the other sizes follow this form.
+- Yes to 24 of the 26 models with shared parts (not to the old No More Beyond stations: their note began "aren't th"), to the two scenes and to the beam that ends on the shield.
+- `gfd-R-role9` Yes: "those guns look like toys." `surge-a1` Yes, 3 of 3: "this looks like stolen XFT tech and i like it. however, it shouldnt make a black hole it should pierce right through and go a great distance". `surge-c1` Yes, 3 of 3: "fix the mouth of the lance's barrel". The other four energy films: Yes, 3 of 3.
+- `scales-c1` Maybe: "this is UIC technology, not NMB. NMB ships should have the scales that make up the ship's out layer fly off, not this rack system." `scales-l3` No.
+- Question on factories: "i still dont understand this question." Question on the buttons in Mining: "show me the picture." The first is written again. The second is deleted: the tab does not exist any more.
+
+**2026-12-24, 4:48 PM Central, on the list of limits (`docs/reviews/2026-12-24-westerlund-limits.md`):**
+
+"1-5 sounds good. let's make the Startide a little understood phenomena believed to be an artifact of the Demis on this region of the galaxy. The XFTs intuitively ride it, some factions like the ASI try to solve it through pure computation but machines can't sense it like humans. others have charts trying to predict it to varying degrees of success. stations might sell their information on it. the Reach seems to understand it the best. NMB, some how, seems to have perfect foreknowledge of it."
+
+- Limits 1 to 5 are approved. Limit 6 (false flag) is not chosen and is not built. The Startide: `docs/tasks/westerlund-startide.md`.
+- 5:07 PM Central: "rec approved for NMB." Read as: No More Beyond gives a date of the Startide one at a time, and only to a captain with an office or their high trust. The form of their colony (three proposals, shown the same minute) stays open.
+- 5:12 PM Central: "why are you making a colony on the ground?" A mistake of the builder: nobody asked for it, and the rule of 2026-12-21 says that colonies are in space and orbit a planet. The three ground colonies are off the page (the last commit that has their pictures: b9731b43).
+- 5:13 PM Central, on the same three: "some of them promising. could be a moon base or a base built into an asteroid or ice rock. NMB having a colony on a comet that orbits around the star is really cool, too". Three new proposals: comet, rock or ice, moon.
+- 5:16 PM Central: "no, the comet base will be a Demi one." So the comet is a base of the Demiurges. No More Beyond gets the asteroid, the ice rock and the moon.
+
+**2026-12-24, 5:15 to 5:18 PM Central, in the tab:**
+
+- Outpost of No More Beyond: A, the ribbon. The tower and the ribbon become live models. The middle station has no answer yet.
+- Inside of Perdition's Reach: No. "the pilot of a Reach ship IS the ship. it doesnt have crew. "Nerves" from ship hub is how the pilot will "crew" its ship." (The same as the decision of 2026-12-22, "the pilot is the ship".)
+- 2026-12-24, on names: "Demi ships have no flowery names. same for XFTs. XFTs are named by their weapon system and Demis are named for their assumed/presumed purpose." So a Xenoform has the name of its main weapon (Lance: the one gun along its axis), and one without a weapon the name of what it does. A ship or ruin of the Demiurges is "Presumed ...". The names are in `fleet-xft.js`, `roles-xft.js`, `works-xft.js`, `colony-xft.js`, `fleet-dem.js` and `demi-form.js`; reviews from before this day keep the old ones. This also answers the open question about new names for the bud and the iris.
+
+**2026-12-24, 5:18 to 5:28 PM Central, in the tab ("i left notes. please review and fix."):**
+
+- Middle station of No More Beyond: C, the bow. All three sizes are chosen now: ribbon, bow, tower.
+- Bridge of No More Beyond: Yes. Bridge of the Spacers Guild: No: "mmm, a little silly. they love these reminders of home but not they're plant cultists."
+- `gravity-c1` Maybe, 3 of 3: "this looks visually amazing, but i want to see something like each tip that opens from the NMB ship focus on a single point on the enemy ship and when the center cannon fires the black hole grows when it makes contact on the ship, not firing a black hole itself."
+- `gravity-c2` Yes, 3 of 3: "cap the destructive power of this; after the black hole consumes a max amount of mass its gone, otherwise this is overpowered imo". It is a rule for the game too, for each weapon that makes a hole.
+- `mines-c2` No, 1 of 3.
+- `surge-a1`: "this needs to be on the tier of the ultimate weapon and be even more destructive than it is. i love the current visual, charging effect, but i want to see it absolutely annihilate the whole ship. some kind of fleeting shot goes through everything instantly then a split second later the full force of the attack follows through. it's almost like what you here. streaks arent unique."
+- `surge-c1`: "fix the mouth of the lance's barrel; this new version is hugely improved". `surge-c2`: "fix the mouth of the cannon barrel. the little streaks coming off it look too much like the other beam". `surge-c3`: "as with the other beam, the streak coming off this need to be unique or shimmer radiating heat".
+- `surge-l1`: "same thing--streaks coming off are a problem; put some kind of "cap" or "armor" on the tendrils to make it clear they're helping channel the beam, and fix the mouth to look more biological". `surge-l2`: "some ASI ships clip without colliding; same thing as the others; the streaks arent unique".
+- Fast factories of a faction that the player leads: A, hard, as now (technology of about 19 ruins and 10 buildings).
+
+## All pictures of crew and all interiors are refused (the Maintainer, 2026-12-24, about 6:03 PM Central, word for word)
+
+- "all of the crew pictures and interiors simply don't look serious. they're reminding me of late 90s pre rendered cutscenes. too bright,too clean,no contrast and shadows. toy like, clunky, stilted. impress me."
+- It wins over the Yes for the bridge of No More Beyond (5:18 PM) as to its look; the idea of that room stays. The cards of the Ultramarine and the Federation rooms are gone.
+- It covers every place that shows people or rooms: ship hub, bridges, crew panels, talks. It is the third refusal of people and rooms (2026-12-23 evening; 2026-12-24, 12:41 PM), so a plan with a fresh review comes before the build.
+
+## Colonies in rock (the Maintainer, 2026-12-24, about 6:14 PM Central, word for word)
+
+- "no, the stations built into rocks dont look organic. it looks AI generated, not a conscious choice made by humans to carve out a home in a rock floating in space." Then: "market depth at least looks like a good starting point."
+- So the asteroid (Hidden Reserve) and the ice rock (Natural Monopoly) are out; the crack in the moon (Market Depth) is the base for new work.
+- How the builder reads it for each later structure: the history comes before the form. Each part shows who made it, with what tool and for what need; straight human cuts beside rough natural rock; old small parts next to new large ones; no part because it is pretty.
+
+### 2026-12-24, 6:32 to 7:17 PM: answers on the page
+
+- Market Depth: A, The span. The base of the Demiurges on a comet: C, Direction marker.
+- Gravity films. Yes, 3 of 3: a1 The thread, a3 The low place, c1 Open bow (with changes), c2 Mine, c3 Bent space, l2 One round. No: l1 The Crown, l3 It bites both.
+- The words of each note stand in `westerlund-notes-cleared.md`. Rules from them: No More Beyond fires a slug that almost nobody can stop, other factions fire gravity missiles; each beam lies on the line of its barrel; a Reach ship that is opened loses blood, organs and tissue.
+- 8:15 PM, dialog. The limit of 4,000 t: "No limit for Xenoforms"; only weapons that people build have it. The suicide attack with gravity: "Only the ASI has it". This changes the older rule: no other faction can do it.
+- 8:15 PM, who carries gravity weapons (verbatim): "NMB has the slug, UIC has the missile, eventually weaker versions of the tech get passed to everyone else. Reach should get significantly reworked to be more gruesome. i was imagining ships with teeth and mouths; the one tendril energy weapon had me imagine something like a squid latching on to a ship and eating through it to find the crew inside."
+- What follows from it: the film `l2` shows the missile of the UIC, not of the Union; the slot `l1` gets a weaker copy that another faction has later. The Reach gets a new design of its ships, first as studies. An approved ship changes only after a picture of before and after, and a Yes.

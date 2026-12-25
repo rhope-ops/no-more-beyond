@@ -3,7 +3,7 @@
 import { THREE, V, film, Swarm, way, flame, rnd, sat, ease, mix, ramp, HOT, WHITE, VIO } from './show-weapons-kit.js';
 import { Kit, M } from './kit.js';
 import { mouths, next } from './mouths.js';
-import { DRAFT } from './draft.js'; import { TILE } from './draft-tile.js';
+import { TILE } from './draft-tile.js';
 import { hullMaterial } from './stage.js';
 import { pal as NMB, look as NMBLOOK } from './fleet-nmb.js';
 import { pal as UIC, look as UICLOOK } from './fleet-uic.js';
@@ -31,16 +31,16 @@ const SHAPES = {
 };
 const LOOK = { tile: { metalness: .1, roughness: .38, envMapIntensity: 1.3 }, scale: { metalness: .35, roughness: .24, envMapIntensity: 3, flatShading: true } };
 const PAINT = {
-  tile: 'float pn=bn(vO.xz*.5+vS*19.);diffuseColor.rgb*=(.9+.1*vS+.06*pn)*(1.-.75*min(1.,vG.y));',
+  tile: TILE,
   scale: '',
 };
 // n plates in one draw call. put() gives one its place, its light at the edge and its heat
 class Plates {
   constructor(api, parent, n, kind, o = {}) {
-    const old = DRAFT.on && kind === 'tile'; // draft-tile.js
+    const tile = kind === 'tile'; // its paint: draft-tile.js
     const [p, c, e] = SHAPES[kind](), g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); g.setAttribute('aE', new THREE.Float32BufferAttribute(e, 1)); g.computeVertexNormals();
     this.a = new THREE.InstancedBufferAttribute(new Float32Array(n * 2), 2).setUsage(THREE.DynamicDrawUsage); g.setAttribute('aG', this.a); const mat = new THREE.MeshStandardMaterial({ color: '#ffffff', vertexColors: true, ...LOOK[kind], ...o.mat }), u = this.u = { uEd: { value: V(...(o.edge || [.62, .28, 1.5])) }, ...o.u };
-    mat.onBeforeCompile = (s) => { Object.assign(s.uniforms, u); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float aE;attribute vec2 aG;varying vec3 vG,vO,vWp;varying float vS;' + (old ? 'varying vec2 vT;' : '')).replace('#include <begin_vertex>', '#include <begin_vertex>\n' + (old ? 'vT=position.xz;' : '') + 'vG=vec3(aG,aE);vS=fract(sin(float(gl_InstanceID)*12.9898)*43758.5453);vO=position*length(instanceMatrix[0].xyz);vWp=(modelMatrix*instanceMatrix*vec4(position,1.)).xyz;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vG,vO,vWp;varying float vS;${old ? 'varying vec2 vT;' : ''}uniform vec3 uEd;float bh(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float bn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(bh(i),bh(i+vec2(1,0)),f.x),mix(bh(i+vec2(0,1)),bh(i+1.),f.x),f.y);}${o.head || ''}`).replace('#include <color_fragment>', `#include <color_fragment>\n${old ? TILE : PAINT[kind]}`).replace('#include <emissivemap_fragment>', `float hot=vG.y;totalEmissiveRadiance+=vec3(1.5,.42,.07)*hot*hot*(.55+.9*bn(vO.xz*.7+vS*9.))+vec3(.5,.55,.4)*pow(max(0.,hot-.7),2.)*4.;${o.face || (old ? 'totalEmissiveRadiance+=uEd*vG.x*smoothstep(.3,1.,vG.z)*(.2+.5*fract(vS*71.3));' : 'totalEmissiveRadiance+=uEd*vG.x*smoothstep(.3,1.,vG.z);')}`); }; mat.customProgramCacheKey = () => `plates-${kind}-${o.key || ''}${old ? '-draft' : ''}`;
+    mat.onBeforeCompile = (s) => { Object.assign(s.uniforms, u); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float aE;attribute vec2 aG;varying vec3 vG,vO,vWp;varying float vS;' + (tile ? 'varying vec2 vT;' : '')).replace('#include <begin_vertex>', '#include <begin_vertex>\n' + (tile ? 'vT=position.xz;' : '') + 'vG=vec3(aG,aE);vS=fract(sin(float(gl_InstanceID)*12.9898)*43758.5453);vO=position*length(instanceMatrix[0].xyz);vWp=(modelMatrix*instanceMatrix*vec4(position,1.)).xyz;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vG,vO,vWp;varying float vS;${tile ? 'varying vec2 vT;' : ''}uniform vec3 uEd;float bh(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float bn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(bh(i),bh(i+vec2(1,0)),f.x),mix(bh(i+vec2(0,1)),bh(i+1.),f.x),f.y);}${o.head || ''}`).replace('#include <color_fragment>', `#include <color_fragment>\n${PAINT[kind]}`).replace('#include <emissivemap_fragment>', `float hot=vG.y;totalEmissiveRadiance+=vec3(1.5,.42,.07)*hot*hot*(.55+.9*bn(vO.xz*.7+vS*9.))+vec3(.5,.55,.4)*pow(max(0.,hot-.7),2.)*4.;${o.face || (tile ? 'totalEmissiveRadiance+=uEd*vG.x*smoothstep(.3,1.,vG.z)*(.2+.5*fract(vS*71.3));' : 'totalEmissiveRadiance+=uEd*vG.x*smoothstep(.3,1.,vG.z);')}`); }; mat.customProgramCacheKey = () => `plates-${kind}-${o.key || ''}${tile ? '-draft' : ''}`;
     const m = this.m = new THREE.InstancedMesh(g, mat, n); m.frustumCulled = false; m.castShadow = m.receiveShadow = true; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); const t = new THREE.Color(); for (let i = 0; i < n; i++) m.setColorAt(i, kind === 'scale' ? t.setHSL(.68 + .14 * rnd(i * 5), .35 - (o.pale || 0), .025 + (o.pale || 0) * .4 + .05 * rnd(i * 5 + 1)) : t.setRGB(1, 1, 1)); parent.add(m); this.n = n; api.keep(this);
   }
   put(i, p, q, x, y = x, z = x, edge = 0, heat = 0) { m4.compose(p, q, g1.set(x, y, z)); this.m.setMatrixAt(i, m4); this.a.array[i * 2] = edge; this.a.array[i * 2 + 1] = heat; }
