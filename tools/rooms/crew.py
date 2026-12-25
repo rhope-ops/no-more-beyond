@@ -316,11 +316,11 @@ def make(name, spec, pose, out, wear, div=2, quick=False):
     hz = abs(H[B['thighL']][2])
     dv = 1 if quick else 2
     o = cloth.garment('trousers', S, lambda s: (s.leg > -.5) & (s.leg < 2.4) | (s.arm < -.5) & (s.P[:, 1] < S.waist + .08),
-                      lambda s: .012 + .022 * sm(0, .5, s.leg) + .016 * sm(.9, 1.6, s.leg),
-                      cuts=[lambda P, a, l: l - 2.02, lambda P, a, l: np.where(l < .2, P[:, 1] - (belt + .02), -1)], div=dv)
+                      lambda s: .012 + .022 * sm(0, .5, s.leg) + .012 * sm(.9, 1.3, s.leg) - .040 * sm(1.48, 1.64, s.leg),  # full over the knee, tight in the boot
+                      cuts=[lambda P, a, l: l - 1.74, lambda P, a, l: np.where(l < .2, P[:, 1] - (belt + .02), -1)], div=dv)
     R, Wt = pos(o), weights(o)
     _, l = cloth.coords(R, Wt, H)
-    dress(o, R, Wt, wall, wR, wW, H, G, N, np.maximum(sm(belt - .05, belt - .01, R[:, 1]), .10 * sm(1.85, 1.95, l)), .0022, 'trousers', wear, objs, quick)
+    dress(o, R, Wt, wall, wR, wW, H, G, N, np.maximum(sm(belt - .05, belt - .01, R[:, 1]), sm(1.56, 1.64, l)), .0022, 'trousers', wear, objs, quick)
     log('trousers', len(R))
     top_cut = lambda P: P[:, 1] - (top + .022) + .22 * np.maximum(P[:, 0] - H[B['neck']][0], 0)
     slack = wear.get('slack', 0)
@@ -365,7 +365,7 @@ def make(name, spec, pose, out, wear, div=2, quick=False):
     log('jacket', len(R))
     harness(objs['jacket'], R, Wt, H, wear, rng)
     # ---- boots
-    o = cloth.garment('boot', S, lambda s: s.leg > 1.35, lambda s: .008 + .003 * sm(.08, .04, s.P[:, 1]), smooth=.35, cuts=[lambda P, a, l: 1.58 - l], div=2)
+    o = cloth.garment('boot', S, lambda s: s.leg > 1.35, lambda s: .008 + .003 * sm(.08, .04, s.P[:, 1]) + .010 * sm(1.80, 1.62, s.leg), smooth=.35, cuts=[lambda P, a, l: 1.58 - l], div=2)
     P, Wt = pos(o), weights(o)
     Y = P[:, 1] - SOLE
     P[:, 1] = np.where(Y < .010, np.maximum(0, Y) * .3, P[:, 1])

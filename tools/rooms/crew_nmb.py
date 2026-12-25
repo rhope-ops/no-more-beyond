@@ -6,7 +6,7 @@ EDGE, TOP = .27, .95
 FLAT = (0, -1, 0)
 D = dict
 X = 'expression/units/caucasian/'
-COAT = D(jacket=(.014, .014, .017), trousers=(.012, .012, .014), long=.22, collar=.050, slack=.012, sheen=.30, rib=430)
+COAT = D(jacket=(.030, .030, .034), trousers=(.020, .020, .023), long=.22, collar=.050, slack=.012, sheen=.30, rib=430)
 CREW = {
     # the lead: both hands on the table, the weight on them, she looks along the fleet
     'lead': (D(seed=22, tall=1.72, deep=.9,
@@ -28,7 +28,7 @@ CREW = {
                handR=((EDGE + .30, TOP + .235, .11), (.72, -.56, -.30), (-.25, -.55, -.80), (-.35, -.75, 1)),
                curlL=[(6, 10, 8), (6, 16, 10), (5, 15, 10), (6, 17, 10), (8, 20, 12)],
                curlR=[(14, 22, 22), (42, 40, 18), (50, 46, 22), (62, 62, 34), (70, 70, 38)], spreadL=5, spreadR=1,
-               footL=(-.12, -.12, -6, 0, 0), footR=(.06, .17, 16, 0, 0)), D(COAT, jacket=(.017, .016, .016))),
+               footL=(-.12, -.12, -6, 0, 0), footR=(.06, .17, 16, 0, 0)), D(COAT, jacket=(.050, .044, .036))),
     # the slate: a woman who writes while she looks up at the table
     'slate': (D(seed=27, tall=1.67, deep=.5,
                 shape=D(sex=0, age=33, muscle=.5, weight=.48, race=(.1, .8, .1), extra=face(oval=.3)),
@@ -38,7 +38,7 @@ CREW = {
                 handR=((.275, 1.185, .145), (.62, -.42, -.66), (-.25, -.85, .1), (-.35, -.8, 1)),
                 curlL=[(10, 10, 10), (12, 20, 12), (12, 20, 12), (14, 22, 14), (16, 25, 16)],
                 curlR=[(16, 24, 20), (38, 42, 20), (48, 50, 25), (60, 62, 34), (66, 68, 36)],
-                footL=(.03, -.10, -10, 0, 0), footR=(-.05, .14, 20, 0, 0)), D(COAT, long=.26)),
+                footL=(.03, -.10, -10, 0, 0), footR=(-.05, .14, 20, 0, 0)), D(COAT, long=.26, jacket=(.040, .043, .040))),
     # he waits for the numbers: arms folded low, one hip out
     'wait': (D(seed=15, tall=1.86, deep=.9,
                shape=D(sex=1, age=60, muscle=.55, weight=.58, race=(0, 0, 1), extra=face(square=.3, lean=.1, bag=.3, nosebig=.2)),

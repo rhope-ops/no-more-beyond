@@ -338,9 +338,9 @@ def planet(power=3.4):
     """the near planet behind the glass, on a plane 70 m away: a tilted horizon, a thin bright band of air, clouds with shadows"""
     t = Tree('planet')
     x, y, z = t.xyz(t.n('NewGeometry', 0))
-    # height over the horizon in metres on the plane; the horizon is part of a circle of 90 m
-    cy, cz = 14., -78.5
-    d = t.math('SUBTRACT', t.n('VectorMath', 1, {'operation': 'LENGTH'}, i0=t.n('CombineXYZ', X=t.math('SUBTRACT', y, cy), Y=t.math('SUBTRACT', z, cz))), 90.)
+    # height over the horizon in metres on the plane; the horizon is part of a circle of 45 m, so it runs steeply through a narrow opening
+    cy, cz = 22., -33.5
+    d = t.math('SUBTRACT', t.n('VectorMath', 1, {'operation': 'LENGTH'}, i0=t.n('CombineXYZ', X=t.math('SUBTRACT', y, cy), Y=t.math('SUBTRACT', z, cz))), 45.)
     far = t.math('MULTIPLY', d, -1.)
     sq = t.math('POWER', t.math('MAXIMUM', far, .001), .55)  # near the horizon the clouds lie closer together
     p = t.n('CombineXYZ', X=t.math('MULTIPLY', y, .16), Y=t.math('MULTIPLY', sq, 1.25), Z=0.)
@@ -350,7 +350,8 @@ def planet(power=3.4):
     lit = t.math('ADD', .62, t.math('MULTIPLY', t.math('SUBTRACT', n, n2), 5.), clamp=True)
     sea = t.mix(t.step(0, 13, far), (.20, .46, .78), (.018, .085, .20))
     col = t.mix(cloud, sea, t.mix(lit, (.10, .20, .36), (.95, .93, .88)))
-    air = t.math('MULTIPLY', t.step(2.4, 0., far), .85)
+    col = t.mix(t.step(1.2, 11., far), col, t.mix(1., col, (.045, .055, .09), 'MULTIPLY'))  # the line of night
+    air = t.math('MULTIPLY', t.step(1.3, 0., far), .85)
     col = t.mix(air, col, (.50, .78, 1.))
     out = t.math('EXPONENT', t.math('MULTIPLY', t.math('MAXIMUM', d, 0.), -2.2))
     space = t.mix(out, (0., 0., 0.), (.22, .52, 1.))

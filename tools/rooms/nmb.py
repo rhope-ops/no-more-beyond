@@ -12,7 +12,7 @@ from crew_nmb import EDGE, TOP
 sm = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((np.asarray(x, float) - a) / (b - a), 0, 1))
 X0, X1 = -4.4, 4.7
 WIDE = lambda x: 1.30 * np.clip((x - X0) / 4.6, 0, 1) ** .72 * (1 - .50 * sm(1.8, X1, x))
-SLIT = dict(x=9.6, y=-1.0, w=1.05, z0=.42, z1=7.4)
+SLIT = dict(x=9.6, y=-1.0, w=1.35, z0=.42, z1=7.4)
 # x, y, height over the table, length, turn (degrees), kind
 FLEET = [(.70, -.62, .205, 1.40, -30, 'flag'), (-.62, -.50, .125, .50, -27, 'escort'), (-.02, -.95, .115, .46, -31, 'escort'), (1.52, -.34, .14, .50, -29, 'escort'), (-1.12, -.30, .10, .36, -26, 'escort'), (1.86, -.80, .12, .40, -33, 'escort'),
          (3.30, -.36, .12, .44, 152, 'foe'), (2.86, -.70, .10, .36, 160, 'foe'), (3.92, -.50, .10, .34, 147, 'foe')]
@@ -312,6 +312,26 @@ def loom(M):
         kit.tube(f'trunk{i}', [(x, y + .010 * rng.normal(), zc + .775 + .008 * rng.normal()) for x in np.linspace(-6.5, 5.5, 22)], .021, M['rubber'])
 
 
+LAMPS = (-.62, .40, 1.52)  # one over each place of work
+
+
+def lamps(M, power):
+    """small hooded lamps on arms under the far edge of the loom: each one lights one place, the hands and the face over it"""
+    b, g = kit.Bag(), kit.Bag()
+    for i, x in enumerate(LAMPS):
+        a, z = (x + .10, -1.02 - .03 * i), 2.30 - .05 * i
+        t = (np.radians(-34), 0, .06 * (i - 1))
+        b.rod((a[0], -.86, 2.70), (*a, z + .05), .009, n=12)
+        b.rod((a[0] - .05, -.86, 2.72), (a[0] + .05, -.86, 2.72), .016, n=14)
+        b.box((*a, z + .02), (.24, .085, .030), t)
+        for e in (-.121, .121):
+            b.box((a[0] + e, a[1] + .012, z), (.004, .085, .060), t)
+        g.box((a[0], a[1] + .004, z + .001), (.21, .05, .006), t)
+        kit.area(f'work{i}', (a[0], a[1] + .012, z - .012), (x, .04, 1.02), (.21, .05), power * (1., 1.25, .7)[i], (1., .90, .76), 62)
+    b.make('lamps', M['frame'], .003)
+    g.make('glow', M['glow'])
+
+
 def things(M):
     """what people left: cups, slates, a tool roll, a coat on the rail, cases by the wall"""
     b, r = kit.Bag(), kit.Bag()
@@ -357,7 +377,7 @@ def materials():
     return dict(frame=m.metal('frame', (.020, .020, .022), rough=.40, wear=.55), panel=m.metal('panel', (.030, .030, .032), rough=.50, wear=.45, dirt=.8), hull=m.metal('hull', (.014, .014, .016), rough=.36, wear=.35, dirt=.7),
                 steel=m.metal('steel', (.30, .29, .28), rough=.34, wear=.5, paint=False), brass=m.metal('brass', (.23, .19, .145), rough=.30, wear=.7, paint=False), needle=m.metal('needle', (.36, .35, .37), rough=.18, wear=.2, paint=False, dirt=.2),
                 floor=m.stone('floor', slab=(1.35, 1.35)), stone=m.stone('stone', (.030, .029, .030), rough=.5, wet_=.2), table=m.table(), liquid=m.liquid(), cast=m.liquid(.20), ore=m.nevenite(9.), planet=m.planet(), below=m.light('below', (1., .62, .30), .35), plate=m.metal('plate', (.034, .035, .037), rough=.46, wear=.12, dirt=.5, scale=.35),
-                rubber=m.metal('rubber', (.012, .012, .012), rough=.55, wear=.1), cup=m.metal('cup', (.05, .048, .045), rough=.35, wear=.8), screen=m.screen(power=1.1))
+                rubber=m.metal('rubber', (.012, .012, .012), rough=.55, wear=.1), cup=m.metal('cup', (.05, .048, .045), rough=.35, wear=.8), screen=m.screen(power=1.1), glow=m.light('glow', (1., .90, .76), 6.))
 
 
 # people: name, x, y, turn in degrees (0: looks to -y, over the table). cam: place, look at, lens, stop, what is sharp
@@ -368,9 +388,9 @@ SHOTS = {
                  people=[('lead', -.62, EDGE, 0), ('hand', .36, EDGE, 0), ('slate', 1.50, EDGE + .05, 10), ('wait', 2.35, -2.22, 192), ('walk', 7.9, -1.30, 84)],
                  key=1., star=1., loom=1., expo=.35),
     # one man at work, along the blade
-    'figure': dict(near='slate', cam=((-5.55, -1.80, 1.30), (-4.88, .20, 1.10), 54, 2.0, (-4.86, .02, 1.3)),
-                   people=[('slate', -4.90, .28, 26), ('hand', -2.3, 2.6, 60)], key=1., star=1., loom=1., expo=.35),
-    'face': dict(near='face', cam=((-.12, -1.60, 1.63), (.395, .13, 1.590), 150, 7., (.44, .04, 1.62)), people=[('face', .40, EDGE + .02, 0), ('slate', 2.6, 1.3, 40)], key=.30, star=1.3, loom=1.6, sy=.088, expo=.25),
+    'figure': dict(near='slate', cam=((4.15, -3.75, 1.22), (6.33, -.64, .90), 62, 2.8, (6.33, -.70, 1.4)),
+                   people=[('slate', 6.35, -.62, 14), ('wait', 7.6, 2.6, 150)], key=.30, star=1.6, loom=1., expo=.35),
+    'face': dict(near='face', cam=((-.12, -1.60, 1.63), (.395, .13, 1.590), 150, 7., (.44, .04, 1.62)), people=[('face', .40, EDGE + .02, 0), ('slate', 2.6, 1.3, 40)], key=.26, star=2.4, loom=.7, work=.35, sy=.088, expo=.25),
     # from the other side of the edge, low: faces over the fleet
     'across': dict(cam=((1.9, -3.55, 1.12), (-.45, .1, 1.28), 60, 2.4, (-.4, .15, 1.5)),
                    people=[('slate', -2.35, EDGE + .02, 6), ('lead', -1.05, EDGE, 0), ('hand', .22, EDGE, 0), ('wait', 1.30, EDGE + .35, -28), ('walk', 5.6, 1.6, 100)],
@@ -408,6 +428,8 @@ def build(shot, opt):
         for q in ((-.3, 0, .3) if kind == 'flag' else (0,)):
             v = kit.area('under', (a + q * l * c, b + q * l * n, TOP + .034), (a + q * l * c, b + q * l * n, 3), (l * (.28 if kind == 'flag' else .8), l * .22), 2.2 * l * l * g('under') * (.33 if kind == 'flag' else 1), (.54, .29, 1.), None, roll=0)
             v.rotation_euler = (np.pi, 0, -np.radians(t))
+    if g('work'):
+        lamps(M, 9. * g('work'))
     v = kit.area('ore', (.6, -.52, 2.69), (.6, -.52, 0), (7.0, .5), 55 * g('loom'), (.50, .22, 1.), 150)
     v.visible_glossy = False
     if g('top', 0):

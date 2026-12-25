@@ -15,6 +15,12 @@ import nmb
 import view
 
 
+def heights(work, name):
+    d = np.load(work / 'cast' / f'{name}.npz')
+    ix = {b: i for i, b in enumerate(d['bones'])}
+    return {k: float(d['H'][ix[b]][1]) for k, b in (('top', 'neck'), ('hip', 'thighL'), ('knee', 'shinL'), ('belt', 'spineA'))}
+
+
 def fetch(work, name, at=None, turn=0., far=False):
     """a person from DIR/cast. at: where the soles stand"""
     path = work / 'cast' / f'{name}.blend'
@@ -30,6 +36,9 @@ def fetch(work, name, at=None, turn=0., far=False):
         for s in getattr(o, 'material_slots', []):
             if s.material and s.material.name.startswith('skin'):
                 s.material = mat.skin(look, crew_nmb.CREW[name][2].get('glove'))
+            elif s.material and s.material.name.split('.')[0] in ('jacket', 'trousers'):
+                kind = s.material.name.split('.')[0]
+                s.material = mat.cloth(kind, crew_nmb.CREW[name][2], heights(work, name))
             elif s.material and s.material.name.startswith('leather'):
                 s.material = mat.leather((.016, .013, .012))
         if far and 'fine' in o.modifiers:  # a person who is small in the picture needs a quarter of the cloth
