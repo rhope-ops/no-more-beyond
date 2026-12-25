@@ -11,7 +11,7 @@ const corner = (i, r, y) => { const a = (i / N) * TAU + PI + PI / N; return [CX 
 const ROWS = [[1.62, 0], [2.52, .50], [3.42, 1.00], [4.32, 1.50]], rise = (i) => (i === 0 || i === N - 1 || i === N ? 0 : 1), tall = (k, i) => PIT + .48 + (k ? .48 : 0) + (k > 1 ? (k - 1) * .5 * rise(i) : 0);
 function rows(f) {
   const top = (a, b, c, d, m) => face(f, a, b, c, d, m), side = (a, b, c, d, m, to = [CX, 9, CZ]) => face(f, a, b, c, d, m, [to[0], a[1], to[2]]);
-  const pit = Array.from({ length: N }, (_, i) => corner(i, 1.62, PIT)); for (let i = 0; i < N; i++) { const a = pit[i], b = pit[(i + 1) % N], c = [CX, PIT, CZ]; top(c, b, [(a[0] + b[0]) / 2, PIT, (a[2] + b[2]) / 2], a, stone(hash(i, 1), .07)); }
+  { const r = 1.72; top([CX - r, PIT, CZ - r], [CX + r, PIT, CZ - r], [CX + r, PIT, CZ + r], [CX - r, PIT, CZ + r], stone(.5, .07)); } // the floor of the pit is one polished stone; the rows stand on its edges
   for (let i = 0; i < N; i++) { const way = i === N - 1; ROWS.forEach(([r], k) => { const y = tall(k, i), was = k ? tall(k - 1, i) : PIT, r2 = ROWS[k + 1]?.[0] ?? 7.4, A = corner(i, r, 0), B = corner(i + 1, r, 0), C = corner(i + 1, r2, 0), D = corner(i, r2, 0), at = (p, h) => [p[0], h, p[2]];
       if (way && k < 2) { // the way down is cut through these rows: two stones, one on each side of it
         const g = (p, q, s) => { const t = (CZ + s * HALF - p[2]) / (q[2] - p[2]); return [lerp(p[0], q[0], t), 0, CZ + s * HALF]; }, s1 = Math.sign(A[2] - CZ), a = g(A, B, s1), b = g(A, B, -s1), c = g(D, C, -s1), d = g(D, C, s1), m = stone(hash(i, k));
