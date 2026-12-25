@@ -55,7 +55,9 @@ export function block(F, a, b, what, own) {
 export function gap(F, p) { let d = Infinity; for (const q of F.bodies) for (const { c, r } of q.balls) d = Math.min(d, Math.hypot(p[0] - c[0], p[1] - c[1], p[2] - c[2]) - r); return d; }
 
 // ---- ships. S.at: [x, z], S.y: height, S.yaw, S.roll. at: another place, [x, z] or [x, z, y]. A place in the rest space of the ship -> space. It is the inverse of inShip in battle.js
-export function world(S, p, at = S.at, out = [0, 0, 0]) { const a = Math.cos(S.roll), b = Math.sin(S.roll), c = Math.cos(S.yaw), s = Math.sin(S.yaw), y = a * p[1] - b * p[2], z = b * p[1] + a * p[2]; out[0] = at[0] + c * p[0] + s * z; out[1] = y + (at[2] ?? S.y ?? 0); out[2] = at[1] - s * p[0] + c * z; return out; }
+export function world(S, p, at = S.at, out = [0, 0, 0], yaw = S.yaw) { const a = Math.cos(S.roll), b = Math.sin(S.roll), c = Math.cos(yaw), s = Math.sin(yaw), y = a * p[1] - b * p[2], z = b * p[1] + a * p[2]; out[0] = at[0] + c * p[0] + s * z; out[1] = y + (at[2] ?? S.y ?? 0); out[2] = at[1] - s * p[0] + c * z; return out; }
+// the same place on the ship as a person sees it in fight b: a ship with fixed light guns shows its bow to its target (bearing() in battle.js). For pictures only, the rules use world()
+export const facing = (b, S) => (S.bow && b.bearing ? b.bearing(S) : S.yaw), drawn = (b, S, p, at = S.at, out = [0, 0, 0]) => world(S, p, at, out, facing(b, S));
 export const centre = (S, at = S.at) => [at[0], at[2] ?? S.y ?? 0, at[1]];
 const A = [0, 0, 0];
 // share of the parts of a ship that a line from `from` reaches, if the ship were at `at`. 0: hidden, 1: open
