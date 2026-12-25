@@ -66,5 +66,6 @@ ROBE = dict(jacket=(.055, .010, .010), trousers=(.02, .012, .012), rub=.05, dust
 LINE = [(s * (4.6 + .12 * np.sin(i * 7.)), 20.5 + 1.55 * i, 0, s * 90 + 8 * np.sin(i * 5. + s)) for s in (-1, 1) for i in range(11)]
 SHOTS = {
     'gfd': dict(cam=((-1.7, 9.5, 1.25), (.55, 40, 9.6), 26, 4., (0, 27.5, 1.5)), spot=27.5,
-                people=[('wait', 0, 27.5, 184, 0, dict(jacket=(.10, .095, .09))), ('court', LINE[0][0], LINE[0][1], LINE[0][3], 0, ROBE, LINE[1:])], expo=.4),
+                people=[('oath', 0, 27.5, 180, 0, dict(jacket=(.10, .095, .09)))]
+                + [(n, q[0][0], q[0][1], q[0][3], 0, ROBE, q[1:]) for n, q in ((n, LINE[k::4]) for k, n in enumerate(('r-sleeve', 'r-down', 'r-bow', 'r-turn')))], expo=.4),
 }

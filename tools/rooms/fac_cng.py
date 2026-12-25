@@ -69,6 +69,9 @@ def build(shot, opt):
 
 
 ALL = seats()
+STANCE = ('r-sleeve', 'r-down', 'r-bow', 'r-turn', 'r-lean', 'court')
+WHO = np.random.default_rng(11).choice(6, len(ALL), p=(.26, .22, .16, .14, .16, .06))
+SOME = [[q for q, w in zip(ALL, WHO) if w == k] for k in range(6)]
 SHOTS = {'cng': dict(cam=((9.5, -21.6, 16.2), (-.5, 1.0, 2.2), 33, 5.6, (0, 0, 1.4)),
-                     people=[('court', 0, 0, 168, .12, dict(jacket=(.075, .073, .070), trousers=(.03, .03, .03)))]
-                     + [(n, q[0][0], q[0][1], q[0][3], q[0][2], dict(ghost=1.9), q) for n, q in (('court', ALL[::2] + ALL[1::4]), ('wait', ALL[3::4]))], expo=.55)}
+                     people=[('oath', 0, 0, 168, .12, dict(jacket=(.075, .073, .070), trousers=(.03, .03, .03)))]
+                     + [(n, *q[0][:2], q[0][3], q[0][2], dict(ghost=1.9), q) for n, q in zip(STANCE, SOME)], expo=.55)}

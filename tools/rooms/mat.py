@@ -386,6 +386,7 @@ def ghost(power=1., c=(.50, .78, 1.)):
     line = t.math('ADD', .65, t.math('MULTIPLY', t.math('SINE', t.math('MULTIPLY', z, 210.)), .35))
     part = t.step(.30, .62, t.noise(t.n('VectorMath', 0, {'operation': 'ADD'}, i0=t.n('NewGeometry', 0), i1=at), 2.6, 3))
     e = t.math('MULTIPLY', t.math('MULTIPLY', t.math('ADD', .10, rim), line), t.math('MULTIPLY', t.math('ADD', .25, part), t.math('POWER', seed, 2.6)))
+    e = t.math('MULTIPLY', e, t.math('ADD', .16, t.math('MULTIPLY', t.step(9., 19., t.n('CameraData', 2)), .84)))  # near the camera it is dim
     s = t.n('MixShader', i0=.45, i1=t.n('Emission', Color=c, Strength=t.math('MULTIPLY', e, power)), i2=t.n('BsdfTransparent'))
     t.put(t.out.inputs[0], s)
     t.m.cycles.emission_sampling = 'NONE'

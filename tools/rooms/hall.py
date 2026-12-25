@@ -61,6 +61,7 @@ def crowd(root, places, keep=.12):
         e = bpy.data.objects.new('copy', None)
         bpy.context.collection.objects.link(e)
         e.location, e.rotation_euler = (x, y, z), (0, 0, np.radians(t))
+        e.scale = [1 + .035 * np.sin(x * 37 + y * 53)] * 3  # nobody is exactly as tall as the next
         for me in kids:
             c = bpy.data.objects.new('copy', me)
             bpy.context.collection.objects.link(c)
