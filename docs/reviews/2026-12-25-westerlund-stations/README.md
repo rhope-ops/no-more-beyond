@@ -2,6 +2,8 @@
 
 **Repaired.** (1) Hulls of stations and yards were invisible in the grid of the shipyard when motion was off or no graphics card was there: `arm()` in `yard.js` gave the pieces no place before the first step. (2) The ring city had no land: its map was tied to one mesh, now to the material (`nmb-finish.js`). Test of both: `nmb-ring.test.mjs`. (3) Weapons out was too small to see on the three stations (204, 108 and 133, limit 250): the guns are 1.2, 1.6 and 1.5 times larger now (301, 270, 267). The outline is the same: `guns-before-after.jpg`, above before, below after. Test: `arms.test.mjs`.
 
+**Also repaired** (4): the game showed the new stations without their skin, in blotches of plain color; `game-models.js` gives them the same last coat as the shipyard. Checked by eye with pictures of all nine factions' capitals; test: none.
+
 ## Proposal: the mass of the new stations (nothing is built)
 
 Now: 120 kg for each m2 of skin gives the outpost 371,000 t and the city 257 million t (`plan-models.mjs`). Other factions: outposts 15,000 to 66,000 t, cities 0.3 to 10 million t. The stores never fill, so the site stops.
