@@ -261,6 +261,8 @@ def make(name, spec, pose, out, wear, div=2, quick=False):
     K.bag[K.lips > .35] = 0
     skin = K.mesh(keep, div)
     W = weights(skin)
+    # head.py adds pores of 2 mm for small baked pictures; near the camera they look like clay, so most of them go (mat.skin has real ones)
+    K.P = K.P - K.N * (.85 * (.00022 * noise3(K.P, 520, 1) + .00012 * noise3(K.P, 1100, 2)))[:, None]
     P = K.P + K.N * lines(K, K.P, K.N, spec.get('deep', .5))[:, None]
     keep_rest(skin, P)
     for k in ('lip', 'ear', 'lid'):
@@ -376,8 +378,8 @@ def make(name, spec, pose, out, wear, div=2, quick=False):
         tip, mid = P[s][:, 0].max(), np.median(P[s & (Y < .05)][:, 2])
         k = sm(tip - .085, tip, P[:, 0]) * sm(.13, .08, Y) * s
         P[:, 2] = P[:, 2] + (mid - P[:, 2]) * .42 * k ** 1.6
-        P[:, 1] = P[:, 1] - np.maximum(0, Y - .012) * .42 * k
-        P[:, 0] = P[:, 0] - np.minimum(.05, .040 * ((P[:, 2] - mid) / .030) ** 2) * k
+        P[:, 1] = P[:, 1] - np.maximum(0, Y - .012) * .30 * k
+        P[:, 0] = P[:, 0] - np.minimum(.05, .040 * ((P[:, 2] - mid) / .030) ** 2 + .034 * np.clip((P[:, 1] - .018) / .028, 0, 1.3) ** 2) * k
     Y = P[:, 1] - SOLE
     # a sole with an edge, two straps, a cuff, and creases where the ankle bends
     P = P + flat * (.0035 * sm(.032, .024, Y) * sm(-.004, .004, Y))[:, None]
