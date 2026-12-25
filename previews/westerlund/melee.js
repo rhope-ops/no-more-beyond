@@ -1,6 +1,6 @@
 // A battle of several ships, each with its own place, shield, heat, damage, crew, target and end. Pure: no drawing, no library.
 // Plan: docs/tasks/westerlund-group.md. Only FieldBattle / Melee runs >2 ships; base Battle stays 1v1.
-import { Battle, TICK, TURN, SHIFT, STORE, power, plan, slugTime, habit, HELPS } from './battle.js';
+import { Battle, TICK, SHIFT, STORE, power, plan, slugTime, habit, HELPS } from './battle.js';
 import { FieldBattle, captain, shelter, toll, STONED } from './field-battle.js';
 import { block, world, centre, wear, crush, cut, middle, shift, spread, hide } from './field.js';
 import { hullGap, route, tanks } from './field-move.js';
@@ -707,7 +707,7 @@ export class Melee extends FieldBattle {
     super.take(k, all.filter((o) => o.do !== 'mark'));
     const S = this.sides[k];
     if (!S) return;
-    const marks = all.filter((o) => o.do === 'mark').map((o) => ({ ...o, t: this.turns * TURN }));
+    const marks = all.filter((o) => o.do === 'mark').map((o) => ({ ...o, t: this.turns * this.secs }));
     if (marks.length) S.orders = [...marks, ...S.orders].sort((a, b) => a.t - b.t);
   }
   begin(orders = []) {
@@ -715,14 +715,14 @@ export class Melee extends FieldBattle {
     this.t0 = this.t; this.from = this.log.length; this.frames = [];
     for (const S of this.here()) this.take(S.k, Array.isArray(orders) ? orders[S.k] : orders?.[S.k]);
     if (this.record) this.frames.push(this.frame());
-    this.left = Math.round(TURN / TICK);
+    this.left = Math.round(this.secs / TICK);
   }
   turn(orders = []) {
     this._arrive();
     const from = this.log.length, t0 = this.t; this.frames = [];
     for (const S of this.here()) this.take(S.k, Array.isArray(orders) ? orders[S.k] : orders?.[S.k]);
     if (this.record) this.frames.push(this.frame());
-    const n = Math.round(TURN / TICK);
+    const n = Math.round(this.secs / TICK);
     for (let i = 0; i < n && !this.over; i++) this.tick();
     this.turns++;
     this._arrive();

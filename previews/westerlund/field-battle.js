@@ -4,7 +4,7 @@
 // It joins battle.js only by this subclass. An empty place gives the same fight as Battle (field.test.mjs); if a method changes its name there, that test turns red.
 //   const b = new FieldBattle(ships, { at: [[x, z], [x, z]], rocks: [{ balls }], seed, yaw }); b.turn([orders0, orders1]) or, step by step: b.begin(orders); while (b.tock()); b.end();
 // More orders than Battle has: go { to: [x, z] or [x, z, y], hard }, burn { dir: [x, z] or [x, z, y], dur }, stop, watch { body }, flee.
-import { Battle, TICK, TURN, SHIFT, STORE, plan, slugTime, habit, power, spot, jet, LIGHT as LAW } from './battle.js';
+import { Battle, TICK, SHIFT, STORE, plan, slugTime, habit, power, spot, jet, LIGHT as LAW } from './battle.js';
 import { TETHERS, PLASMA, normalizeMine } from './weapons.js';
 import { HABITS } from './doctrine.js';
 import { armed } from './shipdata.js';
@@ -141,7 +141,7 @@ export class FieldBattle extends Battle {
   }
 
   // ---- the turn in small steps, for a film that runs at the same time
-  begin(orders = [[], []]) { this.t0 = this.t; this.from = this.log.length; this.frames = []; for (const k of [0, 1]) this.take(k, orders[k]); if (this.record) this.frames.push(this.frame()); this.left = Math.round(TURN / TICK); }
+  begin(orders = [[], []]) { this.t0 = this.t; this.from = this.log.length; this.frames = []; for (const k of [0, 1]) this.take(k, orders[k]); if (this.record) this.frames.push(this.frame()); this.left = Math.round(this.secs / TICK); }
   tock() { if (this.left <= 0 || this.over) return false; this.left--; this.tick(); return this.left > 0 && !this.over; }
   end() { this.turns++; this.field(); return { t0: this.t0, t1: this.t, events: this.log.slice(this.from), frames: this.frames, over: this.over, state: this.state() }; }
   // the guns work on a rock: smash. The heat, the charge and the books are those of a shot at a ship
