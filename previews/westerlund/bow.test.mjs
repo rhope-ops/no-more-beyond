@@ -1,27 +1,8 @@
 // The law bow (nose() in battle.js): a ship with fixed light guns shows its bow to its target, and that gives it no armour. Run: node --test previews/westerlund/bow.test.mjs. More fights: BOW_ROUNDS=40 node --test ...
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { Battle, LAWS } from './battle.js'; import { FIXED } from './parts.js'; import { trial, turns } from './play-choice.js'; import { FieldBattle } from './field-battle.js'; import { Melee, shipOrders } from './melee.js';
-import { HULLS as PLAY } from './play-ships.js'; import { SHIPS } from './battle-ships.js'; import { HULLS as LAB } from './intel-hulls.js'; import { HULLS } from './intel-data.js'; import { bout } from './intel.js';
-import { PLACES } from './field-data.js'; import { facing, drawn, world, block } from './field.js';
-const S = {}; for (const l of [PLAY, SHIPS, LAB]) for (const h of Object.values(l)) if (h?.id) S[h.id] ??= h;
-const IDS = [...FIXED], MADE = Object.keys(PLACES).filter((k) => PLACES[k].rocks?.length && PLACES[k].ships.length === 2), peers = (id) => Object.keys(S).filter((k) => !FIXED.has(k) && Math.abs(Math.log(S[k].tonnes / S[id].tonnes)) < .7), N = +process.env.BOW_ROUNDS || 0;
-// what each light gun did in each tick. wait: it had a target and the bow was not there. true: the rule holds no gun back
-const watch = (go) => { const was = Battle.prototype.lined, n = { ticks: 0, waits: 0, first: null, wrong: 0 }; Battle.prototype.lined = function (s, p) { const ok = was.call(this, s, p); if (s.bow && this.laws.bow && p.arm !== 'rail') { n.ticks++; if (!ok) { n.waits++; n.first ??= this.t; } if (ok && !(Math.abs(this.off(s, p)) < .02)) n.wrong++; } return ok; }; try { return [go(), n]; } finally { Battle.prototype.lined = was; } };
-const law = (on, go) => { LAWS.bow = on; try { return go(); } finally { LAWS.bow = true; } };
-const pair = (id, r, place, seed) => { const c = peers(id), f = (q) => S[c[(r * 7 + 3 + q * 5) % c.length]], D = PLACES[place].at[1][0]; return [f, () => turns(trial(place, [S[id], f(2), f(0), f(1)], 'auto', { seed, teams: [0, 0, 1, 1], at: [[0, 0, 0], [0, 2600, 0], [D, 0, 0], [D, 2600, 0]] })).good ? 1 : 0]; }, end = (w) => (w === 0 ? 1 : w === 1 ? 0 : .5);
-const KIND = {
-  'yard1, 1 against 1': [10, (id, r, seed) => { const [f] = pair(id, r, 'yard1', seed); return () => end(turns(trial('yard1', [S[id], f(0)], 'auto', { seed })).won); }],
-  'made fields, 1 against 1': [10, (id, r, seed) => { const [f] = pair(id, r, 'yard1', seed); return () => end(turns(trial(MADE[r % MADE.length], [S[id], f(0)], 'auto', { seed })).won); }],
-  'yard1, 2 against 2': [5, (id, r, seed) => pair(id, r, 'yard1', seed)[1]],
-  'made fields, 2 against 2': [5, (id, r, seed) => pair(id, r, MADE[r % MADE.length], seed)[1]],
-  'hidden fights': [10, (id, r, seed) => { const k = Object.keys(HULLS).find((h) => HULLS[h].id === id); if (!k) return null; const c = Object.keys(HULLS).filter((h) => !FIXED.has(HULLS[h].id) && HULLS[h].fleet !== 'any' && Math.abs(Math.log(HULLS[h].tonnes / HULLS[k].tonnes)) < .7); return c.length ? () => end(bout({ hull: k, packs: [] }, { hull: c[(r * 7 + 3) % c.length], packs: [] }, seed).winner) : null; }],
-};
-// a fight in which no gun waited is the same fight without the law (the test after this one), so only the others run a second time
-for (const [kind, [least, make]] of Object.entries(KIND)) test(`a bow at the enemy is no armour. ${kind}: with the law no hull wins 10 points more or less, and the mean is 2 or less`, () => {
-  const R = {}, n = N || least; let waits = 0, ticks = 0, again = 0; for (const [i, id] of IDS.entries()) for (let r = 0; r < n; r++) { const go = make(id, r, (r * IDS.length + i) * 194 + 5); if (!go) continue; const [won, w] = watch(go), q = R[id] ??= [0, 0, 0]; waits += w.waits; ticks += w.ticks; assert.equal(w.wrong, 0); let off = won; if (w.waits) { again++; off = law(false, go); } q[0]++; q[1] += won; q[2] += off; }
-  const l = Object.entries(R).map(([id, [m, a, b]]) => [id, 100 * (a - b) / m, a / m]), mean = l.reduce((s, x) => s + Math.abs(x[1]), 0) / l.length; console.log(`# ${kind}: ${l.length} hulls x ${n} fights, mean ${mean.toFixed(1)}, most ${Math.max(...l.map((x) => Math.abs(x[1]))).toFixed(1)} points; a light gun waited in ${(100 * waits / ticks).toFixed(2)}% of its time, in ${again} fights | ${l.map(([id, d, w]) => `${id} ${Math.round(w * 100)}% ${d.toFixed(0)}`).join(', ')}`);
-  assert.ok(ticks > 1000); if (n * 10 >= 100) for (const [id, d] of l) assert.ok(Math.abs(d) <= 10, `${id}: ${d} points`); assert.ok(mean <= 2, `${mean}`);
-});
+import { trial, turns } from './play-choice.js'; import { FieldBattle } from './field-battle.js'; import { Melee, shipOrders } from './melee.js';
+import { SHIPS } from './battle-ships.js'; import { S, IDS, MADE, peers, KIND, watch, law, measure, judge } from './bow-kit.mjs'; import { facing, drawn, world, block } from './field.js';
+for (const kind in KIND) if (kind !== 'made fields, 2 against 2' /* long: bow-group.test.mjs */) test(`a bow at the enemy is no armour. ${kind}: with the law no hull wins 10 points more or less, and the mean is 2 or less`, () => judge(kind, measure(kind)));
 // a whole fight with the law and without it: each line of the log is the same until a gun has to wait
 const log = (b) => b.log.map((e) => JSON.stringify(e)), side = (b) => b.sides.map((s, k) => shipOrders(b, k, { style: 'full', cover: b.rocks.bodies.length ? 'peek' : null }).orders);
 const both = (id, r, sims, more) => { const c = peers(id), f = (q) => S[c[(r * 7 + 3 + q * 5) % c.length]], go = () => { const b = new Melee([f(2), S[id], f(0), S[IDS[(IDS.indexOf(id) + 1) % IDS.length]]], { seed: r * 31 + 7, sims, at: [[0, 0, 0], [0, 2600, 0], [16000, 0, 0], [16000, 2600, 0]], teams: [0, 0, 1, 1] }); for (let i = 0; i < 12 && !b.over; i++) { const o = side(b); b.turn(more ? more(o, i) : o); } return b; }; return [watch(go), law(false, go)]; };
