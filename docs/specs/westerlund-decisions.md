@@ -909,3 +909,9 @@ Rule for each text on a screen:
 - `surge-c1`: "fix the mouth of the lance's barrel; this new version is hugely improved". `surge-c2`: "fix the mouth of the cannon barrel. the little streaks coming off it look too much like the other beam". `surge-c3`: "as with the other beam, the streak coming off this need to be unique or shimmer radiating heat".
 - `surge-l1`: "same thing--streaks coming off are a problem; put some kind of "cap" or "armor" on the tendrils to make it clear they're helping channel the beam, and fix the mouth to look more biological". `surge-l2`: "some ASI ships clip without colliding; same thing as the others; the streaks arent unique".
 - Fast factories of a faction that the player leads: A, hard, as now (technology of about 19 ruins and 10 buildings).
+
+## All pictures of crew and all interiors are refused (the Maintainer, 2026-12-24, about 6:03 PM Central, word for word)
+
+- "all of the crew pictures and interiors simply don't look serious. they're reminding me of late 90s pre rendered cutscenes. too bright,too clean,no contrast and shadows. toy like, clunky, stilted. impress me."
+- It wins over the Yes for the bridge of No More Beyond (5:18 PM) as to its look; the idea of that room stays. The cards of the Ultramarine and the Federation rooms are gone.
+- It covers every place that shows people or rooms: ship hub, bridges, crew panels, talks. It is the third refusal of people and rooms (2026-12-23 evening; 2026-12-24, 12:41 PM), so a plan with a fresh review comes before the build.
