@@ -15,7 +15,7 @@ import { block, world, drawn, facing, hide, step as stepOut, shadow, middle } fr
 import { clearAt, route, surge, highest } from './field-move.js';
 import { MOVE, COUCH } from './field-data.js';
 import { shipFrom } from './shipdata.js';
-import { TICK, JOINT } from './battle.js';
+import { TICK, JOINT, led } from './battle.js';
 import { defenses, TRIALS, autoOrders, fleeOrders, jump, trial as sample, add, empty, range, heat, NEV, asked, soon, seen } from './play-choice.js';
 import { Eyes, ARMS, keep, orders as strikeList, onTarget, split, join, budget, late, guess, best, scans, boardWork } from './play-plan.js';
 import { FAC } from './show-charts-kit.js';
@@ -161,7 +161,7 @@ class Fight {
     const { auto: a, flee: f } = this.table, S = this.b.sides[0], pc = (word, t) => { const [x, y] = range(t.good, t.n); return t.n < 4 ? 'The crew works it out' : `${word} ${Math.round(x * 20) * 5} to ${Math.round(y * 20) * 5}%`; }, few = (x) => (x < .5 ? 'no part' : `about ${Math.round(x)} part${Math.round(x) === 1 ? '' : 's'}`), v = this.v;
     this.panel.brief({ title: v.foe.name || 'Nobody in sight', sub: v.seen === 'now' ? `${SIZE[this.foeShip().ship.cls]} of ${WHO[v.foe.fleet]}, ${km(v.d)} away${this.place.startNote ? ` (${this.place.startNote})` : ''}. Time stands still.` : 'A ship can be near. Time stands still.', me: `<b>${S.ship.name}</b>, your ship: ${((n) => `${n} gun${n === 1 ? '' : 's'}`)(S.guns.filter((p) => p.ok).length)}, ${this.stock() || 'no'} missiles, ${S.shields.length ? `a shield for ${Math.round(this.b.cap(S) / 1e6).toLocaleString('en-US')} MJ` : 'no shield'}.${S.low ? ' <b>Your reactor gas is empty: the shield starts at half.</b>' : ''}${this.place.dangerSign ? `<br><b>Strength:</b> ${this.place.dangerSign.sign}${this.place.dangerSign.why ? ` (${this.place.dangerSign.why})` : ''}.` : ''}${v.seen === 'now' && !this.own ? (this.place.mass > 1 ? ' Both ships have the same technology, but it carries more weapons.' : ' Both ships have the same technology.') : ''}${this.place.danger ? `<br><b>This place.</b> ${this.place.danger} ${this.place.use}` : ''}`, home: !!this.own && !this.done, cards: [
       ['fight', 'Fight', 'You decide', ['You aim each weapon and set its second.', 'Your timing decides, and you can flee later.']],
-      ['auto', 'Auto', pc('Wins', a), ['The crew fights without a captain: few orders, no plan, at any part.', a.n < 4 ? '' : `Your ship loses ${few(a.lost / a.n)}.${a.ran > a.n / 2 ? ' In most of these fights the enemy gets away.' : ''}`]],
+      ['auto', 'Auto', pc('Wins', a), [led(S.ship.lead).orders < 6 ? 'You and your crew are new to this: few orders, late, at any part.' : led(S.ship.lead).orders < 7 ? 'Your crew has learned: more orders, and more of them at the guns.' : 'You and your crew are masters: many orders, in time, at the guns.', a.n < 4 ? '' : `Your ship loses ${few(a.lost / a.n)}.${a.ran > a.n / 2 ? ' In most of these fights the enemy gets away.' : ''}`]],
       ['flee', 'Flee', pc('Escapes', f), [`The jump costs ${jump(this.b, this.burn)} kg of nevenite now, and more later.`, f.n < 4 ? '' : `${soon(this.b)}${Math.round(this.b.bares(S)) ? `For the last ${Math.round(this.b.bares(S))} s your ship has no shield. ` : ''}Heat goes up to ${Math.round(Math.min(1, f.hot / f.n) * 100)}%. Your ship loses ${few(f.lost / f.n)}.`]]] });
   }
   get burn() { return this.own?.burn || NEV; }
