@@ -8,13 +8,14 @@ import { Battle, TICK, TURN, SHIFT, STORE, plan, slugTime, habit, power, spot, j
 import { TETHERS, PLASMA, normalizeMine } from './weapons.js';
 import { HABITS } from './doctrine.js';
 import { armed } from './shipdata.js';
-import { field, block, world, centre, wear, round, hide, step, clear, cut, middle, shift, crush, spread } from './field.js';
+import { field, block, world, drawn, centre, wear, round, hide, step, clear, cut, middle, shift, crush, spread } from './field.js';
 import { EFFECT, ROCK } from './deposit.js';
 import { hullBox, hullGap, route, seek, surge, allday, pace, propellant, warmth, tanks } from './field-move.js';
 import { sight, sees, remember, signs } from './sight.js';
 import { PLACES, FIT, REACT, SLEW, KEEP, SEEK, PATIENT, MOVE, WRECK, COUCH, SUNLIT, DUST, CROWD } from './field-data.js';
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1]], len = (v) => Math.hypot(v[0], v[1]), up = (S) => [S.at[0], S.at[1], S.y || 0] /* the place with its height */, LIGHT = new Set(['laser', 'lance', 'beam', 'emp']), turnTo = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
 
+const SPOT = [0, 0, 0];
 export const STONED = new Set(['plasma', 'rock']); // what flies straight and stops at a rock, as a slug does
 export class FieldBattle extends Battle {
   constructor(ships, { at, rocks = [], sheet = null, clouds = [], mines = [], sun = null, knows = [], roll, ...o } = {}) {
@@ -107,6 +108,17 @@ export class FieldBattle extends Battle {
       case 'burn': S.go = null; S.dir = null; if (o.dir) { const l = Math.hypot(...o.dir); S.dir = [o.dir[0] / l, o.dir[1] / l, (o.dir[2] || 0) / l]; S.k1 = 1; S.burnEnd = this.t + (o.dur ?? 99); S.thrust = 1; this.tell('order', S.k, { do: 'burn', dir: S.dir }); return; }
     } return super.obey(S, o);
   }
+  // the bow that a person sees (nose() in battle.js): it points at the rock or the wreck that the light works on
+  off(S, p) { const id = S.smash ? S.smash.id : S.cut, q = id != null && HEAT.has(p.arm) ? this.rocks.bodies.find((x) => x.id === id) : null; if (!q) return super.off(S, p); const c = q.balls.length > 1 ? middle(q) : q.balls[0].c, a = Math.atan2(S.at[1] - c[2], c[0] - S.at[0]) - (S.head ?? S.yaw); return Math.atan2(Math.sin(a), Math.cos(a)); }
+  // m between the hull that a person sees and the nearest rock. By its parts and its long axis, not by the box round them (hullGap): the bow of most ships is narrow, and the box has empty corners there
+  room(S, yaw) {
+    if (!this.rocks.bodies.length) return Infinity; const L = S.ship.len / 2, l = S.form ??= [...S.P.filter((p) => p.kind !== 'none').map((p) => [p.p, p.r * .5]), ...[-1, -.75, -.5, -.25, 0, .25, .5, .75, 1].map((x) => [[x * L, 0, 0], 0])], at = [S.at[0], S.at[1], S.y]; let d = Infinity;
+    for (const q of this.rocks.bodies) { if (q.own === S.k) continue; for (const { c, r } of q.balls) { if (Math.hypot(c[0] - at[0], c[1] - at[2], c[2] - at[1]) - r > L * 2) continue; for (const [p, w] of l) { world(S, p, at, SPOT, yaw); d = Math.min(d, Math.hypot(SPOT[0] - c[0], SPOT[1] - c[1], SPOT[2] - c[2]) - r - w); } } } return d;
+  }
+  // the direction to an enemy that it does not see: the place that it remembers, else the warmest sign on a rock. The crew knows no more than the player
+  guess(S) { if (S.sees) return null; if (this.t < (S.asked ?? -1) + 1) return S.hint; S.asked = this.t; const T = this.many ? S.tracks?.get(this.mark(S)?.k) : S.track, w = T ? [T.at[0], T.at[1]] : signs(this, S.k).map((q) => [q.p[0], q.p[2]])[0]; return S.hint = w ? Math.atan2(S.at[1] - w[1], w[0] - S.at[0]) : null; }
+  // in the picture the barrel of such a ship can stand at another place than in the rules: its light also needs an open line from there
+  lined(S, p) { if (!super.lined(S, p)) return false; if (!S.bow || !this.laws.bow || p.arm === 'rail' || S.smash || S.cut != null || p.aim == null || !this.rocks.bodies.length) return true; const F = this.foe(S, p), i = F ? this.target(F, p.aim) : -1; return !F || !block(this.rocks, drawn(this, S, p.p || S.P[p.i].p), drawn(this, F, i < 0 ? F.ship.citadel : F.P[i].p)); }
   // a gun without a line keeps its charge and waits, and a beam goes out. The base class then sees a gun with no target
   engine(S, h) { const F = this.sides[1 - S.k], was = []; if (S.smash) { this.pound(S); if (this.t >= S.smash.end) S.smash = null; } if (S.smash) for (const p of S.guns) { was.push([p, p.aim]); p.aim = HEAT.has(p.arm) && this.t >= S.smash.from && !(S.couched && p.run === 'inter') ? -1 : null; } else for (const p of S.guns) if (p.aim != null || S.cut != null && HEAT.has(p.arm)) { was.push([p, p.aim]); p.aim = S.couched && p.run === 'inter' ? null : S.cut != null && HEAT.has(p.arm) ? -1 : this.aimed(S, F, p); } const yaw = S.yaw, roll = S.roll, turns = S.want != null, rocks = this.rocks.bodies.length, near = rocks ? hullGap(this.rocks, S, S.at[0], S.y, S.at[1]) : 0; super.engine(S, h); for (const [p, a] of was) p.aim = a;
     if (rocks && (S.yaw !== yaw || S.roll !== roll)) { const g = hullGap(this.rocks, S, S.at[0], S.y, S.at[1]); if (g < MOVE.guard && g < near) { S.yaw = yaw; S.roll = roll; S.want = null; } } if (rocks && turns && S.want == null && S.go?.to) S.go.way = route(this.rocks, S, S.go.to) || S.go.way; // it does not turn into a rock, and after a turn the hull needs another way

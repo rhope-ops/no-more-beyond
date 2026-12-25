@@ -93,7 +93,7 @@ else {
   test('a fixed light gun: the rules know each hull that has no turret for light, and no other', async () => {
     const { Yard, assemble } = await import('./yard.js'), { mouths } = await import('./mouths.js'), { FIXED } = await import('./parts.js'), ids = new Set(), seen = []; for (const [f, k] of [['play-ships.js', 'HULLS'], ['intel-hulls.js', 'HULLS'], ['battle-ships.js', 'SHIPS']]) for (const h of Object.values((await import(`./${f}`))[k])) if (h?.id) ids.add(h.id); assert.ok(ids.size > 50, `${ids.size} hulls`);
     for (const id of ids) { const [f, l, key] = id.split('-'), M = await import(l === 'O' ? './diamond-cng.js' : l === 'P' ? `./new-${f}.js` : l === 'R' ? `./roles-${f}.js` : `./fleet-${f}.js`), F = M.pal ? M : await import(`./fleet-${f}.js`), y = new Yard(F.pal, 3); (M.models || { R: M.roles })[l][key][2](y); const G = assemble(y, F.look, 1, f); G.userData.arm(); const m = mouths(G), light = m.filter((q) => ['laser', 'beam', 'cut', 'guard'].includes(q.kind)); if (!light.some((q) => q.mount) && (light.length || m.some((q) => q.kind === 'spine' && !q.mount))) seen.push(id); }
-    assert.deepEqual(seen.sort(), [...FIXED.keys()].sort());
+    assert.deepEqual(seen.sort(), [...FIXED].sort());
   });
   test('a ship with fixed light guns turns its bow to the target, and its light lies on the axis of the barrel and starts in its mouth', async () => {
     const { Yard, assemble } = await import('./yard.js'), { Battle } = await import('./battle.js'), bad = []; let n = 0; for (const [file, l, key] of [['new-nmb.js', 'P', 'role8'], ['fleet-asi.js', 'A', 'ship2'], ['diamond-cng.js', 'O', 'ship2'], ['fleet-cng.js', 'A', 'ship2']]) {
