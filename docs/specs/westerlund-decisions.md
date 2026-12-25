@@ -934,3 +934,17 @@ Rule for each text on a screen:
 - 8:30 PM, what the winner takes when the player gives up, also the last ship (verbatim): "it's at the discretion of the victorious captain and faction politics. if you fought valiantly or if you're known as honorable, the federation might let you keep the ship, or demand a future favor, or make you join the faction. if you're dishonorable or part of a faction they dislike, they take the whole ship, or capture your crew, or jettison them if they hate you/your faction. be dynamic"
 - What follows from it: no fixed table of what each winner takes. The captain who won decides, from the way the player fought, the name the player has, how the two factions stand, and the captain's own nature. The rule "the player keeps one ship that can fly" no longer protects against this.
 - 8:38 PM (verbatim): "i want to see you really draw visual cues, themes, and identity from Dune, Falling Frontier, and Star Citizen. what would you immediately change to align what we have already made?" With 16 pictures of the last two. The answer and the plan: `docs/tasks/westerlund-look.md`.
+- About 8:44 PM (verbatim), to the question about the Falling Frontier pictures as direction for the interface: "sort of--i really like some of your current designs. show me the FF version of every single screen in the game." Present designs stay; a second version of each screen: `docs/tasks/westerlund-screens-ff.md`. The Reach builder may use `np.dot` in its drawing scripts and send them through the content check again ("yes", 8:38 PM).
+- Same evening (verbatim): "have a 2nd one: the FF design with no prior constraints." Each screen gets a third state, FF free: same plan file.
+
+## Five cloud sessions (2026-12-24, 9:14 PM Central)
+
+The Maintainer said yes to five new `claude/` branches and five separate sessions for the paused work; this session keeps the screens and the light. Each branch holds its brief in `docs/reviews/2026-12-24-moved-work/BRIEF.md`; the coordinator reviews and merges.
+
+| Work | Branch |
+|---|---|
+| Weapon films, beams first | `claude/westerlund-weapon-films` |
+| Dark rooms and people | `claude/westerlund-rooms-dark` |
+| New Reach studies | `claude/westerlund-reach-new` |
+| Repairs of round 3, full tests | `claude/westerlund-repairs-3` |
+| Stations, comet, second looks | `claude/westerlund-stations-2` |
