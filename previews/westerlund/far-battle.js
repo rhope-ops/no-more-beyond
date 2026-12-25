@@ -8,7 +8,8 @@
 //   fire { gun | arm, at, on, t, keep }  the railgun shoots one time at second t (keep: each time that it is loaded). Light shines from second t
 //   missiles { n, at, on, t }, hold { gun | arm }, clear: forgets every order that waits
 //   together { guns: [...], missiles: n, at, on, t, apart }  everything lands in the same second, as early as it can or at second t; apart: s between one and the next, in the order of the list, the missiles last
-//   dodge { t }, guard { dodge, flak, decoy }: the crew does it at the right moment, as well as the captain can. dodge: true (the first shell) or 'through' (the first one that would find the shield down). flak, decoy: true, or the number of missiles that is worth it
+//   dodge { t } at a second, or dodge { of, lead }: so many s before the shell with this id lands. Until then the crew does not dodge by itself
+//   guard { dodge, flak, decoy }: the crew does it at the right moment, as well as the captain can. dodge: true (the first shell) or 'through' (the first one that would find the shield down). flak, decoy: true, or the number of missiles that is worth it
 //   go { move, on, near, to, hard }  move: close, open, circle, bow, cover, point, match, coast
 //   flee: the jump loads (and the ship goes away when it has no other move), stay: no jump
 // captain: 0 to 4 for each side. 0 flies the line, 2 also turns the side to the enemy that a shell hurts least, 4 also keeps the dodge for the shell that would go through.
@@ -20,8 +21,8 @@ const velocity = (S) => [S.vel[0], S.vel[1], S.vy], from = (S, F) => [F.at[0] - 
 export const far = (Base) => class extends Base {
   constructor(ships, { captain = [], ambush = null, start = FAR.start, laws = {}, ...o } = {}) {
     const turned = o.yaw || ships.map((_, k) => ((o.teams?.[k] ?? k) ? -1 : 1) * Math.PI / 2 + (o.seed ?? 1) * 7 % 9 / 10 - .4); /* both show the same side at the same angle, a little to the bow or the stern: .2 rad more for one ship moves its share of wins by 10 points */
-    super(ships, { at: ships.length === 2 ? [[0, 0], [start, 0]] : undefined, long: FAR.long, leave: FAR.jump.turns * FAR.secs, ...o, yaw: turned, laws: { ...laws, far: FAR } });
-    for (const S of this.sides) { S.captain = clamp(captain[S.k] ?? Math.round(S.skill * 4), 0, 4); S.dv = S.tank = FAR.dv * (S.ship.fit.dv > 0 ? 1 : 0); S.burnt = 0; S.hardEnd = -99; S.acc = null; S.guard = {}; S.dodge = NONE; S.go = null; for (const p of S.guns) if (p.need) p.cap = ambush?.on === S.k ? 0 : p.need; }
+    super(ships, { at: ships.map((_, k) => { const team = o.teams?.[k] ?? k; return [team ? start : 0, ships.slice(0, k).filter((_, j) => (o.teams?.[j] ?? j) === team).length * 5000]; }), long: FAR.long, leave: FAR.jump.turns * FAR.secs, ...o, yaw: turned, laws: { ...laws, far: FAR } });
+    for (const S of this.sides) { S.armed = S.guns.some((p) => p.arm === 'rail') || S.P.some((p) => p.stock > 0); /* a ship that never had a weapon for far away does not lose by having none */ S.captain = clamp(captain[S.k] ?? Math.round(S.skill * 4), 0, 4); S.dv = S.tank = FAR.dv * (S.ship.fit.dv > 0 ? 1 : 0); S.burnt = 0; S.hardEnd = -99; S.acc = null; S.guard = {}; S.dodge = NONE; S.go = null; for (const p of S.guns) if (p.need) p.cap = ambush?.on === S.k ? 0 : p.need; }
     this.first = this.sides.map((S) => this.energy(S)); if (ambush) this.trap(ambush);
   }
   get secs() { return FAR.secs; }
@@ -39,7 +40,7 @@ export const far = (Base) => class extends Base {
     const F = this.foe(S, o); if (!F) return []; const c = this.closing(S, F), d = this.away(S, F), guns = (o.guns || S.guns.filter((p) => p.arm === 'rail').map((p) => p.i)).map((i) => S.P[i]).filter((p) => p.need && p.ok), l = guns.map((p) => ({ o: { do: 'fire', gun: p.i, at: o.at, on: o.on }, ready: this.loads0(S, p) + 1.5, fly: shellTime })); if (o.missiles) l.push({ o: { do: 'missiles', n: o.missiles, at: o.at, on: o.on }, ready: 0, fly: missileTime });
     const T = Math.max(o.t || 0, ...l.map((q, i) => q.ready + q.fly(d - c * q.ready, c) - i * (o.apart || 0))); return l.map((q, i) => { const land = T + i * (o.apart || 0); let t = q.ready; for (let n = 0; n < 6; n++) t = Math.max(q.ready, land - q.fly(Math.max(0, d - c * t), c)); return { ...q.o, t }; });
   }
-  loads0(S, p) { return p.need ? Math.max(0, p.need - p.cap) / (p.mw * MJ) / Math.max(.1, S.power) : 0; } // s until the gun is loaded
+  loads0(S, p) { return p.need ? Math.max(0, p.need - p.cap) / (p.mw * MJ * Math.max(.05, 1 - p.hurt) * (p.run === 'inter' ? Math.max(.05, this.team(S, 'gunnery')) : 1)) / Math.max(.1, S.power) : 0; } // s until the gun is loaded, as engine() in battle.js loads it
   // what the screen and a captain ask before a shot: s until it can leave, s of flight, chance to hit as the target flies now, and m of its cone
   ask(S, F, p) { const c = this.closing(S, F), d = this.away(S, F), g = this.pushed(F.k) / G; if (p === 'missiles') return { ready: 0, secs: missileTime(d, c), chance: 1, cone: 0 }; const secs = p.arm === 'rail' ? shellTime(d, c) : 0, e = this.eyes(S); return { ready: this.loads0(S, p), secs, chance: secs ? chance(secs, g, e) : 1, cone: cone(secs, this.pushed(F.k), e) }; }
   eyes(S) { return eye({ level: S.level, skill: this.wit(S), blind: S.sensors.length > 0 && !S.sensors.some((p) => this.runs(S, p)) }); }
@@ -47,9 +48,9 @@ export const far = (Base) => class extends Base {
   obey(S, o) {
     const t = this.t, say = (x, y) => this.tell('order', S.k, { do: o.do, ...y }, x), no = (x) => say(x, { failed: true });
     switch (o.do) {
-      case 'fire': { const own = S.guns.filter((p) => (o.gun != null ? p.i === o.gun : p.arm === o.arm)); super.obey(S, o); for (const p of own) if (p.aim != null) { p.lock = Math.max(p.lock ?? t, o.when ?? t); p.once = p.arm === 'rail' && !o.keep; } return; }
+      case 'fire': { const own = S.guns.filter((p) => (o.gun != null ? p.i === o.gun : p.arm === o.arm)); for (const p of own) p.lock = p.laying ?? t; super.obey(S, o); /* laying: until when the gunner lays the gun on a new target. The second of the order comes on top, and a new order moves it */ for (const p of own) if (p.aim != null) { p.laying = p.lock; p.lock = Math.max(p.lock, o.when ?? t); p.once = p.arm === 'rail' && !o.keep; } return; }
       case 'guard': S.guard = { dodge: o.dodge || false, flak: +(o.flak || 0), decoy: +(o.decoy || 0) }; return void say(null);
-      case 'dodge': return this.jink(S, no);
+      case 'dodge': if (o.of == null) return this.jink(S, no); S.plan = { of: o.of, lead: o.lead ?? 14 }; return void say(null, { of: o.of });
       case 'go': S.go = { move: o.move || (o.to ? 'point' : 'coast'), on: o.on, near: o.near, to: o.to && [...o.to], hard: !!o.hard }; S.dir = null; if (S.go.move === 'cover' && !this.shade(S)) { S.go.move = 'coast'; no('There is nothing to hide behind'); } this.helm(S); this.plates(S); return void say(null, { move: S.go.move, ...(o.hard && { hard: true }) });
       case 'stop': return this.obey(S, { ...o, do: 'go', move: 'match' });
       case 'burn': return this.obey(S, { ...o, do: 'go', move: o.way < 0 ? 'close' : o.way > 0 ? 'open' : 'coast' });
@@ -67,9 +68,10 @@ export const far = (Base) => class extends Base {
   }
   // the crew at the right moment. A better captain comes nearer to the middle of the window, and the best one keeps the dodge for the shell that finds the shield down
   watch(S) {
+    if (S.plan) { const m = this.fly.find((q) => q.id === S.plan.of && !q.dead); if (!m) S.plan = null; else if (m.t1 - this.t <= S.plan.lead) { S.plan = null; this.jink(S, (x) => this.tell('order', S.k, { do: 'dodge', failed: true }, x)); } }
     const g = S.guard; if (!(g.dodge || g.flak || g.decoy)) return; const l = this.comes(S); if (!l.length) return; const t = this.t, wild = FAR.dodge.wild[Math.round(S.captain)], near = (s) => l.reduce((n, m) => n + (m.kind === 'missile' && m.t1 - t < s ? 1 : 0), 0);
     if (g.flak && near(5.5) >= g.flak && (S.captain < 1.5 || near(5.5) * 2 >= near(26)) /* a few in front of many are bait: the usual flak takes them. A captain under 2 does not see it */ && t >= S.reload && t >= S.barrage) super.obey(S, { do: 'barrage' }); if (g.decoy && near(5) >= g.decoy && t >= S.decoy && S.decoys >= 3) super.obey(S, { do: 'decoy' });
-    if (!g.dodge || !this.ready(S)) return; const G1 = this.pushed(S.k) / G, [a, z] = window(G1), m = S.captain >= 3.5 || g.dodge === 'through' ? this.worst(S, l) : l.find((q) => q.kind === 'slug' && q.t1 - t >= a); if (!m) return; m.nerve ??= (a + z) / 2 + this.gauss() * wild; if (m.t1 - t <= m.nerve) this.jink(S, () => {});
+    if (!g.dodge || S.plan || !this.ready(S)) return; const G1 = this.pushed(S.k) / G, [a, z] = window(G1), m = S.captain >= 3.5 || g.dodge === 'through' ? this.worst(S, l) : l.find((q) => q.kind === 'slug' && q.t1 - t >= a); if (!m) return; m.nerve ??= (a + z) / 2 + this.gauss() * wild; if (m.t1 - t <= m.nerve) this.jink(S, () => {});
   }
   // the first shell that would find the shield down
   worst(S, l) { let Q = S.Q, on = S.on, t = this.t; const cap = this.cap(S), cool = this.cool(S); for (const m of l) { Q = Math.max(0, Q - cool * (m.t1 - t)); t = m.t1; if (!on && S.why !== 'dead' && Q <= SHIELD.back * cap && t >= S.held) on = true; if (!on) { if (m.kind === 'slug') return m; continue; } const j = jet(m.c); Q += m.kind === 'slug' ? m.J : j.J + j.dust; if (Q >= cap) on = false; } return null; }
@@ -102,7 +104,7 @@ export const far = (Base) => class extends Base {
   // ---- what is in flight
   send(S, o) {
     const m = super.send(S, o); if (!m || !KINDS.has(m.kind)) return m; const F = this.sides[m.to], slug = m.kind === 'slug', r = from(S, F), d = len(r) || 1, v = Math.max(0, dot(velocity(S), r) / d);
-    m.p = [...S.at]; m.v = slug ? FAR.shell.speed + v : v; m.a = slug ? 0 : FAR.missile.push; m.burn = slug ? 0 : FAR.missile.burn; m.J0 = o.J ?? 0; m.burnt = F.burnt; m.eyes = this.eyes(S); m.t1 = this.t + Math.max(TICK, this.reach(m, F)) + m.id % 8 * .02; const e = this.log.at(-1); if (e?.id === m.id) e.t1 = m.t1; if (slug && S.P[m.from]?.once) S.P[m.from].spent = true; return m;
+    m.p = [...S.at]; m.v = slug ? FAR.shell.speed + v : v; m.a = slug ? 0 : FAR.missile.push; m.burn = slug ? 0 : FAR.missile.burn; m.J0 = o.J ?? 0; m.burnt = F.burnt; m.eyes = this.eyes(S); m.t1 = this.t + Math.max(TICK, this.reach(m, F)) + m.id % 8 * .02; const e = this.log.at(-1); if (e?.id === m.id) e.t1 = m.t1; if (slug && S.P[m.from]) { S.P[m.from].flash = this.t; /* everybody sees it */ if (S.P[m.from].once) S.P[m.from].spent = true; } return m;
   }
   reach(m, F) { const age = this.t - m.t0, r = [F.at[0] - m.p[0], F.at[1] - m.p[1], F.y - m.p[2]], w = velocity(F), v = m.v + m.a * Math.min(age, m.burn), T = meet(r, w, v, m.a, Math.max(0, m.burn - age)), d = len(r) || 1, u = r.map((x) => x / d), hits = v + m.a * Math.min(T, Math.max(0, m.burn - age)) - dot(w, u); m.w = [r, w, v, T]; /* law: the energy at the end comes from the speed between the two */ if (T < Infinity) { m.J = m.J0 * (hits / FAR.shell.speed) ** 2; m.c = m.kind === 'slug' ? hits - FAR.shell.speed : hits / FAR.missile.like - 2000; } return T; }
   flight(h) { // every half second: a new course to the place where both will be
@@ -126,9 +128,10 @@ export const far = (Base) => class extends Base {
   engine(S, h) { super.engine(S, h); for (const p of S.guns) if (p.spent) { p.spent = p.once = false; p.aim = null; } }
   tick() { if (this.n % STEP === 0) { this.flight(H); for (const S of this.here()) { this.watch(S); this.helm(S); } } super.tick(); }
   field() {
-    if (this.over) return; const gone = this.here().filter((S) => { const l = this.foes(S); return l.length && l.every((F) => this.away(S, F) > FAR.away) && (S.flee || S.go?.move === 'open'); }); for (const S of gone) { if (this.over) return; this.escape(S, `${S.ship.name} is away: more than ${FAR.away / 1e6} million meters from the enemy`); }
+    if (this.over) return; for (const S of this.here()) { const runs = S.flee || S.go?.move === 'open' || S.go?.move === 'cover', l = this.foes(S); S.unseen = runs && l.length && l.every((F) => !(this.many ? this.seesPair(F.k, S.k) : F.sees)) ? (S.unseen || 0) + 1 : 0; }
+    const gone = this.here().filter((S) => { const l = this.foes(S); return l.length && (S.unseen >= FAR.hidden || l.every((F) => this.away(S, F) > FAR.away) && (S.flee || S.go?.move === 'open')); }); if (gone.length > 1 && gone.length === this.here().length) return void this.finish(null, 'both', 'Both sides are away'); /* nobody is the first */ for (const S of gone) { if (this.over) return; this.escape(S, S.unseen >= FAR.hidden ? `${S.ship.name} is away: nobody sees it any more` : `${S.ship.name} is away: more than ${FAR.away / 1e6} million meters from the enemy`); }
     // a gun that nobody can serve is no weapon. After FAR.vain such turns the ship is beaten, when an enemy still has one that reaches it. A ship that runs has a chance
-    const force = (S) => power({ P: S.guns.filter((p) => (p.arm === 'rail' || this.foes(S).some((F) => this.away(S, F) < FAR.beam * 2)) && this.runs(S, p)) }); for (const S of this.here()) { if (this.over) return; const idle = !S.flee && !force(S) && !S.P.some((p) => p.ok && p.stock > 0) && !(S.party.n > 0); S.vain = idle && this.foes(S).some(force) ? (S.vain || 0) + 1 : 0; if (S.vain >= FAR.vain) this.beat(S, 'arms', `${S.ship.name} is out of the fight: nobody can serve its weapons`); }
+    const force = (S) => power({ P: S.guns.filter((p) => (p.arm === 'rail' || this.foes(S).some((F) => this.away(S, F) < FAR.beam * 2)) && this.runs(S, p)) }); for (const S of this.here()) { if (this.over) return; const tries = ['open', 'cover'].includes(S.go?.move) || S.go?.move === 'close' && S.guns.some((p) => this.runs(S, p)) /* it still has light, and comes nearer */, idle = S.armed && !S.flee && !tries && !force(S) && !S.P.some((p) => p.ok && p.stock > 0) && !(S.party.n > 0); S.vain = idle && this.foes(S).some(force) ? (S.vain || 0) + 1 : 0; if (S.vain >= FAR.vain) this.beat(S, 'arms', `${S.ship.name} is out of the fight: nobody can serve its weapons`); }
     if (this.over || this.turns < this.long || this.here().some((S) => S.party.n > 0)) return; const l = [...new Set(this.here().map((S) => S.team))].map((team) => ({ team, w: this.here().reduce((n, S) => n + (S.team === team ? force(S) : 0), 0) })).sort((a, b) => b.w - a.w), best = l[0] && l[0].w > (l[1]?.w || 0) * 1.5 ? l[0].team : null; this.finish(best, 'breaks off', best == null ? 'The ships break off' : 'The weaker side breaks off');
   }
 };

@@ -3,13 +3,13 @@
 // SI units. law: known physics. sample: a number for the game, free to change.
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 export const FAR = {
-  secs: 60, start: 1e6, away: 2e6, long: 30, vain: 2,             // sample: s for each turn, m at the start, m at which a ship is away, turns until both break off, turns without a weapon until a ship is beaten
+  secs: 60, start: 1e6, away: 2e6, long: 30, vain: 2, hidden: 2,            // sample: s for each turn, m at the start, m at which a ship is away, turns until both break off, turns without a weapon until a ship is beaten, turns unseen until a ship that runs is away
   charge: 60,                                                    // sample: s to load a railgun: one heavy shell for each gun and turn
   g: { one: 10, large: .5, hard: 1.5, tonnes: 20000 }, dv: 12000, // sample: m/s2 of the usual thrust, share of it for a ship over so many t, hard / usual, m/s of propellant for a fight
   shell: { speed: 8000 },                                        // sample: m/s from the barrel
   missile: { push: 200, burn: 30, like: 3 },                     // sample: m/s2 and s, so 6 km/s. like: it counts at the flak and at the hull as an old missile with a third of its speed. So flak has the same 5 s, from 30 km, and the shield gets the same energy
   hit: { e: 1.6, flight: 125, rest: .23, g: .77, sensors: .25, crew: .25, blind: 2, part: 38 }, // sample (table of the plan): what sensors and crew take away from e, at most half together
-  cool: .5,                                                     // sample: share of the old cooling of a shield. A heavy shell each minute meets it, not a light one each 10 s
+  cool: .25,                                                    // sample: share of the old cooling of a shield. A heavy shell each minute meets it, not a light one each 10 s
   dodge: { g: 3, secs: 10, from: 5, to: 23, more: 10, settle: 20, rest: 120, cost: .04, hurt: .15, wild: [26, 22, 16, 7, 2] }, // the window comes from the flight of a shell that steers with 2 g and has 2,500 m/s for it (far-law.test.mjs flies it). more: s for each g of thrust before. settle: s after hard thrust. rest: s for the drive. hurt: chance that somebody is hurt. wild: s of error when the crew chooses the moment, for captains of 0 to 4
   jump: { turns: 12, back: 2 },                                  // sample: turns to load, turns that a hit, a dodge or hard thrust costs
   ambush: 40,                                                    // sample: s until the first shells land when a hidden ship begins
