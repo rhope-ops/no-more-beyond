@@ -39,3 +39,6 @@ People also stand stiff, and their skin takes only 14 % of a shadow (`human.js:6
 - Disk: 4 GB free; `bpy` needs about 1.5 GB. Install it one time, in one folder.
 - Layers add up wrong where two people share a shadow: the test in step 4 shows it; places that touch are rendered as pairs.
 - Size: about 200 kB for a picture, 40 kB for a layer; 25 rooms with 5 places stay under 11 MB, loaded one room at a time.
+
+## State
+Steps 1 and 2 are made (2026-12-25): pictures, blind tests and open faults in `docs/reviews/2026-12-25-dark-rooms/README.md`. Step 3 follows the order of the Maintainer of 2026-12-24, 12:41 PM (one room in the style of each faction): in work since 2026-12-25.

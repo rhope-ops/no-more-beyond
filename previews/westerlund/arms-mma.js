@@ -1,6 +1,6 @@
 // Metahuman accelerationists: human guns under grown-looking hoods. The hood is a plate of the ship's own body, so a parked gun looks like one more rib or scale.
 // o.stem: length of the lift column below the mount, in units of s. The fleet file uses it to raise a gun out of the body.
-import { ARMS, spare } from './arms.js';
+import { ARMS, spare, turned } from './arms.js';
 import { M } from './kit.js';
 const Q = Math.PI / 2, BONE = [.5, .06, 0, 4], WET = [.24, .3, 0, 4], U = Math.PI * 2;
 // curved plate: f(u, v) gives a point, u and v go from 0 to 1. th = thickness, out = a direction that the front faces
@@ -26,6 +26,12 @@ const hood = (k, x0, x1, y, w, h, th, col = 'hull', a = 1.75, mat = BONE) => pat
 const stem = (k, s, o, r = .3) => { k.at(0, 0, 0, (q) => { q.cyl(-s * (o?.stem || 0), s * .2, s * r, s * r, 0, 0, 'hull2', M.bare, 'oct'); q.cyl(s * .08, s * .24, s * .56, s * .5, 0, 0, 'dark', M.bare, 'oct'); }, 0, 0, Q); };
 const claw = (k, x, y, r, t, l, n, a0, col = 'hull') => { for (let i = 0; i < n; i++) k.at(0, y, 0, (q) => q.tube([[x, r * .7, 0], [x + l * .4, r * 1.12, 0], [x + l, r * .8, 0]], (u) => t * (1 - u * .6), col, BONE, { n: 5, k: 5, flat: 1.5 }), a0 + i / n * U); };
 const hoop = (k, x, r, t, y = 0, col = 'hull') => k.ring(x, r, t, t * 1.3, col, BONE, { y, n: 10 });
+
+// the living mouth of the plasma gun. A sleeve of muscle, a swollen lip, and a gullet that gets narrower in rings which can close. Wet ridges run over the lip into the throat, and teeth of bone stand round it, one large and one small. X: metres behind the lip, in r. D: how deep the throat is
+export const gullet = (k, X, r, D) => { const FLESH = '#351a1a', DEEP = '#1c0c0e', RAW = '#57302b', GLOW = [.4, 0, .22, 4], S = [[X(D + .1), r * .7], [X(2.3), r * .78, 'skin', WET], [X(1.3), r * .90, 'skin', WET], [X(.8), r * 1.0, FLESH, WET], [X(.4), r * 1.12, FLESH, WET], [X(.08), r * 1.14, RAW, WET], [X(-.12), r * 1.02, RAW, WET], [X(-.16), r * .88, RAW, WET], [X(-.02), r * .72, RAW, WET], [X(.22), r * .62, FLESH, WET]];
+  for (let i = 0, x = .3; x + .42 < D; i++, x += .46) { const q = r * (.62 - .035 * i); S.push([X(x), q * .82, RAW, WET], [X(x + .12), q * .74, i > 1 ? RAW : FLESH, i > 1 ? GLOW : WET], [X(x + .24), q * .84, FLESH, WET], [X(x + .36), q, DEEP, WET]); } S.push([X(D), r * .1, RAW, GLOW]); turned(k, S, 30);
+  for (let i = 0; i < 14; i++) k.at(0, 0, 0, (q) => { const t = .8 + .35 * ((i * .618) % 1), y = [[X(2.1), .80], [X(1.1), .98], [X(.35), 1.17], [X(-.17), 1.0], [X(0), .74], [X(.5), .56], [X(1.3), .50]].map(([x, a], j) => [x, r * a, r * .09 * Math.sin(j * 1.9 + i)]); q.tube(y, (u) => r * .075 * t * (1 - .5 * u), i % 3 ? 'skin' : FLESH, WET, { n: 12, k: 5 }); }, i / 14 * U);
+  for (let i = 0; i < 12; i++) k.at(0, 0, 0, (q) => { const b = i % 2 ? .62 : 1, x = -.1 - .95 * b; q.tube([[X(.45), r * 1.1, 0], [X(-.1), r * 1.2, 0], [X(x * .7), r * 1.12, 0], [X(x), r * (.98 - .1 * b), 0]], (u) => r * .15 * b * (1 - u) ** .7 + r * .008, 'hull', BONE, { n: 7, k: 6, flat: 1.3 }); }, (i + .5) / 12 * U); };
 
 ARMS.mma = spare({
   spine(k, l, r, beam) { // the ship's breastbone: hoops at one exact step, bolted to the rails that they hide
