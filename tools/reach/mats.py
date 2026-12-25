@@ -70,7 +70,7 @@ def paint(name,gain=1.5,K=1.,burn=None,lamp=6.): # plates of a game hull: its ow
 def deck(): g=G('deck'); f=g.noise(1.1,7.,.68); b=g.rng(g.noise(.13,5.,.6),.60,.68); c=g.mix(g.rng(f,.45,.68),(.21,.20,.185),(.075,.066,.056)); return g.out(g.pbr(g.mix(g.mul(b,.75),c,BLOOD),g.rng(b,0,1,.6,.16),g.bump(f,.08),metal=.2))
 def wet(name,c,c2,r=.12,sss=.25,K=1.): g=G(name); f=g.noise(.6/K,5.); v=g.rng(g.cell(.7/K),.0,.06,1,0); return g.out(g.pbr(g.mix(g.mul(v,.7),g.mix(g.rng(f,.35,.65),c,c2),(.05,.004,.014)),r,g.bump(g.add(f,g.mul(v,.6)),.12*K),sss=sss,sc=.4*K,coat=1.,cr=.07))
 def lampm(name,c,e): g=G(name); return g.out(g.n('Emission',0,Color=c,Strength=e))
-def suit(): g=G('man'); return g.out(g.pbr(g.mix(g.rng(g.noise(4.),.45,.6),(.52,.47,.40),(.40,.12,.03)),.6))
+def suit(): g=G('man'); return g.out(g.pbr(g.mix(g.rng(g.noise(4.),.45,.6),(.40,.43,.47),(.07,.08,.10)),.6))
 def all_mats(K=1.,gore=.35,blood=.5,burn=None,glow=9.,gain=1.6):
     return dict(bone=bone(K,gore),thick=bone(K*1.3,gore*.8),flesh=flesh(K),web=web(K),gum=flesh(K*.9,(.030,.003,.004),(.115,.011,.012),(.22,.070,.058),(.6,.6,.6),'gum',.22),tooth=tooth(K,blood),cut=cutter(K),steel=steel(K),stern=paint('stern',1.25,K,lamp=0.),shell=paint('shell',gain,1.,burn),hull=paint('hull',gain,1.),deck=deck(),glow=lampm('glow',(1,.60,.26),glow),glow2=lampm('glow2',(.62,.82,1),glow),man=suit(),blood=wet('blood',(.040,.0018,.0015),(.020,.001,.001),.10,0.),organ=wet('organ',(.30,.035,.045),(.13,.014,.030),.16,.3,K),sac=wet('sac',(.46,.22,.12),(.25,.07,.05),.14,.4,K),cord=wet('cord',(.36,.13,.10),(.16,.02,.02),.16,.3,K))
 def blobs(b,m,P,r,ax=None,st=1.,k=8,n=6,lump=0.): # many wet drops: centre, radius, long axis

@@ -32,7 +32,7 @@ def arm(b,C,D,w0,seed=0,closed=False,w1=.35,thick=.62,plates=17,suck=True,armor=
     for i in range(plates): # scutes: each one covers the start of the next
         t0=(i/plates)**1.08*.97; t1=min(.985,((i+1.45)/plates)**1.08*.97)
         if r.rand()<.07 and i>3: continue
-        u=np.linspace(t0,t1,9); v=np.linspace(-1,1,17); ph=v*(1.42 if closed else 1.30)*(1-.1*r.rand()); c=[np.stack([np.interp(u,t,q[:,j]) for j in range(3)],1) for q in (C,D,S,T)]; W=np.interp(u,t,w)*1.09; Hh=np.interp(u,t,h)
+        u=np.linspace(t0,t1,9); v=np.linspace(-1,1,17); ph=v*(1.02 if closed else 1.30)*(1-.1*r.rand()); c=[np.stack([np.interp(u,t,q[:,j]) for j in range(3)],1) for q in (C,D,S,T)]; W=np.interp(u,t,w)*1.09; Hh=np.interp(u,t,h)
         e=(u-t0)/(t1-t0); lift=.10+.16*e; edge=.35*(1-np.cos(v*np.pi/2))*(t1-t0)
         Q=c[0][:,None]+c[2][:,None]*(W[:,None]*np.sin(ph))[...,None]+c[1][:,None]*(Hh[:,None]*(np.cos(ph)*(1+.10*np.exp(-(v/.16)**2))+lift[:,None]*(1.5-.8*np.abs(v))))[...,None]
         Q=Q-c[3][:,None]*(edge*L*e[:,None])[...,None]; N=unit(c[2][:,None]*np.sin(ph)[None,:,None]+c[1][:,None]*np.cos(ph)[None,:,None]); Q=Q+N*(.05*W[:,None]*noise(Q,.6,3))[...,None]; b.plate('bone',Q,N,(W*.13*armor)[:,None]*(1-.6*np.abs(v)**4))
@@ -70,7 +70,7 @@ def bodyA(b,arms=None,mouth=15.,R=11.5,skirt=None):
     for i in range(8):
         if arms is not None: C,D,w=arms[i]; arm(b,C,D,w,i,plates=19)
         else:
-            p,e=rootA(i); s=np.linspace(0,1,90); L=LEN[i]; f=np.outer(1-s**1.18,p*[0,1,1])+np.outer(s**1.18,e*.75)+np.outer(ROOT+s*L,[1,0,0]); arm(b,f,e,5.7,i,True,.6,.62,suck=False,plates=11)
+            p,e=rootA(i); s=np.linspace(0,1,90); L=LEN[i]; f=np.outer(1-s**1.18,p*[0,1,1])+np.outer(s**1.18,e*.75)+np.outer(ROOT+s*L,[1,0,0]); arm(b,f,e,5.35,i,True,.6,.62,suck=False,plates=11)
     if arms is not None:
         ringmouth(b,(ROOT+mouth,0,0),(1,0,0),R)
         for i in range(8): # the skirt: skin between two arms, so that arms and mouth are one funnel. It ends in a torn edge
@@ -106,7 +106,9 @@ def bodyB(b,open_=0.,ribs=None,tongue=True,web=True):
         for row in (-.95,-.62,-.3,.3,.62,.95): X=np.arange(-14,66,3.3); X=X+r.normal(0,.35,len(X)); X=X[r.rand(len(X))>.08]; p=HB(X,row,-3.4)*[1,1,.75]-[0,0,1.2]; teeth(b,'tooth',p,np.stack([-.55+0*X,0*X,-1+0*X],1),(-1,0,0),r.uniform(1.6,2.6,len(X)),.42)
         lathe(b,'gum',(-16,0,-1),(1,0,-.35),[4,3,1.5,-.5,-3,-7,-12],[9.5,8.6,7.6,6.2,4.6,3.6,3.],90,.07,17,.4,.4)
         if tongue:
-            C=curve([(-17,0,-2),(-6,0,-7),(12,1,-12),(30,-2,-13),(44,-1,-20),(50,2,-28)],80); w=np.interp(np.linspace(0,1,80),[0,.2,.8,1],[2.6,3.,2.2,1.]); tube(b,'flesh',C,w,24,wr=.2,f=.5); T,D,S=frame(C,np.array([0,0,-1.])); ii=np.arange(14,79,2)
+            C=curve([(-17,0,-2),(-6,0,-7),(12,1,-12),(30,-2,-13),(44,-1,-20),(50,2,-28)],80); w=np.interp(np.linspace(0,1,80),[0,.2,.55,1],[3.0,2.7,1.35,.10]); tube(b,'flesh',C,w,24,wr=.2,f=.5);
+            for j,(n,q) in enumerate(((34,(20,9,-1)),(42,(17,-10,-5)),(50,(13,8,-11)),(58,(8,-7,-13)))): o=C[n]; tube(b,'flesh',curve([C[n-5],o,o+np.array(q)*.45+[0,0,1.5],o+np.array(q)],40),np.linspace(w[n]*.8,.08,40),12,wr=.2,f=.8); teeth(b,'tooth',o+np.array(q)*.97,np.array(q,float),(0,0,-1.),2.4,.3) # it splits into thin tips, each with a hook
+            T,D,S=frame(C,np.array([0,0,-1.])); ii=np.arange(14,79,2)
             for e in (-.62,-.3,0,.3,.62): teeth(b,'tooth',C[ii]+D[ii]*w[ii,None]*.85+S[ii]*w[ii,None]*e,D[ii]-T[ii]*.3,-T[ii],w[ii]*.5,w[ii]*.09,k=5,n=4)
         for s in (1,-1): # webs between the ribs, and the muscles that pull the ribs shut
             for i in range(12):

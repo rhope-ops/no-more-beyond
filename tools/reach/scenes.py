@@ -62,7 +62,7 @@ def lights(P,n,e,seed=0,c=(1,.70,.42)): # real light in some of the open rooms
     P=np.asarray(P); r=rs(seed)
     for p in P[r.permutation(len(P))[:n]]: point(p-[0,0,.8],e*r.uniform(.5,1.4),c,.25)
 def a3(w,h,spp):
-    b=Bag(); begin(w,h,spp); c,t,L=(92,-122,38),(18,-46,0),36; key=camkey(c,t,(-.74,-.36,.56)); sun(key,9.,(1,.92,.80),.006); M,lamps=huntA(b); shards(b,(32,-49,0),(16,-40,6),260,9,3,(.2,3.2)); spray(b,(28,-46,0),(.3,-.8,.2),30,260,9,.3,.4); lights(lamps,18,420)
+    b=Bag(); begin(w,h,spp); c,t,L=(92,-122,38),(18,-46,0),36; key=camkey(c,t,(-.74,-.36,.56)); sun(key,9.,(1,.92,.80),.006); M,lamps=huntA(b); shards(b,(32,-49,0),(16,-40,6),320,9,3,(.2,1.7)); spray(b,(28,-46,0),(.3,-.8,.2),30,260,9,.3,.4); lights(lamps,18,420)
     far(c,t,key,(.055,.075,.10),-110,17,SAND); finish('a3',b,lambda:all_mats(.9,.5,.7,[((30,-45,0),26.),((-6,-47,3),16.)]),c,t,L)
 def facing(d,up): d=unit(np.array(d,float)); y=unit(np.cross(up,d)); return np.stack([d,y,np.cross(d,y)],1) # turns the local x axis to d
 def huntB(b):
