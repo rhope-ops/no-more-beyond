@@ -138,7 +138,16 @@ vec3 gA,gE,gN;float gR,gM,gO;
 void fine(){
  vec3 n=normalize(vN0),an=abs(n),qx=dFdx(vQ),qy=dFdy(vQ);int ax=an.y>an.x&&an.y>an.z?0:an.z>an.x?1:2;vec2 uv=ax==0?vQ.xz:ax==1?vQ.xy:vQ.zy,d1=ax==0?qx.xz:ax==1?qx.xy:qx.zy,d2=ax==0?qy.xz:ax==1?qy.xy:qy.zy;
  float px=length(abs(d1)+abs(d2)),det=vMat.w;gA=vColor.rgb;gR=vMat.x;gM=vMat.y;gE=vec3(0.);vec2 g=vec2(0.);
- if(det>.5){vec4 a=vec4(0.);float S=uFine*4.2;for(int k=0;k<3;k++){if(k==0?px<uFine*.009:px>S*.017){S*=k==0?.213:.171;continue;}vec4 t=textureGrad(uMetal,uv/S+float(k)*.37,d1/S,d2/S);float w=k==0?min(1.,.42*uDeep):1.;g+=(t.rg-.502)*w*2.2;float c=t.b*2.;if(uDeep>1.)c=pow(c,uDeep);gA*=1.+(c-1.)*w;gR+=(t.a-.5)*.45*w;S*=k==0?.213:.171;}
+
+#ifdef CALM
+ // calm plates (a trial, look.js): about 70 % of a wall is plain, and the small parts stand together in belts and blocks
+ vec2 bq=floor(uv/uFine/vec2(5.3,3.1));float bh=h1(bq+3.),busy=max(step(.80,bh),step(.84,h1(vec2(bq.y,8.))));busy=mix(.10,1.,busy);
+#endif
+ if(det>.5){vec4 a=vec4(0.);float S=uFine*4.2;for(int k=0;k<3;k++){if(k==0?px<uFine*.009:px>S*.017){S*=k==0?.213:.171;continue;}vec4 t=textureGrad(uMetal,uv/S+float(k)*.37,d1/S,d2/S);float w=k==0?min(1.,.42*uDeep):1.;
+#ifdef CALM
+w*=busy;
+#endif
+g+=(t.rg-.502)*w*2.2;float c=t.b*2.;if(uDeep>1.)c=pow(c,uDeep);gA*=1.+(c-1.)*w;gR+=(t.a-.5)*.45*w;S*=k==0?.213:.171;}
   vec2 e=uv/uFine;float d=.5+.25*sin(e.x*1.7+2.*sin(e.y*2.3))+.25*sin(e.y*1.3+2.*sin(e.x*.9));gA*=1.22+.3*(d-.5)*uWave;gR=clamp(gR+(d-.5)*.3*uWave,.24,1.);}
  if(det>1.5&&det<2.5&&an.y<.8){vec2 W=vec2(5.,13.)*uWin,p=uv/W,c=floor(p),f=fract(p);float strip=h1(vec2(floor(uv.x/uWin/38.+h1(vec2(c.y,4.))*9.),c.y)),zone=strip>.7?step(.35,h1(floor(uv/uWin/vec2(260.,120.))+7.)):0.;if(zone>0.){float r1=h1(c),lum=.25+1.1*r1*fract(r1*57.3),on=step(.22,fract(r1*13.7)),b=smoothstep(.12,.24,f.x)*smoothstep(.88,.76,f.x)*smoothstep(.4,.45,f.y)*smoothstep(.6,.55,f.y),near=clamp(1.5-px/W.x*2.,0.,1.);vec3 l=mix(vec3(1.,.77,.5),vec3(.72,.87,1.),step(.62,h1(floor(uv/uWin/vec2(110.,60.))+5.)));gE+=l*zone*lum*mix(.075,b*on*1.15,near);gA*=1.-.85*zone*near*smoothstep(.3,.36,f.y)*smoothstep(.7,.64,f.y);}}
  if(vMat.z>0.){gE+=vColor.rgb*vMat.z*1.6;if(vMat.x>.95)gA=vec3(0.);}
