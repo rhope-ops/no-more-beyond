@@ -67,5 +67,5 @@ export const nmbMiddle = {
 };
 export const nmbColony = {
   id: 'nmb-colony', group: 'world', name: 'Colony', brief: 'No More Beyond: a mine in a small moon that became a town, and the harbour that the company cut beside it 100 years later. The large ship is 2 km long, the small one 105 m. Drag to look round.', free, dirs: { a: 'The span' },
-  versions: { a2: ['Market Depth', 'One cut in the raw rock, 2.4 km long, with no pillar. The largest ship of the company lies in it, and the old town of the miners goes up to its edge.', reel(['nmb/market-whole', 'nmb/market-street'])] },
+  versions: { a2: ['Market Depth', 'One cut in the raw rock, 2.4 km long, with no pillar. The largest ship of the company lies in it, and the old town of the miners goes up to its edge.', reel(['nmb/market-whole', 'nmb/market-street', 'nmb/market-ship'])] },
 };
