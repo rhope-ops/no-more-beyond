@@ -4,6 +4,7 @@ Order of 2026-12-24, 1:09 PM Central: "read my recent comments across the entire
 
 | Written | Card | Note |
 |---|---|---|
+| 2026-12-24 15:35 | el-surge-a1 | this looks like stolen XFT tech and i like it. however, it shouldnt make a black hole it should pierce right through and go a great distance |
 | 2026-12-24 13:01 | el-build-c1 | what does "turn" mean? flickering and a weird horrible background sound plus that planet backdrop is bad. update this so it actually makes sense. |
 | 2026-12-24 12:52 | pend-hex-unknown | you'd probably never know these. |
 | 2026-12-24 12:51 | pend-growth-2 | this question is missing context. |
@@ -80,3 +81,6 @@ Cleared 2026-12-24, about 3:50 PM Central, because the cards changed:
 - `pend-draft-nmb-A-station3`: "aren't th" (the six old No More Beyond stations are off the tab; new outposts come)
 
 Still open from 3:26 to 3:37 PM: `el-scales-c1`, `el-surge-a1`, `el-surge-c1`, `pend-draft-gfd-R-role9`. `pend-hub-2`: three of ten bridges are on the tab.
+- `pend-bridge-mma`: "the pilot of a Reach ship IS the ship. it doesnt have crew. "Nerves" from ship hub is how the pilot will "crew" its ship." (the card is gone; the new inside comes)
+- `pend-demi-names-2`: "Demi ships have no flowery names. same for XFTs. XFTs are named by their weapon system and Demis are named for their assumed/presumed purpose." (the card is gone; all names change)
+- `pend-bridge-spc`: "mmm, a little silly. they love these reminders of home but not they're plant cultists." (the card is gone; a new room comes)
