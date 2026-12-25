@@ -5,7 +5,7 @@
 // All of it reads only traits that show, so no number here tells a hidden one
 import { DEPT, KIND } from './people.js';
 import { nature, reach, factor, will, open, perksOf, DEPARTMENTS } from './staff.js';
-import { effects } from './perks.js';
+import { effects } from './perks.js'; import { together, whole } from './crew-mix.js';
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), sum = (l, f) => l.reduce((n, x) => n + f(x), 0);
 // the department that does a work: its leader counts
 export const DOES = { command: 'command', gun: 'gunnery', missiles: 'gunnery', reactor: 'engineering', drive: 'engineering', shield: 'engineering', refine: 'engineering', make: 'engineering', electronics: 'engineering', repair: 'control', sensor: 'sensors', lab: 'sensors', medical: 'medical', rest: 'medical', cargo: 'deck', farm: 'deck', mine: 'deck', wreck: 'deck', hangar: 'deck' };
@@ -22,7 +22,7 @@ const strain = (kind, place = {}) => sum(Object.keys(BEARS[kind]), (k) => BEARS[
 export function frame(crew, { player = null, ship = null } = {}) {
   const O = open(ship || { parts: [], crew: { length: crew.n } }), E = effects(perksOf(crew, player)), inside = (d) => (O.includes(d) ? d : DEPARTMENTS[d].in), fit = [...crew.id.keys()].filter((i) => crew.fit(i)), team = {};
   for (const d of O) { const l = fit.filter((i) => inside(DEPT[crew.dept[i]]) === d), lead = player?.leads && inside(player.leads) === d ? player.lead(player.leads) : null; team[d] = factor(Math.max(0, l.length - (lead ? 0 : 1)), reach(crew, l, lead, (E.span[d] || 1) * (E.span.all || 1), true)); }
-  return { E, team: (d) => team[inside(d)] };
+  return { E, team: (d) => team[inside(d)], mates: crew.own ? whole(crew) : null };
 }
 // one person at one work
 export function one(crew, i, what, F, place) {
@@ -32,7 +32,7 @@ export function one(crew, i, what, F, place) {
 // ids: places in the columns of the crew. need: people for full work. hands: false = a machine runs it: people never make the work worse, but they can be hurt there. fresh: ids of persons whose post is new, they count half
 export function work(crew, ids, what, { need = 1, place = {}, player = null, ship = null, hands = true, fresh = null, F = frame(crew, { player, ship }) } = {}) {
   const l = [...new Set(ids)].filter((i) => crew.fit(i)), base = hands ? 0 : 1, full = Math.max(1, Math.round(need)); if (!l.length) return { good: hands ? LOW : 1, speed: base, waste: hands ? 0 : 1, risk: hands ? 0 : 1, mood: 0 };
-  const q = l.map((i) => one(crew, i, what, F, place) * (fresh?.has(crew.id[i]) ? .5 : 1)).sort((a, b) => b - a), seats = q.slice(0, full), more = q.slice(full), humans = l.filter((i) => KIND[crew.kind[i]] !== 'machine').length / l.length;
+  const mix = F.mates ? together(crew, l, { seats: full, ship: F.mates }) : () => 1, q = l.map((i) => one(crew, i, what, F, place) * mix(i) * (fresh?.has(crew.id[i]) ? .5 : 1)).sort((a, b) => b - a), seats = q.slice(0, full), more = q.slice(full), humans = l.filter((i) => KIND[crew.kind[i]] !== 'machine').length / l.length;
   let good = clamp((sum(seats, (x) => x) + (hands ? LOW : 1) * (full - seats.length)) / full, hands ? LOW : 1, HIGH); if (what === 'lab') good = Math.min(good, LOW + 2 * (HIGH - LOW) * humans); // robots have no ideas
   const speed = Math.min(FAST, Math.max(base, (sum(seats, (x) => x) + (hands ? 0 : full - seats.length) + sum(more, (x) => x) * .25) / full)), medic = [...crew.id.keys()].some((i) => DEPT[crew.dept[i]] === 'medical' && crew.fit(i));
   const worn = (i) => strain(KIND[crew.kind[i]], place); return { good, speed: what === 'lab' ? Math.min(speed, good) : speed, waste: lost(good) / LOST, risk: sum(l, (i) => (1 + 3 * worn(i)) / one(crew, i, what, F, place)) / l.length * (medic ? .5 : 1), mood: (what === 'rest' ? 4 : 0) - 8 * sum(l, (i) => (KIND[crew.kind[i]] === 'machine' ? 0 : worn(i))) / l.length };

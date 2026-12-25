@@ -1,7 +1,7 @@
 // The crew system: people.js, staff.js, deeds.js. Run: node --test previews/westerlund/staff.test.mjs
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { Crew, KIND, DEPT, LEADER, DEPUTY, HAND, DEAD, GONE, GROW, SCHOOL, capOf, rateOf, levelAt, need, skillAt } from './people.js';
-import { recruit, aboard, after, open, berths, work, factor, reach, spanOf, promote, appoint, succeed, DEPARTMENTS, SPAN } from './staff.js';
+import { recruit, aboard, after, open, berths, work, factor, reach, spanOf, promote, appoint, succeed, lead, DEPARTMENTS, SPAN } from './staff.js';
 import { fought, earn, danger, power, foeKey, fresh, Player, title, JOBS } from './deeds.js';
 import { LINES } from './perks.js'; import { KINDS, craft, pace, muster } from './crew.js'; import { SHIPS } from './battle-ships.js'; import { HABITS, STAFF } from './doctrine.js'; import { armed, join } from './shipdata.js'; import { duel, Battle } from './battle.js';
 const near = (a, b, e = 1e-9) => assert.ok(Math.abs(a - b) <= e, `${a} is not ${b}`), U = SHIPS[2], CAP = SHIPS[4], as = (f, s = U) => ({ ...armed(s, HABITS[f]), fleet: f }), FACTIONS = Object.keys(STAFF);
@@ -69,3 +69,6 @@ test('the player: a free point every 3 levels, anywhere. Own deeds make own skil
   const a = new Player({ leads: 'helm' }); for (let i = 0; i < 12; i++) a.earn({ helm: 60, gunnery: 20 }, { key: `k${i}` }); assert.ok(a.skill('helm') > a.skill('gunnery') && a.skill('gunnery') > a.skill('diplomacy')); assert.deepEqual(new Player(JSON.parse(JSON.stringify(a))), a);
   const c = recruit(U, 1); for (const i of all(c)) c.rank[i] = 0; const alone = aboard(U, c).team.gunnery.span, led = aboard(U, c, new Player({ leads: 'gunnery', xp: need(10) })).team.gunnery.span; assert.ok(led > alone * 4, `${alone} ${led}`);
   assert.deepEqual([[], [{ cls: 0 }], [{ cls: 1 }], [{ cls: 1 }, { cls: 0 }], Array(3).fill({ cls: 1 }), Array(6).fill({ cls: 1 })].map(title), ['Pilot', 'Pilot', 'Captain', 'Captain', 'Commander', 'Admiral']); });
+test('auto is worth what captain and crew are worth: nothing at the start, all for masters, half without one of them, and a robot never learns', () => {
+  const c = recruit(U, 4), p = new Player(); c.own = true; assert.equal(lead(c, p), 0); assert.equal(aboard(U, c, p).ship.lead, 0); const best = new Player({ xp: need(60) }); best.spent = { command: 4 }; near(lead(c, best), .5, .01);
+  for (const i of all(c)) c.xp[i] = need(40); const people = all(c).filter((i) => KIND[c.kind[i]] !== 'machine').length / c.n; near(lead(c, best), .5 + .5 * people, .02); for (const i of all(c)) c.kind[i] = KIND.indexOf('machine'); near(lead(c, best), .5, .01); });

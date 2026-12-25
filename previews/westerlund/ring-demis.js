@@ -6,14 +6,7 @@ import { field } from './demi-field.js';
 import { gaze, sail, still } from './place-demis.js';
 
 // living ground at a point x of space, so that a ball and a band have the same land. px: width of a pixel there. Height above the sea in about -1 to 1
-export const LIFE = `float oc(vec3 x,float f,float px){float v=smoothstep(.55,.14,px*f*6.);return v<=0.?0.:(T(x*f).r-.5)*v;}float od(vec3 x,float f,float px){float v=smoothstep(.55,.14,px*f*6.);return v<=0.?0.:(T(x*f+.37).g-.5)*v;}
-float land(vec3 x,float px){vec3 w=x+.16*(vec3(T(x*.55).r,T(x*.55+.3).r,T(x*.55+.6).r)-.5)+.030*(vec3(T(x*2.7).r,T(x*2.7+.3).r,T(x*2.7+.6).r)-.5);float h=oc(w,.42,px)*2.3+od(w,.95,px)*1.5+oc(w,2.1,px)*.95;float m=smoothstep(-.05,.35,h);h+=od(w,4.7,px)*.50+oc(w,10.3,px)*.30+od(w,23.,px)*.17+oc(w,51.,px)*.10+od(w,117.,px)*.055+oc(w,260.,px)*.032+od(w,610.,px)*.018;
- float r=(1.-abs(oc(w,5.1,px)*5.))*(.6+.4*(1.-abs(od(w,14.,px)*4.)));h+=m*.30*max(r-.25,0.)*(1.+1.4*oc(w,33.,px)+oc(w,90.,px));return h;}
-vec3 cover(vec3 x,float h,float lat,float px,float up){float wet=T(x*.8+.21).r*.6+T(x*2.9+.5).g*.4+od(x,12.,px)*.25,v=od(x,40.,px)*.5+oc(x,150.,px)*.4+od(x,520.,px)*.3;vec3 g=mix(vec3(.235,.185,.105),vec3(.050,.082,.030),smoothstep(.32,.54,wet+v*.12));g=mix(g,vec3(.022,.048,.020),smoothstep(.46,.68,wet+v*.25));g=mix(g,vec3(.150,.128,.104),smoothstep(.46,.80,h+v*.25)*up);g=mix(g,vec3(.74,.77,.80),smoothstep(.62,.78,h+v*.25+lat*.35)*up);g=mix(vec3(.36,.31,.22),g,smoothstep(.004,.030,h));return g*(.95+v*.6);}
-vec3 deep(float h){return mix(vec3(.045,.150,.165),vec3(.0045,.018,.045),1.-exp(h*7.5))+vec3(.10,.14,.11)*exp(h*46.)*.55;}
-// clouds: fronts, cells, and wind that turns them
-float sky0(vec3 x,float px){vec3 w=x*vec3(1.,1.35,1.);w+=.33*(vec3(T(w*.62).g,T(w*.62+.3).g,T(w*.62+.7).g)-.5);w+=.10*(vec3(T(w*1.9).r,T(w*1.9+.3).r,T(w*1.9+.7).r)-.5);float c=oc(w,.75,px)*1.5+od(w,2.2,px)*.95+oc(w,5.6,px)*.55+od(w,14.,px)*.33+oc(w,36.,px)*.21+od(w,92.,px)*.13+oc(w,240.,px)*.08+od(w,640.,px)*.045;return c;}
-float cl(float c){return smoothstep(.10,.52,c);}`;
+import { LIFE } from './nmb-ring-map.js'; export { LIFE };
 export const BAND = `uniform vec3 uC;uniform float uR;uniform mat3 uF;const float RR=1.40,WD=.135,AH=.0052,CH=.0034,WL=.021;${LIFE}
 const vec3 SUN=vec3(1.,.955,.88)*2.3,AIR=vec3(.20,.42,1.);
 // how much sun comes to a point: the world stands in the way for a part of the ring

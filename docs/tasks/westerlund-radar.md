@@ -7,43 +7,18 @@ Branch `local/westerlund-radar`. Code in `previews/westerlund/`. The order: last
 | Ship hexagon, hub | `radar-data.js` (numbers), `radar.js` (picture), `radar.css`, mounts in `hub.js`, `hub.html`, `game.js` | built |
 | Faction hexagon, docked | `moods.js` (what the player was told, in the save), `radar-powers.js` (numbers), `radar.js`, `radar-page.js` (mount) | built |
 | Word before a choice | `foresee.js`, `foresee-acts.js`, `foresee-names.js`, `radar-page.js` (one listener on `data-do`) | built |
-| Hexagon of the enemy, meeting | `foeChart` in `radar.js`, `foeFacts` and `onScale` in `radar-data.js`, `radar-page.js` (mount) | built; waits for the host lines below |
+| Hexagon of the enemy, meeting | `foeChart` in `radar.js`, `foeFacts` and `onScale` in `radar-data.js`, `radar-page.js` (mount) | built |
 
 Tests: `radar.test.mjs`, `foresee.test.mjs`. Commands of the host, in `game-serve.js`: `hub` (now with `radar`), `radar`, `foresee`. New system in `game-systems.js`: `moods`.
 
-## Lines for the owner of game-me.js
+## The enemy's hexagon in a meeting
 
-Without these lines the meeting shows no hexagon. They were tried in a copy with this branch and `local/westerlund-names`; `game-me.js` of `origin/ag/westerlund-3` takes them too. After `import { left } from './space.js';`:
+`view()` of `game-me.js` sends `me.meet.chart`, the answer of `foeChart`. `foeFacts`, `newsOf` and `onScale` give true values and stay in the host.
 
-```js
-import { foeChart } from './radar.js';
-import { foeFacts, newsOf, onScale } from './radar-data.js';
-```
-
-In `view()`, directly after the statement `o.meet = { ...my.meet, name: ... };`:
-
-```js
-{ const id = my.meet.ship, F = q && s && foeFacts(w, id), N = F && newsOf(w, id); if (F) o.meet.chart = foeChart({ name: o.meet.name, truth: onScale(F, cls(s)), quality: sightNow(w, w.me.ship).quality, news: N && { day: N.day, from: N.from, conf: N.conf, at: onScale(N.facts, cls(s)) }, today: w.day, seed: `${w.seed}|${id}` }); }
-```
-
-- `foeFacts`, `newsOf` and `onScale` give true values. They stay in the host. Only the answer of `foeChart` goes into the view.
-- `newsOf` reads the register of the ships (`w.sys.log`, `join-ships.js`): the newest sighting or deed that the player was told, before today. Without the register it gives null: "Sensors only".
-- No best look is kept, and the save gets nothing new. The error of the best look that there can be is a part of each look, always the same for this ship. A poorer look has an error of its own on top. So many looks together come to the best look, never to the true value. The seed must not hold the own ship: a second own ship would give a second error.
-- Sensors and news count in steps of a quarter. News is half as sure after 60 days (`HALF`). A sensor reading of now wins over old news on each axis that sensors can read.
-- The world keeps no stores, mood or loyalty for ships of others, and no nevenite in their tanks. These axes are always a guess ("not known") until the world has them.
-
-## What the register of the ships lacks (owner of ships-log.js and join-ships.js)
-
-Two items more in a sighting of `s.me`, now `[day, place, flag]`. `newsOf` reads them already when they are there.
-
-| Item | Why | Smallest addition |
-|---|---|---|
-| 4th: the faction that told it | The chart says "Your faction, 40 days old". Now it says "Reports, 40 days old" | `hear()` has it as `f`: give it to `note()` |
-| 5th: `{ wear, crew, mods, gone }` of the ship on that day | News shows the ship as it was. Now it shows the ship as its yard made it, never as it is today | keep it with the sighting in `s[f]` when `note()` is called, and copy it in `hear()` |
-
-The register has no number for how sure a report is. `CONF` in `radar-data.js` is a sample, .9 for all.
-
-When the two branches meet, `game-systems.js` and `game.js` need a hand: `moods` and `log` both stand in `SYSTEMS`.
+- Food, fuel, mood and loyalty of others are not in the chart (the Maintainer, 2026-12-24: "you'd probably never know these.").
+- `newsOf` reads the register of the ships (`join-ships.js`): the newest sighting or deed that the player was told, before today, who told it, and wear and crew of the ship on that day. Without news: "Sensors only".
+- The save gets no best look. The error of the best look that there can be is a part of each look, always the same for this ship, and a poorer look has an error of its own on top. So many looks come to the best look, never to the true value. The seed must not hold the own ship.
+- Sensors and news count in steps of a quarter. News is half as sure after 60 days (`HALF`). A reading of now wins over old news on each axis that sensors can read. `CONF` in `radar-data.js` is a sample, .9 for all.
 
 ## Line for the owner of hub-view.js (optional)
 

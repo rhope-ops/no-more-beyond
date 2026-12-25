@@ -3,6 +3,7 @@
 import { cut, draw, hollow, prism, rect, sliver, hone, split, grow, shoal, jaw, depth, lance, graser, mind, heart, slit, trap, rod, dress, vec, flank, splinters, moved } from './shard-asi.js';
 const { PI, cos, sin } = Math, { unit } = vec, roll = (k, a, fn) => k.at(0, 0, 0, fn, a);
 import { stationsA } from './station-asi.js';
+import { withHeads } from './draft-heads.js';
 export { dress };
 export const pal = { arms: 'cng', hull: '#040506', cut: '#0a0c10', pit: '#060709', edge: '#30363e', dark: '#050506', mach: '#3a3f47', mach2: '#1d2025', mach3: '#6a717b', mind: '#0a0b0f', spark: '#eaf2ff', hull2: '#15171b', trim: '#24272c', rad: '#0c0d10', tank: '#15171b', truss: '#22252a', window: '#1a1c20', engine: '#8d9cb4', fold: '#aab4c4', beacon: '#1a1c20', lens: '#0a0b0f', hot: '#1a1614', ore: '#2b2826' };
 export const look = { wear: 0, haz: '#15171b', iri: '#05060a', plume: '#6f86b8' };
@@ -52,3 +53,4 @@ export const models = { A: {
     for (let i = 0; i < 56; i++) { const a = i * 2.39996, x = -350 + i * 8.9, d = depth(S, [x, ...G], [0, cos(a), sin(a)]) + .3; k.mod('hangar', 'Blade berths', x, G[0] + cos(a) * d, G[1] + sin(a) * d, 5); k.at(x, G[0] + cos(a) * d, G[1] + sin(a) * d, (p) => p.berth('fighter1', [0, 1, 0], (b) => blade(b, true)), a); }
     grow(k, [-400, 2, 4], .5, 560, 22, 9, .11, .13, 3, r, { name: 'Outer sliver' }); grow(k, [-385, 0, 3], 2.6, 700, 26, 10, .09, .11, 4, r, { name: 'Outer sliver' }); grow(k, [-405, 0, 0], 4.6, 480, 20, 9, .13, .15, 5, r, { name: 'Outer sliver' }); })],
 } };
+withHeads(models, ['asi-A-ship2']);

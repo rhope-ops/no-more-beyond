@@ -8,8 +8,10 @@ import { wing, craft } from './wing-nmb.js';
 import { CER, SM, NEV, XEN, BLADE, C3, C5, MID, bar, sink, waist, pan, slit, deckOf, lockOn, berthOn, free, beams, cowl } from './parts-nmb.js';
 import { roles } from './roles-new-nmb.js';
 import { carrierBay, bayBox } from './carrier-bay.js';
+import { stations } from './station-nmb.js';
 import { gallery, lock, walk } from './true-size.js';
 import { small } from './new-nmb-craft.js';
+import { withHeads } from './draft-heads.js';
 export { pal }; export const look = { ...base, sheen: 1 }; // sheen.js: the black pearl hull
 const U = Math.PI * 2, G = M.glass;
 
@@ -85,7 +87,8 @@ export const models = { C: {
   ship4: ['Economies of Scale', 'Capital ship: one beam gun, a high fin, and seven fighters under the chin. A larger ship is cheaper for each dead enemy', ship4],
   ship3: ['Force Majeure', 'Sovereign: a beam gun with a hull closed round it. Two hundred crew', ship3],
 } };
-models.P = { ...models.C, ...wing, ...roles, ...small }; // the page shows set P under New designs
+models.P = { ...models.C, ...wing, ...roles, ...small, ...stations(() => ({ pal, models: models.P })) }; // the page shows set P under New designs
 gunFits('nmb', { P: models.P });
 // the length of each model in metres: details too small to see at that size cost no triangles (lean.js)
 lean(models, { Pship1: 105, Pship2: 472, Pship4: 748, Pship3: 1488, Pfighter1: 19, Pdrone1: 7, Pcarrier1: 244, Prole1: 131, Prole2: 244, Prole3: 326, Prole4: 394, Prole5: 660, Prole6: 690, Prole8: 1074, Prole9: 336, Prole10: 2020, Prole11: 58, Prole13: 10, Pcraft1: 20, Pcraft2: 184, Pcraft3: 19 });
+withHeads(models, ['nmb-P-role8']);

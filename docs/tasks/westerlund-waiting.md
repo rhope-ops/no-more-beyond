@@ -105,16 +105,15 @@ The Maintainer: "keep notes and we can go over all visual questions when prompte
 |---|---|---|
 | 45 | Nevenite lance: a large ship with one of them wins against each other ship of its size, also against No More Beyond | A keep its force, make it rare and dear, and show it in the forecast (REC) · B make it weaker |
 | 46 | Price on the head of the player | A it starts at a middle guilt and grows by 9,000 credits a step (REC, as built) · B sooner and higher |
-| 48 | The three real Demiurge ships, "Unopened" (bud), "Slow Noon" (iris), "Without End" (knot): do the names and the forms stay? Pictures on branch claude/westerlund-demiurge, folder previews/westerlund/stills/new: demi-model-bud.jpg, demi-model-iris.jpg, demi-model-knot.jpg | A all stay (REC) · B other names · C other forms, the knot first |
+| 48 | The three real Demiurge ships, bud, iris and knot: do the forms stay? (The names are decided, 2026-12-24.) Pictures on branch claude/westerlund-demiurge, folder previews/westerlund/stills/new: demi-model-bud.jpg, demi-model-iris.jpg, demi-model-knot.jpg | A all stay (REC) · B other forms, the knot first |
 | 50 | Without a graphics card, the ships, people, water and clouds of the Demiurge places stand still, so that nothing stops the page | A yes (REC) · B they move, with pauses of seconds |
-| 51 | Fight of two ships: a beam that a shield stops now ends inside the shield, short of the part. With 3 or more ships it ends on the shield and lights it. Picture, off and on: branch claude/westerlund-quality, previews/westerlund/stills/new/beam-two-ships.jpg | A the same for two ships (REC) · B leave it |
 
 **Added 2026-12-24 (hexagon charts; no answer needed now)**
 
 | Nr. | Question | Options |
 |---|---|---|
 | 60 | The ship hexagon in the hub covers the front half of the ship, which goes into the dark there | A make the ship smaller, so that all of it is visible at the left (REC) · B keep it so · C make the hexagon smaller |
-| 62 | The six films of violent energy weapons (element `surge`, tab Combat; tab Pending Approval, group "Violent energy weapons"): which ones stay? Weak points: c3 is the least special shot; the light on the c1 mouth and the a1 gun is a little blotchy; nobody heard the sound | Yes, Maybe or No for each (REC all Yes) |
+| 62 | The six films of violent energy weapons (element `surge`, tab Combat; tab Pending Approval, group "Violent energy weapons"): which ones stay? All six are made again on 2026-12-25: beams on the barrel axis, no streaks. Nobody heard the sound | Yes, Maybe or No for each (REC all Yes) |
 
 **Added 2026-12-24, afternoon**
 
@@ -123,6 +122,12 @@ The Maintainer: "keep notes and we can go over all visual questions when prompte
 | 63 | The ship hub, made again after the refusal of the first one (tab, `hub-2`). The Yes of 12:17 PM was given to the old pictures | Yes · Maybe · No |
 | 64 | The talks and the main screens in style 3 (tab, `talks-3`, `screens-3`) | Yes · Maybe · No |
 | 65 | Told, not asked: fights over a ring are off the tab. In the new pictures the stones lie in one straight line and the ring has hard dashes; that is repaired first, then the question comes back | none |
-| 66 | Told, not asked: the films of mines, strikes, anchors and neven weapons are off the tab until they are made again (`westerlund-weapon-films.md`) | none |
-| 67 | No More Beyond stations: three versions of a small ringworld are on the tab (`nmb-ring`, `westerlund-nmb-ring.md`) | A tower · B crown (REC) · C shore |
-| 68 | The bridge in the style of each faction (`westerlund-hub-styles.md`), when the pictures are ready | Yes · Maybe · No for each |
+| 66 | Told, not asked: the films of strikes, anchors and the other neven weapons are off the tab until they are made again (`westerlund-weapon-films.md`). The six films of mines and `neven-a1` are made again and are on the tab | none |
+| 67 | Answered 2026-12-24: the station of No More Beyond is A, the tower. Three proposals for the outpost follow (`nmb-outpost`) | Yes · Maybe · No for each |
+| 68 | The bridge in the style of each faction (`westerlund-hub-styles.md`): the first three are on the tab (`bridge-nmb`, `bridge-spc`, `bridge-mma`), seven follow | Yes · Maybe · No for each |
+| 69 | Films made again, on the tab: `gravity-c1`, `gravity-c2`, `gravity-l1`, `gravity-l2`, `scales-c3`, `guns-c3`, `neven-a1`, `mines-c1`, `mines-c2`, `mines-c3`, `mines-l1`, `mines-l2`, `mines-l3` | Yes · Maybe · No for each |
+| 70 | New ships of the Reach, two studies (`reach-hand`, `reach-belly`; docs/reviews/2026-12-25-reach-studies/README.md). REC: the belly first, the hand as the small boarding ship | Yes · Maybe · No for each |
+| 71 | The choice for each of the 32 screens (page Westerlund screens): now, FF, FF free or a mix. With it, for the free version: slanted Caslon letters for places and the title; sea words (Cast off, Haul, Make fast) on every screen; on the Xenoform screen only its distance says how near a deal is | Now · FF · Free for each |
+| 72 | The new dark look of rooms and people (card `hub-dark`): is this the look for every faction's rooms? | Yes · Maybe · No (REC Yes) |
+| 73 | One room in the style of each of the eight other factions (cards `room-gfd`, `room-mma`, `room-cng`, `room-spc`, `room-exu`, `room-jsn`, `room-uic`, `room-asi`) | Yes · Maybe · No for each |
+| 74 | Heads or slits for the light guns of 13 ships, so that each beam lies on the line of its barrel in a live fight (cards `guns-cng`, `guns-nmb`, `guns-asi`, `guns-spc`; plan `docs/tasks/westerlund-bow.md`) | Yes · Maybe · No for each builder (REC Yes) |

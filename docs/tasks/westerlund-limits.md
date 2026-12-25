@@ -14,3 +14,5 @@ Approved by the Maintainer, 2026-12-24: "i approve the deeper study of the whole
 > The ranked list has at most 8 limits. For each: the rule in two sentences, the decision it creates, its historical source, what it replaces, the test result, the cost to build, and your confidence. Below it, name the existing limits to remove or join, and the ideas you rejected with the reason. Write it in Simplified Technical English. Mark which limits the guided tour must show.
 
 State: step 1 and step 2 started 2026-12-24. The scratch code of step 5 does not come into the game.
+
+All six steps ended 2026-12-24. The list: `docs/reviews/2026-12-24-westerlund-limits.md`. The Maintainer chose 1 to 5 the same day.

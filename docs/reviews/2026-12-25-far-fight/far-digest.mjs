@@ -1,0 +1,7 @@
+// old fights before and after: one hash for each kind
+import { createHash } from 'node:crypto'; const D = process.argv[2] + '/';
+const { HULLS } = await import(D + 'intel-data.js'), { Battle, plan, look, auto } = await import(D + 'battle.js'), { match, captain, FieldBattle } = await import(D + 'field-battle.js'), { Melee, shipOrders } = await import(D + 'melee.js'), P = await import(D + 'field-data.js');
+const J = HULLS['exu-P-role1'], T = HULLS['exu-P-role3'], h = (l) => createHash('sha256').update(JSON.stringify(l)).digest('hex').slice(0, 16);
+{ const l = []; for (let s = 1; s <= 8; s++) { const b = new Battle([J, T], { seed: s }); while (!b.over && b.turns < 25) b.turn([auto(look(b, 0), b.mind[0]), plan(look(b, 1), 'full', b.mind[1])]); l.push(b.log, b.over, b.t); } console.log('battle', h(l)); }
+{ const l = []; for (let s = 1; s <= 4; s++) { const b = new FieldBattle([J, T], { seed: s, at: [[0, 0], [14500, 0]], long: 25 }); while (!b.over && b.turns < 25) b.turn([auto(look(b, 0), b.mind[0]), plan(look(b, 1), 'closein', b.mind[1])]); l.push(b.log, b.over); } console.log('field', h(l)); }
+{ const l = []; for (let s = 1; s <= 3; s++) { const b = new Melee([J, T, J, T], { seed: s, teams: [0, 0, 1, 1] }); while (!b.over && b.turns < 20) b.turn([0, 1, 2, 3].map((k) => { const o = shipOrders(b, k); return Array.isArray(o) ? o : o?.orders || []; })); l.push(b.log, b.over); } console.log('melee', h(l), l[0].length); }

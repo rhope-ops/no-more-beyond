@@ -37,4 +37,4 @@ C. *The world steers to the player* (fleets and pirates are sent). Refused: it i
 
 **After** (same bot, 12 plays free and 12 careful): 4 to 10 things that ask, of 3 to 6 kinds, in each play; a fight on offer in each of the four worlds, but in 18 of the 24 plays, not in all; at most 1 forced fight, in 1 play (the bot met a pirate and could not run); the careful player has the same money to the credit; who listens to all and sells it gets 3.5 % more over 12 plays; the new work takes about 0.05 to 0.2 ms a day (0.2 on a computer with other work). One danger question in five or so has "Turn towards them" in place of "Fly around" (only where to hide is as safe).
 
-**Later, with lines of others**: `westerlund-life-lines.md`.
+**Later**: a way that begins with `contact.aside` takes no nevenite from the player's other ships, so a sign offers "Fly there" only when no other own ship is with the player.

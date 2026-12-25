@@ -12,8 +12,8 @@ export function hullBox(S) {
   const x = S.ship.len / 2; b[0] = Math.min(b[0], -x); b[1] = Math.max(b[1], x); return S.hull = b;
 }
 // m between the hull and the nearest rock, if the ship were at x, y, z. Less than 0: they touch. law: distance of a point from a box. It makes nothing new in memory, because it runs in each tick
-export function hullGap(F, S, x, y, z) {
-  const B = hullBox(S), c = Math.cos(S.yaw), s = Math.sin(S.yaw), a = Math.cos(S.roll), b = Math.sin(S.roll); let d = Infinity;
+export function hullGap(F, S, x, y, z, yaw = S.yaw) {
+  const B = hullBox(S), c = Math.cos(yaw), s = Math.sin(yaw), a = Math.cos(S.roll), b = Math.sin(S.roll); let d = Infinity;
   for (const q of F.bodies) { if (q.own === S.k) continue; /* a piece of this ship goes with it: it hides the ship, and it is no rock on its way */ for (const o of q.balls) {
     const X = o.c[0] - x, Y = o.c[1] - y, Z = o.c[2] - z, u = c * X - s * Z, w = s * X + c * Z, v = a * Y + b * w, t = -b * Y + a * w; // the same turn as inShip() in battle.js
     const e = u < B[0] ? B[0] - u : u > B[1] ? u - B[1] : 0, f = v < B[2] ? B[2] - v : v > B[3] ? v - B[3] : 0, g = t < B[4] ? B[4] - t : t > B[5] ? t - B[5] : 0, m = Math.sqrt(e * e + f * f + g * g) - o.r; if (m < d) d = m; } }

@@ -4,8 +4,8 @@
 //   after(crew, battle.sides[0].crew, b, { lost });      who died, who is wounded, who leads now. Then earn() of deeds.js, and only then time goes on: worked() takes the dead off the list, and b.who is old
 // Every number is a sample, if the line does not say who decided it
 import { KINDS } from './crew.js';
-import { Crew, KIND, DEPT, RARE, HAND, DEPUTY, LEADER, DEAD, GONE, hash, dice, need } from './people.js';
-import { sumOf } from './traits.js'; import { effects, expertOf, LINE } from './perks.js'; import { heart, refuse, deed } from './loyal.js';
+import { Crew, KIND, DEPT, RARE, HAND, DEPUTY, LEADER, DEAD, GONE, hash, dice, need, GROW } from './people.js';
+import { sumOf } from './traits.js'; import { effects, expertOf, LINE } from './perks.js'; import { heart, refuse, deed } from './loyal.js'; import { seats as beside } from './crew-mix.js'; import { sense } from './neven-mind.js';
 
 // name: for the screen. in: who does its work on a ship that is too small for it. from: crew number at which it opens, with: and with this on the ship already at the smaller number (the Maintainer: a small ship has three, a capital ship all nine)
 // today: what a fight reads of it now. later: the place where battle.js can read its factor when the Maintainer wants more
@@ -71,6 +71,8 @@ export function recruit(ship, seed = 1, { level = 1, spread = 0 } = {}) {
 // The ship with these people on it. Everybody goes to a place of the own department and kind, then of the own department; a station that is still empty takes somebody from the reserve. Who is not fit stays in bed
 // Gives { ship, who: the person at each place of ship.crew, dept: where each works on this ship, team: { department: { n, span, factor } } }
 // posts: { person id: [key of a part, day] } that the player gave (join-crew.js). Without them everything is as it was
+// what the ship can do alone in a fight, 0 to 1: half from the Command of the captain (2 at the start, 6 for a master), half from what the crew has learned. A robot never learns. For led() in battle.js
+export const lead = (crew, player) => { const l = [...crew.id.keys()].filter((i) => crew.fit(i)), n = l.reduce((t, i) => { const cap = GROW[KIND[crew.kind[i]]].cap; return t + (cap > 1 ? Math.min(1, (crew.level(i) - 1) / (cap - 1)) : 0); }, 0) / Math.max(1, l.length), c = Math.min(1, Math.max(0, ((player?.skill('command') ?? 2) - 2) / 4)); return Math.round((c + n) * 500) / 1000; };
 // foe: the faction of the enemy. Who refuses to fight against their own people stays in the citadel (refuse() in loyal.js)
 export function aboard(ship, crew, player = null, posts = null, foe = null) {
   if (ship.staffed) throw new Error('These people are on this ship already: give aboard() the ship without them.');
@@ -83,12 +85,12 @@ export function aboard(ship, crew, player = null, posts = null, foe = null) {
   for (const j of order) if (rank[j] === 0 && place[j] < 0 && idle.length) place[j] = idle.pop(); // nobody lets the ship die for it: the last hand at a station works
   const list = [...place.keys()].filter((j) => place[j] >= 0).map((j) => [place[j], ship.crew[j]]); for (const i of [...free, ...aside, ...idle]) list.push([i, { at: -1, p: ship.citadel }]); // more people than places: they wait in the citadel
   const special = ([i]) => crew.own && crew.rare[i] > 1 || !!crew.more[crew.id[i]]?.special; list.sort((a, b) => special(a) - special(b)); const plain = list.filter((q) => !special(q)).length; // experts, legends and a mind of the Demiurges stand in ship.notable and not in ship.crew: No More Beyond boards for them. muster() puts them behind the others, so who, dept and the members of the battle have one order
-  const who = list.map(([i]) => i), dept = who.map(home), team = {}; for (const d of O) { const l = who.filter((_, k) => dept[k] === d), lead = player?.leads && inside(O, player.leads) === d ? player.lead(player.leads) : null /* a weak player in charge makes a large team worse: that is their choice */, n = Math.max(0, l.length - (lead ? 0 : 1)), span = reach(crew, l, lead, (E?.span[d] || 1) * (E?.span.all || 1)), mood = l.length ? l.reduce((s, i) => s + will(crew, i, foe), 0) / l.length : 1; team[d] = { n, span, factor: factor(n, span) * (E && player ? Math.min(HAND_MOST, 1 + HANDS_ON * (player.skill(LINE[d]) - 2)) : 1), mood }; }
-  const out = list.map(([i, c], k) => ({ ...c, kind: KIND[crew.kind[i]], skill: E ? able(crew, i, dept[k], E) : crew.skill(i), team: team[dept[k]].factor * will(crew, i, foe) })), notable = [...out.slice(plain).map((c, k) => ({ name: crew.name(who[plain + k]), ...c })), ...(ship.notable || [])];
-  return { ship: { ...ship, staffed: true, crew: out.slice(0, plain), teams: Object.fromEntries(O.map((d) => [d, team[d].factor * team[d].mood])), ...(E && gear(ship, E)), ...(notable.length && { notable }) }, who, dept, team, E, plain, idle };
+  const M = crew.own ? beside(ship, crew, list) : null, mate = (i) => M?.get(i) ?? 1, who = list.map(([i]) => i), dept = who.map(home), team = {}; for (const d of O) { const l = who.filter((_, k) => dept[k] === d), lead = player?.leads && inside(O, player.leads) === d ? player.lead(player.leads) : null /* a weak player in charge makes a large team worse: that is their choice */, n = Math.max(0, l.length - (lead ? 0 : 1)), span = reach(crew, l, lead, (E?.span[d] || 1) * (E?.span.all || 1)), mood = l.length ? l.reduce((s, i) => s + will(crew, i, foe) * mate(i), 0) / l.length : 1; team[d] = { n, span, factor: factor(n, span) * (E && player ? Math.min(HAND_MOST, 1 + HANDS_ON * (player.skill(LINE[d]) - 2)) : 1), mood }; }
+  const out = list.map(([i, c], k) => ({ ...c, kind: KIND[crew.kind[i]], skill: E ? able(crew, i, dept[k], E) : crew.skill(i), team: team[dept[k]].factor * will(crew, i, foe) * mate(i) })), notable = [...out.slice(plain).map((c, k) => ({ name: crew.name(who[plain + k]), ...c })), ...(ship.notable || [])];
+  return { ship: { ...ship, staffed: true, ...(E && { lead: lead(crew, player) }), crew: out.slice(0, plain), teams: Object.fromEntries(O.map((d) => [d, team[d].factor * team[d].mood])), ...(E && gear(ship, E)), ...(notable.length && { notable }) }, who, dept, team, E, plain, idle };
 }
 // skill of a person of the player's crew with traits and perks
-export const able = (crew, i, dept, E) => { const N = nature(crew, i); return Math.max(1, crew.skill(i) + (N ? N.all + (N.skill[dept] || 0) : 0) + (KIND[crew.kind[i]] === 'machine' ? 0 : E.skill[dept] || 0)); };
+export const able = (crew, i, dept, E) => { const N = nature(crew, i); return Math.max(1, crew.skill(i) + (N ? N.all + (N.skill[dept] || 0) : 0) + (KIND[crew.kind[i]] === 'machine' ? 0 : E.skill[dept] || 0) + (dept === 'helm' || dept === 'sensors' ? sense(crew, i) : 0)); };
 // what perks change on the ship itself
 export function gear(ship, E) { const fit = { ...ship.fit }; for (const k in E.fit) if (fit[k] != null) fit[k] *= E.fit[k]; for (const k in E.more) if (fit[k] != null) fit[k] += E.more[k]; return { fit, ...(ship.board && { board: { ...ship.board, men: Math.round(ship.board.men * E.men) } }) }; }
 

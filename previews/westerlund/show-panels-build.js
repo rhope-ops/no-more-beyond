@@ -3,6 +3,7 @@
 
 import { rests } from './show-rest.js';
 import { PARTS as TABLE } from './parts.js';
+import { MODULES } from './weapons.js';
 import { ship as living, word, FIELD } from './yard-life.js';
 import { SHIELD } from './battle.js';
 import { check, ofScreen, BATTERY } from './ship-rules.js';
@@ -57,6 +58,8 @@ export const MODS = {
   array: m('Hold', 'Long array', 'exu', 'side', 5, 160, 140000, { kind: 'sensor', small: 'sensor', over: 400, mw: 60, heat: 12, run: 'inter', sees: 1400000 }, 'Sees a warm ship at 1,400,000 km.'),
   cargo: m('Hold', 'Containers', 'spc', 'side', 2, 420, 4000, { kind: 'cargo', cans: 4 }, 'Four containers, full.'),
 };
+// the seven weapons of weapons.js stand with the other weapons
+for (const id of [...Object.keys(MODULES), 'rocks']) { const P = TABLE[id]; MODS[id] = m('Weapons', P.name, P.from, 'side', MODULES[id]?.len ?? 3, P.mass, P.cost, { kind: P.kind, ...(P.run && { run: P.run }) }, P.say); }
 // The numbers of a part live in parts.js, for the fight and for the yard. This list keeps what only a yard asks: the seat, the length, the standing (need), and what no other file has (vent, dry, plate)
 const FROM = ['name', 'from', 'cost', 'mass', 'mw', 'heat', 'out', 'shed', 'hold', 'store', 'cool', 'sink', 'thrust', 'lift', 'burn', 'beds', 'parts', 'size', 'days', 'cans', 'sees', 'run', 'over', 'weak', 'shots', 'load', 'nev'], RUNS = new Set(['drive', 'reactor', 'bridge']);
 for (const [id, d] of Object.entries(MODS)) { const q = TABLE[id]; for (const k of FROM) if (q[k] != null) d[k] = q[k]; else if (k === 'over') delete d[k]; if (RUNS.has(d.kind)) { d.crew = q.seats; delete d.run; } else d.seats = q.seats; if (d.store) d.off = Math.round(d.store / d.cool * (1 / (1 - SHIELD.wear) - SHIELD.back)); /* it comes back at 40%, and the overload burned out some of its coils (fail() in battle.js) */ if (id !== 'lance') d.say = q.say; }
@@ -381,7 +384,7 @@ const rooms = (yard, scene, cam) => { const box = document.createElement('div');
   return Object.assign(yard, { el: box, step(t, dt) { if (f) f.step(t, dt); else step.call(yard, t, dt); }, drag(x, y) { (f ? f.drag : drag)?.(x, y); }, zoom(k) { (f ? f.zoom : zoom)?.(k); }, dispose() { yard.gone = true; f?.dispose(); end.call(yard); box.remove(); }, swap(n) { f?.dispose(); f = n; if (n) { n.changed = () => yard.changed?.(); home.remove(); box.append(n.el); n.el.focus?.({ preventScroll: true }); } else { box.append(home); yard.bench.touched = true; yard.bench.fresh = true; yard.bench.o.changed(); } box.dispatchEvent(new Event('click', { bubbles: true })); if (!n) box.querySelector('[data-b="fight"]')?.focus({ preventScroll: true }); } }); };
 
 // ---------- C1: the crane. The yard holds the ship; a ring runs along it and presses each part home
-const BAYS = ['reactor1', 'reactor2', 'bank', 'rad2', 'rad1', 'sink', 0, 'drive2', 'drive4', 'tank', 'folder1', 'folder2', 0, 'bridge1', 'bridge2', 'berths', 'wheel', 'green', 0, 'laser', 'rail', 'lance', 'cells', 'spine', 0, 'shield0', 'shield', 'scales', 'flak', 'guard', 'sand', 'decoy', 0, 'sensor', 'cargo'];
+const BAYS = ['reactor1', 'reactor2', 'bank', 'rad2', 'rad1', 'sink', 0, 'drive2', 'drive4', 'tank', 'folder1', 'folder2', 0, 'bridge1', 'bridge2', 'berths', 'wheel', 'green', 0, 'laser', 'rail', 'lance', 'cells', 'spine', ...Object.keys(MODULES), 'rocks', 0, 'shield0', 'shield', 'scales', 'flak', 'guard', 'sand', 'decoy', 0, 'sensor', 'cargo'];
 async function crane(ctx) {
   style(); const K = await loadKit(), T3 = ctx.THREE, { M, charts: { sheet, pen, wipe, spot, say, put, Labels }, panels: { Glow } } = K, V = (x = 0, y = 0, z = 0) => new T3.Vector3(x, y, z), scene = new T3.Scene(), cam = new T3.PerspectiveCamera(24, 16 / 9, 40, 3e5); ctx.sky(scene, { a: '#04070b', b: '#2a2620', c: '#15283a', dust: .4 });
   const L = K.addLights(scene, 2048); K.fitSun(L.sun, 130); L.sun.intensity = 4.4; L.sun.shadow.autoUpdate = false; L.fill.intensity = .7; L.back.intensity = .5; scene.environmentIntensity = .9; const shop = new Shop(K, T3, { fire: true }), ship = new T3.Group(); scene.add(ship); ctx.undo?.(() => shop.free());
@@ -428,7 +431,7 @@ async function crane(ctx) {
 }
 
 // ---------- L1: the yard drawing. A cut through the ship from the side and from the top, 12 m to a square. Each part is a block that you put in with the mouse
-const TRAY = [['Components', 'plate', 'rad2', 'rad1', 'sink', 'shield0', 'shield', 'guard', 'sand', 'decoy', 'sensor', '', 'Frames over 400 m', 'reactor3', 'rad3', 'drive8', 'bridge3', 'score', 'belt', 'array'], ['Modules', 'reactor1', 'reactor2', 'bank', 'drive2', 'drive4', 'tank', 'folder1', 'folder2', 'bridge1', 'bridge2', 'berths', 'wheel', 'green', 'laser', 'rail', 'lance', 'cells', 'spine', 'flak', 'scales', 'cargo']];
+const TRAY = [['Components', 'plate', 'rad2', 'rad1', 'sink', 'shield0', 'shield', 'guard', 'sand', 'decoy', 'sensor', '', 'Frames over 400 m', 'reactor3', 'rad3', 'drive8', 'bridge3', 'score', 'belt', 'array'], ['Modules', 'reactor1', 'reactor2', 'bank', 'drive2', 'drive4', 'tank', 'folder1', 'folder2', 'bridge1', 'bridge2', 'berths', 'wheel', 'green', 'laser', 'rail', 'lance', 'cells', 'spine', ...Object.keys(MODULES), 'rocks', 'flak', 'scales', 'cargo']];
 const kilo = (n) => (n >= 1000 ? `${Math.round(n / 100) / 10}k` : `${n}`);
 // a small picture of the block: its length in squares, and where it sits
 const glyph = (d) => { const w = Math.min(d.len, 5) * 6, x = (30 - w) / 2, b = (y, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}"/>`, s = d.seat; return `<svg width="30" height="22" viewBox="0 0 30 22" aria-hidden="true"><path d="M0 7.5H30M0 14.5H30"/>${s === 'side' ? b(1, 6) : s === 'pair' ? b(1, 5) + b(16, 5) : s === 'ring' ? b(1, 20) : s === 'belt' ? b(5, 3) + b(14, 3) : b(8, 6)}</svg>`; };

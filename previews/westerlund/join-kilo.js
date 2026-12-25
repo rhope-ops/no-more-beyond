@@ -82,7 +82,7 @@ function fall(w, my, x, k, by) {
 }
 
 // ---------- strikes: real ships that wait at home. While they are away their state is `away`, so the war does not use them
-const able = (w, f, at) => Object.keys(w.ships).filter((s) => { const q = w.ships[s]; return q.own === f && q.at === at && q.state === 'fit' && q.wear < .15 && q.tags.includes('can:fight') && HULLS[q.hull]; });
+const able = (w, f, at) => Object.keys(w.ships).filter((s) => { const q = w.ships[s]; return q.own === f && q.at === at && q.state === 'fit' && q.wear < .15 && q.tags.includes('can:fight') && HULLS[q.hull] && HULLS[q.hull].cls < 3; }); // a Sovereign strikes no structure and guards none: it stays at the capital
 const force = (w, f, l) => ({ f, ships: l.map((s) => ({ id: s, hull: w.ships[s].hull, packs: w.ships[s].mods.slice(-1), wear: w.ships[s].wear })) });
 const garrison = (w, my, k) => { const s = my.strikes.find((q) => q.k === k.id && q.phase === 'stay'), l = s ? s.ships.filter((q) => w.ships[q]?.at === k.hex && w.ships[q].own === k.f && w.ships[q].state !== 'wreck') : []; return k.f === k.by ? able(w, k.f, home(w, k.f)) : l; };
 const aim = (k, f) => (k.by === f && k.f !== f ? 'retake' : RULES[f] || null);
@@ -200,6 +200,7 @@ export default {
     'ship.lost'(w, my, x, e) { delete my.freight[e.ship]; }, 'ship.taken'(w, my, x, e) { delete my.freight[e.ship]; },
     'kilo.taken'(w, my, x, e) { if (e.holder === 'asi' && my.deal?.id === e.id && my.deal.until >= w.day) { x.pay('asi', 'me', Math.min(PRICE.hijack, w.money.asi || 0), 'kilo'); if (!heads(x, 'asi')) x.stand('me', 'asi', 15, 'kilo'); have(my, x, my.ks[e.id]); my.deal = null; } },
     dock(w, my, x, e) { const f = w.places[e.at]?.own; if (e.ship !== w.me.ship || !f || !welcome(w, e.at)) return; for (const k of live(my)) if (!loud(k) && my.known[k.id] == null && my.seen[f]?.[k.id] && x.r() < .3) { my.known[k.id] = { day: w.day, stage: my.seen[f][k.id], state: 'build', way: null, lacks: null, hull: null, from: f }; news(w, my, k, 'rumour'); } },
+    'xeno.strike'(w, my, x, e) { const h = e.hex || (e.place && w.places[e.place]?.hex); if (!h) return; const fld = fieldOf(h); for (const k of live(my)) if (k.state === 'run' && k.hex && fieldOf(k.hex) === fld) harm(w, my, x, k, STRIKE.hull * .35, 'xft'); },
   },
   acts: Object.fromEntries(Object.entries(ACTS).map(([n, f]) => [n, (w, my, x, o) => (w.sys.me?.meet ? FIRST : f(w, my, x, o || {}))])),
   asks: {
@@ -207,6 +208,7 @@ export default {
     of: (w, my, { f }) => { const k = my.ks && (holds(my, f) || Object.values(my.ks).find((q) => q.f === f && q.state === 'done')); return k ? { id: k.id, by: k.by, f: k.f, state: k.state, stage: k.stage, hull: k.hp, hex: k.hex, way: k.state === 'done' ? 1 : round(k.t / k.need) } : null; },
     wants: (w, my, { f }) => { const k = holds(my, f); return k ? Object.fromEntries((k.state === 'run' ? Object.entries(KILO[k.by].run).map(([g, n]) => [g, n * STEP]) : Object.keys(KILO[k.by].bill).map((g) => [g, Math.max(0, part(k, g) - (k.got[g] || 0) - (k.pre[g] || 0))])).filter(([g, n]) => n > 0 && g !== 'people')) : null; },
     words: (w, my, { f, what }) => WORDS[f]?.[what] ?? null, ally: (w, my) => my.ally, found: (w, my) => my.found.map((q) => ({ ...q })), aims: (w, my, { f }) => live(my).filter((k) => would(w, my, f, k)).map((k) => ({ id: k.id, at: k.hex, aim: aim(k, f) })),
+    running: (w, my) => live(my).filter((k) => k.state === 'run').map((k) => ({ id: k.id, f: k.f, hex: k.hex, place: home(w, k.f) })),
   },
   // only what the player may know: no need of the good days, no truth of a lead, no secret stage
   view(w, my) {

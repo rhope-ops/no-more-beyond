@@ -11,7 +11,7 @@ export const MOVE = { room: 40, guard: 25, high: 500, work: .3, most: 6, tanks: 
 // a wreck. steel: m of steel in its walls, on average (docs/tasks/westerlund-hazards.md). across: length of the cut as a share of the radius of its balls: only the frame at the neck holds the halves together. apart: m/s at which the halves part when the last beam breaks. piece: share of the mass of a ship from which on a broken piece is cover (samples)
 export const WRECK = { steel: .16, across: .4, apart: 12, piece: .03 };
 // a mine wakes when a ship burns so near (m from the hull), flies at it (m/s) and hits like so many missiles. The sun: share of the light that heats the hull (samples)
-export const MINE = { wake: 500, speed: 200, like: 4 }, SUNLIT = .3;
+export const SUNLIT = .3;
 // one timed order of the crew: everybody lies in a couch for secs, so the ship may burn g times as hard. Manned guns and repairs wait. Then it needs rest s. hurt: chance for one person = base x 10 x (g / g that this kind bears all day)^2 + tired x times that it was used before (samples)
 export const COUCH = { secs: 10, rest: 30, g: 2, hurt: { base: .01, tired: .02 } };
 export const PATIENT = 3;                      // sample: turns that a hot ship without a shield waits behind a rock before it gives up

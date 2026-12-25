@@ -107,6 +107,8 @@ const KIND = (key) => (/^role/.test(key) ? 'role' : /^craft/.test(key) ? 'craft'
 const LARGE = [];
 const uniforms = (G) => { let u = null; G.traverse((o) => { u ??= o.material?.userData?.u?.uPaint ? o.material.userData.u : null; }); return u; };
 export function bare(G) { const u = uniforms(G); if (!u?.uPaint.value) return; u.uPaint.value.dispose(); u.uPaint.value = null; for (const m of u.uPaint.on) { delete m.defines.PAINT; m.needsUpdate = true; } delete G.userData.paint; G.userData.undye?.(); const i = LARGE.findIndex((x) => x.G === G); if (i >= 0) LARGE.splice(i, 1); }
+// the marks of one ship of the world: real kills on a Reach ship, robbed ships on a ship of the Spacers Guild. No marks: the hull is clean. s: { name, kills, robbed }
+export async function marked(G, [fleet, set, key], s) { const kills = fleet === 'mma' ? s?.kills || 0 : 0, raids = fleet === 'spc' ? s?.robbed || 0 : 0; if (!kills && !raids) { bare(G); return null; } return paintShip(G, { fleet, set, key, name: s.name, seed: hash(s.name || '') % 9973 + 1, kills, raids }); }
 export async function paintShip(G, o) {
   if (!FLEETS.has(o.fleet) || o.set === 'K') return null; const mod = await load(o.fleet);
   const L = G.userData, u = uniforms(G); if (!mod?.sheet || !u || !L.parts) return null; const raids = o.fleet === 'spc' ? o.raids || 0 : 0, kills = mod.earned ? o.kills || 0 : 0; if (mod.earned && !kills) { bare(G); return null; } const t0 = performance.now();

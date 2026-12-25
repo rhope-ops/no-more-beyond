@@ -1,0 +1,34 @@
+// What the Demiurges left on a comet: shapes only (the test counts them). 1 unit = 1 metre. The star is on the side of -x, the tails go to +x
+// The Direction marker: a field of standing leaves, and all of them point to one place in the sky
+// The light, the dust, the jets and the tails: show-dem-comet.js. No window, no light, no engine: they would show a crew and a purpose.
+import { rnd, fb } from './noise.js';
+import { drain, drainSlow } from './works-nmb-outpost.js';
+import { Mesh, mix, clamp, soft, add, sub, dot, cross, len, unit, lerp, TAU } from './works-nmb-ring.js';
+
+export const NAME = 'Direction marker', K = { ground: 0, plate: 1 };
+const n3 = (p, s, k) => fb(p[0] / s + k, p[1] / s + k * 1.7, p[2] / s + 9) - .47, h1 = (a, b = 0) => { const x = Math.sin(a * 127.1 + b * 311.7 + 1.7) * 43758.5453; return x - Math.floor(x); };
+// ---------- the nucleus, 13 km long: a body round the x axis with two hills and a neck. Terraces of old ground go round it
+const A = [-3600, 3300, 3100], B = [2600, 4300, 3400], NECK = 2300, SEED = 11;
+export const X0 = -6950, X1 = 6750, axis = (x) => 380 * Math.sin(x / 2600 + SEED) * soft(6900, 3500, Math.abs(x));
+const hill = (x, [c, l, r]) => { const q = 1 - ((x - c) / l) ** 2; return q > 0 ? r * q ** .5 : 0; }, melt = (a, b, k) => { const h = clamp(.5 + .5 * (a - b) / k); return mix(b, a, h) + k * h * (1 - h); };
+export const radius = (x, f) => { const s = SEED; let r = melt(hill(x, A), hill(x, B), 500); r = Math.abs(x) < 2800 ? melt(r, NECK, 420) - 60 : r; if (r < 1) return 0; const d = [x, Math.cos(f) * r, Math.sin(f) * r], big = n3(d, 2900, s), mid = n3(d, 1050, s + 3), sm = n3(d, 360, s + 5), t = n3(d, 2100, s + 7) * 7 + 9, st = soft(.38, .62, t - Math.floor(t)) + Math.floor(t); return r * (1 + big * .85 + mid * .30 + sm * .07 + (st - t) * .10); };
+export const spot = (x, f, up = 0) => { const r = radius(x, f) + up; return [x, axis(x) + Math.cos(f) * r, Math.sin(f) * r]; };
+const span = (v) => { const u = v * 2 - 1; return mix(X0 + 60, X1 - 60, .5 + .5 * (u * .72 + .28 * Math.sin(u * Math.PI / 2))); };
+function* skin(m, G, out) { const nu = G.length, nv = G[0].length - 1, g = (i, j) => G[(i + nu) % nu][clamp(j, 0, nv)], N = (i, j) => { const p = g(i, j), o = out(p), n = cross(sub(g(i + 1, j), g(i - 1, j)), sub(g(i, j + 1), g(i, j - 1))); return len(n) < 1 ? unit(o) : unit(dot(n, o) < 0 ? n.map((q) => -q) : n); }; for (let i = 0; i < nu; i++) { if (i % 6 === 0) yield; for (let j = 0; j < nv; j++) { const q = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]], p = q.map(([a, b]) => g(a, b)); m.quad(...p, p.map((k) => [k[0], k[2], 0]), out(lerp(p[0], p[2], .5)), K.ground, 0, q.map(([a, b]) => N(a, b))); } } }
+const away = (p) => { const c = p[0] < 0 ? A[0] : B[0]; return [(p[0] - c) * soft(1200, 3200, Math.abs(p[0])), p[1] - axis(p[0]), p[2]]; };
+function* whole(m, far) { const nu = far ? 20 : 86, nv = far ? 22 : 96, G = []; for (let i = 0; i < nu; i++) { if (i % 3 === 0) yield; G.push(Array.from({ length: nv + 1 }, (_, j) => (j && j < nv ? spot(span(j / nv), i / nu * TAU) : [j ? X1 - 60 : X0 + 60, axis(j ? X1 : X0), 0]))); } yield* skin(m, G, away); }
+
+// ---------- a leaf: a long plate with a round back and a sharp edge, thicker in the middle. f(t) = { p, w (its width), n (its back), a (half width), h (thickness) }, t from the root to the tip
+export const leaf = (m, f, n, id, tip = 1) => { const at = Array.isArray(n) ? n : Array.from({ length: n + 1 }, (_, i) => i / n * tip), F = at.map(f); n = at.length - 1; let run = 0; const pt = (q, s, e) => { const k = 1 - s * s; return add(add(q.p, q.w, q.a * s), q.n, e * q.h * (k ** .7) - q.a * .22 * s * s); }; const S = [-1, -.5, 0, .5, 1]; for (let i = 0; i < n; i++) { const A = F[i], B = F[i + 1], l = len(sub(B.p, A.p)); for (const e of [1, -.35]) for (let j = 0; j < 4; j++) { const s0 = S[j], s1 = S[j + 1], nor = (q, s) => unit(add(add([0, 0, 0], q.n, Math.sign(e)), q.w, s * (.35 + q.h * Math.abs(e) / q.a) * (e > 0 ? 1.2 : .3))); m.quad(pt(A, s0, e), pt(A, s1, e), pt(B, s1, e), pt(B, s0, e), [[run, s0 * A.a, A.a * (1 - Math.abs(s0))], [run, s1 * A.a, A.a * (1 - Math.abs(s1))], [run + l, s1 * B.a, B.a * (1 - Math.abs(s1))], [run + l, s0 * B.a, B.a * (1 - Math.abs(s0))]], A.n.map((q) => q * e), K.plate, id, [nor(A, s0), nor(A, s1), nor(B, s1), nor(B, s0)]); } run += l; } };
+
+// ===== The field: each leaf stands where the last turn of a snail shell puts it, and all of them look along one line
+export const AIM = unit([.40, .85, -.34]), HEART = [1900, .12];
+// broad, thick leaves. The broad side looks to the middle of the shell. Deep cuts go in from the two sides, by turns
+function* field(m, far) { yield* whole(m, far); const N = far ? 30 : 84, c0 = spot(HEART[0], HEART[1]); for (let i = 0; i < N; i++) { if (i % 9 === 0) yield; const q = far ? i * 2 : i, a = q * 2.39996, d = 560 * Math.sqrt(q + .4), x = c0[0] + Math.cos(a) * d * 1.18, z = c0[2] + Math.sin(a) * d; if (x > 6300 || x < -6200) continue; let f = Math.atan2(z, 2800); for (let k = 0; k < 5; k++) f = Math.asin(clamp(z / Math.max(200, radius(x, f)), -.96, .96)); const p = spot(x, f), L = 2300 * Math.exp(-((d / 3300) ** 2)) * mix(.42, 1.12, h1(q, 21)) + 240 * mix(.6, 1.3, h1(q, 2)), id = Math.floor(h1(q, 7) * 90), b = add(p, AIM, -L * .10), r = sub(p, c0), n0 = unit(add(r, AIM, -dot(r, AIM))), w = cross(AIM, n0), tw = .5 * (h1(q, 9) - .5), W = add(w.map((k) => k * Math.cos(tw)), n0, Math.sin(tw)), nn = add(n0.map((k) => k * Math.cos(tw)), w, -Math.sin(tw)), s0 = q % 2 ? 1 : -1;
+  const cuts = !far && L > 900 ? [.40, .60, .77].map((t, k) => [t + .07 * (h1(q, k + 11) - .5), k % 2 ? -s0 : s0, mix(.45, .72, h1(q, k + 14))]) : [], at = far ? [0, .45, .85, 1] : cuts.length ? [0, .2, ...cuts.flatMap(([t]) => [t - .002, t, t + .020, t + .034]), .92, .98, 1] : [0, .4, .82, 1];
+  leaf(m, (t) => { const c = cuts.find(([u]) => t >= u - 1e-6 && t <= u + .021), k = Math.max(.02, (1 - t ** 5) ** .6 * mix(.60, 1, soft(0, .55, t))), A = L * .15 * k, cut = c ? A * c[2] : 0, bow = L * .05 * Math.sin(Math.PI * t); return { p: add(add(add(b, AIM, L * 1.10 * t), W, -(c ? c[1] : 0) * cut + L * .06 * s0 * t * t * (1 - .4 * t)), nn, bow), w: W, n: nn, a: A - cut + .5, h: L * .042 * k * (1 - .55 * t) + .5 }; }, at, id); } }
+
+export const vents = (star) => { const q = rnd(SEED + 12), J = []; for (let i = 0; i < 600 && J.length < 10; i++) { const x = mix(X0 + 500, 3000, q()), f = q() * TAU, p = spot(x, f), o = unit(away(p)); if (dot(o, star) < .35 || J.some((j) => len(sub(j[0], p)) < 1500)) continue; J.push([add(p, o, -80), unit(add(o, star, .4)), mix(.55, 1.3, q())]); } return J; };
+function* parts(far) { const m = new Mesh(); yield* field(m, far); yield; const tris = m.tris, g = yield* m.geometry(); return { body: g, tris }; }
+export const comet = (far = false) => drain(parts(far));
+export const cometSlow = (far, rest, now) => drainSlow(parts(far), rest, now);

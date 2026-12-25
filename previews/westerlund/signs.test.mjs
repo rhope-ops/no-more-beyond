@@ -50,9 +50,9 @@ test('in play too, with docks and arrivals, the new work of life costs at most 0
 });
 
 test('who listens to each sign and sells the news is not richer by more than a tenth, and the news sells', () => {
-  const go = (seed, hear, k) => { const g = create({ seed }), w = g.w, v0 = g.view.bind(g); let paid = 0; g.view = () => { for (let i = 0; i < 5 && asked(g); i++) { const q = asked(g), wait = hear && q.sign && q.choices.find((c) => c.do === 'wait'), r = g.act('life', 'choose', { do: (wait || (q.foe && !q.sign ? [...q.choices].sort((x, y) => (y.chance ?? 0) - (x.chance ?? 0))[0] : q.choices.find((c) => c.do === 'on'))).do }); if (r.days && !w.fight && wait) g.days(r.days); }
-    const v = v0(), own = w.places[w.me.at]?.own; if (hear && own) for (const n of v.leaders.hand || []) if (String(n.ref).startsWith('sign/')) { const was = w.money.me; if (g.act('leaders', 'sell', { id: n.id, to: own }).ok) paid += w.money.me - was; } return v; }; play(g, DAYS, { r: rnd(seed * 7 + 1 + k * 1000) }); return { money: w.money.me, paid }; };
-  let a = 0, b = 0, paid = 0; for (const seed of SEEDS) for (const k of [0, 1, 2]) { /* 12 plays: one more day in a port changes all that follows, so one play swings by 40 % */ a += go(seed, false, k).money; const l = go(seed, true, k); b += l.money; paid += l.paid; } assert.ok(paid > 0, 'nobody buys it'); assert.ok(paid / a <= .1, `${paid} of ${a}`); assert.ok(b / a <= 1.1, `${b} and ${a}`);
+  const go = (seed, sells, k) => { const g = create({ seed }), w = g.w, v0 = g.view.bind(g); let paid = 0; g.view = () => { for (let i = 0; i < 5 && asked(g); i++) { const q = asked(g), wait = q.sign && q.choices.find((c) => c.do === 'wait'), r = g.act('life', 'choose', { do: (wait || (q.foe && !q.sign ? [...q.choices].sort((x, y) => (y.chance ?? 0) - (x.chance ?? 0))[0] : q.choices.find((c) => c.do === 'on'))).do }); if (r.days && !w.fight && wait) g.days(r.days); }
+    const v = v0(), own = w.places[w.me.at]?.own; if (sells && own) for (const n of v.leaders.hand || []) if (String(n.ref).startsWith('sign/')) { const was = w.money.me; if (g.act('leaders', 'sell', { id: n.id, to: own }).ok) paid += w.money.me - was; } return v; }; play(g, DAYS, { r: rnd(seed * 7 + 1 + k * 1000) }); return { money: w.money.me, paid }; };
+  let a = 0, b = 0, paid = 0; for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) for (const k of [0, 1, 2]) { /* both players wait at each sign, and only one sells what it heard: 24 plays. The one who flies on is no measure: this player buys more than it sells, so 3 days of waiting are .7 trades less and 7 % more cash (96 plays) */ a += go(seed, false, k).money; const l = go(seed, true, k); b += l.money; paid += l.paid; } assert.ok(paid > 0, 'nobody buys it'); assert.ok(paid / a <= .1, `${paid} of ${a}`); assert.ok(b / a <= 1.1, `${b} and ${a}`);
 });
 
 test('pirates as the subject of a piece of news: it can be held, shown and saved', () => {
@@ -69,8 +69,8 @@ test('nobody is sent on a way without a way back: the hold covers it, or a port 
 });
 
 test('a fleet that comes: the told day is the real one, at most one day off, for 9 of 10 of those that arrive (four seeds)', () => {
-  let n = 0, good = 0; for (const seed of SEEDS) { const g = create({ seed }), w = g.w, my = w.sys.life, told = []; for (let d = 0; d < 100; d++) { my.ask = null; g.days(1); if (w.fight) g.auto(); for (const p in w.places) if (w.places[p].own) for (const s of signs(w, my, w.places[p].hex, p)) if (s.k === 'fleet') { assert.match(s.says, /about/); told.push({ p, id: s.id.slice(6), day: w.day, due: w.day + s.days }); } for (const t of told) if (t.real == null && w.sys.war.fleets[t.id]?.at === t.p) t.real = w.day; } for (const t of told) if (t.real != null && t.real - t.day <= 12) { n++; if (Math.abs(t.real - t.due) <= 1) good++; } }
-  assert.ok(n >= 20, `${n} fleets`); assert.ok(good / n >= .9, `${good} of ${n}`);
+  let n = 0, good = 0, all = 0, late = 0; for (const seed of SEEDS) { const g = create({ seed }), w = g.w, my = w.sys.life, told = []; for (let d = 0; d < 100; d++) { my.ask = null; g.days(1); if (w.fight) g.auto(); for (const p in w.places) if (w.places[p].own) for (const s of signs(w, my, w.places[p].hex, p)) if (s.k === 'fleet') { assert.match(s.says, /about/); told.push({ p, id: s.id.slice(6), day: w.day, due: w.day + s.days }); } for (const t of told) if (t.real == null && w.sys.war.fleets[t.id]?.at === t.p) t.real = w.day; } for (const t of told) if (t.day <= 85) { all++; late += t.real == null || t.real - t.day > 12; } for (const t of told) if (t.real != null && t.real - t.day <= 12) { n++; if (Math.abs(t.real - t.due) <= 1) good++; } }
+  assert.ok(n >= 20, `${n} fleets`); assert.ok(good / n >= .9, `${good} of ${n}`); assert.ok(late / all <= .1, `${late} of ${all} never come, or come after 12 days`);
 });
 
 test('of a fleet one hears only what the staff saw: the true fleet changes nothing in the text. Without a next place there is no goal and no day', () => {
@@ -133,4 +133,9 @@ test('an old save without a book opens and plays on. The departure of another sh
 test('the desk says it: a fleet that comes stands before other news, a high price has its number', () => {
   const s = (kind, more) => ({ id: kind, kind, says: `text of ${kind}`, place: 'X', day: 8, far: null, foe: false, here: false, days: null, ...more }), l = clear({ day: 10, life: { signs: [s('fleet', { days: 3 }), s('battle')] }, trade: { goods: [{ id: 'food', name: 'Food', price: 30, usual: 10 }, { id: 'ore', name: 'Ore', price: 60, usual: 10 }] } });
   assert.deepEqual(l.map((q) => [q.id, q.number, q.unit]), [['sign:comes:fleet', 3, 'days'], ['sign:near:battle', 2, 'days ago'], ['price:food', 30, 'credits']]);
+});
+
+test('a new event far away does not take away the last one before anybody can hear the new one', () => {
+  const g = create({ seed: 1 }), w = g.w, b = {}, at = w.me.at, h = w.places[at].hex, p = Object.keys(w.places).find((q) => w.places[q].own && lag(w, h, w.places[q].hex) >= 2), wait = lag(w, h, w.places[p].hex); w.day = 50;
+  note(w, b, 'pirates', p, { a: 'jsn', b: 'mma' }); w.day += HEAR.cold + 1; const old = signs(w, b, h, at).filter((q) => q.k === 'pirates').length; assert.equal(old, 1); note(w, b, 'pirates', p, { a: 'exu', b: 'mma' }); const l = signs(w, b, h, at).filter((q) => q.k === 'pirates'); assert.equal(l.length, old, 'the old sign stays as it was'); if (l[0]) assert.equal(l[0].a, 'jsn'); w.day += wait; assert.equal(signs(w, b, h, at).find((q) => q.k === 'pirates').a, 'exu');
 });

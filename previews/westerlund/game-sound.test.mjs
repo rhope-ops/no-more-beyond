@@ -84,3 +84,14 @@ test('a tab that is hidden is silent; one that comes back while the clock goes t
 test('the piece of ASI starts when the player sees them, and stays', () => { const f = fightOf(ship('nmb', [0, 0], 0), ship('asi', [5000, 0], 1)), s = open(); let see = false; f.b.many = true; f.b.seesPair = () => see; s.join({ fight: f }); f.mode = 'film'; const role = () => s.want({ mode: 'fight' }, f, 'film')[0]; assert.equal(role(), 'fight'); see = true; assert.equal(role(), 'asi'); see = false; assert.equal(role(), 'asi'); });
 test('a hull that the player does not see says nothing, and nothing later', async () => { const f = fightOf(), s = open(); let see = false; f.b.many = true; f.b.seesPair = () => see; s.join({ fight: f }); await settle(); f.mode = 'film'; now += 1; s.frame({ mode: 'fight' }); /* the first look notes what was before */ const l = said(s), big = () => l.some(([x]) => SHIP.magazine.f.includes(x)); f.b.sides[1].sim.log.push({ kind: 'blast', text: 'the magazine goes up' }); now += 1; s.frame({ mode: 'fight' }); assert.ok(!big()); see = true; now += 1; s.frame({ mode: 'fight' }); assert.ok(!big()); f.b.sides[1].sim.log.push({ kind: 'blast', text: 'the magazine goes up' }); now += 9; s.frame({ mode: 'fight' }); assert.ok(big()); });
 test('a fault in the sound never reaches the game, and is told one time', () => { const s = open(), was = console.error; let n = 0; console.error = () => n++; s.want = () => { throw Error('test'); }; for (let i = 0; i < 3; i++) { now += 1; assert.doesNotThrow(() => s.frame({ mode: 'map' })); } console.error = was; assert.equal(n, 1); });
+
+test('a lance has weight: it roars, bites when it cuts a part off, and its metal cools; the same shot does not roar twice', async () => {
+  const { FightEar } = await import('./sound-fight.js');
+  let t = 0; const ear = new FightEar(() => t), names = () => ear.heard.splice(0).map((q) => q[0]);
+  ear.log({ kind: 'beam', on: true, side: 0, gun: 3, arm: 'lance' }, 'uic'); assert.ok(names().includes('surge-fire'));
+  t = 4; ear.log({ kind: 'lost', side: 1, cause: '0:3' }); assert.deepEqual(names(), ['surge-bite']);
+  t = 5; ear.log({ kind: 'beam', on: false, side: 0, gun: 3 }); assert.deepEqual(names(), ['surge-cool']);
+  t = 6; ear.log({ kind: 'beam', on: true, side: 0, gun: 3, arm: 'lance' }, 'uic'); assert.ok(!names().includes('surge-fire'));
+  t = 20; ear.log({ kind: 'lost', side: 1, cause: '0:9' }); assert.deepEqual(names(), ['snap']);
+  t = 30; ear.log({ kind: 'beam', on: true, side: 0, gun: 4, arm: 'laser' }, 'uic'); assert.ok(!names().some((n) => n.startsWith('surge')));
+});

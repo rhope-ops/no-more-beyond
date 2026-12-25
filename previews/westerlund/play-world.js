@@ -9,12 +9,14 @@ import { dress } from './intel.js';
 import { PARTS } from './parts.js';
 import { dataOf, isOurs } from './join-yard.js';
 import { cls } from './game-map.js';
+import { hauler, role } from './space.js';
 import { arena, result, roster } from './game-arena.js';
 import { looks } from './game-core.js';
 import { jump } from './play-choice.js';
 import { aftermath, flown } from './adrift.js';
 import { fieldOf, hexAt, content } from './game-hex.js';
 import { DANGER, frac, sightOf, startDistance, strengthSign } from './danger.js';
+import { CARRIES, extractHexMines, loadOf } from './weapons.js';
 // Gather all ships for a world meeting: own second ships & escorts travel with the player, meeting group joins, nearby friends arrive late.
 export function gather(w, sides, place, { maxLate = 2, maxExtra = 2 } = {}) {
   const own = [...(sides[0] || [])], foe = [...(sides[1] || [])];
@@ -63,11 +65,12 @@ export const SOFT_ENEMIES = false;
 export const HURT = .5; // hurt of each part for a wear of 1, when nobody knows which parts were hit (as before)
 const sum = (l, f) => l.reduce((n, q) => n + f(q), 0), spread = (parts, wear) => (wear > 0 ? parts.map((p) => (p.kind === 'none' ? p : { ...p, worn: wear * HURT })) : parts.map((p) => ({ ...p })));
 export function fighter(S, { soft = SOFT_ENEMIES && S.own !== 'me' /* a hull that the player took keeps its strength */ } = {}) {
-  if (isOurs(S)) { const q = dataOf({ ...S, wear: 0 }); /* the parts carry the damage, so the hull is not slowed a second time */ return { ...q, ...flown(S), hull: S.hull, mods: [...S.mods], wear: S.wear || 0, parts: spread(q.parts, S.wear) }; }
+  const tally = { owner: S.own, ...(S.hold?.nevenite > 0 && { nevenite: S.hold.nevenite }), ...(S.tags?.includes('can:carry') && { digs: true }), ...(S.mineSigns && { mineSigns: S.mineSigns }) /* weapons.js: whose mines let it pass, and what a gravity well pulls */, kills: S.kills || 0, robbed: S.robbed || 0, ...(S.was && { was: S.was }) };
+  if (isOurs(S)) { const q = dataOf({ ...S, wear: 0 }); /* the parts carry the damage, so the hull is not slowed a second time */ return { ...q, ...flown(S), ...tally, hull: S.hull, mods: [...S.mods], wear: S.wear || 0, parts: spread(q.parts, S.wear) }; }
   const hull = HULLS[S.hull] ? S.hull : `any-${Math.min(2, cls(S))}`, h = HULLS[hull], d = dress(hull, S.mods || []), away = new Set(S.gone || []), parts = spread(d.parts, S.wear).map((p, i) => (away.has(i) ? { ...p, kind: 'none', arm: undefined, run: '', seats: 0, plate: null, share: 0 } : p));
   // dress() adds stations for its weapons, and the world counts people by the bare hull. So the same share of them is on board. Who has a station stays first
   const all = [...d.crew].sort((a, b) => (a.at < 0) - (b.at < 0)), n = Number.isFinite(S.crew) && h.crew.length ? Math.round(all.length * Math.min(1, S.crew / h.crew.length)) : all.length;
-  return { ...d, ...flown(S), level: soft ? 1 : d.level || 1, hull: S.hull, mods: [...(S.mods || [])], wear: S.wear || 0, name: S.name || d.name, parts, crew: all.slice(0, Math.max(1, n)).map((c) => ({ ...c })), fit: { ...d.fit } };
+  return { ...d, ...flown(S), ...tally, level: soft ? 1 : d.level || 1, hull: S.hull, mods: [...(S.mods || [])], wear: S.wear || 0, name: S.name || d.name, parts, crew: all.slice(0, Math.max(1, n)).map((c) => ({ ...c })), fit: { ...d.fit } };
 }
 // mass: share of the usual mass of arms, as in armed() of shipdata.js. Parts that armed() added keep their share
 export function tame(ship, mass, soft = SOFT_ENEMIES) {
@@ -121,33 +124,42 @@ function applyStartDist(place, start, teams) {
 function meetAt(setup, place, owns, foes, teams) {
   const [lo, hi] = DANGER.quick, n = teams?.length || 2; place.quick = Array.from({ length: n }, (_, k) => lo + (hi - lo) * frac(`hot/${setup.seed}/${setup.place}/${k}`)); // for each ship, one time: the page shows it, and its small fights count with it
   const { dust = 0, foes: P } = setup.danger, rocks = place.rocks?.length || 0, id = setup.sides[1][0].id; applyStartDist(place, startDistance(owns, foes, { seed: setup.seed, at: setup.place, dust, rocks }), teams);
-  place.dangerSign = strengthSign(owns[0], foes[0], P?.[id], { quality: Math.max(...owns.map((s) => sightOf(s, { dust, rocks }).quality)), own: owns.length, foe: foes.length });
+  place.dangerSign = strengthSign(owns[0], foes[0], P?.[id], { quality: Math.max(...owns.map((s) => sightOf(s, { dust, rocks }).quality)), own: owns.length, foe: foes.length, arms: foes.some(hasArms) });
 }
+// a gun, missiles or a weapon of weapons.js on board. A convoy has none of them: flak and shields only defend it
+const SPECIAL = new Set(Object.values(CARRIES).flatMap((c) => Object.keys(c)));
+export const hasArms = (ship) => ship.parts.some((p) => p.arm && p.kind !== 'none') || Object.keys(ship).some((k) => SPECIAL.has(k) && ship[k]);
+export const armsNow = (w, id) => { const S = w.ships[id], f = fighter(S), r = role(S); return hasArms(load(r ? hauler(f, r) : f, id)); }; // on the map, before a fight: a freighter has bays in place of its guns, as fight() of join-salvage.js gives them
 // the sight of a ship of the world as it is now, with the damage of its last fight. For the sign before a fight
 export function sightNow(w, id) { const S = w.ships[id], E = w.sys.damage?.ships?.[id], k = hexAt(w, id), ship = fighter(S); return sightOf(E && fits(E, S) ? apply(ship, kept(E, S)) : ship, { dust: k ? content(w, k).dust : 0 }); }
+// the weapons of weapons.js that a ship of a faction carries, by its name in the world. The player's ship has what is in it, and a ship that is not from the world has none
+const load = (f, id) => (f.owner && f.owner !== 'me' ? { ...loadOf(id, { owner: f.owner, cls: f.cls, boards: f.board?.men > 0, digs: f.digs }), ...f } : f);
 // the place and both ships, without a picture: for the tests too. A setup without fighter() still works, but then the systems did not change the enemy
 export function ready(setup, { soft = SOFT_ENEMIES } = {}) {
   for (const l of setup.sides) for (const q of l) if (q.ship.parts && !q.ship.hull && HULLS[q.ship.id]) q.ship = { ...q.ship, hull: q.ship.id, ...(soft && { level: 1 }) }; /* dress() of the pirates gives no hull */
+  const lay = setup.field?.content, { mines: savedMines, rest: left } = extractHexMines(lay?.left), cleanSetup = savedMines.length ? { ...setup, field: { ...setup.field, content: { ...lay, left } } } : setup; // a mine that lies here is no wreck: makeField() must not make a rock of it
   const late = Array.isArray(setup.late) ? setup.late.filter((q) => q?.ship) : [];
   const total = setup.sides.reduce((n, l) => n + l.length, 0) + late.length;
   const dangerInfo = !soft ? setup.danger : null;
   if (total > 2) {
     const foeEntries = setup.sides[1];
-    const owns = setup.sides[0].map((q) => (q.ship.parts ? q.ship : fighter(q.ship, { soft: false })));
-    const foes = foeEntries.map((q) => (q.ship.parts ? q.ship : fighter(q.ship, { soft })));
-    const place = arena(setup, owns, foes);
+    const owns = setup.sides[0].map((q) => load(q.ship.parts ? q.ship : fighter(q.ship, { soft: false }), q.id));
+    const foes = foeEntries.map((q) => load(q.ship.parts ? q.ship : fighter(q.ship, { soft }), q.id));
+    const place = arena(cleanSetup, owns, foes);
+    place.day = setup.day; if (savedMines.length) place.mines = [...(place.mines || []), ...savedMines];
     late.forEach((q, i) => { setup.at[q.id] = owns.length + foes.length + i; });
     if (setup.styles?.[1]) place.enemy = { ...place.enemy, style: setup.styles[1] };
     const many = foes.length + late.filter((q) => q.team).length, share = Math.min(1, owns.length / many), arm = (f, id) => (soft ? tame(f, place.mass * share, true) : equip(f, dangerInfo?.foes?.[id], owns.length, many)); // who comes late is an enemy too
     const tamedFoes = foes.map((f, i) => arm(f, foeEntries[i].id));
-    const lateShips = late.map((q) => { const s = q.ship.parts ? q.ship : fighter(q.ship, { soft: q.team && soft }); return q.team ? arm(s, q.id) : s; });
+    const lateShips = late.map((q) => { const s = load(q.ship.parts ? q.ship : fighter(q.ship, { soft: q.team && soft }), q.id); return q.team ? arm(s, q.id) : s; });
     const all = [...owns, ...tamedFoes, ...lateShips];
     const teams = [...owns.map(() => 0), ...tamedFoes.map(() => 1), ...late.map((q) => q.team ?? 0)];
     const come = late.length ? [...owns.map(() => null), ...tamedFoes.map(() => null), ...late.map((q) => q.come || null)] : null;
     if (dangerInfo) meetAt(setup, place, owns, tamedFoes, teams);
     return { place, own: owns[0], foe: tamedFoes[0], owns, foes: tamedFoes, all, teams, ...(come && { come }) };
   }
-  const [own, enemy] = setup.sides.map((l) => (l[0].ship.parts ? l[0].ship : fighter(l[0].ship, { soft }))), place = arena(setup, own, enemy);
+  const [own, enemy] = setup.sides.map((l) => load(l[0].ship.parts ? l[0].ship : fighter(l[0].ship, { soft }), l[0].id)), place = arena(cleanSetup, own, enemy);
+  place.day = setup.day; if (savedMines.length) place.mines = [...(place.mines || []), ...savedMines];
   if (setup.styles?.[1]) place.enemy = { ...place.enemy, style: setup.styles[1] };
   const foeOut = soft ? tame(enemy, place.mass, true) : equip(enemy, dangerInfo?.foes?.[setup.sides[1]?.[0]?.id], 1, 1);
   if (dangerInfo) meetAt(setup, place, [own], [foeOut], null);
@@ -191,5 +203,43 @@ export function told(b, setup, was, systems) {
     const held = new Set(after.adrift.filter((p) => p.side === slot && p.state === 'taken').map((p) => p.id)), B = R.boats; if (!held.size) continue; o.rescue = { ...R, fate: R.fate.map((f, i) => (held.has(i) ? F[i] || 'taken' : f) /* who takes a person decides: home, prisoner, or dead */), ...(B && { boats: { ...B, dead: [...B.dead.filter((i) => !held.has(i)), ...[...held].filter((i) => F[i] === 'dead')], held: [...held].filter((i) => F[i] !== 'dead' && F[i] !== 'home'), boats: B.boats.map((p) => ({ ...p, who: p.who.filter((m) => !held.has(m.i)) })).filter((p) => p.me || p.who.length) } }) };
   }
   if ((b.many ? b.sides[0].end?.how === 'leaves' : (b.sides[0].flee && o?.how === 'leaves' && o.winner === 1))) r.nevenite = jump(b);
+  if (b.sides[0].spilt > 0) r.nevenite = (r.nevenite || 0) + Math.ceil(b.sides[0].spilt); // a gravity well tore it out of the hold
+  if (r.lost?.length) {
+    const entries = roster(setup), byId = new Map(entries.map((e) => [e.id, e])), bySlot = new Map(entries.map((e) => [e.slot, e])), killedBy = {};
+    for (const id of r.lost) {
+      const e = byId.get(id), S = e ? b.sides[e.slot] : null;
+      const bySlotId = b.many && S?.end?.by != null ? bySlot.get(S.end.by)?.id : null;
+      const fallback = e ? (entries.find((q) => q.side !== e.side && !r.lost.includes(q.id) && !r.fled?.includes(q.id) && !r.absent?.includes(q.id)) || entries.find((q) => q.side !== e.side))?.id : null;
+      if (bySlotId || fallback) killedBy[id] = bySlotId || fallback;
+    }
+    if (Object.keys(killedBy).length) r.killedBy = killedBy;
+  }
+  r.trick = trickOf(b, r, setup);
   return r;
+}
+function trickOf(b, r, setup) {
+  const entries = roster(setup);
+  const team0 = new Set(b.many ? entries.filter((e) => e.side === 0).map((e) => e.slot) : [0]);
+  const foeIds = new Set(entries.filter((e) => e.side === 1).map((e) => e.id));
+  const meId = setup.sides?.[0]?.[0]?.id;
+  const log = b.log || [];
+  let board = 0, missiles = 0, emp = 0, beams = 0, slugs = 0;
+  for (const e of log) {
+    if (!team0.has(e.side)) continue;
+    if (e.kind === 'launch') {
+      if (e.what === 'pod' || e.what === 'ram' || e.what === 'miner') board++;
+      else if (e.what === 'missile' || e.what === 'cutter') missiles++;
+      else if (e.what === 'slug') slugs++;
+    } else if (e.kind === 'beam' && e.on) {
+      if (e.arm === 'emp') emp++;
+      else if (e.arm === 'laser' || e.arm === 'beam' || e.arm === 'lance') beams++;
+    }
+  }
+  if (board > 0 || (r.taken?.some((id) => foeIds.has(id)))) return 'board';
+  if (emp > 0) return 'emp';
+  if (missiles >= 4 && missiles >= slugs) return 'missiles';
+  if (beams > 0 && beams >= slugs) return 'beams';
+  if (slugs > 0) return 'railguns';
+  if (meId && r.fled?.includes(meId)) return 'flee';
+  return 'guns';
 }

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>No More Beyond: the free interface</title>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
+<style>html,body{margin:0;height:100%;background:#08080b;overflow:hidden}#stage{position:absolute;inset:0;overflow:hidden}</style>
+</head>
+<body>
+<div id="stage"></div>
+<script type="module">
+// free.html#5 shows one screen alone. PageUp and PageDown go to the screen before and after
+import { mount, NUMBERS } from './free-main.js';
+const el = document.getElementById('stage'), want = () => { const n = +location.hash.slice(1); return NUMBERS.includes(n) ? n : NUMBERS[0]; };
+let at, off = () => {}, turn = 0;
+const show = async () => { if (want() === at) return; at = want(); const k = ++turn, o = await mount(el, at); if (k === turn) off = o; }; // the new mount ends the old one, also when that one is not ready
+el.addEventListener('free-screen', (e) => { at = e.detail; history.replaceState(null, '', `#${at}`); });
+addEventListener('hashchange', show);
+addEventListener('keydown', (e) => { const s = e.key === 'PageDown' ? 1 : e.key === 'PageUp' ? -1 : 0; if (s) el.firstElementChild.go(NUMBERS[(NUMBERS.indexOf(at) + s + NUMBERS.length) % NUMBERS.length]); });
+await show(); window.free = { mount, off: () => off() };
+</script>
+</body>
+</html>

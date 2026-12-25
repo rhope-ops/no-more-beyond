@@ -4,6 +4,7 @@ Order of 2026-12-24, 1:09 PM Central: "read my recent comments across the entire
 
 | Written | Card | Note |
 |---|---|---|
+| 2026-12-24 15:35 | el-surge-a1 | this looks like stolen XFT tech and i like it. however, it shouldnt make a black hole it should pierce right through and go a great distance |
 | 2026-12-24 13:01 | el-build-c1 | what does "turn" mean? flickering and a weird horrible background sound plus that planet backdrop is bad. update this so it actually makes sense. |
 | 2026-12-24 12:52 | pend-hex-unknown | you'd probably never know these. |
 | 2026-12-24 12:51 | pend-growth-2 | this question is missing context. |
@@ -72,3 +73,35 @@ Cleared 2026-12-24, about 1:50 PM Central, because the work is live:
 
 - `el-menu-l3`: "have this show the player's main ship, change the fonts; remove "background and crew" and no need for both continue and "go through"--one or the other"
 - `pend-draft-jsn-A-craft3`: "i dont want the dust."
+
+Cleared 2026-12-24, about 3:50 PM Central, because the cards changed:
+
+- `pend-growth-3`: "i still dont understand this question." (the question is written again)
+- `pend-mine-rating`: "show me the picture." (the question is deleted: the tab does not exist any more)
+- `pend-draft-nmb-A-station3`: "aren't th" (the six old No More Beyond stations are off the tab; new outposts come)
+
+Still open from 3:26 to 3:37 PM: `el-scales-c1`, `el-surge-a1`, `el-surge-c1`, `pend-draft-gfd-R-role9`. `pend-hub-2`: three of ten bridges are on the tab.
+- `pend-bridge-mma`: "the pilot of a Reach ship IS the ship. it doesnt have crew. "Nerves" from ship hub is how the pilot will "crew" its ship." (the card is gone; the new inside comes)
+- `pend-demi-names-2`: "Demi ships have no flowery names. same for XFTs. XFTs are named by their weapon system and Demis are named for their assumed/presumed purpose." (the card is gone; all names change)
+- `pend-bridge-spc`: "mmm, a little silly. they love these reminders of home but not they're plant cultists." (the card is gone; a new room comes)
+
+Cleared 2026-12-24, about 6:25 PM Central, because the new films are live:
+
+- `el-surge-a1`: "this needs to be on the tier of the ultimate weapon and be even more destructive than it is. i love the current visual, charging effect, but i want to see it absolutely annihilate the whole ship. some kind of fleeting shot goes through everything instantly then a split second later the full force of the attack follows through. it's almost like what you here. streaks arent unique."
+- `el-surge-c1`: "fix the mouth of the lance's barrel; this new version is hugely improved"
+- `el-surge-c2`: "fix the mouth of the cannon barrel. the little streaks coming off it look too much like the other beam"
+- `el-scales-c1` (7:08 PM): "this is UIC technology, not NMB. NMB ships should have the scales that make up the ship's out layer fly off, not this rack system."
+- `el-gravity-c2` (7:08 PM): "cap the destructive power of this; after the black hole consumes a max amount of mass its gone, otherwise this is overpowered imo" (the limit is 4,000 t, in `hole-law.js`; the fight has no weapon yet that makes a hole, and each one that comes must use this limit)
+- `el-gravity-a3` (7:22 PM): "amazing."
+- `el-gravity-c1` (7:22 PM): "projectile fires from the middle of the barrel and not the mouth; needs a bit more of a visual showing . the warmup/charging. excellent overall. this one remains a super fast "slug" of some kind that's almost impossible to intercept, unlike the other factions that use missiles." In work.
+- `el-gravity-l3` (7:22 PM): "i dont want a suicide grav attack from a reach ship like this. nor do i like the federation 5ship throwing a black hole. they should be missiles like the Exun use." In work.
+- `el-surge-a1` (7:22 PM): "amazing; but make sure the line of the beam is aligned with the line of the barrel firing it. all these attacks seem to skew a few degrees up or down relative to the barrel's angle" In work.
+- `el-surge-c1` (7:22 PM): "good, except: reach ships are biological hulls, and should spew blood and viscera into space along with organs, guts, and other disgusting debris" In work.
+- `el-surge-l1` (7:22 PM): "same thing--streaks coming off are a problem; put some kind of "cap" or "armor" on the tendrils to make it clear they're helping channel the beam, and fix the mouth to look more biological" In work.
+- `pend-kilo-exu` (12:16 PM): "no, needs to look a bit more like a real telescope" (new: card `kilo-exu-2`)
+- `pend-kilo-mma` (12:15 PM): "i'd like to see it grow over an entire large moon, maybe. or a growth covering a lot of a planet." (new: card `kilo-mma-2`)
+- `pend-draft-xft-R-role8` (12:21 PM): "i dislike this XFT model." (new: card `xft-siege`, three forms)
+- `el-surge-c3` (5:24 PM): "as with the other beam, the streak coming off this need to be unique or shimmer radiating heat" (new: no streaks, hot air shimmers round the line, card `surge-c3`)
+- `el-surge-l2` (5:26 PM): "some ASI ships clip without colliding; same thing as the others; the streaks arent unique" (new: no ship goes through another, no streaks, card `surge-l2`)
+- `el-guns-c3` (2026-12-23): "the launcher emerging looks sloppy; it just clips up and out of another texture, same for the concealing plates that move aside" (new: a real well and a lift, card `guns-c3`; the block of the gun is still plain)
+- `pend-hub-2` (12:41 PM): "a lot of interiors don't look like they're from a vision of the future, but instead retro 90s spaceships. show me 1 module in every faction's style, as they'd all be different. we'll dial it in from there." (new: one dark room in the style of each faction, cards `hub-dark` and `room-*`; they wait for the Maintainer's look)

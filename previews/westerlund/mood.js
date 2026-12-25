@@ -1,4 +1,4 @@
-// Pay, mood, leaving and mutiny, for the crew of the player. Pure. A year has 365 days, about 5 hours of play, with one payday (the Maintainer, 2026-12-23).
+// Pay, mood, leaving and mutiny, for the crew of the player. Pure. The crew is paid at each dock for the days since the last pay (the Maintainer, 2026-12-24). Who is a year without a dock has a payday on the way: a year has 365 days, about 5 hours of play.
 //   const news = worked(crew, ship, days, { fits, player });       time goes on: wages grow, mood moves, beds empty. news: what the player must hear
 //   const bill = due(crew, player); payday(crew, paid, player);    at the end of the year, or when the player wants. The caller moves the credits (economy.pay)
 //   dock(crew);                                                    who has had enough leaves here
@@ -6,7 +6,7 @@
 // Every number is a sample, if the line does not say who decided it. 1 cr is the credit of parts.js
 import { KINDS, pace } from './crew.js';
 import { DEPT, KIND, HOME, HAND, LEADER, DEAD, GONE, CALM, hash, dice } from './people.js';
-import { nature, perksOf, able, SULLEN, succeed } from './staff.js'; import { lean, deed } from './loyal.js';
+import { nature, perksOf, able, SULLEN, succeed } from './staff.js'; import { lean, deed } from './loyal.js'; import { grow } from './crew-bonds.js'; import { feeling } from './crew-mix.js'; import { fade } from './neven-mind.js';
 import { effects } from './perks.js'; import { TRAITS, known } from './traits.js';
 export const YEAR = 365;
 // ---- pay
@@ -19,6 +19,9 @@ export const payroll = (crew, player) => Math.round(sum(here(crew), (i) => wage(
 export const owed = (crew, i) => wage(crew, i) * crew.earned[i] / YEAR;                               // it grows each day, so nobody works for nothing who leaves or is sent away before payday
 export const due = (crew, player) => Math.round(crew.debt + sum(here(crew), (i) => owed(crew, i)) * E(crew, player).wage);
 export function payday(crew, paid = Infinity, player = null) { farewell(crew); const all = due(crew, player); crew.debt = Math.max(0, all - Math.max(0, paid)); crew.since = 0; crew.bill = 0; crew.earned.fill(0); if (crew.debt <= 0 && all > 0) deed(crew, 'payday'); return { due: all, paid: Math.min(all, Math.max(0, paid)), debt: crew.debt }; }
+const billed = (crew, player) => { const old = crew.debt; crew.debt = due(crew, player); crew.bill = crew.debt - old; crew.since = 0; crew.earned.fill(0); return crew.debt; }; // what nobody pays is a debt from that day on
+export const SOON = 5; // sample: days of work that are worth a payday. With an open debt the next bill waits until the GRACE of the last one is over
+export function ashore(crew, player = null) { if (crew.since < (crew.debt > 0 ? GRACE : SOON)) return null; const all = billed(crew, player); return all > 0 ? { kind: 'payday', due: all, say: `Payday at the dock. The crew gets ${all.toLocaleString('en-US')} credits.` } : null; } // the ship is at a dock: the bill
 export function dismiss(crew, i) { if (crew.debt > 0) deed(crew, 'unpaid'); const p = crew.who(i); crew.debt = Math.round(crew.debt + owed(crew, i)); crew.drop(new Set([i])); succeed(crew); return p; }
 export function farewell(crew) { const l = [...crew.id.keys()].filter((i) => crew.out[i] < 0); crew.debt = Math.round(crew.debt + sum(l, (i) => owed(crew, i))); const names = l.map((i) => ({ name: crew.name(i), gone: crew.out[i] === GONE })); crew.bury(); succeed(crew); return names; } // the pay of the dead goes to their people
 // what a ship of each size brings in a year of normal play. The large one is measured: a trader who makes no mistake earns 1.4 to 2.4 million, the economy session takes 800,000 for a normal player (confidence low). The other sizes are an ASSUMPTION: a step of 4 to 4.5. The aim: pay takes 15 to 30% of it
@@ -35,8 +38,8 @@ export const NEEDS = {
 export const ROOM = [10, 40], AWAY = 180, WARDS = 25; // m3 for each person: a bunk, a cabin. days without a dock until people are tired of the ship. WARDS: people for each medic
 // each need from 0 to 1; .5 is what a sailor takes for normal. ship.home comes from the design (research session): { weight 0..1, room m3 for each person, own 0..1, green 0..1 }. Without it: large ships have gravity (the Maintainer: "bigger ships will have artificial gravity"), and a wheel gives it
 export function needs(ship, crew) {
-  const n = here(crew).length || 1, H = ship.home || {}, part = (id) => ship.parts?.some((q) => q.part === id && q.kind !== 'none'), ward = here(crew).filter((i) => DEPT[crew.dept[i]] === 'medical' && crew.fit(i)).length, hands = here(crew).filter((i) => crew.fit(i)).length / Math.max(1, ship.crew?.length || n);
-  return { weight: clamp(H.weight ?? (ship.cls > 1 ? .8 : part('wheel') ? .5 : 0), 0, 1), room: H.room == null ? .5 : clamp((H.room - ROOM[0]) / (ROOM[1] - ROOM[0]), 0, 1), own: clamp(H.own ?? .5, 0, 1), fun: clamp(H.green ?? (part('green') ? .8 : .4), 0, 1), care: ward ? clamp(.4 + .6 * ward * WARDS / n, 0, 1) : .4, rest: clamp(hands - .5, 0, 1) * (1 - .5 * clamp(crew.away / AWAY, 0, 1)) };
+  const n = here(crew).length || 1, H = ship.home || {}, plain = !ship.parts?.length, part = (id) => ship.parts?.some((q) => q.part === id && q.kind !== 'none'), ward = here(crew).filter((i) => DEPT[crew.dept[i]] === 'medical' && crew.fit(i)).length, hands = here(crew).filter((i) => crew.fit(i)).length / Math.max(1, ship.crew?.length || n);
+  return { weight: clamp(H.weight ?? (plain ? .5 : ship.cls > 1 ? .8 : part('wheel') ? .5 : 0), 0, 1), room: H.room == null ? .5 : clamp((H.room - ROOM[0]) / (ROOM[1] - ROOM[0]), 0, 1), own: clamp(H.own ?? .5, 0, 1), fun: clamp(H.green ?? (plain ? .5 : part('green') ? .8 : .4), 0, 1), care: ward ? clamp(.4 + .6 * ward * WARDS / n, 0, 1) : .4, rest: clamp(hands - .5, 0, 1) * (1 - .5 * clamp(crew.away / AWAY, 0, 1)) };
 }
 export function target(crew, i, L, { fits = 0, debt = 0, near = 0, more = 0 } = {}) {
   const N = nature(crew, i) || { mood: 0, events: 1, values: 1 }, W = NEEDS[KIND[crew.kind[i]]]; let own = 0; for (const k in W) own += W[k] * (L[k] - .5);
@@ -52,10 +55,10 @@ const angry = (crew, i) => human(crew, i) && crew.fit(i) && crew.mood[i] < limit
 const head = (crew) => here(crew).filter((i) => crew.role[i] === LEADER && crew.fit(i) && human(crew, i) && crew.mood[i] < REVOLT + lean(crew, i)).sort((a, b) => crew.mood[a] - crew.mood[b])[0];
 export function worked(crew, ship, days, { fits = 0, player = null } = {}) {
   if (!crew.own) throw new Error('Only the crew of the player has a mood.'); const news = [], P = E(crew, player), lost = farewell(crew), l = here(crew); let bill = 0; if (lost.length) news.push({ kind: 'lost', names: lost, say: `${lost.length} are not with us any more.` }); const was = l.filter((i) => human(crew, i) && crew.mood[i] < SULLEN).length;
-  for (let left = days; left > 1e-9;) { const step = Math.min(30, left, YEAR - crew.since), L = needs(ship, crew), all = payroll(crew, player), k = 1 - Math.exp(-step / MONTHS), near = {}; for (const i of l) { const x = nature(crew, i)?.near; if (x) near[crew.dept[i]] = clamp((near[crew.dept[i]] || 0) + x, -8, 8); }
-    for (const i of l) if (human(crew, i)) { const to = target(crew, i, L, { fits, debt: all ? Math.max(0, crew.debt - (crew.since < GRACE ? crew.bill : 0)) / all : 0, near: near[crew.dept[i]] || 0, more: P.mood }), m = (crew.mood[i] + (to - crew.mood[i]) * k) * 10; crew.mood[i] = clamp(Math.floor(m) + (hash(crew.id[i], Math.round((crew.clock + step) * 24)) / 4294967296 < m % 1), 0, 1000) / 10; } // tenths; the rest is rounded by chance, so that small steps are not lost
-    crew.air *= Math.exp(-step / FADES); left -= step; crew.clock += step; crew.since += step; crew.away += step; for (const i of l) { crew.days[i] += step; crew.earned[i] += step; } crew.brew = l.filter((i) => angry(crew, i)).length >= l.length * QUARTER && head(crew) != null ? crew.brew + step : 0;
-    if (crew.since >= YEAR - 1e-9) { const old = crew.debt; crew.debt = due(crew, player); crew.bill = crew.debt - old; crew.since = 0; crew.earned.fill(0); bill = crew.debt; } } // payday comes by itself. What nobody pays is a debt from that day on
+  for (let left = days; left > 1e-9;) { const step = Math.min(30, left, YEAR - crew.since), L = needs(ship, crew), all = payroll(crew, player), k = 1 - Math.exp(-step / MONTHS), near = {}, feel = feeling(crew); for (const i of l) { const x = nature(crew, i)?.near; if (x) near[crew.dept[i]] = clamp((near[crew.dept[i]] || 0) + x, -8, 8); }
+    for (const i of l) if (human(crew, i)) { const to = target(crew, i, L, { fits, debt: all ? Math.max(0, crew.debt - (crew.since < GRACE ? crew.bill : 0)) / all : 0, near: near[crew.dept[i]] || 0, more: P.mood + feel(i) }), m = (crew.mood[i] + (to - crew.mood[i]) * k) * 10; crew.mood[i] = clamp(Math.floor(m) + (hash(crew.id[i], Math.round((crew.clock + step) * 24)) / 4294967296 < m % 1), 0, 1000) / 10; } // tenths; the rest is rounded by chance, so that small steps are not lost
+    crew.air *= Math.exp(-step / FADES); left -= step; grow(crew, { days: step }); fade(crew, step); crew.clock += step; crew.since += step; crew.away += step; for (const i of l) { crew.days[i] += step; crew.earned[i] += step; } crew.brew = l.filter((i) => angry(crew, i)).length >= l.length * QUARTER && head(crew) != null ? crew.brew + step : 0;
+    if (crew.since >= YEAR - 1e-9) bill = billed(crew, player); } // payday comes by itself
   crew.rest(days); const now = l.filter((i) => human(crew, i) && crew.mood[i] < SULLEN).length, go = l.filter((i) => angry(crew, i)).length; if (now > was) news.push({ kind: 'sullen', n: now, say: `${now} of ${l.length} are unhappy. They work slower.` }); if (go) news.push({ kind: 'leaving', n: go, say: `${go} will leave at the next dock.` });
   if (crew.brew > 0) news.push({ kind: crew.brew >= WARN ? 'mutiny' : 'brewing', say: crew.brew >= WARN ? 'The crew takes the ship.' : `${crew.name(head(crew))} speaks against you, and people listen.` }); if (bill) news.push({ kind: 'payday', due: bill, say: `Payday. The crew gets ${bill.toLocaleString('en-US')} credits.` }); return news;
 }

@@ -34,3 +34,13 @@ Status: draft for review before any code. Maintainer: "Worth making deeper: ... 
 - **Secrets & determinism:** zero hidden-motive keys in `view()`; save/load mid-run gives identical visits and hexes.
 - **Hard limits:** `research` forbids installing `xft` parts; `leaders` has zero `xft` diplomacy/alliance acts; `xft` unselectable as player faction.
 - **Tech raids:** 6 seeds × 365 days: factions attack Xenoforms to obtain `xenotech` (>=1 faction attack/salvage attempt per game).
+
+**Review repairs (against `game-war.js`, 2026-12-24):**
+1. Store hidden seeded motive weights, schedule, and two-phase pending queue in `w.sys.war.xeno` (never in `view()`); gate `meet()` and `block()` so passive *watch* does not auto-fight or stall convoys.
+2. Execute Xenoform actions in `xenoAct()` (never `Staff.raid()`): never target gates, capture places, or raze capitals; *harvest* drains nevenite via `x.use` and sets a temporary extraction seal checked in `Staff.dig()`.
+3. Spot `xft` visits in `watch()`, dispatch faction tech raids in `staff()` (`forecast() >= 0.35`, setting `provoked = true` and emitting `xeno.raid`), skip auto-scrapping `xft` wrecks in `applyFight()`, and allow AI salvagers in `join-salvage.js` to salvage unheld `xft` wrecks and haul `xenotech`.
+4. Mask `xft` contacts in `game-life.js` (unreadable sensors, distorted hull size, no faction flag, silent evasion during *watch*, provocation on approach/call or Demiurge tech), and keep `game-bot.js` from suiciding into `xft`.
+5. Keep `join-research.js` `seat()` aligned with `war.home`, drop `xenotech` on `xft` wrecks when no lab takes it, and keep `war` <-> `research` decoupled via events/asks.
+6. Null-guard all `x.ask()` calls across optional systems; add `asks.running` + `on['xeno.strike']` in `join-kilo.js`, `asks.loud` + `on['xeno.strike']` in `join-holdings.js`, and emit `news.new` (`what: 'xeno'`) for leader sighting reports.
+7. Keep `visit` events with valid `place` in `w.places`, reject `me.faction === 'xft'` in `game-core.js`, bias spawned `xft` visits ~80% `cls: 1` (scoping the 5:1 test to `cls: 1`), enforce 2-10 day pre-arrival signs and days 1-15 player safety, avoid forbidden `view()` keys (`mask`/`probes`/`heard`/`mail`/`rest`) and raw IDs in player text, and keep Xenoform step cost < 0.2 ms/day.
+
