@@ -2,8 +2,8 @@
 import { Kit, esc, many, pc, who } from './screens-kit.js';
 import { battle } from './one-battle.js';
 export default function (el) {
-  const F = battle(); let v = F.view(), run = 0, was = v, t = 0;
-  const act = (n, a) => { if (F.runs) return; if (n === 'aim') F.aim(+a); else if (n === 'all') F.all(!v.all); else if (n === 'again') F.again(); else if (n === 'run') { was = v; if (F.start()) { t = 0; const go = () => { const more = F.step(4); t += .4; if (!k.on) return; if (more) { k.el.style.setProperty('--t', Math.min(1, t / 10)); run = requestAnimationFrame(go); } else { v = F.view(); k.el.style.setProperty('--t', 0); k.draw(); } }; k.draw(); run = requestAnimationFrame(go); } return; } v = F.view(); k.draw(); };
+  const F = battle(); let v = F.view(), run = 0, t = 0;
+  const act = (n, a) => { if (F.runs) return; if (n === 'aim') F.aim(+a); else if (n === 'all') F.all(!v.all); else if (n === 'again') F.again(); else if (n === 'run') { if (!v.over) { t = 0; k.el.style.setProperty('--t', .01); const go = () => { const more = F.step(4); t += .4; if (!k.on) return; if (more) { k.el.style.setProperty('--t', Math.min(1, t / 10)); run = requestAnimationFrame(go); } else { v = F.view(); k.el.style.setProperty('--t', 0); k.draw(); } }; run = requestAnimationFrame(() => { F.start(); run = requestAnimationFrame(go); }); } return; } v = F.view(); k.draw(); };
   const foe = () => v.ships.find((s) => s.k === v.at);
   function tell() {
     if (v.over) return v.over.won ? 'You win the battle.' : 'You lose the battle.'; const l = v.ships.filter((s) => !s.ours && !s.end), open = l.find((s) => !s.on), q = foe(), at = v.ships.filter((s) => s.ours && !s.end && s.mark === q.k).length;
@@ -24,7 +24,7 @@ export default function (el) {
     { const [x, y] = k.p(T); if (!q.end) k.eye(x, y, k.px(T) * T[3] * .62); }
     // who shoots at whom
     for (const s of v.ships) if (s.ours && !s.end && s.mark != null && !v.over) k.path([at(s), at(v.ships[s.mark])], { cls: s.k === 0 ? 'way run' : 'way dim', soft: s.k === 0 }); for (const [a, b] of v.fires) if (a > 2 && !v.ships[a].end && !v.over) k.path(k.arc(at(v.ships[a]), at(v.ships[b]), .07), { cls: 'way foe dim', soft: false });
-    if (!v.over) { const [x, y] = k.p(M.slice(0, 3).map((z, i) => z + (T[i] - z) * .5)); k.no(x, y - 14 * k.u, `${q.km.toFixed(1)} km`, true, 'own'); } void was;
+    if (!v.over) { const [x, y] = k.p(M.slice(0, 3).map((z, i) => z + (T[i] - z) * .5)); k.no(x, y - 14 * k.u, `${q.km.toFixed(1)} km`, true, 'own'); }
   }
   const k = new Kit(el, 'large', draw, act); k.draw(); return () => { cancelAnimationFrame(run); k.close(); };
 }

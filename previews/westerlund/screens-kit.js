@@ -1,6 +1,7 @@
 // The kit of the FF screens (screens.html): a stored picture, and marks and text that lie on it in the perspective of its camera. No three.js here
 //   const k = new Kit(el, shot, draw)     shot: a name in screens-shots.js; draw(k): gives the HTML of the screen and draws its marks. It runs again after k.draw() and after a new size
 //   k.p([x, y, z])                        px of a point of the scene: [x, y, seen]. k.px([x, y, z]): px of one unit at that point. k.at(name): a stored point
+//   k.ground(x, y)                        the point [x, z] of the plane under a point of the screen
 //   k.html(text)                          the HTML of the screen. Then the marks:
 //   k.ring(c, r, o), k.gauge(c, r, a, b)  a circle in the plane of the scene with its degrees; a part of it as a measure
 //   k.path(points, o), k.arc(a, b, h)     a way in space. k.crosses(step, n): the grid of space. k.svg(text): anything else
@@ -20,7 +21,7 @@ const f1 = (x) => x.toFixed(1), TAU = Math.PI * 2, PIC = [1920, 1000];
 export class Kit {
   constructor(el, shot, draw, act) {
     this.el = document.createElement('div'); this.el.className = 'ffs'; el.append(this.el); this.shot = SHOTS[shot]; this.make = draw; this.el.innerHTML = `<img class="pic" alt="" src="stills/screens/${shot}.jpg"><svg aria-hidden="true"></svg><div class="on"></div>`; [this.pic, this.lines, this.on] = this.el.children;
-    this.el.addEventListener('click', (q) => { const b = q.target.closest('[data-do]'); if (!b || b.disabled) return; const [n, ...a] = b.dataset.do.split('|'); if (n === 'to') { location.hash = `#${by(a[0]).n}/ff`; return; } if (n === 'needs') { this.sheet = !this.sheet; this.draw(); return; } act(n, ...a); });
+    this.el.addEventListener('click', (q) => { const b = q.target.closest('[data-do]'); if (!b || b.disabled) return; const [n, ...a] = b.dataset.do.split('|'); if (n === 'to' && by(a[0])) { location.hash = `#${by(a[0]).n}/ff`; return; } if (n === 'needs') { this.sheet = !this.sheet; this.draw(); return; } act(n, ...a); });
     this.el.addEventListener('keydown', (q) => { if (q.key === 'Escape' && this.sheet) { this.sheet = false; this.draw(); q.preventDefault(); } });
     this.el.addEventListener('pointerover', (q) => this.touch(q.target.closest?.('[data-over]')?.dataset.over ?? null)); this.el.addEventListener('focusin', (q) => { if (q.target.matches(':focus-visible')) this.touch(q.target.closest('[data-over]')?.dataset.over ?? null); });
     this.see = new ResizeObserver(() => this.draw()); this.see.observe(el); this.over = null; document.fonts.ready.then(() => this.on && this.draw()); /* the kit draws one time after the module has its own k */
@@ -30,6 +31,8 @@ export class Kit {
   size() { const { clientWidth: w, clientHeight: h } = this.el; Object.assign(this, { w, h, u: clip(Math.min(h / 895, w / 1700), .74, 2.4), z: Math.max(w / PIC[0], h / PIC[1]) }); this.dx = (w - PIC[0] * this.z) / 2; this.dy = (h - PIC[1] * this.z) / 2; this.el.style.setProperty('--u', this.u.toFixed(3)); Object.assign(this.pic.style, { width: `${PIC[0] * this.z}px`, height: `${PIC[1] * this.z}px`, left: `${this.dx}px`, top: `${this.dy}px` }); }
   at(n) { return this.shot.at[n]; }
   p([x, y, z]) { const m = this.shot.m, w = m[3] * x + m[7] * y + m[11] * z + m[15], a = (m[0] * x + m[4] * y + m[8] * z + m[12]) / w, b = (m[1] * x + m[5] * y + m[9] * z + m[13]) / w; return [this.dx + (a + 1) / 2 * PIC[0] * this.z, this.dy + (1 - b) / 2 * PIC[1] * this.z, w > 0]; }
+  // the point of the plane y = 0 under a point of the screen, or null
+  ground(sx, sy) { const m = this.shot.m, a = ((sx - this.dx) / (PIC[0] * this.z)) * 2 - 1, b = 1 - (sy - this.dy) / (PIC[1] * this.z) * 2, A = m[0] - a * m[3], B = m[8] - a * m[11], C = a * m[15] - m[12], D = m[1] - b * m[3], E = m[9] - b * m[11], F = b * m[15] - m[13], q = A * E - B * D; if (Math.abs(q) < 1e-12) return null; const x = (C * E - B * F) / q, z = (A * F - C * D) / q; return m[3] * x + m[11] * z + m[15] > 0 ? [x, z] : null; }
   px([x, y, z]) { const m = this.shot.m; return Math.hypot(m[1], m[5], m[9]) * PIC[1] * this.z / 2 / Math.abs(m[3] * x + m[7] * y + m[11] * z + m[15]); }
   draw() {
     if (!this.on || this.busy) return; this.busy = true; this.size(); const f = document.activeElement, id = this.on.contains(f) && (f.dataset.do || f.dataset.key); this.out = []; this.nums = []; this.walls = ['.top']; this.soft = []; this.solid = []; this.on.innerHTML = ''; this.make(this); this.el.classList.toggle('sheeted', !!this.sheet); if (this.sheet) { this.on.firstElementChild.insertAdjacentHTML('beforeend', needs(this.v)); }
@@ -40,13 +43,15 @@ export class Kit {
   wall(q) { this.walls.push(q); }
   // a line through points of the scene; breaks where a point is behind the eye
   line(l) { let on = false, d = ''; for (const q of l) { const [x, y, ok] = this.p(q); if (!ok) { on = false; continue; } d += `${on ? 'L' : 'M'}${f1(x)} ${f1(y)}`; on = true; } return d; }
-  path(l, { cls = 'way', soft = true, attr = '' } = {}) { const d = this.line(l); this.svg(`<path class="${cls}" ${cls.includes('run') ? 'pathLength="1"' : ''} ${attr} d="${d}"/>`); if (soft) this.soft.push({ l: l.map((q) => this.p(q)).filter((q) => q[2]), w: 5 }); return d; }
+  path(l, { cls = 'way', soft = true, attr = '' } = {}) { const d = this.line(l); this.svg(`<path class="${cls}" ${cls.includes('run') ? 'pathLength="1"' : ''} ${attr} d="${d}"/>`); if (soft) this.soft.push({ l: this.thin(l), w: 5 }); return d; }
+  // a line for the labels to keep off: few points are enough, and the search is much faster
+  thin(l, n = 14) { const s = Math.max(1, Math.floor(l.length / n)); return l.filter((_, i) => i % s === 0 || i === l.length - 1).map((q) => this.p(q)).filter((q) => q[2] && q[0] > -200 && q[0] < this.w + 200 && q[1] > -200 && q[1] < this.h + 200); }
   // a way that rises over the plane, so that it reads as a way and not as a line on paper
   arc(a, b, h = .16, n = 40, side = [0, 1, 0]) { const d = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) * h; return Array.from({ length: n + 1 }, (_, i) => { const t = i / n, s = 4 * t * (1 - t) * d; return a.map((v, j) => v + (b[j] - v) * t + side[j] * s); }); }
   round(c, r, a = 0, b = TAU, y = 0) { const n = Math.max(8, Math.ceil(Math.abs(b - a) / TAU * 180)); return Array.from({ length: n + 1 }, (_, i) => { const t = a + (b - a) * i / n; return [c[0] + Math.cos(t) * r, c[1] + y, c[2] + Math.sin(t) * r]; }); }
   // o: { cls, ticks: degrees between two, long: each n-th is long, nums: degrees between two numbers, out: 1 or -1 }
   ring(c, r, { cls = 'hair', ticks = 0, long = 3, nums = 0, len = .035, word = (d) => `${String(d).padStart(3, '0')}` } = {}) {
-    const l = this.round(c, r); this.path(l, { cls, soft: false }); this.soft.push({ l: l.map((q) => this.p(q)).filter((q) => q[2]), w: 2 }); if (!ticks) return; let d = ''; for (let a = 0, i = 0; a < 360 - 1e-6; a += ticks, i++) { const t = (a - 90) / 360 * TAU, L = 1 + len * (i % long ? .5 : 1), [x, y, ok] = this.p([c[0] + Math.cos(t) * r, c[1], c[2] + Math.sin(t) * r]), [p, q, o2] = this.p([c[0] + Math.cos(t) * r * L, c[1], c[2] + Math.sin(t) * r * L]); if (ok && o2) d += `M${f1(x)} ${f1(y)}L${f1(p)} ${f1(q)}`; if (nums && a % nums === 0 && ok) { const [s, v] = this.p([c[0] + Math.cos(t) * r * (1 + len * 2.4), c[1], c[2] + Math.sin(t) * r * (1 + len * 2.4)]); this.no(s, v, word(a), true); } } this.svg(`<path class="${cls} hi" d="${d}"/>`);
+    const l = this.round(c, r); this.path(l, { cls, soft: false }); if (cls !== 'hair') this.soft.push({ l: this.thin(l, 24), w: 2 }); /* a label may lie on a faint ring */ if (!ticks) return; let d = ''; for (let a = 0, i = 0; a < 360 - 1e-6; a += ticks, i++) { const t = (a - 90) / 360 * TAU, L = 1 + len * (i % long ? .5 : 1), [x, y, ok] = this.p([c[0] + Math.cos(t) * r, c[1], c[2] + Math.sin(t) * r]), [p, q, o2] = this.p([c[0] + Math.cos(t) * r * L, c[1], c[2] + Math.sin(t) * r * L]); if (ok && o2) d += `M${f1(x)} ${f1(y)}L${f1(p)} ${f1(q)}`; if (nums && a % nums === 0 && ok) { const [s, v] = this.p([c[0] + Math.cos(t) * r * (1 + len * 2.4), c[1], c[2] + Math.sin(t) * r * (1 + len * 2.4)]); this.no(s, v, word(a), true); } } this.svg(`<path class="${cls} hi" d="${d}"/>`);
   }
   // a measure on a ring: from a to b, 0 to 1 of the circle, beginning at the top of the picture. w: px
   gauge(c, r, a, b, w = 5, cls = 'band') { if (b - a < .001) return; this.svg(`<path class="${cls}" stroke-width="${f1(w * this.u)}" d="${this.line(this.round(c, r, (a - .25) * TAU, (b - .25) * TAU))}"/>`); }

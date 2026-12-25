@@ -2,7 +2,7 @@
 const T = (id, name, file) => ({ id, name, file });
 export const GROUPS = [
   ['Start', [T('title', 'Title'), T('begin', 'New game'), T('saves', 'Saved games and settings')]],
-  ['Maps', [T('systems', 'All star systems'), T('system', 'One star system', 'system'), T('world', 'A world and its hexes'), T('field', 'A field of rocks')]],
+  ['Maps', [T('systems', 'All star systems', 'systems'), T('system', 'One star system', 'system'), T('world', 'A world and its hexes', 'globe'), T('field', 'A field of rocks', 'field')]],
   ['Travel', [T('trip', 'Plan of a trip'), T('way', 'On the way'), T('stop', 'A stop on the way')]],
   ['Port', [T('trade', 'Trade', 'trade'), T('stores', 'Ship and stores'), T('crew', 'Crew'), T('law', 'Law'), T('yard', 'Yard and ship builder'), T('lab', 'Laboratory'), T('work', 'Work'), T('powers', 'Factions and leaders'), T('holdings', 'Holdings')]],
   ['Found', [T('search', 'Search'), T('wrecks', 'Wrecks and salvage'), T('works', 'Structures'), T('rescue', 'Pod, rescue and tow')]],
