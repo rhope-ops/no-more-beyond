@@ -15,6 +15,7 @@ const FAR = 1e5; // no bright edge near
 // triangles with a normal, a place on the face in metres (x along, y up), the distance to the bright edge, the kind and a number
 export class Mesh { constructor() { this.P = []; this.N = []; this.U = []; this.M = []; }
   get tris() { return this.P.length / 9; }
+  cut(name) { (this.cuts ??= []).push([name, this.tris]); } // from here on the triangles belong to the part with this name (station-nmb.js)
   tri(p, u, n, kind, id) { const g = n ? null : unit(cross(sub(p[1], p[0]), sub(p[2], p[0]))); for (let i = 0; i < 3; i++) { this.P.push(...p[i]); this.N.push(...(n ? n[i] : g)); this.U.push(...u[i]); this.M.push(kind, id); } }
   // a face with four corners. out: a direction that the face looks to
   quad(a, b, c, d, u, out, kind, id = 0, n = null) { const g = cross(sub(c, a), sub(d, b)); if (len(g) < 1) return; if (dot(g, out) >= 0) { this.tri([a, b, c], [u[0], u[1], u[2]], n && [n[0], n[1], n[2]], kind, id); this.tri([a, c, d], [u[0], u[2], u[3]], n && [n[0], n[2], n[3]], kind, id); } else { this.tri([a, c, b], [u[0], u[2], u[1]], n && [n[0], n[2], n[1]], kind, id); this.tri([a, d, c], [u[0], u[3], u[2]], n && [n[0], n[3], n[2]], kind, id); } }
@@ -50,10 +51,10 @@ const laurel = function* (m, count, n, o = {}) { for (const s of o.sides ?? [1, 
 export const HEART = { gap: 1600, up: 10600, down: 7300, turn: 1.86, half: .25 };
 const rise = (s, h) => { const u = clamp((s - HEART.gap) / (h - HEART.gap)); return 60 + 1500 * (1 - u) ** 2 + 950 * (1 - u); };
 export const bodyA = (y) => { const h = y > 0 ? HEART.up : HEART.down, s = Math.abs(y); return s < HEART.gap ? 0 : s > h ? 30 : rise(s, h); };
-function* towerA(m, far) { for (const [sg, h, n] of [[1, HEART.up, far ? 20 : 74], [-1, HEART.down, far ? 12 : 50]]) { yield* keep(m, { path: stand(0, sg), s0: HEART.gap, s1: h, r: (s) => rise(s, h), n, seed: sg > 0 ? 5 : 8, foot: 0, sectors: far ? 8 : 12 });
+function* towerA(m, far) { for (const [sg, h, n] of [[1, HEART.up, far ? 20 : 74], [-1, HEART.down, far ? 12 : 50]]) { m.cut(sg > 0 ? 'Upper tower' : 'Lower tower'); yield* keep(m, { path: stand(0, sg), s0: HEART.gap, s1: h, r: (s) => rise(s, h), n, seed: sg > 0 ? 5 : 8, foot: 0, sectors: far ? 8 : 12 });
     // the bowl that looks into the sun: terraces go down to it
     const rr = rise(HEART.gap, h) * 1.05; let y0 = HEART.gap - 60; for (const [q0, q1, d] of [[1, .84, 110], [.84, .70, 80], [.70, .60, 50]]) { yield* turn(m, [[rr * q0, sg * y0, K.roof], [rr * q1, sg * y0, K.wall], [rr * q1, sg * (y0 + d)]], far ? 18 : 48, [rr * q0, sg * (y0 + 4000)]); y0 += d; } yield* turn(m, [[rr * .60, sg * y0, sg < 0 ? K.water : K.roof], [1, sg * y0]], far ? 18 : 48, [0, sg * (y0 + 4000)]); }
-  const tips = [HEART.up + 1900, HEART.up - 1500, HEART.up - 2600], feet = [HEART.down - 1300, HEART.down + 1300, HEART.down - 400]; for (let i = 0; i < 3; i++) { yield; const a = HEART.turn + i / 3 * TAU, e = on(a, 1), w = on(a + TAU / 4, 1); blade(m, (u) => { const y = mix(-feet[i], tips[i], u), s = Math.abs(y), h = y > 0 ? tips[i] : feet[i], v = clamp(s / h), out = s < 3400 ? mix(3050, rise(3400, y > 0 ? HEART.up : HEART.down) + 330, soft(0, 3400, s)) : rise(s, y > 0 ? HEART.up : HEART.down) * 1.12 + 70 * (1 - v), hw = 760 * (1 - v) ** 1.05 * (.86 + .14 * soft(3000, 0, s)) + 3; return { p: [e[0] * out, y, e[2] * out], e, w, a: hw, b: hw, t: 330 * (1 - v) ** .9 + 3 }; }, far ? 26 : 72, { back: K.bench, id: i * 5, deep: .16 }); } }
+  const tips = [HEART.up + 1900, HEART.up - 1500, HEART.up - 2600], feet = [HEART.down - 1300, HEART.down + 1300, HEART.down - 400]; for (let i = 0; i < 3; i++) { m.cut(`Blade ${i + 1}`); yield; const a = HEART.turn + i / 3 * TAU, e = on(a, 1), w = on(a + TAU / 4, 1); blade(m, (u) => { const y = mix(-feet[i], tips[i], u), s = Math.abs(y), h = y > 0 ? tips[i] : feet[i], v = clamp(s / h), out = s < 3400 ? mix(3050, rise(3400, y > 0 ? HEART.up : HEART.down) + 330, soft(0, 3400, s)) : rise(s, y > 0 ? HEART.up : HEART.down) * 1.12 + 70 * (1 - v), hw = 760 * (1 - v) ** 1.05 * (.86 + .14 * soft(3000, 0, s)) + 3; return { p: [e[0] * out, y, e[2] * out], e, w, a: hw, b: hw, t: 330 * (1 - v) ** .9 + 3 }; }, far ? 26 : 72, { back: K.bench, id: i * 5, deep: .16 }); } }
 
 // ===== B. The crown. Five Keeps grow from the ring and lean together over the middle, and their points hold the sun
 export const CROWN = { n: 5, sun: 12600, turn: .32 };
@@ -90,6 +91,10 @@ export const CITIES = { a: spread(3, 13, (q) => mix(-1300, 1300, q()), 1), b: Ar
 
 // the ground: a grid that the shader lifts by the height map
 const ground = (nu, nv, r = R, w = WIDE) => { const P = [], U = [], I = []; for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const a = i / nu * TAU; P.push(...on(a, r, mix(-w, w, j / nv))); U.push(i / nu, j / nv); if (i < nu && j < nv) { const o = j * (nu + 1) + i, b = o + nu + 1; I.push(o, o + 1, b, o + 1, b + 1, b); } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); return g; };
+
+// for the live model (station-nmb.js): the tower, and the ring with a coarse ground. The place on the map stands in U, kind 20
+function* ringA(m) { yield* hoop(m, 200); yield* laurel(m, 3, 80, { sides: [1, -1], over: 1.25, rise: 900, wide: 480 }); yield* towns(m, CITIES.a, 90, 77); const nu = 240, nv = 6, w = WIDE - 200; for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { const q = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]]; m.quad(...q.map(([a, b]) => on(a / nu * TAU, R, mix(-w, w, b / nv))), q.map(([a, b]) => [a / nu, b / nv, 0]), on((i + .5) / nu * TAU, -1), 20, 0, q.map(([a]) => on(a / nu * TAU, -1))); } }
+export { ringA, towerA };
 
 export const NAMES = { a: 'Invisible Hand', b: 'Commanding Heights', c: 'Rising Tide' };
 // one station. still: parts that stand still while the ring turns (only the Keep of A, and the crescents). far: the model for a great distance and for small pictures

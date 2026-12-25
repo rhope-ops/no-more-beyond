@@ -1,7 +1,7 @@
 // The light of the three ring stations (works-nmb-ring.js): the ground with sea, forest, fields, rivers and cities, the clouds, the air, the dark hull and the sun at the heart. Every surface takes the same light, shadow and air from COMMON.
 // The map of the ground is made one time, in small parts (chart), and is then only read. World space: the axis of the ring is y, its middle is 0. The ring turns in this space, the lights stand still.
 import { THREE, V, volume, NOISE } from './show-sky-kit.js';
-import { LIFE } from './ring-demis.js';
+export { chart, freeCharts } from './nmb-ring-map.js';
 import { R, WIDE, HEART, CITIES, CLOUD, LEAF, TAU } from './works-nmb-ring.js';
 
 const f = (x) => (Number.isInteger(x) ? `${x}.` : `${x}`);
@@ -35,34 +35,6 @@ vec3 through(vec3 c,vec3 o,vec3 d,float t){vec4 a=airTo(o,d,t);return c*exp(-a.w
 `;
 const OUT = 'if(!(dot(c,vec3(1.))<1e5))c=vec3(0.);gl_FragColor=vec4(min(c*uExp,vec3(24.)),1.);';
 
-// ---------- the map: r height in km, g city, b how wet, a a free number
-const NC = 13;
-const CHART = `const float TAU=6.2831853;uniform vec4 uCity[${NC}];uniform float uSize;varying vec2 vU;${LIFE}
-void main(){float th=vU.x*TAU,y=(vU.y-.5)*2.*WD0;vec3 dir=vec3(cos(th),y/RR0,sin(th)),x=dir*2.35+vec3(3.7,1.9,.6)+float(VER)*1.31;float px=uSize;float h=land(x,px),v=y/WD0;
-#if VER==2
- // the sea: a shore under the cliff, islands, and open water to the lip
- float n=(T(vec3(cos(th),.3,sin(th))*1.7).r-.5)*.9+(T(vec3(cos(th),.7,sin(th))*7.).g-.5)*.34;h=h*.55+mix(-.34,.34,smoothstep(-.25,.95,v+n))+.05;h=mix(h,-.12,smoothstep(-.80,-.97,v));
-#else
- h=h*.95-.045;h+=.30*smoothstep(.72,1.,abs(v)+(T(x*3.).g-.5)*.3);
-#endif
- float n1=T(x*.62+.4).r-.5+(T(x*3.1).g-.5)*.10,rv=smoothstep(.020,.007,abs(n1))*smoothstep(.42,.16,h);h=mix(h,-.022,rv*step(0.,h));
- float c=0.;for(int i=0;i<${NC};i++){vec2 d=vec2(abs(fract(vU.x-uCity[i].x+.5)-.5)*TAU*RR0,y-uCity[i].y);float r=length(d)/uCity[i].z,w=r+(T(x*6.3).r-.5)*1.1+(T(x*19.).g-.5)*.5;float in1=smoothstep(1.25,.2,w);h=mix(h,max(h*.12,.012),smoothstep(.95,.45,r)*step(-.2,h)+0.);c=max(c,in1);}
- // small towns at the water and along the rivers
- float vil=smoothstep(.70,.77,T(x*2.9+.17).r*.55+T(x*9.7).g*.45+.10*smoothstep(.12,.01,h));c=max(c,vil*.55);c*=smoothstep(.0,.010,h)*smoothstep(.40,.2,h);
- float wet=T(x*.8+.21).r*.6+T(x*2.9+.5).g*.4+(T(x*13.).r-.5)*.3;float m=h<0.?max(h*.30,-.16):h*.11+.80*pow(max(h-.20,0.),1.4);gl_FragColor=vec4(m,c,wet,T(x*31.).r);}`;
-// clouds: r how high each heap stands, g thin high cloud
-const SKYC = `const float TAU=6.2831853;varying vec2 vU;${LIFE}
-void main(){float th=vU.x*TAU,y=(vU.y-.5)*2.*WD0;vec3 x=vec3(cos(th),y/RR0,sin(th))*3.1+7.7;vec3 w=x+.10*(vec3(T(x*1.3).r,T(x*1.3+.3).r,T(x*1.3+.6).r)-.5);float big=T(w*.55).r*.62+T(w*1.45+.3).g*.38,cell=T(w*4.6).a*.0+T(w*4.1+.2).r*.6+T(w*9.7).g*.4,fine=T(w*24.).r;float c=smoothstep(COV,COV+.36,big*.66+cell*.42+(fine-.5)*.16);float ci=smoothstep(.52,.75,T(w*vec3(.9,3.,.9)+2.).r*.7+T(w*vec3(5.,16.,5.)).g*.3);gl_FragColor=vec4(c,ci,0.,1.);}`;
-const maps = new Map(); // one map for each version, for the time of the visit
-// rest(): lets the page draw between two parts
-export async function chart(ctx, v, small) {
-  const k = `${v}${small ? 1 : 0}`; if (maps.has(k)) return maps.get(k); const r = ctx.R, VER = 'abc'.indexOf(v), W = Math.min(small ? 2048 : 8192, r.capabilities.maxTextureSize), H = W / 16, D = { VER, WD0: f(WIDE), RR0: f(R), COV: ['.53', '.53', '.55'][VER] }, geo = new THREE.PlaneGeometry(2, 2), S = new THREE.Scene(), C = new THREE.Camera(), one = new Uint16Array(4);
-  const city = CITIES[v].map(([a, y, s, h]) => new THREE.Vector4(a / TAU - Math.floor(a / TAU), y, s, h)), draw = async (code, w, h) => { const t = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, depthBuffer: false, wrapS: THREE.RepeatWrapping, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter }); t.texture.anisotropy = 8; t.scissorTest = true;
-    const m = new THREE.ShaderMaterial({ defines: D, depthTest: false, depthWrite: false, blending: THREE.NoBlending, toneMapped: false, uniforms: { uN: { value: volume() }, uCity: { value: city }, uSize: { value: 2.35 * TAU / w } }, vertexShader: 'varying vec2 vU;void main(){vU=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: `${NOISE}${code}` }), q = new THREE.Mesh(geo, m); q.frustumCulled = false; S.add(q); let from = performance.now();
-    const T = 256, all = Math.ceil(w / T) * Math.ceil(h / T); for (let i = 0; i < all; i++) { const x = i % Math.ceil(w / T) * T, y = Math.floor(i / Math.ceil(w / T)) * T, was = r.getRenderTarget(), au = r.autoClear; t.scissor.set(x, y, T, T); t.texture.generateMipmaps = i === all - 1; r.autoClear = false; r.setRenderTarget(t); r.render(S, C); r.readRenderTargetPixels(t, x, y, 1, 1, one); r.setRenderTarget(was); r.autoClear = au; if (performance.now() - from > 12 && !small) { await new Promise((k) => setTimeout(k)); from = performance.now(); } }
-    r.setRenderTarget(null); S.remove(q); m.dispose(); return t; };
-  const M = { land: await draw(CHART, W, H), cloud: await draw(SKYC, W / 2, H / 2) }; geo.dispose(); maps.set(k, M); return M; }
-export const freeCharts = () => { for (const m of maps.values()) { m.land.dispose(); m.cloud.dispose(); } maps.clear(); };
 
 // ---------- the ground
 const LAND_V = `uniform sampler2D uH;varying vec2 vU;varying vec3 vW,vL;void main(){vU=uv;float h=max(texture2D(uH,uv).r,0.)*1000.;vec3 p=position;p.xz*=1.-h/RR0;vL=p;vec4 w=modelMatrix*vec4(p,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
