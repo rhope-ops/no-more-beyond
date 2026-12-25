@@ -31,7 +31,7 @@ export function weapons(b) {
 }
 export const missileSecs = (b) => missileTime(b.away(own(b), foe(b)), b.closing(own(b), foe(b)));
 // the thrust in g that the ship will use, by the move that is set
-export const mine = (b, d) => (d?.move === 'coast' ? 0 : b.push(own(b)) / 10 * (d?.hard ? 1.05 : 1)); // sample, measured: with hard thrust it coasts for the rest of the way, so over a long flight the mean is almost the same
+export const mine = (b, d) => (d?.move === 'coast' ? 0 : b.push(own(b)) / 10 * (d?.hard ? d.move === 'open' ? FAR.g.hard : 1.05 : 1)); // sample, measured: with hard thrust it coasts for the rest of the way, so over a long flight the mean is almost the same
 // the share of his shells that hit when he sends them now, as I can know it: his class, a usual crew, and whether his sensor is gone
 export const danger = (b, d) => { const F = foe(b); return chance(shellTime(b.d, b.closing(own(b), F)), mine(b, d), eye({ level: F.level, blind: F.sensors.length > 0 && !F.sensors.some((p) => p.ok) })); };
 // what comes: { id, slug, t (s from now), p (chance to hit), seen }. Not seen: the shells that he can send when his guns are loaded again
@@ -43,7 +43,7 @@ export const goes = (b) => b.fly.filter((m) => m.side === 0 && !m.dead && (m.kin
 // the dodge: from which second to which it beats what lands
 export function dodge(b, order) { const S = own(b), rest = Math.max(0, S.jets - b.t, S.hardEnd + FAR.dodge.settle - b.t), [a, z] = window(b.pushed(0) / 10), why = large(S.ship.tonnes) ? 'The ship is too large for a sudden dodge.' : S.anchored ? 'Cables hold the ship: no dodge.' : !(b.agile(S) > .5) ? 'The drives are too damaged for a dodge.' : !(S.dv > S.tank * FAR.dodge.cost) ? 'There is no propellant for a dodge.' : null, m = order && b.fly.find((q) => q.id === order.of), start = order ? (order.of != null ? (m ? m.t1 - b.t - order.lead : null) : order.t) : null; return { can: b.ready(S), why, rest, large: large(S.ship.tonnes), lead: Math.round((a + z) / 2), start, from: start == null ? null : start + a, to: start == null ? null : start + z }; }
 // the order for a dodge of this shell, or null when the drive still rests at that moment or the shell is too near
-export function pickDodge(b, id) { const { lead, rest, why } = dodge(b), m = b.fly.find((q) => q.id === id); if (!m || why) return null; const l = Math.min(lead, Math.floor(m.t1 - b.t - rest - 1)); return l >= FAR.dodge.from + 1 ? { of: id, lead: l } : null; }
+export function pickDodge(b, id) { const { lead, rest, why } = dodge(b), m = b.fly.find((q) => q.id === id); if (!m || why) return null; const l = Math.min(lead, Math.floor((m.t1 - b.t) * .95 - rest - 1) /* it can land a little sooner than told */); return l >= FAR.dodge.from + 1 ? { of: id, lead: l } : null; }
 const WHO = ['You', 'Enemy'], SHELL = { slug: 'shell', missile: 'missile' };
 // the news of the fight in words. side: whose news it is, good: for the player
 export function news(e) {
