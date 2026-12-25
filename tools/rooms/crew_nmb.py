@@ -1,0 +1,57 @@
+"""The people on the bridge of No More Beyond: who, in which pose, in which clothes. Invented people.
+Pose (pose.py): x ahead, y up, z to the right, metres. The edge of the table is at x = EDGE, its top at y = TOP."""
+from cast import face
+
+EDGE, TOP = .27, .95
+FLAT = (0, -1, 0)
+D = dict
+X = 'expression/units/caucasian/'
+COAT = D(jacket=(.014, .014, .017), trousers=(.012, .012, .014), long=.22, collar=.050, slack=.012, sheen=.30, rib=430)
+CREW = {
+    # the lead: both hands on the table, the weight on them, she looks along the fleet
+    'lead': (D(seed=22, tall=1.72, deep=.9,
+               shape=D(sex=0, age=55, muscle=.52, weight=.46, race=(.15, .15, .70), extra={**face(rect=.35, lean=.35, hump=.25, bag=.25, nosethin=.2), 'cheek/cheek-bones-incr': .3}),
+               look=D(skin=(.43, .27, .195), hair=(.045, .036, .030), grey=.55, lip=.35, tired=.6, style='back', back=.25, len=.013, side=.45, strand=.065, ramp=.05, wild=.5, n=46000, browdark=.7, iris=(.06, .085, .09))),
+             D(shift=(-.13, -.035, .03), hips=(16, 0, 3), back=(24, 4, -2), head=(-16, 38, 4), gaze=(9, 12), lids=7,
+               shoulderL=(9, 4), shoulderR=(13, 4),
+               handL=((EDGE + .075, TOP + .050, -.31), (.88, -.10, -.42), (0.05, -1, 0), (-.5, .15, -1)),
+               handR=((EDGE + .10, TOP + .050, .25), (.95, -.10, .30), (0.05, -1, 0), (-.6, .15, 1)),
+               curlL=[(8, 14, 10), (2, 9, 5), (1, 8, 5), (2, 9, 6), (4, 12, 8)], curlR=[(6, 12, 8), (4, 10, 6), (1, 7, 5), (2, 9, 5), (3, 11, 7)], spreadL=6, spreadR=5,
+               footL=(-.18, -.13, -14, 0, 0), footR=(.09, .13, 12, 0, 0)), D(COAT)),
+    # the hand in the liquid: his right hand draws a ship up with a thin tool, the left holds on to the edge
+    'hand': (D(seed=12, tall=1.80, deep=.55,
+               shape=D(sex=1, age=38, muscle=.55, weight=.42, race=(.85, 0, .15), extra=face(oval=.2, lean=.25, lipfull=.1)),
+               look=D(skin=(.130, .068, .042), hair=(.010, .008, .007), stubble=.35, style='curly', len=.007, side=.45, strand=.012, wild=.8, n=52000, iris=(.035, .018, .009))),
+             D(shift=(-.06, -.02, .05), hips=(11, 3, 4), back=(27, 10, 3), head=(24, 8, 6), gaze=(16, 2), lids=12,
+               shoulderL=(5, 0), shoulderR=(4, 12),
+               handL=((EDGE + .02, TOP + .058, -.27), (.93, -.22, -.25), (.12, -1, .10), (-.7, .0, -1)),
+               handR=((EDGE + .30, TOP + .235, .11), (.72, -.56, -.30), (-.25, -.55, -.80), (-.35, -.75, 1)),
+               curlL=[(6, 10, 8), (6, 16, 10), (5, 15, 10), (6, 17, 10), (8, 20, 12)],
+               curlR=[(14, 22, 22), (42, 40, 18), (50, 46, 22), (62, 62, 34), (70, 70, 38)], spreadL=5, spreadR=1,
+               footL=(-.12, -.12, -6, 0, 0), footR=(.06, .17, 16, 0, 0)), D(COAT, jacket=(.017, .016, .016))),
+    # the slate: a woman who writes while she looks up at the table
+    'slate': (D(seed=27, tall=1.67, deep=.5,
+                shape=D(sex=0, age=33, muscle=.5, weight=.48, race=(.1, .8, .1), extra=face(oval=.3)),
+                look=D(skin=(.42, .265, .175), hair=(.012, .010, .010), lip=.5, style='tied', len=.010, knot=.030, strand=.075, wild=.35, n=46000, iris=(.035, .02, .012))),
+              D(shift=(-.02, -.012, -.05), hips=(-2, 0, -4), back=(6, 6, 3), head=(22, 6, -4), gaze=(10, 4), lids=10,
+                handL=((.235, 1.075, -.045), (.35, .10, .93), (.0, 1, .12), (-.4, -1, -.55)),
+                handR=((.275, 1.185, .145), (.62, -.42, -.66), (-.25, -.85, .1), (-.35, -.8, 1)),
+                curlL=[(10, 10, 10), (12, 20, 12), (12, 20, 12), (14, 22, 14), (16, 25, 16)],
+                curlR=[(16, 24, 20), (38, 42, 20), (48, 50, 25), (60, 62, 34), (66, 68, 36)],
+                footL=(.03, -.10, -10, 0, 0), footR=(-.05, .14, 20, 0, 0)), D(COAT, long=.26)),
+    # he waits for the numbers: arms folded low, one hip out
+    'wait': (D(seed=15, tall=1.86, deep=.9,
+               shape=D(sex=1, age=60, muscle=.55, weight=.58, race=(0, 0, 1), extra=face(square=.3, lean=.1, bag=.3, nosebig=.2)),
+               look=D(skin=(.42, .265, .19), hair=(.06, .05, .045), grey=.8, stubble=.9, back=.45, tired=.6, style='back', len=.010, side=.6, strand=.045, wild=.5, n=42000, iris=(.07, .09, .10))),
+             D(shift=(-.02, -.02, .07), hips=(-3, 0, 6), back=(5, -14, -5), head=(12, -24, -3), gaze=(8, -8), lids=9,
+               handL=((.245, 1.175, .085), (.10, .22, .97), (-.85, .1, .1), (-.2, -.9, -.9)),
+               handR=((.300, 1.115, -.075), (.12, .16, -.98), (-.85, .1, -.1), (-.2, -.9, .9)),
+               footL=(.10, -.17, -22, 0, 0), footR=(-.05, .13, 14, 0, 0)), D(COAT, slack=.018)),
+    # far away, on the way out of the light
+    'walk': (D(seed=17, tall=1.76, shape=D(sex=1, age=41, muscle=.5, weight=.5, race=(.3, .3, .4)),
+               look=D(skin=(.27, .155, .095), hair=(.02, .016, .014), stubble=.3, style='crop', len=.010, strand=.02, n=24000)),
+             D(shift=(.0, -.025, 0), hips=(3, 6, 2), back=(5, -10, 0), head=(6, 4, 0),
+               handL=((.23, .93, -.27), (.35, -.9, .1), (-.1, 0, 1), (-1, -.1, -.3)), handR=((-.17, .90, .28), (-.2, -.95, -.1), (.1, 0, -1), (-1, .2, .3)),
+               footL=(-.36, -.08, -6, .09, 38), footR=(.30, .08, 6, .015, -16)), D(COAT, long=.30)),
+}
+DIV = {'face': 3}
