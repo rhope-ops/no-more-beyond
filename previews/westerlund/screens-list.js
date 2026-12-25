@@ -1,0 +1,14 @@
+// The 32 screens in their groups: [id, name, file]. A screen without a file is not built yet. Pure: the page (screens.js), the kit and the test read it
+const T = (id, name, file) => ({ id, name, file });
+export const GROUPS = [
+  ['Start', [T('title', 'Title'), T('begin', 'New game'), T('saves', 'Saved games and settings')]],
+  ['Maps', [T('systems', 'All star systems'), T('system', 'One star system', 'system'), T('world', 'A world and its hexes'), T('field', 'A field of rocks')]],
+  ['Travel', [T('trip', 'Plan of a trip'), T('way', 'On the way'), T('stop', 'A stop on the way')]],
+  ['Port', [T('trade', 'Trade', 'trade'), T('stores', 'Ship and stores'), T('crew', 'Crew'), T('law', 'Law'), T('yard', 'Yard and ship builder'), T('lab', 'Laboratory'), T('work', 'Work'), T('powers', 'Factions and leaders'), T('holdings', 'Holdings')]],
+  ['Found', [T('search', 'Search'), T('wrecks', 'Wrecks and salvage'), T('works', 'Structures'), T('rescue', 'Pod, rescue and tow')]],
+  ['Talk', [T('talk', 'A deal'), T('xeno', 'A Xenoform')]],
+  ['Ship', [T('hub', 'Your ship'), T('room', 'One room')]],
+  ['Fight', [T('before', 'Before the fight'), T('plan', 'Fight plan', 'plan'), T('large', 'A large battle'), T('film', 'Ten seconds run'), T('after', 'After the fight')]],
+];
+export const ALL = GROUPS.flatMap(([, l]) => l); ALL.forEach((q, i) => { q.n = i + 1; });
+export const by = (id) => ALL.find((q) => q.id === id);

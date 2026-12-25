@@ -9,12 +9,19 @@
 //   k.wall(selector)                      labels keep off these parts of the screen
 import { SHOTS } from './screens-shots.js';
 import { spread } from './one-place.js';
+import { NAMES } from './intel-data.js';
+import { clear } from './clear.js';
+import { by } from './screens-list.js';
+import { feeling } from './radar-powers.js';
 export const num = (n) => Math.round(n).toLocaleString('en-US'), esc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`), clip = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), tons = (kg) => (Math.abs(kg) >= 1e5 ? num(kg / 1000) : (kg / 1000).toFixed(1)), many = (n, w, l = `${w}s`) => `${num(n)} ${n === 1 ? w : l}`, pc = (x) => `${Math.round(x * 100)} %`;
+// a faction is its colour and its name; the colours are those of FAC in show-charts-kit.js
+export const FLAG = { gfd: '#dcb45c', exu: '#8cc09a', jsn: '#6b9ce0', nmb: '#e8e6df', spc: '#cf8f5a', mma: '#b58ba6', uic: '#7f8cff', asi: '#cfd6da', cng: '#8fd0cc', pir: '#a39a8c', free: '#a39a8c' }, who = (f, t = { ...NAMES, pir: 'Pirates', free: 'Free port' }[f]) => `<span class="who" style="--c:${FLAG[f] || '#a4b9ba'}">${esc(t)}</span>`, war = (v, f) => (v.me.standing[f]?.rel === 'war' ? ' <span class="war">at war</span>' : '');
 const f1 = (x) => x.toFixed(1), TAU = Math.PI * 2, PIC = [1920, 1000];
 export class Kit {
   constructor(el, shot, draw, act) {
     this.el = document.createElement('div'); this.el.className = 'ffs'; el.append(this.el); this.shot = SHOTS[shot]; this.make = draw; this.el.innerHTML = `<img class="pic" alt="" src="stills/screens/${shot}.jpg"><svg aria-hidden="true"></svg><div class="on"></div>`; [this.pic, this.lines, this.on] = this.el.children;
-    this.el.addEventListener('click', (q) => { const b = q.target.closest('[data-do]'); if (!b || b.disabled) return; const [n, ...a] = b.dataset.do.split('|'); act(n, ...a); });
+    this.el.addEventListener('click', (q) => { const b = q.target.closest('[data-do]'); if (!b || b.disabled) return; const [n, ...a] = b.dataset.do.split('|'); if (n === 'to') { location.hash = `#${by(a[0]).n}/ff`; return; } if (n === 'needs') { this.sheet = !this.sheet; this.draw(); return; } act(n, ...a); });
+    this.el.addEventListener('keydown', (q) => { if (q.key === 'Escape' && this.sheet) { this.sheet = false; this.draw(); q.preventDefault(); } });
     this.el.addEventListener('pointerover', (q) => this.touch(q.target.closest?.('[data-over]')?.dataset.over ?? null)); this.el.addEventListener('focusin', (q) => { if (q.target.matches(':focus-visible')) this.touch(q.target.closest('[data-over]')?.dataset.over ?? null); });
     this.see = new ResizeObserver(() => this.draw()); this.see.observe(el); this.over = null; document.fonts.ready.then(() => this.on && this.draw()); /* the kit draws one time after the module has its own k */
   }
@@ -25,8 +32,8 @@ export class Kit {
   p([x, y, z]) { const m = this.shot.m, w = m[3] * x + m[7] * y + m[11] * z + m[15], a = (m[0] * x + m[4] * y + m[8] * z + m[12]) / w, b = (m[1] * x + m[5] * y + m[9] * z + m[13]) / w; return [this.dx + (a + 1) / 2 * PIC[0] * this.z, this.dy + (1 - b) / 2 * PIC[1] * this.z, w > 0]; }
   px([x, y, z]) { const m = this.shot.m; return Math.hypot(m[1], m[5], m[9]) * PIC[1] * this.z / 2 / Math.abs(m[3] * x + m[7] * y + m[11] * z + m[15]); }
   draw() {
-    if (!this.on || this.busy) return; this.busy = true; this.size(); const f = document.activeElement, id = this.on.contains(f) && (f.dataset.do || f.dataset.key); this.out = []; this.nums = []; this.walls = ['.top']; this.soft = []; this.solid = []; this.on.innerHTML = ''; this.make(this);
-    if (id) this.on.querySelector(`[data-do="${CSS.escape(id)}"],[data-key="${CSS.escape(id)}"]`)?.focus({ preventScroll: true }); this.place(); this.lines.innerHTML = this.out.join(''); this.busy = false;
+    if (!this.on || this.busy) return; this.busy = true; this.size(); const f = document.activeElement, id = this.on.contains(f) && (f.dataset.do || f.dataset.key); this.out = []; this.nums = []; this.walls = ['.top']; this.soft = []; this.solid = []; this.on.innerHTML = ''; this.make(this); this.el.classList.toggle('sheeted', !!this.sheet); if (this.sheet) { this.on.firstElementChild.insertAdjacentHTML('beforeend', needs(this.v)); }
+    if (id) this.on.querySelector(`[data-do="${CSS.escape(id)}"],[data-key="${CSS.escape(id)}"]`)?.focus({ preventScroll: true }); if (!this.sheet) this.place(); this.lines.innerHTML = this.out.join(''); this.busy = false;
   }
   html(t) { this.on.innerHTML = t; }
   svg(t) { this.out.push(t); }
@@ -59,5 +66,16 @@ export class Kit {
     for (const [x, y, t, mid, cls] of this.nums) { const e = document.createElement('span'); e.className = `no ${cls}`; e.textContent = t; this.on.append(e); const w = e.offsetWidth, h = e.offsetHeight, a = mid ? x - w / 2 : x, b = y - h / 2, R = [a - 3, b, a + w + 3, b + h]; if (a < 6 || a + w > this.w - 6 || b < 4 || b + h > this.h - 4 || taken.some((k) => R[0] < k[2] && R[2] > k[0] && R[1] < k[3] && R[3] > k[1])) { e.remove(); continue; } taken.push(R); e.style.transform = `translate(${f1(a)}px,${f1(b)}px)`; }
   }
 }
-// the bar: where you are, what you have, where you can go. The same on each screen
-export const bar = (v, place, ways) => { const s = v.me.ship, st = v.supply?.stores?.length ? Math.min(...v.supply.stores.map((q) => q.days)) : null; return `<header class="top"><b>${esc(place)}</b><span>Year ${2499 + Math.floor(v.day / 365)}, day ${v.day % 365 + 1}</span><span><b>${num(v.me.credits)}</b><span class="grey">credits</span></span>${s ? `<span><b>${num(s.hold.nevenite || 0)} kg</b><span class="grey">nevenite</span></span>` : ''}${st != null ? `<span${st < 10 ? ' class="bad"' : ''}><b>${many(st, 'day')}</b><span class="grey">of stores</span></span>` : ''}<nav class="end">${ways.map(([n, on]) => `<button data-do="to|${n}"${on ? ' class="on" aria-current="page"' : ''}>${n}</button>`).join('')}</nav></header>`; };
+// the bar: where you are, what you have, where you can go. The same on each screen. at: the screen itself. What needs you is a sheet over the screen
+const link = (id, name, at) => `<button data-do="to|${id}"${id === at ? ' class="on" aria-current="page"' : by(id)?.file ? '' : ' disabled'}>${name}</button>`;
+export function bar(k, v, place, at) {
+  k.v = v; const s = v.me.ship, st = v.supply?.stores?.length ? Math.min(...v.supply.stores.map((q) => q.days)) : null, n = clear(v).length;
+  return `<header class="top"><b>${esc(place)}</b><span>Year ${2499 + Math.floor(v.day / 365)}, day ${v.day % 365 + 1}</span><span><b>${num(v.me.credits)}</b><span class="grey">credits</span></span>${s ? `<span><b>${num(s.hold.nevenite || 0)} kg</b><span class="grey">nevenite</span></span>` : ''}${st != null ? `<span${st < 10 ? ' class="bad"' : ''}><b>${many(st, 'day')}</b><span class="grey">of stores</span></span>` : ''}<nav class="end"><button data-do="needs" aria-expanded="${!!k.sheet}"${k.sheet ? ' class="on"' : ''}>What needs you <b>${n}</b></button>${link('system', 'Map', at)}${link('hub', 'Your ship', at)}${link('powers', 'Factions', at)}</nav></header>`;
+}
+// the row of a port: all that you can do there
+export const foot = (at) => `<nav class="foot">${[['trade', 'Trade'], ['stores', 'Ship'], ['crew', 'Crew'], ['law', 'Law'], ['yard', 'Yard'], ['lab', 'Laboratory'], ['work', 'Work'], ['powers', 'Leaders'], ['holdings', 'Holdings']].map(([id, n]) => link(id, n, at)).join('')}</nav>`;
+export const feel = (f, n, t, name) => `<div class="feel" style="--c:${FLAG[f]}">${who(f, name)}<i><u style="left:${50 + clip(n, -100, 100) / 2}%"></u></i><span class="r">${t}</span></div>`;
+function needs(v) {
+  const P = v.map.places[v.me.at], f = P?.own, l = clear(v), to = v.moods?.seen?.[f]?.to;
+  return `<section class="sheet"><h2>What needs you</h2><div class="rows">${l.map((q) => `<div><span><b>${esc(q.says)}</b><br><span class="s">${esc(q.cause)}</span></span><span>${q.until != null ? `until day ${q.until + 1}` : ''}</span></div>`).join('') || '<div>Nothing.</div>'}</div>${f && f !== 'free' ? `<h2>What the ${esc(NAMES[f].replace(/^The /, ''))} feels</h2>${feel(f, v.me.standing[f].n, `<b>${feeling(clip(Math.round(v.me.standing[f].n / 25), -4, 4))}</b>`, 'You')}${Object.entries(to || {}).map(([q, n]) => feel(q, n * 25, v.war.wars.some((w) => w.includes(f) && w.includes(q)) ? '<span class="war">at war</span>' : feeling(clip(n, -4, 4)))).join('')}` : ''}</section>`;
+}
