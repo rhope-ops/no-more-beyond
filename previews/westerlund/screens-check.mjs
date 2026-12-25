@@ -35,10 +35,12 @@ async function targets(p, n, id) {
 }
 // the deal of screen 11: what the total says is what the money does, and what the line says is what comes on board
 async function deals(p, n) {
-  const bad = []; let seen = 0; await open(p, n, 'trade'); for (const l of [['parts', 'rare', 'supplies'], ['fuel'], ['food'], ['fuel', 'food'], ['ice', 'food', 'plate', 'supplies'], ['gas', 'nevenite']]) {
+  const bad = []; let seen = 0; await open(p, n, 'trade'); for (const l of [['parts', 'rare', 'supplies'], ['fuel'], ['food'], ['fuel', 'food'], ['food', 'plate', 'supplies'], ['gas', 'nevenite']]) {
+    if (l[0] === 'gas') { const u = p.url().split('#')[0]; await p.goto('about:blank'); await p.goto(`${u}#1/now`); await open(p, n, 'trade'); await p.locator('.ffs .sum .act').click({ timeout: 2500 }); await p.waitForTimeout(150); } // a new game with the credits of the first deal
+    if (l[0] === 'gas') { const q = p.locator('[data-key="s-gas"]'); await q.focus(); await p.keyboard.press('ArrowRight'); if (await q.getAttribute('aria-valuetext') === 'Nothing') bad.push('price: the arrow key does not move the gas'); }
     if (l[0] !== 'parts') { const c = p.locator('[data-do="clear"]'); if (await c.count()) await c.click(); for (const g of l) { const q = p.locator(`[data-key="s-${g}"]`); if (!await q.count()) { say.add(`trade: there is no line for ${g} now`); continue; } await q.focus(); await p.keyboard.press('End'); } }
     const total = await text(p, '.ffs .sum b'), b = p.locator('.ffs .sum .act'), was = await money(p), lines = await p.evaluate((l) => l.map((g) => document.querySelector(`[data-key="s-${g}"]`)?.getAttribute('aria-valuetext')), l); if (await b.isDisabled()) { say.add(`trade ${l.join(' and ')}: "${await b.innerText()}", ${total} credits for ${lines.join(', ')}`); if (l[0] !== 'parts' && (l.length === 1 && lines[0] !== 'Nothing' || /full/.test(await b.innerText()))) bad.push(`price: the button is off at the limit of ${l[0]} (${total}): ${await b.innerText()}`); continue; }
-    await b.click({ timeout: 2500 }); await p.waitForTimeout(150); const now = await money(p), sum = count(total) * (/^[−-]/.test(total) ? -1 : 1); seen++; if (now - was !== sum && Math.abs(now - was - sum) > 1) bad.push(`price: ${l.join(' and ')} (${lines.join(', ')}) says ${sum} credits, pays ${now - was}`); }
+    await b.click({ timeout: 2500 }); await p.waitForTimeout(150); const now = await money(p), sum = count(total) * (/^[−-]/.test(total) ? -1 : 1); seen++; if (now - was !== sum) bad.push(`price: ${l.join(' and ')} (${lines.join(', ')}) says ${sum} credits, pays ${now - was}`); }
   if (seen < 2) bad.push(`price: only ${seen} deals were made`); return bad;
 }
 // the numbers of days at the points of a way (screens 5 and 6) are those of the map of the game
