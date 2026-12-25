@@ -896,7 +896,7 @@ Rule for each text on a screen:
 
 - Outpost of No More Beyond: A, the ribbon. The tower and the ribbon become live models. The middle station has no answer yet.
 - Inside of Perdition's Reach: No. "the pilot of a Reach ship IS the ship. it doesnt have crew. "Nerves" from ship hub is how the pilot will "crew" its ship." (The same as the decision of 2026-12-22, "the pilot is the ship".)
-- Names: "Demi ships have no flowery names. same for XFTs. XFTs are named by their weapon system and Demis are named for their assumed/presumed purpose." It holds for all of them, not only for the bud and the iris.
+- 2026-12-24, on names: "Demi ships have no flowery names. same for XFTs. XFTs are named by their weapon system and Demis are named for their assumed/presumed purpose." So a Xenoform has the name of its main weapon (Lance: the one gun along its axis), and one without a weapon the name of what it does. A ship or ruin of the Demiurges is "Presumed ...". The names are in `fleet-xft.js`, `roles-xft.js`, `works-xft.js`, `colony-xft.js`, `fleet-dem.js` and `demi-form.js`; reviews from before this day keep the old ones. This also answers the open question about new names for the bud and the iris.
 
 **2026-12-24, 5:18 to 5:28 PM Central, in the tab ("i left notes. please review and fix."):**
 
@@ -915,3 +915,24 @@ Rule for each text on a screen:
 - "all of the crew pictures and interiors simply don't look serious. they're reminding me of late 90s pre rendered cutscenes. too bright,too clean,no contrast and shadows. toy like, clunky, stilted. impress me."
 - It wins over the Yes for the bridge of No More Beyond (5:18 PM) as to its look; the idea of that room stays. The cards of the Ultramarine and the Federation rooms are gone.
 - It covers every place that shows people or rooms: ship hub, bridges, crew panels, talks. It is the third refusal of people and rooms (2026-12-23 evening; 2026-12-24, 12:41 PM), so a plan with a fresh review comes before the build.
+
+## Colonies in rock (the Maintainer, 2026-12-24, about 6:14 PM Central, word for word)
+
+- "no, the stations built into rocks dont look organic. it looks AI generated, not a conscious choice made by humans to carve out a home in a rock floating in space." Then: "market depth at least looks like a good starting point."
+- So the asteroid (Hidden Reserve) and the ice rock (Natural Monopoly) are out; the crack in the moon (Market Depth) is the base for new work.
+- How the builder reads it for each later structure: the history comes before the form. Each part shows who made it, with what tool and for what need; straight human cuts beside rough natural rock; old small parts next to new large ones; no part because it is pretty.
+
+### 2026-12-24, 6:32 to 7:17 PM: answers on the page
+
+- Market Depth: A, The span. The base of the Demiurges on a comet: C, Direction marker.
+- Gravity films. Yes, 3 of 3: a1 The thread, a3 The low place, c1 Open bow (with changes), c2 Mine, c3 Bent space, l2 One round. No: l1 The Crown, l3 It bites both.
+- The words of each note stand in `westerlund-notes-cleared.md`. Rules from them: No More Beyond fires a slug that almost nobody can stop, other factions fire gravity missiles; each beam lies on the line of its barrel; a Reach ship that is opened loses blood, organs and tissue.
+- 8:15 PM, dialog. The limit of 4,000 t: "No limit for Xenoforms"; only weapons that people build have it. The suicide attack with gravity: "Only the ASI has it". This changes the older rule: no other faction can do it.
+- 8:15 PM, who carries gravity weapons (verbatim): "NMB has the slug, UIC has the missile, eventually weaker versions of the tech get passed to everyone else. Reach should get significantly reworked to be more gruesome. i was imagining ships with teeth and mouths; the one tendril energy weapon had me imagine something like a squid latching on to a ship and eating through it to find the crew inside."
+- What follows from it: the film `l2` shows the missile of the UIC, not of the Union; the slot `l1` gets a weaker copy that another faction has later. The Reach gets a new design of its ships, first as studies. An approved ship changes only after a picture of before and after, and a Yes.
+- 8:30 PM, dialog. The Startide: "Strong: 4 days" (with the tide 1 day, across it 2, against it 4). The builder puts more events into the quiet days, because they grow from 17 to 47 in two years.
+- 8:30 PM, what the winner takes when the player gives up, also the last ship (verbatim): "it's at the discretion of the victorious captain and faction politics. if you fought valiantly or if you're known as honorable, the federation might let you keep the ship, or demand a future favor, or make you join the faction. if you're dishonorable or part of a faction they dislike, they take the whole ship, or capture your crew, or jettison them if they hate you/your faction. be dynamic"
+- What follows from it: no fixed table of what each winner takes. The captain who won decides, from the way the player fought, the name the player has, how the two factions stand, and the captain's own nature. The rule "the player keeps one ship that can fly" no longer protects against this.
+- 8:38 PM (verbatim): "i want to see you really draw visual cues, themes, and identity from Dune, Falling Frontier, and Star Citizen. what would you immediately change to align what we have already made?" With 16 pictures of the last two. The answer and the plan: `docs/tasks/westerlund-look.md`.
+- About 8:44 PM (verbatim), to the question about the Falling Frontier pictures as direction for the interface: "sort of--i really like some of your current designs. show me the FF version of every single screen in the game." Present designs stay; a second version of each screen: `docs/tasks/westerlund-screens-ff.md`. The Reach builder may use `np.dot` in its drawing scripts and send them through the content check again ("yes", 8:38 PM).
+- Same evening (verbatim): "have a 2nd one: the FF design with no prior constraints." Each screen gets a third state, FF free: same plan file.

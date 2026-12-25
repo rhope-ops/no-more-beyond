@@ -84,3 +84,17 @@ Still open from 3:26 to 3:37 PM: `el-scales-c1`, `el-surge-a1`, `el-surge-c1`, `
 - `pend-bridge-mma`: "the pilot of a Reach ship IS the ship. it doesnt have crew. "Nerves" from ship hub is how the pilot will "crew" its ship." (the card is gone; the new inside comes)
 - `pend-demi-names-2`: "Demi ships have no flowery names. same for XFTs. XFTs are named by their weapon system and Demis are named for their assumed/presumed purpose." (the card is gone; all names change)
 - `pend-bridge-spc`: "mmm, a little silly. they love these reminders of home but not they're plant cultists." (the card is gone; a new room comes)
+
+Cleared 2026-12-24, about 6:25 PM Central, because the new films are live:
+
+- `el-surge-a1`: "this needs to be on the tier of the ultimate weapon and be even more destructive than it is. i love the current visual, charging effect, but i want to see it absolutely annihilate the whole ship. some kind of fleeting shot goes through everything instantly then a split second later the full force of the attack follows through. it's almost like what you here. streaks arent unique."
+- `el-surge-c1`: "fix the mouth of the lance's barrel; this new version is hugely improved"
+- `el-surge-c2`: "fix the mouth of the cannon barrel. the little streaks coming off it look too much like the other beam"
+- `el-scales-c1` (7:08 PM): "this is UIC technology, not NMB. NMB ships should have the scales that make up the ship's out layer fly off, not this rack system."
+- `el-gravity-c2` (7:08 PM): "cap the destructive power of this; after the black hole consumes a max amount of mass its gone, otherwise this is overpowered imo" (the limit is 4,000 t, in `hole-law.js`; the fight has no weapon yet that makes a hole, and each one that comes must use this limit)
+- `el-gravity-a3` (7:22 PM): "amazing."
+- `el-gravity-c1` (7:22 PM): "projectile fires from the middle of the barrel and not the mouth; needs a bit more of a visual showing . the warmup/charging. excellent overall. this one remains a super fast "slug" of some kind that's almost impossible to intercept, unlike the other factions that use missiles." In work.
+- `el-gravity-l3` (7:22 PM): "i dont want a suicide grav attack from a reach ship like this. nor do i like the federation 5ship throwing a black hole. they should be missiles like the Exun use." In work.
+- `el-surge-a1` (7:22 PM): "amazing; but make sure the line of the beam is aligned with the line of the barrel firing it. all these attacks seem to skew a few degrees up or down relative to the barrel's angle" In work.
+- `el-surge-c1` (7:22 PM): "good, except: reach ships are biological hulls, and should spew blood and viscera into space along with organs, guts, and other disgusting debris" In work.
+- `el-surge-l1` (7:22 PM): "same thing--streaks coming off are a problem; put some kind of "cap" or "armor" on the tendrils to make it clear they're helping channel the beam, and fix the mouth to look more biological" In work.

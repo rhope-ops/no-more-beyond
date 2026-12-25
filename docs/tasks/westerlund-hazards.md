@@ -8,7 +8,7 @@ Status: reviewed on 2026-12-22 (6 MAJOR, all accepted). The part "After the revi
 - *The fight is a duel by distance.* `battle.js` has one number `d` and one speed `drift` (:57, :203). Side 0 stands at the origin and side 1 at +x (:165). `1 - S.k` is everywhere (:119, :148). There are no positions, no bodies and no third ship.
 - *Can be used:* plate and parts on a line in 3D, `line()` (:94), and "this part is behind another part" (:242). Also `scan`, which makes the sender brighter (:139, :161), decoys (:128, :191), sand that weakens light (:170), heat, radiators and ice (:156), and `mine` and `split` (deposit.js:13, :18). Wreck pieces come from `Sim.bodies` (sim.js:55). Places carry `field`, `ring`, `comet`, `event` and `sun.flare` (space-gen.js:28, :70, :83-109). The tag `state:hidden` exists (tags.js:18).
 - *Pictures:* cells without an answer (show-charts-hex.js:51), the "No line" sign (:32), the guess of the next place (:70). `show-charts-hex-turns.js` c1 already draws rock shadows on cells, but only as a toy: nothing in `battle.js` knows it.
-- *Missing:* positions, bodies, zones, a real sensor law, memory, hiding. `look()` (:239) always gives every part of the enemy. The two 1,500 m ships have no sensor part [M]. Gravity weapons and mines have films but no law in `battle.js`.
+- *Missing:* positions, bodies, zones, a real sensor law, memory, hiding. `look()` (:239) always gives every part of the enemy. The two 1,500 m ships have no sensor part [M]. Gravity weapons and mines have films but no law in `battle.js`. One part of the law is ready: the limit of a hole, 4,000 t, in `hole-law.js` (the Maintainer, 2026-12-24).
 
 **3. Designs.**
 - (1) *Zone cards:* each cell has a modifier. Cheap, but a pretended sim, which the order forbids.
@@ -116,7 +116,7 @@ Decoy: a burning load of 2 t at 5 MJ/kg gives 500 MW for 20 s, enough to look li
 | Missile, slow order | goes round almost all rocks | blind eye | 1,000 m/s: 32 s, not 20 s, for 30 km, and more time for flak [M] |
 | Flak, fragments | yes | no | straight lines; flak starts only when it sees |
 | Rams, pods, cutters | go round | pass | slow, and they steer all the way |
-| Gravity weapon | no | no | nothing shields gravity (law); its rule in the fight does not exist yet [G] |
+| Gravity weapon | no | no | nothing shields gravity (law); its rule in the fight does not exist yet [G]; its limit does: 4,000 t, then the hole is gone (`hole-law.js`) |
 | Neutrinos of a reactor | no | no | not usable: 1 GW gives about one count in 900 days for each tonne of detector at 30 km, if it is fission [M, reactor type G] |
 
 ## D. Factions

@@ -1,4 +1,4 @@
-// Things that show the size of the three small ones: a real stone for Carry the One (fleet-xft.js), lids and doors for Remora (tug-jsn.js), paint for both navy craft (livery-jsn.js, livery-nmb.js). Paint costs no triangles.
+// Things that show the size of the three small ones: a real stone for Tether Claw (fleet-xft.js), lids and doors for Remora (tug-jsn.js), paint for both navy craft (livery-jsn.js, livery-nmb.js). Paint costs no triangles.
 import { M } from './kit.js';
 import { hash, noise, tint } from './draft.js';
 import { ST } from './arms-xft.js';
