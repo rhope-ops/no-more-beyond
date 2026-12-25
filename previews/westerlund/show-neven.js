@@ -4,7 +4,7 @@ import { M } from './kit.js';
 import { pal as EXU } from './fleet-exu.js';
 import { duel, cam, stance } from './show-surge.js';
 import { sat } from './fx-surge.js';
-import { Nev, THREE, V, ease, mix, rn, VI, NIL, quiet, slow, gunOf, bang, breath, Missile } from './show-neven-kit.js';
+import { Nev, THREE, V, ease, mix, rn, VI, quiet, slow, gunOf, bang, breath, Missile } from './show-neven-kit.js';
 
 const A = V(), B = V(), C = V(), D = V(), TURN = new THREE.Quaternion();
 const SKY = { a: '#07080c', b: '#4a3a40', c: '#1d3850', dust: .7 };

@@ -78,7 +78,8 @@ export class Film {
   // a ship that only plays a part: a light copy
   async extra(f, l, k, { p, yaw = 0, roll = 0, pit = 0, burn = .8, s = 1 } = {}) { const c = await this.ctx.ship(f, l, k); if (p) c.g.position.set(...p); c.g.rotation.set(roll, yaw, pit); c.g.scale.setScalar(s); c.power = burn; this.scene.add(c.g); this.extras.push(c); return c; }
   // the hull opened: a ship of the Reach bleeds (gore.js), and people go out
-  opened(a, sim) { if (alive(sim)) (this.gore ??= new Gore(this.scene, this.lights.sun, { lite: LEVEL.lite, air: this.air })).open(a, sim, this.w); this.spilled(a, sim); }
+  opened(a, sim) { if (alive(sim)) this.blood().open(a, sim, this.w); this.spilled(a, sim); }
+  blood() { return this.gore ??= new Gore(this.scene, this.lights.sun, { lite: LEVEL.lite, air: this.air }); }
   // who goes out of a ship that breaks in this film (spill.js): from the true hole, into the scene
   spilled(a, sim) {
     if (a.spill?.sim !== sim) a.spill = new Spill(sim, { seed: this.ships.indexOf(a) + 1 });

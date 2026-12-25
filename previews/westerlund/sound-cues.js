@@ -56,7 +56,7 @@ const FILMS = {
   // ---------- scale shields
   'scales-c1': '1.2 scales .9; 2.2 scales2 .7; 5.9 rail~ .4 -.5; 7 scalehit2 .8; 7.34 scalehit .6; 7.62 scalehit3 .7; 7.86 scalehit2 .6; 8.12 scalehit .7; 8.9 scales2 .8; 9.9 hit 1; 10 scaleout .9; 12.2 scales .7; 14.6 scales2 .8',
   'scales-c2': '.6 scales2 .8; 2.33 scalehit2 .9 .1; 3.97 scalehit2 .7; 4.6 scalehit .6; 5.23 scalehit2 .7 -.1; 6.3 scaleout .5; 7.37 hit 1 .1',
-  'scales-c3': '1.2 scales2 .7; 4.33 rock .9 .2; 4.9 scaleout 1 .2; 6.2 scalehit2 .5 .1; 9.75 hit .7 -.3; 10.43 slab .7 -.3',
+  'scales-c3': '.8 scales2 .8; 3 scales .6 .1; 5.2 rock .9 .2; 5.3 scaleout 1 .2; 6.1 scalehit2 .6 .2; 7.1 shear .5 .2; 10.1 hit .7 -.3; 10.55 slab .7 -.3; 11 hit .6 -.4',
   'scales-a1': '2.07 rail .4 .7; 2.6 scales .9; 3.7 strange .6; 4.93 hit .9 -.1; 9.07 rail .4 .7; 9.87 rail2 .35 .7; 9.4 scales .6; 10.33 hit 1 .2',
   'scales-a2': '.53 volley .5; 2.2 scales 1; 5 dark .5; 8.4 strange2 .6; 12.43 scaleout 1 -.5',
   'scales-a3': '1.6 scales .9; 3.4 gate .4; 4-10.5 laser .4; 10.6 scales .6; 12.1-13.4 laser .7 .5; 12.83 hit .9 .5',
@@ -66,6 +66,13 @@ const FILMS = {
   'gravity-c2': '1.6 clampoff .5 .3; 6.1 gfire 1 .1; 7.2-11.7 gpull .8; 8.3 shear .6 -.1; 9.5 snap .5; 10.7 shear .6 -.2; 11.9 collapse 1; 12.6 broken .5',
   'gravity-l2': '2.7 rail~ 1; 6.3 hit .9; 8.1-11.5 gpull .8; 9.6 shear .7; 11.7 collapse 1; 12.4 broken .7',
   'gravity-c3': '3.6-13 bend .7; 5.1 strange .3 .3; 5.5 strange2 .3 .3; 6.07 hit .5 -.4; 6.47 hit .5 -.4; 7.6 strange .3 .4; 8.57 hit .7 -.5; 9 hit .7 -.5; 9.8 hit .8 -.5; 10.2 hit .9 -.5; 13.4 power .5',
+  // ---------- mines that pull
+  'mines-c1': '1.2 clampoff .7; 5.2 gcharge .7 -.2; 5.6-13.3 bend .7 -.1; 8.2 snap .5; 9 shear .5 -.1; 11 hit .8 .1; 13.4 collapse 1',
+  'mines-c2': '4.6 gcharge .8; 5-14.5 bend .8; 7.2 snap .5 -.2; 8.6 shear .6 -.2; 10.4 strain2 .6 .2; 14.6 collapse 1; 15.4 broken .6',
+  'mines-c3': '6.4 gcharge .6 -.2; 6.8-15.9 bend .7; 9.5 snap .7; 10.4 shear .6 .1; 11.6 snap .6 -.1; 16 collapse .9 -.2; 16.5 collapse .8; 17 collapse .9 .2',
+  'mines-l1': '1.6 dark .5; 4 bone .8; 4.9 cord .8; 5.2 dart .9 .1; 7-12.2 strain3 .8; 9.4 buckle .6; 12.3 hit 1; 13.7 chain 1; 14.4 broken .8',
+  'mines-l2': '4.2 dark .4 -.2; 5.6 bone .7 -.2; 6.4 dart .8 .2; 7.4 dart .6 .3; 8-11.2 strain3 .7; 11.25 boom 1 .1; 12.05 boom2 .9; 12.5 boom .8 .1; 13.05 chain .8; 13.8 broken .6',
+  'mines-l3': '1.2 bone .8 -.3; 2 dart .9; 3.7-10.6 flak .5 .2; 3.2-14.2 strain3 .6; 5.1 cut .8 .2; 6.3 cut2 .7; 7.1 cut .7 -.1; 8.3 cut2 .7; 9.1 cut .7; 10 cut2 .8; 14.4 chain 1 .1',
   // ---------- weapons that disable
   'disable-c1': '1.8 fieldup .8 -.2; 4.55 pulse 1; 5.3 power .8 .1; 9.5 crank .8; 12.7 start .7 .2',
   'disable-l1': '1.7-3.5 flak .5 .3; 3.53 pop .5 -.2; 4.95 ram .6 .1; 5.65-9.2 cutter .7; 9.3 hatch .9; 10.3 boots .8; 12.4 power .5',

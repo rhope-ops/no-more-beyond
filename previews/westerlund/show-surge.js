@@ -1,6 +1,6 @@
 // Heavy energy weapons that their ships can hardly hold. Work order: docs/tasks/westerlund-energy.md
 // Each film has the same four beats (fx-surge.js): strain, held breath, release, after. Each one has one mark of its own.
-import { probe, calm, throttle } from './show-strike-kit.js';
+import { calm, throttle } from './show-strike-kit.js';
 import { beats } from './fx-surge.js';
 import { THROAT } from './reach-kit.js';
 import { Duel, THREE, V, ease, mix, sat, rnd, quiet, Cut, swarm, SWARM } from './show-surge-kit.js';

@@ -15,4 +15,9 @@ else {
     const g = new Gore(new THREE.Scene(), sun()), r = await ship('new-mma.js', 'P', 'ship3'); for (let i = 0; i < 60; i++) { wound(r, g, 1 + i * .2, (i * .37) % 1); g.step(1 + i * .2, [r]); } for (const [L, n] of [[g.lump, MOST.lump], [g.gut, MOST.gut], [g.drop, MOST.drop]]) { assert.ok(L.had <= n); for (const k of ['a0', 'a1', 'a2', 'a3']) assert.ok(L.g.attributes[k].array.every(Number.isFinite), `${k} is a number`); }
     assert.ok(g.hang.length > 3 && g.hang.length <= HANG); for (const h of g.hang) assert.equal(g.gut.g.attributes.a3.getW(h.j), 1); for (let i = HANG; i < g.gut.had; i++) assert.equal(g.gut.g.attributes.a3.getW(i), 0); g.clear(); g.step(0, [r]); assert.ok(g.all.every((L) => !L.m.visible && L.had === 0)); g.free();
   });
+  test('a living mine that bursts bleeds without a ship: all pieces start at its place, and the lists keep their size', () => {
+    const g = new Gore(new THREE.Scene(), sun()), p = new THREE.Vector3(30, -20, 260), o = new THREE.Vector3(), z = new THREE.Vector3(0, 0, 1); g.spill(p, o, z, 9, 2); g.step(2.1); const n = g.all.map((L) => L.had); assert.ok(g.all.every((L) => L.m.visible && L.had > 10), `${n}`);
+    for (const L of g.all) for (let i = L === g.gut ? HANG : 0; i < L.had; i++) { const q = L.g.attributes.a0; assert.ok(p.distanceTo(new THREE.Vector3(q.getX(i), q.getY(i), q.getZ(i))) < 1e-3); assert.ok(q.getW(i) >= 2, 'nothing starts before the burst'); }
+    for (let k = 0; k < 30; k++) g.spill(p, o, z, 9, 3 + k); for (const [L, m] of [[g.lump, MOST.lump], [g.gut, MOST.gut], [g.drop, MOST.drop]]) { assert.ok(L.had <= m); for (const k of ['a0', 'a1', 'a2', 'a3']) assert.ok(L.g.attributes[k].array.every(Number.isFinite)); } g.free();
+  });
 }

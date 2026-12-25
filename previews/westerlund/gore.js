@@ -78,6 +78,14 @@ export class Gore {
     // a torn end that still hangs on the hull. It goes where its piece of the hull goes
     if (!c.bit && this.hang.length < HANG) { const j = this.hang.length, h = { a, S, u, i, j, d: out.clone().transformDirection(E4.copy(M).invert()), id: c.id }; h.rest = V(...e); this.back(S, c, h.d); this.hang.push(h); this.put(this.gut, p, w, wreck, s * (.09 + .10 * rnd(z + 31)), out, 0, rnd(z + 32), rnd(z + 33) * .6, s * (1.6 + 2.4 * rnd(z + 34)), j); }
   }
+  // a living thing that is no ship bursts or is cut (a mine, a tendril): p: place, v: its own speed, out: main way, s: size of a piece in metres, amount: 1 = a whole body. wide: 1 = to all sides
+  spill(p, v, out, s, w, amount = 1, wide = 1, fast = 1) {
+    const z = ++this.n * 53 + 7, k = this.part * amount, d = V(), q = V(), x = V(), go = (h, f) => q.copy(v).addScaledVector(d.set(rnd(h) - .5, rnd(h + 1) - .5, rnd(h + 2) - .5).multiplyScalar(wide * 2).add(out).normalize(), f * fast);
+    for (let h = 0, n = Math.round(420 * k); h < n; h++) { const y = z + h * 9; this.put(this.drop, p, w + .25 * rnd(y + 5), go(y - y % 5, 14 + 60 * rnd(y + 3)).addScaledVector(d, 9 * rnd(y + 4)), s * (.03 + .17 * rnd(y + 6) ** 3), v, 0, rnd(y + 7), 0, 5 * rnd(y + 8)); }
+    for (let h = 0, n = Math.ceil(60 * k); h < n; h++) { const y = z + 5000 + h * 11; x.set(rnd(y + 4) - .5, rnd(y + 5) - .5, rnd(y + 6) - .5); this.put(this.lump, p, w, go(y, 5 + 34 * rnd(y + 3) ** 2), s * (.16 + .6 * rnd(y + 7) ** 2), x, .2 + 1.6 * rnd(y + 8), rnd(y + 9), rnd(y + 10), rnd(y + 6) * .7); }
+    for (let h = 0, n = Math.ceil(22 * k); h < n; h++) { const y = z + 9000 + h * 13, rope = h % 2; x.set(rnd(y + 4) - .5, rnd(y + 5) - .5, rnd(y + 6) - .5); this.put(this.gut, p, w + .2 * rnd(y), go(y, 6 + 26 * rnd(y + 3)), s * (.07 + .11 * rnd(y + 7)), x, .1 + .3 * rnd(y + 8), rnd(y + 9), rope ? -1 : rnd(y + 10), s * (2.4 + 4 * rnd(y + 11))); }
+    if (this.air) for (let h = 0; h < 3 + 5 * amount; h++) this.mist(p, v, go(z + h * 3, 1).clone().sub(v), s * 1.6, z + h * 31);
+  }
   // the breath of the wound: a dark red mist that spreads and thins. air: the gas of the film (Air in show-damage-kit.js)
   mist(p, wreck, out, s, z) { for (let h = 0; h < 5; h++) { const y = z + 900 + h * 5, f = 5 + 12 * rnd(y); this.air.put(p.x, p.y, p.z, wreck.x + out.x * f + (rnd(y + 1) - .5) * 9, wreck.y + out.y * f + (rnd(y + 2) - .5) * 9, wreck.z + out.z * f + (rnd(y + 3) - .5) * 9, 4 + 5 * rnd(y + 4), s * .8, s * 3.4, .034, .0035, .003, .11, MIST); } }
   // a direction of the ship as the piece c holds it: into the rest space of the piece

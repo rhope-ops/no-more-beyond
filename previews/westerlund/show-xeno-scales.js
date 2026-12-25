@@ -7,7 +7,6 @@ import { TILE } from './draft-tile.js';
 import { hullMaterial } from './stage.js';
 import { pal as NMB, look as NMBLOOK } from './fleet-nmb.js';
 import { pal as UIC, look as UICLOOK } from './fleet-uic.js';
-import { pal as MMA, look as MMALOOK } from './fleet-mma.js';
 import { Hide, Muscle, Sheet, bleed } from './show-xeno-flesh.js';
 // the big gun of a ship nearest to place p: p moves to its real mouth
 const gunAt = (x, p) => { x.g?.updateMatrixWorld(true); const l = mouths(x).filter((m) => m.kind === 'spine' || m.kind === 'rail'); let b = null, d = 1e9; for (const m of l) { const e = m.now().p.distanceTo(p); if (e < d) { d = e; b = m; } } return b ? p.copy(b.p) : p; };
