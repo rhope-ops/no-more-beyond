@@ -1,4 +1,4 @@
-// The free second version of the interface: one idea, the log line (docs/tasks/westerlund-screens-ff.md, "Second version, free").
+// The free second version of the interface: one idea, the log line.
 //   const unmount = await mount(el, 5);   el: an empty box with a size. The screen follows its size. unmount() stops everything and leaves el as it was
 // Screens so far: 5 one star system, 11 trade in a port, 29 the plan of a fight
 import { image, rope, mix, ease, clamp } from './free-kit.js';
