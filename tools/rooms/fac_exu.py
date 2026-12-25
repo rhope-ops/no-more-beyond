@@ -1,13 +1,26 @@
-"""A freight lock of the Extrasolar Union. The large door is open, the low sun comes in, and a shift takes a load off the hook. Worn paint, grated
-floor, chains, honest weight; humans only. The eye stands on the floor behind the shift. y: to the door. Metres."""
+"""A freight lock of the Extrasolar Union, over a planet. The large door is open; a skin of light keeps the air in. There is no weight here: a shift
+draws a module in by hand, on lines, and stands on magnet boots. Worn paint, grated floor; humans only. y: to the door. Metres."""
+import mathutils
 import numpy as np
 
 import hall
 import kit
 import mat
+import view
 
 DOOR = 27.
-CART = (1.75, 7.0)
+CASE = (2.35, 7.0)  # what the woman pushes: it floats
+
+
+PULL = (('wait', -3.35, 8.6, 150), ('slate', 2.9, 11.2, 196))  # who holds a line: name, x, y, turn
+
+
+def hand(name, x, y, turn):
+    """where the right hand of a person is (rooms.py works in the folder with cast/)"""
+    d = np.load(f'cast/{name}.npz')
+    p = view.tob(d['N'])[list(d['bones']).index('f21R')]
+    a = np.radians(turn)
+    return np.array([x + p[0] * np.cos(a) - p[1] * np.sin(a), y + p[0] * np.sin(a) + p[1] * np.cos(a), p[2]])
 
 
 def build(shot, opt):
@@ -82,35 +95,33 @@ def build(shot, opt):
         b.box((e * 6.15, DOOR + .55, 4.7), (.28, 1.25, 9.4))
     b.box((0, DOOR + .55, 9.45), (12.5, 1.25, .28))
     b.make('edge', ochre, .02)
-    # ---- outside: a pad, far masts and a hill of slag in the sun; sky of dust
-    kit.mesh('pad', [(-90, DOOR + 1, -.05), (90, DOOR + 1, -.05), (90, 260, -.05), (-90, 260, -.05)], [[0, 1, 2, 3]], mat.stone('pad', (.17, .115, .080), rough=.8, wet_=.05))
+    # ---- outside: the planet close below, the star just over its air
+    o = kit.mesh('planet', [(-90, 97, -60), (90, 97, -60), (90, 97, 70), (-90, 97, 70)], [[0, 1, 2, 3]], mat.planet(2.6 * g('sky'), (17., -49.), 60., 'x'))
+    o.visible_diffuse = o.visible_volume_scatter = o.visible_shadow = False
     b = kit.Bag()
-    for x, y, h in ((-9, 95, 31), (-5, 118, 40), (13, 150, 56), (3.6, 88, 17)):
-        for dx, dy in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
-            b.rod((x + dx * 1.8, y + dy * 1.8, 0), (x + dx * .5, y + dy * .5, h), .22, n=6)
-        for z in np.arange(3, h, 4):
-            w = 1.8 - 1.3 * z / h
-            b.rod((x - w, y - w, z), (x + w, y - w, z + 3.4), .12, n=5)
-            b.rod((x + w, y - w, z), (x - w, y - w, z), .12, n=5)
-        b.box((x - 6, y, h * .93), (17, 1., 1.))
-    b.make('masts', beam)
-    t = mat.Tree('dust-sky')
-    z = t.xyz(t.n('NewGeometry', 0))[2]
-    t.put(t.out.inputs[0], t.n('Emission', Color=t.mix(t.step(-4, 78, z), (1., .60, .33), (.26, .29, .36)), Strength=.62 * g('sky')))
-    o = kit.mesh('sky', [(-260, 259, -30), (260, 259, -30), (260, 259, 170), (-260, 259, 170)], [[0, 1, 2, 3]], t.m)
-    o.visible_shadow = False
+    b.lathe((-16.6, 96, 20.5), (0, -1, 0), [(0, .8), (.01, .8)], 40)
+    o = b.make('star', mat.light('star', (1., .86, .66), 160.))
+    o.visible_diffuse = o.visible_volume_scatter = o.visible_shadow = False
+    b = kit.Bag()  # the skin that holds the air: only its edge shows
+    for e in (-1, 1):
+        b.box((e * 5.99, DOOR + .1, 4.65), (.035, .05, 9.3))
+    b.box((0, DOOR + .1, 9.29), (12, .05, .035))
+    b.box((0, DOOR + .1, .02), (12, .05, .035))
+    b.make('skin', mat.light('skin', (.50, .80, 1.), 7.))
     # ---- the load on the hook: a container that hangs with a small turn; others in a stack on both sides
     def crate(b, r, at, s, a):
         at, s = np.asarray(at, float), np.asarray(s, float)
         c_, s_ = np.cos(a), np.sin(a)
         put = lambda v: at + [v[0] * c_ - v[1] * s_, v[0] * s_ + v[1] * c_, v[2]]
         b.box(at, s * .97, (0, 0, a))
-        for i in np.linspace(-.46, .46, int(s[0] / .16)):
+        for i in (-.3, 0, .3):  # large plates with a gap, and a round hatch at each end
             for e in (-1, 1):
-                b.box(put((i * s[0], e * s[1] * .487, 0)), (.075, .04, s[2] * .90), (0, 0, a))
-        for i in np.linspace(-.46, .46, int(s[1] / .16)):
-            for e in (-1, 1):
-                b.box(put((e * s[0] * .487, i * s[1], 0)), (.04, .075, s[2] * .90), (0, 0, a))
+                b.box(put((i * s[0], e * s[1] * .495, 0)), (s[0] * .27, .06, s[2] * .80), (0, 0, a))
+        for e in (-1, 1):
+            r.lathe(put((e * s[0] * .485, 0, 0)), (e * c_, e * s_, 0), [(0, .98), (.16, .98), (.20, .92), (.20, .80), (.05, .78), (.05, .30), (.12, .28), (.12, .01)], 48)
+            for k in range(12):
+                q = k * np.pi / 6
+                r.box(put((e * s[0] * .515, .88 * np.cos(q), .88 * np.sin(q))), (.10, .12, .12), (q if abs(c_) > .7 else 0, 0 if abs(c_) > .7 else q, a))
         for e in (-1, 1):
             for f in (-1, 1):
                 r.box(put((e * s[0] / 2, f * s[1] / 2, 0)), (.14, .14, s[2]), (0, 0, a))
@@ -118,57 +129,46 @@ def build(shot, opt):
                 r.box(put((0, e * s[1] / 2, f * s[2] / 2)), (s[0], .13, .13), (0, 0, a))
         return put
     load, r = kit.Bag(), kit.Bag()
-    at, s = (-.35, 14.6, 4.15), (5.2, 2.5, 2.6)
-    put = crate(load, r, at, s, .22)
-    load.make('load', blue, .008)
-    top = np.array([at[0], at[1], 8.7])
-    for e in (-1, 1):
-        for f in (-1, 1):
-            r.rod(put((e * s[0] / 2, f * s[1] / 2, s[2] / 2)), top, .022, n=8)
-    r.lathe(top - [0, 0, .1], (0, 0, 1), [(0, .1), (.1, .2), (.5, .24), (.7, .12)], 20)
-    for e in (-.12, .12):
-        r.rod(top + [e, 0, .5], top + [e, 0, 4], .025, n=8)
-    r.box((0, at[1], 12.2), (17, .8, .7))
-    r.make('hook', M['frame'], .008)
+    at, s = np.array([-.35, 14.6, 4.25]), (5.2, 2.5, 2.6)
+    crate(load, r, (0, 0, 0), s, 0.)
+    turn = mathutils.Euler((.10, -.15, .24))
+    for o in (load.make('load', blue, .02, 3), r.make('hoops', M['frame'], .008)):
+        o.location, o.rotation_euler = at, turn
+    q = np.array(turn.to_matrix())
+    for k, (dx, dy) in enumerate(((-1, -1), (1, -1), (-1, 1), (1, 1))):  # lines from its low corners: two to hands, two to rings in the floor
+        a = at + q @ [dx * s[0] / 2, dy * s[1] / 2, -s[2] / 2]
+        to = hand(*PULL[k]) if k < 2 else np.array([dx * 4.4, 18.5, .05])
+        kit.hang(f'line{k}', a, to, .10 if k < 2 else .02, .014, ochre)
+        if k > 1:
+            b = kit.Bag()
+            b.box(to, (.34, .5, .16))
+            b.make(f'winch{k}', rust, .01)
     for i, (x, y, z, a, m) in enumerate(((7.6, 11.5, 1.35, 1.62, rust), (7.5, 12., 4.0, 1.52, blue), (7.7, 18.4, 1.35, 1.55, ochre), (-7.8, 17.5, 1.35, 1.6, rust), (-7.7, 17.9, 4.0, 1.5, wall), (-7.7, 10.6, 1.35, 1.57, blue))):
         l, r = kit.Bag(), kit.Bag()
         crate(l, r, (x, y, z), s, a)
         l.make(f'crate{i}', m, .008)
         r.make(f'corner{i}', m, .008)
-    b, w = kit.Bag(), kit.Bag()  # near things: a cart, drums, a chain on the floor
-    b.box((*CART, .42), (1.5, .9, .07))
-    for dx in (-.55, .55):
-        for dy in (-.35, .35):
-            w.lathe((CART[0] + dx, CART[1] + dy, .16), (0, 1, 0), [(-.03, .06), (-.03, .13), (-.025, .16), (.025, .16), (.03, .13), (.03, .06)], 24)
-    for dy in (-.36, .36):
-        b.rod((CART[0] + .72, CART[1] + dy, .45), (CART[0] + .9, CART[1] + dy, 1.0), .02, n=8)
-    b.rod((CART[0] + .9, CART[1] - .36, 1.0), (CART[0] + .9, CART[1] + .36, 1.0), .02, n=8)
-    for dx in (-.55, .55):
-        b.box((CART[0] + dx, CART[1], .28), (.10, .62, .20))
-    b.make('cart', ochre, .008)
-    w.make('wheels', M['frame'], .004)
-    b, c = kit.Bag(), kit.Bag()  # its load: two cases with straps and a coil of hose
-    for x, y, z, sx, sy, sz, a in ((-.36, -.02, .66, .62, .70, .40, .06), (.24, .06, .60, .46, .56, .30, -.10), (-.33, .02, .98, .48, .50, .22, .16)):
-        b.box((CART[0] + x, CART[1] + y, z), (sx, sy, sz), (0, 0, a))
+    b, c = kit.Bag(), kit.Bag()  # the floating case with a bar for the hands, and smaller ones tied on it
+    for e in (-.34, .34):
+        c.rod((CASE[0] + .62, CASE[1] + e, 1.0), (CASE[0] + .90, CASE[1] + e, 1.0), .016, n=8)
+    c.rod((CASE[0] + .9, CASE[1] - .36, 1.0), (CASE[0] + .9, CASE[1] + .36, 1.0), .02, n=8)
+    for x, y, z, sx, sy, sz, a in ((0, 0, .98, 1.3, .86, .62, .0), (-.25, .06, 1.42, .62, .56, .24, .12)):
+        b.box((CASE[0] + x, CASE[1] + y, z), (sx, sy, sz), (0, 0, a))
         for e in (-.3, .3):
-            c.box((CART[0] + x + e * sx, CART[1] + y, z), (.04, sy + .014, sz + .014), (0, 0, a))
-        c.box((CART[0] + x, CART[1] + y - sy / 2 - .012, z + sz * .12), (.13, .02, .03), (0, 0, a))
+            c.box((CASE[0] + x + e * sx, CASE[1] + y, z), (.04, sy + .014, sz + .014), (0, 0, a))
+        c.box((CASE[0] + x, CASE[1] + y - sy / 2 - .012, z + sz * .12), (.13, .02, .03), (0, 0, a))
     b.make('cases', rust, .012, 3)
     c.make('straps', M['steel'], .003)
-    b = kit.Bag()
-    for x, y in ((-5.0, 4.4), (-5.7, 4.9), (-5.2, 5.3)):
-        b.lathe((x, y, 0), (0, 0, 1), [(0, .29), (.02, .30), (.29, .30), (.30, .315), (.32, .30), (.60, .30), (.61, .315), (.63, .30), (.88, .30), (.90, .29), (.90, .27), (.88, .26)], 40)
-    b.make('drums', rust, .004)
     for i in range(5):
         kit.hang(f'cable{i}', (-10, 3 + 4.6 * i, 9.6), (10, 1 + 4.6 * i, 10.2), 1.4 + rng.random(), .028, M['frame'], rng, 14)
     # ---- light: the low sun, the sky behind it, one weak work lamp inside
     hall.sun((.16, -1, -.205), 15 * g('key'), (1., .64, .36), .6)
     kit.area('open', (0, DOOR + 1.3, 5), (0, 0, 2), (12, 9), 700 * g('fill'), (1., .72, .50), 150)
     kit.area('inside', (-6, -3, 9.5), (0, 8, 0), (3, 1), 900 * g('back'), (.55, .74, 1.), 120)
-    hall.haze((-11.1, -7, -1.3), (11.1, DOOR + .5, 13.2), g('haze', .0036), g=.6)
+    hall.haze((-11.1, -7, -1.3), (11.1, DOOR + .5, 13.2), g('haze', .0021), g=.6)
     return M
 
 
 SHOTS = {'exu': dict(cam=((-2.1, -3.2, 1.25), (.25, 14, 3.35), 30, 3.2, (0, 8.5, 1.4)),
-                     people=[('walk', -1.5, 15.6, 25, 0, dict(jacket=(.10, .06, .03))), ('lead', CART[0] + 1.24, CART[1], -90, 0, dict(jacket=(.05, .055, .06))), ('wait', -3.35, 8.6, 118, 0, dict(jacket=(.12, .055, .02))),
-                             ('slate', 4.1, 11.4, -128, 0, dict(jacket=(.05, .05, .045))), ('wait', 1.0, 17.5, 60, 0, dict(jacket=(.08, .07, .05)))], expo=.0)}
+                     people=[('walk', -1.5, 17.6, 25, 0, dict(jacket=(.10, .06, .03))), ('lead', CASE[0] + 1.24, CASE[1], -90, 0, dict(jacket=(.05, .055, .06))),
+                             (*PULL[0], 0, dict(jacket=(.12, .055, .02))), ('slate', 2.9, 11.2, 196, 0, dict(jacket=(.05, .05, .045)))], expo=.0)}

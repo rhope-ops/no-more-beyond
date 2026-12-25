@@ -52,7 +52,7 @@ Same method. Each room is a different kind of place, with its own light, camera 
 | Perdition's Reach, the root of the nerves | The pilot is the ship: nerves run together and carry its will; nobody is there | A wet throat of ribs with skin that glows from behind | From outside, through the living skin |
 | The Congress, the chamber | The Speaker speaks alone; each bench holds a digital person | Seen from high above: rings of stone and one small figure | One tall blade of light through a cut in the wall |
 | Spacers Guild, the family table | A family repairs a part where it also eats | Patched cloth and panels in many old colours round one lamp | One low lamp over the table |
-| Extrasolar Union, freight lock | A shift brings a load in | A huge open door full of low sun, people as dark shapes | The sun through the door |
+| Extrasolar Union, freight lock | A shift draws a module in by hand: it has no weight | It floats, tilted, in a huge open door over a planet | The low sun through the door |
 | Jovian Systems Navy, magazine | One sailor counts the rounds | Rows of black missiles that go into nothing | The hand lamp of the sailor |
 | UIC, reading basin | Researchers study water that takes the form of a planet | An old white vault over dark water | Daylight from one opening above, the rest in shade |
 | ASI, the inside of a thought | Blocks move to a new order; one visitor is allowed | A canyon of dark blocks, one line of light runs through it | The line itself |

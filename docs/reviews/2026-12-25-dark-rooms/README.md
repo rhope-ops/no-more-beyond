@@ -31,12 +31,14 @@ Order and three lines for each room: `docs/tasks/westerlund-rooms-dark.md`. 1920
 | `gfd.jpg` | Golden Federation, hall of oaths | Test B: places 1, 3, 2 | Known from Dune; bare walls; side figures too alike |
 | `mma.jpg` | Perdition's Reach, root of the nerves | Test B: 3, 1, 1 | The knot in the middle is hard to read; some ribs like clay |
 | `cng.jpg` | The Congress, the chamber | Test B: 2, 2, 3 | Poses still repeat; the look of an X-ray |
-| `jsn.jpg` | Jovian Systems Navy, magazine | Test A: 2, 1, 1 | Black left side; rounds too alike, "clean" (1 reader) |
-| `uic.jpg` | UIC, reading basin | Test A: 1, 2, 3 | Cracks like stamps; people "stiff" (1 reader) |
-| `asi.jpg` | ASI, inside of a thought | Test A: 3, 3, 2 | Cubes are a known idea; the line has no clear reason |
-- In both tests the three new rooms took the first three places with all three readers.
-- Test B: none of the words bright, clean, flat, toy, clunky, stiff, old game, 90s for a new room. Test A: "clean" and "stiff", one reader each.
-- The Navy, the UIC and the ASI were repaired once after test A (long cracks, worn rounds, some light on the left). Nobody has tested these last versions blind.
+| `jsn.jpg` | Jovian Systems Navy, magazine | Test A: 2, 1, 1. Test C: 1, 1, 1 | Rounds too alike; the figure "stiff" (2 readers of C) |
+| `uic.jpg` | UIC, reading basin | Test A: 1, 2, 3. Test C: 2, 2, 2 | Cracks still look drawn on (2 readers of C); people "stiff" (1 reader in each test) |
+| `asi.jpg` | ASI, inside of a thought | Test A: 3, 3, 2. Test C: 5, 3, 5 | Cubes are a known idea; left side still black (2 readers of C) |
+| `exu.jpg` | Extrasolar Union, freight lock | Test C: 4, 4, 3 | Modules are plain boxes; the floating load does not look heavy |
+| `spc.jpg` | Spacers Guild, family table | Test C: 3, 5, 4 | Heads like dolls, "stiff" (2 readers); dark left side |
+- In each test all new rooms stand before all old ones, with all three readers. Test C has the last versions of five rooms, beside five refused ones: places 1 to 5 with 3 of 3.
+- Words of the list (bright, clean, flat, toy, clunky, stiff, old game, 90s) for a new room: none in test B. "Clean" one time (test A, Navy). "Stiff" for people: UIC in A and C, Navy and Guild in C. So all eight pass on rank, and five (Reach, Congress, Federation, Union, ASI) also on words.
+- All readers say the same of all pictures: light and form carry them, people are the weak part. The Guild shows people nearest, and it shows most.
 
 ## Advice for the next step
 1. Rooms: go on in this way. People far, from behind, in profile or in shadow; that is where all readers believed them.
