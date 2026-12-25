@@ -1,4 +1,4 @@
-// Cohesion: how many of the pairs on board know each other. Pure, no dice, plain numbers. Law 7: docs/tasks/westerlund-mines-and-minds.md, section 3. Lines for the other files: docs/tasks/westerlund-people-lines.md
+// Cohesion: how many of the pairs on board know each other. Pure, no dice, plain numbers. Law 7: docs/tasks/westerlund-mines-and-minds.md, section 3.
 //   grow(crew, { days, danger, won })      time, and a fight that they had together
 //   joined(crew, id, past), forget(crew, id), past(crew, id)     people.js calls them when somebody comes, goes or changes the ship
 //   cohesion(crew, ids)                    0 strangers to 1 all know each other: a module (ids), or the whole ship (no ids)

@@ -1,4 +1,4 @@
-// Which kinds of people work together: tempo of a module, distrust, taste of a faction, and the weak effect on the whole ship. Pure, no dice. Law 7: docs/tasks/westerlund-mines-and-minds.md, section 3. Lines for the other files: docs/tasks/westerlund-people-lines.md
+// Which kinds of people work together: tempo of a module, distrust, taste of a faction, and the weak effect on the whole ship. Pure, no dice. Law 7: docs/tasks/westerlund-mines-and-minds.md, section 3.
 //   together(crew, ids, { seats, ship })(i)      times the work of person i in a module with these people. 1: humans of one kind who are new to each other. ship: whole(crew), when many modules are asked
 //   seats(ship, crew, list)                      the same for a fight: Map person -> times, 1 for the crew with which the ship is tuned. list: [[i, { at }]]
 //   feeling(crew)(i)                             steps of mood for person i, from the whole ship

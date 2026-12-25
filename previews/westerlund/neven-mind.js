@@ -1,4 +1,4 @@
-// What neven does to the people who load or guard it: a number for each person, slow to fall, and four steps of strange behavior. Pure; its dice come from the person and the day, never from the world. Law 9: docs/tasks/westerlund-mines-and-minds.md, section 3. Lines for the other files: docs/tasks/westerlund-people-lines.md
+// What neven does to the people who load or guard it: a number for each person, slow to fall, and four steps of strange behavior. Pure; its dice come from the person and the day, never from the world. Law 9: docs/tasks/westerlund-mines-and-minds.md, section 3.
 //   load(crew, ids, charges), guard(crew, ids, days), fade(crew, days)      exposure, 0 to 100. loader(crew): who should load, a machine first
 //   step(crew, i), sign(crew, i), hands(crew, i), sense(crew, i), firm(crew, i)      what it does to one person: words, times work, 0..1 for danger, times obedience
 //   warn(crew)      one message for each new step, never left to chance: [{ step, who: [i], say }]. Call it after load() and guard(). It writes down what it said
