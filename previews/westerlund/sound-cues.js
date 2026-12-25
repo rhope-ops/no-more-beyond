@@ -168,7 +168,7 @@ const FILMS = {
   'camera-l1': '2-3.1 laser .8; 2.95 down .8; 4.1 volley .8; 6.43 boom2 .9; 6.97 boom .7; 7.73 hit 1 .1; 9.35 rail .8; 9.53 inside 1 .1; 10.33 boom .7; 11 snap .6 .1; 11.83 chain .7',
   'camera-l3': '.3 select .4; 2-3.1 laser .8; 2.95 down .8; 4.1 volley .8; 6.43 boom2 .9; 6.97 boom .7 -.1; 7.73 slab .5 .5; 9.35 rail .7; 9.53 inside 1; 10.33 boom .7; 11.83 chain .7 -.1; 13.4 ack .4',
   'camera-a1': '1 xeno3 .3; 2-3.1 laser .8; 2.95 down2 .7; 4.1 volley .5; 6.43 boom2 .8; 6.97 boom .7 .1; 7.73 hit .8; 9.53 inside 1; 9.7 xeno .5; 10.33 boom .7; 11.83 chain .7 -.2',
-  'gravity-c1': '.7 gcharge .8; 3 power .3; 5.6 gfire 1; 7.5 scalehit .7; 7.7-12.4 gpull .8; 8.9 shear .5 -.1; 10.2 snap .5; 11.4 shear .6 .2; 12.6 collapse 1; 13.3 broken .5; 17.6 power .5',
+  'gravity-c1': '.7 gcharge .5; 3 power .3; 3.6 gcharge 1; 7 gfire 1; 7.3 scalehit .9; 7.5-12.2 gpull .8; 8.7 shear .5 -.1; 10 snap .5; 11.2 shear .6 .2; 12.4 collapse 1; 12.7 shear .7; 13.5 broken .8; 18.7 power .5',
   'gravity-l3': '.2 gcharge3 .9; 4.4 gfire2 .9; 5-14.4 gpull .8; 5.47 shear .6 -.4; 7.43 snap .5 .4; 9.5 shear .5 .3; 12.1 buckle .5 .2; 14.55 collapse 1',
   'gravity-a3': '2.4-11.4 gpullx .8; 3 xeno3 .4; 8.8 boom .8 -.2; 9.37 boom2 .8 .2; 9.93 slab .7; 10.57 boom .7 .1; 11.17 reactor 1',
   'scales-l1': '1.9 bone .8 -.2; 2.93 hit .9 -.2; 4.7 bone .7 .2; 5.63 scalehit3 1 .2; 8.3 bone .4 .2; 9.23 hit 1 .2; 9.3 inside .7 .2',
