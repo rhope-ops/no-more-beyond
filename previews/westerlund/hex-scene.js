@@ -54,10 +54,13 @@ export class Scene {
   // the crew works elsewhere for min minutes, and the others move all the same. It ends early when somebody comes too near
   spend(min) { const end = this.t + min; while (this.t < end && !this.over) this.pass(end - this.t, null); }
 
+  // the crew comes back from the wreck. w: what the page of the wreck says. mission: what came there comes after the ship too
+  returned(w, mission = false) { this.get('wreck').cold = !!w.it; this.spend(Math.max(0, +w.min || 0)); const n = (k) => Math.max(0, +w[k] || 0); this.say(`${n('left') ? 'Your ship is free again.' : 'Your people are back.'} ${n('saved') ? `${n('saved')} people of the wreck are with you.` : 'The sealed door stays shut.'}${n('left') ? ` ${n('left')} of your own stayed behind.` : ''}${n('waits') + n('hidden') ? ` ${n('waits') + n('hidden')} ${w.it ? 'hides in the wreck.' : 'can wait in the wreck: go over again to fetch them.'}` : ''}`); if (mission && w.it) this.over = null; }
+
   // after the fight: won true, false, or null when both live. gone: the player got away
-  settle({ won = null, gone = false, min = 20 } = {}) {
+  settle({ won = null, gone = false, min = 20, dead = 0, hurt = false } = {}) {
     const q = this.over && this.get(this.over.with); if (!q) return; this.over = null; this.t += min; if (this.loud < Infinity) this.loud = 0; if (q.id === 'raider') this.tally.raider = won ? 'beaten' : won === false ? 'lost' : gone ? 'avoided' : 'ran'; if (won) { Object.assign(q, { kind: 'wreck', foe: false, mind: null, v: 0, drive: false, hulk: true, rough: 'a ship, broken', facts: ['Beaten by you', 'Its people wait in a boat'] }); this.best.set(q.id, { step: 4, now: 4, t: this.t, p: [...q.p], way: unit(this.me.p, q.p) }); this.say(`${q.name} is a wreck now.`); }
-    else if (won === false) { this.things = this.things.filter((x) => x !== q); this.best.delete(q.id); this.say('The raider takes your cargo and goes. The wreck is still here.', true); } else { Object.assign(q, { mind: 'gone', v: 0, drive: true }); this.things = this.things.filter((x) => x !== q); this.best.delete(q.id); if (gone) this.me.p = add(this.me.p, unit(q.p, this.me.p), 2000); this.say(gone ? 'You got away. The raider had enough and leaves the hex.' : 'The raider breaks off and leaves the hex.'); } this.note();
+    else if (won === false) { this.things = this.things.filter((x) => x !== q); this.best.delete(q.id); this.say(`The raider takes your cargo${this.tally.metal ? ' with the rare metal' : ''} and goes. The wreck is still here.`, true); this.tally.metal = 0; } else { Object.assign(q, { mind: 'gone', v: 0, drive: true }); this.things = this.things.filter((x) => x !== q); this.best.delete(q.id); if (gone) this.me.p = add(this.me.p, unit(q.p, this.me.p), 2000); this.say(gone ? 'You got away. The raider had enough and leaves the hex.' : 'The raider breaks off and leaves the hex.'); } if (dead) this.say(`${dead} of your crew ${dead === 1 ? 'is' : 'are'} dead.`, true); if (hurt) { this.t += 120; this.say('Two hours of repairs. The ship works again.'); } this.note();
   }
 
   // ---- what the player can do with a thing. why: the reason when it is not possible now

@@ -2,7 +2,7 @@
 import { sight } from './sight.js'; import { FAR, window, chance, aimed, eye, shellTime, missileTime, large } from './far-law.js'; import { HANDS, orders, targets, flashes } from './far-plan.js'; import { say } from './fleet-orders.js';
 export const MOVES = [['close', 'Close in', 80], ['circle', 'Fight at 300 km', 300], ['open', 'Open the gap', 0], ['coast', 'Coast', 0]];
 export const AIMS = [['arms', 'His weapons'], ['drive', 'His drives'], ['bridge', 'His bridge'], ['hull', 'Any part']];
-export const fresh = (b) => ({ guns: Object.fromEntries(rails(b).map((p) => [p.i, { hold: false, t: 0 }])), aim: 'arms', missiles: { n: 0, t: 0, second: 0 }, light: 'near', vent: false, move: 'close', hard: false, dodge: null, guard: { dodge: 'through', flak: true, decoy: true }, flee: false });
+export const fresh = (b) => ({ guns: Object.fromEntries(rails(b).map((p) => [p.i, { hold: false, t: 0 }])), aim: 'arms', missiles: { n: 0, t: 0, second: 0 }, light: 'near', vent: false, move: 'close', hard: false, dodge: null, guard: { dodge: 'through', flak: true, decoy: true }, flee: false, on: foe(b)?.k });
 const own = (b) => b.sides[0], light = (b) => own(b).guns.filter((p) => p.arm && p.arm !== 'rail' && p.ok);
 // whom the player shoots at: with groups the ship that is marked, and any enemy when all of them are gone
 export const foe = (b) => (b.many ? b.mark(b.sides[0]) || b.sides.find((S) => S.team !== b.sides[0].team) : b.sides[1]);
@@ -22,7 +22,7 @@ export function ordersOf(b, d) {
   if (d.vent && !S.vented) l.push({ do: 'vent' }); l.push({ do: 'guard', dodge: d.guard.dodge, flak: d.guard.flak ? 3 : 0, decoy: d.guard.decoy ? 3 : 0 }); if (d.flee && !S.flee) l.push({ do: 'flee' }); if (!d.flee && S.flee) l.push({ do: 'stay' }); return l;
 }
 // after a turn: what was ordered for one time is gone, what goes on stays
-export function next(b, d) { for (const g of Object.values(d.guns)) g.t = 0; d.missiles = { n: 0, t: 0, second: d.missiles.second }; d.dodge = own(b).plan ? { ...own(b).plan } : null; d.vent = false; if (typeof d.aim === 'number' && !foe(b).P[d.aim].ok) d.aim = 'arms'; d.flee = !!own(b).flee; return d; }
+export function next(b, d) { for (const g of Object.values(d.guns)) g.t = 0; d.missiles = { n: 0, t: 0, second: d.missiles.second }; d.dodge = own(b).plan ? { ...own(b).plan } : null; d.vent = false; const on = foe(b).k; if (typeof d.aim === 'number' && (on !== d.on || !foe(b).P[d.aim]?.ok)) d.aim = 'arms'; d.on = on; d.flee = !!own(b).flee; return d; }
 // the seconds at which the guns shoot, so that their shells land in the same second or so many s apart, the smallest first
 export function pace(b, d, apart) { const l = rails(b).filter((p) => p.ok && !d.guns[p.i].hold).sort((a, c) => a.need - c.need), ready = l.map((p) => b.loads0(own(b), p)), T = Math.max(0, ...ready.map((r, i) => r - i * apart)); l.forEach((p, i) => { d.guns[p.i].t = Math.min(119, Math.round(T + i * apart)); }); return d; }
 // all orders of one turn. mine: those of the player, f: the orders to the own ships (fleet-orders.js)

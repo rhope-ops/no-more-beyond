@@ -2,7 +2,11 @@
 //   const m = start(person(c)); m.act(id) … m.state -> plain data; load(state) -> the same mission. m.view() -> { title, text: [], choices: [{ id, text, note, why }] } of the present place
 //   m.hex() -> what the page of the hex needs; m.done(result) <- what happened there. m.stars() -> { order, learned, home }. The hex itself: hex-scene.js, the wreck: wreck-work.js, the fight: far-battle.js
 import { PERSON } from './start-union.js';
+// the logs show what it does: when something hit it, when a curious captain stayed on it with every sensor, or after six turns near it
+const shows = (x) => !!(x.hits || x.stayed || x.turns >= 6);
 export const PAY = { base: 40000, star: 15000 }, HOURS = 3 /* sample: of one hex */, WAY = 4;
+// how many parts of these kinds a design has. sample: three sensors are one good one, a hold takes 295 t
+const count = (ship, ids) => (ship.design?.parts || []).filter(([id]) => ids.includes(id)).length;
 const HAS = (m, id) => m.who.person.includes(id), num = (n) => Math.round(n).toLocaleString('en');
 export const ORDER = {
   fight: { name: 'A raider near the picket line', text: 'A raider cuts plate near the picket line. Make it stop. Long Patience went to look at it. They are late.', aim: 'Beat the raider, or drive it away' },
@@ -19,7 +23,7 @@ export class Mission {
   // ---- where the player is, and what is possible there
   view() {
     const s = this.state, w = this.who, O = ORDER[w.job], c = (id, text, note = '', why = '') => ({ id, text, note, why }); switch (s.at) {
-      case 'relay': return { title: 'Relay Nine', who: 'Captain Harrow', text: [O.text, 'You take what you find on that wreck, if there is one. I allow it.', ...(w.person.includes('bold') ? ['An escort is ready in six hours. You may wait for it.'] : ['The escort left an hour ago to the other side of the line. You are alone.'])], choices: [c('crew', 'Meet your crew'), ...(HAS(this, 'bold') ? [c('now', 'Leave now, before the escort is there', 'Bold. The raider does not expect anybody yet')] : [])] };
+      case 'relay': return { title: 'Relay Nine', who: 'Captain Harrow', text: [O.text, 'You take what you find on that wreck, if there is one. I allow it.', 'You leave with the next watch, in six hours. The escort is on the other side of the line, so you are alone.'], choices: [c('crew', 'Meet your crew'), ...(HAS(this, 'bold') ? [c('now', 'Leave now, and do not wait for the watch', 'Bold. The raider does not expect anybody yet')] : [])] };
       case 'crew': return { title: `On board: ${w.ship.name}`, who: `${w.ship.people} people`, crew: this.crew(), text: [], choices: [c('undock', 'Undock')] };
       case 'way': return { title: `Hex ${s.way} of ${WAY}`, who: O.aim, text: [s.way ? s.last : 'Four hexes to the place. Time passes only when you move.'], choices: s.way < WAY ? [c('listen', 'Fly on and listen', `${HOURS} hours. Nobody hears you`), c('scan', 'Fly on and scan', `${HOURS} hours. You see more, and everybody sees you`)] : [c('enter', 'Go into the hex')] };
       case 'hex': return { title: 'The hex', who: O.aim, text: [], choices: [] };
@@ -31,7 +35,7 @@ export class Mission {
   }
   act(id) {
     const s = this.state, q = this.view().choices.find((c) => c.id === id); if (!q || q.why) return false; switch (s.at) {
-      case 'relay': s.at = 'crew'; if (id === 'now') { s.early = true; this.say('You leave before the escort is there.'); } return true;
+      case 'relay': s.at = 'crew'; if (id === 'now') { s.early = true; this.say('You leave six hours before the plan.'); } else s.t += 360; return true;
       case 'crew': s.at = 'way'; this.say(`${this.who.ship.name} leaves Relay Nine.`); return true;
       case 'way': if (id === 'enter') { s.at = 'hex'; return true; } s.way++; s.t += HOURS * 60; if (id === 'scan') s.scans++; s.last = this.travel(id === 'scan'); this.say(s.last); return true;
       case 'tug': s.at = 'ask'; return true;
@@ -49,24 +53,24 @@ export class Mission {
     s.scans > 1 ? 'You are there. Whoever is in this hex knows that somebody comes.' : 'You are there. Nobody called you on the way.',
   ][s.way - 1]; }
   // for far-hex.js
-  hex() { const w = this.who, k = w.skills, m = w.mods; return { ship: w.ship, sensor: w.ship.id === 'explore' ? 1 : 0, skill: k.science / 5, gain: m.listen || 1, scan: m.scan || 1, captain: Math.min(4, k.captain), gunnery: k.gunnery / 5, diplomacy: k.diplomacy, person: w.person, room: Math.round((w.ship.id === 'haul' || w.ship.id === 'ilmenite' ? 8.4e5 : 2.5e5) * (m.room || 1)), work: (m.work || 1) * (1 + k.engineering * .04), job: w.job, seed: this.state.seed, early: !!this.state.early, loud: !!m.beacon || this.state.scans > 1, nododge: !!m.nododge, aim: ORDER[w.job].aim }; }
-  done(r) { const s = this.state; if (s.at !== 'hex') return false; s.hex = { raider: 'none', metal: 0, log: false, looked: false, knocked: false, saved: 0, left: 0, credits: 0, rare: [], xeno: null, ...r }; s.t += r.t || 0; s.money += s.hex.credits; if (s.hex.xeno?.how === 'broken') { s.at = 'tug'; s.t += 19 * 60; } else s.at = 'ask'; return true; }
+  hex() { const w = this.who, k = w.skills, m = w.mods; return { ship: w.ship, sensor: count(w.ship, ['sensor']) >= 3 ? 1 : 0, skill: k.science / 5, gain: m.listen || 1, scan: m.scan || 1, captain: Math.min(4, k.captain), gunnery: k.gunnery / 5, diplomacy: k.diplomacy, person: w.person, room: Math.round((2.5e5 + (w.ship.id === 'ilmenite' ? 2 : count(w.ship, ['cargo', 'bay'])) * 2.95e5) * (m.room || 1)), work: (m.work || 1) * (1 + k.engineering * .04), job: w.job, seed: this.state.seed, early: !!this.state.early, loud: !!m.beacon || this.state.scans > 1, nododge: !!m.nododge, aim: ORDER[w.job].aim }; }
+  done(r) { const s = this.state; if (s.at !== 'hex') return false; s.hex = { raider: 'none', metal: 0, log: false, looked: false, knocked: false, saved: 0, left: 0, hidden: 0, dead: 0, credits: 0, rare: [], xeno: null, ...r }; s.t += r.t || 0; s.money += s.hex.credits; if (s.hex.xeno?.how === 'broken') { s.at = 'tug'; s.t += 19 * 60; } else s.at = 'ask'; return true; }
 
   // ---- what Harrow asks. true: false when the log says something else
   question() {
     const h = this.state.hex, x = h.xeno || {}; return [
       { text: 'What was it?', answers: [{ id: 'a', text: 'I do not know. It had no heat.', back: 'That is what the others said.' }, { id: 'b', text: 'A machine, and a large one.', back: 'You are careful with the word ship. Good.' }, { id: 'c', text: 'We saw nothing special.', true: !h.xeno, back: 'Then you were lucky.' }] },
       { text: 'Did you fire on it?', answers: [{ id: 'a', text: 'Yes.', true: !!x.shots, back: 'And it did not mind. Write down every hit.' }, { id: 'b', text: 'No.', true: !x.shots, back: 'Then it knows no more of us than before.' }] },
-      { text: 'Is everybody home?', answers: [{ id: 'a', text: 'Everybody.', true: !h.left && (h.saved > 0 || !h.knocked), back: 'Tell them that I asked.' }, { id: 'b', text: 'No. Not everybody.', true: h.left > 0 || !h.saved, back: 'I want the names. I write to the families myself.' }] },
+      { text: 'Is everybody home?', answers: [{ id: 'a', text: 'Everybody.', true: !h.left && !h.dead && (h.saved > 0 || !h.knocked), back: 'Tell them that I asked.' }, { id: 'b', text: 'No. Not everybody.', true: h.left > 0 || h.dead > 0 || h.hidden > 0 || !h.saved, back: 'I want the names. I write to the families myself.' }] },
     ][Math.min(2, this.state.asked)];
   }
 
   // ---- three stars for each of three things
   stars() {
     const h = this.state.hex, x = h.xeno || {}, job = this.who.job, order = job === 'fight' ? { beaten: 3, ran: 2, lost: 1, avoided: 1 }[h.raider] || 0 : job === 'secure' ? Math.min(3, h.metal ? 1 + h.metal : 0) : h.log + h.looked + (h.knocked || h.saved > 0);
-    const learned = !!x.listened + !!x.scanned + !!(x.hits || x.stayed), home = (h.saved ? 2 : 0) + (h.left ? 0 : 1); return { order, learned, home, all: order + learned + home, why: { order: ORDER[job].aim, learned: ['You listened to it', 'You scanned it', 'Your logs show what it does'].filter((_, i) => [x.listened, x.scanned, x.hits || x.stayed][i]).join(' · ') || 'Nobody listened to it, and nobody scanned it', home: `${h.saved ? `${h.saved} people of Long Patience` : 'Nobody of Long Patience'} · ${h.left ? `${h.left} of yours stayed out there` : 'all of yours'}` } };
+    const learned = !!x.listened + !!x.scanned + shows(x), home = (h.saved ? 2 : 0) + (h.left || h.dead ? 0 : 1); return { order, learned, home, all: order + learned + home, why: { order: ORDER[job].aim, learned: ['You listened to it', 'You scanned it', 'Your logs show what it does'].filter((_, i) => [x.listened, x.scanned, shows(x)][i]).join(' · ') || 'Nobody listened to it, and nobody scanned it', home: `${h.saved ? `${h.saved} people of Long Patience` : 'Nobody of Long Patience'} · ${[h.dead ? `${h.dead} of yours died` : '', h.left ? `${h.left} of yours stayed out there` : ''].filter(Boolean).join(' · ') || 'all of yours'}${h.hidden ? ' · a machine waits at the wreck' : ''}` } };
   }
-  pay() { return Math.round((PAY.base + PAY.star * this.stars().all) * (this.who.mods.reward || 1)); }
+  pay() { return Math.round(((this.stars().order ? PAY.base : 0) /* no money for an order that was given up */ + PAY.star * this.stars().all) * (this.who.mods.reward || 1)); }
   rewards() {
     const low = this.stars().all < 4, h = this.state.hex, K = { fight: ['A heavy railgun of the Navy yards', 'A railgun of the Navy yards'], secure: ['A cutter of the Vane works, twice as quick', 'A cutter of the Vane works, used'], explore: ['A long ear: a sensor of the survey', 'A survey sensor, used'] }[this.who.job];
     return [{ id: 'module', name: K[+low], text: low ? 'It works. Somebody else had it before' : 'From a better maker than anything on your ship' }, h.saved ? { id: 'veteran', name: low ? 'Pike, cook of Long Patience' : 'Solberg, engineer of Long Patience', text: low ? 'Lived nineteen hours behind a door and still makes jokes' : 'Kept nine people alive for nineteen hours behind one door' } : { id: 'veteran', name: low ? 'Hale, a deckhand' : 'Okafor, a gunner with eleven years on the line', text: 'Asked to serve with you' }, { id: 'right', name: low ? '30 days of free docks' : '90 days of free docks', text: 'No fee and no bill for repairs at Union ports' }];

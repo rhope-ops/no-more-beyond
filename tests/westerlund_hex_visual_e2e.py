@@ -29,6 +29,11 @@ LIT = """() => { hex.V.dirty = true; hex.V.draw(0); const c = document.createEle
 WIDE = "() => document.documentElement.scrollWidth - innerWidth"
 MODEL = "(id) => { const o = hex.V.items.get(id); return !!o && o.node.children.some((c) => !c.isSprite); }"
 
+SEVEN = """async () => { const { pack } = await import('./own-ship.js'), { design, LIVES } = await import('./start-union.js'), l = [];
+  for (const [id, q] of Object.entries({ ...LIVES.officer.ships, ...LIVES.volunteer.ships })) l.push([id, { id, ...q }]);
+  for (const id of ['fight', 'haul', 'explore']) if (!l.some((x) => x[0] === id)) l.push([id, { id, name: id, design: design(id), people: 12 }]);
+  return l.map(([id, ship]) => [id, pack('hex', { ship, foe: 'spc-R-role1', how: 'manual', ambush: 'none', captain: 2, gunnery: .4 })]); }"""
+
 
 class QuietHandler(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *args):
@@ -141,6 +146,26 @@ def main(argv=None):
                 shot(p, f"{name}-wreck")
                 check(f"{name}: the page fits", p.evaluate(WIDE) <= 0, f"{p.evaluate(WIDE)} px")
                 p.close()
+            # every ship that a new game can give opens the fight page and plays one turn
+            p = browser.new_page(viewport={"width": 390, "height": 844})
+            p.set_default_timeout(60_000)
+            p.on("pageerror", lambda e: errors.append(str(e)))
+            if three:
+                p.route("https://cdn.jsdelivr.net/npm/three@*/**", lambda r: r.fulfill(
+                    body=(Path(three) / "/".join(urlparse(r.request.url).path.split("/")[3:])).read_bytes(), content_type="text/javascript"))
+            p.route(re.compile(r"fonts\.(googleapis|gstatic)"), lambda r: r.abort())
+            base = f"http://127.0.0.1:{srv.server_address[1]}/previews/westerlund/"
+            p.goto(base + "far-start.html")
+            links = p.evaluate(SEVEN)
+            check("seven ships to fight with", len(links) == 7, str(len(links)))
+            for n, (ship, link) in enumerate(links):
+                p.goto(f"{base}far-fight.html?n={n}{link}")
+                p.wait_for_function("() => window.far?.b && document.querySelectorAll('#ships svg').length === 2")
+                p.click("[data-act=play]")
+                p.evaluate("() => document.querySelector('[data-act=skip]')?.click()")
+                p.wait_for_function("() => !far.busy")
+                check(f"{ship}: one turn of the fight", p.evaluate("() => far.b.turns") == 1)
+            p.close()
             check("no page error", errors == [], "; ".join(errors)[:500])
         finally:
             browser.close()

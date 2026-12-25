@@ -124,7 +124,7 @@ export const far = (Base) => class extends Base {
   anywhere(S) { const l = S.P.filter((p) => p.kind !== 'none'), n = l.reduce((s, p) => s + p.area, 0); let x = this.r() * n; for (const p of l) if ((x -= p.area) <= 0) return p.i; return l.at(-1).i; }
   tell(kind, k, o, say) { if (kind === 'impact' || kind === 'stopped' && o.by === 'shield') this.landed = true; return super.tell(kind, k, o, say); }
   // law: light and particles open with the distance, so the same place gets less by the square of it. Up to FAR.beam the base class counts the spot alone
-  shine(S, F, p, J, h) { const d = this.away(S, F); return super.shine(S, F, p, d > FAR.beam ? J * (FAR.beam / d) ** 2 : J, h); }
+  shine(S, F, p, J, h) { const d = this.away(S, F); S.shone = (S.shone || 0) + (d > FAR.beam ? J * (FAR.beam / d) ** 2 : J); return super.shine(S, F, p, d > FAR.beam ? J * (FAR.beam / d) ** 2 : J, h); }
 
   // ---- the clock
   engine(S, h) { super.engine(S, h); for (const p of S.guns) if (p.spent) { p.spent = p.once = false; p.aim = null; } }
