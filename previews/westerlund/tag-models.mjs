@@ -45,6 +45,7 @@ const MODULE = {
   'Beam lance': 'arms:beam', 'Blade gun': 'arms:beam', 'Center blade': 'arms:beam', 'Upper and lower blade': 'arms:beam', 'Rocket crate': 'arms:missiles',
   'Mind store': '', 'The old mind': '', 'First mind store': '', 'Shared mind': '', 'Second mind core': '', 'Second reactor': '', Cell: '',
   'Gravity well': '', 'Push drones': '', // the new tugs
+  'The heart': '', Gardens: 'has:greenhouse', Town: 'has:habitat', Cities: 'has:habitat', Hangar: 'has:hangar', // the new stations of No More Beyond
   Tank: '', 'Air and gas': '', Radiator: '', Drive: '', Reactor: '', Bridge: '', 'Power pack': '', 'Power cell': '', 'Suit power cell': '',
 };
 // what the model cannot say about itself. Only for things that a story can hang on
