@@ -61,4 +61,18 @@ CREW['face'] = (dict(CREW['lead'][0]), D(shift=(-.05, -.01, .02), hips=(3, -6, 2
 CREW['face'][0]['look'] = {**CREW['lead'][0]['look'], 'back': -.35, 'len': .012, 'side': .5, 'n': 90000, 'wild': 1.2, 'soft': .030, 'strand': .075}
 CREW['face'][0]['deep'] = .75
 DIV = {'face': 3}
+# a long robe without straps, for halls and rituals: the pose of the man who waits
+CREW['court'] = (CREW['wait'][0], CREW['wait'][1], D(COAT, long=.80, collar=.075, slack=.030, plain=True))
+# stances in robes: nobody near the camera shares a pose
+ROBE = D(COAT, long=.80, collar=.075, slack=.030, plain=True)
+DOWN = lambda y, x=.03: D(handL=((x, y, -.28), (.06, -1, .02), (0, 0, 1), (-1, 0, -.25)), handR=((x + .02, y + .01, .28), (.08, -1, -.02), (0, 0, -1), (-1, 0, .25)))
+FEET = D(footL=(.02, -.10, -9, 0, 0), footR=(-.03, .11, 11, 0, 0))
+SLEEVE = D(handL=((.24, 1.10, -.035), (.12, .05, 1), (-.9, 0, .1), (-.2, -.9, -.9)), handR=((.27, 1.075, .055), (.12, .05, -1), (-.9, 0, -.1), (-.2, -.9, .9)))
+as_ = lambda name, tall: {**CREW[name][0], 'tall': tall}
+CREW['oath'] = (as_('wait', 1.84), D(DOWN(.90), hips=(0, 0, 0), back=(-3, 0, 0), head=(-9, 0, 0), handR=((.165, 1.375, .015), (.10, .32, -.95), (-1, 0, 0), (-.3, -.8, 1)), curlR=[(4, 6, 5)] * 5, **FEET), D(ROBE))
+CREW['r-down'] = (as_('hand', 1.79), D(DOWN(.87), shift=(0, -.01, .02), hips=(0, 0, 2), back=(2, 3, -2), head=(4, 6, 0), **FEET), D(ROBE))
+CREW['r-sleeve'] = (as_('slate', 1.66), D(SLEEVE, hips=(1, 0, 0), back=(3, 0, 0), head=(9, 0, 0), **FEET), D(ROBE, long=.74))
+CREW['r-bow'] = (as_('walk', 1.74), D(DOWN(.84, .07), hips=(3, 0, 0), back=(13, 0, 0), head=(34, 0, 0), **FEET), D(ROBE))
+CREW['r-turn'] = (as_('lead', 1.72), D(DOWN(.85), shift=(0, -.012, -.04), hips=(0, 6, -3), back=(4, 20, 3), head=(6, 38, 5), **FEET), D(ROBE, long=.78))
+CREW['r-lean'] = (as_('court', 1.88), D(shift=(-.13, -.03, 0), hips=(13, 0, 0), back=(20, -4, 0), head=(-12, -8, 0), handL=((.33, 1.02, -.30), (.9, -.1, -.35), (.05, -1, 0), (-.5, .1, -1)), handR=((.34, 1.02, .30), (.9, -.1, .35), (.05, -1, 0), (-.5, .1, 1)), footL=(-.14, -.13, -12, 0, 0), footR=(-.06, .13, 12, 0, 0)), D(ROBE))
 HOLD = {'hand': 'probe', 'slate': 'slate'}

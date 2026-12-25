@@ -23,6 +23,23 @@ Readers got only pictures with neutral names, in a different order each: the new
 - What they take the room for: a pre-rendered film scene of 2019 to 2024. Nobody takes it for a photographed film at a second look.
 - Repair 2 came after test 2: the skin had points of 0.4 mm that were made for small baked pictures, now most of them are gone; boots with a sole and a round toe; the pen stays in the fingers.
 
+## One room for each other faction
+Order and three lines for each room: `docs/tasks/westerlund-rooms-dark.md`. 1920 x 1080 each. The first large pictures of the Reach (nerves that ended as open pipes), the Guild (faces too near) and the Union (a cart that floated, light through the wall) were refused by the builder and are not here.
+
+| File | Room | Blind test (three readers, five refused rooms beside it) | What they called weak |
+|---|---|---|---|
+| `gfd.jpg` | Golden Federation, hall of oaths | Test B: places 1, 3, 2 | Known from Dune; bare walls; side figures too alike |
+| `mma.jpg` | Perdition's Reach, root of the nerves | Test B: 3, 1, 1 | The knot in the middle is hard to read; some ribs like clay |
+| `cng.jpg` | The Congress, the chamber | Test B: 2, 2, 3 | Poses still repeat; the look of an X-ray |
+| `jsn.jpg` | Jovian Systems Navy, magazine | Test A: 2, 1, 1. Test C: 1, 1, 1 | Rounds too alike; the figure "stiff" (2 readers of C) |
+| `uic.jpg` | UIC, reading basin | Test A: 1, 2, 3. Test C: 2, 2, 2 | Cracks still look drawn on (2 readers of C); people "stiff" (1 reader in each test) |
+| `asi.jpg` | ASI, inside of a thought | Test A: 3, 3, 2. Test C: 5, 3, 5 | Cubes are a known idea; left side still black (2 readers of C) |
+| `exu.jpg` | Extrasolar Union, freight lock | Test C: 4, 4, 3 | Modules are plain boxes; the floating load does not look heavy |
+| `spc.jpg` | Spacers Guild, family table | Test C: 3, 5, 4 | Heads like dolls, "stiff" (2 readers); dark left side |
+- In each test all new rooms stand before all old ones, with all three readers. Test C has the last versions of five rooms, beside five refused ones: places 1 to 5 with 3 of 3.
+- Words of the list (bright, clean, flat, toy, clunky, stiff, old game, 90s) for a new room: none in test B. "Clean" one time (test A, Navy). "Stiff" for people: UIC in A and C, Navy and Guild in C. So all eight pass on rank, and five (Reach, Congress, Federation, Union, ASI) also on words.
+- All readers say the same of all pictures: light and form carry them, people are the weak part. The Guild shows people nearest, and it shows most.
+
 ## Advice for the next step
 1. Rooms: go on in this way. People far, from behind, in profile or in shadow; that is where all readers believed them.
 2. No near faces from this source (MakeHuman shape, hair from numbers). Portraits and talks need another source of heads: scanned heads with a licence that allows it (a cost, so the Maintainer decides), or a portrait that stays mostly in shadow.

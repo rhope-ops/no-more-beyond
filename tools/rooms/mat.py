@@ -338,13 +338,14 @@ def light(name, c, power):
     return t.m
 
 
-def planet(power=3.4):
+def planet(power=3.4, mid=(22., -33.5), size=45., across='y'):
     """the near planet behind the glass, on a plane 70 m away: a tilted horizon, a thin bright band of air, clouds with shadows"""
     t = Tree('planet')
     x, y, z = t.xyz(t.n('NewGeometry', 0))
-    # height over the horizon in metres on the plane; the horizon is part of a circle of 45 m, so it runs steeply through a narrow opening
-    cy, cz = 22., -33.5
-    d = t.math('SUBTRACT', t.n('VectorMath', 1, {'operation': 'LENGTH'}, i0=t.n('CombineXYZ', X=t.math('SUBTRACT', y, cy), Y=t.math('SUBTRACT', z, cz))), 45.)
+    y = x if across == 'x' else y
+    # height over the horizon in metres on the plane; the horizon is part of a circle, so it runs steeply through a narrow opening
+    cy, cz = mid
+    d = t.math('SUBTRACT', t.n('VectorMath', 1, {'operation': 'LENGTH'}, i0=t.n('CombineXYZ', X=t.math('SUBTRACT', y, cy), Y=t.math('SUBTRACT', z, cz))), size)
     far = t.math('MULTIPLY', d, -1.)
     sq = t.math('POWER', t.math('MAXIMUM', far, .001), .55)  # near the horizon the clouds lie closer together
     p = t.n('CombineXYZ', X=t.math('MULTIPLY', y, .16), Y=t.math('MULTIPLY', sq, 1.25), Z=0.)
@@ -373,6 +374,23 @@ def nevenite(power=6.):
     e = t.math('ADD', .16, t.math('MULTIPLY', v, t.step(.35, .65, t.noise(w, 5, 4))))
     m = t.n('Emission', Color=t.mix(v, (.28, .09, 1.), (.62, .36, 1.)), Strength=t.math('MULTIPLY', e, power))
     t.put(t.out.inputs[0], m)
+    return t.m
+
+
+def ghost(power=1., c=(.50, .78, 1.)):
+    """a digital person: light at the edges of the body, fine lines, much of it lets the room through. Each place has its own strength"""
+    t = Tree('ghost')
+    at = t.n('ObjectInfo', 0)
+    seed = t.n('TexWhiteNoise', 0, Vector=at)
+    z = t.xyz(t.n('NewGeometry', 0))[2]
+    rim = t.math('POWER', t.n('LayerWeight', 1, Blend=.5), 1.6)
+    line = t.math('ADD', .65, t.math('MULTIPLY', t.math('SINE', t.math('MULTIPLY', z, 210.)), .35))
+    part = t.step(.30, .62, t.noise(t.n('VectorMath', 0, {'operation': 'ADD'}, i0=t.n('NewGeometry', 0), i1=at), 2.6, 3))
+    e = t.math('MULTIPLY', t.math('MULTIPLY', t.math('ADD', .10, rim), line), t.math('MULTIPLY', t.math('ADD', .25, part), t.math('POWER', seed, 2.6)))
+    e = t.math('MULTIPLY', e, t.math('ADD', .16, t.math('MULTIPLY', t.step(9., 19., t.n('CameraData', 2)), .84)))  # near the camera it is dim
+    s = t.n('MixShader', i0=.45, i1=t.n('Emission', Color=c, Strength=t.math('MULTIPLY', e, power)), i2=t.n('BsdfTransparent'))
+    t.put(t.out.inputs[0], s)
+    t.m.cycles.emission_sampling = 'NONE'
     return t.m
 
 
