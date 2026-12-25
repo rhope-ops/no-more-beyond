@@ -89,6 +89,7 @@ Date: 2026-12-25 · State: answered by the Maintainer on 2026-12-25 with changes
 | No More Beyond, UIC | At once between their own large stations (a link learned from the Xenoforms); from there by ship. If a station falls, its link is gone |
 | The Vespers | At once between all of them, everywhere |
 
+- The Vespers can never be played, also not in the sandbox, and nobody can join them as a captain. As allies they share what they see at once: your far ships report and take orders without delay where a Vesper ship is near. As enemies, what one of them sees, all of them know: a fleet can come for you from everywhere, and no lie works twice.
 - Orders to your far ships use the same roads. A captain with a contract of No More Beyond or UIC may send orders by their link, for a fee, and they can read them.
 - Sample: both powers start with a link between their two largest stations and add more as they build.
 
