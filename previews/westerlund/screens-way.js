@@ -1,5 +1,5 @@
 // Screens 9 and 10, a trip. 9: what the ship meets while it flies. 10: a ship that is no friend stands on the way, and three ways lead past it. The world runs in the worker: each step plays the trip again from its first day with one act more. Rules: game-life.js, act('life', 'choose'), act('me', 'on')
-import { Kit, bar, esc, num, many, pc, clip, tons } from './screens-kit.js';
+import { Kit, bar, esc, num, many, date, pc, clip, tons } from './screens-kit.js';
 import { far, trip } from './screens-world.js';
 import { flat } from './game-hex.js';
 const up = (t) => t[0].toUpperCase() + t.slice(1), GO = (to) => ['me', 'go', { to, toll: true }], FIRST = { way: [GO('p6')], stop: [GO('p6'), ['life', 'choose', { do: 'on' }], GO('p11')] }, NAME = { call: 'Call them', on: 'Fly on', hide: 'Hide', round: 'Fly round them', wait: 'Wait', aside: 'Fly there' };
@@ -40,7 +40,7 @@ export async function travel(el, id) {
   function line(k, v, T) {
     const e = k.on.querySelector('.days svg'), W = e.clientWidth, H = e.clientHeight, y = H * .52, N = T.due - T.day0, x = (d) => 6 + (d - T.day0) / N * (W - 12), P = v.map.places; let d = '', was = T.day0;
     for (let i = 0; i <= N; i++) d += `<path class="hair hi" d="M${x(T.day0 + i)} ${y + 5}v${i % 5 ? 3 : 7}"/>`; for (const s of T.stops) { const done = s.day <= v.day, h = s.what === 'hop'; d += h ? `<path class="way${done ? '' : ' dim'} skip" d="M${x(was)} ${y}Q${(x(was) + x(s.day)) / 2} ${y - H * .6} ${x(s.day)} ${y}"/>` : `<path class="way${done ? '' : ' dim'}" d="M${x(was)} ${y}H${x(s.day)}"/>`; d += `<circle class="dot${done ? '' : ' grey'}" cx="${x(s.day)}" cy="${y}" r="${2.6 * k.u}"/>`; was = s.day; }
-    const X = x(v.day), low = H - 3, day = (n) => `day ${n % 365 + 1}`; e.innerHTML = `${d}<path class="arrow" d="M${X - 8 * k.u} ${y - 7 * k.u}L${X + 9 * k.u} ${y}L${X - 8 * k.u} ${y + 7 * k.u}Z"/><text x="0" y="${low}">${esc(P[T.from]?.name || v.life.region?.name || '')}, ${day(T.day0)}</text><text x="${W}" y="${low}" text-anchor="end">${esc(P[T.to].name)}, ${day(T.due)}</text>${(v.day - T.day0) / N > .22 && (v.day - T.day0) / N < .78 ? `<text x="${X}" y="${low}" text-anchor="middle" style="fill:var(--own)">Now, ${day(v.day)}</text>` : ''}`;
+    const X = x(v.day), low = H - 3, day = (n) => `day ${date(n)}`; e.innerHTML = `${d}<path class="arrow" d="M${X - 8 * k.u} ${y - 7 * k.u}L${X + 9 * k.u} ${y}L${X - 8 * k.u} ${y + 7 * k.u}Z"/><text x="0" y="${low}">${esc(P[T.from]?.name || v.life.region?.name || '')}, ${day(T.day0)}</text><text x="${W}" y="${low}" text-anchor="end">${esc(P[T.to].name)}, ${day(T.due)}</text>${(v.day - T.day0) / N > .22 && (v.day - T.day0) / N < .78 ? `<text x="${X}" y="${low}" text-anchor="middle" style="fill:var(--own)">Now, ${day(v.day)}</text>` : ''}`;
   }
   const k = new Kit(el, id, draw, act); void clip; return () => k.close();
 }

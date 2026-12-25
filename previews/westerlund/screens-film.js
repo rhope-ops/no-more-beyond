@@ -39,20 +39,22 @@ export default function (el) {
   async function begin() { const my = ++turn; busy = making = true; if (k.el.dataset.live) k.draw(); seat = duel({ seed: 11 }).stage(); live.begin(seat.b); seat.t0 = seat.b.t; seen = 0; more = true; wide(); keep(); await live.ready(...box(), base, log); if (gone || my !== turn) return; seat.begin(); busy = false; if (k.el.dataset.live) ready(); wake(); }
   async function raise() {
     try { const { Live } = await import('./free-live.js'); if (gone) return; const q = await Live.make(glass, VIEW.ships, { ...VIEW, closed: () => gone }); if (!q) throw Error('it is not possible'); if (gone) { q.free(); return; } await known(); if (gone) { q.free(); return; } live = q; busy = true; k.size(); wide(); live.begin(duel({ seed: 11 }).stage().b); await live.probe(...box()); if (gone) return; await begin(); if (gone) return; paint(); k.pic.after(base, glass); k.el.dataset.live = '1'; ready(); k.pic.src = 'stills/screens/film.jpg'; if (calm) aim(END); else if (!drag && want == null) { go = true; last = 0; k.draw(); } wake(); }
-    catch (e) { if (!gone) { console.warn('No live scene here:', e.message); k.el.dataset.live = '0'; ready(); } }
+    catch (e) { fell(e); }
   }
+  // no 3D scene, or it stopped: the stored picture and the line of time go on without it
+  function fell(e) { if (gone) return; console.warn('No live scene here:', e.message); turn++; const q = live; live = seat = want = null; busy = false; try { q?.free(); } catch (x) { console.warn(x.message); } glass.remove(); base.remove(); k.pic.src = 'stills/screens/film-start.jpg'; k.el.dataset.live = '0'; ready(); last = 0; wake(); }
   const step = () => { more = live.tock(); seen = seat.b.t - seat.t0; if (!more) { seat.b.end(); live.old = true; } };
   const paint = () => { live.draw(clip(1 - (seen - t) / .1), seat.t0 + Math.min(t, seen)); };
   // each picture: the clock, then as many steps of the rules as it needs. A pull back begins the turn again and goes there in pieces, so that no picture waits
   function tick(at) {
     raf = 0; if (gone || !k.on) return; if (live && busy) { last = 0; return; } if (go) { const h = last ? Math.min(.25, (at - last) / 1000) : 0; last = at; to(t + h); if (t >= END) { go = false; k.draw(); } }
-    if (live) { if (t < seen - .15) { last = 0; begin(); return; } const s = performance.now(); while (more && seen < t && performance.now() - s < 24) step(); if (more && seen < t - .1) { wake(); if (!go) return; } want = null; paint(); if (!go && !more && t >= END) { const my = turn; keep(); live.rest(base).then(() => { if (!gone && my === turn) k.el.dataset.rest = '1'; }); return; } }
+    if (live) try { if (t < seen - .15) { last = 0; begin().catch(fell); return; } const s = performance.now(); while (more && seen < t && performance.now() - s < 24) step(); if (more && seen < t - .1) { wake(); if (!go) return; } want = null; paint(); if (!go && !more && t >= END) { const my = turn; keep(); live.rest(base).then(() => { if (!gone && my === turn) k.el.dataset.rest = '1'; }).catch(fell); return; } } catch (e) { fell(e); return; }
     if (go) wake(); else if (live) k.el.dataset.rest = '1';
   }
   const wake = () => { delete k.el.dataset.rest; raf ||= requestAnimationFrame(tick); };
   const k = new Kit(el, 'film', draw, act), pull = (e) => { const b = k.on.querySelector('.track').getBoundingClientRect(); go = false; aim((e.clientX - b.left) / b.width * END); }; k.pic.src = 'stills/screens/film-start.jpg';
   k.el.addEventListener('pointerdown', (e) => { if (!e.target.closest('.track')) return; e.preventDefault(); drag = true; k.el.setPointerCapture(e.pointerId); pull(e); k.draw(); }); k.el.addEventListener('pointermove', (e) => { if (drag) pull(e); }); for (const n of ['pointerup', 'pointercancel']) k.el.addEventListener(n, () => { drag = false; });
   k.el.addEventListener('keydown', (e) => { const d = { ArrowRight: .5, ArrowUp: .5, ArrowLeft: -.5, ArrowDown: -.5 }[e.key]; if (!e.target.closest('.track') || !(d || e.key === ' ')) return; e.preventDefault(); if (d) { go = false; aim(t + d); k.draw(); } else act('play'); });
-  const see = new ResizeObserver(() => { if (!live || busy && !seat) return; k.size(); want = t; begin(); }); see.observe(el); k.draw(); setTimeout(raise, 60);
+  const see = new ResizeObserver(() => { if (!live || busy && !seat) return; k.size(); want = t; begin().catch(fell); }); see.observe(el); k.draw(); setTimeout(raise, 60);
   return () => { gone = true; go = false; cancelAnimationFrame(raf); see.disconnect(); live?.free(); k.close(); };
 }

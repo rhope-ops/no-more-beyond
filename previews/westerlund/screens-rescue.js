@@ -1,5 +1,5 @@
 // Screen 23, the pod: your ship is lost, and somebody hears your call. You go with them, wait for others, or switch the beacon off. Rules: act('rescue', ...), through the worker
-import { Kit, bar, esc, num, many, who, FLAG } from './screens-kit.js';
+import { Kit, bar, esc, num, many, onDay, who, FLAG } from './screens-kit.js';
 import { past } from './screens-world.js';
 import { SHOTS } from './screens-shots.js';
 export default async function (el) {
@@ -20,6 +20,6 @@ export default async function (el) {
     // the call: rings that go out from the lamp, while the beacon calls
     if (!c.silent) for (const [i, q] of [60, 130, 220, 340].entries()) k.svg(`<circle class="call" style="opacity:${.8 - i * .18}" cx="${x}" cy="${y}" r="${q * k.u}"/>`); k.eye(a, b, r * .72, '', r * .34);
     // their way to you, day by day
-    const e = [x + 26 * k.u, y + 6 * k.u], n = c.days, at = (t) => { const m = [(a + e[0]) / 2, Math.min(b, e[1]) - 40 * k.u], u = 1 - t; return [u * u * a + 2 * u * t * m[0] + t * t * e[0], u * u * b + 2 * u * t * m[1] + t * t * e[1]]; }, t0 = r * .8 / Math.hypot(a - e[0], b - e[1]), l = Array.from({ length: 41 }, (_, i) => at(t0 + (1 - t0) * i / 40)); k.svg(`<path class="way run" pathLength="1" d="M${l.map((q) => q.map((z) => z.toFixed(1)).join(' ')).join('L')}"/>`); for (let i = 1; i < n; i++) { const [c1, d1] = at(t0 + (1 - t0) * i / n); k.dot(c1, d1, 3); k.no(c1, d1 + 15 * k.u, `Day ${(v.day + i) % 365 + 1}`, true); }
+    const e = [x + 26 * k.u, y + 6 * k.u], n = c.days, at = (t) => { const m = [(a + e[0]) / 2, Math.min(b, e[1]) - 40 * k.u], u = 1 - t; return [u * u * a + 2 * u * t * m[0] + t * t * e[0], u * u * b + 2 * u * t * m[1] + t * t * e[1]]; }, t0 = r * .8 / Math.hypot(a - e[0], b - e[1]), l = Array.from({ length: 41 }, (_, i) => at(t0 + (1 - t0) * i / 40)); k.svg(`<path class="way run" pathLength="1" d="M${l.map((q) => q.map((z) => z.toFixed(1)).join(' ')).join('L')}"/>`); for (let i = 1; i < n; i++) { const [c1, d1] = at(t0 + (1 - t0) * i / n); k.dot(c1, d1, 3); k.no(c1, d1 + 15 * k.u, onDay(v, i), true); }
   }
 }

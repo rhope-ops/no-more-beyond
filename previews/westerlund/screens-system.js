@@ -1,5 +1,5 @@
 // Screen 5, one star system: orbits, the reach of one Folder hop, and the way to the place that the player chose, by the real rules (game-map.js). Go: the ship flies there, until it arrives or its sensors show something
-import { Kit, bar, esc, num, many, pc, who, war } from './screens-kit.js';
+import { Kit, bar, esc, num, many, onDay, pc, who, war } from './screens-kit.js';
 import { game, far, later } from './screens-world.js';
 import { range } from './game-map.js';
 const U = 1e10, ASTRO = 1.496e11, at = (p) => [p[0] / U, 0, p[2] / U], KIND = { capital: 'Capital', station: 'Station', port: 'Port', gate: 'Star gate', field: 'Field' };
@@ -22,8 +22,8 @@ export default function (el) {
     // one hop of the Folder engine, round the ship
     const R = range(g.w.ships[v.me.ship.id]) / U; k.ring(me, R, { cls: 'hair hi', ticks: 5, long: 6, nums: 30, len: .05 }); { const [x, y] = k.p([me[0] + R * .72, 0, me[2] + R * .72]); k.no(x + 12, y + 8, `One hop, ${(R * U / ASTRO).toFixed(1)} AU`, false, 'own'); }
     if (free) for (const l of Object.keys(m.bodies)) { const c = at(m.bodies[l].pos); if (l === over && l !== body) k.path([me, c], { cls: 'dash', soft: false }); }
-    const trail = (list, cls) => { let a = me, day = 0; for (const s of list) { const c = at(s.pos), far = Math.hypot(c[0] - a[0], c[2] - a[2]); day = s.day; if (far < 3) continue; const l = k.arc(a, c, .10, 24); k.path(l, { cls }); const [x, y] = k.p(c); k.dot(x, y, 2.6); if (s !== list.at(-1)) k.no(x, y + 15 * k.u, `Day ${v.day % 365 + 1 + day - v.day}`, true); a = c; } return a; };
-    if (W?.stops) trail(W.stops, 'way run'); else if (v.me.trip) { const i = v.me.trip.stops.findIndex((q) => q.hex === v.me.hex); trail(v.me.trip.stops.slice(i + 1), 'way dim'); }
+    const trail = (list, cls, from = 0 /* the day of the world from which the days count */) => { let a = me, day = 0; for (const s of list) { const c = at(s.pos), far = Math.hypot(c[0] - a[0], c[2] - a[2]); day = s.day; if (far < 3) continue; const l = k.arc(a, c, .10, 24); k.path(l, { cls }); const [x, y] = k.p(c); k.dot(x, y, 2.6); if (s !== list.at(-1)) k.no(x, y + 15 * k.u, onDay(v, day - from), true); a = c; } return a; };
+    if (W?.stops) trail(W.stops, 'way run'); else if (v.me.trip) { const i = v.me.trip.stops.findIndex((q) => q.hex === v.me.hex); trail(v.me.trip.stops.slice(i + 1), 'way dim', v.day); }
     for (const [id, q] of Object.entries(m.bodies)) { const c = at(q.pos), [x, y] = k.p(c), r = Math.max(7, k.px(c) * (k.at(id)[3] || 8)); k.pins[id] = [x, y, r + 5]; k.ball(x, y, r); k.svg(`<circle class="hit" data-do="body|${id}" data-over="${id}" cx="${x}" cy="${y}" r="${Math.max(20, r + 8)}"/>`); if (id === body) k.eye(x, y, r + 10 * k.u); else if (id === over) k.eye(x, y, r + 10 * k.u, 'dim'); }
     { const [x, y] = k.p([0, 0, 0]); k.ball(x, y, 105 * k.u); /* the glow too: a label is hard to read there */ }
     { /* the own ship: an arrow over its place */ const [x, y] = k.p(me), top = y - (here ? Math.max(7, k.px(me) * (k.at(here.field)?.[3] || 8)) + 9 * k.u : 0), s = 8 * k.u; k.svg(`<path class="arrow" d="M${x} ${top}l${s} ${-s * 2.2}l${-s} ${s * .5}l${-s} ${-s * .5}Z"/>`); k.pins.me = [x, top - s * 1.6, 8 * k.u]; }
