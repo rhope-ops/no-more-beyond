@@ -12,10 +12,11 @@
 //   faction. A module in a shared file imports only modules that
 //   the same factions or more need, so no two files can import each other in a ring.
 // --page=game packs one other page, game.html with game.js and game-worker.js, in place of the shipyard.
+// --page=screens packs screens.html, all screens of the game in their versions, as index.html with its own pictures only.
 // --no-bench leaves the speed test page out (the shipyard does not need it). With an old output folder, the tool
 // prints what a publish must send ("changed:", "new:") and remove ("gone:").
 import { createRequire } from 'node:module';
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -33,7 +34,8 @@ const { rollup } = await get('rollup');
 // each faction (and the crew, who have a body), or one for each part of the show room. A wider list (all show-*.js) changes the order of two files
 // that import each other, and the copy then stops. A form that is not read here fails the check of the output below.
 const PARTS = readFileSync(join(HERE, 'show.js'), 'utf8').match(/const PARTS = \[([^\]]*)\]/)[1].match(/\w+/g);
-const list = (pre) => (pre === 'show' ? PARTS : [...FACTIONS, ...(pre === 'fleet' ? NEWCOMERS : []), 'crew']).filter((n) => existsSync(join(HERE, `${pre}-${n}.js`))).map((n) => `'${n}': () => import('./${pre}-${n}.js')`);
+const SCREENS = PAGE === 'screens' ? [...readFileSync(join(HERE, 'screens-list.js'), 'utf8').matchAll(/T\('[^']*', '[^']*', '(\w+)'\)/g)].map((m) => m[1]) : [];
+const list = (pre) => (pre === 'show' ? PARTS : pre === 'screens' ? SCREENS : [...FACTIONS, ...(pre === 'fleet' ? NEWCOMERS : []), 'crew']).filter((n) => existsSync(join(HERE, `${pre}-${n}.js`))).map((n) => `'${n}': () => import('./${pre}-${n}.js')`);
 const plain = {
   name: 'plain-imports',
   transform(code) {
@@ -76,7 +78,7 @@ function group(id, { getModuleInfo, getModuleIds }) {
       const worker = WORKERS.some((q) => set.has(q)), one = set.size === 1 && [...set][0], fans = [...set].filter((d) => /^[fb]-/.test(d)).map((d) => (d[0] === 'b' ? `${d.slice(2)}.body` : d.slice(2))).sort();
       let key;
       if (set.has(MAIN)) key = worker ? 'core-sim' : 'core';
-      else if (worker) key = 'sim';
+      else if (worker) key = PAGE && low(x) ? `sim${at.get(x) || ''}` : 'sim'; // in parts like the start file of a page of its own
       else if (/^(battle-ships|intel-hulls)\./.test(name(x))) key = 'data-hulls';
       else if (/^fleet-mi\d\./.test(name(x))) key = 'f-newcomers';
       else if (one) key = one.startsWith('b-') ? 'bodies' : /^(f-|show-|data-|human-body-|plans$)/.test(one) ? one : 'extra';
@@ -119,7 +121,12 @@ if (wrong.length) { console.error([...new Set(wrong)].join('\n')); process.exit(
 mkdirSync(out, { recursive: true });
 for (const c of files.values()) writeFileSync(join(out, c.fileName), c.code);
 for (const f of readdirSync(HERE)) if (PAGE ? f === `${PAGE}.html` || f.endsWith('.css') : /\.(html|css)$/.test(f) && (BENCH || f !== 'fleet-bench.html')) writeFileSync(join(out, f), readFileSync(join(HERE, f)));
-for (const d of ['stills', 'audio']) if (existsSync(join(HERE, d))) cpSync(join(HERE, d), join(out, d), { recursive: true, filter: (f) => !/\.(py|mjs|md)$/.test(f) });
+for (const d of PAGE === 'screens' ? ['stills/screens', 'stills/free'] : ['stills', 'audio']) if (existsSync(join(HERE, d))) cpSync(join(HERE, d), join(out, d), { recursive: true, filter: (f) => !/\.(py|mjs|md)$/.test(f) });
+if (PAGE === 'screens') { // it starts as index.html. The content check reads no font file, so the copy takes the same fonts from Google Fonts, as the other pages do
+  const FONTS = [[/(["'])ffs\1/g, '$1Barlow Semi Condensed$1'], [/FL Work/g, 'Barlow Semi Condensed'], [/FL Chart/g, 'Libre Caslon Text']], link = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600&family=Libre+Caslon+Text:ital@1&display=swap">\n';
+  for (const f of readdirSync(out)) if (/\.(css|js)$/.test(f)) writeFileSync(join(out, f), FONTS.reduce((t, [a, b]) => t.replace(a, b), readFileSync(join(out, f), 'utf8').replace(/@font-face ?\{[^}]*\}\n?/g, '')));
+  writeFileSync(join(out, 'index.html'), readFileSync(join(out, 'screens.html'), 'utf8').replace('<link rel="stylesheet"', `${link}<link rel="stylesheet"`)); rmSync(join(out, 'screens.html'));
+}
 if (!existsSync(join(HERE, 'audio'))) console.warn('NOTE: there is no audio folder here, so the copy has no sound files. Keep the ones of the artifact.');
 const start = [...closure(`${MAIN}.js`)];
 console.log(`${files.size} code files, ${[...files.values()].reduce((a, c) => a + Buffer.byteLength(c.code), 0)} bytes of code; the start takes ${start.length} files, ${start.reduce((a, n) => a + Buffer.byteLength(files.get(n).code), 0)} bytes`);
