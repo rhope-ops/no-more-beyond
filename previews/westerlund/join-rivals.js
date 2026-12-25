@@ -92,11 +92,11 @@ export default {
       if (r.state !== 'returning' || w.day < (r.readyDay ?? Infinity)) continue;
       const taken = new Set(my.list.filter((q) => q.state === 'live' && q.ship).map((q) => q.ship));
       const cands = Object.entries(w.ships).filter(([id, S]) => S.own === 'mma' && S.state === 'fit' && (S.crew || 0) >= 1 && !taken.has(id));
-      const pickHost = cands.find(([, S]) => S.crew >= 2) || cands[0];
+      const books = w.money.mma != null, pickHost = !books /* a world without the war has no treasury */ || w.money.mma >= REACH_MIND.credits ? cands.find(([, S]) => S.crew >= 2) || cands[0] : null; // no money, no body: the mind waits
       if (pickHost) {
         const [hostId, S] = pickHost;
         x.set(hostId, { crew: S.crew - 1 });
-        if ((w.money.mma || 0) >= REACH_MIND.credits) x.pay('mma', null, REACH_MIND.credits, 'reach body');
+        if (books) x.pay('mma', null, REACH_MIND.credits, 'reach body');
         r.person = x.person({ name: r.name, kind: 'tissue', job: 'captain', at: hostId, own: 'mma' }) || null;
         r.fromCrew = true;
         r.ship = hostId;
