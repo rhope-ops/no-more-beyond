@@ -1,6 +1,6 @@
 # Plan: the Union, from new game to first reward
 
-Date: 2026-12-25 · State: draft for the Maintainer, no code before the yes · Rules it follows: `docs/specs/westerlund-decisions.md`, section "The sandbox, from new game to wreck". All numbers are samples until a test has measured them. Screens are plain and working in this build; their look comes later (answer 2).
+Date: 2026-12-25 · State: approved by the Maintainer on 2026-12-25 with the four recommendations at the end ("1-4 rec."); step 1 in work · Rules it follows: `docs/specs/westerlund-decisions.md`, section "The sandbox, from new game to wreck". All numbers are samples until a test has measured them. Screens are plain and working in this build; their look comes later (answer 2).
 
 ## The plan
 
@@ -183,7 +183,7 @@ Both ships start 1,000 km apart and almost at rest to each other. A small ship t
 - When somebody comes, you can wait for the crew, talk, fight, or leave them, and people remember that. Crew outside need 3 to 20 minutes to come back, by how deep they are in. Baseline people must come back. Cyborgs can wait outside for up to 6 hours. Machines can hide in the wreck and be fetched later, and nobody holds it against you.
 - The wreck belongs to its faction. Taking from it is a crime when somebody sees it or finds the parts later. In the first mission Harrow allows it.
 
-## Decisions for the Maintainer
+## Decisions of the Maintainer (2026-12-25: all four as recommended)
 
 1. Skill -1 for a bad snippet, or only the rule and the percentage? REC: with -1, so that the chart shows the flaw.
 2. The first mission in three versions, or one? REC: three orders that lead to the same wreck.
