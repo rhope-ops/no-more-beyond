@@ -84,11 +84,11 @@ test('supply: a Sovereign that lies at its capital needs less gas than one that 
   assert.ok(home < out - 60, `${home} at the berth, ${out} under way`);
 });
 test('news: a war and a peace hold long enough to use them, and still wars start and end', () => {
-  let all = 0, asi = 0; for (const seed of [1, 6]) {
+  let all = 0, asi = 0; for (const seed of [1, 2, 3, 4, 5, 6]) {
     const g = create({ seed }), w = g.w, fs = w.sys.war.fs, was = {}, since = {}; let n = 0, starts = 0, ends = 0, days = 0; const broke = new Set(), old = g.hear; g.hear = (e) => { old?.(e); if (e.kind === 'betrayal') broke.add([e.a, e.b].sort().join('|')); };
     for (let d = 0; d < 730; d++) { broke.clear(); quiet(g); g.day(); let on = 0; for (const [i, a] of fs.entries()) for (const b of fs.slice(i + 1)) { if (a === 'mma' || b === 'mma') continue; const k = [a, b].sort().join('|'), war = rel(w, a, b) === 'war', mine = /asi/.test(k); if (war) on++; if (k in was && was[k] !== war) { n++; if (mine) asi++; war ? starts++ : ends++; if (mine && since[k] != null) assert.ok(d - since[k] >= 15 || broke.has(k), `seed ${seed} day ${d} ${k} after ${d - since[k]} days`); since[k] = d; } was[k] = war; } if (on) days++; }
-    assert.ok(n >= 15 && n <= 70, `seed ${seed}: ${n} changes`); assert.ok(starts > 3 && ends > 3 && days > 365, `seed ${seed}: ${starts} ${ends} ${days}`); all += n; }
-  assert.ok(asi <= all * .75, `${asi} of ${all} by the ASI`);
+    assert.ok(n >= 30 && n <= 70, `seed ${seed}: ${n} changes`); assert.ok(starts > 3 && ends > 3 && days > 365, `seed ${seed}: ${starts} ${ends} ${days}`); all += n; }
+  assert.ok(asi <= all * .5, `${asi} of ${all} by the ASI`); assert.ok(all / 6 >= 35, `${all} changes`);
 });
 test('supply: a farm with no ore for its supplies gets them by convoy', () => {
   let came = 0, due = 0; for (const seed of [3, 6]) { const g = create({ seed }), w = g.w, T = w.sys.trade, H = T.home.uic; assert.ok(T.src.some((q) => q.farm && q.p === H)); w.places[H].rock.ore = 0; g.x('test').use(H, 'supplies', w.places[H].store.supplies || 0, 'test'); const old = g.hear; g.hear = (e) => { old?.(e); if (e.kind === 'convoy' && e.to === H && e.good === 'supplies') came += e.kg; }; for (let i = 0; i < 200; i++) { quiet(g); g.day(); due += T.need.uic.supplies; } }
