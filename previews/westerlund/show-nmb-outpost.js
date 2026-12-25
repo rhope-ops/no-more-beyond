@@ -50,6 +50,9 @@ const BODY = `{int k=int(vK.x+.5);float id=vK.y;vec2 p=vU.xy;vec2 px=max(abs(dFd
   bump+=(vec3(T(vO/1250.).r,.5,T(vO/1250.+.4).r)-.5)*(uWa<.5?.75:1.1)+(vec3(T(vO/310.).g,.5,T(vO/310.+.4).g)-.5)*(uWa<.5?.35:.55)*f1+(vec3(T(vO/71.).r,.5,T(vO/71.+.4).r)-.5)*(uWa<.5?.25:.45)*f2;}
  else if(k==17){vec3 w=pow(abs(Nw),vec3(5.));w/=w.x+w.y+w.z;float f1=smoothstep(40.,9.,pw),f2=smoothstep(7.,1.6,pw);vec4 p0=pitAt(vO/5900.,w),p1=pitAt(vO/1430.+.37,w),p2=vec4(0.,0.,0.,.5),p3=p2;if(f1>0.)p2=pitAt(vO/370.+.11,w);if(f2>0.)p3=pitAt(vO/83.+.7,w);float g=T(vO/2300.).r*.6+T(vO/640.).g*.4,cl=smoothstep(.45,.75,length(p0.xyz)*.7+length(p1.xyz)*.5+(g-.5)*.9);bump=p0.xyz*.8+p1.xyz*.75+p2.xyz*.6*f1+p3.xyz*.45*f2;ro=.94;
   al=mix(vec3(.030,.027,.026),vec3(.078,.067,.058),smoothstep(.36,.62,g+(p1.w-.5)*.35))*(.72+.56*p2.w);al=mix(al,mix(vec3(.028,.026,.026),vec3(.105,.090,.077),T(vec3(.3,vO.y/210.+g*2.,.4)).r),cl*.6);float ve=smoothstep(.022,.004,abs(T(vO/1500.+.4).g-.5))*smoothstep(.5,.62,g);al=mix(al,vec3(.24,.20,.16),ve*.5);}
+ else if(k==18){vec3 w=pow(abs(Nw),vec3(5.));w/=w.x+w.y+w.z;float f1=smoothstep(40.,9.,pw),in1=step(.5,id);vec4 p0=pitAt(vO/4300.,w),p1=pitAt(vO/1130.+.37,w),p2=f1>0.?pitAt(vO/290.+.11,w):vec4(0.,0.,0.,.5);float g=T(vO/2100.).r*.6+T(vO/560.).g*.4,g2=T(vO/330.).r*.6+T(vO/90.).g*.4;bump=p0.xyz*.38+p1.xyz*.42+p2.xyz*.4*f1;
+  float c1a=abs(T(vO/1900.+.4).r-.5),c2a=abs(T(vO/700.+.8).g-.5),ck=max(smoothstep(.030,.002,c1a),.6*smoothstep(.026,.002,c2a));float du=smoothstep(.44,.60,g+.16*Nw.y+(g2-.5)*.4)*(1.-in1);al=mix(vec3(.30,.40,.48),vec3(.56,.62,.66),smoothstep(.38,.62,g2+p1.w*.3-.15));al=mix(al,vec3(.075,.070,.072)*(.6+.8*g2),du*.75);al=mix(al,vec3(.05,.17,.27),ck*.6);if(in1>.5)al*=vec3(.50,.66,.76);ro=mix(.42,.9,du);
+  float thin=in1>.5?.10:exp(-vU.z/950.);em+=vec3(.05,.30,.52)*thin*(1.-.85*du)*(.35+1.1*smoothstep(.35,.65,g2)+1.6*ck)*(in1>.5?1.:1.5);}
  else if(k==16){al=vec3(.20,.20,.215)*(1.+tone)*(1.-.5*jn);ro=.5;me=.1;float e=vU.z;em+=vec3(1.,.90,.74)*(lineAt(abs(e-46.),1.6,pw)*2.2*step(.5,fract(p.x/52.)+smoothstep(.6,2.,pm/26.)*.5)+.05*exp(-abs(e-46.)/26.));}
  else if(k==11){al=vec3(.1);em=vec3(1.,.93,.82)*9.;}
  else{al=mix(vec3(.018,.050,.012),vec3(.060,.090,.020),h1(vec3(id,1.,2.)))*(.6+.8*T(vO/2.3).r);ro=.9;bump=(vec3(T(vO/3.1).r,T(vO/3.1+.3).r,T(vO/3.1+.6).r)-.5)*1.6;}
@@ -94,10 +97,10 @@ const LAND = {
     { p: [V(4300, 4700, 13400), V(4000, 4700, 13500)], at: V(-100, 1300, 0), fov: 45, near: 30, ship: [V(2100, 1500, 7600), V(-.7, -.1, -.7)] },
     { p: [V(1700, 300, 2300), V(1670, 302, 2275)], at: V(-650, 1350, -900), fov: 76, near: 3, air: .38, ship: [V(1050, 330, 1500), V(-.95, 0, -.3)] },
     { p: [V(-12600, 3000, 10400), V(-12700, 3000, 10250)], at: V(100, 1100, 0), fov: 41, near: 30, ship: [V(-6800, 2100, 6900), V(.8, -.03, -.5)] }] },
-  b: { star: V(-.62, .42, .66), big: 3, waste: 1, body: 'giant(c,d,vec3(.52,.36,-.78),.24,vec3(-.62,.42,.66),vec3(-.30,.90,.30),vec3(.42,.80,1.15));', light: 3.6, sky: [[.30, .42, .56], [.018, .036, .085], .92, 34000], shots: [
-    { p: [V(5600, 2700, 11200), V(5800, 2700, 11050)], at: V(-150, 1650, 0), fov: 43, near: 30, ship: [V(2100, 2300, 6900), V(-.8, -.08, -.5)] },
-    { p: [V(2700, 200, 1900), V(2670, 202, 1880)], at: V(-900, 1230, -250), fov: 76, near: 3, ship: [V(1750, 330, 1150), V(-.95, 0, -.35)] },
-    { p: [V(-10200, 800, 8300), V(-10300, 800, 8200)], at: V(300, 1900, 300), fov: 36, near: 30, ship: [V(-6900, 1100, 6000), V(.8, .03, -.5)] }] },
+  b: { star: V(-.80, .58, -.12), big: 3, stone: true, body: 'giant(c,d,vec3(.60,.22,-.77),.20,vec3(-.80,.58,-.12),vec3(-.30,.90,.30),vec3(.42,.80,1.15));', light: 4.2, shots: [
+    { p: [V(2300, 500, 15800), V(1950, 500, 15850)], at: V(250, 750, 0), fov: 46, near: 30, ship: [V(1500, 100, 7800), V(-.8, -.05, -.6)] },
+    { p: [V(2900, -690, 2500), V(2870, -690, 2470)], at: V(-700, 150, -200), fov: 80, near: 3, air: .22, ship: [V(2050, -470, 1700), V(-.95, 0, -.35)] },
+    { p: [V(11200, 900, 9800), V(11300, 900, 9650)], at: V(-300, 700, 300), fov: 47, near: 30, ship: [V(6900, 350, 6800), V(-.8, -.05, -.5)] }] },
   c: { star: V(-.58, .40, .71), big: 3, waste: 2, body: 'giant(c,d,vec3(-.52,.27,-.81),.34,vec3(-.58,.40,.71),vec3(.32,.93,.20),vec3(1.));', light: 4.4, shots: [
     { p: [V(-5600, 7400, 8300), V(-5800, 7400, 8200)], at: V(150, 0, 150), fov: 41, near: 30, ship: [V(-3300, 3700, 4500), V(.8, -.1, -.6)] },
     { p: [V(2700, -930, 420), V(2670, -930, 415)], at: V(-900, -420, -170), fov: 74, near: 3, ship: [V(1900, -910, 330), V(-.96, 0, -.2)] },
@@ -138,8 +141,9 @@ export const nmbMiddle = {
   },
 };
 export const nmbColony = {
-  id: 'nmb-colony', group: 'world', name: 'Colonies', brief: 'No More Beyond: its colony in a place where nobody can live. The ship at the dock is 2 km long, the small one 105 m. Drag to look round.', dirs: { a: 'The asteroid' },
+  id: 'nmb-colony', group: 'world', name: 'Colonies', brief: 'No More Beyond: its colony in a place where nobody can live. The ship at the dock is 2 km long, the small one 105 m. Drag to look round.', dirs: { a: 'The asteroid', c: 'The hanging city' },
   versions: {
     a1: [G.NAMES.a, 'A broken asteroid, 11 km long, with one great opening. A sea with islands is inside, and the city goes up the back wall.', make('a', 'land')],
+    c1: [G.NAMES.b, 'A wide rock of ice, 15 km from side to side. The city hangs from the ceiling over a warm lake, and its light comes out through the ice.', make('b', 'land')],
   },
 };
