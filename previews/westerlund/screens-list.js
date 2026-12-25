@@ -4,7 +4,7 @@ export const GROUPS = [
   ['Start', [T('title', 'Title'), T('begin', 'New game'), T('saves', 'Saved games and settings')]],
   ['Maps', [T('systems', 'All star systems', 'systems'), T('system', 'One star system', 'system'), T('world', 'A world and its hexes', 'globe'), T('field', 'A field of rocks', 'field')]],
   ['Travel', [T('trip', 'Plan of a trip'), T('way', 'On the way'), T('stop', 'A stop on the way')]],
-  ['Port', [T('trade', 'Trade', 'trade'), T('stores', 'Ship and stores'), T('crew', 'Crew'), T('law', 'Law'), T('yard', 'Yard and ship builder'), T('lab', 'Laboratory'), T('work', 'Work'), T('powers', 'Factions and leaders'), T('holdings', 'Holdings')]],
+  ['Port', [T('trade', 'Trade', 'trade'), T('stores', 'Ship and stores', 'stores'), T('crew', 'Crew', 'crew'), T('law', 'Law', 'law'), T('yard', 'Yard and ship builder', 'yard'), T('lab', 'Laboratory', 'lab'), T('work', 'Work', 'work'), T('powers', 'Factions and leaders', 'powers'), T('holdings', 'Holdings', 'holdings')]],
   ['Found', [T('search', 'Search'), T('wrecks', 'Wrecks and salvage'), T('works', 'Structures'), T('rescue', 'Pod, rescue and tow')]],
   ['Talk', [T('talk', 'A deal'), T('xeno', 'A Xenoform')]],
   ['Ship', [T('hub', 'Your ship'), T('room', 'One room')]],
