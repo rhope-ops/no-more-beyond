@@ -1,19 +1,10 @@
 // The page with all 32 screens of the game (screens.html): one stage, a switch with three states for each screen: "Now" (a stored picture of the present screen), "FF" (screens-<name>.js) and "FF free" (free-main.js)
 //   a screen of FF: export default (el) => close()     it gets the empty stage and gives back what takes it away
 //   a free screen: mount(el, number) => close(), from free-main.js. If it is missing or fails, the stage says so
-// Keys: Left and Right for the screens, 1 2 3 for the switch, L for the list. The address keeps the place: #11/ff
-const T = (id, name, file) => ({ id, name, file }), NOW = new Set(['system', 'trade', 'plan']);
-export const GROUPS = [
-  ['Start', [T('title', 'Title'), T('begin', 'New game'), T('saves', 'Saved games and settings')]],
-  ['Maps', [T('systems', 'All star systems'), T('system', 'One star system', 'system'), T('world', 'A world and its hexes'), T('field', 'A field of rocks')]],
-  ['Travel', [T('trip', 'Plan of a trip'), T('way', 'On the way'), T('stop', 'A stop on the way')]],
-  ['Port', [T('trade', 'Trade', 'trade'), T('stores', 'Ship and stores'), T('crew', 'Crew'), T('law', 'Law'), T('yard', 'Yard and ship builder'), T('lab', 'Laboratory'), T('work', 'Work'), T('powers', 'Factions and leaders'), T('holdings', 'Holdings')]],
-  ['Found', [T('search', 'Search'), T('wrecks', 'Wrecks and salvage'), T('works', 'Structures'), T('rescue', 'Pod, rescue and tow')]],
-  ['Talk', [T('talk', 'A deal'), T('xeno', 'A Xenoform')]],
-  ['Ship', [T('hub', 'Your ship'), T('room', 'One room')]],
-  ['Fight', [T('before', 'Before the fight'), T('plan', 'Fight plan', 'plan'), T('large', 'A large battle'), T('film', 'Ten seconds run'), T('after', 'After the fight')]],
-];
-export const ALL = GROUPS.flatMap(([, l]) => l); ALL.forEach((q, i) => { q.n = i + 1; });
+// The list of the screens: screens-list.js. Keys: Left and Right for the screens, 1 2 3 for the switch, L for the list. The address keeps the place: #11/ff
+import { GROUPS, ALL } from './screens-list.js';
+const NOW = new Set(['system', 'trade', 'plan', 'before']);
+export { ALL };
 const WAYS = [['now', 'Now'], ['ff', 'FF'], ['free', 'FF free']], $ = (q) => document.querySelector(q);
 let at = 4, way = 'ff', close = null, turn = 0;
 async function show() {
