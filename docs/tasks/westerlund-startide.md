@@ -33,18 +33,18 @@ The Maintainer, 2026-12-24, 4:48 PM Central: "1-5 sounds good. let's make the St
 **More events in the quiet days.** A day is quiet when the last choice that is not routine is more than 10 days old. Without a tide the test trader has 17.5 such days in two years (16 to 28 with other dice), with this tide 47. **Number to reach: 28 or fewer, the top of the range without a tide.** Only systems that exist, in this order:
 | System | Today | Proposal (samples) |
 |---|---|---|
-| Contacts on a flight (`game-life.js`) | One that is no danger at most every 20 days (`REST`) | On a slow leg (3 days or more) every 10 days |
+| Contacts on a flight (`game-life.js`) | One that is no danger at most every 20 days (`REST`) | Every 10 days |
 | Signs of war, pirates and people (`signs.js`) | One question at a dock at most every 7 days (`HEAR.gap`) | While the player waits in a port, a question may also come on a day without a docking |
 | Known captains (`join-rivals.js`) | One scene at most every 20 days | They come first on days when the player waits for the tide |
-@@QUIET@@
+The proposal is written behind a study switch and has not been run. The test player also does not see scenes of known captains, new quests or offers of leaders, so 47 counts too many quiet days; the next run counts them apart.
 
 **Tests before the build** (6 worlds, 730 days, the players of the study)
 | Test | Result so far |
 |---|---|
 | Waiting wins sometimes, never always | Holds: who always waits loses 33 %. 5 % of the choices were worth a wait |
 | Who buys forecasts gains more than the price | Not shown as a whole; the prices above come from the worth of each one, and are not tested yet |
-| Ports within 15 % | Held (Spacers Guild +15, The Congress +13, Navy -10, No More Beyond +1), with fleets of No More Beyond on usual days. @@NMB@@ |
-| Quiet days 28 or fewer | **Failed: 47.** @@QT@@ |
+| Ports within 15 % | Held (Spacers Guild +15, The Congress +13, Navy -10, No More Beyond +1), with fleets of No More Beyond on usual days. With the best-day habit: not run. It makes 25 % of their fleets wait, 6 days on average (13,125 ways) |
+| Quiet days 28 or fewer | **Failed: 47.** With the proposal: not run |
 
 A failure goes back to the Maintainer with numbers.
 
