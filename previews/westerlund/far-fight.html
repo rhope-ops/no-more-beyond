@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The long fight</title>
+<meta name="claude:search" content="A playable test fight from the space game No More Beyond: two equal ships, 1,000 km apart, in turns of 60 seconds. The player sets when each railgun shoots, when the missiles go, how the ship moves and which shell to dodge, then watches the turn on a dark map. Also called the Westerlund long fight or the Extrasolar Union combat test.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600&family=Barlow:wght@400;500;600&display=swap"><link rel="stylesheet" href="./far-fight.css"></head>
+<body>
+<header><h1>The long fight</h1><p id="where" role="status"></p></header>
+<main hidden>
+<section id="stage" aria-label="The fight"><div class="map"><canvas id="map" role="img" aria-label="Map of the fight"></canvas><p id="call" aria-live="polite"></p></div>
+<div id="line" aria-label="What comes in the next 200 seconds"></div><div id="ships"></div></section>
+<section id="desk" aria-label="Your orders"></section>
+<section id="log" aria-label="What happened"><h2>What happened</h2><ol></ol></section>
+</main>
+<section id="start" aria-label="New fight">
+<p>Two ships of the same class, 1,000 km apart. Each turn is 60 seconds. You give the orders, then the turn runs.</p>
+<fieldset><legend>Enemy captain</legend><div class="pick" data-set="captain"><button data-v="0">Weak</button><button data-v="2">Equal to you</button><button data-v="4">Best</button></div></fieldset>
+<fieldset><legend>Start</legend><div class="pick" data-set="ambush"><button data-v="none">1,000 km, both ready</button><button data-v="me">He shoots from hiding</button><button data-v="him">You shoot from hiding</button></div></fieldset>
+<details open><summary>How to win</summary><ul>
+<li>A shell flies for about 2 minutes at 1,000 km. A ship that uses its thrust is hard to hit. A ship that coasts is easy to hit.</li>
+<li>The nearer you are, the more shells hit, and the more they hit the part that you choose.</li>
+<li>The shield stops shells until it is full. Then it goes off, and the next shell goes into the hull. Shells that land one after the other do this best.</li>
+<li>A dodge beats all shells that land from 5 to 23 seconds after it starts, or to 33 seconds when the ship uses its thrust. Then the drive rests for 2 minutes.</li>
+<li>If you change nothing, your crew uses all guns, comes nearer and dodges alone. The missiles wait for your order.</li></ul></details>
+</section>
+<footer><div id="end" hidden><h2></h2><p></p></div><div id="bar"></div></footer>
+<noscript>This page needs JavaScript.</noscript>
+<script type="module" src="./far-fight.js"></script></body></html>
