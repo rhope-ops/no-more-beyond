@@ -90,3 +90,10 @@ test('news: a war and a peace hold long enough to use them, and still wars start
     assert.ok(n >= 15 && n <= 70, `seed ${seed}: ${n} changes`); assert.ok(starts > 3 && ends > 3 && days > 365, `seed ${seed}: ${starts} ${ends} ${days}`); all += n; }
   assert.ok(asi <= all * .75, `${asi} of ${all} by the ASI`);
 });
+test('supply: a farm with no ore for its supplies gets them by convoy', () => {
+  let came = 0, due = 0; for (const seed of [3, 6]) { const g = create({ seed }), w = g.w, T = w.sys.trade, H = T.home.uic; assert.ok(T.src.some((q) => q.farm && q.p === H)); w.places[H].rock.ore = 0; g.x('test').use(H, 'supplies', w.places[H].store.supplies || 0, 'test'); const old = g.hear; g.hear = (e) => { old?.(e); if (e.kind === 'convoy' && e.to === H && e.good === 'supplies') came += e.kg; }; for (let i = 0; i < 200; i++) { quiet(g); g.day(); due += T.need.uic.supplies; } }
+  assert.ok(came > due * .25, `${Math.round(came / 1e6)} of ${Math.round(due / 1e6)} kt came`);
+});
+test('supply: ships that have no gas to sail with burn none', () => {
+  const g = create({ seed: 8 }), w = g.w, T = w.sys.trade, H = T.home.mma, burn = (lit) => { T.state.mma.lit = lit; T.src = T.src.filter((q) => q.g !== 'gas'); T.core.mma.gas = 0; g.x('test').make(H, 'gas', 5000, 'test'); let n = 0; const s = w.places[H].store.gas; g.day(); n = s - w.places[H].store.gas; return n; }, dark = burn(.1), full = burn(1); assert.ok(dark < full * .95, `${dark} ${full}`);
+});
