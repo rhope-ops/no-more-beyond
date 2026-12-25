@@ -2,6 +2,7 @@
 // Places and pictures stay with the builder ({ ...places, ...PARTS[id] }). No drawing, no library.
 // mass t. mw: electric power it uses, out: power it gives, heat: waste heat, shed: heat it takes away (MW). comp: a component (sits on the hull, takes no module place). small, big: the other form of the same part.
 // over: the module form needs a frame over that length in m. run: 'ai' or 'inter' (needs an interfacer: a person or a machine). seats: stations. Every number is a sample, if the line does not say law
+import { MODULES, THROWER } from './weapons.js';
 export const OVER = 400, SMALL = 300, HUGE = 1000, GIANT = 2500;                // m. Between 300 and 400 m a ship is medium but takes components only
 export const cls = (len) => (len < SMALL ? 0 : len < HUGE ? 1 : len < GIANT ? 2 : 3); // small, large, capital, Sovereign
 const g = (mw, mass, o) => ({ kind: 'gun', arm: 'rail', mass, mw, heat: mw / 2, run: 'inter', seats: 1, ...o });
@@ -66,13 +67,16 @@ for (const [id, [name, from, cost, say]] of Object.entries(WORDS)) Object.assign
 // A Xenoform part is never fitted. A player brings it home, the faction studies it, and then it can build these. by: who can
 for (const [id, by] of [['scales', ['nmb']], ['lancex', ['nmb']]]) Object.assign(PARTS[id], { needs: 'research', by });
 // Three tiers (the Maintainer, 2026-12-22): basic, complex, advanced. Only the advanced tier has nevenite in it. Which part is in which tier, and the 1 kg for each tonne, are samples
-// hulls with a light gun (laser, beam, lance, pulse) in a fixed barrel and no turret for light: the whole ship aims (battle.js, law bow). The number: seconds of turning that are left to its target when it comes into the fight (sample: with it, the two ships that also have railguns win as often as before the law). Two numbers: alone against one ship, and in a battle of several ships (melee.js), where the ship turns from one target to the next. The test in field-stage.test.mjs reads the list from the models
-export const FIXED = new Map([...['asi-A-ship1', 'asi-A-ship2', 'asi-A-ship3', 'asi-A-ship4', 'cng-A-ship2', 'cng-C-ship1', 'cng-O-ship1', 'cng-O-ship2', 'cng-O-ship4', 'cng-O-ship5', 'spc-B-ship3'].map((id) => [id, 0]), ['asi-R-role2', 26], ['nmb-P-role8', [30, 20]]]);
+// hulls with a light gun (laser, beam, lance, pulse) in a fixed barrel and no turret for light: the whole ship aims (battle.js, law bow). The number: seconds of turning that are left to its target when it comes into the fight (sample: with it, the two ships that also have railguns win as often as before the law). Two numbers: alone against one ship, and in a battle of several ships (melee.js), where the ship turns from one target to the next. The first heavy salvo lands at second 14 to 26: a hull that has its bow at the enemy by then can keep all its guns (spc-B-ship3 won 100 % of its fights with 0 s, 30 % without the law, and 36 % with 21 s), or lose more than with its side (asi-A-ship2). The test in field-stage.test.mjs reads the list from the models
+export const FIXED = new Map([...['asi-A-ship4', 'cng-A-ship2', 'cng-C-ship1', 'cng-O-ship2', 'cng-O-ship4', 'cng-O-ship5'].map((id) => [id, 0]), ['asi-A-ship1', [30, 0]], ['asi-A-ship2', [26, 0]], ['asi-A-ship3', [23, 0]], ['cng-O-ship1', [9, 0]], ['spc-B-ship3', [21, 0]], ['asi-R-role2', 26], ['nmb-P-role8', [16, 20]]]);
 export const TIERS = ['basic', 'complex', 'advanced'], NEVENITE = 1;
 const TIER = { basic: 'reactor1 bank rad1 rad2 sink rail laser cells plate flak guard sand decoy drive2 tank bridge1 berths wheel cargo green sensor cutter crane',
   complex: 'reactor2 reactor3 bank2 bank3 rad3 cold cold3 rail2 rail3 spine laser2 lance beam beam2 emp emp2 shield0 shield score belt belt3 relay drive4 drive8 bridge2 bridge3 array rocks',
   advanced: 'folder1 folder2 scales lancex reactor4 laser3 lance3 beam3 emp3 score3' };
 for (const [tier, ids] of Object.entries(TIER)) for (const id of ids.split(' ')) Object.assign(PARTS[id], { tier, nev: tier === 'advanced' ? PARTS[id].mass * NEVENITE : 0 });
+// The weapons of weapons.js, each as one module. Its tables have the numbers and the words
+for (const [id, { len, seats, ...q }] of Object.entries(MODULES)) PARTS[id] = { kind: 'rig', ...q, run: seats ? 'inter' : 'ai', ...(seats && { seats }), nev: q.tier === 'advanced' ? q.mass * NEVENITE : 0 };
+Object.assign(PARTS.rocks, THROWER);
 // Work and care on board (docs/tasks/westerlund-rooms.md): making goods, a laboratory, a sickbay, a hangar. Forms by size as the reactors have; no size is forbidden. makes: a step of eco-supply.js, and form: 0 small, 1 medium, 2 large. Yield and speed are only there
 // civil: no faction has to learn them, and the player learns them outside the old web of research. Each t of a maker or a laboratory uses .03 MW and gives .06 MW of heat, all day (samples)
 export const WARM = .06;

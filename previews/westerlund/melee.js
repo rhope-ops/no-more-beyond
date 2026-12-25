@@ -1,13 +1,14 @@
 // A battle of several ships, each with its own place, shield, heat, damage, crew, target and end. Pure: no drawing, no library.
 // Plan: docs/tasks/westerlund-group.md. Only FieldBattle / Melee runs >2 ships; base Battle stays 1v1.
-import { Battle, TICK, TURN, SHIFT, STORE, power, plan, slugTime, habit } from './battle.js';
-import { FieldBattle, captain, shelter, toll } from './field-battle.js';
+import { Battle, TICK, TURN, SHIFT, STORE, power, plan, slugTime, habit, HELPS } from './battle.js';
+import { FieldBattle, captain, shelter, toll, STONED } from './field-battle.js';
 import { block, world, centre, wear, crush, cut, middle, shift, spread, hide } from './field.js';
 import { hullGap, route, tanks } from './field-move.js';
 import { sight, sees, remember, contacts } from './sight.js';
 import { able, count } from './crew.js';
 import { answer as loyalAnswer } from './loyal.js';
-import { MINE, MOVE, DUST, COUCH, WRECK, CROWD, KEEP, REACT, SLEW, SEEK } from './field-data.js';
+import { MOVE, DUST, COUCH, WRECK, CROWD, KEEP, REACT, SLEW, SEEK } from './field-data.js';
+import { TETHERS, PLASMA } from './weapons.js';
 
 const SEP = 3000;
 const MJ = 1e6;
@@ -59,6 +60,8 @@ export function part(b, k, setup = null) {
   };
 }
 
+// what a captain who holds fire does not do
+const HELD = new Set(['fire', 'missiles', 'board', 'last', 'gravity', 'mine', 'tether', 'jam', 'fighters', 'plasma', 'rock']);
 // Compute perceived fight danger (0..1) for a captain's loyalty check.
 export function fightDanger(b, S) {
   const all = S.P.filter((p) => p.kind !== 'none');
@@ -88,13 +91,13 @@ export function shipOrders(b, k, { style = 'full', on = null, cover = null, flat
     else if (did.does === 'late') extraLate = did.late || 0;
     b.tell('captain', k, { does: did.does, danger: Math.round(d * 100) / 100, late: extraLate }, null);
   }
-  if (runAway) return { v: sight(b, k, null, F.k), orders: [{ t: 0, do: 'flee' }], did };
+  if (runAway) return { v: sight(b, k, null, F.k), orders: [S.folderOff ? { t: 0, do: 'folder', on: true } : { t: 0, do: 'flee' }], did };
   const v = see(sight(b, k, leaks, F.k), b);
   let l = plan(v, useStyle, b.mind[k]);
-  if (holdFire) l = l.filter((o) => o.do !== 'fire' && o.do !== 'missiles' && o.do !== 'board');
+  if (holdFire) l = l.filter((o) => !HELD.has(o.do));
   if (extraLate > 0) l = l.map((o) => ({ ...o, t: Math.min(9.9, (o.t || 0) + extraLate) }));
-  // Aim every fire, missiles, and board order at the chosen ship F.k
-  l = l.map((o) => (o.do === 'fire' || o.do === 'missiles' || o.do === 'board' ? { ...o, on: F.k } : o));
+  // Aim every fire, missiles, board, last strike, gravity, mine, tether, fighters, plasma, and rock order at the chosen ship F.k
+  l = l.map((o) => (o.do === 'fire' || o.do === 'missiles' || o.do === 'board' || o.do === 'last' || o.do === 'gravity' || o.do === 'mine' || o.do === 'tether' || o.do === 'fighters' || o.do === 'plasma' || o.do === 'rock' ? { ...o, on: F.k } : o));
   // Align turn yaw toward F from S's actual position
   if (b.placed) {
     const u = b.toPair(S, F), baseYaw = Math.atan2(-u[1], u[0]);
@@ -374,8 +377,24 @@ export class Melee extends FieldBattle {
         if (seenNow && (HEAT.has(o.arm) || HEAT.has(S.P[o.gun]?.arm))) S.cut = null;
         return Battle.prototype.obey.call(this, S, { ...o, on: F.k });
       }
+      if (o.do === 'board') {
+        if (!seenNow) return void no('Target is not in sight for boarding');
+        return Battle.prototype.obey.call(this, S, { ...o, on: F.k });
+      }
       if (!seenNow && !(T && this.t - T.t < KEEP)) return void no('No target for the missiles');
       return Battle.prototype.obey.call(this, S, { ...o, on: F.k });
+    }
+    if (o.do === 'last' || o.do === 'gravity' || o.do === 'mine' || o.do === 'tether' || o.do === 'fighters' || o.do === 'plasma' || o.do === 'rock') {
+      const F = o.on != null ? this.sides[o.on] : this.mark(S);
+      if (o.do !== 'mine') {
+        if (!F || F.end || !this.arrived(F)) return void no('Target ship is not in the fight');
+        if (!this.hostile(S, F)) return void no('Cannot attack a friendly ship');
+        if (o.do === 'fighters' || o.do === 'tether' || o.do === 'plasma' || o.do === 'rock') {
+          const seenNow = this.seesPair(S.k, F.k), T = S.tracks.get(F.k);
+          if (!seenNow && !(T && this.t - T.t < KEEP)) return void no('Target is not in sight');
+        }
+      }
+      return Battle.prototype.obey.call(this, S, { ...o, ...(F && { on: F.k }) });
     }
     if (o.do === 'pick' || o.do === 'shoot') return Battle.prototype.obey.call(this, S, o);
     return super.obey(S, o);
@@ -464,6 +483,7 @@ export class Melee extends FieldBattle {
       }
       return Battle.prototype.land.call(this, m);
     }
+    if (STONED.has(m.kind)) { const q = block(this.rocks, m.o, b, 'slug'); if (q) return void stone(q, m.J || PLASMA.energy); }
     if (m.kind !== 'missile') return Battle.prototype.land.call(this, m);
     if (m.goal && Math.hypot(S.at[0] - m.goal[0], S.at[1] - m.goal[1], S.y - (m.goal[2] || 0)) > SEEK * 3) {
       return void this.tell('miss', S.k, { id: m.id, what: 'missile', by: 'lost' });
@@ -518,45 +538,32 @@ export class Melee extends FieldBattle {
         S.at[0] = x; S.at[1] = z; S.at[2] = y;
       }
     }
-    // Pairwise 3 km separation (fast scalar loop)
-    const sep2 = SEP * SEP;
+    // Pairwise 3 km separation (removed for an anchored pair)
     for (let i = 0; i < alive.length; i++) {
       const A = alive[i];
       for (let j = i + 1; j < alive.length; j++) {
         const B = alive[j];
+        const anchored = this.anchoredPair(A, B), floor = anchored ? TETHERS.minDist : SEP;
         const dx = B.at[0] - A.at[0], dz = B.at[1] - A.at[1], dy = B.at[2] - A.at[2];
         const d2 = dx * dx + dz * dz + dy * dy;
-        if (d2 >= sep2) continue;
-        const d = Math.sqrt(d2) || 1, ux = dx / d, uz = dz / d, uy = dy / d;
-        const m = (SEP - d) * .5 * (1 + 1e-9);
-        const relV = (B.vel[0] - A.vel[0]) * ux + (B.vel[1] - A.vel[1]) * uz + (B.vy - A.vy) * uy;
-        const c = Math.min(0, relV) * .5;
-        A.at[0] -= ux * m; A.at[1] -= uz * m; A.at[2] -= uy * m;
-        B.at[0] += ux * m; B.at[1] += uz * m; B.at[2] += uy * m;
-        A.vel[0] += ux * c; A.vel[1] += uz * c; A.vy += uy * c;
-        B.vel[0] -= ux * c; B.vel[1] -= uz * c; B.vy -= uy * c;
-      }
-    }
-  }
-
-  hear() {
-    const alive = this.here();
-    for (const q of this.mines) {
-      if (!q.live) continue;
-      for (const S of alive) {
-        if (!S.thrust || !(S.dv > 0) || this.pushed(S.k) <= 0) continue;
-        const g = hullGap({ bodies: [{ balls: [{ c: q.c, r: 0 }] }] }, S, S.at[0], S.y, S.at[1]);
-        if (g > MINE.wake) continue;
-        q.live = false;
-        const near = S.P.reduce((b, p) => { if (p.kind === 'none' || !p.ok) return b; const d = len3(world(S, p.p), q.c); return d < b[1] ? [p.i, d] : b; }, [-1, Infinity]);
-        const from = this.mark(S)?.k ?? -1; if (from < 0) continue;
-        this.tell('mine', S.k, { at: [...q.c] }, 'A mine wakes');
-        for (let i = 0; i < MINE.like; i++) {
-          const m = { id: ++this.ids, side: from, to: S.k, kind: 'missile', mine: true, from: -1, at: near[0], t0: this.t, t1: this.t + g / MINE.speed + 1 + i * .05, c: 0, o: [...q.c], goal: null, lead: null };
-          this.fly.push(m);
-          this.tell('launch', m.side, { id: m.id, what: 'missile', from: -1, at: m.at, t1: m.t1, o: m.o, mine: true });
+        if (d2 < floor * floor) {
+          const d = Math.sqrt(d2) || 1, ux = dx / d, uz = dz / d, uy = dy / d;
+          const m = (floor - d) * .5 * (1 + 1e-9);
+          const relV = (B.vel[0] - A.vel[0]) * ux + (B.vel[1] - A.vel[1]) * uz + (B.vy - A.vy) * uy;
+          const c = Math.min(0, relV) * .5;
+          A.at[0] -= ux * m; A.at[1] -= uz * m; A.at[2] -= uy * m;
+          B.at[0] += ux * m; B.at[1] += uz * m; B.at[2] += uy * m;
+          A.vel[0] += ux * c; A.vel[1] += uz * c; A.vy += uy * c;
+          B.vel[0] -= ux * c; B.vel[1] -= uz * c; B.vy -= uy * c;
+        } else if (anchored && d2 > (A.anchored.len || TETHERS.range) ** 2) {
+          const maxD = A.anchored.len || TETHERS.range, d = Math.sqrt(d2) || 1, ux = dx / d, uz = dz / d, uy = dy / d;
+          const excess = d - maxD, tot = Math.max(1, A.ship.tonnes + B.ship.tonnes), mA = B.ship.tonnes / tot, mB = A.ship.tonnes / tot;
+          const relV = (B.vel[0] - A.vel[0]) * ux + (B.vel[1] - A.vel[1]) * uz + (B.vy - A.vy) * uy, outV = Math.max(0, relV);
+          A.at[0] += ux * excess * mA; A.at[1] += uz * excess * mA; A.at[2] += uy * excess * mA;
+          B.at[0] -= ux * excess * mB; B.at[1] -= uz * excess * mB; B.at[2] -= uy * excess * mB;
+          A.vel[0] += ux * outV * mA; A.vel[1] += uz * outV * mA; A.vy += uy * outV * mA;
+          B.vel[0] -= ux * outV * mB; B.vel[1] -= uz * outV * mB; B.vy -= uy * outV * mB;
         }
-        break;
       }
     }
   }
@@ -614,11 +621,12 @@ export class Melee extends FieldBattle {
         this.beat(S, 'crew', `${S.ship.name} is out of the fight: nobody on board can act`, S.party.by ?? foes[0].k);
         continue;
       }
-      if (!this.armed(S) && !foes.some((F) => this.more(F))) {
+      if (this.lame(S) && !foes.some((F) => this.more(F))) {
         this.beat(S, 'arms', `${S.ship.name} is out of the fight: no weapon works`, foes[0].k);
       }
     }
     this.judgeOver();
+    const left = this.here(); if (!this.over && left.length > 1 && !this.sides.some((S) => !S.end && !this.arrived(S)) && this.quiet(left)) { this.over = { winner: null, how: 'quiet', t: this.t, turn: this.turns }; this.tell('over', -1, { how: 'quiet' }, 'No ship has a weapon that works. They part'); }
   }
 
   judgeOver() {
@@ -649,7 +657,7 @@ export class Melee extends FieldBattle {
     if (!foes.length) return false;
     const allies = alive.filter((A) => A.team === S.team);
     if (allies.some((A) => (A.wants === 'ship' && A.pods > 0) || A.P.some((p) => p.stock > 0))) return false;
-    if (this.fly.some((m) => this.sides[m.side]?.team === S.team && m.kind !== 'slug')) return false;
+    if (this.fly.some((m) => this.sides[m.side]?.team === S.team && !HELPS.has(m.kind))) return false;
     const teamPow = sum(allies, (A) => power(A)) * MJ;
     return foes.every((F) => F.shields.some((p) => p.ok) && teamPow < this.cool(F) && !F.party.n);
   }

@@ -118,7 +118,7 @@ const edge = (a, b) => { const p = type(a), q = type(b), one = (x, y) => { const
 // the odds of two fleets, with the memory in place of the fight: what the refits do in an even fight (record), how good the one people is against the other (edge), and the worth of both sides (might), which counts as second() for twice the strength and in proportion to the logarithm for other numbers. An open fight goes to the side that is worth CLEAR times the other one, as in result()
 export function chance(A, B) {
   let o = 0, m = 0, open = 0, more = 0; const worth = (F) => sum(F.ships, (x) => might(F.f, x)), a = worth(A), b = worth(B), ratio = Math.log2(a / b), heavy = ratio > 0; // by the faction of the fleet: a staff knows whose ship it is, also when it does not know the ship
-  for (const x of A.ships) for (const y of B.ships) if (size(x) === size(y)) { const [u, v] = record(x, y), k = might(A.f, x) * might(B.f, y); m += k; o += k * (logit(u, v) + edge(x.hull, y.hull)); more += k * (heavy ? second(x.hull, y.hull) : second(y.hull, x.hull)); open += k * (N - u - v) / N; } if (m) { o /= m; open /= m; more /= m; } else more = 3; // no two ships of one size: only the worth decides
+  for (const x of A.ships) for (const y of B.ships) if (size(x) === size(y) && size(x) < 3) { const [u, v] = record(x, y), k = might(A.f, x) * might(B.f, y); m += k; o += k * (logit(u, v) + edge(x.hull, y.hull)); more += k * (heavy ? second(x.hull, y.hull) : second(y.hull, x.hull)); open += k * (N - u - v) / N; } if (m) { o /= m; open /= m; more /= m; } else more = 3; // no two ships of one size: only the worth decides
   const k = Math.exp(o + more * ratio), none = open / (1 + Math.abs(Math.log(k))), field = a > b * CLEAR ? 1 : b > a * CLEAR ? 0 : .5; return none * field + (1 - none) * k / (1 + k);
 }
 
@@ -161,7 +161,7 @@ export const lose = (K, m) => K.missing.push(m); // { d, fleet, site, foe: null 
 const usual = (f, cls) => Object.keys(HULLS).filter((h) => HULLS[h].fleet === f && HULLS[h].cls === cls);
 export function believed(K, foe, day, r, cls = null) {
   const l = (K.about[foe] || []).filter((n) => (cls == null || HULLS[n.hull].cls === cls)), all = sum(l, (n) => weight(n, day)) * (STYLE[K.f]?.trust ?? 1), base = 1; if (l.length && r() < all / (all + base)) { const n = draw(l, (x) => weight(x, day), r); return { hull: n.hull, packs: n.packs, from: n.id }; }
-  return { hull: `any-${cls ?? 1}`, packs: [], from: null };
+  return { hull: (cls === 3 && usual(foe, 3)[0]) || `any-${Math.min(2, cls ?? 1)}`, packs: [], from: null };
 }
 // for the page: the shares of packs that K sees in this enemy, with the weight behind them
 export function picture(K, foe, day) { const l = K.about[foe] || [], all = sum(l, (n) => weight(n, day)), has = {}, way = {}; for (const n of l) { const w = weight(n, day) / (all || 1); for (const p of n.packs) has[p] = (has[p] || 0) + w; way[n.tactic] = (way[n.tactic] || 0) + w; } return { foe, weight: all, notes: l.length, last: l.length ? Math.max(...l.map((n) => n.d)) : null, packs: has, tactics: way }; }

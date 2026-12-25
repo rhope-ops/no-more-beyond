@@ -6,6 +6,7 @@
 // Design: { v: 1, name, n: sections of 12 m, parts: [[id, x, t, op]], armor: [[index in parts, side, mm]] }. x: first section. t: face, 0 top, 1 right, 2 bottom, 3 left. op: 'person' or 'machine' at a station
 // fault: the ship does not work. note: it works, and the captain must know this. Every number is a sample, if the line does not say law or measured
 import { PARTS, cls, form } from './parts.js';
+import { MODULES } from './weapons.js';
 import { crafted } from './makers.js';
 import { ship as living, word, LOOP, RISE, FIELD } from './yard-life.js';
 import { HOT } from './battle.js';
@@ -22,7 +23,7 @@ const seats = (seat, o) => Object.entries(o).map(([id, len]) => [id, { seat, len
 export const SEATS = Object.fromEntries([
   ...seats('stern', { drive2: 2, drive4: 2, drive8: 3 }), ...seats('bow', { bridge1: 2, bridge2: 2, bridge3: 3 }), ...seats('ring', { folder1: 1, folder2: 2, wheel: 1 }), ...seats('belt', { belt: 4, belt3: 8 }), ...seats('pair', { rad2: 2, rad3: 4 }),
   ...seats('core', { reactor1: 2, reactor2: 3, reactor3: 4, reactor4: 10, bank: 1, bank2: 2, bank3: 5, cold: 2, cold3: 5, berths: 1, green: 1, spine: 5, score: 3, score3: 8 }), ...Object.entries(PARTS).filter(([, P]) => P.civil).map(([id, P]) => [id, { seat: 'core', len: P.kind === 'maker' ? [1, 3, 8][P.form] : P.kind === 'bay' ? [1, 3, 8][P.form] : P.kind === 'hangar' ? [1, 4][P.form] : [1, 2][P.form] }]),
-  ...seats('side', { tank: 2, rad1: 1, sink: 1, rail: 2, rail2: 3, rail3: 5, laser: 1, laser2: 2, laser3: 3, lance: 2, lance3: 4, lancex: 2, beam: 1, beam2: 2, beam3: 4, emp: 1, emp2: 2, emp3: 4, cells: 1, shield0: 1, shield: 1, scales: 2, flak: 1, guard: 1, sand: 1, decoy: 1, sensor: 1, array: 5, cargo: 2, relay: 1, cutter: 1, crane: 1, rocks: 3 }),
+  ...seats('side', { tank: 2, rad1: 1, sink: 1, rail: 2, rail2: 3, rail3: 5, laser: 1, laser2: 2, laser3: 3, lance: 2, lance3: 4, lancex: 2, beam: 1, beam2: 2, beam3: 4, emp: 1, emp2: 2, emp3: 4, cells: 1, shield0: 1, shield: 1, scales: 2, flak: 1, guard: 1, sand: 1, decoy: 1, sensor: 1, array: 5, cargo: 2, relay: 1, cutter: 1, crane: 1, rocks: 3 }), ...Object.entries(MODULES).map(([id, { len }]) => [id, { seat: 'side', len }]),
 ]);
 export const ARMOR = { kinds: ['reactor', 'missiles', 'battery', 'bridge', 'folder'], steps: [0, 20, 50, 100, 200, 400], t: .00785 }; // t: law, tonnes for 1 mm of steel on 1 m2. The same numbers as on the screen
 const RUNS = new Set(['drive', 'reactor', 'bridge']), QUIET = new Set(['battery', 'radiator', 'tank', 'cargo', 'bay', 'crew', 'cold', 'sink', 'plate']); // QUIET: works without orders, so the bridge does not count it

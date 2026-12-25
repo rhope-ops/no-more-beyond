@@ -948,3 +948,7 @@ The Maintainer said yes to five new `claude/` branches and five separate session
 | New Reach studies | `claude/westerlund-reach-new` |
 | Repairs of round 3, full tests | `claude/westerlund-repairs-3` |
 | Stations, comet, second looks | `claude/westerlund-stations-2` |
+
+## The first tank is no loan (the coordinator as builder, 2026-12-24; not a decision of the Maintainer)
+
+The coordinator of the build decided it: the first tank of nevenite belongs to the player, as the first ship does. It is given one time, and it is no debt. Later fuel for a mission is a sum on credit, which goes when the mission ends, only for fuel that was burnt or is still on board. The Maintainer has not been asked and can change it. Tests: `ag-a5.test.mjs` #2a, `story-start.test.mjs`.
