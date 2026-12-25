@@ -61,7 +61,7 @@ const FILMS = {
   'scales-a2': '.53 volley .5; 2.2 scales 1; 5 dark .5; 8.4 strange2 .6; 12.43 scaleout 1 -.5',
   'scales-a3': '1.6 scales .9; 3.4 gate .4; 4-10.5 laser .4; 10.6 scales .6; 12.1-13.4 laser .7 .5; 12.83 hit .9 .5',
   // ---------- gravity weapons
-  'gravity-l1': '1.3 gcharge2 .9; 8.1 gfire2 1; 11-16.8 gpull .8; 12.2 shear .6 -.1; 13.2 snap .5; 15.7 shear .6 .1; 16.9 collapse 1; 19.2 power .4',
+  'gravity-l1': '1.5 launch .9 .1; 1.95 launch .9 .2; 5 flak .3; 6 flak2 .3; 6.75 boom .8 .2; 8.3 flak .5; 9.2 hit .9; 10.5-12.9 gpull .7; 11.4 shear .6 -.1; 12.2 snap .5 .1; 13 collapse .9; 13.3 broken .5; 13.9 power .5; 17.3 rail .4; 18.25 rail2 .4; 19.2 rail3 .4',
   'gravity-a1': '3.8-16.4 gpullx .8; 4 xeno3 .5; 6.65 shear .5 .4; 9.5 buckle .5 .2; 12.35 shear .5 -.1; 14.25 snap .5 -.3; 16.63 collapse .9',
   'gravity-c2': '1.6 clampoff .5 .3; 6.1 gfire 1 .1; 7.2-11.7 gpull .8; 8.3 shear .6 -.1; 9.5 snap .5; 10.7 shear .6 -.2; 11.9 collapse 1; 12.6 broken .5',
   'gravity-l2': '2.7 rail~ 1; 6.3 hit .9; 8.1-11.5 gpull .8; 9.6 shear .7; 11.7 collapse 1; 12.4 broken .7',
@@ -169,7 +169,6 @@ const FILMS = {
   'camera-l3': '.3 select .4; 2-3.1 laser .8; 2.95 down .8; 4.1 volley .8; 6.43 boom2 .9; 6.97 boom .7 -.1; 7.73 slab .5 .5; 9.35 rail .7; 9.53 inside 1; 10.33 boom .7; 11.83 chain .7 -.1; 13.4 ack .4',
   'camera-a1': '1 xeno3 .3; 2-3.1 laser .8; 2.95 down2 .7; 4.1 volley .5; 6.43 boom2 .8; 6.97 boom .7 .1; 7.73 hit .8; 9.53 inside 1; 9.7 xeno .5; 10.33 boom .7; 11.83 chain .7 -.2',
   'gravity-c1': '.7 gcharge .5; 3 power .3; 3.6 gcharge 1; 7 gfire 1; 7.3 scalehit .9; 7.5-12.2 gpull .8; 8.7 shear .5 -.1; 10 snap .5; 11.2 shear .6 .2; 12.4 collapse 1; 12.7 shear .7; 13.5 broken .8; 18.7 power .5',
-  'gravity-l3': '.2 gcharge3 .9; 4.4 gfire2 .9; 5-14.4 gpull .8; 5.47 shear .6 -.4; 7.43 snap .5 .4; 9.5 shear .5 .3; 12.1 buckle .5 .2; 14.55 collapse 1',
   'gravity-a3': '2.4-11.4 gpullx .8; 3 xeno3 .4; 8.8 boom .8 -.2; 9.37 boom2 .8 .2; 9.93 slab .7; 10.57 boom .7 .1; 11.17 reactor 1',
   'scales-l1': '1.9 bone .8 -.2; 2.93 hit .9 -.2; 4.7 bone .7 .2; 5.63 scalehit3 1 .2; 8.3 bone .4 .2; 9.23 hit 1 .2; 9.3 inside .7 .2',
   'scales-l2': '1.9-3.4 laser .6 -.2; 2.6 cord .6; 3.4 vent .5; 4.1-8.3 strain3 1; 8.2 bone .5; 10.23-11.2 laser .6 -.2; 10.7 cord .8; 11.1 vent .8 .2',
