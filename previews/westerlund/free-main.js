@@ -1,10 +1,16 @@
 // The free second version of the interface: one idea, the log line.
 //   const unmount = await mount(el, 5);   el: an empty box with a size. The screen follows its size. unmount() stops everything and leaves el as it was
-// Screens so far: 5 one star system, 11 trade in a port, 29 the plan of a fight
+// All 32 screens. Live 3D stands only behind 29 and 31; the others are one stored picture and two canvases
 import { image, rope, mix, ease, clamp } from './free-kit.js';
 const battle = (k) => () => import('./free-battle.js').then((m) => m[k]);
 const stars = (k) => () => import('./free-stars.js').then((m) => m[k]);
-const SCREENS = { 4: stars('Stars'), 6: stars('World'), 7: stars('Deep'), 5: () => import('./free-map.js').then((m) => m.Chart), 11: () => import('./free-trade.js').then((m) => m.Trade), 28: battle('Before'), 29: () => import('./free-fight.js').then((m) => m.Fight), 30: battle('Many'), 31: () => import('./free-fight.js').then((m) => m.Film), 32: battle('After') };
+const port = (k) => () => import('./free-port.js').then((m) => m[k]);
+const town = (k) => () => import('./free-town.js').then((m) => m[k]);
+const trip = (k) => () => import('./free-way.js').then((m) => m[k]);
+const talk = (k) => () => import('./free-people.js').then((m) => m[k]);
+const find = (k) => () => import('./free-find.js').then((m) => m[k]);
+const start = (k) => () => import('./free-start.js').then((m) => m[k]);
+const SCREENS = { 1: start('Title'), 2: start('Fresh'), 3: start('Kept'), 20: find('Search'), 21: find('Salvage'), 22: find('Works'), 23: find('Voice'), 24: talk('Deal'), 25: talk('Mute'), 26: talk('Hub'), 27: talk('Room'), 8: trip('Passage'), 9: trip('Way'), 10: trip('Stop'), 16: town('Lab'), 17: town('Work'), 18: town('Powers'), 19: town('Holdings'), 12: port('Stores'), 13: port('Crew'), 14: port('Law'), 15: port('Yard'), 4: stars('Stars'), 6: stars('World'), 7: stars('Deep'), 5: () => import('./free-map.js').then((m) => m.Chart), 11: () => import('./free-trade.js').then((m) => m.Trade), 28: battle('Before'), 29: () => import('./free-fight.js').then((m) => m.Fight), 30: battle('Many'), 31: () => import('./free-fight.js').then((m) => m.Film), 32: battle('After') };
 export const NUMBERS = Object.keys(SCREENS).map(Number);
 let css; const style = () => (css ??= new Promise((ok) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./free.css', import.meta.url).href; l.onload = l.onerror = ok; document.head.append(l); }));
 

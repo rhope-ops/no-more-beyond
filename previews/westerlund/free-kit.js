@@ -27,7 +27,8 @@ export class Screen {
   on(e, k, fn, o) { e.addEventListener(k, fn, o); this.offs.push(() => e.removeEventListener(k, fn, o)); }
   point(e) { const r = this.root.getBoundingClientRect(); return [(e.clientX - r.left) / this.u, (e.clientY - r.top) / this.u]; }
   // a movement of ms, one step for each picture. It ends by itself, so a still screen costs nothing
-  run(ms, step, end) { const t0 = performance.now(), job = { stop: false }; this.jobs.add(job); const go = (t) => { if (job.stop || this.dead) return; const p = clamp((t - t0) / ms); step(p, t - t0); if (p < 1) requestAnimationFrame(go); else { this.jobs.delete(job); end?.(); } }; requestAnimationFrame(go); return job; }
+  // With less motion a change is there at once; only what is itself a film (2.5 s and more) still runs
+  run(ms, step, end) { if (ms < 2500 && matchMedia('(prefers-reduced-motion: reduce)').matches) ms = 1; const t0 = performance.now(), job = { stop: false }; this.jobs.add(job); const go = (t) => { if (job.stop || this.dead) return; const p = clamp((t - t0) / ms); step(p, t - t0); if (p < 1) requestAnimationFrame(go); else { this.jobs.delete(job); end?.(); } }; requestAnimationFrame(go); return job; }
   later(ms, fn) { const id = setTimeout(() => { if (!this.dead) fn(); }, ms); this.offs.push(() => clearTimeout(id)); return id; }
   free() { this.dead = true; for (const j of this.jobs) j.stop = true; this.jobs.clear(); for (const f of this.offs.splice(0)) f(); this.el.remove(); }
 }
