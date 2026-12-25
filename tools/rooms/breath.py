@@ -45,13 +45,19 @@ class Alive:
         k.balance()
         s.parts = []
         for o in bpy.data.objects:
-            if not o.name.startswith(name + '-') or o.type not in ('MESH', 'CURVES'):
+            held = {'probe': 'handR', 'slate9': 'handL', 'glass9': 'handL'}.get(o.name.removeprefix(name + '-').split('.')[0])  # things in the hands (shoot.held)
+            if not (o.name.startswith(name + '-') or held) or o.type not in ('MESH', 'CURVES'):
                 continue
             d = o.data
             n = len(d.vertices) if o.type == 'MESH' else len(d.points)
             P = np.empty(n * 3, np.float32)
             (d.attributes['position']).data.foreach_get('vector', P)
-            P = view.fromb(P.reshape(-1, 3).astype(float))
+            P = P.reshape(-1, 3).astype(float)
+            if held:  # a slate has its own place and turn: put them into its points
+                m = np.array(o.matrix_basis)
+                P = P @ m[:3, :3].T + m[:3, 3]
+                o.matrix_basis = mathutils.Matrix()
+            P = view.fromb(P)
             swell = np.zeros((n, 1))
             if o.type == 'MESH' and 'rest' in d.attributes:
                 R = np.empty(n * 3, np.float32)
@@ -73,7 +79,7 @@ class Alive:
                     swell *= 0
             else:
                 W = np.zeros((n, WT.shape[1]))
-                W[:, B['head']] = 1
+                W[:, B[held or 'head']] = 1
             s.parts.append((o, P, W, swell))
 
     def move(s, t):

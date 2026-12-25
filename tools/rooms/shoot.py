@@ -63,6 +63,8 @@ def held(work, name, root, M):
     ax = (grip - back) / np.linalg.norm(grip - back)
     b = kit.Bag()
     prof = [(-.105, .0022), (-.103, .0040), (-.02, .0046), (.004, .0042), (.006, .0048), (.012, .0048), (.014, .0032), (.050, .0016), (.074, .0003)]
+    if kind == 'slate':  # the tip ends on the glass, not under it
+        prof = [(h * .3 if h > 0 else h, r) for h, r in prof]
     b.lathe(grip, ax, prof, 20)
     new.append(b.make(f'{name}-probe', M['steel'], smooth=True))
     if kind == 'slate':
