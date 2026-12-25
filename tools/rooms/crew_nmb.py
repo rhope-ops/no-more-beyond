@@ -32,7 +32,7 @@ CREW = {
     # the slate: a woman who writes while she looks up at the table
     'slate': (D(seed=27, tall=1.67, deep=.5,
                 shape=D(sex=0, age=33, muscle=.5, weight=.48, race=(.1, .8, .1), extra=face(oval=.3)),
-                look=D(skin=(.42, .265, .175), hair=(.026, .019, .015), lip=.5, style='tied', len=.011, side=.55, soft=.026, knot=.033, strand=.085, wild=1.1, clump=.75, n=60000, iris=(.035, .02, .012))),
+                look=D(skin=(.42, .265, .175), hair=(.026, .019, .015), lip=.5, style='tied', len=.013, side=.6, soft=.008, ramp=.018, knot=.033, strand=.085, wild=1.1, clump=.6, n=90000, iris=(.035, .02, .012))),
               D(shift=(-.02, -.012, -.05), hips=(-2, 0, -4), back=(6, 6, 3), head=(22, 6, -4), gaze=(10, 4), lids=10,
                 handL=((.235, 1.075, -.045), (.35, .10, .93), (.0, 1, .12), (-.4, -1, -.55)),
                 handR=((.275, 1.185, .145), (.62, -.42, -.66), (-.25, -.85, .1), (-.35, -.8, 1)),

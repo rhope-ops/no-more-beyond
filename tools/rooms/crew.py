@@ -377,6 +377,7 @@ def make(name, spec, pose, out, wear, div=2, quick=False):
         k = sm(tip - .085, tip, P[:, 0]) * sm(.13, .08, Y) * s
         P[:, 2] = P[:, 2] + (mid - P[:, 2]) * .42 * k ** 1.6
         P[:, 1] = P[:, 1] - np.maximum(0, Y - .012) * .42 * k
+        P[:, 0] = P[:, 0] - np.minimum(.05, .040 * ((P[:, 2] - mid) / .030) ** 2) * k
     Y = P[:, 1] - SOLE
     # a sole with an edge, two straps, a cuff, and creases where the ankle bends
     P = P + flat * (.0035 * sm(.032, .024, Y) * sm(-.004, .004, Y))[:, None]

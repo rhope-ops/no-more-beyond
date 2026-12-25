@@ -389,7 +389,7 @@ SHOTS = {
                  people=[('lead', -.62, EDGE, 0), ('hand', .36, EDGE, 0), ('slate', 1.50, EDGE + .05, 10), ('wait', 2.35, -2.22, 192), ('walk', 7.9, -1.30, 84)],
                  key=1., star=1., loom=.12, expo=.6),
     # one man at work, along the blade
-    'figure': dict(near='slate', cam=((1.65, -3.40, 1.18), (6.00, -.79, .90), 82, 2.8, (5.83, -.68, 1.4)),
+    'figure': dict(near='slate', cam=((1.65, -3.40, 1.18), (5.98, -.755, .90), 82, 2.8, (5.83, -.68, 1.4)),
                    people=[('slate', 5.85, -.62, 14)], key=.8, star=1.3, loom=.8, expo=.65),
     'face': dict(near='face', cam=((-.12, -1.60, 1.63), (.395, .13, 1.590), 150, 7., (.44, .04, 1.62)), people=[('face', .40, EDGE + .02, 0), ('slate', 2.6, 1.3, 40)], key=.26, star=2.4, loom=.7, work=.35, sy=.088, expo=.25),
     # from the other side of the edge, low: faces over the fleet
