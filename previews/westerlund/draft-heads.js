@@ -1,31 +1,16 @@
 // The gun heads that wait for a yes (docs/tasks/westerlund-bow.md). A hull with fixed light guns gets small mounts on its skin: a head turns until its barrel points at the target, so the beam lies on the line of the barrel and the ship keeps its heading.
-// A head is a mount and a mouth, never a module: shipFrom() gives the same ship before and after. Each light gun has its own pair, one on each side of the hull, because one place never sees all around.
+// A head is a mount and a mouth, never a module: shipFrom() gives the same ship before and after. Each light gun has its own pair, because one place never sees all around.
 // The foot is a mount that never turns: a plate of the hull itself would give the ship more hull cells, and the rules would count another ship.
 // Nothing here is drawn without the switch of draft.js. The heads come after all other parts and take nothing from the dice of the model
-import { M } from './kit.js'; import { THREE } from './stage.js'; import { draw, cut, hollow, prism, rect, sliver, hone, rod } from './shard-asi.js';
+import { M } from './kit.js'; import { THREE } from './stage.js'; import { draw, sliver } from './shard-asi.js';
 const V = (...a) => new THREE.Vector3(...a), HEX = [.52, .34, 0, 0];
 
 // ---- one shape for each builder. s: half the width of the house, m. +x: the way of the barrel, y = 0: the middle, round which the head turns. foot: what stands still on the skin, from y = -h to about -.4 s
 const STYLE = {
-  // the machine: a closed shard, cut in two along the light. What was between the halves kills
+  // the machine: one closed shard, sunk in the hull to its middle. Only a dark blade stands out, and the light leaves at its point
   asi: {
-    foot(k, s, h) { for (const [y, a, b] of [[-h * 1.1, 1.75, 1.2], [-h * .42, 1.05, .7]]) k.at(0, y, 0, (q) => up(q, (p) => p.loft([[-h * .6, s * a, s * a], [h * .22, s * b, s * b]], 'hexv', 'hull', HEX, { smooth: false }))); },
-    head(k, s) {
-      const S = hone(sliver(-s * 1.75, s * 3.1, s * .95, s * 1.05, s * .8, s * .72, { tip: [0, 0], at: [.36, .3, .34, .42], st: .32 }), s * .12, 5), [P, Q] = cut(S, [.05, 1, .16], s * .06, s * .2), bore = prism(-s * 1.2, s * 3.4, rect(s * .3, s * .3), rect(s * .2, s * .2));
-      draw(k, hollow([P], bore), s * .02); draw(k, hollow([Q], bore), s * .02);
-      k.cyl(-s * 1.1, s * 2.55, s * .2, s * .17, 0, 0, 'mach2', M.bare, 'hex'); for (let i = 0; i < 7; i++) k.cyl(s * (-.7 + i * .5), s * (-.58 + i * .5), s * .27, s * .27, 0, 0, i % 2 ? 'mach' : 'dark', M.bare, 'hex'); k.cyl(s * 2.55, s * 2.57, s * .11, s * .11, 0, 0, 'spark', M.glow, 'hex');
-      return [s * 2.6, s * .12];
-    },
-  },
-  // the Congress: a small black diamond that stands in the edge of the large one, with one bronze slit
-  cng: {
-    foot(k, s, h) { up(k, (q) => { q.loft([[-h * 2.2, s * 1.6, s * 1.6], [-h * .5, s * 1.28, s * 1.28], [-h * .32, s * .8, s * .8]], 'dia', 'cer2', M.hull, { smooth: false }); q.loft([[-h * .34, s * .78, s * .78], [-h * .3, s * .78, s * .78]], 'dia', 'trim', M.bare, { smooth: false }); }); },
-    head(k, s) {
-      const W = s * 1.02, H = s * 1.02, f = s * 2.5, b = -s * 1.5, g = s * .1; // two halves, upper and lower, and the slit of the gun between them
-      for (const e of [1, -1]) { const A = V(f, e * g, 0), B = V(b, e * g, 0), L = V(s * .1, e * g, W), R = V(s * .1, e * g, -W), T = V(s * .1, e * H, 0), t = (p, q, r, c) => (e > 0 ? k.tri(p, q, r, k.c(c), M.hull) : k.tri(p, r, q, k.c(c), M.hull)); t(A, T, L, 'cer'); t(A, R, T, 'cer'); t(B, L, T, 'cer2'); t(B, T, R, 'cer2'); t(A, L, R, 'dark'); t(B, R, L, 'dark'); }
-      k.loft([[b * .8, s * .12, g], [s * .1, W * .84, g], [f * .82, s * .16, g]], 'dia', 'dark', M.dark, { smooth: false }); for (const x of [-.7, -.2, .3, .8, 1.3]) k.box(s * x, 0, 0, s * .12, g * 1.7, s * (1.62 - Math.abs(x - .1) * .8), 'trim', M.bare, { bevel: 0 });
-      k.cyl(s * .2, f * 1.02, s * .17, s * .15, 0, 0, 'hull2', M.bare, 'dia'); k.cyl(f * 1.02, f * 1.03, s * .1, s * .1, 0, 0, 'hot', M.glow, 'dia'); return [f * 1.04, s * .12];
-    },
+    foot(k, s, h) { up(k, (q) => q.loft([[-h - s * .3, s * .74, s * 1.9], [-h + s * .03, s * .62, s * 1.7]], 'hexv', 'dark', HEX, { smooth: false })); },
+    head(k, s) { draw(k, sliver(-s * 1.5, s * 2.8, s * .5, s * .54, s * .62, s * .9, { tip: [0, 0], at: [.36, .3, .34, .42], st: .32 }), s * .02); k.cyl(s * 2.6, s * 2.82, s * .1, s * .09, 0, 0, 'mach2', M.bare, 'hex'); k.cyl(s * 2.82, s * 2.84, s * .06, s * .06, 0, 0, 'spark', M.glow, 'hex'); return [s * 2.86, s * .1]; },
   },
   // No More Beyond: a dark hooded house in the same ceramic as the hull, one edge of gold, and the glass far back in the hood
   nmb: {
@@ -49,15 +34,25 @@ const STYLE = {
 };
 function up(k, fn) { return k.at(0, 0, 0, fn, 0, 0, Math.PI / 2); } // round the way out of the skin: +x of the drawing goes up
 
-// ---- the places, in metres of the model: [gun, x, y, z on the skin, the way out of the skin, size, height of the middle over the skin]. All were measured: together the two heads of a gun see each target at 40 to 85 degrees off the bow, at each roll of the ship
+// ---- the places, in metres of the model: [gun, x, y, z on the skin, the way out of the skin, size, height of the middle over the skin]. draft-heads.test.mjs measures what the two heads of a gun see together, for targets at 40 to 85 degrees off the bow and at each roll of the ship
 export const HEADS = {
-  'asi-A-ship2': [['Laser', -264, -6.4, 11.3, [-.22, -.37, .9], 6.6, 9.5], ['Laser', -260.2, 0, -4.3, [0, -.31, -.95], 6.6, 9.5], ['Beam', -207.1, -13, 18, [-.13, -.49, .86], 6.6, 9.5], ['Beam', -203.1, 2.3, -8.8, [-.05, .41, -.91], 6.6, 9.5]],
-  'cng-O-ship2': [['Laser', 165, 163.6, 0, [.637, .771, 0], 12, 9], ['Laser', 213, -124, 0, [.637, -.771, 0], 12, 9], ['Beam', 213, 124, 0, [.637, .771, 0], 12, 9], ['Beam', 165, -163.6, 0, [.637, -.771, 0], 12, 9]],
-  'nmb-P-role8': [['Laser', 236, 0, 0, [1, 0, 0], 19, 34], ['Laser', 300, -91, 157.5, [0, -.5, .866], 14, 18], ['Beam', 300, 182, 0, [0, 1, 0], 14, 18], ['Beam', 300, -91, -157.5, [0, -.5, -.866], 14, 18]],
+  'asi-A-ship2': [['Laser', -264, -6.4, 11.3, [-.22, -.37, .9], 8, 1.6], ['Laser', -260.2, 0, -4.3, [0, -.31, -.95], 8, 1.6], ['Beam', -224, -6, 19, [-.22, -.37, .9], 8, 1.6], ['Beam', -203.1, 2.3, -8.8, [-.05, .41, -.91], 8, 1.6]],
+  // the laser at the mouth of the great barrel. The others hang on the inner edges of the three claws, inside the outline of the ship. So the laser does not see all around
+  'nmb-P-role8': [['Laser', 236, 0, 0, [1, 0, 0], 19, 34], ['Laser', 500, 68, 0, [0, -1, 0], 7.5, 11], ['Beam', 500, -34, 58.9, [0, .5, -.866], 7.5, 11], ['Beam', 500, -34, -58.9, [0, .5, .866], 7.5, 11]],
   'spc-B-ship3': [['Laser', -672, 85, 0, [0, 1, 0], 19, 29], ['Laser', -672, -85, 0, [0, -1, 0], 19, 29], ['Beam', 570, 106, 36, [0, 0, 1], 13, 20], ['Beam', 570, 106, -36, [0, 0, -1], 13, 20]],
 };
+// The Congress shows no gun. Its hulls have gun slits in the front edges that are closed in rest, and nothing is added to the skin. When a gun charges, the leaves of the slit nearest to the target go under the skin. A dark mirror stands deep inside, and the light starts in the middle of the slit and goes straight to the target: there is no barrel that can point another way.
+// [gun, y: the place along the upper slit, m]. The same in the lower slit. D, H: half depth and half height of the hull, for the edge x = D (1 - |y| / H). deep: of the mirror under the edge
+export const SLITS = { 'cng-O-ship2': { D: 363, H: 300, w: 8, deep: 20, at: [['Laser', 134], ['Beam', 86]] } };
+function slits(k, { D, H, w, deep, at }) {
+  const lids = k.mouths.filter((m) => m.kind === 'beam').map((m) => [Math.sign(m.p.y), m.lid]);
+  for (const e of [1, -1]) for (const [gun, y] of at) { const x = D * (1 - y / H), lid = lids.find(([q]) => q === e)[1];
+    k.at(x - deep, y * e, 0, (q) => q.part('sweep', { axis: [0, 1, 0], amp: 0, slow: 1, ph: 0, foot: 1 }, (p) => { p.cyl(-w * .3, 0, w * .5, w * .42, 0, 0, 'dark', M.bare, 'oct'); p.cyl(0, w * .02, w * .36, w * .36, 0, 0, 'lens', M.glass, 'oct'); }));
+    k.at(x, y * e, 0, (q) => q.part('sweep', { axis: [0, 1, 0], amp: 1, slow: 1, ph: 0, head: gun, slit: e }, (p) => p.mouth(gun === 'Laser' ? 'laser' : 'beam', 0, 0, 0, w * .16, { in: 0, lid }))); }
+  return k;
+}
 export function heads(k, id) {
-  const shape = STYLE[id.slice(0, 3)]; for (const [gun, x, y, z, n, s, h] of HEADS[id]) {
+  if (SLITS[id]) return slits(k, SLITS[id]); const shape = STYLE[id.slice(0, 3)]; for (const [gun, x, y, z, n, s, h] of HEADS[id]) {
     const N = V(...n).normalize(), X = Math.abs(N.x) > .95 ? V(0, 0, 1) : V(1, 0, 0); X.addScaledVector(N, -X.dot(N)).normalize(); const at = V(x, y, z).addScaledVector(N, h), m = new THREE.Matrix4().makeBasis(X, N, V(0, 0, 0).crossVectors(X, N)).setPosition(at);
     k.st.push(k.m); k.m = k.m.clone().multiply(m); k.part('sweep', { axis: [0, 1, 0], amp: 0, slow: 1, ph: 0, foot: 1 }, (q) => shape.foot(q, s, h)); k.part('sweep', { axis: [0, 1, 0], amp: 1, ph: x * .01 + y, head: gun }, (q) => { const [far, r] = shape.head(q, s); q.mouth(gun === 'Laser' ? 'laser' : 'beam', far, 0, 0, r, { name: `${gun} head` }); }); k.m = k.st.pop();
   }
