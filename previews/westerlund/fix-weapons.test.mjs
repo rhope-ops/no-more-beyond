@@ -147,5 +147,8 @@ test('a ship without a weapon is not lost while it can move and has people: it r
     const c = make(); strip(c, 0); for (const m of c.sides[0].crew) m.state = 'dead'; c.judge(); assert.equal(c.over?.winner, 1, 'nobody on board can act');
     const q = make(); strip(q, 0); strip(q, 1); q.judge(); assert.equal(q.over?.winner, null); assert.equal(q.over.how, 'quiet'); const r = result(q, setup); assert.deepEqual([r.lost, r.taken], [[], []]);
   }
+  { const b = melee({}, {}, 20000), S = b.sides[0]; strip(b, 0); S.wants = 'ship'; S.pods = 2; assert.equal(look(b, 0).bare, false, 'a boarder without guns stays'); S.pods = 0; assert.equal(look(b, 0).bare, true); }
+  const g = create({ seed: 5 }), haul = Object.entries(g.w.ships).find(([id, s]) => id !== g.w.me.ship && s.tags?.includes('can:carry')); assert.ok(haul, 'the world has a haul ship');
+  { g.x('test').fight({ sides: [[g.w.me.ship], [haul[0]]], place: haul[1].at, why: 'test' }); const q = ready(g.setup((s) => fighter(s))), b = new Melee([q.own, { ...q.foe, parts: q.foe.parts.map((p) => (p.arm || p.kind === 'missiles' ? { ...p, kind: 'none', arm: undefined } : p)) }], { ...far, teams: [0, 1], at: [[0, 0], [20000, 0]] }); assert.equal(b.armed(b.sides[1]), false); b.judge(); assert.ok(!b.over && !b.sides[1].end, 'a haul ship of the world that never had a weapon'); }
   const m = melee({}, {}, 20000); strip(m, 0); for (let i = 0; i < 40 && !m.over; i++) m.turn(m.sides.map((S, k) => (S.end ? [] : shipOrders(m, k, { style: 'full' }).orders))); assert.ok(m.over, 'it ends'); assert.equal(m.turns > 1, true);
 });
