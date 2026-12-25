@@ -1,7 +1,7 @@
 // Your requests: one list of what the Maintainer asked for, and where each thing stands now. The tab Game now shows it. This file is the only home of the list: change a line here when its state changes.
 // [what you asked for, state, where it is or what is missing]. States: live, you (waits for your answer), work, next, later
 export const STATES = { you: 'Waits for your answer', work: 'In work now', next: 'Not started', live: 'You can see it now', later: 'Your list for later' };
-export const AS_OF = 'December 25, 1:23 AM Central';
+export const AS_OF = 'December 25, 1:57 AM Central';
 export const ORDERS = [
   ['Ships and structures', [
     ['No More Beyond stations again, as a small ringworld', 'live', 'Structures, No More Beyond: the tower city “Invisible Hand” with its ring. It is in the game model too.'],
@@ -47,7 +47,7 @@ export const ORDERS = [
     ['Calm surfaces: large plain areas, detail only where it matters', 'next', 'Each faction gets a picture before and after. An approved ship changes only after your Yes.'],
   ]],
   ['Weapons and fights', [
-    ['Violent energy weapons, like Akira', 'live', 'Combat, and in fights of single ships. New heavy sounds are made and come next.'],
+    ['Violent energy weapons, like Akira', 'live', 'Combat, and in fights of single ships. The heavy sounds are there now: the hull strains, a short silence, the shot, the bite.'],
     ['Beams in straight lines that break through everything and go on. No spheres, no waves', 'live', 'All six films in Combat, Energy weapons, and the fights. Next: a fight camera that shows the far side of the hit.'],
     ['No More Beyond throws the scales of its own hull. The rack goes to UIC', 'work', 'Deep brake is made again without racks: Pending Approval. Combat, Scales, version c1 still shows the old one.'],
     ['Weapon films without toys. A gravity weapon never hurts its own ship', 'work', 'You answered all gravity films. No More Beyond has the slug and the UIC has the missile. New: the later, weaker copy of the missile, six films of mines, and one neven film. Pending Approval. The films of strikes, anchors and the other neven weapons are not made again yet.'],
