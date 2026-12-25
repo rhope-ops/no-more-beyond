@@ -18,6 +18,16 @@ export const view = (id, make) => async (ctx) => {
   return Object.assign(v, { el: ph.el, step: (t, dt) => { if (kept) { v.scene = null; return; } step(t, dt); if (!v.field) { if (ctx.R.domElement.isConnected) gone(); /* not while the show room still prepares the film */ } else if (v.field.info.tier !== 'full') { kept = v.rest = true; v.field = null; ph.el.style.opacity = 1; } else if (v.field.done) gone(); }, drag: (x, y) => { if (kept) return ph.drag(x, y); gone(); drag(x, y); }, zoom: (k) => { if (kept) return ph.zoom(k); gone(); zoom(k); } });
 };
 
+// A film of finished pictures only, the same for each computer: one place of the eye after the other. With a graphics card the eye also moves a little; without one only the change of the place costs work
+export const reel = (ids, shot = 14) => async (ctx) => {
+  const all = (await Promise.all((ctx.small ? ids.slice(0, 1) : ids).map(photo))).filter(Boolean); if (!all.length) throw Error('no picture'); if (ctx.closed) throw Error('closed');
+  const el = document.createElement('div'); el.style.cssText = `width:${W}px;height:${H}px;overflow:hidden;background:#000`; for (const p of all) { p.home(); p.el.style.position = 'absolute'; p.el.style.inset = '0'; el.append(p.el); }
+  const still = !!(ctx.small || ctx.noCard || ctx.calm); let at = -1, held = false;
+  const show = (i) => { at = i; held = false; all.forEach((p, k) => { if (k === i) p.home(); p.el.style.opacity = k === i ? 1 : 0; }); if (!still) all[i].drag(.05, .012); };
+  const step = (t, dt) => { const i = Math.min(all.length - 1, Math.floor(t / shot)); if (i !== at) show(i); if (!still && !held && dt) all[i].drag(-.10 * dt / shot, -.024 * dt / shot); };
+  return { el, loop: shot * all.length, still: 0, rest: true, step, drag: (x, y) => { held = true; all[at].drag(x, y); }, zoom: (k) => { held = true; all[at].zoom(k); } };
+};
+
 // free: an element gives it to the show room, which calls it when it closes
 export { free };
 export const first = async (id) => { const p = await photo(id); p?.home(); return p?.el; };

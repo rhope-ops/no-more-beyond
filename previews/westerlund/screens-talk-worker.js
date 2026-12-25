@@ -1,0 +1,4 @@
+// A talk behind the screens 24 and 25, by the real rules (talk.js), away from the thread that draws. in: { id, does: [[what, ...data]] }, what: begin (who, topic), put, pick (row, how much), fair, close. The world stays between two messages. out: { id, r: what the last act gave, view, give, want, hear, needs, state }
+import * as K from './talk.js';
+let R = null, T = null; const DO = { begin(who, topic) { K.visit(R, who); T = K.begin(R, who, topic); return K.enter(T); }, put: (id, n) => K.put(T, id, n), pick: (id, n) => K.pick(T, id, n), fair: () => K.fair(T), close: () => K.close(T) };
+onmessage = async ({ data: { id, does } }) => { R ||= await K.room({ seed: 7 }); let r = null; for (const [n, ...d] of does) r = DO[n](...d); postMessage({ id, r, view: R.g.view(), give: K.give(T), want: K.want(T), hear: K.hear(T), needs: K.needs(T), state: T.state }); };

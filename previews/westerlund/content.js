@@ -1,5 +1,5 @@
 // Written by tag-models.mjs. Do not change it by hand. [id, name, tags]; a tag with ? is hidden from the player
-export const SOURCE = '48088fc25043d4eb';
+export const SOURCE = 'e6027e08982c1580';
 export const CONTENT = [
   ["spc/P/fighter1","Side Hustle","arms:missiles arms:rail can:fight faction:spc kind:ship role:fighter size:tiny"],
   ["spc/R/role11","The Neighbours' Kids","arms:rail can:fight faction:spc kind:ship role:drones size:tiny"],
@@ -164,16 +164,13 @@ export const CONTENT = [
   ["nmb/P/role8","Final Offer","arms:beam arms:missiles arms:rail can:fight faction:nmb has:folder has:shield kind:ship role:siege size:capital"],
   ["nmb/P/ship3","Force Majeure","arms:beam arms:flak arms:missiles arms:rail can:fight faction:nmb has:folder has:sensors has:shield kind:ship role:sovereign size:sovereign"],
   ["nmb/P/role10","Hostile Takeover","arms:flak arms:missiles arms:rail can:fight faction:nmb has:folder has:sensors has:shield kind:ship role:sovereign size:sovereign"],
-  ["nmb/A/station1","Branch Office","arms:flak arms:rail can:dock can:fight can:trade faction:nmb has:habitat has:sensors kind:station role:port size:outpost"],
-  ["nmb/B/station1","Field Office","arms:flak can:dock can:trade faction:nmb has:habitat has:sensors kind:station role:port size:outpost"],
+  ["nmb/P/station1","Free Float","arms:flak arms:laser arms:rail can:dock can:fight can:trade faction:nmb has:greenhouse has:habitat has:hangar has:sensors has:shield kind:station role:port size:outpost"],
   ["nmb/Y/yard5","Lead Time","can:build can:dock can:repair can:trade faction:nmb has:habitat kind:station role:yard size:outpost"],
-  ["nmb/A/station2","Regional Headquarters","arms:rail can:carry can:dock can:fight can:repair can:trade cargo:hold faction:nmb has:habitat has:sensors has:shield kind:station role:port size:base"],
-  ["nmb/B/station2","Clearing House","arms:flak arms:rail can:carry can:dock can:fight can:repair can:trade cargo:hold faction:nmb has:habitat has:sensors kind:station role:port size:base"],
+  ["nmb/P/station2","Comparative Advantage","arms:flak arms:laser arms:rail can:dock can:fight can:repair can:trade faction:nmb has:habitat has:hangar has:sensors has:shield kind:station role:port size:base"],
   ["nmb/Y/yard6","Work in Progress","can:build can:dock can:repair can:trade faction:nmb has:habitat kind:station role:yard size:base"],
   ["nmb/D/def5","Exclusion Clause","arms:missiles arms:rail can:fight faction:nmb has:habitat has:sensors has:shield kind:station role:defense size:base"],
-  ["nmb/A/station3","The Atrium","arms:laser arms:rail can:carry can:dock can:fight can:repair can:trade cargo:hold faction:nmb has:habitat has:sensors kind:station role:port size:city"],
-  ["nmb/B/station3","Head Office","arms:rail can:carry can:dock can:fight can:repair can:trade cargo:hold faction:nmb has:habitat has:sensors kind:station role:port size:city"],
   ["nmb/Y/yard7","Economies of Scope","can:build can:dock can:repair can:trade faction:nmb has:habitat kind:station role:yard size:city"],
+  ["nmb/P/station3","Invisible Hand","arms:flak arms:laser arms:rail can:dock can:fight can:repair can:trade faction:nmb has:habitat has:hangar has:sensors has:shield kind:station role:port size:city"],
   ["nmb/K/colony1","No Fixed Address","can:dock can:trade faction:nmb has:habitat kind:colony role:home size:seat story:debt story:secret"],
   ["nmb/K/colony2","Five Climates","can:dock can:trade faction:nmb has:habitat kind:colony role:home size:normal"],
   ["nmb/K/colony3","On Order","can:dock can:trade faction:nmb has:habitat kind:colony role:home size:crescent"],

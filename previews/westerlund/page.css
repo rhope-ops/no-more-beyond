@@ -10,7 +10,7 @@ button{font-size:15px;font-weight:500;color:var(--ink);background:none;border:1p
 button[aria-pressed=true]{background:var(--ink);color:#0b0c0e;border-color:var(--ink)}
 header{display:flex;align-items:center;gap:28px;padding:8px 20px;background:var(--panel);border-bottom:1px solid var(--line)}
 nav{display:flex;gap:4px}nav button{border-color:transparent;min-height:36px}
-#top{margin-left:auto;color:var(--dim);font-size:14px;line-height:1.35;text-align:right}
+#top{margin-left:auto;color:var(--dim);font-size:14px;line-height:1.35;text-align:right}#light{flex:none;margin-left:auto}#light:not([hidden])+#top{margin-left:0}#light button{padding:4px 12px;white-space:nowrap}
 main,#ships{height:100%;min-height:0}
 #ships{display:grid;grid-template-columns:272px minmax(0,1fr)}
 aside{background:var(--panel);border-right:1px solid var(--line);padding:16px;overflow:auto;display:flex;flex-direction:column}
@@ -80,7 +80,8 @@ label{font-size:14px;color:var(--dim);display:grid;gap:4px}
 .fx h3{margin:0}.fx p{margin:4px 0 0;color:var(--dim);font-size:14px}.fx .takes{display:grid;gap:6px;color:var(--dim)}.fx .play{position:relative;overflow:hidden;text-align:left;min-height:36px}
 #ears{display:flex;gap:8px;margin-top:12px}#ears button{min-height:36px}#ears button[aria-pressed=true]{background:var(--ink);color:#0b0c0e}
 table{width:100%;border-collapse:collapse}td{vertical-align:top;padding:12px 16px 12px 0;border-top:1px solid var(--line)}td:nth-child(1){width:190px;font-weight:500}td:nth-child(2){width:150px}td:nth-child(3){max-width:75ch;color:#c8cacc}
-@media(max-width:900px){#ships{grid-template-columns:1fr;grid-template-rows:auto minmax(420px,1fr);overflow:auto}.cue,.fx{grid-template-columns:1fr}header{flex-wrap:wrap;gap:8px}#card{width:auto;right:20px}}
+@media(max-width:1500px){header{gap:14px}header{flex-wrap:wrap}#top p:last-child{display:none}}
+@media(max-width:900px){#tabs{flex:initial}#ships{grid-template-columns:1fr;grid-template-rows:auto minmax(420px,1fr);overflow:auto}.cue,.fx{grid-template-columns:1fr}header{flex-wrap:wrap;gap:8px}#card{width:auto;right:20px}}
 #fx h2{display:inline-block;margin:20px 0 12px}#fx summary{cursor:pointer;min-height:44px}
 /* the known object that shows the scale */
 .ref{position:absolute;display:grid;gap:4px;justify-items:start;color:#c3c6c9;font-size:13px;text-shadow:0 0 6px #000;pointer-events:none}.ref[hidden]{display:none}.ref svg{overflow:visible}
