@@ -4,6 +4,8 @@ Parts 1 and 2 are on main (PR #146, 2026-12-22; PR #149, 2026-12-24, a7306964, w
 
 State of the game systems (2026-12-24): `docs/reviews/2026-12-23-antigravity-handoff/TAKEOVER.md`. The lines below are older.
 
+New ships of the Reach: two studies as pictures, with a proposal for the models, in `docs/reviews/2026-12-25-reach-studies/README.md`. No model of the page is changed; the choice is open.
+
 State at `4ed8458` (2026-12-23 2:15 AM Central):
 - The page (version `1798013518-f959`) and the speed test (version `1798013704-4816`) hold this code. Exception: `intel-film.js` and `show-world-intel.js` are the older pair on the page, because the newer film tells a false story (review). The intelligence session makes new films.
 - Tests: two are red, both in `intel-pair.test.mjs` (2 and 8). The Maintainer keeps both checks as they are (2026-12-23), so the ships and the ASI fleets change: branch `claude/westerlund-intelligence`.

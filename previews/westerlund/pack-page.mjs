@@ -73,6 +73,8 @@ function group(id, { getModuleInfo, getModuleIds }) {
     const at = new Map(); let sum = 0; const deep = (x) => { if (at.has(x) || getModuleInfo(x).isExternal) return; at.set(x, 0); for (const y of getModuleInfo(x).importedIds) deep(y); if (low(x)) { sum += Buffer.byteLength(getModuleInfo(x).code); at.set(x, Math.floor(sum / 1.5e6)); } };
     if (PAGE) for (const x of doors.keys()) if (getModuleInfo(x).isEntry) deep(x);
     const part = (x) => (low(x) ? `core-sim${at.get(x) || ''}` : 'core');
+    // what a worker itself loads later (screens-worker.js: the late world, the story): in a file of its own, never beside a drawing
+    const later = new Set(own.filter((i) => getModuleInfo(i).dynamicImporters.some((d) => WORKERS.includes(name(d).replace('.js', '')))).map((i) => door(name(i))));
     for (const [x, set] of doors) {
       if (getModuleInfo(x).isEntry) continue;
       const worker = WORKERS.some((q) => set.has(q)), one = set.size === 1 && [...set][0], fans = [...set].filter((d) => /^[fb]-/.test(d)).map((d) => (d[0] === 'b' ? `${d.slice(2)}.body` : d.slice(2))).sort();
@@ -81,6 +83,7 @@ function group(id, { getModuleInfo, getModuleIds }) {
       else if (worker) key = PAGE && low(x) ? `sim${at.get(x) || ''}` : 'sim'; // in parts like the start file of a page of its own
       else if (/^(battle-ships|intel-hulls)\./.test(name(x))) key = 'data-hulls';
       else if (/^fleet-mi\d\./.test(name(x))) key = 'f-newcomers';
+      else if (low(x) && [...set].some((d) => later.has(d))) key = 'later';
       else if (one) key = one.startsWith('b-') ? 'bodies' : /^(f-|show-|data-|human-body-|plans$)/.test(one) ? one : 'extra';
       else if (fans.length) key = fans.length >= MANY || (!getModuleInfo(x).importedIds.length && getModuleInfo(x).code.length < 4000) ? 'shared-many' : `shared-${fans.join('-')}`;
       else key = [...set].every((d) => d.startsWith('show-')) ? 'shared-show' : 'shared';
@@ -114,6 +117,7 @@ for (const c of files.values()) {
 }
 const closure = (name, seen = new Set()) => { if (!seen.has(name) && files.has(name)) { seen.add(name); for (const i of files.get(name).imports) closure(i, seen); } return seen; };
 for (const w of WORKERS.map((q) => `${q}.js`)) for (const n of closure(w)) if (files.get(n).imports.some((i) => i.startsWith('three'))) wrong.push(`${w} gets ${n}, which imports three: a worker has no import map`);
+for (const w of WORKERS.map((q) => `${q}.js`)) for (const d of files.get(w)?.dynamicImports ?? []) for (const n of closure(d)) if (files.get(n).imports.some((i) => i.startsWith('three'))) wrong.push(`${w} loads ${d} later, and that gets ${n}, which imports three: a worker has no import map`);
 if (files.size > MOST) wrong.push(`${[...files.values()].sort((a, b) => a.code.length - b.code.length).slice(0, 14).map((c) => c.fileName + ' ' + c.code.length).join(', ')}; ${files.size} code files: the limit of the copy is ${MOST}`);
 for (const c of files.values()) if (Buffer.byteLength(c.code) > SIZE) wrong.push(`${c.fileName} has ${Buffer.byteLength(c.code)} bytes: the limit of one file is ${SIZE}`);
 if (wrong.length) { console.error([...new Set(wrong)].join('\n')); process.exit(1); }

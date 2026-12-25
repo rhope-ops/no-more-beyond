@@ -1,14 +1,14 @@
 // Your requests: one list of what the Maintainer asked for, and where each thing stands now. The tab Game now shows it. This file is the only home of the list: change a line here when its state changes.
 // [what you asked for, state, where it is or what is missing]. States: live, you (waits for your answer), work, next, later
 export const STATES = { you: 'Waits for your answer', work: 'In work now', next: 'Not started', live: 'You can see it now', later: 'Your list for later' };
-export const AS_OF = 'December 24, 10:44 PM Central';
+export const AS_OF = 'December 24, 11:57 PM Central';
 export const ORDERS = [
   ['Ships and structures', [
     ['No More Beyond stations again, as a small ringworld', 'live', 'Structures, No More Beyond: the tower city “Invisible Hand” with its ring. It is in the game model too.'],
     ['A base of the Demiurges on a comet that goes round its star', 'you', 'Pending Approval: the Direction marker, made again. It is the only version now.'],
     ['Colonies for No More Beyond: Market Depth', 'you', 'Pending Approval: three finished pictures of the form that you chose, The span. The asteroid, the ice rock and the moon are out.'],
     ['New stations for No More Beyond, in three sizes', 'live', 'Structures: the ribbon (small), “Comparative Advantage” (middle) and “Invisible Hand” (large). The old ones are gone.'],
-    ['Perdition’s Reach more gruesome: teeth, mouths, a squid that eats through a hull', 'work', 'First as studies, in two directions. Your approved ships stay until you say Yes.'],
+    ['Perdition’s Reach more gruesome: teeth, mouths, a squid that eats through a hull', 'work', 'Two studies are in Pending Approval: the hand and the belly. Your approved ships stay until you say Yes.'],
     ['Your notes on the films, 5:19 to 5:28 PM', 'work', 'New on the page: Open bow with a slug that leaves the mouth. The Crown and It bites both are gone. In work: every beam exactly on the line of its barrel, Old heat lance, Plasma throat, Joined beam, and Reach ships that bleed.'],
     ['The inside of a Reach ship: the pilot is the ship, and there is no crew', 'work', 'It gets the picture Nerves of the ship hub in place of a bridge.'],
     ['Plain names: Xenoforms by their weapon, Demiurge ships by what people think they are for', 'live', 'Such as Heavy Lance, Quad Laser Base, Presumed Observatory.'],
@@ -39,7 +39,7 @@ export const ORDERS = [
     ['Each line says who speaks. Only a Reach ship talks as itself', 'live', 'Game now, Talks. Also in the tab Interface.'],
     ['The talks inside the playable game', 'next', 'The game still trades with a simple list of goods.'],
     ['Interface 3, In the place: find its faults and repair them', 'live', 'Game now, Talks, trade, map and fight. You choose the next step for each screen on the page Westerlund screens.'],
-    ['Every screen of the game in a Falling Frontier version, and in a free version', 'work', 'A page of its own: Westerlund screens. 18 of 32 screens have the first version, 10 of 32 the free one.'],
+    ['Every screen of the game in a Falling Frontier version, and in a free version', 'work', 'A page of its own: Westerlund screens. All 32 screens have both versions.'],
     ['Main menu: your ship, other letters, one button to go on', 'live', 'Interface, Main menu, The crossing. The other menus that you refused are gone.'],
   ]],
   ['The look: Dune, Falling Frontier, Star Citizen', [
