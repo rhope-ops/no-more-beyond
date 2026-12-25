@@ -1,0 +1,85 @@
+/* The free screens (free-main.js). Everything lives under .fl. The unit is one px at 1859 x 935; the kit scales the layer .ui */
+@font-face { font-family: "FL Work"; src: url("../../fonts/BarlowSemiCondensed-Medium.ttf"); font-weight: 500; }
+@font-face { font-family: "FL Work"; src: url("../../fonts/BarlowSemiCondensed-SemiBold.ttf"); font-weight: 600; }
+@font-face { font-family: "FL Chart"; src: url("free-caslon.woff2") format("woff2"); font-style: italic; font-weight: 400; }
+.fl { --ink: #ece0cb; --dim: #b9aa93; --mine: #a9e4ff; --hurt: #ff7a4d; --chart: "FL Chart", Charter, "Bitstream Charter", "Palatino Linotype", Palatino, "Iowan Old Style", Georgia, serif; position: absolute; inset: 0; overflow: hidden; background: #08080b; color: var(--ink); font: 500 17px/1.32 "FL Work", "Barlow Semi Condensed", "Arial Narrow", sans-serif; font-variant-numeric: lining-nums tabular-nums; outline: none; user-select: none; -webkit-user-select: none; }
+.fl * { box-sizing: border-box; }
+.fl .scr { position: absolute; inset: 0; transform-origin: 50% 50%; }
+.fl .bg, .fl canvas { position: absolute; left: 0; top: 0; }
+.fl .bg { max-width: none; pointer-events: none; }
+.fl canvas { pointer-events: none; }
+.fl .ui { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.fl .ui > * { position: absolute; }
+.fl .shade { position: absolute; left: 0; right: 0; pointer-events: none; }
+.fl button { appearance: none; background: none; border: 0; margin: 0; padding: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.fl button:focus-visible { outline: 2px solid var(--mine); outline-offset: 4px; border-radius: 2px; }
+.fl b { font-weight: 600; }
+.fl i { font-family: var(--chart); font-style: italic; font-weight: 400; }
+.fl .m { color: var(--mine); }
+.fl .r { color: var(--hurt); }
+.fl .d { color: var(--dim); }
+.fl .nw { white-space: nowrap; }
+/* head: where you are, and what you carry */
+.fl .head { left: 60px; top: 38px; pointer-events: none; }
+.fl .head h1 { margin: 0 0 6px; font: 600 50px/1 "FL Work", sans-serif; letter-spacing: -.01em; }
+.fl .head h1.nature { font: italic 400 62px/1 var(--chart); letter-spacing: -.015em; }
+.fl .head p { margin: 0; color: var(--dim); font-size: 18px; }
+.fl .purse { right: 60px; top: 44px; text-align: right; display: flex; gap: 34px; }
+.fl .purse div { font-size: 16px; color: var(--dim); line-height: 1.2; }
+.fl .purse b { display: block; font-size: 25px; color: var(--ink); line-height: 1.1; }
+/* the one act of each screen: a knot, a word, and a rope that is pulled taut */
+.fl .act { display: inline-flex; align-items: center; gap: 12px; padding: 7px 2px 8px 0; color: var(--mine); font-size: 26px; font-weight: 600; line-height: 1; white-space: nowrap; background: linear-gradient(var(--mine), var(--mine)) 0 100% / 100% 2px no-repeat; transition: gap .18s ease-out, padding-right .18s ease-out; }
+.fl .act::before { content: ""; width: 13px; height: 13px; border-radius: 50%; border: 3px solid var(--mine); }
+.fl .act:hover { gap: 20px; padding-right: 18px; }
+.fl .act kbd, .fl .key kbd { font: 500 15px/1 "FL Work", sans-serif; color: var(--dim); }
+.fl .act[disabled] { color: var(--dim); background: none; cursor: default; }
+.fl .act[disabled]::before { border-color: var(--dim); }
+.fl .key { font-size: 16px; color: var(--dim); white-space: nowrap; }
+.fl .key kbd { color: var(--ink); font-size: 16px; font-weight: 600; margin-right: 5px; }
+.fl .lab { pointer-events: none; white-space: nowrap; line-height: 1.15; }
+.fl .mid { transform: translateX(-50%); text-align: center; }
+/* 5: the chart */
+.fl .world i { display: block; font-size: 29px; line-height: 1; margin-bottom: 5px; }
+.fl .world.near i { color: #fff4e0; }
+.fl .world .port { display: flex; align-items: center; gap: 9px; height: 25px; font-size: 18px; white-space: nowrap; color: var(--ink); }
+.fl .world .port:hover, .fl .world .port.on { color: var(--mine); }
+.fl .world .port.here { cursor: default; }
+.fl .world .port span { font-size: 16px; color: var(--dim); }
+.fl .pen { width: 19px; height: 11px; flex: none; clip-path: polygon(0 0, 100% 22%, 72% 50%, 100% 78%, 0 100%); }
+.fl .pen.none { background: none !important; clip-path: none; border: 1.5px solid var(--dim); width: 11px; border-radius: 50%; margin: 0 4px; }
+.fl .bid { display: flex; align-items: flex-start; justify-content: space-between; gap: 30px; white-space: nowrap; }
+.fl .bid h2 { margin: 0; font-size: 31px; line-height: 1; font-weight: 600; }
+.fl .bid p { margin: 4px 0 0; }
+.fl .bid .sum { display: flex; gap: 30px; }
+.fl .bid .act { margin-top: 5px; }
+.fl .bid .sum b { display: block; font-size: 25px; line-height: 1.05; }
+.fl .bid .sum div { font-size: 16px; color: var(--dim); }
+.fl .bid .sum b { color: var(--ink); }
+.fl .bid .sum .r b { color: var(--hurt); }
+/* 11: tide */
+.fl .good { text-align: center; line-height: 1.12; font-size: 16px; color: var(--ink); height: 236px; }
+.fl .good.on { color: var(--mine); }
+.fl .good:focus-visible { outline-offset: -2px; }
+.fl .note { font-size: 16px; line-height: 1.2; }
+.fl .hand { cursor: grab; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; touch-action: none; }
+.fl .hand:active { cursor: grabbing; }
+.fl .deal { white-space: nowrap; display: flex; align-items: center; gap: 30px; height: 70px; }
+.fl .deal p { margin: 0; }
+.fl .deal strong { display: block; font-weight: 600; font-size: 40px; line-height: 1.02; color: #fff4e0; letter-spacing: -.01em; }
+.fl .ways { display: flex; flex-direction: column; gap: 4px; font-size: 19px; }
+.fl .ways button { padding: 2px 0 4px; color: var(--dim); }
+.fl .ways button.on { color: var(--mine); box-shadow: 0 2px 0 var(--mine); }
+.fl .ways button[disabled] { opacity: .55; cursor: default; }
+/* 29: the fight */
+.fl .guns { width: 480px; }
+.fl .guns button { display: grid; grid-template-columns: 26px 142px 1fr; gap: 8px; align-items: baseline; width: 100%; height: 27px; font-size: 18px; white-space: nowrap; }
+.fl .guns button b { color: var(--mine); text-align: right; }
+.fl .guns button span:last-child { color: var(--dim); }
+.fl .guns button:hover span, .fl .guns button.on span, .fl .guns button.on span:last-child { color: var(--mine); }
+.fl .guns button.idle b { color: var(--dim); }
+.fl .mod { width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; }
+.fl .say { max-width: 560px; }
+.fl .say h2 { margin: 0; font-size: 31px; line-height: 1.05; font-weight: 600; }
+.fl .say p { margin: 4px 0 0; }
+.fl .scrub { height: 60px; cursor: ew-resize; touch-action: none; }
+@media (prefers-reduced-motion: reduce) { .fl .act { transition: none; } }
