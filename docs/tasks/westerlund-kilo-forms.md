@@ -45,3 +45,8 @@ Nobody asks now; the coordinator collects this. Pictures in `previews/westerlund
 
 Options for each: REC · the other form · none, with a word on what to change. The other forms did not pass a review; they are there for the choice. No picture reaches the ring in light and depth; the near pictures of Quorum, The Long Watch and The Due Date come closest.
 **For the models:** three forms are over the goal of 60,000 triangles: UIC C 79,000, Reach B 212,000, and Reach C 51,000 plus about 3,100 hair cells in one draw. They need simpler shapes from far. All states come with the models.
+
+## Second forms after the notes of 2026-12-24
+- **The Meridian, C** ("needs to look a bit more like a real telescope"): history first. A caught iron asteroid is the foot and the counterweight; the fork is cast from its iron; many worlds sent the 324 pieces of the mirror; the light leaves through the bearings to the halls of the readers, in three lines of windows; the plates of the tube stand only on the side of the star. 203 x 246 x 171 km, 206,000 triangles (goal 60,000: the lattice beams need lace from far). Form `exuC`, cameras `whole`, `near`, `hall`.
+- **First Nerve, D** ("grow over an entire large moon"): a moon of 3,100 km. The ear is the head: two lips of bone, 50 km high, with hair cells between them. The nerve grows from it to the ice, as roots do. A picture only, no model yet. It is about ten times the size of the other six, so the bill and the five stages of `kilo-data.js` need new numbers after a Yes: for example, a share of the moon for each stage.
+- Both wait on the tab Pending Approval with new keys (`kilo-exu-2`, `kilo-mma-2`). No fresh review yet; test: none (pictures), the cards: `pending.test.mjs`.
