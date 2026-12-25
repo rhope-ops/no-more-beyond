@@ -921,3 +921,9 @@ Rule for each text on a screen:
 - "no, the stations built into rocks dont look organic. it looks AI generated, not a conscious choice made by humans to carve out a home in a rock floating in space." Then: "market depth at least looks like a good starting point."
 - So the asteroid (Hidden Reserve) and the ice rock (Natural Monopoly) are out; the crack in the moon (Market Depth) is the base for new work.
 - How the builder reads it for each later structure: the history comes before the form. Each part shows who made it, with what tool and for what need; straight human cuts beside rough natural rock; old small parts next to new large ones; no part because it is pretty.
+
+### 2026-12-24, 6:32 to 7:17 PM: answers on the page
+
+- Market Depth: A, The span. The base of the Demiurges on a comet: C, Direction marker.
+- Gravity films. Yes, 3 of 3: a1 The thread, a3 The low place, c1 Open bow (with changes), c2 Mine, c3 Bent space, l2 One round. No: l1 The Crown, l3 It bites both.
+- The words of each note stand in `westerlund-notes-cleared.md`. Rules from them: No More Beyond fires a slug that almost nobody can stop, other factions fire gravity missiles; each beam lies on the line of its barrel; a Reach ship that is opened loses blood, organs and tissue.
