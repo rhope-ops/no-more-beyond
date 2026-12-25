@@ -114,7 +114,6 @@ export default {
     supply: act((C, war, o, x, w) => {
       const r = supplyPlan(C, war, { ...o, own: w.places[o.at]?.own ?? null }), s = w.me.ship; if (!r.ok) return r;
       if (!((w.ships[s]?.hold[r.good] || 0) >= r.kg)) return { ok: false, why: `Your ship does not carry ${r.kg} kg of ${r.good}.` };
-      if (w.sys.supply && w.ships[s].hold[r.good] - (x.ask('supply', 'tank', { ship: s })?.[r.good] || 0) < r.kg) return { ok: false, why: 'Your ship needs what is left in its tanks.' };
       const lot = w.sys.trade ? x.ask('trade', 'lot', { at: r.to, good: r.good }) : Infinity; // one limit for a day, with all other trade there
       if (!(lot >= r.kg)) return { ok: false, why: lot >= 1 ? `They take only ${Math.floor(lot)} kg more of it today.` : 'They take no more of it today.' };
       const hot = Object.entries(x.ask('pirates', 'hot', { ship: s, good: r.good })?.owners || {}).reduce((n, [f, k]) => n + (C.fs.includes(f) ? k : 0), 0); // the same papers as for a sale (deal() in join-economy.js)

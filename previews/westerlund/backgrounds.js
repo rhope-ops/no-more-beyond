@@ -86,13 +86,13 @@ export const SANDBOX_ONLY = Object.keys(BACKGROUNDS).filter((k) => !BACKGROUNDS[
 export const LEND = { month: 30, interest: .02, part: .05, least: 500, missed: 3, standing: -5, fuel: 90 };
 export const termsOf = (w) => { const m = BACKGROUNDS[w.sys.story?.state?.bg]?.mods; return { price: m?.price || 1, pay: m?.pay || 1 }; };
 export const earned = (w, cr) => Math.round(cr * termsOf(w).pay); // what the player gets for work, quests and rewards that are worth cr. Each text and each payment asks here
-export const costs = (w, cr) => Math.ceil(cr * termsOf(w).price); // what the player pays for stores, repairs and yard work
-export const goodsCost = (w, cr) => Math.ceil(cr * Math.max(1, termsOf(w).price)); // what the player pays for goods. No discount: goods can be sold and given again in the same port, so a discount would be money for nothing
+export const costs = (w, cr) => Math.ceil(cr * termsOf(w).price); // what the player pays for repairs and yard work
+export const goodsPrice = (w) => Math.max(1, termsOf(w).price), goodsCost = (w, cr) => Math.ceil(cr * goodsPrice(w)); // what the player pays for goods and stores. No discount: both can be sold and given again in the same port, so a discount would be money for nothing
 export const lenderOf = (bg) => BACKGROUNDS[bg].owes || BACKGROUNDS[bg].faction || 'spc'; // without a faction: the bank of the Guild
 export function promises(bg) {
   const B = BACKGROUNDS[bg], { pay = 1, price = 1 } = B.mods, l = [], per = (k) => `${Math.round(Math.abs(k - 1) * 100)}%`;
   if (pay !== 1) l.push({ name: (pay > 1 ? B.strength : B.burden).name, text: pay > 1 ? `Work, quests and rewards pay you ${per(pay)} more.` : `You give away ${per(pay)} of your pay for work, quests and rewards.` });
-  if (price !== 1) l.push({ name: (price < 1 ? B.strength : B.burden).name, text: price < 1 ? `Stores for your ship, repairs and work of a yard cost you ${per(price)} less. Goods for trade cost what they cost all.` : `Goods, stores, repairs and work of a yard cost you ${per(price)} more.` });
+  if (price !== 1) l.push({ name: (price < 1 ? B.strength : B.burden).name, text: price < 1 ? `Repairs and work of a yard cost you ${per(price)} less. Goods and stores cost you what they cost all.` : `Goods, stores, repairs and work of a yard cost you ${per(price)} more.` });
   if (B.debt) l.push({ name: 'Debt', text: `You owe ${B.debt.toLocaleString('en-US')} credits. The debt grows ${LEND.interest * 100}% each month. Every ${LEND.month} days the lender asks for a part of it in a port.` }); return l;
 }
 
