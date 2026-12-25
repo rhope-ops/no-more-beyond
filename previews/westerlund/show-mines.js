@@ -22,7 +22,7 @@ class Arm {
 const HISS = { n: 8, dur: 2.6, life: 1.6, v: 34, s: 2, grow: 7, wide: .35, k: .2 }, DUST = { n: 18, life: 2.8, v: 26, s: 7, grow: 9, wide: 1.3, k: .16, c: [.4, .36, .3], seed: 4 };
 
 async function embrace(ctx) {
-  const f = new Act(ctx, { loop: 20, still: 8, fov: 36, sky: { a: '#080807', b: '#4a3a2a', c: '#22383a', dust: .7 }, sun: 1.2, fill: 1.15 }), a = await f.ship('gfd', 'A', 'ship2', { set: quiet }), fx = f.fx({ streaks: 1500, puffs: 260, bits: 420, metal: '#6b6e70' }), T = new Tendrils(f, 48), S = 27, m = new Beast(f, S), P0 = V(60, 26, 270);
+  const f = new Act(ctx, { loop: 20, still: 4.5, fov: 36, sky: { a: '#080807', b: '#4a3a2a', c: '#22383a', dust: .7 }, sun: 1.2, fill: 1.15 }), a = await f.ship('gfd', 'A', 'ship2', { set: quiet }), fx = f.fx({ streaks: 1500, puffs: 260, bits: 420, metal: '#6b6e70' }), T = new Tendrils(f, 48), S = 27, m = new Beast(f, S), P0 = V(60, 26, 270);
   const WAKE = 3.1, BURST = 4, PULL = 6.7, HOLD = 12.3, END = 13.7, X = a.box.min.x + a.len * .52; a.G.updateMatrixWorld(true); const SP0 = f.skin(a, [X, 2, 400], [X, 2, 0]), N8 = 8;
   const arms = Array.from({ length: N8 }, (_, i) => { const g = (i + .5) / N8 * TAU, x = X + Math.sin(g) * (62 + 34 * rn(i + 2)) , y0 = Math.cos(g) * 22, q = f.skin(a, [x, y0, 400], [x, y0, 0]), roots = Array.from({ length: 5 }, (_, j) => { const h = j / 5 * TAU + rn(i * 5 + j), R = 8 + 6 * rn(i * 9 + j), e = f.skin(a, [q[0] + Math.cos(h) * R, q[1] + Math.sin(h) * R * .7, 400], [q[0], q[1], 0]); return Math.abs(e[2] - q[2]) > 18 ? null : e; }).filter(Boolean); return new Arm(i, N8, q, roots, 4.75 + .5 * rn(i * 3 + 1), 6.6); });
   const c0 = f.gear({ ...HALL, hull: '#27356b', hull2: '#3a3d44' }, { wear: .45 }, collar), cols = arms.map((_, i) => (i ? f.twin(c0) : c0));
