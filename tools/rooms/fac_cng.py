@@ -27,7 +27,7 @@ def seats():
         r, z = INNER + DEEP * i, RISE * (i + 1)
         for a in np.linspace(FULL[0] + .03, FULL[1] - .03, int((FULL[1] - FULL[0]) * (r + .95) / 1.25)):
             if abs((a - AT + np.pi / 2) % (np.pi / 2) - np.pi / 4) >= .035 + .10 / (i + 2):
-                out.append((np.cos(a) * (r + .85), np.sin(a) * (r + .85), z, np.degrees(np.arctan2(-np.cos(a), np.sin(a))) + 9 * np.sin(a * 91)))
+                out.append((np.cos(a) * (r + .64), np.sin(a) * (r + .64), z, np.degrees(np.arctan2(-np.cos(a), np.sin(a))) + 9 * np.sin(a * 91)))
     rng = np.random.default_rng(3)
     return [q for q in out if rng.random() > .10]
 
