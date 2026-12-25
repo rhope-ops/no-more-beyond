@@ -5,7 +5,7 @@ export const FIRM = null;
 export const MOST = 5;                                   // ships in one group, the ships of the player counted
 
 // ---- mutiny (answers 13 and 15 of the interview: only at very low mood, and only with an officer who supports it; some stay loyal)
-export const LOW = .5, RATE = .02;                      // mood is 0 (content) to 1 (as low as it goes). RATE: chance for each day at 1
+export const LOW = .5, RATE = .025;                     // mood is 0 (content) to 1 (as low as it goes). RATE: chance for each day at 1. Sample: .02 gave 680 days with pirates in 5 years when the fleets of all had food again, .025 gives 770
 export const BIG = [1, .5, .12, 0];                      // by size: many people do not agree easily. A Sovereign never
 // how easily a crew of this faction goes. mma: only a mind that fled its conversion (forced). Robots do not mutiny, so few people of the Federation can hold a ship. ASI, Xenoforms: never
 export const RISE = { exu: 1, gfd: 1.1, jsn: .7, nmb: .8, spc: .8, uic: .7, cng: .15, mma: .8, asi: 0, xft: 0 };

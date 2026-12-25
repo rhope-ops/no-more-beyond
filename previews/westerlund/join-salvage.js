@@ -122,7 +122,7 @@ const needs = (q) => ({ plate: q.hull, parts: sum(q.list, (l) => l.kg) });
 
 // simulate real cutting rules (same loop as day()) on a cloned ledger so hauls match actual play
 function simCut(w, rec, S, M, { maxDays = 60, singleLoad = true } = {}) {
-  const clone = structuredClone(rec);
+  let clone = structuredClone(rec);
   const fake = { ...M, hold: { ...M.hold } };
   const sHold = { ...S.hold };
   let days = 0, kgTotal = 0, crTotal = 0;
@@ -135,8 +135,9 @@ function simCut(w, rec, S, M, { maxDays = 60, singleLoad = true } = {}) {
         if (can > 0) { sHold[g] -= can; fake.hold[g] = (fake.hold[g] || 0) + can; kgTotal += can; crTotal += can * (BASE[g] || 0); }
       }
     }
-    const crew = R.crewOf({ people: M.crew, cutters: 1 + 2 * cls(M), room: 1e12, careful: true, day: w.day + d, want: 'parts', keep: [] });
-    const a = R.work(clone, crew, { days: 1, seed: w.seed });
+    // an explosion is a risk (it has its own number), not a day in the plan: a day that ends with one is counted again without it. So the table also never tells that one will come
+    const before = clone; let crew, a;
+    for (let k = 0; k < 9; k++) { clone = structuredClone(before); crew = R.crewOf({ people: M.crew, cutters: 1 + 2 * cls(M), room: 1e12, careful: true, day: w.day + d, want: 'parts', keep: [] }); a = R.work(clone, crew, { days: 1, seed: w.seed + k * 7919 }); if (a.stop !== 'blast') break; }
     const out = { ...crew.goods };
     for (const m of crew.items) { const g = D.scrap(m.part, m.kg); for (const k in g) out[k] = (out[k] || 0) + g[k] * (1 - m.hurt * .5); }
     for (const g in out) {
