@@ -129,3 +129,4 @@ The Maintainer: "keep notes and we can go over all visual questions when prompte
 | 70 | New ships of the Reach, two studies (`reach-hand`, `reach-belly`; docs/reviews/2026-12-25-reach-studies/README.md). REC: the belly first, the hand as the small boarding ship | Yes · Maybe · No for each |
 | 71 | The choice for each of the 32 screens (page Westerlund screens): now, FF, FF free or a mix. With it, for the free version: slanted Caslon letters for places and the title; sea words (Cast off, Haul, Make fast) on every screen; on the Xenoform screen only its distance says how near a deal is | Now · FF · Free for each |
 | 72 | The new dark look of rooms and people (card `hub-dark`): is this the look for every faction's rooms? | Yes · Maybe · No (REC Yes) |
+| 73 | One room in the style of each of the eight other factions (cards `room-gfd`, `room-mma`, `room-cng`, `room-spc`, `room-exu`, `room-jsn`, `room-uic`, `room-asi`) | Yes · Maybe · No for each |

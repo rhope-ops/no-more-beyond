@@ -8,7 +8,7 @@
 //   core: what the start needs (core-sim: the part that a worker needs too, with no three). sim: more for a worker.
 //   f-<faction>, show-<part>, plans, bodies, data-*: what only that one "door" needs, so a faction loads when it is opened.
 //   data-hulls: two large tables (1.4 MB) that only some films need. f-newcomers: the six directions for the new alien faction.
-//   shared-<factions>: what those factions need together (shared-many: MANY or more, and a small module that imports nothing, which needs no file of its own). shared-show, shared: of no
+//   shared-<factions>: what those factions need together (shared-many: MANY or more, and a small module that imports nothing which only they need). shared-show, shared: of no
 //   faction. A module in a shared file imports only modules that
 //   the same factions or more need, so no two files can import each other in a ring.
 // --page=game packs one other page, game.html with game.js and game-worker.js, in place of the shipyard.
@@ -63,18 +63,22 @@ let groups;
 function group(id, { getModuleInfo, getModuleIds }) {
   if (!groups) {
     groups = new Map();
-    const own = [...getModuleIds()].filter((i) => !getModuleInfo(i).isExternal), doors = new Map(), name = (i) => i.split('/').pop();
+    // sorted: rollup reads the files in an order that changes from run to run, and the parts below follow the order
+    const own = [...getModuleIds()].filter((i) => !getModuleInfo(i).isExternal).sort(), doors = new Map(), name = (i) => i.split('/').pop();
     const walk = (root, visit) => { const seen = new Set(), todo = [root]; while (todo.length) { const x = todo.pop(); if (seen.has(x) || getModuleInfo(x).isExternal) continue; seen.add(x); visit(x); todo.push(...getModuleInfo(x).importedIds); } return seen; };
     for (const root of own) {
       const info = getModuleInfo(root);
       if (info.isEntry || info.dynamicImporters.length) walk(root, (x) => (doors.get(x) ?? doors.set(x, new Set()).get(x)).add(door(name(root))));
     }
     const clean = new Map(), low = (x) => clean.get(x) ?? clean.set(x, ![...walk(x, () => {})].some((y) => getModuleInfo(y).importedIds.some((i) => i.startsWith('three')))).get(x);
-    const at = new Map(); let sum = 0; const deep = (x) => { if (at.has(x) || getModuleInfo(x).isExternal) return; at.set(x, 0); for (const y of getModuleInfo(x).importedIds) deep(y); if (low(x)) { sum += Buffer.byteLength(getModuleInfo(x).code); at.set(x, Math.floor(sum / 1.5e6)); } };
+    const at = new Map(); const sum = [0, 0]; const deep = (x) => { if (at.has(x) || getModuleInfo(x).isExternal) return; at.set(x, 0); for (const y of getModuleInfo(x).importedIds) deep(y); if (low(x)) { const k = doors.get(x).has(MAIN) ? 0 : 1; sum[k] += Buffer.byteLength(getModuleInfo(x).code); at.set(x, Math.floor(sum[k] / 1.5e6)); } };
     if (PAGE) for (const x of doors.keys()) if (getModuleInfo(x).isEntry) deep(x);
     const part = (x) => (low(x) ? `core-sim${at.get(x) || ''}` : 'core');
     // what a worker itself loads later (screens-worker.js: the late world, the story): in a file of its own, never beside a drawing
     const later = new Set(own.filter((i) => getModuleInfo(i).dynamicImporters.some((d) => WORKERS.includes(name(d).replace('.js', '')))).map((i) => door(name(i))));
+    // a small module of two or three factions needs no file of its own when all that it imports is in the start, the worker part, shared-many, or as small as it is
+    const wide = (x) => { const d = [...doors.get(x) ?? []]; return d.includes(MAIN) || d.some((q) => WORKERS.includes(q)) || d.filter((q) => /^[fb]-/.test(q)).length >= MANY; };
+    const light = (x, seen = new Set()) => { if (seen.has(x)) return true; seen.add(x); return getModuleInfo(x).code.length < 4000 && getModuleInfo(x).importedIds.every((i) => getModuleInfo(i).isExternal || wide(i) || light(i, seen)); };
     for (const [x, set] of doors) {
       if (getModuleInfo(x).isEntry) continue;
       const worker = WORKERS.some((q) => set.has(q)), one = set.size === 1 && [...set][0], fans = [...set].filter((d) => /^[fb]-/.test(d)).map((d) => (d[0] === 'b' ? `${d.slice(2)}.body` : d.slice(2))).sort();
@@ -85,7 +89,7 @@ function group(id, { getModuleInfo, getModuleIds }) {
       else if (/^fleet-mi\d\./.test(name(x))) key = 'f-newcomers';
       else if (low(x) && [...set].some((d) => later.has(d))) key = 'later';
       else if (one) key = one.startsWith('b-') ? 'bodies' : /^(f-|show-|data-|human-body-|plans$)/.test(one) ? one : 'extra';
-      else if (fans.length) key = fans.length >= MANY || (!getModuleInfo(x).importedIds.length && getModuleInfo(x).code.length < 4000) ? 'shared-many' : `shared-${fans.join('-')}`;
+      else if (fans.length) key = fans.length >= MANY || light(x) ? 'shared-many' : `shared-${fans.join('-')}`;
       else key = [...set].every((d) => d.startsWith('show-')) ? 'shared-show' : 'shared';
       // a page of its own: a start file over the size limit goes in parts. A part holds only modules whose imports are all in it or in a deeper part, so no two files import each other
       if (PAGE && (key === 'core' || (key === 'core-sim' && low(x)))) key = part(x);
