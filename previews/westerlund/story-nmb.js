@@ -20,7 +20,7 @@ export const NMB = story('nmb', {
     old('open', 'rock', 'one', F('You come back light. The flight chief writes the number down and does not look at you.', { standing: { nmb: -1 } }), 2500),
     old('open', 'one', 'window', F('The hauler is gone, with the ore. Your name is in the report two times.', { standing: { nmb: -1 } }), 3000),
     old('open', 'window', 'hold', F('The raiders leave when they want to. The lane is closed for a week.', { days: 7 }), 4000),
-    old('open', 'hold', 'intact', F('The relay is broken. 40 people come back in pods, and they know your number.', { standing: { nmb: -1 } }), 4000),
+    old('open', 'hold', 'intact', F('The relay is broken. 60 people come back in pods, and they know your number.', { standing: { nmb: -1 } }), 4000),
     old('open', 'intact', 'tow', F('The company sends another pilot for the courier. You fly behind and learn.', { money: 1500 }), 6000),
     old('open', 'tow', 'fight', F('You let go of the line. A tug finds the courier nine days later.', { days: 9 }), 6000),
     old('battle', 'fight', 'terms'),
