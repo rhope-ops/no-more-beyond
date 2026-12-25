@@ -13,11 +13,12 @@
 // free.html#5 shows one screen alone. PageUp and PageDown go to the screen before and after
 import { mount, NUMBERS } from './free-main.js';
 const el = document.getElementById('stage'), want = () => { const n = +location.hash.slice(1); return NUMBERS.includes(n) ? n : NUMBERS[0]; };
-let off = await mount(el, want()), at = want();
+let at, off = () => {}, turn = 0;
+const show = async () => { if (want() === at) return; at = want(); const k = ++turn, o = await mount(el, at); if (k === turn) off = o; }; // the new mount ends the old one, also when that one is not ready
 el.addEventListener('free-screen', (e) => { at = e.detail; history.replaceState(null, '', `#${at}`); });
-addEventListener('hashchange', async () => { if (want() === at) return; at = want(); off(); off = await mount(el, at); });
+addEventListener('hashchange', show);
 addEventListener('keydown', (e) => { const s = e.key === 'PageDown' ? 1 : e.key === 'PageUp' ? -1 : 0; if (s) el.firstElementChild.go(NUMBERS[(NUMBERS.indexOf(at) + s + NUMBERS.length) % NUMBERS.length]); });
-window.free = { mount, off: () => off() };
+await show(); window.free = { mount, off: () => off() };
 </script>
 </body>
 </html>

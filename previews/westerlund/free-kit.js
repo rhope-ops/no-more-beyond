@@ -15,6 +15,8 @@ export const cells = async (f, w, h, n, wide) => { const k = `${f}#`; if (kept.h
   const l = Array.from({ length: n }, (_, i) => { const q = document.createElement('canvas'); q.width = w; q.height = h; q.getContext('2d').drawImage(c, (i % wide) * w, Math.floor(i / wide) * h, w, h, 0, 0, w, h); return q; }); kept.set(k, l); return l; };
 
 export const html = (parent, cls, inner = '', tag = 'div') => { const e = document.createElement(tag); if (tag === 'button') e.type = 'button'; e.className = cls; e.innerHTML = inner; parent.append(e); return e; };
+// what is not the game of the player says so, over the head of the screen
+export const sample = (s, words) => html(s.ui, 'sample', `Sample ${words}`);
 export const place = (e, x, y, w) => { e.style.left = `${Math.round(x * 10) / 10}px`; e.style.top = `${Math.round(y * 10) / 10}px`; if (w) e.style.width = `${w}px`; return e; };
 
 // One screen: a picture, a canvas that is still (world), a canvas that moves (live), and the text layer. fit() runs again when the box changes
@@ -27,7 +29,8 @@ export class Screen {
   on(e, k, fn, o) { e.addEventListener(k, fn, o); this.offs.push(() => e.removeEventListener(k, fn, o)); }
   point(e) { const r = this.root.getBoundingClientRect(); return [(e.clientX - r.left) / this.u, (e.clientY - r.top) / this.u]; }
   // a movement of ms, one step for each picture. It ends by itself, so a still screen costs nothing
-  run(ms, step, end) { const t0 = performance.now(), job = { stop: false }; this.jobs.add(job); const go = (t) => { if (job.stop || this.dead) return; const p = clamp((t - t0) / ms); step(p, t - t0); if (p < 1) requestAnimationFrame(go); else { this.jobs.delete(job); end?.(); } }; requestAnimationFrame(go); return job; }
+  // With less motion a change is there at once; only what is itself a film (2.5 s and more) still runs
+  run(ms, step, end) { if (ms < 2500 && matchMedia('(prefers-reduced-motion: reduce)').matches) ms = 1; const t0 = performance.now(), job = { stop: false }; this.jobs.add(job); const go = (t) => { if (job.stop || this.dead) return; const p = clamp((t - t0) / ms); step(p, t - t0); if (p < 1) requestAnimationFrame(go); else { this.jobs.delete(job); end?.(); } }; requestAnimationFrame(go); return job; }
   later(ms, fn) { const id = setTimeout(() => { if (!this.dead) fn(); }, ms); this.offs.push(() => clearTimeout(id)); return id; }
   free() { this.dead = true; for (const j of this.jobs) j.stop = true; this.jobs.clear(); for (const f of this.offs.splice(0)) f(); this.el.remove(); }
 }

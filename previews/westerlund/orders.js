@@ -1,7 +1,7 @@
 // Your requests: one list of what the Maintainer asked for, and where each thing stands now. The tab Game now shows it. This file is the only home of the list: change a line here when its state changes.
 // [what you asked for, state, where it is or what is missing]. States: live, you (waits for your answer), work, next, later
 export const STATES = { you: 'Waits for your answer', work: 'In work now', next: 'Not started', live: 'You can see it now', later: 'Your list for later' };
-export const AS_OF = 'December 24, 11:33 PM Central';
+export const AS_OF = 'December 25, 1:23 AM Central';
 export const ORDERS = [
   ['Ships and structures', [
     ['No More Beyond stations again, as a small ringworld', 'live', 'Structures, No More Beyond: the tower city “Invisible Hand” with its ring. It is in the game model too.'],
@@ -9,7 +9,7 @@ export const ORDERS = [
     ['Colonies for No More Beyond: Market Depth', 'you', 'Pending Approval: three finished pictures of the form that you chose, The span. The asteroid, the ice rock and the moon are out.'],
     ['New stations for No More Beyond, in three sizes', 'live', 'Structures: the ribbon (small), “Comparative Advantage” (middle) and “Invisible Hand” (large). The old ones are gone.'],
     ['Perdition’s Reach more gruesome: teeth, mouths, a squid that eats through a hull', 'work', 'Two studies are in Pending Approval: the hand and the belly. Your approved ships stay until you say Yes.'],
-    ['Your notes on the films, 5:19 to 5:28 PM', 'work', 'New on the page: Open bow with a slug that leaves the mouth. The Crown and It bites both are gone. In work: every beam exactly on the line of its barrel, Old heat lance, Plasma throat, Joined beam, and Reach ships that bleed.'],
+    ['Your notes on the films, 5:19 to 5:28 PM', 'you', 'All made again: each beam lies on the line of its barrel, no streaks, Reach ships bleed, bone caps and a flesh mouth on Plasma throat, no ship goes through another in Joined beam, and a real well for the Navy gun. Pending Approval.'],
     ['The inside of a Reach ship: the pilot is the ship, and there is no crew', 'work', 'It gets the picture Nerves of the ship hub in place of a bridge.'],
     ['Plain names: Xenoforms by their weapon, Demiurge ships by what people think they are for', 'live', 'Such as Heavy Lance, Quad Laser Base, Presumed Observatory.'],
     ['Second look for the models that looked like toys', 'live', '86 models have the new look, with the new cargo containers. Ships, Structures.'],
@@ -26,8 +26,8 @@ export const ORDERS = [
     ['A new alien faction', 'next', 'You refused all six directions. New ones must come.'],
   ]],
   ['Ship hub and crew', [
-    ['Rooms that feel lived in, and people who do not frighten you', 'live', 'Game now, Ship hub. The cargo hold is one of the rooms.'],
-    ['One bridge in the style of each faction, from the future and not from the 90s', 'work', 'All rooms and all pictures of people are refused: too bright, too clean, no shadows, like toys. One room is made again first, to prove a new look. Then the others follow.'],
+    ['Rooms that feel lived in, and people who do not frighten you', 'work', 'You refused the rooms and people that are in the ship hub now. The new look is in Pending Approval.'],
+    ['One bridge in the style of each faction, from the future and not from the 90s', 'you', 'The first room and its people are made again in a new, dark look: Pending Approval, Interface and hub. After your Yes, each faction gets its own.'],
     ['Hexagon chart of your ship: crew, stores, strong and weak points', 'live', 'Game now, Ship hub.'],
     ['Hexagon chart of what each faction thinks of the others, at a dock', 'work', 'Built. It comes into the game with the next large merge.'],
     ['Hexagon of an enemy before a fight, not exact, without food, fuel and mood', 'work', 'Built. It comes into the game with the next large merge.'],
@@ -39,7 +39,7 @@ export const ORDERS = [
     ['Each line says who speaks. Only a Reach ship talks as itself', 'live', 'Game now, Talks. Also in the tab Interface.'],
     ['The talks inside the playable game', 'next', 'The game still trades with a simple list of goods.'],
     ['Interface 3, In the place: find its faults and repair them', 'live', 'Game now, Talks, trade, map and fight. You choose the next step for each screen on the page Westerlund screens.'],
-    ['Every screen of the game in a Falling Frontier version, and in a free version', 'work', 'A page of its own: Westerlund screens. All 32 screens have the first version, 10 of 32 the free one.'],
+    ['Every screen of the game in a Falling Frontier version, and in a free version', 'work', 'A page of its own: Westerlund screens. All 32 screens have both versions.'],
     ['Main menu: your ship, other letters, one button to go on', 'live', 'Interface, Main menu, The crossing. The other menus that you refused are gone.'],
   ]],
   ['The look: Dune, Falling Frontier, Star Citizen', [
@@ -49,8 +49,8 @@ export const ORDERS = [
   ['Weapons and fights', [
     ['Violent energy weapons, like Akira', 'live', 'Combat, and in fights of single ships. New heavy sounds are made and come next.'],
     ['Beams in straight lines that break through everything and go on. No spheres, no waves', 'live', 'All six films in Combat, Energy weapons, and the fights. Next: a fight camera that shows the far side of the hit.'],
-    ['No More Beyond throws the scales of its own hull. The rack goes to UIC', 'work', 'Combat, Scales, version c1 still shows the old one.'],
-    ['Weapon films without toys. A gravity weapon never hurts its own ship', 'work', 'You answered all gravity films. No More Beyond has the slug and the UIC has the missile. In work: a later, weaker copy of the missile.'],
+    ['No More Beyond throws the scales of its own hull. The rack goes to UIC', 'work', 'Deep brake is made again without racks: Pending Approval. Combat, Scales, version c1 still shows the old one.'],
+    ['Weapon films without toys. A gravity weapon never hurts its own ship', 'work', 'You answered all gravity films. No More Beyond has the slug and the UIC has the missile. New: the later, weaker copy of the missile, six films of mines, and one neven film. Pending Approval. The films of strikes, anchors and the other neven weapons are not made again yet.'],
     ['Mines, anchors, tethers, jamming, gravity, plasma, fighters in real fights', 'work', 'Built. Faults from the check are in repair.'],
     ['Neven weapons: buy, smuggle, steal, later make', 'next', ''],
     ['Boarding ships with anchors and marines on the hull', 'next', 'The films exist. The rules do not.'],

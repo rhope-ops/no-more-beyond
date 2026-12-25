@@ -1,7 +1,8 @@
 // Screen 24, a deal: the Spacers Guild looks at an offer on its deck. Pull a line: how much of a good you give or take. A cord runs from each family to the deck, and it is tight when that family agrees. All answers come from the rules (talk.js) in screens-talk-worker.js
 import { Kit, bar, esc, num, clip, tons } from './screens-kit.js';
+import { helper } from './screens-world.js';
 // one talk in the worker: say([[what, ...data]]) gives the table after it
-export function talker() { const w = new Worker(new URL('./screens-talk-worker.js', import.meta.url), { type: 'module' }), waits = new Map(); let n = 0; w.onmessage = ({ data }) => { waits.get(data.id)?.(data); waits.delete(data.id); }; return { say: (does) => new Promise((ok) => { waits.set(++n, ok); w.postMessage({ id: n, does }); }), end: () => w.terminate() }; }
+export function talker() { const waits = new Map(), w = helper(new URL('./screens-talk-worker.js', import.meta.url), (data) => { waits.get(data.id)?.(data); waits.delete(data.id); }); let n = 0; return { say: (does) => new Promise((ok) => { waits.set(++n, ok); w.postMessage({ id: n, does }); }), end: () => w.terminate() }; }
 const FIRST = [['begin', 'spc', 'goods'], ['pick', 'electronics', 12000], ['put', 'rare', 1000], ['put', 'parts', 30000]], GIVE = ['rare', 'parts', 'electronics', 'food', 'nevenite', 'credits'], WANT = ['electronics', 'rare', 'salvage', 'gas', 'food', 'nevenite'];
 export default async function (el) {
   const T = talker(); let q = await T.say(FIRST), said = '', drag = null, wait = false, next = [];
