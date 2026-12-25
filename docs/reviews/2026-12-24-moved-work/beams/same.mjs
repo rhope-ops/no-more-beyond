@@ -1,7 +1,0 @@
-// all Reach models: the hash of each mesh. argv 2: "old" reads the three changed files from HEAD
-import { registerHooks } from 'node:module'; import { pathToFileURL } from 'node:url'; import { execFileSync } from 'node:child_process'; import { createHash } from 'node:crypto';
-const DIR = process.env.THREE_DIR, B = '/tmp/claude-0/s/709436638306/scratchpad/mn/previews/westerlund/', old = process.argv[2] === 'old';
-registerHooks({ resolve: (s, c, n) => n(s === 'three' ? pathToFileURL(`${DIR}/build/three.module.js`).href : s.startsWith('three/addons/') ? pathToFileURL(`${DIR}/examples/jsm/${s.slice(13)}`).href : s, c),
-  load: (u, c, n) => { const f = u.split('/').at(-1); return old && ['arms-mma.js', 'reach-kit.js', 'reach-a.js'].includes(f) ? { format: 'module', shortCircuit: true, source: execFileSync('git', ['-C', B, 'show', `HEAD:./${f}`], { maxBuffer: 1e8 }) } : n(u, c); } });
-const { Yard } = await import(B + 'yard.js');
-for (const file of ['fleet-mma.js', 'roles-mma.js', 'new-mma.js']) { const F = await import(B + file), M = F.models || { R: F.roles }; for (const L in M) for (const K in M[L]) { const k = new Yard(F.pal || (await import(B + 'fleet-mma.js')).pal, 5); try { M[L][K][2](k); } catch (e) { console.log(L, K, 'error', e.message); continue; } const h = createHash('sha256'); let n = 0; for (const p of k.all) { n += p.pos.length / 9; h.update(JSON.stringify([p.pos, p.col, p.mat])); } console.log(file, L, K, Math.round(n), h.digest('hex').slice(0, 12)); } }
