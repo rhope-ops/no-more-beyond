@@ -2,7 +2,7 @@
 
 Status lives in `docs/status/`, one file per open workstream; read them as `.claude/skills/handoff/PROJECT.md` says. Queue: `docs/tasks/master-plan.md`. Branches not on main: `python3 tools/branches.py`.
 
-**Westerlund (2026-12-25):** all work stopped by the Maintainer (PR #156 open, not merged, two red simulation jobs). How the sandbox plays now: the last section of `docs/specs/westerlund-decisions.md`; it wins over older plans. Next: a plan for the Union from new game to first reward, and the Maintainer's yes before code. Older state: `docs/reviews/2026-12-23-antigravity-handoff/TAKEOVER.md`.
+**Westerlund (2026-12-25):** all work stopped by the Maintainer (PR #156 open, not merged, two red simulation jobs). How the sandbox plays now: the last section of `docs/specs/westerlund-decisions.md`; it wins over older plans. Plan that waits for the yes of the Maintainer: `docs/tasks/westerlund-union.md`; then an interview on diplomacy, docking and trade. Older state: `docs/reviews/2026-12-23-antigravity-handoff/TAKEOVER.md`.
 
 **Older hand-off (2026-12-12 09:00 CST, to Antigravity): read `docs/reviews/2026-12-12-antigravity-handoff/README.md` and its `LESSONS.md` first.** They hold the state at the stop, open PRs (#119 first), the work order, the rebuild and publish steps, the rules and the lessons. The older hand-off `docs/reviews/2026-12-12-handoff.md` is background only.
 
