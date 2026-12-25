@@ -90,3 +90,5 @@ Cleared 2026-12-24, about 6:25 PM Central, because the new films are live:
 - `el-surge-a1`: "this needs to be on the tier of the ultimate weapon and be even more destructive than it is. i love the current visual, charging effect, but i want to see it absolutely annihilate the whole ship. some kind of fleeting shot goes through everything instantly then a split second later the full force of the attack follows through. it's almost like what you here. streaks arent unique."
 - `el-surge-c1`: "fix the mouth of the lance's barrel; this new version is hugely improved"
 - `el-surge-c2`: "fix the mouth of the cannon barrel. the little streaks coming off it look too much like the other beam"
+- `el-scales-c1` (7:08 PM): "this is UIC technology, not NMB. NMB ships should have the scales that make up the ship's out layer fly off, not this rack system."
+- `el-gravity-c2` (7:08 PM): "cap the destructive power of this; after the black hole consumes a max amount of mass its gone, otherwise this is overpowered imo" (the limit is 4,000 t, in `hole-law.js`; the fight has no weapon yet that makes a hole, and each one that comes must use this limit)
