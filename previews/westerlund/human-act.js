@@ -74,7 +74,7 @@ export class Feet {
   constructor() { this.f = [0, 1].map(() => ({ p: null, yaw: 0, held: false, t: -1, from: null, off: [0, 0, 0], offY: 0 })); }
   clear() { for (const f of this.f) f.p = null; }
   step(rig, a, o, dt, leash = .1) {
-    const S = o.size || 1, L = rig.leg, Y = about([0, 1, 0], o.yaw || 0), back = inv(Y), rest = rig.H[B.toeL][1] + o.at[1] / S /* the ground can be higher or lower here */, busy = this.f.some((f) => f.t >= 0);
+    const S = o.size || 1, L = rig.leg, Y = about([0, 1, 0], o.yaw || 0), back = inv(Y), rest = rig.H[B.toeL][1], busy = this.f.some((f) => f.t >= 0);
     return this.f.map((f, i) => { const loc = [a[3 + i * 3] * L, a[4 + i * 3] * L, a[5 + i * 3] * L], w = add(turned(Y, loc), mul(o.at, 1 / S)), y = o.yaw || 0; let p, yaw;
       if (!f.p) { f.p = w; f.yaw = y; f.off = [0, 0, 0]; f.offY = 0; f.held = a[9 + i] > .5; f.t = -1; }
       const far = hypot(w[0] - f.p[0], w[2] - f.p[2]), tw = near(y - f.yaw);
