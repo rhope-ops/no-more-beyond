@@ -1,5 +1,5 @@
 // Westerlund shipyard: compare, turn, listen, pick. Picks: db "picks" when the page has it, always localStorage too.
-import { THREE, makeSky, addLights, fitSun, backlight } from './stage.js';
+import { THREE, makeSky, addLights, fitSun, backlight, newLight } from './stage.js';
 import { Wreck } from './fx-live.js';
 import { LEVEL } from './fx-core.js';
 import { Yard, assemble } from './yard.js';
@@ -98,19 +98,19 @@ const NS = () => (alone() ? sizes().map((_, i) => String(i + 1)) : inType().map(
 const cells = () => NS().map((n, i) => ({ id: SETS_(S.kind)[0], c: key(n), n, x: i % wide(), y: Math.floor(i / wide()) }));
 
 const COUNT = { 'f2-mma': ['kills', 'Confirmed kills', 'A ship of the Reach gets warpaint only after a confirmed kill in combat: one ring round the body for each kill. From 5 kills on it has the full paint of its pilot', [0, 1, 4, 12, 38]], 'f2-spc': ['raids', 'Ships robbed', 'The Spacers paint one small ship for each ship that they robbed or took, in the shape and color of its faction', [0, 1, 4, 11, 27]] };
-const keep = () => store.set('wl-state', { fresh: S.fresh, tab: S.tab, f: S.f, view: S.view, lines: S.lines, kind: S.kind, lang: S.lang, n: S.n, size: S.size, type: S.type, motion: S.motion, gun: S.gun, place: S.place, show: S.show, sound: S.sound, inside: S.inside, pend: S.pend, now: S.now, paint: S.paint, coat: S.coat, kills: S.kills, raids: S.raids, lite: S.lite });
+const keep = () => store.set('wl-state', { fresh: S.fresh, tab: S.tab, f: S.f, view: S.view, lines: S.lines, kind: S.kind, lang: S.lang, n: S.n, size: S.size, type: S.type, motion: S.motion, gun: S.gun, place: S.place, show: S.show, sound: S.sound, inside: S.inside, pend: S.pend, now: S.now, paint: S.paint, coat: S.coat, kills: S.kills, raids: S.raids, lite: S.lite, light: S.light });
 const rows = () => Math.max(1, ...cells().map((q) => q.y + 1)), half = () => (shown.length < 6 ? shown.length : Math.ceil(shown.length / 2)); // half: models in the left column of the view of true sizes
 const real = (f, id, c) => { const q = id === 'N' && catalog(f.slice(3))[c.slice(3) - 1]; return q ? [q.set, q.key] : [id, c]; }; // the model behind a number of the catalog
 const shipKey = (f, id, c) => { const [s, k] = real(f, id, c); return `fleet2-${f.slice(3)}-${s}-${k}`; };
 
 // ---------- renderer
-const canvas = $('#gl'), stage = $('#stage'); let R, scene, lights, cam, composer, bloom, sky, wreck, dead = false;
+const canvas = $('#gl'), stage = $('#stage'); let R, scene, lights, cam, composer, bloom, sky, wreck, starry, dead = false;
 try {
   R = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: true });
   R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap; R.shadowMap.autoUpdate = false;
   scene = new THREE.Scene(); sky = makeSky(R, scene); lights = addLights(scene, 2048); cam = new THREE.PerspectiveCamera(26, 1, 1, 4e5);
   composer = new EffectComposer(R, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 })); composer.addPass(new RenderPass(scene, cam)); wreck = new Wreck(scene, cam, lights.sun); bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), .32, .55, .82); const hp = bloom.materialHighPassFilter, tx = 'vec4 texel = texture2D( tDiffuse, vUv );'; if (!hp.fragmentShader.includes(tx)) console.warn('The glow guard did not apply.'); hp.fragmentShader = hp.fragmentShader.replace(tx, tx + ' if (!(dot(abs(texel.rgb), vec3(1.)) < 1e3)) texel = vec4(0., 0., 0., 1.);'); // the glow spreads one invalid pixel into a black box: drop it first
-  composer.addPass(bloom); composer.addPass(new OutputPass());
+  composer.addPass(bloom); composer.addPass(new OutputPass()); starry = newLight(R, bloom);
 } catch { dead = true; $('#load').textContent = 'This browser could not start 3D graphics. Turn on hardware acceleration in the browser settings, then open the page again.'; }
 const mods = {}, cache = new Map();
 // metres in one pixel at the middle of the box; h: height of the picture in pixels, unit: metres in one unit of the model
@@ -334,13 +334,16 @@ function logs(u) {
 const few = () => alone() || NS().length < 2; // one model alone has nothing to compare with
 // the paint of the ships: on or off, and the next seed. Two factions count on the hull, no other faction does: it is undignified (the Maintainer, 2026-12-22)
 $('#paint').onclick = () => { S.paint = S.paint === false; keep(); rebuild(); }; $('#kills').onclick = () => { const [k, , , L] = COUNT[S.f]; S.paint = true; S[k] = L[(L.indexOf(S[k] || 0) + 1) % L.length]; keep(); rebuild(); };
+// the light of today or the new one: for the ships and for the films (stage.js, newLight)
+function lamp() { starry?.set(S.light === 'new'); for (const b of $$('#light button')) b.setAttribute('aria-pressed', b.dataset.light === (S.light === 'new' ? 'new' : 'now')); dirty = show.dirty = true; }
+for (const b of $$('#light button')) b.onclick = () => { S.light = b.dataset.light; keep(); lamp(); };
 $('#coat').onclick = () => { S.paint = true; S.coat = (S.coat || 1) + 1; keep(); rebuild(); };
 const fits = () => { // a choice that this faction does not have goes to the nearest one that it has
   const k = sec(); S.size ??= {}; S.type ??= {}; if (alone()) { if ((S.kind === 'mod' ? fleet()[4] : shut()) || (S.kind === 'mod' ? k !== 'ship' || NEW_ONLY.includes(S.f.slice(3)) : k !== 'struct')) Object.assign(S, { kind: k, view: 'nine' }); } if (!alone()) { S.kind = k; const z = SHELVES[k].filter((x) => list().some((q) => q.sec === k && q.size === x)); if (!z.includes(S.size[k])) S.size[k] = z.includes('Small') ? 'Small' : z[0]; if (!wanted().some((q) => q.type === S.type[k])) S.type[k] = ''; if (S.view === 'size' && few()) S.view = 'nine'; }
   if (!SETS_(S.kind).includes(S.lang)) S.lang = SETS_(S.kind)[0]; const n = NS(); if (n.length && !n.includes(S.n)) S.n = n[0]; if (alone()) S.view = 'one'; };
 function go(ch) { const nine = S.view; if (ch.n || ch.f) proposed = false; Object.assign(S, ch); fits(); if (ch.view && ch.view !== nine) { orbit.zoom = 1; Q.cost = 0; if (!noCard && Q.slow) { Q.slow = false; Q.s = Math.max(Q.s, .5); } settle(); size(); } keep(); rebuild(); }
 // at: one film of a tab of films, opened at once
-function tab(t, at = null) { const y = $('#pending').scrollTop; S.tab = t; const h = hulls(), was = S.kind; if (h) { fits(); if (was !== S.kind) { S.view = alone() ? 'one' : 'nine'; } } keep(); $('#ships').hidden = !h; for (const id of ['now', 'music', 'sounds', 'pending']) $(`#${id}`).hidden = id !== t; $('#show').hidden = !GROUPS[t]; $('#show').setAttribute('aria-label', GROUPS[t] || ''); show.close(); nowPage.close(); if (t === 'now') nowPage.open(); if (GROUPS[t]) show.open(t, at, () => { tab('pending'); $('#pending').scrollTop = y; }); if (t === 'pending') pending.open(); for (const b of $$('#tabs button')) b.setAttribute('aria-pressed', b.dataset.tab === t); if (location.hash.slice(1) !== t) history.replaceState(null, '', `#${t}`); if (h) { size(); if (!shown.length || was !== S.kind) rebuild(); } }
+function tab(t, at = null) { const y = $('#pending').scrollTop; S.tab = t; const h = hulls(), was = S.kind; if (h) { fits(); if (was !== S.kind) { S.view = alone() ? 'one' : 'nine'; } } keep(); $('#ships').hidden = !h; for (const id of ['now', 'music', 'sounds', 'pending']) $(`#${id}`).hidden = id !== t; $('#show').hidden = !GROUPS[t]; $('#light').hidden = !h && !GROUPS[t]; $('#show').setAttribute('aria-label', GROUPS[t] || ''); show.close(); nowPage.close(); if (t === 'now') nowPage.open(); if (GROUPS[t]) show.open(t, at, () => { tab('pending'); $('#pending').scrollTop = y; }); if (t === 'pending') pending.open(); for (const b of $$('#tabs button')) b.setAttribute('aria-pressed', b.dataset.tab === t); if (location.hash.slice(1) !== t) history.replaceState(null, '', `#${t}`); if (h) { size(); if (!shown.length || was !== S.kind) rebuild(); } }
 $('#fleets').append(...FLEETS.map(([f, n]) => { const b = el('button', { onclick: () => go({ f }) }, n, el('small')); b.dataset.f = f; return b; }));
 
 
@@ -381,5 +384,5 @@ soundList();
 
 // The screen's own rate, from about 12 empty frames before the first ship is built
 if (!dead && !document.hidden) await new Promise((r) => { const g = []; let l = 0, over = false; setTimeout(() => { over = true; r(); }, 700); const f = (t) => { if (over) return; if (l) g.push(t - l); l = t; if (g.length < 12) requestAnimationFrame(f); else { Q.refresh = Math.max(4, Math.min(34, g.sort((x, y) => x - y)[3])); settle(); r(); } }; requestAnimationFrame(f); });
-new ResizeObserver(size).observe(stage); tab([location.hash.slice(1), S.tab].find((t) => TABS.includes(t)) || 'ships'); paint(); if (!dead) requestAnimationFrame(frame);
+lamp(); new ResizeObserver(size).observe(stage); tab([location.hash.slice(1), S.tab].find((t) => TABS.includes(t)) || 'ships'); paint(); if (!dead) requestAnimationFrame(frame);
 window.wl = { show, R, scene, cam, composer, bloom, size, get shown() { return shown; }, S, go, orbit, Q, pace, settle, picks };

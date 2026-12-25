@@ -109,8 +109,8 @@ export function makeSky(renderer, scene, o = {}) {
   const tmp = new THREE.Scene(); tmp.add(new THREE.Mesh(new THREE.SphereGeometry(10, 32, 16), mat));
   const rt = new THREE.WebGLCubeRenderTarget(o.size || 1024, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }); new THREE.CubeCamera(.1, 20, rt).update(renderer, tmp);
   const pm = new THREE.PMREMGenerator(renderer); /* the light of the sky on the hulls comes from a small copy: from the 1024 one it took two thirds of the start on a computer with no graphics card, and the picture is the same */ const small = new THREE.WebGLCubeRenderTarget(256, { type: THREE.HalfFloatType }); new THREE.CubeCamera(.1, 20, small).update(renderer, tmp); const env = pm.fromCubemap(small.texture); small.dispose(); scene.background = rt.texture; // The sky is a dome of small triangles round the camera. The box of scene.background has twelve large ones that cross the camera plane: at some angles one whole side of it became a single flat colour. The box stays below the dome, because the films copy it
-  const dome = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 20), new THREE.ShaderMaterial({ side: THREE.BackSide, depthTest: false, depthWrite: false, uniforms: { uSky: { value: rt.texture }, uGlow: { value: new THREE.Color(0) } }, vertexShader: 'varying vec3 vD;varying vec2 vS;void main(){vD=position;vS=(viewMatrix*vec4(position,0.)).xy;vec4 p=projectionMatrix*vec4((viewMatrix*vec4(position*1000.,0.)).xyz,1.);gl_Position=p.xyww;}', fragmentShader: 'varying vec3 vD;varying vec2 vS;uniform vec3 uGlow;uniform samplerCube uSky;void main(){vec4 s=texture(uSky,normalize(vD));float g=max(0.,1.-dot(vS,vS)*3.2);gl_FragColor=vec4(s.rgb+uGlow*(g*g*g*(s.a-.88)),1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}' }));
-  dome.frustumCulled = false; dome.renderOrder = -1000; dome.raycast = () => {}; scene.add(dome); scene.environment = env.texture; pm.dispose(); mat.dispose();
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 20), new THREE.ShaderMaterial({ side: THREE.BackSide, depthTest: false, depthWrite: false, uniforms: { uSky: { value: rt.texture }, uGlow: { value: new THREE.Color(0) }, uDim: { value: 1 } }, vertexShader: 'varying vec3 vD;varying vec2 vS;void main(){vD=position;vS=(viewMatrix*vec4(position,0.)).xy;vec4 p=projectionMatrix*vec4((viewMatrix*vec4(position*1000.,0.)).xyz,1.);gl_Position=p.xyww;}', fragmentShader: 'varying vec3 vD;varying vec2 vS;uniform vec3 uGlow;uniform float uDim;uniform samplerCube uSky;void main(){vec4 s=texture(uSky,normalize(vD));s.rgb*=uDim;float g=max(0.,1.-dot(vS,vS)*3.2);gl_FragColor=vec4(s.rgb+uGlow*(g*g*g*(s.a-.88)),1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}' }));
+  dome.frustumCulled = false; dome.renderOrder = -1000; dome.raycast = () => {}; dome.onBeforeRender = (R, s) => { dome.material.uniforms.uDim.value = s.userData?.dim ?? 1; dome.material.uniformsNeedUpdate = true; }; /* only newLight() sets dim; what a film does with backgroundIntensity stays as it was */ scene.add(dome); scene.environment = env.texture; pm.dispose(); mat.dispose();
   const r = (() => { let s = 77; return () => ((s = (s * 16807) % 2147483647) / 2147483647); })(), P = [], C = [], S = [], cl = new THREE.Vector3(-.72, .22, -.66).normalize();
   for (let i = 0; i < (o.stars ?? 6500); i++) { const v = new THREE.Vector3(r() * 2 - 1, r() * 2 - 1, r() * 2 - 1).normalize(), inC = i < 900 && o.cluster !== false; if (inC) v.multiplyScalar(.16 * r() * r() + .004).add(cl).normalize(); v.multiplyScalar(9e4); P.push(v.x, v.y, v.z);
     const t = r(), k = Math.pow(r(), inC ? 5 : 9) * 1.5 + .1, c = t < .62 ? [.72, .84, 1] : t < .88 ? [1, .95, .88] : [1, .68, .42]; C.push(c[0] * k, c[1] * k, c[2] * k); S.push(1.1 + k * 1.7); }
@@ -120,7 +120,7 @@ export function makeSky(renderer, scene, o = {}) {
 }
 export function addLights(scene, size = 2048) {
   const s = new THREE.DirectionalLight('#f1f4ff', 4.1); s.castShadow = true; s.shadow.mapSize.set(size, size); s.shadow.bias = -.0004; s.shadow.normalBias = .02; scene.add(s, s.target);
-  const f = new THREE.HemisphereLight('#8fa3cb', '#a8958a', 4.6); scene.add(f); /* the light of the sky and of the worlds below: each surface in shadow keeps its form, at about a quarter of the lit side */ const k = new THREE.DirectionalLight('#b98a6a', .42); k.position.set(.78, -.42, .46); scene.add(k); return { sun: s, fill: f, back: k };
+  const f = new THREE.HemisphereLight('#8fa3cb', '#a8958a', 4.6); scene.add(f); /* the light of the sky and of the worlds below: each surface in shadow keeps its form, at about a quarter of the lit side */ const k = new THREE.DirectionalLight('#b98a6a', .42); k.position.set(.78, -.42, .46); scene.add(k); return (scene.userData.lamps = { sun: s, fill: f, back: k });
 }
 // backlight(scene, lights, sky, on): cold light from behind and a brighter sky behind the ship, in each tile and from each side. For hulls that are almost black. off: all is as before
 export function backlight(scene, { fill, back }, sky, on) {
@@ -147,6 +147,20 @@ export function lens(R, bloom, o = {}) {
   const was = [R.toneMapping, R.toneMappingExposure, bloom?.strength, bloom?.radius, bloom?.threshold]; R.toneMapping = THREE.CustomToneMapping; R.toneMappingExposure = o.exposure ?? 1.35;
   if (bloom) { bloom.strength = o.glow ?? .3; bloom.radius = .62; bloom.threshold = o.from ?? 1.25; } // sunlit plate ends at about 1.1 (the knee in lite.js), so only a thing that shines by itself glows
   return () => { [R.toneMapping, R.toneMappingExposure] = was; if (bloom) [, , bloom.strength, bloom.radius, bloom.threshold] = was; };
+}
+// the switch "Light: now / new" of a page. const light = newLight(R, bloom); light.set(true or false): costs nothing when nothing changes.
+// It works at the moment of the draw: the lamps of addLights() get their new strength, the picture is drawn, and they get back what the film gave them. So a film can move its lamps as before, no hull needs a new shader program, and nothing is loaded.
+// A scene without these lamps (its own star and its own worlds) gets the lens only. A flat instrument picture stays as it is (flat). A glass pane (fx-pane.js) also has an orthographic camera, but of depth 1, and a scene behind it: that one gets the light. No haze here: fog would make each program of each film again
+const NEW = { sun: 1.95, tint: new THREE.Color(1.03, 1, .93), fill: .085, back: .42, env: .24, sky: .24 };
+export const flat = (cam) => !!cam.isOrthographicCamera && cam.far > 1;
+export function newLight(R, bloom) {
+  const render = R.render, tint = new THREE.Color(), busy = new Set(); let back = null;
+  R.render = (scene, cam) => {
+    const L = back && !cam.isOrthographicCamera && !busy.has(scene) && scene.userData?.lamps; if (!L) return render.call(R, scene, cam);
+    const { sun, fill, back: rear } = L, a = sun.intensity, b = fill.intensity, c = rear.intensity, e = scene.environmentIntensity, s = scene.backgroundIntensity; tint.copy(sun.color); busy.add(scene);
+    sun.intensity = a * NEW.sun; sun.color.multiply(NEW.tint); fill.intensity = b * NEW.fill; rear.intensity = Math.max(0, c - NEW.back); scene.environmentIntensity = e * NEW.env; scene.backgroundIntensity = s * NEW.sky; scene.userData.dim = NEW.sky;
+    try { return render.call(R, scene, cam); } finally { sun.intensity = a; sun.color.copy(tint); fill.intensity = b; rear.intensity = c; scene.environmentIntensity = e; scene.backgroundIntensity = s; scene.userData.dim = 1; busy.delete(scene); } };
+  return { get on() { return !!back; }, set(v) { if (!!v === !!back) return; if (v) back = lens(R, bloom); else { back(); back = null; } } };
 }
 export function fitSun(sun, R) { sun.position.copy(SUN).multiplyScalar(R * 3); const c = sun.shadow.camera; c.left = c.bottom = -R; c.right = c.top = R; c.near = R; c.far = R * 5; c.updateProjectionMatrix(); sun.shadow.normalBias = R * .0016; }
 
