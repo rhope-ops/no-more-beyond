@@ -92,3 +92,9 @@ Cleared 2026-12-24, about 6:25 PM Central, because the new films are live:
 - `el-surge-c2`: "fix the mouth of the cannon barrel. the little streaks coming off it look too much like the other beam"
 - `el-scales-c1` (7:08 PM): "this is UIC technology, not NMB. NMB ships should have the scales that make up the ship's out layer fly off, not this rack system."
 - `el-gravity-c2` (7:08 PM): "cap the destructive power of this; after the black hole consumes a max amount of mass its gone, otherwise this is overpowered imo" (the limit is 4,000 t, in `hole-law.js`; the fight has no weapon yet that makes a hole, and each one that comes must use this limit)
+- `el-gravity-a3` (7:22 PM): "amazing."
+- `el-gravity-c1` (7:22 PM): "projectile fires from the middle of the barrel and not the mouth; needs a bit more of a visual showing . the warmup/charging. excellent overall. this one remains a super fast "slug" of some kind that's almost impossible to intercept, unlike the other factions that use missiles." In work.
+- `el-gravity-l3` (7:22 PM): "i dont want a suicide grav attack from a reach ship like this. nor do i like the federation 5ship throwing a black hole. they should be missiles like the Exun use." In work.
+- `el-surge-a1` (7:22 PM): "amazing; but make sure the line of the beam is aligned with the line of the barrel firing it. all these attacks seem to skew a few degrees up or down relative to the barrel's angle" In work.
+- `el-surge-c1` (7:22 PM): "good, except: reach ships are biological hulls, and should spew blood and viscera into space along with organs, guts, and other disgusting debris" In work.
+- `el-surge-l1` (7:22 PM): "same thing--streaks coming off are a problem; put some kind of "cap" or "armor" on the tendrils to make it clear they're helping channel the beam, and fix the mouth to look more biological" In work.
