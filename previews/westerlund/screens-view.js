@@ -1,0 +1,2 @@
+// Screen 31: where the eye stands. One place for the live scene (screens-film.js) and for its stored background (screens-sets-fight.js). Metres, from the middle of your own ship. gap, side: where the other ship is drawn, much nearer than the 14 km of the rules
+export const VIEW = { ships: [['nmb', 'P', 'role5'], ['gfd', 'A', 'ship2']], cam: [-560, 210, 720], aim: [330, 40, -150], fov: 27, hulls: [[1.0708, -346, 314, 105], [2.262, -300, 298, 110]] /* as the rules begin: yaw, tail, nose, half the width */, gap: 760, side: -420 };
