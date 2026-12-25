@@ -1,6 +1,6 @@
 # Plan: the Union, from new game to first reward
 
-Date: 2026-12-25 · State: approved by the Maintainer on 2026-12-25 with the four recommendations at the end ("1-4 rec."); step 1 in work · Rules it follows: `docs/specs/westerlund-decisions.md`, section "The sandbox, from new game to wreck". All numbers are samples until a test has measured them. Screens are plain and working in this build; their look comes later (answer 2).
+Date: 2026-12-25 · State: approved by the Maintainer on 2026-12-25 with the four recommendations at the end ("1-4 rec."); all six steps built (PR #157); the Maintainer refused the page of the fight, on hold · Rules it follows: `docs/specs/westerlund-decisions.md`, section "The sandbox, from new game to wreck". All numbers are samples until a test has measured them. Screens are plain and working in this build; their look comes later (answer 2).
 
 ## The plan
 
@@ -182,6 +182,13 @@ Both ships start 1,000 km apart and almost at rest to each other. A small ship t
 - Visitors are real ships of the system that heard the call or saw your heat. You see them by the same five steps.
 - When somebody comes, you can wait for the crew, talk, fight, or leave them, and people remember that. Crew outside need 3 to 20 minutes to come back, by how deep they are in. Baseline people must come back. Cyborgs can wait outside for up to 6 hours. Machines can hide in the wreck and be fetched later, and nobody holds it against you.
 - The wreck belongs to its faction. Taking from it is a crime when somebody sees it or finds the parts later. In the first mission Harrow allows it.
+
+## Numbers added while building (samples)
+
+- A new captain has 5,000 credits. Bad papers: 10 % more debt than what was lent. Ready designs weigh 2,800 to 3,900 t, not 2,000, because their parts do; nine missiles for a ship with cells.
+- A hex on the way takes 3 hours. The Bold captain leaves six hours before the plan.
+- A scan, a call and listening to the thing take 1 minute each; it stays 12 turns. Its logs show what it does after a hit, after six turns near it, or when a Curious captain stays on it.
+- No base pay for an order that was given up.
 
 ## Decisions of the Maintainer (2026-12-25: all four as recommended)
 
