@@ -49,3 +49,24 @@ export class Gas {
   free() { this.m.removeFromParent(); this.g.dispose(); this.m.material.dispose(); }
 }
 const UP = V(0, 1, 0), X = V();
+
+// ---------- the paths of a fight: the thin gas that a missile or a slug leaves. It freezes, spreads and fades, and it shows where each shot came from. One draw call and no volume: a strip that turns to the eye, lit as a round thing, with the grain of gas
+//   const p = new Paths(scene, 900, sun); p.way(points, times, { w, grow, life, c }); p.step(t)
+//   points: the way in metres, times: when the head is at each point (seconds). A slug: two points, a straight line. w: half width at birth, grow: metres for the square root of a second, life: seconds until it is gone, c: colour
+const STRIP = `attribute vec4 iA,iB,iU,iV,iC;uniform float uT,uPx;uniform vec3 uSun;varying vec4 vC;varying vec3 vQ,vS;varying float vK;
+void main(){float x=position.x,born=mix(iA.w,iB.w,x),head=clamp((uT-iA.w)/max(iB.w-iA.w,1e-4),0.,1.);vC=vec4(0.);vQ=vS=vec3(0.);vK=0.;gl_Position=vec4(0.,0.,9.,1.);float life=iC.w;if(uT<iA.w||uT-iB.w>life)return;x*=head;born=mix(iA.w,iB.w,x);float age=max(0.,uT-born);
+ vec3 p=mix(iA.xyz,iB.xyz,x),d=normalize(mix(iU.xyz,iV.xyz,x));vec4 q=viewMatrix*vec4(p,1.);if(q.z>-1.)return;vec3 e=normalize((viewMatrix*vec4(d,0.)).xyz),s=normalize(cross(e,normalize(q.xyz))),f=normalize(cross(s,e));
+ float w=iU.w+iV.w*sqrt(age),m=-q.z*uPx*.75,k=max(w,m);q.xyz+=s*position.y*k;gl_Position=projectionMatrix*q;vec3 L=(viewMatrix*vec4(uSun,0.)).xyz;vS=vec3(dot(L,s),abs(dot(L,f)),0.);
+ vQ=vec3(distance(iA.xyz,p)/max(iU.w+iV.w,.01),position.y,born*3.7);float t=1.-age/life;vK=(iU.w+iV.w*.6)/(w+iV.w*.6)*t*min(1.,w/k)*smoothstep(0.,.15,age+.12);vC=vec4(iC.rgb,m/k);}`;
+const STRIP_F = `varying vec4 vC;varying vec3 vQ,vS;varying float vK;uniform vec3 uAir;${NOISE}
+void main(){if(vK<.004)discard;float n=T(vec3(vQ.x*.055,vQ.y*.10+.4,vQ.z*.13)).r-.5,n2=T(vec3(vQ.x*.21,vQ.y*.26,vQ.z*.31)).g-.5,far=smoothstep(.75,.25,vC.w),y=vQ.y+n*.7*far,r=abs(y)+(n2*1.0+n*.5)*far;float a=smoothstep(1.,.25,r)*vK;if(a<.004)discard;
+ float l=clamp(y*vS.x+sqrt(max(0.,1.-y*y))*vS.y,0.,1.);gl_FragColor=vec4((vC.rgb*(.16+.95*l+.55*n2*far)+uAir*.5)*a,a*.9);}`;
+export class Paths {
+  constructor(scene, max, sun, air = '#0d1620') { const g = this.g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([0, -1, 0, 1, -1, 0, 1, 1, 0, 0, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]); this.max = max; this.n = 0; this.a = Object.fromEntries(['iA', 'iB', 'iU', 'iV', 'iC'].map((k) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(max * 4), 4); g.setAttribute(k, a); return [k, a]; })); g.instanceCount = 0;
+    this.u = { uT: { value: 0 }, uPx: { value: .001 }, uSun: { value: sun.clone().normalize() }, uAir: { value: new THREE.Color(air) }, uN: { value: volume() } }; const m = this.m = new THREE.Mesh(g, new THREE.ShaderMaterial({ ...OVER, side: THREE.DoubleSide, uniforms: this.u, vertexShader: STRIP, fragmentShader: STRIP_F })), z = new THREE.Vector2(); m.frustumCulled = false; m.renderOrder = 4; m.onBeforeRender = (R, s, c) => { const t = R.getRenderTarget(); this.u.uPx.value = 2 / (c.projectionMatrix.elements[5] * (t ? t.height : R.getDrawingBufferSize(z).y)); }; scene.add(m); }
+  // the oldest piece makes room when the list is full
+  way(P, t, { w = 1, grow = 3, life = 20, c = [.8, .85, .92] } = {}) { const n = P.length, D = P.map((p, i) => V().copy(P[Math.min(n - 1, i + 1)]).sub(P[Math.max(0, i - 1)]).normalize()), A = this.a; for (let i = 0; i + 1 < n; i++) { const j = this.n++ % this.max; A.iA.setXYZW(j, P[i].x, P[i].y, P[i].z, t[i]); A.iB.setXYZW(j, P[i + 1].x, P[i + 1].y, P[i + 1].z, t[i + 1]); A.iU.setXYZW(j, D[i].x, D[i].y, D[i].z, w); A.iV.setXYZW(j, D[i + 1].x, D[i + 1].y, D[i + 1].z, grow); A.iC.setXYZW(j, ...c, life); } for (const k in A) A[k].needsUpdate = true; this.g.instanceCount = Math.min(this.n, this.max); }
+  step(t) { this.u.uT.value = t; }
+  clear() { this.n = this.g.instanceCount = 0; }
+  free() { this.m.removeFromParent(); this.g.dispose(); this.m.material.dispose(); }
+}

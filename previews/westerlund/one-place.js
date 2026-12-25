@@ -23,7 +23,7 @@ export function frame(points, { f, free, near = 0, far = 1e6, mid = [960, 540], 
 export const over = (a, b, air = 0) => Math.max(0, Math.min(a[2], b[2]) + air - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) + air - Math.max(a[1], b[1]));
 const inBall = (r, [x, y, q]) => { const dx = x - clamp(x, r[0], r[2]), dy = y - clamp(y, r[1], r[3]); return Math.max(0, q - Math.hypot(dx, dy)); };
 // how much of a line lies in a rectangle, in px (each line is a list of points)
-export const crossed = (r, l) => { let n = 0; for (let i = 1; i < l.length; i++) { const [a, b] = l[i - 1], [c, d] = l[i]; let u = 0, v = 1; const dx = c - a, dy = d - b; let out = false; for (const [p, q] of [[-dx, a - r[0]], [dx, r[2] - a], [-dy, b - r[1]], [dy, r[3] - b]]) { if (Math.abs(p) < 1e-9) { if (q < 0) out = true; } else if (p < 0) u = Math.max(u, q / p); else v = Math.min(v, q / p); } if (!out && v > u) n += Math.hypot(dx, dy) * (v - u); } return n; };
+export const crossed = (r, l) => { let n = 0; for (let i = 1; i < l.length; i++) { const [a, b] = l[i - 1], [c, d] = l[i]; if ((a < r[0] && c < r[0]) || (a > r[2] && c > r[2]) || (b < r[1] && d < r[1]) || (b > r[3] && d > r[3])) continue; /* all of it on one side */ let u = 0, v = 1; const dx = c - a, dy = d - b; let out = false; for (const [p, q] of [[-dx, a - r[0]], [dx, r[2] - a], [-dy, b - r[1]], [dy, r[3] - b]]) { if (Math.abs(p) < 1e-9) { if (q < 0) out = true; } else if (p < 0) u = Math.max(u, q / p); else v = Math.min(v, q / p); } if (!out && v > u) n += Math.hypot(dx, dy) * (v - u); } return n; };
 const WAYS = [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6].map((i) => i * Math.PI / 6);
 
 // where the line from a thing meets its word

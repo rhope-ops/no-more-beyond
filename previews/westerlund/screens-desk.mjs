@@ -1,0 +1,12 @@
+// A server and one browser for the tools of screens.html (screens-now.mjs, screens-bake.mjs, screens-check.mjs). The network is closed: three comes from THREE_DIR, the letters from fonts/
+import { createServer } from 'node:http'; import { readFile } from 'node:fs/promises'; import { resolve, extname, dirname } from 'node:path'; import { fileURLToPath } from 'node:url'; import { createRequire } from 'node:module';
+export const here = dirname(fileURLToPath(import.meta.url)), root = resolve(here, '../..');
+const TYPE = { '.js': 'text/javascript', '.mjs': 'text/javascript', '.html': 'text/html', '.css': 'text/css', '.jpg': 'image/jpeg', '.json': 'application/json', '.ttf': 'font/ttf' };
+export async function desk(width = 1859, height = 935) {
+  const srv = createServer(async (q, r) => { const f = resolve(root, decodeURIComponent(new URL(q.url, 'http://x').pathname).slice(1)); try { if (!f.startsWith(root)) throw 0; const d = await readFile(f); r.writeHead(200, { 'content-type': TYPE[extname(f)] || 'application/octet-stream' }); r.end(d); } catch { r.writeHead(404); r.end(); } }); await new Promise((ok) => srv.listen(0, '127.0.0.1', ok));
+  const { chromium } = createRequire(`${process.env.NODE_PATH || root}/x.js`)('playwright'), b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), base = `http://127.0.0.1:${srv.address().port}/previews/westerlund/`, errors = [];
+  const page = async (w = width, h = height) => { const p = await b.newPage({ viewport: { width: w, height: h } }); p.setDefaultTimeout(5e5); p.on('pageerror', (e) => { errors.push(e.message); console.log('PAGE ERROR', e.message.slice(0, 300)); });
+    await p.route('https://cdn.jsdelivr.net/npm/three@*/**', async (r) => r.fulfill({ body: await readFile(resolve(process.env.THREE_DIR, new URL(r.request().url()).pathname.split('/').slice(3).join('/'))), contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' } }));
+    await p.route(/fonts\.googleapis/, (r) => r.fulfill({ contentType: 'text/css', body: ['Barlow', 'Barlow Semi Condensed'].map((n) => `@font-face{font-family:'${n}';font-weight:400 500;src:url(${base}../../fonts/BarlowSemiCondensed-Medium.ttf)}@font-face{font-family:'${n}';font-weight:600;src:url(${base}../../fonts/BarlowSemiCondensed-SemiBold.ttf)}`).join('') })); return p; };
+  return { b, page, base, errors, close: async () => { await b.close(); srv.close(); } };
+}

@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>One star: the light, today and new</title>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
+<style>
+html,body{margin:0;height:100%;background:#05070a;color:#e9e7e1;font:16px/1.4 "Barlow Semi Condensed",system-ui,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+nav{position:fixed;left:24px;bottom:20px;display:flex;flex-wrap:wrap;gap:8px 28px}nav div{display:flex;gap:4px}
+button{font:inherit;min-height:44px;padding:0 12px;border:0;border-bottom:2px solid transparent;background:none;color:#b3bac0;cursor:pointer;text-shadow:0 0 6px #000}
+button[aria-pressed=true]{color:#fff;border-color:#fff}button:focus-visible{outline:2px solid #fff;outline-offset:-2px}button[hidden]{display:none}
+#say{position:fixed;left:36px;top:24px;margin:0;text-shadow:0 0 6px #000}
+</style></head>
+<body><canvas id="gl"></canvas><p id="say" role="status">The ships load.</p>
+<nav aria-label="Picture"><div id="scenes"><button data-s="a">Ship over a world</button><button data-s="b">Far fight</button><button data-s="c">Federation yard</button></div><div id="looks"><button data-l="now">Light of today</button><button data-l="new">New light</button><button data-l="calm">New light, calm plates</button></div></nav>
+<script type="module" src="./look.js"></script></body></html>
