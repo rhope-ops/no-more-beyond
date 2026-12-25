@@ -1,7 +1,7 @@
 // Your requests: one list of what the Maintainer asked for, and where each thing stands now. The tab Game now shows it. This file is the only home of the list: change a line here when its state changes.
 // [what you asked for, state, where it is or what is missing]. States: live, you (waits for your answer), work, next, later
 export const STATES = { you: 'Waits for your answer', work: 'In work now', next: 'Not started', live: 'You can see it now', later: 'Your list for later' };
-export const AS_OF = 'December 24, 8:24 PM Central';
+export const AS_OF = 'December 24, 10:39 PM Central';
 export const ORDERS = [
   ['Ships and structures', [
     ['No More Beyond stations again, as a small ringworld', 'live', 'Structures, No More Beyond: the tower city “Invisible Hand” with its ring. It is in the game model too.'],
