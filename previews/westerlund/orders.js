@@ -1,7 +1,7 @@
 // Your requests: one list of what the Maintainer asked for, and where each thing stands now. The tab Game now shows it. This file is the only home of the list: change a line here when its state changes.
 // [what you asked for, state, where it is or what is missing]. States: live, you (waits for your answer), work, next, later
 export const STATES = { you: 'Waits for your answer', work: 'In work now', next: 'Not started', live: 'You can see it now', later: 'Your list for later' };
-export const AS_OF = 'December 25, 8:33 AM Central';
+export const AS_OF = 'December 25, 9:35 AM Central';
 export const ORDERS = [
   ['Ships and structures', [
     ['No More Beyond stations again, as a small ringworld', 'live', 'Structures, No More Beyond: the tower city “Invisible Hand” with its ring. It is in the game model too.'],
@@ -30,10 +30,10 @@ export const ORDERS = [
     ['Rooms that feel lived in, and people who do not frighten you', 'work', 'You refused the rooms and people that are in the ship hub now. The new look is in Pending Approval.'],
     ['One bridge in the style of each faction, from the future and not from the 90s', 'you', 'The first room and its people are made again in a new, dark look: Pending Approval, Interface and hub. One room for each other faction is there too.'],
     ['Hexagon chart of your ship: crew, stores, strong and weak points', 'live', 'Game now, Ship hub.'],
-    ['Hexagon chart of what each faction thinks of the others, at a dock', 'work', 'Built. It comes into the game with the next large merge.'],
-    ['Hexagon of an enemy before a fight, not exact, without food, fuel and mood', 'work', 'Built. It comes into the game with the next large merge.'],
-    ['Crew that works together better with time; secrets that you order the crew to keep', 'work', 'Built. The last check is open.'],
-    ['Auto depends on the captain and the crew', 'next', 'After the next large merge.'],
+    ['Hexagon chart of what each faction thinks of the others, at a dock', 'live', 'Game: at a port that lets you in, at the right.'],
+    ['Hexagon of an enemy before a fight, not exact, without food, fuel and mood', 'live', 'Game: when you meet a ship. Better sensors and news of your faction make it better.'],
+    ['Crew that works together better with time; secrets that you order the crew to keep', 'live', 'Game: the tab Crew. The crew asks you before the ship leaves for a dock.'],
+    ['Auto depends on the captain and the crew', 'live', 'Game: a new crew wins about 26 of 100 even fights, masters about 52.'],
   ]],
   ['Trade, talks and interface', [
     ['A different way to negotiate with each faction, in one common style', 'live', 'Game now, Talks. Ten factions and the pirates.'],
@@ -60,11 +60,11 @@ export const ORDERS = [
     ['The largest battle at a smooth speed', 'you', 'Speed test 6 waits for a run on your laptop and your desktop.'],
   ]],
   ['The living world', [
-    ['Ships with names and deeds that you can follow; news that gets old; news to buy at a dock', 'work', 'Built. It comes into the game with the next large merge.'],
+    ['Ships with names and deeds that you can follow; news that gets old; news to buy at a dock', 'live', 'Game: each piece of news says how old it is and who told it.'],
     ['Kill marks on Reach ships, and your own paint', 'work', 'Built. It comes into the game with the next large merge.'],
     ['20 backgrounds, food and stores, makers of modules, Sovereigns, Xenoform raids', 'work', 'Built. Faults from the check are in repair.'],
     ['Star systems, gates, salvage, hauls, rescue, pirates, war', 'live', 'Game now, Play the game.'],
-    ['Pay at each dock; two words for each person; a second look at a fight', 'next', 'After the next large merge.'],
+    ['Pay at each dock; two words for each person; a second look at a fight', 'live', 'Game: the crew is paid when you dock. After a fight, press “See it again”.'],
     ['One campaign from start to end', 'next', 'The texts of nine campaigns are written.'],
   ]],
   ['Direction of the game', [
