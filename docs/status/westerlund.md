@@ -2,6 +2,12 @@
 
 Parts 1 and 2 are on main (PR #146, 2026-12-22; PR #149, 2026-12-24, a7306964, with the yes of the Maintainer; the visuals are not approved by it: `docs/tasks/westerlund-waiting.md`). In work on claude/loving-turing-ahimfn, a new pull request: the ship hub (claude/westerlund-hub) and Antigravity's round 3 (ag/westerlund-3).
 
+Rules of round 3, repairs on `claude/westerlund-repairs-3` (2026-12-25; what changed and why: the commit texts from 3be25b56 on). They wait for a fresh review.
+- Fuel of a mission, told rewards, old saves, repair of a module: `story-start.test.mjs`. War, food and pirates: `ag-war-fix.test.mjs`, `join-economy.test.mjs`, `join-pirates.test.mjs`.
+- Open, red before these repairs too: `signs.test.mjs` 5. Who listens to each sign has 17 % more money after 60 days (72 plays), 16 % on 9fc86435; the limit is 10 %, and the news alone brings 9 %. The test has 12 plays and swings, so it can also pass. Proposal: news of a sign pays half (`HEAR.size` .1 -> .05).
+- Open: in the full world a faction can still be hungry for 100 days when it is at war with almost all. No test asks for it there.
+- Fuel of a mission that waits for a better price can gain that rise; the price of the day it was lent is what is owed.
+
 State of the game systems (2026-12-24): `docs/reviews/2026-12-23-antigravity-handoff/TAKEOVER.md`. The lines below are older.
 
 New ships of the Reach: two studies as pictures, with a proposal for the models, in `docs/reviews/2026-12-25-reach-studies/README.md`. No model of the page is changed; the choice is open.
