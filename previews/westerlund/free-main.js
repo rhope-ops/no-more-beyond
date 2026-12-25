@@ -2,12 +2,12 @@
 //   const unmount = await mount(el, 5);   el: an empty box with a size. The screen follows its size. unmount() stops everything and leaves el as it was
 // Screens so far: 5 one star system, 11 trade in a port, 29 the plan of a fight
 import { image, rope, mix, ease, clamp } from './free-kit.js';
-const SCREENS = { 5: () => import('./free-map.js').then((m) => m.Chart), 11: () => import('./free-trade.js').then((m) => m.Trade), 29: () => import('./free-fight.js').then((m) => m.Fight) };
+const SCREENS = { 5: () => import('./free-map.js').then((m) => m.Chart), 11: () => import('./free-trade.js').then((m) => m.Trade), 29: () => import('./free-fight.js').then((m) => m.Fight), 31: () => import('./free-fight.js').then((m) => m.Film) };
 export const NUMBERS = Object.keys(SCREENS).map(Number);
 let css; const style = () => (css ??= new Promise((ok) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./free.css', import.meta.url).href; l.onload = l.onerror = ok; document.head.append(l); }));
 
 export async function mount(el, n = 5) {
-  let now = null, gone = false, busy = false; const root = document.createElement('div'); root.className = 'fl'; root.tabIndex = 0; el.append(root); await style(); await Promise.all([500, 600].map((w) => document.fonts.load(`${w} 17px "FL Work"`))).catch(() => {});
+  let now = null, gone = false, busy = false; const root = document.createElement('div'); root.className = 'fl'; root.tabIndex = 0; el.append(root); await style(); await Promise.all(['500 17px "FL Work"', '600 17px "FL Work"', 'italic 17px "FL Chart"'].map((f) => document.fonts.load(f))).catch(() => {});
   const key = (e) => { if (e.ctrlKey || e.metaKey || e.altKey || !now || busy) return; if (now.key(e)) { e.preventDefault(); e.stopPropagation(); } }; root.addEventListener('keydown', key);
   const make = async (k) => { const C = await SCREENS[k](), s = new C(root, go); await image(s.bg.src.split('/').pop()).catch(() => {}); if (gone) { s.free(); return null; } s.fit(); return s; };
   // from one screen to the next: the old one falls towards the point that you chose, the new one comes up out of it, and the rope stays and only runs to its new length

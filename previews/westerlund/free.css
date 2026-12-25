@@ -1,7 +1,8 @@
 /* The free screens (free-main.js). Everything lives under .fl. The unit is one px at 1859 x 935; the kit scales the layer .ui */
 @font-face { font-family: "FL Work"; src: url("../../fonts/BarlowSemiCondensed-Medium.ttf"); font-weight: 500; }
 @font-face { font-family: "FL Work"; src: url("../../fonts/BarlowSemiCondensed-SemiBold.ttf"); font-weight: 600; }
-.fl { --ink: #ece0cb; --dim: #b9aa93; --mine: #a9e4ff; --hurt: #ff7a4d; --chart: Charter, "Bitstream Charter", "Palatino Linotype", Palatino, "Iowan Old Style", Georgia, serif; position: absolute; inset: 0; overflow: hidden; background: #08080b; color: var(--ink); font: 500 17px/1.32 "FL Work", "Barlow Semi Condensed", "Arial Narrow", sans-serif; font-variant-numeric: lining-nums tabular-nums; outline: none; user-select: none; -webkit-user-select: none; }
+@font-face { font-family: "FL Chart"; src: url("free-caslon.woff2") format("woff2"); font-style: italic; font-weight: 400; }
+.fl { --ink: #ece0cb; --dim: #b9aa93; --mine: #a9e4ff; --hurt: #ff7a4d; --chart: "FL Chart", Charter, "Bitstream Charter", "Palatino Linotype", Palatino, "Iowan Old Style", Georgia, serif; position: absolute; inset: 0; overflow: hidden; background: #08080b; color: var(--ink); font: 500 17px/1.32 "FL Work", "Barlow Semi Condensed", "Arial Narrow", sans-serif; font-variant-numeric: lining-nums tabular-nums; outline: none; user-select: none; -webkit-user-select: none; }
 .fl * { box-sizing: border-box; }
 .fl .scr { position: absolute; inset: 0; transform-origin: 50% 50%; }
 .fl .bg, .fl canvas { position: absolute; left: 0; top: 0; }
