@@ -127,7 +127,7 @@ export function recent(v, days = WINDOW) {
     const cause = e.why || (
       /left the ship|went home/i.test(msg) ? 'Crew loyalty or unpaid wages pushed them to leave.' :
       /told .* what you kept/i.test(msg) ? 'Withheld information was shared by a loyal faction member.' :
-      /payday/i.test(msg) ? 'Yearly crew payday arrived.' :
+      /payday/i.test(msg) ? 'The crew is paid at each dock.' :
       /mutiny/i.test(msg) ? 'Crew mood fell too low or wages went unpaid.' :
       /no money for the prisoners/i.test(msg) ? 'Your credits could not pay prisoner upkeep.' :
       /came aboard|comes on board/i.test(msg) ? 'New crew joined your ship.' :
@@ -319,7 +319,7 @@ export function clear(v) {
           says: `${num(C.due)} credits due to crew`,
           number: C.due,
           unit: 'credits',
-          cause: `Yearly crew payday arrives in ${C.days} ${C.days === 1 ? 'day' : 'days'}.`,
+          cause: `A year without a dock: payday comes in ${C.days} ${C.days === 1 ? 'day' : 'days'}.`,
           until: day + C.days,
           act: { tab: 'crew', sys: 'crew', name: 'pay', o: {}, label: 'Pay crew' },
         });

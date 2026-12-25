@@ -94,7 +94,7 @@ export default {
     }
     for (const s in my.L.ships) keep(w, my.L.ships[s], w.ships[s]); // for a register of an older save
     // what the eyes of the factions saw today and yesterday (the staffs of game-war.js)
-    const W = w.sys.war; if (w.day % 2 === 0) for (const f in W?.K || {}) if (home(w, f)) for (const [id, q] of W.K[f].fleets) if (w.day - q.d < 2 && W.fleets[id]?.at === q.site) for (const s of W.fleets[id].ships) if (my.L.ships[s] && my.L.ships[s].d == null) note(my.L, s, f, q.d, q.site, w.day, as(w.ships[s]));
+    const W = w.sys.war; if (w.day % 2 === 0) for (const f in W?.K || {}) if (home(w, f)) for (const [id, q] of W.K[f].fleets) if (q.site != null && w.day - q.d < 2 && W.fleets[id]?.at === q.site) for (const s of W.fleets[id].ships) if (my.L.ships[s] && my.L.ships[s].d == null) note(my.L, s, f, q.d, q.site, w.day, as(w.ships[s]));
     // a load that pirates took: join-pirates.js counts it on the ship of the leader and says nothing more
     for (const g of w.sys.pirates?.P?.groups || []) for (const { id: s } of g.ships) { const S = w.ships[s]; if (!S || !(S.robbed > (my.rob[s] || 0))) continue; my.rob[s] = S.robbed; const at = S.at ?? S.from, prey = STYLE[g.did?.f] ? g.did.f : w.places[at]?.own, who = STYLE[prey] ? prey : null; enter(w, my, s, S.own); add(my.L, s, [w.day, at, 'robbed', who && `@${who}`, who ? learns(w, my, x, who, at, true) : null, 0]); }
     if (Object.keys(my.L.ships).length > LOG.ships || w.day % 10 === 0) prune(my.L, w.day, steady(w)); if (w.day % 10 === 0) { for (const s in my.out) if (!w.ships[s] || w.ships[s].state === 'wreck') delete my.out[s]; for (const s in my.rob) if (!w.ships[s]) delete my.rob[s]; }
