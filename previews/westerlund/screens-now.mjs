@@ -6,7 +6,9 @@ const idle = () => p.waitForFunction(() => window.page && !window.page.busy && !
 try {
   // the first picture of screen 31, from its live scene: only what the 3D draws, 1920 x 1000
   if (only.includes('film')) { const q = await D.page(1920, 1040); await q.goto(`${D.base}screens.html#31/ff`); await q.waitForSelector('.ffs[data-live="1"]'); await q.keyboard.press('Tab'); await q.focus('[data-key=reel]'); for (let i = 0; i < 24; i++) await q.keyboard.press('ArrowLeft'); await q.waitForTimeout(4000); await q.addStyleTag({ content: '.ffs .on,.ffs>svg,#shell{visibility:hidden}' }); for (const quality of [80, 70, 60, 50, 42]) { const b = await q.screenshot({ type: 'jpeg', quality, clip: { x: 0, y: 0, width: 1920, height: 1000 }, path: `${here}/stills/screens/film-start.jpg` }); if (b.length < 150e3) { log('film-start', b.length, quality); break; } } }
-  if (only.length === 1 && only[0] === 'film') process.exitCode = 0; else {
+  // the talks have a page of their own
+  for (const [id, to] of [['talk', 'spc/goods'], ['xeno', 'xft/still']]) if (only.includes(id)) { const q = await D.page(); await q.goto(`${D.base}one.html#1/talk/${to}`); await q.waitForTimeout(9000); await q.screenshot({ path: `${here}/stills/screens/now-${id}.jpg`, type: 'jpeg', quality: 72 }); log('picture', id); await q.close(); }
+  if (only.length && only.every((q) => ['film', 'talk', 'xeno'].includes(q))) process.exitCode = 0; else {
   await p.goto(`${D.base}game.html`); await p.waitForFunction(() => window.page); await p.waitForTimeout(500); if (want('title')) await shot('title'); await p.fill('.seed', '7'); await order('new'); log('new game');
   if (want('trade')) { await order('tab', 'trade'); await shot('trade'); }
   for (const [id, tab] of [['stores', 'ship'], ['crew', 'crew'], ['yard', 'yard'], ['lab', 'lab'], ['work', 'work'], ['powers', 'people'], ['holdings', 'holdings'], ['search', 'search'], ['works', 'kilo']]) if (want(id)) { await order('tab', tab); await shot(id); }

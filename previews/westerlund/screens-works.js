@@ -1,0 +1,27 @@
+// Screen 22, the kilo structures: great machines that the factions build to find the home world. The picture shows the chosen one: what stands, and the rest as a drawing of light. The world is a late one (screens-later.js), and the ship is at Open Question. Rules: act('kilo', ...), kilo-data.js
+import { Kit, bar, esc, num, many, pc, tons, who, FLAG } from './screens-kit.js';
+import { past } from './screens-world.js';
+import { SHOTS } from './screens-shots.js';
+import { KILO, STAGES, ACT, CLAIM } from './kilo-data.js';
+import { GOOD } from './game-panels.js';
+const PIC = { uic: 'works', jsn: 'works2', cng: 'works3', exu: 'works4', nmb: 'works5' }, TO = ['y1.b5:0,-4', 'y1.b6:0,5', 'y1.b4:-20,9', 'y1.b1:4,-7'], up = (t) => t[0].toUpperCase() + t.slice(1);
+export default async function (el) {
+  const P = await past([['later']], [['ways', TO]]); let pick = 'k3', what = 'claim'; const one = () => P.q.v.kilo.structures.find((q) => q.id === pick);
+  const good = (q) => Object.entries(P.q.v.me.ship.hold).filter(([g, kg]) => kg >= 1000 && KILO[q.by].bill[g]).sort((a, b) => (b[0] === q.lacks) - (a[0] === q.lacks) || b[1] - a[1])[0];
+  const deeds = (q) => { const g = good(q), l = [['claim', 'Show them this ground', `${CLAIM.look} days`, `They dig here for ${CLAIM.days} days.`]]; if (g) l.push(['bring', `Give ${GOOD[g[0]] || g[0]}`, `${tons(g[1])} t`, 'You get a share.']); l.push(['guard', 'Guard it', '5 days', 'You fight if somebody comes.']); for (const [n, t] of [['spy', 'Spy on it'], ['sabotage', 'Break a part of it']]) l.push([n, t, `${ACT[n].days} days`, `${pc(ACT[n].ok)} works, <span class="foe">${pc(ACT[n].seen)} they see you</span>`]); return l; };
+  const TELL = { claim: () => `They will dig here for ${CLAIM.days} days.`, bring: (r) => `They took ${tons(r.kg)} t.`, guard: (r) => `You stood guard for ${many(r.ran, 'day')}.`, spy: (r) => `${r.learned ? 'You know now how far it is.' : 'You learned nothing.'}${r.caught ? ' They saw you.' : ''}`, sabotage: (r) => `${r.done ? 'A part of it is broken.' : 'It did not work.'}${r.caught ? ' They saw you.' : ''}` };
+  const act = (n, a) => { const q = one(); if (n === 'pick') { pick = a; P.said = ''; k.draw(); } else if (n === 'what') { what = a; P.said = ''; k.draw(); } else if (n === 'fly') P.go(k, ['fly', q.at], () => `You are at ${q.name}.`); else if (n === 'again') P.back(k); else if (n === 'do') { const g = good(q); P.go(k, ['kilo', what, { id: q.id, days: 5, ...(what === 'bring' && { good: g[0], kg: g[1] }) }], TELL[what]).then(() => { if (k.on && !deeds(one()).some((d) => d[0] === what)) { what = 'claim'; k.draw(); } }); } };
+  const k = new Kit(el, 'works', draw, act); return () => k.close();
+  function draw(k) {
+    const v = P.q.v, q = one(), here = q.at === v.me.at, w = P.q.a[0][q.at], off = P.busy ? ' disabled' : '', shot = PIC[q.f], D = deeds(q), rel = v.me.standing[q.f]; if (k.now !== shot) { k.now = shot; k.shot = SHOTS[shot]; k.pic.src = `stills/screens/${shot}.jpg`; }
+    k.html(`<div class="kilop"><div class="veil"></div><div class="veil2"></div>${bar(k, v, v.kilo.structures.find((s) => s.at === v.me.at)?.name || 'Open space', 'works')}
+      <aside class="leaf"><div class="rows kilos">${v.kilo.structures.map((s) => `<button data-do="pick|${s.id}" aria-pressed="${s === q}" style="--c:${FLAG[s.f]}"><span><b>${esc(s.name)}</b><br><span class="s">${who(s.f)}</span></span><span class="five" aria-label="Stage ${s.stage} of 5">${STAGES.map((_, i) => `<i${i < s.stage ? ' class="on"' : ''}></i>`).join('')}</span></button>`).join('')}</div>
+      <h1>${esc(q.name)}</h1><p class="lead">${up(q.kind)}${q.lacks ? `. It lacks <b>${esc(GOOD[q.lacks] || q.lacks)}</b>` : ''}.</p>
+      ${q.share ? `<p>Your share: <b class="own">${(q.share * 100).toFixed(2)} %</b></p>` : ''}
+      ${!q.at ? '<p>Nobody has found its place.</p>' : here ? `<div class="rows deeds">${D.map(([id, n, d, t]) => `<button data-do="what|${id}" aria-pressed="${what === id}"><span><b>${n}</b><br><span class="s">${t}</span></span><span class="r">${d}</span></button>`).join('')}</div><p class="cost"><button class="act" data-do="do"${off}>${D.find((d) => d[0] === what)?.slice(1, 3).join(', ') || ''}</button></p>` : w ? `<p class="cost"><button class="act" data-do="fly"${off}>Fly there, ${many(w.days, 'day')}</button></p><p>${num(w.kg)} kg nevenite. Danger <b${w.danger >= .3 ? ' class="foe"' : ''}>${pc(w.danger)}</b>.</p>` : ''}
+      ${P.said ? `<p class="said">${esc(P.said)}</p>` : ''}${P.acts.length > 1 ? '<p><button class="link" data-do="again">Begin again</button></p>' : ''}</aside>
+      <span class="lb${here ? ' own' : ''}" data-pin="work" data-must><b>${esc(q.name)}</b><small>${here ? 'You are here' : !q.at ? 'Only a drawing' : `${many(w?.days || 0, 'day')} away`}</small><small>${rel ? `They ${{ war: 'are at war with you', cold: 'do not trust you', none: 'do not know you well', trade: 'trade with you', ally: 'are your friends', own: 'are your people' }[rel.rel] || 'know you'}` : ''}</small></span>
+      <ol class="stages" aria-label="How far it is">${STAGES.map((s, i) => `<li class="${i + 1 < q.stage ? 'old' : i + 1 === q.stage ? 'now' : ''}"${i + 1 === q.stage ? ' aria-current="step"' : ''}>${up(s)}</li>`).join('')}</ol></div>`);
+    k.wall('.leaf'); k.wall('.stages'); k.pins = { work: [k.dx + { works: 1085, works2: 1500, works3: 1150, works4: 1415, works5: 1010 }[shot] * k.z, k.dy + { works: 130, works2: 412, works3: 125, works4: 150, works5: 370 }[shot] * k.z, 5] }; k.dot(k.pins.work[0], k.pins.work[1], 3.4, here ? '' : 'grey');
+  }
+}

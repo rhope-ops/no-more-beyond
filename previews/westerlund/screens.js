@@ -4,7 +4,7 @@
 // The list of the screens: screens-list.js. Keys: Left and Right for the screens, 1 2 3 for the switch, L for the list. The address keeps the place: #11/ff
 import { GROUPS, ALL } from './screens-list.js';
 // the game has no such screen, or shows it only in a state that a new game does not have
-const NONE = new Set(['begin', 'saves', 'field', 'large', 'wrecks', 'talk', 'xeno']);
+const NONE = new Set(['begin', 'saves', 'field', 'large', 'wrecks']);
 export { ALL };
 const WAYS = [['now', 'Now'], ['ff', 'FF'], ['free', 'FF free']], $ = (q) => document.querySelector(q);
 let at = 4, way = 'ff', close = null, turn = 0;
@@ -12,7 +12,7 @@ async function show() {
   const me = ++turn, q = ALL[at], stage = $('#stage'); try { close?.(); } catch (x) { console.error(x); } close = null; const el = document.createElement('div'); Object.assign(el.style, { position: 'absolute', inset: '0' }); stage.replaceChildren(el); history.replaceState(null, '', `#${q.n}/${way}`); shell();
   const none = (t = 'Not built yet.') => { el.innerHTML = `<p class="ffs-none">${t}</p>`; el.firstChild.className = 'ffs-none'; stage.replaceChildren(...el.children); };
   try {
-    if (way === 'now') { if (NONE.has(q.id)) return none(/wrecks|talk|xeno/.test(q.id) ? 'The game shows this only at such a place. No picture yet.' : 'The game has no screen of its own for this now.'); const i = new Image(); i.className = 'ffs-now'; i.alt = `${q.name}, as it is now`; i.src = `stills/screens/now-${q.id}.jpg`; stage.replaceChildren(i); return; }
+    if (way === 'now') { if (NONE.has(q.id)) return none(q.id === 'wrecks' ? 'The game shows this only at such a place. No picture yet.' : 'The game has no screen of its own for this now.'); const i = new Image(); i.className = 'ffs-now'; i.alt = `${q.name}, as it is now`; i.src = `stills/screens/now-${q.id}.jpg`; stage.replaceChildren(i); return; }
     let f; if (way === 'ff') { if (!q.file) return none(); f = (await import(`./screens-${q.file}.js`)).default; } else { const m = await import('./free-main.js'); f = (d) => m.mount(d, q.n); }
     if (me !== turn) return; const off = await f(el); if (me !== turn) { off?.(); return; } close = off || null;
   } catch (x) { if (way === 'ff') console.error(x); if (me === turn) none(); }
