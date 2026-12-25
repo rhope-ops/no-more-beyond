@@ -84,9 +84,14 @@ const fee = (x) => clip(MARKET.fee + ((x.ask('leaders', 'favour', { at: 'me' }) 
 export function quote(w, my, p, g, kg) { if (!market(w, my, p) || !BASE[g] || !Number.isFinite(kg)) return null; if (port(w, p)) { const W = likes(g), X = deep(w, p, g), F = kg > 0 ? PHI : BAD, v = BASE[g] * W * Math.abs(F(X - kg / W) - F(X)); return kg > 0 ? Math.ceil(v * dear(g)) : Math.floor(v * FREE.pays); } const v = value(w, my, p, g, -kg, PRESS.k); if (v == null) return null; return kg > 0 ? Math.ceil(v * (1 + my.fee)) : Math.floor(v * (1 - my.fee)); }
 
 // ---------- one day
-// people who had a farm and lost it with their seat plant a new one where they sit now. It is smaller, and it eats supplies like any farm. The Reach, which nobody sells to, has no other food. my.farm[f]: { rate: of its best farm, bare: the first day without one }
+// people whose first capital had a farm, and who hold no farm now, plant a new one where they sit. It is smaller, and it eats supplies like any farm. The Reach, which nobody sells to, has no other food. The source of the old farm stays in the list also when its place is lost, so a save from before this rule has it too. my.bare[f]: the first day without a farm
 export const PLANT = { days: 30, part: .6 };                                 // sample
-function plant(w, my, x) { my.farm ??= {}; for (const f of on(my)) { const best = Math.max(0, ...my.src.filter((q) => q.farm && w.places[q.p]?.own === f).map((q) => q.rate)), F = my.farm[f]; if (best) my.farm[f] = { rate: Math.max(best, F?.rate || 0) }; else if (F) { F.bare ??= w.day; if (w.day - F.bare >= PLANT.days) { my.src.push({ p: my.home[f], g: 'food', rate: Math.round(F.rate * PLANT.part), left: null, farm: true }); delete F.bare; count(w, my); x.say('farm.new', { place: my.home[f], own: f }); } } } }
+function plant(w, my, x) {
+  delete my.farm; my.bare ??= {}; for (const f of on(my)) {
+    const old = my.src.find((q) => q.farm && q.p === my.cap?.[f]); if (!old || my.src.some((q) => q.farm && w.places[q.p]?.own === f)) { delete my.bare[f]; continue; }
+    my.bare[f] ??= w.day; if (w.day - my.bare[f] < PLANT.days) continue; delete my.bare[f]; my.src.push({ p: my.home[f], g: 'food', rate: Math.round(old.rate * PLANT.part), left: null, farm: true }); count(w, my); x.say('farm.new', { place: my.home[f], own: f });
+  }
+}
 const pace = (w, my, p, g) => { const f = w.places[p].own, H = my.home[f]; return clip(1.45 - .45 * stock(w, my, H, g) / want(w, my, H, g), .1, 1); }; // nobody digs for a full store
 function dig(w, my, x) {
   for (const q of [...my.src]) { const P = w.places[q.p]; if (!P?.own || !my.need[P.own]) continue; const hp = x.ask('war', 'works', { at: q.p })?.hp ?? 1; let kg = Math.min(q.left ?? Infinity, q.rate * hp * pace(w, my, q.p, q.g)); if (q.farm) { const s = RECIPE.food.in.supplies; kg = Math.min(kg, has(w, q.p, 'supplies') / s); if (kg <= LINE || !x.use(q.p, 'supplies', kg * s, 'farm')) continue; } if (!(kg > LINE)) continue; x.make(q.p, q.g, kg, q.wreck ? 'wreck' : 'source'); if (q.left != null) { q.left -= kg; if (q.left < 1) { my.src.splice(my.src.indexOf(q), 1); if (!q.wreck) { x.say('dry', { place: q.p, good: q.g }); my.seek.push({ g: q.g, rate: q.rate, from: q.p, due: w.day + 20 + Math.floor(70 * x.r()) }); } } } }
