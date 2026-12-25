@@ -1,4 +1,4 @@
-// The outpost, the middle station and the colony of No More Beyond on the page (World tab): three forms of each to choose from. Each film has three places of the eye: the whole station with a ship of known size, near from a small ship at the dock, and the place with its world behind it.
+// The outpost, the middle station and the colony of No More Beyond on the page (World tab). Three forms of the colony to choose from. Each film has three places of the eye: the whole station with a ship of known size, near from a small ship at the dock, and the place with its world behind it.
 // The shapes: works-nmb-outpost.js, works-nmb-middle.js, works-nmb-colony.js. The live stations: station-nmb.js.
 import { THREE, V, stage, clamp, volume, NOISE } from './show-sky-kit.js';
 import { DARK, world, open } from './show-sky-gate-kit.js';
