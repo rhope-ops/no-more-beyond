@@ -59,7 +59,7 @@ export class Scene {
   choices(id) {
     const q = this.get(id), o = this.best.get(id); if (!q || !o || this.over) return []; const d = away(this.me.p, q.p), l = [], far = d > HEX.touch + (q.r || 0) ? `Fly nearer: ${HEX.touch} km` : null, say = (i, text, why = null) => l.push({ id: i, text, why });
     if (o.step >= 2 || o.mark) say('go', q.r ? 'Fly to it' : q.foe ? 'Fly to it: it is a raider' : 'Fly to it', d <= (q.r || 0) + 12 ? 'You are there' : null); if (o.step < 3) return l; if (q.kind === 'ship') say('hail', 'Call it', q.hailed ? 'It gave its answer' : null); if (q.kind === 'buoy') say('log', 'Read its log', far || (q.done ? 'You have it' : null));
-    if (q.kind === 'rock') { say('hide', 'Hide behind it with a cold drive', far); say('sample', 'Take a sample', far || (q.done ? 'You have it' : null)); } if (q.kind === 'wreck' && !q.hulk) { const busy = this.things.find((f) => f.foe && f.mind !== 'waits' && away(f.p, q.p) < 300); say('look', 'Look at the cut', far || (q.looked ? 'You did' : null)); say('call', 'Knock on the sealed door', far || (busy ? 'Not while the raider is here' : q.done ? 'They answered' : null)); } return l;
+    if (q.kind === 'rock') { say('hide', 'Hide behind it with a cold drive', far); say('sample', 'Take a sample', far || (q.done ? 'You have it' : null)); } if (q.kind === 'wreck' && !q.hulk) { const busy = this.things.find((f) => f.foe && f.mind !== 'waits' && away(f.p, q.p) < 300); say('look', 'Look at the cut', far || (q.looked ? 'You did' : null)); say('call', 'Knock on the sealed door', far || (busy ? 'Not while the raider is here' : q.done ? 'They answered' : null)); say('board', 'Put your people over and work', far || (busy ? 'Not while the raider is here' : q.worked ? 'You did your work here' : null)); } return l;
   }
   act(id, what) {
     const c = this.choices(id).find((q) => q.id === what), q = this.get(id); if (!c) return { ok: false, text: 'That is not possible.' }; if (c.why) return { ok: false, text: c.why }; const say = (text, foe) => ({ ok: true, text: this.say(text, foe) }), after = (m) => { this.pass(m, null); };
@@ -70,6 +70,7 @@ export class Scene {
       case 'sample': q.done = true; after(20); return say(q.stuff === 'metal' ? 'Rare metal, in veins as thin as a hand. A miner would stay here.' : q.stuff === 'ice' ? 'Water ice, clean enough to drink.' : 'Bare rock. Nobody buys it.');
       case 'hide': { const f = this.things.find((x) => x.foe && this.best.get(x.id)?.step >= 1), from = f ? f.p : [0, 0, 0]; this.me.p = add(q.p, unit(from, q.p), q.r + 3); after(3); this.me.drive = false; return say(`You lie behind the rock with a cold drive. ${this.known() ? 'They still have you on their sensors.' : 'Nobody has you on a sensor.'}`); }
       case 'look': q.looked = true; after(5); return say('One cut, through plate and frames, and as smooth as glass. No raider has a tool that does this.');
+      case 'board': q.worked = true; this.say('Your people go over.'); return { ok: true, open: 'wreck' };
       case 'call': q.done = true; after(2); return say('Somebody knocks back. Nine times.');
     } return { ok: false, text: 'That is not possible.' };
   }

@@ -1,0 +1,23 @@
+// A wreck from near: a hull cut in two, the own ship beside it, and a lamp for each team at work. Drawn only when something changes or the eye moves. Used by far-wreck.js.
+import { THREE, SUN, makeSky, addLights, starlight, lens } from './stage.js'; import { model } from './game-models.js';
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), LAMP = { search: '#ffe2a8', salvage: '#9fd0ff', strip: '#ff9a48', tow: '#a9d8b4' };
+export class WreckView {
+  constructor(canvas) {
+    const R = this.R = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }), S = this.S = new THREE.Scene(); this.canvas = canvas; lens(R, null, { exposure: 1.35 }); R.setPixelRatio(Math.min(1.5, devicePixelRatio || 1)); makeSky(R, S, { size: 512, stars: 3000, dust: .35 }); const L = addLights(S, 1024); L.sun.castShadow = false; L.sun.position.copy(SUN).multiplyScalar(2000); starlight(S, L, { star: '#fff4e2', power: 7.5, fill: { colour: '#33526a', power: .6 }, air: '#0a121a', mirror: .28 });
+    this.cam = new THREE.PerspectiveCamera(36, 1, 1, 2e5); this.eye = { yaw: .7, pit: .28, d: 430 }; this.halves = []; this.lamps = new Map(); this.gone = 0; this.dirty = true;
+    const c = Object.assign(document.createElement('canvas'), { width: 64, height: 64 }), g = c.getContext('2d'), q = g.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, '#fff'); q.addColorStop(.2, '#ffffffb0'); q.addColorStop(1, '#fff0'); g.fillStyle = q; g.fillRect(0, 0, 64, 64); this.dot = new THREE.CanvasTexture(c);
+  }
+  // one hull two times. Each copy is drawn behind its own plane, so the cut is as smooth as the plan says
+  async load(wreck, own) {
+    const G = await model(...wreck); G.userData.held = true; const len = this.len = G.userData.len; for (const k of [1, -1]) { const s = G.userData.instance(), g = new THREE.Group(); g.add(s.g); g.position.set(k * len * .09, k * len * .05, k * -len * .04); g.rotation.set(k * .16, k * .22, k * .10); this.S.add(g); this.halves.push({ g, k }); }
+    const o = await model(...own), s = o.userData.instance(); s.g.position.set(-len * .1, -len * .55, len * .9); s.g.rotation.y = .5; this.S.add(s.g); this.own = s.g; this.dirty = true;
+  }
+  // l: [{ job, n, deep }]: where the lamps are. share: how much of the hull is left
+  work(l, share = 1) { for (const m of this.lamps.values()) this.S.remove(m); this.lamps.clear(); const len = this.len || 180; for (const { job, n, deep } of l) for (let i = 0; i < Math.min(n, 6); i++) { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.dot, color: LAMP[job], transparent: true, depthWrite: false, depthTest: job !== 'search', toneMapped: false })), a = i * 2.4 + job.length, side = i % 2 ? 1 : -1; m.position.set(side * len * (.08 + .3 * deep + i * .02), Math.sin(a) * len * .06, Math.cos(a) * len * .08); m.scale.setScalar(len * .045); this.S.add(m); this.lamps.set(`${job}${i}`, m); } this.gone = 1 - share; this.dirty = true; }
+  drag(x, y) { this.eye.yaw -= x * 3; this.eye.pit = clamp(this.eye.pit + y * 2, -1.3, 1.3); this.dirty = true; } zoom(k) { this.eye.d = clamp(this.eye.d * k, 120, 1500); this.dirty = true; }
+  draw() {
+    const W = this.canvas.clientWidth, H = this.canvas.clientHeight; if (!W || !H) return false; if (W !== this.W || H !== this.H) { this.W = W; this.H = H; this.R.setSize(W, H, false); this.cam.aspect = W / H; this.cam.updateProjectionMatrix(); this.dirty = true; } if (!this.dirty) return false; this.dirty = false; const { yaw, pit, d } = this.eye, c = this.cam, R = this.R; c.position.set(Math.sin(yaw) * Math.cos(pit), Math.sin(pit), Math.cos(yaw) * Math.cos(pit)).multiplyScalar(d); c.lookAt(0, -10, 0);
+    for (const h of this.halves) h.g.visible = false; R.autoClear = true; R.render(this.S, c); R.autoClear = false; const rest = [...this.S.children].filter((o) => o.visible); for (const o of rest) if (!o.isLight) o.visible = false;
+    for (const h of this.halves) { h.g.visible = true; h.g.updateMatrixWorld(true); const len = this.len, n = V(h.k, .22 * h.k, 0).normalize().transformDirection(h.g.matrixWorld), at = V(0, 0, 0).applyMatrix4(h.g.matrixWorld), planes = [new THREE.Plane().setFromNormalAndCoplanarPoint(n, at)]; if (this.gone > .02) planes.push(new THREE.Plane().setFromNormalAndCoplanarPoint(n.clone().negate(), at.clone().addScaledVector(n, len * .52 * (1 - this.gone)))); /* the hull is cut from its ends */ R.clippingPlanes = planes; R.render(this.S, c); h.g.visible = false; } R.clippingPlanes = []; for (const o of rest) o.visible = true; for (const h of this.halves) h.g.visible = true; R.autoClear = true; return true;
+  }
+}
