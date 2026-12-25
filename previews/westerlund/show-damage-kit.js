@@ -12,9 +12,10 @@ export const mix = (a, b, k) => a + (b - a) * k;
 
 // ---------- ships that can break. A copy from the page has no damage simulation, so these films build their own and keep the last few
 const hulls = new Map(), KEEP = 4;
-async function hull(f, l, k) {
-  let i = 0, id; while (hulls.get(id = `${f}${l}${k}#${i}`)?.used) i++; let h = hulls.get(id);
-  if (!h) { h = { used: true }; hulls.set(id, h); try { const m = await import(l === 'P' ? `./new-${f}.js` : `./fleet-${f}.js`), y = new Yard(m.pal, 'AB'.indexOf(l) * 31 + k.length * 7 + +k.slice(-1) + 3); m.models[l][k][2](y); h.G = assemble(y, m.look, 'AB'.indexOf(l) * 3 + +k.slice(-1) + 1, f); h.u = h.G.userData; h.u.arm(); } catch (e) { hulls.delete(id); throw e; } }
+// own: a form of this ship that only one film shows. { id, build(make): calls make() and changes what it makes }
+async function hull(f, l, k, own) {
+  let i = 0, id; while (hulls.get(id = `${f}${l}${k}${own?.id || ''}#${i}`)?.used) i++; let h = hulls.get(id);
+  if (!h) { h = { used: true }; hulls.set(id, h); try { const m = await import(l === 'P' ? `./new-${f}.js` : `./fleet-${f}.js`), y = new Yard(m.pal, 'AB'.indexOf(l) * 31 + k.length * 7 + +k.slice(-1) + 3); const make = () => m.models[l][k][2](y); if (own) own.build(make); else make(); h.G = assemble(y, m.look, 'AB'.indexOf(l) * 3 + +k.slice(-1) + 1, f); h.u = h.G.userData; h.u.arm(); } catch (e) { hulls.delete(id); throw e; } }
   h.used = true; hulls.delete(id); hulls.set(id, h); return h;
 }
 function giveBack(h) { if (h.own) { h.G.removeFromParent(); h.u.mend?.(); h.G.traverse((x) => { x.geometry?.dispose(); x.material?.userData?.u?.uAO?.value.dispose(); x.material?.userData?.first?.dispose(); x.material?.dispose?.(); }); return; } h.u.reset(); h.G.removeFromParent(); h.G.position.set(0, 0, 0); h.G.quaternion.identity(); h.used = false; trim(KEEP); }
@@ -71,7 +72,7 @@ export class Film {
     Object.assign(this, { ctx, loop, still, rate, t: 0, w: 0, ships: [], extras: [], ev: [], next: 0, turn: [0, 0, 1], trash: [], loose: [] }); ctx.purge?.(purge); this.scene = new THREE.Scene(); this.cam = new THREE.PerspectiveCamera(fov, 16 / 9, 1, 4e5); this.stars = ctx.sky(this.scene, sky).stars; this.lights = addLights(this.scene, ctx.small ? 1024 : 2048); this.lights.sun.intensity *= sun; this.lights.fill.intensity *= fill; this.lights.back.intensity *= fill; this.air = new Air(); this.scene.add(this.air.o);
     this.lamp = new THREE.PointLight('#fff0dc', 0, 0, 2); this.scene.add(this.lamp); this.fl = { at: -9, p: 0, l: 1 }; this.rods = []; this.eye = V(); this.aim = V(); this.el = null;
   }
-  async ship(f, l, k, { p, yaw = 0, roll = 0, pit = 0, set } = {}) { const h = await hull(f, l, k); this.ctx.undo?.(() => giveBack(h)); const a = new Actor(h); a.set = set; h.u.onchange = (sim) => this.spilled(a, sim); if (p) a.G.position.set(...p); a.G.rotation.set(roll, yaw, pit); a.G.updateMatrixWorld(true); this.scene.add(a.G); this.ships.push(a); a.reset(); return a; }
+  async ship(f, l, k, { p, yaw = 0, roll = 0, pit = 0, set, own } = {}) { const h = await hull(f, l, k, own); this.ctx.undo?.(() => giveBack(h)); const a = new Actor(h); a.set = set; h.u.onchange = (sim) => this.spilled(a, sim); if (p) a.G.position.set(...p); a.G.rotation.set(roll, yaw, pit); a.G.updateMatrixWorld(true); this.scene.add(a.G); this.ships.push(a); a.reset(); return a; }
   // a ship that somebody else made (yard-ship.js). It goes away with the film
   lend(G) { const h = { G, u: G.userData, own: true }, a = new Actor(h); G.userData.onchange = (sim) => this.spilled(a, sim); this.scene.add(G); this.ships.push(a); a.reset(); return a; }
   // a ship that only plays a part: a light copy

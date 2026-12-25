@@ -2,10 +2,10 @@
 // Act one is the weapon as everybody knows it. Then it gets quiet, and the second act runs slowly and always in the same way.
 import { M } from './kit.js';
 import { pal as EXU } from './fleet-exu.js';
-import { duel, cam } from './show-surge.js';
+import { duel, cam, stance } from './show-surge.js';
 import { Nev, THREE, V, ease, mix, rn, VI, NIL, quiet, slow, gunOf, bang, breath, Missile } from './show-neven-kit.js';
 
-const A = V(), B = V(), C = V(), D = V();
+const A = V(), B = V(), C = V(), D = V(), TURN = new THREE.Quaternion();
 const SKY = { a: '#07080c', b: '#4a3a40', c: '#1d3850', dust: .7 };
 
 // c1. A slug makes a hole. Three seconds later the hull starts to run into it
@@ -13,7 +13,7 @@ async function wound(ctx) {
   const f = new Nev(ctx, { loop: 19, still: 9.6, fov: 34, sky: SKY, sun: 1.35, fill: 1.7 }), { fx } = f, a = await f.ship('mma', 'P', 'ship6', { yaw: .2, set: quiet }), g = await f.extra('gfd', 'B', 'ship1', { p: [-900, 260, 2500], yaw: 1.2, burn: .1 });
   const T0 = 1.1, T = 1.6, IN = 5, END = 13, H = V(), N = V(), P = V(), O = V(), FROM = V(); let gun = null;
   f.on(T, () => { D.copy(H).sub(FROM).normalize(); const p = a.hit(20, 8, 60, { r: 7, e: 1.6, line: true }, D.transformDirection(a.G.matrixWorld.clone().invert()).toArray()); a.world(p, H); f.flash(H, 6e4, .25); });
-  f.start = () => { a.G.updateMatrixWorld(true); a.world(a.now(a.cell(20, 8, 60)), H); N.set(.12, .3, 1).normalize(); gun = gunOf(g, 'spine', 'rail', 'beam'); gun.now(); FROM.copy(gun.p); O.copy(H).sub(FROM).normalize(); };
+  f.start = () => { a.G.updateMatrixWorld(true); a.world(a.now(a.cell(20, 8, 60)), H); N.set(.12, .3, 1).normalize(); gun = gunOf(g, 'spine', 'rail', 'beam'); gun.now(); for (let i = 0; i < 4; i++) { /* a fixed gun: its ship turns until the barrel looks at the hole */ g.g.quaternion.premultiply(stance(gun, gun.p, H, TURN)); g.g.updateMatrixWorld(true); gun.now(); } FROM.copy(gun.p); O.copy(H).sub(FROM).normalize(); };
   a.tick = () => { const S = a.sim; slow(S.main, .97); if (f.w > T + 1.8) { S.fires.clear(); for (const b of S.bodies) b.vent = 0; } if (f.w > 9) a.dark(); };
   // the pieces go out, get slow, stand still and come back
   const back = (w) => { const d = w - T; return d < 2.6 ? d - .19 * d * d : Math.max(0, 1.316 - .33 * (d - 2.6) ** 2 * .5); };
