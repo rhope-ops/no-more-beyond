@@ -3,6 +3,7 @@
 import { M } from './kit.js';
 import { pal as EXU } from './fleet-exu.js';
 import { duel, cam, stance } from './show-surge.js';
+import { sat } from './fx-surge.js';
 import { Nev, THREE, V, ease, mix, rn, VI, NIL, quiet, slow, gunOf, bang, breath, Missile } from './show-neven-kit.js';
 
 const A = V(), B = V(), C = V(), D = V(), TURN = new THREE.Quaternion();
@@ -76,22 +77,31 @@ async function inside(ctx) {
 }
 const NONE = () => {}, LILAC = [.14, .09, 2.6];
 
-// a1. A laser. The first shot goes through and leaves a thin hole. The second one has a neven charge in the lens: the same straight line, but it cuts the ship in two and goes on
-const weight = (ctx) => { const G = { r: .9, c: [1.5, .62, .2], coat: .7, strain: .01, hold: 0, burn: 2.6, fade: 1.6, late: .03, calm: .7, seed: 11, path: Object.assign([{ a: V(), b: V(), r: 2.2, wide: 1 }], { n: 1 }) }, ON = .9, HOLE = V(), VI2 = [.62, .30, 1.5]; return duel(ctx, {
-  cues: '.9-3.5 particle .4; .95 inside .3 .4; 5-7.6 strain .5; 5.6-7.6 bend .5; 7.6 surge-strain .9; 7.6 surge-hush .8; 7.92 surge-fire2 1; 7.92 strange .5; 8-11.8 particle .7; 12 surge-bite 1 .3; 12.2 broken .6 .3; 14 surge-cool .7',
-  film: { loop: 19.5, still: 9.9, fov: 38, sky: { a: '#07080c', b: '#3c3a4c', c: '#274058', dust: .7 }, sun: 1.3, fill: 1.8 }, gun: ['exu', 'P', 'role1'], prey: ['gfd', 'A', 'ship1'], kinds: ['laser', 'beam'], place: { p: [760, 24, -90], yaw: 1.9, roll: .3, pit: .06 }, aim: [6, 0, 0], at: 5,
-  shot: { r: 2.7, c: VI2, strain: 2.6, hold: .3, burn: 4, fade: 3.8, seed: 5, coat: .9 }, push: 8, back: 60, soft: 5, places: 26, wound: [1.8, 5.2], tear: 9, kick: 130, dim: .85, shiver: .5,
-  events: (e) => { const { f, a, way, cuts } = e; f.on(ON + .05, () => { HOLE.copy(e.hit); a.G.worldToLocal(HOLE); a.hit(HOLE.x, HOLE.y, HOLE.z, { r: 2.4, e: .7, line: true }, way.clone().transformDirection(a.G.matrixWorld.clone().invert()).toArray()); }); G.far = cuts[0].ends[0][1] - cuts[0].ends[0][0]; },
-  // the first shot, and the charge in the lens: the light of the mouth turns violet
-  mark: ({ sg, fx, m, hit, way }, t, w, u, q) => { if (w > ON && w < ON + G.burn + G.fade) { const p = G.path[0]; p.a.copy(hit); p.b.copy(hit).addScaledVector(way, G.far); sg.shot(fx, m, hit, w - ON, G); } if (u < 0 && q.load) fx.puff(m.p.x, m.p.y, m.p.z, 9 * q.load, VI[0] * .3 * q.load, VI[1] * .3 * q.load, VI[2] * .3 * q.load); },
+// a1. A laser. The first shot goes through and leaves a thin hole. The second one has a neven charge in the lens. It goes through in one second, and the gun is dark again. But the light does not leave the ship: it stays in the hull, walks from room to room, and looks out of each seam. Nothing can be done against it. Then the hull gives way
+const weight = (ctx) => { const G = { r: .9, c: [1.5, .62, .2], coat: .7, strain: .01, hold: 0, burn: 2.6, fade: 1.6, late: .03, calm: .7, seed: 11, path: Object.assign([{ a: V(), b: V(), r: 2.2, wide: 1 }], { n: 1 }) }, ON = .9, HOLE = V(), VI2 = [.62, .30, 1.5], OUT = 9.0, END = 14.5, WALK = V(), P0 = V(); let rays = null, len = 1;
+  // the light in the hull, s seconds after the shot: 0 to 1, in slow beats that come faster. where: its place along the ship, -1 to 1
+  const live = (w) => (w < 7.95 ? 0 : w < END ? ease(7.95, 8.6, w) * (.45 + .55 * ease(OUT + 1, END, w)) : Math.exp(-(w - END) * 1.1)), beat = (w) => { const s = Math.max(0, w - OUT); return .72 + .28 * Math.sin(s * 2.4 + s * s * .55) ** 3; }, where = (w) => { const s = Math.max(0, w - OUT); return .8 * Math.sin(s * 1.05 + .25 * Math.sin(s * 2.3)) * ease(0, 1.6, s); };
+  return duel(ctx, {
+  cues: '.9-3.5 particle .4; .95 inside .3 .4; 5-7.6 strain .5; 5.6-7.6 bend .5; 7.6 surge-strain .9; 7.6 surge-hush .8; 7.92 surge-fire2 1; 7.92 strange .5; 8-8.9 particle .7; 9.2-14.4 strange~ .6; 9.6-14.4 bend .6; 10.5 inside .3 .3; 12 inside .4 .3; 13.2 inside .5 .3; 14.5 surge-bite 1 .3; 14.7 broken .7 .3; 16.6 surge-cool .5',
+  film: { loop: 20, still: 12.9, fov: 38, sky: { a: '#07080c', b: '#3c3a4c', c: '#274058', dust: .7 }, sun: 1.3, fill: 1.5 }, gun: ['exu', 'P', 'role1'], prey: ['gfd', 'A', 'ship1'], kinds: ['laser', 'beam'], place: { p: [760, 24, -90], yaw: 1.9, roll: .3, pit: .06 }, aim: [6, 0, 0], cut: [[6, 1.2, 0], [8, -1.2, 0]], at: 5,
+  shot: { r: 2.7, c: VI2, strain: 2.6, hold: .3, burn: 1.05, fade: 2.4, seed: 5, coat: .9 }, push: 8, back: 60, soft: 5, places: 26, wound: [.5, .85], tear: 11, kick: 130, dim: .85, shiver: .5, cuts: .8, hold: END - 8.72 - .12,
+  events: (e) => { const { f, a, way, cuts } = e; f.on(ON + .05, () => { HOLE.copy(e.hit); a.G.worldToLocal(HOLE); a.hit(HOLE.x, HOLE.y, HOLE.z, { r: 2.4, e: .7, line: true }, way.clone().transformDirection(a.G.matrixWorld.clone().invert()).toArray()); }); G.far = cuts[0].ends[0][1] - cuts[0].ends[0][0]; len = a.box.max.x - a.box.min.x; rays = f.skin(a, a.box.min.x + 6, a.box.max.x - 10, 46, 120); for (const q of rays) q.c = a.cell(q.q.x, q.q.y, q.q.z);
+    // small rooms give way before the ship does: a plate goes, and light comes out of the hole
+    [10.4, 11.6, 12.5, 13.2, 13.7, 14.1].forEach((s, i) => f.on(s, () => { const q = rays[(i * 11 + 3) % rays.length]; if (!q) return; a.sim.hit(a.now(a.cell(q.q.x, q.q.y, q.q.z)) || q.q.toArray(), { r: 2 + .2 * i, e: .6 }); a.sim.fires.clear(); }));
+    // the end: every room that the light was in goes at once
+    for (let i = 0; i < 7; i++) f.on(END + .02 + .09 * i, () => { const q = rays[(i * 13 + 5) % rays.length], c = q && a.cell(q.q.x, q.q.y * .4, q.q.z * .4), p = c && a.now(c); if (!p) return; a.sim.hit(p, { r: 7 + 1.2 * (i % 3), e: 1.7 }); a.sim.fires.clear(); a.world(p, P0); f.boom(P0, 9, { embers: 50, gas: 8 }); f.flash(P0, 5e5, .3, '#c8a8ff'); }); },
+  inside: ({ a }, w, tl) => { const k = live(w); if (k <= 0) return; const b = beat(w); WALK.copy(tl.spot); WALK.x += where(w) * len * .36; tl.spot = WALK; tl.reach = len * .34; tl.seams = Math.max(tl.seams || 0, 2.3 * k * b); tl.in = Math.max(tl.in || 0, 1.5 * k * b); tl.glow = len * mix(.10, .24, k); tl.bend = w > OUT ? .30 * k * b : 0; tl.edge = Math.max(tl.edge * .5, .8 * k); tl.soft = 5; },
+  // the first shot, the charge in the lens, and the light that looks out of the seams
+  mark: ({ f, sg, fx, m, hit, way, a }, t, w, u, q) => { if (w > ON && w < ON + G.burn + G.fade) { const p = G.path[0]; p.a.copy(hit); p.b.copy(hit).addScaledVector(way, G.far); sg.shot(fx, m, hit, w - ON, G); } if (u < 0 && q.load) fx.puff(m.p.x, m.p.y, m.p.z, 9 * q.load, VI[0] * .3 * q.load, VI[1] * .3 * q.load, VI[2] * .3 * q.load);
+    if (w > OUT && w < END + 1.2 && rays) { a.G.updateMatrixWorld(true); f.ride(rays); const k = live(w) * beat(w), x = where(w) * len * .36; rays.forEach((r, i) => { const s = i / rays.length, near = Math.exp(-(((r.q.x - 6 - x) / (len * .17)) ** 2)), on = sat((k * (.35 + 1.1 * near) - .25 - .6 * s) * 3) * (.75 + .25 * Math.sin(w * (17 + i) + i)); if (on < .02) return; if (!(a.sim.units.find((u) => u.id === r.c?.u.id)?.own[r.c.i] >= 0)) return; /* what is gone gives no light */ const l = (20 + 60 * ((i * .37) % 1) ** 2) * (.4 + .6 * on); for (let j = 0; j < 5; j++) { const y0 = l * (j / 5) ** 1.4, y1 = l * ((j + 1) / 5) ** 1.4, g = on * (1 - j / 5) ** 2.2; fx.line(r.p.x + r.n.x * y0, r.p.y + r.n.y * y0, r.p.z + r.n.z * y0, r.p.x + r.n.x * y1, r.p.y + r.n.y * y1, r.p.z + r.n.z * y1, .22, .22, VI2[0] * 1.9 * g, VI2[1] * 2.1 * g, VI2[2] * 1.7 * g); } fx.glow(r.p, 1.5, VI2, 2 * on); }); }
+    if (w > END && w < END + 1.4) { const e = w - END; f.vfx?.lamp?.(hit, 9e5 * Math.exp(-e * 3), .7, .45, 1.5); fx.glow(hit, 46, VI2, 3.4 * Math.exp(-e * 5)); f.shake(.006 * Math.exp(-e * 4)); } },
   cams: [[0, ({ f, m, hit }, k) => { f.look(mix(250, 290, k), 120, 430, mix(m.p.x, hit.x, .56), 0, -50, 54); return 'both'; }],
     [2.3, ({ f, hit }, k) => { cam(f, hit, mix(230, 245, k), mix(66, 60, k), mix(150, 165, k), 34, 0, 0, 46); return 'prey'; }],
     [4.9, ({ f, m }, k) => { cam(f, m.p, mix(40, 26, k), mix(16, 9, k), mix(44, 30, k), mix(-8, -2, k), 0, 0, 42); return 'gun'; }],
-    [7.9, ({ f, m }, k) => { cam(f, m.p, mix(70, 84, k), mix(26, 34, k), mix(120, 150, k), mix(26, 44, k), 0, 0, 52); return 'gun'; }],
-    [8.6, ({ f, hit }, k) => { cam(f, hit, mix(330, 345, k), mix(90, 80, k), mix(215, 235, k), 76, 0, 0, 48); return 'prey'; }],
-    [10.2, ({ f, hit }, k) => { cam(f, hit, mix(80, 120, k), mix(96, 80, k), mix(240, 280, k), 40, 0, -6, 46); return 'prey'; }],
-    [12.4, ({ cuts }, k) => { cuts[0].through(mix(210, 250, k), 0, mix(4, -3, k), 28); return 'prey'; }],
-    [14.4, ({ f, m, hit }, k) => { f.look(mix(-190, -210, k), 130, mix(270, 300, k), mix(m.p.x, hit.x, .5), 0, -40, 44); return 'both'; }]],
+    [7.9, ({ f, m, hit }, k) => { f.look(mix(300, 312, k), 104, 330, mix(m.p.x, hit.x, .62), 0, -50, 54); return 'both'; }],
+    [9.3, ({ f, hit }, k) => { cam(f, hit, mix(-30, 14, k), mix(48, 36, k), mix(196, 172, k), 16, -22, 0, 44); return 'prey'; }],
+    [14.3, ({ f, hit }, k) => { cam(f, hit, mix(20, 50, k), mix(44, 50, k), mix(196, 250, k), 14, -16, 0, 46); return 'prey'; }],
+    [17.4, ({ f, m, hit }, k) => { f.look(mix(-190, -210, k), 130, mix(270, 300, k), mix(m.p.x, hit.x, .5), 0, -40, 44); return 'both'; }]],
 }); };
 
 // a2. The price. Three charges fit in the store and no more. Then the store itself is hit
@@ -127,7 +137,7 @@ export const neven = {
     c2: ['Hanging iron', 'The splinters of flak shells stop, hang there and go into each hull that comes near. Limit: they do not know a friend from an enemy.', iron],
     l1: ['Echo', 'The blast of a missile occurs again at the same place three more times (sample), and each blast is weaker. Limit: the place does not move with the ship.', echo],
     l2: ['Inside out', 'A torpedo pulls the hull into one point, then lets go and breaks the ship into two parts. Limit: there are some seconds between the hit and the break.', inside],
-    a1: ['Heavy light', 'The first shot of the laser leaves a thin hole. The second one has a neven charge in the lens. It goes along the same straight line, cuts the ship in two, and goes on behind it. Limit: one charge is for one weapon and one phase.', weight],
+    a1: ['The light that stays', 'The first shot of the laser leaves a thin hole. The second one has a neven charge in the lens. It goes through in one second, and the gun is dark again. But the light stays in the hull. For five seconds it walks from room to room and looks out of each seam. Then the ship comes apart from the inside. Limit: one charge is for one weapon and one phase.', weight],
     a2: ['The rack', 'The crew loads neven charges in the planning phase, and this store holds only three (sample). Limit: a hit on a full store folds your own ship.', rack],
   },
 };
