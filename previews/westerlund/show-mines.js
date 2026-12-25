@@ -3,52 +3,13 @@
 import { Swarm, Actor as Gun } from './show-weapons-kit.js';
 import { THREE, V, ease, mix, M, TAU, rn, sat, VIO, PALEV, quiet, Act, Threads, Haze, Grains, Core, Tendrils, Beast, collar, UP } from './show-mines-kit.js';
 
-const A = V(), B = V(), C = V(), D = V(), E = V(), F = V(), N = V(), Q = new THREE.Quaternion(), out = (x) => 1 - (1 - sat(x)) ** 3;
+const A = V(), B = V(), C = V(), D = V(), E = V(), F = V(), N = V(), out = (x) => 1 - (1 - sat(x)) ** 3;
 // a bundle of threads from a point p to the core c. n threads, r: how wide the bundle takes hold, k: how bright, bow: how much it curves
 const bundle = (th, p, c, n, r, k, w, { bow = .2, s = 0, w0 = .5, w1 = .9, grow = 1 } = {}) => { D.subVectors(c, p); const l = D.length(); if (l < 1 || k < .004) return; D.divideScalar(l); N.set(0, 1, 0).addScaledVector(D, -D.y).normalize(); E.crossVectors(D, N); for (let i = 0; i < n; i++) { const a = i / n * TAU + s + .5 * rn(i + s * 7), q = r * Math.sqrt((i + .5) / n), e = l * bow * (.4 + .9 * rn(i * 3 + s)), y = .15 * Math.sin(w * (.7 + rn(i)) + i * 2), ca = Math.cos(a + y), sa = Math.sin(a + y); A.copy(p).addScaledVector(N, ca * q).addScaledVector(E, sa * q); B.copy(A).addScaledVector(D, l * .3).addScaledVector(N, ca * e).addScaledVector(E, sa * e); C.copy(c).addScaledVector(D, -l * .3).addScaledVector(N, ca * e * .8).addScaledVector(E, sa * e * .8); F.copy(c); if (grow < 1) { const g = Math.max(.02, grow); A.lerp(c, 1 - g); B.lerp(c, 1 - g); C.lerp(c, 1 - g); } th.put(A, B, C, F, w0, w1, k * (.45 + .8 * rn(i * 5 + s)), rn(i * 11 + s * 3)); } };
 
-// ================================================================ c2. Heart failure: a black needle takes hold of the engine inside the hull and pulls it out through the side
-const HALL = { hull: '#6f767b', hull2: '#474d53', dark: '#1d2024', trim: '#b7b3a6', truss: '#5b6167', window: '#ffe2b0', fold: '#8a5cff', nev: '#8a55ff', lamp: '#ffe6c4', haz: '#b08a3a', gun: '#26292d', lens: '#1c2c3a' };
-// the needle: nine metres of black mirror, as thin as an arm. No lamp, no fin
-const needle = (k) => k.loft([[-4.6, .02, .02], [-1.2, .17, .1], [1.4, .21, .12], [4.6, .02, .02]], 'dia', 'ink', M.mirror);
-// the heart of the ship, 46 m: a pressure block in its cradle, with all that it tore off on the way. x: its axis
-const block = (k) => { k.cyl(-17, 15, 9.6, 9.6, 0, 0, 'hull2', M.bare, 'oct'); k.cyl(15, 19, 9.6, 6, 0, 0, 'dark', M.bare, 'oct'); k.cyl(-21, -17, 5.4, 9.6, 0, 0, 'dark', M.bare, 'oct'); for (const x of [-15, -8.4, -1.8, 4.8, 11.4]) { k.cyl(x - .9, x + .9, 11, 11, 0, 0, 'truss', M.bare, 'oct'); k.radial(8, (q) => q.box(x, 11, 0, 2.6, 1, 1.5, 'dark', M.bare, { bevel: .12 }), .39); }
-  k.radial(5, (q, i) => { const l = 13 + 9 * rn(i + 2); q.cyl(-15 + 6 * rn(i), -15 + 6 * rn(i) + l, .9, .9, 11.6, 2.4 * (rn(i + 4) - .5), 'hull', M.bare); q.box(-10 + 19 * rn(i + 9), 11.6, 1.5, 4.6, 2.2, 3.6, 'hull', M.hull, { bevel: .2 }); }, .2);
-  for (let i = 0; i < 22; i++) { const g = i * 2.4, r = 5 + 6 * rn(i + 5), e = i & 1 ? 1 : -1, x = e * (15 + 3 * rn(i)), l = 3 + 9 * rn(i + 8) ** 2, y = Math.cos(g) * r, z = Math.sin(g) * r, m = [x + e * l * .6, y * 1.12, z * 1.12]; k.strut([x, y, z], m, .3 + .4 * rn(i + 3), i % 3 ? 'truss' : 'dark', M.bare, 6); k.strut(m, [x + e * l, y * 1.12 + 3 * (rn(i + 6) - .5) * l * .3, z * 1.12 + 3 * (rn(i + 7) - .5) * l * .3], .24, 'truss', M.bare, 5); } // frames and pipes, bent and broken
-  for (let i = 0; i < 7; i++) { const g = i * 2.1 + .4; k.at(-14 + 27 * rn(i + 12), Math.cos(g) * 13, Math.sin(g) * 13, (q) => { q.box(0, 0, 0, 7 + 5 * rn(i), .5, 5 + 4 * rn(i + 1), 'hull', M.hull, { bevel: .1 }); q.box(1, -.6, 0, 1, .9, 6, 'dark', M.bare); }, -g + .7 * (rn(i + 2) - .5), .6 * (rn(i + 3) - .5), .7 * (rn(i + 5) - .5)); } }; // plates of the side that it went through
-
-async function heart(ctx) {
-  const f = new Act(ctx, { loop: 19.5, still: 11.4, fov: 34, sky: { a: '#07080c', b: '#4a3a34', c: '#1b3550', dust: .7 }, sun: 1.15, fill: .7 }), a = await f.ship('exu', 'P', 'ship2', { set: quiet }), fx = f.fx({ streaks: 900, puffs: 260, bits: 200, metal: '#6b7276' });
-  await f.extra('nmb', 'P', 'ship2', { p: [250, 205, -1150], yaw: 2.5, burn: 0 }); // it laid the needle. It lies dark and waits
-  const TAKE = 4.4, RIP = 9.3, X = -128, P = V(40, 14, 470), HP = V(), P0 = V(), way = V(), wf = V(), jet = V(), jd = V(), L0 = V(), L1 = V(), s1 = (w) => Math.max(0, Math.min(w, RIP) - TAKE), pull = (w) => .75 * s1(w) ** 2 + 6.2 * Math.max(0, w - RIP);
-  const place = (w) => { a.G.position.set(-110 + 24 * Math.min(w, RIP) + 15 * Math.max(0, w - RIP), 0, pull(w)); a.G.rotation.set(.0085 * s1(w) ** 2 + .035 * Math.max(0, w - RIP), -.004 * s1(w) ** 2 - .012 * Math.max(0, w - RIP), 0); a.G.updateMatrixWorld(true); };
-  const pin = f.gear({ ...HALL, ink: '#15181d' }, { wear: 0 }, needle), eng = f.gear(HALL, { wear: .5 }, block);
-  // lamps along the hull: they go out from the middle
-  a.G.updateMatrixWorld(true); const lamps = Array.from({ length: 34 }, (_, i) => { const x = -286 + (i >> 1) * 34, up = i & 1, q = f.skin(a, up ? [x, 200, 18] : [x, 8, 260], up ? [x, 0, 18] : [x, 8, 0]); return { q, far: Math.abs(x - X) + 10 * rn(i) }; });
-  const seams = SEAM.map(([x, y]) => f.skin(a, [X + x, y, 260], [X + x, y, 0])); a.tick = () => { a.sim.fires.clear(); for (const b of a.sim.bodies) b.vent = 0; };
-  f.on(RIP, () => { a.bite([X, 2, 52], 28); f.soak(a); }).on(RIP + .14, () => { a.strike([X, 4, 62], { r: 17, e: .9 }, [0, 0, 1]); f.soak(a); }).on(RIP + .7, () => { a.strike([X, -6, 40], { r: 11, e: .8 }, [0, 0, 1]); f.soak(a); });
-  f.shot = (t, w) => {
-    place(w); const shot = t < 4.5 ? 0 : t < 8.7 ? 1 : t < 12.9 ? 2 : 3, g = a.G, out1 = w - RIP, k = sat(out1 / 5.6), on = ease(1.6, 3.6, w) * (1 - ease(14.4, 15.4, w)), hold = ease(TAKE, TAKE + 1, w), late = ease(RIP, RIP + .25, w); wf.set(X, 0, 0); g.localToWorld(wf);
-    pin.position.copy(P); pin.rotation.set(.3, .5 + w * .03, 1.02); L1.set(1, 0, 0).applyQuaternion(pin.quaternion); L0.copy(P).addScaledVector(L1, -13); L1.multiplyScalar(13).add(P);
-    // the engine: out of the side, slow and heavy at first. It comes to rest beside the needle
-    if (out1 >= 0) { P0.set(X, 0, 26); const wr = w; place(RIP); g.localToWorld(P0); place(wr); way.set(P.x - 34, P.y - 9, P.z - 46); HP.lerpVectors(P0, way, .22 * k + .78 * (k < 1 ? k * k * (3 - 2 * k) : 1)); }
-    eng.visible = out1 >= 0; eng.position.copy(HP); eng.quaternion.copy(g.quaternion).multiply(Q.setFromAxisAngle(A.set(.35, .85, .4).normalize(), .1 + .3 * Math.max(0, out1) - .008 * Math.max(0, out1) ** 2)); eng.u.uHeat.value = .9 * Math.exp(-Math.max(0, out1) * .75); eng.u.uHue.value.set(1, .34, .07); eng.u.uLive.value = 0;
-    // the plates over the engine come out. They sing before they tear
-    const strain = hold * (.18 + .82 * ease(TAKE, RIP - .7, w) ** 1.5) * (1 + .05 * Math.sin(w * 13) * Math.sin(w * 7.3) * (w < RIP - .9 ? 1 : 0)); f.tug(a, 0, [X, 0, 40], 30, P, 26 * strain * (1 - .35 * late)); f.tug(a, 1, [X, 0, 30], 74, P, 7 * strain);
-    a.g.uOut.value.set(X, 0, 0, w < RIP - 1.5 ? 0 : 26 + 350 * ease(RIP - 1.5, RIP + 1.2, w)); a.dark(w < RIP - .9 ? 1 : 0);
-    fx.begin(); f.vfx.folds.line(L0, L1, 1.3, on); const O = a.g.uOut.value.w; for (const l of lamps) { if (O > 0 && l.far < O - 14) continue; const fl = O > 0 && l.far < O + 30 ? (Math.sin(w * 60 + l.far) > 0 ? 1 : .15) : 1; f.skinAt(a, l.q, F); fx.glow(F, 7, LAMP, .5 * fl); fx.glow(F, 1.5, LAMP, 3 * fl, 3); }
-    // air from the first seams, then the side goes
-    jd.set(-.1, .05, 1).transformDirection(g.matrixWorld); if (w > 6.4 && w < RIP) for (let i = 0; i < 4; i++) { const s = w - 6.4 - i * .55; if (s < 0) continue; f.skinAt(a, seams[i], F); D.set(SEAM[i][0] > 0 ? .7 : -.7, SEAM[i][1] > 0 ? .7 : -.7, .6).normalize().transformDirection(g.matrixWorld); WISP.seed = i + 3; fx.gas(F, D, s, WISP); }
-    if (out1 > 0) { jet.set(X, 0, 44); g.localToWorld(jet); fx.gas(jet, jd, out1, AIR); fx.sparks(jet, jd, out1, TORN); SCRAP.seed = 5; fx.plates(jet, jd, out1 - .3, SCRAP); f.vfx.lamp(jet, 9e3 * Math.exp(-out1 * 2.4), 1, .62, .3); f.vfx.lamp(HP, 2600 * Math.exp(-out1 * .5), 1, .5, .2); } fx.end();
-    // the camera
-    if (!shot || shot === 3) { const q = shot ? (t - 12.9) / 6.6 : t / 4.5; f.sunAt(shot ? 3 : 0, shot ? V(0, 0, 240) : V(-60, 0, 100), 520); f.look(P.x + (shot ? mix(13, 10, q) : mix(7.4, 6.6, q)), P.y + (shot ? mix(11, 10, q) : mix(-1.6, -1.2, q)), P.z + (shot ? mix(40, 50, q) : mix(20, 16.5, q)), P.x - (shot ? 34 : 3), P.y - (shot ? 8 : 2.2), P.z - (shot ? 60 : 30), shot ? 56 : 54); }
-    else if (shot === 1) { f.sunAt(1, V(-30, 0, 30), 400); const q = (t - 4.5) / 4.2; f.look(g.position.x + X + mix(170, 140, q), mix(66, 58, q), g.position.z + mix(200, 172, q), g.position.x + X + 12, 2, g.position.z + 34, 42); f.shake(.0012 * strain); }
-    else { f.sunAt(2, V(20, 0, 110), 420); const q = (t - 8.7) / 4.2; f.look(mix(96, 104, q), mix(66, 72, q), mix(330, 344, q), mix(0, 12, q), mix(-2, 4, q), mix(70, 104, q), 54); f.shake(.012 * Math.exp(-Math.max(0, out1) * 2.6) * late); } };
-  return f.view();
-}
-const LAMP = [1.3, 1.1, .8], SEAM = [[23, 12], [-25, 9], [17, -12], [-19, -12]], WISP = { n: 16, dur: 3, life: 1.3, v: 46, s: 1.6, grow: 6, wide: .2, k: .16 }, TORN = { n: 170, wide: .9, life: 2.6, tail: .05, v: 190, w: .28 }, SP = { n: 60, wide: .9, life: 1.3, tail: .05, v: 60, w: .1 }, VS = { n: 220, wide: 1.6, life: 3.4, tail: .09, v: 420, w: .7, c: [.9, .62, 1.9] }, AIR = { n: 34, dur: 5, life: 2.8, v: 90, s: 8, grow: 14, wide: .5, k: .15, seed: 5 }, SCRAP = { n: 20, v: 62, s: 5.5, wide: .55 };
-
 // ================================================================ l1. Embrace: asleep, awake, the strike, the pull, the end
+const HALL = { hull: '#6f767b', hull2: '#474d53', dark: '#1d2024', trim: '#b7b3a6', truss: '#5b6167', window: '#ffe2b0', fold: '#8a5cff', nev: '#8a55ff', lamp: '#ffe6c4', haz: '#b08a3a', gun: '#26292d', lens: '#1c2c3a' };
+const SP = { n: 60, wide: .9, life: 1.3, tail: .05, v: 60, w: .1 }, VS = { n: 220, wide: 1.6, life: 3.4, tail: .09, v: 420, w: .7, c: [.9, .62, 1.9] };
 // where a tendril runs. st: seconds since its strike, FLY: the flight. It leaves its fold, whips out, hangs slack for a moment, then stands straight
 const FLY = .34;
 class Arm {
@@ -208,7 +169,6 @@ const CHIP = { n: 46, wide: 1.2, life: 1.3, tail: .05, v: 60, w: .22 }, STEAM = 
 
 export const mines = { id: 'mines', group: 'combat', name: 'Mines that pull', brief: 'A well that pulls only what carries nevenite, and a mine that is alive.', dirs: { c: 'Gravity well', l: 'Living mine' }, versions: {
   c1: ['Umbrella', 'The ship throws the well in front of it, and guided missiles turn into the well because their drives carry nevenite. The well does not turn a shell of plain metal.', umbrella],
-  c2: ['Heart failure', 'A black needle, nine metres long, waits where the enemy will pass. It takes hold of the engine inside the hull, and the engine comes out through the side. The ship is dead, and nobody has fired a shot. It has no effect on a ship without nevenite.', heart],
   c3: ['Toll', 'Three wells (sample) sleep in a lane and let an empty ship pass. When a ship with nevenite comes, they pull the containers out of its racks, and then they explode.', toll],
   l1: ['Embrace', 'The mine sleeps until a ship is near, then it throws eight tendrils (sample) into the hull and pulls itself in. It explodes only on contact.', embrace],
   l2: ['Brood', 'Six mines (sample) sleep on a dead ship and strike one after the other when a salvage ship comes near. They cannot reach a ship that stays away.', brood],

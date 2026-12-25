@@ -26,7 +26,7 @@ export const SHEETS = {
   'map': 'c1 l1 a1 c2 l2 a2 c3 l3 a3',
   'menu': 'c1 l1 a1 c2 l2 a2 c3 l3 a3',
   'minds': 'c1 l1 a1 c2 l2 a2',
-  'mines': 'c1 l1 c2 l2 c3 l3',
+  'mines': 'c1 l1 l2 c3 l3',
   'mining': 'c1 l1 a1 c2 l2 a2 c3 l3 a3',
   'missiles': 'c1 l1 a1 c2 l2 a2 c3 a3',
   'modules': 'c1 l1 a1 c2 l2 c3 l3 a3',
