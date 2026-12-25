@@ -24,7 +24,7 @@ const clone = (s, more = {}) => ({ ...JSON.parse(JSON.stringify(s)), ...more }),
 test('the chance to board comes in slices of at most 8 ms, and it is the same chance', () => {
   const T = []; for (const id of ['spc-R-role1', 'exu-P-ship2', 'gfd-R-role1']) {
     const b = new Battle([ship('exu-P-ship2'), ship(id)], { seed: 1, d: 9000, sims: false, record: false }); b.sides[1].on = false; b.sides[1].why = 'order'; const v = { ...look(b, 0), seen: 'now' }, whole = boardChance(b, v, 0), w = boardWork(b, v, 0);
-    assert.equal(w.q.ok, true, w.q.why); for (let n = 0; !w.done; n++) { assert.ok(n < 2000); const c = process.cpuUsage(); w.step(); const { user, system } = process.cpuUsage(c); T.push((user + system) / 1000); }
+    assert.equal(w.q.ok, true, w.q.why); for (let n = 0; !w.done; n++) { assert.ok(n < 2000); const cpu = () => { const { user, system } = process.threadCpuUsage(); return (user + system) / 1000; } /* this thread only: the compiler and the collector of node work beside it and stop no page. Some machines count it in steps of 4 ms, and it is never more than the time on the clock */, c = cpu(), p = performance.now(); w.step(); T.push(Math.min(cpu() - c, performance.now() - p)); }
     assert.deepEqual(w.q, whole, id); assert.equal(w.q.n, 200);
   }
   T.sort((a, b) => a - b); assert.ok(T.length > 20, `${T.length} slices`); assert.ok(T[Math.floor(T.length * .95)] <= 8, `95 of 100 slices take at most ${T[Math.floor(T.length * .95)].toFixed(1)} ms`);
