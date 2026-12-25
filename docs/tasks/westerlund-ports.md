@@ -1,6 +1,6 @@
 # Plan: talks, ports, drydock, trade and your own ships
 
-Date: 2026-12-25 · State: draft for the Maintainer, no code before the yes · Rules it follows: `docs/specs/westerlund-decisions.md`, sections "Diplomacy and docking" and "Ports, drydock and trade". All numbers are samples until a test has measured them. Screens are plain and working; their look comes later.
+Date: 2026-12-25 · State: answered by the Maintainer on 2026-12-25 with changes (the last section); work starts after step 2 of the Union plan · Rules it follows: `docs/specs/westerlund-decisions.md`, sections "Diplomacy and docking" and "Ports, drydock and trade". All numbers are samples until a test has measured them. Screens are plain and working; their look comes later.
 
 ## The plan
 
@@ -80,9 +80,21 @@ Date: 2026-12-25 · State: draft for the Maintainer, no code before the yes · R
 - Your old faction calls you a traitor, wants its loan and its ship back, and may hunt you. Crew who believe in it may leave.
 - Politics is open from the start but hard: each step needs standing, a person who speaks for you, and something to give. Wars start and end without you.
 
-## Decisions for the Maintainer
+## 7. News and who has it faster
 
-1. Your earlier rule limits the fleet by level, command skill and title. Remove this limit in the sandbox? **REC:** yes. Each ship needs a captain, pay and fuel, so upkeep is the limit.
-2. Can you change the order of a ship that is far away? **REC:** yes, but the order travels as slowly as the news.
-3. If you lose the ship that you command and own another one, do you go on from there? **REC:** yes. With none left, your earlier answer stays: a gift, a loan, a mission or a lower rank, as it fits.
-4. Do your captains get the rights of your rank, such as free docking and repair? **REC:** half of the discount; free repair stays only for you. If not, your fleet earns too easily.
+| Who | How fast news travels |
+|---|---|
+| Most people | With ships: days |
+| ASI | One sync a day |
+| No More Beyond, UIC | At once between their own large stations (a link learned from the Xenoforms); from there by ship. If a station falls, its link is gone |
+| The Vespers | At once between all of them, everywhere |
+
+- Orders to your far ships use the same roads. A captain with a contract of No More Beyond or UIC may send orders by their link, for a fee, and they can read them.
+- Sample: both powers start with a link between their two largest stations and add more as they build.
+
+## Decisions of the Maintainer (2026-12-25)
+
+1. **Fleet:** no free number. "a faction must trust you to command multiple ships. you have a prestige/renown value with them that must be appropriate to command a larger ship or multiple military warships. freighters/logistics are more flexible." So: renown is kept for each faction. It opens larger warships and more warships. Freighters need little renown, only a captain, pay and fuel. It replaces the limit by level and command skill in the sandbox.
+2. **Far orders** travel as slowly as the news. See section 7.
+3. **Your ship is lost:** you go on from another ship that you own. With none left: a gift, a loan, a mission or a lower rank.
+4. **Your captains** "are treated as an extension of you for the purpose of diplomacy, for better or worse based on faction politics." So they get your terms at a port, your enemies and your bad name, and what they do counts as done by you. Free repair is once in 30 days for the whole fleet, so that it cannot be sold.

@@ -1049,3 +1049,12 @@ Answers 11 to 19, all option A. The words of the Maintainer stand in quotes.
 19. Later, a second ship can get a route and can be robbed like any ship. "yes a big part of the sandbox will be buying ships and giving them automations orders. combat will be resolved automatically in those cases and you find out after the fact when it goes missing"
 
 Pirate test (the Maintainer, 2026-12-25: "pirates yes"): the test of 5 years judges 8 worlds: on average more than 600 days with pirates, and more than 300 in each world, in place of more than 700 in each of 4 worlds.
+
+## Fleet, far orders, captains and the name of the aliens (the Maintainer, 2026-12-25, word for word)
+
+- "1. no, a faction must trust you to command multiple ships. you have a prestige/renown value with them that must be appropriate to command a larger ship or multiple military warships. freighters/logistics are more flexible."
+- "2. yes, with your rec, but this makes the alien faction effective as they instantly communicate. let's have the NMB and UIC develop a form of FTL comms between their stations inspired by the XFTs"
+- "3. rec" (you go on from another ship that you own; with none left, the answer of 2026-12-23 stays)
+- "4. they're treated as an extension of you for the purpose of diplomacy, for better or worse based on faction politics"
+- "5. alien faction. identify a promising star that may contain habitable worlds in Westerlund and name the aliens for its star. they don't mind being called it, and only tell trusted humans their true name"
+- Work from 5 (the builder's choice, open to change): the star **Vesper** and its people, **the Vespers**. The star is invented. The real cluster Westerlund 1 is only about 5 to 11 million years old, too young for living worlds, and no planet is known there. So Vesper is an old orange star, billions of years older than the cluster, that wandered into it. This replaces "name will be derived from visuals" (2026-12-24). The form of the aliens stays open, and their true name is not written yet.
