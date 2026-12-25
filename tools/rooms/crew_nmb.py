@@ -61,4 +61,6 @@ CREW['face'] = (dict(CREW['lead'][0]), D(shift=(-.05, -.01, .02), hips=(3, -6, 2
 CREW['face'][0]['look'] = {**CREW['lead'][0]['look'], 'back': -.35, 'len': .012, 'side': .5, 'n': 90000, 'wild': 1.2, 'soft': .030, 'strand': .075}
 CREW['face'][0]['deep'] = .75
 DIV = {'face': 3}
+# a long robe without straps, for halls and rituals: the pose of the man who waits
+CREW['court'] = (CREW['wait'][0], CREW['wait'][1], D(COAT, long=.80, collar=.075, slack=.030, plain=True))
 HOLD = {'hand': 'probe', 'slate': 'slate'}

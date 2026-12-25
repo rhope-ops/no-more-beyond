@@ -365,7 +365,8 @@ def make(name, spec, pose, out, wear, div=2, quick=False):
     pin = np.maximum.reduce([sm(top - .035, top + .005, R[:, 1] + .30 * np.maximum(R[:, 0] - H[B['neck']][0], 0)) * (a < .2), .8 * sm(1.93, 2.0, a), .02 * np.ones(len(R)), .10 * sm(top - .16, top - .08, R[:, 1]) * (a < .15), .55 * np.exp(-((R[:, 1] - belt) / .016) ** 2) * (a < 0)])
     dress(o, R, Wt, wall, wR, wW, H, G, N, pin, .0034, 'jacket', wear, objs, quick)
     log('jacket', len(R))
-    harness(objs['jacket'], R, Wt, H, wear, rng)
+    if not wear.get('plain'):
+        harness(objs['jacket'], R, Wt, H, wear, rng)
     # ---- boots
     o = cloth.garment('boot', S, lambda s: s.leg > 1.35, lambda s: .008 + .003 * sm(.08, .04, s.P[:, 1]) + .010 * sm(1.80, 1.62, s.leg), smooth=.35, cuts=[lambda P, a, l: 1.58 - l], div=2)
     P, Wt = pos(o), weights(o)

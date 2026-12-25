@@ -376,6 +376,22 @@ def nevenite(power=6.):
     return t.m
 
 
+def ghost(power=1., c=(.50, .78, 1.)):
+    """a digital person: light at the edges of the body, fine lines, much of it lets the room through. Each place has its own strength"""
+    t = Tree('ghost')
+    at = t.n('ObjectInfo', 0)
+    seed = t.n('TexWhiteNoise', 0, Vector=at)
+    z = t.xyz(t.n('NewGeometry', 0))[2]
+    rim = t.math('POWER', t.n('LayerWeight', 1, Blend=.5), 1.6)
+    line = t.math('ADD', .65, t.math('MULTIPLY', t.math('SINE', t.math('MULTIPLY', z, 210.)), .35))
+    part = t.step(.30, .62, t.noise(t.n('VectorMath', 0, {'operation': 'ADD'}, i0=t.n('NewGeometry', 0), i1=at), 2.6, 3))
+    e = t.math('MULTIPLY', t.math('MULTIPLY', t.math('ADD', .10, rim), line), t.math('MULTIPLY', t.math('ADD', .25, part), t.math('POWER', seed, 2.6)))
+    s = t.n('MixShader', i0=.45, i1=t.n('Emission', Color=c, Strength=t.math('MULTIPLY', e, power)), i2=t.n('BsdfTransparent'))
+    t.put(t.out.inputs[0], s)
+    t.m.cycles.emission_sampling = 'NONE'
+    return t.m
+
+
 def haze(density, g=.55, c=(1, 1, 1)):
     t = Tree('haze')
     t.put(t.out.inputs[1], t.n('VolumeScatter', Color=c, Density=density, Anisotropy=g))

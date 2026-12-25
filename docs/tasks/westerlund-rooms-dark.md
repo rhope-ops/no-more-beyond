@@ -42,3 +42,17 @@ People also stand stiff, and their skin takes only 14 % of a shadow (`human.js:6
 
 ## State
 Steps 1 and 2 are made (2026-12-25): pictures, blind tests and open faults in `docs/reviews/2026-12-25-dark-rooms/README.md`. Step 3 waits for the word of the Maintainer; no other room is started.
+
+## One room for each other faction (order of 2026-12-24, 12:41 PM; the coordinator started it on 2026-12-25)
+Same method. Each room is a different kind of place, with its own light, camera height and shape. People far, from behind, in profile or in shadow. For each: what happens; what stays after one second; where the light comes from. At most two repair rounds; a blind test after each third room. Files: `tools/rooms/fac_*.py`; pictures: `docs/reviews/2026-12-25-dark-rooms/<name>.jpg`.
+
+| Room | What happens | After one second | Light |
+|---|---|---|---|
+| Golden Federation, hall of oaths | One officer swears the oath, the court stands in two lines in the dark | A black disc as high as a house with a thin rim of gold | One round shaft from the roof on one person |
+| Perdition's Reach, the root of the nerves | The pilot is the ship: nerves run together and carry its will; nobody is there | A wet throat of ribs with skin that glows from behind | From outside, through the living skin |
+| The Congress, the chamber | The Speaker speaks alone; each bench holds a digital person | Seen from high above: rings of stone and one small figure | One tall blade of light through a cut in the wall |
+| Spacers Guild, the family table | A family repairs a part where it also eats | Patched cloth and panels in many old colours round one lamp | One low lamp over the table |
+| Extrasolar Union, freight lock | A shift brings a load in | A huge open door full of low sun, people as dark shapes | The sun through the door |
+| Jovian Systems Navy, magazine | One sailor counts the rounds | Rows of black missiles that go into nothing | The hand lamp of the sailor |
+| UIC, reading basin | Researchers study water that takes the form of a planet | An old white vault over dark water | Daylight from one opening above, the rest in shade |
+| ASI, the inside of a thought | Blocks move to a new order; one visitor is allowed | A canyon of dark blocks, one line of light runs through it | The line itself |
