@@ -82,8 +82,14 @@ export class Duel extends Film {
 //   o.from, o.to: rest places of the ship that the line meets first and last. o.r: radius where it goes in, o.R: where it comes out. o.t0: second of the first light, o.time: how long it cuts, o.v: how fast the halves leave
 const WALL_V = 'attribute vec3 side;varying vec3 vO,vN,vI,vE;void main(){vO=position;vN=normal;vI=side;vE=position-(inverse(modelMatrix)*vec4(cameraPosition,1.)).xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
 // decks, rooms and bulkheads, cut open. Each room has a depth: the ray of the eye goes into it until it meets a floor, a wall or its back
-const WALL_F = `varying vec3 vO,vN,vI,vE;uniform vec4 uC,uNow;uniform float uSide,uW,uLen;uniform vec3 uD;${NOISE}
+const WALL_F = `varying vec3 vO,vN,vI,vE;uniform vec4 uC,uNow;uniform float uSide,uW,uLen,uFlesh;uniform vec3 uD;${NOISE}
 float h1(float x){return fract(sin(x*127.1)*43758.5);}
+// a ship of the Reach has no decks: muscle in bundles, layers of fat, open vessels, dark hollows with organs in them, and bone in cross-section. Wet, and burned black where the light went
+vec3 meat(vec3 o,vec3 N,vec3 e,float ds,float heat,vec3 lamp,float n,float n2,float n3){vec3 w=o+7.*(vec3(n,n2,n3)-.5);float bun=T(w*vec3(.012,.05,.05)).r,fib=.5+.5*sin(w.y*2.3+w.z*1.7+n2*14.),hol=smoothstep(.50,.62,T(w*.021+.4).g),org=T(w*.043+.9).b,fat=smoothstep(.035,.0,abs(bun-.5))*smoothstep(.3,.6,n2);
+ float cx=fract(w.x*.021+.13*n)-.5,cy=length(vec2(cx*47.,(fract(w.y*.023+w.z*.023)-.5)*43.)),bone=smoothstep(5.2,4.6,cy)*step(.45,h1(floor(w.x*.021)+floor(w.y*.023+w.z*.023)*7.)),mar=smoothstep(3.2,2.4,cy);
+ vec3 k=mix(vec3(.10,.006,.005),vec3(.30,.035,.025),fib*.6+.5*(bun-.3));k=mix(k,vec3(.40,.27,.14),fat*.8);k=mix(k,mix(vec3(.035,.002,.003),mix(vec3(.16,.02,.03),vec3(.30,.15,.12),smoothstep(.45,.6,org)),smoothstep(.40,.55,org)),hol);k=mix(k,mix(vec3(.55,.47,.34),vec3(.24,.03,.02),mar),bone);
+ float ves=smoothstep(.12,.05,length(fract(w.yz*.09+n)-.5));k=mix(k,vec3(.015,.0,.001),ves*(1.-bone));vec3 q=normalize(N+(vec3(n3,n2,n)-.5)*1.5);float hi=pow(max(0.,dot(q,normalize(-e+vec3(.3,.8,.4)))),40.)*(1.-.7*bone);float burn=clamp(exp(-ds*.05)*uNow.y*.5+smoothstep(.55,.75,n2)*.35*uNow.z,0.,1.);
+ k=mix(k,vec3(.018,.012,.010),burn*.85);float h=heat*.42*smoothstep(.5,.8,n+.25*n2);return k*(.55+.45*(1.-hol))*(.42+lamp*2.2)+vec3(.55,.45,.42)*hi*.5*(1.-burn)+vec3(1.,.34*h,.12*h*h)*h*h*1.6;}
 void main(){if(vI.x>uNow.x||vI.y*uSide<0.)discard;if(vI.z<.5)discard;float ds=(uNow.x-vI.x)*uLen,n=T(vO*.017).r,n2=T(vO*.07+.3).a,n3=T(vO*.33).g;
  vec3 N=normalize(vN),Y=vec3(0.,1.,0.);Y=normalize(abs(N.y)>.9?vec3(1.,0.,0.):Y-N*N.y);vec3 A=cross(Y,N),e=normalize(vE);if(dot(e,N)>0.)N=-N;vec3 q=vec3(dot(vO,A),dot(vO,Y),0.),d=vec3(dot(e,A),dot(e,Y),max(.02,-dot(e,N)));
  float H=3.6,fl=floor(q.y/H),gr=floor(fl/3.),B=10.+26.*h1(gr*3.1+floor((q.x+400.)/90.)),off=B*h1(gr+7.),rm=floor((q.x+off)/B),id=h1(rm*7.3+fl*31.7),dp=3.+9.*h1(rm+fl*13.);vec2 p=vec2(fract((q.x+off)/B)*B,fract(q.y/H)*H),pw=max(fwidth(q.xy)*1.2,vec2(.02));
@@ -95,7 +101,7 @@ void main(){if(vI.x>uNow.x||vI.y*uSide<0.)discard;if(vI.z<.5)discard;float ds=(u
  vec3 lamp=uC.rgb*uC.a/(1.+ds*ds*.004),steel=vec3(.050,.052,.057)*(.6+.8*n3)*(1.+lamp*2.5)+vec3(1.,.34*hs,.12*hs*hs)*hs*hs*1.5;
  vec3 room=vec3(.040,.041,.045)*pan*(.12+.9*in1)*(1.+lamp*3.*in1)+vec3(1.,.36*hr,.13*hr*hr)*hr*hr*2.*pan;room+=vec3(1.,.40,.11)*step(.86,id)*uNow.z*(.25+1.1*T(vec3(z.xy*.05+id,uW*.35)).a)*(.35+.65*in1)*.8;
  if(back&&id<.22&&uNow.x<1.)room+=vec3(.9,.95,1.)*.7*step(.86,fract(z.x*.35))*step(.7,z.y/H);
- vec3 c=mix(mix(room,steel,slab),mix(room,steel,.35),far);gl_FragColor=vec4(c,1.);${SAFE}}`;
+ vec3 c=mix(mix(room,steel,slab),mix(room,steel,.35),far);if(uFlesh>0.){c=meat(vO,N,e,ds,heat,lamp,n,n2,n3);}gl_FragColor=vec4(c,1.);${SAFE}}`;
 const E = V(), G0 = V(), WAY = V(), ORIGIN = [0, 0, 0], AXES = [[1, 0, 0], [0, 1, 0], [0, 0, 1]], STEPS = 14, WAVES = 12, LARGE = 9; // LARGE: cells in the largest piece that Cut.ruin() leaves
 export class Cut {
   constructor(f, a, mark, way, o) {
@@ -117,7 +123,7 @@ export class Cut {
     const P = [], N = [], S = [], X = [], ring = [], s = this.S.clone().normalize(), M = 22, q = V(), o = V(); for (let i = 0; i <= 8; i++) ring.push([0, Math.PI * (.5 + i / 8)]); for (let i = 0; i <= 20; i++) ring.push([i / 20, -Math.PI / 2]); for (let i = 0; i <= 8; i++) ring.push([1, Math.PI * (-.5 + i / 8)]); for (let i = 0; i <= 20; i++) ring.push([1 - i / 20, Math.PI / 2]);
     for (const [t, w] of ring) { o.copy(s).multiplyScalar(Math.cos(w)).addScaledVector(this.N, Math.sin(w)); const e = ends(this.at(t, q).addScaledVector(o, (this.r + this.R) * .5)); for (let j = 0; j <= M; j++) { const a = e ? mix(e[0] + .3, e[1] - .3, j / M) : 0, R = e ? this.wide(a, t) : 0; this.at(t, q).addScaledVector(this.D, a).addScaledVector(o, R); P.push(q.x, q.y, q.z); N.push(-o.x, -o.y, -o.z); S.push(t, Math.abs(Math.sin(w)) < 1e-3 ? 0 : Math.sin(w), solid(q) ? 1 : 0); } }
     for (let i = 0; i + 1 < ring.length; i++) for (let j = 0; j < M; j++) { const a = i * (M + 1) + j, b = a + M + 1; X.push(a, b, a + 1, b, b + 1, a + 1); }
-    const g = new THREE.BufferGeometry(); for (const [k, l] of [['position', P], ['normal', N], ['side', S]]) g.setAttribute(k, new THREE.Float32BufferAttribute(l, 3)); g.setIndex(X); const u = this.u = { uN: { value: volume() }, uC: { value: NIL() }, uNow: { value: new THREE.Vector4(-1, 0, 0, .03) }, uW: { value: 0 }, uLen: { value: this.len }, uD: { value: this.D } };
+    const g = new THREE.BufferGeometry(); for (const [k, l] of [['position', P], ['normal', N], ['side', S]]) g.setAttribute(k, new THREE.Float32BufferAttribute(l, 3)); g.setIndex(X); const u = this.u = { uN: { value: volume() }, uC: { value: NIL() }, uNow: { value: new THREE.Vector4(-1, 0, 0, .03) }, uW: { value: 0 }, uLen: { value: this.len }, uFlesh: { value: this.a.sim.spec.fleet === 'mma' ? 1 : 0 }, uD: { value: this.D } };
     this.walls = [1, -1].map((k) => { const m = this.f.mesh(g, new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { ...u, uSide: { value: k } }, vertexShader: WALL_V, fragmentShader: WALL_F }), this.a.G); m.matrixAutoUpdate = false; m.frustumCulled = false; m.visible = false; m.raycast = () => {}; return { m, k, c: null }; }); }
   // one step of the cut in the damage model: what is in the line is gone, and what stood round the hole on the far side leaves with the light
   bore(i) {
