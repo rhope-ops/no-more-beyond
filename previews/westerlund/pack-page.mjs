@@ -123,7 +123,7 @@ for (const c of files.values()) writeFileSync(join(out, c.fileName), c.code);
 for (const f of readdirSync(HERE)) if (PAGE ? f === `${PAGE}.html` || f.endsWith('.css') : /\.(html|css)$/.test(f) && (BENCH || f !== 'fleet-bench.html')) writeFileSync(join(out, f), readFileSync(join(HERE, f)));
 for (const d of PAGE === 'screens' ? ['stills/screens', 'stills/free'] : ['stills', 'audio']) if (existsSync(join(HERE, d))) cpSync(join(HERE, d), join(out, d), { recursive: true, filter: (f) => !/\.(py|mjs|md)$/.test(f) });
 if (PAGE === 'screens') { // it starts as index.html. The content check reads no font file, so the copy takes the same fonts from Google Fonts, as the other pages do
-  const FONTS = [[/(["'])ffs\1/g, '$1Barlow Semi Condensed$1'], [/FL Work/g, 'Barlow Semi Condensed'], [/FL Chart/g, 'Libre Caslon Text']], link = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600&family=Libre+Caslon+Text:ital@1&display=swap">\n';
+  const FONTS = [[/font(-family)?:([^;}]*)"ffs"/g, 'font$1:$2"Barlow Semi Condensed"'], [/FL Work/g, 'Barlow Semi Condensed'], [/FL Chart/g, 'Libre Caslon Text']], link = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600&family=Libre+Caslon+Text:ital@1&display=swap">\n';
   for (const f of readdirSync(out)) if (/\.(css|js)$/.test(f)) writeFileSync(join(out, f), FONTS.reduce((t, [a, b]) => t.replace(a, b), readFileSync(join(out, f), 'utf8').replace(/@font-face ?\{[^}]*\}\n?/g, '')));
   writeFileSync(join(out, 'index.html'), readFileSync(join(out, 'screens.html'), 'utf8').replace('<link rel="stylesheet"', `${link}<link rel="stylesheet"`)); rmSync(join(out, 'screens.html'));
 }
