@@ -94,12 +94,13 @@ def build(shot, opt):
         y0 = rng.uniform(-3.5, 9) if not out else rng.uniform(25, 33)
         u = np.linspace(0, 1, 90)[:, None]
         yy = y0 + (19 - y0) * u[:, 0]
-        wall = axis(yy) + np.stack([np.sin(s + .3 * np.sin(yy * .3 + i)), 0 * yy, -np.cos(s + .3 * np.sin(yy * .3 + i))], 1) * (radius(yy, s)[:, None] - .16)
+        wall = axis(yy) + np.stack([np.sin(s + .3 * np.sin(yy * .3 + i)), 0 * yy, -np.cos(s + .3 * np.sin(yy * .3 + i))], 1) * (radius(yy, s)[:, None] - .40 + 1.3 * np.clip(1 - u / .16, 0, 1) ** 1.5)  # it grows out of the wall and lies over the ribs
         pull = np.clip((u - .55) / .45, 0, 1) ** 1.6
         P = wall * (1 - pull) + (k0 + rng.normal(size=3) * .35) * pull
         P[:, 2] -= .22 * np.sin(np.clip(u[:, 0] - .5, 0, 1) * 2 * np.pi)
         P += .05 * np.stack([noise3(P, 1.4, j + i) for j in range(3)], 1)
-        w = (.022 + .075 * rng.random() ** 2) * (1 + 1.9 * pull[:, 0])
+        w = (.022 + .075 * rng.random() ** 2) * (1 + 1.9 * pull[:, 0]) * (1 + 1.2 * np.clip(1 - u[:, 0] / .22, 0, 1))
+        P += .10 * np.sin(u * 22 + i) * (1 - pull) * np.array([.6, 0, 1.])
         sweep(f'nerve{i}', P, w, nerve, 12, .25, i)
         for b in range(i % 2):  # thin side branches
             j = rng.integers(8, 60)
@@ -107,7 +108,7 @@ def build(shot, opt):
             t = np.linspace(0, 1, 24)[:, None]
             B = P[j] * (1 - t) + e * t + .16 * np.sin(t * np.pi) * rng.normal(size=3)
             B += .04 * np.stack([noise3(B, 3., 40 + jj + i) for jj in range(3)], 1)
-            sweep(f'twig{i}{b}', B, .013 * (1 - .8 * t[:, 0]), nerve, 7)
+            sweep(f'twig{i}{b}', B, .011 * (1 - .8 * t[:, 0]), nerve, 7)
     bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=6, radius=1, location=(0, 0, 0))
     o = bpy.context.object
     P = np.empty(len(o.data.vertices) * 3)
