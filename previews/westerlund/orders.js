@@ -9,7 +9,7 @@ export const ORDERS = [
     ['A base of the Demiurges on a comet that goes round its star', 'you', 'Three designs stand in Pending Approval, group Demiurges. The tails and the near views are new, and A and B now move.'],
     ['Colonies for No More Beyond: in an asteroid, in an ice rock, on a moon', 'work', 'The asteroid and the ice rock are out: nobody seems to have carved them. Market Depth on the moon is the base. It is made again from its history: who cut what, when and why.'],
     ['New stations for No More Beyond, in three sizes', 'work', 'You chose the ribbon (small), the bow (middle) and the tower (large). They take the place of the old stations.'],
-    ['Your notes on the films, 5:19 to 5:28 PM', 'work', 'New on the page: Late light, Great lance, Heavy particle beam. In work: Old heat lance, Plasma throat, Joined beam, Open bow, Gravity mine.'],
+    ['Your notes on the films, 5:19 to 5:28 PM', 'work', 'New on the page: Late light, Great lance, Heavy particle beam, Gravity mine with its limit, scales that fly off the hull of a No More Beyond ship; Heart failure is gone. In work: Old heat lance, Plasma throat, Joined beam, the last part of Open bow.'],
     ['The inside of a Reach ship: the pilot is the ship, and there is no crew', 'work', 'It gets the picture Nerves of the ship hub in place of a bridge.'],
     ['Plain names: Xenoforms by their weapon, Demiurge ships by what people think they are for', 'live', 'Such as Heavy Lance, Quad Laser Base, Presumed Observatory.'],
     ['Second look for the models that looked like toys', 'live', '86 models have the new look, with the new cargo containers. Ships, Structures.'],
