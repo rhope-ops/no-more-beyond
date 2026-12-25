@@ -1,6 +1,7 @@
 // Rescue in the one world (contract: docs/tasks/westerlund-world.md). The rules stay in rescue.js. No drawing. Tests: join-rescue.test.mjs
 // my: { call: the drift of the player or null, debts: [{ to, cr }], losses, by: who took the last ship, group: who sat in the pods, calls: people of others in pods, signs: { hex: what the player looked for }, done }
 // It says: employer { faction } · rescued { who, by, fee, end } · rescue.fact { do, of, to, who, site, seen } for the leaders · converted { faction, body } · pod.people { people } for the crew system · call.done { at } · confront { ship, at } when a call was a trap
+import { earned } from './backgrounds.js';
 import * as R from './rescue.js';
 import * as D from './rescue-data.js';
 import { rel } from './game-core.js';
@@ -126,10 +127,10 @@ export default {
     // ---- the calls of others
     listen: (w, my) => sign(w, my, 'listen', 0), scan: (w, my) => sign(w, my, 'scan', 1),
     answer(w, my, x, { how = 'free' }) {
-      if (w.sys.me.meet) return FIRST; const q = signal(w, my); if (!q) return { ok: false, why: 'Nobody calls.' }; if (!['free', 'fee', 'rob', 'leave'].includes(how) && !(/^hand:/.test(how) && D.FLEETS.includes(how.slice(5)) && how.slice(5) !== q.call.f)) return { ok: false, why: 'This is not possible.' }; const c = q.call, P = { ...who(w, my), day: Math.min(w.day, c.until) }, a = R.answer(P, c, how), near = a.trap ? wolf(w, q.hex, (s) => w.ships[s].own !== 'pir' || x.ask('pirates', 'toll', { ship: s }) !== 0) : null; /* pirates who want nothing from the player lay no trap */
+      if (w.sys.me.meet) return FIRST; const q = signal(w, my); if (!q) return { ok: false, why: 'Nobody calls.' }; if (!['free', 'fee', 'rob', 'leave'].includes(how) && !(/^hand:/.test(how) && D.FLEETS.includes(how.slice(5)) && how.slice(5) !== q.call.f)) return { ok: false, why: 'This is not possible.' }; const c = q.call, P = { ...who(w, my), day: Math.min(w.day, c.until) }, a = R.answer(P, c, how), got = how === 'rob' ? a.cr : earned(w, a.cr), near = a.trap ? wolf(w, q.hex, (s) => w.ships[s].own !== 'pir' || x.ask('pirates', 'toll', { ship: s }) !== 0) : null; /* pirates who want nothing from the player lay no trap */
       if (q.real) my.calls = my.calls.filter((k) => k !== q.real); else x.mark(q.hex, { done: true }); delete my.signs[q.hex]; x.say('call.done', { at: q.hex, ship: q.real?.ship || null, f: c.f, how }); if (a.trap && !near) return { ok: true, days: 1, saved: 0, said: 'Nobody is there. The call came from a machine.' }; if (a.trap) { x.say('confront', { ship: near, at: q.hex }); return { ok: true, trap: true, said: 'It was a trap.' }; }
-      if (a.cr > 0) { const f = how.startsWith('hand:') ? how.slice(5) : c.f; if (how === 'rob' || !x.pay(f, 'me', a.cr, 'thanks')) x.pay(null, 'me', a.cr, how === 'rob' ? 'from the pod' : 'thanks'); } for (const f in a.P.stand) if (a.P.stand[f] !== P.stand[f]) feel(w, x, f, Math.round((a.P.stand[f] - P.stand[f]) * 100), 'people in a pod', { ...a.P.deeds.at(-1), site: q.hex, seen: [f] });
-      if (a.saved) x.say('rescued', { who: c.f, by: 'me', fee: a.cr, end: how }); if (a.hire.length) x.say('pod.people', { people: a.hire }); return { ok: true, days: how === 'leave' ? 0 : 1, f: c.f, credits: a.cr, saved: a.saved, said: how === 'leave' ? 'You fly on.' : a.saved ? `${a.saved} of ${c.people} people are on board.` : 'Nobody is alive there.' };
+      if (a.cr > 0) { const f = how.startsWith('hand:') ? how.slice(5) : c.f; if (how === 'rob' || !x.pay(f, 'me', got, 'thanks')) x.pay(null, 'me', got, how === 'rob' ? 'from the pod' : 'thanks'); } for (const f in a.P.stand) if (a.P.stand[f] !== P.stand[f]) feel(w, x, f, Math.round((a.P.stand[f] - P.stand[f]) * 100), 'people in a pod', { ...a.P.deeds.at(-1), site: q.hex, seen: [f] });
+      if (a.saved) x.say('rescued', { who: c.f, by: 'me', fee: got, end: how }); if (a.hire.length) x.say('pod.people', { people: a.hire }); return { ok: true, days: how === 'leave' ? 0 : 1, f: c.f, credits: got, saved: a.saved, said: how === 'leave' ? 'You fly on.' : a.saved ? `${a.saved} of ${c.people} people are on board.` : 'Nobody is alive there.' };
     },
   },
   asks: { lent: (w, my, { ship }) => my.lent.includes(ship), tow: (w, my, { to }) => pull(w, my, to), days: (w, my) => my.call?.days ?? null, debt: (w, my) => debt(my), signal: (w, my) => !!signal(w, my) },

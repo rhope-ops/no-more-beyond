@@ -19,6 +19,9 @@ const HIRE = 6, TRADE = .3; // times the supplies of a day; share of the worth a
 // the player paid what they asked (the meeting is a thing of the joined game)
 export const shot = (g, me) => learn(g, me, -1); // the player fired first
 export function tolled(P, g, me, cr) { g.cr += cr; g.dry = P.day; learn(g, me, .5); say(P, 'player paid', { g: g.id, cr }); }
+// who pays the most for this group, and what the player gets for it. W.pays(f, cr): what this faction pays the player for a reward of cr (join-pirates.js). The text and the claim both ask here
+const PAYERS = ['exu', 'gfd', 'jsn', 'nmb', 'spc', 'uic', 'asi'], pays = (W, f, cr) => (W.pays ? W.pays(f, cr) : cr);
+const best = (P, W, L, g) => PAYERS.map((f) => { const cr = reward(L, f, { looks: looks(g) }, P.day); return { f, cr, gets: pays(W, f, cr) }; }).sort((a, b) => b.gets - a.gets)[0];
 export function choices(P, W, L, g, me) {
   if (g.over || !g.ships.length) return []; // it ended or joined another one
   const d = demand(P, W, g, me), c = lead(g), k = knows(g, me), mine = me.group === g.id, l = [], put = (what, ok, cost, why = '') => l.push({ do: what, ok, cost, why }); const day = g.ships.reduce((n, s) => n + SUPPLY[cls(s)], 0);
@@ -28,7 +31,7 @@ export function choices(P, W, L, g, me) {
   put('join', !mine && !me.group && k >= 1 && heads(g) + me.ships <= MOST && !g.hired, 0, heads(g) + me.ships > MOST ? `A group has at most ${MOST} ships.` : k < 1 ? 'They do not trust you yet.' : 'You take a share and a part of the guilt.');
   put('lead', mine && g.boss !== 'player' && k >= 2, 0, 'The others vote. Who leads now will not forget it.'); put('leave', mine, 0, 'You keep your ship.');
   put('take in', !g.gave && k > -2 && (g.food < FOOD.low || trait(c, 'home') > 0) && !g.boss, 0, 'Deserters who want to serve on your ship. Their old faction wants them back.');
-  const paid = ['exu', 'gfd', 'jsn', 'nmb', 'spc', 'uic', 'asi'].map((f) => [f, reward(L, f, { looks: looks(g) }, P.day)]).sort((a, b) => b[1] - a[1])[0]; put('inform', !mine && !g.told && paid[1] > 0, 0, g.told ? 'You told it already.' : paid[1] ? `A price of ${paid[1]} cr is on them.` : 'Nobody pays for them.'); return l;
+  const { gets } = best(P, W, L, g); put('inform', !mine && !g.told && gets > 0, 0, g.told ? 'You told it already.' : gets ? `You get ${gets} cr for them.` : 'Nobody pays for them.'); return l;
 }
 export function act(P, W, L, g, me, what, o = {}) {
   const c = choices(P, W, L, g, me).find((x) => x.do === what); if (!c) throw new Error(`No choice "${what}" here.`); if (!c.ok) return { ok: false, says: c.why, deeds: [] }; const r = roll(P, 'me', g.id, what), done = (says, x = {}) => ({ ok: true, says, deeds: [], ...x }), boss = lead(g);
@@ -41,7 +44,7 @@ export function act(P, W, L, g, me, what, o = {}) {
   if (what === 'lead') { const yes = r() < .4 + .15 * knows(g, me) + (me.power > strength(W, g) / 2 ? .2 : 0) - (trait(boss, 'home') < 0 ? .15 : 0); if (yes) { g.boss = 'player'; say(P, 'player leads', { g: g.id }); return done('They follow you.'); } learn(g, me, -.5); if (g.ships.length > 1 && r() < .5) split(P, W, g, g.ships.find((s) => s.id === g.lead)); return done('They do not follow you.', { lost: true }); }
   if (what === 'leave') { leave(P, g, me); return done('You go your own way.'); }
   if (what === 'take in') { const s = [...g.ships].sort((a, b) => trait(g.caps[b.id], 'home') - trait(g.caps[a.id], 'home'))[0], n = 1 + Math.floor(r() * 4), f = s.stolen.f; g.gave = P.day; learn(g, me, .5); return done('They bring one bag each.', { people: Array.from({ length: n }, (_, i) => ({ f, kind: boss.kind, seed: `${g.id}/${P.day}/${i}`, record: 'desertion', why: s.stolen.why })), deeds: [{ kind: 'serve', to: null, site: g.at, size: .3 }], from: s.id, hides: f }); } // once for each group. from: the ship that has so many people less, the caller counts them. hides: when this faction finds them on board, it is a desertion that the player covers
-  if (what === 'inform') { const [f, cr] = ['exu', 'gfd', 'jsn', 'nmb', 'spc', 'uic', 'asi'].map((q) => [q, reward(L, q, { looks: looks(g) }, P.day)]).sort((a, b) => b[1] - a[1])[0], went = !!W.send?.(f, g.at); g.told = f; learn(g, me, -3); say(P, 'informed', { g: g.id, f }); return done(went ? 'Ships are on the way. The money comes when it is done.' : 'They write it down.', { claim: { f, cr, g: g.id } }); } // the money is paid when claimOf() says 'due'
+  if (what === 'inform') { const { f, cr } = best(P, W, L, g), went = !!W.send?.(f, g.at, cr); g.told = f; learn(g, me, -3); say(P, 'informed', { g: g.id, f }); return done(went ? 'Ships are on the way. The money comes when it is done.' : 'They write it down.', { claim: { f, cr, g: g.id } }); } // the money is paid when claimOf() says 'due'
 }
 export function leave(P, g, me) { g.with = null; if (g.boss === 'player') g.boss = null; g.order = null; me.group = null; }
 // what the group did today while the player flies with it, leads it or pays it (g.did) is a deed of the player too

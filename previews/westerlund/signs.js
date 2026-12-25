@@ -99,7 +99,7 @@ export const learned = (w, s) => ({
   raid: () => `${up(who(s.a))} attacked ${s.place}. It belongs to ${who(s.b)}.`,
   battle: () => `${up(who(s.a))} and ${who(s.b)} fought at ${s.place}. ${s.won ? `The field belongs to ${who(s.won)}.` : 'Nobody held the field.'} ${s.lost ? `${many(s.lost, 'ship')} ${s.lost === 1 ? 'was' : 'were'} lost.` : 'No ship was lost.'}`,
   pirates: () => `The victims were ${s.b ? `people of ${who(s.b)}` : 'people without a flag'}. The pirates flew away from ${s.place}.`,
-  xeno: () => `Nobody at ${s.place} knows why the Xenoforms came, or why they left.`,
+  xeno: () => `Nobody at ${s.place} knows why the Xenoforms came, or why they left. But some days before, the sensors went dark there or a buoy fell silent. Who has seen it before says: after such a sign they come. A station that is loud draws them, and a quiet one draws less.`,
   fall: () => `${s.b ? `${up(who(s.b))} lost ${s.place}` : `Nobody held ${s.place} before`}. Now it belongs to ${who(s.a)}.`,
   hurt: () => `Their crews speak of a fight. ${s.b ? `It was against ${who(s.b)}.` : 'They do not say against whom.'}`,
 })[s.k]?.() ?? '';

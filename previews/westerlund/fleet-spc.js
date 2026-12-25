@@ -7,6 +7,7 @@ import { bay, ladder, load, on, pipe, reel } from './craft-gear.js';
 import { lookout, wheelhouse } from './spc-hulls.js';
 import { guide, holds } from './yard.js';
 import { appetite, brother, soup, terrier } from './tug-spc.js';
+import { withHeads } from './draft-heads.js';
 export const pal = { arms: 'spc', soil: '#3a2a1c', g1: '#3f6b2c', g2: '#5d8a35', g3: '#2c5230', g4: '#86a046', bloom: '#c98a9a', grow: '#ffd6c0', suit: '#c9a05a', ore: '#6b4a34', hull: '#8b867b', hull2: '#56524b', dark: '#24231f', trim: '#c08a2a', rad: '#5d6266', tank: '#938d80', truss: '#6e6a60', window: '#ffcf8a', bay: '#ffd9a0', engine: '#cfe0ff', fold: '#ffe08a', beacon: '#59ff9c', lens: '#20303a', hot: '#6a2a14', foil: '#8a6a34', rust: '#6d3f2c', teal: '#38504e', ochre: '#77613a', navy: '#33414f', bone: '#8f8878', olive: '#4e513c', c1: '#6d3f2c', c2: '#38504e', c3: '#77613a' };
 export const look = { wear: .62, haz: '#c9922a', iri: '#3a4a50', plume: '#b6cfff' };
 const C = ['rust', 'teal', 'ochre', 'navy', 'bone', 'bone', 'olive', 'rust'], U = Math.PI * 2;
@@ -158,3 +159,4 @@ fits('spc', models);
 // the length of each model in metres: details too small to see at that size cost no triangles (lean.js)
 lean(models, { Aship1: 163, Aship2: 604, Aship3: 1713, Aship4: 3100, Acraft1: 19, Acraft2: 179, Acraft3: 14, Astation1: 307, Astation2: 954, Astation3: 3280,
   Bship1: 146, Bship2: 569, Bship3: 1592, Bship4: 3182, Bcraft1: 18, Bcraft2: 163, Bcraft3: 15, Bstation1: 343, Bstation2: 1217, Bstation3: 3190 });
+withHeads(models, ['spc-B-ship3']);

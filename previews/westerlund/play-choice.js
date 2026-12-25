@@ -4,13 +4,13 @@ import { match, start, shelter, placeOf } from './field-battle.js';
 import { Melee, shipOrders } from './melee.js';
 import { sight } from './sight.js';
 import { Eyes } from './play-plan.js';
-import { auto, HOLDS, SHIFT, SHIELD, JETS, slugTime } from './battle.js';
+import { auto, running, HOLDS, SHIFT, SHIELD, JETS, slugTime } from './battle.js';
 export const TRIALS = 24;                       // sample: fights for each number
 export const NEV = 2.4, HASTE = .15;            // NEV: kg of nevenite for 1,000 t in one hop (folder2 in parts.js). HASTE: sample, a jump in a fight costs this share more for each turn that has passed, and the heat of the ship comes on top
 // the orders of the crew without a captain. see: Eyes, so it knows no more than the player. Call it once for each turn
 export const autoOrders = (b, see = (v) => v) => { const v = see(sight(b, 0), b), l = auto(v, b.mind[0]).filter((o) => !Array.isArray(o.at) || o.at.length); return b.sides[0].flee ? l : shelter(b, 0, v, l, { calm: true }); }; // it also takes cover, over, under or behind a rock, when it is in need
 // it runs, and defends itself as well as it can alone
-export const fleeOrders = (b, see) => (b.stuck(b.sides[0]) ? autoOrders(b, see) : [...(b.sides[0].flee ? [] : [{ t: 0, do: 'flee' }]), ...autoOrders(b, see).filter((o) => o.do !== 'fire' && o.do !== 'missiles' && o.do !== 'go' && o.do !== 'cut' && o.do !== 'smash' /* a new place would stop the escape */)]); // a ship that cannot jump any more has to fight
+export const fleeOrders = (b, see) => running(b, b.sides[0], autoOrders(b, see)); // a ship that cannot jump any more has to fight
 // the line at the order to flee. Nothing when the usual time holds
 export const soon = (b) => (b.leaves(b.sides[0]) < b.leaveIn ? `Hot Folder engine: jump in ${Math.round(b.leaves(b.sides[0]))} s now, ${Math.round(b.leaveIn)} s later. ` : '');
 export const heat = (S) => Math.max(0, (S.T - S.T0) / (S.Tmax - S.T0));
@@ -23,7 +23,7 @@ export function* trial(id, ships, how, o = {}) {
     const P = placeOf(id), teams = id?.teams || o.teams || P.teams || P.team || ships.map((_, k) => (k === 0 ? 0 : 1)), come = id?.come || o.come || P.come || null;
     const sk0 = Array.isArray(o.skill) ? o.skill[0] : (o.skill ?? .7), sk1 = Array.isArray(o.skill) ? (o.skill[1] ?? .6) : .6;
     const at = o.at && o.at.length >= ships.length ? o.at : P.at;
-    const b = new Melee(ships, { seed: o.seed, at, teams, ...(come && { come }), rocks: P.rocks, sheet: P.sheet, clouds: P.clouds, mines: P.mines, sun: P.sun, yaw: P.yaw, sims: false, skill: ships.map((_, k) => (k === 0 ? sk0 : sk1)) /* as in show-field.js: only the ship of the player has the skill of the player */, ...(P.jump && { leave: P.jump[0], bare: P.jump[1] }), ...(P.quick && { quick: P.quick }) });
+    const b = new Melee(ships, { seed: o.seed, at, teams, ...(come && { come }), rocks: P.rocks, sheet: P.sheet, clouds: P.clouds, mines: P.mines, day: P.day, sun: P.sun, yaw: P.yaw, sims: false, skill: ships.map((_, k) => (k === 0 ? sk0 : sk1)) /* as in show-field.js: only the ship of the player has the skill of the player */, ...(P.jump && { leave: P.jump[0], bare: P.jump[1] }), ...(P.quick && { quick: P.quick }) });
     let hot = 0;
     for (let n = 0; n < 30 && !b.over; n++) {
       const orders = b.sides.map((S, k) => {

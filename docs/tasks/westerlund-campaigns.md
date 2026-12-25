@@ -11,7 +11,7 @@
 **Choice: 2.** Finite, so a test can visit all of it; the war stays alive through casting and through effects on who fights whom.
 
 **Shape**
-- `backgrounds.js`: 20 rows: place, ship (a real model id), crew, money, debt, skills (the seven lines), body, standing with 10 factions, views of leaders, strength, burden, reason. Strength and burden are numbers that the engine or the fight reads (pay, price, interest, hull, time, standing, wit), never only text.
+- `backgrounds.js`: 20 rows: place, ship (a real model id), crew, money, debt, skills (the seven lines), body, standing with 10 factions, views of leaders, strength, burden, reason. Strength and burden are numbers that the engine or the fight reads (pay, price, hull, time, standing, wit), never only text. A debt grows 2% each month, and the lender asks for a part each 30 days (`LEND`).
 - `campaign.js`: `begin(bg, seed)`, `now(state)`, `options(state)` (open, or closed with the reason), `finish(state, result)`, `stage(mission, world)`, `asPlay(mission)` (the shape of `PLAY` in training.js, for the playable fights), `faults(story)`. State: plain data, saved as it is.
 - `story-<f>.js`: missions and people of one faction, about 20 each. `campaigns.js`: the index.
 - *Casting cannot fail:* `stage()` looks for each role in the living world first and adds a fitting model, place or named person when there is none. A pair at war that a story needs is set there too, as an effect that the living war then keeps.

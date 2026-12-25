@@ -82,6 +82,43 @@ export function whySentence(rival, placeName) {
 }
 export const skillMod = (rival) => Math.max(-.1, Math.min(.1, ((rival.level || 0) * .025) - ((rival.scar || 0) * .03)));
 export const feelingPower = (r) => Math.abs(r.feel.debt) + Math.abs(r.feel.grudge) + Math.abs(r.feel.respect);
+export const REACH_MIND = {
+  chance: .65,      // base probability a dead Perdition's Reach mind survives transfer into a new body
+  fade: .15,        // chance drop per prior return
+  minChance: .15,   // floor probability
+  maxReturns: 3,    // at most 3 returns for one mind
+  minDays: 14,      // minimum days to fit a new body
+  maxDays: 35,      // maximum days
+  credits: 40000,   // cost paid from mma treasury for body transfer
+  waitMax: 120,     // max days waiting for a host body before the mind is lost
+};
+export const TRICKS = {
+  board:    'I remember how you sent boarders at me. This body is ready for them.',
+  missiles: 'I remember your missile salvos. I will not fall for that twice.',
+  emp:      'I remember your EMP strike. My new hull is braced for it.',
+  beams:    'I remember how you cut my last hull with beams. Not this time.',
+  railguns: 'I remember your railgun fire. I know how you shoot.',
+  flee:     'I remember how you broke off and ran last time. You will not slip away again.',
+  robbed:   'I remember how you robbed my last hull. A new body does not forget.',
+  lied:     'I remember the lie you told me. This body carries the same memory.',
+  spared:   'I remember you spared my last hull before it went down. My new body still remembers.',
+  passed:   'I remember you left my last hull in the dark. I came back in another body.',
+  beat:     'I remember how you broke my last hull. I wear a new body now.',
+  guns:     'I remember how you fought my last hull. A new body, the same memory.',
+};
+export function reachReturn(rival, day, r) {
+  if (!rival || rival.from !== 'mma') return { ok: false };
+  const n = rival.returns || 0;
+  if (n >= REACH_MIND.maxReturns) return { ok: false };
+  const p = Math.max(REACH_MIND.minChance, REACH_MIND.chance - n * REACH_MIND.fade);
+  if (r() >= p) return { ok: false };
+  const days = REACH_MIND.minDays + Math.floor(r() * (REACH_MIND.maxDays - REACH_MIND.minDays + 1));
+  return { ok: true, days, readyDay: day + days };
+}
+export function returnLine(rival) {
+  const key = rival?.trick || rival?.past?.[0]?.what || 'beat';
+  return `New body, same mind. ${TRICKS[key] || TRICKS.beat}`;
+}
 export function pickScene(rival, r) {
   const m = moodOf(rival.feel);
   if (!m) return null;

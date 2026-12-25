@@ -43,7 +43,7 @@ export function press(m, g, t, dt, cause, say) { const [day, top, sec, end] = is
 // ship.notable: the special people on board, [{ name, kind, at }]: kind of KINDS (nothing: a person), at: index of the part where they work, or nothing for the reserve. They come in addition to ship.crew, so a ship that is armed or staffed again keeps them. The crew system fills the list. No More Beyond boards for them and takes them alive
 const guests = (ship) => (ship.notable || []).map((q) => { const at = ship.parts[q.at] && ship.parts[q.at].kind !== 'none' ? q.at : -1; return { kind: KINDS[q.kind] ? q.kind : 'person', at, p: at < 0 ? q.p || ship.citadel || [0, 0, 0] : ship.parts[at].p, skill: q.skill, team: q.team, notable: q.name }; });
 export const muster = (ship) => [...ship.crew, ...guests(ship)].map((c, id) => ({ id, notable: c.notable, kind: c.kind, team: c.team, at: c.at, p: [...c.p], home: c.p, skill: c.skill ?? (KINDS[c.kind] || KINDS.person).skill, state: 'fit', dose: 0, fall: 0, go: null, wake: 0, job: c.at, cause: undefined, ray: undefined, harm: undefined, was: undefined, cut: undefined, line: undefined, load: undefined })); // all fields from the start (see whole() in battle.js)
-export const able = (m) => (m.state === 'fit' || m.state === 'hurt') && !m.cut; // cut: a body whose mind has no relay to it
+export const able = (m) => (m.state === 'fit' || m.state === 'hurt') && !m.cut && !m.flying; // cut: a body whose mind has no relay to it. flying: a pilot who is out with a fighter
 export const count = (crew) => { const n = { fit: 0, hurt: 0, down: 0, dead: 0 }; for (const m of crew) n[m.state]++; return n; };
 // for Sim.people: { station: counts }. Hurt people still act
 export const roll = (crew) => { const o = {}; for (const m of crew) { const q = (o[m.at] ??= { fit: 0, hurt: 0, down: 0, dead: 0 }); q[m.state]++; } for (const q of Object.values(o)) { q.fit += q.hurt; q.hurt = 0; } return o; };
@@ -53,7 +53,7 @@ const sink = (m, state, cause, say) => { if (m.state === state || m.state === 'd
 // A hit in part i. frac: energy that stayed in it / energy that destroys it. through: a plate was pierced, so fragments fly even when the part still works
 export function wound(crew, i, frac, through, r, cause, say) {
   const dead = 1 - Math.exp(-2 * Math.min(frac, 3)) + (through ? .05 : 0), hurt = dead + (through ? .15 : 0) + .3 * Math.min(1, frac); // sample: a destroyed part kills 86% of those in it
-  for (const m of crew) if (m.at === i && !m.go && !m.out /* outside: adrift.js */ && m.state !== 'dead') { const x = r(); if (x < dead) sink(m, 'dead', cause, say); else if (x < hurt && m.state === 'fit') sink(m, 'hurt', cause, say); }
+  for (const m of crew) if (m.at === i && !m.go && !m.out && !m.flying /* outside: adrift.js, or in a fighter */ && m.state !== 'dead') { const x = r(); if (x < dead) sink(m, 'dead', cause, say); else if (x < hurt && m.state === 'fit') sink(m, 'hurt', cause, say); }
 }
 // joules for each m2 at the skin, and what stands in the way for each member: kg/m2 of metal. Water of the citadel comes on top
 export function radiate(crew, list, flux, dt, cause) { for (const [m, metal] of list) { if (m.state === 'dead' || m.out) continue; const tank = m.at === -1 && !m.go ? TANK : 0; m.dose += flux * dt * passes(metal, tank) * GRAY; m.ray = cause; m.harm = HARM; } }

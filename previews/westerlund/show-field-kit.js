@@ -9,7 +9,7 @@ import { fitSun } from './stage.js';
 import { arena, Heavy, HEAVY, heavy } from './fx-live.js';
 export { HEAVY };
 import { Sim, STEP } from './sim.js';
-import { world, gap, round, middle } from './field.js';
+import { drawn, facing, gap, round, middle } from './field.js';
 import { ringMesh, pieceMesh, gasMesh, mineMesh } from './field-ring.js';
 import { near, path, point, follow, clear, mouths } from './mouths.js';
 export { V, Film };
@@ -48,7 +48,7 @@ export class Stage {
   warm(draw) { const P0 = V(0, 0, 0), f = this.fx; f.begin(); f.glow(P0, 9, HOT, 1); f.line(0, 0, 0, 9, 9, 9, 1, 1, 1, 1, 1); f.strike(P0, V(0, 1, 0), .3, 9, 1); this.heavy?.warm(f); f.end(); this.vfx.warm(draw); f.begin(); f.end(); this.heavy?.clear(); }
   // the dust of broken rock: PUFFS balls of gas, made before the fight, so nothing is made in a picture. The first balls of dust in the list get one
   haze() { const D = this.dust, C = this.b.rocks.clouds; let n = 0; for (let i = 0; i < C.length && n < D.length; i++) if (C[i].dust) D[n++].set(C[i]); for (; n < D.length; n++) D[n].set(null); }
-  mark() { this.b.sides.forEach((S, k) => { const p = this.prev[k], c = this.cur[k]; for (let i = 0; i < 5; i++) p[i] = c[i]; c[0] = S.at[0]; c[1] = S.at[1]; c[2] = S.yaw; c[3] = S.roll; c[4] = S.y; }); }
+  mark() { this.b.sides.forEach((S, k) => { const p = this.prev[k], c = this.cur[k]; for (let i = 0; i < 5; i++) p[i] = c[i]; c[0] = S.at[0]; c[1] = S.at[1]; c[2] = facing(this.b, S); c[3] = S.roll; c[4] = S.y; }); }
   pose(x) { for (const [g, a, z] of this.wrecks) if (g) { g.position.set((a[0] + z[0]) / 2, (a[1] + z[1]) / 2, (a[2] + z[2]) / 2); g.updateMatrixWorld(true); } /* the balls of a half stay the same objects when the wreck breaks */ for (let k = 0; k < this.b.sides.length; k++) { const p = this.prev[k], c = this.cur[k], G = this.ships[k].G; G.position.set(p[0] + (c[0] - p[0]) * x, p[4] + (c[4] - p[4]) * x, p[1] + (c[1] - p[1]) * x); G.rotation.set(p[3] + (c[3] - p[3]) * x, p[2] + (c[2] - p[2]) * x, 0, 'YXZ'); G.updateMatrixWorld(true); if (this.b.sides[k].bow) this.settle(this.b.sides[k]); this.bits?.[k]?.move(G.position.x, G.position.z); this.ships[k].u.step(0, false); for (const o of this.guns || []) if (o.k === k && this.b.t - o.t < 3) point(o.m, o.to); const S = this.b.sides[k]; this.ships[k].dark(S.thrust && S.dv > 0 && !(this.b.many && S.end) ? Math.min(1.6, .75 + .25 * S.k1) : 0); if (this.b.many && k) G.visible = !S.end?.gone && this.b.arrived(S); } if (this.b.many) this.thin(); } // a ship at rest burns nothing
 
   // ---------- who fights whom. Two ships: the other one. Several: the ship that the player or the rules aim at, else the first enemy that is still there
@@ -61,7 +61,7 @@ export class Stage {
   thin() { const cam = this.film.cam.position, T = this.other(0); for (let k = 1; k < this.b.sides.length; k++) { const a = this.ships[k], l = a.firsts; if (!l) continue; const d = cam.distanceTo(a.G.position), far = k !== T && d > a.len * (a.thin ? NEAR : FAR); if (far !== a.thin) { a.thin = far; for (let i = 0; i < l.length; i++) l[i].visible = !far; } } }
   // ---------- the log makes the picture
   item(kind, t0) { let q = null; const n = this.items.length; for (let i = 0; i < n; i++) { const c = this.items[(this.next + i) % n]; if (!c.on) { q = c; this.next = (this.next + i + 1) % n; break; } } q ??= this.items[this.next = (this.next + 1) % n]; q.on = true; q.kind = kind; q.t0 = t0; q.t1 = Infinity; q.end = Infinity; q.bend = null; q.seed = this.next * 13; return q; }
-  part(k, i, out) { const S = this.b.sides[k]; world(S, S.P[i]?.p || S.ship.citadel /* boarding craft leave from no weapon */, S.at, A3); return out.set(A3[0], A3[1], A3[2]); }
+  part(k, i, out) { const S = this.b.sides[k]; drawn(this.b, S, S.P[i]?.p || S.ship.citadel /* boarding craft leave from no weapon */, S.at, A3); return out.set(A3[0], A3[1], A3[2]); }
   // the opening that a part fires from: the next barrel or cell of the weapon at that place. null: this ship has none there
   mouth(k, i, arm) { const S = this.b.sides[k], p = S.P[i]; if (!p) return null; const c = (this.ways ??= new Map()), key = k + ':' + i; let o = c.get(key); if (!o || o.P !== p) { const f = arm === 'missile' ? ['cell', 'tube'] : arm === 'slug' ? ['rail', 'spine'] : LIGHTS, l = near(this.ships[k], f, p.p); c.set(key, o = { P: p, l, n: 0 }); } return o.l.length ? o.l[o.n++ % o.l.length].now() : null; }
   // the gun of a beam: its barrel follows Q, and P gets the middle of its mouth, so that the line from P to Q is the axis of the barrel. A turret at the place of the part comes first, then each other turret of the ship that sees Q past its own hull, then what is there.
@@ -72,7 +72,7 @@ export class Stage {
     if (b?.a !== a) { const o = S.P[p.i]?.p || S.ship.citadel, g = near(a, LIGHTS, o), far = (q) => (q.of.p.x - o[0]) ** 2 + (q.of.p.y - o[1]) ** 2 + (q.of.p.z - o[2]) ** 2; all.set(p, b = { a, m: null, at: -9, shares: false, list: [...g, ...mouths(a).filter((q) => LIGHTS.includes(q.kind) && !g.includes(q)).sort((x, y) => LIGHTS.indexOf(x.kind) - LIGHTS.indexOf(y.kind) || far(x) - far(y))] }); b = all.get(p); if (!b.list.length) b.list = near(a, ['spine', 'rail'], o); /* a hull that shows one long gun: its light leaves there too */ }
     const held = a.held ??= new Map(), own = (q) => { const h = held.get(q.mount); return !h || h.p === p || Math.abs(t - h.t) > .3; }; // two guns with two targets need two mounts
     if (!b.m || t < b.at || t - b.at > .5 || !b.shares && !own(b.m)) { const sees = (q) => q.mount && clear(q, Q, a.u.sim, a.G); b.at = t; if (!b.m || !own(b.m) || !sees(b.m)) b.m = b.list.find((q) => own(q) && sees(q)) || b.list.find(sees) || b.m || b.list[0] || null; b.shares = !!b.m && !own(b.m); }
-    const { m } = b; if (m?.mount && !b.shares) { const h = held.get(m.mount); if (h) { h.p = p; h.t = t; } else held.set(m.mount, { p, t }); } if (m) { if (!follow(m, Q) && S.bow) this.lean(a, m, Q, S.guns.find((q) => q.arm !== 'rail' && q.ok && (q.lit != null || q === p)) === p); P.copy(m.p); } else this.part(S.k, p.i, P); return m;
+    const { m } = b; if (m?.mount && !b.shares) { const h = held.get(m.mount); if (h) { h.p = p; h.t = t; } else held.set(m.mount, { p, t }); } if (m) { if (!follow(m, Q) && S.bow && this.b.laws?.bow) this.lean(a, m, Q, S.guns.find((q) => q.arm !== 'rail' && q.ok && (q.lit != null || q === p)) === p); P.copy(m.p); } else this.part(S.k, p.i, P); return m;
   }
   // the rules turn the bow to the middle of the target, in the plane. The barrel stands beside the axis of the ship, the target is higher or lower and the light goes to one part of it: the drawn ship leans by that rest. The first gun leads. A second fixed barrel cannot point at another place, so its light goes along its own axis
   lean(a, m, Q, lead, x = 1) {
@@ -80,7 +80,7 @@ export class Stage {
     else { const l = Q.distanceTo(m.p); Q.copy(m.p).addScaledVector(m.d, l); }
   }
   // the lean grows while the bow comes to the target, so that the ship does not jump when its light begins
-  settle(S) { const p = S.guns.find((q) => q.arm !== 'rail' && q.ok && q.aim != null), m = p && this.bores?.get(p)?.m; if (!m || m.mount || !this.b.off) return; const x = Math.min(1, 1.2 - Math.abs(this.b.off(S, p)) * 10); if (x <= 0) return; const to = p.lit != null ? p.litOn : p.on ?? this.other(S.k), at = p.lit ?? (Array.isArray(p.aim) ? p.aim[0] : p.aim); this.part(to, at, Q); m.now(); this.lean(this.ships[S.k], m, Q, true, x); }
+  settle(S) { if (!this.b.laws?.bow) return; const p = S.guns.find((q) => q.arm !== 'rail' && q.ok && q.aim != null), m = p && this.bores?.get(p)?.m; if (!m || m.mount || !this.b.off || S.smash || S.cut != null) return; const x = Math.min(1, 1.2 - Math.abs(this.b.off(S, p)) * 10); if (x <= 0) return; const to = p.lit != null ? p.litOn : p.on ?? this.other(S.k), at = p.lit ?? (Array.isArray(p.aim) ? p.aim[0] : p.aim); this.part(to, at, Q); m.now(); this.lean(this.ships[S.k], m, Q, true, x); }
   read(fresh) { const l = this.b.log; for (; this.log < l.length; this.log++) { const e = l[this.log]; this.event(e); fresh?.(e); } }
   event(e) {
     const b = this.b; this.heavy?.event(e, b);
@@ -93,7 +93,7 @@ export class Stage {
   }
   // the events of adrift.js. A person starts where the rules say, goes with the speed of the ship and the push of the air, and a collector's line or a shot comes from the other ship
   adrift(e) {
-    const D = this.film.crowd(), at = (S, p) => world(S, p, S.at, [0, 0, 0]);
+    const D = this.film.crowd(), at = (S, p) => drawn(this.b, S, p);
     if (e.kind === 'air') return D.act({ who: e.who, do: 'air', t: e.t }, null);
     if (e.kind === 'boat') return e.home ? undefined : (e.who || []).forEach((who) => D.act({ who, do: 'air', t: e.t }, null)); // a boat that is shot down: its people are dead, and no line draws them in
     if (e.kind === 'act') { const S = this.b.sides[e.by ?? this.other(e.side)]; return D.act(e, at(S, S.ship.citadel)); }
@@ -132,7 +132,7 @@ export class Stage {
   }
 
   // ---------- cameras. The telescope stands at one of the player's guns: what a rock hides from it, the gun cannot hit
-  scope(gun, at, wide, tall, { x = 0, y = 0, fill = .5 } = {}) { const c = this.film.cam, S = this.b.sides[0]; world(S, S.P[gun]?.p || S.ship.citadel, S.at, A3); P.set(...A3); Q.set(...at); const d = P.distanceTo(Q), half = Math.max(wide / fill / 2 * 9 / 16, tall / .42 / 2) * (this.film.turn[2] || 1), fov = 2 * Math.atan(half / d); c.position.copy(P); c.up.set(0, 1, 0); c.fov = fov * 180 / Math.PI; c.near = 60; c.updateProjectionMatrix(); c.lookAt(Q); c.rotateX(-Math.atan(half * y / d)); c.rotateY(Math.atan(half * 16 / 9 * x / d)); c.updateMatrixWorld(); this.ships[0].G.visible = false; this.light(Q, Math.max(wide, tall) * .7); }
+  scope(gun, at, wide, tall, { x = 0, y = 0, fill = .5 } = {}) { const c = this.film.cam, S = this.b.sides[0]; drawn(this.b, S, S.P[gun]?.p || S.ship.citadel, S.at, A3); P.set(...A3); Q.set(...at); const d = P.distanceTo(Q), half = Math.max(wide / fill / 2 * 9 / 16, tall / .42 / 2) * (this.film.turn[2] || 1), fov = 2 * Math.atan(half / d); c.position.copy(P); c.up.set(0, 1, 0); c.fov = fov * 180 / Math.PI; c.near = 60; c.updateProjectionMatrix(); c.lookAt(Q); c.rotateX(-Math.atan(half * y / d)); c.rotateY(Math.atan(half * 16 / 9 * x / d)); c.updateMatrixWorld(); this.ships[0].G.visible = false; this.light(Q, Math.max(wide, tall) * .7); }
   light(p, r) { const s = this.film.lights.sun; fitSun(s, r); s.position.copy(SUN).multiplyScalar(r * 3).add(p); s.target.position.copy(p); s.target.updateMatrixWorld(); s.shadow.needsUpdate = true; }
   // who: 0 the own ship and what it looks at, another number: that ship. x: 0 to 1, how long the picture already stands
   shoot(who, x, fresh) {

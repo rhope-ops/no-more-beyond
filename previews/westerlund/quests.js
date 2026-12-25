@@ -7,7 +7,7 @@
 //                      later: { days, text, cost } is a cost that the player learns only `days` days after that choice
 //   reward             { crew: 'demi-mind' }: a crew member that nobody can hire (KEEPER in demi-lore.js). pay stays a number
 //   faction            of a hand-made quest: whose voice it is. frame: of a template, the kind of state it uses
-//   text               {role} {role.at} (the place it is at) {goods} {count} {days} {pay}
+//   text               {+1000}: credits that the player gets, told as sums() says it (a world with sums: true keeps it, for who knows the pay of the player). {role} {role.at} (the place it is at) {goods} {count} {days} {pay}
 // world: { seed, things: [...], standing: { 'gfd|exu': 'war' } }
 import { VOCAB, parse, fits, now, describe } from './tags.js';
 import { HAND } from './quests-hand.js';
@@ -58,10 +58,12 @@ export function cast(q, world, seed = 0) {
   return put(0) ? { ok: true, cast: Object.fromEntries(roles.map((k) => [k, got[k]])) } : { ok: false, why: 'Each role has somebody, but not all at the same time.' };
 }
 
+// the text says what the player gets, not what the quest is worth: earn(cr) is the same function that pays it (earned() in backgrounds.js)
+export const sums = (text, earn) => text.replace(/\{\+(\d+)\}/g, (_, n) => earn(+n).toLocaleString('en-US'));
 // A quest with its cast and its numbers, ready to show
 export function make(q, world, seed = 0) {
   const c = cast(q, world, seed); if (!c.ok) return c; const r = random(`${q.id}/${world.seed}/${seed}/numbers`), num = (v) => (Array.isArray(v) ? v[0] + Math.round(r() * (v[1] - v[0])) : v), pay = q.pay === undefined ? 0 : Math.round(num(q.pay) / 100) * 100;
-  const place = (t) => world.things.find((x) => x.id === at(t))?.name || 'open space', say = (text, s = {}) => text.replace(/\{(\w+)(\.at)?\}/g, (_, k, dot) => (dot ? place(c.cast[k]) : k === 'pay' ? pay.toLocaleString('en-US') : k === 'goods' ? { xenotech: 'Xenoform parts', parts: 'machine parts', supplies: 'crew supplies', raremetal: 'rare metals', gas: 'gas', electronics: 'electronics', salvage: 'salvaged technology' }[s.goods] || s.goods : ['count', 'days'].includes(k) ? s[k].toLocaleString('en-US') : c.cast[k].name));
+  const place = (t) => world.things.find((x) => x.id === at(t))?.name || 'open space', say = (text, s = {}) => (world.sums ? text : sums(text, (n) => n)).replace(/\{(\w+)(\.at)?\}/g, (_, k, dot) => (dot ? place(c.cast[k]) : k === 'pay' ? pay.toLocaleString('en-US') : k === 'goods' ? { xenotech: 'Xenoform parts', parts: 'machine parts', supplies: 'crew supplies', raremetal: 'rare metals', gas: 'gas', electronics: 'electronics', salvage: 'salvaged technology' }[s.goods] || s.goods : ['count', 'days'].includes(k) ? s[k].toLocaleString('en-US') : c.cast[k].name));
   const named = (cost) => ({ ...cost, ...(cost.bond && { bond: c.cast[cost.bond].name }) });
   const steps = q.steps.map((s) => { const z = { ...s }; for (const k of ['count', 'days']) if (k in s) z[k] = num(s[k]); if (s.goods) z.goods = [s.goods].flat()[Math.floor(r() * [s.goods].flat().length)]; const same = q.steps.findIndex((x) => x !== s && x.goods === s.goods && s.goods); return { ...z, same }; });
   steps.forEach((s, i) => { if (s.same >= 0 && s.same < i) { s.goods = steps[s.same].goods; if (q.steps[s.same].count === q.steps[i].count || String(q.steps[s.same].count) === String(q.steps[i].count)) s.count = steps[s.same].count; } delete s.same; s.text = say(q.steps[i].text, s); if (s.options) s.options = s.options.map((o) => ({ ...o, text: say(o.text), cost: named(o.cost), ...(o.later && { later: { ...o.later, text: say(o.later.text), cost: named(o.later.cost) } }) })); }); // the same goods in two steps are the same load

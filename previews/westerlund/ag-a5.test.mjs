@@ -18,15 +18,13 @@ test('AG-A5 #1: a moon marked done (claimed by a structure) cannot be mined', ()
   assert.equal(g.w.sys.me.find, null);
 });
 
-test('AG-A5 #2a: story first tank nevenite is booked as a loan, not free cash', () => {
+test('AG-A5 #2a: story gives the first tank of nevenite one time, full and with no debt' /* the coordinator, 2026-12-24: the first tank is the player's, as the ship is */, () => {
   const g = create({ seed: 1, systems: [...create({ seed: 1 }).systems, story] });
   g.days(2);
   g.w.sys.me.meet = null;
   const oldNev = g.w.ships[g.w.me.ship].hold.nevenite || 0;
   assert.ok(g.act('story', 'begin', { bg: 'gfd.heir' }).ok);
-  const s = g.w.ships[g.w.me.ship], nev = s.hold.nevenite || 0, gift = nev - oldNev;
-  assert.ok(gift > 0, 'story adds first tank nevenite');
-  assert.ok(g.w.sys.story.loan.kg >= gift - 1, `expected loan >= ${gift}, got ${g.w.sys.story.loan.kg}`);
+  const kg = () => g.w.ships[g.w.me.ship].hold.nevenite || 0; assert.ok(oldNev < 260); assert.equal(kg(), 260); assert.equal(g.w.sys.story.state.debt, 0); assert.ok(!g.act('story', 'begin', { bg: 'gfd.heir' }).ok); assert.equal(kg(), 260);
 });
 
 test('AG-A5 #2b: leaders acts omit quest, seat, and did', () => {
