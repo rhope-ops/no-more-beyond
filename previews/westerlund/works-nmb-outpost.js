@@ -4,7 +4,7 @@
 import { rnd, fb } from './noise.js';
 import { Mesh, turn, blade, keep, stand, mix, clamp, soft, add, sub, dot, cross, len, unit, lerp, on, TAU, K as KR } from './works-nmb-ring.js';
 
-export const K = { ...KR, garden: 8, rock: 9, cut: 10, lamp: 11, tree: 12, gun: 13, land: 14, waste: 15, pad: 16, stone: 17, ice: 18 }, FAR = 1e5;
+export const K = { ...KR, garden: 8, rock: 9, cut: 10, lamp: 11, tree: 12, gun: 13, land: 14, pad: 16, stone: 17, ice: 18 }, FAR = 1e5;
 export const NAMES = { a: 'Free Float', b: 'Creative Destruction', c: 'Stable Equilibrium' };
 export const UP = [0, 1, 0];
 // a small body with eight faces: a lamp in space, a tree
