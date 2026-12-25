@@ -1,6 +1,7 @@
 // The Congress, version A of its ships: closed diamonds. Version B is the star (fleet-cng.js, roles-cng.js). Same ships, same minds, same work; a game picks one of the two forms for each ship.
 // Hard faces only. Most hulls are one diamond with eight faces. The great ones are a gem: a tall diamond with the points of a star, and each face changes its angle once. Nothing hangs beside a hull.
 import { diamond, gem, hull, mini, trim, up, on, engine, row, put } from './star-cng.js';
+import { withHeads } from './draft-heads.js';
 const gun = (a, b, w, deep, name, more) => ({ kind: 'gun', a: [a, 0], b: [b, 0], w, deep, name, ...more });
 export const models = { O: {
   // very tall: height 5.7 times the width
@@ -29,3 +30,4 @@ export const models = { O: {
   craft1: ['Visitors’ Pass', 'Guest shuttle: one mind, and eight people of flesh in a cabin with air. With guests it turns softly', (k) => { const C = diamond(22, 7.4, 9), t = trim(C, .12); hull(k, C, .06, { front: [{ kind: 'pane', a: [0, -4.6], b: [0, 4.6], w: .42, t: .5, taper: .3 }, ...t.jets], back: [engine(up(C, .4, 2), up(C, .4, 16), .34, 1.6, 9), ...t.jets] }); k.mod('crew', 'Guest cabin', 3.4, 0, 0, 2.6); k.marks.crew = [3.4, 0, 0]; put(k, [['bridge', 'Mind core', 1, 4.4, 1.4], ['reactor', 'Reactor', -3, -3.4, 1.6]]); }],
   craft3: ['Seconder', 'Tug: one mind. The front edges take the load, and the rest is drive', (k) => { k.info.fine = [.7, 4, .6]; const C = diamond(23, 17, 15.5), t = trim(C, .14); hull(k, C, .07, { front: t.jets, back: [...[.2, .45, .7].map((u) => engine(up(C, u, 1.6), up(C, u, 16.5), .4, 1.9, 17)), ...t.jets] }); put(k, [['bridge', 'Mind core', 3, 3, 2.4], ['reactor', 'Reactor', -4, 0, 3.4]]); }],
 } };
+withHeads(models, ['cng-O-ship2']);
