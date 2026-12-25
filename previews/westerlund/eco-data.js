@@ -28,6 +28,7 @@ export function shipGoods(cls, fit = {}, plain = false) {
 export const FUSE = 3.54e14;                                             // law: J in 1 kg of deuterium and helium-3 (18.35 MeV for 5 units of mass)
 export const BURN = .01;                                                 // share of the gas that burns before it leaves the reactor
 export const gasFor = (gw) => gw * 1e9 * 86400 / FUSE / BURN;            // kg for a day of gw of heat: 24 kg for 1 GW
+export const BERTH = .1; // sample: share of LOAD that a Sovereign uses while it lies at its capital: the reactors stand by
 export const LOAD = .3, HOMEPOWER = 5e-6, EAT = .8;                      // share of its full power that a ship uses on a usual day. GW for each person at home. kg of food for each person (deposit.js)
 export const HEAT = [0, 1, 2, 3].map((c) => FIT[c].reactor[1] * (PARTS[FIT[c].reactor[0]].out + PARTS[FIT[c].reactor[0]].heat) / 1000); // GW of heat of a ship at full power
 export const SPARE = 2e-5;                                               // kg of electronics for each kg of the fleet: what breaks

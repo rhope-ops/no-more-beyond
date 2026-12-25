@@ -10,7 +10,7 @@
 //         saved { f } { place, missing: { good: kg }, share } or null
 //   says: dry { place, good }: a source has ended · vein { place, good }: a new one was found somewhere else · convoy { ship, from, to, good, kg, credits } · hungry { own } · dark { own }
 import { phi, PHI, H, back, sail } from './eco.js';
-import { BASE, NAMES, PLACES, FACTION, PAYS, RECIPE, CORE, STUDY, SPARE, LOAD, HOMEPOWER, EAT, HEAT, MARKET, NEW, OLD, shipGoods, gasFor } from './eco-data.js';
+import { BASE, NAMES, PLACES, FACTION, PAYS, RECIPE, CORE, STUDY, SPARE, LOAD, BERTH, HOMEPOWER, EAT, HEAT, MARKET, NEW, OLD, shipGoods, gasFor } from './eco-data.js';
 import { SITES, HULLS, STYLE, COST } from './intel-data.js';
 import { HABITS } from './doctrine.js';
 import { STRENGTH } from './strength.js';
@@ -55,7 +55,7 @@ function sources(w, x, y) {
 function count(w, my) {
   for (const f of my.fs) {
     const F = FACTION[f], S = STYLE[f], o = Object.fromEntries(GOODS.map((g) => [g, 0])), mine = Object.values(w.ships).filter((s) => s.own === f && s.state !== 'wreck' && HULLS[s.hull]), mass = sum(mine, (s) => HULLS[s.hull].tonnes * 1000), all = S.sizes.reduce((a, q, i) => a + q * COST.build[i], 0);
-    S.sizes.forEach((q, c) => { const G = cost(f, c), day = S.slips * .7 * q / all * S.fast; for (const g in G) o[g] += G[g] * day; }); o.electronics += mass * SPARE; o.food = F.people * EAT; o.gas = gasFor(sum(mine, (s) => HEAT[HULLS[s.hull].cls]) * LOAD + F.people * HOMEPOWER + F.shops / 1e5); o.rare += F.shops * RECIPE.electronics.in.rare; o.parts += F.shops * RECIPE.electronics.in.parts; o.supplies += sum(my.src, (q) => (q.farm && w.places[q.p]?.own === f ? q.rate * RECIPE.food.in.supplies : 0)); o.salvage = F.labs; o.ore = o.ice = 1e6;
+    S.sizes.forEach((q, c) => { const G = cost(f, c), day = S.slips * .7 * q / all * S.fast; for (const g in G) o[g] += G[g] * day; }); o.electronics += mass * SPARE; o.food = F.people * EAT; o.gas = gasFor(sum(mine, (s) => HEAT[HULLS[s.hull].cls] * (HULLS[s.hull].cls === 3 && s.at != null && s.at === my.home[f] ? BERTH : 1)) * LOAD + F.people * HOMEPOWER + F.shops / 1e5); o.rare += F.shops * RECIPE.electronics.in.rare; o.parts += F.shops * RECIPE.electronics.in.parts; o.supplies += sum(my.src, (q) => (q.farm && w.places[q.p]?.own === f ? q.rate * RECIPE.food.in.supplies : 0)); o.salvage = F.labs; o.ore = o.ice = 1e6;
     my.need[f] = Object.fromEntries(GOODS.map((g) => [g, Math.round(o[g] * 1000) / 1000]));
   }
 }

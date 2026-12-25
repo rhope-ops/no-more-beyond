@@ -78,3 +78,7 @@ test('presence: a strike on the port of the player asks the player: stay and fig
   } assert.ok(seen.launch && seen.hide, 'each way was tried');
   const g = create({ seed: 1 }), w = g.w, p = far(w); g.x('war').say('xeno.strike', { place: p, hex: w.places[p].hex, by: 'xft', ship: xeno(g, p, 'strike') }); g.drain(); assert.equal(w.sys.life.ask, null, 'a strike far away asks nothing');
 });
+test('supply: a Sovereign that lies at its capital needs less gas than one that sails', () => {
+  const need = (sails) => { const g = create({ seed: 8 }), w = g.w, s = Object.keys(w.ships).find((k) => w.ships[k].own === 'mma' && HULLS[w.ships[k].hull]?.cls === 3); assert.ok(s); if (sails) g.x('test').go(s, w.sys.war.home.nmb, 60); w.sys.war.fleets = {}; for (let i = 0; i < 40; i++) { quiet(g); g.day(); } return w.sys.trade.need.mma.gas; }, home = need(false), out = need(true);
+  assert.ok(home < out - 60, `${home} at the berth, ${out} under way`);
+});
