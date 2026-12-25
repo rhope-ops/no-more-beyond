@@ -10,7 +10,7 @@ Each version is a film of 14 to 22 s with real ships of this game, real damage (
 
 **`show-mines.js`, element `mines`.** Columns: c "Gravity well", l "Living mine".
 - Gravity well: the NAM of the first game (`docs/design.md`, "NAM"): thrown core, short wait, violet field that pulls, then a blast that grows with what it took in. It pulls only what carries nevenite.
-- c1 *Umbrella*: defence. A salvo bends out of its way into the well, and one shell of plain metal flies on untouched. c2 *Heart failure*: attack. The field takes hold of the Folder engine and the reactor inside the hull. The ship is dragged, the mounts tear, the light goes out from the middle. c3 *Toll*: three wells asleep in a lane. An empty ore ship passes. The next ship carries nevenite.
+- c1 *Umbrella*: defence. A salvo bends out of its way into the well, and one shell of plain metal flies on untouched. c2 (*Heart failure*, the engine pulled out through the side) is off the page: the Maintainer said No on 2026-12-24. The rule of the well stays, and a new film for it is open. c3 *Toll*: three wells asleep in a lane. An empty ore ship passes. The next ship carries nevenite.
 - Living mine (Perdition's Reach, `reach-kit.js`): asleep like a stone, it feels an enemy, bursts open, throws tendrils that grip, pulls itself in, goes off on contact. l1 *Embrace*: the whole act on one cruiser. l2 *Brood*: a dead ship full of them wakes when a salvage ship comes near. l3 *Cut it loose*: the answer: flak and hull lasers cut the tendrils, and the last one holds. No people and no blood in the picture.
 
 **`show-mines-strike.js`, element `strike`.** Columns: c "It flies in", l "It holds on", a "It deceives". Six versions, one faction each, in the shapes of that faction.

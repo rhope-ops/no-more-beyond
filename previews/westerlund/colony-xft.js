@@ -33,5 +33,5 @@ const feeding = (k) => { // it is not finished, and nobody saw it start. A cresc
   for (let i = 0; i < 300; i++) { const e = k.r() < .5 ? -1 : 1, u = (.56 + e * k.rand(.27, .44)) * TAU, v = k.rand(.12, .88) * Math.PI, r = R * k.rand(.9, 1.08), s = k.rand(5, 19); k.at(Math.cos(v) * r, Math.sin(v) * r * Math.cos(u), Math.sin(v) * r * Math.sin(u), (q) => q.loft([[-s * .3, s, s], [s * .2, s * .8, s * .8]], HEX, TONE[i % 6], GR, { smooth: false }), k.r() * 6, k.r() * 6, k.r() * 6); } }; // plates on their way
 
 export const colonies = {
-  colony1: ['No Name, No Number', 'Larger than any city of people. Three shells turn round a black ball. Nobody knows what it is', nameless], colony2: ['The Congregation', 'A wall that folds into itself. It has no inside', congregation], colony3: ['It Was Smaller Yesterday', 'It closes round a rock. Nobody saw it start', feeding],
+  colony1: ['Triple Shell', 'Three shells round a black ball. Larger than any city of people', nameless], colony2: ['Folded Wall', 'One wall, folded into itself. Nobody has found an inside', congregation], colony3: ['Open Shell', 'Plates that close round a rock. It is larger at each sighting', feeding],
 };

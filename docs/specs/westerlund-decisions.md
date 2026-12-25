@@ -881,3 +881,56 @@ Rule for each text on a screen:
 - `gfd-R-role9` Yes: "those guns look like toys." `surge-a1` Yes, 3 of 3: "this looks like stolen XFT tech and i like it. however, it shouldnt make a black hole it should pierce right through and go a great distance". `surge-c1` Yes, 3 of 3: "fix the mouth of the lance's barrel". The other four energy films: Yes, 3 of 3.
 - `scales-c1` Maybe: "this is UIC technology, not NMB. NMB ships should have the scales that make up the ship's out layer fly off, not this rack system." `scales-l3` No.
 - Question on factories: "i still dont understand this question." Question on the buttons in Mining: "show me the picture." The first is written again. The second is deleted: the tab does not exist any more.
+
+**2026-12-24, 4:48 PM Central, on the list of limits (`docs/reviews/2026-12-24-westerlund-limits.md`):**
+
+"1-5 sounds good. let's make the Startide a little understood phenomena believed to be an artifact of the Demis on this region of the galaxy. The XFTs intuitively ride it, some factions like the ASI try to solve it through pure computation but machines can't sense it like humans. others have charts trying to predict it to varying degrees of success. stations might sell their information on it. the Reach seems to understand it the best. NMB, some how, seems to have perfect foreknowledge of it."
+
+- Limits 1 to 5 are approved. Limit 6 (false flag) is not chosen and is not built. The Startide: `docs/tasks/westerlund-startide.md`.
+- 5:07 PM Central: "rec approved for NMB." Read as: No More Beyond gives a date of the Startide one at a time, and only to a captain with an office or their high trust. The form of their colony (three proposals, shown the same minute) stays open.
+- 5:12 PM Central: "why are you making a colony on the ground?" A mistake of the builder: nobody asked for it, and the rule of 2026-12-21 says that colonies are in space and orbit a planet. The three ground colonies are off the page (the last commit that has their pictures: b9731b43).
+- 5:13 PM Central, on the same three: "some of them promising. could be a moon base or a base built into an asteroid or ice rock. NMB having a colony on a comet that orbits around the star is really cool, too". Three new proposals: comet, rock or ice, moon.
+- 5:16 PM Central: "no, the comet base will be a Demi one." So the comet is a base of the Demiurges. No More Beyond gets the asteroid, the ice rock and the moon.
+
+**2026-12-24, 5:15 to 5:18 PM Central, in the tab:**
+
+- Outpost of No More Beyond: A, the ribbon. The tower and the ribbon become live models. The middle station has no answer yet.
+- Inside of Perdition's Reach: No. "the pilot of a Reach ship IS the ship. it doesnt have crew. "Nerves" from ship hub is how the pilot will "crew" its ship." (The same as the decision of 2026-12-22, "the pilot is the ship".)
+- 2026-12-24, on names: "Demi ships have no flowery names. same for XFTs. XFTs are named by their weapon system and Demis are named for their assumed/presumed purpose." So a Xenoform has the name of its main weapon (Lance: the one gun along its axis), and one without a weapon the name of what it does. A ship or ruin of the Demiurges is "Presumed ...". The names are in `fleet-xft.js`, `roles-xft.js`, `works-xft.js`, `colony-xft.js`, `fleet-dem.js` and `demi-form.js`; reviews from before this day keep the old ones. This also answers the open question about new names for the bud and the iris.
+
+**2026-12-24, 5:18 to 5:28 PM Central, in the tab ("i left notes. please review and fix."):**
+
+- Middle station of No More Beyond: C, the bow. All three sizes are chosen now: ribbon, bow, tower.
+- Bridge of No More Beyond: Yes. Bridge of the Spacers Guild: No: "mmm, a little silly. they love these reminders of home but not they're plant cultists."
+- `gravity-c1` Maybe, 3 of 3: "this looks visually amazing, but i want to see something like each tip that opens from the NMB ship focus on a single point on the enemy ship and when the center cannon fires the black hole grows when it makes contact on the ship, not firing a black hole itself."
+- `gravity-c2` Yes, 3 of 3: "cap the destructive power of this; after the black hole consumes a max amount of mass its gone, otherwise this is overpowered imo". It is a rule for the game too, for each weapon that makes a hole.
+- `mines-c2` No, 1 of 3.
+- `surge-a1`: "this needs to be on the tier of the ultimate weapon and be even more destructive than it is. i love the current visual, charging effect, but i want to see it absolutely annihilate the whole ship. some kind of fleeting shot goes through everything instantly then a split second later the full force of the attack follows through. it's almost like what you here. streaks arent unique."
+- `surge-c1`: "fix the mouth of the lance's barrel; this new version is hugely improved". `surge-c2`: "fix the mouth of the cannon barrel. the little streaks coming off it look too much like the other beam". `surge-c3`: "as with the other beam, the streak coming off this need to be unique or shimmer radiating heat".
+- `surge-l1`: "same thing--streaks coming off are a problem; put some kind of "cap" or "armor" on the tendrils to make it clear they're helping channel the beam, and fix the mouth to look more biological". `surge-l2`: "some ASI ships clip without colliding; same thing as the others; the streaks arent unique".
+- Fast factories of a faction that the player leads: A, hard, as now (technology of about 19 ruins and 10 buildings).
+
+## All pictures of crew and all interiors are refused (the Maintainer, 2026-12-24, about 6:03 PM Central, word for word)
+
+- "all of the crew pictures and interiors simply don't look serious. they're reminding me of late 90s pre rendered cutscenes. too bright,too clean,no contrast and shadows. toy like, clunky, stilted. impress me."
+- It wins over the Yes for the bridge of No More Beyond (5:18 PM) as to its look; the idea of that room stays. The cards of the Ultramarine and the Federation rooms are gone.
+- It covers every place that shows people or rooms: ship hub, bridges, crew panels, talks. It is the third refusal of people and rooms (2026-12-23 evening; 2026-12-24, 12:41 PM), so a plan with a fresh review comes before the build.
+
+## Colonies in rock (the Maintainer, 2026-12-24, about 6:14 PM Central, word for word)
+
+- "no, the stations built into rocks dont look organic. it looks AI generated, not a conscious choice made by humans to carve out a home in a rock floating in space." Then: "market depth at least looks like a good starting point."
+- So the asteroid (Hidden Reserve) and the ice rock (Natural Monopoly) are out; the crack in the moon (Market Depth) is the base for new work.
+- How the builder reads it for each later structure: the history comes before the form. Each part shows who made it, with what tool and for what need; straight human cuts beside rough natural rock; old small parts next to new large ones; no part because it is pretty.
+
+### 2026-12-24, 6:32 to 7:17 PM: answers on the page
+
+- Market Depth: A, The span. The base of the Demiurges on a comet: C, Direction marker.
+- Gravity films. Yes, 3 of 3: a1 The thread, a3 The low place, c1 Open bow (with changes), c2 Mine, c3 Bent space, l2 One round. No: l1 The Crown, l3 It bites both.
+- The words of each note stand in `westerlund-notes-cleared.md`. Rules from them: No More Beyond fires a slug that almost nobody can stop, other factions fire gravity missiles; each beam lies on the line of its barrel; a Reach ship that is opened loses blood, organs and tissue.
+- 8:15 PM, dialog. The limit of 4,000 t: "No limit for Xenoforms"; only weapons that people build have it. The suicide attack with gravity: "Only the ASI has it". This changes the older rule: no other faction can do it.
+- 8:15 PM, who carries gravity weapons (verbatim): "NMB has the slug, UIC has the missile, eventually weaker versions of the tech get passed to everyone else. Reach should get significantly reworked to be more gruesome. i was imagining ships with teeth and mouths; the one tendril energy weapon had me imagine something like a squid latching on to a ship and eating through it to find the crew inside."
+- What follows from it: the film `l2` shows the missile of the UIC, not of the Union; the slot `l1` gets a weaker copy that another faction has later. The Reach gets a new design of its ships, first as studies. An approved ship changes only after a picture of before and after, and a Yes.
+- 8:30 PM, dialog. The Startide: "Strong: 4 days" (with the tide 1 day, across it 2, against it 4). The builder puts more events into the quiet days, because they grow from 17 to 47 in two years.
+- 8:30 PM, what the winner takes when the player gives up, also the last ship (verbatim): "it's at the discretion of the victorious captain and faction politics. if you fought valiantly or if you're known as honorable, the federation might let you keep the ship, or demand a future favor, or make you join the faction. if you're dishonorable or part of a faction they dislike, they take the whole ship, or capture your crew, or jettison them if they hate you/your faction. be dynamic"
+- What follows from it: no fixed table of what each winner takes. The captain who won decides, from the way the player fought, the name the player has, how the two factions stand, and the captain's own nature. The rule "the player keeps one ship that can fly" no longer protects against this.
+- 8:38 PM (verbatim): "i want to see you really draw visual cues, themes, and identity from Dune, Falling Frontier, and Star Citizen. what would you immediately change to align what we have already made?" With 16 pictures of the last two. The answer and the plan: `docs/tasks/westerlund-look.md`.

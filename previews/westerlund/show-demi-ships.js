@@ -19,10 +19,10 @@ export const HEROES = {
   knot: rest('ship3', { turn: [.35, .75, .12], sun: [.80, .45, .40], r: 2500, size: 900, ship: [420, -560, -300], way: [.9, .16, -.3], world: [-3.8e4, -5.6e4, -5.6e4], face: [.3, 2.5, .1] }),
 };
 export const sleepers = {
-  id: 'sleepers', group: 'world', name: 'Sleeping ships', brief: 'Three ships of the Demiurges. Nobody has seen them move. Drag to look at them from another side.', free, first: (id) => first(`ring/${{ c1: 'bud', l1: 'iris', a1: 'knot' }[id]}`), dirs: { c: 'Closed', l: 'Open', a: 'Without an end' },
+  id: 'sleepers', group: 'world', name: 'Sleeping ships', brief: 'Three ships of the Demiurges. Nobody has seen them move. Drag to look at them from another side.', free, first: (id) => first(`ring/${{ c1: 'bud', l1: 'iris', a1: 'knot' }[id]}`), dirs: { c: 'Closed', l: 'Open', a: 'Band' },
   versions: {
-    c1: ['Unopened', 'A closed bud, more than one kilometre long. Each leaf lies on the next, and none is missing.', view('ring/bud', HEROES.bud)],
-    l1: ['Slow Noon', 'An iris more than two kilometres wide. The inner rings turn, so slowly that no crew has seen it.', view('ring/iris', HEROES.iris)],
-    a1: ['Without End', 'One band, closed on itself, and a needle that it never touches. The band has no first plate.', view('ring/knot', HEROES.knot)],
+    c1: ['Presumed Carrier', 'Closed plates, more than one kilometre long. Nobody has seen it open.', view('ring/bud', HEROES.bud)],
+    l1: ['Presumed Gate Ship', 'A ring of plates, more than two kilometres wide. What you see through it is not what is behind it.', view('ring/iris', HEROES.iris)],
+    a1: ['Presumed Power Ship', 'A closed band of plates round a needle. The two do not touch.', view('ring/knot', HEROES.knot)],
   },
 };

@@ -1,11 +1,18 @@
 // Your requests: one list of what the Maintainer asked for, and where each thing stands now. The tab Game now shows it. This file is the only home of the list: change a line here when its state changes.
 // [what you asked for, state, where it is or what is missing]. States: live, you (waits for your answer), work, next, later
 export const STATES = { you: 'Waits for your answer', work: 'In work now', next: 'Not started', live: 'You can see it now', later: 'Your list for later' };
-export const AS_OF = 'December 24, 4:35 PM Central';
+export const AS_OF = 'December 24, 8:24 PM Central';
 export const ORDERS = [
   ['Ships and structures', [
-    ['No More Beyond stations again, as a small ringworld', 'work', 'You chose A, the tower. The two smaller sizes, the capital and the colony follow its form.'],
-    ['New outposts for No More Beyond', 'you', 'Three proposals with pictures stand in Pending Approval, first group. You can turn them in World.'],
+    ['No More Beyond stations again, as a small ringworld', 'work', 'You chose A, the tower. The outpost and the middle station are ready below.'],
+    ['New middle station for No More Beyond', 'you', 'Three proposals with pictures stand in Pending Approval, first group. You can turn them in World.'],
+    ['A base of the Demiurges on a comet that goes round its star', 'work', 'You chose C, Direction marker. It becomes the only one, and its tallest leaf and its shadows get a repair.'],
+    ['Colonies for No More Beyond: in an asteroid, in an ice rock, on a moon', 'work', 'You chose A, The span, for Market Depth. It is being built from its history. The asteroid and the ice rock are out.'],
+    ['New stations for No More Beyond, in three sizes', 'work', 'You chose the ribbon (small), the bow (middle) and the tower (large). They take the place of the old stations.'],
+    ['Perdition’s Reach more gruesome: teeth, mouths, a squid that eats through a hull', 'work', 'First as studies, in two directions. Your approved ships stay until you say Yes.'],
+    ['Your notes on the films, 5:19 to 5:28 PM', 'work', 'New on the page: Open bow with a slug that leaves the mouth. The Crown and It bites both are gone. In work: every beam exactly on the line of its barrel, Old heat lance, Plasma throat, Joined beam, and Reach ships that bleed.'],
+    ['The inside of a Reach ship: the pilot is the ship, and there is no crew', 'work', 'It gets the picture Nerves of the ship hub in place of a bridge.'],
+    ['Plain names: Xenoforms by their weapon, Demiurge ships by what people think they are for', 'live', 'Such as Heavy Lance, Quad Laser Base, Presumed Observatory.'],
     ['Second look for the models that looked like toys', 'live', '86 models have the new look, with the new cargo containers. Ships, Structures.'],
     ['The same new look for 24 more models that share parts', 'live', 'Ships, Structures, and the game. Also the wall of scales, the dock hall and the beam that ends on the shield.'],
     ['Serious guns for Receiver of Wreck, no toys', 'work', 'Golden Federation.'],
@@ -16,12 +23,12 @@ export const ORDERS = [
     ['The Meridian must look like a real telescope', 'next', ''],
     ['First Nerve must grow over a large moon or over much of a planet', 'next', ''],
     ['The Crown, The Due Date, Open Question, The Long Watch and Quorum as you chose them', 'next', 'The rules are in the game. The forms are not.'],
-    ['Demiurge ships bud and iris, ruins well and hanging sea', 'next', 'You said Yes. They need new names first: Pending Approval.'],
+    ['Demiurge ships bud and iris, ruins well and hanging sea', 'next', 'You said Yes. They have new names.'],
     ['A new alien faction', 'next', 'You refused all six directions. New ones must come.'],
   ]],
   ['Ship hub and crew', [
     ['Rooms that feel lived in, and people who do not frighten you', 'live', 'Game now, Ship hub. The cargo hold is one of the rooms.'],
-    ['One bridge in the style of each faction, from the future and not from the 90s', 'you', 'The first three stand in Pending Approval. The other seven are in work.'],
+    ['One bridge in the style of each faction, from the future and not from the 90s', 'work', 'All rooms and all pictures of people are refused: too bright, too clean, no shadows, like toys. One room is made again first, to prove a new look. Then the others follow.'],
     ['Hexagon chart of your ship: crew, stores, strong and weak points', 'live', 'Game now, Ship hub.'],
     ['Hexagon chart of what each faction thinks of the others, at a dock', 'work', 'Built. It comes into the game with the next large merge.'],
     ['Hexagon of an enemy before a fight, not exact, without food, fuel and mood', 'work', 'Built. It comes into the game with the next large merge.'],
@@ -37,9 +44,9 @@ export const ORDERS = [
   ]],
   ['Weapons and fights', [
     ['Violent energy weapons, like Akira', 'live', 'Combat, and in fights of single ships. New heavy sounds are made and come next.'],
-    ['Beams in straight lines that break through everything and go on. No spheres, no waves', 'work', 'The films in Combat still show the old beams.'],
+    ['Beams in straight lines that break through everything and go on. No spheres, no waves', 'live', 'All six films in Combat, Energy weapons, and the fights. Next: a fight camera that shows the far side of the hit.'],
     ['No More Beyond throws the scales of its own hull. The rack goes to UIC', 'work', 'Combat, Scales, version c1 still shows the old one.'],
-    ['Weapon films without toys. A gravity weapon never hurts its own ship', 'you', 'Three new films stand in Pending Approval and in Combat: Open bow, Gravity mine, Heart failure. The others are in work.'],
+    ['Weapon films without toys. A gravity weapon never hurts its own ship', 'work', 'You answered all gravity films. No More Beyond has the slug and the UIC has the missile. In work: a later, weaker copy of the missile.'],
     ['Mines, anchors, tethers, jamming, gravity, plasma, fighters in real fights', 'work', 'Built. Faults from the check are in repair.'],
     ['Neven weapons: buy, smuggle, steal, later make', 'next', ''],
     ['Boarding ships with anchors and marines on the hull', 'next', 'The films exist. The rules do not.'],
@@ -56,7 +63,8 @@ export const ORDERS = [
     ['One campaign from start to end', 'next', 'The texts of nine campaigns are written.'],
   ]],
   ['Direction of the game', [
-    ['Limits that make the game feel like the age of sail', 'you', 'The study is finished. Six limits stand in Pending Approval, best first. Nothing goes into the game before your Yes.'],
+    ['Limits like the age of sail: 1 to 5', 'work', 'You chose 1 to 5. The test of each rule comes first, then the build: prizes, Startide, star side or dark side, blockade, old orders.'],
+    ['The Startide: half understood, and each faction reads it in its own way', 'work', 'The plan is written. Test players try it now.'],
     ['The guided tour with a rating after each event', 'next', 'The last thing before new features, as you said.'],
     ['Music at knife range must sound more serious', 'next', ''],
     ['Heavy sounds: launch, siege and laser were only Maybe', 'next', ''],
