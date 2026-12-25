@@ -1,4 +1,4 @@
-# Market Depth, The span. The rock as maps of depth (1 m, and 0.25 m for the street), and all that people made as triangles. Each form has its line in the history (H1 to H10)
+# Step 2 of market_depth.py: Market Depth, The span. The rock as maps of depth (1 m, and 0.25 m for the street), and all that people made as triangles. Each form has its line in the history (H1 to H10)
 import numpy as np, sys, json, os
 from scipy.interpolate import RectBivariateSpline
 from scipy.ndimage import gaussian_filter, zoom
@@ -169,5 +169,5 @@ def crane(x,y,z,h,L,a,I=60,s=1.,hook=.6): # a slewing crane: mast, arm, counterw
     w=q-d*L*.26; box(w[0]-1.3*s,w[0]+1.3*s,w[1]-1.8*s,w[1]-.2*s,w[2]-1.1*s,w[2]+1.1*s,PALE); e=q+d*2.0*s; box(e[0]-1*s,e[0]+1*s,e[1]-2.4*s,e[1]-.7*s,e[2]-1*s,e[2]+1*s,(.10,.10,.11),(.8,.55,.3),0); g=q+d*L*.82; dr=h*hook; cable(g,g-[0,dr,0],0,.07*s,n=2); beam(g-[0,dr,0],g-[0,dr+1.3*s,0],.6*s,OCHRE)
     if I: l=q+d*L*.62-[0,.9*s,0]; box(l[0]-.4*s,l[0]+.4*s,l[1]-.1*s,l[1],l[2]-.4*s,l[2]+.4*s,(.5,.5,.5),tuple(np.array(WORK)*11)); lamp(*(l-[0,.5*s,0]),I,WORK,.5*s,(0,-1,0),.25)
     return g-[0,dr+1.3*s,0]
-exec(open('build.py').read())
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'build.py')).read())
 A=np.concatenate(TR); A=A[np.linalg.norm(np.cross(A[:,3:6]-A[:,0:3],A[:,6:9]-A[:,0:3]),axis=1)>1e-9]; A.astype(np.float32).tofile(f'{OUT}/tris.f32'); np.array(LP,np.float32).tofile(f'{OUT}/lamps.f32'); [g.save(k) for k,g in enumerate(GS)]; print(len(A),'triangles',len(LP),'lamps')

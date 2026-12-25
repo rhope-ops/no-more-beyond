@@ -1,3 +1,4 @@
+# What people made in Market Depth, in the order of its history (H2 to H10). scene.py runs this text with its own names; it does not run alone
 SH=-392 # the lift
 XA,XB,YA,YB,ZB=-150,2230,-1210,-300,-1000 # the cut of the company
 GOLD=(.17,.125,.062)

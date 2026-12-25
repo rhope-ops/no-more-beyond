@@ -1,3 +1,4 @@
+# Step 4 of market_depth.py: from the numbers of the path tracer to a picture (noise out, stars, lens, tone)
 import numpy as np, sys
 from PIL import Image
 from numba import njit, prange
