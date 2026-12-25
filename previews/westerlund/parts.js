@@ -66,6 +66,8 @@ for (const [id, [name, from, cost, say]] of Object.entries(WORDS)) Object.assign
 // A Xenoform part is never fitted. A player brings it home, the faction studies it, and then it can build these. by: who can
 for (const [id, by] of [['scales', ['nmb']], ['lancex', ['nmb']]]) Object.assign(PARTS[id], { needs: 'research', by });
 // Three tiers (the Maintainer, 2026-12-22): basic, complex, advanced. Only the advanced tier has nevenite in it. Which part is in which tier, and the 1 kg for each tonne, are samples
+// hulls with a light gun (laser, beam, lance, pulse) in a fixed barrel and no turret for light: the whole ship aims (battle.js, law bow). The number: seconds of turning that are left to its target when it comes into the fight (sample: with it, the two ships that also have railguns win as often as before the law). Two numbers: alone against one ship, and in a battle of several ships (melee.js), where the ship turns from one target to the next. The test in field-stage.test.mjs reads the list from the models
+export const FIXED = new Map([...['asi-A-ship1', 'asi-A-ship2', 'asi-A-ship3', 'asi-A-ship4', 'cng-A-ship2', 'cng-C-ship1', 'cng-O-ship1', 'cng-O-ship2', 'cng-O-ship4', 'cng-O-ship5', 'spc-B-ship3'].map((id) => [id, 0]), ['asi-R-role2', 26], ['nmb-P-role8', [30, 20]]]);
 export const TIERS = ['basic', 'complex', 'advanced'], NEVENITE = 1;
 const TIER = { basic: 'reactor1 bank rad1 rad2 sink rail laser cells plate flak guard sand decoy drive2 tank bridge1 berths wheel cargo green sensor cutter crane',
   complex: 'reactor2 reactor3 bank2 bank3 rad3 cold cold3 rail2 rail3 spine laser2 lance beam beam2 emp emp2 shield0 shield score belt belt3 relay drive4 drive8 bridge2 bridge3 array rocks',

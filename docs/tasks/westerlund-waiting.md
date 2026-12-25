@@ -113,7 +113,7 @@ The Maintainer: "keep notes and we can go over all visual questions when prompte
 | Nr. | Question | Options |
 |---|---|---|
 | 60 | The ship hexagon in the hub covers the front half of the ship, which goes into the dark there | A make the ship smaller, so that all of it is visible at the left (REC) · B keep it so · C make the hexagon smaller |
-| 62 | The six films of violent energy weapons (element `surge`, tab Combat; tab Pending Approval, group "Violent energy weapons"): which ones stay? Weak points: c3 is the least special shot; the light on the c1 mouth and the a1 gun is a little blotchy; nobody heard the sound | Yes, Maybe or No for each (REC all Yes) |
+| 62 | The six films of violent energy weapons (element `surge`, tab Combat; tab Pending Approval, group "Violent energy weapons"): which ones stay? All six are made again on 2026-12-25: beams on the barrel axis, no streaks. Nobody heard the sound | Yes, Maybe or No for each (REC all Yes) |
 
 **Added 2026-12-24, afternoon**
 
@@ -122,9 +122,9 @@ The Maintainer: "keep notes and we can go over all visual questions when prompte
 | 63 | The ship hub, made again after the refusal of the first one (tab, `hub-2`). The Yes of 12:17 PM was given to the old pictures | Yes · Maybe · No |
 | 64 | The talks and the main screens in style 3 (tab, `talks-3`, `screens-3`) | Yes · Maybe · No |
 | 65 | Told, not asked: fights over a ring are off the tab. In the new pictures the stones lie in one straight line and the ring has hard dashes; that is repaired first, then the question comes back | none |
-| 66 | Told, not asked: the films of mines, strikes, anchors and neven weapons are off the tab until they are made again (`westerlund-weapon-films.md`) | none |
+| 66 | Told, not asked: the films of strikes, anchors and the other neven weapons are off the tab until they are made again (`westerlund-weapon-films.md`). The six films of mines and `neven-a1` are made again and are on the tab | none |
 | 67 | Answered 2026-12-24: the station of No More Beyond is A, the tower. Three proposals for the outpost follow (`nmb-outpost`) | Yes · Maybe · No for each |
 | 68 | The bridge in the style of each faction (`westerlund-hub-styles.md`): the first three are on the tab (`bridge-nmb`, `bridge-spc`, `bridge-mma`), seven follow | Yes · Maybe · No for each |
-| 69 | Films made again: `gravity-c1`, `gravity-c2`, `mines-c2` are on the tab; the others follow | Yes · Maybe · No for each |
+| 69 | Films made again, on the tab: `gravity-c1`, `gravity-c2`, `gravity-l1`, `gravity-l2`, `scales-c3`, `guns-c3`, `neven-a1`, `mines-c1`, `mines-c2`, `mines-c3`, `mines-l1`, `mines-l2`, `mines-l3` | Yes · Maybe · No for each |
 | 70 | New ships of the Reach, two studies (`reach-hand`, `reach-belly`; docs/reviews/2026-12-25-reach-studies/README.md). REC: the belly first, the hand as the small boarding ship | Yes · Maybe · No for each |
 | 71 | The choice for each of the 32 screens (page Westerlund screens): now, FF, FF free or a mix. With it, for the free version: slanted Caslon letters for places and the title; sea words (Cast off, Haul, Make fast) on every screen; on the Xenoform screen only its distance says how near a deal is | Now · FF · Free for each |

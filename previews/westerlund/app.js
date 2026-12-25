@@ -137,14 +137,14 @@ let proposed = false; const hasDraft = () => S.view === 'one' && !!item() && dra
 async function ship(f, id, c, big = false, draft = false) { const g = await make(f, id, c, draft), [set, key] = real(f, id, c); if (S.paint === false && f !== 'f2-mma') bare(g); else await paintShip(g, { fleet: f.slice(3), set, key, seed: S.coat || 1, big, kills: S.kills || 0, raids: S.raids || 0 }); return g; }
 async function make(f, id, c, draft = false) {
   [id, c] = real(f, id, c);
-  draft &&= drafted.has(`${f.slice(3)}-${id}-${c}`); const key = `${f}-${id}${c}${draft ? '+' : ''}`; if (cache.has(key)) { const g = cache.get(key); cache.delete(key); cache.set(key, g); return g; }
+  draft &&= draft === 'film' || drafted.has(`${f.slice(3)}-${id}-${c}`); const key = `${f}-${id}${c}${draft ? '+' : ''}`; if (cache.has(key)) { const g = cache.get(key); cache.delete(key); cache.set(key, g); return g; }
   const m = await loadMod(f), [name, role, fn] = m.models[id][c], { pal, look } = id === 'P' ? m.next : id === 'S' ? m.rig : m, k = new Yard(pal, 'ABRKYD'.indexOf(id) * 31 + c.length * 7 + (+c.slice(-1) || 0) + 3); if (draft) k.draft = true; fn(k); const G = assemble(k, look, 'ABRKYD'.indexOf(id) * 3 + (+c.slice(-1) || 0) + 1, f.slice(3), /^(station|colony|yard|def)/.test(c)); Object.assign(G.userData, { name: name + formOf(f, id), role, about: m.langs[id] }); if (id === 'K') dress(G); const paintOn = ((id === 'P' || id === 'K') && m.next?.dress) || m.dress; if (paintOn) { G.userData.arm?.(); paintOn(THREE, G); } /* arm() makes the material that can break: the fleet's own surface must go on that one too */ if (k.info.finish) await k.info.finish(THREE, G, calm); else if (id === 'Y') await atWork(G, m, c, k, f); cache.set(key, G); trim(); return G;
 }
 
 // ---------- combat, world and interface: nine versions of each element
 // A film gets a copy of a model. The copy shares its geometry with the model of the Ships tab, so that model stays in memory while a copy lives (instance() counts them)
 const sound = new Sound(S, keep);
-const show = new Show({ closed: () => trim(-4), sound, root: $('#show'), el, rate, note: noteBox, calm, state: S, keep, ship: async (f, set, key) => { const g = await ship(`f2-${f}`, set, key), u = g.userData; return { ...u.instance(), box: u.box, len: u.len, marks: u.marks, info: u.info, u }; } });
+const show = new Show({ closed: () => trim(-4), sound, root: $('#show'), el, rate, note: noteBox, calm, state: S, keep, ship: async (f, set, key, draft) => { const g = await ship(`f2-${f}`, set, key, false, draft), u = g.userData; return { ...u.instance(), box: u.box, len: u.len, marks: u.marks, info: u.info, u }; } });
 show.onready = () => { paint(); noteSync(); };
 
 // ---------- camera: exact fit of a box from any angle

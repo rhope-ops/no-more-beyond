@@ -70,3 +70,15 @@ export function point(m, to, k = 1) {
 export function near(x, kinds, p) { let b = Infinity, r = null; for (const k of kinds) for (const m of mouths(x, k)) { const o = m.of.p, d = (o.x - p[0]) ** 2 + (o.y - p[1]) ** 2 + (o.z - p[2]) ** 2; if (d < b) { b = d; r = m; } } return r ? mouths(x, r.kind).filter((m) => m.mod === r.mod && m.name === r.name) : NONE; }
 // the mouths of one kind, one list for each gun: a turret with three barrels is one gun. In the order in which the ship was built
 export function guns(x, kind) { const c = [], at = new Map(); for (const m of mouths(x, kind)) { const k = m.mod >= 0 ? m.mod : m.part; let l = at.get(k); if (!l) { at.set(k, l = []); c.push(l); } l.push(m); } return c; }
+// for a beam: the barrel follows the point until the point lies exactly on its axis, also past the limits of its mount, for a line of light must leave along its barrel. A mount turns round its foot and its barrel can stand beside the foot, so the turn is found in steps. false: a fixed gun, it stays as it is
+const F0 = V(), F1 = V(), F2 = V();
+export function follow(m, to) {
+  const t = m.mount; if (!t) { m.now(); return false; } const n = nodeOf(m.x, t), up = n.parent, d = m.of.d; up.updateWorldMatrix(true, false); M4.copy(up.matrixWorld).invert(); G.copy(to).applyMatrix4(M4).sub(t.at); F0.copy(m.of.p).sub(t.at); F0.addScaledVector(d, -F0.dot(d)); /* how far the barrel stands beside the foot */ QA.identity();
+  for (let i = 0; i < 4; i++) { F1.copy(F0).applyQuaternion(QA); turn(t, d, F2.copy(G).sub(F1), out); S.crossVectors(B, C); const rest = Math.asin(Math.max(-1, Math.min(1, d.dot(C)))); QA.setFromAxisAngle(C, out.yaw).multiply(Q1.setFromAxisAngle(S, out.pitch - rest)); }
+  n.matrix.compose(t.at, QA, ONE).multiply(M4.makeTranslation(-t.at.x, -t.at.y, -t.at.z)); n.matrixWorldNeedsUpdate = true; n.updateWorldMatrix(false, true); m.now(); return true;
+}
+// true: nothing of its own hull stands between the mouth and the point. sim: the hull of the ship (sim.js), G: its group
+export function clear(m, to, sim, G) {
+  M4.copy(G.matrixWorld).invert(); m.now(); F0.copy(m.p).applyMatrix4(M4); F1.copy(to).applyMatrix4(M4).sub(F0).normalize();
+  for (const u of sim?.units || NONE) { const R = (u.s * .6) ** 2, a = u.s * 1.2; for (let i = 0; i < u.n; i++) { if (u.own[i] < 0) continue; const c = u.cells[i], x = c[0] - F0.x, y = c[1] - F0.y, z = c[2] - F0.z, l = x * F1.x + y * F1.y + z * F1.z; if (l > a && x * x + y * y + z * z - l * l < R) return false; } } return true;
+}
