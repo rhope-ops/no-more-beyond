@@ -78,3 +78,8 @@ export const ended = ({ won, way }, me, foe) => {
   if (won === 0) return ['Your crew wins', gone ? `${foe} ${gone}. It is not lost.` : way === 'capture' ? `Your people have taken ${foe}.` : `${foe} is out of the fight.`];
   return gone ? [way === 'leaves' ? 'Your ship leaves the fight' : 'Your ship breaks off', `${me} is not lost. ${foe} stays.`] : way === 'capture' ? ['Your ship is taken', `The people of ${foe} have ${me}.`] : ['Your ship is lost', `${me} is out of the fight, and ${foe} wins.`];
 };
+// all that screen 28 says after a fight: { good, head, lines }. e: a row of trial() with how: 'auto' | 'flee'. nev: kg on board before. Only a ship that jumped burnt nevenite, and only a ship that you still have holds any
+export const told = (e, me, foe, nev) => {
+  const got = e.how === 'flee' && e.good, [head, line] = got ? ['You got away', `${foe} is behind you.`] : ended(e, me, foe), kept = e.won !== 1 || e.way === 'leaves' || e.way === 'breaks off', used = Math.min(e.kg, nev), n = (x) => x.toLocaleString('en-US');
+  return { good: got || e.won === 0, head, lines: [line, got ? `The jump took ${n(used)} kg of nevenite. You have ${n(nev - used)} kg of ${n(nev)}.` : e.how === 'flee' ? `The ship did not jump.${kept ? ` You still have all ${n(nev)} kg of nevenite.` : ''}` : ''].filter(Boolean) };
+};
