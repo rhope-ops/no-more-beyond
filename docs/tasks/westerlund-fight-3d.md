@@ -15,12 +15,14 @@ Date: 2026-12-25 · State: the Maintainer chose "keep the rules, rebuild the fig
 **What the stage cannot carry at 1,000 km, and the answer**
 | Limit | Answer |
 |---|---|
-| The camera ends at 400 km | Far plane 5,000 km. Depth precision hangs on the near plane, so each camera sets its own: for the telescope it stands just before the target |
+| The camera ends at 400 km | Far plane 6,000 km, and each camera sets its near plane. The telescope is a camera a few lengths from the target, on the true line of sight |
 | A ship of 160 m is a quarter of a pixel | Marks with name and distance on the picture, one zoom from 100 m to 3,000 km, and a telescope window with the true model as far as the sensors know it (a point, a rough shape, the model) |
 | Shots fly on a fixed line to a known second | `FarStage.where()` reads the place from the rules (`m.p`) and smooths between two steps |
 | Most of a turn nothing is near | 60 s play in 12 s. The camera follows a shell, then cuts to the ship that is hit. The player can take the camera at any time |
 | Numbers of the card are rough far from the middle: 6 cm at 1,000 km | Below a pixel for the telescope. If it shows, the scene moves with the camera |
 | The sky needs a place | A small world with the game's own Westerlund system (`starSystem`, `skyOf`), and one true hex of it for the first order |
+
+**Corrections of the fresh review (2026-12-26, 5 MAJOR), part of the plan:** the hull models show damage and have no part in the rules, as in `free-live.js` · the picture moves with the ship or shell that it shows, else fire stays behind · parts of the rules are matched to pieces of the model · shots take their landing second from the rules in each picture · strategy, tactic, target and the earned direct order for own ships stay, on the mark of each ship · each weapon has its own target · the cone is drawn for usual thrust at the time of planning, so a hard boost leaves it · no logarithmic depth. A picture is shown before any link.
 
 **Orders in the space.** No form under the picture. Weapons are a row at the edge; a touch shows the line to the target, seconds to impact and chance, and the time is set on a strip of 150 s where own and enemy shots land. Touch a part in the telescope to aim. Touch empty space for the free point: a disc at the ship's height, a handle for up and down, the path, minutes and propellant before you agree. On a phone the row and strip lie at the bottom and the picture keeps at least half of the screen.
 

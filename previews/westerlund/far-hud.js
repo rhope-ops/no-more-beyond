@@ -1,0 +1,18 @@
+// The marks over the picture of the long fight: names and distances of ships that are points, shots in flight with their seconds, and an arrow for what is outside of the picture. It reads the fight and the space (far-stage.js) and changes nothing.
+const INK = '#e9ecee', OWN = '#a9d8b4', FOE = '#ff8d7d', DIM = '#97a2a9', FONT = '"Barlow Semi Condensed",sans-serif';
+export const km = (m) => (m < 1000 ? `${Math.round(m)} m` : m < 1e4 ? `${(m / 1000).toFixed(1)} km` : `${Math.round(m / 1000).toLocaleString('en')} km`);
+export function hud(canvas) {
+  const x = canvas.getContext('2d'); let W = 0, H = 0;
+  // a place outside of the picture goes to its edge, with an arrow
+  const edge = ([a, b, front], pad = 26) => { let dx = a - W / 2, dy = b - H / 2; if (!front) { dx = -dx; dy = -dy; if (Math.hypot(dx, dy) < 1) dy = 1; } const k = Math.max(Math.abs(dx) / (W / 2 - pad), Math.abs(dy) / (H / 2 - pad)); return front && k <= 1 ? [a, b, true] : [W / 2 + dx / k, H / 2 + dy / k, false, Math.atan2(dy, dx)]; };
+  const text = (s, a, b, color = INK, size = 14, weight = 500) => { x.font = `${weight} ${size}px ${FONT}`; x.lineWidth = 3; x.strokeStyle = '#04070bcc'; x.lineJoin = 'round'; x.strokeText(s, a, b); x.fillStyle = color; x.fillText(s, a, b); };
+  return {
+    draw(s) {
+      const d = Math.min(2, globalThis.devicePixelRatio || 1); W = s.W; H = s.H; if (canvas.width !== Math.round(W * d) || canvas.height !== Math.round(H * d)) { canvas.width = Math.round(W * d); canvas.height = Math.round(H * d); } x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, W, H); const { b, stage } = s, me = stage.here(0), focus = s.eye.on.k; x.textAlign = 'center';
+      for (const m of b.fly) { if (!m.p || m.dead || m.kind !== 'slug' && m.kind !== 'missile') continue; const f = stage.flies(m.id, s.t); if (!f || s.eye.on.id === m.id) continue; const p = s.spot(f.p); if (!p[2] || p[0] < 0 || p[1] < 0 || p[0] > W || p[1] > H) continue; const own = s.friend(m.side), tail = s.spot(f.p.map((q, i) => q - f.v[i] * 6)), c = own ? OWN : FOE; x.strokeStyle = c + '88'; x.lineWidth = 1.5; if (tail[2]) { x.beginPath(); x.moveTo(tail[0], tail[1]); x.lineTo(p[0], p[1]); x.stroke(); } x.fillStyle = c; x.beginPath(); if (m.kind === 'slug') { x.arc(p[0], p[1], 3.2, 0, 7); x.fill(); text(`${Math.max(0, Math.round(m.t1 - s.t))} s`, p[0], p[1] - 9, c, 13); } else { x.moveTo(p[0], p[1] - 3.5); x.lineTo(p[0] + 3.5, p[1]); x.lineTo(p[0], p[1] + 3.5); x.lineTo(p[0] - 3.5, p[1]); x.fill(); } }
+      b.sides.forEach((S, k) => { if (S.gone && S.end?.gone || k && !s.friend(k) && !s.sees(k)) return; const at = stage.here(k), p = s.spot(at), px = s.film.ships[k].len / Math.hypot(...at.map((q, i) => q - s.stage.O[i] - s.film.cam.position.getComponent(i))) / (2 * Math.tan(19 * Math.PI / 180)) * H; if (p[2] && px > 60) return; const e = edge(p), c = s.friend(k) ? OWN : FOE, name = S.ship.name, far = k ? km(Math.hypot(...at.map((q, i) => q - me[i]))) : ''; x.strokeStyle = c; x.lineWidth = 1.5;
+        if (e[2]) { x.beginPath(); x.arc(e[0], e[1], 11, 0, 7); x.stroke(); text(k === focus ? name : k ? name : 'You', e[0], e[1] + 28, INK); if (far) text(far, e[0], e[1] + 44, DIM, 13); }
+        else { x.save(); x.translate(e[0], e[1]); x.rotate(e[3]); x.beginPath(); x.moveTo(12, 0); x.lineTo(-4, 8); x.lineTo(-4, -8); x.closePath(); x.fillStyle = c; x.fill(); x.restore(); const l = e[0] < W / 2; x.textAlign = e[0] < 80 ? 'left' : e[0] > W - 80 ? 'right' : 'center'; text(`${k ? name : 'You'}${far ? ` ${far}` : ''}`, e[0] + (x.textAlign === 'center' ? 0 : l ? 16 : -16), e[1] + (e[1] > H / 2 ? -16 : 26), INK); x.textAlign = 'center'; } });
+    },
+  };
+}
