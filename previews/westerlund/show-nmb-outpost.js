@@ -136,10 +136,8 @@ export const nmbMiddle = {
   },
 };
 export const nmbColony = {
-  id: 'nmb-colony', group: 'world', name: 'Colonies', brief: 'No More Beyond: its colony in a place where nobody can live. The ship at the dock is 2 km long, the small one 105 m. Drag to look round.', dirs: { a: 'The asteroid', c: 'The hanging city', l: 'The depth' },
+  id: 'nmb-colony', group: 'world', name: 'Colony', brief: 'No More Beyond, a first try that is being made again: its colony in a place where nobody can live. The ship at the dock is 2 km long, the small one 105 m. Drag to look round.', dirs: { l: 'The depth' },
   versions: {
-    a1: [G.NAMES.a, 'A broken asteroid, 11 km long, with one great opening. A sea with islands is inside, and the city goes up the back wall.', make('a', 'land')],
-    c1: [G.NAMES.b, 'A wide rock of ice, 15 km from side to side. The city hangs from the ceiling over a warm lake, and its light comes out through the ice.', make('b', 'land')],
     l1: [G.NAMES.c, 'A crack in a small moon with no air, 1.7 km deep. A city lives in both walls, and a river goes along the ground of it.', make('c', 'land')],
   },
 };

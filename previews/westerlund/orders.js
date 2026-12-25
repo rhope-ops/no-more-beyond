@@ -1,13 +1,13 @@
 // Your requests: one list of what the Maintainer asked for, and where each thing stands now. The tab Game now shows it. This file is the only home of the list: change a line here when its state changes.
 // [what you asked for, state, where it is or what is missing]. States: live, you (waits for your answer), work, next, later
 export const STATES = { you: 'Waits for your answer', work: 'In work now', next: 'Not started', live: 'You can see it now', later: 'Your list for later' };
-export const AS_OF = 'December 24, 6:12 PM Central';
+export const AS_OF = 'December 24, 6:24 PM Central';
 export const ORDERS = [
   ['Ships and structures', [
     ['No More Beyond stations again, as a small ringworld', 'work', 'You chose A, the tower. The outpost and the middle station are ready below.'],
     ['New middle station for No More Beyond', 'you', 'Three proposals with pictures stand in Pending Approval, first group. You can turn them in World.'],
     ['A base of the Demiurges on a comet that goes round its star', 'you', 'Three designs stand in Pending Approval, group Demiurges. The tails and the near views are new, and A and B now move.'],
-    ['Colonies for No More Beyond: in an asteroid, in an ice rock, on a moon', 'you', 'The asteroid and the ice rock wait for you in Pending Approval, group Stations and yards. The moon is in work.'],
+    ['Colonies for No More Beyond: in an asteroid, in an ice rock, on a moon', 'work', 'The asteroid and the ice rock are out: nobody seems to have carved them. Market Depth on the moon is the base. It is made again from its history: who cut what, when and why.'],
     ['New stations for No More Beyond, in three sizes', 'work', 'You chose the ribbon (small), the bow (middle) and the tower (large). They take the place of the old stations.'],
     ['Your notes on the films, 5:19 to 5:28 PM', 'work', 'Each beam gets its own sign in place of the same streaks; new gun mouths; Late light destroys the whole ship; the black hole of Open bow begins on the enemy; the gravity mine stops at a limit of mass.'],
     ['The inside of a Reach ship: the pilot is the ship, and there is no crew', 'work', 'It gets the picture Nerves of the ship hub in place of a bridge.'],
