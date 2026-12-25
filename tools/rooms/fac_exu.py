@@ -61,6 +61,10 @@ def build(shot, opt):
             q.box((e * 9.0, y + 2.3, 12.15), (6.6, 4.56, .08), (0, e * .42, 0))
         for x in np.arange(-6.5, 6.5, 2.6):
             q.box((x + 1.3, y + 2.3, 13.3), (2.57, 4.5, .08))
+    for e in (-1, 1):  # the outer skin: no light through the gaps
+        b.box((e * 11.9, 10, 6), (.2, 40, 16))
+        b.box((e * 9.2, 10, 12.7), (7.4, 40, .1), (0, e * .42, 0))
+    b.box((0, 10, 14.1), (15, 40, .1))
     b.make('frames', beam, .010)
     c.make('rivets', M['steel'])
     p.make('panels', wall, .012)
@@ -131,16 +135,26 @@ def build(shot, opt):
         crate(l, r, (x, y, z), s, a)
         l.make(f'crate{i}', m, .008)
         r.make(f'corner{i}', m, .008)
-    b = kit.Bag()  # near things: a cart, drums, a chain on the floor
+    b, w = kit.Bag(), kit.Bag()  # near things: a cart, drums, a chain on the floor
     b.box((*CART, .42), (1.5, .9, .07))
     for dx in (-.55, .55):
         for dy in (-.35, .35):
-            b.lathe((CART[1] + dx, CART[1] + dy, .16), (0, 1, 0), [(-.04, .16), (.04, .16)], 24)
+            w.lathe((CART[0] + dx, CART[1] + dy, .16), (0, 1, 0), [(-.03, .06), (-.03, .13), (-.025, .16), (.025, .16), (.03, .13), (.03, .06)], 24)
     for dy in (-.36, .36):
         b.rod((CART[0] + .72, CART[1] + dy, .45), (CART[0] + .9, CART[1] + dy, 1.0), .02, n=8)
     b.rod((CART[0] + .9, CART[1] - .36, 1.0), (CART[0] + .9, CART[1] + .36, 1.0), .02, n=8)
-    b.box((CART[0] - .2, CART[1], .66), (.7, .55, .42), (0, 0, .1))
+    for dx in (-.55, .55):
+        b.box((CART[0] + dx, CART[1], .28), (.10, .62, .20))
     b.make('cart', ochre, .008)
+    w.make('wheels', M['frame'], .004)
+    b, c = kit.Bag(), kit.Bag()  # its load: two cases with straps and a coil of hose
+    for x, y, z, sx, sy, sz, a in ((-.36, -.02, .66, .62, .70, .40, .06), (.24, .06, .60, .46, .56, .30, -.10), (-.33, .02, .98, .48, .50, .22, .16)):
+        b.box((CART[0] + x, CART[1] + y, z), (sx, sy, sz), (0, 0, a))
+        for e in (-.3, .3):
+            c.box((CART[0] + x + e * sx, CART[1] + y, z), (.04, sy + .014, sz + .014), (0, 0, a))
+        c.box((CART[0] + x, CART[1] + y - sy / 2 - .012, z + sz * .12), (.13, .02, .03), (0, 0, a))
+    b.make('cases', rust, .012, 3)
+    c.make('straps', M['steel'], .003)
     b = kit.Bag()
     for x, y in ((-5.0, 4.4), (-5.7, 4.9), (-5.2, 5.3)):
         b.lathe((x, y, 0), (0, 0, 1), [(0, .29), (.02, .30), (.29, .30), (.30, .315), (.32, .30), (.60, .30), (.61, .315), (.63, .30), (.88, .30), (.90, .29), (.90, .27), (.88, .26)], 40)
