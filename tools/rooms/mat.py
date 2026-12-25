@@ -216,9 +216,9 @@ def cloth(kind, W, at):
     h = t.math('ADD', h, t.math('MULTIPLY', stitch, .0005))
     h = t.math('ADD', h, t.math('MULTIPLY', pucker, .0011))
     # small creases that the drape is too coarse to give
-    for size, deep, warp in ((15, .0065, .8), (34, .0026, 1.2)):
+    for size, deep, warp in ((11, .0042, .5), (26, .0011, .8)):
         ridge = t.math('SUBTRACT', 1., t.math('ABSOLUTE', t.math('SUBTRACT', t.math('MULTIPLY', t.noise(t.scale(p, (1, 1, .55)), size, 3, warp=warp), 2.), 1.)))
-        h = t.math('ADD', h, t.math('MULTIPLY', t.math('POWER', ridge, 5.), deep))
+        h = t.math('ADD', h, t.math('MULTIPLY', t.math('POWER', ridge, 2.2), deep))
     col = t.mix(t.step(.35, .7, big), [v * .85 for v in base], [v * 1.15 for v in base])
     col = t.mix(t.math('MULTIPLY', t.step(-.2, 1., weave), .5), col, t.mix(1., col, (1.6, 1.6, 1.6), 'MULTIPLY'))
     dust = t.math('MULTIPLY', t.math('MULTIPLY', t.step(.42, .75, t.noise(p, 23, 6, .7)), t.step(-.35, .5, hollow)), W.get('dust', .07))
@@ -327,7 +327,7 @@ def liquid(rough=.055):
     n = t.noise(w, 40, 4)
     pull = t.attr('pull')  # nevenite under the liquid: it shows where the loom pulls and the film is thin
     vein = t.math('ADD', .35, t.math('MULTIPLY', t.step(.35, .70, t.noise(w, 60, 4)), .9))
-    c = (.045, .044, .050) if rough < .1 else (.30, .285, .265)
+    c = (.045, .044, .050) if rough < .1 else (.22, .21, .195)
     return t.end(t.bsdf(Base_Color=c, Emission_Color=(.50, .25, 1.), Emission_Strength=t.math('MULTIPLY', t.math('MULTIPLY', pull, vein), .30), Metallic=.85 if rough < .1 else .15, Roughness=t.math('ADD', rough, t.math('MULTIPLY', t.step(.5, .8, n), .09)), Coat_Weight=.6 if rough < .1 else .15, Coat_Roughness=.02 if rough < .1 else .08))
 
 
