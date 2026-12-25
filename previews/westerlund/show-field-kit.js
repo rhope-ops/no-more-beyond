@@ -72,7 +72,7 @@ export class Stage {
     if (b?.a !== a) { const o = S.P[p.i]?.p || S.ship.citadel, g = near(a, LIGHTS, o), far = (q) => (q.of.p.x - o[0]) ** 2 + (q.of.p.y - o[1]) ** 2 + (q.of.p.z - o[2]) ** 2; all.set(p, b = { a, m: null, at: -9, shares: false, list: [...g, ...mouths(a).filter((q) => LIGHTS.includes(q.kind) && !g.includes(q)).sort((x, y) => LIGHTS.indexOf(x.kind) - LIGHTS.indexOf(y.kind) || far(x) - far(y))] }); b = all.get(p); if (!b.list.length) b.list = near(a, ['spine', 'rail'], o); /* a hull that shows one long gun: its light leaves there too */ }
     const held = a.held ??= new Map(), own = (q) => { const h = held.get(q.mount); return !h || h.p === p || Math.abs(t - h.t) > .3; }; // two guns with two targets need two mounts
     if (!b.m || t < b.at || t - b.at > .5 || !b.shares && !own(b.m)) { const sees = (q) => q.mount && clear(q, Q, a.u.sim, a.G); b.at = t; if (!b.m || !own(b.m) || !sees(b.m)) b.m = b.list.find((q) => own(q) && sees(q)) || b.list.find(sees) || b.m || b.list[0] || null; b.shares = !!b.m && !own(b.m); }
-    const { m } = b; if (m?.mount && !b.shares) { const h = held.get(m.mount); if (h) { h.p = p; h.t = t; } else held.set(m.mount, { p, t }); } if (m) { if (!follow(m, Q) && S.bow) this.lean(a, m, Q, S.guns.find((q) => q.arm !== 'rail' && q.ok && (q.lit != null || q === p)) === p); P.copy(m.p); } else this.part(S.k, p.i, P); return m;
+    const { m } = b; if (m?.mount && !b.shares) { const h = held.get(m.mount); if (h) { h.p = p; h.t = t; } else held.set(m.mount, { p, t }); } if (m) { if (!follow(m, Q) && S.bow && this.b.laws?.bow) this.lean(a, m, Q, S.guns.find((q) => q.arm !== 'rail' && q.ok && (q.lit != null || q === p)) === p); P.copy(m.p); } else this.part(S.k, p.i, P); return m;
   }
   // the rules turn the bow to the middle of the target, in the plane. The barrel stands beside the axis of the ship, the target is higher or lower and the light goes to one part of it: the drawn ship leans by that rest. The first gun leads. A second fixed barrel cannot point at another place, so its light goes along its own axis
   lean(a, m, Q, lead, x = 1) {
@@ -80,7 +80,7 @@ export class Stage {
     else { const l = Q.distanceTo(m.p); Q.copy(m.p).addScaledVector(m.d, l); }
   }
   // the lean grows while the bow comes to the target, so that the ship does not jump when its light begins
-  settle(S) { const p = S.guns.find((q) => q.arm !== 'rail' && q.ok && q.aim != null), m = p && this.bores?.get(p)?.m; if (!m || m.mount || !this.b.off || S.smash || S.cut != null) return; const x = Math.min(1, 1.2 - Math.abs(this.b.off(S, p)) * 10); if (x <= 0) return; const to = p.lit != null ? p.litOn : p.on ?? this.other(S.k), at = p.lit ?? (Array.isArray(p.aim) ? p.aim[0] : p.aim); this.part(to, at, Q); m.now(); this.lean(this.ships[S.k], m, Q, true, x); }
+  settle(S) { if (!this.b.laws?.bow) return; const p = S.guns.find((q) => q.arm !== 'rail' && q.ok && q.aim != null), m = p && this.bores?.get(p)?.m; if (!m || m.mount || !this.b.off || S.smash || S.cut != null) return; const x = Math.min(1, 1.2 - Math.abs(this.b.off(S, p)) * 10); if (x <= 0) return; const to = p.lit != null ? p.litOn : p.on ?? this.other(S.k), at = p.lit ?? (Array.isArray(p.aim) ? p.aim[0] : p.aim); this.part(to, at, Q); m.now(); this.lean(this.ships[S.k], m, Q, true, x); }
   read(fresh) { const l = this.b.log; for (; this.log < l.length; this.log++) { const e = l[this.log]; this.event(e); fresh?.(e); } }
   event(e) {
     const b = this.b; this.heavy?.event(e, b);
