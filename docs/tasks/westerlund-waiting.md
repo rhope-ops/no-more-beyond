@@ -127,3 +127,4 @@ The Maintainer: "keep notes and we can go over all visual questions when prompte
 | 68 | The bridge in the style of each faction (`westerlund-hub-styles.md`): the first three are on the tab (`bridge-nmb`, `bridge-spc`, `bridge-mma`), seven follow | Yes · Maybe · No for each |
 | 69 | Films made again: `gravity-c1`, `gravity-c2`, `mines-c2` are on the tab; the others follow | Yes · Maybe · No for each |
 | 70 | New ships of the Reach, two studies (`reach-hand`, `reach-belly`; docs/reviews/2026-12-25-reach-studies/README.md). REC: the belly first, the hand as the small boarding ship | Yes · Maybe · No for each |
+| 71 | The choice for each of the 32 screens (page Westerlund screens): now, FF, FF free or a mix. With it, for the free version: slanted Caslon letters for places and the title; sea words (Cast off, Haul, Make fast) on every screen; on the Xenoform screen only its distance says how near a deal is | Now · FF · Free for each |
