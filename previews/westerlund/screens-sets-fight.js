@@ -2,6 +2,7 @@
 import { V, space } from './show-charts-kit.js';
 import { air, stars, globe } from './screens-scenes.js';
 import { Film } from './show-damage-kit.js';
+import { VIEW } from './screens-view.js';
 const parts = async (node, at, box) => { const { duel } = await import('./one-fight.js'), put = (k, p) => { at[k] = node.localToWorld(V(...p)).toArray(); }; for (const g of duel().view().parts) put(`foe-${g.id}`, g.p); put('foe', [(box.max.x + box.min.x) / 2, 0, 0]); put('foe-nose', [box.max.x, 0, 0]); put('foe-tail', [box.min.x, 0, 0]); put('foe-top', [0, box.max.y, 0]); put('foe-low', [0, box.min.y, 0]); };
 // the 14 km of a fight, in units of 20 m. The ships are drawn five times larger than they are. The same places as in one-battle.js
 export const LARGE = [['me', 'nmb-P-role5', [0, 0, 0], 0], ['wing', 'nmb-P-ship2', [-90, 40, 210], .1], ['ally', 'uic-A-ship3', [60, -30, -260], .05], ['a', 'mma-P-role5', [700, 60, -60], Math.PI + .15], ['b', 'mma-P-ship2', [620, -40, 250], Math.PI - .2], ['c', 'exu-P-role5', [790, 90, -330], Math.PI + .3]];
@@ -20,15 +21,12 @@ export const SCENES = {
     for (const [k, id, p, yaw] of LARGE) { const [f, l, n] = id.split('-'), s = await S.ship(f, l, n), z = 150 / (s.box.max.x - s.box.min.x) * ({ ship1: .6, ship2: .85, ship3: 1.6 }[n] || 1) * (k === 'ally' ? 1 / .85 : 1); s.node.scale.setScalar(z); s.node.rotation.y = yaw; s.node.position.set(...p); s.node.updateMatrixWorld(true); s.burn(.6, 0); at[k] = [...p, 75]; }
     cam.position.set(150, 560, 1150); cam.lookAt(340, -70, 0); cam.updateMatrixWorld(); return { scene, cam, at, dispose: () => S.free(), step(t) { for (const s of S.ships) s.burn(.6, t); } };
   },
-  // 31: before the hit, and the hit. The same camera, so the page goes from one to the other
-  film0: (ctx) => SCENES.film(ctx, true),
-  async film(ctx, o) {
-    const calm = o === true;
-    const f = new Film(ctx, { loop: 14, still: 3, fov: 28, sky: { dust: .2 }, sun: 1.3, fill: 1.1 }), a = await f.ship('gfd', 'A', 'ship2', { yaw: -.5, p: [260, 60, -420] }), me = await f.extra('nmb', 'P', 'role5', { p: [-470, -190, 330], yaw: .55, burn: .7 }), P = V(), at = {}; void me;
-    f.scene.background = null; if (f.stars) f.stars.visible = false; f.scene.add(air({ a: '#0b1017', b: '#1d2a38', warm: '#d98a55', at: [.67, .60], reach: .30, dust: .8, scale: .8, seed: 8.8, gain: 1 }), stars(900, 40, .8), globe({ r: 9000, at: [-2600, -9900, -5200], sun: [.3, .55, .5], deep: '#0a1a24', high: '#24465a', air: '#6fb0c8', dusk: '#ff9a5a', seed: 7.7, zoom: 8, cloud: .8, thick: .012, gain: .7 })); f.light(V(150, 40, -200), 700);
-    if (!calm) f.on(1.2, () => { const p = a.hit(-20, 14, 60, 'torpedo', [0, 0, -1]); a.world(p, P); f.flash(P, 3e6, .9); f.boom(P, 44, { embers: 260, gas: 30 }); }); if (!calm) f.on(1.75, () => { const p = a.hit(60, 10, 55, 'torpedo', [0, 0, -1]); a.world(p, P); f.flash(P, 4e6, .9); f.boom(P, 34, { embers: 160, gas: 24 }); });
-    f.shot = () => { f.look(-420, 190, 1080, 30, -20, -220, 28); }; const v = f.view(); f.shot(); a.G.updateMatrixWorld(true); await parts(a.G, at, a.box); at.me = [-470, -190, 330, 300]; at.flash = [...V().copy(a.G.localToWorld(V(20, 14, 50))).toArray(), 60]; at['me-nose'] = V(200, 0, 0).applyAxisAngle(V(0, 1, 0), .55).add(V(-470, -190, 330)).toArray();
-    return { scene: v.scene, cam: v.cam, eye: f.cam, at, seconds: 2.0, step: v.step, dispose: v.dispose };
+  // 31: only the place of the fight. The ships, the shots and the shields are live (screens-film.js), and the eye is the same (screens-view.js). me, foe: the ships, -a and -b their ends
+  async film(ctx) {
+    const S = space(ctx, null, { fov: VIEW.fov, near: 8, key: 9, fill: 1.4, sun: V(-.55, .75, .35) }), { scene, cam } = S, at = {}, foe = [VIEW.gap, 0, VIEW.side];
+    scene.add(air({ a: '#0b1017', b: '#1d2a38', warm: '#d98a55', at: [.70, .60], reach: .38, dust: .85, scale: .8, seed: 8.8, gain: 1 }), stars(900, 40, .8), globe({ r: 9000, at: [5200, -9700, -9000], sun: [-.5, .6, .4], deep: '#0a1a24', high: '#24465a', air: '#6fb0c8', dusk: '#ff9a5a', seed: 7.7, zoom: 8, cloud: .8, thick: .012, gain: .7 }));
+    cam.position.set(...VIEW.cam); cam.lookAt(...VIEW.aim); cam.updateMatrixWorld(); for (const [k, c, [yaw, a, b, r]] of [['me', [0, 0, 0], VIEW.hulls[0]], ['foe', foe, VIEW.hulls[1]]]) { const end = (x) => [c[0] + Math.cos(yaw) * x, c[1], c[2] - Math.sin(yaw) * x, r]; at[k] = [...c, r]; at[`${k}-a`] = end(a); at[`${k}-b`] = end(b); }
+    return { scene, cam, at, dispose: () => S.free(), step() {} };
   },
   // 32: what is left of the other ship
   async after(ctx) {
