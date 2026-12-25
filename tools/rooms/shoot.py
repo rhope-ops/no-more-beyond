@@ -1,4 +1,5 @@
 """Makes the scene of a shot, puts the people in, renders, grades. See rooms.py"""
+import importlib
 import os
 import time
 from pathlib import Path
@@ -9,10 +10,13 @@ import numpy as np
 
 import crew_nmb
 import film
+import hall
 import kit
 import mat
 import nmb
 import view
+
+ROOMS = ('nmb', 'fac_gfd', 'fac_mma', 'fac_cng', 'fac_spc', 'fac_exu', 'fac_jsn', 'fac_uic', 'fac_asi')  # files with SHOTS and build(shot, opt)
 
 
 def heights(work, name):
@@ -21,7 +25,7 @@ def heights(work, name):
     return {k: float(d['H'][ix[b]][1]) for k, b in (('top', 'neck'), ('hip', 'thighL'), ('knee', 'shinL'), ('belt', 'spineA'))}
 
 
-def fetch(work, name, at=None, turn=0., far=False):
+def fetch(work, name, at=None, turn=0., far=False, wear=None):
     """a person from DIR/cast. at: where the soles stand"""
     path = work / 'cast' / f'{name}.blend'
     with bpy.data.libraries.load(str(path)) as (a, b):
@@ -32,17 +36,23 @@ def fetch(work, name, at=None, turn=0., far=False):
         bpy.context.collection.objects.link(o)
         o.parent = root
     look = crew_nmb.CREW[name][0]['look']
+    cloth = {**crew_nmb.CREW[name][2], **(wear or {})}
     for o in b.objects:  # skin and leather as mat.py makes them now
         for s in getattr(o, 'material_slots', []):
             if s.material and s.material.name.startswith('skin'):
                 s.material = mat.skin(look, crew_nmb.CREW[name][2].get('glove'))
             elif s.material and s.material.name.split('.')[0] in ('jacket', 'trousers'):
                 kind = s.material.name.split('.')[0]
-                s.material = mat.cloth(kind, crew_nmb.CREW[name][2], heights(work, name))
+                s.material = mat.cloth(kind, cloth, heights(work, name))
             elif s.material and s.material.name.startswith('leather'):
                 s.material = mat.leather((.016, .013, .012))
         if far and 'fine' in o.modifiers:  # a person who is small in the picture needs a quarter of the cloth
             o.modifiers.remove(o.modifiers['fine'])
+    if (wear or {}).get('ghost'):
+        g = mat.ghost(wear['ghost'])
+        for o in b.objects:
+            for s in getattr(o, 'material_slots', []):
+                s.material = g
     root.location = at or (0, 0, 0)
     root.rotation_euler = (0, 0, np.radians(turn))
     return root
@@ -160,13 +170,21 @@ def render(raw, a, expo=0.):
 
 
 def run(name, work, a):
-    shot = nmb.SHOTS[name]
+    room = next(m for m in map(importlib.import_module, ROOMS) if name in m.SHOTS)
+    shot = room.SHOTS[name]
     opt = dict(x.split('=') for x in a.set)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     t = time.time()
-    M = nmb.build(shot, opt)
-    for p, x, y, turn in shot['people']:
-        held(work, p, fetch(work, p, (x, y, 0), turn, p != shot.get('near')), M)
+    M = room.build(shot, opt)
+    for p, x, y, turn, *more in shot['people']:  # more: height of the floor, colours of the cloth, places of copies
+        z, wear, copies = (more + [0, None, ()][len(more):])
+        root = fetch(work, p, (x, y, z), turn, p != shot.get('near'), wear)
+        if not (wear or {}).get('ghost'):
+            held(work, p, root, M)
+        hall.crowd(root, copies)
+        if (wear or {}).get('ghost'):  # only its light copies stay
+            for o in list(root.children):
+                bpy.data.objects.remove(o)
     if a.clay:
         clay()
     camera(shot['cam'])

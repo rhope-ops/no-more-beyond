@@ -23,6 +23,21 @@ Readers got only pictures with neutral names, in a different order each: the new
 - What they take the room for: a pre-rendered film scene of 2019 to 2024. Nobody takes it for a photographed film at a second look.
 - Repair 2 came after test 2: the skin had points of 0.4 mm that were made for small baked pictures, now most of them are gone; boots with a sole and a round toe; the pen stays in the fingers.
 
+## One room for each other faction
+Order and three lines for each room: `docs/tasks/westerlund-rooms-dark.md`. 1920 x 1080 each. The first large pictures of the Reach (nerves that ended as open pipes), the Guild (faces too near) and the Union (a cart that floated, light through the wall) were refused by the builder and are not here.
+
+| File | Room | Blind test (three readers, five refused rooms beside it) | What they called weak |
+|---|---|---|---|
+| `gfd.jpg` | Golden Federation, hall of oaths | Test B: places 1, 3, 2 | Known from Dune; bare walls; side figures too alike |
+| `mma.jpg` | Perdition's Reach, root of the nerves | Test B: 3, 1, 1 | The knot in the middle is hard to read; some ribs like clay |
+| `cng.jpg` | The Congress, the chamber | Test B: 2, 2, 3 | Poses still repeat; the look of an X-ray |
+| `jsn.jpg` | Jovian Systems Navy, magazine | Test A: 2, 1, 1 | Black left side; rounds too alike, "clean" (1 reader) |
+| `uic.jpg` | UIC, reading basin | Test A: 1, 2, 3 | Cracks like stamps; people "stiff" (1 reader) |
+| `asi.jpg` | ASI, inside of a thought | Test A: 3, 3, 2 | Cubes are a known idea; the line has no clear reason |
+- In both tests the three new rooms took the first three places with all three readers.
+- Test B: none of the words bright, clean, flat, toy, clunky, stiff, old game, 90s for a new room. Test A: "clean" and "stiff", one reader each.
+- The Navy, the UIC and the ASI were repaired once after test A (long cracks, worn rounds, some light on the left). Nobody has tested these last versions blind.
+
 ## Advice for the next step
 1. Rooms: go on in this way. People far, from behind, in profile or in shadow; that is where all readers believed them.
 2. No near faces from this source (MakeHuman shape, hair from numbers). Portraits and talks need another source of heads: scanned heads with a licence that allows it (a cost, so the Maintainer decides), or a portrait that stays mostly in shadow.
