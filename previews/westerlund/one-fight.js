@@ -71,3 +71,10 @@ export function duel({ seed = 7, own = OWN, foe = FOE, d = 14000, first = true }
     aim(id, g) { const s = row(id), l = groups().find((q) => q.id === g)?.ok.map((p) => p.i); if (s && l?.length) { s.at = l; s.on = s.own = true; } },
     step(id, k) { const l = groups().filter((g) => g.ok.length), i = l.findIndex((g) => g.ok.some((p) => p.i === target(row(id)))); this.aim(id, l[(i + k + l.length) % l.length].id); } };
 }
+// how a fight of two ships ended, in words: [heading, sentence]. won: 0 own, 1 the other, null. way: over.how of battle.js. A ship that jumps away or breaks off is gone, not lost (game-arena.js, result()); a captured ship is taken
+export const ended = ({ won, way }, me, foe) => {
+  if (won == null) return way === 'breaks off' ? ['Nobody wins', `${me} and ${foe} both break off.`] : way === 'both' ? ['Nobody wins', `${me} and ${foe} are both out of the fight.`] : ['Nobody wins', `The fight has no end yet. ${foe} is still there.`];
+  const gone = { leaves: 'leaves the fight', 'breaks off': 'breaks off the fight' }[way];
+  if (won === 0) return ['Your crew wins', gone ? `${foe} ${gone}. It is not lost.` : way === 'capture' ? `Your people have taken ${foe}.` : `${foe} is out of the fight.`];
+  return gone ? [way === 'leaves' ? 'Your ship leaves the fight' : 'Your ship breaks off', `${me} is not lost. ${foe} stays.`] : way === 'capture' ? ['Your ship is taken', `The people of ${foe} have ${me}.`] : ['Your ship is lost', `${me} is out of the fight, and ${foe} wins.`];
+};
