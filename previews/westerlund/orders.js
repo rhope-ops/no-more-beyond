@@ -1,13 +1,13 @@
 // Your requests: one list of what the Maintainer asked for, and where each thing stands now. The tab Game now shows it. This file is the only home of the list: change a line here when its state changes.
 // [what you asked for, state, where it is or what is missing]. States: live, you (waits for your answer), work, next, later
 export const STATES = { you: 'Waits for your answer', work: 'In work now', next: 'Not started', live: 'You can see it now', later: 'Your list for later' };
-export const AS_OF = 'December 24, 5:56 PM Central';
+export const AS_OF = 'December 24, 6:12 PM Central';
 export const ORDERS = [
   ['Ships and structures', [
     ['No More Beyond stations again, as a small ringworld', 'work', 'You chose A, the tower. The outpost and the middle station are ready below.'],
     ['New middle station for No More Beyond', 'you', 'Three proposals with pictures stand in Pending Approval, first group. You can turn them in World.'],
     ['A base of the Demiurges on a comet that goes round its star', 'you', 'Three designs stand in Pending Approval, group Demiurges. The tails and the near views are new, and A and B now move.'],
-    ['Colonies for No More Beyond: in an asteroid, in an ice rock, on a moon', 'work', 'Three new designs. The colonies on the ground are gone.'],
+    ['Colonies for No More Beyond: in an asteroid, in an ice rock, on a moon', 'you', 'The asteroid waits for you in Pending Approval, group Stations and yards. The ice rock and the moon are in work.'],
     ['New stations for No More Beyond, in three sizes', 'work', 'You chose the ribbon (small), the bow (middle) and the tower (large). They take the place of the old stations.'],
     ['Your notes on the films, 5:19 to 5:28 PM', 'work', 'Each beam gets its own sign in place of the same streaks; new gun mouths; Late light destroys the whole ship; the black hole of Open bow begins on the enemy; the gravity mine stops at a limit of mass.'],
     ['The inside of a Reach ship: the pilot is the ship, and there is no crew', 'work', 'It gets the picture Nerves of the ship hub in place of a bridge.'],
@@ -27,7 +27,7 @@ export const ORDERS = [
   ]],
   ['Ship hub and crew', [
     ['Rooms that feel lived in, and people who do not frighten you', 'live', 'Game now, Ship hub. The cargo hold is one of the rooms.'],
-    ['One bridge in the style of each faction, from the future and not from the 90s', 'you', 'No More Beyond is approved. The Ultramarine and Federation rooms wait for you in Pending Approval. The Spacers room is made again, and five more are in work.'],
+    ['One bridge in the style of each faction, from the future and not from the 90s', 'work', 'All rooms and all pictures of people are refused: too bright, too clean, no shadows, like toys. One room is made again first, to prove a new look. Then the others follow.'],
     ['Hexagon chart of your ship: crew, stores, strong and weak points', 'live', 'Game now, Ship hub.'],
     ['Hexagon chart of what each faction thinks of the others, at a dock', 'work', 'Built. It comes into the game with the next large merge.'],
     ['Hexagon of an enemy before a fight, not exact, without food, fuel and mood', 'work', 'Built. It comes into the game with the next large merge.'],
