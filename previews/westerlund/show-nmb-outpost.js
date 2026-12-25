@@ -1,4 +1,4 @@
-// The outpost and the middle station of No More Beyond on the page (World tab): three forms of each to choose from. Each film has three places of the eye: the whole station with a ship of known size, near from a small ship at the dock, and the place with its world behind it. The colony, Market Depth: three finished pictures (show-stored.js), the same for each computer.
+// The outpost and the middle station of No More Beyond on the page (World tab): three forms of each to choose from. Each film has three places of the eye: the whole station with a ship of known size, near from a small ship at the dock, and the place with its world behind it. The colony, Market Depth: finished pictures (show-stored.js), the same for each computer.
 // The shapes: works-nmb-outpost.js, works-nmb-middle.js. A choice of the Maintainer: nothing here is in the live stations.
 import { THREE, V, stage, clamp, volume, NOISE } from './show-sky-kit.js';
 import { DARK, world, open } from './show-sky-gate-kit.js';
@@ -115,5 +115,5 @@ export const nmbMiddle = {
 };
 export const nmbColony = {
   id: 'nmb-colony', group: 'world', name: 'Colony', brief: 'No More Beyond: a mine in a small moon that became a town, and the harbour that the company cut beside it 100 years later. The large ship is 2 km long, the small one 105 m. Drag to look round.', free, dirs: { a: 'The span' },
-  versions: { a1: ['Market Depth', 'One cut in the raw rock, 2.4 km long, with no pillar. The largest ship of the company lies in it, and the old town of the miners goes up to its edge.', reel(['nmb/market-whole', 'nmb/market-street', 'nmb/market-ship'])] },
+  versions: { a2: ['Market Depth', 'One cut in the raw rock, 2.4 km long, with no pillar. The largest ship of the company lies in it, and the old town of the miners goes up to its edge.', reel(['nmb/market-whole', 'nmb/market-street'])] },
 };
