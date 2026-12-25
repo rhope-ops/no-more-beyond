@@ -4,7 +4,7 @@ from PIL import Image
 from scipy.ndimage import gaussian_filter, zoom
 
 
-def grade(raw, out, grain=1., seed=3, black=.0, vig=.28, glow=.10, warm=.0):
+def grade(raw, out, grain=1., seed=3, toe=.055, curve=.45, vig=.28, glow=.10):
     im = np.asarray(Image.open(raw).convert('RGB')).astype(np.float32) / 255 if not str(raw).endswith('.npy') else np.load(raw)
     h, w, _ = im.shape
     lin = np.clip(im, 0, 1) ** 2.2
@@ -14,7 +14,8 @@ def grade(raw, out, grain=1., seed=3, black=.0, vig=.28, glow=.10, warm=.0):
     y, x = np.mgrid[-1:1:h * 1j, -1:1:w * 1j]
     lin = lin * (1 - vig * np.clip((x * x * .8 + y * y * .6), 0, 1.4)[..., None] ** 1.2)
     c = np.clip(lin, 0, 1) ** (1 / 2.2)
-    c = np.clip((c - .022 - black) / (1 - .022 - black), 0, 1)
+    c = np.clip((c - toe) / (1 - toe), 0, 1)
+    c = c * (1 - curve) + curve * (c * c * (3 - 2 * c))  # the shoulder and foot of a print
     lum = c.mean(2, keepdims=True)
     c = c + (np.array([-.006, .0, .010]) * (1 - lum) ** 4 + np.array([.010, .002, -.012]) * lum) * np.clip(lum * 12, 0, 1)
     r = np.random.default_rng(seed)

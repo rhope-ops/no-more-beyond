@@ -36,6 +36,7 @@ def main():
     p.add_argument('--threads', type=int, default=0)
     p.add_argument('--grain', type=float, default=1.)
     p.add_argument('--crop', help='x0,y0,x1,y1 as shares of the picture: renders that part only')
+    p.add_argument('--loop', type=int, default=0, help='so many pictures of breath and hands, into the folder --out')
     p.add_argument('--out')
     p.add_argument('--set', nargs='*', default=[], help='changes for a shot, as key=number')
     a = p.parse_args()

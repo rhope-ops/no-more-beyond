@@ -1,5 +1,6 @@
 """One person in a pose, as a Blender file: skin, eyes, hair as strands, heavy clothes that the cloth simulation drapes
 while the body moves from rest into the pose. Shape, skin tone and rest pose come from tools/people. See rooms.py."""
+import hashlib
 import os
 import time
 
@@ -105,6 +106,11 @@ def grow(o, W, ring, steps):
 
 def simulate(o, R, W, wall, wallR, wallW, H, G, N, pin, move=34, rest=26, **kw):
     """the cloth o (points R, weights W) falls and folds while the body goes into the pose"""
+    key = hashlib.md5(b''.join(np.round(np.asarray(a, np.float64), 5).tobytes() for a in (R, wallR, G, N, pin)) + repr((move, rest, sorted(kw.items()), 1)).encode()).hexdigest()
+    os.makedirs('cache', exist_ok=True)
+    kept = f'cache/{key}.npy'
+    if os.path.exists(kept):
+        return cloth.put(o, np.load(kept))
     keys = 9
     for ob, P, w in ((wall, wallR, wallW), (o, R, W)):
         ob.shape_key_clear()
@@ -167,6 +173,8 @@ def simulate(o, R, W, wall, wallR, wallW, H, G, N, pin, move=34, rest=26, **kw):
     cloth.put(o, view.fromb(a.reshape(-1, 3).astype(float)))
     wall.shape_key_clear()
     sc.frame_set(1)
+    np.save(kept, pos(o))
+    return None
 
 
 def curves(name, path, radius, material, tint=None):
@@ -213,11 +221,8 @@ def lines(K, P, N, deep):
     return d * np.maximum(face, neck) * deep
 
 
-def make(name, spec, pose, out, wear, div=2, quick=False):
-    view.scene()
-    t0 = time.time()
-    log = lambda *a: print(f'{name} {time.time() - t0:6.1f}', *a, flush=True)
-    rng = np.random.default_rng(spec.get('seed', 1))
+def figure(spec):
+    """the body of one person at rest and the heads of its bones"""
     dif = np.random.default_rng(spec.get('seed', 1) + 500)
     own = {k: 1 + .03 * dif.uniform(-1, 1) for k in body.GOAL}
     own['forearm'] = own['upperarm'] * .5 + own['forearm'] * .5
@@ -229,6 +234,15 @@ def make(name, spec, pose, out, wear, div=2, quick=False):
     Q, H = Q * f, H * f
     Q[:, 1] += SOLE
     H[:, 1] += SOLE
+    return Q, H
+
+
+def make(name, spec, pose, out, wear, div=2, quick=False):
+    view.scene()
+    t0 = time.time()
+    log = lambda *a: print(f'{name} {time.time() - t0:6.1f}', *a, flush=True)
+    rng = np.random.default_rng(spec.get('seed', 1))
+    Q, H = figure(spec)
     G, N = solve(H, pose)
     put = lambda P, W: body.skin(P, W, H, G, N)
     objs = {}
@@ -370,6 +384,7 @@ def make(name, spec, pose, out, wear, div=2, quick=False):
     for ob in list(bpy.data.objects):
         ob.name = f'{name}-{ob.name}'
     np.savez(os.path.splitext(out)[0] + '.npz', H=H, N=N, G=G, bones=BONES)
+    bpy.context.preferences.filepaths.save_version = 0
     bpy.ops.wm.save_as_mainfile(filepath=out, compress=True)
     log('saved', out, 'triangles', tris)
 

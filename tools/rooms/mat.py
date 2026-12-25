@@ -124,7 +124,7 @@ def skin(L, glove=None):
     rough = t.math('SUBTRACT', rough, t.math('ADD', t.math('MULTIPLY', lip, .13), t.math('MULTIPLY', nail, .22)))
     wet = t.math('MULTIPLY', t.step(.44, .66, t.noise(p, 26, 3)), .30)
     s = t.bsdf(Base_Color=col, Roughness=rough, Specular_IOR_Level=.42, Subsurface_Weight=t.math('SUBTRACT', 1., t.math('MULTIPLY', ear, .0)),
-               Subsurface_Radius=(1., .36, .20), Subsurface_Scale=.0006 + .0040 * L['skin'][0], Normal=t.bump(h, .00022, .8), Coat_Weight=wet, Coat_Roughness=.30)
+               Subsurface_Radius=(1., .46, .29), Subsurface_Scale=.0005 + .0021 * L['skin'][0], Normal=t.bump(h, .00022, .8), Coat_Weight=wet, Coat_Roughness=.30)
     if glove:
         q = t.noise(p, 420, 5)
         g = t.math('ADD', t.math('MULTIPLY', q, .5), t.step(0, .2, t.cells(p, 520, 'DISTANCE_TO_EDGE')))
@@ -230,9 +230,9 @@ def cloth(kind, W, at):
 def leather(c=(.02, .017, .015)):
     t = Tree('leather')
     p = t.attr('rest', 1)
-    e = t.step(0, .2, t.cells(p, 420, 'DISTANCE_TO_EDGE'))
+    e = t.step(0, .2, t.cells(p, 1500, 'DISTANCE_TO_EDGE'))
     n = t.noise(p, 45, 5)
-    return t.end(t.bsdf(Base_Color=t.mix(t.step(.5, .75, n), c, [v * 3 + .02 for v in c]), Roughness=t.math('ADD', .36, t.math('MULTIPLY', n, .35)), Normal=t.bump(t.math('ADD', e, t.math('MULTIPLY', n, 2.)), .0005, .6)))
+    return t.end(t.bsdf(Base_Color=t.mix(t.step(.5, .75, n), c, [v * 3 + .02 for v in c]), Roughness=t.math('ADD', .36, t.math('MULTIPLY', n, .35)), Normal=t.bump(t.math('ADD', e, t.math('MULTIPLY', n, 2.)), .00016, .6)))
 
 
 def metal(name, base=(.03, .03, .033), bare=(.42, .40, .37), rough=.42, wear=.5, paint=True, dirt=.5, grain=(1, 1, 1), scale=1.):
@@ -274,9 +274,9 @@ def stone(name='stone', base=(.022, .022, .025), rough=.30, slab=None, wet_=.5):
     pit = t.math('MULTIPLY', t.step(.22, .08, t.cells(w, 130)), t.step(.5, .62, n2))
     col = t.mix(t.step(.35, .72, n2), [v * .55 for v in base], [v * 1.9 for v in base])
     col = t.mix(t.math('MULTIPLY', t.step(.45, .8, t.noise(w, 9, 7, .7)), .5), col, (.055, .050, .046))
-    dust = t.math('MULTIPLY', t.step(.45, .75, t.noise(w, 5, 7, .68)), .35)
+    dust = t.math('MULTIPLY', t.step(.42, .85, t.noise(w, 13, 8, .74)), .30)
     col = t.mix(dust, col, (.10, .092, .085))
-    smear = t.noise(t.scale(w, (1, 3.2, 1)), 2.2, 6, .62)
+    smear = t.math('ADD', t.math('MULTIPLY', t.noise(t.scale(w, (.8, 7, 1)), 3.1, 7, .68), .6), t.math('MULTIPLY', t.noise(w, 19, 6, .7), .4))
     r = t.math('ADD', rough, t.math('MULTIPLY', t.math('SUBTRACT', .56, smear), wet_ * 1.6))
     r = t.math('ADD', r, t.math('ADD', t.math('MULTIPLY', dust, .6), t.math('MULTIPLY', n3, .08)))
     h = t.math('SUBTRACT', t.math('ADD', t.math('MULTIPLY', n2, .5), t.math('MULTIPLY', n3, .12)), t.math('MULTIPLY', pit, .8))
@@ -316,12 +316,15 @@ def table():
     return t.end(t.bsdf(Base_Color=col, Roughness=r, Specular_IOR_Level=.55, Normal=t.bump(h, .0003, .5)))
 
 
-def liquid():
-    """the black liquid metal of the table"""
+def liquid(rough=.055):
+    """the black liquid metal of the table; rougher where it has set to the form of a ship"""
     t = Tree('liquid')
     w = t.n('NewGeometry', 0)
     n = t.noise(w, 40, 4)
-    return t.end(t.bsdf(Base_Color=(.045, .044, .050), Metallic=.85, Roughness=t.math('ADD', .055, t.math('MULTIPLY', t.step(.5, .8, n), .09)), Coat_Weight=.6, Coat_Roughness=.02))
+    pull = t.attr('pull')  # nevenite under the liquid: it shows where the loom pulls and the film is thin
+    vein = t.math('ADD', .35, t.math('MULTIPLY', t.step(.35, .70, t.noise(w, 60, 4)), .9))
+    c = (.045, .044, .050) if rough < .1 else (.17, .165, .17)
+    return t.end(t.bsdf(Base_Color=c, Emission_Color=(.50, .25, 1.), Emission_Strength=t.math('MULTIPLY', t.math('MULTIPLY', pull, vein), .62), Metallic=.85, Roughness=t.math('ADD', rough, t.math('MULTIPLY', t.step(.5, .8, n), .09)), Coat_Weight=.6 if rough < .1 else .15, Coat_Roughness=.02 if rough < .1 else .08))
 
 
 def light(name, c, power):
@@ -331,13 +334,39 @@ def light(name, c, power):
     return t.m
 
 
+def planet(power=3.4):
+    """the near planet behind the glass, on a plane 70 m away: a tilted horizon, a thin bright band of air, clouds with shadows"""
+    t = Tree('planet')
+    x, y, z = t.xyz(t.n('NewGeometry', 0))
+    # height over the horizon in metres on the plane; the horizon is part of a circle of 90 m
+    cy, cz = 14., -78.5
+    d = t.math('SUBTRACT', t.n('VectorMath', 1, {'operation': 'LENGTH'}, i0=t.n('CombineXYZ', X=t.math('SUBTRACT', y, cy), Y=t.math('SUBTRACT', z, cz))), 90.)
+    far = t.math('MULTIPLY', d, -1.)
+    sq = t.math('POWER', t.math('MAXIMUM', far, .001), .55)  # near the horizon the clouds lie closer together
+    p = t.n('CombineXYZ', X=t.math('MULTIPLY', y, .16), Y=t.math('MULTIPLY', sq, 1.25), Z=0.)
+    n = t.noise(p, 1.5, 9, .62, warp=.6)
+    n2 = t.noise(t.n('VectorMath', 0, {'operation': 'ADD'}, i0=p, i1=(.05, .035, 0)), 1.5, 9, .62, warp=.6)
+    cloud = t.step(.50, .66, n)
+    lit = t.math('ADD', .62, t.math('MULTIPLY', t.math('SUBTRACT', n, n2), 5.), clamp=True)
+    sea = t.mix(t.step(0, 13, far), (.20, .46, .78), (.018, .085, .20))
+    col = t.mix(cloud, sea, t.mix(lit, (.10, .20, .36), (.95, .93, .88)))
+    air = t.math('MULTIPLY', t.step(2.4, 0., far), .85)
+    col = t.mix(air, col, (.50, .78, 1.))
+    out = t.math('EXPONENT', t.math('MULTIPLY', t.math('MAXIMUM', d, 0.), -2.2))
+    space = t.mix(out, (0., 0., 0.), (.22, .52, 1.))
+    col = t.mix(t.step(-.05, .05, d), col, space)
+    t.put(t.out.inputs[0], t.n('Emission', Color=col, Strength=power))
+    t.m.cycles.emission_sampling = 'NONE'
+    return t.m
+
+
 def nevenite(power=6.):
     """violet ore behind glass: bright veins, dark between"""
     t = Tree('nevenite')
     w = t.n('NewGeometry', 0)
     v = t.step(.10, .0, t.cells(t.n('VectorMath', 0, {'operation': 'ADD'}, i0=w, i1=t.scale(t.noise(w, 9, 3, out=1), .15)), 16, 'DISTANCE_TO_EDGE'))
     e = t.math('ADD', .16, t.math('MULTIPLY', v, t.step(.35, .65, t.noise(w, 5, 4))))
-    m = t.n('Emission', Color=t.mix(v, (.16, .05, 1.), (.55, .30, 1.)), Strength=t.math('MULTIPLY', e, power))
+    m = t.n('Emission', Color=t.mix(v, (.28, .09, 1.), (.62, .36, 1.)), Strength=t.math('MULTIPLY', e, power))
     t.put(t.out.inputs[0], m)
     return t.m
 

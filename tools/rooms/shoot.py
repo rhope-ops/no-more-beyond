@@ -1,18 +1,21 @@
 """Makes the scene of a shot, puts the people in, renders, grades. See rooms.py"""
-import glob
 import os
 import time
+from pathlib import Path
 
 import bpy
 import mathutils
 import numpy as np
 
+import crew_nmb
 import film
+import kit
 import mat
 import nmb
+import view
 
 
-def fetch(work, name, at=None, turn=0.):
+def fetch(work, name, at=None, turn=0., far=False):
     """a person from DIR/cast. at: where the soles stand"""
     path = work / 'cast' / f'{name}.blend'
     with bpy.data.libraries.load(str(path)) as (a, b):
@@ -22,9 +25,48 @@ def fetch(work, name, at=None, turn=0.):
     for o in b.objects:
         bpy.context.collection.objects.link(o)
         o.parent = root
+    look = crew_nmb.CREW[name][0]['look']
+    for o in b.objects:  # skin and leather as mat.py makes them now
+        for s in getattr(o, 'material_slots', []):
+            if s.material and s.material.name.startswith('skin'):
+                s.material = mat.skin(look, crew_nmb.CREW[name][2].get('glove'))
+            elif s.material and s.material.name.startswith('leather'):
+                s.material = mat.leather((.016, .013, .012))
+        if far and 'fine' in o.modifiers:  # a person who is small in the picture needs a quarter of the cloth
+            o.modifiers.remove(o.modifiers['fine'])
     root.location = at or (0, 0, 0)
     root.rotation_euler = (0, 0, np.radians(turn))
     return root
+
+
+def held(work, name, root, M):
+    """the thing in the hands: a thin probe between thumb and finger, a slate on the arm"""
+    kind = crew_nmb.HOLD.get(name)
+    if not kind:
+        return
+    d = np.load(work / 'cast' / f'{name}.npz')
+    ix = {b: i for i, b in enumerate(d['bones'])}
+    N = view.tob(d['N'])
+    tip = lambda b, a: N[ix[b]] + (N[ix[b]] - N[ix[a]]) * .75
+    new = []
+    grip = (tip('f13R', 'f12R') + tip('f23R', 'f22R')) / 2
+    back = N[ix['f21R']] + (N[ix['f21R']] - N[ix['handR']]) * .02 + np.array([0, 0, .012])
+    ax = (grip - back) / np.linalg.norm(grip - back)
+    b = kit.Bag()
+    prof = [(-.105, .0022), (-.103, .0040), (-.02, .0046), (.004, .0042), (.006, .0048), (.012, .0048), (.014, .0032), (.050, .0016), (.074, .0003)]
+    b.lathe(grip, ax, prof, 20)
+    new.append(b.make(f'{name}-probe', M['steel'], smooth=True))
+    if kind == 'slate':
+        T, f, palm, _ = crew_nmb.CREW[name][1]['handL']
+        f, palm = (view.tob(np.array([v], float))[0] for v in (f, palm))
+        f, n = f / np.linalg.norm(f), palm / np.linalg.norm(palm)
+        n = n - f * (n @ f)
+        n /= np.linalg.norm(n)
+        c = N[ix['handL']] + f * .085 + n * .032
+        m = mathutils.Matrix(np.stack([f, np.cross(n, f), n], 1).tolist())
+        new += nmb.slate(M, c, m.to_euler(), 9)
+    for o in new:
+        o.parent = root
 
 
 def clay():
@@ -32,7 +74,7 @@ def clay():
     t.put(t.out.inputs[0], t.bsdf(Base_Color=(.16, .16, .16), Roughness=.55))
     g = mat.Tree('clay-gloss')
     g.put(g.out.inputs[0], g.bsdf(Base_Color=(.05, .05, .05), Roughness=.16))
-    keep = ('star', 'haze', 'nevenite', 'screen', 'wet')
+    keep = ('planet', 'below', 'haze', 'nevenite', 'screen', 'wet')
     for o in bpy.data.objects:
         for s in getattr(o, 'material_slots', []):
             if s.material and not s.material.name.startswith(keep):
@@ -110,17 +152,30 @@ def run(name, work, a):
     opt = dict(x.split('=') for x in a.set)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     t = time.time()
-    nmb.build(shot, opt)
+    M = nmb.build(shot, opt)
     for p, x, y, turn in shot['people']:
-        fetch(work, p, (x, y, 0), turn)
+        held(work, p, fetch(work, p, (x, y, 0), turn, p != shot.get('near')), M)
     if a.clay:
         clay()
     camera(shot['cam'])
     print(f'scene {time.time() - t:.0f} s', flush=True)
+    if a.loop:
+        import breath
+        who = [breath.Alive(p[0], .5 if p[0] == 'walk' else 1.) for p in shot['people'][:shot.get('alive', 1)]]
+        folder = Path(a.out or work / 'loop')
+        folder.mkdir(exist_ok=True)
+        bpy.context.scene.render.use_persistent_data = True
+        for k in range(a.loop):
+            for w in who:
+                w.move(k / a.loop)
+            raw = str(folder / f'{name}-{k}-raw.png')
+            render(raw, a, shot.get('expo', 0.))
+            film.grade(raw, str(folder / f'{name}-{k}.jpg'), a.grain, seed=k + 3)
+        return
     out = a.out or str(work / f'{name}.jpg')
     raw = os.path.splitext(out)[0] + '-raw.png'
     render(raw, a, shot.get('expo', 0.))
     film.grade(raw, out, a.grain)
 
 
-__all__ = ['run', 'glob']
+__all__ = ['run']

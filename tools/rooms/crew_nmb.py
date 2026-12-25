@@ -54,4 +54,11 @@ CREW = {
                handL=((.23, .93, -.27), (.35, -.9, .1), (-.1, 0, 1), (-1, -.1, -.3)), handR=((-.17, .90, .28), (-.2, -.95, -.1), (.1, 0, -1), (-1, .2, .3)),
                footL=(-.36, -.08, -6, .09, 38), footR=(.30, .08, 6, .015, -16)), D(COAT, long=.30)),
 }
+# the lead again, for the portrait: she has straightened up and looks at the star
+CREW['face'] = (dict(CREW['lead'][0]), D(shift=(-.05, -.01, .02), hips=(3, -6, 2), back=(8, -14, -2), head=(3, -22, -4), gaze=(1, -7), lids=8, shoulderL=(2, 2), shoulderR=(6, 0),
+                handL=((EDGE + .03, TOP + .055, -.29), (.93, -.14, -.3), (.05, -1, 0), (-.6, 0, -1)), handR=((EDGE + .02, TOP + .055, .26), (.95, -.14, .2), (.05, -1, 0), (-.6, 0, 1)),
+                footL=(-.10, -.12, -10, 0, 0), footR=(.03, .13, 12, 0, 0)), CREW['lead'][2])
+CREW['face'][0]['look'] = {**CREW['lead'][0]['look'], 'back': -.35, 'len': .019, 'side': .6, 'n': 78000, 'wild': .9, 'soft': .020, 'strand': .075}
+CREW['face'][0]['deep'] = 1.25
 DIV = {'face': 3}
+HOLD = {'hand': 'probe', 'slate': 'slate'}

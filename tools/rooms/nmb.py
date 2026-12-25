@@ -1,6 +1,6 @@
 """The bridge of No More Beyond. One long blade of black stone; on it lies black liquid that stands up into the fleet. Over it hangs the
-loom: a thousand needles of Xenoform metal with nevenite behind them, which hold the liquid in its shape. All light comes from one slit
-in the bow wall, where a star stands. x: to the bow, the crew stands at y > 0 and looks to -y. Metres.
+loom: a thousand needles of Xenoform metal with nevenite behind them, which hold the liquid in its shape. The hall is high, plain and dark. One tall
+opening in the bow wall lets in all the light: a hard warm beam of the star, and the soft cold light of the planet below. x: to the bow, the crew stands at y > 0 and looks to -y. Metres.
 SHOTS: camera, people and light of each picture. build(shot) makes the scene, shoot.py renders it."""
 import bpy
 import numpy as np
@@ -12,23 +12,22 @@ from crew_nmb import EDGE, TOP
 sm = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((np.asarray(x, float) - a) / (b - a), 0, 1))
 X0, X1 = -4.4, 4.7
 WIDE = lambda x: 1.30 * np.clip((x - X0) / 4.6, 0, 1) ** .72 * (1 - .50 * sm(1.8, X1, x))
-SLIT = dict(x=8.8, y=-.75, w=.40, z0=.55, z1=4.05)
+SLIT = dict(x=9.6, y=-1.0, w=1.05, z0=.42, z1=7.4)
 # x, y, height over the table, length, turn (degrees), kind
-FLEET = [(.62, -.60, .150, 1.55, 7, 'flag'), (1.98, -.42, .10, .60, 10, 'escort'), (-.72, -.40, .085, .52, 5, 'escort'), (1.72, -.88, .09, .55, 4, 'escort'), (-.42, -.78, .06, .34, 9, 'escort'),
-         (3.30, -.42, .10, .46, 186, 'foe'), (3.05, -.72, .075, .34, 193, 'foe'), (3.85, -.55, .08, .36, 178, 'foe')]
+FLEET = [(.70, -.62, .205, 1.40, -30, 'flag'), (-.62, -.50, .125, .50, -27, 'escort'), (-.02, -.95, .115, .46, -31, 'escort'), (1.52, -.34, .14, .50, -29, 'escort'), (-1.12, -.30, .10, .36, -26, 'escort'), (1.86, -.80, .12, .40, -33, 'escort'),
+         (3.30, -.36, .12, .44, 152, 'foe'), (2.86, -.70, .10, .36, 160, 'foe'), (3.92, -.50, .10, .34, 147, 'foe')]
 
 
 def shell(M):
     """frames, panels, floor, ceiling"""
-    half = [(3.35, 0), (3.62, .95), (3.60, 1.9), (3.22, 2.95), (2.45, 3.75), (1.35, 4.25), (0, 4.42)]
+    half = [(4.1, 0), (4.42, 1.15), (4.42, 6.1), (3.5, 7.9), (0, 8.5)]
     path = np.array(half + [(-y - .9, z) for y, z in half[::-1][1:]])
-    path[:, 0] -= .0
     # one point more in each bend, so that light runs round it
     q = [path[0]]
     for a, b, c in zip(path[:-2], path[1:-1], path[2:]):
         q += [b + (a - b) * .16, b + (a - b) * .04 + (c - b) * .04, b + (c - b) * .16]
     path = np.array(q + [path[-1]])
-    xs = np.arange(-7.6, 8.6, 1.35)
+    xs = np.arange(-7.6, 9.4, 2.7)
     places = []
     for i, x in enumerate(xs):
         kit.band(f'frame{i}', path, 0, .30, 0, x - .035, x + .035, M['frame'], .008)
@@ -36,7 +35,7 @@ def shell(M):
         kit.band(f'back{i}', path, -.28, -.20, 0, x - .20, x + .20, M['frame'], .010)
         d = np.gradient(path, axis=0)
         L = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(path, axis=0), axis=1))])
-        for s in np.arange(.12, L[-1], .19):
+        for s in np.arange(.12, L[-1], .38):
             y, z = np.interp(s, L, path[:, 0]), np.interp(s, L, path[:, 1])
             t = np.array([np.interp(s, L, d[:, 0]), np.interp(s, L, d[:, 1])])
             t /= np.linalg.norm(t)
@@ -46,14 +45,18 @@ def shell(M):
     for p, ax in places:
         b.lathe(p, ax, [(0, .011), (.005, .011), (.007, .009), (.007, .005), (.003, .005)], 10)
     b.make('bolts', M['steel'])
-    kit.band('hull', path, -.62, -.52, 0, -8.6, 8.9, M['hull'], None)
+    kit.band('hull', path, -.62, -.52, 0, -8.6, 9.7, M['hull'], None)
     # panels between the frames: plates with a gap, two depths, some open with pipes behind
     rng = np.random.default_rng(4)
-    seg = np.linspace(0, 1, 15)
     L = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(path, axis=0), axis=1))])
     at = lambda s: np.array([np.interp(s, L, path[:, 0]), np.interp(s, L, path[:, 1])])
-    pb, fb = kit.Bag(), kit.Bag()
-    for i, x in enumerate(xs[:-1]):
+    pb, fb, big = kit.Bag(), kit.Bag(), kit.Bag()
+    # large calm plates on the wall; all small parts stand together in one low belt
+    low = [0, .32, .62, .92, 1.19]
+    seg = np.array(low + [1.19 + 2.45, 1.19 + 4.95, 8.3, L[-1] / 2])
+    seg = np.concatenate([seg, (L[-1] - seg)[::-1][1:]]) / L[-1]
+    for i, x in enumerate(np.repeat(xs[:-1], 2)):
+        x = x + 1.35 * (i % 2)
         for j in range(len(seg) - 1):
             a, c = at(seg[j] * L[-1] + .012), at(seg[j + 1] * L[-1] - .012)
             t = (c - a) / np.linalg.norm(c - a)
@@ -61,8 +64,12 @@ def shell(M):
             ang = np.arctan2(t[1], t[0])
             kind = rng.random()
             depth = -.30 - (.05 if kind > .55 else 0)
-            m = (a + c) / 2 + nrm * depth
             ln = np.linalg.norm(c - a)
+            if ln > .5:
+                if i % 2 == 0:
+                    big.box((x + 1.35, *((a + c) / 2 + nrm * -.30)), (2.66, ln, .05), (ang, 0, 0))
+                continue
+            m = (a + c) / 2 + nrm * depth
             if kind < .16:  # open: a tray with pipes
                 for k in range(5):
                     y = a + (c - a) * (k + .5) / 5 + nrm * -.42
@@ -83,16 +90,27 @@ def shell(M):
                             y = a + (c - a) * g + nrm * (depth + .017)
                             fb.rod((cx + e * (w / 2 - .05), *y), (cx + e * (w / 2 - .05), *(y + nrm * .006)), .009, n=8)
     pb.make('panels', M['panel'], .005)
+    big.make('plates', M['plate'], .008)
     fb.make('ribs', M['steel'])
     # the floor: slabs, and along the wall a raised edge with cable ducts
-    kit.mesh('floor', [(-9, -4.6, 0), (9, -4.6, 0), (9, 3.9, 0), (-9, 3.9, 0)], [[0, 1, 2, 3]], M['floor'])
+    kit.mesh('floor', [(-9, -5.6, 0), (9.7, -5.6, 0), (9.7, 4.7, 0), (-9, 4.7, 0)], [[0, 1, 2, 3]], M['floor'])
+    # a grated channel in the floor, with the light of the deck below in it
     b = kit.Bag()
-    for x in np.arange(-7.6, 8.4, .675):
-        for y in (3.03, -3.93):
+    for x in np.arange(-6.0, 9.4, .036):
+        b.box((x, -3.35, .012), (.007, .60, .024))
+    for y in (-3.655, -3.5, -3.35, -3.2, -3.045):
+        b.box((1.7, y, .010), (15.4, .010, .020))
+    for x in np.arange(-6.0, 9.4, 1.35):
+        b.box((x, -3.35, .015), (.040, .66, .030))
+    b.make('grate', M['steel'])
+    kit.mesh('below', [(-6, -3.65, .003), (9.4, -3.65, .003), (9.4, -3.05, .003), (-6, -3.05, .003)], [[0, 1, 2, 3]], M['below'])
+    b = kit.Bag()
+    for x in np.arange(-7.6, 9.3, .675):
+        for y in (3.86, -4.76):
             b.box((x + .3375, y, .055), (.655, .46, .11))
     b.make('kerb', M['frame'], .008)
     # rail along the far wall
-    for y in (2.72, -3.62):
+    for y in (3.55, -4.45):
         kit.tube('rail', [(x, y, .98) for x in np.linspace(-7.4, 8.2, 24)], .019, M['brass'])
         b = kit.Bag()
         for x in np.arange(-7.2, 8.3, 1.35):
@@ -107,23 +125,21 @@ def bow(M, k):
     s = SLIT
     x, y, w, z0, z1 = s['x'], s['y'], s['w'] / 2, s['z0'], s['z1']
     b = kit.Bag()
-    for a, c in ((-5.2, y - w), (y + w, 4.4)):
-        b.box((x + .35, (a + c) / 2, 2.4), (.7, c - a, 5.4))
-    b.box((x + .35, y, z0 / 2 - .1), (.7, 2 * w, z0 + .2))
-    b.box((x + .35, y, z1 + .8), (.7, 2 * w, 1.6))
-    b.make('bow', M['stone'], .02)
-    b = kit.Bag()  # leaves of the shutter in the depth of the slit
-    for i, e in enumerate(np.linspace(z0 + .25, z1 - .25, 7)):
-        b.box((x + .42, y, e), (.30, 2 * w, .010))
+    for a, c in ((-6.4, y - w), (y + w, 5.5)):
+        for z0_, z1_ in ((-.2, 2.9), (2.914, 5.9), (5.914, 9.4)):  # courses of stone, each as high as two people
+            b.box((x + .55, (a + c) / 2, (z0_ + z1_) / 2), (1.1, c - a, z1_ - z0_))
+    b.box((x + .55, y, z0 / 2 - .1), (1.1, 2 * w - .01, z0 + .2))
+    b.box((x + .55, y, z1 + 1.2), (1.1, 2 * w - .01, 2.4))
+    b.make('bow', M['stone'], .012)
+    b = kit.Bag()  # the frame of the glass, deep in the wall
     for d in (-1, 1):
-        b.box((x - .012, y + d * (w + .055), (z0 + z1) / 2), (.05, .07, z1 - z0 + .2))
-        for z in np.arange(z0, z1, .22):
-            b.lathe((x - .037, y + d * (w + .055), z), (-1, 0, 0), [(0, .014), (.007, .014), (.009, .010)], 10)
-    b.make('shutter', M['steel'], .003)
-    o = kit.mesh('star', [(x + .9, y - 1.2, z0 - .5), (x + .9, y + 1.2, z0 - .5), (x + .9, y + 1.2, z1 + .5), (x + .9, y - 1.2, z1 + .5)], [[0, 1, 2, 3]], M['star'])
-    o.visible_diffuse = o.visible_glossy = o.visible_volume_scatter = False
-    g = o.copy()  # what the black mirror sees: the same slit, weak enough to stay clean
-    del g
+        b.box((x + .80, y + d * (w - .035), (z0 + z1) / 2), (.16, .07, z1 - z0))
+    for z in (z0 + .04, 2.55, 5.0, z1 - .04):
+        b.box((x + .80, y, z), (.12, 2 * w, .055))
+    b.box((x + .82, y + .0, (z0 + z1) / 2), (.07, .035, z1 - z0))
+    b.make('window', M['frame'], .006)
+    o = kit.mesh('planet', [(70, -45, -30), (70, 45, -30), (70, 45, 45), (70, -45, 45)], [[0, 1, 2, 3]], M['planet'])
+    o.visible_diffuse = o.visible_volume_scatter = o.visible_shadow = False
 
 
 def hull(kind, n=150, m=72):
@@ -180,7 +196,7 @@ def field(x, y):
     return p
 
 
-def table(M):
+def table(M, x0=-2.6):
     n, k = 220, 26
     x = np.linspace(X0, X1, n)
     w = np.maximum(WIDE(x), .012)
@@ -213,10 +229,10 @@ def table(M):
         b.box((a, -.34, .02), (l + .22, .42, .04))
     b.make('foot', M['frame'], .012)
     # ---- the liquid
-    gx, gy = np.meshgrid(np.arange(-2.6, 4.35, .0052), np.linspace(0, 1, 230), indexing='ij')
+    gx, gy = np.meshgrid(np.arange(x0, 4.35, .0052), np.linspace(0, 1, 230), indexing='ij')
     wv = WIDE(gx)
-    lo = .13
-    room_ = np.maximum(.001, wv - lo - .05) * sm(-2.6, -1.9, gx) ** .5 * sm(4.35, 4.0, gx) ** .5
+    lo = np.minimum(.13, wv * .28)
+    room_ = np.maximum(.001, wv - lo - .05) * sm(x0, x0 + .5, gx) ** .5 * sm(4.35, 4.0, gx) ** .5
     wob = .012 * np.sin(gx * 5.1 + 1) + .008 * np.sin(gx * 11.7)
     Y = -(lo + wob + gy * room_)
     f = field(gx, Y)
@@ -232,13 +248,15 @@ def table(M):
             best = np.minimum(best, np.hypot(a - (c + off), (b_ - r) * (3 ** .5 / 2)))
     ring = sm(.05, .30, f) * sm(.97, .62, f)
     spike = np.maximum(0, 1 - best / .56) ** 1.55 * ring * (.010 + .040 * f)
-    rim = (1 - (2 * gy - 1) ** 12) ** .5 * (1 - np.clip((2 * (gx + 2.6) / 6.95 - 1), -1, 1) ** 60) ** .5
+    rim = (1 - (2 * gy - 1) ** 12) ** .5 * (1 - np.clip((2 * (gx - x0) / (4.35 - x0) - 1), -1, 1) ** 60) ** .5
     swell = .055 * f ** 2.4 + .0012 * np.sin(gx * 9 + Y * 14) + .0010 * np.sin(gx * 23 - Y * 31)
     Z = TOP + .0008 + (.0095 + swell + spike) * rim
-    kit.grid('liquid', gx, Y, Z, M['liquid'])
+    o = kit.grid('liquid', gx, Y, Z, M['liquid'])
+    a = o.data.attributes.new('pull', 'FLOAT', 'POINT')
+    a.data.foreach_set('value', (sm(.12, .55, f) * sm(1., .72, f) * np.exp(-spike / .004) * rim).astype(np.float32).ravel())
     for i, (a, b, h, l, t, kind) in enumerate(FLEET):
         P, F = hull(kind, *((190, 96) if kind == 'flag' else (110, 56)))
-        o = kit.mesh(f'ship{i}', P * l, F, M['liquid'])
+        o = kit.mesh(f'ship{i}', P * l, F, M['cast'])
         kit.recalc(o)
         o.location = (a, b, TOP + h)
         o.rotation_euler = (0, np.radians(-2.5), np.radians(t))
@@ -282,13 +300,13 @@ def loom(M):
     b = kit.Bag()
     for x in np.arange(-2.6, 4.2, 1.44):
         for e in (-1, 1):
-            b.rod((x, -.52 + e * .30, zc + .60), (x + .12, -.45 + e * 1.15, 4.15), .024, n=14)
+            b.rod((x, -.52 + e * .30, zc + .60), (x + .12, -.45 + e * 1.7, 8.2), .020, n=14)
             b.rod((x, -.52 + e * .30, zc + .60), (x, -.52 + e * .40, zc + .72), .040, n=14)
     b.make('struts', M['steel'])
-    for i in range(34):
+    for i in range(16):
         x = rng.uniform(-2.8, 4.0)
         e = rng.choice([-1, 1])
-        kit.hang(f'cable{i}', (x, -.52 + e * .36, zc + .60), (x + rng.uniform(-1.1, 1.1), -.45 + e * rng.uniform(1.7, 2.9), rng.uniform(3.25, 3.9)), rng.uniform(.15, .65), rng.choice([.007, .010, .015]), M['rubber'], rng)
+        kit.hang(f'cable{i}', (x, -.52 + e * .36, zc + .60), (x + rng.uniform(-1.6, 1.6), -.45 + e * rng.uniform(2.2, 3.9), rng.uniform(5.6, 7.6)), rng.uniform(.15, .9), rng.choice([.007, .010, .015]), M['rubber'], rng)
     for i in range(7):
         y = -.52 + (i - 3) * .052
         kit.tube(f'trunk{i}', [(x, y + .010 * rng.normal(), zc + .775 + .008 * rng.normal()) for x in np.linspace(-6.5, 5.5, 22)], .021, M['rubber'])
@@ -338,21 +356,21 @@ def materials():
     m = mat
     return dict(frame=m.metal('frame', (.020, .020, .022), rough=.40, wear=.55), panel=m.metal('panel', (.030, .030, .032), rough=.50, wear=.45, dirt=.8), hull=m.metal('hull', (.014, .014, .016), rough=.36, wear=.35, dirt=.7),
                 steel=m.metal('steel', (.30, .29, .28), rough=.34, wear=.5, paint=False), brass=m.metal('brass', (.23, .19, .145), rough=.30, wear=.7, paint=False), needle=m.metal('needle', (.36, .35, .37), rough=.18, wear=.2, paint=False, dirt=.2),
-                floor=m.stone('floor', slab=(1.35, 1.35)), stone=m.stone('stone', (.030, .029, .030), rough=.5, wet_=.2), table=m.table(), liquid=m.liquid(), ore=m.nevenite(5.), star=m.light('star', (1., .97, .93), 40.),
+                floor=m.stone('floor', slab=(1.35, 1.35)), stone=m.stone('stone', (.030, .029, .030), rough=.5, wet_=.2), table=m.table(), liquid=m.liquid(), cast=m.liquid(.20), ore=m.nevenite(9.), planet=m.planet(), below=m.light('below', (1., .62, .30), .35), plate=m.metal('plate', (.034, .035, .037), rough=.46, wear=.12, dirt=.5, scale=.35),
                 rubber=m.metal('rubber', (.012, .012, .012), rough=.55, wear=.1), cup=m.metal('cup', (.05, .048, .045), rough=.35, wear=.8), screen=m.screen(power=1.1))
 
 
 # people: name, x, y, turn in degrees (0: looks to -y, over the table). cam: place, look at, lens, stop, what is sharp
 OVER = -EDGE
 SHOTS = {
-    # behind the shoulder: down the whole table, into the light
-    'room': dict(cam=((-4.75, .02, 1.78), (1.5, -.12, 1.30), 47, 2.2, (-.9, .10, 1.45)),
-                 people=[('slate', -2.75, EDGE + .02, -14), ('lead', -1.32, EDGE, 0), ('hand', .22, EDGE, 0), ('wait', 1.75, -1.62, 168), ('walk', 6.3, .25, 104)],
-                 key=1., star=1., loom=1.),
     # over the edge of the blade: the crew leans over its fleet, the star behind them
-    'over': dict(cam=((-3.75, -2.20, 1.62), (1.35, -.52, 1.22), 45, 2.0, (.25, -.05, 1.4)),
-                 people=[('lead', -.62, EDGE, 0), ('hand', .36, EDGE, 0), ('slate', 1.50, EDGE + .05, 10), ('wait', 2.35, -1.95, 195), ('walk', 6.4, 1.0, 104)],
-                 key=1., star=1., loom=1.),
+    'room': dict(cam=((-4.30, -2.45, 1.62), (1.45, -.62, 1.62), 38, 2.0, (.25, -.05, 1.4)),
+                 people=[('lead', -.62, EDGE, 0), ('hand', .36, EDGE, 0), ('slate', 1.50, EDGE + .05, 10), ('wait', 2.35, -2.22, 192), ('walk', 7.9, -1.30, 84)],
+                 key=1., star=1., loom=1., expo=.35),
+    # one man at work, along the blade
+    'figure': dict(near='slate', cam=((-5.55, -1.80, 1.30), (-4.88, .20, 1.10), 54, 2.0, (-4.86, .02, 1.3)),
+                   people=[('slate', -4.90, .28, 26), ('hand', -2.3, 2.6, 60)], key=1., star=1., loom=1., expo=.35),
+    'face': dict(near='face', cam=((-.12, -1.60, 1.63), (.395, .13, 1.590), 150, 7., (.44, .04, 1.62)), people=[('face', .40, EDGE + .02, 0), ('slate', 2.6, 1.3, 40)], key=.30, star=1.3, loom=1.6, sy=.088, expo=.25),
     # from the other side of the edge, low: faces over the fleet
     'across': dict(cam=((1.9, -3.55, 1.12), (-.45, .1, 1.28), 60, 2.4, (-.4, .15, 1.5)),
                    people=[('slate', -2.35, EDGE + .02, 6), ('lead', -1.05, EDGE, 0), ('hand', .22, EDGE, 0), ('wait', 1.30, EDGE + .35, -28), ('walk', 5.6, 1.6, 100)],
@@ -368,28 +386,34 @@ def build(shot, opt):
     M = materials()
     shell(M)
     bow(M, shot)
-    table(M)
+    FLEET.extend(shot.get('ships', []))
+    table(M, shot.get('wet', -2.6))
     loom(M)
     things(M)
     s = SLIT
     g = lambda k, d=1.: float(opt.get(k, shot.get(k, d)))
     zc = (s['z0'] + s['z1']) / 2
-    # the star: one hard beam through the slit, and the glow of the slit itself
-    a = kit.area('slit', (s['x'] + .05, s['y'], zc), (-4, .6, 1.3), (s['w'], s['z1'] - s['z0']), 420 * g('star'), (1., .955, .90), 95)
-    a.visible_glossy = True
+    # the planet: soft and cold, from the opening; the star: one hard warm beam through it
+    a = kit.area('sky', (s['x'] + .62, s['y'], zc), (-4, .6, .9), (s['w'], s['z1'] - s['z0']), 620 * g('star'), (.42, .68, 1.), 120)
+    a.visible_glossy = False
     l = bpy.data.lights.new('sun', 'SUN')
-    l.energy, l.angle, l.color = 55 * g('key'), np.radians(.7), (1., .93, .85)
+    l.energy, l.angle, l.color = 42 * g('key'), np.radians(.7), (1., .80, .58)
     o = bpy.data.objects.new('sun', l)
-    d = np.array([-1, g('sy', .135), g('sz', -.165)])
+    d = np.array([-1, g('sy', .095), g('sz', -.19)])
     import mathutils
     o.rotation_euler = mathutils.Vector(d).to_track_quat('-Z', 'Y').to_euler()
     bpy.context.collection.objects.link(o)
-    v = kit.area('ore', (.6, -.52, 2.69), (.6, -.52, 0), (7.0, .5), 7 * g('loom'), (.36, .16, 1.), 150)
+    for i, (a, b, h, l, t, kind) in enumerate(FLEET):  # the same glow as light on the ships
+        c, n = np.cos(np.radians(t)), np.sin(np.radians(t))
+        for q in ((-.3, 0, .3) if kind == 'flag' else (0,)):
+            v = kit.area('under', (a + q * l * c, b + q * l * n, TOP + .034), (a + q * l * c, b + q * l * n, 3), (l * (.28 if kind == 'flag' else .8), l * .22), 2.2 * l * l * g('under') * (.33 if kind == 'flag' else 1), (.54, .29, 1.), None, roll=0)
+            v.rotation_euler = (np.pi, 0, -np.radians(t))
+    v = kit.area('ore', (.6, -.52, 2.69), (.6, -.52, 0), (7.0, .5), 55 * g('loom'), (.50, .22, 1.), 150)
     v.visible_glossy = False
     if g('top', 0):
         kit.area('lamp', (.2, -.45, 2.5), (.2, -.35, 0), (1.6, .3), 260 * g('top'), (1., .93, .84), 80)
     b = kit.Bag()
-    b.box((0.2, -.45, 2.4), (18.4, 9.2, 5.2))
-    h = b.make('haze', mat.haze(g('haze', .009)))
+    b.box((.55, -.45, 4.2), (18.2, 9.6, 8.8))
+    h = b.make('haze', mat.haze(g('haze', .0036)))
     h.visible_shadow = True
     return M
