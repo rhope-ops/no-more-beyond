@@ -341,7 +341,7 @@ export function assemble(k, look, seed, fleet = 'exu', station = false) {
   const burn = (f) => { if (!f.rest) return; const i = hitN++ % 16, u = base.userData.u; u.uHit.value[i].set(f.rest[0], f.rest[1], f.rest[2], f.r * (f.line ? 1 : 1.15)); marks[i] = sim.t; };
   const flush = (quick) => { for (const f of sim.fx) { if (f.kind === 'blast') { burn(f); if (!quick && !L.dressed) fx.blast(f.p, flashOf(f.r, L.len), f.line); } else if (!quick && !L.dressed) fx.plates(f.p, f.r, f.kind === 'debris' ? 5 : 14, f.v); } sim.fx.length = 0; };
   const show = (list) => list.map((p) => ({ ...p, s: Math.max(1.4, L.len * .0035), burn: p.burn > 0 })).filter((p) => p.ok).slice(0, PODS);
-  L.arm = arm; L.show = (v) => { st.want = v ? 1 : 0; if (!sim || !sim.hits) L.box = rest(); };
+  L.arm = () => { if (sim) return; arm(); pose(); }; /* pose: a hull in its breakable skin has no place before the first step, and a page at rest makes no step */ L.show = (v) => { st.want = v ? 1 : 0; if (!sim || !sim.hits) L.box = rest(); };
   // run: animate. jump: go straight to the state in which nothing more happens by itself
   L.step = (dt, run, jump) => {
     let busy = false; { const a = L.fight || st.want ? 1 : 0; if (st.alert !== a) { st.alert = jump ? a : Math.min(1, Math.max(0, st.alert + Math.sign(a - st.alert) * dt / 2)); busy = !jump; } } if (st.open !== st.want) { const d = dt / 4; st.open = jump ? st.want : st.want > st.open ? Math.min(st.want, st.open + d) : Math.max(st.want, st.open - d); busy = !jump; } swing();
