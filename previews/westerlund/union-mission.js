@@ -1,0 +1,77 @@
+// The first order of the Union, "Nobody answered": from Relay Nine through four hexes to one hex with a wreck, and back to a rating and a reward. Pure: words and rules, plain data that can be saved. The plan: docs/tasks/westerlund-union.md, section 2
+//   const m = start(person(c)); m.act(id) … m.state -> plain data; load(state) -> the same mission. m.view() -> { title, text: [], choices: [{ id, text, note, why }] } of the present place
+//   m.hex() -> what the page of the hex needs; m.done(result) <- what happened there. m.stars() -> { order, learned, home }. The hex itself: hex-scene.js, the wreck: wreck-work.js, the fight: far-battle.js
+import { PERSON } from './start-union.js';
+export const PAY = { base: 40000, star: 15000 }, HOURS = 3 /* sample: of one hex */, WAY = 4;
+const HAS = (m, id) => m.who.person.includes(id), num = (n) => Math.round(n).toLocaleString('en');
+export const ORDER = {
+  fight: { name: 'A raider near the picket line', text: 'A raider cuts plate near the picket line. Make it stop. Long Patience went to look at it. They are late.', aim: 'Beat the raider, or drive it away' },
+  secure: { name: 'Rare metal from a rock', text: 'The yard has two drives without metal for them. There is a rock with thin veins, five hours past the picket line. Bring a sample that is worth a mine. Long Patience works near there. They do not answer.', aim: 'Bring rare metal from a rock' },
+  explore: { name: 'A relay that went silent', text: 'A relay past the picket line went silent. Long Patience went to repair it, and now they are silent too. Go there. Listen first. Tell me what you see, and not what you think.', aim: 'Read the relay, and find out what happened to Long Patience' },
+};
+// the first four of the crew that the player meets. likes: the side of a character that they follow gladly
+export const CREW = [{ name: 'Osei', job: 'pilot', likes: 'careful', yes: 'I have two children. I like the way you look at a map.', no: 'I fly what you say. I also say what I think.' }, { name: 'Brandt', job: 'gunner', likes: 'bold', yes: 'They told me that you do not wait. Good.', no: 'The gun is clean. Tell me when.' }, { name: 'Lindqvist', job: 'sensors', likes: 'curious', yes: 'You look at things. Finally one who does.', no: 'I hear a lot in the dark. Most of it is nothing.' }, { name: 'Mwangi', job: 'medic', likes: 'kind', yes: 'I asked for this ship when I heard your name.', no: 'Bring them home in the state in which I gave them to you.' }, { name: 'Castellan', job: 'mate', likes: 'disciplined', yes: 'Crew is on board, stores are on board, and nobody is late.', no: 'The crew is on board. Most of them were on time.' }, { name: 'Ruiz', job: 'marine', likes: 'ruthless', yes: 'You and I will not need many words.', no: 'If somebody comes through that door, I am behind it.' }];
+export class Mission {
+  constructor(state) { this.state = state; }
+  get who() { return this.state.who; }
+  say(text) { this.state.log.push({ t: this.state.t, text }); return text; }
+
+  // ---- where the player is, and what is possible there
+  view() {
+    const s = this.state, w = this.who, O = ORDER[w.job], c = (id, text, note = '', why = '') => ({ id, text, note, why }); switch (s.at) {
+      case 'relay': return { title: 'Relay Nine', who: 'Captain Harrow', text: [O.text, 'You take what you find on that wreck, if there is one. I allow it.', ...(w.person.includes('bold') ? ['An escort is ready in six hours. You may wait for it.'] : ['The escort left an hour ago to the other side of the line. You are alone.'])], choices: [c('crew', 'Meet your crew'), ...(HAS(this, 'bold') ? [c('now', 'Leave now, before the escort is there', 'Bold. The raider does not expect anybody yet')] : [])] };
+      case 'crew': return { title: `On board: ${w.ship.name}`, who: `${w.ship.people} people`, crew: this.crew(), text: [], choices: [c('undock', 'Undock')] };
+      case 'way': return { title: `Hex ${s.way} of ${WAY}`, who: O.aim, text: [s.way ? s.last : 'Four hexes to the place. Time passes only when you move.'], choices: s.way < WAY ? [c('listen', 'Fly on and listen', `${HOURS} hours. Nobody hears you`), c('scan', 'Fly on and scan', `${HOURS} hours. You see more, and everybody sees you`)] : [c('enter', 'Go into the hex')] };
+      case 'hex': return { title: 'The hex', who: O.aim, text: [], choices: [] };
+      case 'tug': return { title: 'Nineteen hours later', who: 'A Union tug', text: ['Your ship drifts without light. Then somebody knocks on the hull from outside, in Union code.', 'The tug takes you home.'], choices: [c('home', 'Go home to Relay Nine')] };
+      case 'ask': return { title: 'Relay Nine', who: 'Captain Harrow', text: [...(s.asked ? [s.last] : s.hex.xeno?.how === 'broken' ? ['Three ships met it before you. We found one of them.'] : ['Sit. I read your logs. I have three questions.']), this.question().text], choices: this.question().answers.map((a) => c(a.id, a.text)) };
+      case 'pay': { const r = this.stars(), n = r.all; return { title: 'The rating', who: `${n} of 9 stars`, stars: r, text: [`${num(this.pay())} credits, and your standing with the Union goes up by ${Math.floor(n / 3)}.`, n < 4 ? 'You may take one of three things. They are not the best that the Union has.' : 'You may take one of three things.'], choices: this.rewards().map((q) => c(q.id, q.name, q.text)) }; }
+      default: return { title: 'The first order is done', who: O.name, stars: this.stars(), text: [`You have ${num(s.money)} credits${s.debt ? ` and a debt of ${num(s.debt)}` : ''}. Your standing with the Union is ${s.standing}.`, `Your reward: ${s.reward.name}.`, 'The Union has the next order for you. It is not in this build yet.'], choices: [c('again', 'A new game')] };
+    }
+  }
+  act(id) {
+    const s = this.state, q = this.view().choices.find((c) => c.id === id); if (!q || q.why) return false; switch (s.at) {
+      case 'relay': s.at = 'crew'; if (id === 'now') { s.early = true; this.say('You leave before the escort is there.'); } return true;
+      case 'crew': s.at = 'way'; this.say(`${this.who.ship.name} leaves Relay Nine.`); return true;
+      case 'way': if (id === 'enter') { s.at = 'hex'; return true; } s.way++; s.t += HOURS * 60; if (id === 'scan') s.scans++; s.last = this.travel(id === 'scan'); this.say(s.last); return true;
+      case 'tug': s.at = 'ask'; return true;
+      case 'ask': { const Q = this.question(), a = Q.answers.find((x) => x.id === id); s.last = a.true === false ? 'Your log says something else, Captain. I believe your log.' : a.back; if (a.true === false) s.standing--; s.asked++; if (s.asked >= 3) s.at = 'pay'; return true; }
+      case 'pay': { const r = this.stars(); s.reward = this.rewards().find((x) => x.id === id); s.money += this.pay(); s.standing += Math.floor(r.all / 3); s.at = 'end'; return true; }
+      default: return false;
+    }
+  }
+  crew() { return CREW.slice(0, 6).map((p) => ({ name: p.name, job: p.job, text: HAS(this, p.likes) ? p.yes : p.no, glad: HAS(this, p.likes) })).sort((a, b) => b.glad - a.glad).slice(0, 4); }
+  // what the four hexes show
+  travel(scan) { const s = this.state; return [
+    scan ? 'The scan shows a tug, two liners and the buoys of the road. They all look at you for a moment.' : 'Two liners talk about the price of water. The road is quiet.',
+    scan ? 'Dust, and an old beacon. Your scan goes out, and nothing comes back that should not be there.' : 'Lindqvist hears the beacon of the picket line behind you. In front there is nothing.',
+    scan ? 'At the edge of the sensors there is a point. It is small, and it does not answer. For a second there were two.' : 'At the edge of the sensors there is a point. It is small and quiet. Lindqvist listens for a long time and says nothing.',
+    s.scans > 1 ? 'You are there. Whoever is in this hex knows that somebody comes.' : 'You are there. Nobody called you on the way.',
+  ][s.way - 1]; }
+  // for far-hex.js
+  hex() { const w = this.who, k = w.skills, m = w.mods; return { ship: w.ship, sensor: w.ship.id === 'explore' ? 1 : 0, skill: k.science / 5, gain: m.listen || 1, scan: m.scan || 1, captain: Math.min(4, k.captain), gunnery: k.gunnery / 5, diplomacy: k.diplomacy, person: w.person, room: Math.round((w.ship.id === 'haul' || w.ship.id === 'ilmenite' ? 8.4e5 : 2.5e5) * (m.room || 1)), work: (m.work || 1) * (1 + k.engineering * .04), job: w.job, seed: this.state.seed, early: !!this.state.early, loud: !!m.beacon || this.state.scans > 1, nododge: !!m.nododge, aim: ORDER[w.job].aim }; }
+  done(r) { const s = this.state; if (s.at !== 'hex') return false; s.hex = { raider: 'none', metal: 0, log: false, looked: false, knocked: false, saved: 0, left: 0, credits: 0, rare: [], xeno: null, ...r }; s.t += r.t || 0; s.money += s.hex.credits; if (s.hex.xeno?.how === 'broken') { s.at = 'tug'; s.t += 19 * 60; } else s.at = 'ask'; return true; }
+
+  // ---- what Harrow asks. true: false when the log says something else
+  question() {
+    const h = this.state.hex, x = h.xeno || {}; return [
+      { text: 'What was it?', answers: [{ id: 'a', text: 'I do not know. It had no heat.', back: 'That is what the others said.' }, { id: 'b', text: 'A machine, and a large one.', back: 'You are careful with the word ship. Good.' }, { id: 'c', text: 'We saw nothing special.', true: !h.xeno, back: 'Then you were lucky.' }] },
+      { text: 'Did you fire on it?', answers: [{ id: 'a', text: 'Yes.', true: !!x.shots, back: 'And it did not mind. Write down every hit.' }, { id: 'b', text: 'No.', true: !x.shots, back: 'Then it knows no more of us than before.' }] },
+      { text: 'Is everybody home?', answers: [{ id: 'a', text: 'Everybody.', true: !h.left && (h.saved > 0 || !h.knocked), back: 'Tell them that I asked.' }, { id: 'b', text: 'No. Not everybody.', true: h.left > 0 || !h.saved, back: 'I want the names. I write to the families myself.' }] },
+    ][Math.min(2, this.state.asked)];
+  }
+
+  // ---- three stars for each of three things
+  stars() {
+    const h = this.state.hex, x = h.xeno || {}, job = this.who.job, order = job === 'fight' ? { beaten: 3, ran: 2, lost: 1, avoided: 1 }[h.raider] || 0 : job === 'secure' ? Math.min(3, h.metal ? 1 + h.metal : 0) : h.log + h.looked + (h.knocked || h.saved > 0);
+    const learned = !!x.listened + !!x.scanned + !!(x.hits || x.stayed), home = (h.saved ? 2 : 0) + (h.left ? 0 : 1); return { order, learned, home, all: order + learned + home, why: { order: ORDER[job].aim, learned: ['You listened to it', 'You scanned it', 'Your logs show what it does'].filter((_, i) => [x.listened, x.scanned, x.hits || x.stayed][i]).join(' · ') || 'Nobody listened to it, and nobody scanned it', home: `${h.saved ? `${h.saved} people of Long Patience` : 'Nobody of Long Patience'} · ${h.left ? `${h.left} of yours stayed out there` : 'all of yours'}` } };
+  }
+  pay() { return Math.round((PAY.base + PAY.star * this.stars().all) * (this.who.mods.reward || 1)); }
+  rewards() {
+    const low = this.stars().all < 4, h = this.state.hex, K = { fight: ['A heavy railgun of the Navy yards', 'A railgun of the Navy yards'], secure: ['A cutter of the Vane works, twice as quick', 'A cutter of the Vane works, used'], explore: ['A long ear: a sensor of the survey', 'A survey sensor, used'] }[this.who.job];
+    return [{ id: 'module', name: K[+low], text: low ? 'It works. Somebody else had it before' : 'From a better maker than anything on your ship' }, h.saved ? { id: 'veteran', name: low ? 'Pike, cook of Long Patience' : 'Solberg, engineer of Long Patience', text: low ? 'Lived nineteen hours behind a door and still makes jokes' : 'Kept nine people alive for nineteen hours behind one door' } : { id: 'veteran', name: low ? 'Hale, a deckhand' : 'Okafor, a gunner with eleven years on the line', text: 'Asked to serve with you' }, { id: 'right', name: low ? '30 days of free docks' : '90 days of free docks', text: 'No fee and no bill for repairs at Union ports' }];
+  }
+}
+export const start = (who, seed = 1 + Math.floor(Math.random() * 9999)) => new Mission({ v: 1, who, seed, at: 'relay', t: 0, way: 0, scans: 0, asked: 0, last: '', log: [], money: who.money, debt: who.debt, standing: 0, hex: null, reward: null });
+// a saved mission. An old or damaged one gives null
+export function load(s) { try { if (s?.v !== 1 || !s.who?.ok || !ORDER[s.who.job] || !Array.isArray(s.who.person) || !s.who.person.every((id) => PERSON.some((p) => p.id === id)) || !Array.isArray(s.log)) return null; const m = new Mission(s); m.view(); return m; } catch { return null; } }

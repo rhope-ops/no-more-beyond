@@ -54,7 +54,7 @@ export const far = (Base) => class extends Base {
       case 'go': S.go = { move: o.move || (o.to ? 'point' : 'coast'), on: o.on, near: o.near, to: o.to && [...o.to], hard: !!o.hard }; S.dir = null; if (S.go.move === 'cover' && !this.shade(S)) { S.go.move = 'coast'; no('There is nothing to hide behind'); } this.helm(S); this.plates(S); return void say(null, { move: S.go.move, ...(o.hard && { hard: true }) });
       case 'stop': return this.obey(S, { ...o, do: 'go', move: 'match' });
       case 'burn': return this.obey(S, { ...o, do: 'go', move: o.way < 0 ? 'close' : o.way > 0 ? 'open' : 'coast' });
-      case 'flee': { const why = this.stuck(S); if (why) return void no(`The ship cannot jump: ${why}`); if (!S.flee) { S.flee = 1; S.ran = 0; say(`The Folder engine loads: ${FAR.jump.turns} turns until the jump, and everybody sees it`); } if (!S.go) { S.go = { move: 'open' }; this.helm(S); } return; }
+      case 'flee': { const why = this.stuck(S); if (why) return void no(`The ship cannot jump: ${why}`); if (!S.flee) { S.flee = 1; S.ran = S.early || 0; /* s that it loaded before the fight */ S.early = 0; say(`The Folder engine loads: ${FAR.jump.turns} turns until the jump, and everybody sees it`); } if (!S.go) { S.go = { move: 'open' }; this.helm(S); } return; }
       case 'stay': if (S.flee) { S.flee = 0; say('The jump is stopped'); } return;
     } return super.obey(S, o);
   }

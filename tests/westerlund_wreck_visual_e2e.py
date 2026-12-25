@@ -81,14 +81,14 @@ def main(argv=None):
                 check(f"{name}: the picture shows something", p.evaluate(LIT) > 60, str(p.evaluate(LIT)))
                 shot(p, f"{name}-work")
                 for _ in range(20):
-                    if p.query_selector("[data-act=hail]"):
+                    if p.query_selector("[data-visit=hail]"):
                         break
                     p.click("[data-act=on]")
                 check(f"{name}: somebody comes", p.is_visible("#call"), p.inner_text("#call"))
                 check(f"{name}: the people behind the door are found", p.evaluate("() => wreck.s.got.length") == 9)
                 p.click("[data-act=call]")
                 shot(p, f"{name}-comes")
-                p.click("[data-act=hail]")
+                p.click("[data-visit=hail]")
                 for _ in range(30):
                     if p.evaluate("() => !!wreck.end || !wreck.s.outside().length"):
                         break

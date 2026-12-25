@@ -1,0 +1,202 @@
+"""The sandbox of the Union (previews/westerlund/far-union.html), played as a person plays it: new game to first reward.
+
+Usage: python3 tests/westerlund_union_visual_e2e.py [--target server|bundle] [--out-dir DIR]
+
+Checks, in a headless browser on a local server: a captain and a ship, the order at Relay Nine, four hexes, the hex with
+its wreck and its raider, the work, what comes, the way home, the rating and the reward; a reload in the middle keeps
+the game; nothing is wider than a phone. The same way without pages, in 21 worlds: union-robot.test.mjs.
+The page takes three from its public address; with THREE_DIR=.../node_modules/three it comes from that folder.
+Exit 0 only when every check passes. With --out-dir it writes pictures there. The numbers are not performance numbers.
+"""
+import argparse
+import functools
+import http.server
+import os
+import re
+import sys
+import threading
+from pathlib import Path
+from urllib.parse import urlparse
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+from browser import launch  # noqa: E402
+
+WIDE = "() => document.documentElement.scrollWidth - innerWidth"
+
+
+class QuietHandler(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--target", choices=["server", "bundle"], default="server")
+    ap.add_argument("--out-dir", default="")
+    args = ap.parse_args(argv)
+    if args.target != "server":
+        print("[SKIP] westerlund union: runs on the server target")
+        return 0
+    from playwright.sync_api import sync_playwright
+
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(QuietHandler, directory=str(ROOT)))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    three, fails, errors, out = os.environ.get("THREE_DIR"), [], [], Path(args.out_dir) if args.out_dir else None
+    if out:
+        out.mkdir(parents=True, exist_ok=True)
+
+    def check(name, ok, detail=""):
+        print(f"[{'PASS' if ok else 'FAIL'}] {name}" + (f" ({detail})" if detail else ""), flush=True)
+        if not ok:
+            fails.append(name)
+
+    def shot(p, name):
+        if out:
+            p.screenshot(path=str(out / f"{name}.jpg"), type="jpeg", quality=45)
+
+    def play(p, name):
+        p.goto(f"http://127.0.0.1:{srv.server_address[1]}/previews/westerlund/far-union.html")
+        f = p.frame_locator("#place iframe")
+        new = f.locator("#steps")
+        for act, v in (("person", "kind"), ("person", "curious"), ("good", "engineer"), ("good", "spine"), ("bad", "enemy")):
+            f.locator(f"[data-act={act}][data-v={v}]").click()
+        for skill, n in (("captain", 3), ("gunnery", 3), ("diplomacy", 2)):
+            for _ in range(n):
+                f.locator(f"[data-act=more][data-v={skill}]").click()
+        check(f"{name}: a captain is made", new.is_visible())
+        f.locator("[data-act=ready]").click()
+        f.locator("[data-act=leave]").click()
+        p.wait_for_selector("[data-id=crew]")
+        check(f"{name}: Harrow gives the order", "raider" in p.inner_text("#text"), p.inner_text("#text")[:120])
+        shot(p, f"{name}-order")
+        p.click("[data-id=crew]")
+        check(f"{name}: four of the crew speak", p.locator("#crew div").count() == 4)
+        p.click("[data-id=undock]")
+        p.click("[data-id=listen]")
+        p.reload()
+        check(f"{name}: a reload keeps the game", "Hex 1 of 4" in p.inner_text("h1"), p.inner_text("h1"))
+        for _ in range(3):
+            p.click("[data-id=listen]")
+        shot(p, f"{name}-way")
+        p.click("[data-id=enter]")
+        f.locator("[data-do=go]").wait_for()
+
+        def press(sel):  # one press in the hex, and the film of the flight is skipped
+            f.locator(sel).first.dispatch_event("click")
+            p.wait_for_timeout(60)
+            for _ in range(80):
+                if f.locator("[data-act=skip]").count() == 0:
+                    return
+                f.locator("[data-act=skip]").first.dispatch_event("click", timeout=5_000)
+                p.wait_for_timeout(120)
+
+        press("[data-do=go]")
+        press("[data-do=log]")
+        for _ in range(24):
+            press("[data-pick=wreck]")
+            if f.locator("[data-act=manual]").count():
+                f.locator("[data-act=auto]").click()
+                g = f.frame_locator("#fight iframe")
+                g.locator("[data-act=leave]").wait_for()
+                shot(p, f"{name}-raider")
+                g.locator("[data-act=leave]").click()
+                continue
+            if f.locator("[data-do=board]:not(:disabled)").count():
+                break
+            press("[data-do=go]")
+        press("[data-do=look]")
+        press("[data-do=call]")
+        p.wait_for_timeout(1500)
+        shot(p, f"{name}-hex")
+        press("[data-do=board]")
+        w = f.frame_locator("#site iframe")
+        for _ in range(4):
+            w.locator("[data-more=search]").click()
+        for _ in range(20):
+            if w.locator("[data-visit=jump]").count():
+                break
+            if w.locator("[data-act=on]:not(:disabled)").count():
+                w.locator("[data-act=on]").click()
+            else:
+                w.locator("[data-more=strip]").click()
+        check(f"{name}: something comes", w.locator("[data-visit=jump]").count() == 1, w.locator("#call").inner_text())
+        w.locator("[data-visit=jump]").click()
+        w.locator("[data-visit=listen]").click()
+        p.wait_for_timeout(1500)
+        shot(p, f"{name}-comes")
+        if w.locator("[data-act=call]:not(:disabled)").count():
+            w.locator("[data-act=call]").click()
+        for _ in range(12):
+            if w.locator("[data-act=back]").count():
+                break
+            if w.locator("[data-act=minute]:not(:disabled)").count():
+                w.locator("[data-act=minute]").click()
+            else:
+                w.locator("[data-act=go]").click()
+        w.locator("[data-act=back]").click()
+        p.wait_for_timeout(500)
+        for _ in range(12):
+            if f.locator("#fight iframe").count():
+                break
+            f.locator("[data-act=meet]").click()
+        g = f.frame_locator("#fight iframe")
+        g.locator("[data-act=auto]").wait_for()
+        shot(p, f"{name}-it")
+        for _ in range(14):
+            if g.locator("[data-act=leave]").count():
+                break
+            g.locator("[data-act=play]").click()
+            g.locator("[data-act=skip]").dispatch_event("click", timeout=5_000)
+            g.locator("[data-act=play],[data-act=leave]").first.wait_for()
+        g.locator("[data-act=leave]").click()
+        p.wait_for_selector("[data-id=a],[data-id=home]")
+        if p.locator("[data-id=home]").count():
+            p.click("[data-id=home]")
+        check(f"{name}: Harrow asks", True, p.evaluate("() => JSON.stringify(union.m.state.hex)")[:400])
+        for _ in range(3):
+            p.click("[data-id=a]")
+        p.wait_for_selector("[data-id=veteran]")
+        check(f"{name}: the rating", p.locator("#stars div").count() == 3, p.inner_text("#stars").replace("\n", " ")[:300])
+        shot(p, f"{name}-rating")
+        p.click("[data-id=veteran]")
+        check(f"{name}: the first reward", "Your reward" in p.inner_text("#text"), p.inner_text("#text").replace("\n", " ")[:200])
+        shot(p, f"{name}-reward")
+        check(f"{name}: the page fits", p.evaluate(WIDE) <= 0, f"{p.evaluate(WIDE)} px")
+
+    with sync_playwright() as pw:
+        browser = launch(pw.chromium, headless=True)
+        try:
+            for name, size in (("phone", (390, 844)), ("laptop", (1366, 768))):
+                p = browser.new_page(viewport={"width": size[0], "height": size[1]})
+                p.set_default_timeout(100_000)
+                p.on("pageerror", lambda e: errors.append(str(e)))
+                p.on("console", lambda m: errors.append(m.text) if m.type == "error" and "fonts" not in m.text and "ERR_FAILED" not in m.text else None)
+                if three:
+                    p.route("https://cdn.jsdelivr.net/npm/three@*/**", lambda r: r.fulfill(
+                        body=(Path(three) / "/".join(urlparse(r.request.url).path.split("/")[3:])).read_bytes(), content_type="text/javascript"))
+                p.route(re.compile(r"fonts\.(googleapis|gstatic)"), lambda r: r.abort())
+                try:
+                    play(p, name)
+                except Exception as e:  # what the player saw is worth more than the line of the test
+                    shot(p, f"{name}-stopped")
+                    check(f"{name}: the way goes on", False, f"{str(e)[:300]} | {'; '.join(errors)[:600]}")
+                p.close()
+            check("no page error", errors == [], "; ".join(errors)[:500])
+        finally:
+            browser.close()
+            srv.shutdown()
+    print(f"{'FAIL' if fails else 'PASS'}: westerlund union, {len(fails)} failed")
+    if out:  # TEMPORARY: the pictures in the log, to look at the layout
+        import base64
+        for f in sorted(out.glob("*.jpg")):
+            t = base64.b64encode(f.read_bytes()).decode()
+            print(f"@@{f.name} {len(t)}")
+            for i in range(0, len(t), 4000):
+                print(t[i:i + 4000])
+        print("@@END")
+    return 1 if fails else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

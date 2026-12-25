@@ -11,8 +11,8 @@ export const JOBS = { search: 'Search', salvage: 'Take out modules', strip: 'Cut
 export const WORK = { search: 12, tow: 24, strip: 200, small: 4000, module: [10, 40, 2e5], rare: .1, team: 4, way: [3, 20], cyborg: 360 }; // sample (the plan): person-hours of each job for a wreck of so many tonnes; a module: least, most, and the kg at which it is the most; chance of a rare find for each hour of a team of four; minutes of the way back; minutes that a cyborg lives outside
 const PAPER = ['the log of the bridge', 'letters that nobody sent', 'a chart with one place marked', 'the list of the crew', 'the last orders'], RARE = { exu: ['a sealed Navy cipher', 'the medal of Line Nine'], spc: ['a chart of a quiet road', 'a safe with three names on it'], any: ['a module of a maker that you do not know', 'a core with a voice in it'] };
 export class Site {
-  constructor(w, { crew = [], room = 4e5, seed = 1, guests = [], names = [] } = {}) {
-    const k = Math.max(.25, (w.tonnes / WORK.small) ** (2 / 3)); Object.assign(this, { w, room, seed, guests: guests.map((g) => ({ ...g })), t: 0, me: { goods: {}, items: [] }, k, log: [], done: { search: 0, tow: 0, strip: 0 }, lift: 0, pick: null, got: [], rare: 0, calls: false, live: [...names], safe: 0 }); // names: people who still live on it
+  constructor(w, { crew = [], room = 4e5, seed = 1, guests = [], names = [], speed = 1, quick = 1, trust = false } = {}) { // speed: of the work, quick: share of the usual way back, trust: the people behind the door open it sooner
+    const k = Math.max(.25, (w.tonnes / WORK.small) ** (2 / 3)); Object.assign(this, { w, room, seed, guests: guests.map((g) => ({ ...g })), t: 0, me: { goods: {}, items: [] }, k, log: [], done: { search: 0, tow: 0, strip: 0 }, lift: 0, pick: null, got: [], rare: 0, calls: false, live: [...names], speed, quick, trust }); // names: people who still live on it
     this.hull0 = w.hull; this.crew = crew.map((m) => ({ kind: 'person', ...m, job: null, home: 0, went: false, comes: false, left: false })); this.r = rnd(seed, w.id, 'site');
   }
   need(job) { return job === 'search' ? WORK.search * this.k : job === 'tow' ? WORK.tow * this.k : job === 'strip' ? WORK.strip * this.k : this.hours(this.next()); }
@@ -23,20 +23,20 @@ export class Site {
   held() { return sum(Object.values(this.me.goods), (x) => x) + sum(this.me.items, (m) => m.kg); } free() { return Math.max(0, this.room - this.held()); }
   team(job) { return this.crew.filter((m) => m.job === job && !m.left && !m.comes); }
   over(job) { return job === 'salvage' ? !this.next() : job === 'strip' ? this.w.hull < 1 || this.free() < 1 : this.done[job] >= this.need(job) - 1e-6; }
-  left(job) { const n = this.team(job).length; if (this.over(job)) return 0; return n ? Math.max(0, this.need(job) - (job === 'salvage' ? this.lift : this.done[job])) / n : Infinity; }
+  left(job) { const n = this.team(job).length; if (this.over(job)) return 0; return n ? Math.max(0, this.need(job) - (job === 'salvage' ? this.lift : this.done[job])) / n / this.speed : Infinity; }
   put(id, job) { const m = this.crew.find((q) => q.id === id); if (!m || m.left || this.calls || job != null && !JOBS[job]) return false; if (job == null) this.recall(m); else { m.job = job; m.comes = false; m.home = this.way(m); } return true; }
   // somebody who went over needs the time of the way back. Who did not leave yet just stays
   recall(m) { if (!m.job || m.comes) return; if (!m.went) { m.job = null; m.home = 0; return; } m.home = this.way(m); m.comes = true; }
   walk(min) { for (const m of this.crew) if (m.comes && !m.left) { m.home = Math.max(0, m.home - min); if (!m.home) { m.job = null; m.comes = m.went = false; if (this.calls) this.say('home', `${m.name} is on board.`); } } if (this.calls && !this.outside().length) this.calls = false; }
   // the way back: short at first, and longer the deeper the work goes
-  way(m) { const deep = m.job === 'search' ? this.done.search / this.need('search') : m.job === 'salvage' ? .6 : m.job === 'tow' ? .15 : .3; return Math.round(WORK.way[0] + (WORK.way[1] - WORK.way[0]) * clamp(deep, 0, 1)); }
+  way(m) { const deep = m.job === 'search' ? this.done.search / this.need('search') : m.job === 'salvage' ? .6 : m.job === 'tow' ? .15 : .3; return Math.max(1, Math.round((WORK.way[0] + (WORK.way[1] - WORK.way[0]) * clamp(deep, 0, 1)) * this.quick)); }
   say(kind, text, o = {}) { const e = { t: this.t, kind, text, ...o }; this.log.push(e); return e; }
   // somebody who comes: the first sign, warn minutes before it is here
   sign() { return this.guests.find((g) => !g.gone && !g.seen && g.hour * 60 - g.warn < this.t + 60) || null; }
   coming() { return this.guests.filter((g) => g.seen && !g.gone).map((g) => ({ ...g, min: Math.max(0, g.hour * 60 - this.t) })).sort((a, b) => a.min - b.min)[0] || null; }
   hour() {
     if (this.calls) return []; const from = this.log.length, g = this.sign(), dt = g ? clamp((g.hour * 60 - g.warn - this.t) / 60, 0, 1) : 1; this.t += dt * 60; const { w, me } = this; this.walk(dt * 60); for (const m of this.crew) if (m.job) m.went = true;
-    for (const job of Object.keys(JOBS)) { const l = this.team(job), h = Math.min(l.length * dt, job === 'salvage' || job === 'strip' ? Infinity : this.need(job) - this.done[job]) /* no more than the work that is left */; if (!h || this.over(job)) continue;
+    for (const job of Object.keys(JOBS)) { const l = this.team(job), h = Math.min(l.length * dt * this.speed, job === 'salvage' || job === 'strip' ? Infinity : this.need(job) - this.done[job]) /* no more than the work that is left */; if (!h || this.over(job)) continue;
       if (job === 'search') { this.done.search += h; this.find(h, dt); if (this.over(job)) this.say('done', 'The wreck is searched to its last room.'); }
       if (job === 'tow') { this.done.tow += h; if (this.over(job)) { this.tow = true; this.say('done', 'The cables hold. You can tow the wreck.'); } }
       if (job === 'salvage') { this.lift += h; for (let m = this.next(); m && this.lift >= this.hours(m); m = this.next()) { this.lift -= this.hours(m); w.mods.splice(w.mods.indexOf(m), 1); w.out += m.kg; me.items.push({ ...m, from: w.id, fleet: w.fleet }); if (this.pick === m.i) this.pick = null; this.say('module', `${m.name} is out${m.hurt > .15 ? ', damaged' : ', whole'}.`, { i: m.i }); } if (!this.next()) this.lift = 0; }
@@ -47,7 +47,7 @@ export class Site {
   // each hour of searching brings something small. When a rare thing comes is chance, and what it is depends on whose ship it was
   find(h, dt) {
     const { w, me, r } = this, n = this.done.search / this.need('search'), kg = Math.min(this.free(), h * (15 + r() * 30)), what = ['supplies', 'food', 'electronics'][Math.floor(r() * 3)], own = Math.min(kg, w.goods[what] || 0); if (own > 0) { w.goods[what] -= own; if (w.goods[what] < 1e-6) delete w.goods[what]; w.out += own; add(me.goods, what, own); }
-    if (this.live.length && n > .5) { const l = this.live; this.live = []; this.got.push(...l); this.say('people', `${l.length} people live behind the last door. They come with you.`, { who: l }); } else if (r() < .5 * dt) { const l = PAPER.filter((p) => !this.papers?.includes(p)); if (l.length) { const p = l[Math.floor(r() * l.length)]; (this.papers ??= []).push(p); this.say('paper', `They found ${p}.`); } else this.say('small', own >= 1 ? `${Math.round(own)} kg of ${what}.` : 'Empty rooms.'); } else this.say('small', own >= 1 ? `${Math.round(own)} kg of ${what}.` : 'Empty rooms.');
+    if (this.live.length && n > (this.trust ? .25 : .5)) { const l = this.live; this.live = []; this.got.push(...l); this.say('people', `${l.length} people live behind the last door. They come with you.`, { who: l }); } else if (r() < .5 * dt) { const l = PAPER.filter((p) => !this.papers?.includes(p)); if (l.length) { const p = l[Math.floor(r() * l.length)]; (this.papers ??= []).push(p); this.say('paper', `They found ${p}.`); } else this.say('small', own >= 1 ? `${Math.round(own)} kg of ${what}.` : 'Empty rooms.'); } else this.say('small', own >= 1 ? `${Math.round(own)} kg of ${what}.` : 'Empty rooms.');
     if (r() < 1 - (1 - WORK.rare) ** (h / WORK.team)) { const l = [...(RARE[w.fleet] || []), ...RARE.any].filter((x) => !this.rares?.includes(x)); if (l.length) { const x = l[Math.floor(r() * l.length)]; (this.rares ??= []).push(x); this.rare++; this.say('rare', `A rare find: ${x}.`); } }
   }
   // what is worth nothing as a module goes to scrap by weight
