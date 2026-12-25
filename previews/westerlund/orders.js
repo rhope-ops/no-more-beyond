@@ -1,7 +1,7 @@
 // Your requests: one list of what the Maintainer asked for, and where each thing stands now. The tab Game now shows it. This file is the only home of the list: change a line here when its state changes.
 // [what you asked for, state, where it is or what is missing]. States: live, you (waits for your answer), work, next, later
 export const STATES = { you: 'Waits for your answer', work: 'In work now', next: 'Not started', live: 'You can see it now', later: 'Your list for later' };
-export const AS_OF = 'December 25, 1:11 AM Central';
+export const AS_OF = 'December 25, 1:23 AM Central';
 export const ORDERS = [
   ['Ships and structures', [
     ['No More Beyond stations again, as a small ringworld', 'live', 'Structures, No More Beyond: the tower city “Invisible Hand” with its ring. It is in the game model too.'],
@@ -26,8 +26,8 @@ export const ORDERS = [
     ['A new alien faction', 'next', 'You refused all six directions. New ones must come.'],
   ]],
   ['Ship hub and crew', [
-    ['Rooms that feel lived in, and people who do not frighten you', 'live', 'Game now, Ship hub. The cargo hold is one of the rooms.'],
-    ['One bridge in the style of each faction, from the future and not from the 90s', 'work', 'All rooms and all pictures of people are refused: too bright, too clean, no shadows, like toys. One room is made again first, to prove a new look. Then the others follow.'],
+    ['Rooms that feel lived in, and people who do not frighten you', 'work', 'You refused the rooms and people that are in the ship hub now. The new look is in Pending Approval.'],
+    ['One bridge in the style of each faction, from the future and not from the 90s', 'you', 'The first room and its people are made again in a new, dark look: Pending Approval, Interface and hub. After your Yes, each faction gets its own.'],
     ['Hexagon chart of your ship: crew, stores, strong and weak points', 'live', 'Game now, Ship hub.'],
     ['Hexagon chart of what each faction thinks of the others, at a dock', 'work', 'Built. It comes into the game with the next large merge.'],
     ['Hexagon of an enemy before a fight, not exact, without food, fuel and mood', 'work', 'Built. It comes into the game with the next large merge.'],
