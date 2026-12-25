@@ -1,5 +1,7 @@
 # Westerlund visuals and audio
 
+2026-12-25: stopped by the Maintainer; the sandbox is defined again (last section of `docs/specs/westerlund-decisions.md`). The lines below are the state at the stop.
+
 Parts 1 and 2 are on main (PR #146, 2026-12-22; PR #149, 2026-12-24, a7306964, with the yes of the Maintainer; the visuals are not approved by it: `docs/tasks/westerlund-waiting.md`). In work on claude/loving-turing-ahimfn, a new pull request: the ship hub (claude/westerlund-hub) and Antigravity's round 3 (ag/westerlund-3).
 
 Rules of round 3, repairs on `claude/westerlund-repairs-3` (2026-12-25; what changed and why: the commit texts from 3be25b56 on). They wait for a fresh review.

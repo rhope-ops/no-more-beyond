@@ -952,3 +952,55 @@ The Maintainer said yes to five new `claude/` branches and five separate session
 ## The first tank is no loan (the coordinator as builder, 2026-12-24; not a decision of the Maintainer)
 
 The coordinator of the build decided it: the first tank of nevenite belongs to the player, as the first ship does. It is given one time, and it is no debt. Later fuel for a mission is a sum on credit, which goes when the mission ends, only for fuel that was burnt or is still on board. The Maintainer has not been asked and can change it. Tests: `ag-a5.test.mjs` #2a, `story-start.test.mjs`.
+
+## The sandbox, from new game to wreck (the Maintainer, 2026-12-25, order and interview of 30 questions)
+
+The Maintainer stopped all work on 2026-12-25 because of "a big drift between my intent and how the game should play". This section says how the sandbox plays, and it wins over older lines of this file. The campaign waits: "let's build the sandbox before the campaign gets developed".
+
+The order, in short (the Maintainer's six points):
+1. New game: choose a faction, then one of its two premade backgrounds or a custom one.
+2. Custom: pick personality, then background snippets, then set the skill points on a second screen with a live radar chart, then a starter ship.
+3. Start: the faction gives an order (explore, secure resources or fight). The first mission teaches that faction's play style and always ends with a Xenoform encounter; the faction rewards the player by how it went.
+4. Movement: click hexes. A hex can hold many things: resources, wrecks, lurking ships. Sensors decide how close the player must be to find and read them. In interaction range, choices show on the thing itself. Its own view opens only when the player interacts with it. Hovering over a thing in the hex shows its details, and with good sensors a 3D preview with what lies around it.
+5. Combat: at combat range the player chooses manual, auto or flee. For manual and auto the hex goes away and the photoreal 3D space of that place opens, true to the system and the distant stars. The player can look at every own ship, but gives direct orders only to the personal ship: a target and a fire time for each weapon, and movement. Weapons can need several turns to arrive, so closing the gap matters.
+6. Wrecks: after a fight, or on finding one, the player flies close in 3D space and chooses the work, each with its time. The crew works in time lapse. Finds come at steady hours, so the player can stop at any time; when a rare find comes is random. Staying long draws attention.
+
+| # | Question | Answer |
+|---|---|---|
+| 1 | Rules that are built already | A. They keep running unseen; each system comes back on the screen when the Maintainer asks |
+| 2 | The 32 screens | B. "keep them. some of them can be integrated. let's get the systems understood then determine how they look." |
+| 3 | Inside a hex | A. The map zooms into the hex; things are small true models at their places, and the ship flies among them. A touch opens 3D space |
+| 4 | Time on the map | A. Passes only when the player moves or works; everybody else moves at the same time |
+| 5 | Distance of a fight | A. Starts at about 1,000 km, with turns of 60 seconds. Rail shots need about 2 turns, missiles longer, lasers hit at once but are weak from far away. Numbers are samples |
+| 6 | A turn | A. Time stops, both sides plan, both plans play at once. What is in flight goes on in the next turn |
+| 7 | Projected path of an enemy | A. A cone; sensors and crew make it narrower, a hard thrust boost breaks out of it |
+| 8 | Custom background | A. Two good snippets of about 12 and one bad of about 8. "make them strong, defining picks closely tied to the faction." Before it: "6 options in a hex asking the player what their personality is like, and they pick 2 of the 6" |
+| 9 | End of the first mission | A. Not meant to be won; rated by what the player saved, learned and hit; the player cannot die in it |
+| 10 | First faction | A. The Extrasolar Union from start to first reward; after the Maintainer's yes the other eight |
+| 11 | Personality | A. Bold, Curious, Ruthless, Careful, Disciplined, Kind, in this order round the hexagon. Opposites cannot be picked together |
+| 12 | What personality does | A. It opens choices in talks and dangerous moments, and decides which crew and leaders like the player. No bonus numbers |
+| 13 | Strength of a snippet | "13a, but with small percentages and one or more points in a skill category" (13a: each changes a rule) |
+| 14 | Skill points | A. Custom: 8 points, at most 4 in one skill. Premade: about 5, placed already |
+| 15 | Starter ships | A, and a fourth. Custom: three small ships of equal worth (fight, haul, explore), or "a 4th that is completely blank and the player can build until they're out of their initial faction stipend". Backgrounds change the stipend. Premade: two ships one step larger; more stipend is money at the start, less is "a debt and consequences for not paying it" |
+| 16 | Steps of sensing | A. Five: something is there; size and material; what it is, with a rough 3D shape; a true model with its state and surroundings; hidden threats (only super advanced sensors) |
+| 17 | Looking gives away | A. Listening is silent and shows less; an active scan shows more, and every ship in range knows where the player is |
+| 18 | Staggered weapons | A. Each weapon shows its time to impact. Fire now, at a set second, hold, or "arrive together". In auto the crew does it |
+| 19 | Moving in a fight | C. Set moves first, and the free point in 3D space. "make the intelligence of the set moves be closely tied to Captain skill and experience". Normal or hard thrust; a sudden dodge costs propellant and heat and can injure the crew |
+| 20 | Orders to other own ships | A. One strategy for the fleet, one tactic for each ship, a target if wanted; each captain does it in their own way |
+| 21 | Helm and Command | A. One skill, Captain: flying, set moves, fleet orders. Crew mood moves to Diplomacy. Six skills: Captain, Gunnery, Engineering, Trade, Science, Diplomacy. This replaces the seven of 2026-12-23 |
+| 22 | A direct order to another ship | A. Earned with a high Captain skill, with a wait of a few turns between uses |
+| 23 | Ambush | A. The player still chooses manual, auto or flee, but the first shots are already flying |
+| 24 | Fleeing | A. A chase in 3D under the same rules: out of range, out of sensor contact, or a jump. No hidden dice |
+| 25 | Work on a wreck | A. The crew is split between jobs: search, salvage, disassemble, prepare a tow. More people are faster; each job shows its hours |
+| 26 | Unwanted visitors | A. Real ships of the system. Heat, light and the distress call carry; sensors may warn the player |
+| 27 | Crew outside when somebody comes | "27a, but b and c sound flexible based on faction and race. machine crew wouldn't mind and cyber crew can live in exposure longer". A: the return takes time, shown as a countdown; wait, talk, fight or leave them, and people remember. B: they return at once. C: they hide in the wreck and are fetched later |
+| 28 | Owner of a wreck | A. Its faction, if it has one. Taking from it is a crime only when somebody sees it or finds the parts later |
+| 29 | Work without a normal crew | A. A Reach ship does it itself with tendrils and teeth: faster, one job at a time, destroys more. The ASI sends drones: slow, exact, never tired |
+| 30 | Reward and what comes next | A. Rated on the order, what was learned of the Xenoform, and who was saved. It sets money and standing, and the player picks one of three rewards. Then the faction always has an open order, which can be refused at a price |
+
+Assumptions told to the Maintainer in the interview, not corrected: the blank ship cannot leave the yard without power, a drive and air for its crew · a debt at the start is owed to the own faction, by the loan rules that exist (30 days, 2 % a month, somebody comes after three missed payments) · in auto the skill of the crew decides how good the timing is.
+
+Not decided, with the builder's proposal (REC):
+- The two backgrounds without a faction of 2026-12-23 do not fit "choose a faction". REC: "No faction" as a tenth choice, built last; its first order comes from a port.
+- Read from answer 27: machine crew may be left in the wreck and fetched later at no loss of loyalty; cyborgs last longer outside; baseline people must come back. REC: build it so.
+- Answer 5 changes the ranges, turns and heat of every weapon, so all fight balance numbers must be measured again. The strength order of the factions stays the target.
