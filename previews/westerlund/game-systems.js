@@ -23,8 +23,9 @@ import rivals from './join-rivals.js';
 import holdings from './join-holdings.js';
 import story from './join-story.js';
 import moods from './moods.js';
-import log from './join-ships.js'; // its orders: ORDERS there
+import ships, { ORDERS } from './join-ships.js';
 import { Game } from './game-core.js';
+const log = { ...ships, acts: ORDERS };
 export const SYSTEMS = [map, war, pirates, me, gates, trade, yard, research, leaders, run, quests, demis, crew, supply, hub, damage, rescue, salvage, kilo, life, rivals, holdings, story, moods, log];
 const join = (g) => { g.field = fieldOf; g.clash = (sides, place, x) => clash(g.w, sides, place, x); return g; };
 export const create = (o = {}) => join(new Game({ systems: SYSTEMS, ...o }));
