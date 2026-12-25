@@ -1,9 +1,11 @@
 // Screen 29, plan of a fight: the two ships, the ways of the shots with their seconds, and the next twenty seconds at the foot. All numbers come from the real duel (one-fight.js). Choose a weapon, then a part of the enemy; Left and Right on a weapon move its shot by half a second
 import { Kit, esc, clip, many, pc, who } from './screens-kit.js';
 import { duel } from './one-fight.js';
+import { later } from './screens-world.js';
 export default function (el) {
   const F = duel(); let v = F.view(), arm = 'missiles', drag = null; const row = (id = arm) => v.rows.find((q) => q.id === id), sec = (t) => `${(+t).toFixed(1)} s`;
-  const act = (n, a) => { if (n === 'arm') arm = a; else if (n === 'aim') F.aim(arm, a); else if (n === 'fire') { arm = a; F.turn(a); } else if (n === 'run') F.run(); else if (n === 'again') F.again(); v = F.view(); if (!row()) arm = v.rows[0]?.id; k.draw(); };
+  let stop = () => {}; const think = () => { stop(); stop = later(F.think()); };
+  const act = (n, a) => { if (n === 'arm') arm = a; else if (n === 'aim') F.aim(arm, a); else if (n === 'fire') { arm = a; F.turn(a); } else if (n === 'run') F.run(); else if (n === 'again') F.again(); v = F.view(); if (!row()) arm = v.rows[0]?.id; k.draw(); if (n === 'run' || n === 'again') think(); };
   // what the player should do now, in one line (as in the fight of the game)
   function tell() {
     if (v.over) return v.over.won ? 'Long Parade gives up the fight.' : 'The fight is over.'; const off = v.off[0], aim = v.parts.find((p) => p.id === row('rail')?.group || p.id === v.rows.find((q) => q.on)?.group)?.name.toLowerCase();
@@ -43,5 +45,5 @@ export default function (el) {
   const k = new Kit(el, 'plan', draw, act), at = (e) => { const b = drag.box, s = Math.round(clip((e.clientX - b.left) / b.width * v.span, 0, 9.5) * 2), n = s - Math.round((row(drag.id)?.leave || 0) * 2); if (n) { F.move(drag.id, n); v = F.view(); k.draw(); } };
   k.el.addEventListener('pointerdown', (e) => { const s = e.target.closest('.arm .track'); if (!s) return; e.preventDefault(); arm = s.dataset.row; drag = { id: arm, box: s.getBoundingClientRect() }; k.el.setPointerCapture(e.pointerId); k.draw(); at(e); }); k.el.addEventListener('pointermove', (e) => { if (drag) at(e); }); for (const n of ['pointerup', 'pointercancel']) k.el.addEventListener(n, () => { drag = null; });
   k.el.addEventListener('keydown', (e) => { const s = e.target.closest('.arm .track'), d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]; if (!s || !d) return; e.preventDefault(); arm = s.dataset.row; F.move(arm, d); v = F.view(); k.draw(); });
-  k.draw(); return () => k.close();
+  k.draw(); think(); return () => { stop(); k.close(); };
 }
