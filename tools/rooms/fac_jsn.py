@@ -14,7 +14,7 @@ def build(shot, opt):
     g = lambda k, d=1.: float(opt.get(k, shot.get(k, d)))
     rng = np.random.default_rng(6)
     M = dict(steel=mat.metal('steel', (.30, .29, .28), rough=.34, wear=.5, paint=False), frame=mat.metal('frame', (.02, .02, .022), rough=.4), screen=mat.screen(power=.5))
-    shell = mat.metal('shell', (.050, .055, .062), rough=.44, wear=.25, dirt=.5, scale=.7)
+    shell = mat.metal('shell', (.050, .055, .062), rough=.44, wear=.8, dirt=1.1, scale=1.3)
     nose = mat.metal('nose', (.05, .05, .052), rough=.24, wear=.3, paint=False, dirt=.3)
     rack = mat.metal('rack', (.040, .043, .046), rough=.46, wear=.9, dirt=.8)
     wall = mat.metal('wall', (.028, .030, .033), rough=.5, wear=.5, dirt=.9, scale=.5)
@@ -42,7 +42,7 @@ def build(shot, opt):
     for i in range(ROWS):
         for d in range(DECKS):
             for s in (-1, 1):
-                if (i, d, s) in ((3, 2, 1), (9, 1, -1), (9, 2, -1)):  # empty cradles: some are gone
+                if (i, d, s) in ((3, 2, 1), (9, 1, -1), (9, 2, -1), (6, 3, 1), (2, 1, -1), (5, 3, -1), (13, 2, 1)):  # empty cradles: some are gone
                     continue
                 places.append((s * (1.02 + .012 * rng.normal()), -1.5 + i * STEP, .47 + d * .86, 0 if s > 0 else np.pi, rng.uniform(-.25, .25)))
     for o in (body, tip, mark):
@@ -104,7 +104,8 @@ def build(shot, opt):
     o, l = hall.lamp('POINT', 'spill', 75 * g('spill'), (.80, .90, 1.))
     o.location, l.shadow_soft_size = at + d * .10, .05
     kit.area('end', (0, 43, 2.4), (0, 0, 1.6), (.10, 3.2), 420 * g('end'), (.40, .62, .85), 140)  # a gap of a door, far away
-    kit.area('roof', (0, 9, 4.3), (0, 9, 0), (.12, 14), 26 * g('fill'), (.42, .62, .85), 170)
+    kit.area('left', (.5, .6, 4.2), (-2.4, 2.2, 1.6), (.10, 2.6), 34 * g('left'), (.42, .62, .85), 120)
+    kit.area('roof', (0, 9, 4.3), (0, 9, 0), (.12, 14), 60 * g('fill'), (.42, .62, .85), 170)
     hall.haze((-4.5, -3, -.1), (4.5, 44, 4.7), g('haze', .010), g=.45)
     return M
 

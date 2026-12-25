@@ -108,6 +108,7 @@ def build(shot, opt):
             o.location, l.shadow_soft_size = u + (v - u) * q, .10
     b.make('thread', mat.light('thread', (1., .80, .56), 16. * g('line'))).visible_shadow = False
     kit.area('top', (0, 30, 34), (0, 30, 0), (5, 70), 4200 * g('fill'), (.46, .62, .86), 80)
+    kit.area('left', (2.5, 3, 12), (-6, 9, 3), (.6, 9), 420 * g('left'), (.46, .62, .86), 110)
     hall.haze((-9, -8, -16), (9, 96, 33), g('haze', .0050), g=.35)
     return M
 
