@@ -13,6 +13,7 @@ const LOOK = ['One line', 'The sill', 'In the place'], SCREEN = [['map', 'star s
 
 const film = (id, t, w) => q(M, id, t, w, [id], null, 'y', ['combat', 'Open this film']);
 const DESIGNS = [
+  q(Y, 'works-containers', 'Containers on one yard of the Extrasolar Union, and on one yard and one fort of the Spacers Guild', 'You said Yes to the same containers on many ships. These three still have the old plain boxes. Only the boxes change, and they are small.', [['works-containers', 'Left: today. Right: real containers. Three near views']]),
   q(Y, 'nmb-yard-medium', 'No More Beyond: medium shipyard “Work in Progress”, new outline', 'You said that two yards looked too much like the others. This one now has three blades as steps.', ['nmb-yard-medium']),
   q(Y, 'nmb-yard-sovereign', 'No More Beyond: Sovereign shipyard “Critical Path”, new outline', 'Three blades open to the top, one much longer. The Sovereign leaves at the top.', ['nmb-yard-sovereign']),
   q(Y, 'navy-fort', 'Jovian Systems Navy: a fort that recalls Jupiter', 'A: the belts of Jupiter as square stones that part in a fight. B: the Great Red Spot as squares in squares, with the beam in its eye. C: four frames like the ways of the four great moons.', ['navy-fort'], [['a', 'A The belts'], ['b', 'B The storm'], ['c', 'C The orbits'], NONE], 'b'),
