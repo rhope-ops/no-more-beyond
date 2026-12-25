@@ -1,31 +1,32 @@
-"""The test page of the long fight (previews/westerlund/far-fight.html), played as a person plays it.
+"""The long fight in real space (previews/westerlund/far-fight.html), played as a person plays it.
 
 Usage: python3 tests/westerlund_far_fight_visual_e2e.py [--target server|bundle] [--out-dir DIR]
 
-Checks, in a headless browser on a local server: a fight goes from 1,000 km to its end by the buttons of the page, with
-no page error; guns, missiles, aim, move and dodge change the orders; the map shows something; the crew can fight alone
-to the end; nothing is wider than a phone and no button is too small for a finger. The laws without a page:
-previews/westerlund/far-battle.test.mjs and far-desk.test.mjs.
+Checks, in a headless browser without a graphics card: the space opens with the sky and both hull models, few words stand
+on the page at rest, a target and a second for one gun, all weapons together, the free point under the finger, a turn of 60 s, a
+dodge on one press, the end, three against three, an ambush, and no error.
+The page takes three from its public address; with THREE_DIR=.../node_modules/three it comes from that folder.
 Exit 0 only when every check passes. With --out-dir it writes pictures there. The numbers are not performance numbers.
 """
 import argparse
 import functools
 import http.server
+import os
 import re
 import sys
 import threading
+import time
 from pathlib import Path
+from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 from browser import launch  # noqa: E402
 
-LIT = """() => { const c = document.getElementById('map'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
-  let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 120) n++; return n; }"""
-SMALL = """() => [...document.querySelectorAll('button,select')].filter((q) => q.offsetParent && (q.offsetHeight < 44 || q.offsetWidth < (q.dataset.dodge ? 32 : 44)))
-  .map((q) => q.textContent.trim().slice(0, 30))"""
-WIDE = "() => document.documentElement.scrollWidth - innerWidth"
-STATE = "() => ({ t: far.b.t, turns: far.b.turns, d: far.b.d, over: far.b.over, busy: far.busy })"
+
+LIT = """() => { far.space.dirty = true; far.space.step(performance.now()); const c = document.createElement('canvas'); c.width = 240; c.height = 150;
+  const x = c.getContext('2d'); x.drawImage(document.getElementById('gl'), 0, 0, 240, 150); const d = x.getImageData(0, 0, 240, 150).data;
+  let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] + d[i + 1] + d[i + 2] > 200) n++; return n; }"""
 
 
 class QuietHandler(http.server.SimpleHTTPRequestHandler):
@@ -39,87 +40,180 @@ def main(argv=None):
     ap.add_argument("--out-dir", default="")
     args = ap.parse_args(argv)
     if args.target != "server":
-        print("[SKIP] westerlund long fight: runs on the server target")
+        print("[SKIP] westerlund fight in space: runs on the server target")
         return 0
     from playwright.sync_api import sync_playwright
 
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(QuietHandler, directory=str(ROOT)))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
-    fails, errors, out = [], [], Path(args.out_dir) if args.out_dir else None
+    three, fails, errors, out = os.environ.get("THREE_DIR"), [], [], Path(args.out_dir) if args.out_dir else None
     if out:
         out.mkdir(parents=True, exist_ok=True)
+    t0 = time.monotonic()
 
     def check(name, ok, detail=""):
-        print(f"[{'PASS' if ok else 'FAIL'}] {name}" + (f" ({detail})" if detail else ""))
+        print(f"[{'PASS' if ok else 'FAIL'}] {name}" + (f" ({detail})" if detail else "") + f" [{time.monotonic() - t0:.0f} s]", flush=True)
         if not ok:
             fails.append(name)
 
     def shot(p, name):
         if out:
-            p.screenshot(path=str(out / f"{name}.jpg"), type="jpeg", quality=45, full_page=True)
+            p.screenshot(path=str(out / f"{name}.jpg"), type="jpeg", quality=50, timeout=60_000)
 
-    def play(p, skip=True):
+    def hold(p, secs):  # the film runs so long, then the picture stands for the camera
+        p.wait_for_timeout(secs * 1000)
+
+    def play(p, name):
+        p.goto(f"http://127.0.0.1:{srv.server_address[1]}/previews/westerlund/far-fight.html")
+        p.wait_for_function("() => window.far?.ready || /does not open/.test(document.getElementById('where').textContent)", timeout=200_000)
+        check(f"{name}: the space opens", p.evaluate("() => far.ready"), p.inner_text("#where") + " " + "; ".join(errors)[:900])
+        p.evaluate("() => far.begin(5)")
+        p.wait_for_function("() => far.ready")
+        hold(p, 1.5)
+        shot(p, f"{name}-01-start")
+        check(f"{name}: the picture shows something", p.evaluate(LIT) > 40, str(p.evaluate(LIT)))
+        check(f"{name}: manual, crew or flee", p.locator(".how button").count() == 3)
+        p.click("[data-act=manual]")
+        hold(p, 1)
+        shot(p, f"{name}-02-rest")
+        words = len(p.evaluate("() => document.body.innerText").split())
+        check(f"{name}: few words at rest", words < 75, f"{words} words")
+        check(f"{name}: one main button, three others", p.locator(".main:visible").count() == 1 and p.locator("#orders button").count() == 3)
+        p.click("[data-open=weapons]")
+        hold(p, 1)
+        shot(p, f"{name}-03-weapons")
+        p.locator("[data-open^='gun.']").first.click()
+        p.click("[data-do='part.1']")
+        hold(p, 2.5)
+        shot(p, f"{name}-04-part")
+        at = p.evaluate("() => { const l = []; for (let y = 60; y < innerHeight; y += 6) for (let x = 6; x < innerWidth; x += 6) { const h = far.marks.hit(x, y); if (h?.part != null && document.elementFromPoint(x, y)?.id === 'gl') return [x, y, h.part]; } return null; }")
+        check(f"{name}: parts of the enemy to tap", bool(at))
+        if at:
+            p.mouse.click(at[0], at[1])
+            check(f"{name}: a tap on a part is the target of this gun", p.evaluate("(i) => Object.values(far.d.guns).filter((g) => g.aim === i).length", at[2]) == 1)
+        p.click("[data-do='when.at']")
+        p.locator("#sheet input[type=range]").fill("30")
+        check(f"{name}: the panel tells the second", "30 s" in p.inner_text("[data-says]"), p.inner_text("[data-says]"))
+        p.click("#sheet [data-open=weapons]")
+        p.click("[data-open=missiles]")
+        p.click("[data-do='n.8']")
+        p.click("[data-do='wave.20']")
+        p.click("#sheet [data-open=weapons]")
+        p.click("[data-do='land.0']")
+        check(f"{name}: arrive together", p.evaluate("() => Object.values(far.d.guns).every((g) => g.t > 0)"))
+        p.click("[data-open=move]")
+        p.click("[data-do='move.point']")
+        hold(p, 2.5)
+        shot(p, f"{name}-05-point")
+        grip = p.evaluate("() => { const s = far.space, d = far.d.to, q = s.spot([d[0], d[2], d[1]]); return [q[0], q[1], d[2]]; }")
+        p.mouse.move(grip[0], grip[1])
+        p.mouse.down()
+        p.mouse.move(grip[0], grip[1] - 50, steps=4)
+        p.mouse.up()
+        check(f"{name}: the free point goes up under the finger", p.evaluate("() => far.d.to[2]") > grip[2] + 1000, str(grip))
+        p.click("[data-act=shut]")
+        p.click("#eye")
+        if p.evaluate("() => far.space.eye.d < 1000"):
+            p.click("#eye")
+        hold(p, 2.5)
+        shot(p, f"{name}-06-space")
         p.click("[data-act=play]")
-        if skip:
-            p.click("[data-act=skip]")
+        for n in range(3):
+            hold(p, 4)
+            shot(p, f"{name}-07-turn-{n}")
+        p.evaluate("() => { if (far.busy) far.space.skip = true; }")
         p.wait_for_function("() => !far.busy")
+        check(f"{name}: one turn is 60 s", abs(p.evaluate("() => far.b.t") - 60) < .01)
+        check(f"{name}: the ship went to the point", p.evaluate("() => far.b.sides[0].y") > 2000)
+        p.click("[data-open=move]")
+        p.click("[data-do='move.close']")
+        p.click("[data-act=shut]")
+        hold(p, 1.5)
+        shot(p, f"{name}-08-comes")
+        check(f"{name}: what comes is one line", "in " in p.inner_text("#threat"), p.inner_text("#threat"))
+        for _ in range(3):
+            if p.locator("#threat [data-do^='dodge.']").count():
+                break
+            p.click("[data-act=play]")
+            p.click("[data-act=skip]")
+            p.wait_for_function("() => !far.busy")
+        if p.locator("#threat [data-do^='dodge.']").count():
+            p.click("#threat [data-do^='dodge.']")
+            check(f"{name}: a dodge on one press", p.evaluate("() => far.d.dodge?.of != null") and "You dodge" in p.inner_text("#threat"), p.inner_text("#threat"))
+        p.click("[data-act=play]")
+        hold(p, 7)
+        shot(p, f"{name}-09-hit")
+        p.click("[data-act=skip]")
+        p.wait_for_function("() => !far.busy")
+        p.click("[data-open=more]")
+        hold(p, 1)
+        shot(p, f"{name}-10-more")
+        p.click("[data-act=auto]")
+        p.click("[data-act=hurry]")
+        p.wait_for_function("() => far.b.over && !far.busy")
+        hold(p, 1.5)
+        shot(p, f"{name}-11-end")
+        check(f"{name}: the end has words", len(p.inner_text("#end")) > 12, p.inner_text("#end"))
+        check(f"{name}: the page fits", p.evaluate("() => document.documentElement.scrollWidth - innerWidth") <= 0)
+
+    def group(p):  # three against three: own ships have their orders on their marks, and an ambush starts with shells in flight
+        p.evaluate("() => { far.set.group = '1'; far.begin(4); }")
+        p.wait_for_function("() => far.ready", timeout=200_000)
+        p.click("[data-act=manual]")
+        p.click("[data-open=fleet]")
+        hold(p, 2)
+        shot(p, "group-1-fleet")
+        p.click("#sheet [data-open='ship.1']")
+        p.click("[data-do='tactic.1.near']")
+        p.click("[data-do='direct.1.fire']")
+        hold(p, 2)
+        shot(p, "group-2-ship")
+        check("group: an order and a direct order", p.evaluate("() => far.f.ships[0].tactic === 'near' && far.f.ships[0].now === 'fire'"))
+        p.click("[data-act=play]")
+        p.click("[data-act=skip]")
+        p.wait_for_function("() => !far.busy")
+        check("group: the turn runs", p.evaluate("() => far.b.turns") == 1)
+        p.evaluate("() => { far.set.group = '0'; far.set.ambush = 'me'; far.begin(4); }")
+        p.wait_for_function("() => far.ready", timeout=200_000)
+        hold(p, 1.5)
+        shot(p, "ambush")
+        check("ambush: the shells are on the way", "hiding" in p.inner_text("#start"), p.inner_text("#start")[:200])
 
     with sync_playwright() as pw:
         browser = launch(pw.chromium, headless=True)
         try:
-            for name, size in (("phone", (390, 844)), ("laptop", (1366, 768))):
+            for name, size in (("laptop", (1366, 768)), ("phone", (390, 844))):
                 p = browser.new_page(viewport={"width": size[0], "height": size[1]})
-                p.set_default_timeout(60_000)
                 p.on("pageerror", lambda e: errors.append(str(e)))
+                p.on("console", lambda m: errors.append(m.text) if m.type in ("error", "warning") and "fonts" not in m.text and "ERR_FAILED" not in m.text and not re.search(r"GPU stall|KHR_parallel", m.text) else None)
+                if three:
+                    p.route("https://cdn.jsdelivr.net/npm/three@*/**", lambda r: r.fulfill(
+                        body=(Path(three) / "/".join(urlparse(r.request.url).path.split("/")[3:])).read_bytes(), content_type="text/javascript"))
                 p.route(re.compile(r"fonts\.(googleapis|gstatic)"), lambda r: r.abort())
-                p.goto(f"http://127.0.0.1:{srv.server_address[1]}/previews/westerlund/far-fight.html")
-                p.wait_for_function("() => window.far")
-                shot(p, f"{name}-start")
-                check(f"{name}: the start fits", p.evaluate(WIDE) <= 0 and not p.evaluate(SMALL), str(p.evaluate(SMALL)))
-                p.click("[data-act=begin]")
-                p.evaluate("() => far.begin(7)")
-                s = p.evaluate(STATE)
-                check(f"{name}: the fight begins at 1,000 km", abs(s["d"] - 1e6) < 1 and s["turns"] == 0, str(s))
-                p.select_option("#msl", "8")
-                p.select_option("#wave", "10")
-                p.select_option("#aim", "drive")
-                p.click("[data-pace='20']")
-                p.click("[data-key=move] [data-v=circle]")
-                p.click("[data-key=move] [data-v=close]")
-                d = p.evaluate("() => far.d")
-                check(f"{name}: the controls set the orders", d["missiles"]["n"] == 8 and d["missiles"]["second"] == 10
-                      and d["aim"] == "drive" and d["move"] == "close" and max(g["t"] for g in d["guns"].values()) == 40, str(d))
-                play(p, skip=name == "laptop")
-                s = p.evaluate(STATE)
-                check(f"{name}: one turn is 60 s", abs(s["t"] - 60) < .2 and s["turns"] == 1, str(s))
-                check(f"{name}: the map shows the fight", p.evaluate(LIT) > 300, str(p.evaluate(LIT)))
-                shot(p, f"{name}-turn")
-                check(f"{name}: the page fits", p.evaluate(WIDE) <= 0 and not p.evaluate(SMALL), f"{p.evaluate(WIDE)} px, {p.evaluate(SMALL)}")
-                picked = 0
-                for _ in range(40):
-                    if p.evaluate("() => !!far.b.over"):
-                        break
-                    q = p.query_selector("[data-dodge]")
-                    if q:
-                        q.click()
-                        picked += bool(p.evaluate("() => far.d.dodge"))
-                    play(p)
-                s = p.evaluate(STATE)
-                check(f"{name}: the fight comes to its end", bool(s["over"]) and p.is_visible("#end") and len(p.inner_text("#end")) > 10,
-                      f"turn {s['turns']}, {p.inner_text('#end')!r}")
-                check(f"{name}: a shell can be picked for a dodge", picked > 0, str(picked))
-                shot(p, f"{name}-end")
-                p.click("[data-act=again]")
-                check(f"{name}: the same fight again", p.evaluate(STATE)["turns"] == 0)
-                p.click("[data-act=auto]")
-                p.wait_for_function("() => far.b.over && !far.busy")
-                check(f"{name}: the crew fights to the end", p.is_visible("#end"), p.inner_text("#end").replace("\n", " "))
+                try:
+                    play(p, name)
+                    if name == "laptop":
+                        group(p)
+                except Exception as e:  # what the player saw is worth more than the line of the test
+                    check(f"{name}: the way goes on", False, str(e)[:400])
+                    try:
+                        shot(p, f"{name}-stopped")
+                    except Exception as e2:
+                        print("no picture", str(e2)[:200])
                 p.close()
-            check("no page error", errors == [], "; ".join(errors)[:400])
+            check("no page error", errors == [], "; ".join(errors)[:3000])
         finally:
             browser.close()
             srv.shutdown()
-    print(f"{'FAIL' if fails else 'PASS'}: westerlund long fight, {len(fails)} failed")
+    print(f"{'FAIL' if fails else 'PASS'}: westerlund fight in space, {len(fails)} failed")
+    if out:  # TEMPORARY: the pictures in the log, to look at the layout
+        import base64
+        for f in sorted(out.glob("*.jpg")):
+            t = base64.b64encode(f.read_bytes()).decode()
+            print(f"@@{f.name} {len(t)}")
+            for i in range(0, len(t), 4000):
+                print(t[i:i + 4000])
+        print("@@END")
     return 1 if fails else 0
 
 

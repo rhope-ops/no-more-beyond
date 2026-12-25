@@ -98,6 +98,9 @@ def main(argv=None):
             if f.locator("[data-act=manual]").count():
                 f.locator("[data-act=auto]").click()
                 g = f.frame_locator("#fight iframe")
+                g.locator("[data-act=hurry]").wait_for()
+                shot(p, f"{name}-raider-space")
+                g.locator("[data-act=hurry]").click()
                 g.locator("[data-act=leave]").wait_for()
                 shot(p, f"{name}-raider")
                 g.locator("[data-act=leave]").click()
@@ -145,7 +148,7 @@ def main(argv=None):
                 break
             f.locator("[data-act=meet]").click()
         g = f.frame_locator("#fight iframe")
-        g.locator("[data-act=auto]").wait_for()
+        g.locator("[data-act=play]").wait_for()
         shot(p, f"{name}-it")
         for _ in range(14):
             if g.locator("[data-act=leave]").count():

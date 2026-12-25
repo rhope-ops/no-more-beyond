@@ -1,37 +1,59 @@
 // The desk of the long fight: what a player sets on the page far-fight.html, as orders for far-battle.js, and what the page tells about the fight. Pure: no page, no drawing.
-import { sight } from './sight.js'; import { FAR, window, chance, aimed, eye, shellTime, missileTime, large } from './far-law.js'; import { HANDS, orders, targets, flashes } from './far-plan.js'; import { say } from './fleet-orders.js';
-export const MOVES = [['close', 'Close in', 80], ['circle', 'Fight at 300 km', 300], ['open', 'Open the gap', 0], ['coast', 'Coast', 0]];
+import { sight } from './sight.js'; import { FAR, window, chance, aimed, eye, cone, shellTime, missileTime, large } from './far-law.js'; import { HANDS, orders, targets, flashes } from './far-plan.js'; import { say } from './fleet-orders.js';
+export const MOVES = [['close', 'Close in', 80], ['circle', 'Fight at 300 km', 300], ['open', 'Open the gap', 0], ['bow', 'Bow to him', 0], ['coast', 'Coast', 0], ['point', 'A point in space', 0]], COVER = ['cover', 'Behind a rock', 0];
+const WAY = [...MOVES, COVER]; export const moves = (b) => [...MOVES, ...(b.shade(own(b)) ? [COVER] : [])];
+// what a set move is worth with this captain: far-battle.js, plates() and watch()
+export const flies = (c) => ['Level 0: the ship flies the line and shows the side that it has.', 'Level 1: the ship flies the line and shows the side that it has.', 'Level 2: the ship also turns its strongest side to him.', 'Level 3: the strongest side to him, and a dodge at almost the right second.', 'Level 4: the strongest side to him, a dodge at the right second, and it waits for the shell that would go through.'][Math.round(c)];
 export const AIMS = [['arms', 'His weapons'], ['drive', 'His drives'], ['bridge', 'His bridge'], ['hull', 'Any part']];
-export const fresh = (b) => ({ guns: Object.fromEntries(rails(b).map((p) => [p.i, { hold: false, t: 0 }])), aim: 'arms', missiles: { n: 0, t: 0, second: 0 }, light: 'near', vent: false, move: 'close', hard: false, dodge: null, guard: { dodge: 'through', flak: true, decoy: true }, flee: false, on: foe(b)?.k });
+export const fresh = (b) => ({ guns: Object.fromEntries(rails(b).map((p) => [p.i, { hold: false, t: 0, aim: null, on: null }])), aim: 'arms', missiles: { n: 0, t: 0, second: 0, aim: null, on: null }, light: 'near', vent: false, move: 'close', to: null, hard: false, dodge: null, guard: { dodge: 'through', flak: true, decoy: true }, flee: false, on: foe(b)?.k });
 const own = (b) => b.sides[0], light = (b) => own(b).guns.filter((p) => p.arm && p.arm !== 'rail' && p.ok);
 // whom the player shoots at: with groups the ship that is marked, and any enemy when all of them are gone
 export const foe = (b) => (b.many ? b.mark(b.sides[0]) || b.sides.find((S) => S.team !== b.sides[0].team) : b.sides[1]);
 export const rails = (b) => own(b).guns.filter((p) => p.arm === 'rail');
 export const stock = (b, k = 0) => b.sides[k].P.reduce((n, p) => n + (p.ok ? p.stock : 0), 0);
 // the parts to shoot at, in this order. aim: a word of AIMS, or the number of one part
-export function aimList(b, aim) { const l = targets(sight(b, 0)), P = foe(b).P, first = (f) => [...l.filter(f), ...l.filter((i) => !f(i))]; return aim === 'hull' || !l.length ? [-1] : typeof aim === 'number' ? first((i) => i === aim) : aim === 'arms' ? l : first((i) => P[i].kind === aim); }
+export function aimList(b, aim, on = null) { const F = on != null && alive(b, on) ? b.sides[on] : foe(b), l = targets(sight(b, 0, null, F.k)), P = F.P, first = (f) => [...l.filter(f), ...l.filter((i) => !f(i))]; return aim === 'hull' || !l.length ? [-1] : typeof aim === 'number' ? first((i) => i === aim) : aim === 'arms' ? l : first((i) => P[i].kind === aim); }
+const alive = (b, k) => { const S = b.sides[k]; return !!S && !S.end && !S.gone; };
+// the target of one weapon: its own when it has one, else that of the ship. w: a gun or the missiles on the desk
+export const aimOf = (b, d, w) => { const on = w.on != null && alive(b, w.on) ? w.on : foe(b).k; return { on, aim: w.aim ?? (on === foe(b).k ? d.aim : 'arms') }; };
 // light heats the own ship too. From far away it does nothing else
 export const shines = (b, d) => d.light === 'on' || d.light === 'near' && b.d < FAR.beam * 2;
 export function ordersOf(b, d) {
-  const S = own(b), at = aimList(b, d.aim), l = [], left = stock(b);
-  for (const p of rails(b)) if (p.ok) { const g = d.guns[p.i]; l.push(g.hold ? { do: 'hold', gun: p.i } : { do: 'fire', gun: p.i, at, on: foe(b).k, keep: true, t: g.t }); }
+  const S = own(b), at = aimList(b, d.aim), l = [], laid = (w) => { const q = aimOf(b, d, w); return { on: q.on, at: aimList(b, q.aim, q.on) }; }, left = stock(b);
+  for (const p of rails(b)) if (p.ok) { const g = d.guns[p.i]; l.push(g.hold ? { do: 'hold', gun: p.i } : { do: 'fire', gun: p.i, ...laid(g), keep: true, t: g.t }); }
   for (const arm of new Set(light(b).map((p) => p.arm))) l.push(shines(b, d) ? { do: 'fire', arm, at, on: foe(b).k } : { do: 'hold', arm });
-  const n = Math.min(left, d.missiles.n), two = d.missiles.second > 0 && n > 1, a = two ? Math.ceil(n / 2) : n, to = at.slice(0, 4); if (a) l.push({ do: 'missiles', n: a, at: to, on: foe(b).k, t: d.missiles.t }); if (two) l.push({ do: 'missiles', n: n - a, at: to, on: foe(b).k, t: d.missiles.t + d.missiles.second });
+  const n = Math.min(left, d.missiles.n), two = d.missiles.second > 0 && n > 1, a = two ? Math.ceil(n / 2) : n, w = laid(d.missiles), to = { on: w.on, at: w.at.slice(0, 4) }; if (a) l.push({ do: 'missiles', n: a, ...to, t: d.missiles.t }); if (two) l.push({ do: 'missiles', n: n - a, ...to, t: d.missiles.t + d.missiles.second });
   if (d.dodge) l.push({ do: 'dodge', ...d.dodge }); /* before the move: hard thrust waits for it */ else if (S.plan) l.push({ do: 'dodge', of: -1 }); /* no shell: the plan is off */
-  const near = MOVES.find((m) => m[0] === d.move)[2] * 1000, go = S.go || {}; if (go.move !== d.move || !!go.hard !== !!d.hard || near && go.near !== near) l.push({ do: 'go', move: d.move, on: foe(b).k, ...(near && { near }), hard: d.hard });
+  const near = WAY.find((m) => m[0] === d.move)[2] * 1000, go = S.go || {}, to2 = d.move === 'point' ? d.to || [...S.at.slice(0, 2), S.y] : null; if (go.move !== d.move || !!go.hard !== !!d.hard || near && go.near !== near || to2 && String(to2) !== String(go.to)) l.push({ do: 'go', move: d.move, on: foe(b).k, ...(near && { near }), ...(to2 && { to: to2 }), hard: d.hard });
   if (d.vent && !S.vented) l.push({ do: 'vent' }); l.push({ do: 'guard', dodge: d.guard.dodge, flak: d.guard.flak ? 3 : 0, decoy: d.guard.decoy ? 3 : 0 }); if (d.flee && !S.flee) l.push({ do: 'flee' }); if (!d.flee && S.flee) l.push({ do: 'stay' }); return l;
 }
 // after a turn: what was ordered for one time is gone, what goes on stays
-export function next(b, d) { for (const g of Object.values(d.guns)) g.t = 0; d.missiles = { n: 0, t: 0, second: d.missiles.second }; d.dodge = own(b).plan ? { ...own(b).plan } : null; d.vent = false; const on = foe(b).k; if (typeof d.aim === 'number' && (on !== d.on || !foe(b).P[d.aim]?.ok)) d.aim = 'arms'; d.on = on; d.flee = !!own(b).flee; return d; }
+export function next(b, d) { for (const g of Object.values(d.guns)) g.t = Math.max(0, g.t - FAR.secs); d.missiles = d.missiles.t >= FAR.secs ? { ...d.missiles, t: d.missiles.t - FAR.secs } : { ...d.missiles, n: 0, t: 0 }; /* a second after the end of the turn comes in the next one */ d.dodge = own(b).plan ? { ...own(b).plan } : null; d.vent = false; const on = foe(b).k; if (typeof d.aim === 'number' && (on !== d.on || !foe(b).P[d.aim]?.ok)) d.aim = 'arms'; for (const g of [...Object.values(d.guns), d.missiles]) if (g.on != null && !alive(b, g.on)) g.on = g.aim = null; else if (typeof g.aim === 'number' && !b.sides[aimOf(b, d, g).on].P[g.aim]?.ok) g.aim = null; d.on = on; d.flee = !!own(b).flee; return d; }
 // the seconds at which the guns shoot, so that their shells land in the same second or so many s apart, the smallest first
 export function pace(b, d, apart) { const l = rails(b).filter((p) => p.ok && !d.guns[p.i].hold).sort((a, c) => a.need - c.need), ready = l.map((p) => b.loads0(own(b), p)), T = Math.max(0, ...ready.map((r, i) => r - i * apart)); l.forEach((p, i) => { d.guns[p.i].t = Math.min(119, Math.round(T + i * apart)); }); return d; }
+// everything lands in the same second, or the weapons so many s apart, missiles last: as soon as the slowest one can. Each weapon keeps its own target
+export function together(b, d, apart = 0) {
+  const S = own(b), l = rails(b).filter((p) => p.ok && !d.guns[p.i].hold).sort((a, c) => a.need - c.need).map((p) => ({ w: d.guns[p.i], ready: b.loads0(S, p), fly: shellTime })); if (d.missiles.n) l.push({ w: d.missiles, ready: 0, fly: missileTime }); if (!l.length) return null; for (const q of l) { const F = b.sides[aimOf(b, d, q.w).on]; q.c = b.closing(S, F); q.d = b.away(S, F); }
+  const T = Math.max(...l.map((q, i) => q.ready + q.fly(Math.max(0, q.d - q.c * q.ready), q.c) - i * apart)); if (T === Infinity) return null; l.forEach((q, i) => { let t = q.ready; for (let n = 0; n < 6; n++) t = Math.max(q.ready, T + i * apart - q.fly(Math.max(0, q.d - q.c * t), q.c)); q.w.t = Math.min(119, Math.round(t)); }); return T;
+}
+// ---- where ships will be
+// the way that the own ship flies with the order on the desk, when the other ship goes on as it does now: [[x, y, z], ...], one place each `step` s. The pilot is that of the rules (helm), on a copy
+export function path(b, d, secs = 180, step = 10) {
+  const S = own(b), copy = (Q) => { const C = Object.assign(Object.create(Q), { at: [Q.at[0], Q.at[1], Q.y], vel: [...Q.vel] }); Object.defineProperty(C, 'y', { get: () => C.at[2] }); return C; }, W = Object.create(b), l = b.sides.map(copy), M = l[0], out = [], go = ordersOf(b, d).find((o) => o.do === 'go'); W.sides = l; W.foe = (Q, o) => { const F = b.foe(S, o || {}); return F ? l[F.k] : null; };
+  M.go = go ? { move: go.move, on: go.on, near: go.near, to: go.to && [...go.to], hard: go.hard } : S.go && { ...S.go }; M.plan = null; M.hardTurn = b.turns; W.tell = () => {}; W.back = () => {}; const h = 1; for (let t = 0; t <= secs; t += h) { if (t % step === 0) out.push([M.at[0], M.y, M.at[1]]); W.t = b.t + t; if (t % 2 === 0) W.helm(M); const a = M.acc && M.thrust ? b.push(S) * M.k1 : 0; if (a) { M.vel[0] += M.acc[0] * a * h; M.vel[1] += M.acc[1] * a * h; M.vy += M.acc[2] * a * h; M.dv -= a * h * M.k1; } for (const Q of l) { Q.at[0] += Q.vel[0] * h; Q.at[1] += Q.vel[1] * h; Q.at[2] += Q.vy * h; } } return out;
+}
+// the cone: where the enemy can be, one ball each `step` s: { t, p: [x, y, z], r }. In the middle of it he goes on as his flame shows. Good sensors and a good crew read that flame: the middle comes nearer to where he goes and the ball gets smaller. With his usual thrust he stays in it, with hard thrust or a new course he leaves it
+export function coneOf(b, k, secs, step = 10) {
+  const S = own(b), F = b.sides[k], e = b.eyes(S), a = b.push(F), sure = Math.max(0, 1 - e), u = F.acc && F.thrust ? F.acc : [0, 0, 0], out = []; for (let t = 0; t <= secs + 1e-6; t += step) { const s = a * t * t / 2 * sure; out.push({ t, p: [F.at[0] + F.vel[0] * t + u[0] * s, F.y + F.vy * t + u[2] * s, F.at[1] + F.vel[1] * t + u[1] * s], r: F.ship.len + cone(t, a, Math.min(1, e)) }); } return out;
+}
+export const outside = (l, t, p) => { const i = Math.min(l.length - 2, Math.max(0, Math.floor(t / (l[1].t - l[0].t)))), a = l[i], z = l[i + 1], x = Math.min(1, (t - a.t) / (z.t - a.t)); return Math.hypot(...p.map((q, j) => q - a.p[j] - (z.p[j] - a.p[j]) * x)) > a.r + (z.r - a.r) * x; };
 // all orders of one turn. mine: those of the player, f: the orders to the own ships (fleet-orders.js)
 export const every = (b, mine, f = null, nerve = Infinity) => { if (!b.many) return [mine, enemy(b, nerve)]; const own = f ? say(b, f) : []; return b.sides.map((S) => (S.k === 0 ? mine : S.team === b.sides[0].team ? own[f?.ships.findIndex((s) => s.k === S.k)] || orders(b, S.k, HANDS.captain) : orders(b, S.k, HANDS.captain))); };
 export const enemy = (b, nerve = Infinity) => { const l = orders(b, 1, nerve === Infinity ? HANDS.captain : HANDS.auto), F = foe(b); if (b.turns < nerve && (nerve === Infinity || F.guns.some((p) => p.arm === 'rail' && p.ok))) return l; return [...l.filter((o) => o.do !== 'go' && o.do !== 'flee'), { do: 'go', move: 'open', on: 0 }, ...(F.flee || b.stuck(F) ? [] : [{ do: 'flee' }])]; }; // nerve: a raider looks for cargo and not for a hero's end: after so many turns, or without its gun, it runs
 export const crew = (b) => orders(b, 0, HANDS.auto);
 // what each weapon does if it shoots now. why: the reason when it cannot
-export function weapons(b) {
-  const S = own(b), F = foe(b), e = b.eyes(S), D = b.away(S, F); return rails(b).map((p) => { const q = b.ask(S, F, p); return { i: p.i, name: p.name, ok: p.ok, why: !p.ok ? 'destroyed' : S.few && S.slugs < 1 ? 'no shells left' : !b.runs(S, p) ? 'nobody can serve it' : S.hot ? 'too hot' : null, ready: q.ready, secs: q.secs, chance: q.chance, part: aimed(q.secs, e), heavy: p.shot.J / 1e6 }; }).concat(light(b).length ? [{ light: true, name: light(b).map((p) => p.name).join(' and '), ok: true, share: D > FAR.beam ? (FAR.beam / D) ** 2 : 1 }] : []);
+export function weapons(b, d = null) {
+  const S = own(b), F = foe(b), e = b.eyes(S), D = b.away(S, F); return rails(b).map((p) => { const q = b.ask(S, d ? b.sides[aimOf(b, d, d.guns[p.i]).on] : F, p); return { i: p.i, name: p.name, ok: p.ok, why: !p.ok ? 'destroyed' : S.few && S.slugs < 1 ? 'no shells left' : !b.runs(S, p) ? 'nobody can serve it' : S.hot ? 'too hot' : null, ready: q.ready, secs: q.secs, chance: q.chance, part: aimed(q.secs, e), heavy: p.shot.J / 1e6 }; }).concat(light(b).length ? [{ light: true, name: light(b).map((p) => p.name).join(' and '), ok: true, share: D > FAR.beam ? (FAR.beam / D) ** 2 : 1 }] : []);
 }
 export const missileSecs = (b) => missileTime(b.away(own(b), foe(b)), b.closing(own(b), foe(b)));
 // the thrust in g that the ship will use, by the move that is set

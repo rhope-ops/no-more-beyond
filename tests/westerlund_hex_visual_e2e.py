@@ -160,11 +160,11 @@ def main(argv=None):
             check("seven ships to fight with", len(links) == 7, str(len(links)))
             for n, (ship, link) in enumerate(links):
                 p.goto(f"{base}far-fight.html?n={n}{link}")
-                p.wait_for_function("() => window.far?.b && document.querySelectorAll('#ships svg').length === 2")
+                p.wait_for_function("() => window.far?.ready && document.querySelector('[data-act=play]')")
                 p.click("[data-act=play]")
                 p.evaluate("() => document.querySelector('[data-act=skip]')?.click()")
                 p.wait_for_function("() => !far.busy")
-                check(f"{ship}: one turn of the fight", p.evaluate("() => far.b.turns") == 1)
+                check(f"{ship}: one turn of the fight in space", p.evaluate("() => far.b.turns") == 1)
             p.close()
             check("no page error", errors == [], "; ".join(errors)[:500])
         finally:
