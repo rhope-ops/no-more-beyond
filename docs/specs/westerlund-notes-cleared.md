@@ -98,3 +98,6 @@ Cleared 2026-12-24, about 6:25 PM Central, because the new films are live:
 - `el-surge-a1` (7:22 PM): "amazing; but make sure the line of the beam is aligned with the line of the barrel firing it. all these attacks seem to skew a few degrees up or down relative to the barrel's angle" In work.
 - `el-surge-c1` (7:22 PM): "good, except: reach ships are biological hulls, and should spew blood and viscera into space along with organs, guts, and other disgusting debris" In work.
 - `el-surge-l1` (7:22 PM): "same thing--streaks coming off are a problem; put some kind of "cap" or "armor" on the tendrils to make it clear they're helping channel the beam, and fix the mouth to look more biological" In work.
+- `pend-kilo-exu` (12:16 PM): "no, needs to look a bit more like a real telescope" (new: card `kilo-exu-2`)
+- `pend-kilo-mma` (12:15 PM): "i'd like to see it grow over an entire large moon, maybe. or a growth covering a lot of a planet." (new: card `kilo-mma-2`)
+- `pend-draft-xft-R-role8` (12:21 PM): "i dislike this XFT model." (new: card `xft-siege`, three forms)
