@@ -57,7 +57,7 @@ export class Kit {
   gauge(c, r, a, b, w = 5, cls = 'band') { if (b - a < .001) return; this.svg(`<path class="${cls}" stroke-width="${f1(w * this.u)}" d="${this.line(this.round(c, r, (a - .25) * TAU, (b - .25) * TAU))}"/>`); }
   crosses(step, n, y = 0, mid = [0, 0], s = 4) { let d = ''; s *= this.u; for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) { const [x, z, ok] = this.p([mid[0] + i * step, y, mid[1] + j * step]); if (ok && x > 0 && x < this.w && z > 0 && z < this.h) d += `M${f1(x - s)} ${f1(z)}h${f1(s * 2)}M${f1(x)} ${f1(z - s)}v${f1(s * 2)}`; } this.svg(`<path class="cross" d="${d}"/>`); }
   // corners round a chosen thing
-  eye(x, y, r, cls = '') { const g = Math.max(4, r * .5); this.svg(`<path class="eye ${cls}" d="${[[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => `M${f1(x + a * r)} ${f1(y + b * (r - g))}V${f1(y + b * r)}H${f1(x + a * (r - g))}`).join('')}"/>`); }
+  eye(x, y, r, cls = '', h = r) { const g = Math.max(4, Math.min(r, h) * .5); this.svg(`<path class="eye ${cls}" d="${[[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => `M${f1(x + a * r)} ${f1(y + b * (h - g))}V${f1(y + b * h)}H${f1(x + a * (r - g))}`).join('')}"/>`); }
   dot(x, y, r = 3, cls = '') { this.svg(`<circle class="dot ${cls}" cx="${f1(x)}" cy="${f1(y)}" r="${f1(r * this.u)}"/>`); }
   no(x, y, t, mid = false, cls = '') { this.nums.push([x, y, t, mid, cls]); }
   ball(x, y, r) { this.solid.push([x, y, r]); }

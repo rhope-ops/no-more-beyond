@@ -149,7 +149,12 @@ w*=busy;
 #endif
 g+=(t.rg-.502)*w*2.2;float c=t.b*2.;if(uDeep>1.)c=pow(c,uDeep);gA*=1.+(c-1.)*w;gR+=(t.a-.5)*.45*w;S*=k==0?.213:.171;}
   vec2 e=uv/uFine;float d=.5+.25*sin(e.x*1.7+2.*sin(e.y*2.3))+.25*sin(e.y*1.3+2.*sin(e.x*.9));gA*=1.22+.3*(d-.5)*uWave;gR=clamp(gR+(d-.5)*.3*uWave,.24,1.);}
+#ifdef CALM
+ // the windows of the trial: some decks of a block have people. On such a deck one or two short rows of small windows, and dark plate between the rows
+ if(det>1.5&&det<2.5&&an.y<.8){vec2 W=vec2(4.,16.)*uWin,p=uv/W,c=floor(p),f=fract(p),B=vec2(floor(c.x/44.),floor(c.y/7.));float deck=step(.55,h1(B+11.))*step(5.5,mod(c.y+floor(h1(B+2.)*7.),7.)),len=8.+18.*h1(vec2(B.x,c.y)),s0=floor(h1(vec2(c.y,B.x)+5.)*(43.-len)),x=mod(c.x,44.)-s0,row=deck*step(0.,x)*step(x,len);if(row>0.){float r1=h1(c),on=step(.35,r1),b=smoothstep(.18,.3,f.x)*smoothstep(.82,.7,f.x)*smoothstep(.43,.47,f.y)*smoothstep(.57,.53,f.y),near=clamp(1.5-px/W.x*2.,0.,1.);vec3 l=mix(vec3(1.,.74,.45),vec3(.78,.88,1.),step(.86,h1(B+5.)));gE+=l*(.5+.6*r1)*mix(.05,b*on*1.15,near);}}
+#else
  if(det>1.5&&det<2.5&&an.y<.8){vec2 W=vec2(5.,13.)*uWin,p=uv/W,c=floor(p),f=fract(p);float strip=h1(vec2(floor(uv.x/uWin/38.+h1(vec2(c.y,4.))*9.),c.y)),zone=strip>.7?step(.35,h1(floor(uv/uWin/vec2(260.,120.))+7.)):0.;if(zone>0.){float r1=h1(c),lum=.25+1.1*r1*fract(r1*57.3),on=step(.22,fract(r1*13.7)),b=smoothstep(.12,.24,f.x)*smoothstep(.88,.76,f.x)*smoothstep(.4,.45,f.y)*smoothstep(.6,.55,f.y),near=clamp(1.5-px/W.x*2.,0.,1.);vec3 l=mix(vec3(1.,.77,.5),vec3(.72,.87,1.),step(.62,h1(floor(uv/uWin/vec2(110.,60.))+5.)));gE+=l*zone*lum*mix(.075,b*on*1.15,near);gA*=1.-.85*zone*near*smoothstep(.3,.36,f.y)*smoothstep(.7,.64,f.y);}}
+#endif
  if(vMat.z>0.){gE+=vColor.rgb*vMat.z*1.6;if(vMat.x>.95)gA=vec3(0.);}
  gN=vec3(0.);if(dot(g,g)>1e-5){vec3 dp1=dFdx(vViewPosition),dp2=dFdy(vViewPosition);vec3 N=normalize(vNormal),r1=cross(dp2,N),r2=cross(N,dp1);float D=dot(dp1,r1);vec3 T=(r1*d1.x+r2*d2.x),B=(r1*d1.y+r2*d2.y);float m=max(dot(T,T),dot(B,B));gN=D==0.||m<1e-20?vec3(0.):-(T*g.x+B*g.y)*inversesqrt(m)*sign(D);}
  vec3 nw=normalize(vNW),t=(vW-uLo)/uSz;float cell=uCell;vec4 li=texture(uVA,t+nw*cell*.75/uSz);float o1=li.a,o2=texture(uVA,t+nw*cell*3.4/uSz).a;gO=clamp(1.08-(o1*.55+o2*.9),.1,1.);

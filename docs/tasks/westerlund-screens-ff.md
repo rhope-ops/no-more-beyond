@@ -24,3 +24,7 @@ Order of the Maintainer, 2026-12-24, about 8:44 PM, to the question if the Falli
 **Designs.** (a) Pictures only: fast, but a click shows nothing. (b) One page with each screen as real marks and text over a stored picture of the real models, hover and choice work, the present screen beside it. (c) Into the game at once: refused, the choice comes first. Choice: (b).
 
 **Order.** First the shared kit and screens 5, 11 and 29; a hard look at them; then all others. Proof: every screen opens, no text overlaps or is cut at 1859 x 935 and 1280 x 720 (test), a fresh reader says what each screen is for and what the main act is.
+
+## The page
+
+"Westerlund screens: Now, FF, FF free" (private): https://claude.ai/artifact/BsRT1m3sbw6JzB2CGgvSQ7. Build: `node pack-page.mjs <rollup folder> <new folder> <old folder> --page=screens`. The content check reads no font file, so the copy takes its fonts from Google Fonts.

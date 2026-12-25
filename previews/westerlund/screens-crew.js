@@ -1,0 +1,24 @@
+// Screen 13, the crew: the four people of the ship in its hold, and who looks for work in this port. Hire, talk, send away, pay: act('crew', ...)
+import { Kit, bar, foot, esc, num, many, pc } from './screens-kit.js';
+import { game } from './screens-world.js';
+import { load } from './ship-rules.js';
+import { PARTS } from './parts.js';
+const up = (t) => t[0].toUpperCase() + t.slice(1), KIND = { xeno: 'Xenohuman', machine: 'Robot', person: 'Human', cyborg: 'Cybernetic human' }, mood = (n) => (n < 25 ? 'angry' : n < 45 ? 'sullen' : n < 70 ? 'calm' : 'content'), trait = (l) => l.map((t) => t.replace('-', ' ')).join(', ');
+export default function (el) {
+  const g = game(); let v = g.view(), pick = 0, want = null, said = ''; const first = v.crew.crew.people.id.length, posts = load(v.yard.design).parts.map(([id, x, t = 0]) => [`${id}.${x}.${t}`, PARTS[id].name]);
+  const act = (n, a) => { said = ''; const P = v.crew.crew.people; if (n === 'who') { pick = +a; want = null; } else if (n === 'offer') { want = want === +a ? null : +a; } else if (n === 'hire') { const r = g.act('crew', 'hire', { n: want }); said = r.ok ? `${r.name} comes on board.` : r.why; want = null; } else if (n === 'talk') { const r = g.act('crew', 'talkTo', { id: P.id[pick] }); said = r.ok ? `${r.name} is ${r.word}.` : r.why; } else if (n === 'ashore') g.act('crew', 'ashore', { on: !v.crew.ashore }); else if (n === 'post') { const i = posts.findIndex(([q]) => q === P.at[pick]), q = posts[i + 1]; const r = g.act('crew', 'post', { id: P.id[pick], to: q?.[0] ?? null }); said = r.ok ? '' : r.why; } v = g.view(); k.draw(); };
+  function draw(k) {
+    const C = v.crew.crew, P = C.people, N = v.yard.check.n, free = N.beds - P.id.length, i = Math.min(pick, P.id.length - 1), O = want != null ? v.crew.offers[want] : null, due = C.due > 0;
+    k.html(`<div class="port crewp"><div class="veil"></div>${bar(k, v, v.map.places[v.me.at].name, 'crew')}
+      <aside class="leaf"><h1>${many(C.n, 'person', 'people')}, ${mood(C.mood * 100)}</h1><p class="lead">${due ? `You owe them <b class="foe">${num(C.due)} credits</b>.` : `Pay: <b>${num(C.year)} credits</b> a year.`} ${free > 0 ? `<b>${many(free, 'bed')}</b> ${free === 1 ? 'is' : 'are'} free.` : 'No bed is free.'}</p>
+      ${v.yard.check.notes.map((q) => `<p class="s foe">${esc(q.say)}</p>`).join('')}
+      <h2>Who looks for work here</h2><div class="rows hands">${v.crew.offers.map((q, n) => `<button data-do="offer|${n}" aria-pressed="${n === want}"><span><b>${esc(q.name)}</b> <span class="s grey">${KIND[q.kind]}</span></span><span>${up(q.dept)} ${q.level}</span><span class="s">${esc(trait(q.traits)) || ''}</span><span class="r">${num(q.fee)}</span></button>`).join('')}</div>
+      <p class="cost">${O ? `<button class="act" data-do="hire"${O.fee > v.me.credits || free <= 0 ? ' disabled' : ''}>${free <= 0 ? 'No bed is free' : O.fee > v.me.credits ? 'Not enough credits' : `Hire, ${num(O.fee)} credits`}</button> <span class="s">and ${num(O.wage)} credits a year</span>` : `<b class="own">${esc(said)}</b>`}</p></aside>${foot('crew')}
+      ${P.id.map((id, n) => { const on = n === i; return `<button class="lb" data-pin="p${n}" data-must data-do="who|${n}" data-over="p${n}" aria-pressed="${on}" data-tie="${on ? 'on' : ''}"><b>${esc(P.name[n])}</b><small>${up(P.dept[n])}, level ${P.level[n]}${P.role[n] === 2 ? ', leads' : ''}</small>${on ? `<small>${KIND[P.kind[n]]}${P.traits[n].length ? `, ${esc(trait(P.traits[n]))}` : ''}</small><small>Mood ${P.mood[n]}, ${mood(P.mood[n])}${P.loyal[n] ? `, ${P.loyal[n]}` : ''}</small><small>${P.at[n] ? `Works at: ${esc(posts.find(([q]) => q === P.at[n])?.[1] || '')}` : 'The ship chooses the place'}</small>` : ''}</button>`; }).join('')}
+      <div class="hand"><b>${esc(P.name[i])}</b><button class="link" data-do="talk">Talk</button><button class="link" data-do="post">Give another place</button><button class="link" data-do="ashore" aria-pressed="${v.crew.ashore}">${v.crew.ashore ? 'Keep all on board' : 'Let all go ashore'}</button></div></div>`);
+    k.wall('.leaf'); k.wall('.foot'); k.wall('.hand'); k.pins = {};
+    for (let n = 0; n < P.id.length; n++) { const q = k.at(`p${n}`); if (!q) continue; const [x, y] = k.p(q), r = k.px(q) * q[3], foot0 = [q[0], .02, q[2]], on = n === i; k.pins[`p${n}`] = [x, y, r]; k.ball(x, y, r * 1.2); { const [fx, fy] = k.p(foot0); for (let j = 1; j < 6; j++) k.ball(x + (fx - x) * j / 6, y + (fy - y) * j / 6, r * 1.5); }
+      k.path(k.round(foot0, .46), { cls: on ? 'way' : 'hair hi', soft: false }); if (on) k.gauge(foot0, .56, 0, P.mood[n] / 100, 3.5); const [, fy] = k.p(foot0); k.svg(`<rect class="hit" data-do="who|${n}" data-over="p${n}" x="${x - r * 2}" y="${y - r * 1.4}" width="${r * 4}" height="${fy - y + r * 1.6}"/>`); }
+  }
+  void first; void pc; const k = new Kit(el, 'crew', draw, act); return () => k.close();
+}

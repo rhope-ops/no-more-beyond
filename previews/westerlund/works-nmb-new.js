@@ -1,22 +1,12 @@
 // No More Beyond Corporation: shipyards and forts in the language of its present ships (new-nmb.js). 1 unit = 1 metre.
 // Closed blades with long clean faces, black pearl plates, black lines as paint, violet nevenite light in thin lines. A ship is made between blades, as its own gun lies between the two halves of its bow.
-import { hull, finish as done, BARE, WARM, COLD, RED, GREEN, U, mix, clamp, add, sub, lerp, unit, cross, dot, len, sect, tri, skin, sheet, strut, laceGirder, chip, block, place } from './works-form.js';
+import { hull, BARE, WARM, COLD, RED, GREEN, U, mix, clamp, add, sub, lerp, unit, cross, dot, len, sect, tri, skin, sheet, strut, laceGirder, chip, block, place } from './works-form.js';
 import { plan, jib } from './works-uic.js';
 import { UP, V, kit, hide, street, goliath, berth, sparks, turret } from './works-mass.js';
-import { THREE, noiseVolume } from './stage.js';
+import { finish, pearled } from './nmb-finish.js'; export { finish };
+import { THREE } from './stage.js';
 import * as N from './new-nmb.js';
 export const { pal, look } = N;
-
-// ---- the pearl of the fleet (sheen.js) for a surface of kilometres: same colors and same rule for the plates that get it. Two reads of the noise volume. It stands before the lamps, so that a lamp lights the dark film and not a white plate
-const PEARL = `uniform float uCloud;
-void pearl(){float l=dot(vColor.rgb,vec3(.333)),s=vMat.z<=0.&&vMat.w<2.5?smoothstep(.2,.4,l)*smoothstep(.45,.7,vColor.b/max(vColor.r,.01)):0.;if(s<=0.)return;
- vec3 p=(vQ+917.)/uCloud;vec4 a=texture(uN,p*.11),b=texture(uN,p*.34+a.rba*.16);float k=dot(gA,vec3(.333))/l,cloud=smoothstep(.40,.66,b.r*.62+a.b*.42),nv=clamp(abs(dot(normalize(vViewPosition),normalize(vNormal))),0.,1.),gz=1.-nv,ph=a.r*15.+b.a*7.+l*5.-nv*7.5,e=.5+.5*cos(ph*.61+1.7);
- vec3 c=mix(vec3(.24,.075,.60),vec3(.015,.36,.44),.5+.5*cos(ph));c=mix(c,vec3(.04,.50,.33),.55*pow(.5+.5*cos(ph*.5+.8),3.));e*=e;e*=e;c=mix(c,mix(vec3(.66,.20,.36),vec3(.72,.50,.20),smoothstep(-.4,.4,sin(ph*.37))),e*.5);
- gA=mix(gA,(mix(vec3(.012,.012,.020),vec3(.045,.040,.080),cloud*cloud)+c*(.085+.13*cloud+.6*gz*gz))*l*1.7*k,s);gR=mix(gR,clamp(gR-.06,.24,1.),s);gM=mix(gM,.55,s);}
-`;
-const pearled = (m, cloud) => { if (!m || m.userData.pearl) return; m.userData.pearl = 1; const was = m.onBeforeCompile, key = m.customProgramCacheKey(); m.customProgramCacheKey = () => key + '-pearl';
-  m.onBeforeCompile = (s, r) => { was(s, r); s.uniforms.uCloud = { value: cloud }; s.uniforms.uN ??= { value: noiseVolume() }; const f = s.fragmentShader, own = /uniform highp sampler3D uN;/.test(f) ? '' : 'uniform highp sampler3D uN;\n'; if (!f.includes('void fine(){') || !f.includes(' vec3 nw=normalize(vNW)')) throw new Error('works-nmb-new.js: the surface of works-form.js changed. The pearl does not find its place.'); s.fragmentShader = f.replace('void fine(){', own + PEARL + 'void fine(){').replace(' vec3 nw=normalize(vNW)', ' pearl();vec3 nw=normalize(vNW)'); }; };
-export const finish = (T, G, still) => { const O = done(T, G, still); G.traverse((o) => { const m = o.isMesh && o.material, u = m?.userData; if (u?.fit) pearled(m, 900); else if (u?.u?.uVA) pearled(m, 190); }); return O; };
 
 const C = { HUL: ['#c9cac5', '#c3c4bf', '#cecfca', '#bdbfbb'], STEEL: '#4c5256', MID: '#2c3136', DARK: '#121417', DEEP: '#23272c', PALE: '#7f868a', OX: '#3a2d58', CR: '#3d4247', XEN: '#4d3c70', NEV: '#b99cf2', LINE: '#0c0d10', AMB: '#c4781a' };
 const SK = [.32, .3, 0, 1], SW = [.4, .3, 0, 2], INK = [.45, .2, 0, 0], VIO = [.72, .5, 1], lit = (e) => [1, 0, e, 0];

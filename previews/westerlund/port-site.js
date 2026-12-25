@@ -4,7 +4,7 @@ import { column, rise } from './port.js';
 
 // every triangle seen along one axis: [v1 u,w | v2 u,w | v3 u,w | highest h]. A habitat turns, so there only its radii count
 function project(parts, h, u, w, turning) {
-  const out = []; for (const p of parts) { if (!p.geo) continue; let q = p, hab = false; while (q) { hab ||= q.kind === 'spin'; q = q.parent; } if (hab !== turning) continue;
+  const out = []; for (const p of parts) { if (!p.geo) continue; let q = p, hab = false; while (q) { hab ||= q.kind === 'spin' && !(q.axis && Math.abs(q.axis.x) < .5) /* a ring world lies flat and is round: it stays in its own place while it turns */; q = q.parent; } if (hab !== turning) continue;
     const a = p.geo.attributes.position.array, ix = p.geo.index?.array, n = ix ? ix.length : a.length / 3; for (let i = 0; i < n; i += 3) { let top = -Infinity; for (let k = 0; k < 3; k++) { const j = (ix ? ix[i + k] : i + k) * 3; out.push(a[j + u], a[j + w]); top = Math.max(top, a[j + h]); } out.push(top); } }
   return Float32Array.from(out);
 }
