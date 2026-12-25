@@ -54,6 +54,9 @@ export class Scene {
   // the crew works elsewhere for min minutes, and the others move all the same. It ends early when somebody comes too near
   spend(min) { const end = this.t + min; while (this.t < end && !this.over) this.pass(end - this.t, null); }
 
+  // minutes with something near that the hex does not play: visit.js
+  visited(min, text, foe) { this.t += min; this.say(text, foe); }
+
   // the crew comes back from the wreck. w: what the page of the wreck says. mission: what came there comes after the ship too
   returned(w, mission = false) { this.get('wreck').cold = !!w.it; this.spend(Math.max(0, +w.min || 0)); const n = (k) => Math.max(0, +w[k] || 0); this.say(`${n('left') ? 'Your ship is free again.' : 'Your people are back.'} ${n('saved') ? `${n('saved')} people of the wreck are with you.` : 'The sealed door stays shut.'}${n('left') ? ` ${n('left')} of your own stayed behind.` : ''}${n('waits') + n('hidden') ? ` ${n('waits') + n('hidden')} ${w.it ? 'hides in the wreck.' : 'can wait in the wreck: go over again to fetch them.'}` : ''}`); if (mission && w.it) this.over = null; }
 

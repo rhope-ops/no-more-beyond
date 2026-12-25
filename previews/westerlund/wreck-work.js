@@ -20,6 +20,7 @@ export class Site {
   mods() { return this.w.mods.filter((m) => m.at === 'main' && m.kind !== 'cargo' && m.hurt < 1 && whole(this.w, m)); }
   hours(m) { return m ? WORK.module[0] + (WORK.module[1] - WORK.module[0]) * clamp(m.kg / WORK.module[2], 0, 1) : 0; }
   next() { const l = this.mods().filter((m) => m.kg <= this.free()); return l.find((m) => m.i === this.pick) || l.sort((a, b) => value(b) / this.hours(b) - value(a) / this.hours(a))[0] || null; }
+  choose(i) { this.pick = i; }
   held() { return sum(Object.values(this.me.goods), (x) => x) + sum(this.me.items, (m) => m.kg); } free() { return Math.max(0, this.room - this.held()); }
   team(job) { return this.crew.filter((m) => m.job === job && !m.left && !m.comes); }
   over(job) { return job === 'salvage' ? !this.next() : job === 'strip' ? this.w.hull < 1 || this.free() < 1 : this.done[job] >= this.need(job) - 1e-6; }

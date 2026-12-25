@@ -125,6 +125,10 @@ def main(argv=None):
         w.locator("[data-visit=listen]").click()
         p.wait_for_timeout(1500)
         shot(p, f"{name}-comes")
+        was = (w.locator("#where").inner_text(), w.locator("#call").inner_text())
+        p.reload()
+        w.locator("[data-act=call],[data-act=go]").first.wait_for()
+        check(f"{name}: a reload keeps the work at the wreck", (w.locator("#where").inner_text(), w.locator("#call").inner_text()) == was, was[0])
         if w.locator("[data-act=call]:not(:disabled)").count():
             w.locator("[data-act=call]").click()
         for _ in range(12):
