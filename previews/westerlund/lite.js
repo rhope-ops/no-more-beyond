@@ -52,5 +52,6 @@ if(!gl_FrontFacing)N=-N;
  if(!(dot(abs(gl_FragColor.rgb),vec3(1.))<1e5))gl_FragColor=vec4(0.,0.,0.,1.); // one bad corner of a model must not become white glare in the glow
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
+#include <fog_fragment>
 }`.replace('uEnv.x', '.20'),
 };

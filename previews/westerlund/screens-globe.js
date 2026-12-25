@@ -1,0 +1,44 @@
+// Screen 6, a world and its hexes: the regions of its space, what the sensors know of each hex, and what lies there. Point at a hex or go with the arrow keys; the leaf says what it is, how far, and what you can do there. Rules: game-hex.js, game-regions.js
+import { Kit, bar, esc, many, pc, who, war } from './screens-kit.js';
+import { game } from './screens-world.js';
+import { regions, KIND } from './game-regions.js';
+import { flat as raw, round, parse } from './game-hex.js';
+import { FIND } from './game-me.js';
+const HEX = 26, TURN = -1.9 /* as in screens-sets-maps.js */, C = Math.cos(TURN), Z = Math.sin(TURN), flat = (h) => { const [x, z] = raw(h); return [x * C - z * Z, x * Z + z * C]; }, F = 'y1.b3', DIR = [[1, 0], [1, -1], [0, -1], [-1, 0], [-1, 1], [0, 1]], key = (q, r) => `${F}:${q},${r}`, up = (s) => s[0].toUpperCase() + s.slice(1);
+const CARGO = { plate: 'plate', supplies: 'supplies', fuel: 'fuel' };
+export default function (el) {
+  const g = game(), v = g.view(), W = g.w, G = regions(W, F), f = g.ask('map', 'field', { f: F }), ship = v.me.ship.id, home = v.me.hex, near = (g.ask('life', 'near', { hex: home }) || []).filter((c) => c.d > 0 || c.foe), places = Object.entries(v.map.places).filter(([, p]) => p.field === F), kind = new Map(f.hexes), ways = new Map(), way = (h) => ways.get(h) || ways.set(h, g.ask('map', 'way', { ship, to: places.find(([, p]) => p.hex === h)?.[0] || h })).get(h); let sel = 'y1.b3:-1,-9', over = null;
+  const act = (n, a) => { if (n === 'hex') { sel = a; over = null; } k.draw(); }, inside = (h) => { const { q, r } = parse(h); return Math.max(Math.abs(q), Math.abs(r), Math.abs(q + r)) <= f.radius; }, at = (h, y = 0) => { const [x, z] = flat(h); return [x * HEX, y, z * HEX]; }, corner = (h, i) => { const [x, , z] = at(h), a = (i * 60 - 30) * Math.PI / 180 + TURN, R = HEX / Math.sqrt(3); return [x + Math.cos(a) * R, 0, z + Math.sin(a) * R]; };
+  // the borders of the regions never change
+  const edges = G.list.map(() => []); for (const [h, i] of G.of) { const { q, r } = parse(h); DIR.forEach(([a, b], j) => { if (G.of.get(key(q + a, r + b)) !== i) { const n = (6 - j) % 6; edges[i].push([corner(h, n), corner(h, (n + 1) % 6)]); } }); }
+  const about = (h) => { const p = places.find(([, x]) => x.hex === h), c = near.find((x) => x.hex === h && !x.foe), q = g.ask('map', 'hex', { key: h }), t = p ? null : c?.what || (q.kind in FIND ? q.kind : kind.get(h) in FIND ? kind.get(h) : null); return { p, c, t, q, name: p ? p[1].name : { wreck: 'An old wreck', cache: 'Drifting containers', signal: 'A call for help', rocks: 'Rocks', ice: 'Ice', moon: 'A moon', gas: 'Gas', ring: 'The ring' }[t] || (q.kind === 'body' ? f.name : kind.get(h) === 'dust' ? 'Dust' : q.known ? 'Empty space' : 'Not known yet') }; };
+  const does = (t) => { const T = FIND[t]; if (!T) return ''; if (T.act === 'mine') return `<p>You can mine here: <b>${T.days} days</b> for 30 to 90 t of ${CARGO[T.good]}${T.nev ? ` and up to ${T.nev} kg of nevenite` : ''}.</p>`; if (T.act === 'help') return '<p>Somebody calls. It can be a trap.</p>'; return `<p>You can search it: <b>${many(T.days, 'day')}</b>${t === 'wreck' ? ' for plate or parts, and sometimes nevenite. <span class="foe">One in five still explodes.</span>' : ' for supplies, parts or fuel.'}</p>`; };
+  function draw(k) {
+    const A = about(sel), w = sel === home ? null : way(sel), R = G.list[G.of.get(sel)], P = A.p?.[1], pir = near.find((c) => c.foe);
+    k.html(`<div class="globe">${bar(k, v, f.name, 'system')}
+      ${places.map(([id, p]) => `<button class="lb" data-pin="${id}" data-must data-do="hex|${p.hex}" data-over="${p.hex}" aria-pressed="${p.hex === sel}" data-tie="${p.hex === sel ? 'on' : ''}"><b>${esc(p.name)}</b><small>${who(p.own)}${war(v, p.own)}</small></button>`).join('')}
+      ${near.filter((c) => !c.foe).map((c) => `<button class="lb" data-pin="${c.id}" data-rank="2" data-do="hex|${c.hex}" data-over="${c.hex}" aria-pressed="${c.hex === sel}" data-tie="${c.hex === sel ? 'on' : ''}">${esc(up(c.looks))}</button>`).join('')}
+      ${pir ? `<span class="lb foe" data-pin="pir" data-must data-tie="foe"><b>Pirates</b><small>They hide near this port.</small></span>` : ''}
+      ${G.list.map((r, i) => `<span class="lb reg${r === R ? ' on' : ''}" data-pin="r${i}" data-rank="3">${esc(r.name)}</span>`).join('')}
+      <span class="lb own" data-pin="me" data-must data-tie="on"><b>${esc(v.me.ship.name)}</b></span>
+      <aside class="leaf"><h1>${esc(A.name)}</h1><p class="grey">${P ? `${who(P.own)}${war(v, P.own)}` : A.q.known === 2 || A.c ? 'Your sensors see it.' : 'You see it only when you are near.'}</p>
+      <p class="cost">${sel === home ? 'You are here.' : w?.days ? `<b>${many(w.days, 'day')}</b>, <b>${w.kg ? `${w.kg.toFixed(0)} kg` : 'no'}</b> nevenite, <b${w.danger >= .3 ? ' class="foe"' : ''}>${pc(w.danger)} risk</b>` : 'No way there.'}</p>${does(A.t)}
+      ${R ? `<h2>${esc(R.name)}</h2><p>${esc(KIND[R.kind].say)}</p>` : ''}
+      ${w?.days ? `<button class="act" data-do="to|${A.t === 'rocks' ? 'field' : 'trip'}">Fly there, ${many(w.days, 'day')}</button>` : ''}</aside>
+      <button class="cursor" data-key="cursor" aria-label="${esc(A.name)}. Arrow keys: the next hex"></button></div>`);
+    k.wall('.leaf'); k.pins = {}; const b = k.at('world'), [bx, by] = k.p(b); k.ball(bx, by, k.px(b) * 74);
+    let d = ''; edges.forEach((l, i) => { let s = ''; for (const [a, c] of l) { const p = k.p(a), q = k.p(c); s += `M${p[0].toFixed(1)} ${p[1].toFixed(1)}L${q[0].toFixed(1)} ${q[1].toFixed(1)}`; } d += `<path class="hair${G.list[i] === R ? ' hi' : ''}" d="${s}"/>`; const n = [...G.of].filter(([, j]) => j === i).map(([h]) => at(h)), m = n.reduce((a, p) => [a[0] + p[0] / n.length, 0, a[2] + p[2] / n.length], [0, 0, 0]), c = n.reduce((a, p) => (Math.hypot(p[0] - m[0], p[2] - m[2]) < Math.hypot(a[0] - m[0], a[2] - m[2]) ? p : a), n[0]); k.pins[`r${i}`] = [...k.p(c).slice(0, 2), 2]; }); k.svg(d);
+    k.ring([0, 0, 0], (f.radius + 1.6) * HEX, { cls: 'hair', ticks: 5, long: 6, nums: 30, len: .02 });
+    // the hexes round the ship, as far as a day of flight, and the way
+    const cell = (h, cls) => { const p = [0, 1, 2, 3, 4, 5].map((i) => k.p(corner(h, i)).slice(0, 2).map((x) => x.toFixed(1)).join(' ')); k.svg(`<path class="${cls}" d="M${p.join('L')}Z"/>`); }; const { q: hq, r: hr } = parse(home); let net = ''; for (let a = -7; a <= 7; a++) for (let c = Math.max(-7, -a - 7); c <= Math.min(7, 7 - a); c++) { const h = key(hq + a, hr + c); if (!inside(h)) continue; net += `M${[0, 1, 2, 3].map((i) => k.p(corner(h, i)).slice(0, 2).map((x) => x.toFixed(1)).join(' ')).join('L')}`; } k.svg(`<path class="net" d="${net}"/>`);
+    if (w?.stops) { let a = at(home); for (const s of w.stops) if (s.hex.startsWith(F)) { const c = at(s.hex); k.path(k.arc(a, c, .10), { cls: 'way run' }); const [x, y] = k.p(c); k.dot(x, y, 2.6); if (s !== w.stops.at(-1)) k.no(x + 8, y + 12, `Day ${s.day + v.day - (w.stops[0].day - 1) - v.day + v.day % 365}`); a = c; } }
+    cell(sel, 'hexon'); if (over && over !== sel) cell(over, 'hexdim');
+    for (const c of near) { const [x, y] = k.p(at(c.hex)); if (c.foe) { k.pins.pir = [x, y, 8]; continue; } k.pins[c.id] = [x, y, 6]; const r = 5 * k.u; k.svg(`<path class="echo" d="M${x} ${y - r}L${x + r} ${y}L${x} ${y + r}L${x - r} ${y}Z"/>`); if (c.area) k.ring(at(c.hex), HEX * (c.area.r + .5), { cls: 'dash' }); }
+    for (const [id, p] of places) { const [x, y] = k.p(at(p.hex)); k.pins[id] = [x, y, 7]; k.svg(`<path class="post" style="fill:${p.own === 'nmb' ? '#e8e6df' : ''}" d="M${x - 4 * k.u} ${y - 4 * k.u}h${8 * k.u}v${8 * k.u}h${-8 * k.u}Z"/>`); }
+    { const [x, y] = k.p(at(home)), t = y - 8 * k.u, s = 8 * k.u; k.svg(`<path class="arrow" d="M${x} ${t}l${s} ${-s * 2.2}l${-s} ${s * .5}l${-s} ${-s * .5}Z"/>`); k.pins.me = [x, t - s * 1.6, 8 * k.u]; const c = k.on.querySelector('.cursor'), [cx, cy] = k.p(at(sel)); Object.assign(c.style, { left: `${cx - 13}px`, top: `${cy - 9}px` }); }
+  }
+  const k = new Kit(el, 'world', draw, act), hexOf = (e) => { const b = k.el.getBoundingClientRect(), p = k.ground(e.clientX - b.left, e.clientY - b.top); if (!p) return null; const h = round(F, (p[0] * C + p[1] * Z) / HEX, (-p[0] * Z + p[1] * C) / HEX); return inside(h) ? h : null; };
+  k.el.addEventListener('pointermove', (e) => { if (e.target.closest('button,.leaf,.top')) return; const h = hexOf(e); if (h !== over) { over = h; k.draw(); } }); k.el.addEventListener('click', (e) => { if (e.target.closest('button,.leaf,.top') || k.sheet) return; const h = hexOf(e); if (h) { sel = h; over = null; k.draw(); } });
+  k.el.addEventListener('keydown', (e) => { const d = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!d || !e.target.closest('.cursor')) return; e.preventDefault(); const { q, r } = parse(sel), h = key(q + d[0], r + d[1]); if (inside(h)) { sel = h; k.draw(); } });
+  return () => k.close();
+}
