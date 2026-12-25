@@ -20,7 +20,7 @@ Reproduce: node S/rv-start2/s4.mjs exu.officer exu.nomination (reviewer: +9,989;
 - Not checked yet: price on a ship (join-pirates.js:87), rescue, game-life, campaign texts.
 
 ## MINOR
-- 3: run old() at load: story has v: 1, up: {}; core line 32 runs s.up[v](my) with only the part, no world, so price needs the world: find a way (for example at first event/act and view, or a price from BASE.nevenite).
+- 3: run old() at load: story has v: 1, up: {}; core line 32 runs s.up[v] (my) with only the part, no world, so price needs the world: find a way (for example at first event/act and view, or a price from BASE.nevenite).
 - 4: old save with end "stay" and a loan: drop the loan (the old rule cancelled it at the end): verify in the code of b137446b first.
 - 6: yard-modules.js:69 repairs(): credits = max(costs(...), quote(whole) - quote(hurt)) in this port.
 - 7: story-start.test.mjs:60 has `|| BACKGROUNDS[bg].debt`: compare the exact change.
