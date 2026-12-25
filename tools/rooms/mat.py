@@ -272,9 +272,9 @@ def stone(name='stone', base=(.022, .022, .025), rough=.30, slab=None, wet_=.5):
     x, y, z = t.xyz(w)
     n1, n2, n3 = t.noise(w, 1.3, 7, .6), t.noise(w, 24, 6, .65), t.noise(w, 160, 3)
     pit = t.math('MULTIPLY', t.step(.22, .08, t.cells(w, 130)), t.step(.5, .62, n2))
-    col = t.mix(t.step(.35, .72, n2), [v * .55 for v in base], [v * 1.9 for v in base])
-    col = t.mix(t.math('MULTIPLY', t.step(.45, .8, t.noise(w, 9, 7, .7)), .5), col, (.055, .050, .046))
-    dust = t.math('MULTIPLY', t.step(.42, .85, t.noise(w, 13, 8, .74)), .30)
+    col = t.mix(t.step(.35, .72, n2), [v * .75 for v in base], [v * 1.4 for v in base])
+    col = t.mix(t.math('MULTIPLY', t.step(.45, .8, t.noise(w, 9, 7, .7)), .25), col, (.055, .050, .046))
+    dust = t.math('MULTIPLY', t.step(.42, .85, t.noise(w, 13, 8, .74)), .15)
     col = t.mix(dust, col, (.10, .092, .085))
     smear = t.math('ADD', t.math('MULTIPLY', t.noise(t.scale(w, (.8, 7, 1)), 3.1, 7, .68), .6), t.math('MULTIPLY', t.noise(w, 19, 6, .7), .4))
     r = t.math('ADD', rough, t.math('MULTIPLY', t.math('SUBTRACT', .56, smear), wet_ * 1.6))
@@ -350,7 +350,7 @@ def planet(power=3.4):
     lit = t.math('ADD', .62, t.math('MULTIPLY', t.math('SUBTRACT', n, n2), 5.), clamp=True)
     sea = t.mix(t.step(0, 13, far), (.20, .46, .78), (.018, .085, .20))
     col = t.mix(cloud, sea, t.mix(lit, (.10, .20, .36), (.95, .93, .88)))
-    col = t.mix(t.step(1.2, 11., far), col, t.mix(1., col, (.045, .055, .09), 'MULTIPLY'))  # the line of night
+    col = t.mix(t.step(.8, 7.5, far), col, t.mix(1., col, (.045, .055, .09), 'MULTIPLY'))  # the line of night
     air = t.math('MULTIPLY', t.step(1.3, 0., far), .85)
     col = t.mix(air, col, (.50, .78, 1.))
     out = t.math('EXPONENT', t.math('MULTIPLY', t.math('MAXIMUM', d, 0.), -2.2))

@@ -295,7 +295,8 @@ def loom(M):
     b.make('needles', M['needle'], smooth=True)
     tips.make('tips', M['needle'], smooth=True)
     c.make('collars', M['brass'])
-    kit.mesh('ore', [(-2.95, -.52 - .285, zc + .098), (4.15, -.52 - .285, zc + .098), (4.15, -.52 + .285, zc + .098), (-2.95, -.52 + .285, zc + .098)], [[3, 2, 1, 0]], M['ore'])
+    o = kit.mesh('ore', [(-2.95, -.52 - .285, zc + .098), (4.15, -.52 - .285, zc + .098), (4.15, -.52 + .285, zc + .098), (-2.95, -.52 + .285, zc + .098)], [[3, 2, 1, 0]], M['ore'])
+    o.visible_diffuse = False  # it shows in the needles; hair and cloth keep their own colour
     # struts to the ceiling, and cables
     b = kit.Bag()
     for x in np.arange(-2.6, 4.2, 1.44):
@@ -386,10 +387,10 @@ SHOTS = {
     # over the edge of the blade: the crew leans over its fleet, the star behind them
     'room': dict(cam=((-4.30, -2.45, 1.62), (1.45, -.62, 1.62), 38, 2.0, (.25, -.05, 1.4)),
                  people=[('lead', -.62, EDGE, 0), ('hand', .36, EDGE, 0), ('slate', 1.50, EDGE + .05, 10), ('wait', 2.35, -2.22, 192), ('walk', 7.9, -1.30, 84)],
-                 key=1., star=1., loom=.8, expo=.45),
+                 key=1., star=1., loom=.12, expo=.45),
     # one man at work, along the blade
-    'figure': dict(near='slate', cam=((4.15, -3.75, 1.22), (6.33, -.64, .90), 62, 2.8, (6.33, -.70, 1.4)),
-                   people=[('slate', 6.35, -.62, 14), ('wait', 7.6, 2.6, 150)], key=.40, star=2.6, loom=1., expo=.7),
+    'figure': dict(near='slate', cam=((1.20, -3.40, 1.18), (5.44, -.62, .90), 82, 2.8, (5.38, -.68, 1.4)),
+                   people=[('slate', 5.40, -.62, 14), ('wait', 8.3, .22, 205)], key=.8, star=1.3, loom=.8, expo=.65),
     'face': dict(near='face', cam=((-.12, -1.60, 1.63), (.395, .13, 1.590), 150, 7., (.44, .04, 1.62)), people=[('face', .40, EDGE + .02, 0), ('slate', 2.6, 1.3, 40)], key=.26, star=2.4, loom=.7, work=.35, sy=.088, expo=.25),
     # from the other side of the edge, low: faces over the fleet
     'across': dict(cam=((1.9, -3.55, 1.12), (-.45, .1, 1.28), 60, 2.4, (-.4, .15, 1.5)),

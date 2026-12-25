@@ -74,6 +74,7 @@ def held(work, name, root, M):
         c = N[ix['handL']] + f * .085 + n * .032
         m = mathutils.Matrix(np.stack([f, np.cross(n, f), n], 1).tolist())
         new += nmb.slate(M, c, m.to_euler(), 9)
+        new.append(kit.area(f'{name}-shine', c + n * .012, c + n, (.22, .15), .9, (.75, .87, 1.), 130))  # what the glass throws on the face
     for o in new:
         o.parent = root
 

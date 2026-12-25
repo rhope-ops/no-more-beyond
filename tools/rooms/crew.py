@@ -365,14 +365,14 @@ def make(name, spec, pose, out, wear, div=2, quick=False):
     log('jacket', len(R))
     harness(objs['jacket'], R, Wt, H, wear, rng)
     # ---- boots
-    o = cloth.garment('boot', S, lambda s: s.leg > 1.35, lambda s: .008 + .003 * sm(.08, .04, s.P[:, 1]) + .010 * sm(1.80, 1.62, s.leg), smooth=.35, cuts=[lambda P, a, l: 1.58 - l], div=3)
+    o = cloth.garment('boot', S, lambda s: s.leg > 1.35, lambda s: .008 + .003 * sm(.08, .04, s.P[:, 1]) + .010 * sm(1.80, 1.62, s.leg), smooth=.35, cuts=[lambda P, a, l: 1.58 - l], div=2)
     P, Wt = pos(o), weights(o)
     Y = P[:, 1] - SOLE
     F = [tuple(p.vertices) for p in o.data.polygons]
     M = cloth.normals(P, F)
     flat = M * [1, 0, 1]
     # a sole with an edge, two straps, a cuff, and creases where the ankle bends
-    P = P + flat * (.0055 * sm(.030, .026, Y) * sm(-.004, .004, Y))[:, None]
+    P = P + flat * (.0035 * sm(.032, .024, Y) * sm(-.004, .004, Y))[:, None]
     band = lambda a, b: sm(a, a + .003, Y) * sm(b, b - .003, Y)
     lift = .0040 * (band(.112, .140) + band(.205, .233)) + .0030 * band(.300, .345)
     crease = -.0032 * sm(.075, .095, Y) * sm(.20, .16, Y) * np.maximum(0, np.sin(Y * 330 + 9 * noise3(P, 14, 3) + 40 * P[:, 0])) ** 2 * (lift < .001)
@@ -382,6 +382,8 @@ def make(name, spec, pose, out, wear, div=2, quick=False):
     cloth.put(o, put(P, Wt))
     o.data.materials.clear()
     o.data.materials.append(mat.leather((.012, .011, .011)))
+    m = o.modifiers.new('fine', 'SUBSURF')
+    m.levels = m.render_levels = 1
     objs['boot'] = o
     bpy.data.objects.remove(wall)
     tris = 0
