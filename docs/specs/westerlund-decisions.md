@@ -1004,3 +1004,18 @@ Not decided, with the builder's proposal (REC):
 - The two backgrounds without a faction of 2026-12-23 do not fit "choose a faction". REC: "No faction" as a tenth choice, built last; its first order comes from a port.
 - Read from answer 27: machine crew may be left in the wreck and fetched later at no loss of loyalty; cyborgs last longer outside; baseline people must come back. REC: build it so.
 - Answer 5 changes the ranges, turns and heat of every weapon, so all fight balance numbers must be measured again. The strength order of the factions stays the target.
+
+## Diplomacy and docking (the Maintainer, 2026-12-25, interview batch 1 of 2)
+
+Answers 1 to 10, all option A. The words of the Maintainer stand in quotes.
+
+1. You deal with people: a named person answers a hail; standing with the faction and with that person both count; leaders see you only when you matter. Ports: "you can be charged a fee to dock, or to trade, or for repairs. some things are free based on your rank in a faction, or your factions policies for its captains, or your factions politics with other factions. some factions send supplies/care packages, others demand tribute at port."
+2. Six things to say to a ship: ask who they are, trade, ask for or offer help, warn or threaten, surrender or demand it, lie about who you are. "since factions have visual identities this works with sensors. if you're too far away you can only guess at their shape and faction. you have to be closer to be sure, which is more dangerous."
+3. One deal table for every faction (goods, money, information, promises, prisoners, threats), with spoken choices at key moments; personality adds its own.
+4. Lies and threats use no dice: the other side believes what fits what it knows. A lie can be found out later and then costs you.
+5. Politics grows with standing, "but it should be hard like b and C is the goal. the game happens with or without the players involvement." (b: everything open from the start, but hard. C: wars happen around you.)
+6. Leaving your faction: "yes, but not at any time. you must prove you have value or trustworthiness to other factions. they may invite you to join them or pay you to quit your current one. maybe they'll threaten you if you've told many lies with exposure. you may request to join and it can be free or have a cost. be creative." The old faction treats you as a traitor, wants its loan and ships back, and some crew may go.
+7. Docking: ask for a berth in the hex, a short 3D approach that can be skipped, then your ship in its berth. "this must be real. if theres a queue, you wait until your turn. the goods and supplies aren't frozen and can fluctuate live while you're trading."
+8. When docked you touch real parts of the station: market, yard, crew hall, faction office. Small stations have one or two.
+9. Standing, cargo and news decide how a station treats you: fee, inspection, waiting, refusal or guns. Stolen or forbidden goods can be found.
+10. Time at a dock passes only when you order work or wait; services show their hours, several run at once, and the world moves with it.
