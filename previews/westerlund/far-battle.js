@@ -12,7 +12,7 @@
 //   go { move, on, near, to, hard }  move: close, open, circle, bow, cover, point, match, coast
 //   flee: the jump loads (and the ship goes away when it has no other move), stay: no jump
 // captain: 0 to 4 for each side. 0 flies the line, 2 also turns the side to the enemy that a shell hurts least, 4 also keeps the dodge for the shell that would go through.
-import { FieldBattle } from './field-battle.js'; import { Melee } from './melee.js'; import { TICK, SHIELD, SPOIL, jet, power, depth } from './battle.js'; import { FAR, large, thrust, meet, way, shellTime, missileTime, eye, chance, cone, window, beats, approach } from './far-law.js';
+import { FieldBattle } from './field-battle.js'; import { Melee } from './melee.js'; import { TICK, SHIELD, SPOIL, jet, power, depth } from './battle.js'; import { FAR, large, thrust, meet, way, shellTime, missileTime, eye, chance, aimed, cone, window, beats, approach } from './far-law.js';
 const G = 10, MJ = 1e6, STEEL = 7850 /* law: kg/m3 */, NONE = [-9, -9, 0, 0], VITAL = new Set(['missiles', 'reactor', 'bridge', 'shield', 'drive']), KINDS = new Set(['slug', 'missile']), STEP = 5, H = TICK * STEP; // H: s between two looks of the pilot and of what is in flight
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], len = (a) => Math.hypot(a[0], a[1], a[2]), key = (o) => (o.do === 'hold' ? 'fire' : o.do) + (o.gun ?? o.arm ?? '');
 const MIND = new Set(['fire', 'hold', 'missiles', 'dodge', 'guard', 'go']); // a new order of this kind takes the place of the one that waits
@@ -26,7 +26,7 @@ export const far = (Base) => class extends Base {
   }
   get secs() { return FAR.secs; }
   // a hidden ship has already fired when the fight begins: { by, on }. Its shells land after FAR.ambush s
-  trap({ by, on }) { const S = this.sides[by], F = this.sides[on], v = velocity(S); for (const p of S.guns) if (p.arm === 'rail' && this.runs(S, p)) { p.aim = p.i < 0 ? -1 : F.guns[0]?.i ?? -1; const m = this.send(S, { kind: 'slug', to: on, from: p.i, at: p.aim, t1: this.t, J: p.shot.J, long: p.shot.long * (p.T.punch ?? 1), wide: this.spread(S, p) }); p.aim = null; if (!m) continue; p.cap = 0; const r = from(S, F), d = len(r), gone = Math.max(0, m.t1 - this.t - FAR.ambush), s = way(gone, m.v); m.p = m.p.map((x, k) => x + r[k] / d * s); m.t0 -= gone; m.t1 -= gone; } this.first = this.sides.map((q) => this.energy(q)); }
+  trap({ by, on }) { const S = this.sides[by], F = this.sides[on], v = velocity(S); for (const p of S.guns) if (p.arm === 'rail' && this.runs(S, p)) { p.aim = p.i < 0 ? -1 : F.guns[0]?.i ?? -1; const m = this.send(S, { kind: 'slug', to: on, from: p.i, at: p.aim, t1: this.t, J: p.shot.J, long: p.shot.long * (p.T.punch ?? 1), wide: this.spread(S, p) }); p.aim = null; if (!m) continue; m.laid = true; /* he had the time to aim at a part of a ship that knew nothing */ p.cap = 0; const r = from(S, F), d = len(r), gone = Math.max(0, m.t1 - this.t - FAR.ambush), s = way(gone, m.v); m.p = m.p.map((x, k) => x + r[k] / d * s); m.t0 -= gone; m.t1 -= gone; } this.first = this.sides.map((q) => this.energy(q)); }
 
   // ---- orders
   take(k, list) {
@@ -68,7 +68,7 @@ export const far = (Base) => class extends Base {
   // the crew at the right moment. A better captain comes nearer to the middle of the window, and the best one keeps the dodge for the shell that finds the shield down
   watch(S) {
     const g = S.guard; if (!(g.dodge || g.flak || g.decoy)) return; const l = this.comes(S); if (!l.length) return; const t = this.t, wild = FAR.dodge.wild[Math.round(S.captain)], near = (s) => l.reduce((n, m) => n + (m.kind === 'missile' && m.t1 - t < s ? 1 : 0), 0);
-    if (g.flak && near(5.5) >= g.flak && t >= S.reload && t >= S.barrage) super.obey(S, { do: 'barrage' }); if (g.decoy && near(5) >= g.decoy && t >= S.decoy && S.decoys >= 3) super.obey(S, { do: 'decoy' });
+    if (g.flak && near(5.5) >= g.flak && (S.captain < 1.5 || near(5.5) * 2 >= near(26)) /* a few in front of many are bait: the usual flak takes them. A captain under 2 does not see it */ && t >= S.reload && t >= S.barrage) super.obey(S, { do: 'barrage' }); if (g.decoy && near(5) >= g.decoy && t >= S.decoy && S.decoys >= 3) super.obey(S, { do: 'decoy' });
     if (!g.dodge || !this.ready(S)) return; const G1 = this.pushed(S.k) / G, [a, z] = window(G1), m = S.captain >= 3.5 || g.dodge === 'through' ? this.worst(S, l) : l.find((q) => q.kind === 'slug' && q.t1 - t >= a); if (!m) return; m.nerve ??= (a + z) / 2 + this.gauss() * wild; if (m.t1 - t <= m.nerve) this.jink(S, () => {});
   }
   // the first shell that would find the shield down
@@ -113,9 +113,11 @@ export const far = (Base) => class extends Base {
   where(m) { return m.p ? [m.p[0], m.p[2], m.p[1]] : super.where(m); }
   land(m) {
     const S = this.sides[m.to]; if (!m.p || !S || S.end) return super.land(m); const t = this.t, D = S.dodge; this.landed = false;
-    if (m.kind === 'slug') { const T = Math.max(.1, t - m.t0), p = chance(T, (S.burnt - m.burnt) / T, m.eyes), x = this.exact ? .5 : this.r(); if (x >= p) return void this.tell('miss', S.k, { id: m.id, what: 'slug', by: 'move', chance: p }); if (D[0] >= m.t0 && beats(t - D[0], S.dodgeG)) return void this.tell('miss', S.k, { id: m.id, what: 'slug', by: 'dodge', chance: p }); m.lead = [...S.at]; m.lead[2] = S.y; S.dodge = NONE; super.land(m); S.dodge = D; } else super.land(m);
+    if (m.kind === 'slug') { const T = Math.max(.1, t - m.t0), p = chance(T, (S.burnt - m.burnt) / T, m.eyes), x = this.exact ? .5 : this.r(); if (x >= p) return void this.tell('miss', S.k, { id: m.id, what: 'slug', by: 'move', chance: p }); if (D[0] >= m.t0 && beats(t - D[0], S.dodgeG)) return void this.tell('miss', S.k, { id: m.id, what: 'slug', by: 'dodge', chance: p }); if (m.at >= 0 && !m.laid && !this.exact && this.r() >= aimed(T, m.eyes)) m.at = this.anywhere(S); m.lead = [...S.at]; m.lead[2] = S.y; S.dodge = NONE; super.land(m); S.dodge = D; } else super.land(m);
     if (this.landed) this.back(S);
   }
+  // a shell from far away hits the ship, not the part that the gunner wanted: any part, the large ones more often
+  anywhere(S) { const l = S.P.filter((p) => p.kind !== 'none'), n = l.reduce((s, p) => s + p.area, 0); let x = this.r() * n; for (const p of l) if ((x -= p.area) <= 0) return p.i; return l.at(-1).i; }
   tell(kind, k, o, say) { if (kind === 'impact' || kind === 'stopped' && o.by === 'shield') this.landed = true; return super.tell(kind, k, o, say); }
   // law: light and particles open with the distance, so the same place gets less by the square of it. Up to FAR.beam the base class counts the spot alone
   shine(S, F, p, J, h) { const d = this.away(S, F); return super.shine(S, F, p, d > FAR.beam ? J * (FAR.beam / d) ** 2 : J, h); }
