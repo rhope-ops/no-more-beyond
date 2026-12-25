@@ -1,0 +1,8 @@
+// writes a game model as raw triangles: node export.mjs <three> <fleet> <key> <out>
+import { registerHooks } from 'node:module'; import { pathToFileURL } from 'node:url'; import { resolve } from 'node:path'; import { writeFileSync } from 'node:fs';
+const [dir, W, f, key, out] = process.argv.slice(2);
+registerHooks({ resolve: (s, c, next) => next(s === 'three' ? pathToFileURL(resolve(dir, 'build/three.module.js')).href : s, c) });
+const { assemble, Yard } = await import(pathToFileURL(W + '/yard.js').href), m = await import(pathToFileURL(`${W}/new-${f}.js`).href);
+const d = m.models.P[key], k = new Yard(m.pal, 5); d[2](k); const { whole: g, tris } = k.model(), n = g.attributes.position.count, A = ['position', 'color', 'mat'].map((a) => g.attributes[a]);console.log(Object.entries(g.attributes).map(([k,a])=>k+a.itemSize).join(' '));
+const at = {}; for (const a of ['color','mat']) { at[a] = []; for (const p of k.all) if (p.geo) at[a].push(...p.geo.attributes[a].array); } console.log(n, at.color.length / 3, at.mat.length / 4); const B = new Float32Array(n * 10); for (let i = 0; i < n; i++) { for (let c = 0; c < 3; c++) { B[i * 10 + c] = g.attributes.position.array[i * 3 + c]; B[i * 10 + 3 + c] = at.color[i * 3 + c]; } for (let c = 0; c < 4; c++) B[i * 10 + 6 + c] = at.mat[i * 4 + c]; }
+const ix = g.index ? g.index.array : null; writeFileSync(out + '.bin', Buffer.from(B.buffer)); if (ix) writeFileSync(out + '.idx', Buffer.from(new Uint32Array(ix).buffer)); g.computeBoundingBox(); console.log(d[0], 'tris', tris, 'verts', n, A.map((a) => a?.itemSize), g.boundingBox.min.toArray().map(Math.round), g.boundingBox.max.toArray().map(Math.round));
