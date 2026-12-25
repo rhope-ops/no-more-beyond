@@ -57,6 +57,13 @@ else {
     b.sides[2].on = false; st.draw(12, 1); near({ x: lines[0][3], z: lines[0][5] }, 2); assert.ok(V(lines[0][3], lines[0][4], lines[0][5]).distanceTo(part) < .01);
     b.sides[2].end = { gone: true }; st.draw(13, 1); assert.equal(lines.length, 0);
   });
+  test('two ships: a beam ends on the shield of the other ship and lights it, as with several ships', async () => {
+    const { Shield } = await import('./show-weapons-kit.js'), { st, b, lines } = make(2), scene = new THREE.Scene(), box = new THREE.Box3(new THREE.Vector3(-280, -40, -60), new THREE.Vector3(280, 40, 60)); assert.equal(b.many, false);
+    st.shields = st.ships.map((a) => { scene.add(a.G); const s = new Shield(scene, { g: a.G, box }, 'panes', { d: [26, 0, 0] }); s.hits = Array.from({ length: 12 }, () => ({ e: V(), t: -99 })); s.k = 0; s.begin = s.hit = () => {}; return s; });
+    b.sides[0].guns.push({ i: 0, arm: 'laser', ok: true, lit: 1, litOn: null }); st.draw(10, 1);
+    const s = st.shields[1], l = lines[0], unit = V(l[3], l[4], l[5]).applyMatrix4(s.m.matrixWorld.clone().invert()).divide(s.r); assert.ok(Math.abs(unit.length() - 1) < 1e-6, `${unit.length()} of the shield`); assert.equal(s.hits.filter((h) => h.t === 10).length, 1);
+    b.sides[1].on = false; st.draw(12, 1); assert.ok(V(lines[0][3], lines[0][4], lines[0][5]).distanceTo(V(AT[1][0] + 40, 0, AT[1][1])) < .01);
+  });
   test('several ships: the depth pass of a far ship is off, and comes back when it is the target or the camera is near', () => {
     const { st } = make(); for (const a of st.ships) { const o = new THREE.Mesh(undefined, new THREE.MeshBasicMaterial({ colorWrite: false })); a.G.add(o); a.G.updateMatrixWorld(true); a.firsts = [o]; }
     const far = st.ships[2], o = far.firsts[0]; st.film.cam.position.set(0, 0, 0); st.thin(); assert.equal(o.visible, false); assert.equal(st.ships[1].firsts[0].visible, true); // ship 1 is the target
@@ -69,7 +76,7 @@ else {
   const beam = (o, k, p, on, t, at = 1, to = k ? 0 : 1) => { o.b.t = t; if (on) { p.lit = at; p.litOn = to; } else p.lit = p.litOn = null; o.st.event({ kind: 'beam', side: k, gun: p.i, arm: on ? p.arm : undefined, at, on, t }); };
   test('a heat lance and a particle beam fire with the heavy light, a laser and a pulse keep the thin line', () => {
     for (const arm of ['lance', 'beam', 'laser', 'emp']) { const o = heavies(), p = gun(o.b.sides[0], arm), big = arm === 'lance' || arm === 'beam'; beam(o, 0, p, true, 10); o.st.draw(11, 1.5); const thin = o.lines.filter((l) => near2(l)).length; assert.equal(o.st.heavy.surge.n, big ? 1 : 0, arm); assert.equal(thin, big ? 0 : 1, arm);
-      if (big) { const [a, b] = o.st.heavy.surge.L; near({ x: a.getX(0), z: a.getZ(0) }, 0); near({ x: b.getX(0), z: b.getZ(0) }, 1); assert.ok(o.st.heavy.surge.nb === 0, 'a target that is only damaged has no round bite'); } }
+      if (big) { const [a, b] = o.st.heavy.surge.L; near({ x: a.getX(0), z: a.getZ(0) }, 0); const A = [a.getX(0), a.getZ(0)], B = [b.getX(0), b.getZ(0)], G = o.st.ships[1].G.position; assert.ok(Math.abs((B[0] - A[0]) * (G.z - A[1]) - (B[1] - A[1]) * (G.x - A[0])) / Math.hypot(B[0] - A[0], B[1] - A[1]) < 30, 'it goes through the target'); assert.ok(Math.hypot(B[0] - A[0], B[1] - A[1]) > 10000, 'the light goes on behind the target'); } }
     HEAVY.on = false; try { const o = heavies(), p = gun(o.b.sides[0], 'lance'); beam(o, 0, p, true, 10); o.st.draw(11, 1.5); assert.equal(o.st.heavy.surge.n, 0); assert.equal(o.lines.filter(near2).length, 1); } finally { HEAVY.on = true; }
     assert.notEqual(lookOf({ arm: 'lance', T: { breaks: 'x' } }, 'nmb'), lookOf({ arm: 'lance', T: {} }, 'nmb'));
   });
@@ -91,10 +98,15 @@ else {
     assert.equal(run(2, 1, () => {})[0], 1, 'in sight it goes on');
   });
   test('a heavy shot stops in the picture in which its target is gone', () => { const o = heavies(3), p = gun(o.b.sides[0], 'lance'); beam(o, 0, p, true, 10); o.st.draw(11, 1.5); assert.equal(o.st.heavy.slots[0].mode, 2); o.b.sides[1].end = { gone: true }; o.st.draw(11.02, 1.5); assert.equal(o.st.heavy.slots[0].mode, 3); });
-  test('the bite shows only when a lance took the part away, and stays inside the part', () => {
-    const go = (arm, sim, cause = '0:0') => { const o = heavies(), p = gun(o.b.sides[0], arm), q = o.b.sides[1].P[1]; q.sim = sim; beam(o, 0, p, true, 10); o.st.draw(11, 1.5); o.st.event({ kind: 'lost', side: 1, part: 1, cause, t: 11 }); o.st.draw(12, 1.5); const g = o.st.heavy.surge; return g.nb ? g.B[0].getW(0) : 0; };
-    const R = go('lance', [0, 0]); assert.ok(R > 4 && R <= 9, `${R} m`); assert.equal(go('beam', [0, 0]), 0); assert.equal(go('lance', null), 0); assert.equal(go('lance', [0, 0], '1:0'), 0);
+  test('the light goes in on the near side of the hull and comes out on the far side, and the fire there is large only when the part is lost', () => {
+    const cells = [], own = []; for (let x = -200; x <= 200; x += 10) for (let z = -30; z <= 30; z += 10) { cells.push([x, 0, z]); own.push(0); } const main = {}, u = { n: cells.length, s: 10, cells, own };
+    const o = heavies(), p = gun(o.b.sides[0], 'lance'), a = o.st.ships[1]; a.u.sim = { units: [u], chunks: [{ body: main }], main }; o.b.sides[1].P[1].ok = true; beam(o, 0, p, true, 10); o.st.draw(11, 1.5); const { o: q, m } = o.st.heavy.slots[0], [h] = q.path, along = (v) => v.clone().sub(m.p).dot(m.d), line = (v) => v.clone().sub(m.p).addScaledVector(m.d, -along(v)).length(), side = (v) => a.G.worldToLocal(v.clone());
+    assert.equal(q.path.n, 1); assert.ok(along(h.b) > along(h.a) + 40, 'it goes through the hull'); assert.ok(line(h.a) < 1 && line(h.b) < 1, 'both holes lie on the straight line'); assert.ok(Math.abs(Math.abs(side(h.a).z) - 30) < 12 && Math.abs(Math.abs(side(h.b).z) - 30) < 12 && side(h.a).z * side(h.b).z < 0, `${side(h.a).z}, ${side(h.b).z}`);
+    const small = h.r; o.b.sides[1].P[1].ok = false; o.st.draw(11.1, 1.5); assert.ok(h.r > small * 1.8, 'the rules say when it is large'); const at = h.b.clone(); a.G.position.x += 50; beam(o, 0, p, false, 11.2); o.st.draw(11.3, 1.5); assert.ok(Math.abs(h.b.x - at.x - 50) < 5, 'the hole stays on the ship');
+    const w = heavies(), g = gun(w.b.sides[0], 'lance'); w.st.ships[1].u.sim = a.u.sim; w.b.sides[1].on = true; w.st.skin = () => true; beam(w, 0, g, true, 10); w.st.draw(11, 1.5); assert.equal(w.st.heavy.slots[0].o.path.n, 0, 'no hole behind a shield'); assert.equal(w.st.heavy.slots[0].o.soft, true);
+    const r = heavies(), l = gun(r.b.sides[0], 'lance'), T = r.st.ships[1].G.position; r.st.ships[1].u.sim = a.u.sim; r.b.rocks.bodies.push({ balls: [{ c: [T.x * 1.5, 0, T.z * 1.5], r: 200 }] }); beam(r, 0, l, true, 10); r.st.draw(11, 1.5); const F = r.st.heavy.surge.L[1], end = Math.hypot(F.getX(0) - T.x * 1.5, F.getZ(0) - T.z * 1.5); assert.ok(end < 230 && end > 150, `the rock behind the ship stops the light: ${end}`);
   });
+  test('a part that is lost to a lance adds no round light: the picture is the line and nothing else', () => { const o = heavies(), p = gun(o.b.sides[0], 'lance'), g = o.st.heavy.surge; o.b.sides[1].P[1].sim = [0, 0]; beam(o, 0, p, true, 10); o.st.draw(11, 1.5); const was = g.n; o.st.event({ kind: 'lost', side: 1, part: 1, cause: '0:0', t: 11 }); o.st.draw(12, 1.5); assert.equal(g.n, was); assert.equal(g.made.length, 2, 'the line and the threads'); assert.equal(g.orb, undefined); });
   test('the light ends when the gun is dark, the ship is out or the plan is on, and it goes on after the plan', () => {
     const o = heavies(), p = gun(o.b.sides[0], 'lance'), g = o.st.heavy; beam(o, 0, p, true, 10); o.st.draw(11, 1.5); o.st.draw(11, 1.5, false, true); assert.equal(g.surge.n, 0); assert.equal(g.surge.line.visible, false); o.st.draw(11.1, 1.5); assert.equal(g.surge.n, 1);
     beam(o, 0, p, false, 12); o.st.draw(13, 1.5); assert.equal(g.slots[0].mode, 3); o.st.draw(18, 1.5); assert.equal(g.slots[0].mode, 0); assert.equal(g.surge.n, 0);

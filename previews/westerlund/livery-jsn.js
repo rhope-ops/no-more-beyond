@@ -5,7 +5,6 @@
 //   Count    a field of ticks in rows of twelve, three lengths: a number in base three
 //   Fan      straight lines from one lattice point to equal steps on a wall
 // They stand on one axis. A ship of the line shows all four, a small ship two. Ships of one set share the axis and the first chord, so they read as relatives. No sign follows, avoids or frames a door.
-import { DRAFT } from './draft.js';
 import { structure } from './draft-jsn.js';
 import { marks } from './draft-small.js';
 import { hash, mulberry } from './livery.js';
@@ -13,7 +12,7 @@ export const sides = 'same', finish = { rough: [.07, .85], metal: .12, wear: 0 }
 const GLOSS = '#030304', DULL = '#24262b', PALE = '#a3b6ca', FAINT = '#4b5561', TAU = Math.PI * 2;
 const RANK = { ship1: 2, ship2: 3, ship3: 5, ship4: 6, carrier1: 5, fighter1: 1, role1: 2, role2: 2, role3: 3, role4: 3, role5: 4, role6: 2, role7: 5, role8: 5, role9: 2, role10: 6, station1: 2, station2: 4, station3: 6 };
 export function sheet(ctx, s) {
-  if (DRAFT.on) structure(ctx, s);
+  structure(ctx, s);
   const { W, H, rnd } = s, kin = mulberry(hash(`kin${s.set}`)), m = Math.min(H / 16, W / 34), snap = (v) => Math.round(v / m) * m, hair = Math.max(1.15, m * .04), rank = RANK[s.key.split('-')[1]] || 2;
   const line = (pts, col, w = hair) => { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); pts.forEach(([x, y], i) => ctx[i ? 'lineTo' : 'moveTo'](x, y)); ctx.stroke(); }, axis = snap(H * (.36 + .3 * kin())), first = Math.floor(kin() * 12), step = 4 + Math.floor(kin() * 3);
   const turned = rnd() < .5; // two forms of the Seat
@@ -32,6 +31,6 @@ export function sheet(ctx, s) {
   for (const k of order) { const r = size[k] * m; if (was) line([[was, axis], [x - (k === 'measure' ? m * .8 : 0), axis]], FAINT); signs[k](x + r, r, rank); x += r * 2; was = x + (k === 'measure' ? m * .8 : 0); x = snap(x + room * (.7 + .6 * rnd())); } 
   // the border of the lattice: single ticks at the thirds of the face, along the whole ship
   for (const y of [snap(H / 6), snap(H * 5 / 6)]) for (let i = 0; i * m * 4 < W; i++) line([[i * m * 4, y], [i * m * 4 + m * (i % 3 ? .2 : .7), y]], FAINT);
-  if (DRAFT.on) structure(ctx, s, .4);
-  if (DRAFT.on && s.key === 'A-craft3') marks(ctx, s, true);
+  structure(ctx, s, .4);
+  if (s.key === 'A-craft3') marks(ctx, s, true);
 }

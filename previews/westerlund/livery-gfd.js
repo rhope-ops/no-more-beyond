@@ -1,7 +1,7 @@
 // Golden Federation, hull paint. Machines painted it, with no error: a state that shows its heaven on its ships. The heaven is Saturn: rings, moons, a sun, and the first machines that walk to the bow with gifts.
 // Most of the hull stays plain midnight enamel. One scene stands on it, in a thin frame of gold leaf. Far: one pale shape. Middle: rings and figures. Near: engraving. The rank of a ship decides how much of the hull the painters got; its name decides the scene. The parts are in livery-gfd-art.js
 import { T, C, hash, rng, hullLine, along, dot, fillRing, pen, world, moon, sun, rings, figure } from './livery-gfd-art.js';
-import { DRAFT } from './draft.js'; import { used } from './draft-mid.js';
+import { used } from './draft-mid.js';
 export const finish = { rough: [.16, .42], metal: .12, wear: .16, leaf: 1 }; // leaf: the warm gold in the picture is real gold leaf
 export const sides = 'same';
 
@@ -78,7 +78,7 @@ export function sheet(c, s) {
   else if (!side && rank && share > .56) { rays(P, a, b); field(P, a, b, z); within(P, a, b, z, () => scene(P, a, b, x, f.mid(x))); close(P, a, b, z); }
   else { // a thin side, a small ship, or hulls with a gap between them: the picture goes on the best single plate, and on its twin on the other side of the keel
     const find = (cover, min) => s.place?.(rank ? 2.6 : 1.7, { max: U * .92, min: U * min, x: .45, pull: .2, cover, pad: .05, steps: rank ? .3 : .8 }), q = find(.95, .2) || find(.88, .15) || find(rank ? .88 : .72, .12) || find(.8, .07); if (q) { const y = 2 * f.mid(q.x + q.w / 2) - q.y - q.h, two = !side && Math.abs(y - q.y) > q.h; for (const p of two ? [q, { ...q, y }] : [q]) rank ? panel(P, p, scene) : emblem(P, p, art(11)); } }
-  tone(P); frames(P, s, a, b); c.restore(); if (DRAFT.on && s.key === 'R-role12') used(c, s); // draft-mid.js
+  tone(P); frames(P, s, a, b); c.restore(); if (s.key === 'R-role12') used(c, s); // draft-mid.js
 }
 // a large calm plate on the side gets a picture of its own, in a frame
 function panel(P, q, scene) { const { c } = P, g = { x0: q.x, x1: q.x + q.w, U: q.h, X: (t) => q.x + q.w * t, half: () => q.h / 2, mid: () => q.y + q.h / 2, y: (x, v, i = 0) => q.y + q.h / 2 + v * (q.h / 2 - i) }, o = { ...P, f: g, U: q.h, line: pen(c, q.h), d: Math.min(1, Math.max(0, (q.h - 40) / 260)) }, a = q.x + q.h * .02, b = q.x + q.w - q.h * .38; field(o, a, b, 0); within(o, a, b, 0, () => scene(o, a, b, a + (b - a) * .5, g.mid())); close(o, a, b, 0); }

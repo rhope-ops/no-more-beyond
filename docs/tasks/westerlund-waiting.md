@@ -9,6 +9,7 @@ Folder: `previews/westerlund/stills/new/`, on the branch in the row.
 
 | # | Question | Picture, branch | Options (REC first) |
 |---|---|---|---|
+| 5c | Perdition's Reach: Polite Knock, Quiet Word and Hangnail had three different forms, because the ship built before them changed them. Now each one is always the same, with the full detail | `reach-same.jpg`, claude/westerlund-nmb-yards | Good (REC) · use the simpler form, column 1 or 2 |
 
 ## Sounds
 
@@ -20,6 +21,7 @@ Folder: `previews/westerlund/stills/new/`, on the branch in the row.
 
 | # | Question | Where |
 |---|---|---|
+| 41 | Size of planets in the sky | A as large as on the map, about 5 times true size, so map and sky agree (REC) · B true size, small in the sky |
 | 7 | Speed test 5, on the laptop first | the page "Fleet battle speed test"; it takes about 2 to 4 minutes |
 
 ## Small, with the present choice
@@ -28,9 +30,7 @@ Folder: `previews/westerlund/stills/new/`, on the branch in the row.
 |---|---|---|
 | 8 | Largest fleet of the Reach | 6 ships |
 | 9 | Mining page: rating below the text | yes |
-| 10 | Main menus keep moving in the background | yes |
 | 11 | Price of growth in construction: 10.5 days of industry bring a city from 163 days down to 25 | keep the laws, set the price when the research tree is fixed |
-| 12 | The hunt for Demiurge things: does it end when the player gives the thing to one faction? | yes, and that faction becomes a friend |
 
 Told, not asked: the first real fight starts at 14.5 km, not at 20 km as the dialog of 6:30 AM said. The win rates in that dialog (a good player about 79 %, auto 26 %) are the measured ones for 14.5 km, so nothing changed.
 
@@ -60,7 +60,6 @@ All 9 campaigns and 20 backgrounds are written: 181 missions, 469 choices, about
 | # | Question | Options, REC first |
 |---|---|---|
 | 20 | Voice of the texts: read one story, `story-uic.js` or `story-mma.js` (they are furthest apart) | A yes, this voice · B what to change |
-| 21 | Does the player see before a choice that it counts for leadership? | A no, the new number shows after it · B yes, before (REC, since 2026-12-24) |
 
 ## Rescue, salvage and leaders (added 2026-12-23)
 
@@ -68,8 +67,6 @@ All of it is built as recommended; an answer changes one value each.
 
 | # | Question | Options, REC first |
 |---|---|---|
-| 26 | The small ship after a total loss | A on loan (REC) · B yours |
-| 28 | Treaties with Perdition's Reach | A it signs none, also when you lead it (REC) · B only with The Congress · C free |
 
 ## Pirates and law (added 2026-12-23)
 
@@ -110,14 +107,12 @@ The Maintainer: "keep notes and we can go over all visual questions when prompte
 | 46 | Price on the head of the player | A it starts at a middle guilt and grows by 9,000 credits a step (REC, as built) · B sooner and higher |
 | 48 | The three real Demiurge ships, "Unopened" (bud), "Slow Noon" (iris), "Without End" (knot): do the names and the forms stay? Pictures on branch claude/westerlund-demiurge, folder previews/westerlund/stills/new: demi-model-bud.jpg, demi-model-iris.jpg, demi-model-knot.jpg | A all stay (REC) · B other names · C other forms, the knot first |
 | 50 | Without a graphics card, the ships, people, water and clouds of the Demiurge places stand still, so that nothing stops the page | A yes (REC) · B they move, with pauses of seconds |
-| 51 | Fight of two ships: a beam that a shield stops now ends inside the shield, short of the part. With 3 or more ships it ends on the shield and lights it. Picture, off and on: branch claude/westerlund-quality, previews/westerlund/stills/new/beam-two-ships.jpg | A the same for two ships (REC) · B leave it |
 
 **Added 2026-12-24 (hexagon charts; no answer needed now)**
 
 | Nr. | Question | Options |
 |---|---|---|
 | 60 | The ship hexagon in the hub covers the front half of the ship, which goes into the dark there | A make the ship smaller, so that all of it is visible at the left (REC) · B keep it so · C make the hexagon smaller |
-| 61 | The hexagon of the enemy says "not known" for food, fuel, mood and loyalty, because the world has no such numbers for other ships | A keep it so until the ships of others have stores (REC) · B leave these axes out |
 | 62 | The six films of violent energy weapons (element `surge`, tab Combat; tab Pending Approval, group "Violent energy weapons"): which ones stay? Weak points: c3 is the least special shot; the light on the c1 mouth and the a1 gun is a little blotchy; nobody heard the sound | Yes, Maybe or No for each (REC all Yes) |
 
 **Added 2026-12-24, afternoon**
@@ -127,3 +122,7 @@ The Maintainer: "keep notes and we can go over all visual questions when prompte
 | 63 | The ship hub, made again after the refusal of the first one (tab, `hub-2`). The Yes of 12:17 PM was given to the old pictures | Yes · Maybe · No |
 | 64 | The talks and the main screens in style 3 (tab, `talks-3`, `screens-3`) | Yes · Maybe · No |
 | 65 | Told, not asked: fights over a ring are off the tab. In the new pictures the stones lie in one straight line and the ring has hard dashes; that is repaired first, then the question comes back | none |
+| 66 | Told, not asked: the films of mines, strikes, anchors and neven weapons are off the tab until they are made again (`westerlund-weapon-films.md`) | none |
+| 67 | Answered 2026-12-24: the station of No More Beyond is A, the tower. Three proposals for the outpost follow (`nmb-outpost`) | Yes · Maybe · No for each |
+| 68 | The bridge in the style of each faction (`westerlund-hub-styles.md`): the first three are on the tab (`bridge-nmb`, `bridge-spc`, `bridge-mma`), seven follow | Yes · Maybe · No for each |
+| 69 | Films made again: `gravity-c1`, `gravity-c2`, `mines-c2` are on the tab; the others follow | Yes · Maybe · No for each |

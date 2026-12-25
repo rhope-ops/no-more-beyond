@@ -4,6 +4,7 @@
 import { fits as gunFits } from './gun-fit.js';
 import { yards as big } from './works-yard.js';
 import { M } from './kit.js';
+import { waits } from './draft.js';
 const U = Math.PI * 2;
 export const row = (n, a, b, fn) => { for (let i = 0; i < n; i++) fn(n < 2 ? (a + b) / 2 : a + (b - a) * i / (n - 1), i); };
 // a plain bar: 16 triangles, for small parts and for edges that nobody sees near. A box has 64
@@ -141,3 +142,4 @@ export const defences = {
   })],
 };
 gunFits('exu', { Y: yards, D: defences });
+waits({ Y: yards, D: defences }, ['Yyard1']); // the cargo in real containers. These three are not in the list of ships: ?draft shows them in the films

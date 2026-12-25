@@ -1,4 +1,4 @@
-// Draft: the surface of the Xenoforms as something that grew, in place of equal tiles. Same call as field() in fleet-xft.js.
+// The surface of the Xenoforms as something that grew, in place of equal tiles. Same call as field() in fleet-xft.js.
 // The face is full of folded scales that press against each other: a few are large, most are small, all lean the same way as a slow stream over the face. Between them lie deep dark joints. Some places are worn low and pale, and a few long blades broke out.
 // All numbers are exact. Heights stay within those of the old tiles, so the outline of a ship stays
 import { hash, noise, tint } from './draft.js';

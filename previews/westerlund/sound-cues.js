@@ -62,7 +62,7 @@ const FILMS = {
   // ---------- gravity weapons
   'gravity-l1': '1 gcharge2 .9; 7.6 gfire2 1; 10.8-16.5 gpull .8; 12 shear .6 -.1; 12.8 snap .5; 15.5 shear .6 .1; 16.6 collapse 1',
   'gravity-a1': '3.8-16.4 gpullx .8; 4 xeno3 .5; 6.65 shear .5 .4; 9.5 buckle .5 .2; 12.35 shear .5 -.1; 14.25 snap .5 -.3; 16.63 collapse .9',
-  'gravity-c2': '2.6 seize .4; 5.4 warn .5; 6.4 gfire 1; 6.8-12.9 gpull .8; 7.65 shear .6 .3; 9.25 snap .5 .1; 10.85 shear .5; 12.93 collapse 1 .2',
+  'gravity-c2': '1.6 clampoff .5 .3; 6.1 gfire 1 .1; 7.2-13.3 gpull .8; 8.1 shear .6 -.1; 9.6 snap .5; 11.1 shear .6 -.2; 13.55 collapse 1',
   'gravity-l2': '1.4 cold .7; 5.72 clampoff .7 .4; 7.2 gfire2 .9; 8.97 broken .8',
   'gravity-c3': '1-11.9 bend .8; 2.4 strange .3 -.3; 5 strange2 .3 .3; 8 strange .3; 11.9 power .6',
   // ---------- weapons that disable
@@ -167,7 +167,8 @@ const FILMS = {
   'camera-l1': '2-3.1 laser .8; 2.95 down .8; 4.1 volley .8; 6.43 boom2 .9; 6.97 boom .7; 7.73 hit 1 .1; 9.35 rail .8; 9.53 inside 1 .1; 10.33 boom .7; 11 snap .6 .1; 11.83 chain .7',
   'camera-l3': '.3 select .4; 2-3.1 laser .8; 2.95 down .8; 4.1 volley .8; 6.43 boom2 .9; 6.97 boom .7 -.1; 7.73 slab .5 .5; 9.35 rail .7; 9.53 inside 1; 10.33 boom .7; 11.83 chain .7 -.1; 13.4 ack .4',
   'camera-a1': '1 xeno3 .3; 2-3.1 laser .8; 2.95 down2 .7; 4.1 volley .5; 6.43 boom2 .8; 6.97 boom .7 .1; 7.73 hit .8; 9.53 inside 1; 9.7 xeno .5; 10.33 boom .7; 11.83 chain .7 -.2',
-  'gravity-c1': '1.4 gcharge .9; 6.1 gfire 1 .1; 7-11.9 gpull .8; 9.17 shear .5 .1; 10.23 snap .4; 11.93 collapse 1',
+  'mines-c2': '4.5-8.3 strain .6; 6.4 bendhull .7; 7.5 buckle .5; 8 power .6; 9.3 shear 1; 9.42 inside .8; 9.6 vent .9; 11 broken .5 -.2',
+  'gravity-c1': '.3 gcharge .9; 4.7 gfire 1; 8.2-12.3 gpull .8; 8.7 shear .5 -.1; 9.8 snap .5; 11.2 shear .6 .2; 12.4 collapse 1; 13.1 broken .6; 16.6 power .5',
   'gravity-l3': '.2 gcharge3 .9; 4.4 gfire2 .9; 5-14.4 gpull .8; 5.47 shear .6 -.4; 7.43 snap .5 .4; 9.5 shear .5 .3; 12.1 buckle .5 .2; 14.55 collapse 1',
   'gravity-a3': '2.4-11.4 gpullx .8; 3 xeno3 .4; 8.8 boom .8 -.2; 9.37 boom2 .8 .2; 9.93 slab .7; 10.57 boom .7 .1; 11.17 reactor 1',
   'scales-l1': '1.9 bone .8 -.2; 2.93 hit .9 -.2; 4.7 bone .7 .2; 5.63 scalehit3 1 .2; 8.3 bone .4 .2; 9.23 hit 1 .2; 9.3 inside .7 .2',
