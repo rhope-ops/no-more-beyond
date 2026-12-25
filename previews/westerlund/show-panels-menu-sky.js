@@ -15,9 +15,11 @@ const eye = (cam) => { const u = { yaw: 0, pit: 0, z: 1 }; return { u, drag: (x,
   set(to, fov, x, y, roll) { cam.fov = fov; cam.up.set(0, 1, 0); cam.lookAt(to); if (roll) cam.rotateZ(roll); if (x || y) cam.setViewOffset(1920, 1080, -x, -y, 1920, 1080); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); } }; };
 const groups = (s) => s.children.filter((c) => c.isGroup), keyOf = (s) => s.children.filter((c) => c.isDirectionalLight);
 
+// the eye of The crossing: it stays beside the ship of the player while the menu waits, then it follows the ship through the gate
+const CROSS = [[0, 's', [150, 48, 250], [-52, 6, -260], -.05], [15, 's', [150, 48, 250], [-52, 6, -260], -.05], [18.6, 's', [138, 44, 262], [-48, 6, -280], -.06], [21, 's', [30, 34, 310], [0, 0, -400], -.12], [24, 's', [0, 28, 300], [0, 0, -500], .05], [28, 's', [-26, -18, 280], [0, 4, -500], .14], [31, 's', [60, 24, 300], [0, 0, -300], 0], [33.6, 's', [300, 40, 40], [0, 0, 20], -.10], [36.4, 's', [170, 26, -330], [-40, -10, 200], -.20], [41, 's', [420, 60, -560], [-120, 0, 500], -.30], [54, 'g', [5200, 1400, -13500], [-1500, 0, 0], -.46]];
 export const skyMenus = ({ BACK, ITEMS, items, more }) => {
   const START = { at: 'go', bg: 0, msg: '', set: { sound: 'Normal', text: 'Normal', stop: 'Always', move: 'Full' } };
-  const act = (hook) => (s, k, x, v) => { if (k === 'begin') { s.msg = s.at === 'go' ? 'Here the game goes on. This is only a sample.' : 'Here the first day starts. This is only a sample.'; hook?.(s, v); } else if (k === 'at') { s.at = x; s.msg = ''; } else if (k === 'bg') { s.bg = +x; s.msg = ''; } else s.set[k] = x; };
+  const act = (hook) => (s, k, x, v) => { if (k === 'begin') { if (x) s.at = x; s.msg = s.at === 'go' ? 'Here the game goes on. This is only a sample.' : 'Here the first day starts. This is only a sample.'; hook?.(s, v); } else if (k === 'at') { s.at = x; s.msg = ''; } else if (k === 'bg') { s.bg = +x; s.msg = ''; } else s.set[k] = x; };
   const menu = (o) => over({ ...o, cls: `mn ${o.cls}`, state: { ...START, ...o.state }, act: act(o.begin), pin: o.pin || (() => null) });
   const at = (s) => ITEMS.findIndex((q) => q[0] === s.at), T1 = '<h1>No More Beyond</h1>';
 
@@ -60,11 +62,11 @@ export const skyMenus = ({ BACK, ITEMS, items, more }) => {
         pin: (n) => { const m = F[+n]; m.g.updateMatrixWorld(); return onSheet(b.cam, q.set(0, m.box.max.y + 4, 0).applyMatrix4(m.g.matrixWorld)); },
         html: (s) => `<div class="shade"></div><h1>No More Beyond</h1>${ITEMS.map(([k, t], i) => `<div class="at" data-at="${i}">${btn(`at:${k}`, `<em>${i + 1}</em>${t}`, 'plate', s.at === k)}</div>`).join('')}${more(s, { go: 'Rejoin the line', new: 'Join the line' })}` }); }],
 
-    l3: ['The crossing', 'A gate stands open, and the light of another sky comes through it. Press the button, and your ship goes in.', async (ctx) => {
-      const b = await needles[2](ctx); let go = null, x = 16.2;
+    l3: ['The crossing', 'Your own ship waits in front of an open gate. Choose Continue, and it goes in. The ship here is a sample: in the game it is the ship that you fly.', async (ctx) => {
+      const b = await needles[2]({ ...ctx, mine: { ship: ['nmb', 'P', 'ship1'], cams: CROSS } }), lamp = new THREE.PointLight('#dfe8ff', 9e4, 700, 1.7), warm = new THREE.PointLight('#ffd2a0', 5e4, 600, 1.7); lamp.position.set(170, 150, 120); warm.position.set(-140, 30, 60); b.scene.add(lamp, warm); let go = null, x = 16.2;
       return menu({ ...b, cls: 'sp-l ml3', free: b.dispose, still: 3, loop: 0, begin: (s, v) => { go = v.now; }, restart: () => { go = null; },
         step(t, dt, s, v) { const f = go == null ? null : t - go; if (f != null && f > 27) { go = null; s.msg = ''; v.paint(); } x = go == null ? 16.9 + 1.5 * Math.sin(t * .09) : 17 + (t - go); b.step(x, dt); const g = go != null; v.side = glide(v.side ?? 230, g ? 0 : 230, dt, t, .8); b.cam.setViewOffset(1920, 1080, -v.side, 0, 1920, 1080); if (v.gone !== g) { v.gone = g; v.el.classList.toggle('gone', g); } },
-        html: (s) => `<div class="shade"></div><div class="left"><h1>No More<br>Beyond</h1><nav>${items(s)}</nav>${more(s, { go: 'Go through', new: 'Go through' })}</div>` }); }],
+        html: (s) => `<div class="shade"></div><div class="left"><h1>No More<br>Beyond</h1><nav>${btn('begin:go', 'Continue', 'i-go', s.at === 'go')}<p class="st">Day 212. Due Diligence, docked at Europa Gate.</p>${btn('at:new', 'New game', 'i-new', s.at === 'new')}${btn('at:set', 'Settings', 'i-set', s.at === 'set')}</nav>${s.at === 'go' ? '' : s.at === 'new' ? `<div class="more"><p>Choose who you were.</p><div class="ppl">${BACK.map((q, i) => btn(`bg:${i}`, q.name, '', s.bg === i)).join('')}</div><p class="st">${BACK[s.bg].ship}. ${BACK[s.bg].crew}. ${BACK[s.bg].money}.</p>${btn('begin:new', 'Begin', 'go')}</div>` : more(s)}</div>` }); }],
 
     a1: ['It goes where you look', 'Four stars and four choices. The star that you choose goes out, because something moves in front of it.', async (ctx) => {
       const b = await sky.versions.a1[2](quiet(ctx)), e = eye(b.cam); for (const g of groups(b.scene)) g.visible = false; let q = null; b.scene.traverse((x) => { if (x.isMesh && x.geometry.type === 'PlaneGeometry' && x.material.uniforms?.uK) q = x; }); const Y = [-.30, -.05, .19, .43], H = [.03, .145, .02, .13], D = Y.map((y, i) => dirOf(y, H[i])), pts = suns(D.map((d, i) => [d, ['#dfe9ff', '#fff0dc', '#cfe0ff', '#ffe2c4'][i], 7, 330])); b.scene.add(pts); const now = D[0].clone(), ship = await ctx.ship('jsn', 'P', 'ship1'); b.scene.add(ship.g); let big = .5;

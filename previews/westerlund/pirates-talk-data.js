@@ -18,7 +18,7 @@ export const CLAIMS = {
 };
 export const WORDS = {
   goods: 'Cut your drive. We take {kg} tonnes of your {good}, and you fly on.', fuel: 'Cut your drive. We need {kg} kilograms of your nevenite. You keep enough for a port.', credits: 'Cut your drive. {cr} credits, and we never met.', nothing: 'They look at your ship for a long time, and fly on.',
-  less: 'All right. A little less. Do not try it again.', more: 'We are not at a market. Now it is more.', believed: 'They turn away without a word.', cheap: 'Then we take a little money for the way.', lie: 'They do not believe you. Now it costs more.', liar: 'They do not believe you, and they are tired of talk. They fire.', away: 'You are gone before their drives are warm.', caught: 'They stay behind you. The next offer is worse.', shots: 'They fire.', go: 'They wait. Then they go.', paid: 'They take it and go. Nobody fires.',
+  less: 'All right. A little less. Do not try it again.', more: 'We are not at a market. Now it is more.', believed: 'They turn away without a word.', cheap: 'Then we take a little money for the way.', lie: 'We do not believe you. Now it costs more.', liar: 'They do not believe you, and they are tired of talk. They fire.', away: 'You are gone before their drives are warm.', caught: 'We are still behind you. Now it costs more.', shots: 'They fire.', go: 'They wait. Then they go.', paid: 'They take it and go. Nobody fires.',
   sign: 'Your sensor crew has a doubt: this ship is weaker than it says.', fine: 'Your sensor crew sees nothing strange.',
 };
 export const ODDS = [[.2, 'hardly'], [.4, 'perhaps'], [.6, 'as likely as not'], [.8, 'probably'], [Infinity, 'almost surely']];

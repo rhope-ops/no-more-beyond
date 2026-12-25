@@ -2,7 +2,7 @@
 // Same jobs and signatures as in arms.js. All point along +x and stand on +y. Height with roof: rail 1 s, laser 1.3 s, guard .8 s (fleet-nmb.js sinks them by that).
 import { lid } from './draft-uic.js';
 import { M } from './kit.js';
-import { ARMS, spare } from './arms.js';
+import { ARMS, spare, turned } from './arms.js';
 const NEV = [.7, 0, .55, 0]; // the light of Xenoform matter: only in the long guns, behind thin slots
 const Q = Math.PI / 2, CER = [.3, .08, 0, 0], RR = [[1, .5], [.88, .88], [.5, 1], [-.5, 1], [-.88, .88], [-1, .5], [-1, -.5], [-.88, -.88], [-.5, -1], [.5, -1], [.88, -.88], [1, -.5]], SQ = [[1, 1], [-1, 1], [-1, -1], [1, -1]];
 const up = (k, x, y, z, fn) => k.at(x, y, z, fn, 0, 0, Q), bar = (k, x, y, z, l, h, w, col, mat = M.plain) => k.loft([[x - l / 2, w / 2, h / 2, y, z], [x + l / 2, w / 2, h / 2, y, z]], SQ, col, mat);
@@ -12,9 +12,15 @@ const roof = (k, s, x, y, l, w) => { k.box(x, y - s * .04, 0, l, s * .08, w, 'hu
 
 ARMS.nmb = spare({
   spine(k, l, r, beam) {
-    if (beam) { // beam: a white tube in exact lengths, black glass between them, a deep hood at the front
+    if (beam && k.pal.whiteCans) { // the beam of the UIC (fleet-uic.js uses these arms too), number for number as it was approved: a white tube in exact lengths, black glass between them, a deep hood at the front
       k.cyl(0, l * .94, r * .62, r * .62, 0, 0, 'glassy', M.glass); k.radial(6, (q) => bar(q, l * .45, r * .63, 0, l * .88, r * .04, r * .09, 'nev', NEV)); along(l * .9, r * 2.6, (x, d) => { k.cyl(x - d * .4, x + d * .4, r * .84, r * .84, 0, 0, 'hull', CER); k.radial(3, (q) => bar(q, x, r * .85, 0, d * .5, r * .05, r * .3, 'hull2')); });
       k.cyl(l * .9, l, r * .96, r * 1.06, 0, 0, 'hull', CER, 'round', { open: true }); k.loft([[l, r * .99, r * .99], [l * .93, r * .8, r * .8], [l * .91, r * .5, r * .5]], 'round', 'dark', M.dark, { open: true }); k.cyl(l * .9, l * .915, r * .6, r * .6, 0, 0, 'lens', M.glass); k.mouth('beam', l, 0, 0, r * .6); return; }
+    if (beam) { // the beam of No More Beyond: a white tube in exact lengths, black glass between them. At the front a deep bore with a thick wall, and six rails of bare metal that stand out of it. The rails and the lip are burned
+      const D = Math.min(r * 4.4, l * .5), X = (a) => l - r * a, INK = [.5, .8, 0, 0], COLD = [.5, .6, .5, 0], GLASS = [.18, .3, 0, 0], ink = '#17191d', cold = '#5f8fd8', deep = '#24406e', scorch = '#6f665c', burn = '#3a3430';
+      k.cyl(0, l - D, r * .62, r * .62, 0, 0, 'glassy', M.glass); k.radial(6, (q) => bar(q, l * .45, r * .63, 0, l * .88, r * .04, r * .09, 'nev', NEV)); along(l * .9, r * 2.6, (x, d) => { k.cyl(x - d * .4, x + d * .4, r * .84, r * .84, 0, 0, 'hull', CER, 'round', { open: true }); for (const e of [-1, 1]) k.ring(x + e * d * .4, r * .72, r * .13, r * .03, 'hull2', M.bare, { n: 28 }); k.radial(3, (q) => bar(q, x, r * .85, 0, d * .5, r * .05, r * .3, 'hull2')); });
+      turned(k, [[l - D, r * .62], [X(1.62), r * .62, 'glassy', M.glass], [X(1.62), r * .9, 'hull2', M.bare], [X(1.5), r * 1.0, 'hull', CER], [X(.72), r * 1.14, 'hull', CER], [X(.70), r * 1.09, 'dark', M.dark], [X(.60), r * 1.09, 'dark', M.dark], [X(.58), r * 1.16, 'hull', CER], [X(.2), r * 1.17, 'hull', CER], [X(.05), r * 1.13, scorch, M.bare], [X(0), r * 1.05, burn, M.bare], [X(0), r * .86, burn, M.bare], [X(.12), r * .80, ink, INK],
+        ...[.75, 1.7, 2.8].flatMap((a, i) => { const q = r * (.80 - .1 * i), n = q - r * .1; return [[X(a), q, ink, INK], [X(a), n * 1.05, deep, COLD], [X(a + .03), n * 1.01, cold, COLD], [X(a + .07), n, cold, COLD], [X(a + .2), n, deep, INK]]; }), [X(D / r - .1), r * .48, ink, INK], [X(D / r - .1), 0, ink, GLASS]], 36);
+      k.radial(6, (q) => { q.box(X(.34), r * .75, 0, r * 1.05, r * .12, r * .13, '#4a4f57', M.bare); q.box(X(-.13), r * .75, 0, r * .2, r * .1, r * .11, burn, M.bare); q.box(X(.3), r * 1.19, 0, r * .42, r * .1, r * .3, 'hull2', M.bare); }); k.mouth('beam', l, 0, 0, r * .6); return; }
     for (const e of [-1, 1]) bar(k, l * .5, e * r * .24, 0, l, r * .22, r * .5, 'dark', M.bare); bar(k, l * .3, 0, 0, l * .6, r * .1, r * .42, 'nev', NEV); // railgun: two black rails inside white half shells, with an open gap on both sides
     along(l * .94, r * 3.4, (x, d, i) => { for (const e of [-1, 1]) k.box(x, e * r * .62, 0, d * .94, r * .6, r * (1.5 - .3 * x / l), 'hull', CER, { bevel: r * .12 }); k.box(x - d * .5, 0, 0, d * .1, r * 1.5, r * .9, 'hull2', M.bare, { bevel: r * .06 }); if (i % 3 === 1) for (const e of [-1, 1]) bar(k, x, e * r * .93, 0, d * .3, r * .03, r * .5, 'hull2'); });
     k.box(-r * .4, 0, 0, r * 1.6, r * 2.1, r * 2, 'hull', CER); k.box(l * .97, 0, 0, l * .02 + r * .3, r * 1.9, r * 1.3, 'hull2', M.bare, { bevel: r * .1 }); k.mouth('spine', Math.max(l, l * .98 + r * .15), 0, 0, r * .13, { bore: l * .98 + r * .15 >= l });
