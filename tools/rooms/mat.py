@@ -338,13 +338,14 @@ def light(name, c, power):
     return t.m
 
 
-def planet(power=3.4):
+def planet(power=3.4, mid=(22., -33.5), size=45., across='y'):
     """the near planet behind the glass, on a plane 70 m away: a tilted horizon, a thin bright band of air, clouds with shadows"""
     t = Tree('planet')
     x, y, z = t.xyz(t.n('NewGeometry', 0))
-    # height over the horizon in metres on the plane; the horizon is part of a circle of 45 m, so it runs steeply through a narrow opening
-    cy, cz = 22., -33.5
-    d = t.math('SUBTRACT', t.n('VectorMath', 1, {'operation': 'LENGTH'}, i0=t.n('CombineXYZ', X=t.math('SUBTRACT', y, cy), Y=t.math('SUBTRACT', z, cz))), 45.)
+    y = x if across == 'x' else y
+    # height over the horizon in metres on the plane; the horizon is part of a circle, so it runs steeply through a narrow opening
+    cy, cz = mid
+    d = t.math('SUBTRACT', t.n('VectorMath', 1, {'operation': 'LENGTH'}, i0=t.n('CombineXYZ', X=t.math('SUBTRACT', y, cy), Y=t.math('SUBTRACT', z, cz))), size)
     far = t.math('MULTIPLY', d, -1.)
     sq = t.math('POWER', t.math('MAXIMUM', far, .001), .55)  # near the horizon the clouds lie closer together
     p = t.n('CombineXYZ', X=t.math('MULTIPLY', y, .16), Y=t.math('MULTIPLY', sq, 1.25), Z=0.)
