@@ -25,6 +25,7 @@
 .fl .head h1 { margin: 0 0 6px; font: 600 50px/1 "FL Work", sans-serif; letter-spacing: -.01em; }
 .fl .head h1.nature { font: italic 400 62px/1 var(--chart); letter-spacing: -.015em; }
 .fl .head p { margin: 0; color: var(--dim); font-size: 18px; }
+.fl .sample { left: 60px; top: 13px; font-size: 16px; line-height: 1.2; color: #ffd9a8; white-space: nowrap; pointer-events: none; }
 .fl .purse { right: 60px; top: 44px; text-align: right; display: flex; gap: 34px; }
 .fl .purse div { font-size: 16px; color: var(--dim); line-height: 1.2; }
 .fl .purse b { display: block; font-size: 25px; color: var(--ink); line-height: 1.1; }
@@ -105,7 +106,7 @@
 .fl .sound7 p b { font-size: 30px; margin-right: 4px; }
 
 .fl .port em { font-style: normal; font-size: 16px; display: inline-flex; gap: 3px; align-items: center; margin-left: 4px; color: var(--dim); background: rgba(8,8,11,.6); box-shadow: 0 0 6px 4px rgba(8,8,11,.6); } .fl .port em.r { color: var(--hurt); }
-.fl .bid .news { font-size: 16px; color: var(--ink); max-width: 560px; white-space: normal; line-height: 1.2; }
+.fl .bid .news { font-size: 16px; color: var(--ink); width: 0; min-width: 100%; white-space: nowrap; line-height: 1.2; }
 .fl .more { font-size: 17px; color: var(--mine); } .fl .more kbd { font: 600 16px/1 "FL Work", sans-serif; color: var(--ink); margin-right: 5px; }
 /* 12 to 15: ship, crew, law, yard */
 .fl .lead { white-space: nowrap; line-height: 1.15; } .fl .lead b { display: block; font-size: 19px; } .fl .lead strong { display: block; font-size: 38px; font-weight: 600; line-height: 1; } .fl .lead small { font-size: 18px; font-weight: 500; color: var(--dim); } .fl .lead span { font-size: 16px; color: var(--dim); } .fl .lead.on b, .fl .lead:hover b { color: var(--mine); }

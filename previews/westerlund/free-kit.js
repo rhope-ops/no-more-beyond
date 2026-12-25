@@ -15,6 +15,8 @@ export const cells = async (f, w, h, n, wide) => { const k = `${f}#`; if (kept.h
   const l = Array.from({ length: n }, (_, i) => { const q = document.createElement('canvas'); q.width = w; q.height = h; q.getContext('2d').drawImage(c, (i % wide) * w, Math.floor(i / wide) * h, w, h, 0, 0, w, h); return q; }); kept.set(k, l); return l; };
 
 export const html = (parent, cls, inner = '', tag = 'div') => { const e = document.createElement(tag); if (tag === 'button') e.type = 'button'; e.className = cls; e.innerHTML = inner; parent.append(e); return e; };
+// what is not the game of the player says so, over the head of the screen
+export const sample = (s, words) => html(s.ui, 'sample', `Sample ${words}`);
 export const place = (e, x, y, w) => { e.style.left = `${Math.round(x * 10) / 10}px`; e.style.top = `${Math.round(y * 10) / 10}px`; if (w) e.style.width = `${w}px`; return e; };
 
 // One screen: a picture, a canvas that is still (world), a canvas that moves (live), and the text layer. fit() runs again when the box changes
