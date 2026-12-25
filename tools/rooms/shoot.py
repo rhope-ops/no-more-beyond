@@ -16,7 +16,7 @@ import mat
 import nmb
 import view
 
-ROOMS = ('nmb', 'fac_gfd', 'fac_mma', 'fac_cng', 'fac_spc', 'fac_exu')  # files with SHOTS and build(shot, opt)
+ROOMS = ('nmb', 'fac_gfd', 'fac_mma', 'fac_cng', 'fac_spc', 'fac_exu', 'fac_jsn', 'fac_uic', 'fac_asi')  # files with SHOTS and build(shot, opt)
 
 
 def heights(work, name):
