@@ -4,7 +4,7 @@
 //   captainOf(C)                                    the person as obey(), instead() and answer() of loyal.js want it, for orders in a fight
 // battle.js knows two sides, and join() makes one ship of a group: the fight with an own plan for each ship is work of the session of the fight screen. Every number is a sample
 import { DEPT, HOME, LEADER, DEPUTY, DEAD, GONE, hash, dice } from './people.js';
-import { traitsOf, known } from './traits.js'; import { FEE } from './hire.js'; import { lean, obey } from './loyal.js';
+import { traitsOf, known } from './traits.js'; import { FEE } from './hire.js'; import { lean, obey } from './loyal.js'; import { firm } from './neven-mind.js';
 import { recruit, succeed } from './staff.js';
 import { INCOME, payroll, worked, wage } from './mood.js';
 export const ORDERS = { trade: { pays: .37, risk: .5, say: 'trades' }, mine: { pays: .33, risk: .35, say: 'mines' }, guard: { pays: .12, risk: .8, say: 'guards the place' }, escort: { pays: .15, risk: 1, say: 'goes with the convoy' } }; // pays: share of what the player earns with this ship in the same time, before the pay of the crew. risk: how much of the danger of the place it meets
@@ -20,7 +20,7 @@ export function captain(crew, i, ship, seed = 1) { if (!crew.id[i]) return null;
 export const at = (C) => C.crew.id.indexOf(C.id);
 const ways = (C) => traitsOf(C.id).all.map((t) => [t, WAY[t]]).filter(([, w]) => w), times = (l, k) => l.reduce((n, [, w]) => n * (w[k] ?? 1), 1), sum = (l, k) => l.reduce((n, [, w]) => n + (w[k] || 0), 0), clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 // the captain as loyal.js and the fight want it: one plain object
-export const captainOf = (C) => { const i = at(C), c = C.crew; return i < 0 ? null : { id: C.id, name: C.name, captain: c.captain[i], from: c.from[i], now: c.now[i], home: HOME[c.home[i]], skill: c.skill(i), traits: known(C.id, c.days[i]), style: ways(C).find(([, w]) => w.style)?.[1].style || 'outlast' }; };
+export const captainOf = (C) => { const i = at(C), c = C.crew; return i < 0 ? null : { id: C.id, name: C.name, captain: c.captain[i], from: c.from[i], now: c.now[i], firm: firm(c, i), home: HOME[c.home[i]], skill: c.skill(i), traits: known(C.id, c.days[i]), style: ways(C).find(([, w]) => w.style)?.[1].style || 'outlast' }; };
 // danger: of the place, 0 quiet, 1 a war, 2 a front. fits, player: as in worked()
 export function month(C, { do: what, danger = .3 }, { fits = 0, player = null, income = 1, days = 30 } = {}) {
   const O = ORDERS[what]; let i = at(C); if (!O || C.lost || i < 0 || C.crew.out[i] < 0) return null; if (!C.crew.fit(i)) return { cr: 0, hurt: 0, lost: '', did: '', news: days ? worked(C.crew, C.ship, days, { fits, player }) : [], say: `${C.name} is in bed, and the ship waits.` }; const r = dice(hash(C.id, 900 + Math.floor(C.crew.clock))), W = ways(C), skill = C.crew.skill(i), open = known(C.id, C.crew.days[i]), show = W.filter(([q]) => open.includes(q)) /* the report tells no hidden trait */, [t, w] = show.length ? show[Math.floor(r() * show.length)] : [], safer = r() >= obey(captainOf(C), clamp(danger, 0, 2) * O.risk / 2) /* in danger a captain who is not yours does something safer */, risk = (safer ? .5 : 1) * clamp(danger, 0, 2) * O.risk * times(W, 'risk') * (1.45 - .15 * skill), bad = r() < .22 * risk, news = days ? worked(C.crew, C.ship, days, { fits, player }) : [] /* days 0: somebody else lets the time go on */; i = at(C); /* the dead are off the list now */

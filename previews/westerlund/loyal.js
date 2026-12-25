@@ -7,7 +7,7 @@
 //   risk(crew, f, items, o), talk(crew, f, items, o)                                            who may tell faction f what the player keeps back
 // Every number is a sample
 import { DEPT, KIND, HOME, hash } from './people.js';
-import { TRAITS, traitsOf, SHOWS } from './traits.js';
+import { TRAITS, traitsOf, SHOWS } from './traits.js'; import { slip } from './secrets.js';
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), here = (crew) => [...crew.id.keys()].filter((i) => crew.out[i] >= 0), tenth = (x) => Math.round(clamp(x, 0, 100) * 10) / 10;
 export const man = (crew, i) => crew.own && KIND[crew.kind[i]] !== 'machine';
 const add = (crew, i, k, by) => { crew[k][i] = tenth(crew[k][i] + by); };
@@ -39,7 +39,7 @@ export function passed(crew, days, { stance = 0 } = {}) {
 export function serves(crew, f) { if (crew.serve === f) return; const old = crew.serve; crew.serve = f; if (old == null) return; for (const i of here(crew)) if (man(crew, i)) { crew.now[i] = 40; if (HOME[crew.home[i]] === old) add(crew, i, 'from', 5); } }
 
 // ---- what the player did. Good deeds fade when they repeat, bad ones count in full
-export const GOOD = { payday: 2, won: 2, rescue: 2, kept: 3, help: 4 }, BAD = { broke: -8, unpaid: -4 }, HIT = .15;
+export const GOOD = { payday: 2, won: 2, rescue: 2, kept: 3, help: 4 }, SHIFT = { now: 2, from: 1 }, BAD = { broke: -8, unpaid: -4 }, HIT = .15;
 const DEED = { attack: 'attack', destroy: 'attack', kill: 'attack', rob: 'attack', help: 'help', save: 'help', food: 'help', gift: 'help', spare: 'help', kept: 'kept', broke: 'broke', betray: 'broke' }; // the words of leaders-data.js
 export function deed(crew, what, { f = null, size = 1 } = {}) {
   if (!crew.own) return; const kind = DEED[what] || what, l = here(crew).filter((i) => man(crew, i)), theirs = (i) => f && (HOME[crew.home[i]] === f || crew.serve === f); size = clamp(size, 0, 2);
@@ -48,6 +48,7 @@ export function deed(crew, what, { f = null, size = 1 } = {}) {
   if (BAD[kind]) { for (const i of l) add(crew, i, 'captain', BAD[kind] * Math.min(1, size) * (theirs(i) || !f ? 1 : .5)); return; }
   if (!GOOD[kind]) return; if (kind === 'payday') { if (crew.clock - (crew.ties.payday ?? -999) < 360) return; crew.ties.payday = crew.clock; } const key = `${kind}/${f || ''}`, was = kind === 'payday' ? [0, 0] : crew.ties[key] || [0, crew.clock], n = was[0] * .5 ** ((crew.clock - was[1]) / 180), x = .5 ** n * size; if (kind !== 'payday') crew.ties[key] = [Math.round((n + 1) * 100) / 100, Math.round(crew.clock)];
   for (const i of l) add(crew, i, 'captain', (kind === 'rescue' && theirs(i) ? 6 : kind === 'help' && !theirs(i) ? 0 : GOOD[kind]) * x);
+  if (kind === 'won') for (const i of l) { const home = HOME[crew.home[i]]; add(crew, i, 'now', SHIFT.now * x); if (home !== crew.serve && home !== 'mma' && crew.from[i] > FLOOR) crew.from[i] = Math.max(FLOOR, tenth(crew.from[i] - SHIFT.from * x)); } // the Reach does not forget its own
 }
 
 // ---- work and fights
@@ -58,7 +59,7 @@ export function refuse(crew, foe) { if (!foe || !crew.own) return []; const fit 
 // ---- orders. danger: 0 quiet, .3 a usual fight, .6 half of the strength lost or a stronger enemy, 1 a last stand
 export const LOWEST = .1;
 const against = (who, foe) => (foe && who.home === foe ? Math.max(0, who.from - who.captain) : 0);
-export const obey = (who, danger = 0, foe = null) => (who?.captain == null ? 1 : clamp(1 - clamp(danger, 0, 1) * (.9 * Math.max(0, 60 - who.captain) / 60 + against(who, foe) / 100), LOWEST, 1));
+export const obey = (who, danger = 0, foe = null) => (who?.captain == null ? 1 : clamp(1 - clamp(danger, 0, 1) * (.9 * Math.max(0, 60 - who.captain) / 60 + against(who, foe) / 100 + 1 - (who.firm ?? 1)), LOWEST, 1));
 export const quality = (who) => (who?.skill == null ? 1 : .7 + .1 * who.skill);                            // how late and how exact, never whether
 const ELSE = [['late', .5], ['safer', .3], ['holds', .15], ['flees', .05]];                                  // what they do in place of it, the usual first. Nobody flees whose obey() is .4 or more
 export function instead(who, danger = 0, foe = null) { const p = 1 - obey(who, danger, foe), l = p > .6 ? ELSE : ELSE.slice(0, 3), all = l.reduce((n, [, x]) => n + x, 0); return p <= 0 ? [] : l.map(([does, x]) => ({ does, chance: p * x / all })); }
@@ -74,8 +75,8 @@ export const TELLS = .5, ALL = .4, KEPT = .3, WINDOW = 30, LOG = .05; // chance 
 const num = (s) => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
 // a mind of The Congress and the ASI tell their own side everything, always. They say so on the first day
 export const open = (crew, i) => ['cng', 'asi'].includes(HOME[crew.home[i]]) && KIND[crew.kind[i]] === 'body';
-function chances(crew, f, q, { ashore = true, wiped = {}, zero = 0 } = {}) {
-  const l = []; for (const i of here(crew)) { if (!crew.fit(i) || crew.came[i] + zero >= q.d || q.secret && !['command', 'sensors'].includes(DEPT[crew.dept[i]])) continue; const home = HOME[crew.home[i]], m = clamp(q.matters ?? .5, 0, 1); if (open(crew, i)) { if (home === f) l.push([i, 1]); continue; } if (KIND[crew.kind[i]] === 'machine') { if (home === f && crew.serve !== f && !wiped[crew.id[i]]) l.push([i, LOG * m]); continue; } if (home === 'mma' && f !== 'mma') continue; const D = torn(crew, i, f); if (D >= STEPS[1] && crew.step[i] > 0) l.push([i, TELLS * (D - 20) / 80 * m]); }
+function chances(crew, f, q, { ashore = true, wiped = {}, zero = 0, hush = null } = {}) {
+  const l = []; for (const i of here(crew)) { if (!crew.fit(i) || crew.came[i] + zero >= q.d || q.secret && !['command', 'sensors'].includes(DEPT[crew.dept[i]])) continue; const home = HOME[crew.home[i]], m = clamp(q.matters ?? .5, 0, 1); if (open(crew, i)) { if (home === f) l.push([i, 1]); continue; } if (KIND[crew.kind[i]] === 'machine') { if (home === f && crew.serve !== f && !wiped[crew.id[i]]) l.push([i, LOG * m]); continue; } if (hush && KIND[crew.kind[i]] === 'cyborg') { const p = slip(crew, i, f, q, hush); if (p > 0) l.push([i, p]); continue; } if (home === 'mma' && f !== 'mma') continue; const D = torn(crew, i, f); if (D >= STEPS[1] && crew.step[i] > 0) l.push([i, TELLS * (D - 20) / 80 * m]); }
   const sure = l.find(([, p]) => p >= 1); if (sure) return { all: 1, l: [sure] }; const all = Math.min(ALL, 1 - l.reduce((n, [, p]) => n * (1 - p), 1)) * (ashore ? 1 : KEPT); return { all, l };
 }
 export function talk(crew, f, items, { seed = 1, day = 0, ...o } = {}) { if (!crew.own) return []; const out = []; for (const q of items) { const C = chances(crew, f, q, o); if (!C.l.length) continue; const k = hash(hash(seed, num(`${q.id}/${f}`)), Math.floor(day / WINDOW)); if (C.all < 1 && k / 4294967296 >= C.all) continue; let x = hash(k, 5) / 4294967296 * C.l.reduce((n, [, p]) => n + p, 0), i = C.l[0][0]; for (const [j, p] of C.l) { i = j; if ((x -= p) < 0) break; } out.push({ item: q.id, i, sure: q.secret || ['command', 'sensors', 'gunnery'].includes(DEPT[crew.dept[i]]) ? .9 : .5 }); } return out; }

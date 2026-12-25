@@ -14,6 +14,7 @@ export function real(bg, seed, most = 4000, each = null) { // each(g): called be
     each?.(g); const v = g.view();
     if (g.w.fight) { g.end({ won: 0, lost: [g.w.fight.sides[1][0]] }); continue; }
     if (v.pirates?.talk) { const l = v.pirates.talk.answers.filter((q) => q.ok), o = l[Math.floor(r() * l.length)]; g.act('pirates', 'answer', { do: o.do, claim: o.claim }); continue; }
+    if (v.crew?.secrets) { const Q = v.crew.secrets; g.act('crew', 'hush', { f: Q.f, items: Q.items.map((q) => q.id), how: 'tell' }); continue; }
     if (v.life?.ask) { const l = v.life.ask.choices.filter((q) => q.ok); g.act('life', 'choose', { do: (l.find((q) => q.do === 'on') || l[0]).do }); continue; } // a question of the sensors or at a dock holds the trip until somebody answers
     if (v.me.meet) { if (v.me.meet.foe) g.act('me', 'fight'); else g.act('me', 'talk'); continue; }
     if (!g.w.me.ship) { g.act('rescue', 'wait'); continue; }

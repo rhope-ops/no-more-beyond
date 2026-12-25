@@ -81,7 +81,7 @@ export default {
   on: {
     // news for the player. Any system can say news.new { what, about, ref, place, size, secret }: what is a word of NEWS.base
     'news.new'(w, my, x, e) { learn(w, my, { kind: e.what, about: e.about, ref: e.ref, place: e.place, size: e.size, secret: e.secret }); }, 'module.new'(w, my, x, e) { learn(w, my, { kind: 'module', about: e.about, ref: e.id, from: e.from, part: e.part, place: w.ships[e.at] ? null : e.at, size: e.share }); }, lesson(w, my, x, e) { learn(w, my, { kind: 'drawing', about: e.about, ref: e.topic, place: e.at }); }, find(w, my, x, e) { if (e.ship === w.me.ship) learn(w, my, { kind: 'find', ref: `${e.what}@${e.at}`, place: e.at }); },
-    'module.gone'(w, my, x, e) { run(w, my, x, null, (C) => gone(C, { ref: e.id, how: e.how, to: e.to, worth: e.worth })); }, 'crew.told'(w, my, x, e) { if (knows(my, e.to)) run(w, my, x, null, (C, war) => told(C, war, { f: e.to, id: e.item, sure: e.sure })); }, dock(w, my, x, e) { const f = w.places[e.at]?.own; if (e.ship === w.me.ship && knows(my, f)) { const C = renew(my.C); C.day = w.day; visit(C, f); learnAim(C, { f }); } },
+    'module.gone'(w, my, x, e) { run(w, my, x, null, (C) => gone(C, { ref: e.id, how: e.how, to: e.to, worth: e.worth })); }, 'crew.told'(w, my, x, e) { if (e.open && knows(my, e.to)) { run(w, my, x, null, (C, war) => { for (const how of ['report', 'give']) { const q = { id: e.item, to: e.to, how, at: w.me.at }; if (!bar(C, war, q)) { tellNews(C, war, q); break; } } }); return; } if (knows(my, e.to)) run(w, my, x, null, (C, war) => told(C, war, { f: e.to, id: e.item, sure: e.sure })); }, dock(w, my, x, e) { const f = w.places[e.at]?.own; if (e.ship === w.me.ship && knows(my, f)) { const C = renew(my.C); C.day = w.day; visit(C, f); learnAim(C, { f }); } },
     ...kilo, 'kilo.deed'(w, my, x, e) { const to = e.holder ?? e.f; if (knows(my, to) && Object.hasOwn(DEEDS, e.deed ?? '')) fact(w, my, x, { kind: e.deed, to, ...(e.at != null && { site: e.at }), size: Number.isFinite(e.size) ? clamp(e.size, 0, 2) : 1 }); }, // what the player did at a structure: said one time, and never as a trade too
     'great.seen'(w, my, x, e) { if (!my || !knows(my, e.f)) return; run(w, my, x, null, (C) => greatSeen(C, e)); if (e.by === 'me') learn(w, my, { kind: 'plan', about: e.f, ref: e.id || e.f, place: e.place, size: 1.5, secret: true }); },
     'great.done'(w, my, x, e) { if (my) { for (const f in my.orders) if (my.orders[f]?.great?.id === e.id) { const { great: _, ...rest } = my.orders[f]; my.orders[f] = rest; } run(w, my, x, null, (C) => greatDone(C, e)); } },
@@ -145,6 +145,7 @@ export default {
     // what the ASI pays for Xenoform parts now: { each, left, why }. null: another faction
     bid: (w, my, q) => bid(my.C, q.f),
     // what the crew could tell the faction f: [{ id, kind, d, matters, secret }]. Only what the player knows, held back on an earlier visit
+    hand: (w, my) => my.C.hand.map((it) => it.id),
     kept: (w, my, q) => (knows(my, q.f) ? kept(renew(my.C), warOf(w, my, { ask: () => null, near: () => null }), q.f) : null),
     // the great structures: { will, spare, aim, shares, by }, and likes for the Spacers. A wish of the leaders. null: they are not here
     kilo: (w, my, q) => wish(my.C, q.f),

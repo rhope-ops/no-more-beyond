@@ -9,7 +9,7 @@ import { isHex, fieldOf } from './game-hex.js';
 import { GameSound } from './game-sound.js';
 import { BACKGROUNDS, promises } from './backgrounds.js';
 import { fresh as freshRun, read as readRun, write as writeRun } from './runsave.js';
-import { TABS, GOOD, WHO, pod, contact, tug, gate, ESCORT, revolt, talk, gang, summary, asked, around, data, redo, said } from './game-panels.js';
+import { TABS, GOOD, WHO, pod, contact, tug, gate, ESCORT, revolt, hush, talk, gang, summary, asked, around, data, redo, said } from './game-panels.js';
 import { onPage } from './radar-page.js';
 import { shipOn } from './radar.js';
 const $ = (s) => document.querySelector(s), face = $('#face'), hud = $('#hud'), esc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -120,7 +120,7 @@ class Page {
   tolls(w) { return !w.gates?.length ? '' : `<p>Through ${many(w.gates.length, 'gate')}. ${w.toll ? `Toll: ${num(w.toll)} credits.` : 'No toll now.'}</p>${w.shut ? `<p class="warn">${esc(w.shut)}</p>` : ''}`; }
   async do_look(id) { await this.do_map(this.M.places[id].field); await this.do_pick(id); }
   here(v) {
-    const m = v.me, s = m.ship; if (v.rescue.call) return `<div class="pan wide"><div class="body">${pod(v)}</div></div>`; if (v.crew?.revolt) return `<div class="pan wide">${revolt(v)}</div>`; if (v.pirates?.talk) return `<div class="pan wide"><h3>${esc(m.meet?.name || 'Pirates')}</h3>${this.who('pir')}${m.meet?.sign ? `<p><b>Strength:</b> ${esc(m.meet.sign)}${m.meet.signWhy ? ` (${esc(m.meet.signWhy)})` : ''}.</p>` : ''}<div class="body">${talk(v)}${gang(v, this.ui)}</div></div>`;
+    const m = v.me, s = m.ship; if (v.rescue.call) return `<div class="pan wide"><div class="body">${pod(v)}</div></div>`; if (v.crew?.revolt) return `<div class="pan wide">${revolt(v)}</div>`; if (v.crew?.secrets) return `<div class="pan wide"><div class="body">${hush(v)}</div></div>`; if (v.pirates?.talk) return `<div class="pan wide"><h3>${esc(m.meet?.name || 'Pirates')}</h3>${this.who('pir')}${m.meet?.sign ? `<p><b>Strength:</b> ${esc(m.meet.sign)}${m.meet.signWhy ? ` (${esc(m.meet.signWhy)})` : ''}.</p>` : ''}<div class="body">${talk(v)}${gang(v, this.ui)}</div></div>`;
     if (v.life?.ask && !m.meet) return `<div class="pan wide">${asked(v)}</div>`;
     if (m.meet) { const q = m.meet; return `<div class="pan"><h3>${esc(q.name)}</h3>${q.sort ? `<p class="o">${esc(q.sort)}</p>` : ''}${this.who(q.f)}<p>${q.yields ? 'They gave up. Take the load, or let them go.' : q.foe ? '<span class="warn">It wants to stop you.</span>' : 'It asks who you are.'}${q.n > 1 ? ` ${many(q.n - 1, 'more ship')} of its fleet ${q.n === 2 ? 'is' : 'are'} near.` : ''}</p>${q.sign ? `<p><b>Strength:</b> ${esc(q.sign)}${q.signWhy ? ` (${esc(q.signWhy)})` : ''}.</p>` : ''}<div class="acts">${q.yields ? '<button class="go" data-do="me|rob">Take the load</button>' : ''}<button class="${q.foe ? 'go' : 'two'}" data-do="me|fight">Fight</button>${q.yields ? '' : q.asks ? `<button class="two" data-do="me|pay">Pay ${num(q.asks)} credits</button>` : `<button class="${q.foe ? 'two' : 'go'}" data-do="me|talk">Talk</button>`}<button class="two" data-do="me|leave">${q.foe ? 'Run away' : 'Fly on'}</button></div>${q.foe ? `<p>To run away you need ${Math.round(q.leaves)} kg of nevenite. It can fail.</p>` : ''}</div>`; }
     const asks = gate(v); if (asks) return asks;

@@ -6,7 +6,7 @@
 import { Crew } from './people.js';
 import { Player } from './deeds.js';
 import { work, assign, frame, SETTLE } from './work.js';
-import { designOf } from './join-yard.js';
+import { designOf } from './join-yard.js'; import { read } from './crew-read.js';
 import { save, toShip } from './ship-rules.js';
 import { PARTS } from './parts.js';
 import { modulesOf, settle, allowed } from './hub-data.js';
@@ -26,14 +26,14 @@ export function planWork(w, moves = []) {
   const q = own(w); if (!q) return null; if (moves.length && q.S.state === 'yard') return { why: 'Your ship is in the yard. People can move when the work is done.' }; const { c, d } = q, mods = modulesOf(d), P = persons(c), player = w.sys.crew.player ? new Player(JSON.parse(JSON.stringify(w.sys.crew.player))) : null, ship = toShip(d), o = { player, ship }, posts = { ...q.posts }, places = mods.filter((m) => m.room), seats = () => { const l = assign(c, places, { ...o, posts }); return [l, settle(mods, P, l)]; }; let [stations, at] = seats();
   for (const [id, key] of moves) { const why = allowed(mods, P, at, id, key, moves.length > 1); if (why) return { why }; if (posts[id]?.[0] !== key) posts[id] = [key, w.day]; }
   if (moves.length) [stations, at] = seats(); const F = frame(c, o), fresh = new Set(Object.keys(posts).filter((id) => w.day - posts[id][1] < SETTLE).map(Number)), by = {}; for (const p of P) if (!p.bed && stations[p.id] === at.get(p.id)) (by[at.get(p.id)] ??= []).push(p.i); // who is off watch does no work there
-  return { at: Object.fromEntries(at), on: P.filter((p) => !p.bed && stations[p.id] === at.get(p.id)).map((p) => p.id), work: Object.fromEntries(places.map((m) => { const l = by[m.key] || [], { good, speed, waste, risk } = work(c, l, m.what, { need: m.need || m.room, place: m.place, hands: m.hands, fresh, F }); return [m.key, { n: l.length, need: m.need, good, speed, waste, risk }]; })), places };
+  return { at: Object.fromEntries(at), on: P.filter((p) => !p.bed && stations[p.id] === at.get(p.id)).map((p) => p.id), work: Object.fromEntries(places.map((m) => { const l = by[m.key] || [], { good, speed, waste, risk } = work(c, l, m.what, { need: m.need || m.room, place: m.place, hands: m.hands, fresh, F }); return [m.key, { n: l.length, need: m.need, good, speed, waste, risk }]; })), places, words: () => { const job = {}; for (const m of places) { const l = by[m.key] || [], seats = Math.max(1, Math.round(m.need || m.room)); for (const i of l) job[i] = { what: m.what, place: m.place, mates: l, seats, F, fresh: fresh.has(c.id[i]) }; } return Object.fromEntries(P.map((p) => { const R = read(c, p.i, { post: job[p.i] || null, ship: F.mates }); return [p.id, { works: R.works, obeys: R.obeys, why: [...R.why.works, ...R.why.obeys].map((q) => q.say) }]; })); } };
 }
-export function state(w, moves = []) {
+export function state(w, moves = [], words = false) {
   const p = planWork(w, moves); if (!p || p.why) return p; const now = facts(w);
-  return { at: p.at, on: p.on, work: Object.fromEntries(p.places.map((m) => [m.key, { ...p.work[m.key], damage: now.hurt[m.i] || 0, ...((s) => Number.isFinite(s) && { stock: s })(now.stock(m)) }])) };
+  return { at: p.at, on: p.on, ...(words && { words: p.words() }), work: Object.fromEntries(p.places.map((m) => [m.key, { ...p.work[m.key], damage: now.hurt[m.i] || 0, ...((s) => Number.isFinite(s) && { stock: s })(now.stock(m)) }])) };
 }
 export default {
   id: 'hub', v: 1, up: {}, after: ['crew', 'yard'], every: 0, start: () => ({}), step() {},
   asks: { plan: (w, my, { moves = [] } = {}) => state(w, moves), work: (w, my, { moves = [] } = {}) => { const p = planWork(w, moves); return p && !p.why ? p.work : null; } },
-  view(w) { const q = own(w); if (!q) return null; const { S } = q; return { ship: { id: q.id, name: S.name || q.d.name, state: S.state, wear: S.wear || 0, hold: { ...S.hold } }, design: save(q.d), ...state(w) }; },
+  view(w) { const q = own(w); if (!q) return null; const { S } = q; return { ship: { id: q.id, name: S.name || q.d.name, state: S.state, wear: S.wear || 0, hold: { ...S.hold } }, design: save(q.d), ...state(w, [], true) }; },
 };
