@@ -4,7 +4,7 @@ Parts 1 and 2 are on main (PR #146, 2026-12-22; PR #149, 2026-12-24, a7306964, w
 
 Rules of round 3, repairs on `claude/westerlund-repairs-3` (2026-12-25; what changed and why: the commit texts from 3be25b56 on). They wait for a fresh review.
 - Fuel of a mission, told rewards, old saves, repair of a module: `story-start.test.mjs`. War, food and pirates: `ag-war-fix.test.mjs`, `join-economy.test.mjs`, `join-pirates.test.mjs`.
-- Open, red before these repairs too: `signs.test.mjs` 5. Who listens to each sign has 17 % more money after 60 days (72 plays), 16 % on 9fc86435; the limit is 10 %, and the news alone brings 9 %. The test has 12 plays and swings, so it can also pass. Proposal: news of a sign pays half (`HEAR.size` .1 -> .05).
+- News of signs, both players wait and one sells: 6.7 % more money, limit 10 % (`signs.test.mjs`).
 - Hunger and short wars in the whole world: `join-peace.test.mjs`.
 - Fuel of a mission that waits for a better price can gain that rise; the price of the day it was lent is what is owed.
 
