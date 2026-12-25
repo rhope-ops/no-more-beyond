@@ -110,7 +110,7 @@ export const OUT = new Set(Object.entries({
   'el-gates': 'a1 a2 a3 c1 c3 l1 l2 l3',
   'el-gravity': 'a2',
   'el-mines': 'c2',
-  'el-scales': 'l3',
+  'el-scales': 'c2 l3',
   'el-nmb-ring': 'c1 l1', // A, the tower, is chosen
   'el-hold': 'a3',
   'el-smash': 'c3 l3',
