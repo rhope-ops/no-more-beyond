@@ -6,8 +6,8 @@ export const GROUPS = [
   ['Travel', [T('trip', 'Plan of a trip', 'trip'), T('way', 'On the way', 'way'), T('stop', 'A stop on the way', 'stop')]],
   ['Port', [T('trade', 'Trade', 'trade'), T('stores', 'Ship and stores', 'stores'), T('crew', 'Crew', 'crew'), T('law', 'Law', 'law'), T('yard', 'Yard and ship builder', 'yard'), T('lab', 'Laboratory', 'lab'), T('work', 'Work', 'work'), T('powers', 'Factions and leaders', 'powers'), T('holdings', 'Holdings', 'holdings')]],
   ['Found', [T('search', 'Search'), T('wrecks', 'Wrecks and salvage'), T('works', 'Structures'), T('rescue', 'Pod, rescue and tow')]],
-  ['Talk', [T('talk', 'A deal'), T('xeno', 'A Xenoform')]],
-  ['Ship', [T('hub', 'Your ship'), T('room', 'One room')]],
+  ['Talk', [T('talk', 'A deal', 'talk'), T('xeno', 'A Xenoform', 'xeno')]],
+  ['Ship', [T('hub', 'Your ship', 'hub'), T('room', 'One room', 'room')]],
   ['Fight', [T('before', 'Before the fight', 'before'), T('plan', 'Fight plan', 'plan'), T('large', 'A large battle', 'large'), T('film', 'Ten seconds run', 'film'), T('after', 'After the fight', 'after')]],
 ];
 export const ALL = GROUPS.flatMap(([, l]) => l); ALL.forEach((q, i) => { q.n = i + 1; });
