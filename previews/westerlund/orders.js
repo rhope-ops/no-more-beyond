@@ -1,7 +1,7 @@
 // Your requests: one list of what the Maintainer asked for, and where each thing stands now. The tab Game now shows it. This file is the only home of the list: change a line here when its state changes.
 // [what you asked for, state, where it is or what is missing]. States: live, you (waits for your answer), work, next, later
 export const STATES = { you: 'Waits for your answer', work: 'In work now', next: 'Not started', live: 'You can see it now', later: 'Your list for later' };
-export const AS_OF = 'December 25, 7:19 AM Central';
+export const AS_OF = 'December 25, 8:10 AM Central';
 export const ORDERS = [
   ['Ships and structures', [
     ['No More Beyond stations again, as a small ringworld', 'live', 'Structures, No More Beyond: the tower city “Invisible Hand” with its ring. It is in the game model too.'],
@@ -14,7 +14,7 @@ export const ORDERS = [
     ['Plain names: Xenoforms by their weapon, Demiurge ships by what people think they are for', 'live', 'Such as Heavy Lance, Quad Laser Base, Presumed Observatory.'],
     ['Second look for the models that looked like toys', 'live', '86 models have the new look, with the new cargo containers. Ships, Structures.'],
     ['The same new look for 24 more models that share parts', 'live', 'Ships, Structures, and the game. Also the wall of scales, the dock hall and the beam that ends on the shield.'],
-    ['The beam lies on the line of its barrel, in a live fight too', 'work', 'The films do it. In a live fight 13 ships have a light gun that cannot turn, and their beam can leave the barrel at an angle. Three designs did not pass; a new plan comes first.'],
+    ['The beam lies on the line of its barrel, in a live fight too', 'you', 'The films do it. In a live fight 13 ships have a light gun that cannot turn. Four cards show the answer for each builder. Pending Approval, group Guns that point along their beam.'],
     ['Serious guns for Receiver of Wreck, no toys', 'work', 'Golden Federation.'],
     ['No dust on the Navy tug', 'live', 'Ships, Jovian Systems Navy.'],
     ['Yards and forts: Seat of Power, Shade Tree, Market Street, Navy fort C', 'next', 'You said Yes. They must still become real models.'],
