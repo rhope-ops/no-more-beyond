@@ -1,7 +1,7 @@
 // Your requests: one list of what the Maintainer asked for, and where each thing stands now. The tab Game now shows it. This file is the only home of the list: change a line here when its state changes.
 // [what you asked for, state, where it is or what is missing]. States: live, you (waits for your answer), work, next, later
 export const STATES = { you: 'Waits for your answer', work: 'In work now', next: 'Not started', live: 'You can see it now', later: 'Your list for later' };
-export const AS_OF = 'December 24, 11:19 PM Central';
+export const AS_OF = 'December 24, 11:33 PM Central';
 export const ORDERS = [
   ['Ships and structures', [
     ['No More Beyond stations again, as a small ringworld', 'live', 'Structures, No More Beyond: the tower city “Invisible Hand” with its ring. It is in the game model too.'],
@@ -39,7 +39,7 @@ export const ORDERS = [
     ['Each line says who speaks. Only a Reach ship talks as itself', 'live', 'Game now, Talks. Also in the tab Interface.'],
     ['The talks inside the playable game', 'next', 'The game still trades with a simple list of goods.'],
     ['Interface 3, In the place: find its faults and repair them', 'live', 'Game now, Talks, trade, map and fight. You choose the next step for each screen on the page Westerlund screens.'],
-    ['Every screen of the game in a Falling Frontier version, and in a free version', 'work', 'A page of its own: Westerlund screens. 25 of 32 screens have the first version, 10 of 32 the free one.'],
+    ['Every screen of the game in a Falling Frontier version, and in a free version', 'work', 'A page of its own: Westerlund screens. All 32 screens have the first version, 10 of 32 the free one.'],
     ['Main menu: your ship, other letters, one button to go on', 'live', 'Interface, Main menu, The crossing. The other menus that you refused are gone.'],
   ]],
   ['The look: Dune, Falling Frontier, Star Citizen', [
