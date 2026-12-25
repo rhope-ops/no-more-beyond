@@ -189,3 +189,21 @@ test('AG-G4: 100 turns of any circle of trades make no endless profit', () => {
   assert.ok(perDay < WAGE / 10, `Demiurge maker circle earned ${perDay.toFixed(1)} cr/day (must be < ${WAGE / 10})`);
   assert.ok(g.balance() < 1e-9, `balance ${g.balance()}`);
 });
+
+// what a module makes in a day at full speed, with and without the piece
+const daily = (g, parts, { piece = false, fill = false, on = 1 } = {}) => {
+  const x = g.x('test'), id = g.w.me.ship; let d = design(g.w.ships[id].mods[0]); d = { ...d, n: 60, parts: d.parts.filter(([p]) => p !== 'cargo') };
+  for (const p of parts) { d = put(d, p, 'person'); assert.ok(d, `could fit ${p}`); }
+  x.fit(id, [save(d), ...(piece ? ['demi-spring'] : [])]); if (piece) g.w.sys.demis.piece = { id: 'spring', ship: id, rest: 0 };
+  for (const [k, kg] of Object.entries({ ore: 40000, ice: 40000, gas: 300, supplies: 4000 })) x.make(id, k, kg, 'test'); g.drain();
+  if (fill) { const r = g.view().me.ship.room; if (r > 0) x.make(id, 'salvage', r, 'test'); }
+  const m = g.ask('supply', 'makers', {}), ids = g.view().crew.crew.people.id; ids.forEach((q, i) => g.act('crew', 'post', { id: q, to: m[i % m.length].id }));
+  for (const q of m.slice(0, on)) assert.equal(g.act('supply', 'work', { id: q.id, on: true }).ok, true); return g.ask('supply', 'makers', {});
+};
+test('AG-G4: a Demiurge piece never makes a maker worse: a large one, a second one, and one with a full hold keep their normal output', () => {
+  for (const o of [{ parts: ['refine'] }, { parts: ['refine2'] }, { parts: ['icer'] }, { parts: ['refine', 'icer'], on: 2 }, { parts: ['refine2', 'icer'], on: 2 }, { parts: ['refine'], fill: true }]) {
+    const a = daily(create({ seed: 1 }), o.parts, o), b = daily(create({ seed: 1 }), o.parts, { ...o, piece: true }); let ran = 0;
+    b.forEach((m, i) => { if (a[i].why) return; ran++; assert.equal(m.why, undefined, `${JSON.stringify(o)} ${m.step}: ${m.why}`); assert.ok(sum(m.out) >= sum(a[i].out) - 1e-6, `${JSON.stringify(o)} ${m.step}: ${sum(a[i].out)} kg without the piece, ${sum(m.out)} with it`); }); assert.ok(ran, JSON.stringify(a));
+    assert.ok(b.filter((m) => m.demiurge).reduce((n, m) => n + sum(m.out), 0) <= DEMIURGE.most + 1e-6);
+  }
+});

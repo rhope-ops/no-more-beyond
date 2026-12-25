@@ -1,4 +1,4 @@
-// AG-G3: Sandbox start with all 20 backgrounds, runsave/NG+ integration, nevenite loan enforcement, and 60-day survival. Run: node --test previews/westerlund/ag-g3.test.mjs
+// AG-G3: Sandbox start with all 20 backgrounds, runsave/NG+ integration, one first tank of nevenite, and 60-day survival. Run: node --test previews/westerlund/ag-g3.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { create, open, SYSTEMS } from './game-systems.js';
@@ -7,10 +7,11 @@ import { BACKGROUNDS } from './backgrounds.js';
 import { fresh as freshRun } from './runsave.js';
 import { leave, stay } from './run.js';
 import { play } from './game-bot.js';
+import { CONTENT } from './content.js';
 
 const dice = (g) => { let n = 0; return () => { const t = Math.sin(g.w.day * 12.9898 + ++n * 78.233 + g.w.seed) * 43758.5453; return t - Math.floor(t); }; };
 
-test('AG-G3: story is in SYSTEMS, serve("new") applies any background in sandbox mode, and the starting nevenite tank is a loan', () => {
+test('AG-G3: story is in SYSTEMS, serve("new") applies any background in sandbox mode, and the first tank of nevenite is given one time', () => {
   assert.ok(SYSTEMS.some((s) => s.id === 'story'), 'story is in SYSTEMS');
 
   const r1 = serve('new', { seed: 1, bg: 'exu.officer', sandbox: true });
@@ -22,21 +23,22 @@ test('AG-G3: story is in SYSTEMS, serve("new") applies any background in sandbox
   assert.equal(r1.view.me.faction, 'exu');
   assert.ok(r1.view.me.standing.exu.n > 0 && r1.view.me.standing.gfd.n < 0);
 
-  // Starting tank of nevenite is a loan: selling it gives no free cash
+  // The coordinator, 2026-12-24: the first tank belongs to the player, as the ship does, so there is no loan that can turn into money. It is given exactly one time
   const g = create({ seed: 1 });
   assert.equal(g.act('story', 'begin', { bg: 'none.trader', sandbox: true }).ok, true);
   assert.equal(g.w.me.faction, null);
   assert.equal(g.w.money.me, 4000);
   const s = g.w.ships[g.w.me.ship], nev = s.hold.nevenite || 0;
   assert.ok(nev > 0, 'starting ship has nevenite');
-  assert.ok(g.w.sys.story.loan.kg >= nev - 1e-6, `all starting nevenite (${nev} kg) is booked as loan (was ${g.w.sys.story.loan.kg})`);
+  assert.equal(g.w.sys.story.state.debt, BACKGROUNDS['none.trader'].debt, 'the tank is in no debt');
   // Dock at a welcoming port that buys nevenite and try selling the starting tank
   const port = Object.keys(g.w.places).find((p) => g.w.places[p].own === 'spc' && g.w.places[p].kind !== 'gate');
   g.w.ships[g.w.me.ship].at = port; g.w.me.at = port;
   const crBefore = Math.floor(g.w.money.me);
   const sold = g.act('trade', 'sell', { good: 'nevenite', kg: nev });
   assert.equal(sold.ok, true, sold.why);
-  assert.ok(g.w.money.me <= crBefore + 2, `selling loaned nevenite gave free cash: ${g.w.money.me - crBefore}`);
+  assert.equal(Math.floor(g.w.money.me), crBefore + sold.credits);
+  const left = () => g.w.ships[g.w.me.ship].hold.nevenite || 0, dry = left(); assert.ok(dry < 1); assert.equal(g.act('story', 'begin', { bg: 'exu.officer', sandbox: true }).ok, false, 'no change of background'); const again = open(g.save()); again.days(3); assert.ok((again.w.ships[again.w.me.ship].hold.nevenite || 0) <= dry, 'a save and a load give no second tank');
   assert.ok(g.balance() < 1e-9);
 });
 
@@ -101,11 +103,12 @@ test('AG-G3: sandbox can be left and continued, and only an ended campaign raise
   for (const [fam, info] of Object.entries(BACKGROUNDS['spc.born'].families)) {
     const rf = serve('new', { seed: 2, bg: 'spc.born', family: fam, sandbox: true });
     assert.equal(rf.a?.ok, true, `${fam}: ${rf.a?.why}`);
-    assert.equal(rf.view.me.ship.hull, info.ship.replaceAll('/', '-'), `${fam} hull`);
+    // the coordinator, 2026-12-24: a background starts with a builder design that stands for the hull of the family, so the Yard and the hub know it (it was the hull itself)
+    assert.equal(rf.view.me.ship.hull, 'yard:small', `${fam} hull`); assert.equal(rf.view.me.ship.name, CONTENT.find(([id]) => id === info.ship)[1], `${fam} name`); assert.ok(rf.view.yard.design && rf.view.hub, `${fam}: no Yard or hub`);
   }
 });
 
-test('AG-G3: all 20 backgrounds book their starting nevenite as a loan and live 60 days in sandbox mode', () => {
+test('AG-G3: all 20 backgrounds start with one full tank of their own and live 60 days in sandbox mode', () => {
   const keys = Object.keys(BACKGROUNDS);
   assert.equal(keys.length, 20, '20 backgrounds');
   for (const bg of keys) {
@@ -113,7 +116,7 @@ test('AG-G3: all 20 backgrounds book their starting nevenite as a loan and live 
     const a = g.act('story', 'begin', { bg, sandbox: true });
     assert.equal(a.ok, true, `${bg}: ${a.why}`);
     const s0 = g.w.ships[g.w.me.ship], nev0 = s0.hold.nevenite || 0;
-    assert.ok(nev0 > 0 && g.w.sys.story.loan.kg >= nev0 - 1e-6, `${bg}: starting nevenite (${nev0}) booked as loan (${g.w.sys.story.loan.kg})`);
+    assert.equal(nev0, 260, `${bg}: a full tank`); assert.equal(g.w.sys.story.state.debt, BACKGROUNDS[bg].debt, `${bg}: no debt for it`);
     const r = play(g, 60, { r: dice(g) });
     const s = g.w.ships[g.w.me.ship];
     assert.ok(g.w.day >= 60, `${bg}: day ${g.w.day}`);

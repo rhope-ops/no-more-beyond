@@ -119,7 +119,7 @@ export const score = (s, m, list) => { const l = m.moments.filter((x) => !x.only
 export function finish(s, result, links = LINKS) {
   const { ok = true, choice: pick, ship } = result || {}, moments = Array.isArray(result?.moments) ? result.moments : [];
   const m = current(s); if (!m) return s; if (waiting(s, links)) return s;
-  const mods = BACKGROUNDS[s.bg].mods; let z = effects({ ...s, debt: Math.round(s.debt * (1 + (mods.interest || 0))) }, { war: m.war }, links), o = null, next = m.next;
+  let z = effects(s, { war: m.war }, links), o = null, next = m.next;
   if (m.moments) { const n = score(s, m, moments), r = m.results.find((x) => n >= x.from); z = { ...z, tier: r.tier, ship: r.ships?.includes(ship) ? ship : r.ship, hull: 100, crew: r.crew, debt: z.debt + r.debt }; z = effects(gain(z, r.gain), { set: r.set }, links); }
   else if (!ok) { const f = m.fail; z = effects(spend(z, f.cost, m), f, links); next = f.next || next; }
   else {
