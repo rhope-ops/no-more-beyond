@@ -1,0 +1,39 @@
+// Screen 31, ten seconds as they happened: the picture, few marks, and a line of time that you can pull. The events are those of the real turn (one-fight.js, film()). Space: stop or go. A click or Enter on the button: to the next plan
+import { Kit, esc, clip } from './screens-kit.js';
+import { duel } from './one-fight.js';
+export default function (el) {
+  const F = duel({ seed: 11 }); F.run(); const v = F.view(), l = F.film(), END = 10, still = matchMedia('(prefers-reduced-motion:reduce)').matches; let t = still ? END : 0, go = !still, raf = 0, last = 0, drag = false, hot = null;
+  const off = l.find((e) => e.kind === 'shield' && e.side === 1 && !e.on)?.t ?? 99, lost = l.filter((e) => e.kind === 'lost'), shots = l.filter((e) => e.kind === 'launch' && e.t1 != null), sum = Object.values(lost.reduce((m, e) => { const g = e.name.replace(/ \d+$/, ''), q = m[`${e.side}${g}`] ||= { side: e.side, name: g, t: e.t, n: 0, p: e.p, id: `l${e.side}${g.replace(/\W/g, '')}` }; q.n++; return m; }, {}));
+  const act = (n) => { if (n === 'play') { if (t >= END) t = 0; go = !go; last = 0; if (go) raf = requestAnimationFrame(tick); } else if (n === 'end') { t = END; go = false; } k.draw(); };
+  const words = () => { const s = lost.filter((e) => e.t <= t && e.side === 1).length, m = lost.filter((e) => e.t <= t && e.side === 0).length; return t < off ? 'Your shots fill its shield.' : s ? `Its shield is off. It loses ${s === 1 ? 'one part' : `${s} parts`}${m ? `, you lose ${m}` : ''}.` : 'Its shield goes off.'; };
+  function draw(k) {
+    const seen = sum.filter((q) => q.t <= t);
+    k.html(`<div class="film"><div class="veil2"></div><header class="top"><b>Fight, turn ${v.turn - 1}</b><span><b class="now"></b><span class="grey">of 10 s</span></span><span><b>${v.km.toFixed(1)} km</b></span></header><p class="tell">${words()}</p>
+      ${seen.map((q) => `<span class="lb" data-pin="${q.id}" data-must><b>${esc(q.name)}${q.n > 1 ? 's' : ''}</b><small class="open">${lost.filter((e) => e.side === q.side && e.name.startsWith(q.name) && e.t <= t).length || q.n} lost, ${q.t.toFixed(1)} s</small></span>`).join('')}
+      <section class="reel"><button class="link" data-do="play">${go && t < END ? 'Stop' : t >= END ? 'Again' : 'Go on'}</button><div class="track" tabindex="0" role="slider" aria-label="Time" aria-valuemin="0" aria-valuemax="10" aria-valuenow="${t.toFixed(1)}" data-key="reel"></div>${t >= END ? '<button class="act" data-do="to|plan">Plan the next ten seconds</button>' : '<button class="link" data-do="end">To the end</button>'}</section></div>`);
+    k.wall('.reel'); k.wall('.tell'); k.pins = {}; if (k.pic.dataset.now !== String(t >= off)) { k.pic.dataset.now = String(t >= off); k.pic.src = `stills/screens/${t >= off ? 'film' : 'film0'}.jpg`; }
+    { const a = k.p(k.at('foe-nose')), b = k.p(k.at('foe-tail')); for (let i = 0; i <= 6; i++) k.ball(a[0] + (b[0] - a[0]) * i / 6, a[1] + (b[1] - a[1]) * i / 6, 40 * k.u); }
+    if (t >= off) { const [x, y] = k.p(k.at('flash')); k.ball(x, y, 150 * k.u); }
+    const spots = ['foe-guns', 'foe-cells', 'foe-flak', 'foe-shield', 'foe-sensor']; seen.forEach((q, i) => { const p = k.p(k.at(/Railgun/.test(q.name) ? 'foe-cells' : /Broadside/.test(q.name) ? 'foe-guns' : /defence/.test(q.name) ? 'foe-flak' : /Missile/.test(q.name) ? 'foe-cells' : spots[i % 5])); k.pins[q.id] = [p[0], p[1], 6]; k.dot(p[0], p[1], 3, 'grey'); });
+    k.on.querySelector('.track').insertAdjacentHTML('beforeend', '<svg aria-hidden="true"></svg>'); line(); move();
+  }
+  // the line of time: one mark for each thing that happened. Above: what you did. Below: what they did
+  function line() {
+    const T = k.on.querySelector('.track'), W = T.clientWidth, H = T.clientHeight, x = (s) => s / END * W, m = H / 2; let d = `<path class="hair hi" d="M0 ${m}H${W}"/>`; for (let i = 0; i <= END; i++) d += `<path class="hair hi" d="M${x(i)} ${m - 4}v8"/>${i % 5 ? '' : `<text x="${x(i)}" y="${H - 2}" text-anchor="${i === 0 ? 'start' : i === END ? 'end' : 'middle'}">${i} s</text>`}`;
+    d += `<rect x="${x(off)}" y="${m - 3}" width="${W - x(off)}" height="6" fill="#9ff0e2" opacity=".35"/><text x="${x(off) + 8}" y="12" style="fill:var(--own)">Their shield is off</text>`; for (const e of lost) d += `<path class="${e.side ? 'way' : 'way foe'}" d="M${x(e.t)} ${m - 11}v22"/>`; T.querySelector('svg').innerHTML = `${d}<path class="head" d="M0 ${m - 18}v36"/><circle class="dot" cx="0" cy="${m}" r="5"/>`; T.querySelector('svg').setAttribute('width', W); T.querySelector('svg').setAttribute('height', H);
+  }
+  // what moves in each picture: the shots, the shield and the hand of the clock. No new words, so it costs little
+  function move() {
+    const T = k.on?.querySelector('.track'); if (!T) return; const X = t / END * T.clientWidth; T.querySelector('.head').setAttribute('transform', `translate(${X} 0)`); T.querySelector('circle').setAttribute('cx', X); T.setAttribute('aria-valuenow', t.toFixed(1)); k.on.querySelector('.now').textContent = t.toFixed(1);
+    const me = k.at('me-nose'), foe = k.at(t > off ? 'foe-guns' : 'foe'), g = []; let d = '', f = ''; for (const e of shots) { const s = (t - e.t) / (e.t1 - e.t); if (s <= 0 || s >= 1) continue; const a = e.side ? foe : me, b = e.side ? me : foe, up = e.what === 'missile' ? .16 : 0, at = (q) => { const h = Math.hypot(b[0] - a[0], b[2] - a[2]) * up * 4 * q * (1 - q); return k.p([a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q + h, a[2] + (b[2] - a[2]) * q]); }, [x, y] = at(s), [p, q] = at(Math.max(0, s - (e.what === 'missile' ? .1 : .16))); const m = `M${p.toFixed(1)} ${q.toFixed(1)}L${x.toFixed(1)} ${y.toFixed(1)}`; if (e.side) f += m; else d += m; g.push([x, y, e.side]); }
+    const [cx, cy] = k.p(k.at('foe')), [nx] = k.p(k.at('foe-nose')), rx = Math.abs(nx - cx) * 1.12, warm = clip(t / off); (hot ||= document.createElementNS('http://www.w3.org/2000/svg', 'g')); if (!hot.isConnected) k.lines.append(hot);
+    hot.innerHTML = `${t < off ? `<ellipse class="bubble" cx="${cx}" cy="${cy}" rx="${rx}" ry="${rx * .34}" style="stroke-opacity:${(.35 + warm * .6).toFixed(2)};fill-opacity:${(warm * .16).toFixed(2)}"/>` : ''}<path class="way" d="${d}"/><path class="way foe" d="${f}"/>${g.map(([x, y, s]) => `<circle class="dot${s ? ' foe' : ''}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${3 * k.u}"/>`).join('')}`;
+  }
+  const marks = [off, ...lost.map((e) => e.t), END], phase = () => marks.filter((m) => m <= t).length; let ph = phase();
+  const to = (x) => { t = clip(x, 0, END); const p = phase(); if (p !== ph) { ph = p; k.draw(); } else move(); };
+  function tick(now) { if (!go || !k.on) return; const h = last ? Math.min(.05, (now - last) / 1000) : 0; last = now; to(t + h); if (t >= END) { go = false; k.draw(); return; } raf = requestAnimationFrame(tick); }
+  const k = new Kit(el, 'film', draw, act), pull = (e) => { const b = k.on.querySelector('.track').getBoundingClientRect(); go = false; to((e.clientX - b.left) / b.width * END); }; k.pic.src = 'stills/screens/film0.jpg'; const early = new Image(); early.src = 'stills/screens/film.jpg';
+  k.el.addEventListener('pointerdown', (e) => { if (!e.target.closest('.track')) return; e.preventDefault(); drag = true; k.el.setPointerCapture(e.pointerId); pull(e); k.draw(); }); k.el.addEventListener('pointermove', (e) => { if (drag) pull(e); }); for (const n of ['pointerup', 'pointercancel']) k.el.addEventListener(n, () => { drag = false; });
+  k.el.addEventListener('keydown', (e) => { const d = { ArrowRight: .5, ArrowUp: .5, ArrowLeft: -.5, ArrowDown: -.5 }[e.key]; if (!e.target.closest('.track') || !(d || e.key === ' ')) return; e.preventDefault(); if (d) { go = false; to(t + d); k.draw(); } else act('play'); });
+  k.draw(); if (go) raf = requestAnimationFrame(tick); return () => { go = false; cancelAnimationFrame(raf); k.close(); };
+}
