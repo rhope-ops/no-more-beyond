@@ -4,6 +4,8 @@ Order of the Maintainer, 2026-12-24, about 8:44 PM, to the question if the Falli
 
 **So:** a second version of each screen beside the present one. Nothing in the game changes and no present design goes away. The Maintainer then chooses for each screen: now, new, or a mix. The learned method: `docs/tasks/westerlund-look.md`, row 6. No copy of a layout, mark, name or text of that game.
 
+**Second version, free** (the Maintainer, same evening, verbatim): "have a 2nd one: the FF design with no prior constraints." So each screen has three states: Now, FF (our rules, below) and FF free. For the free one no earlier rule on interface, layout, colour, type, text or screen order holds, and its designer does not look at the present screens. It may join, split or drop screens, if each job of the list can still be done. What stays: true names and facts of the game, no copy of another game, and a person can read and use it.
+
 **The screens** (from `game.js`, `game-panels.js`, `one-look.js`, `hub-page.js`; the builder adds what is missing here)
 
 | Group | Screens |
@@ -17,7 +19,7 @@ Order of the Maintainer, 2026-12-24, about 8:44 PM, to the question if the Falli
 | Ship | 26 ship hub, whole ship · 27 one room with its people |
 | Fight | 28 before the fight: what you know of the enemy, fight or flee · 29 plan: aims, weapons, seconds, heat · 30 large battle with a choice of target · 31 the film with its few marks · 32 result, replay, prize |
 
-**Rules for all.** The thing is the screen: marks, rings, paths and labels lie on the world, tied to it by a thin line. Text is small, straight, in one narrow family with even figures, never under 12 px at 1859 x 935 and with contrast 4.5:1 or more. Pale teal = yours or chosen, orange = hostile or warning, red = danger only, grey = the rest. One bar at the top: day, money, nevenite, stores. Real names, values and rules of the game; no invented function. Each main act shows its price and its risk. Works with keys. The laptop with no graphics card holds 60 FPS on still screens.
+**Rules for the FF version** (not for the free one). The thing is the screen: marks, rings, paths and labels lie on the world, tied to it by a thin line. Text is small, straight, in one narrow family with even figures, never under 12 px at 1859 x 935 and with contrast 4.5:1 or more. Pale teal = yours or chosen, orange = hostile or warning, red = danger only, grey = the rest. One bar at the top: day, money, nevenite, stores. Real names, values and rules of the game; no invented function. Each main act shows its price and its risk. Works with keys. The laptop with no graphics card holds 60 FPS on still screens.
 
 **Designs.** (a) Pictures only: fast, but a click shows nothing. (b) One page with each screen as real marks and text over a stored picture of the real models, hover and choice work, the present screen beside it. (c) Into the game at once: refused, the choice comes first. Choice: (b).
 
