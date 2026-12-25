@@ -23,7 +23,7 @@ export function ordersOf(b, d) {
 export function next(b, d) { for (const g of Object.values(d.guns)) g.t = 0; d.missiles = { n: 0, t: 0, second: d.missiles.second }; d.dodge = own(b).plan ? { ...own(b).plan } : null; d.vent = false; if (typeof d.aim === 'number' && !foe(b).P[d.aim].ok) d.aim = 'arms'; d.flee = !!own(b).flee; return d; }
 // the seconds at which the guns shoot, so that their shells land in the same second or so many s apart, the smallest first
 export function pace(b, d, apart) { const l = rails(b).filter((p) => p.ok && !d.guns[p.i].hold).sort((a, c) => a.need - c.need), ready = l.map((p) => b.loads0(own(b), p)), T = Math.max(0, ...ready.map((r, i) => r - i * apart)); l.forEach((p, i) => { d.guns[p.i].t = Math.min(119, Math.round(T + i * apart)); }); return d; }
-export const enemy = (b) => orders(b, 1, HANDS.captain);
+export const enemy = (b, nerve = Infinity) => { const l = orders(b, 1, nerve === Infinity ? HANDS.captain : HANDS.auto), F = foe(b); if (b.turns < nerve && (nerve === Infinity || F.guns.some((p) => p.arm === 'rail' && p.ok))) return l; return [...l.filter((o) => o.do !== 'go' && o.do !== 'flee'), { do: 'go', move: 'open', on: 0 }, ...(F.flee || b.stuck(F) ? [] : [{ do: 'flee' }])]; }; // nerve: a raider looks for cargo and not for a hero's end: after so many turns, or without its gun, it runs
 export const crew = (b) => orders(b, 0, HANDS.auto);
 // what each weapon does if it shoots now. why: the reason when it cannot
 export function weapons(b) {

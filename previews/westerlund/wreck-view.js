@@ -10,7 +10,7 @@ export class WreckView {
   // one hull two times. Each copy is drawn behind its own plane, so the cut is as smooth as the plan says
   async load(wreck, own) {
     const G = await model(...wreck); G.userData.held = true; const len = this.len = G.userData.len; for (const k of [1, -1]) { const s = G.userData.instance(), g = new THREE.Group(); g.add(s.g); g.position.set(k * len * .09, k * len * .05, k * -len * .04); g.rotation.set(k * .16, k * .22, k * .10); this.S.add(g); this.halves.push({ g, k }); }
-    const o = await model(...own), s = o.userData.instance(); s.g.position.set(-len * .1, -len * .55, len * .9); s.g.rotation.y = .5; this.S.add(s.g); this.own = s.g; this.dirty = true;
+    const s = Array.isArray(own) ? (await model(...own)).userData.instance() : await (await import('./start-view.js')).shipModel(own); s.g.position.set(-len * .1, -len * .55, len * .9); s.g.rotation.y = .5; this.S.add(s.g); this.own = s.g; this.dirty = true;
   }
   // l: [{ job, n, deep }]: where the lamps are. share: how much of the hull is left
   work(l, share = 1) { for (const m of this.lamps.values()) this.S.remove(m); this.lamps.clear(); const len = this.len || 180; for (const { job, n, deep } of l) for (let i = 0; i < Math.min(n, 6); i++) { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.dot, color: LAMP[job], transparent: true, depthWrite: false, depthTest: job !== 'search', toneMapped: false })), a = i * 2.4 + job.length, side = i % 2 ? 1 : -1; m.position.set(side * len * (.08 + .3 * deep + i * .02), Math.sin(a) * len * .06, Math.cos(a) * len * .08); m.scale.setScalar(len * .045); this.S.add(m); this.lamps.set(`${job}${i}`, m); } this.gone = 1 - share; this.dirty = true; }

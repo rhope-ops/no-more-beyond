@@ -71,7 +71,11 @@ def main(argv=None):
                         body=(Path(three) / "/".join(urlparse(r.request.url).path.split("/")[3:])).read_bytes(), content_type="text/javascript"))
                 p.route(re.compile(r"fonts\.(googleapis|gstatic)"), lambda r: r.abort())
                 p.goto(f"http://127.0.0.1:{srv.server_address[1]}/previews/westerlund/far-start.html")
-                p.wait_for_function("() => window.start?.V?.now")
+                try:
+                    p.wait_for_function("() => window.start?.V?.now", timeout=60_000)
+                except Exception:
+                    check(f"{name}: the ship is built", False, "; ".join(errors)[:900] + p.evaluate("() => ` V ${!!window.start?.V} key ${window.start?.V?.key}`"))
+                    continue
                 go = "[data-act=ready]"
                 check(f"{name}: an empty character cannot start", p.is_disabled(go))
                 p.wait_for_timeout(500)

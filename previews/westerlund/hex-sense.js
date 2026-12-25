@@ -12,7 +12,7 @@ export function between(a, b, rocks = [], but = null) { const d = sub(b, a), n =
 export const sign = (q) => Math.sqrt(Math.max(10, q.len) / SENSE.len) * (q.drive ? 1 : SENSE.off);
 export const gain = (me) => SENSE.grade[me.sensor || 0] * (1 + SENSE.skill * Math.min(1, Math.max(0, me.skill || 0)));
 export function reach(me, q, step, { scan = false, rocks = [] } = {}) {
-  const wall = !!between(me.p, q.p, rocks, q.id), hid = wall || q.lurks && !q.drive /* it lies close to a rock, in its shade */; if (step === 5) return me.sensor === 3 && !wall ? SENSE.hidden : 0; // a scan and the best sensors do not go through a rock
+  const wall = !!between(me.p, q.p, rocks, q.id), hid = wall || q.lurks && !q.drive && !scan /* it lies close to a rock, in its shade: a scan with a free line finds it all the same */; if (step === 5) return me.sensor === 3 && !wall ? SENSE.hidden : 0; // a scan and the best sensors do not go through a rock
   return SENSE.km[step - 1] * gain(me) * sign(q) * (hid ? SENSE.behind : scan ? SENSE.scan : 1);
 }
 export function know(me, q, o = {}) { const d = away(me.p, q.p); let n = 0; while (n < 4 && d <= reach(me, q, n + 1, o)) n++; if (d <= reach(me, q, 5, o)) return q.lurks ? 5 : Math.max(n, 4); return n; }
