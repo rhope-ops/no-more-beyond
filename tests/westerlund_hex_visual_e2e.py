@@ -1,0 +1,142 @@
+"""The test page of one hex (previews/westerlund/far-hex.html), played as a person plays it.
+
+Usage: python3 tests/westerlund_hex_visual_e2e.py [--target server|bundle] [--out-dir DIR]
+
+Checks, in a headless browser on a local server: the 3D picture runs and shows the ships, the player flies to the buoy,
+reads its log, flies to the wreck, meets the raider, fights it on the page of the long fight and comes back to the hex,
+a tap on the picture picks a thing or a free place, and nothing is wider than a phone. The rules without a page:
+previews/westerlund/hex-sense.test.mjs and hex-scene.test.mjs.
+The page takes three from its public address; with THREE_DIR=.../node_modules/three it comes from that folder.
+Exit 0 only when every check passes. With --out-dir it writes pictures there. The numbers are not performance numbers.
+"""
+import argparse
+import functools
+import http.server
+import os
+import re
+import sys
+import threading
+from pathlib import Path
+from urllib.parse import urlparse
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+from browser import launch  # noqa: E402
+
+LIT = """() => { hex.V.dirty = true; hex.V.draw(0); const c = document.createElement('canvas'); c.width = 240; c.height = 150;
+  const x = c.getContext('2d'); x.drawImage(document.getElementById('gl'), 0, 0, 240, 150); const d = x.getImageData(0, 0, 240, 150).data;
+  let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] + d[i + 1] + d[i + 2] > 200) n++; return n; }"""
+WIDE = "() => document.documentElement.scrollWidth - innerWidth"
+MODEL = "(id) => { const o = hex.V.items.get(id); return !!o && o.node.children.some((c) => !c.isSprite); }"
+
+
+class QuietHandler(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--target", choices=["server", "bundle"], default="server")
+    ap.add_argument("--out-dir", default="")
+    args = ap.parse_args(argv)
+    if args.target != "server":
+        print("[SKIP] westerlund hex: runs on the server target")
+        return 0
+    from playwright.sync_api import sync_playwright
+
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(QuietHandler, directory=str(ROOT)))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    three, fails, errors, out = os.environ.get("THREE_DIR"), [], [], Path(args.out_dir) if args.out_dir else None
+    if out:
+        out.mkdir(parents=True, exist_ok=True)
+
+    def check(name, ok, detail=""):
+        print(f"[{'PASS' if ok else 'FAIL'}] {name}" + (f" ({detail})" if detail else ""), flush=True)
+        if not ok:
+            fails.append(name)
+
+    def shot(p, name):
+        if out:
+            p.screenshot(path=str(out / f"{name}.jpg"), type="jpeg", quality=45)
+
+    def press(p, what):
+        p.evaluate("(q) => document.querySelector(q).click()", what)
+        p.evaluate("() => document.querySelector('[data-act=skip]')?.click()")
+        p.wait_for_function("() => !hex.busy")
+
+    with sync_playwright() as pw:
+        browser = launch(pw.chromium, headless=True)
+        try:
+            for name, size in (("phone", (390, 844)), ("laptop", (1366, 768))):
+                p = browser.new_page(viewport={"width": size[0], "height": size[1]})
+                p.set_default_timeout(150_000)
+                p.on("pageerror", lambda e: errors.append(str(e)))
+                p.on("console", lambda m: errors.append(m.text) if m.type == "error" and "fonts" not in m.text and "ERR_FAILED" not in m.text else None)
+                if three:
+                    p.route("https://cdn.jsdelivr.net/npm/three@*/**", lambda r: r.fulfill(
+                        body=(Path(three) / "/".join(urlparse(r.request.url).path.split("/")[3:])).read_bytes(), content_type="text/javascript"))
+                p.route(re.compile(r"fonts\.(googleapis|gstatic)"), lambda r: r.abort())
+                p.goto(f"http://127.0.0.1:{srv.server_address[1]}/previews/westerlund/far-hex.html")
+                p.wait_for_function("() => window.hex?.V")
+                p.evaluate("() => hex.begin(7)")
+                p.wait_for_function(MODEL, arg="me")
+                p.wait_for_timeout(600)
+                check(f"{name}: the picture shows something", p.evaluate(LIT) > 20, str(p.evaluate(LIT)))
+                shot(p, f"{name}-start")
+                press(p, "[data-do=go]")
+                press(p, "[data-do=log]")
+                check(f"{name}: the buoy gives the place of the wreck", p.evaluate("() => !!hex.s.best.get('wreck')?.mark"))
+                at = p.evaluate("() => { const r = document.getElementById('gl').getBoundingClientRect(); return [r.x + r.width * .5, r.y + r.height * .82]; }")
+                p.mouse.click(*at)
+                p.wait_for_timeout(200)
+                check(f"{name}: a tap on the picture answers", p.evaluate("() => !!document.querySelector('[data-act=fly]') || !!document.querySelector('#card .steps')"))
+                for _ in range(16):
+                    if p.evaluate("() => !!hex.s.over"):
+                        break
+                    p.evaluate("() => document.querySelector('[data-pick=wreck]').click()")
+                    press(p, "[data-do=go]")
+                over = p.evaluate("() => hex.s.over")
+                check(f"{name}: the raider comes and it is a fight", bool(over) and over["ambush"] == "none", str(over))
+                p.wait_for_timeout(2500)
+                shot(p, f"{name}-raider")
+                p.click("[data-act=auto]")
+                f = p.frame_locator("#fight iframe")
+                f.locator("[data-act=leave]").wait_for()
+                shot(p, f"{name}-fight")
+                f.locator("[data-act=leave]").click()
+                p.wait_for_function("() => !hex.s.over && document.getElementById('fight').hidden")
+                check(f"{name}: after the fight the hex goes on", True, p.evaluate("() => hex.s.log.at(-1).text"))
+                for _ in range(16):
+                    if p.evaluate("() => !hex.s.choices('wreck').find((c) => c.id === 'look')?.why && hex.s.choices('wreck').length > 1"):
+                        break
+                    p.evaluate("() => document.querySelector('[data-pick=wreck]').click()")
+                    press(p, "[data-do=go]")
+                p.evaluate("() => document.querySelector('[data-pick=wreck]').click()")
+                press(p, "[data-do=look]")
+                press(p, "[data-do=call]")
+                check(f"{name}: the wreck answers", "Nine times" in p.evaluate("() => hex.s.log.map((e) => e.text).join()"))
+                p.click("[data-eye=me]")
+                p.wait_for_function(MODEL, arg="wreck")
+                p.wait_for_timeout(1500)
+                shot(p, f"{name}-wreck")
+                check(f"{name}: the page fits", p.evaluate(WIDE) <= 0, f"{p.evaluate(WIDE)} px")
+                p.close()
+            check("no page error", errors == [], "; ".join(errors)[:500])
+        finally:
+            browser.close()
+            srv.shutdown()
+    print(f"{'FAIL' if fails else 'PASS'}: westerlund hex, {len(fails)} failed")
+    if out:  # TEMPORARY: the pictures in the log, to look at the layout
+        import base64
+        for f in sorted(out.glob("*.jpg")):
+            t = base64.b64encode(f.read_bytes()).decode()
+            print(f"@@{f.name} {len(t)}")
+            for i in range(0, len(t), 4000):
+                print(t[i:i + 4000])
+        print("@@END")
+    return 1 if fails else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

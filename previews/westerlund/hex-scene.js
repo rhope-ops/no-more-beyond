@@ -28,13 +28,13 @@ export class Scene {
   // a buoy calls by radio, so everybody hears it at its full step 3
   knows(q, scan = false) { const n = know(this.me, q, { scan, rocks: this.rocks }); return q.call ? Math.max(n, 3) : n; }
   // the best step that the player ever had stays as a memory, with the place of that moment
-  note(scan = false) { const news = []; for (const q of this.things) { const n = this.knows(q, scan), o = this.best.get(q.id); if (n && (!o || n >= o.step || n >= 2)) { const step = Math.max(n, o?.step || 0); if (!o || n > o.step) news.push({ id: q.id, step: n, was: o?.step || 0, foe: n >= 3 && !!q.foe }); this.best.set(q.id, { step, now: n, t: this.t, mark: o?.mark, p: n >= 2 ? [...q.p] : o?.p || null, way: unit(this.me.p, q.p) }); } else if (o) o.now = n; } for (const n of news) this.say(this.word(n)); return news; }
+  note(scan = false) { const news = []; for (const q of this.things) { const n = this.knows(q, scan), o = this.best.get(q.id); if (n && (!o || n >= o.step || n >= 2)) { const step = Math.max(n, o?.step || 0); if (!o || n > o.step) news.push({ id: q.id, step: n, was: o?.step || 0, foe: n >= 3 && !!q.foe }); this.best.set(q.id, { step, now: n, t: this.t, mark: o?.mark, p: n >= 2 ? [...q.p] : o?.p || null, way: unit(this.me.p, q.p) }); } else if (o) o.now = n; } for (const n of news) if (!this.get(n.id).r) this.say(this.word(n)); /* rocks stand in the list, not in the log */ return news; }
   word({ id, step }) { const q = this.get(id), w = { 1: 'A point shows at the edge of the sensors', 2: `Something of ${q.len >= 2000 ? `${(q.len / 1000).toFixed(0)} km` : `${Math.round(q.len / 10) * 10} m`}, made of ${q.stuff}`, 3: `It is ${q.rough}${q.own ? `, ${SIDE[q.own]}` : ''}`, 4: `${q.name}: ${(q.facts[0] || '').toLowerCase()}`, 5: `${q.name} lies in wait` }; return `${STEPS[step]}. ${w[step]}.`; }
   say(text, foe) { this.log.push({ t: this.t, text, foe: !!foe }); return text; }
   // what the page may show: only readings. now: false is a memory
   sees() { return this.things.map((q) => { const o = this.best.get(q.id); if (!o) return null; const a = read(q, o.step); if (o.step >= 2 || o.mark) a.p = o.now >= 2 ? [...q.p] : o.p; return { ...a, mark: !!o.mark, now: o.now >= Math.min(2, o.step), way: o.now ? unit(this.me.p, q.p) : o.way, age: this.t - o.t, foe: o.step >= 3 && !!q.foe, d: a.p ? away(this.me.p, a.p) : null, model: o.step >= 3 ? q.model : undefined, r: o.step >= 2 ? q.r : undefined, seed: q.seed }; }).filter(Boolean); }
-  // how much the others have of the player
-  known() { let n = 0; for (const q of this.things) if (q.foe) n = Math.max(n, know(q, this.me, { rocks: this.rocks }), this.loud > this.t ? 3 : 0); return n; }
+  // how much the others have of the player. seen: only those that the player has on a sensor, for the page
+  known(seen = false) { let n = 0; for (const q of this.things) if (q.foe && !(seen && !(this.best.get(q.id)?.now >= 1))) n = Math.max(n, know(q, this.me, { rocks: this.rocks }), this.loud > this.t ? 3 : 0); return n; }
 
   // ---- time
   dark(on) { this.me.drive = !on; return this.say(on ? 'The drive is off. You are ten times harder to see.' : 'The drive runs again.'); }
@@ -49,11 +49,17 @@ export class Scene {
   fly(to, { near = 0 } = {}) { if (this.over) return []; const from = [...this.me.p], D = Math.max(0, away(from, to) - near), u = unit(from, to); if (D < .5) return []; this.me.drive = true; const cut = this.rocks.find((q) => away(to, q.p) > q.r + 1 && between(from, add(from, u, D), [q])); /* the pilot flies round a rock: it costs nothing worth to tell */ return this.pass(trip(D), (m) => { this.me.p = add(from, u, flown(D, m)); if (cut && away(this.me.p, cut.p) < cut.r + 2) this.me.p[1] += cut.r + 2; }); }
   wait(min = 30) { return this.over ? [] : this.pass(min, null); }
 
+  // after the fight: won true, false, or null when both live. gone: the player got away
+  settle({ won = null, gone = false, min = 20 } = {}) {
+    const q = this.over && this.get(this.over.with); if (!q) return; this.over = null; this.t += min; this.loud = 0; if (won) { Object.assign(q, { kind: 'wreck', foe: false, mind: null, v: 0, drive: false, hulk: true, rough: 'a ship, broken', facts: ['Beaten by you', 'Its people wait in a boat'] }); this.best.set(q.id, { step: 4, now: 4, t: this.t, p: [...q.p], way: unit(this.me.p, q.p) }); this.say(`${q.name} is a wreck now.`); }
+    else if (won === false) { this.things = this.things.filter((x) => x !== q); this.best.delete(q.id); this.say('The raider takes your cargo and goes. The wreck is still here.', true); } else { Object.assign(q, { mind: 'gone', v: 0, drive: true }); this.things = this.things.filter((x) => x !== q); this.best.delete(q.id); if (gone) this.me.p = add(this.me.p, unit(q.p, this.me.p), 2000); this.say(gone ? 'You got away. The raider had enough and leaves the hex.' : 'The raider breaks off and leaves the hex.'); } this.note();
+  }
+
   // ---- what the player can do with a thing. why: the reason when it is not possible now
   choices(id) {
     const q = this.get(id), o = this.best.get(id); if (!q || !o || this.over) return []; const d = away(this.me.p, q.p), l = [], far = d > HEX.touch + (q.r || 0) ? `Fly nearer: ${HEX.touch} km` : null, say = (i, text, why = null) => l.push({ id: i, text, why });
     if (o.step >= 2 || o.mark) say('go', q.r ? 'Fly to it' : q.foe ? 'Fly to it: it is a raider' : 'Fly to it', d <= (q.r || 0) + 12 ? 'You are there' : null); if (o.step < 3) return l; if (q.kind === 'ship') say('hail', 'Call it', q.hailed ? 'It gave its answer' : null); if (q.kind === 'buoy') say('log', 'Read its log', far || (q.done ? 'You have it' : null));
-    if (q.kind === 'rock') { say('hide', 'Hide behind it with a cold drive', far); say('sample', 'Take a sample', far || (q.done ? 'You have it' : null)); } if (q.kind === 'wreck') { const busy = this.things.find((f) => f.foe && f.mind !== 'waits' && away(f.p, q.p) < 300); say('look', 'Look at the cut', far || (q.looked ? 'You did' : null)); say('call', 'Knock on the sealed door', far || (busy ? 'Not while the raider is here' : q.done ? 'They answered' : null)); } return l;
+    if (q.kind === 'rock') { say('hide', 'Hide behind it with a cold drive', far); say('sample', 'Take a sample', far || (q.done ? 'You have it' : null)); } if (q.kind === 'wreck' && !q.hulk) { const busy = this.things.find((f) => f.foe && f.mind !== 'waits' && away(f.p, q.p) < 300); say('look', 'Look at the cut', far || (q.looked ? 'You did' : null)); say('call', 'Knock on the sealed door', far || (busy ? 'Not while the raider is here' : q.done ? 'They answered' : null)); } return l;
   }
   act(id, what) {
     const c = this.choices(id).find((q) => q.id === what), q = this.get(id); if (!c) return { ok: false, text: 'That is not possible.' }; if (c.why) return { ok: false, text: c.why }; const say = (text, foe) => ({ ok: true, text: this.say(text, foe) }), after = (m) => { this.pass(m, null); };
