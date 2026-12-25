@@ -58,10 +58,10 @@ async function farFight(L, look) {
 
 // ---------- C: the yard "Seat of Power" of the Federation, 14 km wide
 async function seat(L, look) {
-  const { scene, cam } = L, { four } = await import('./works-four.js'), e = four.gy8, k = new Yard(e.pal, 5); e.make(k); const G = assemble(k, e.look, 4, 'gfd', true); if (k.info.finish) await k.info.finish(THREE, G, true); scene.add(G); G.userData.step?.(.016, true); G.updateMatrixWorld(true); if (look === 'calm') G.traverse((o) => { const m = o.material; if (m?.customProgramCacheKey?.().includes('-yard') || m?.customProgramCacheKey?.() === 'yard-fine') { m.defines.CALM = 1; m.needsUpdate = true; } });
+  const { scene, cam } = L, { four } = await import('./works-four.js'), e = four.gy8, k = new Yard(e.pal, 5); e.make(k); const G = assemble(k, e.look, 4, 'gfd', true); if (k.info.finish) await k.info.finish(THREE, G, true); scene.add(G); G.userData.step?.(.016, true); G.updateMatrixWorld(true); let n = 0; G.traverse((o) => { const m = o.material, key = m?.customProgramCacheKey?.() || ''; if (!key.includes('-yard') && key !== 'yard-fine') return; if (look === 'calm') m.defines.CALM = 1; else delete m.defines.CALM; m.needsUpdate = true; n++; }); if (!n) throw Error('no plates of the yard found');
   const F = frame(V(.42, .07, .91)), D = 43000; cam.fov = 17; cam.near = 300;
   fitSun(L.lights.sun, 9500); L.lit = { star: '#ffe6c6', power: 19, fill: { to: V(.6, -1, 0), colour: '#5a3a1e', power: .22 }, air: '#1a1512', deep: 110000, mirror: .14 }; L.lens = { exposure: 1.3, glow: .4 };
-  return { shadow: true, step(t) { const y = Math.sin(t * .03) * .03; cam.position.copy(F.z).multiplyScalar(D * Math.cos(y)).addScaledVector(F.x, D * Math.sin(y)); cam.up.set(0, 1, 0); cam.lookAt(V(0, 2500, 0)); }, free() {} };
+  return { shadow: true, step(t) { const y = Math.sin(t * .03) * .03; cam.position.copy(F.z).multiplyScalar(D * Math.cos(y)).addScaledVector(F.x, D * Math.sin(y)); cam.up.set(0, 1, 0); cam.lookAt(V(0, 2500, 0)); }, free() { G.traverse((o) => o.geometry?.dispose()); } };
 }
 
 // ---------- D: a world with three moons. E: a star with its worlds, from far away. No ships: backgrounds for the screens of the game (new light only)
