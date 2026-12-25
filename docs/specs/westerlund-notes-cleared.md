@@ -101,3 +101,6 @@ Cleared 2026-12-24, about 6:25 PM Central, because the new films are live:
 - `pend-kilo-exu` (12:16 PM): "no, needs to look a bit more like a real telescope" (new: card `kilo-exu-2`)
 - `pend-kilo-mma` (12:15 PM): "i'd like to see it grow over an entire large moon, maybe. or a growth covering a lot of a planet." (new: card `kilo-mma-2`)
 - `pend-draft-xft-R-role8` (12:21 PM): "i dislike this XFT model." (new: card `xft-siege`, three forms)
+- `el-surge-c3` (5:24 PM): "as with the other beam, the streak coming off this need to be unique or shimmer radiating heat" (new: no streaks, hot air shimmers round the line, card `surge-c3`)
+- `el-surge-l2` (5:26 PM): "some ASI ships clip without colliding; same thing as the others; the streaks arent unique" (new: no ship goes through another, no streaks, card `surge-l2`)
+- `el-guns-c3` (2026-12-23): "the launcher emerging looks sloppy; it just clips up and out of another texture, same for the concealing plates that move aside" (new: a real well and a lift, card `guns-c3`; the block of the gun is still plain)
