@@ -41,4 +41,4 @@ People also stand stiff, and their skin takes only 14 % of a shadow (`human.js:6
 - Size: about 200 kB for a picture, 40 kB for a layer; 25 rooms with 5 places stay under 11 MB, loaded one room at a time.
 
 ## State
-Steps 1 and 2 are made (2026-12-25): pictures, blind tests and open faults in `docs/reviews/2026-12-25-dark-rooms/README.md`. Step 3 waits for the word of the Maintainer; no other room is started.
+Steps 1 and 2 are made (2026-12-25): pictures, blind tests and open faults in `docs/reviews/2026-12-25-dark-rooms/README.md`. Step 3 follows the order of the Maintainer of 2026-12-24, 12:41 PM (one room in the style of each faction): in work since 2026-12-25.
