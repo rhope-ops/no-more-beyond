@@ -84,3 +84,9 @@ Still open from 3:26 to 3:37 PM: `el-scales-c1`, `el-surge-a1`, `el-surge-c1`, `
 - `pend-bridge-mma`: "the pilot of a Reach ship IS the ship. it doesnt have crew. "Nerves" from ship hub is how the pilot will "crew" its ship." (the card is gone; the new inside comes)
 - `pend-demi-names-2`: "Demi ships have no flowery names. same for XFTs. XFTs are named by their weapon system and Demis are named for their assumed/presumed purpose." (the card is gone; all names change)
 - `pend-bridge-spc`: "mmm, a little silly. they love these reminders of home but not they're plant cultists." (the card is gone; a new room comes)
+
+Cleared 2026-12-24, about 6:25 PM Central, because the new films are live:
+
+- `el-surge-a1`: "this needs to be on the tier of the ultimate weapon and be even more destructive than it is. i love the current visual, charging effect, but i want to see it absolutely annihilate the whole ship. some kind of fleeting shot goes through everything instantly then a split second later the full force of the attack follows through. it's almost like what you here. streaks arent unique."
+- `el-surge-c1`: "fix the mouth of the lance's barrel; this new version is hugely improved"
+- `el-surge-c2`: "fix the mouth of the cannon barrel. the little streaks coming off it look too much like the other beam"

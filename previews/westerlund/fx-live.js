@@ -16,8 +16,9 @@ const body = (G) => ({ G, u: G.userData, get sim() { return G.userData.sim; },
 // The rules say when a gun is lit, on what, and when it goes dark: this only draws it. Two guns at a time, the others keep the line. on: false gives all of them the line, as before
 export const HEAVY = { on: true };
 // The looks of the films in show-surge.js. The first three belong to the weapon in parts.js. The rules have no plasma throat and no joined beam: there they are the particle beam of the Reach and of the ASI
-const look = (c, coat, near, calm = 0) => ({ c, coat, near, calm }), LOOK = { beam: look([.30, .60, 1.5], .7, 2), lance: look([1.5, .46, .12], 1.2, 1, .4), neven: look([.62, .30, 1.5], 1, 1), mma: look([.74, 1.22, .46], 1.1, 1, .5), asi: look([.26, 1.25, 1.05], 1, 1, .5) };
-export const lookOf = (p, fleet) => (p.arm === 'lance' ? (p.T?.breaks ? LOOK.neven : LOOK.lance) : fleet === 'mma' || fleet === 'asi' ? LOOK[fleet] : LOOK.beam);
+// Each has its own sign (SIGNS in fx-surge.js), so a player knows the gun by its light. The great lance of the Golden Federation has its own look
+const look = (sign, c, coat, calm = 0) => ({ sign, c, coat, calm }); export const LOOK = { beam: look('edge', [.30, .60, 1.5], .7), lance: look('heat', [1.5, .46, .12], 1.2, .4), gfd: look('ring', [1.5, .86, .26], 1, .65), neven: look('dark', [.62, .30, 1.5], 1), mma: look('wet', [.74, 1.22, .46], 1.1, .5), asi: look('facet', [.26, 1.25, 1.05], 1, .5) };
+export const lookOf = (p, fleet) => (p.arm === 'lance' ? (p.T?.breaks ? LOOK.neven : fleet === 'gfd' ? LOOK.gfd : LOOK.lance) : fleet === 'mma' || fleet === 'asi' ? LOOK[fleet] : LOOK.beam);
 export const heavy = (p) => p.arm === 'lance' || p.arm === 'beam';
 // all in seconds of the film. GAP: a gun that is dark for less than this did not stop. AGAIN: from one opening flash of a gun to its next. DIE: a strain without a shot
 const HOLD = .16, FADE = 2.6, GAP = .5, AGAIN = 2.5, DIE = .3, FREE = .6, PLACES = 8, FOREVER = 1e6, LOOKS = .4, AX = V(), AY = V(), AL = V(), IN = new Matrix4(), OFF = 0, STRAIN = 1, FIRE = 2, AFTER = 3;
@@ -38,7 +39,7 @@ export class Heavy {
     if (s?.mode !== STRAIN || s.dead < Infinity) s = this.take(e.side, e.gun, e.t); if (s) { s.mode = FIRE; s.t0 = e.t; this.opened++; }
   }
   // where the shot of a place is now. shield: the light ends in a field. Nothing else stops it: it goes on behind what it hits
-  put(s, p, fleet, P, D, Q, r, shield) { s.seen = s.fresh = true; s.m.p.copy(P); s.m.d.copy(D); s.hit.copy(Q); const o = s.o, l = lookOf(p, fleet); s.m.r = o.r = r; o.span = r * 75; o.c = l.c; o.coat = l.coat; o.near = l.near; o.calm = l.calm; o.soft = shield; if (shield) o.path.n = 0; }
+  put(s, p, fleet, P, D, Q, r, shield) { s.seen = s.fresh = true; s.m.p.copy(P); s.m.d.copy(D); s.hit.copy(Q); const o = s.o, l = lookOf(p, fleet); s.m.r = o.r = r; o.sign = l.sign; o.c = l.c; o.coat = l.coat; o.calm = l.calm; o.soft = shield; if (shield) o.path.n = 0; }
   // The light goes through the target: where it goes in and where it comes out, from the hull that is still there. Found new when it goes to another part, and some times in a second. Both places stay on the ship. Q: the part that the rules burn, it moves to the place where the light goes in. rocks: the first one behind the ship stops the light
   // This is a picture and no new damage: the fire on the far side is small, and it is large only when the rules say that the part is hurt or lost
   pierce(s, a, F, lit, P, D, Q, r, t, rate, rocks) {

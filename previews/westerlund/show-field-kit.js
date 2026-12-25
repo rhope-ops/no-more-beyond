@@ -25,6 +25,7 @@ export function rockMesh(body, mat, det = 26) {
 }
 
 const WHITE3 = new THREE.Color('#fff'), SUN0 = V(-.5, .52, .69).normalize(), SUN = SUN0.clone(); // the light comes from behind the player, so the telescope sees a lit ship
+const EXIT = [.7, .2, .46], D3 = V(), B4 = V(); // EXIT: see beside()
 const PUFFS = 4, MANY = 220, P = V(), Q = V(), D = V(), O = V(), E = V(), A3 = [0, 0, 0], B3 = [0, 0, 0], O3 = [0, 0, 0], PLUME = [1.1, .75, .45], LIGHT = { laser: [.35, .75, 1.3], lance: [1.5, .5, .2], beam: [.6, .5, 1.4], emp: [.4, .9, .9] };
 export class Stage {
   constructor(film, ships) {
@@ -117,9 +118,19 @@ export class Stage {
   // who: 0 the own ship and what it looks at, another number: that ship. x: 0 to 1, how long the picture already stands
   shoot(who, x, fresh) {
     const me = this.ships[who], L = me.len, o = this.ships[this.other(who)].G.position, p = me.G.position, c = this.cut; D.subVectors(o, p).normalize(); const sx = -D.z, sz = D.x; this.ships[0].G.visible = true;
+    if (fresh) { c.hit = this.pierced(who); if (c.hit) this.light(p, L * .75); } if (c.hit) return this.exit(me, c.hit, x); // the hole stays in the picture to the next cut, also when the gun is dark
     if (fresh) { c.side = sx * SUN.x + sz * SUN.z > 0 ? 1 : -1; if (who === 0 && c.n % 2) c.side *= -1; c.kind = c.n % 3; c.n++; for (let i = 0; i < 2; i++) { const [f, s, h] = this.shot(who, c.kind); A3[0] = p.x + (D.x * f + sx * s * c.side) * L; A3[1] = p.y + h * L; A3[2] = p.z + (D.z * f + sz * s * c.side) * L; if (gap(this.b.rocks, A3) > 60) break; c.side *= -1; } this.light(p, L * .75); }
     const [f, s, h, a, fov] = this.shot(who, c.kind), k = 1 - x * .06; this.film.look(p.x + (D.x * f + sx * s * c.side) * L * k, p.y + h * L * k, p.z + (D.z * f + sz * s * c.side) * L * k, p.x + D.x * a * L, p.y, p.z + D.z * a * L, fov);
   }
+  // the hull of this ship is hit by a heavy beam: the picture stands to the side and behind the ship as the gun sees it, so that the line, both holes and what comes out are in view. null: no such hit, or a rock or a ship is in the way from each of the four places
+  pierced(who) {
+    const h = this.heavy, a = this.ships[who], i = h ? h.slots.findIndex((s) => s.mode === 2 && s.seen && s.on === a && s.o.path.n) : -1; if (i < 0) return null; const s = h.slots[i], d = s.m.d, q = Math.hypot(d.x, d.z) || 1, L = a.len, c = { at: s.b.clone(), d: d.clone(), sx: -d.z / q, sz: d.x / q, side: 1, up: 1 }; a.G.localToWorld(P.copy(s.b)); const day = c.sx * SUN.x + c.sz * SUN.z > 0 ? 1 : -1;
+    for (const [side, up] of [[day, 1], [-day, 1], [day, -1], [-day, -1]]) { c.side = side; c.up = up; this.beside(c, P, L, Q); Q.toArray(A3); if (gap(this.b.rocks, A3) < 60) continue; const free = (p, r) => { const k = Math.min(1, Math.max(0, O.copy(p).sub(Q).dot(D3.subVectors(P, Q)) / D3.lengthSq())); return O.copy(Q).addScaledVector(D3, k).distanceTo(p) > r; }; let ok = true; for (const w of this.b.rocks.bodies) for (const { c: b, r } of w.balls) ok &&= free(B4.set(b[0], b[1], b[2]), r + 20); this.ships.forEach((o, k) => { if (o !== a && !this.b.sides[k].end?.gone && o.G.visible) ok &&= free(o.G.position, o.len * .55); }); if (ok) return c; }
+    return null;
+  }
+  // the place of that picture for the hole at p, in ship lengths: behind, up and to the side
+  beside(c, p, L, out) { return out.copy(p).addScaledVector(c.d, L * EXIT[0]).add(D3.set(c.sx * c.side * L * EXIT[2], c.up * L * EXIT[1], c.sz * c.side * L * EXIT[2])); }
+  exit(me, c, x) { const L = me.len; me.G.localToWorld(P.copy(c.at)); this.beside(c, P, L * (1 - x * .05), Q); P.addScaledVector(c.d, L * .1); this.film.look(Q.x, Q.y, Q.z, P.x, P.y, P.z, 46); }
   shot(who, n) { return who ? [[.62, .78, .24, .02, 40], [.95, .42, .3, 0, 38], [.2, 1.02, .2, .02, 38]][n] : [[-.78, .5, .3, .5, 42], [-.5, .82, .2, .12, 42], [-.98, .28, .34, .6, 38]][n]; }
   screen(p, out) { return this.film.screen(p, out); }
   free() { for (const q of this.gas || []) q.free(); for (const q of this.dust || []) q.free(); this.mines?.free(); SUN.copy(SUN0); this.ring?.free(); for (const q of this.bits || []) q.free(); this.vfx?.free(); this.heavy?.dispose(); this.fx.dispose(); for (const s of this.shields) s.dispose(); for (const r of this.rocks) { r.removeFromParent(); r.geometry.dispose(); } this.mat?.dispose(); this.b?.sides.forEach((S) => { delete S.sim?.step; }); for (const a of this.ships) { a.G.visible = true; for (const o of a.firsts || []) o.visible = true; a.firsts = null; } }

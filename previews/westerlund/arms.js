@@ -2,6 +2,9 @@
 // A function gets the yard k at the mount, the size s and the options o. yard.js calls ARMS[fleet][job]; pal.arms names the fleet.
 import { M } from './kit.js';
 const Q = Math.PI / 2, U4 = Math.PI / 4, up = (k, x, y, z, fn) => k.at(x, y, z, fn, 0, 0, Q), plug = (k, h, r0, r1, col = 'dark', mat = M.dark, prof = 'round') => up(k, 0, 0, 0, (q) => q.cyl(0, h, r0, r1, 0, 0, col, mat, prof));
+// a body that is turned on a lathe. pts: [x, radius, colour, material, soft]. The line runs along the outside to the bow and comes back through the bore, so each face looks the right way and the barrel is truly hollow
+export const turned = (k, pts, n = 40) => { const at = (x, r, i) => { const t = i / n * Q * 4; return new k.V(x, Math.sin(t) * r, Math.cos(t) * r); };
+  for (let q = 1; q < pts.length; q++) { const [x0, r0] = pts[q - 1], [x1, r1, col, mat] = pts[q], l = Math.hypot(x1 - x0, r1 - r0) || 1, u = (r0 - r1) / l, v = (x1 - x0) / l, c = k.c(col), N = (i) => { const t = i / n * Q * 4; return new k.V(u, Math.sin(t) * v, Math.cos(t) * v); }; for (let i = 0; i < n; i++) k.quad(at(x0, r0, i), at(x1, r1, i), at(x1, r1, i + 1), at(x0, r0, i + 1), c, mat, [N(i), N(i), N(i + 1), N(i + 1)]); } };
 const WEDGE = [[1, -1], [1, .1], [.7, 1], [-.7, 1], [-1, .1], [-1, -1]], EDGE = [[1, 0], [0, 1], [-1, 0], [0, -1]], BK = [.4, .45, 0, 1];
 // whip antennas: a few thin rods of different lengths
 const whips = (k, s, n, o = {}) => { for (let i = 0; i < n; i++) { const x = (i - (n - 1) / 2) * s * .22, z = (i % 2 - .5) * s * .2, h = s * (o.h ?? 1.5) * (1 - i * .19); k.strut([x, 0, z], [x - h * .1, h, z * 1.5], s * .018, 'hull2', M.bare, 5); k.box(x, s * .05, z, s * .09, s * .1, s * .09, 'dark', M.dark); } };
