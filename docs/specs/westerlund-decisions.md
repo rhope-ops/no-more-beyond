@@ -1019,3 +1019,33 @@ Answers 1 to 10, all option A. The words of the Maintainer stand in quotes.
 8. When docked you touch real parts of the station: market, yard, crew hall, faction office. Small stations have one or two.
 9. Standing, cargo and news decide how a station treats you: fee, inspection, waiting, refusal or guns. Stolen or forbidden goods can be found.
 10. Time at a dock passes only when you order work or wait; services show their hours, several run at once, and the world moves with it.
+
+## Ports, drydock and trade (the Maintainer, 2026-12-25, interview batch 2 of 2)
+
+Answers 11 to 19, all option A. The words of the Maintainer stand in quotes.
+
+11. How each faction treats you at its ports (approved as a start, tuned in play):
+
+| Faction | At its port |
+|---|---|
+| Extrasolar Union | Low fees, free basic repair for its captains, care packages to poor ports |
+| No More Beyond | A price for everything, best service, high rank pays less |
+| UIC | Fees by contract, fines for late payment |
+| ASI | No haggling, exact fees, full scan of your ship |
+| Jovian Systems Navy | Free for its officers, strict inspection, warships first in the queue |
+| Golden Federation | Tribute at port, honors for those who give more |
+| The Congress | A gift to the ruling family first, then generous |
+| Spacers Guild | Cheap berth, a share of each trade |
+| Perdition's Reach | No fee in money: it wants salvage or a favor |
+| Xenoforms, Demiurges | No normal ports |
+
+12. If you cannot or will not pay: bargain, owe a debt, work it off, or leave; running makes you wanted there. "but can be just be refused. this is faction and rank dependent for all options. political."
+13. In the drydock you see your real ship and touch the damaged or changed part, "but don't overcomplicate this. there should be a repair all or repair as much as possible or repair by section."
+14. The crew patches in space with spare parts, slowly and not fully; a drydock restores everything for money and hours. "c for large ships with the right modules" (c: the crew can repair everything with enough time).
+15. Modules of other factions fit, but need an engineer who knows them and work worse until the crew learns; some ports refuse or report them.
+16. A new ship: buy, capture, earn by rank, or order one that is built in real days while you play.
+17. Trade: your own cargo between ports, contracts with a deadline, passengers or secret loads.
+18. Smuggling: each faction forbids different goods; you hide them, lie, bribe or avoid the port, and their scanners decide.
+19. Later, a second ship can get a route and can be robbed like any ship. "yes a big part of the sandbox will be buying ships and giving them automations orders. combat will be resolved automatically in those cases and you find out after the fact when it goes missing"
+
+Pirate test (the Maintainer, 2026-12-25: "pirates yes"): the test of 5 years judges 8 worlds: on average more than 600 days with pirates, and more than 300 in each world, in place of more than 700 in each of 4 worlds.
