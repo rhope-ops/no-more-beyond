@@ -15,7 +15,7 @@ export function status(b, k) {
 // ---------- what comes at the ship, and the dodge
 export function threat(b, d) {
   const l = comes(b, d).filter((m) => m.seen && m.t < 150), shells = l.filter((m) => m.slug), n = l.length - shells.length; if (!l.length) return ''; const of = d.dodge?.of != null && shells.find((m) => m.id === d.dodge.of), w = dodge(b, d.dodge), first = shells[0], can = shells.find((m) => m.id === first?.id); const missiles = n ? `${n} ${n === 1 ? 'missile comes' : 'missiles come'}. Your crew shoots at ${n === 1 ? 'it' : 'them'}.` : ''; if (!shells.length) return `<p>${missiles}</p>`;
-  const many = shells.filter((m) => m.t < first.t + 12).length, p = 1 - shells.filter((m) => m.t < first.t + 12).reduce((x, m) => x * (1 - m.p), 1), text = `${many === 1 ? 'A shell comes' : `${many} shells come`}: at you in ${Math.round(first.t)} s, ${pct(p)} chance to hit.`;
+  const many = shells.filter((m) => m.t < first.t + 12).length, p = 1 - shells.filter((m) => m.t < first.t + 12).reduce((x, m) => x * (1 - m.p), 1), text = `${many === 1 ? 'A shell comes' : `${many} shells come`}: at you in ${Math.round(first.t)} s, ${pct(p)} chance ${many > 1 ? 'that one hits' : 'to hit'}.`;
   if (of || d.dodge?.t != null) return `<p>${text} <b class="good">You dodge ${of && of.id !== first.id ? 'a later one' : 'it'}.</b></p><button data-do="dodge.${d.dodge.of}">Do not dodge</button>`; const no = w.why || (w.rest > first.t - 7 ? `The drive rests for ${Math.round(w.rest)} s after the last dodge.` : null); return `<p>${text}${no ? ` ${no}` : ''}</p>${no || !can ? '' : `<button data-do="dodge.${first.id}">Dodge</button>`}`;
 }
 

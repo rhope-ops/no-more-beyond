@@ -65,7 +65,7 @@ export class Space {
     s.stage = new FarStage(F, F.ships); F.cam.far = 6e6; s.pane = s.stage.vfx.pane; const u = s.u = { uC: { value: null } }; s.rt = new THREE.WebGLRenderTarget(16, 9, { type: THREE.HalfFloatType, depthBuffer: false });
     s.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: u, depthTest: false, depthWrite: false, vertexShader: 'varying vec2 vU;void main(){vU=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: 'varying vec2 vU;uniform sampler2D uC;void main(){gl_FragColor=vec4(texture2D(uC,vU).rgb,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}' })); s.quad.frustumCulled = false; s.flat = new THREE.Scene(); s.flat.add(s.quad); s.flatCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); s.tele = new THREE.PerspectiveCamera(30, 1.5, 1, 1e6);
     say('The sky opens.'); await skyFor(F, place, { sharp: !soft }); if (closed()) { s.free(); return null; } if (F.sky) F.sky.changed = () => { s.dirty = true; };
-    s.stage.begin(b); s.sims = b.sides.map((S) => S.sim); s.look(0); return s;
+    s.stage.begin(b); s.sims = b.sides.map((S) => S.sim); s.W = canvas.clientWidth; s.H = canvas.clientHeight; F.cam.aspect = s.W / s.H || 1; s.W = 0; s.behind(); s.look(); return s;
   }
   // ---------- the clock
   tock() { const l = this.b.sides; this.stage.mark(); for (const S of l) S.sim = null; const more = this.b.tock(); l.forEach((S, k) => { S.sim = this.sims[k]; }); const from = this.stage.log; this.stage.origin(this.b.t); this.stage.read(); const fresh = this.b.log.slice(from); for (const e of fresh) if (e.kind === 'lost' || e.kind === 'hit' && e.cause !== 'heat') this.hit(e); return [more, fresh]; }
@@ -90,9 +90,11 @@ export class Space {
     if (soon && this.hold > 1.2 && on.k !== soon.to && !(on.id === soon.id)) this.go({ k: soon.to }, 1.6); else if (on.id != null) { const m = this.b.fly.find((q) => q.id === on.id); if (!m || m.dead || this.hold > 5) this.go({ k: 0 }, 2.2); } else if (on.k !== 0 && this.hold > 3.4) this.go({ k: 0 }, 2.2);
   }
   // the eye goes to a ship { k } or a shot { id }. d: how far, in lengths of the ship, or metres for a shot
-  go(on, d) { const was = this.eye.on; if (was.k === on.k && was.id === on.id) return; this.eye.on = on; if (d) this.eye.d = d; this.stage.at = on; this.stage.vfx.wipe(); this.film.people?.clear(); this.film.gore?.clear(); this.hold = 0; this.lit = null; if (on.id == null) { const o = this.foeOf(on.k), r = sub(this.stage.here(o), this.stage.here(on.k)); this.eye.yaw = Math.atan2(-r[0], -r[2]) + .55 * (on.k ? -1 : 1); this.eye.pit = .2; } this.dirty = true; }
+  go(on, d) { const was = this.eye.on; if (was.k === on.k && was.id === on.id) return; this.eye.on = on; if (d) this.eye.d = d; this.stage.at = on; this.stage.vfx.wipe(); this.film.people?.clear(); this.film.gore?.clear(); this.hold = 0; this.lit = null; if (on.id == null) this.behind(); this.dirty = true; }
+  // the eye stands behind the ship, so that the other one is in the picture too, a little to the side
+  behind(side = null, pit = .2) { const k = this.eye.on.k ?? 0, o = this.foeOf(k), r = sub(this.stage.here(o), this.stage.here(k)), wide = Math.atan(Math.tan(19 * Math.PI / 180) * this.film.cam.aspect); this.eye.yaw = Math.atan2(-r[0], -r[2]) + (side ?? wide * .55) * (k ? -1 : 1); this.eye.pit = pit - Math.asin(clamp(r[1] / (len(r) || 1), -1, 1)); this.dirty = true; }
   foeOf(k) { const b = this.b, S = b.sides[k]; return b.many ? (b.mark(S)?.k ?? b.sides.find((F) => F.team !== S.team).k) : 1 - k; }
-  focus(k, d = 2.2) { this.go({ k }, d); this.eye.free = true; this.dirty = true; }
+  focus(k, d = 2.2) { this.go({ k }, d); this.eye.d = d; this.behind(); this.eye.free = true; this.dirty = true; }
   drag(x, y) { this.eye.yaw -= x * 4; this.eye.pit = clamp(this.eye.pit + y * 2.6, -1.45, 1.45); this.eye.free = true; this.dirty = true; }
   zoom(k) { const L = this.size(); this.eye.d = clamp(this.eye.d * k, 90 / L, 5e6 / L); this.eye.free = true; this.dirty = true; }
   size() { const on = this.eye.on; return on.id != null ? 1 : this.film.ships[on.k ?? 0].len; }
