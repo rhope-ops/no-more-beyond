@@ -133,7 +133,7 @@ def main(argv=None):
         shot(p, f"{name}-hex")
         press("[data-do=board]")
         w = f.frame_locator("#site iframe")
-        w.locator("[data-less=salvage]").click()
+        w.locator("[data-less=tow]").click()
         w.locator("[data-more=search]").click()
         for _ in range(60):
             if w.locator("[data-visit=jump]").count():
