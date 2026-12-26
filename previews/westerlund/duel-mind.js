@@ -1,6 +1,6 @@
 // Who plans in a fight: six plain plans of play for the test fights, three that only avoid it, and the captain, who tries several orders on a copy of the fight and takes the best. Pure.
 //   PLANS.charge(b, k) -> order for side k (see duel.js)   captain(b, k, { skill }) -> order   fire(b, k, o) fills in the weapons of an order
-import { between, clear, SECS, G, HEAT, ARMS, MOUNT, FOLD, add, sub, mul, len, unit, dot, cross, axis, clamp, angle, reach, burnTo, flight, foldRange, foldHeat } from './duel-law.js';
+import { between, clear, SECS, G, HEAT, ARMS, MOUNT, FOLD, SEEN, add, sub, mul, len, unit, dot, cross, axis, clamp, angle, reach, burnTo, flight, foldRange, foldHeat } from './duel-law.js';
 export const far = (s) => { const w = SECS; return add(s.p, s.v, w); };
 // where the enemy will be if it goes on as now
 // does this gun point at the enemy in a turn that ends with the enemy so many degrees to the right of the nose?
@@ -73,7 +73,7 @@ export const search = (b, k) => { const s = b.s[k], e = s.eye, at = add(e.p, e.v
 export function leap(b, k) { const s = b.s[k], F = b.foe(k), out = unit(sub(far(s), far(F)), [1, 0, 0]), q = unit(cross(out, [0, 1, 0]), [0, 0, 1]), d = foldRange(1, s.spec.folder) * .97, from = add(s.p, s.v, 2); for (const w of [0, 25, -25, 50, -50, 75, -75]) { const t = w * Math.PI / 180, to = add(far(s), unit(add(mul(out, Math.cos(t)), q, Math.sin(t))), d); if (!between(from, to, b.rocks.map((r) => ({ ...r, r: r.r + 3 })))) return to; } return null; }
 // away from the enemy: a jump when the folder is ready, else a burn, and far off cold and silent
 export function flee(b, k) {
-  const s = b.s[k], F = b.foe(k), d = foeD(b, k), out = unit(sub(far(s), far(F)), [1, 0, 0]), next = len(sub(far(s), far(F))), o = { face: 'foe', go: null, fire: {}, rads: 'closed' }, folder = b.mod(s, 'folder'); const to = s.spool > FOLD.spool && next < 200 && s.heat < 80 && leap(b, k); if (to) return { ...o, rads: 'open', fold: to };
+  const s = b.s[k], F = b.foe(k), d = foeD(b, k), out = unit(sub(far(s), far(F)), [1, 0, 0]), next = len(sub(far(s), far(F))), o = { face: 'foe', go: null, fire: {}, rads: 'closed' }, folder = b.mod(s, 'folder'); const to = s.spool > FOLD.spool && next < (s.unseen >= 1 ? SEEN.cold + 5 : 200) && s.heat < 80 && leap(b, k); if (to) return { ...o, rads: 'open', fold: to };
   if (folder && !s.spool) o.spool = true; // nose and shield at the enemy while the folder charges. Without a folder: run
   if (next < 260 && !folder && s.heat < 65) return { ...o, go: add(far(s), out, 45), off: 180, rads: 'open' }; if (next < 140) o.go = add(far(s), out, 8.8); if (next < 140 || s.heat > 42) o.rads = 'open'; return o;
 }

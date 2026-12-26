@@ -47,7 +47,7 @@ export class Duel {
   hurt(s, plan) { const n = Math.round(s.people * (1 - s.spec.tough) * .08 * (plan.t2 - plan.t1) / 30 * s.hard); s.people -= n; if (n) this.say(s.k, 'hurt', { n }); }
   end() {
     // a captain who cannot win any more gives up: little hull left, and the other has more than twice as much. brave: this one fights on (the player decides)
-    if (!this.over) for (const s of this.s) { const a = s.hull / s.spec.hull, z = this.foe(s.k).hull / this.foe(s.k).spec.hull; if (!s.spec.brave && a < GIVES_UP && z > 2 * a) { s.end = 'hopeless'; this.say(s.k, 'yields', { why: s.end }); this.finish(1 - s.k, s.end, s.k); break; } }
+    if (!this.over) for (const s of this.s) { const a = s.hull / s.spec.hull, z = this.foe(s.k).hull / this.foe(s.k).spec.hull; const vote = a < (s.spec.yields || 0); /* a ship may give up sooner */ if (!s.spec.brave && (vote || a < GIVES_UP && z > 2 * a)) { s.end = vote ? 'vote' : 'hopeless'; this.say(s.k, 'yields', { why: s.end }); this.finish(1 - s.k, s.end, s.k); break; } }
     if (!this.over && this.s.some((s) => s.shot)) this.quiet = 0; else if (!this.over && ++this.quiet >= QUIET) this.finish(null, 'apart', 0);
     for (const s of this.s) { if (s.spool) s.spool++; const F = this.foe(s.k); if (this.sees(F, s)) s.unseen = Math.max(0, s.unseen - .5); else s.unseen++; if (s.unseen >= SEEN.away && !this.over) this.finish(null, 'away', s.k); } }
   turn(orders) { this.begin(orders); while (this.tick()); return this; }
@@ -70,7 +70,7 @@ export class Duel {
     const z = s.o.last != null && (Array.isArray(s.o.last) ? unit(s.o.last, s.n) : axis(unit(sub(F.p, s.p), s.n), -s.o.last)); if (z && this.sec >= SECS - 2 - angle(s.n, z) / s.turn) return z; const f = s.o.face; if (Array.isArray(f)) return unit(f, s.n); return axis(unit(sub(F.p, s.p), s.n), -(s.o.off || 0)); }
   cool(s) {
     const r = this.share(s, 'rad'), c = (HEAT.closed + (s.open ? (HEAT.open - HEAT.closed) * r : 0)) * s.spec.cool - (s.spec.shield.kind === 'bubble' && this.mod(s, 'shield') ? HEAT.bubble : 0); s.heat = Math.max(0, s.heat - c / SECS + (s.spool ? HEAT.spool / SECS / s.spec.sink : 0));
-    const S = SHIELD[s.spec.shield.kind], top = S.holds * s.spec.bites * s.spec.shield.holds * this.share(s, 'shield'); if (this.t > s.down) s.sh = Math.min(top, s.sh + S.back * s.spec.bites / SECS); if (s.up) for (const m of s.mods) if (m.gun) m.load = Math.min(1, m.load + (s.heat > HEAT.glow ? HEAT.slow : 1) * (.4 + .6 * s.people / s.spec.people) / ARMS[m.kind].load); else if (m.kind === 'tubes') m.load = Math.min(1, m.load + 1 / ARMS.missile.load);
+    const S = SHIELD[s.spec.shield.kind], top = S.holds * s.spec.bites * s.spec.shield.holds * this.share(s, 'shield'); if (this.t > s.down) s.sh = Math.min(top, s.sh + S.back * (s.spec.mends ?? 1) * s.spec.bites / SECS); if (s.up) for (const m of s.mods) if (m.gun) m.load = Math.min(1, m.load + (s.heat > HEAT.glow ? HEAT.slow : 1) * (.4 + .6 * s.people / s.spec.people) / ARMS[m.kind].load); else if (m.kind === 'tubes') m.load = Math.min(1, m.load + 1 / ARMS.missile.load);
     if (this.sec === SECS - 1 && s.heat > HEAT.limit) this.scorch(s);
   }
   // over the limit the parts that made the heat burn out

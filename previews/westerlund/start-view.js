@@ -4,8 +4,8 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), CALM = matchMedia
 export const onScreen = (d) => ({ n: d.n, name: d.name, armor: [], list: d.parts.map(([id, x, t = 0], uid) => ({ uid, id, x, t })) });
 // {g, len, free}: the model of a ship of the player. A design needs a reactor before it is a ship
 export async function shipModel(ship) {
-  if (ship.design) { if (!ship.design.parts.some(([id]) => id.startsWith('reactor'))) return null; const m = raise(onScreen(ship.design), await loadKit()); return { g: m.G, len: ship.design.n * 12, free: () => m.G.traverse((o) => { o.geometry?.dispose(); }) }; }
-  const G = await model(...ship.model); return { g: G.userData.instance().g, len: G.userData.len, free: () => {} };
+  if (ship.design && !ship.look) { if (!ship.design.parts.some(([id]) => id.startsWith('reactor'))) return null; const m = raise(onScreen(ship.design), await loadKit()); return { g: m.G, len: ship.design.n * 12, free: () => m.G.traverse((o) => { o.geometry?.dispose(); }) }; }
+  const G = await model(...(ship.look || ship.model)); return { g: G.userData.instance().g, len: G.userData.len, free: () => {} };
 }
 export class StartView {
   constructor(canvas) { const R = this.R = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }), S = this.S = new THREE.Scene(); this.canvas = canvas; lens(R, null, { exposure: 1.35 }); R.setPixelRatio(Math.min(1.5, devicePixelRatio || 1)); makeSky(R, S, { size: 512, stars: 2400, dust: .3 }); const L = addLights(S, 1024); L.sun.castShadow = false; L.sun.position.copy(SUN).multiplyScalar(2000); starlight(S, L, { star: '#fffaf0', power: 7, fill: { colour: '#33526a', power: .7 }, air: '#0a121a', mirror: .3 }); this.cam = new THREE.PerspectiveCamera(30, 1, 1, 2e5); this.yaw = .8; this.pit = .3; this.key = null; this.dirty = true; }
