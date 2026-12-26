@@ -1520,3 +1520,28 @@ Did they keep the weapon? (the coordinator's question; the Maintainer's answer, 
 - The Maintainer has not yet worked out the other factions.
 
 **The coordinator's proposals, not decided:** the Navy admits the destroyed moon openly, and each cadet learns it first. Only a few admirals know of the weapon, because they could not agree that nobody would ever need it. In the Navy campaign the player learns of it and chooses to destroy it, to expose it or to keep it. In the other campaigns it is a rumor worth stealing, and a proof that turns the Navy's captains against each other. Late in the war it is the one way to stop a rival's kilostructure in time.
+
+## The Golden Federation and the background lore (the Maintainer, 2026-12-26, 3:19 PM Central, word for word)
+
+The first line answers the picture of the duller silver for the Congress ships.
+
+> a twinge darker.
+>
+> The Golden Federation. Feddies casually, the Golden Fuckers when things are unpleasant, and they usually are.
+>
+> They claim that their Emperor's heritage goes back to the kings of Earth, and that the true seat of power within Insol is Saturn. It's abundance of resources fed their growth across Insol after First Contact in 2103 and the Second Thirty Years War following it.
+>
+> TANGENT: Background lore. In the early 2100s as humanity spread across the Solar System an incoming object from deep space was detected during routine analysis and tracking of space. Interstellar visitors are rare, and a survey team was immediately dispatched to intercept, observe, and analyze the presumed comet. As the comet came closer, distinct anomalies became apparent in its material composition. Interception confirmed it: the comet was mostly artificial in origin--a derelict ship covered in ice, on a course originating in Westerlund 1 and just happening to travel past Earth. The first proof of alien life in the universe, and war immediately broke out to claim it. As the reigning titan of the heavy lifting and rocketry industry, No More Beyond Corporation put more mass into orbit than all planets, governments, and would-be rulers of the Human Sphere combined, and after a brief and violent struggle they secured the ship and powered it on. What happened immediately after is well documented: the ship simply ceased existing. Vanished. Erased. Transported elsewhere, said some. As NMBC had put its elite scientists and leaders on the ship when it happened, the power vacuum left in the wake of its disappearance instantly broke NMBC's control of the Solar System and re-ignited conflict. Unlike the brief struggle before it, the Human Sphere was put to the flame in a war that lasted decades. By the end of the 22nd century the Solar System, or Intrasol, as it was now understood that were things beyond it--Extrasol--was carved up between the powers of the factions today, and all were bent towards sending generational craft thousands of light-years away to Westerlund 1.
+>
+> It was in the early 2200s when the derelict ship came back.
+>
+> RESUMING THE GOLDEN FEDERATION. They believe humans demand a special position in the natural order and their blood gives them that right. Machines were made to serve man and so must any aliens, as there can be no other hierarchy. The emperor is cunning and ruthless--the result of several centuries of frontier genetic research and advancement locked behind the highest echelons of Saturnian royalty--and is known for being merciless to his enemies.
+
+**Decided:** all of it is canon. Nothing is built from it yet.
+
+**Open, not decided:**
+
+- How anyone reached Westerlund 1. It is more than 10,000 light-years away, so generational ships that left in the 2190s cannot have arrived by 2499.
+- What came back with the derelict ship in the early 2200s.
+- Whether that is linked to the Jovian moon that was destroyed in the 2200s.
+- The name: "Insol" and "Intrasol" both stand for the Solar System in the text.
