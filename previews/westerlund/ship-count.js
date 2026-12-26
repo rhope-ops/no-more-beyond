@@ -26,7 +26,7 @@ async function once({ ships, far = 0, mode = 'simple', res = 1 }, turn = 0) {
     await new Promise((ok, no) => { const go = (now) => { try {
       if (S.broken) throw Error(S.broken); const real = was ? now - was : 0, ms = TEST ? TEST.ms(ships, far, mode, res) : real; was = now; if (hidden) return ok(); if (real > FROZEN && !TEST && (script.at(-1) || 0) < FROZEN / 2 && began) { frozen = true; return ok(); }
       if (!began && S.clock >= 0) { began = true; S.stats().catch(() => {}); S.lag = S.late = 0; S.fired = 0; made = S.R.info.programs.length; if (!TEST && at(lead, .5) > 200) { hopeless = true; return ok(); } } if (began && S.clock >= SPAN) return ok();
-      if (!began) lead.push(ms); else { frames.push({ t: S.clock, ms }); if (!TEST && S.clock > 5 && at(frames.map((f) => f.ms), .5) > 66) { hopeless = true; return ok(); } }
+      if (!began) { lead.push(ms); if (!TEST && lead.length > 12 && at(lead, .5) > 400) { hopeless = true; return ok(); } } else { frames.push({ t: S.clock, ms }); if (!TEST && S.clock > 5 && at(frames.map((f) => f.ms), .5) > 66) { hopeless = true; return ok(); } }
       S.R.info.reset(); const a = performance.now(); S.step(TEST ? TEST.dt : Math.min(.1, ms / 1000)); const b = performance.now(); if (!TEST?.skip || S.tick % TEST.skip === 0) { card.begin(); S.draw(); card.end(); } const c = performance.now(); if (began) { script.push(c - a); move.push(b - a); if (card.ms != null) cards.push(card.ms); calls.push(S.R.info.render.calls); tris.push(S.R.info.render.triangles); if (frames.length % 30 === 0) shown = Math.max(shown, S.shown()); }
       requestAnimationFrame(go); } catch (e) { no(e); } }; requestAnimationFrame(go); });
   } finally { document.removeEventListener('visibilitychange', see); }
