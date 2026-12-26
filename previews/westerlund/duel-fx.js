@@ -1,5 +1,5 @@
 // Pictures of the fight: a shape of light where a ship will stand, hot plates, shields, the arc of a gun, hits, small jets, chaff. Each is a function of the second t and remembers nothing. Used by duel-reel.js
-import { THREE, V, film, planet, rnd, sat, ease, mix, ramp, HOT, WHITE, way } from './show-weapons-kit.js';
+import { fb } from './noise.js'; import { THREE, V, film, planet, rnd, sat, ease, mix, ramp, HOT, WHITE, way } from './show-weapons-kit.js';
 export { THREE, V, film, planet, rnd, sat, ease, mix, ramp, HOT, WHITE, way };
 const M = new THREE.Matrix4(), R = V(), U = V(), F = V(), Q = new THREE.Quaternion();
 // a ship at p, nose f, roof u (made square to f)
@@ -21,6 +21,10 @@ export const jets = (fx, A, dir, on, seed = 0) => { if (on < .03) return; for (c
 // dust that shows how fast the picture moves. v: metres per second of the camera, against the dust
 export const dust = (fx, c, v, t, n = 90, box = 900, k = .5) => { const l = v.length() || 1; for (let i = 0; i < n; i++) { const w = (j, s) => { const x = (rnd(i * 3 + j) * box + -s * t) % box; return (x < 0 ? x + box : x) - box / 2; }, x = c.x + w(0, v.x), y = c.y + w(1, v.y) * .6, z = c.z + w(2, v.z), q = .035; fx.line(x, y, z, x - v.x * q, y - v.y * q, z - v.z * q, .12, .12, .5 * k, .55 * k, .65 * k); } };
 export const WORLD = (scene, o = {}) => planet(scene, o.p || [14000, -7000, 16000], o.r || 7000, o.a || '#241d1a', o.b || '#7a6450', { bands: o.bands ?? 0, tilt: .4, air: o.air || '#7f9fc8' });
+// a rock in the space: R metres, rough, with some craters
+export const boulder = (seed, R, fine = 1) => { const n = Math.round(96 * fine), g = new THREE.SphereGeometry(1, n, Math.round(n * .7)), P = g.attributes.position, C = new Float32Array(P.count * 3), r = (i) => rnd(seed + i * 17), long = [1.25 + .3 * r(1), .82 + .2 * r(2), .9 + .25 * r(3)], pits = Array.from({ length: 9 }, (_, i) => ({ d: V(r(i * 5 + 4) - .5, r(i * 5 + 5) - .5, r(i * 5 + 6) - .5).normalize(), w: .16 + .3 * r(i * 5 + 7) })), q = V(), o = (seed % 97) * 3.1;
+  for (let i = 0; i < P.count; i++) { q.fromBufferAttribute(P, i).normalize(); let h = 1 + (fb(q.x * 1.6 + o, q.y * 1.6, q.z * 1.6, 5) - .5) * .7 + (fb(q.x * 7 + o, q.y * 7, q.z * 7, 4) - .5) * .13; for (const p of pits) { const a = q.distanceTo(p.d) / p.w; if (a < 1.4) h += p.w * (a < 1 ? .3 * (a * a - 1) + .05 : .05 * (1 - (a - 1) / .4)); } const k = .5 + .9 * (fb(q.x * 5 - o, q.y * 5, q.z * 5, 4) - .5) + (h - 1) * .5; C[i * 3] = .3 * k + .03; C[i * 3 + 1] = .265 * k + .027; C[i * 3 + 2] = .235 * k + .025; P.setXYZ(i, q.x * h * long[0] * R * .86, q.y * h * long[1] * R * .86, q.z * h * long[2] * R * .86); }
+  g.setAttribute('color', new THREE.BufferAttribute(C, 3)); g.computeVertexNormals(); const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0, envMapIntensity: .5 })); m.rotation.set(r(8) * 6, r(9) * 6, r(10) * 6); return m; };
 // a shield that you can see: a thin shell round the ship. arc: how far from the nose it reaches (cosine; -2: all round). gap(dir, metres): a hole in it
 export class Shell {
   constructor(A, { pad = 26, c = [.45, .85, 1.35], cell = 15 } = {}) { const r = A.box.getSize(V()).multiplyScalar(.5); this.a = A; this.r = V(r.x * 1.1 + pad, r.y + pad * 1.15, r.z * 1.1 + pad); this.u = { uR: { value: this.r }, uC: { value: V(...c) }, uK: { value: 1 }, uD: { value: cell }, uArc: { value: -2 }, uGap: { value: new THREE.Vector4(1, 0, 20, 0) }, uHit: { value: Array.from({ length: 10 }, () => new THREE.Vector4(0, 0, 0, -1)) }, uSize: { value: 40 } };

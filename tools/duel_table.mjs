@@ -1,10 +1,10 @@
 // The test fights of the two ships (previews/westerlund/duel.js): every way to play against every other one, in some processes at once.
 // Usage: node tools/duel_table.mjs [fights for each pair, 12] [first seed, 1] [--skill]
 //   the table: share of wins of the Union ship in %, its plan in the row, the plan of The Congress in the column. --skill: the captain, who looks ahead, and three who only avoid the fight, against the six plans
-import { fork } from 'node:child_process'; import { cpus } from 'node:os'; import { fileURLToPath } from 'node:url'; import { Duel, RESOLUTION, CASTING } from '../previews/westerlund/duel.js'; import { PLANS, COWARDS, captain } from '../previews/westerlund/duel-mind.js'; import { startOf } from '../previews/westerlund/duel-ships.js';
+import { fork } from 'node:child_process'; import { cpus } from 'node:os'; import { fileURLToPath } from 'node:url'; import { Duel, RESOLUTION, CASTING } from '../previews/westerlund/duel.js'; import { PLANS, COWARDS, captain } from '../previews/westerlund/duel-mind.js'; import { startOf, rocksOf } from '../previews/westerlund/duel-ships.js';
 const P = Object.keys(PLANS), WHO = { ...PLANS, ...COWARDS, captain }, SIDES = ['nose', 'side', 'stern'], MOST = 25;
 function play([a, z, seed]) {
-  const b = new Duel([RESOLUTION(), CASTING()], { seed, at: startOf(seed) }); while (!b.over && b.turns < MOST) b.turn([WHO[a](b, 0), WHO[z](b, 1)]); const H = b.log.filter((e) => e.kind === 'hit' && e.sec !== 'all'), sec = [0, 0, 0, 0, 0, 0]; for (const e of H) sec[e.k * 3 + SIDES.indexOf(e.sec)] += e.bite;
+  const b = new Duel([RESOLUTION(), CASTING()], { seed, at: startOf(seed), rocks: rocksOf(seed) }); while (!b.over && b.turns < MOST) b.turn([WHO[a](b, 0), WHO[z](b, 1)]); const H = b.log.filter((e) => e.kind === 'hit' && e.sec !== 'all'), sec = [0, 0, 0, 0, 0, 0]; for (const e of H) sec[e.k * 3 + SIDES.indexOf(e.sec)] += e.bite;
   return { a, z, won: b.over?.won ?? null, how: b.over?.how || 'no end', turns: b.turns, sec, near: H.filter((e) => e.what !== 'missile' && e.d <= 150).length, hits: H.filter((e) => e.what !== 'missile').length, folds: b.log.filter((e) => e.kind === 'fold').length };
 }
 if (process.send) process.on('message', (jobs) => { process.send(jobs.map(play)); });

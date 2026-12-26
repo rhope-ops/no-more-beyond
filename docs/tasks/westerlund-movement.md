@@ -1,52 +1,56 @@
 # Plan: the fight, with facing, heat and three choices a turn
 
-Date: 2026-12-26 · State: second version, for a fresh review; the first was refused in part on 2026-12-25 · It obeys `docs/specs/westerlund-decisions.md`, "Movement" and "Facing, arcs and shields" · Every number is a first guess (REC) until the test fights have measured it
+Date: 2026-12-26 · State: third version, built and measured. The numbers stand in `previews/westerlund/duel-law.js`; this page says what they are for · It obeys `docs/specs/westerlund-decisions.md`, "Movement" and "Facing, arcs and shields"
 
 **Problem.** The Maintainer on the first fight: "a lot of clunkiness and overall boring, disconnected ideas". A ship moved, shot and cooled in the same turn, and none of the three cost the others anything. Facing counted for nothing.
 
-**Done means (step 1).** Two bare ships, no graphics. At least 200 fights for each pair of plans, both sides changed, heights and starts by seed. No plan wins more than 60 % against all others together, and none less than 35 % · the middle half of all fights ends in 6 to 10 turns · at least 85 % have a winner · a captain who looks ahead beats each fixed plan in 60 to 85 %, so skill pays · robots that only run, only hide or only fold never win more than 20 %. The table goes to the Maintainer, also when it fails.
-
-**Designs**
-- A. On `far-battle.js`: it keeps damage and crew, but its hit law, planners and steps think of 1,000 km and know no facing. More to undo than to use.
-- B. A new small resolver with its own ship sheet, made from the parts of the real hulls (`own-ship.js`). Quick to run (thousands of fights), so it can be measured first. Damage and crew are written again, simpler.
-- C. Only prices in heat on the present fight. Cradles, folds and arcs have no place in it.
-- Choice: **B**. `far-battle.js`, `far-plan.js`, `far-desk.js`, `far-sheets.js` and `far-law.js` leave with their tests when the new page replaces them (step 3), not before. The short fights (`battle.js`) stay as they are.
+**The pair.** *Resolution*, a line cruiser of the Extrasolar Union (great railgun along the spine, a battery on each side, missiles, pulse heads, an arc shield, people in cradles), against *Casting Vote*, a cruiser of The Congress (beams, a bubble shield, no people, so it turns and burns harder; it cools badly and a pulse stops its guns).
 
 **A turn is 60 s. Both sides plan, then both plans run at once, second by second, in 3D.**
 
-| Choice | Law (first guess) |
-|---|---|
-| 1 Where to go | Speed carries over. The page shows the ball that speed and engines reach. Inside its small core gentle thrust is enough (0.5 g, 9 km); outside it is a hard burn (3 g small, 2 g middle, 1.2 g large, up to 53 km) |
-| Hard burn | The ship turns its nose to the burn, burns at full, and turns to the final angle in the time that is left. A far point leaves less time to turn. Crew in cradles: a loaded gun can fire its one shot, nobody reloads, flak works alone. Radiators closed |
-| Gentle thrust or none | The nose is free and can follow the enemy the whole turn. Crew at stations: guns reload. Radiators open |
-| 2 Which way to face | To the enemy, a side, away, or any angle. A small ship turns 6 degrees a second, a middle one 2.5, a large one 1 |
-| 3 What to fire | Each weapon: at whom, and when. The game marks the seconds in which it lines up and suggests the best one |
-
-| Weapon | Law (first guess) | It punishes |
+| Choice | Law | What it costs |
 |---|---|---|
-| Slug | 8 km/s, one shell a turn, heat 16. It is aimed where the target will be if it goes on as now. A change of burn while the shell flies makes it miss; a steady burn does not | Ships that hold still or go on as they were |
-| Beam | At once, no miss, half its bite at 70 km, heat 30 | Ships that dodge |
-| Light guns | Wide arc, short range (50 km), heat 6 | Ships that come close |
-| Missiles | 12 in all, up to 4 a turn, 10 g, any direction, heat 2. The hotter the target, the surer the hit | Hot ships |
-| Mount, set in dock | Fixed 6, narrow 35, wide 110 degrees to each side. Range 1, 0.75, 0.5; armor the same | |
+| 1 Where to go | Speed carries over. Gentle thrust reaches 9 km, a hard burn about 35. A burn turns the nose along the way | In a hard burn the crew lies in cradles: loaded guns fire, nobody reloads, radiators are closed, heat rises |
+| 2 Which way to face | Any angle. *Resolution* turns 3 degrees a second, *Casting Vote* 5 | The nose has the great gun, the best armor and the shield. A side has the battery, thinner armor and no shield. The stern has the engines |
+| 3 What to fire, and when | The crew picks the best second for each gun, or the player does: at once, after 20 or after 40 seconds | Heat. A ship over 70 reloads slowly; over 100 at the end of a turn parts burn |
 
-| Defence | Law (first guess) |
-|---|---|
-| Hit from the front, side, stern | Armor 3 : 2 : 1. Behind the stern lie engines and radiators, behind the front the main gun and the bridge |
-| Bubble | All sides, holds 25, comes back quickly, little heat |
-| Arc | 60 degrees to each side of the axis chosen in dock, holds 60, heat 0.4 for each point it takes. It opens for 6 s when a gun fires through it. A beam can wait for that gap |
-| Flak and chaff | Flak stops 1 or 2 missiles of each wave. Chaff: 4 in all, each spoils a wave; badly while the ship is hotter than 70 |
-| Heat | One bar, 100. Cooling a turn: closed 12, open 36. A hard burn of 60 s makes 35. Over 100 one part burns for each 10, first the one that made the heat |
-| Fold | Spool 2 turns, seen by all, not where to; a hit on the folder ends it. Range 200 km at full mass, more when lighter. Lands within 5 % of the way. Then: same speed, heat 30 and 15 for each 100 km, no shield for 20 s, no main gun in that turn. A rock on the line: cancel, or gamble |
-| Cold | No burn, no shot, closed, heat under 25: seen only within 200 km, and shells and beams beyond 100 km aim badly. After 3 turns unseen the ship is away. A ship that leaves so has lost its aim: the other one keeps the place |
-| End | No guns left, or engines, or the bridge, or half the crew: it surrenders and is a prize |
+| Thing | Law | It punishes |
+|---|---|---|
+| Slug | 8 km/s. It goes where the target will be if it goes on as now. A hard burn makes it miss only when it flies long enough: no fixed distance, the page says in words if a dodge can work | Ships that hold still, and ships that are near |
+| Beam | At once, never misses, loses power with distance, makes the most heat | Ships that dodge, and open sides |
+| Missiles, pulse, chaff | They look for heat. Chaff draws them away, badly when the ship itself is hot. A pulse stops the guns of machines for some seconds | Hot ships; machines |
+| Arc shield | Half angle 50 degrees round the nose, holds 60, heats its ship for each hit. No gap: it stops what comes in and lets out what the ship fires | |
+| Bubble shield | All round, holds 36, heats a little all the time | |
+| Fold | Two turns to charge, seen by all, not where to. The ship lands behind the enemy, hot, with no shield for 20 s, and no large gun fires in that turn | |
+| Cold and silent | Nobody sees it beyond 140 km. After 3 such turns it is away; the other one keeps the place | |
+| End | The hull, the bridge, the engines, all guns or half of the crew are gone, or less than 15 % of the hull is left while the other has more than twice that. After 8 turns without a shot both go their way | |
 
-**The seven findings of the first review, and where they went.** Shooting cost nothing: a turn with slug, beam and light guns makes 52 and more, open radiators take 36 · a cold ship escaped for free: the start is 300 km, cold is seen to 200, and leaving is a loss of the place · the change of a burn counts, not the burn · cradles matter for each size, since nobody reloads in them · ships flew past each other: the reach shown includes the speed, a point asks for a brake by itself, and the captain looks two turns ahead · a fold was too short: 200 km against a start of 300 · "done" could pass a bad game: robots that only run, hide or fold are in the test, and a share with a winner.
+**Results, 2026-12-26.** `node tools/duel_table.mjs 40 70000`: 1,440 fights, 40 for each pair of plans. Wins of *Resolution* in %, its plan in the row, the plan of *Casting Vote* in the column.
 
-**On the page.** Three choices and one main button. Cradles and radiators follow the choice, with one line to override them: stations under a hard burn hurts people and says how many before. The best moment of each gun is set already.
+| | charge | circle | fold | kite | still | dodge | all |
+|---|---|---|---|---|---|---|---|
+| charge | 48 | 23 | 8 | 30 | 48 | 100 | 43 |
+| circle | 48 | 45 | 35 | 25 | 80 | 100 | 55 |
+| fold | 43 | 53 | 60 | 25 | 83 | 93 | 59 |
+| kite | 45 | 50 | 48 | 8 | 88 | 83 | 53 |
+| still | 23 | 50 | 18 | 15 | 65 | 95 | 44 |
+| dodge | 50 | 65 | 70 | 35 | 70 | 95 | 64 |
+| *Casting Vote*, all | 58 | 53 | 60 | 52 | 28 | 1 | 42 |
 
-**Order.** 1 This plan, a review, the bare fight and its table · 2 real ships of the first order: crew by name, tough crews, rocks and sight, results for the hex · 3 the page · 4 the new-player test · 5 and 6 as in `westerlund-union.md`.
+| Mark | Wanted | Measured | |
+|---|---|---|---|
+| Best plan | about 60 % at most | 64 % (dodge, *Resolution*); 60 % (fold, *Casting Vote*) | a little over |
+| Worst plan | 35 % at least | 1 % and 28 % (dodge and still, *Casting Vote*) | **not met**: a ship of beams that only burns, or only waits, loses |
+| Length | the middle half ends in turn 6 to 10 | 4 to 10, half of them by turn 6 | shorter than wanted |
+| A winner | 85 % | 95 % | met |
+| Captain against the six plans | 60 to 85 % | 58 % and 66 % | nearly |
+| Only run, hide or hop | 20 % at most | 0 % | met |
+| Two equal captains (240 fights) | about 50 % | 55 to 45 for *Resolution* | met |
 
-**What can go wrong.** One plan is best: the table shows it, numbers move first, rules second · The best reply is always to wait: cold and still, a ship is a gift for slugs · A turn needs too much thought: a player who changes nothing gets the choice of the crew, which wins 25 to 40 % · The captain of the computer is slow: at most 150 ms a turn on the laptop.
+What each choice is worth, 60 fights each as *Resolution* against the captain: the whole advice of the crew 67 % · nose always at the enemy 50 % · all weapons always 52 % · never a hard burn 42 % · always a side 32 % · hold the distance, nose on, fire all 28 % · charge 12 % · fold as soon as possible 2 % · never fire 0 %. One share is right to about 6 points.
 
-**Files.** `duel-law.js` (numbers, turning, reach, hit) · `duel.js` (state, one turn, events) · `duel-mind.js` (plans and captain) · `duel.test.mjs` · `tools/duel_table.mjs` only if the test cannot print it.
+**What the reviews found.** The first two versions lost to seven and twelve faults. The largest: firing everything beat every choice; the two ships did not see each other at the start and rushed blindly; a small ship that folded behind a slow one always won; a fight could go on for ever. All are repaired, each with a test in `duel.test.mjs`.
+
+**What is not proved.** All shares come from computer captains, no person has measured them. A jump is worth it for a captain only now and then (0.1 a fight). The first order uses the player's own ship, against an escort that is made weaker: its shares stand in `own-ship.test.mjs`.
+
+**Files.** `duel-law.js` numbers and geometry · `duel.js` state and one turn · `duel-mind.js` plans and captain · `duel-desk.js` choices and words · `duel-ships.js` the ships of the first order · `duel-reel.js`, `duel-stage.js`, `duel-fx.js`, `duel-marks.js` the film · `duel-page.js` the page · `tools/duel_table.mjs` the table.

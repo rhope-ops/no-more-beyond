@@ -2,22 +2,23 @@
 //   const b = new Duel([shipA, shipB], { seed, at })   ship: see sheet(); at: [{ p, v, n }, …]
 //   b.turn([orderA, orderB]) or b.begin(orders), b.tick() until it gives false. b.log: what happened, { t, k, kind, … }
 //   order: { go: [x, y, z] | null, face: 'foe' | [x, y, z], off: degrees to the right of the enemy, last: the final angle, a way or degrees to the right of the enemy (it turns there at the end of the turn), fire: { gun id: second | 'best' | 'steady' | null }, missiles: { n, t }, chaff: true, rads: 'open' | 'closed', crew: 'stations', spool: true, fold: [x, y, z] }
-import { SECS, G, GENTLE, UP_AGAIN, BASE, HEAT, ARMS, MOUNT, SHIELD, ARMOR, FOLD, SEEN, PULSE, add, sub, mul, len, unit, dot, angle, toward, axis, clamp, burnTo, aimAt, broad, dodged, beamAt, seek, flight, section, through, foldRange, foldHeat } from './duel-law.js';
+import { SECS, G, GENTLE, UP_AGAIN, BASE, HEAT, ARMS, MOUNT, SHIELD, ARMOR, FOLD, SEEN, PULSE, add, sub, mul, len, unit, dot, angle, toward, axis, clamp, burnTo, poseAt, between, clear, aimAt, broad, dodged, beamAt, seek, flight, section, through, foldRange, foldHeat } from './duel-law.js';
 const GIVES_UP = .15, QUIET = 8; // share of the hull · turns without a shot after which both go their way
 export function dice(seed) { let a = seed >>> 0 || 1; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 // the sheet of a ship. guns: [kind, mount, yaw, k] k: how large it is. tough: the share of the crew that works in a hard burn. cool: how well its radiators work. shocked: how much a pulse does to it. The size of a ship is its hull; larger ships also hit harder
 export function sheet({ name = 'Ship', guns = [['slug', 'fixed'], ['beam', 'narrow'], ['light', 'wide']], shield = 'arc', yaw = 0, holds = 1, missiles = 12, pulse = 0, chaff = 2, people = 20, tough = 0, folder = 1.5, cool = 1, sink = 1, shocked = 0, ...own } = {}) {
   const Z = { ...BASE, ...own }, k = Z.hull / BASE.hull, m = (id, kind, at, hp, more) => ({ id, kind, at, hp: hp * k, max: hp * k, ...more }), n = {}; return { name, ...Z, bites: Math.sqrt(k), people, tough, missiles, pulse, chaff, folder, cool, sink, shocked, shield: { kind: shield, yaw, holds }, mods: [
     ...guns.map(([kind, mount = 'fixed', w = 0, size = 1]) => { n[kind] = (n[kind] || 0) + 1; return m(`${kind}${n[kind]}`, kind, mount === 'fixed' ? 'nose' : 'side', 20 * MOUNT[mount].hard * Math.sqrt(size), { mount, yaw: w, size, gun: true }); }),
-    ...(missiles || pulse ? [m('tubes', 'tubes', 'side', 14)] : []), m('bridge', 'bridge', 'nose', 30), m('shield', 'shield', 'side', 16), ...(folder ? [m('folder', 'folder', 'stern', 16)] : []), m('engines', 'engines', 'stern', 40), m('rad1', 'rad', 'side', 6), m('rad2', 'rad', 'side', 6), m('rad3', 'rad', 'stern', 6)] };
+    ...(missiles || pulse ? [m('tubes', 'tubes', 'side', 14)] : []), m('bridge', 'bridge', 'nose', 36), m('shield', 'shield', 'side', 16), ...(folder ? [m('folder', 'folder', 'stern', 16)] : []), m('engines', 'engines', 'stern', 40), m('rad1', 'rad', 'side', 6), m('rad2', 'rad', 'side', 6), m('rad3', 'rad', 'stern', 6)] };
 }
 // The two ships of the test fights. Resolution, a line cruiser of the Extrasolar Union: a spine gun, a battery on each side, missiles, a few pulse heads, people in cradles. Casting Vote, a cruiser of The Congress: beams, no people, so it works in any burn; it stores much heat and cools badly, so a long fight is bad for it, and a pulse hurts it
-export const RESOLUTION = () => sheet({ name: 'Resolution', guns: [['slug', 'fixed', 0, .9], ['slug', 'side', -90, 1.7], ['slug', 'side', 90, 1.7], ['light', 'wide']], shield: 'arc', missiles: 8, pulse: 4, people: 54 });
-export const CASTING = () => sheet({ name: 'Casting Vote', hard: 3.5, turn: 5, long: .3, wide: .36, guns: [['beam', 'narrow', 0, 1.9], ['beam', 'wide', 0, .8], ['light', 'wide']], shield: 'bubble', holds: 1.2, missiles: 0, people: 44, tough: 1, cool: .85, sink: 1.6, shocked: 1 });
+// dock: { shield: 'arc' | 'bubble', main: 'fixed' | 'narrow' } what the player had set there
+export const RESOLUTION = ({ shield = 'arc', main = 'fixed' } = {}) => sheet({ name: 'Resolution', turn: 2.5, guns: [['slug', main, 0, 1.2], ['slug', 'side', -90, 2], ['slug', 'side', 90, 2], ['light', 'wide']], shield, missiles: 8, pulse: 4, people: 54 });
+export const CASTING = () => sheet({ name: 'Casting Vote', hard: 3.5, turn: 5, long: .3, wide: .36, guns: [['beam', 'narrow', 0, 1.45], ['beam', 'wide', 0, .8], ['light', 'wide']], shield: 'bubble', holds: 1.2, missiles: 6, people: 44, tough: 1, hull: 74, cool: .95, sink: 1.6, shocked: 1 });
 const START = [{ p: [-150, 0, 0], v: [0, 0, 0], n: [1, 0, 0] }, { p: [150, 0, 0], v: [0, 0, 0], n: [-1, 0, 0] }];
 export class Duel {
-  constructor(ships, { seed = 1, at = START } = {}) {
-    this.t = 0; this.turns = 0; this.seed = seed; this.roll = dice(seed); this.fly = []; this.log = []; this.over = null; this.quiet = 0; this.id = 0; this.mean = false;
+  constructor(ships, { seed = 1, at = START, rocks = [] } = {}) {
+    this.rocks = rocks;    this.t = 0; this.turns = 0; this.seed = seed; this.roll = dice(seed); this.fly = []; this.log = []; this.over = null; this.quiet = 0; this.id = 0; this.mean = false;
     this.s = ships.map((spec, k) => ({ k, spec, name: spec.name, turn: spec.turn, hard: spec.hard, p: [...at[k].p], v: [...(at[k].v || [0, 0, 0])], n: unit(at[k].n), a: [0, 0, 0], since: -99, heat: spec.heat ?? 10, hull: spec.hull, armor: { nose: ARMOR.nose, side: ARMOR.side, stern: ARMOR.stern }, mods: spec.mods.map((m) => ({ ...m, load: m.gun || m.kind === 'tubes' ? 1 : 0 })), sh: SHIELD[spec.shield.kind].holds * spec.bites * spec.shield.holds, down: -1, stun: -1, people: spec.people, missiles: spec.missiles, pulse: spec.pulse, chaff: spec.chaff, spool: 0, unseen: 0, loud: 0, open: !spec.quiet, end: null })); for (const s of this.s) { const F = this.foe(s.k); s.eye = { p: [...F.p], v: [...F.v], t: 0 }; } // eye: where a ship last saw its enemy
   }
   // a copy that can be played on, for a captain who looks ahead. Chances become their mean
@@ -35,8 +36,13 @@ export class Duel {
     this.turns++; this.t0 = this.t; this.sec = 0; this.s.forEach((s, k) => {
       const o = s.o = orders[k] || {}; s.loud = 0; s.shot = false; s.main = true; s.once = {}; s.hot = {}; if (o.spool && this.mod(s, 'folder') && !s.spool) { s.spool = 1; this.say(k, 'spool'); } else if (s.spool && o.spool === false) s.spool = 0;
       s.jump = o.fold && s.spool > FOLD.spool && this.mod(s, 'folder') ? o.fold : null; if (s.jump) s.main = false; s.plan = burnTo(s, s.jump ? null : o.go, { share: this.drive(s) }); if (this.drive(s) <= 0) s.plan = { hard: false, u: s.n, a: 0, t1: 0, t2: SECS, end: add(s.p, s.v, SECS) }; if (s.plan.hard) this.warm(s, HEAT.start);
-      s.open = !s.plan.hard && o.rads !== 'closed'; s.ride = s.plan.hard && o.crew !== 'stations' && s.spec.tough < 1; s.aims = {}; for (const m of s.mods) if (m.gun && o.fire?.[m.id] != null) s.aims[m.id] = o.fire[m.id]; if (s.plan.hard && !s.ride && s.spec.tough < 1) this.hurt(s, s.plan); s.wave = o.missiles?.n > 0 ? { ...o.missiles } : null;
+      s.open = !s.plan.hard && o.rads !== 'closed'; s.ride = s.plan.hard && o.crew !== 'stations' && s.spec.tough < 1; s.aims = {}; for (const m of s.mods) if (m.gun && o.fire?.[m.id] != null) s.aims[m.id] = o.fire[m.id]; if (s.plan.hard && !s.ride && s.spec.tough < 1) this.hurt(s, s.plan); s.at = {}; for (const m of s.mods) if (m.gun && m.kind !== 'light' && m.hp > 0 && (s.aims[m.id] === 'best' || s.aims[m.id] === 'steady')) s.at[m.id] = this.moment(s, m).t; s.wave = o.missiles?.n > 0 ? { ...o.missiles } : null;
     });
+  }
+  // the best second for a gun, as far as its crew can know it: the enemy goes on as now, this ship flies its plan. -> { t, d, k } k: what the shot is worth then. t 0 and k 0: the gun never points at it
+  moment(s, m, plan = s.plan, o = s.o) {
+    const F = this.foe(s.k), A = ARMS[m.kind], M = MOUNT[m.mount], full = A.load * (plan.hard && s.spec.tough < 1 ? 9 : 1), want = (p, t) => (Array.isArray(o.face) ? unit(o.face, s.n) : axis(unit(sub(add(F.p, F.v, t), p), s.n), -(o.off || 0))); let best = { t: 0, d: this.d, k: 0 };
+    for (let t = 1; t < SECS - 4; t += 4) { if (m.load + t / full < 1) continue; const q = poseAt(s, plan, t, want), f = add(F.p, F.v, t), w = sub(f, q.p), d = len(w), u = unit(w); if (angle(axis(q.n, m.yaw), u) > M.half || this.rocks.length && between(q.p, f, this.rocks)) continue; const k = (m.kind === 'beam' ? beamAt(1, d, A.far * M.far) : aimAt(m.kind, d, A.far * M.far) * (.4 + .6 * dodged(0, F.hard * G, d / A.speed, broad(F.spec, F.n, u)))) * (1 - t * .003); if (k > best.k * 1.03) best = { t, d, k }; } return best;
   }
   hurt(s, plan) { const n = Math.round(s.people * (1 - s.spec.tough) * .08 * (plan.t2 - plan.t1) / 30 * s.hard); s.people -= n; if (n) this.say(s.k, 'hurt', { n }); }
   end() {
@@ -46,7 +52,7 @@ export class Duel {
     for (const s of this.s) { if (s.spool) s.spool++; const F = this.foe(s.k); if (this.sees(F, s)) s.unseen = 0; else s.unseen++; if (s.unseen >= SEEN.away && !this.over) this.finish(null, 'away', s.k); } }
   turn(orders) { this.begin(orders); while (this.tick()); return this; }
   cold(s) { return !s.open && !s.loud && s.heat < HEAT.cold; }
-  sees(a, b) { return !this.cold(b) || len(sub(a.p, b.p)) < SEEN.cold; }
+  sees(a, b) { return (!this.cold(b) || len(sub(a.p, b.p)) < SEEN.cold) && !(this.rocks.length && between(a.p, b.p, this.rocks)); }
   tick() {
     if (this.over) return false; const [A, B] = this.s; for (const s of this.s) this.move(s); if (this.sec === 2) for (const s of this.s) if (s.jump) this.fold(s); for (const s of this.s) this.cool(s);
     this.sec++; this.t++; for (const s of this.s) { const F = this.foe(s.k); if (this.sees(s, F)) s.eye = { p: [...F.p], v: [...F.v], t: this.t }; } for (const s of [A, B]) if (!s.end) this.guns(s); this.lands(); for (const s of this.s) this.broken(s); if (this.over) return false; if (this.sec >= SECS) { this.end(); return false; } return true;
@@ -54,13 +60,13 @@ export class Duel {
   // heat is a share of what the ship can store. sink: how much more that is than usual
   warm(s, x) { s.heat += x / s.spec.sink; }
   move(s) {
-    const q = s.plan, t = this.sec, F = this.foe(s.k), on = q.a > 0 && t + 1 > q.t1 && t < q.t2, part = on ? Math.min(1, q.t2 - t, t + 1 - q.t1) : 0, a = mul(q.u, q.a * part); if (len(sub(a, s.a)) > q.a * .3 + 1e-9) { s.jolt = len(sub(a, s.a)); s.since = this.t; } s.a = a; s.p = add(add(s.p, s.v), a, .5); s.v = add(s.v, a);
+    const q = s.plan, t = this.sec, F = this.foe(s.k), on = q.a > 0 && t + 1 > q.t1 && t < q.t2, part = on ? Math.min(1, q.t2 - t, t + 1 - q.t1) : 0, a = mul(q.u, q.a * part); if (len(sub(a, s.a)) > q.a * .3 + 1e-9) { s.jolt = len(sub(a, s.a)); s.since = this.t; } s.a = a; s.p = add(add(s.p, s.v), a, .5); s.v = add(s.v, a); if (this.rocks.length) { const c = clear(s.p, this.rocks); if (c !== s.p) { const u = unit(sub(c, s.p)), w = dot(s.v, u); s.p = c; if (w < 0) s.v = add(s.v, u, -w); } } // the helm slides round a rock
     const want = q.hard && t < q.t2 ? q.u : this.want(s, F); s.n = toward(s.n, want, s.turn * (.5 + .5 * Math.min(1, this.drive(s) + .3))); if (on) s.loud = Math.max(s.loud, q.hard ? 2 : 1); s.up = !s.ride || t < q.t1 - 3 || t >= q.t2 + UP_AGAIN;
     if (on) this.warm(s, (q.hard ? HEAT.burn : HEAT.gentle * q.a / (GENTLE * G)) * part / SECS);
   }
   want(s, F) {
     // the helm lets a loaded gun that points at the enemy fire first, then it turns
-    if (!s.plan.hard && this.sec < 14 && !F.end) for (const m of s.mods) if (m.gun && m.hp > 0 && m.load >= 1 && s.aims[m.id] != null && !s.once[m.id] && s.main && (m.mount === 'fixed' || m.mount === 'side') && this.bears(s, m, F, 4)) return axis(unit(sub(F.p, s.p), s.n), -m.yaw);
+    if (!s.plan.hard && this.sec < 14 && !F.end) for (const m of s.mods) if (m.gun && m.hp > 0 && m.load >= 1 && s.aims[m.id] != null && !s.once[m.id] && !(s.at[m.id] > 14) && s.main && (m.mount === 'fixed' || m.mount === 'side') && this.bears(s, m, F, 4)) return axis(unit(sub(F.p, s.p), s.n), -m.yaw);
     const z = s.o.last != null && (Array.isArray(s.o.last) ? unit(s.o.last, s.n) : axis(unit(sub(F.p, s.p), s.n), -s.o.last)); if (z && this.sec >= SECS - 2 - angle(s.n, z) / s.turn) return z; const f = s.o.face; if (Array.isArray(f)) return unit(f, s.n); return axis(unit(sub(F.p, s.p), s.n), -(s.o.off || 0)); }
   cool(s) {
     const r = this.share(s, 'rad'), c = (HEAT.closed + (s.open ? (HEAT.open - HEAT.closed) * r : 0)) * s.spec.cool - (s.spec.shield.kind === 'bubble' && this.mod(s, 'shield') ? HEAT.bubble : 0); s.heat = Math.max(0, s.heat - c / SECS + (s.spool ? HEAT.spool / SECS / s.spec.sink : 0));
@@ -69,13 +75,13 @@ export class Duel {
   }
   // over the limit the parts that made the heat burn out
   scorch(s) { let n = Math.ceil((s.heat - HEAT.limit) / 10); const l = s.mods.filter((m) => m.hp > 0 && (s.hot?.[m.id] || m.kind === 'engines' && s.plan.hard || m.kind === 'folder' && s.jump)); for (const m of l) if (n-- > 0) { m.hp = Math.max(m.kind === 'engines' ? m.max * .15 : 0, m.hp - m.max * (this.mean ? .4 : .25 + this.roll() * .5)); this.say(s.k, 'burnt', { id: m.id, dead: m.hp <= 0 }); } }
-  fold(s) { const d = len(sub(s.jump, s.p)), far = Math.min(d, foldRange(1, s.spec.folder)), off = far * FOLD.off, u = unit(sub(s.jump, s.p)), miss = this.mean ? [0, 0, 0] : mul(unit([this.roll() - .5, this.roll() - .5, this.roll() - .5]), off * this.roll()), was = s.p; s.p = add(add(s.p, u, far), miss); this.warm(s, foldHeat(far)); s.down = this.t + FOLD.bare; s.sh = 0; s.main = false; s.spool = 0; s.loud = 2; s.since = this.t; s.jolt = 1; s.leapt = this.t; this.say(s.k, 'fold', { from: was, to: s.p }); if (s.o.stay) { const F = this.foe(s.k), T = SECS - this.sec, v = sub(add(F.v, F.a, 0), s.v), a = Math.min(GENTLE * G * this.drive(s), len(v) / T * 1.6); s.plan = { hard: false, u: unit(v, s.n), a, t1: this.sec + 1, t2: Math.min(SECS, this.sec + 1 + (a > 0 ? len(v) / a : 0)), end: s.p }; } }
+  fold(s) { const d = len(sub(s.jump, s.p)), far = Math.min(d, foldRange(1, s.spec.folder)), off = far * FOLD.off, u = unit(sub(s.jump, s.p)), miss = this.mean ? [0, 0, 0] : mul(unit([this.roll() - .5, this.roll() - .5, this.roll() - .5]), off * this.roll()), was = s.p, wall = this.rocks.length && between(was, add(was, u, far), this.rocks); if (wall) { const bad = this.luck(.5); this.say(s.k, 'blind', { bad }); if (bad) { s.hull -= s.spec.hull * 1.2 * bad; if (s.hull <= 0 && !this.mean) { s.end = 'fold'; this.say(s.k, 'yields', { why: 'fold' }); return this.finish(1 - s.k, 'fold', s.k); } } } s.p = clear(add(add(s.p, u, far), miss), this.rocks); this.warm(s, foldHeat(far)); s.down = this.t + FOLD.bare; s.sh = 0; s.main = false; s.spool = 0; s.loud = 2; s.since = this.t; s.jolt = 1; s.leapt = this.t; this.say(s.k, 'fold', { from: was, to: s.p }); if (s.o.stay) { const F = this.foe(s.k), T = SECS - this.sec, v = sub(add(F.v, F.a, 0), s.v), a = Math.min(GENTLE * G * this.drive(s), len(v) / T * 1.6); s.plan = { hard: false, u: unit(v, s.n), a, t1: this.sec + 1, t2: Math.min(SECS, this.sec + 1 + (a > 0 ? len(v) / a : 0)), end: s.p }; } }
   // ---------- guns
   bears(s, m, F, slack = 0) { const M = MOUNT[m.mount]; return angle(axis(s.n, m.yaw), unit(sub(F.p, s.p))) <= M.half + slack; }
   guns(s) {
     const F = this.foe(s.k), d = this.d, sees = this.sees(s, F); for (const m of s.mods) {
       const when = s.aims[m.id]; if (when == null || !m.gun || m.hp <= 0 || m.load < 1 || F.end || this.t < s.stun) continue; if (m.kind !== 'light' && !s.main) continue; /* a jump empties the large guns for the turn */ if (!sees || !this.bears(s, m, F)) continue;
-      if (m.kind !== 'light' && s.once[m.id]) continue; if (typeof when === 'number' ? this.sec < when : when === 'steady' ? this.t - F.since < 2 && this.sec < SECS - 4 || F.plan.hard && F.a[0] === 0 && F.a[1] === 0 && F.a[2] === 0 && this.sec < F.plan.t2 : false) continue; this.shoot(s, m, F, d);
+      if (m.kind !== 'light' && (s.once[m.id] || this.sec < s.at[m.id])) continue; if (typeof when === 'number' ? this.sec < when : when === 'steady' ? this.t - F.since < 2 && this.sec < SECS - 4 || F.plan.hard && F.a[0] === 0 && F.a[1] === 0 && F.a[2] === 0 && this.sec < F.plan.t2 : false) continue; this.shoot(s, m, F, d);
     }
     if (s.wave && this.t > s.stun && this.sec >= (s.wave.t || 1) && s[s.wave.pulse ? 'pulse' : 'missiles'] > 0 && this.mod(s, 'tubes')?.load >= 1 && sees && !F.end) { const pulse = !!s.wave.pulse, n = Math.min(s.wave.n, s[pulse ? 'pulse' : 'missiles'], 4); s[pulse ? 'pulse' : 'missiles'] -= n; this.mod(s, 'tubes').load = 0; this.warm(s, n * ARMS.missile.heat); s.wave = null; s.loud = Math.max(s.loud, 1); s.shot = true; const secs = flight(d); this.fly.push({ id: ++this.id, k: s.k, to: F.k, kind: 'missile', pulse, n, t0: this.t, t1: this.t + secs, from: [...s.p] }); this.say(s.k, 'launch', { what: pulse ? 'pulse' : 'missile', n, id: this.id, secs }); }
   }
@@ -89,7 +95,7 @@ export class Duel {
     for (const m of this.fly) {
       if (m.t1 > this.t || m.done) continue; m.done = true; const F = this.s[m.to], S = this.s[m.k]; if (F.end) continue; const T = this.t - m.t0;
       if (m.kind === 'missile') { this.wave(m, F, S); continue; }
-      const want = add(add(m.aim.p, m.aim.v, T), m.aim.a, T * T / 2), miss = Math.max(0, len(sub(F.p, want)) - .05), fold = F.leapt > m.t0, p = fold ? 0 : m.chance * dodged(miss, F.plan.hard ? len(F.a) : 0, T, broad(F.spec, F.n, unit(sub(m.from, F.p)))), hit = this.luck(p); if (!hit) { this.say(m.to, 'miss', { what: m.kind, id: m.id, miss }); continue; } this.strike(F, m.from, m.bite * hit, m.kind, m.k, m.id);
+      if (this.rocks.length && between(m.from, F.p, this.rocks)) { this.say(m.to, 'miss', { what: m.kind, id: m.id, rock: true }); continue; } const want = add(add(m.aim.p, m.aim.v, T), m.aim.a, T * T / 2), miss = Math.max(0, len(sub(F.p, want)) - .05), fold = F.leapt > m.t0, p = fold ? 0 : m.chance * dodged(miss, F.plan.hard ? len(F.a) : 0, T, broad(F.spec, F.n, unit(sub(m.from, F.p)))), hit = this.luck(p); if (!hit) { this.say(m.to, 'miss', { what: m.kind, id: m.id, miss: F.plan.hard && len(F.a) > 0 ? Math.max(miss, 1) : miss }); continue; } this.strike(F, m.from, m.bite * hit, m.kind, m.k, m.id);
     }
     if (this.fly.length > 30) this.fly = this.fly.filter((m) => !m.done);
   }

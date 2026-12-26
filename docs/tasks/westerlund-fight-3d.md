@@ -2,7 +2,7 @@
 
 Date: 2026-12-25 · State: the Maintainer chose "keep the rules, rebuild the fight in 3D" · It obeys `docs/specs/westerlund-decisions.md`, order point 5 and answers 5 to 7, 18 to 24. Those words win over the line "plain screens" of `westerlund-union.md`.
 
-**On hold (2026-12-25, 19:04):** the Maintainer changes how movement works (`docs/specs/westerlund-decisions.md`, "Movement", interview open). "Keep the rules" no longer covers moves, dodge, jump, flee, thrust and heat. Those rules and their panels wait for the answers. The stage, cameras, marks and sky go on.
+**Closed (2026-12-26).** Its page and files left the repo. The fight is `duel.html` now, by `docs/tasks/westerlund-movement.md`; the stage, cameras and marks were made again for it.
 
 **Problem.** The rules are 3D (each place is [x, z, y], shots too), but the page draws a flat map with a form. The two ships also start at the same height, and "circle" stays in one plane.
 

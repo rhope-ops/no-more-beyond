@@ -1,12 +1,13 @@
 // The laws of the fight: numbers, turning, reach, arcs, hits. Pure. Units: km, s, km/s, degrees, points of heat and damage. Plan: docs/tasks/westerlund-movement.md. Every number is a sample that the test fights have measured (duel.test.mjs)
 export const G = .0098, SECS = 60;
-export const BASE = { hull: 48, hard: 2, turn: 3, long: .56, wide: .12 }; // hard: g in a hard burn. turn: degrees a second. long, wide: km, so that a side is easier to hit than a nose
+export const BASE = { hull: 62, hard: 3, turn: 3, long: .56, wide: .12 }; // hard: g in a hard burn. turn: degrees a second. long, wide: km, so that a side is easier to hit than a nose
+export const GIMBAL = 30, turnFor = (s, u) => Math.ceil(Math.max(0, angle(s.n, u) - GIMBAL) / s.turn); // the engines can push so many degrees beside the nose, so a burn starts before the ship has turned all the way
 export const GENTLE = .5, UP_AGAIN = 4; // g with the crew at its stations · seconds until it is back there after a burn
-export const HEAT = { limit: 100, open: 30, closed: 20, burn: 20, start: 4, gentle: 3, fold: 20, far: 10, spool: 6, arc: .65, bubble: 4, cold: 25, glow: 70, slow: .6 };
+export const HEAT = { limit: 100, open: 28, closed: 18, burn: 20, start: 4, gentle: 3, fold: 20, far: 10, spool: 6, arc: .65, bubble: 4, cold: 25, glow: 60, slow: .5 };
 export const ARMS = { // speed: km/s. bite: damage. far: km at which half of it is left (slug, light: of the aim; beam: of the bite). load: seconds at stations
-  slug: { speed: 8, bite: 34, far: 130, load: 32, heat: 20, aim: .95 }, beam: { bite: 34, far: 110, load: 32, heat: 36, aim: 1 }, light: { speed: 12, bite: 7, far: 90, load: 18, heat: 2.5, aim: .9 }, missile: { g: 10, bite: 9, load: 90, heat: 2, life: 95 },
+  slug: { speed: 8, bite: 34, far: 130, load: 32, heat: 24, aim: .95 }, beam: { bite: 28, far: 155, load: 32, heat: 40, aim: 1 }, light: { speed: 12, bite: 7, far: 90, load: 18, heat: 2.5, aim: .9 }, missile: { g: 10, bite: 9, load: 90, heat: 2, life: 95 },
 };
-export const MOUNT = { fixed: { half: 6, far: 1, hard: 1 }, side: { half: 35, far: 1, hard: .75 }, // side: a battery along one flank, yaw -90 or 90. No arc shield of the nose reaches that far round, so a broadside costs cover
+export const MOUNT = { fixed: { half: 6, far: 1, hard: 1 }, side: { half: 25, far: .9, hard: .85 }, // side: a battery along one flank, yaw -90 or 90. No arc shield of the nose reaches that far round, so a broadside costs cover
   narrow: { half: 35, far: .75, hard: .75 }, wide: { half: 110, far: .6, hard: .5 } };
 export const SHIELD = { bubble: { half: 180, holds: 36, back: 5 }, arc: { half: 50, holds: 60, back: 4 } };
 export const PULSE = { secs: 12, heat: 8 };
@@ -25,10 +26,20 @@ export const axis = (n, yaw = 0) => { if (!yaw) return n; const r = unit(cross(n
 //   -> { hard, u, a, t1, t2, end, short }   burn along u with a (km/s²) from t1 to t2; end: where it is then. short: it does not get there
 export function burnTo(s, go, { secs = SECS, share = 1 } = {}) {
   const free = add(s.p, s.v, secs); if (!go) return { hard: false, u: s.n, a: 0, t1: 0, t2: secs, end: free }; const need = sub(go, free), d = len(need), u = unit(need, s.n), soft = GENTLE * G * share; if (d <= soft * secs * secs / 2 + 1e-6) return { hard: false, u, a: 2 * d / secs / secs, t1: 0, t2: secs, end: go };
-  const A = s.hard * G * share, t1 = Math.ceil(angle(s.n, u) / s.turn), T = Math.max(0, secs - t1), all = A * T * T / 2, short = d > all + 1e-6; if (all <= soft * secs * secs / 2) return { hard: false, u, a: soft, t1: 0, t2: secs, end: add(free, u, soft * secs * secs / 2), short: true }; /* no time to turn and burn: gentle thrust gets farther */ const t = short ? T : T - Math.sqrt(Math.max(0, T * T - 2 * d / A)); return { hard: true, u, a: A, t1, t2: t1 + t, end: add(free, u, Math.min(d, all)), short }; // burn first, then turn
+  const A = s.hard * G * share, t1 = turnFor(s, u), T = Math.max(0, secs - t1), all = A * T * T / 2, short = d > all + 1e-6; if (all <= soft * secs * secs / 2) return { hard: false, u, a: soft, t1: 0, t2: secs, end: add(free, u, soft * secs * secs / 2), short: true }; /* no time to turn and burn: gentle thrust gets farther */ const t = short ? T : T - Math.sqrt(Math.max(0, T * T - 2 * d / A)); return { hard: true, u, a: A, t1, t2: t1 + t, end: add(free, u, Math.min(d, all)), short }; // burn first, then turn
 }
 // how far a hard burn in the way u brings the ship from where it drifts to
-export const reach = (s, u, share = 1) => { const T = Math.max(0, SECS - Math.ceil(angle(s.n, u) / s.turn)); return Math.max(GENTLE * G * share * SECS * SECS / 2, s.hard * G * share * T * T / 2); };
+export const reach = (s, u, share = 1) => { const T = Math.max(0, SECS - turnFor(s, u)); return Math.max(GENTLE * G * share * SECS * SECS / 2, s.hard * G * share * T * T / 2); };
+
+// where a ship is and where its nose points at the second t of a turn, by its own plan. want(at, t): the way that it wants to face there
+export function poseAt(s, q, t, want) {
+  let p = add(s.p, s.v, t); if (q.hard) { const on = clamp(t - q.t1, 0, q.t2 - q.t1), off = Math.max(0, t - q.t2); p = add(p, q.u, q.a * (on * on / 2 + on * off)); } else p = add(p, q.u, q.a * t * t / 2);
+  const n = !q.hard ? toward(s.n, want(p, t), s.turn * t) : t <= q.t2 ? toward(s.n, q.u, s.turn * t) : toward(q.u, want(p, t), s.turn * (t - q.t2)); return { p, n };
+}
+// a rock stands between two places
+export const between = (a, b, rocks) => rocks.find((r) => { const w = sub(b, a), l = dot(w, w), t = l ? clamp(dot(sub(r.p, a), w) / l, 0, 1) : 0; return len(sub(add(a, w, t), r.p)) < r.r; });
+// the nearest place that is not in a rock
+export function clear(p, rocks, room = 8) { for (const r of rocks) { const d = sub(p, r.p), l = len(d); if (l < r.r + room) p = add(r.p, unit(d, [0, 1, 0]), r.r + room); } return p; }
 
 // ---------- hits
 export const aimAt = (kind, d, far) => clamp(ARMS[kind].aim * Math.pow(.5, (d / far) ** 2), 0, .97);

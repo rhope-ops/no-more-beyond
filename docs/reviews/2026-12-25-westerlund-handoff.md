@@ -1,6 +1,6 @@
 # Handoff: Westerlund sandbox (for the next agent)
 
-Updated: 2026-12-25 7:30 PM Central, by the session that built the Union plan. You cannot see its chat; all that counts is in this repo.
+Updated: 2026-12-26, night, Central, by the session that built the Union plan. You cannot see its chat; all that counts is in this repo.
 
 ## Goal
 
@@ -21,21 +21,21 @@ A sandbox that the Maintainer can play from new game to first reward, as the Ext
 - Interviews are finished: do not ask those questions again.
 - Private pages (only the account that owns them can update them): shipyard https://claude.ai/artifact/YQ7gRfi49n4fMDaLiV5sGo, screens https://claude.ai/artifact/BsRT1m3sbw6JzB2CGgvSQ7, game https://claude.ai/artifact/AXnMxaaCugbPHxWQK6x8s7. They show the state before the new direction.
 
-## The fight: what the Maintainer said on 2026-12-25
+## The fight: what the Maintainer said
 
-1. 5:17 PM: they refused the first page of the long fight. It was a flat map with a form; order point 5 asks for the photoreal 3D space of that place. The decisions win over the plan.
-2. 5:19 PM: "A": keep the rules, rebuild the fight in 3D. Plan: `docs/tasks/westerlund-fight-3d.md`.
-3. 5:42 PM: "make the UI not totally dense And incomprehensibly complex for this, please. it doesn't need to look fancy but it does need to be relatively straightforward".
-4. 7:03 PM: they change how the systems of a fight work together, and start with movement: `docs/specs/westerlund-decisions.md`, "Movement", interview open. **On hold until the answers are there:** moves, dodge, jump, flee, thrust, heat, their numbers and their panels. "Keep the rules" no longer covers them. No page of the fight or of the sandbox goes to the Maintainer before that.
+1. 2026-12-25, 5:17 PM: they refused the flat page of the first fight. Point 5 of the order asks for the photoreal 3D space of that place. The decisions win over any plan.
+2. 5:42 PM: "make the UI not totally dense And incomprehensibly complex for this, please. it doesn't need to look fancy but it does need to be relatively straightforward".
+3. 7:03 to 7:44 PM: new rules for movement, facing, shields and heat, word for word in `docs/specs/westerlund-decisions.md`, "Movement" and "Facing, arcs and shields".
+4. 8:25 PM: "those 3 look excellent" (the films); 8:44 PM: shields stop only what comes in, a dodge works only far away, and the fight is a good ship of the Union against a ship of The Congress.
 
-Free to go on: the 3D stage, cameras, telescope, sky, marks, speed, and the pages of the hex, the wreck, the new game and the mission.
+The fight of today: plan, laws, table of results and what is not proved: `docs/tasks/westerlund-movement.md`. The six steps of the night of 2026-12-26 stand there and in the text of pull request 157.
 
 **Where the pages still differ from the Maintainer's words**
 
 | Words | Now |
 |---|---|
-| Point 5, answers 5 to 7, 18, 19, 23, 24: the 3D fight | Built with the rules of before 7:03 PM (`far-fight.html`) and played in a browser on both sizes. Not yet compared with the words by a fresh reviewer; the rules of movement change |
-| Answers 20 to 22: orders to own ships | Only in the test fight of three against three |
+| Point 5: the 3D fight | `duel.html`: one ship against one, in 3D, with the new rules. Rocks and lines of sight are not in it |
+| Answers 20 to 22: orders to own ships | The rules `fleet-orders.js` are there; no page uses them since the old fight page left |
 | Answer 26: visitors are real ships of the system | One fixed visitor, and it is always the same thing |
 | Answer 28: taking from a wreck can be a crime | Not in the pages. In the first order Harrow allows it |
 | Answers 1 and 4: the built systems run unseen, everybody else moves too | The map has a few liners that move. The pages are not joined to the systems of the world |
@@ -44,20 +44,20 @@ Free to go on: the 3D stage, cameras, telescope, sky, marks, speed, and the page
 
 ## What is built (2026-12-25, PR #157, not merged)
 
-Open `previews/westerlund/far-union.html`: new game in six steps, a map of 20 hexes to click, the hex with raider and wreck, the thing that comes, three questions, rating, one reward that does something, the next order to take or refuse. The shell opens the other pages in frames and gets plain messages back.
+Open `previews/westerlund/far-union.html`: new game in six steps, a map of 20 hexes to click, the hex with a ship of The Congress and the wreck, the thing that comes, three questions, rating, one reward that does something, the next order to take or refuse. The shell opens the other pages in frames and gets plain messages back.
 
 | Step | Rules (pure, tested in node) | Page |
 |---|---|---|
-| 1 Fight | `far-law` `far-battle` `far-plan` `far-desk` `own-ship` `far-place` | `far-fight.html`, with `far-stage` (the 3D space) `far-hud` `far-signs` `far-sheets` |
+| 1 Fight | `duel-law` `duel` `duel-mind` `duel-desk` `duel-ships` `own-ship` | `duel.html`, with `duel-page` `duel-stage` (the 3D space) `duel-reel` (the film of a turn) `duel-fx` `duel-marks` |
 | 2 Hex | `hex-sense` `hex-scene` `visit` | `far-hex.html` |
 | 3 Wreck | `wreck-work` | `far-wreck.html` |
 | 4 New game | `start-union` | `far-start.html` |
-| 5 Own ships | `fleet-orders` (tried in the fight page: three against three) | `far-fight.html` |
+| 5 Own ships | `fleet-orders`, on the older rules `far-battle` `far-law` `far-plan` | none |
 | 6 Mission | `union-mission` `union-map` | `far-union.html` |
 
-Proof: `union-robot.test.mjs` plays 21 worlds to the reward. `tests/westerlund_{far_fight,hex,wreck,start,union}_visual_e2e.py` play the pages in a headless browser at 390 and 1,366 px (GitHub job `browser`, which has 20 minutes for all tests; the fight goes the whole way at one size only). Three fresh reviews of steps 2 to 6: all MAJOR findings are repaired; the repairs of the third (a reload keeps the wreck and the end of a fight) have tests and random play, and no further fresh review.
+Proof: `union-robot.test.mjs` plays 21 worlds to the reward. `tests/westerlund_{duel,hex,wreck,start,union}_visual_e2e.py` play the pages in a headless browser at 390 and 1,366 px (GitHub job `browser`, which has 20 minutes for all tests). Three fresh reviews of steps 2 to 6: all MAJOR findings are repaired; the repairs of the third (a reload keeps the wreck and the end of a fight) have tests and random play, and no further fresh review.
 
-Measured with the rules of before 7:03 PM: Jackal against Jackal, 200 seeds, different heights at the start: a good hand wins 72 %, the crew alone 28 %. Three against three: captains alone win 43 %, all on one ship 27 %.
+Measured: `node tools/duel_table.mjs 40 70000` (one minute) prints the table of the fights; `node tools/duel_table.mjs 40 71000 --skill` the captain.
 
 Known limits:
 - The next order can be taken or refused, but it cannot be played yet.
@@ -65,12 +65,12 @@ Known limits:
 - Own ships are in the test fight only: the first order has one ship.
 - Two hours of repairs mend all damage after the first fight. The dead stay dead.
 - A reload during a fight begins that fight again, with the same seed.
-- Large ships often end with no winner. `forecast()` does not know the long fight.
+- About 5 % of the fights have no winner after 25 turns.
 
 ## Next, in this order
 
-1. The answers on movement, then on weapons: a short plan, a fresh review of it, then the rules, their panels and the balance.
-2. A fresh reviewer compares every page with the Maintainer's words, on pictures, and plays the first turn of the fight as a new player, without instructions. Only then a link goes to the Maintainer.
+1. The Maintainer plays the fight and the sandbox; their words come first.
+2. What a person finds and the test captains did not: `docs/tasks/westerlund-movement.md`, "What is not proved".
 3. The next order as a second mission.
 4. The ports plan, `docs/tasks/westerlund-ports.md`, steps 1 to 6.
 
