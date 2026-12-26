@@ -47,7 +47,7 @@ export class Far {
 }
 
 // The shields of all full ships: one draw. The look of the shield in the fight page (Shell in duel-fx.js): cells that light up where something hits. plain: without the cells, for a weak card
-const MOST = 1000, CELLS = 'vec3 h3(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.xxy+p.yxx)*p.zyx);}vec2 vo(vec3 p){vec3 i=floor(p);float a=9.,b=9.;for(int x=-1;x<2;x++)for(int y=-1;y<2;y++)for(int z=-1;z<2;z++){vec3 g=i+vec3(x,y,z),r=g+h3(g)-p;float d=dot(r,r);if(d<a){b=a;a=d;}else if(d<b)b=d;}return sqrt(vec2(a,b));}';
+const MOST = 1000, CELLS = 'vec3 h3(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.xxy+p.yxx)*p.zyx);}vec2 vo(vec3 p){vec3 i=floor(p-.5);float a=9.,b=9.;for(int k=0;k<8;k++){vec3 g=i+vec3(k&1,(k>>1)&1,k>>2),r=g+.12+.76*h3(g)-p;float d=dot(r,r);if(d<a){b=a;a=d;}else if(d<b)b=d;}return sqrt(vec2(a,b));}';
 export class Shields {
   constructor(scene) {
     const ball = new THREE.SphereGeometry(1, 40, 26), { g, a } = inst(ball, MOST, { iP: 3, iN: 3, iR: 3, iH: 4, iG: 4, iC: 4 }); this.g = g; this.a = a; const mat = (plain) => new THREE.ShaderMaterial({ ...OVER, side: THREE.DoubleSide, vertexShader: 'attribute vec3 iP,iN,iR;attribute vec4 iH,iG,iC;varying vec3 vE,vN,vV,vR;varying vec4 vH,vG,vC;void main(){vec3 x=normalize(iN),z=normalize(cross(x,vec3(0.,1.,0.))),y=cross(z,x);mat3 M=mat3(x,y,z);vE=position;vR=iR;vH=iH;vG=iG;vC=iC;vec4 p=viewMatrix*vec4(M*(position*iR)+iP,1.);vN=mat3(viewMatrix)*(M*(position/iR));vV=-p.xyz;gl_Position=projectionMatrix*p;}',
