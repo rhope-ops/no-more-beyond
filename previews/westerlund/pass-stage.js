@@ -6,11 +6,13 @@ export class PassStage extends Stage {
   static plain = true; // no shape of light: the orders are words
   // the picture gets cheaper until the fight runs smoothly (pace.js). What it learned is kept in the browser. A computer that draws without a graphics chip has its own small picture (soft)
   tune(ms) {
-    if (this.soft || globalThis.document?.hidden) return; if (!this.pace) { let saved = null; try { saved = JSON.parse(localStorage.getItem(KEPT)); } catch { /* nothing kept */ } this.pace = new Pace({ most: Math.min(1.6, globalThis.devicePixelRatio || 1), saved }); if (this.pace.plain) this.plainly(); return; }
-    const q = this.pace.frame(ms, { still: !this.live, slow: this.slow || !!this.live && this.k < .6 }); if (!q) return; if (q.plain) this.plainly(); try { localStorage.setItem(KEPT, JSON.stringify(this.pace.save)); } catch { /* not kept */ }
+    if (this.soft || globalThis.document?.hidden) return; if (!this.pace) { let saved = null; try { saved = JSON.parse(localStorage.getItem(KEPT)); } catch { /* nothing kept */ } this.pace = new Pace({ most: Math.min(1.6, globalThis.devicePixelRatio || 1), saved }); this.edges(); if (this.pace.plain) this.plainly(); return; }
+    const q = this.pace.frame(ms, { still: !this.live, slow: this.slow || !!this.live && this.k < .6 }); if (!q) return; this.edges(); if (q.plain) this.plainly(); try { localStorage.setItem(KEPT, JSON.stringify(this.pace.save)); } catch { /* not kept */ }
   }
-  // without glow and without shadows, and with half of the samples at the edges
-  plainly() { const sun = this.view.scene.userData.lamps?.sun ?? this.api.scene.userData.lamps?.sun; if (sun) sun.castShadow = false; for (const p of this.C.passes) if (p.materialHighPassFilter) p.enabled = false; const p = this.view.scene.userData.pane; p.samples = Math.min(p.samples, this.pace.ratio < .85 ? 0 : 2); }
+  // edges smoothed after the picture (fx-pane.js)
+  edges() { if (this.pace.soft) this.view.scene.userData.pane.samples = 0; }
+  // without glow and without shadows
+  plainly() { const sun = this.view.scene.userData.lamps?.sun ?? this.api.scene.userData.lamps?.sun; if (sun) sun.castShadow = false; for (const p of this.C.passes) if (p.materialHighPassFilter) p.enabled = false; }
   run2(r, tick) { this.reel.turn(r); this.t = 0; this.plan = null; this.live = tick; this.slow = this.quiet = false; this.k = .02; this.run = r; }
   // the turn is over: the ships hang in the picture while the player gives orders
   rest2() { this.live = this.run = null; this.slow = false; this.from = null; }

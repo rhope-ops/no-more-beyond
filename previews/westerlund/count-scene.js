@@ -1,5 +1,5 @@
 // The battle of the ship count test: full ships on the fast fleet path (fleet-draw.js), far ships (count-far.js), all moved by the rules in a worker (ship-count-worker.js).
-//   const S = await Battle.open(canvas, { w, h, told })   S.look('simple' | 'full'), S.size(share of the resolution)
+//   const S = await Battle.open(canvas, { w, h, told })   S.look('simple' | 'middle' | 'full'): middle has full hulls and shadows, and its edges are smoothed after the picture, S.size(share of the resolution)
 //   await S.set({ ships, far })                           whole ships, nobody shot yet. Then S.step(seconds) and S.draw() for each picture, from t = -LEAD to SPAN
 // One Fleet holds about 220 ships (its table of hull cells ends there), so there are up to four, each with one thread for the damage. S.fit(): how many ships they hold together
 import { THREE, makeSky, addLights, fitSun, SUN } from './stage.js';
@@ -53,7 +53,7 @@ export class Battle {
   stats() { return this.ask('stats'); }
 
   // ---------- how good the picture is
-  look(name) { const o = STEPS[name === 'simple' ? LIGHT : 0]; this.mode = name; this.dark = !!o.lite; this.every = o.shadow; LEVEL.value = o.level; LEVEL.lite = this.dark; for (const F of this.fleets) { F.bias = o.bias; F.light = this.dark; } this.sun.castShadow = !this.dark; this.shields.m.material = this.dark ? this.shields.plain : this.shields.fine; }
+  look(name) { const o = STEPS[name === 'simple' ? LIGHT : name === 'middle' ? LIGHT - 1 : 0]; this.mode = name; this.dark = !!o.lite; this.every = o.shadow; LEVEL.value = o.level; LEVEL.lite = this.dark; LEVEL.samples = o.samples ?? 4; for (const F of this.fleets) { F.bias = o.bias; F.light = this.dark; } this.sun.castShadow = !this.dark; this.shields.m.material = this.dark ? this.shields.plain : this.shields.fine; }
   size(k) { this.w = Math.round(this.W * k); this.h = Math.round(this.H * k); this.R.setSize(this.w, this.h, false); this.C.setSize(this.w, this.h); this.cam.aspect = this.w / this.h; this.cam.updateProjectionMatrix(); for (const F of [this.vfx, ...this.fleets || []]) if (F) F.tall = this.H; /* a smaller picture must not make the work of the processor smaller */ }
 
   // ---------- a count. The first ships keep their places when more come, so what stands near the eye is the same for each count

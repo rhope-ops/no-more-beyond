@@ -6,7 +6,7 @@
 // enough: ms. At the light level it is good enough when four of five pictures come this fast, and no resolution is given up to be faster. 0: it wants the goal, as the films do. A fleet battle on a weak computer takes 34: 30 pictures a second, sharp, and not 40 blurred ones
 // It looks at the middle value of WINDOW pictures, so one slow picture changes nothing. A step back up waits longer each time that it did not hold, so the picture does not jump to and fro.
 export const STEPS = [
-  { name: 'full', bias: 1, shadow: 3, level: 1, scale: 1 }, { name: 'far ships simpler', bias: 1.6, shadow: 4, level: 1, scale: 1 }, { name: 'shadows less often, gas in fewer steps', bias: 2.2, shadow: 6, level: .75, scale: 1 },
+  { name: 'full', bias: 1, shadow: 3, level: 1, scale: 1 }, { name: 'far ships simpler', bias: 1.6, shadow: 4, level: 1, scale: 1 }, { name: 'edges smoothed after the picture, shadows less often, gas in fewer steps', bias: 2.2, shadow: 6, level: .75, scale: 1, samples: 0 }, // four samples for each point are the largest part of the full picture, because each small triangle is worked out for all of its edges
   { name: 'light hulls, no shadows', bias: 2.2, shadow: 6, level: .5, scale: 1, lite: true },
   ...[.9, .8, .7, .6, .5, .45].map((scale) => ({ name: `light, resolution ${Math.round(scale * 100)} %`, bias: 2.2, shadow: 6, level: .5, scale, lite: true })),
 ];
@@ -34,7 +34,7 @@ export class Governor {
     if (b && this.at === last && frame < b.frame * .95) this.helps = true; /* fewer pixels help, so it is not the screen: that question is answered for this film */
     if (slow && card == null && b && !(this.enough && this.helps) && this.at >= LIGHT && Math.abs(frame - b.frame) < b.frame * .05) { if (this.at < last) return to(last); if (this.doubt) { this.base = null; this.up = false; this.still = frame; return to(LIGHT); } /* no step helps: light, with all pixels, and no more changes until it gets much worse */ if (frame < SLOWEST || frame < FILM && Math.abs(frame - this.seen) < frame * .05) { this.set(frame, true); this.found = true; /* the page looks at it one time, and takes the full hulls back */ this.base = null; this.up = false; return to(b.at); } }
     if (slow && this.at < last && !(this.at >= LIGHT && fine) || busy && this.at < 2) {
-      const far = slow && this.at < LIGHT && (card ?? frame) > (card != null ? HIGH * k : this.screen) * 1.7, next = far ? LIGHT : this.at + 1; /* far too slow: a weak computer, so go to the light level at once */ if (next >= LIGHT && this.at < LIGHT && this.slows < 2) return false; /* one slow half second is not enough for that */
+      const far = slow && this.at < LIGHT && (card ?? frame) > (card != null ? HIGH * k : this.screen) * 1.7, next = far ? Math.max(this.at + 1, LIGHT - 1) : this.at + 1; /* far too slow: a weak computer, so go to the last level with full hulls at once, and then to the light one */ if (next >= LIGHT && this.at < LIGHT && this.slows < 2) return false; /* one slow half second is not enough for that */
       if (this.up) this.hold = Math.min(40, this.hold * 2); this.up = false; if (slow) this.base ??= { at: this.at, frame }; return to(next);
     }
     this.calm = easy || (this.at > LIGHT && fine) /* fast enough with fewer pixels: try more */ ? this.calm + 1 : 0; if (this.calm >= this.hold && this.at) { this.up = true; if (this.base && this.at - 1 <= this.base.at) this.base = null; return to(this.at - 1); } return false;
