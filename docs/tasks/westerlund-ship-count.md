@@ -48,3 +48,26 @@ One run on each computer, in Firefox, full screen, on the laptop at 1920 x 1200 
 **Limit: proposed, not decided.** The same battle on both computers: up to 26 full ships and up to 1,000 far ones. The laptop draws the simple picture at a lower resolution, the PC the full picture.
 - Holds now: 30 pictures a second on the laptop at full resolution (1,536 far ships pass). 60 on the PC with the simple picture (12,288 far ships pass).
 - Not measured: 26 full ships with far ones at a lower resolution on the laptop, and far ships with the full picture on the PC. So 60 on the laptop is a good sign and no proof.
+
+## Faster drawing (2026-12-26, commits 0fdb3a5b to 2a8f40a6)
+
+The Maintainer asked for the optimizations before a limit. Measured on a computer without a graphics card, 960 x 600, 26 ships, the same state of the battle. So the triangles are exact. The times show a tendency only: what a real card gains is expected, not measured.
+
+| Picture, moment | Triangles before | after | Time before | after |
+|---|---|---|---|---|
+| Simple, near the flagship | 821,000 | 466,000 | 703 ms | 585 ms |
+| Simple, far view | 690,000 | 314,000 | 524 ms | 372 ms |
+| Full, near | 1,104,000 | 768,000 | 3,069 ms | 2,751 ms |
+| Full, far view | 981,000 | 619,000 | 3,592 ms | 2,371 ms |
+| Middle (new), near | full: 1,104,000 | 651,000 | full: 3,069 ms | 1,334 ms |
+| Middle (new), far view | full: 981,000 | 313,000 | full: 3,592 ms | 612 ms |
+
+The draws of a picture stay about the same (71 to 74 before, 73 to 81 after).
+
+**What changed, each in its own commit.** The fight smooths its edges once and not twice. Two more far levels for a whole hull and for a hull that is hit (`fleet-plates.js`). Torn metal that is over is not drawn (`fx-pieces.js`), and torn frames of lost cells neither. The join of the gas reads four points where there is no gas. The shield pattern looks at 8 cells and not at 27. New middle picture: full hulls and shadows, edges smoothed after the picture and not with four samples. The simple picture of the test takes its glow from a quarter of the points.
+
+**What the picture loses.** Hulls that are small in the picture have less fine detail, small lamps first. The shield pattern is the same style, not the same lines. In the middle picture very thin lines are a little rougher than with four samples.
+
+**The rules are the same.** No file of the rules changed. The data that the damage gets from the 28 ship classes is identical (one checksum before and after). Two fresh reviews: 13 findings, all fixed; none was about the rules.
+
+**The test page, version 2.** 26 full ships beside 1,008 far ones, in each picture from the best to the cheapest, until one holds 60. In that picture it then looks for the most full ships, and runs the limits again when warm. About 10 minutes. Tried with made-up picture times only.
