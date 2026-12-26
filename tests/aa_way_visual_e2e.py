@@ -65,7 +65,7 @@ def main():
             shot("hex", 6000)
             fought = False
             for step in range(60):
-                if f.locator("#fight iframe").count():
+                if f.locator("#fight:not([hidden]) iframe").count():
                     g = f.frame_locator("#fight iframe")
                     g.locator("[data-act=go]").wait_for()
                     if fought:
@@ -86,7 +86,7 @@ def main():
                     press(g, "[data-act=leave]")
                     fought = True
                     continue
-                if f.locator("#site iframe").count():
+                if f.locator("#site:not([hidden]) iframe").count():
                     w = f.frame_locator("#site iframe")
                     w.locator("#bar button").first.wait_for()
                     shot("wreck", 6000)
