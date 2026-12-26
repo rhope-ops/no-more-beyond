@@ -1115,7 +1115,7 @@ Then (7:36 PM): "tell me what your recs are for each. and then comprehensively r
 
 Then (7:44 PM): "i'll take the recs. ensure there's heat chaff for missiles. i want to see these things visualized in brief animations/pictures before you develop anything further."
 
-So nothing is developed further until they have seen the films. The recommendations that they took:
+The recommendations that they took:
 
 | # | Question | Answer |
 |---|---|---|
@@ -1141,8 +1141,11 @@ The seven weak points of the ideas, with the fixes that they took:
 | 6 | Too many decisions | Three choices a turn: where to go, which way to face, what to fire. The game sets cradles and radiators to match, and the player can override them |
 | 7 | No ending | A ship that loses its guns, engines or bridge surrenders, and it can be taken as a prize |
 
-Not decided, with the builder's proposal (REC):
-- Heat chaff ("ensure there's heat chaff for missiles"). REC: decoys that burn hot and draw missiles away; a limited number; they work badly while the own ship is hotter than the chaff.
-- Before any polish: a bare version with two ships, and the computer plays hundreds of fights. If one plan wins more than about 60 % against everything else, the rules are repaired first.
+After the first films (8:25 PM), on the arc, the small ship behind the large one, and the chaff: "those 3 look excellent. the ui is obviously not there, but that's ok. resume construction of the build as i assume the rest of the clips will be to my desire." So building goes on. Then: "i will be checking your progress at 6am. work relentlessly until then." The films lie outside of the repo; the still of one turn shows the three choices.
 
-Open, asked next: the heat of each weapon, timing, and neven rounds.
+Not decided, with the builder's proposal (REC). The test fights may change every number:
+- Heat chaff ("ensure there's heat chaff for missiles"): decoys that burn hot and draw missiles away; a limited number; they work badly while the own ship is hotter than the chaff.
+- Heat: beams make the most, slugs a middle amount, missiles the least. All weapons may fire in one turn if heat and facing allow it. Neven rounds are not in the first sandbox.
+- Proof before polish: a bare version with two ships, and the computer plays hundreds of fights between clearly different plans. No plan wins more than about 60 % against all others together, an even fight ends in 6 to 10 turns, few fights end with no winner. Else the rules are repaired first.
+- The picture draws the way between ships 200 times shorter than the ships, as in the films that the Maintainer liked. So both ships, their angles and their arcs are seen at once. All distances on the screen are the true ones.
+- The turn and the roll of a ship are spread over the whole curve.
