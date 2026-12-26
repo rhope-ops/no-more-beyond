@@ -1268,3 +1268,19 @@ Decided by it: the fight is made for a laptop and a desktop, not for a phone (fr
 > ok so, maybe you're not understanding. a factions people knows there's a conflict, knows about other factions and the XFTs. there's civilian populations out there living normal lives in Westerlund but they're rarer as far as refugees go. actual intelligence about the state and location of the Kilos is very secretive and only until the player is trusted will it be revealed to them. the war isn't silent. tensions are high from the very beginning and what begins as routine sabotage and disruption of resource collection and exploration becomes full blown conflict relatively quickly. the world absolutely moves on without the player. their faction will struggle if the player doesn't take active involvement in its goals and quests. this would look like: at port, the player is told a specific system is of key importance to the faction. the player reports there and the local port(s) have missions and needs. fulfilling them helps the faction, failing to do so causes the faction to be unable to maintain supply lines and rebuild fleets. other factions fight and one eventually wins and claims the system. that's a whole game system in and of itself. not every system has every faction at first. they attempt to spread into other systems. they all have a home major system on the rim of the region and they attempt to move deeper into the heart of Westerlund but must fight against Pathos and XFTs and each other. XFT presence and resource richness, and Nevenite, is denser in the core. show me a map of what you think this looks like.
 
 This replaces every earlier idea of a silent or distant war. Factions know each other and the XFTs from the start; only the state and the place of the Kilos is secret. Nothing of this is built now.
+
+Open conflict with these words: today the code puts the capitals of all factions around one star (`previews/westerlund/intel-data.js`, SITES). The Maintainer now wants a home system for each faction on the rim of the region. No code is changed for it yet. The region has no written shape, and the number of 24 star systems is a recommendation that is not confirmed.
+
+7:20 AM Central, on the leaders of the war:
+
+> there needs to be key leaders in the war. each faction has maybe 5? 6? and the player becomes one. trying to assassinate / recruit / neutralize them is critical.
+
+Nothing of this is built now.
+
+7:25 AM Central, on leaders, the map and death. It answers a post of the coordinator, whose last lines were: "If you're assassinated, I'd have you carry on as your successor, with your fleet weakened. Or should death end the game?"
+
+> in sandbox, yes. your map is a little simplified. there's a random number of systems, major bodies, minor bodies, etc. it's not symmetrical. yes, NMB uses their capital mini ring world and it moves. the player doesn't need to know every name, I just want you simulating them in the sandbox. a leader per major focus/discipline isn't a bad idea but those are like the faction heads, not the named NPCs I'm talking about. a faction could have 2 or 3 of them who are war experts and none in logistics. the player can become a faction lead by demonstrating capability in one of those disciplines maybe. discuss
+
+Decided by it: the map of the region is uneven and random, with a random number of systems. The capital of No More Beyond is its small ring world, and it moves. The named key people are simulated in the sandbox, uneven in what they are good at, and are not the same as the heads of a faction for each discipline.
+
+Open: "in sandbox, yes" has two readings. The coordinator reads it as "an assassinated player plays on as the successor". It can also answer the last question, "should death end the game?". Ask the Maintainer before any rule is built. The other points of that post are proposals and not decisions.
