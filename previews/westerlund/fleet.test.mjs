@@ -74,3 +74,6 @@ test('flying scrap: only pieces that show now are drawn, a list never has a gap,
   L.clear(); assert.deepEqual(L.n, [0, 0, 0]);
   assert.ok(shows(5, 2, 40, 0, 6) && !shows(5, 2, 40, 0, 7.5) && !shows(5, 2, 40, 0, 4) && !shows(5, 1e9, 40, 38, 8) && !shows(5, -1, 40, 0, 5.5)); // before its leg, in it, after it, too old, taken back
   assert.equal(fineness(30, -1), 0); assert.equal(fineness(24, 0), 0); assert.equal(fineness(24, 1), 1); assert.equal(fineness(3, 1), 2); });
+test('far plates: a closed lamp that looks to all sides still has a plate, and a pearl hull takes one paint, not a mean of two', () => {
+  const lamp = (id) => [{ id, at: [0, 0, 1], u: [2, 0, 0], v: [0, 2, 0], glow: 3 }, { id, at: [0, 2, 0], u: [2, 0, 0], v: [0, -2, 0], glow: 3 }], l = plates(soup(lamp(1)), 1, 6, .05, 4); assert.equal(l.ix.length, 6); assert.ok(Math.max(...l.a.position) > 1.9 && Math.hypot(...l.a.normal.slice(0, 3)) > .99);
+  const two = soup([{ id: 1, at: [0, 0, 0], u: [3, 0, 0], v: [0, 4, 0], color: [.9, .9, .9] }, { id: 1, at: [3, 0, 0], u: [1, 0, 0], v: [0, 4, 0], color: [.1, .1, .1] }]); const a = plates(two, 1, 6, .05, 4, 1).a, b = plates(two, 1, 6, .05, 4).a; assert.ok(Math.abs(a.color[0] - .9) < 1e-5 && Math.abs(b.color[0] - .7) < 1e-5); });
