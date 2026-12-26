@@ -9,7 +9,7 @@ function begin(seed = 1 + Math.floor(Math.random() * 9999)) { s = new Scene({ ki
 // one line that says what helps the order now. Only from what the player knows
 function next() {
   if (!UNION || visit || s.over) return ''; const has = (id, n) => (s.best.get(id)?.step || 0) >= n, w = s.get('wreck'), job = UNION.job, foe = s.get('raider') && !s.get('raider').hulk && has('raider', 3), rock = job === 'secure' && !s.tally.metal; if (!s.get('buoy').done) return `Next: fly to the ${job === 'explore' ? 'relay' : 'buoy'} and read its log`;
-  if (rock && s.rocks.some((q) => q.stuff === 'metal' && !q.done && has(q.id, 2))) return 'Next: take a sample from a rock of metal'; if (!w.worked) return foe ? 'The ship of The Congress is at the wreck. Call it, or fight it' : !has('wreck', 3) ? 'Next: fly to the place that the buoy gave' : 'Next: put your people over to the wreck';
+  if (rock && s.rocks.some((q) => q.stuff === 'metal' && !q.done && has(q.id, 2))) return 'Next: take a sample from a rock of metal'; if (!w.worked) return foe ? 'The ship of The Congress is at the wreck. Call it, or fight it' : !has('wreck', 3) ? 'Next: fly to the place that the buoy gave' : away(s.me.p, w.p) > HEX.touch ? 'Next: fly to the wreck' : 'Next: put your people over to the wreck';
   return rock ? 'You still need rare metal. Scan, or fly to the rocks' : job === 'fight' && foe ? 'The ship of The Congress is still here' : 'Go home when you are ready';
 }
 const lookAt = () => { if (V) { V.set(readings(), s.me.p, pick, SHIP); V.way(s.me.p, goal); } };
