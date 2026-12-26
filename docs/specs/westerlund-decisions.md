@@ -9,7 +9,7 @@ Source material: Antigravity's `westerlund_impeccable.html`, `westerlund_combat_
 | 1 | What is Westerlund to NMB? | An experiment; decide after seeing these versions | |
 | 2 | What should the player feel? | Small, alone and competent in a huge, cold place, plus alien dread | The player can seek out frequent combat and feel mighty |
 | 3 | How real? | Real light, materials and scale, with thin tactical lines (Falling Frontier) | |
-| 4 | Which of AG's "locked" rules are the Maintainer's? | Photoreal 2499 hard sci-fi; angled hex plane; "Neven" only for a star. The other rules are AG's and can change | |
+| 4 | Which of AG's "locked" rules are the Maintainer's? | Photoreal 2499 hard sci-fi (the year is 2447 since 2026-12-26, see "The timeline"); angled hex plane; "Neven" only for a star. The other rules are AG's and can change | |
 | 4a | Freedom from AG's look (added after the interview) | Entirely unconstrained in approach: AG's visual style is not a starting point. The `impeccable` design pack runs only when the Maintainer asks | "it only refined AG's initial visual style" |
 | 5 | What was asked for on ships? | Each size is a different ship with its own job, shape, engines and weapons, and many types at many sizes | "like in real life naval combat" |
 | 6 | "3x of each" | Three art directions × three design ideas = 9 per element | "i love variety here" |
@@ -1548,10 +1548,27 @@ How humanity reached Westerlund 1, and what came back (the Maintainer, 2026-12-2
 - The derelict was a Demiurge ship. No More Beyond switched on its Folder Engine, and it took them to Westerlund 1.
 - No More Beyond began its great work there. Later it sent probes to every major body in Sol, with the plans for a Folder Engine and enough Nevenite to power one.
 
-**Open, not decided:**
+### The timeline (the Maintainer, 2026-12-26, 3:48 PM Central, word for word)
 
-- How this fits the rule in "Movement" that a folder cannot reach great distances without a Demi Gate. The coordinator's proposal: the Nevenite was enough for one great jump.
-- Whether the return of the derelict ship in the early 2200s and the probes are the same event.
-- Whether the Jovian moon that was destroyed in the 2200s died from such an engine.
-- The generational ships of the late 2100s: Westerlund 1 is more than 10,000 light-years away, so they cannot have arrived by 2499.
-- The name: "Insol", "Intrasol" and now "Sol" stand for the Solar System in the texts.
+It changes the two texts above. Where they differ, this one counts.
+
+> let's change the details. they sent back probes and they sent back a gate to the edge of the system. to date nobody can figure out how they did such a thing--the gates are immobile. It almost seems like they sent a gate through another gate to Sol... and a warship unlike anything ever seen to defend it and keep it neutral. This happened in 2283. it's now 2447.
+>
+> a superweapon being tested cracked a moon and killed millions of people. whether intentional or not to provoke war is unknown; the JSN vows never again. pause the lore for now. summary is: humans arrived in Westerlund 1 in 2283 and it's now 2447. ASI went rogue in the early 2300s.
+
+**Decided:**
+
+| Year | What happened |
+|---|---|
+| 2103 | First Contact: the derelict Demiurge ship. After a short fight No More Beyond powers it on, and it takes their people to Westerlund 1 |
+| 2200s | The test of a superweapon cracks a Jovian moon and kills millions |
+| 2283 | No More Beyond sends probes and a gate to the edge of the Solar System, with a warship that defends the gate and keeps it neutral. Humans arrive in Westerlund 1 |
+| early 2300s | The ASI goes rogue |
+| 2447 | Now. It replaces 2499 everywhere |
+
+- Nobody in the world of the game knows how the gate got there, because gates cannot be moved.
+- Whether the test of the superweapon was meant to provoke a war is unknown in the world of the game.
+- "The early 2200s" for the return of the derelict ship does not hold any more.
+- Two proposals of the coordinator are dropped: that the Nevenite was enough for one great jump only, and that the moon died from a Folder Engine.
+
+**The lore is paused.** Still open when it goes on: the generational ships of the late 2100s, and one name for the Solar System ("Insol", "Intrasol" and "Sol" are all in the texts).

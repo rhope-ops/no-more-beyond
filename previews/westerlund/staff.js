@@ -96,7 +96,7 @@ export function gear(ship, E) { const fit = { ...ship.fit }; for (const k in E.f
 
 // ---- after the fight. The Maintainer: death is final, many are only wounded and come back
 export const SAVED = .5, WARD = { hurt: [5, 15], down: [15, 45], saved: [40, 120] }; // SAVED: share of those who fell in the fight and are still alive when a medic comes, for an average medic. WARD: days in bed
-export const DOSE = 100;                                                              // Gy, for a baseline human: above it nobody can help. The medicine of 2499: today 10 Gy is the end
+export const DOSE = 100;                                                              // Gy, for a baseline human: above it nobody can help. The medicine of 2447: today 10 Gy is the end
 // members: Side.crew of the battle. from: place of this ship in a joined group. lost: nothing = the ship is ours. 'left': who could act is in the pods. 'taken': who lives is a prisoner. 'destroyed': only who got out in time lives
 // guests: place of the first special person of this ship in members, only for a joined group. fate: for each of members 'home', 'dead', 'taken' or nothing (left on the ship), when the rescue rules have run
 // raided: the ship is still ours, but the boarders went home with their prisoners

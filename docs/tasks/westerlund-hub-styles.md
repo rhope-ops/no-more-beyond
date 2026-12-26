@@ -2,11 +2,11 @@
 
 Order of the Maintainer, 2026-12-24, 12:41 PM Central, on the new pictures of the ship hub: "a lot of interiors don't look like they're from a vision of the future, but instead retro 90s spaceships. show me 1 module in every faction's style, as they'd all be different. we'll dial it in from there."
 
-**What was wrong.** Lockers, mugs, paper, rivets, ribbed tubes, screens on arms, swivel chairs, cables with clamps: all of it is a submarine of 1990. A small ship of 2499 has none of it.
+**What was wrong.** Lockers, mugs, paper, rivets, ribbed tubes, screens on arms, swivel chairs, cables with clamps: all of it is a submarine of 1990. A small ship of 2447 has none of it.
 
 **The same module ten times:** the bridge, because each faction must do the same two things there: see the situation and give orders. Same camera height, same window size on the page, so that only the style differs.
 
-**What makes it 2499 in each style**
+**What makes it 2447 in each style**
 - A thing does its work with its material, not with parts put on it. The wall is lamp, display and radiator. A seat comes out of the floor and closes round the person.
 - The situation stands in the room as a body that one can walk round or touch (a relief, a liquid, light in the air), not on a screen.
 - Few large forms, exact edges, one surprise. Then small true signs of use: a worn edge, a hand print, a coat, a plant.

@@ -24,7 +24,7 @@ State at `4ed8458` (2026-12-23 2:15 AM Central):
 - Speed test 5 on the same laptop (2026-12-23 evening, 60 ships, 1859 x 935, preview build): the page decides 50 FPS mean, 60 middle, with light hulls and no shadows at full resolution; the goal of 30 holds. All parts on: 12 FPS, light hulls alone 41. Open: 12 of 1,182 pictures over 50 ms (99 % at 66.7 ms, 10 of the 12 from the card or the browser), and the damage threads were up to 2.1 s behind; the test does not tell if that was in the fight or in the fast run to its start moment.
 - The files of the folder are listed in `CODEMAP.md`, "Westerlund preview".
 
-- Goal: a new look and sound for the 2499 direction, as an experiment. The current game does not change. Decisions: `docs/specs/westerlund-decisions.md`.
+- Goal: a new look and sound for the 2447 direction, as an experiment. The current game does not change. Decisions: `docs/specs/westerlund-decisions.md`.
 - Slice 1 (built): `previews/westerlund/`, one page with 135 ships (5 factions × 9 designs × 3 classes), 24 music pieces and 84 combat sounds. The 135 ships and AG's versions left the page on 2026-12-22; the code is in the git history.
 - Picks: the page saves them in its own database, collection `picks`; keys `ship-<faction>-<design>-<class>`, `music-<cue>-<direction>`, `sfx-<sound>-<world><version>`; round 2: `fleet2-<faction>-<language>-<ship1..4, craft1..3, station1..3, port1..3, mod or all>`; round 3: `fleet2-<faction>-R-role<n>`, `fleet2-<faction>-K-colony<n>`, `el-<element>-<version>`, `music-<cue>-full`, `music-<cue>-<direction>-2`.
 - Page: https://claude.ai/artifact/YQ7gRfi49n4fMDaLiV5sGo (private).
