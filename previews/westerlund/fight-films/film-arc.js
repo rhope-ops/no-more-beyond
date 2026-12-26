@@ -1,15 +1,15 @@
 // 1. The player picks a place, then the final angle. The ship flies a graceful arc
-import { V, film, ease, ramp, mix, sat, flight, ghost, jets, dust, WORLD, quat } from './tools.js';
+import { V, film, ease, ramp, mix, sat, flight, ghost, jets, dust, WORLD, quat, way as along } from './tools.js';
 const L = 10.4, GO = 3.5, END = 9.3, D = V(660, 70, 430), TAN = V(-.28, .02, .96).normalize(), FACE = V(-.9, -.03, .42).normalize();
 const P = [V(0, 0, 0), V(400, 10, -20), D.clone().addScaledVector(TAN, -330), D];
 const pace = (t) => { const k = sat((t - GO) / (END - GO)); return k * k * (1.6 - .6 * k) * .55 + ease(k) * .45; };
 export const arc = { length: L, words: [[.2, 1.75, 'Pick a place'], [1.75, 3.5, 'Pick the final angle'], [3.5, 6.6, 'The ship flies the arc'], [6.6, 9, 'It tilts, rolls and turns on the way'], [9, L, 'In place, nose where you want it']],
-  make: film({ loop: L, sky: { a: '#05070b', b: '#2a3a4c', c: '#4a3020', dust: .5 }, sun: 900, sunAt: [330, 0, 200], light: [1.05, .6, .6], ships: [['A', 'exuProle1', 0, 0, 0], ['G', 'exuProle1', 660, 70, 430]], shots: [[0, { p: [-270, 105, -150], l: [330, 20, 190], f: 42 }]] }, (api) => {
-    const { A, G, fx, scene, ctx } = api; ctx.cam = api.cam; WORLD(scene, { p: [9000, -5200, 15000], r: 6800 }); const go = flight(P, pace, { end: FACE, t1: 6.9, t2: 9.2, lean: 1.7 }), show = ghost(G), q0 = quat(TAN, V(0, 1, 0)), q1 = quat(FACE, V(0, 1, 0)), c0 = V(-270, 105, -150), c1 = V(225, 175, 470), l0 = V(330, 20, 190), p = V(), vel = V(); let last = go(0).p; ctx.D = D; ctx.P = P;
+  make: film({ loop: L, sky: { a: '#05070b', b: '#2a3a4c', c: '#4a3020', dust: .5 }, sun: 900, sunAt: [330, 0, 200], light: [1.05, .6, .6], ships: [['A', 'exuProle1', 0, 0, 0], ['G', 'exuProle1', 660, 70, 430]], shots: [[0, { p: [-330, 330, -250], l: [330, 20, 190], f: 42 }]] }, (api) => {
+    const { A, G, fx, scene, ctx } = api; ctx.cam = api.cam; WORLD(scene, { p: [9000, -5200, 15000], r: 6800 }); const go = flight(P, pace, { end: FACE, t1: 6.9, t2: 9.2, lean: 1.7 }), show = ghost(G), q0 = quat(TAN, V(0, 1, 0)), q1 = quat(FACE, V(0, 1, 0)), c0 = V(-330, 330, -250), way = [c0, V(120, 210, -470), V(560, 40, -330), V(560, 70, 60)], l0 = V(235, -45, 150), p = V(), vel = V(); let last = go(0).p; ctx.D = D; ctx.P = P;
     return (t, from, look) => { const s = go(t, A), s2 = go(t + .1), moving = ramp(t, GO, GO + .5) * (1 - ramp(t, 8.4, 9.2)); A.step(t, .12 + 1.05 * moving);
       const turn = V().crossVectors(s.f, s2.f).y / .1, on = sat(Math.abs(turn) * 1.8) * ramp(t, 6.8, 7.2) * (1 - ramp(t, 9.2, 9.6)); jets(fx, A, -turn, on);
       G.g.quaternion.copy(q0).slerp(q1, ease((t - 2) / 1.25)); G.g.position.copy(D); G.g.updateMatrixWorld(true); show(ramp(t, 1.75, 2) * (1 - ramp(t, 7.6, 9)) * 1.15);
-      const k = ramp(t, 3.3, 5.6); from.lerpVectors(c0, c1, k); from.y += 60 * Math.sin(k * 3.14); from.addScaledVector(V(-.5, .1, .3), Math.max(0, t - 5.6) * 9); look.copy(l0).lerp(p.copy(s.p).addScaledVector(s.f, 10), ramp(t, 3.4, 4.7)); api.cam.userData.fov = 1; vel.copy(s2.p).sub(s.p).multiplyScalar(5); dust(fx, s.p, V(), t, 60, 900, .4); last = s.p; };
+      const k = ease((t - 3.3) / 6.4) * .55 + sat((t - 3.3) / 7.1) * .45; along(way, k, from); look.copy(l0).lerp(p.copy(s.p).addScaledVector(s.f, 14), ramp(t, 3.4, 4.6)); vel.copy(s2.p).sub(s.p).multiplyScalar(5); dust(fx, s.p, V(), t, 60, 900, .4); last = s.p; };
   }),
   over(pen, t, { P, D }) { const { at, ring, dot, line, sat: S } = pen, d = at(D); const tap = S((t - 1.05) * 3), off = 1 - S((t - 4.4) * 1.4);
     // the way, as points of light
