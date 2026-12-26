@@ -78,7 +78,7 @@ def main(argv=None):
     with sync_playwright() as pw:
         browser = launch(pw.chromium, headless=True)
         try:
-            for name, size in (("phone", (390, 844)), ("laptop", (1366, 768))):
+            for name, size in (("laptop", (1366, 768)),):  # the Maintainer, 2026-12-26: "this isn't for a phone"
                 p = browser.new_page(viewport={"width": size[0], "height": size[1]}, has_touch=name == "phone")
                 p.set_default_timeout(90_000)
                 p.on("pageerror", lambda e: errors.append(str(e)))

@@ -92,6 +92,9 @@ def main(argv=None):
                 check(f"{name}: six choices and one main button, all on the screen", p.locator("#orders button").count() == 7 and p.evaluate(INSIDE, "#engage") and p.evaluate(INSIDE, "#orders"))
                 check(f"{name}: the page fits", p.evaluate(WIDE) <= 0, f"{p.evaluate(WIDE)} px")
                 shot(p, f"{name}-orders")
+                if name == "desktop":  # the large screen: that the page fits it. The fight itself is played once, on the laptop
+                    p.close()
+                    continue
                 p.click("[data-face=port]")
                 p.click("[data-range=close]")
                 check(f"{name}: two clicks give both orders", p.locator("[aria-pressed=true]").evaluate_all("(l) => l.map((x) => x.dataset.face || x.dataset.range).join()") == "port,close", p.inner_text("#orders p"))
