@@ -8,7 +8,7 @@
 import { BACK, scrap, rnd } from './rescue-data.js'; import { value, whole } from './salvage.js';
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), add = (o, g, kg) => { if (kg > 0) o[g] = (o[g] || 0) + kg; }, sum = (l, f) => l.reduce((n, x) => n + f(x), 0);
 export const JOBS = { search: 'Search', salvage: 'Take out modules', strip: 'Cut up the hull', tow: 'Prepare a tow' };
-export const WORK = { search: 12, tow: 24, strip: 200, small: 4000, module: [10, 40, 2e5], rare: .1, team: 4, way: [3, 20], cyborg: 360 }; // sample (the plan): person-hours of each job for a wreck of so many tonnes; a module: least, most, and the kg at which it is the most; chance of a rare find for each hour of a team of four; minutes of the way back; minutes that a cyborg lives outside
+export const WORK = { search: 12, tow: 24, strip: 200, small: 4000, module: [10, 40, 2e5], rare: .1, team: 4, way: [3, 14], cyborg: 360 }; // sample (the plan): person-hours of each job for a wreck of so many tonnes; a module: least, most, and the kg at which it is the most; chance of a rare find for each hour of a team of four; minutes of the way back; minutes that a cyborg lives outside
 const PAPER = ['the log of the bridge', 'letters that nobody sent', 'a chart with one place marked', 'the list of the crew', 'the last orders'], RARE = { exu: ['a sealed Navy cipher', 'the medal of Line Nine'], spc: ['a chart of a quiet road', 'a safe with three names on it'], any: ['a module of a maker that you do not know', 'a core with a voice in it'] };
 export class Site {
   constructor(w, { crew = [], room = 4e5, seed = 1, guests = [], names = [], speed = 1, quick = 1, trust = false } = {}) { // speed: of the work, quick: share of the usual way back, trust: the people behind the door open it sooner
@@ -61,6 +61,8 @@ export class Site {
   leave() { const l = this.outside(), out = { left: [], hidden: [], waits: [] }; for (const q of l) { const m = this.crew.find((x) => x.id === q.id); m.left = true; out[q.kind === 'machine' ? 'hidden' : q.kind === 'cyborg' ? 'waits' : 'left'].push(q.name); } this.calls = false; if (out.left.length) this.say('left', `You leave ${out.left.join(', ')} behind. Everybody on board will remember it.`); if (out.hidden.length) this.say('left', `${out.hidden.join(', ')} hides in the wreck and waits for you.`); if (l.length) this.until = this.t + WORK.cyborg; if (out.waits.length) { this.say('left', `${out.waits.join(', ')} can live outside for 6 hours.`); } return out; }
   // the ship was elsewhere for min minutes and is here again. true: somebody else came meanwhile
   again(min = 0) { this.t += min; for (const g of this.guests) if (!g.seen && g.hour * 60 - g.warn <= this.t) this.shows(g); for (const name of this.fetch()) this.say('home', `${name} comes out of the wreck and is on board.`); return !!this.coming(); }
+  // people of the ship died elsewhere: so many hands are left for this work
+  fewer(n) { for (let l; (l = this.crew.filter((m) => !m.left)).length > Math.max(1, n);) { const m = l.filter((q) => !q.job && q.kind === 'person').at(-1); if (!m) break; this.crew.splice(this.crew.indexOf(m), 1); } }
   // who of those that stayed is still there
   fetch() { const l = []; for (const m of this.crew) if (m.left) { const ok = m.kind === 'machine' || this.t <= this.until && (m.kind === 'cyborg' || !this.coming()) /* a suit has 6 hours of air too, when nothing came */; if (ok) { m.left = m.comes = m.went = false; m.job = null; l.push(m.name); } } return l; }
 }

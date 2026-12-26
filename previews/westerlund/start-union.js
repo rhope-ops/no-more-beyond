@@ -36,7 +36,7 @@ export const add = (d, id) => put(d, id), take = (d, i) => ({ ...d, parts: d.par
 export const LIVES = {
   custom: { name: 'Your own life', says: 'You choose who you are, where you come from and what you fly.' },
   officer: { name: 'Lieutenant of the watch', says: 'You have a patrol ship, an oath and a line to guard.', skills: { captain: 2, gunnery: 2, diplomacy: 1 }, ships: { jackal: { name: 'Jackal', kind: 'gunboat', model: ['exu', 'P', 'role1'], hull: 'exu-P-role1', people: 20, job: 'fight' }, watch: { name: 'Common Watch', kind: 'patrol ship', model: ['exu', 'P', 'ship1'], hull: 'exu-P-ship1', people: 24, job: 'fight' } } },
-  volunteer: { name: 'The volunteer', says: 'You flew freight until a raid burned your port. You have no commission.', skills: { trade: 2, engineering: 2, captain: 1 }, ships: { ilmenite: { name: 'Ilmenite', kind: 'miner with flak, a cutter and a crane, and no gun', model: ['exu', 'P', 'mining'], people: 12, job: 'secure' }, tranquility: { name: 'Tranquility', kind: 'second-hand frigate', model: ['exu', 'P', 'role3'], hull: 'exu-P-role3', people: 21, job: 'fight' } } },
+  volunteer: { name: 'The volunteer', says: 'You flew freight until a raid burned your port. You have no commission.', skills: { trade: 2, engineering: 2, captain: 1 }, ships: { ilmenite: { name: 'Ilmenite', kind: 'miner with flak, a cutter and a crane, and no gun', model: ['exu', 'P', 'craft2'], people: 12, job: 'secure' }, tranquility: { name: 'Tranquility', kind: 'second-hand frigate', model: ['exu', 'P', 'role3'], hull: 'exu-P-role3', people: 21, job: 'fight' } } },
 };
 // the two ready lives bring their own character
 export const TEMPER = { officer: ['bold', 'disciplined'], volunteer: ['careful', 'kind'] };
