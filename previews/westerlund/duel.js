@@ -14,7 +14,7 @@ export function sheet({ name = 'Ship', guns = [['slug', 'fixed'], ['beam', 'narr
 // The two ships of the test fights. Resolution, a line cruiser of the Extrasolar Union: a spine gun, a battery on each side, missiles, a few pulse heads, people in cradles. Casting Vote, a cruiser of The Congress: beams, no people, so it works in any burn; it stores much heat and cools badly, so a long fight is bad for it, and a pulse hurts it
 // dock: { shield: 'arc' | 'bubble', main: 'fixed' | 'narrow' } what the player had set there
 export const RESOLUTION = ({ shield = 'arc', main = 'fixed' } = {}) => sheet({ name: 'Resolution', turn: 2.5, guns: [['slug', main, 0, 1.2], ['slug', 'side', -90, 2], ['slug', 'side', 90, 2], ['light', 'wide']], shield, missiles: 8, pulse: 4, people: 54 });
-export const CASTING = () => sheet({ name: 'Casting Vote', hard: 3.5, turn: 4, long: .3, wide: .36, guns: [['beam', 'narrow', 0, 1.6], ['beam', 'wide', 0, .8], ['light', 'wide']], shield: 'bubble', holds: 1.2, missiles: 6, people: 44, tough: 1, hull: 74, cool: .95, sink: 1.6, shocked: 1 });
+export const CASTING = () => sheet({ name: 'Casting Vote', hard: 3.5, turn: 4, long: .3, wide: .36, guns: [['beam', 'narrow', 0, 1.2], ['slug', 'narrow', 0, .45], ['light', 'wide']], shield: 'bubble', holds: 1, missiles: 6, people: 44, tough: 1, hull: 66, cool: .95, sink: 1.6, shocked: 1 });
 const START = [{ p: [-150, 0, 0], v: [0, 0, 0], n: [1, 0, 0] }, { p: [150, 0, 0], v: [0, 0, 0], n: [-1, 0, 0] }];
 export class Duel {
   constructor(ships, { seed = 1, at = START, rocks = [] } = {}) {

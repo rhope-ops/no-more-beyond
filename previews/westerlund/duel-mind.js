@@ -38,7 +38,7 @@ const WAYS = {
   fold: { at: [110], by: [0, 40, -40], band: [0, 140], fold: true }, // cool down, jump behind the enemy
   kite: { at: [115, 140], by: [0, 30, -30], band: [100, 150], shots: [['missile', 'slug', 'beam', 'light'], ['missile', 'slug']] }, // away from the enemy, missiles at hot ships
   still: { at: [120], by: [0], band: [60, 160], soft: true }, // nearly still, nose on the enemy
-  dodge: { at: [60, 90], by: [35, -35, 70, -70], band: [40, 120], burn: 62, shots: [BEAM, ['beam', 'light', 'missile']] }, // a burn whenever it is cool enough, and the beam
+  dodge: { at: [100, 130], by: [35, -35, 70, -70], band: [80, 160], burn: 62 }, // far away, where a slug takes long: a burn whenever the ship is cool enough
 };
 function ordersOf(b, k, w) {
   const s = b.s[k], F = b.foe(k), d = foeD(b, k), l = []; if (w.fold && s.spool > FOLD.spool) for (const r of [35, 60]) { const at = behind(F, r); if (len(sub(at, s.p)) < foldRange(1, s.spec.folder)) for (const last of [undefined, 90, -90]) l.push({ face: 'foe', go: null, fold: at, stay: true, ...(last && flank(b, k) && { off: last }) }); } const spool = w.fold && !s.spool && b.mod(s, 'folder') && s.heat < 65;

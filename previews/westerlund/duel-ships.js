@@ -1,5 +1,5 @@
 // The ships of a fight that another page asks for (the hex of the first order), and what that page learns from it. Pure. ship, foe: see own-ship.js. The sheets: duel.js
-import { hullOf, armed } from './own-ship.js'; import { sheet, dice, RESOLUTION, CASTING } from './duel.js'; import { captain, travel, near, search } from './duel-mind.js'; import { SECS, add, between, len, sub } from './duel-law.js';
+import { hullOf, armed } from './own-ship.js'; import { sheet, dice, RESOLUTION, CASTING } from './duel.js'; import { captain, travel, near, search } from './duel-mind.js'; import { FOLD, SECS, add, between, len, sub } from './duel-law.js';
 const parts = (kind, l) => l.filter((p) => p.kind === kind), sum = (l) => l.reduce((n, p) => n + (p.share || 1), 0);
 // the sheet of a ship of the player, from its true parts
 export function sheetOf(h, more = {}, { shield = 'arc', main = 'fixed' } = {}) {
@@ -23,7 +23,7 @@ export function close(b, set) { if (set.stay && !b.over && b.turns >= set.stay) 
 export function fightOf(from) {
   if (!from.ship) { const cast = { f: 'exu', model: 'exuPship2', arc: true }, RES = () => RESOLUTION(from.dock); return from.it ? { ships: [RES(), COLD()], cast: [cast, { f: 'xft', model: 'xftBship2' }], foe: looks, stay: STAY, flee: true, docked: false, says: IT } : { ships: [RES(), CASTING()], cast: [cast, { f: 'cng', model: 'cngAship2' }], foe: (b, k) => captain(b, k, { skill: .6 }), flee: from.how === 'flee' }; } // the hex opened alone, with no game round it
   const h = hullOf(from.ship), me = sheetOf(h, { gunnery: .9 + (from.gunnery || 0) * .1, cool: 1 + (from.engineering || 0) * .04, ...(from.captain != null && { captain: from.captain }), ...(from.nododge && { hard: 2.4 }) }, from.dock), cast = { f: 'exu', model: (from.ship.look || from.ship.model || ['ownDbuilt']).join(''), ...(!from.ship.look && !from.ship.model && { design: from.ship.design }), arc: true }, ready = armed(h);
-  if (from.it) return { ships: [me, COLD()], cast: [cast, { f: 'xft', model: 'xftBship2' }], foe: looks, stay: STAY, spool: from.early2 ? 1 + Math.min(2, Math.floor(from.early2 / 6)) : 0, flee: true, docked: false, says: IT };
+  if (from.it) return { ships: [me, COLD()], cast: [cast, { f: 'xft', model: 'xftBship2' }], foe: looks, stay: STAY, spool: from.early2 ? 1 + Math.min(FOLD.spool, Math.floor(from.early2)) /* the minutes that it charged before */ : 0, flee: true, docked: false, says: IT };
   return { ships: [me, DELEGATE((from.early ? .85 : 1) * (me.mods.some((m) => m.kind === 'slug') ? 1.2 : 1.04)) /* sample, measured in own-ship.test.mjs */], cast: [cast, { f: 'cng', model: 'cngAship1' }], foe: presses, flee: from.how === 'flee' || !ready, says: `${me.name} against an escort of The Congress. One mind flies it, so it turns harder than you can. Its beam never misses. Its shield does not mend, and after a few turns it comes near. ${ready ? 'Beat it, or get away.' : 'You have no gun for this. Get away from it.'}` };
 }
 // Three rocks between and beside the ships: they block sight, shots and folds. None stands in the first line of sight
