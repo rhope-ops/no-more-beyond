@@ -41,7 +41,7 @@ def main():
         try:
             p.goto(f"http://127.0.0.1:{srv.server_address[1]}/previews/westerlund/duel.html")
             p.wait_for_function("() => window.pass?.ready", polling=200)
-            for nth, seed, turns in ((3, 8, (("port", "gun", 2, 0), ("star", "close", 1, 0))), (0, 5, (("bow", "gun", 1, 0), ("port", "close", 1, 0)))):
+            for nth, seed, turns in ((2, 8, (("bow", "close", 1, 0), ("bow", "close", 1, 0), ("port", "close", 1, .05))),):
                 p.evaluate(f"() => {{ pass.nth = {nth}; pass.start({seed}); }}")
                 p.wait_for_function("() => pass.ready", polling=200)
                 p.evaluate("() => __go(3)")

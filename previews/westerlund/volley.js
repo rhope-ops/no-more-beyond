@@ -11,8 +11,8 @@ export const LEAD = 1.2 /* seconds in which the crescents come together */, EARL
 export function place(face, d, skill = 0) {
   const l = TABLE[face === 'port' || face === 'star' ? 'side' : face], i = d < AT[1] ? 0 : 1, k = Math.max(0, Math.min(1, (d - AT[i]) / (AT[i + 1] - AT[i]))), mix = (j) => l[i][j] + (l[i + 1][j] - l[i][j]) * k, fade = d > AT[2] ? Math.max(.3, 1 - (d - AT[2]) / 200) : 1; return { top: mix(0) * fade, half: mix(1) * (1 + .5 * Math.max(0, Math.min(1, skill))) };
 }
-// inside: 1 to .7. Before it: down to .4. After it the share falls fast to .1, and then the moment is gone (0)
-export function share(dt, half) { const x = Math.abs(dt); if (x <= half) return 1 - .3 * (x / half) ** 2; if (dt < 0) return Math.max(.4, .7 - .3 * (x - half) / EARLY); const y = (dt - half) / LATE; return y >= 1 ? 0 : .7 - .6 * y; }
+// inside: 1 to .76, always better than the gunners. Before it: down to .4. After it the share falls fast to .1, and then the moment is gone (0)
+export function share(dt, half) { const x = Math.abs(dt); if (x <= half) return 1 - .24 * (x / half) ** 2; if (dt < 0) return Math.max(.4, .76 - .36 * (x - half) / EARLY); const y = (dt - half) / LATE; return y >= 1 ? 0 : .76 - .66 * y; }
 export const gone = (dt, half) => dt > half + LATE;
 export const word = (dt, half) => { const s = share(dt, half); return s === 0 ? 'Too late' : dt < -half ? 'Too early' : dt > half ? 'Late' : s > .97 ? 'Perfect' : s > .85 ? 'Good' : 'Fair'; };
 // ---- each weapon alone: the part of a volley that it can give at 35, 80 and 150 km (HARM in pass.js is 1), the heat that it makes, and how far (degrees) its aim may lie beside the target

@@ -7,7 +7,7 @@ import { SECS, add, sub, mul, dot, cross, len, unit } from './duel-law.js';
 export const RANGES = { off: 150, gun: 80, close: 35 }, SIDES = { bow: 0, port: -1, star: 1 };
 const MOST = 95, DRIFT = 45, ease = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * x * (x * (x * 6 - 15) + 10); }, rad = Math.PI / 180;
 // the distance at the end of the turn. d: now
-export const meets = (ships, orders, d) => { const w = ships.map((s) => s.hard), k = Math.min(.8, 1.5 * w[0] / (w[0] + w[1])) /* who matches the other has more of the say, as long as the engines work */, want = RANGES[orders[0].range] * k + RANGES[orders[1].range] * (1 - k); return d + Math.max(-MOST, Math.min(MOST, want - d)); };
+export const meets = (ships, orders, d) => { const w = ships.map((s) => s.hard), k = Math.min(.8, 1.5 * w[0] / (w[0] + w[1])) /* who matches the other has more of the say, as long as the engines work */, mine = RANGES[orders[0].range], want = ships[1].keeps && mine < d && orders[1].range === 'off' ? d + (mine - d) * w[0] / (w[0] + ships[1].keeps * w[1]) /* it runs before you: each turn brings you a part of the way, and a bigger part when its engines are hit */ : mine * k + RANGES[orders[1].range] * (1 - k); return d + Math.max(-MOST, Math.min(MOST, want - d)); };
 // v turned by an angle about the unit way u
 const about = (v, u, w) => { const c = Math.cos(w), s = Math.sin(w), x = cross(u, v), q = dot(u, v) * (1 - c); return [0, 1, 2].map((i) => v[i] * c + x[i] * s + u[i] * q); };
 const square = (v, u) => unit(sub(v, mul(u, dot(v, u))), Math.abs(u[1]) < .9 ? [0, 1, 0] : [1, 0, 0]); // the part of v across u

@@ -2,7 +2,7 @@
 //   const b = new Pass([own, foe, …], { seed, at })   b.look() → what each enemy may do   b.engage({ face, range, match, aims }) → the moments of the turn   while (b.tick());
 //   b.volley(k, got, t): the weapons of ship k fire, → shots for the film   b.shown(k, t): what a ship shows while shots are still on their way
 // Hull, armor, shields and parts are those of duel.js. Where the ships are: flight.js. What a weapon can do and when: volley.js. What the enemies want: foes.js
-import { Duel } from './duel.js'; import { ARMS, HEAT, SECS, SHIELD, WEAR, add, angle, cross, dot, len, sub, through, unit } from './duel-law.js'; import { fly } from './flight.js'; import { CREW, GUNNERS, SAVES, WEAPON, guard, might, moment, place } from './volley.js'; import { choose } from './foes.js';
+import { Duel } from './duel.js'; import { ARMS, HEAT, SECS, SHIELD, WEAR, add, angle, cross, dot, len, sub, through, unit } from './duel-law.js'; import { fly } from './flight.js'; import { CREW, GUNNERS, SAVES, WEAPON, guard, might, moment, place } from './volley.js'; import { MOVES, choose } from './foes.js';
 const RATE = 4.6; // seconds of the rules in one second of film (duel-reel.js)
 export const HARM = 34 /* what a volley of 1 does before shield and armor */, FAST = 1.5 * RATE /* no slug flies longer than 1.5 s of film */, GAP = .17 * RATE, REST = 3 * RATE /* between two windows */, SWIM = 2.4 * RATE /* missiles on their way */;
 export const WARM = { fly: 5, shield: .5, cool: 27, rest: 1.7 /* a ship that holds all fire cools so much faster */, hot: 72, limit: 100 };
@@ -26,7 +26,7 @@ export class Pass extends Duel {
   get foes() { return this.s.filter((s) => s.k && !s.end); }
   get d() { return len(sub(this.s[0].p, this.foe(0).p)); }
   faceOf(k) { return this.s[k].spec.tips || k ? 'tips' : this.o.face; }
-  state(k) { const s = this.s[k]; return { p: s.p, v: s.v, n: s.n, up: s.up3, hard: Math.max(.3, s.hard * this.drive(s)) * (s.vent ? .6 : 1), tips: !!k }; }
+  state(k) { const s = this.s[k]; return { p: s.p, v: s.v, n: s.n, up: s.up3, hard: Math.max(.3, s.hard * this.drive(s)) * (s.vent ? .6 : 1), tips: !!k, keeps: s.vent ? 0 : s.spec.keeps }; }
   // ---------- before the orders: what each enemy will do, and what the captain takes it for
   look() { this.will = this.s.map((s, k) => (k && !s.end ? choose(this, k) : null)); return this.will; }
   // the ways of all ships. guess: with what the captain expects, as a player sees it before the turn. Else with what the enemies do
@@ -123,19 +123,24 @@ export class Pass extends Duel {
   // a ship is out of the fight: the own one ends it, the last enemy too
   next(s) { if (!s.k) return this.finish(1, s.end, 0); const l = this.foes; if (!l.length) return this.finish(0, s.end, s.k); if (this.match === s.k) this.match = l.sort((a, z) => len(sub(a.p, this.s[0].p)) - len(sub(z.p, this.s[0].p)))[0].k; }
 }
-// what the moves that the captain expects would cost the ship with these orders: { hull: share of the hull, heat: from hits on the shield, cover: 0 … 1 for the bar "Defense" }
+// what the own volley l does when it goes well: { hull: share of a hull, held: the part that shields take, as such a share }, summed over the ships that it hits
+export function deals(b, l, f, t) {
+  const r = { hull: 0, held: 0 }, sum = {}; for (const x of l) if (!x.why) sum[x.aim.ship] = (sum[x.aim.ship] || 0) + x.harm; for (const [k, harm] of Object.entries(sum)) { const F = b.s[k], g = b.will[k]?.guess || {}, A = f.at(+k, t), bite = HARM * harm * .9, held = b.share(F, 'shield') > 0 && !g.vent && !g.bare ? Math.min(F.sh, bite) : 0, wall = wallOf(A.n, A.up, unit(sub(f.at(0, t).p, A.p))); r.hull += Math.min(Math.max(0, F.hull), through(bite - held, F.armor[wall])) / F.spec.hull; r.held += held / F.spec.hull; }
+  return r;
+}
+// what the enemies may do costs the ship on the average with these orders: { hull: share of the hull, heat: from hits on the shield, cover: 0 … 1 for the bar "Defense" }
 export function expects(b, o, f = b.plan(o)) {
-  const s = b.s[0], t = b.mine(f, o.face) + REST + 4, A = f.at(0, t), armor = { ...s.armor }; let sh = s.sh, hull = 0, heat = 0; for (const e of b.foes) { const g = b.will[e.k].guess; if (!g.power) continue; const wave = g.salvo && e.missiles > 0, bite = HARM * (wave ? g.salvo * 9 * .5 / HARM : might('tip', f.d(t, e.k)) * 4 * b.points(e) * g.power * b.might(e.k)) * (1 - SAVES * CREW), wall = wallOf(A.n, A.up, unit(sub(f.at(e.k, t).p, A.p))), on = b.share(s, 'shield') > 0 && (s.spec.shield.kind === 'bubble' || wall === 'nose'), held = on ? Math.min(sh, bite) : 0; sh -= held; heat += held * WARM.shield; hull += through(bite - held, armor[wall]); armor[wall] = Math.max(0, armor[wall] - (bite - held) * WEAR); }
+  const s = b.s[0], t = b.mine(f, o.face) + REST + 4, A = f.at(0, t), armor = { ...s.armor }; let sh = s.sh, hull = 0, heat = 0; for (const e of b.foes) { const g = b.will[e.k].guess; const wave = e.missiles > 0 ? b.will[e.k].odds.reduce((n, [id, p]) => n + (MOVES[id].salvo ? p : 0), 0) : 0 /* missiles come from many sides */, each = might('tip', f.d(t, e.k)) * 4 * b.points(e) * b.might(e.k), bite = HARM * b.will[e.k].odds.reduce((n, [id, p]) => { const m = MOVES[id]; return n + p * (m.salvo && e.missiles > 0 ? m.salvo * 9 * .5 / HARM : each * m.power); }, 0) * (1 - SAVES * CREW); if (bite <= 0) continue; const wall = wallOf(A.n, A.up, unit(sub(f.at(e.k, t).p, A.p))), on = b.share(s, 'shield') > 0 && (s.spec.shield.kind === 'bubble' || wall === 'nose'), held = on ? Math.min(sh, bite * (1 - (s.spec.shield.kind === 'bubble' ? 0 : .6 * wave))) : 0; sh -= held; heat += held * WARM.shield; hull += through(bite - held, armor[wall]); armor[wall] = Math.max(0, armor[wall] - (bite - held) * WEAR); }
   return { hull: hull / s.spec.hull, heat, cover: Math.max(0, 1 - hull / s.spec.hull / .4) };
 }
 export const cover = (b, o, f) => expects(b, o, f).cover;
 const noise = (i) => { const x = Math.sin(i * 12.9898) * 43758.5453; return x - Math.floor(x) - .5; };
 // what the captain of the own ship would do: every pair of orders is tried on a copy of the fight against what each enemy probably does. -> { face, range, match, aims, v }
-// skill: 1 sees it all. A crew with less errs a little, so a player who thinks does better
-export function advise(b, { got = GUNNERS, wise = true, skill = 1 } = {}) {
+// keep: the targets that the player has set; the plan goes round them. skill: 1 sees it all. A crew with less errs a little, so a player who thinks does better
+export function advise(b, { got = GUNNERS, wise = true, skill = 1, keep = null } = {}) {
   let best = null; const s = b.s[0], tries = [{}]; if (wise) { tries.push({ rest: true }); if (s.heat > 45) tries.push({ cool: true }); }
   for (const F of b.foes) for (const face of ['bow', 'port', 'star']) for (const range of ['off', 'gun', 'close']) for (const q of tries) {
-    if (q.rest && (face !== 'bow' || s.heat < 60)) continue; const c = b.copy(); c.mean = true; c.will = b.will.map((w) => w && { ...w.guess, guess: w.guess }); c.aims = {}; for (const w of weapons(s)) c.aims[w.id] = { ...(q.rest && { hold: true }), ...(q.cool && (w.kind === 'lance' || w.kind === 'battery') && { hold: true }) };
+    if (q.rest && (face !== 'bow' || s.heat < 60)) continue; const c = b.copy(); c.mean = true; c.will = b.will.map((w) => w && { ...w.guess, guess: w.guess }); c.aims = {}; for (const w of weapons(s)) c.aims[w.id] = { ...(keep?.[w.id] && { ship: keep[w.id].ship, part: keep[w.id].part }), ...(q.rest && { hold: true }), ...(q.cool && (w.kind === 'lance' || w.kind === 'battery') && { hold: true }) };
     const was = b.foes.map((e) => e.hull + e.sh * .4 + e.armor.nose * .25), o = { face, range, match: F.k }; c.run(o, { mine: () => got }); const z = c.s[0], v = b.foes.reduce((n, e, i) => { const x = c.s[e.k]; return n + (was[i] - (Math.max(0, x.hull) + x.sh * .4 + x.armor.nose * .25)) * (x.hull <= 0 ? 1.6 : 1) * (b.might(e.k) < .7 ? 1.25 : 1); }, 0) - ((s.hull - z.hull) * 1.25 + (s.sh - z.sh) * .3 + (len(['nose', 'left', 'right'].map((k) => s.armor[k] - z.armor[k])) * .2)) - Math.max(0, z.heat - 55) * .35 - Math.max(0, z.heat - 96) * 2 + (1 - skill) * 22 * noise(b.seed * 7 + b.turns * 31 + F.k * 5 + 'bpsogc'.indexOf(face[0]) * 3 + 'ogc'.indexOf(range[0]) * 11); if (!best || v > best.v) best = { ...o, aims: c.aims, v };
   } return best;
 }
