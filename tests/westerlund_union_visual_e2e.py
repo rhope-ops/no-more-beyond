@@ -125,12 +125,15 @@ def main(argv=None):
         shot(p, f"{name}-hex")
         press("[data-do=board]")
         w = f.frame_locator("#site iframe")
-        for _ in range(4):
-            w.locator("[data-more=search]").click()
-        for _ in range(20):
+        w.locator("[data-less=strip]").click()
+        w.locator("[data-more=search]").click()
+        for _ in range(60):
             if w.locator("[data-visit=jump]").count():
                 break
-            if w.locator("[data-act=on]:not(:disabled)").count():
+            if w.locator("[data-act=skip]").count():
+                w.locator("[data-act=skip]").first.dispatch_event("click")
+                p.wait_for_timeout(200)
+            elif w.locator("[data-act=on]:not(:disabled)").count():
                 w.locator("[data-act=on]").click()
             else:
                 w.locator("[data-more=strip]").click()

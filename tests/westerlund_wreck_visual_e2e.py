@@ -73,17 +73,18 @@ def main(argv=None):
                 p.goto(f"http://127.0.0.1:{srv.server_address[1]}/previews/westerlund/far-wreck.html")
                 p.wait_for_function("() => window.wreck?.V?.own")
                 p.evaluate("() => wreck.begin(7)")
-                for job, n in (("search", 4), ("salvage", 5), ("strip", 3)):
-                    for _ in range(n):
-                        p.click(f"[data-more={job}]")
+                p.click("[data-less=strip]")
+                p.click("[data-more=salvage]")
                 check(f"{name}: the crew is split", p.evaluate("() => wreck.s.outside().length") == 12)
-                p.wait_for_timeout(1200)
+                p.wait_for_timeout(3800)
                 check(f"{name}: the picture shows something", p.evaluate(LIT) > 60, str(p.evaluate(LIT)))
                 shot(p, f"{name}-work")
                 for _ in range(20):
                     if p.query_selector("[data-visit=hail]"):
                         break
                     p.click("[data-act=on]")
+                    p.evaluate("() => document.querySelector('[data-act=skip]')?.click()")
+                    p.wait_for_function("() => !document.querySelector('[data-act=skip]')")
                 check(f"{name}: somebody comes", p.is_visible("#call"), p.inner_text("#call"))
                 check(f"{name}: the people behind the door are found", p.evaluate("() => wreck.s.got.length") == 9)
                 p.click("[data-act=call]")

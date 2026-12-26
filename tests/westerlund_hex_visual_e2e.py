@@ -26,6 +26,8 @@ from browser import launch  # noqa: E402
 LIT = """() => { hex.V.dirty = true; hex.V.draw(0); const c = document.createElement('canvas'); c.width = 240; c.height = 150;
   const x = c.getContext('2d'); x.drawImage(document.getElementById('gl'), 0, 0, 240, 150); const d = x.getImageData(0, 0, 240, 150).data;
   let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] + d[i + 1] + d[i + 2] > 200) n++; return n; }"""
+BESIDE = """() => { const [x, y] = hex.V.spot(hex.V.items.get('buoy').p), r = document.getElementById('card').getBoundingClientRect();
+  return Math.hypot(Math.max(r.left - x, x - r.right, 0), Math.max(r.top - y, y - r.bottom, 0)) < 60 && r.left >= 0 && r.right <= innerWidth && r.bottom < innerHeight - 60; }"""
 WIDE = "() => document.documentElement.scrollWidth - innerWidth"
 MODEL = "(id) => { const o = hex.V.items.get(id); return !!o && o.node.children.some((c) => !c.isSprite); }"
 
@@ -89,10 +91,11 @@ def main(argv=None):
                 p.wait_for_timeout(600)
                 check(f"{name}: the picture shows something", p.evaluate(LIT) > 20, str(p.evaluate(LIT)))
                 shot(p, f"{name}-start")
+                check(f"{name}: the choices stand at the thing", p.evaluate(BESIDE), str(p.evaluate(BESIDE)))
                 press(p, "[data-do=go]")
                 press(p, "[data-do=log]")
                 check(f"{name}: the buoy gives the place of the wreck", p.evaluate("() => !!hex.s.best.get('wreck')?.mark"))
-                at = p.evaluate("() => { const r = document.getElementById('gl').getBoundingClientRect(); return [r.x + r.width * .5, r.y + r.height * .82]; }")
+                at = p.evaluate("() => { for (let y = innerHeight - 180; y > 100; y -= 20) for (let x = 40; x < innerWidth - 140; x += 20) if (document.elementFromPoint(x, y)?.id === 'gl' && !hex.V.at(x, y, 40) && hex.V.ground(x, y)) return [x, y]; return [5, 300]; }")
                 p.mouse.click(*at)
                 p.wait_for_timeout(200)
                 check(f"{name}: a tap on the picture answers", p.evaluate("() => !!document.querySelector('[data-act=fly]') || !!document.querySelector('#card .steps')"))
@@ -123,6 +126,7 @@ def main(argv=None):
                 check(f"{name}: the wreck answers", "Nine times" in p.evaluate("() => hex.s.log.map((e) => e.text).join()"))
                 press(p, "[data-do=board]")
                 w = p.frame_locator("#site iframe")
+                w.locator("[data-less=strip]").click()
                 w.locator("[data-more=search]").click()
                 w.locator("[data-act=hour]").click()
                 w.locator("[data-act=call]").click()
