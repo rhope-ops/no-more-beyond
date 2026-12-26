@@ -24,26 +24,31 @@ const v = await film({ loop: 1e9, sky: { a: '#05070b', b: '#24364a', c: '#46301f
 pass.scene = v.scene; pass.camera = v.cam; window.draw = (i) => { n = i; v.cam.aspect = 960 / 720; v.step(0); C.render(); v.step(0); C.render(); return true; }; window.ready = true;
 </script>"""
 
-# the silver of the proposal: only the surface changes. a: color, r: how rough, f: how much of the sky the metal gives back
+# the silver of the proposal: only the surface changes. bend: how much a face mirrors like a slightly round one, dark: light of the empty sky, rough: of the metal, brush: fine lines along the face
 SILVER = {
-    "gleam": ("vec3(.70,.72,.74),vec3(.86,.88,.90)", ".13", ".42+.58*pow(1.-c,3.)"),
-    "bright": ("vec3(.80,.82,.84),vec3(.95,.96,.97)", ".20", ".70+.30*pow(1.-c,3.)"),
+    "mirror": (".9", ".035", ".10", ".0"),
+    "satin": ("1.3", ".09", ".20", ".10"),
+    "chrome": ("1.9", ".02", ".07", ".03"),
 }
 
 
 def silver(src, name):
-    color, rough, back = SILVER[name]
+    bend, dark, rough, brush = SILVER[name]
+    sky = f"""vec3 K=normalize(W+(T*q0.x+B*(q0.y-(uLo.y+m*.5)*B.y))/m*{bend}+T*tilt.x*1.6+B*tilt.y*1.6);float hh=K.y,gs=max(dot(K,normalize(vec3(-.50,.74,.45))),0.),br=(texture(uN,vec3(q0.x*.9/m*12.,q0.y*.02/m*12.,.3)).r-.5)*{brush};
+ vec3 sky=vec3(.94,.97,1.)*({dark}+.50*smoothstep(.02,.95,hh)+1.15*exp(-pow((hh-.16)*6.5,2.))+.62*smoothstep(.30,.36,hh)*smoothstep(.62,.40,hh)+.9*pow(gs,14.)+3.*pow(gs,160.))+vec3(1.,.90,.80)*(.34*exp(-pow((hh+.38)*5.,2.))+.10*smoothstep(-.5,-1.,hh));sky*=1.+br*2.;"""
     for old, new in [
-        ("gA=mix(vec3(.010,.013,.0155),vec3(.052,.060,.064),f*f)*(1.+tone*.5)", f"gA=mix({color},f*f)*(1.+tone*.25)"),
+        ("gA=mix(vec3(.010,.013,.0155),vec3(.052,.060,.064),f*f)*(1.+tone*.5)", "gA=vec3(.74,.76,.78)*(1.+tone*.2)"),
         ("gR=clamp(${o.rough}+", f"gR=clamp({rough}+"),
         ("gM=.12;", "gM=1.;"),
-        ("float fr=.10+.90*pow(1.-c,4.)", f"float fr={back}"),
-        ("if(cell>2.5){gA=vec3(.62", "sky=mix(vec3(dot(sky,vec3(.3,.5,.2))),sky,.35);\n if(cell>2.5){gA=vec3(.62"),
+        ("float fr=.10+.90*pow(1.-c,4.)", "float fr=.62+.38*pow(1.-c,3.)"),
         ("+vec3(.075,.115,.125)*v*${o.threads}+vec3(.020,.031,.036)*ri", ""),
+        ("gE+=sky*fr*(1.-.8*jo)", "gE+=sky*fr*(1.-.55*jo)"),
     ]:
         assert src.count(old) == 1, (src.count(old), old)
         src = src.replace(old, new)
-    return src
+    i = src.index(" vec3 sky=vec3(.40,.57,.66)")
+    j = src.index("\n", src.index("+vec3(.012,.02,.025);", i))
+    return src[:i] + " " + sky + src[j:]
 
 
 def serve(body, route):
@@ -66,7 +71,7 @@ def main():
     fleet = (ROOT / "previews/westerlund/fleet-cng.js").read_text(encoding="utf-8")
     with sync_playwright() as pw:
         b = launch(pw.chromium, headless=True)
-        for skin in ["today", *SILVER]:
+        for skin in SILVER:
             for m, name in [("cngOship2", "diamond"), ("cngAship2", "star")]:
                 p = b.new_page(viewport={"width": 960, "height": 720})
                 p.set_default_timeout(100_000)
