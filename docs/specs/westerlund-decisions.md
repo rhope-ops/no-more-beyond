@@ -1290,3 +1290,11 @@ Open: "in sandbox, yes" has two readings. The coordinator reads it as "an assass
 > in sandbox the player cannot run the faction alone. there's always a vote and the player votes or abstains if they don't vote in time. the Federation recalls it's commanders to petition the Emperor and sway him and hear his orders. the Congress votes from any station in their control. you're leaving out the gates: gate travel isn't gate to gate, its gate to anywhere. factions use them to travel immense distances toward major bodies and other stars. ships arrive at the edge of a system--its too dangerous to come in close. but gates can be anywhere in the system itself. they don't move and can't be moved by humans. yes, NMB is strong and their capital moves.
 
 Decided by it: a gate leads to anywhere, not to another gate. A ship arrives at the edge of a system. A gate can stand anywhere in a system, and no human can move it. So `docs/tasks/westerlund-star-systems.md`, which gives each system 2 to 4 gates with a link to one other gate each, is out of date on this point; it was never confirmed. In the sandbox no player runs a faction alone: there is a vote, and who does not vote in time abstains. No More Beyond stays strong, and its ring world moves; the idea that the ring cannot build while it moves is dropped. Nothing of this is built now.
+
+7:55 AM Central, on the limit of a gate and on how factions decide. It answers a post of the coordinator, which proposed to cap how much mass goes through a gate at once, and then to make the gate recharge, so that a giant fleet arrives in waves; and which said that "always a vote" does not fit every faction, such as the ASI and Perdition's Reach:
+
+> mass, yes.
+>
+> 2. correct, you have to extrapolate here and decide how this plays out diplomatically xehaye your isea
+
+Decided by it: a gate has a limit of mass for each opening, and then it recharges. "Always a vote" does not hold for every faction. How each faction decides and how factions deal with each other is a draft of the coordinator that waits for the Maintainer; it is not written here until it is decided. Nothing of this is built now.
