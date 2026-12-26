@@ -1298,3 +1298,17 @@ Decided by it: a gate leads to anywhere, not to another gate. A ship arrives at 
 > 2. correct, you have to extrapolate here and decide how this plays out diplomatically xehaye your isea
 
 Decided by it: a gate has a limit of mass for each opening, and then it recharges. "Always a vote" does not hold for every faction. How each faction decides and how factions deal with each other is a draft of the coordinator that waits for the Maintainer; it is not written here until it is decided. Nothing of this is built now.
+
+8:05 AM Central, on Perdition's Reach:
+
+> the reach doesn't serve the XFTs. they worship them and want everyone else to worship them too. nonbelievers are eaten
+
+Decided by it: the Reach worships the Xenoforms and is not their servant. Nobody shows that the Xenoforms give it orders. It wants everybody to worship them, and it eats who does not believe. This replaces "only submission to the Xenoforms saves the human race" in the first table of the factions in this file. The rule of 2026-12-22 stays beside it: people of value are turned into pilots, the others become biomass.
+
+Texts that still say submission. Correct them when that part is next worked on; nothing is changed now:
+
+- `previews/westerlund/data.js:10`: "only submission to the Xenoforms can save mankind". This one is shown to the player.
+- `previews/westerlund/fleet-mma.js:1`: "Metahumans who submit to the Xenoforms", and "their masters". A comment.
+- `previews/westerlund/quests-hand.js:128`: "submission to the Xenoforms". A comment.
+
+The campaign (`story-mma.js`) and the quests already speak of belief, of kneeling and of the Great Ones, which fits worship.
