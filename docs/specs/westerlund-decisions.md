@@ -1450,3 +1450,31 @@ One early choice for each faction that comes back later. Each names the old choi
 - **Congress:** you talk a dying admiral into becoming digital. Their vote later sinks your plan.
 
 Nothing of this is built yet.
+
+### Choices that come back are for the campaign, and records follow the successor (the Maintainer, 2026-12-26, 1:41 and 1:46 PM Central, word for word)
+
+On the list of nine choices above:
+
+> needs more in those themes, though. so there's many dynamic opportunities for those stories to be told
+
+The coordinator's proposal in answer (its ideas): nine written twists are used up after one playthrough, so the game makes them itself. Every big choice leaves a record: what you did, who it touched and who saw it. Each faction remembers one kind of thing, and that decides how it comes back:
+
+- **ASI, the values you gave things:** it abandons a colony by your formula. It bids for your crew at your price. It predicts your next move.
+- **UIC, what you published:** pirates use it. A rival improves it and sells it back. A stranger saves your crew with it.
+- **JSN (Navy), what you took away:** the vault is robbed. The owner proves it was harmless. It turns out to be the only cure for something.
+- **Guild, who you saved and who you owe:** a castaway now runs a port. Another was a wanted killer. A family buys up your debt.
+- **Union, what you promised:** three ports call at once. A rival wins an election by quoting you. A port joins because you kept your word.
+- **Reach, who you took and who you spared:** your best pilot remembers. A colony flees when it sees you. A survivor comes back as a believer.
+- **NMB, what you sold and to whom:** your guns come back at you. A buyer who cannot pay offers something worse. Your map gets a rival there first.
+- **Federation, who you commanded and shamed:** robots refuse an order. The noble you humiliated becomes heir. A robot shields you over one small kindness.
+- **Congress, whose minds you changed:** the admiral votes against you. A convert's family hunts you. An old mind repays a favor with the deciding vote.
+
+Records can combine: a gun that you sold as NMB kills a Union port that you promised to protect. Two limits: not everything returns, and about a third comes back as good news. The question at the end: do the old records follow the successor when a character dies?
+
+The answer:
+
+> yes, they follow. let's save those twists for the campaign. what's each factions signature technology, weapon, style, or structure? or a few combined
+
+**Decided:** the records of a character follow the successor. The twists are saved for the campaign, so the sandbox does not get them.
+
+**Open:** the signature technology, weapon, style or structure of each faction. It is still being discussed. Nothing of this is built yet.
