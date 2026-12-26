@@ -1328,3 +1328,11 @@ Places that do not fit yet. Correct them when that part is next worked on; nothi
 - New ships: no text knows the mothership yet. `colony-mma.js:1` lets minds wait in the walls of a colony until a body is ready.
 
 All these files are in `previews/westerlund/`. The campaign in `story-mma.js` already has the pilot as the ship, with no crew and no bridge.
+
+8:20 AM Central, on the capital and the ships of Perdition's Reach:
+
+> so, their capital is a single gigantic ship. unlike the other factions that have both colonies and shipyards, the reach is both. they do have outposts that are also genderless. their motherships are female and their ships are male. the capital ship considers itself both.
+
+Decided by it: the capital of the Reach is one gigantic ship, and it is colony and shipyard in one. There is more than one mothership. Motherships are female, ships are male, outposts have no gender, and the capital considers itself both. This goes against the separate models of today: colonies in `previews/westerlund/colony-mma.js`, a shipyard in `works-mma.js`, and a capital that stays at one place in `game-map.js`. Correct them when that part is next worked on; nothing is changed now.
+
+Open, asked by the coordinator: how the capital of the Reach and the ring world of No More Beyond move between stars, since a gate now has a limit of mass.
