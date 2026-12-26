@@ -19,7 +19,7 @@ export function pieces(parts, u) {
 
 class FarStage extends Stage {
   constructor(film, ships) { super(film, ships); Object.assign(this, { raw: ships.map(() => [[0, 0, 0], [0, 0, 0]]), shots: new Map(), at: { k: 0 }, O: [0, 0, 0], way: [0, 0, 0], x: 1, made: [], maps: [] }); }
-  begin(b) { this.shots.clear(); this.raw = b.sides.map(() => [[0, 0, 0], [0, 0, 0]]); this.maps = b.sides.map((S, k) => pieces(S.P, this.ships[k].u)); super.begin(b); this.sims = b.sides.map((S) => S.sim); }
+  begin(b) { this.shots.clear(); this.raw = b.sides.map(() => [[0, 0, 0], [0, 0, 0]]); this.maps = b.sides.map((S, k) => pieces(S.P, this.ships[k].u)); super.begin(b); this.sims = b.sides.map((S) => S.sim); this.homes = this.rocks.map((m) => m.position.toArray()); this.vfx.solids.drop(this.stones); this.stones = new Set(); /* they stand where the world is, not where the picture is */ }
   // where a ship or a shot is now, in the world: [x, y, z]
   here(k) { const [a, z] = this.raw[k]; return mix(a, z, this.x); }
   flies(id, t) { const s = this.shots.get(id); if (!s) return null; const v = s.dt ? sub(s.b, s.a).map((q) => q / s.dt) : [0, 0, 0], d = clamp(t - s.t, -1, 90); return { p: s.b.map((q, i) => q + v[i] * d), v, m: s.m }; }
@@ -28,14 +28,14 @@ class FarStage extends Stage {
   rel(k) { return sub(this.here(k), this.O); }
   // inside: every ship stands where the picture has it, and its parts where the model has them
   frame(fn) {
-    const l = this.b.sides, was = l.map((S) => [S.at, S.vel, S.vy, S.P.map((p) => p.p)]), O = this.O, w = this.way; l.forEach((S, k) => { const p = sub(this.here(k), O); S.at = [p[0], p[2], p[1]]; S.vel = [S.vel[0] - w[0], S.vel[1] - w[2]]; S.vy -= w[1]; S.P.forEach((q, i) => { const m = this.maps[k]?.[i]; if (m) q.p = m.p; }); });
-    try { return fn(); } finally { l.forEach((S, k) => { [S.at, S.vel, S.vy] = was[k]; S.P.forEach((q, i) => { q.p = was[k][3][i]; }); }); }
+    const R = this.b.rocks.bodies, stood = R.map((q) => q.balls.map(({ c }) => c)), l = this.b.sides, was = l.map((S) => [S.at, S.vel, S.vy, S.P.map((p) => p.p)]), O = this.O, w = this.way; for (const q of R) for (const o of q.balls) o.c = sub(o.c, O); l.forEach((S, k) => { const p = sub(this.here(k), O); S.at = [p[0], p[2], p[1]]; S.vel = [S.vel[0] - w[0], S.vel[1] - w[2]]; S.vy -= w[1]; S.P.forEach((q, i) => { const m = this.maps[k]?.[i]; if (m) q.p = m.p; }); });
+    try { return fn(); } finally { R.forEach((q, i) => q.balls.forEach((o, j) => { o.c = stood[i][j]; })); l.forEach((S, k) => { [S.at, S.vel, S.vy] = was[k]; S.P.forEach((q, i) => { q.p = was[k][3][i]; }); }); }
   }
   mark() {
     const b = this.b; b.sides.forEach((S, k) => { const r = this.raw[k]; r[0] = r[1]; r[1] = [S.at[0], S.y, S.at[1]]; }); super.mark();
     for (const m of b.fly) if (m.p) { const p = b.where(m), s = this.shots.get(m.id); if (!s) this.shots.set(m.id, { a: p, b: p, t: b.t, dt: 0, m }); else if (len(sub(p, s.b)) > 1e-6) { s.a = s.b; s.b = p; s.dt = Math.max(TICK, b.t - s.t); s.t = b.t; } } if (this.shots.size > 600) for (const [id, s] of this.shots) if (b.t - s.t > 120) this.shots.delete(id);
   }
-  pose(x) { this.x = x; const keep = [this.prev, this.cur], put = (l) => l.map((q, k) => { const p = this.rel(k); return [p[0], p[2], q[2], q[3], p[1]]; }); this.prev = put(keep[0]); this.cur = put(keep[1]); super.pose(x); [this.prev, this.cur] = keep; }
+  pose(x) { this.x = x; this.homes?.forEach((p, i) => { this.rocks[i].position.set(...sub(p, this.O)); this.rocks[i].updateMatrixWorld(true); }); const keep = [this.prev, this.cur], put = (l) => l.map((q, k) => { const p = this.rel(k); return [p[0], p[2], q[2], q[3], p[1]]; }); this.prev = put(keep[0]); this.cur = put(keep[1]); super.pose(x); [this.prev, this.cur] = keep; }
   item(kind, t0) { const q = super.item(kind, t0); q.by = null; this.made.push(q); return q; }
   read(fresh) { this.frame(() => super.read(fresh)); }
   event(e) {
@@ -121,5 +121,5 @@ export class Space {
     const box = this.lens?.getBoundingClientRect(), at = this.canvas.getBoundingClientRect(); if (!box?.width || this.lens.hidden) return; const { R, tele: c, stage, film } = this, k = this.foeOf(0); if (!this.sees(k) || !film.ships[k].G.visible) return; if (this.signs) this.signs.G.visible = false; const e = stage.rel(k), o = stage.rel(0), L = film.ships[k].len, r = sub(o, e), n = len(r) || 1, d = Math.min(n * .9, L * 2.1); c.position.set(e[0] + r[0] / n * d, e[1] + r[1] / n * d + L * .18, e[2] + r[2] / n * d); c.lookAt(e[0], e[1], e[2]); c.aspect = box.width / box.height; c.fov = 34; c.near = L * .3; c.far = L * 60; c.updateProjectionMatrix(); c.updateMatrixWorld();
     const x = box.left - at.left, y = at.bottom - box.bottom, sky = film.sky?.mesh, was = sky?.visible; if (sky) sky.visible = false; R.setScissorTest(true); R.setViewport(x, y, box.width, box.height); R.setScissor(x, y, box.width, box.height); R.setClearColor('#04070b', 1); R.clear(); R.render(film.scene, c); if (sky) sky.visible = was; if (this.signs) this.signs.G.visible = true; R.setScissorTest(false); R.setViewport(0, 0, this.W, this.H);
   }
-  free() { this.dead = true; this.ctx.closed = true; this.film?.skyJob?.free(); this.stage?.free(); this.film?.free(); for (const f of this.bin) f(); this.rt?.dispose(); this.quad?.geometry.dispose(); this.quad?.material.dispose(); this.R?.dispose(); }
+  free() { this.dead = true; this.ctx.closed = true; this.film?.skyJob?.free(); this.stage?.free(); this.film?.free(); for (const f of this.bin) f(); this.rt?.dispose(); this.quad?.geometry.dispose(); this.quad?.material.dispose(); this.R?.dispose(); this.R?.forceContextLoss(); }
 }

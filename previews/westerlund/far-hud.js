@@ -17,7 +17,7 @@ export function hud(canvas) {
   }
   function ships(s) {
     const { b, stage } = s, me = stage.here(0); b.sides.forEach((S, k) => {
-      if (S.gone || S.end?.gone || k && !s.friend(k) && !s.sees(k)) return; const at = stage.here(k), px = s.film.ships[k].len / s.scale(at), p = s.spot(at), own = s.friend(k), c = k ? own ? OWN : FOE : INK, name = k ? b.many || own ? S.ship.name : 'Enemy' : 'You', far = k ? km(len(sub(at, me))) : ''; if (p[2] && px > 60 && p[0] > 0 && p[0] < W && p[1] > 0 && p[1] < H) return; const e = edge(s, p); hits.push({ x: e[0], y: e[1], r: 24, ship: k });
+      if (S.gone || S.end?.gone || k && !s.friend(k) && !s.sees(k)) return; const at = stage.here(k), px = s.film.ships[k].len / s.scale(at), p = s.spot(at), own = s.friend(k), c = k ? own ? OWN : FOE : INK, name = k ? b.many || own ? S.ship.name : s.veil ? 'It' : 'Enemy' : 'You', far = k ? km(len(sub(at, me))) : ''; if (p[2] && px > 60 && p[0] > 0 && p[0] < W && p[1] > 0 && p[1] < H) return; const e = edge(s, p); hits.push({ x: e[0], y: e[1], r: 24, ship: k });
       if (e[2]) { x.strokeStyle = c; x.lineWidth = s.plan?.aim === k ? 2.5 : 1.5; x.beginPath(); x.arc(e[0], e[1], 11, 0, 7); x.stroke(); free(e[0], e[1] + 28, 60); text(name, e[0], e[1] + 28); if (far) { free(e[0], e[1] + 43, 60); text(far, e[0], e[1] + 44, DIM, 13); } return; }
       x.save(); x.translate(e[0], e[1]); x.rotate(e[3]); x.beginPath(); x.moveTo(12, 0); x.lineTo(-4, 8); x.lineTo(-4, -8); x.closePath(); x.fillStyle = c; x.fill(); x.restore(); x.textAlign = e[0] < 90 ? 'left' : e[0] > W - 90 ? 'right' : 'center'; text(`${name}${far ? ` ${far}` : ''}`, e[0] + ({ left: 14, right: -14 }[x.textAlign] || 0), e[1] + (e[1] > low(s) / 2 ? -16 : 26)); x.textAlign = 'center';
     });

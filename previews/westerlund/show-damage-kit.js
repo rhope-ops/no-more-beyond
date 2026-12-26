@@ -15,7 +15,7 @@ const hulls = new Map(), KEEP = 4;
 // own: a form of this ship that only one film shows. { id, build(make): calls make() and changes what it makes }
 async function hull(f, l, k, own) {
   let i = 0, id; while (hulls.get(id = `${f}${l}${k}${own?.id || ''}#${i}`)?.used) i++; let h = hulls.get(id);
-  if (!h) { h = { used: true }; hulls.set(id, h); try { const m = await import(l === 'P' ? `./new-${f}.js` : `./fleet-${f}.js`), y = new Yard(m.pal, 'AB'.indexOf(l) * 31 + k.length * 7 + +k.slice(-1) + 3); const make = () => m.models[l][k][2](y); if (own) own.build(make); else make(); h.G = assemble(y, m.look, 'AB'.indexOf(l) * 3 + +k.slice(-1) + 1, f); h.u = h.G.userData; h.u.arm(); } catch (e) { hulls.delete(id); throw e; } }
+  if (!h) { h = { used: true }; hulls.set(id, h); try { const m = await import(l === 'P' ? `./new-${f}.js` : `./fleet-${f}.js`), y = new Yard(m.pal, 'AB'.indexOf(l) * 31 + k.length * 7 + (+k.slice(-1) || 0) + 3); const make = () => m.models[l][k][2](y); if (own) own.build(make); else make(); h.G = assemble(y, m.look, 'AB'.indexOf(l) * 3 + (+k.slice(-1) || 0) + 1, f); h.u = h.G.userData; h.u.arm(); } catch (e) { hulls.delete(id); throw e; } }
   h.used = true; hulls.delete(id); hulls.set(id, h); return h;
 }
 function giveBack(h) { if (h.own) { h.G.removeFromParent(); h.u.mend?.(); h.G.traverse((x) => { x.geometry?.dispose(); x.material?.userData?.u?.uAO?.value.dispose(); x.material?.userData?.first?.dispose(); x.material?.dispose?.(); }); return; } h.u.reset(); h.G.removeFromParent(); h.G.position.set(0, 0, 0); h.G.quaternion.identity(); h.used = false; trim(KEEP); }
