@@ -11,7 +11,7 @@ export class Lists {
   take(k) { const l = [...this.news[k]].sort((a, b) => a - b); this.news[k].clear(); return l; }
   clear() { this.at.fill(-1); this.n.fill(0); for (const s of this.news) s.clear(); }
 }
-// does leg i show at time w? A little earlier is said too: the shader hides it to the exact time
-export const shows = (from, end, life, before, w) => { const age = w - from; return age > -.1 && age <= end && age + before <= life; };
+// does leg i show at time w? EARLY seconds before is said too: the shader hides it to the exact time, and a battle looks at each piece only in every fourth picture
+export const EARLY = .3; export const shows = (from, end, life, before, w) => { const age = w - from; return age > -EARLY && age <= end && age + before <= life; };
 // px: how wide a piece is in the picture. was: its list of now, so that it does not go to and fro
 export const SIZES = [26, 7]; export const fineness = (px, was) => (px > SIZES[0] * (was === 0 ? .85 : 1) ? 0 : px > SIZES[1] * (was === 1 ? .85 : 1) ? 1 : 2);
