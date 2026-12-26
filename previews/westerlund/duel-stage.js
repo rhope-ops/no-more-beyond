@@ -60,8 +60,8 @@ export class Stage {
       if (this.t >= q.last + q.tail) { this.t = q.last + q.tail; const done = q.done; this.run = null; this.eye.free = false; this.home(); done(); } } else if (!this.soft) this.dirty = true; if (!q && !this.dirty) return false; this.dirty = false; this.draw(); return true;
   }
   draw() {
-    const W = this.canvas.clientWidth, H = this.canvas.clientHeight; if (!W || !H) return; if (W !== this.W || H !== this.H) { this.W = W; this.H = H; const r = this.soft ? .5 : Math.min(this.small ? 1.25 : 1.6, globalThis.devicePixelRatio || 1); this.R.setPixelRatio(r); this.R.setSize(W, H, false); this.C.setPixelRatio(r); this.C.setSize(W, H); this.cam.aspect = W / H; } if (this.pad) this.cam.setViewOffset(W, H, 0, this.pad / 2, W, H); else this.cam.clearViewOffset(); // pad: px at the lower edge that the page covers
-    for (const m of this.rocks) this.point(m.userData.p, m.position); this.order(); this.view.step(0); this.C.render(); this.over?.(this);
+    const W = this.canvas.clientWidth, H = this.canvas.clientHeight; if (!W || !H) return; const fine = this.pace?.ratio; if (W !== this.W || H !== this.H || fine !== this.fine) { this.W = W; this.H = H; this.fine = fine; const r = this.soft ? .5 : fine ?? Math.min(this.small ? 1.25 : 1.6, globalThis.devicePixelRatio || 1); this.R.setPixelRatio(r); this.R.setSize(W, H, false); this.C.setPixelRatio(r); this.C.setSize(W, H); this.cam.aspect = W / H; } if (this.pad) this.cam.setViewOffset(W, H, 0, this.pad / 2, W, H); else this.cam.clearViewOffset(); // pad: px at the lower edge that the page covers
+    for (const m of this.rocks) this.point(m.userData.p, m.position); this.order(); this.view.step(0); if (this.pace?.plain) this.R.render(this.pass.scene, this.pass.camera); else this.C.render(); this.over?.(this);
   }
   free() { this.dead = true; for (const f of [...this.fans || [], ...this.rocks || []]) { f.geometry.dispose(); f.material.dispose(); } this.view?.dispose(); this.C?.dispose(); this.R?.dispose(); this.R?.forceContextLoss(); }
 }

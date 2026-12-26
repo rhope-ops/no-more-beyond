@@ -1,4 +1,4 @@
-// The sound of the fight (duel-page.js): what the log of a turn says becomes a heavy sound, near for the own ship, far and dark for the enemy. The engine and the sounds are those of the shipyard (show-sound.js, sound-bus.js, sound-cues.js).
+// The sound of the fight (pass-page.js): what the log of a turn says becomes a heavy sound, near for the own ship, far and dark for the enemy. The engine and the sounds are those of the shipyard (show-sound.js, sound-bus.js, sound-cues.js).
 //   const ears = new DuelSound(['exu', 'cng'], d => km); ears.hear(e) for each entry of duel.js at its moment in the film; ears.say(name, level)
 // The files are not in this repository (audio/pack.json and audio/pack/: tools/music/westerlund_heavy.py). The page that has them beside it says <body data-sound>; every other page is silent.
 import { Sound } from './show-sound.js'; import { one } from './sound-cues.js';

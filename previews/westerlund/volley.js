@@ -17,12 +17,12 @@ export const gone = (dt, half) => dt > half + LATE;
 export const word = (dt, half) => { const s = share(dt, half); return s === 0 ? 'Too late' : dt < -half ? 'Too early' : dt > half ? 'Late' : s > .97 ? 'Perfect' : s > .85 ? 'Good' : 'Fair'; };
 // ---- each weapon alone: the part of a volley that it can give at 35, 80 and 150 km (HARM in pass.js is 1), the heat that it makes, and how far (degrees) its aim may lie beside the target
 export const WEAPON = {
-  lance: { at: [.86, .74, .54], heat: 24, arc: 24 }, // the great railgun along the spine
+  lance: { at: [.86, .74, .5], heat: 24, arc: 24 }, // the great railgun along the spine
   ray: { at: [.72, .6, .4], heat: 20, arc: 36 }, // a beam or a cutting laser at the nose of a small ship
   battery: { at: [1.32, 1.04, .2], heat: 25, arc: 46 }, // the heavy guns along one side
   flank: { at: [.95, .62, .06], heat: 13, arc: 50 }, // light guns along one side, on a small ship
   light: { at: [.28, .24, .1], heat: 4, arc: 180 }, // small guns that turn to every side
-  tip: { at: [.44, .28, .16], heat: 8, arc: 60 }, // one point of a star of The Congress
+  tip: { at: [.44, .29, .2], heat: 8, arc: 60 }, // one point of a star of The Congress
 };
 export const might = (kind, d) => { const l = WEAPON[kind].at, i = d < AT[1] ? 0 : 1, k = Math.max(0, Math.min(1, (d - AT[i]) / (AT[i + 1] - AT[i]))); return (l[i] + (l[i + 1] - l[i]) * k) * (d > AT[2] ? Math.max(.3, 1 - (d - AT[2]) / 200) : 1); };
 // the moment to raise the shield or to turn the armor away: longer with the shield in front. Pressed too early it is half lost; the crew alone does .4

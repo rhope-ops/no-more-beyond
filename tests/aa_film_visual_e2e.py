@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "tests"))
 from browser import launch  # noqa: E402
-from westerlund_pass_visual_e2e import CLOCK, QuietHandler  # noqa: E402
+from westerlund_duel_visual_e2e import CLOCK, QuietHandler  # noqa: E402
 
 
 def main():
@@ -39,9 +39,9 @@ def main():
             print("@@END", flush=True)
 
         try:
-            p.goto(f"http://127.0.0.1:{srv.server_address[1]}/previews/westerlund/pass.html")
+            p.goto(f"http://127.0.0.1:{srv.server_address[1]}/previews/westerlund/duel.html")
             p.wait_for_function("() => window.pass?.ready", polling=200)
-            for nth, seed, turns in ((1, 4, (("bow", "gun", 1, 0), ("port", "close", 2, .1), ("star", "gun", 1, 0), ("bow", "off", 1, 0))), (2, 6, (("bow", "close", 2, 0),))):
+            for nth, seed, turns in ((3, 8, (("port", "gun", 2, 0), ("star", "close", 1, 0))), (0, 5, (("bow", "gun", 1, 0), ("port", "close", 1, 0)))):
                 p.evaluate(f"() => {{ pass.nth = {nth}; pass.start({seed}); }}")
                 p.wait_for_function("() => pass.ready", polling=200)
                 p.evaluate("() => __go(3)")
@@ -52,7 +52,7 @@ def main():
                 p.click("[data-open=slug2]")
                 p.evaluate("() => __go(1)")
                 shot(f"f{nth}-targets")
-                p.click(".list [data-aim='2-hull']")
+                p.click(".list [data-aim='1-guns']")
                 for turn, (f, r, m, off) in enumerate(turns):
                     if p.evaluate("() => !!pass.b.over || document.getElementById('orders').hidden"):
                         break
@@ -70,6 +70,10 @@ def main():
                             break
             p.evaluate("() => __go(2)")
             shot("end")
+            p.evaluate("() => { const s = pass.stage; s.pace = { ratio: 1, plain: true, frame: () => null }; s.soft = false; s.plainly(); s.draw(); }")
+            shot("plain")
+            p.evaluate("() => { const s = pass.stage; s.pace = { ratio: 1.01, plain: false, frame: () => null }; s.draw(); }")
+            shot("full")
         finally:
             b.close()
             srv.shutdown()

@@ -1,12 +1,11 @@
-"""The fight of two ships (previews/westerlund/duel.html), played as a person plays it.
+"""The fight with firing windows (previews/westerlund/duel.html), played as a person plays it: too early, at the best moment, never.
 
 Usage: python3 tests/westerlund_duel_visual_e2e.py [--target server|bundle] [--out-dir DIR]
 
-Checks, in a headless browser on a local server: both ships stand in the 3D space, the three choices open one list at a
-time and change the order, a turn plays as a film and can be skipped, the crew can fight to the end, a new fight starts,
-and nothing is wider than a phone. The laws without a page: previews/westerlund/duel.test.mjs.
-The page takes three from its public address; with THREE_DIR=.../node_modules/three it comes from that folder.
-Exit 0 only when every check passes. With --out-dir it writes pictures there. The numbers are not performance numbers.
+The test owns the clock of the page: every picture is 1/20 s later than the one before, however slow the computer is. So the
+moment of a strike is exact, and the way of the eye can be measured: it never cuts and never swings, also from turn to turn.
+The laws without a page: previews/westerlund/pass.test.mjs. three comes from its public address, or from THREE_DIR.
+Exit 0 only when every check passes. With --out-dir it writes pictures there.
 """
 import argparse
 import functools
@@ -22,26 +21,28 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 from browser import launch  # noqa: E402
 
-LIT = """() => { duel.stage.dirty = true; duel.stage.draw(); const c = document.createElement('canvas'); c.width = 240; c.height = 150;
-  const x = c.getContext('2d'); x.drawImage(document.getElementById('gl'), 0, 0, 240, 150); const d = x.getImageData(0, 0, 240, 150).data;
-  let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] + d[i + 1] + d[i + 2] > 200) n++; return n; }"""
+CLOCK = """(() => { let T = 1000, list = []; performance.now = () => T; window.requestAnimationFrame = (f) => list.push(f); window.cancelAnimationFrame = () => {};
+  window.__go = (n = 1, dt = 50) => { for (let i = 0; i < n; i++) { T += dt; const l = list; list = []; for (const f of l) f(T); } }; })();"""
+# without pictures until a moment comes: until(state) stops it. It returns the way of the eye, one entry for each picture
+RUN = """([stop, off]) => { const s = pass.stage, draw = s.C.render, out = []; s.C.render = () => {}; const q = () => { const c = s.cam; c.updateMatrixWorld(); const e = c.matrixWorld.elements, spot = (k) => { const g = s.reel.ships[k].g.position.clone().project(c); return [g.x, g.y, g.z < 1]; };
+    return { t: s.t, k: s.k, p: [e[12], e[13], e[14]], f: [-e[8], -e[9], -e[10]], win: pass.win ? performance.now() - pass.win.best : null, save: !!pass.win?.save, shots: s.reel.r.shots.map((x) => [x.k, x.t0]), me: spot(0), foe: spot(s.to) }; };
+  try { for (let i = 0; i < 1400; i++) { __go(); out.push(q()); const w = pass.win; if (w && off != null && performance.now() - w.best >= off * 1000 - 25) { pass.press(w.best + off * 1000); } if (stop === 'win' ? w && !w.save && performance.now() >= w.best - 60 : stop === 'save' ? w?.save && performance.now() >= w.best - 60 : !pass.busy) break; } } finally { s.C.render = draw; } return out; }"""
+LIT = """() => { pass.stage.draw(); const c = document.createElement('canvas'); c.width = 240; c.height = 150; const x = c.getContext('2d'); x.drawImage(document.getElementById('gl'), 0, 0, 240, 150);
+  const d = x.getImageData(0, 0, 240, 150).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] + d[i + 1] + d[i + 2] > 200) n++; return n; }"""
+INSIDE = "(q) => { const r = document.querySelector(q).getBoundingClientRect(); return r.width > 0 && r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight; }"
 WIDE = "() => document.documentElement.scrollWidth - innerWidth"
-SEEN = "() => [0, 1].every((k) => { const [x, y, front] = duel.stage.spot(duel.b.s[k].p); return front && x > 0 && x < innerWidth && y > 40 && y < innerHeight - 150; })"
-# the names on the picture lie on nothing: not on each other, not on the bars, the words or the buttons
-CLEAR = """() => { duel.stage.dirty = true; duel.stage.draw(); const l = duel.names, hit = (a, b) => Math.min(a[2], b[2]) - Math.max(a[0], b[0]) > 1 && Math.min(a[3], b[3]) - Math.max(a[1], b[1]) > 1, bad = [];
-  l.forEach((a, i) => { for (const w of duel.taken()) if (hit(a, w)) bad.push(`${a[4]} on the page`); for (const b of l.slice(0, i)) if (hit(a, b)) bad.push(`${a[4]} on ${b[4]}`); });
-  return l.length < 2 ? 'only ' + l.length + ' names' : bad.join('; '); }"""
-# a free place that the ship can reach and that nothing covers: where it is on the screen, and in space
-FREE = """() => { const S = duel.b.s[0], e = duel.stage.plan.end; for (const r of [22, 30, 14, 40, 8]) for (let i = 0; i < 12; i++) { const w = i * Math.PI / 6, to = [e[0] + Math.cos(w) * r, e[1], e[2] + Math.sin(w) * r],
-  [x, y, front] = duel.stage.spot(to), near = [0, 1].some((k) => { const q = duel.stage.spot(duel.b.s[k].p); return Math.hypot(q[0] - x, q[1] - y) < 40; }); if (front && !near && document.elementFromPoint(x, y)?.id === 'gl') return [x, y, to]; } return null; }"""
-MISS = "(to) => Math.hypot(...duel.d.move.to.map((v, i) => v - to[i]))"
-END = "() => { duel.stage.dirty = true; duel.stage.draw(); const [x, y, front] = duel.stage.spot(duel.b.s[duel.b.over.k].p); const k = duel.b.over.k, q = duel.stage.reel.ships; return front && duel.stage.sight(duel.stage.cam.position, q[k].g.position, q[1 - k]) && x > innerWidth * .15 && x < innerWidth * .85 && y > innerHeight * .1 && y < innerHeight * .8; }"
-INSIDE = "(q) => { const r = document.querySelector(q).getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight; }"
 
 
 class QuietHandler(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *args):
         pass
+
+
+def swing(way):
+    """The largest turn of the eye in degrees a second, and the largest change of that from one picture to the next."""
+    import math
+    turn = [math.degrees(math.acos(max(-1, min(1, sum(x * y for x, y in zip(a["f"], b["f"], strict=True)))))) * 20 for a, b in zip(way, way[1:], strict=False)]
+    return max(turn), max(abs(b - a) for a, b in zip(turn, turn[1:], strict=False))
 
 
 def main(argv=None):
@@ -67,20 +68,15 @@ def main(argv=None):
 
     def shot(p, name):
         if out:
-            p.screenshot(path=str(out / f"{name}.jpg"), type="jpeg", quality=45)
-
-    def turn(p):
-        p.click("[data-act=run]")
-        p.wait_for_function("() => duel.stage.run")
-        p.click("[data-act=skip]")
-        p.wait_for_function("() => !duel.busy")
+            p.screenshot(path=str(out / f"{name}.jpg"), type="jpeg", quality=60)
 
     with sync_playwright() as pw:
         browser = launch(pw.chromium, headless=True)
         try:
-            for name, size in (("laptop", (1366, 768)),):  # the Maintainer, 2026-12-26: "this isn't for a phone"
-                p = browser.new_page(viewport={"width": size[0], "height": size[1]}, has_touch=name == "phone")
+            for name, size in (("laptop", (1366, 768)), ("desktop", (1920, 1080))):
+                p = browser.new_page(viewport={"width": size[0], "height": size[1]})
                 p.set_default_timeout(90_000)
+                p.add_init_script(CLOCK)
                 p.on("pageerror", lambda e: errors.append(str(e)))
                 p.on("console", lambda m: errors.append(m.text) if m.type == "error" and "fonts" not in m.text and "ERR_FAILED" not in m.text else None)
                 if three:
@@ -88,47 +84,74 @@ def main(argv=None):
                         body=(Path(three) / "/".join(urlparse(r.request.url).path.split("/")[3:])).read_bytes(), content_type="text/javascript"))
                 p.route(re.compile(r"fonts\.(googleapis|gstatic)"), lambda r: r.abort())
                 p.goto(f"http://127.0.0.1:{srv.server_address[1]}/previews/westerlund/duel.html")
-                p.wait_for_function("() => window.duel?.ready")
-                p.evaluate("() => duel.begin(4)")
-                p.wait_for_function("() => duel.ready")
-                check(f"{name}: the first words fit", p.evaluate(INSIDE, "#start"))
-                shot(p, f"{name}-start")
-                p.click("[data-act=go]")
-                check(f"{name}: both ships are in the picture", p.evaluate(SEEN))
+                p.wait_for_function("() => window.pass?.ready", polling=200)
+                p.evaluate("() => { pass.nth = 1; pass.start(4); }")
+                p.wait_for_function("() => pass.ready", polling=200)
+                p.evaluate("() => __go(3)")
                 check(f"{name}: the picture shows something", p.evaluate(LIT) > 20, str(p.evaluate(LIT)))
-                check(f"{name}: the main button fits", p.evaluate(INSIDE, "[data-act=run]"))
-                check(f"{name}: no name lies on another or on a button", p.evaluate(CLEAR) == "", p.evaluate(CLEAR))
-                spot = p.evaluate(FREE)
-                (p.touchscreen.tap if name == "phone" else p.mouse.click)(spot[0], spot[1])
-                check(f"{name}: a {'finger' if name == 'phone' else 'click'} on a free point sets the way there", p.evaluate("() => duel.d.move.id") == "point" and p.evaluate(MISS, spot[2]) < 1, f"{p.evaluate(MISS, spot[2]):.2f} km from it")
-                aim = p.evaluate("() => duel.stage.plan.end")
-                for what in ("go", "face", "fire"):
-                    p.click(f"[data-open={what}]")
-                    check(f"{name}: one list at a time, {what}", p.locator(".list").count() == 1 and p.evaluate(INSIDE, ".list"))
-                    shot(p, f"{name}-{what}")
-                p.click("[data-open=face]")
-                p.click("[data-face=left]")
-                check(f"{name}: a choice changes the order", p.evaluate("() => duel.d.face") == "left" and p.locator("[data-act=advice]").count() == 1)
-                turn(p)
-                check(f"{name}: a turn has passed", p.evaluate("() => duel.b.turns") == 1 and "Turn 2" in p.inner_text("#where"), p.inner_text("#where"))
-                off = p.evaluate("(to) => Math.hypot(...duel.b.s[0].p.map((v, i) => v - to[i]))", aim)
-                check(f"{name}: the ship flew to that point", off < 6, f"{off:.1f} km from it")
-                check(f"{name}: no name lies on another or on a button in turn 2", p.evaluate(CLEAR) == "", p.evaluate(CLEAR))
-                turn(p)
-                check(f"{name}: the same in turn 3", p.evaluate(CLEAR) == "", p.evaluate(CLEAR))
-                check(f"{name}: both ships are still in the picture", p.evaluate(SEEN))
-                shot(p, f"{name}-turn3")
+                p.click("[data-act=go]")
+                p.evaluate("() => __go(1)")
+                check(f"{name}: six orders, five weapons, two enemies, one main button, all on the screen", p.locator("#orders .set button").count() == 6 and p.locator("#orders [data-open]").count() == 5 and p.locator("#foe [data-match]").count() == 2 and all(p.evaluate(INSIDE, q) for q in ("#engage", "#orders", "#foe", "#coach")))
                 check(f"{name}: the page fits", p.evaluate(WIDE) <= 0, f"{p.evaluate(WIDE)} px")
-                p.click("[data-act=auto]")
-                p.locator("[data-act=hurry]").click()
-                p.locator("[data-act=again]").wait_for()
-                check(f"{name}: the crew fights to the end", p.evaluate("() => !!duel.b.over"), p.inner_text("#end")[:160].replace("\n", " "))
-                p.wait_for_timeout(1500)
-                check(f"{name}: the picture shows the beaten ship", p.evaluate("() => duel.b.over.won == null") or p.evaluate(END))
+                shot(p, f"{name}-orders")
+                p.click("[data-open=slug2]")
+                check(f"{name}: a weapon opens its list of targets on the screen", p.evaluate(INSIDE, ".list") and p.locator(".list [data-aim]").count() == 12)
+                shot(p, f"{name}-targets")
+                p.click(".list [data-aim='2-engines']")
+                check(f"{name}: the weapon keeps its own target", "engines" in p.inner_text("[data-open=slug2]"), p.inner_text("[data-open=slug2]").replace("\n", " "))
+                if name == "desktop":  # the large screen: that the page fits it. The fight itself is played once, on the laptop
+                    p.close()
+                    continue
+                p.click("[data-match='2']")
+                p.click("[data-face=port]")
+                p.click("[data-range=close]")
+                check(f"{name}: three clicks give the ship to match and both orders", p.locator("#orders .set [aria-pressed=true]").evaluate_all("(l) => l.map((x) => x.dataset.face || x.dataset.range).join()") == "port,close" and p.locator("#foe [aria-pressed=true]").get_attribute("data-match") == "2")
+                whole = []
+                for turn, (off, word) in enumerate(((-.7, "Too early"), (0, "Perfect"), (None, "Your gunners fire"))):
+                    if turn:
+                        p.click("[data-face=bow]")
+                        p.click("[data-match='1']")
+                    p.click("#engage")
+                    way = []
+                    if turn == 1:
+                        way = p.evaluate(RUN, ["win", None])
+                        p.evaluate("() => __go(1)")
+                        check(f"{name}: the crescents are on the picture", p.evaluate("() => { const c = document.getElementById('marks'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 90) n++; return n; }") > 1500)
+                        shot(p, f"{name}-window")
+                    way += p.evaluate(RUN, ["end", off])
+                    mine = p.evaluate("() => pass.film.mine")
+                    check(f"{name}: turn {turn + 1}, {word}", mine["word"] == word, f"{mine['got']:.2f} at {mine['d']:.0f} km")
+                    open_ = [q for q in way if q["win"] is not None and not q["save"]]
+                    check(f"{name}: turn {turn + 1}, time slows down for the window and runs again", min(q["k"] for q in open_) < .2 and max(q["k"] for q in way) > .9, f"{len(open_) / 20:.1f} s")
+                    check(f"{name}: turn {turn + 1}, no enemy fires into it", not any(k and open_[0]["t"] - 1 < t < open_[-1]["t"] + 3 for k, t in way[-1]["shots"]))
+                    check(f"{name}: turn {turn + 1}, both ships are in the picture at the window", all(abs(q[w][0]) < 1 and abs(q[w][1]) < 1 and q[w][2] for q in open_[8:] for w in ("me", "foe")), str([[round(x, 2) for x in open_[-1][w][:2]] for w in ("me", "foe")]))
+                    whole += way
+                fast, jump = swing(whole)
+                check(f"{name}: the eye never cuts and never swings", fast < 60 and jump < 14, f"{fast:.1f} degrees a second, change {jump:.1f}")
+                check(f"{name}: after three turns the page asks for new orders or shows the end", p.evaluate("() => pass.b.turns === 3 && (!document.getElementById('orders').hidden || !document.getElementById('end').hidden)"))
+                p.evaluate("() => { pass.nth = 2; pass.start(6); }")
+                p.wait_for_function("() => pass.ready && pass.b.turns === 0", polling=200)
+                p.evaluate("() => __go(3)")
+                p.click("[data-act=go]")
+                p.click("#engage")
+                p.evaluate(RUN, ["save", 0])
+                p.evaluate("() => __go(1)")
+                check(f"{name}: the defense has its own moment", p.evaluate("() => !!pass.win?.save || !!pass.film.w.find((w) => w.k && w.done)"))
+                shot(p, f"{name}-defense")
+                p.mouse.click(size[0] / 2, size[1] * .6)
+                check(f"{name}: a click anywhere is the trigger", p.evaluate("() => !pass.win"))
+                p.evaluate("() => { while (!pass.b.over && pass.b.turns < 30) pass.b.run({ face: 'bow', range: 'off', match: pass.b.match }); }")
+                p.evaluate(RUN, ["end", None])
+                p.evaluate("() => __go(2)")
+                check(f"{name}: the end offers the next fight", p.evaluate(INSIDE, "#end [data-act=next]"), p.inner_text("#end")[:200].replace("\n", " "))
                 shot(p, f"{name}-end")
-                p.click("[data-act=again]")
-                p.wait_for_function("() => duel.ready && duel.b.turns === 0")
-                check(f"{name}: a new fight starts", p.locator("[data-act=go]").count() == 1)
+                # the timing of a strike does not depend on the speed of the computer: the same hand at 60 and at 30 pictures a second
+                got = [p.evaluate("""async (ms) => { const s = pass.stage; pass.nth = 0; await pass.start(3); const S = pass.stage, draw = S.C.render; S.C.render = () => {}; __go(2, ms); document.querySelector('[data-act=go]').click(); pass.engage(); let q = null; for (let i = 0; i < 3000 && !pass.film?.mine; i++) { __go(1, ms); const w = pass.win; if (w && performance.now() >= w.best + 120) pass.press(w.best + 120); } q = pass.film.mine.got; S.C.render = draw; return q; }""", ms) for ms in (1000 / 60, 1000 / 30)]
+                check(f"{name}: a strike is as good at 30 pictures a second as at 60", abs(got[0] - got[1]) < .001 and got[0] < 1, str(got))
+                # the picture for slow computers: fewer pixels, no glow, no shadows. It still shows the fight
+                p.evaluate("() => { const s = pass.stage; s.pace = { ratio: .55, plain: true, frame: () => null }; s.plainly(); s.draw(); }")
+                check(f"{name}: the simple picture shows the fight too", p.evaluate(LIT) > 20, str(p.evaluate(LIT)))
+                shot(p, f"{name}-simple")
                 p.close()
             check("no page error", errors == [], "; ".join(errors)[:500])
         finally:

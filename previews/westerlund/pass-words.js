@@ -2,7 +2,7 @@
 import { PARTS, WARM } from './pass.js'; import { facts } from './foes.js';
 export const FACE = { port: 'Port Broadside', bow: 'Bow On', star: 'Starboard Broadside' }, RANGE = { off: 'Stand Off', gun: 'Gun Range', close: 'Close Action' };
 // the three bars of an order
-export const BARS = { long: ['Timing', 'How long your moment to strike lasts'], harm: ['Damage', 'What your weapons can do from there when you strike well'], cover: ['Defense', 'How well shield and armor stand between you and them'] };
+export const BARS = { long: ['Timing', 'How long your moment to strike lasts'], harm: ['Damage', 'What your weapons can do from there when you strike well'], cover: ['Defense', 'How much of your hull stays whole when they do what your captain expects'] };
 export const WHY = { hull: 'Most damage', guns: 'Its strikes get weaker', engines: 'It gets slow, and your moment longer', rad: 'It must vent more often', shield: 'Its shield stays down' };
 const PART = { slug1: 'great railgun', slug2: 'port battery', slug3: 'starboard battery', beam1: 'beam', light1: 'light guns', light2: 'port guns', light3: 'starboard guns', tubes: 'missile cells', bridge: 'bridge', shield: 'shield generator', folder: 'folder', engines: 'engines', rad1: 'a radiator', rad2: 'a radiator', rad3: 'a radiator' }, SIDE = { nose: 'bow', left: 'port side', right: 'starboard side', stern: 'stern' }, SHOT = { beam: 'beam', slug: 'slug', missile: 'missile', light: 'shot' }, cap = (t) => t[0].toUpperCase() + t.slice(1);
 // { text, good, rank } or null. rank: 2 a loss or a warning, 1 a real hit, 0 the rest
@@ -20,18 +20,19 @@ export function guess(b, k) { const w = b.will[k]; return w ? { text: `Likely: $
 export const does = (b, k, w = b.will[k]) => (w ? { text: `${b.s[k].name} ${w.says}`, wrong: w.id !== w.guess.id } : null);
 // a lesson for each choice, when it comes up for the first time. when: (b, q) → true. q: what the page knows of the orders
 export const LESSONS = [
-  ['facing', () => true, 'Bow On: a long moment to strike, and your shield in front. A broadside: a short moment and no shield, but far more damage.'],
+  ['facing', () => true, 'Bow On: a long moment to strike, and your shield in front. A broadside: a short moment and no shield, but far more damage. The bars show it.'],
   ['match', (b) => b.foes.length > 1, 'Your ship flies against the one that you match. Click a ship at the top right to match it.'],
   ['vent', (b) => b.foes.some((s) => b.will[s.k]?.guess.vent), 'A ship that vents has no shield and does not fire. Go near and show it a broadside.'],
-  ['heavy', (b) => b.foes.some((s) => s.gather), 'Its points glow: the next strike is twice as strong. Take it on your shield, Bow On and far away, or damage it before.'],
+  ['heavy', (b) => b.foes.some((s) => s.gather), 'Its points glow: this strike is twice as strong. Take it on your shield, Bow On and far away.'],
+  ['gather', (b) => b.foes.some((s) => b.will[s.k]?.guess.gather), 'It gathers for a heavy strike. Hit it hard in this turn, more than a tenth of its hull, and the heavy strike fails.'],
   ['heat', (b, q) => q.heat > 60, `Weapons heat the ship, and so do hits on your shield. Over ${WARM.hot} your moment gets shorter. Over ${WARM.limit} your guns lock for a turn. Weapons that hold fire let it cool.`],
   ['range', (b) => b.turns > 0, 'Nearer means more damage for both. The great railgun is good from everywhere, your batteries only when near.'],
   ['aims', (b) => b.turns > 1, 'Click a weapon to give it a target of its own: another ship, or a part of one. It keeps it until you change it.'],
   ['side', (b) => b.turns > 1 && Math.abs(b.s[0].armor.left - b.s[0].armor.right) > 8, 'Armor wears away where you are hit. Show them your fresher side.'],
-  ['captain', (b) => b.turns > 2, 'Under each enemy stands what your captain expects. The number says how sure that is, so sometimes it is wrong.'],
+  ['captain', (b) => b.turns > 2, 'Under each enemy stands what your captain expects. The number says how sure that is, so sometimes it is wrong. Who gives the same orders again and again is easy to read.'],
 ];
 export const lesson = (b, q, told) => LESSONS.find(([id, when]) => !told.has(id) && when(b, q));
-export const DURING = { strike: 'Time slows down. Click or press space when the crescents meet in the mark.', save: 'Now it strikes. Click or press space when the green crescents meet: that turns a part of it away.', chaff: 'Missiles. Click or press space when the green crescents meet, and your chaff draws them away.' };
+export const DURING = { strike: 'Time slows down. Click or press space when the crescents meet in the mark. If you do not press, your gunners fire with average timing.', save: 'Now it strikes. Click or press space when the green crescents meet: your crew turns the ship, and almost half of the strike is lost.', chaff: 'Missiles. Click or press space when the green crescents meet, and your chaff draws them away.' };
 export function ending(b, set = {}) {
   const o = b.over, me = b.s[0], left = Math.round(100 * Math.max(0, me.hull) / me.spec.hull), names = b.s.slice(1).map((s) => s.name), all = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0]; if (o.how === 'away') return { won: null, title: 'You got away', text: 'Your folder took you out of their reach.' }; if (o.how === 'went') return { won: null, title: 'It goes', text: 'It has looked at you for long enough. Then the place where it was is empty.' };
   const why = { hull: 'Your hull is broken.', bridge: 'Your bridge is gone.', guns: 'You have no weapon left.', crew: 'Too many of your crew are out.' }; return o.won === 0 ? { won: true, title: names.length > 1 ? 'You beat them all' : `You beat ${all}`, text: `${left} % of your hull is left, after ${b.turns} turns.` } : { won: false, title: 'Your ship is beaten', text: `${why[o.how] || ''} ${b.turns} turns. ${set.hint || ''}`.trim() };

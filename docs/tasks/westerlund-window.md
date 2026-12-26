@@ -1,6 +1,6 @@
 # Plan: the firing window, automatic flight and simple orders
 
-Date: 2026-12-26 · State: plan, corrected after a fresh review; step 1 is being built · Obeys `docs/specs/westerlund-decisions.md`, "The firing window, automatic movement and simple orders". It replaces the three choices of `docs/tasks/westerlund-movement.md` when step 2 is done; heat, armor, shields, chaff and rocks of that plan stay.
+Date: 2026-12-26 · State: step 1 is built, step 2 is built without cradles and rocks · Obeys `docs/specs/westerlund-decisions.md`, "The firing window, automatic movement and simple orders". It replaces the three choices of `docs/tasks/westerlund-movement.md` when step 2 is done; heat, armor, shields, chaff and rocks of that plan stay.
 
 **Problem.** The Maintainer played: too many settings, ships that hardly move, a jumping camera, and a turn that is planned and then only watched. They want to give few orders, watch ships fly, and strike at the right moment.
 
@@ -24,3 +24,15 @@ Date: 2026-12-26 · State: plan, corrected after a fresh review; step 1 is being
 
 **Risks.** Timing beats position: the test above. Slow computers: timing by the clock, not by frames (the fight is for a laptop and a desktop, not for a phone). People who cannot react fast let the gunners fire. Motion: with "reduce motion" the eye stands still and the crescents fade instead of turning.
 **Test.** `flight.test.mjs` (smooth, no jump, way flown, facing held, never through a rock), `volley.test.mjs`, a browser run that strikes early, right, late and never, and a fresh reviewer who plays the page as a film.
+
+## Step 2 as it is built (2026-12-26, after "I want the game to have fun combat first")
+
+- **Match.** The player clicks an enemy at the top right. Their ship flies against that one; the others keep a place beside this line (`flight.js`: `by`), so that one turn can show the bow to one and a side to another.
+- **Targets.** Each weapon (`weapons()` in `pass.js`) has its own ship and part: hull, weapons, engines, radiators, shield generator, or it holds fire. The choice stays. A weapon that does not point at its target stays silent and says so.
+- **Enemies want something** (`foes.js`). Each draws a move from odds that depend on its heat, its shield, the last orders of the player and the other ships: charge, strike, fall back, gather for a heavy strike, vent with no shield; escorts go for the open side or stand before the cruiser; *Filibuster* sends missiles. The captain names the most likely move with its chance, and is right about as often (tested).
+- **Heat** decides the rhythm. A ship that holds all fire cools faster; over 72 the moment gets shorter; over 100 the guns lock for a turn. Stars get hot too, and vent.
+- **A moment for the defense** (REC, new): when the main strike or missiles arrive, green crescents ask for a second trigger. At best it keeps 45 % out, or the chaff draws missiles away. Who does not press has an average crew.
+- **Names of the bars** (the Maintainer asked what "Moment, Harm, Cover" mean): Timing, Damage, Defense. How well a strike was timed is called "Strike".
+- **Four fights** that ask for different things: one star; a star and its escort; missiles from far away; three escorts.
+- **Counted** (20 fights each, a hand that is wrong by .2 s): orders that read the enemy win 85 to 100 %, always Bow On at Gun Range 5 to 45 %, always a broadside in Close Action 0 to 65 %, a fixed chart 5 to 100 % (100 only against one star). No pair of orders is above 60 % of the turns. 5 to 10 turns.
+- **Not in it yet:** cradles and "Linted" modules, rocks, the skill of each gunner, folding behind an enemy.
