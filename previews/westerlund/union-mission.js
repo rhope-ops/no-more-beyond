@@ -1,10 +1,10 @@
 // The first order of the Union, "Nobody answered": from Relay Nine through four hexes to one hex with a wreck, and back to a rating and a reward. Pure: words and rules, plain data that can be saved. The plan: docs/tasks/westerlund-union.md, section 2
 //   const m = start(person(c)); m.act(id) … m.state -> plain data; load(state) -> the same mission. m.view() -> { title, text: [], choices: [{ id, text, note, why }] } of the present place
 //   m.hex() -> what the page of the hex needs; m.done(result) <- what happened there. m.stars() -> { order, learned, home }. The hex itself: hex-scene.js, the wreck: wreck-work.js, the fight: far-battle.js
-import { PERSON } from './start-union.js';
+import { PERSON, add } from './start-union.js'; import { PARTS } from './parts.js'; import { Map20, GOAL } from './union-map.js';
 // the logs show what it does: when something hit it, when a curious captain stayed on it with every sensor, or after six turns near it
 const shows = (x) => !!(x.hits || x.stayed || x.turns >= 6);
-export const PAY = { base: 40000, star: 15000 }, HOURS = 3 /* sample: of one hex */, WAY = 4;
+export const PAY = { base: 40000, star: 15000 }, HOURS = 3 /* sample: of one hex */;
 // how many parts of these kinds a design has. sample: three sensors are one good one, a hold takes 295 t
 const count = (ship, ids) => (ship.design?.parts || []).filter(([id]) => ids.includes(id)).length;
 const HAS = (m, id) => m.who.person.includes(id), num = (n) => Math.round(n).toLocaleString('en');
@@ -18,6 +18,7 @@ export const CREW = [{ name: 'Osei', job: 'pilot', likes: 'careful', yes: 'I hav
 export class Mission {
   constructor(state) { this.state = state; }
   get who() { return this.state.who; }
+  get map() { return this.m20 ??= new Map20(this.state.seed, this.state.map); }
   say(text) { this.state.log.push({ t: this.state.t, text }); return text; }
 
   // ---- where the player is, and what is possible there
@@ -25,33 +26,41 @@ export class Mission {
     const s = this.state, w = this.who, O = ORDER[w.job], c = (id, text, note = '', why = '') => ({ id, text, note, why }); switch (s.at) {
       case 'relay': return { title: 'Relay Nine', who: 'Captain Harrow', text: [O.text, 'You take what you find on that wreck, if there is one. I allow it.', 'You leave with the next watch, in six hours. The escort is on the other side of the line, so you are alone.'], choices: [c('crew', 'Meet your crew'), ...(HAS(this, 'bold') ? [c('now', 'Leave now, and do not wait for the watch', 'Bold. The raider does not expect anybody yet')] : [])] };
       case 'crew': return { title: `On board: ${w.ship.name}`, who: `${w.ship.people} people`, crew: this.crew(), text: [], choices: [c('undock', 'Undock')] };
-      case 'way': return { title: `Hex ${s.way} of ${WAY}`, who: O.aim, text: [s.way ? s.last : 'Four hexes to the place. Time passes only when you move.'], choices: s.way < WAY ? [c('listen', 'Fly on and listen', `${HOURS} hours. Nobody hears you`), c('scan', 'Fly on and scan', `${HOURS} hours. You see more, and everybody sees you`)] : [c('enter', 'Go into the hex')] };
+      case 'way': { const M = this.map, n = M.left(), to = s.pick && M.near().includes(s.pick) ? s.pick : null; return { title: n ? `${n} ${n === 1 ? 'hex' : 'hexes'} to the place` : 'You are at the place', who: O.aim, map: true, text: [s.way ? s.last : 'Click a hex to fly there, or fly straight on. Time passes only when you move.'], choices: n || to ? [c('listen', to ? 'Fly there and listen' : 'Fly on and listen', `${HOURS} hours. Nobody hears you`), c('scan', to ? 'Fly there and scan' : 'Fly on and scan', `${HOURS} hours. You see more, and everybody sees you`), ...(n ? [] : [c('enter', 'Go into the hex')])] : [c('enter', 'Go into the hex')] }; }
       case 'hex': return { title: 'The hex', who: O.aim, text: [], choices: [] };
       case 'tug': return { title: 'Nineteen hours later', who: 'A Union tug', text: ['Your ship drifts without light. Then somebody knocks on the hull from outside, in Union code.', 'The tug takes you home.'], choices: [c('home', 'Go home to Relay Nine')] };
       case 'ask': return { title: 'Relay Nine', who: 'Captain Harrow', text: [...(s.asked ? [s.last] : s.hex.xeno?.how === 'broken' ? ['Three ships met it before you. We found one of them.'] : ['Sit. I read your logs. I have three questions.']), this.question().text], choices: this.question().answers.map((a) => c(a.id, a.text)) };
       case 'pay': { const r = this.stars(), n = r.all; return { title: 'The rating', who: `${n} of 9 stars`, stars: r, text: [`${num(this.pay())} credits, and your standing with the Union goes up by ${Math.floor(n / 3)}.`, n < 4 ? 'You may take one of three things. They are not the best that the Union has.' : 'You may take one of three things.'], choices: this.rewards().map((q) => c(q.id, q.name, q.text)) }; }
-      default: return { title: 'The first order is done', who: O.name, stars: this.stars(), text: [`You have ${num(s.money)} credits${s.debt ? ` and a debt of ${num(s.debt)}` : ''}. Your standing with the Union is ${s.standing}.`, `Your reward: ${s.reward.name}.`, 'The Union has the next order for you. It is not in this build yet.'], choices: [c('again', 'A new game')] };
+      case 'end': { const N = ORDER[this.after()]; return { title: 'The first order is done', who: O.name, stars: this.stars(), text: [`You have ${num(s.money)} credits${s.debt ? ` and a debt of ${num(s.debt)}` : ''}. Your standing with the Union is ${s.standing}.`, `Your reward: ${s.reward.name}. ${s.reward.now || ''}`, `Harrow has the next order for you. ${N.name}: ${N.aim.toLowerCase()}.`], choices: [c('take', 'Take the order'), c('refuse', 'Refuse it', 'Your standing with the Union goes down by 1'), c('again', 'A new game')] }; }
+      default: return { title: s.next ? 'The next order is yours' : 'You refused the order', who: ORDER[this.after()].name, text: [s.next ? 'Your ship gets ready for it.' : `Harrow gives it to somebody else, and remembers it. Your standing with the Union is ${s.standing}.`, 'This is the end of the sandbox for now.'], choices: [c('again', 'A new game')] };
     }
   }
   act(id) {
-    const s = this.state, q = this.view().choices.find((c) => c.id === id); if (!q || q.why) return false; switch (s.at) {
+    const s = this.state; if (s.at === 'way' && id.startsWith('hex:')) { const k = id.slice(4); if (k === s.map?.at && k === GOAL) return this.act('enter'); if (!this.map.near().includes(k)) return false; s.pick = s.pick === k ? null : k; return true; } const q = this.view().choices.find((c) => c.id === id); if (!q || q.why) return false; switch (s.at) {
       case 'relay': s.at = 'crew'; if (id === 'now') { s.early = true; this.say('You leave six hours before the plan.'); } else s.t += 360; return true;
-      case 'crew': s.at = 'way'; this.say(`${this.who.ship.name} leaves Relay Nine.`); return true;
-      case 'way': if (id === 'enter') { s.at = 'hex'; return true; } s.way++; s.t += HOURS * 60; if (id === 'scan') s.scans++; s.last = this.travel(id === 'scan'); this.say(s.last); return true;
+      case 'crew': s.at = 'way'; s.map = this.map.s; this.say(`${this.who.ship.name} leaves Relay Nine.`); return true;
+      case 'way': if (id === 'enter') { s.at = 'hex'; return true; } { const M = this.map, n = M.left(), g = M.go(s.pick && M.near().includes(s.pick) ? s.pick : M.next(), id === 'scan'); s.map = M.s; s.pick = null; s.way++; s.t += HOURS * 60; if (id === 'scan') s.scans++; s.last = [g.text, this.travel(id === 'scan', M.left(), n)].filter(Boolean).join(' '); } this.say(s.last); return true;
       case 'tug': s.at = 'ask'; return true;
       case 'ask': { const Q = this.question(), a = Q.answers.find((x) => x.id === id); s.last = a.true === false ? 'Your log says something else, Captain. I believe your log.' : a.back; if (a.true === false) s.standing--; s.asked++; if (s.asked >= 3) s.at = 'pay'; return true; }
-      case 'pay': { const r = this.stars(); s.reward = this.rewards().find((x) => x.id === id); s.money += this.pay(); s.standing += Math.floor(r.all / 3); s.at = 'end'; return true; }
+      case 'pay': { const r = this.stars(); s.reward = { ...this.rewards().find((x) => x.id === id) }; s.reward.now = this.give(id, r.all < 4); s.money += this.pay(); s.standing += Math.floor(r.all / 3); s.at = 'end'; return true; }
+      case 'end': if (id === 'again') return false; s.next = id === 'take'; if (!s.next) s.standing--; s.at = 'open'; return true;
       default: return false;
     }
   }
+  // the Union always has an open order. It is of another kind than the first one
+  after() { return { fight: 'secure', secure: 'explore', explore: 'fight' }[this.who.job]; }
+  // what a reward does at once: a module goes into the ship when there is a place for it, a person makes the crew better, a right has a last day
+  give(id, low) {
+    const s = this.state, w = s.who, ship = w.ship; if (id === 'right') { s.docks = Math.floor(s.t / 1440) + (low ? 30 : 90); return `It ends on day ${s.docks + 1}.`; }
+    if (id === 'veteran') { ship.people++; const k = s.hex.saved ? 'engineering' : 'gunnery'; if (low) return `${ship.people} people are on board now.`; w.skills[k] = Math.min(5, w.skills[k] + 1); return `${k[0].toUpperCase()}${k.slice(1)} is ${w.skills[k]} now.`; }
+    const part = { fight: 'rail', secure: 'cutter', explore: 'sensor' }[w.job], d = ship.design && add(ship.design, part); if (d) { ship.design = d; return `The yard has put it into ${ship.name}.`; } (s.hold ??= []).push(part); return `${ship.name} has no free place for it. It lies in the hold: ${PARTS[part].name.toLowerCase()}.`;
+  }
   crew() { return CREW.slice(0, 6).map((p) => ({ name: p.name, job: p.job, text: HAS(this, p.likes) ? p.yes : p.no, glad: HAS(this, p.likes) })).sort((a, b) => b.glad - a.glad).slice(0, 4); }
-  // what the four hexes show
-  travel(scan) { const s = this.state; return [
-    scan ? 'The scan shows a tug, two liners and the buoys of the road. They all look at you for a moment.' : 'Two liners talk about the price of water. The road is quiet.',
-    scan ? 'Dust, and an old beacon. Your scan goes out, and nothing comes back that should not be there.' : 'Lindqvist hears the beacon of the picket line behind you. In front there is nothing.',
+  // what is told on the way: once at each distance from the place
+  travel(scan, left, was) { const s = this.state; if (left >= was || left > 1 || s.told === left) return ''; s.told = left; return [
+    s.scans > 1 ? 'You are at the place. Whoever is in this hex knows that somebody comes.' : 'You are at the place. Nobody called you on the way.',
     scan ? 'At the edge of the sensors there is a point. It is small, and it does not answer. For a second there were two.' : 'At the edge of the sensors there is a point. It is small and quiet. Lindqvist listens for a long time and says nothing.',
-    s.scans > 1 ? 'You are there. Whoever is in this hex knows that somebody comes.' : 'You are there. Nobody called you on the way.',
-  ][s.way - 1]; }
+  ][left]; }
   // for far-hex.js
   hex() { const w = this.who, k = w.skills, m = w.mods; return { ship: w.ship, sensor: count(w.ship, ['sensor']) >= 3 ? 1 : 0, skill: k.science / 5, gain: m.listen || 1, scan: m.scan || 1, captain: Math.min(4, k.captain), gunnery: k.gunnery / 5, diplomacy: k.diplomacy, person: w.person, room: Math.round((2.5e5 + (w.ship.id === 'ilmenite' ? 2 : count(w.ship, ['cargo', 'bay'])) * 2.95e5) * (m.room || 1)), work: (m.work || 1) * (1 + k.engineering * .04), job: w.job, seed: this.state.seed, early: !!this.state.early, loud: !!m.beacon || this.state.scans > 1, nododge: !!m.nododge, aim: ORDER[w.job].aim }; }
   done(r) { const s = this.state; if (s.at !== 'hex') return false; s.hex = { raider: 'none', metal: 0, log: false, looked: false, knocked: false, saved: 0, left: 0, hidden: 0, dead: 0, credits: 0, rare: [], xeno: null, ...r }; s.t += r.t || 0; s.money += s.hex.credits; if (s.hex.xeno?.how === 'broken') { s.at = 'tug'; s.t += 19 * 60; } else s.at = 'ask'; return true; }

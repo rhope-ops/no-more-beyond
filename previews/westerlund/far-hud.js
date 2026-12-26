@@ -33,6 +33,6 @@ export function hud(canvas) {
   return {
     // the nearest thing under a finger
     hit(px, py) { let best = null, at = 1; for (const h of hits) { const d = Math.hypot(h.x - px, h.y - py) / h.r; if (d < at) { at = d; best = h; } } return best; },
-    draw(s) { const d = Math.min(2, globalThis.devicePixelRatio || 1); W = s.W; H = s.H; const R = s.lens?.getBoundingClientRect(); box = R?.width ? R : null; hits = []; said = []; if (canvas.width !== Math.round(W * d) || canvas.height !== Math.round(H * d)) { canvas.width = Math.round(W * d); canvas.height = Math.round(H * d); } x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, W, H); x.textAlign = 'center'; if (s.plan) { way(s); cones(s); } if (s.plan?.parts) parts(s); ships(s); shots(s); },
+    draw(s) { const d = Math.min(2, globalThis.devicePixelRatio || 1); W = s.W; H = s.H; const R = s.lens?.getBoundingClientRect(); box = R?.width ? R : null; hits = []; said = []; if (canvas.width !== Math.round(W * d) || canvas.height !== Math.round(H * d)) { canvas.width = Math.round(W * d); canvas.height = Math.round(H * d); } x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, W, H); x.textAlign = 'center'; if (s.plan) { way(s); cones(s); } if (s.plan?.parts) parts(s); ships(s); shots(s); if (box) x.clearRect(box.left, box.top, box.width, box.height); },
   };
 }

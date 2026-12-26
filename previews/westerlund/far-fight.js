@@ -48,7 +48,7 @@ function signs() {
 }
 function whole() { // a wide picture sees the cone from the side, a narrow one stands behind and above, so that it also holds both ships
   const wide = innerWidth > innerHeight, k = wide ? 1.8 : 2.2;
-  const m = Math.max(2e4, ...(open === 'move' && d.move === 'point' && d.to ? [2.4 * Math.hypot(d.to[0] - b.sides[0].at[0], d.to[1] - b.sides[0].at[1], d.to[2] - b.sides[0].y)] : [k * Math.max(...b.sides.filter((S) => !S.end && !S.gone).map((S) => b.away(b.sides[0], S)))])); space.focus(0, m * Math.max(1, .8 * innerHeight / (innerHeight - (space.pad || 0))) / space.film.ships[0].len); space.behind(wide ? .8 : .22, wide ? .45 : .62); }
+  const m = Math.max(2e4, ...(open === 'move' && d.move === 'point' && d.to ? [innerHeight * 1.45 / (.42 * Math.max(120, innerHeight - (space.pad || 0))) * Math.hypot(d.to[0] - b.sides[0].at[0], d.to[1] - b.sides[0].at[1], d.to[2] - b.sides[0].y)] : [k * Math.max(...b.sides.filter((S) => !S.end && !S.gone).map((S) => b.away(b.sides[0], S)))])); space.focus(0, m * (open === 'move' ? 1 : Math.max(1, .8 * innerHeight / (innerHeight - (space.pad || 0)))) / space.film.ships[0].len); space.behind(wide ? -.7 : -.2, wide ? .45 : .62); }
 function look(v) { if (v === 'other') { if (space.eye.on.k === 0 && space.eye.d < 1e3) whole(); else space.focus(0, 2.2); } else { const k = v === 'foe' ? foe(b).k : +v; space.focus(k, k && !space.friend(k) ? 1.7 : 2.2); } eye(); }
 // where the free point stands first: a way that takes about three turns, to the enemy and up
 function aimPoint() { const S = b.sides[0], F = foe(b), n = b.away(S, F) || 1, k = Math.min(9e4, n * .4) / n; d.to = [S.at[0] + (F.at[0] - S.at[0]) * k, S.at[1] + (F.at[1] - S.at[1]) * k, S.y + 3e4]; }

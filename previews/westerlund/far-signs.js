@@ -4,7 +4,7 @@ const N = 40, sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 export class Signs {
   constructor(space) {
     this.s = space; this.G = new THREE.Group(); this.G.renderOrder = 5; space.film.scene.add(this.G); const see = (opacity, more = {}) => ({ transparent: true, opacity, depthWrite: false, toneMapped: false, fog: false, ...more });
-    this.skin = new THREE.MeshBasicMaterial(see(.045, { color: '#ff7a68', side: THREE.DoubleSide, blending: THREE.AdditiveBlending })); this.rim = new THREE.LineBasicMaterial(see(.4, { color: '#ff9c8c' })); this.disc = new THREE.LineBasicMaterial(see(.4, { color: '#a9d8b4' })); this.base = [0, 0, 0]; this.cones = [];
+    this.skin = new THREE.MeshBasicMaterial(see(.013, { color: '#ff7a68', side: THREE.DoubleSide, blending: THREE.AdditiveBlending })); this.rim = new THREE.LineBasicMaterial(see(.32, { color: '#ff9c8c' })); this.disc = new THREE.LineBasicMaterial(see(.4, { color: '#a9d8b4' })); this.base = [0, 0, 0]; this.cones = [];
   }
   clear() { for (const m of [...this.G.children]) { this.G.remove(m); m.geometry.dispose(); } this.cones = []; this.s.dirty = true; }
   // l: from coneOf() of far-desk.js. The skin is the space that all balls fill, with a rim at each turn and a round end

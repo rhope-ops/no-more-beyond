@@ -81,13 +81,16 @@ def main(argv=None):
         p.click("[data-id=crew]")
         check(f"{name}: four of the crew speak", p.locator("#crew div").count() == 4)
         p.click("[data-id=undock]")
+        shot(p, f"{name}-map")
+        p.locator("#map g.can.next").click()
+        check(f"{name}: a click on a hex chooses it", "Fly there" in p.inner_text("#choices"), p.inner_text("#choices").replace("\n", " "))
         p.click("[data-id=listen]")
         p.reload()
-        check(f"{name}: a reload keeps the game", "Hex 1 of 4" in p.inner_text("h1"), p.inner_text("h1"))
+        check(f"{name}: a reload keeps the game", "3 hexes" in p.inner_text("h1"), p.inner_text("h1"))
         for _ in range(3):
             p.click("[data-id=listen]")
         shot(p, f"{name}-way")
-        p.click("[data-id=enter]")
+        p.locator("#map g.goal.me").click()
         f.locator("[data-do=go]").wait_for()
 
         def press(sel):  # one press in the hex, and the film of the flight is skipped
@@ -175,7 +178,7 @@ def main(argv=None):
         check(f"{name}: the rating", p.locator("#stars div").count() == 3, p.inner_text("#stars").replace("\n", " ")[:300])
         shot(p, f"{name}-rating")
         p.click("[data-id=veteran]")
-        check(f"{name}: the first reward", "Your reward" in p.inner_text("#text"), p.inner_text("#text").replace("\n", " ")[:200])
+        check(f"{name}: the first reward and the next order", "Your reward" in p.inner_text("#text") and p.locator("[data-id=take]").count() == 1, p.inner_text("#text").replace("\n", " ")[:300])
         shot(p, f"{name}-reward")
         check(f"{name}: the page fits", p.evaluate(WIDE) <= 0, f"{p.evaluate(WIDE)} px")
 
