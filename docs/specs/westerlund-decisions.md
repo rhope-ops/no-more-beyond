@@ -454,7 +454,7 @@ How the builders apply it (working text, not a decision of the Maintainer):
 - ASI ships, in force: "too black; dial it back for ASI. i was mistaken and overeager. the original design was fine, just make it a bit blacker" (the Maintainer, 2026-12-22, about 9 PM Central)
 - Balance targets (the Maintainer, 2026-12-22, about 9:15 PM Central, question dialog): 3 equal-size Union ships match one No More Beyond ship when both sides play well; 4 ships of one size equal one ship of the next size up; a good player who fights by hand wins about 75% of even fights, auto battle 25 to 30%. Rank, for now ("yea, let's try that for now. XFT should be 5:1"), in equal-size Union ships that match one ship: Xenoform 5, No More Beyond 3, The Congress 2.5, UIC 2.5, ASI 2, Navy 1.5, Golden Federation 1.25, Union 1, Reach 0.8, Spacers 0.6. Reading of "5:1" as five Union ships: the measure of the table.
 - Union hull tags: "the EXUN ship tags should be the same size on each size of ship not randomly/individually. the underbelly tag should be the same size as the top tag, as well, and in the same spot across the x axis, so its mirrored not flipped." (the Maintainer, 2026-12-22, evening Central)
-- The Congress, hull skin: "keep the darker skin on the congress ships" (the Maintainer, 2026-12-22, 9:41 PM Central; picture: previews/westerlund/stills/new/congress-skin-before-after.jpg, the black dark glass)
+- The Congress, hull skin: "keep the darker skin on the congress ships" (the Maintainer, 2026-12-22, 9:41 PM Central; picture: previews/westerlund/stills/new/congress-skin-before-after.jpg, the black dark glass) Replaced on 2026-12-26, see "Congress ships are gleaming silver".
 - Yards and UIC forms: "Yes to all three", for the look of The Long Quay, the yard Common Knowledge and the spire Safe Distance (the Maintainer, 2026-12-22, 9:03 PM Central, in the yard session)
 - Sound: "This must be hugely overhauled. many effects are shallow, tinny, annoying, don't layer well, and don't punch. guns should scream and roar with thudding presence. all effects should convey immense weight and power. see "bodycam" the game for inspiration with audio." (the Maintainer, 2026-12-22, about 10:10 PM Central)
 - Combat views: "the combat previewer needs to reflect current ships and any fps improvements; it lags hard for me often." (the Maintainer, 2026-12-22, about 10:10 PM Central)
@@ -1478,3 +1478,11 @@ The answer:
 **Decided:** the records of a character follow the successor. The twists are saved for the campaign, so the sandbox does not get them.
 
 **Open:** the signature technology, weapon, style or structure of each faction. It is still being discussed. Nothing of this is built yet.
+
+### Congress ships are gleaming silver (the Maintainer, 2026-12-26, 1:49 PM Central, word for word)
+
+> the Navy theme seems weak. put everyone back ? back where? congress ships are gleaming silver
+
+**Decided:** the ships of The Congress are gleaming silver. This replaces "keep the darker skin on the congress ships" of 2026-12-22. The shapes, the slits and the hard angles stay. The ships in the game change only after the Maintainer's yes to a picture of today's skin beside the silver one.
+
+**Open:** the theme of the JSN (Navy). The remark on it is still being discussed.
