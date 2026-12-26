@@ -1343,4 +1343,12 @@ Open, asked by the coordinator: how the capital of the Reach and the ring world 
 
 Decided by it: giants can cross between stars on their own, slowly, but in the sandbox and the campaign the capital of the Reach stays in its system and uses no gate. A mothership grows up to the largest size that a gate lets through, travels once, and then grows further at its new star, which it never leaves. The Reach can splinter in two cases: its capital dies, or its believers think that the capital disobeys the will of the Xenoforms.
 
-Open: whether the ring world of No More Beyond can leave its system. Proposals of the same post that this answer does not name, so not decided: the capital is the divine leader, winning ships pass on their traits, a system that the Reach wins ends up barren, outposts hunt and store. Nothing of this is built now.
+The ring world of No More Beyond was open here; the next message answers it. Proposals of the same post that this answer does not name, so not decided: the capital is the divine leader, winning ships pass on their traits, a system that the Reach wins ends up barren, outposts hunt and store. Nothing of this is built now.
+
+8:28 AM Central. It answers the question of the coordinator "Is NMB's ring also stuck in its home system, or can it cross to another star?":
+
+> It can cross
+
+Decided by it: the ring world of No More Beyond can cross to another star. So it is the only capital known to do this in the sandbox and the campaign; the capital of the Reach stays in its system. With the limit of mass at a gate, the ring crosses on its own, slowly (the "yes" of 8:27 AM to giants that skip the gates).
+
+Proposals of the same post that this answer does not name, so not decided: a mother without food sleeps or eats her sons, convoys of biomass between systems, the three stages of an invasion (arrival, rooting, grown), false signs of the Xenoforms and a heretic mother, heresy that grows slowly at communion. Nothing of this is built now.
