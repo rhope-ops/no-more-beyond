@@ -1062,8 +1062,87 @@ Pirate test (the Maintainer, 2026-12-25: "pirates yes"): the test of 5 years jud
 
 ## Movement (the Maintainer, 2026-12-25)
 
-Interview open. The Maintainer's words, word for word. The answers to the questions about movement come later, and weapons come after them. Until then no rule of a fight changes in code (moves, dodge, jump, flee, thrust, heat).
+Order and interview of 18 questions, complete. The order stands here word for word. The interview on weapons comes next and shares the heat and the cradles, so no code of a fight changes before it (moves, dodge, jump, flee, thrust, heat).
 
 > on further consideration we need to discuss interplay between systems. the test run of the 2d combat showed a lot of clunkiness and overall boring, disconnected ideas.
 >
 > 1. movement. there's two types of engines; "rocket" and "folder". rockets generate heat, and have a signature. running them can be sensed. folder engines spool up then displace the ship. this can't be at great distances without a Demi Gate, but short ones it effectively teleports the ship. a ship must have direct line of sight to fold, or it could be obliterated when activated. rockets can be pushed to full thrust instantly, but if crew aren't immobilized in cradles, they can be seriously injured. rockets can begin accelerating the ship, but they won't be able to move out of the way of incoming attacks without advanced planning. reverse thrust is also true; decelerating can be done with great force, but at cost if the crew isn't immobilized. the player must choose between moving and operating their modules. factions without crews, robots, cybernetics, and xenohumans are all differently affected, and can operate modules under stressful movement and in some cases at full thrust without injury. tradeoff: heat. engines, especially folders, create heat. so do modules. a ship cannot radiate it at great speed without radiators. this prevents constant movement and constant operation of some weaponry without cooloff periods, venting heat, or weapons like the heat lance that can fire it. ask me questions about movement before i proceed to weaponry.
+
+The answers. A letter without words means the option as it was asked, written here in short. Words in quotes are the Maintainer's own and win over the option.
+
+| # | Question | Answer |
+|---|---|---|
+| 1 | How crews get into cradles | A. One order for the whole ship: Stations or Cradles |
+| 2 | What still works while the crew is in cradles | A. Only what was set up before, like a timed shot or automatic flak |
+| 3 | Full thrust with people still at stations | A. Yes, and the player sees the likely injuries before they confirm |
+| 4 | The last-second dodge | A. It goes away. Shots are avoided only with a burn planned a turn ahead |
+| 5 | How far one fold goes in a fight | "depends on the size of the folder engine and mass being displaced." |
+| 6 | What the enemy sees while the folder spools up | A. That the ship is about to fold, but not where to. It takes about 2 turns |
+| 7 | Something blocks the line of sight during the spool | A. The player chooses: cancel and keep the heat, or gamble the ship |
+| 8 | The state after a fold | A. Speed and direction stay, the ship is very hot, and its shield is down for a moment |
+| 9 | The heat limit | A. One heat bar for engines, folder and weapons. The player can push past the limit, but parts start to burn out |
+| 10 | Radiators | A. Open: they cool fast, break easily and rule out hard thrust. Closed: they are protected, but heat builds |
+| 11 | A light ship with a big folder | "11a, let's make it so: folder engine has a max displacement, and ship size has a max folder engine size. having a small ship with a bigger folder lets you displace farther if you have less than the max mass, but the longer you fold the hotter you get. spool time is generally static outside special folder engines (like NMB or XFT)". (11a as asked: no hard limit on a light ship. Its "takes longer to spool" is replaced by these words) |
+| 12 | How exact a fold is | "it's a little inaccurate. experienced folder engine module crew can make it better, same for research / better modules." |
+| 13 | Hiding by coasting cold | A. With rockets off and little heat the enemy aims worse and can lose the ship completely. Thrust, open radiators or shots give it away |
+| 14 | How to escape | "14a, out of sight for a protracted period, otherwise hiding behind a rock makes you \"flee\"". (14a: fold out of their sight, and they must find you again; it replaces the old 12-turn jump) |
+| 15 | A mixed crew under hard thrust | A. Tough crew keep working while fragile crew are in cradles |
+| 16 | Speed between turns | A. It carries over. A ship drifts until it burns the other way, and the space shows where it will be next turn |
+| 17 | A planned dodge burn | A. The player picks a direction a turn ahead. The enemy sees the burn start and can aim the next shot at it |
+| 18 | Length of an even fight | A. 6 to 10 turns, from 1,000 km, with turns of 60 seconds. (The start at 1,000 km is replaced: see "Facing, arcs and shields") |
+
+Not decided, with the builder's proposal (REC):
+- Every number: heat, fold range, how far a fold misses, spool of about 2 turns, how long the shield is down, injuries. They are first guesses until a test has measured them.
+- "Protracted" in answer 14. REC: 3 turns out of the sight of every enemy.
+- Which folders are special, and how. REC: only those of No More Beyond and of the Xenoforms, and both only in their spool time.
+
+It replaces these older lines:
+- The sudden dodge of answer 19 of "The sandbox, from new game to wreck", with its cost in propellant, heat and injuries, and what is built on it: the snippet Old wound ("You cannot order the sudden dodge"), and that Captain skill saves the dodge for the right salvo. REC for Old wound: full thrust from stations always hurts you.
+- The jump of answer 24 there (12 turns to charge), and "hidden behind something" as an escape at once.
+- For fights from 1,000 km, the heat rule under which guns stop at the limit: now the player can go past it, and parts burn out.
+- "Keep the rules" of 2026-12-25, 5:19 PM, for moves, dodge, jump, flee, thrust and heat.
+
+## Facing, arcs and shields (the Maintainer, 2026-12-25)
+
+The Maintainer's words, word for word (7:29 PM Central):
+
+> i can't reconcile 3d movement and future weaponry with "age of sail" style mechanics. i want to have the direction a ship faces play a key role in how effective its weapons are. some weapons have angles of attack, others are spinal and must have the ship face the enemy directly, missiles and mines can angle anywhere. movement in 3d needs to be graceful and arcing with the player choosing the destination first then their angle second, so they can position fully. the game should automatically calculate stuff like tilt/roll/yaw as the ship moves so its natural and elegant.
+>
+> 1. angle vs fixed weaponry. angled: less range, simple as. less health/armor. being able to rotate exposes more of the weapon to space and makes it more vulnerable to damage. it also means shorter barrels compared to the fixed version. to prevent bloat, in dock the player can adjust a weapon module between each version and their angles.
+> 2. shields: same thing. they protect in a bubble or more of an arc. the bubble has more coverage but is weaker, needs more power, but produces less heat, but the arced shield can take much more damage and in turn generate much more heat as it does so. same rule for adjusting between versions and their coverage.
+
+Then (7:36 PM): "tell me what your recs are for each. and then comprehensively review my ideas and be adversarial. ship to ship battling must be the best part of this."
+
+Then (7:44 PM): "i'll take the recs. ensure there's heat chaff for missiles. i want to see these things visualized in brief animations/pictures before you develop anything further."
+
+So nothing is developed further until they have seen the films. The recommendations that they took:
+
+| # | Question | Answer |
+|---|---|---|
+| 1 | Turning speed | Small ships can face any way within a turn, big ones need several |
+| 2 | Distance | A fight starts near 300 km and is fought at 50 to 150 km, where facing decides it. This replaces the 1,000 km of answer 18 of "Movement" |
+| 3 | Facing while the ship burns | Hard thrust points the nose along the path. Coasting or gentle thrust lets the ship face anywhere. The player chooses between speed and aim |
+| 4 | Destination | The game shows everywhere that speed and engines can reach this turn. The player picks a point there, then the final angle, and the ship flies the arc that they see |
+| 5 | When a gun fires | The arc shows the stretch where each gun lines up, and the player picks the moment. The game suggests the best one |
+| 6 | Weapon angles, set in dock | Three settings: fixed, narrow and wide. Each wider one has less range and less armor |
+| 7 | Arc shield | It is locked to the hull, so the player turns the ship to use it |
+| 8 | Where a ship is hit | The nose is toughest, the sides are weaker, and the stern exposes engines and radiators |
+| 9 | Missiles and mines | They ignore facing. Limited ammunition, slow to arrive, and flak can stop them. They make little heat, and they are drawn to heat |
+
+The seven weak points of the ideas, with the fixes that they took:
+
+| # | Weak point | Fix |
+|---|---|---|
+| 1 | Everything rewards a nose that points at the enemy | The arc shield opens a gap to let the forward gun fire. So shooting exposes the ship |
+| 2 | Closing from 1,000 km takes the whole fight | Start near 300 km, about 3 turns at 3 g |
+| 3 | A small ship that folds behind a slow one wins always | It arrives hot, with its shield down, and its main gun cannot fire that turn |
+| 4 | Weapons without rivals | Slugs punish ships that hold still. Beams punish ships that dodge, but they overheat the shooter. Missiles chase hot ships |
+| 5 | Move one turn, shoot the next, repeat | Gentle thrust keeps the crew at stations. Only hard moves cost the guns |
+| 6 | Too many decisions | Three choices a turn: where to go, which way to face, what to fire. The game sets cradles and radiators to match, and the player can override them |
+| 7 | No ending | A ship that loses its guns, engines or bridge surrenders, and it can be taken as a prize |
+
+Not decided, with the builder's proposal (REC):
+- Heat chaff ("ensure there's heat chaff for missiles"). REC: decoys that burn hot and draw missiles away; a limited number; they work badly while the own ship is hotter than the chaff.
+- Before any polish: a bare version with two ships, and the computer plays hundreds of fights. If one plan wins more than about 60 % against everything else, the rules are repaired first.
+
+Open, asked next: the heat of each weapon, timing, and neven rounds.
