@@ -1335,4 +1335,12 @@ All these files are in `previews/westerlund/`. The campaign in `story-mma.js` al
 
 Decided by it: the capital of the Reach is one gigantic ship, and it is colony and shipyard in one. There is more than one mothership. Motherships are female, ships are male, outposts have no gender, and the capital considers itself both. This goes against the separate models of today: colonies in `previews/westerlund/colony-mma.js`, a shipyard in `works-mma.js`, and a capital that stays at one place in `game-map.js`. Correct them when that part is next worked on; nothing is changed now.
 
-Open, asked by the coordinator: how the capital of the Reach and the ring world of No More Beyond move between stars, since a gate now has a limit of mass.
+Open, asked by the coordinator: how the capital of the Reach and the ring world of No More Beyond move between stars, since a gate now has a limit of mass. (Answered for the Reach by the next message.)
+
+8:27 AM Central, on giants and gates. It answers the question of the coordinator "Should giants like these skip the gates and crawl between stars?", in a post that also said that the faith goes to war with itself when the capital dies:
+
+> yes, but for the purpose of the sandbox and campaign the capital is confined to its system and can't use a gate. the motherships grow to the max size a gate allows for travel and once they arrive in a new system they grow further despite knowing they're never leaving that star. make sense? yes if the reach capital dies the faction can splinter and also if they believe the capital is disobeying the will of the XFTs
+
+Decided by it: giants can cross between stars on their own, slowly, but in the sandbox and the campaign the capital of the Reach stays in its system and uses no gate. A mothership grows up to the largest size that a gate lets through, travels once, and then grows further at its new star, which it never leaves. The Reach can splinter in two cases: its capital dies, or its believers think that the capital disobeys the will of the Xenoforms.
+
+Open: whether the ring world of No More Beyond can leave its system. Proposals of the same post that this answer does not name, so not decided: the capital is the divine leader, winning ships pass on their traits, a system that the Reach wins ends up barren, outposts hunt and store. Nothing of this is built now.
