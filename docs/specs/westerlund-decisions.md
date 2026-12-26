@@ -1166,3 +1166,8 @@ Not decided, with the builder's proposal (REC). The test fights may change every
 - Names of the ships: Resolution, Casting Vote and, in the first mission, Point of Order (a small escort that fits the ship of the player).
 - The skill Captain (answer 19 of the sandbox: "make the intelligence of the set moves be closely tied to Captain skill"): one more way to fly a set move is tried for each point, and the advice of the crew looks at more orders.
 - Trade: 5 % more for each point on what comes home. Engineering: 4 % better cooling and 4 % quicker work on a wreck for each point. A wreck on the cables brings a quarter of its worth, when nothing comes before the ship leaves.
+- What comes to the wreck is a danger, but it never has to be beaten: with a folder that was charged for 12 minutes the ship folds away at once and the meeting is over; who stays is struck from the third turn on, and it comes nearer when somebody shoots at it. After six turns near it the logs show what it does, so a star for learning costs something.
+- The crew never plans a fold away through a rock. It looks for a free way to the side.
+- A small crew (under 13 people) prepares a tow at the wreck instead of cutting out modules, because it cannot finish a module before somebody comes.
+- One line over the hex says what helps the order next.
+- Sounds in the fight: those of the shipyard (one sound for each kind of shot and hit, near for the own ship, dark and far for the enemy), with a switch. No music. The Maintainer has not said yet if they are heavy enough (row 6 of `docs/tasks/westerlund-waiting.md`).

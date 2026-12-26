@@ -40,7 +40,7 @@ The fight of today: plan, laws, table of results and what is not proved: `docs/t
 | Answer 28: taking from a wreck can be a crime | Not in the pages. In the first order Harrow allows it |
 | Answers 1 and 4: the built systems run unseen, everybody else moves too | The map has a few liners that move. The pages are not joined to the systems of the world |
 | Answer 13: each snippet changes a rule | 9 of 20 rules work (`NOW` in `start-union.js`); the page says so on the others |
-| Sounds | The pages are silent |
+| Sounds | The fight has the sounds of the shipyard, but only where the files lie beside the page (`duel-sound.js`: `audio/pack.json`, `audio/pack/`, and `<body data-sound>`). The files are not in the repository. Hex, wreck and new game are silent, and there is no music |
 
 ## What is built (2026-12-25, PR #157, not merged)
 
