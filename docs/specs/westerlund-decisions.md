@@ -1508,3 +1508,15 @@ Who destroyed the moon? (the coordinator's question; the Maintainer's answer, 20
 **Decided:** the Jovians destroyed their own moon. "Never again" is a promise about themselves.
 
 **A reading, not confirmed:** that it was an accident. The coordinator suggested it in the question.
+
+Did they keep the weapon? (the coordinator's question; the Maintainer's answer, 2026-12-26, 2:23 PM Central, word for word; it also answers the first picture of the silver ships)
+
+> that silver doesn't look right in the context of space. dull it a bit. yes, still hidden. also, I haven't gotten to flesh out the other factions.
+
+**Decided:**
+
+- The Navy still has the weapon that destroyed the moon, and that is hidden.
+- The first silver of the Congress ships is not approved: it is too bright in space, so it gets duller. The ships in the game change only after a yes to a picture.
+- The Maintainer has not yet worked out the other factions.
+
+**The coordinator's proposals, not decided:** the Navy admits the destroyed moon openly, and each cadet learns it first. Only a few admirals know of the weapon, because they could not agree that nobody would ever need it. In the Navy campaign the player learns of it and chooses to destroy it, to expose it or to keep it. In the other campaigns it is a rumor worth stealing, and a proof that turns the Navy's captains against each other. Late in the war it is the one way to stop a rival's kilostructure in time.
