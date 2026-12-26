@@ -14,7 +14,7 @@ vec3 edge(vec2 p){vec2 r=1./vec2(textureSize(uT,0));vec3 c=min(texture2D(uT,p).r
  float a=flat_?B:W,b=flat_?N:E,ga=abs(a-M),gb=abs(b-M),st=flat_?r.y:r.x,av;if(ga>=gb){st=-st;av=.5*(a+M);}else av=.5*(b+M);float g=.25*max(ga,gb);vec2 q=p+(flat_?vec2(0.,st*.5):vec2(st*.5,0.)),o=flat_?vec2(r.x,0.):vec2(0.,r.y),p1=q-o,p2=q+o;float e1=lu(p1)-av,e2=lu(p2)-av;bool f1=abs(e1)>=g,f2=abs(e2)>=g;
  for(int i=0;i<6;i++){if(f1&&f2)break;float w=i<1?1.:i<2?1.5:i<4?2.:i<5?4.:8.;if(!f1){p1-=o*w;e1=lu(p1)-av;f1=abs(e1)>=g;}if(!f2){p2+=o*w;e2=lu(p2)-av;f2=abs(e2)>=g;}}
  float d1=flat_?p.x-p1.x:p.y-p1.y,d2=flat_?p2.x-p.x:p2.y-p.y,k=((d1<d2?e1:e2)<0.)!=(M<av)?.5-min(d1,d2)/(d1+d2):0.;if(texture2D(uZ,p).r<1.){float s=clamp(abs((2.*(N+B+E+W)+NE+SW+NW+SE)/12.-M)/d,0.,1.);s=(3.-2.*s)*s*s;k=max(k,s*s*.4);}
- return min(texture2D(uT,p+(flat_?vec2(0.,k*st):vec2(k*st,0.))).rgb,vec3(60.));}
+ if(k<=0.)return c;vec3 n=min(texture2D(uT,p+(flat_?vec2(0.,st):vec2(st,0.))).rgb,vec3(60.));c=mix(c/(1.+max(c.r,max(c.g,c.b))),n/(1.+max(n.r,max(n.g,n.b))),k);return c/(1.-max(c.r,max(c.g,c.b)));} // mixed as the screen shows it: else a thin beam that is much brighter than white gets a row of dots at its side
 `;
 export class Pane {
   // off: no gas and no bent light, for a measurement. samples: for each point of the picture of the scene. This is the only picture with edges in it, so a composer round a pane needs no samples of its own
