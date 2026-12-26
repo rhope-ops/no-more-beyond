@@ -46,7 +46,7 @@ export class Battle {
     for (const [G, x] of extra) G.remove(x); s.pin(); told(.9); s.fights = await fights0; told(1); return s;
   }
   // a short battle that nobody measures, in both pictures: the last programs are made here
-  async rehearse(ships = 26, pictures = 40) { for (const k of ['full', 'simple']) { this.look(k); await this.set({ ships, far: CREW * 8 }); for (let i = 0; i < pictures; i++) { this.step(10 / pictures); this.dirty = !this.dark; this.draw(); await new Promise((r) => setTimeout(r, 30)); } this.pin(); } }
+  async rehearse(ships = 26, pictures = 40) { for (const k of ['full', 'middle', 'simple']) { this.look(k); await this.set({ ships, far: CREW * 8 }); for (let i = 0; i < pictures; i++) { this.step(10 / pictures); this.dirty = !this.dark; this.draw(); await new Promise((r) => setTimeout(r, 30)); } this.pin(); } }
   pin() { for (const x of this.R.info.programs) if (!x.stays) { x.stays = true; x.usedTimes++; } this.made = this.R.info.programs.length; }
   hear(m) { if (m.k === 's') { this.busy = false; if (m.at < this.since) return; this.was = this.now; this.now = m; this.fresh = true; for (let i = 0; i < m.ev.length; i += EVENT) this.event(m.ev, i); return; } const f = this.asks[m.k]; if (f) { delete this.asks[m.k]; f.ok(m.k === 'ready' ? m.fights : m); } }
   ask(k, m = {}) { return this.failed ? Promise.reject(Error(this.failed)) : new Promise((ok, no) => { this.asks[k] = { ok, no }; this.rules.postMessage({ k, ...m }); }); }
