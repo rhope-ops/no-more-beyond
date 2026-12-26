@@ -2,7 +2,7 @@
 // Facing and distance set `top` (the most that it can do; the great gun alone gives .8 to .95) and `half` (seconds of the player from the best moment to the edge). Timing gives a share of `top`.
 //   place('port', 60) → { top, half }   share(.1, half) → 0 … 1   dt: seconds after the best moment, below 0: before it. The clock is that of the player, not that of the rules
 const AT = [35, 80, 150], TABLE = {
-  bow: [[.95, .28], [.9, .36], [.8, .45]], // the great gun: far, sure, behind the front shield
+  bow: [[1.05, .28], [.9, .36], [.75, .47]], // the great gun: far, sure, behind the front shield
   side: [[1.6, .2], [1.25, .26], [.25, .4]], // a whole side: the most when near, for a short moment, with no shield
   tips: [[1.25, .28], [1.1, .34], [.85, .42]], // a star of The Congress: every point fires, nose first
 };

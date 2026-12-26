@@ -45,7 +45,7 @@ def main():
             p.wait_for_function("() => pass.ready", polling=200)
             p.evaluate("() => __go(3)")
             shot("orders")
-            for turn, (f, r, off) in enumerate((("bow", "gun", 0), ("port", "close", .1), ("bow", "off", None))):
+            for turn, (f, r, off) in enumerate((("bow", "gun", 0), ("port", "close", .1), ("port", "close", 0))):
                 p.click(f"[data-face={f}]")
                 p.click(f"[data-range={r}]")
                 p.evaluate("() => __go(1)")

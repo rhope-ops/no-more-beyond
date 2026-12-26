@@ -23,7 +23,7 @@ export function hud(canvas, { still = false } = {}) {
         if (inside) { g.strokeStyle = rgb(GOLD, .8 * share(dt, half)); g.lineWidth = 2; g.beginPath(); g.arc(0, 0, R - n * 9 - 14, 0, 7); g.stroke(); }
         if (w.hint) { g.font = `600 19px ${FONT}`; g.fillStyle = rgb([238, 240, 241], in0); g.shadowColor = '#000'; g.shadowBlur = 8; g.fillText(w.hint, 0, -R - 34); g.shadowBlur = 0; }
       }
-      if (hit) { const a = hit.age, k = sat(1 - (a - .9) / .6), c = hit.share > .85 ? GOLD : hit.share > .55 ? BLUE : RED; g.strokeStyle = rgb(c, .8 * sat(1 - a / .5)); g.lineWidth = 3; g.beginPath(); g.arc(0, 0, R * (1 + (still ? 0 : a * 1.1)), 0, 7); g.stroke(); g.fillStyle = rgb(c, k); g.shadowColor = '#000'; g.shadowBlur = 10; g.font = `600 ${W < 600 ? 30 : 38}px ${FONT}`; g.fillText(hit.word, 0, -R - 4); { g.font = `500 19px ${FONT}`; g.fillText(`${Math.round(hit.share * 100)} % of what this place allows`, 0, -R + 26); } g.shadowBlur = 0; }
+      if (hit) { const a = hit.age, k = sat(1 - (a - .9) / .6), c = hit.share > .85 ? GOLD : hit.share > .55 ? BLUE : RED; g.strokeStyle = rgb(c, .8 * sat(1 - a / .5)); g.lineWidth = 3; g.beginPath(); g.arc(0, 0, R * (1 + (still ? 0 : a * 1.1)), 0, 7); g.stroke(); g.fillStyle = rgb(c, k); g.shadowColor = '#000'; g.shadowBlur = 10; g.font = `600 ${W < 600 ? 30 : 38}px ${FONT}`; g.fillText(hit.word, 0, -R - 4); { g.font = `500 19px ${FONT}`; g.fillText(`Timing ${Math.round(hit.share * 100)} %`, 0, -R + 26); } g.shadowBlur = 0; }
       g.restore();
     },
   };

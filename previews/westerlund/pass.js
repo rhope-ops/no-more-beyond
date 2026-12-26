@@ -14,11 +14,11 @@ export class Pass extends Duel {
   // what the orders of both would give: for the buttons, and for the enemy that looks ahead
   plan(orders) { return fly([0, 1].map((k) => this.state(k)), orders, { seed: this.seed * 31 + this.turns }); }
   // the best second for the own volley: when the ship lies as ordered, and not so late that the shots land after the turn
-  mine(f, face) { const from = Math.max(20, Math.min(42, Math.ceil(f.turn[0] * .9))); return moment(f, 0, face, from, Math.max(36, from)); }
+  mine(f, face) { const from = Math.max(20, Math.min(37, Math.ceil(f.turn[0] * .9))); return moment(f, 0, face, from, Math.max(36, from)); }
   engage(orders) {
     this.o = orders; this.turns++; this.t0 = this.t; this.sec = 0; this.hold = []; const f = this.flight = fly([0, 1].map((k) => this.state(k)), orders, { seed: this.seed * 31 + this.turns - 1 }); for (const s of this.s) { s.o = {}; s.books = { guns: 0, shield: 0, engines: 0, cooled: 0 }; s.up = true; s.open = true; s.once = {}; s.hot = {}; s.fired = null; }
     // one window for each side. The own one comes when the ship lies as ordered; the other one keeps its distance to it
-    const mine = this.mine(f, this.faceOf(0)), his = mine - REST - 8 >= 8 && this.turns % 2 === 0 ? mine - REST - 6 : mine + REST + 4; this.win = [0, 1].map((k) => ({ k, t: k ? his : mine, ...place(this.faceOf(k), f.d(k ? his : mine)) })); return this.win;
+    const mine = this.mine(f, this.faceOf(0)), his = mine + REST + 4; /* the player strikes first, and the answer finds the ship as it was ordered to lie: so the bar for the cover is true */ this.win = [0, 1].map((k) => ({ k, t: k ? his : mine, ...place(this.faceOf(k), f.d(k ? his : mine)) })); return this.win;
   }
   tick() {
     if (this.over || this.sec >= SECS) return false; this.sec++; this.t++; for (const k of [0, 1]) { const s = this.s[k], q = this.flight.at(k, this.sec); s.p = q.p; s.v = q.v; s.n = q.n; s.up3 = q.up; this.warm(s, .05, 'engines'); this.cool(s); } this.hold = this.hold.filter((h) => h.t1 > this.sec); if (!this.hold.length) for (const s of this.s) this.broken(s); return !this.over && this.sec < SECS;
@@ -31,7 +31,7 @@ export class Pass extends Duel {
     l.forEach(([id, kind, part, name, tip], i) => {
       const a = t + (tip == null ? i * GAP : i * GAP * .6), d = f.d(a), secs = kind === 'beam' ? 0 : Math.min(FAST, d / ARMS[kind].speed), land = a + secs, m = this.mod(s, id), bite = HARM * w.top * part * got * Math.min(1, .4 + .6 * m.hp / m.max); this.warm(s, ARMS[kind].heat * part * 1.1);
       const q = f.at(1 - k, land); F.p = q.p; F.n = q.n; s.p = f.at(k, a).p; const old = { hull: F.hull, sh: F.sh, heat: F.heat }, n = this.log.length; this.t = this.t0 + land; this.strike(F, s.p, bite, kind, k, `v${this.turns}${k}${i}`, tip == null ? id : 'beam1'); const news = this.log.slice(n).map((e) => ({ ...e, t: land })), hit = news.find((e) => e.kind === 'hit'); this.t = this.t0 + a; this.say(k, kind === 'beam' ? 'beam' : 'launch', { what: kind, gun: tip == null ? id : 'beam1', id: hit?.id, secs, d }); const go = { ...this.log.at(-1), t: a }; this.t = t0;
-      const shot = { id: hit?.id, k, what: kind, gun: tip == null ? id : 'beam1', n: 1, i, tip, name, target: s.target, t0: a, t1: land, res: hit ? [hit] : [], done: kind === 'beam', news: [go, ...news], less: { hull: old.hull - F.hull, sh: old.sh - F.sh, heat: F.heat - old.heat } }; out.push(shot); this.hold.push(shot);
+      const shot = { id: hit?.id, k, what: kind, gun: tip == null ? id : 'beam1', n: 1, i, tip, name, target: s.target, t0: a, t1: land, res: hit ? [hit] : [], done: kind === 'beam', news: [go, ...news], less: { hull: Math.max(0, old.hull) - Math.max(0, F.hull), sh: old.sh - F.sh, heat: F.heat - old.heat } }; out.push(shot); this.hold.push(shot);
     });
     s.p = from; [F.p, F.n] = was; return out;
   }
@@ -39,9 +39,10 @@ export class Pass extends Duel {
   shown(k, t) { const s = this.s[k], q = { hull: s.hull, sh: s.sh, heat: s.heat }; for (const h of this.hold) if (h.k !== k && h.t1 > t) { q.hull += h.less.hull; q.sh += h.less.sh; q.heat -= h.less.heat; } return q; }
 }
 // how well a side is covered: 0 … 1. It is what the bar on a button shows
-export function cover(b, k, face) { const s = b.s[k], a = s.armor, arc = s.spec.shield.kind === 'arc', sh = s.sh / Math.max(1, b.shieldTop(s)); return Math.min(1, (face === 'bow' ? a.nose : face === 'port' ? a.left : a.right) / 60 + (arc && face !== 'bow' ? 0 : .5 * sh)); }
+// top: what the enemy can do at the distance from which it will fire (volley.js), 0: do not count it
+export function cover(b, k, face, top = 0) { const s = b.s[k], a = s.armor, arc = s.spec.shield.kind === 'arc', sh = s.sh / Math.max(1, b.shieldTop(s)); return Math.min(1, .85 / Math.max(.85, top)) * Math.min(1, (face === 'bow' ? a.nose : face === 'port' ? a.left : a.right) / 60 + (arc && face !== 'bow' ? 0 : .5 * sh)); }
 // the enemy of the first page: it comes near, strikes, and falls back. Its hand is not perfect
-export const ITS = [{ face: 'bow', range: 'gun' }, { face: 'bow', range: 'close' }, { face: 'bow', range: 'gun' }], SAYS = ['comes nearer, all its points on you', 'dives in close', 'falls back to gun range'];
+export const ITS = [{ face: 'bow', range: 'gun' }, { face: 'bow', range: 'close' }, { face: 'bow', range: 'gun' }], SAYS = ['comes nearer', 'dives in close', 'falls back to gun range'];
 // the fight of the page: about 150 km apart, the starboard armor of the own ship worn by an old wound, so that its two sides differ
 export function opening(seed) { const R = RESOLUTION(), b = new Pass([{ ...R, brave: true, shield: { ...R.shield, holds: .4 } }, { ...STAR(), brave: true }], { seed, at: startAt(seed) }); Object.assign(b.s[0].armor, { left: 36, right: 9 }); b.s[1].armor.nose = 24; return b; }
 export const startAt = (seed) => { const u = (Math.sin(seed * 7.7) * .5) * 20; return [{ p: [-72, -u / 2, 14], v: [1.1, 0, -.1], n: unit([.86, 0, .5]) }, { p: [72, u / 2, -14], v: [-1, .05, .2], n: [-1, 0, 0] }]; };

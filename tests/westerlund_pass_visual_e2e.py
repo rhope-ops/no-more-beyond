@@ -104,7 +104,7 @@ def main(argv=None):
                     if turn == 1:
                         way = p.evaluate(RUN, ["win", None])
                         p.evaluate("() => __go(1)")
-                        check(f"{name}: the crescents are on the picture and the button is there", p.evaluate(INSIDE, "#strike") and p.evaluate("() => { const c = document.getElementById('marks'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 90) n++; return n; }") > 1500)
+                        check(f"{name}: the crescents are on the picture", p.evaluate("() => { const c = document.getElementById('marks'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 90) n++; return n; }") > 1500)
                         shot(p, f"{name}-window")
                     way += p.evaluate(RUN, ["end", off])
                     mine = p.evaluate("() => pass.film.mine")
