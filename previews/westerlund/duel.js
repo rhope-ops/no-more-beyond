@@ -10,8 +10,8 @@ export function sheet({ name = 'Ship', guns = [['slug', 'fixed'], ['beam', 'narr
     ...guns.map(([kind, mount = 'fixed', w = 0, size = 1]) => { n[kind] = (n[kind] || 0) + 1; return m(`${kind}${n[kind]}`, kind, mount === 'fixed' ? 'nose' : 'side', 20 * MOUNT[mount].hard * Math.sqrt(size), { mount, yaw: w, size, gun: true }); }),
     ...(missiles || pulse ? [m('tubes', 'tubes', 'side', 14)] : []), m('bridge', 'bridge', 'nose', 26), m('shield', 'shield', 'side', 16), ...(folder ? [m('folder', 'folder', 'stern', 16)] : []), m('engines', 'engines', 'stern', 40), m('rad1', 'rad', 'side', 6), m('rad2', 'rad', 'side', 6), m('rad3', 'rad', 'stern', 6)] };
 }
-// The two ships of the test fights. Resolution, a line cruiser of the Extrasolar Union: a spine gun, turrets, missiles, a few pulse heads, people in cradles. Casting Vote, a cruiser of The Congress: beams, no people, so it works in any burn; it stores much heat and cools badly, so a long fight is bad for it, and a pulse hurts it
-export const RESOLUTION = () => sheet({ name: 'Resolution', guns: [['slug', 'fixed', 0, 1.3], ['slug', 'narrow', 0, .6], ['light', 'wide']], shield: 'arc', missiles: 8, pulse: 4, people: 54 });
+// The two ships of the test fights. Resolution, a line cruiser of the Extrasolar Union: a spine gun, a battery on each side, missiles, a few pulse heads, people in cradles. Casting Vote, a cruiser of The Congress: beams, no people, so it works in any burn; it stores much heat and cools badly, so a long fight is bad for it, and a pulse hurts it
+export const RESOLUTION = () => sheet({ name: 'Resolution', guns: [['slug', 'fixed', 0, 1.3], ['slug', 'side', -90, 1.2], ['slug', 'side', 90, 1.2], ['light', 'wide']], shield: 'arc', missiles: 8, pulse: 4, people: 54 });
 export const CASTING = () => sheet({ name: 'Casting Vote', hard: 3.5, turn: 5, long: .3, wide: .36, guns: [['beam', 'narrow', 0, 1.5], ['beam', 'wide', 0, .8], ['light', 'wide']], shield: 'bubble', holds: 1.2, missiles: 0, people: 44, tough: 1, cool: .6, sink: 1.6, shocked: 1 });
 const START = [{ p: [-150, 0, 0], v: [0, 0, 0], n: [1, 0, 0] }, { p: [150, 0, 0], v: [0, 0, 0], n: [-1, 0, 0] }];
 export class Duel {
@@ -53,7 +53,10 @@ export class Duel {
     const want = q.hard && t < q.t2 ? q.u : this.want(s, F); s.n = toward(s.n, want, s.turn * (.5 + .5 * Math.min(1, this.drive(s) + .3))); if (on) s.loud = Math.max(s.loud, q.hard ? 2 : 1); s.up = !s.ride || t < q.t1 - 3 || t >= q.t2 + UP_AGAIN;
     if (on) this.warm(s, (q.hard ? HEAT.burn : HEAT.gentle * q.a / (GENTLE * G)) * part / SECS);
   }
-  want(s, F) { const z = s.o.last != null && (Array.isArray(s.o.last) ? unit(s.o.last, s.n) : axis(unit(sub(F.p, s.p), s.n), -s.o.last)); if (z && this.sec >= SECS - 2 - angle(s.n, z) / s.turn) return z; const f = s.o.face; if (Array.isArray(f)) return unit(f, s.n); return axis(unit(sub(F.p, s.p), s.n), -(s.o.off || 0)); }
+  want(s, F) {
+    // the helm lets a loaded gun that points at the enemy fire first, then it turns
+    if (!s.plan.hard && this.sec < 14 && !F.end) for (const m of s.mods) if (m.gun && m.hp > 0 && m.load >= 1 && s.aims[m.id] != null && !s.once[m.id] && (m.mount === 'fixed' ? s.main : m.mount === 'side') && this.bears(s, m, F, 4)) return axis(unit(sub(F.p, s.p), s.n), -m.yaw);
+    const z = s.o.last != null && (Array.isArray(s.o.last) ? unit(s.o.last, s.n) : axis(unit(sub(F.p, s.p), s.n), -s.o.last)); if (z && this.sec >= SECS - 2 - angle(s.n, z) / s.turn) return z; const f = s.o.face; if (Array.isArray(f)) return unit(f, s.n); return axis(unit(sub(F.p, s.p), s.n), -(s.o.off || 0)); }
   cool(s) {
     const r = this.share(s, 'rad'), c = (HEAT.closed + (s.open ? (HEAT.open - HEAT.closed) * r : 0)) * s.spec.cool - (s.spec.shield.kind === 'bubble' && this.mod(s, 'shield') ? HEAT.bubble : 0); s.heat = Math.max(0, s.heat - c / SECS + (s.spool ? HEAT.spool / SECS / s.spec.sink : 0));
     const S = SHIELD[s.spec.shield.kind], top = S.holds * s.spec.bites * s.spec.shield.holds * this.share(s, 'shield'); if (this.t > s.down) s.sh = Math.min(top, s.sh + S.back * s.spec.bites / SECS); if (s.up) for (const m of s.mods) if (m.gun) m.load = Math.min(1, m.load + (.4 + .6 * s.people / s.spec.people) / ARMS[m.kind].load); else if (m.kind === 'tubes') m.load = Math.min(1, m.load + 1 / ARMS.missile.load);

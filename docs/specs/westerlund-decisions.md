@@ -1150,7 +1150,7 @@ At 8:44 PM three changes, word for word: "shields don't open to let out projecti
 
 Not decided, with the builder's proposal (REC). The test fights may change every number:
 - Heat chaff ("ensure there's heat chaff for missiles"): decoys that burn hot and draw missiles away; a limited number; they work badly while the own ship is hotter than the chaff.
-- Heat: beams make the most, slugs a middle amount, missiles the least. All weapons may fire in one turn if heat and facing allow it. Neven rounds are not in the first sandbox.
+- Heat: beams make the most, slugs a middle amount, missiles the least. A ship of The Congress stores more heat and loses it slowly. All weapons may fire in one turn if heat and facing allow it. Neven rounds are not in the first sandbox.
 - Proof before polish: a bare version with two ships, and the computer plays hundreds of fights between clearly different plans. No plan wins more than about 60 % against all others together, an even fight ends in 6 to 10 turns, few fights end with no winner. Else the rules are repaired first.
-- The picture draws the way between ships 200 times shorter than the ships, as in the films that the Maintainer liked. So both ships, their angles and their arcs are seen at once. All distances on the screen are the true ones.
+- The picture draws the way between ships 50 times shorter than the ships, as the films that the Maintainer liked did. So both ships, their angles and their arcs are seen at once. All distances on the screen are the true ones.
 - The turn and the roll of a ship are spread over the whole curve.

@@ -6,8 +6,9 @@ export const HEAT = { limit: 100, open: 30, closed: 20, burn: 20, start: 4, gent
 export const ARMS = { // speed: km/s. bite: damage. far: km at which half of it is left (slug, light: of the aim; beam: of the bite). load: seconds at stations
   slug: { speed: 8, bite: 34, far: 130, load: 32, heat: 16, aim: .95 }, beam: { bite: 34, far: 115, load: 32, heat: 30, aim: 1 }, light: { speed: 12, bite: 7, far: 90, load: 18, heat: 2.5, aim: .9 }, missile: { g: 10, bite: 9, load: 90, heat: 2, life: 95 },
 };
-export const MOUNT = { fixed: { half: 6, far: 1, hard: 1 }, narrow: { half: 35, far: .75, hard: .75 }, wide: { half: 110, far: .6, hard: .5 } };
-export const SHIELD = { bubble: { half: 180, holds: 32, back: 9 }, arc: { half: 60, holds: 45, back: 5 } };
+export const MOUNT = { fixed: { half: 6, far: 1, hard: 1 }, side: { half: 35, far: .85, hard: .75 }, // side: a battery along one flank, yaw -90 or 90. No arc shield of the nose reaches that far round, so a broadside costs cover
+  narrow: { half: 35, far: .75, hard: .75 }, wide: { half: 110, far: .6, hard: .5 } };
+export const SHIELD = { bubble: { half: 180, holds: 32, back: 9 }, arc: { half: 50, holds: 45, back: 5 } };
 export const PULSE = { secs: 12, heat: 8 };
 export const ARMOR = { nose: 24, side: 16, stern: 8 }, FOLD = { spool: 2, range: 200, most: 400, off: .05, bare: 20 }, SEEN = { cold: 200, dim: 50, away: 3 };
 

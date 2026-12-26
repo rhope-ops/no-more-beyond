@@ -1,15 +1,19 @@
 // Who plans in a fight: six plain plans of play for the test fights, three that only avoid it, and the captain, who tries several orders on a copy of the fight and takes the best. Pure.
 //   PLANS.charge(b, k) -> order for side k (see duel.js)   captain(b, k, { skill }) -> order   fire(b, k, o) fills in the weapons of an order
-import { SECS, G, HEAT, ARMS, FOLD, add, sub, mul, len, unit, dot, cross, axis, clamp, angle, reach, burnTo, flight, foldRange, foldHeat } from './duel-law.js';
+import { SECS, G, HEAT, ARMS, MOUNT, FOLD, add, sub, mul, len, unit, dot, cross, axis, clamp, angle, reach, burnTo, flight, foldRange, foldHeat } from './duel-law.js';
 export const far = (s) => { const w = SECS; return add(s.p, s.v, w); };
 // where the enemy will be if it goes on as now
+// does this gun point at the enemy in a turn that ends with the enemy so many degrees to the right of the nose?
+export const points = (b, k, m, off, hard) => { const s = b.s[k], w = Math.abs(((off - m.yaw + 540) % 360) - 180), h = MOUNT[m.mount].half + .5; return w <= h || !hard && angle(axis(s.n, m.yaw), unit(sub(b.foe(k).p, s.p))) <= h; };
+// the side that the ship can show soonest, for a ship with guns along its sides: 90 the right one, -90 the left one, 0 no such guns
+export function flank(b, k, u) { const s = b.s[k]; if (!s.mods.some((m) => m.mount === 'side' && m.hp > 0)) return 0; const n = u || s.n, r = cross(n, [0, 1, 0]), w = dot(r, unit(sub(far(b.foe(k)), far(s)))) >= 0 ? 90 : -90, has = (y) => s.mods.some((m) => m.mount === 'side' && m.hp > 0 && m.yaw === y); return has(w) ? w : -w; }
 export const drift = (s, secs = SECS) => add(add(s.p, s.v, secs), s.a, 0);
 // the weapons of an order, as far as the heat allows it. want: which kinds, best first. room: how hot it may get
 export function fire(b, k, o, { want = ['slug', 'light', 'missile', 'beam'], room = 96, when = {} } = {}) {
   const s = b.s[k], F = b.foe(k), d = len(sub(far(F), far(s))), plan = burnTo(s, o.fold ? null : o.go, { share: b.drive(s) }), z = s.spec.sink, c = s.spec.cool, cool = c * (HEAT.closed + (plan.hard || o.rads === 'closed' ? 0 : (HEAT.open - HEAT.closed) * b.share(s, 'rad'))); let heat = Math.max(0, s.heat + ((o.fold ? foldHeat(len(sub(o.fold, s.p))) : 0) + (plan.hard ? HEAT.start + HEAT.burn * (plan.t2 - plan.t1) / SECS : 0)) / z - cool); o.fire = {};
   for (const kind of want) {
     if (kind === 'missile') { if (s.pulse > 0 && F.spec.shocked && d < 140 && F.sh < 18 && b.mod(s, 'tubes')?.load >= .4) { o.missiles = { n: Math.min(4, s.pulse), t: 1, pulse: true }; heat += 4 / z; } else if (s.missiles > 0 && b.mod(s, 'tubes')?.load >= .4 && d < 330 && heat + 8 / z < room && (F.heat > 40 || s.missiles > 8 || d < 90)) { o.missiles = { n: Math.min(4, s.missiles), t: 1 }; heat += 8 / z; } continue; }
-    for (const m of s.mods) if (m.gun && m.kind === kind && m.hp > 0) { const cost = (kind === 'light' ? ARMS.light.heat * 3 : ARMS[kind].heat * m.size) / z; if (heat + cost > room || kind === 'light' && d > 110 || kind === 'slug' && d > 200 || kind === 'beam' && d > 200) continue; o.fire[m.id] = when[kind] ?? (kind === 'slug' ? 'steady' : 'best'); heat += cost; }
+    for (const m of s.mods) if (m.gun && m.kind === kind && m.hp > 0) { const cost = (kind === 'light' ? ARMS.light.heat * 3 : ARMS[kind].heat * m.size) / z; if (heat + cost > room || kind === 'light' && d > 110 || kind === 'slug' && d > 200 || kind === 'beam' && d > 200 || kind === 'slug' && !points(b, k, m, o.off || 0, plan.hard)) continue; o.fire[m.id] = when[kind] ?? (kind === 'slug' ? 'steady' : 'best'); heat += cost; }
   }
   o.heat = heat; return o;
 }
@@ -54,6 +58,8 @@ export function choices(b, k) {
 }
 export function captain(b, k, { skill = 1, foe = usual } = {}) { const l = choices(b, k); return think(b, k, { orders: skill >= 1 ? l : l.filter((_, i) => (i * 7 + b.seed + b.turns) % 10 < skill * 10), foe }); }
 function think(b, k, { orders, shots = SHOTS, foe = usual, band }) {
+  // a ship with guns along its sides also thinks of each way with a side to the enemy
+  if (flank(b, k)) orders = orders.flatMap((o) => { if (o.fold || o.off || o.last != null) return [o]; const q = burnTo(b.s[k], o.go, { share: b.drive(b.s[k]) }); return [o, { ...o, off: flank(b, k, q.hard ? q.u : null) }]; });
   // one turn for every order, then the later turns for the best few
   const his = foe(b, 1 - k), l = []; for (const o of orders) for (const want of shots) { const q = fire(b, k, { ...o }, { want }), c = b.copy(), two = []; two[k] = q; two[1 - k] = { ...his }; c.turn(two); l.push({ q, c, v: worth(c, k, band) }); } l.sort((a, z) => z.v - a.v);
   let best = null, top = -Infinity; for (const { q, c } of l.slice(0, Math.max(5, Math.ceil(l.length / 3)))) { const two = []; for (let i = 1; i < W.deep && !c.over; i++) { two[k] = usual(c, k); two[1 - k] = foe(c, 1 - k); c.turn(two); } const v = worth(c, k, band); if (v > top) { top = v; best = q; } } return best;

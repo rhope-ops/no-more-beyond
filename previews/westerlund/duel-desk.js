@@ -4,7 +4,7 @@
 import { SECS, HEAT, ARMS, MOUNT, FOLD, add, sub, mul, len, unit, angle, axis, burnTo, reach, aimAt, beamAt, broad, dodgeFrom, foldRange, foldHeat, clamp } from './duel-law.js'; import { captain, travel, near, slow, far } from './duel-mind.js';
 export const ME = 0;
 const km = (x) => (x < 10 ? x.toFixed(1) : String(Math.round(x)));
-export const nameOf = (s, m) => (m.kind === 'light' ? 'Light guns' : m.kind === 'beam' ? m.size >= 1 ? 'Great beam' : 'Small beam' : m.mount === 'fixed' ? 'Great railgun' : 'Gun turrets');
+export const nameOf = (s, m) => (m.kind === 'light' ? 'Light guns' : m.kind === 'beam' ? m.size >= 1 ? 'Great beam' : 'Small beam' : m.mount === 'fixed' ? 'Great railgun' : m.mount === 'side' ? 'Side guns' : 'Gun turrets');
 // ---------- 1 where to go
 export function moves(b) {
   const s = b.s[ME], F = b.foe(ME), d = len(sub(far(F), far(s))), l = [], put = (id, name, to, more = {}) => l.push({ id, name, to, ...more }); if (!b.mod(s, 'engines')) return [{ id: 'drift', name: 'Drift on: no engines', to: null }];
@@ -12,11 +12,13 @@ export function moves(b) {
   if (b.mod(s, 'folder')) { if (s.spool > FOLD.spool) { const at = add(far(F), F.n, -45), ok = len(sub(at, s.p)) <= foldRange(1, s.spec.folder); put('fold', 'Fold behind it', at, { fold: true, off: ok ? null : 'Too far for your folder' }); } else if (!s.spool) put('spool', 'Charge the folder', slow(b, ME), { spool: true }); } return l;
 }
 // ---------- 2 which way to face
-export const FACES = [['foe', 'Nose at the enemy', 0], ['left', 'Left side to it', 90], ['right', 'Right side to it', -90], ['away', 'Stern to it', 180]];
+export const FACES = [['foe', 'Nose at the enemy', 0], ['left', 'Left side to it', -90], ['right', 'Right side to it', 90], ['away', 'Stern to it', 180]];
 // ---------- 3 what to fire
 // how a weapon stands: chance or bite, and why it cannot fire
 export function arms(b, d) {
   const s = b.s[ME], F = b.foe(ME), q = plan(b, d), at = q.end, foe = far(F), D = len(sub(foe, at)), mid = len(sub(add(F.p, F.v, SECS / 2), mul(add(s.p, at), .5))), dist = Math.min(D, Math.max(20, mid)), l = []; for (const m of s.mods) if (m.gun) { const A = ARMS[m.kind], M = MOUNT[m.mount], reachOf = A.far * M.far, dead = m.hp <= 0, nose = noseOf(b, d, q), bears = angle(axis(nose, m.yaw), unit(sub(foe, at))) <= M.half + .5 || !q.hard && angle(axis(s.n, m.yaw), unit(sub(F.p, s.p))) <= M.half; const r = broad(F.spec, F.n, unit(sub(s.p, F.p))), T = dist / (A.speed || 1), hit = m.kind === 'beam' ? null : aimAt(m.kind, dist, reachOf), w = m.kind === 'beam' ? beamAt(1, dist, reachOf) : hit; l.push({ id: m.id, kind: m.kind, name: nameOf(s, m), mount: m.mount, yaw: m.yaw, far: reachOf, on: d.fire[m.id] !== false, dead, load: m.load, bears, heat: Math.round(A.heat * m.size * (m.kind === 'light' ? 3 : 1) / s.spec.sink), hit, w, secs: m.kind === 'beam' ? 0 : T, why: dead ? 'Destroyed' : q.fold && m.mount === 'fixed' ? 'Not in the turn of a fold' : !bears ? 'Does not point at it' : m.load < .5 && q.hard ? 'Not loaded' : null, r }); }
+  // the guns along the two sides are one line for the player: the side that points at the enemy
+  const two = l.filter((a) => a.mount === 'side'); if (two.length > 1) { const best = two.find((a) => !a.why) || two.find((a) => a.bears) || two.find((a) => !a.dead) || two[0]; l.splice(0, l.length, ...l.filter((a) => a.mount !== 'side' || a === best)); if (!best.bears && !best.dead) best.why = 'Turn a side to it'; }
   if (s.missiles > 0 || s.spec.missiles) { const ok = b.mod(s, 'tubes'); l.push({ id: 'missiles', kind: 'missile', name: 'Missiles', on: d.fire.missiles !== false, left: s.missiles, dead: !ok, w: clamp(.25 + F.heat * .0075, .25, .95), heat: Math.round(8 / s.spec.sink), why: !ok ? 'Destroyed' : !s.missiles ? 'None left' : ok.load < .4 ? 'Cells reload' : null }); }
   if (s.spec.pulse) { const ok = b.mod(s, 'tubes'); l.push({ id: 'pulse', kind: 'pulse', name: 'Pulse missiles', on: !!d.fire.pulse, left: s.pulse, dead: !ok, heat: Math.round(4 / s.spec.sink), why: !ok ? 'Destroyed' : !s.pulse ? 'None left' : ok.load < .4 ? 'Cells reload' : null }); } return l;
 }
@@ -25,7 +27,10 @@ export const planOf = plan;
 // the nose at the end of the turn
 export function noseOf(b, d, q = plan(b, d)) { const s = b.s[ME], F = b.foe(ME), to = unit(sub(far(F), q.end), s.n), want = Array.isArray(d.face) ? d.face : axis(to, -(FACES.find((f) => f[0] === d.face)?.[2] || 0)), from = q.hard ? q.u : s.n, most = s.turn * (q.hard ? SECS - q.t2 : SECS), w = angle(from, want); if (w <= most) return want; const k = most / w, m = [0, 1, 2].map((i) => from[i] * (1 - k) + want[i] * k); return unit(m, from); }
 // ---------- the whole
-export function fresh(b) { const o = b.s[ME].end || b.over ? { fire: {} } : captain(b, ME), d = { move: { id: 'crew', name: 'What your crew advises', to: o.fold || o.go || null, ...(o.fold && { fold: true }), ...(o.spool && { spool: true }) }, face: o.off === 180 ? 'away' : o.off ? 'left' : 'foe', fire: {}, when: 'best', rads: 'auto', crew: 'auto', chaff: true }; for (const m of b.s[ME].mods) if (m.gun) d.fire[m.id] = o.fire?.[m.id] != null; d.fire.missiles = !!o.missiles && !o.missiles.pulse; d.fire.pulse = !!o.missiles?.pulse; d.advice = JSON.stringify([d.move.to, d.face, d.fire]); return d; }
+export function fresh(b) { const o = b.s[ME].end || b.over ? { fire: {} } : captain(b, ME), d = { move: { id: 'crew', name: 'What your crew advises', to: o.fold || o.go || null, ...(o.fold && { fold: true }), ...(o.spool && { spool: true }) }, face: o.off === 180 ? 'away' : o.off < 0 ? 'left' : o.off ? 'right' : 'foe', fire: {}, when: 'best', rads: 'auto', crew: 'auto', chaff: true }; for (const m of b.s[ME].mods) if (m.gun) d.fire[m.id] = o.fire?.[m.id] != null; if (!b.over) for (const a of arms(b, d)) if (a.on === false && a.bears === false) for (const id of twin(b, a.id)) d.fire[id] = true; // a gun that does not point at it stays ready for another angle
+  d.fire.missiles = !!o.missiles && !o.missiles.pulse; d.fire.pulse = !!o.missiles?.pulse; d.advice = JSON.stringify([d.move.to, d.face, d.fire]); return d; }
+// a gun and the same gun on the other side go on and off together
+export const twin = (b, id) => { const m = b.s[ME].mods.find((x) => x.id === id); return m?.mount === 'side' ? b.s[ME].mods.filter((x) => x.mount === 'side').map((x) => x.id) : [id]; };
 export const advised = (d) => JSON.stringify([d.move.to, d.face, d.fire]) === d.advice;
 export function orderOf(b, d) {
   const s = b.s[ME], f = FACES.find((x) => x[0] === d.face), o = { go: d.move.fold ? null : d.move.to, fire: {}, chaff: d.chaff }; if (d.move.fold) o.fold = d.move.to; if (d.move.spool) o.spool = true; if (Array.isArray(d.face)) { o.face = 'foe'; o.last = d.face; } else { o.face = 'foe'; o.off = f?.[2] || 0; }
@@ -39,7 +44,7 @@ export function tell(b, d) {
   if (s.spec.guns !== 0 && s.mods.some((m) => m.kind === 'slug' && m.hp > 0)) w.push(can ? `At ${km(D)} km it can dodge your slugs with a hard burn.` : `At ${km(D)} km it is too close to dodge your slugs.`); return { d: D, heat: Math.round(h), hot: h > HEAT.limit, hurt, can, mine, hard: q.hard, end: q.end, nose: noseOf(b, d, q), reach: reach(s, unit(sub(F.p, s.p)), b.drive(s) || .01), words: w };
 }
 // ---------- what happened, in words. e: an event of duel.js. null: nothing to say
-const PART = { slug1: 'great railgun', slug2: 'gun turrets', beam1: 'great beam', beam2: 'small beam', light1: 'light guns', tubes: 'missile cells', bridge: 'bridge', shield: 'shield', folder: 'folder', engines: 'engines', rad1: 'a radiator', rad2: 'a radiator', rad3: 'a radiator' }, SIDE = { nose: 'nose', side: 'side', stern: 'stern', all: 'hull' }, BY = { slug: 'slug', beam: 'beam', missile: 'missile', light: 'light guns', pulse: 'pulse' };
+const PART = { slug1: 'great railgun', slug2: 'left side guns', slug3: 'right side guns', beam1: 'great beam', beam2: 'small beam', light1: 'light guns', tubes: 'missile cells', bridge: 'bridge', shield: 'shield', folder: 'folder', engines: 'engines', rad1: 'a radiator', rad2: 'a radiator', rad3: 'a radiator' }, SIDE = { nose: 'nose', side: 'side', stern: 'stern', all: 'hull' }, BY = { slug: 'slug', beam: 'beam', missile: 'missile', light: 'light guns', pulse: 'pulse' };
 export function news(e) {
   const me = e.k === ME, T = (text, good) => ({ t: e.t, text, good }); switch (e.kind) {
     case 'hit': if (e.what === 'light') return null; if (e.what === 'pulse') return T(me ? 'A pulse hits you' : `Your pulse stops its guns for ${Math.round(e.secs)} seconds`, !me); return T(e.held > e.bite * .7 ? me ? `Your shield stops a ${BY[e.what]}` : `Its shield stops your ${BY[e.what]}` : me ? `A ${BY[e.what]} hits your ${SIDE[e.sec]}` : `Your ${BY[e.what]} hits its ${SIDE[e.sec]}`, e.held > e.bite * .7 ? null : !me);

@@ -6,7 +6,7 @@ export function marks(canvas) {
   return {
     hit(x, y) { let best = null, at = 30; for (const q of grips) { const r = Math.hypot(q.x - x, q.y - y); if (r < at) { at = r; best = q.id; } } return best; },
     draw(s, b, d, busy) {
-      const k = Math.min(2, globalThis.devicePixelRatio || 1); W = s.W; H = s.H; if (canvas.width !== Math.round(W * k) || canvas.height !== Math.round(H * k)) { canvas.width = Math.round(W * k); canvas.height = Math.round(H * k); } g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, W, H); grips = []; const F = b.s[1], S = b.s[0], p = s.plan; if (busy || !p || b.over || !d) return;
+      const k = Math.min(2, globalThis.devicePixelRatio || 1); W = s.W; H = s.H; if (canvas.width !== Math.round(W * k) || canvas.height !== Math.round(H * k)) { canvas.width = Math.round(W * k); canvas.height = Math.round(H * k); } g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, W, H); grips = []; const F = b.s[1], S = b.s[0], p = s.plan; const off = busy || !p || b.over || !d; canvas.style.visibility = off ? 'hidden' : ''; if (off) return;
       // the enemy: its name, its distance, and the place that it drifts to
       const e = s.spot(F.p), z = s.spot(add(F.p, F.v, SECS)); if (e[2]) { const out = e[0] < 8 || e[0] > W - 8; text(`${F.name}, ${Math.round(len(sub(F.p, S.p)))} km`, e[0], Math.max(110, e[1] - (out ? 0 : 46)), FOE); if (z[2] && Math.hypot(z[0] - e[0], z[1] - e[1]) > 26) { line(e, z, FOE + 'aa', 2, [3, 8]); ring(z[0], z[1], 9, FOE, 2, .9); text('it drifts to here', z[0], z[1] + 27, FOE, 15); } }
       // the own way, second by second, as the ship will fly it
