@@ -1,5 +1,7 @@
 # Star systems with major bodies (plan, waits for the go)
 
+> Out of date on gates since 2026-12-26: a gate leads to anywhere, and ships arrive at the edge of a system (`docs/specs/westerlund-decisions.md`, "7:33 AM Central"). The links from gate to gate in this plan no longer hold. No code is changed yet.
+
 **Problem.** The core has one plane of 265 hexes for a whole star system. The Maintainer (2026-12-23): a star system has a random number of major bodies; the size of a body sets how many hexes its own field has; minor bodies lie in it; this makes systems more or less valuable; a system has only a few gates in or out, and the factions fight to control them.
 **Done.** Several star systems from one seed, each with 3 to 9 major bodies and their fields. The player and the fleets travel at both levels. Factions hold gates and lose them. The 5-year test on 20 seeds stays green, with a day under 5 ms on average.
 

@@ -26,14 +26,14 @@ WIDE = "() => document.documentElement.scrollWidth - innerWidth"
 
 
 def fight(g, shot=None):  # one fight on the page of the fight (duel.html), to its end
-    g.locator("[data-act=go],[data-act=skip],[data-act=leave]").first.wait_for()
+    g.locator("[data-act=go]:visible,[data-act=hurry]:visible,[data-act=leave]:visible").first.wait_for()
     if g.locator("[data-act=go]").count():
         g.locator("[data-act=go]").click()
         g.locator("[data-act=auto]").click()
-    g.locator("[data-act=hurry],[data-act=leave]").first.wait_for()
+    g.locator("[data-act=hurry]:visible,[data-act=leave]:visible").first.wait_for()
     if shot:
         shot()
-    if g.locator("[data-act=hurry]").count():
+    if g.locator("[data-act=hurry]:visible").count():
         g.locator("[data-act=hurry]").click()
     g.locator("[data-act=leave]").wait_for()
     g.locator("[data-act=leave]").click()

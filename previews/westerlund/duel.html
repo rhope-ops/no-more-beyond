@@ -1,14 +1,14 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ship against ship</title>
-<meta name="claude:search" content="A playable fight between two warships from the space game No More Beyond, in photoreal 3D space. Turns of 60 seconds with three choices: where to go, which way to face, what to fire. The Extrasolar Union cruiser Resolution against Casting Vote, a ship of The Congress. Also called the Westerlund fight.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600&family=Barlow:wght@400;500;600&display=swap"><link rel="stylesheet" href="./duel.css">
+<meta name="claude:search" content="A playable fight between warships from the space game No More Beyond, in photoreal 3D space. Match an enemy ship, give two orders, facing and range, set a target for each weapon. The helm flies, time slows down, and you strike when the crescents meet. The Extrasolar Union cruiser Resolution against star ships of The Congress. Also called the Westerlund fight or the firing window.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600&family=Barlow:wght@400;500;600&display=swap"><link rel="stylesheet" href="./duel.css"><link rel="stylesheet" href="./pass.css">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script></head>
 <body>
-<canvas id="gl" role="img" aria-label="The space of the fight. The buttons below give the same orders."></canvas><canvas id="marks" aria-hidden="true"></canvas>
-<header><section id="me" aria-label="Your ship"></section><p id="where" role="status">The ships get ready.</p><section id="foe" aria-label="The enemy"></section></header>
-<button id="mute" hidden>Sound on</button><p id="call" aria-live="polite"></p>
+<canvas id="gl" role="img" aria-label="The space of the fight"></canvas><canvas id="marks" aria-hidden="true"></canvas>
+<header><section id="me" aria-label="Your ship"></section><p id="where" role="status">The ships get ready.</p><section id="foe" aria-label="The enemies. Click one to match it"></section></header>
+<button id="mute" hidden>Sound on</button><div id="stop" hidden><button data-act="stop">Take command again</button><button data-act="hurry">Show me the end</button></div><p id="call" aria-live="polite"></p><p id="coach" hidden></p>
 <section id="start" hidden></section>
-<main id="orders" hidden><p id="says"></p><div id="three"></div><div id="bar"></div></main>
+<main id="orders" hidden></main>
 <section id="end" hidden></section>
 <noscript>This page needs JavaScript.</noscript>
-<script type="module" src="./duel-page.js"></script></body></html>
+<script type="module" src="./pass-page.js"></script></body></html>

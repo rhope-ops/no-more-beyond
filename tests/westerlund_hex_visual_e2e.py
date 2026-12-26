@@ -38,14 +38,14 @@ SEVEN = """async () => { const { pack } = await import('./own-ship.js'), { desig
 
 
 def fight(g, shot=None):  # one fight on the page of the fight (duel.html), to its end
-    g.locator("[data-act=go],[data-act=skip],[data-act=leave]").first.wait_for()
+    g.locator("[data-act=go]:visible,[data-act=hurry]:visible,[data-act=leave]:visible").first.wait_for()
     if g.locator("[data-act=go]").count():
         g.locator("[data-act=go]").click()
         g.locator("[data-act=auto]").click()
-    g.locator("[data-act=hurry],[data-act=leave]").first.wait_for()
+    g.locator("[data-act=hurry]:visible,[data-act=leave]:visible").first.wait_for()
     if shot:
         shot()
-    if g.locator("[data-act=hurry]").count():
+    if g.locator("[data-act=hurry]:visible").count():
         g.locator("[data-act=hurry]").click()
     g.locator("[data-act=leave]").wait_for()
     g.locator("[data-act=leave]").click()
@@ -183,13 +183,11 @@ def main(argv=None):
             check("seven ships to fight with", len(links) == 7, str(len(links)))
             for n, (ship, link) in enumerate([q for q in links if q[0] in ("jackal", "ilmenite", "fight")]):
                 p.goto(f"{base}duel.html?n={n}{link}")
-                p.wait_for_function("() => window.duel?.ready")
+                p.wait_for_function("() => window.pass?.ready")
                 p.click("[data-act=go]")
-                p.click("[data-act=run]")
-                p.wait_for_function("() => duel.stage.run")
-                p.click("[data-act=skip]")
-                p.wait_for_function("() => !duel.busy")
-                check(f"{ship}: one turn of the fight in space", p.evaluate("() => duel.b.turns") == 1)
+                p.click("#engage")
+                p.wait_for_function("() => pass.stage.t > 6")
+                check(f"{ship}: a turn of the fight runs in space", p.evaluate("() => pass.b.turns === 1 && pass.busy"))
             p.close()
             check("no page error", errors == [], "; ".join(errors)[:500])
         finally:
