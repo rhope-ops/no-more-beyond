@@ -69,9 +69,11 @@ export function choices(b, k) {
 export function captain(b, k, { skill = 1, foe = usual } = {}) { const l = choices(b, k); return think(b, k, { orders: skill >= 1 ? l : l.filter((_, i) => (i * 7 + b.seed + b.turns) % 10 < skill * 10), foe }); }
 // the enemy is out of sight: go to where it was, and look
 export const search = (b, k) => { const s = b.s[k], e = s.eye, at = add(e.p, e.v, b.t - e.t + SECS), w = sub(at, s.p), d = len(w), dv = sub(add(e.v, unit(w), Math.min(80, d / 1.5) / SECS), s.v); return { face: unit(w, s.n), go: s.heat < 70 ? add(far(s), unit(dv), Math.min(40, len(dv) * SECS / 2)) : null, fire: {} }; }; // as fast as it can still stop there
+// where a jump away from the enemy lands: straight away, or to a side when a rock stands in the way. null: rocks everywhere
+export function leap(b, k) { const s = b.s[k], F = b.foe(k), out = unit(sub(far(s), far(F)), [1, 0, 0]), q = unit(cross(out, [0, 1, 0]), [0, 0, 1]), d = foldRange(1, s.spec.folder) * .97, from = add(s.p, s.v, 2); for (const w of [0, 25, -25, 50, -50, 75, -75]) { const t = w * Math.PI / 180, to = add(far(s), unit(add(mul(out, Math.cos(t)), q, Math.sin(t))), d); if (!between(from, to, b.rocks.map((r) => ({ ...r, r: r.r + 3 })))) return to; } return null; }
 // away from the enemy: a jump when the folder is ready, else a burn, and far off cold and silent
 export function flee(b, k) {
-  const s = b.s[k], F = b.foe(k), d = foeD(b, k), out = unit(sub(far(s), far(F)), [1, 0, 0]), next = len(sub(far(s), far(F))), o = { face: 'foe', go: null, fire: {}, rads: 'closed' }, folder = b.mod(s, 'folder'); if (s.spool > FOLD.spool && next < 200 && s.heat < 80) return { ...o, rads: 'open', fold: add(far(s), out, foldRange(1, s.spec.folder) * .97) };
+  const s = b.s[k], F = b.foe(k), d = foeD(b, k), out = unit(sub(far(s), far(F)), [1, 0, 0]), next = len(sub(far(s), far(F))), o = { face: 'foe', go: null, fire: {}, rads: 'closed' }, folder = b.mod(s, 'folder'); const to = s.spool > FOLD.spool && next < 200 && s.heat < 80 && leap(b, k); if (to) return { ...o, rads: 'open', fold: to };
   if (folder && !s.spool) o.spool = true; // nose and shield at the enemy while the folder charges. Without a folder: run
   if (next < 260 && !folder && s.heat < 65) return { ...o, go: add(far(s), out, 45), off: 180, rads: 'open' }; if (next < 140) o.go = add(far(s), out, 8.8); if (next < 140 || s.heat > 42) o.rads = 'open'; return o;
 }

@@ -10,11 +10,13 @@ export function sheetOf(h, more = {}, { shield = 'arc', main = 'fixed' } = {}) {
 // the enemy of the first order: a small ship of The Congress that fits the ship of the player. k: how strong it is
 export const DELEGATE = (k = 1) => sheet({ name: 'Point of Order', hard: 4, turn: 7, long: .16, wide: .2, hull: 62 * k, guns: [['beam', 'narrow', 0, 1.15 * k], ['light', 'wide']], shield: 'bubble', holds: k, missiles: 0, people: 12, tough: 1, cool: .6, sink: 1.6, shocked: 1 });
 // what comes to the wreck. It has no heat, nobody can beat it, and it goes when it has seen enough
-export const COLD = () => sheet({ name: 'Something without heat', hard: 5, turn: 12, long: .5, wide: .4, hull: 150, guns: [['beam', 'wide', 0, .5]], shield: 'bubble', holds: 3, missiles: 0, people: 99, tough: 1, folder: 0, cool: 5, sink: 4, heat: 0 });
+export const COLD = () => sheet({ name: 'Something without heat', hard: 5, turn: 12, long: .5, wide: .4, hull: 150, guns: [['beam', 'wide', 0, 1.15]], shield: 'bubble', holds: 3, missiles: 0, people: 99, tough: 1, folder: 0, cool: 5, sink: 4, heat: 0 });
 export const STAY = 8; // turns that it stays at most
 // it comes near and looks. It strikes when somebody shot at it, and later now and then
-const IT = 'It has no heat, no radio and no flame. You cannot beat it, and nobody asks you to. Get away, or last until it goes.';
-export function looks(b, k) { const angry = b.log.some((e) => e.k !== k && (e.kind === 'launch' || e.kind === 'beam')), o = { face: 'foe', go: travel(b, k, near(b, k, 90, 25, .1)), fire: {} }; if (angry || b.turns >= 3 && b.turns % 2) o.fire.beam1 = 'best'; return o; }
+const IT = 'It has no heat, no radio and no flame. You cannot beat it, and nobody asks you to. Charge your folder and fold away, or stay near it: after six turns your logs show what it does. After two turns it strikes, and it comes nearer when you shoot at it.';
+export function looks(b, k) { const angry = b.log.some((e) => e.k !== k && (e.kind === 'launch' || e.kind === 'beam')), o = { face: 'foe', go: travel(b, k, near(b, k, angry ? 45 : 90, 25, .1)), fire: {} }; if (angry || b.turns >= 2) o.fire.beam1 = 'best'; return o; }
+// how a meeting with it ends: a jump away is the way out, and after some turns it has seen enough
+export function close(b, set) { if (!set.stay || b.over) return; if (b.log.some((e) => e.k === 0 && e.kind === 'fold') && len(sub(b.s[0].p, b.s[1].p)) > 150) b.finish(null, 'away', 0); else if (b.turns >= set.stay) b.finish(null, 'went', 1); }
 // from: what the page of the hex gives (far-hex.js). -> { ships, cast, at, how, foe, stay, skill, says, spool }
 export function fightOf(from) {
   if (!from.ship) { const cast = { f: 'exu', model: 'exuPship2', arc: true }, RES = () => RESOLUTION(from.dock); return from.it ? { ships: [RES(), COLD()], cast: [cast, { f: 'xft', model: 'xftBship2' }], foe: looks, stay: STAY, flee: true, docked: false, says: IT } : { ships: [RES(), CASTING()], cast: [cast, { f: 'cng', model: 'cngAship2' }], foe: (b, k) => captain(b, k, { skill: .6 }), flee: from.how === 'flee' }; } // the hex opened alone, with no game round it
