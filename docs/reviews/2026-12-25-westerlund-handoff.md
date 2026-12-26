@@ -80,13 +80,13 @@ Known limits:
 ## Needs the Maintainer
 
 - Their own play of the sandbox, and a yes before pull request 157 is merged (lane C, merge commit).
-- The form of the Pathos (six directions were refused) and their true name: later, not now.
+- The form of the Innumerable Vanguard, before: Pathos (six directions were refused) and their true name: later, not now.
 
 ## Do not
 
 - Do not ask for approval of pictures or sounds. The Maintainer asked for that to stop; write each such question in `docs/tasks/westerlund-waiting.md` (next row 75).
 - Do not build new rules or screens before the plan of that step says so: that drift stopped the old work on 2026-12-25.
-- Do not write where the Pathos come from. Do not solve the mystery of the Demiurges and the Xenoforms.
+- Do not write where the Innumerable Vanguard comes from. Do not solve the mystery of the Demiurges and the Xenoforms.
 - Do not continue the paused work (paint, weapon marks, limits 1 to 5, gun heads, the 32 screens, the tour) without the Maintainer's word.
 - Do not change a test to make it green without the Maintainer's yes. Do not change `.check`.
 - Do not judge your own work: the tests, a fresh reviewer and the Maintainer's play are the proof.

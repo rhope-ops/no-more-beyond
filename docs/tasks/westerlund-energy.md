@@ -19,7 +19,7 @@ At the target: no ball of light and no black hole. The line goes in small and wh
 | c2 | No More Beyond, heavy particle beam | Cold and exact, blue-white. The power shows only in what it does to everything near it |
 | c3 | Union, heat lance | An old gun over its limit: vents open, plates bend, a wide melted slot |
 | l1 | Perdition's Reach, plasma throat | The ship hurts itself: the muscle round the throat burns and holds on |
-| l2 | Aggregate Super Intelligence, joined beam | Many small bodies give their light to one line, and those that give too much go out |
+| l2 | Aggregated Synthetic Intelligence, joined beam | Many small bodies give their light to one line, and those that give too much go out |
 | a1 | A neven lance (No More Beyond) | Violet. A straight dark line first; the light arrives late, and goes through two ships |
 
 ## Limits

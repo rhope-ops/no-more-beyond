@@ -75,7 +75,7 @@ p17: {"hops":0,"days":2,"kg":0,"danger":0.27,"gates":0,"can":true,"stops":[[7290
 p18: {"hops":0,"days":1,"kg":0,"danger":0.27,"gates":0,"can":true,"stops":[[729046000000,-843604000000,1,"fly"]]}
 },
 standing: {"gfd":{"n":7.7,"rel":"none"},"exu":{"n":-2.5,"rel":"none"},"jsn":{"n":10.9,"rel":"none"},"nmb":{"n":36.5,"rel":"trade"},"spc":{"n":1.2,"rel":"none"},"mma":{"n":-43.2,"rel":"war"},"cng":{"n":3.8,"rel":"none"},"uic":{"n":15.7,"rel":"trade"},"asi":{"n":-5.3,"rel":"none"},"xft":{"n":0,"rel":"none"},"free":{"n":0,"rel":"none"}},
-names: {"gfd":"Golden Federation","exu":"Extrasolar Union","jsn":"Jovian Systems Navy","nmb":"No More Beyond Corporation","spc":"Spacers Guild","mma":"Perdition’s Reach","cng":"The Congress","uic":"Ultramarine Interstellar Combine","asi":"Aggregate Super Intelligence","xft":"Xenoform Threats"}
+names: {"gfd":"Golden Federation","exu":"Extrasolar Union","jsn":"Jovian Systems Navy","nmb":"No More Beyond Corporation","spc":"Spacers Guild","mma":"Perdition’s Reach","cng":"The Congress","uic":"Ultramarine Interstellar Combine","asi":"Aggregated Synthetic Intelligence","xft":"Xenoform Threats"}
 };
 // own: Compound Interest, foe: Standing Order (battle-ships.js without the damage model of the hull). at: the pixel of each part in stills/free/fight29.jpg (1960 x 1000)
 export const FIGHT = {

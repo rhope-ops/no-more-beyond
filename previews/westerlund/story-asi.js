@@ -1,4 +1,4 @@
-// The campaign of the Aggregate Super Intelligence.
+// The campaign of the Aggregated Synthetic Intelligence.
 // Voice: results. The one mind says "we" to others and gives numbers with no warmth and no lie in them; what it leaves out is the danger. The splinter says "I", and does not know yet what that costs. The envoy is a human being among numbers. Nobody here is evil for pleasure.
 // Nobody goes over to the ASI, so there is no block "join". Only the splinter can take its place or stand beside it; the envoy becomes at most a partner.
 import { S, O, C, T, F, slip, story } from './story-kit.js';

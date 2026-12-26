@@ -8,7 +8,7 @@ debris-bounce: 1 plate, 2 frame, 3 pipe, 4 a large piece. intel-desk: 1 report, 
 screen-tap: 1 builder, 2 research, 3 crew, 4 fleet, 5 menu, 6 flight display, 7 manual combat.
 UIC (Ultramarine Interstellar Combine): calm and exact, people and no machines that think. Open fifths on A, and each weapon asks first.
 uic-arms: 1 siege beam, 2 spine gun, 3 missile cells, 4 guard guns, 5 cutter. uic-drive: 1 Folder jump, 2 probe or tug.
-ASI (Aggregate Super Intelligence): slivers of black. Almost nothing, then the blow, then nothing again; it has no room round it.
+ASI (Aggregated Synthetic Intelligence): slivers of black. Almost nothing, then the blow, then nothing again; it has no room round it.
 
   python3 tools/music/westerlund_sfx_orders.py --list
   python3 tools/music/westerlund_sfx_orders.py --out previews/westerlund/audio/sfx [--only asi-weapon] [--jobs 4]

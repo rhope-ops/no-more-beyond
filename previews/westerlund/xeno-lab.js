@@ -19,7 +19,7 @@ export const HOMES = {
   // the four last factions are a proposal. The screen shows the first six
   uic: { name: 'Ultramarine Interstellar Combine', short: 'The Combine', speed: 1.1, odds: .6, cap: 80, need: 50, say: 'They learn it slowly and well, and they tell everybody.' },
   cng: { name: 'The Congress', short: 'The Congress', speed: 1, odds: .6, cap: 80, need: 50, say: 'They think about it in many bodies at one time.' },
-  asi: { name: 'Aggregate Super Intelligence', short: 'ASI', speed: 1.4, odds: 1.5, cap: 85, need: 50, say: 'It learns fast, and it tells nobody.' },
+  asi: { name: 'Aggregated Synthetic Intelligence', short: 'ASI', speed: 1.4, odds: 1.5, cap: 85, need: 50, say: 'It learns fast, and it tells nobody.' },
 };
 // what each part tells, and how much must be learned first. The last line answers nothing
 export const FINDS = {

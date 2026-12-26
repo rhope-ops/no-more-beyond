@@ -89,7 +89,7 @@ These replace answers 6, 11 and 13 for ships. Reason: many first designs "feel c
 | Faction | Names | Who they are |
 |---|---|---|
 | Golden Federation | Enemies: "Feddies", "Golden Fuckers" | Saturnians. Imperialists: friend or foe, nothing else. Massive resources from the rings and moons of Saturn |
-| No More Beyond Corporation (NMB) | | Worldless xenohumans, genefused with trace Xenoform DNA. Exotic technologies and ultra-rare resources from Xenoform territory. Apolitical, only credits. Smaller ships, smaller fleets, terrifying power |
+| No More Beyond Corporation (NMB) | | Worldless xenohumans with Xenoform DNA. Exotic technologies and ultra-rare resources from Xenoform territory. Apolitical, only credits. Smaller ships, smaller fleets, terrifying power |
 | Jovian Systems Navy (JSN) | Enemies: "Jupes" | Benevolent alliance-builders, diplomatic |
 | Extrasolar Union (before: Exun) | Themselves: "The Union" | In their own eyes the rightful rulers of Sol and beyond. They despise the Golden Federation and all other "pretenders" to the empire of men |
 | Spacers | | Nomadic humans who never set foot on a world. Traders, scavengers, dealers of information. Peaceful unless provoked |
@@ -439,7 +439,7 @@ How the builders apply it (working text, not a decision of the Maintainer):
 - "nothing happens for some ships when i click "weapons out," like penalty clause."
 - "for NMB, the "old" designs are actually all quite good for a more pacifist faction. let this new faction keep the white, and give the NMB ships an iridescent sheen that evokes cosmic dust and space."
 - UIC: "The new faction using the old NMB designs: Ultramarine Interstellar Combine (UIC), another corporation that seeks XFT secrets but is committed to sharing their knowledge with greater humanity. they're research and development focused and pacifists unless provoked. they accept humans of all kinds, but shun robotics and AI. the UIC has a slightly worse level of technology than the NMB."
-- ASI: "I want another faction: Aggregate Super Intelligence, or ASI. The ASI wants XFT knowledge for itself, and only itself, and is willing to offer absurd trade deals to the player and other factions for XFT tech and materials. it's unpredictable and always seeks the most advantageous opportunity for itself, making it unreliable in diplomacy and highly warlike and aggressive. enemy of my enemy is my friend, and it will only consider you a friend if you have something it wants or if you're more powerful than it. the ASI is highly malleable and always trying to have diverse fleets that target counter its enemies and XFTs. ASI ships are alien, with hyper optimized designs. they have no consideration for collateral damage and use extremely lethal offensive weaponry with an emphasis on suicidal strikes. they should look and feel like slivers of black darkness and can be difficult to detect."
+- ASI (since 2026-12-26 the name is Aggregated Synthetic Intelligence, see "Where the factions come from"): "I want another faction: Aggregate Super Intelligence, or ASI. The ASI wants XFT knowledge for itself, and only itself, and is willing to offer absurd trade deals to the player and other factions for XFT tech and materials. it's unpredictable and always seeks the most advantageous opportunity for itself, making it unreliable in diplomacy and highly warlike and aggressive. enemy of my enemy is my friend, and it will only consider you a friend if you have something it wants or if you're more powerful than it. the ASI is highly malleable and always trying to have diverse fleets that target counter its enemies and XFTs. ASI ships are alien, with hyper optimized designs. they have no consideration for collateral damage and use extremely lethal offensive weaponry with an emphasis on suicidal strikes. they should look and feel like slivers of black darkness and can be difficult to detect."
 - "all the rock-catching ships still look stupid as well and need a total redesign across every faction. be serious." Rule from it: no ship holds a rock with its nose; each faction moves rock by its own real method (lines, push plate, gravity, drones, tissue).
 - "not all, but most." (the rock-catching ships). "you can archive all of the old Reach ships". "archive the Exun ships too": the old sets leave the catalog (`ARCHIVE` in data.js), the models stay in their files.
 
@@ -1058,7 +1058,7 @@ Pirate test (the Maintainer, 2026-12-25: "pirates yes"): the test of 5 years jud
 - "4. they're treated as an extension of you for the purpose of diplomacy, for better or worse based on faction politics"
 - "5. alien faction. identify a promising star that may contain habitable worlds in Westerlund and name the aliens for its star. they don't mind being called it, and only tell trusted humans their true name"
 - The alien faction, later the same day: "the alien faction is not playable, even in sandbox. they make for amazing allies and terrifying enemies because of their instanteous communication"
-- Their name (final): "no, let's keep their origin ambiguous. call them Pathos, which is both singular and plural, as a race, and the Pathos Vanguard as a faction". So the race is Pathos (one Pathos, many Pathos), the faction is the Pathos Vanguard, and no text says where they come from. It replaces the name from a star (the builder's proposal, refused) and "name will be derived from visuals" (2026-12-24). Their form stays open.
+- Their name (replaced on 2026-12-26 by the Innumerable Vanguard, see "Where the factions come from"): "no, let's keep their origin ambiguous. call them Pathos, which is both singular and plural, as a race, and the Pathos Vanguard as a faction". So the race is Pathos (one Pathos, many Pathos), the faction is the Pathos Vanguard, and no text says where they come from. It replaces the name from a star (the builder's proposal, refused) and "name will be derived from visuals" (2026-12-24). Their form stays open.
 
 ## Movement (the Maintainer, 2026-12-25)
 
@@ -1425,7 +1425,7 @@ The coordinator proposed the labels, points for the ASI sandbox and one choice p
 | Congress | lawful neutral | it votes on everything and offers politely to convert you |
 | Reach | chaotic evil | as the Maintainer set it |
 
-The Pathos Vanguard cannot be played; it only needs a temperament, which is open.
+The Innumerable Vanguard (before: Pathos Vanguard) cannot be played; it only needs a temperament, which is open.
 
 **A reading, not confirmed word for word:** the coordinator takes "rec for all" to cover the two lists below too. The ideas in them are the coordinator's.
 
@@ -1570,7 +1570,7 @@ It changes the two texts above. Where they differ, this one counts.
 |---|---|
 | 2103 | First Contact: the derelict Demiurge ship. After a short fight No More Beyond powers it on, and it takes their people to Westerlund 1 |
 | 2200s | The test of a superweapon cracks a Jovian moon and kills millions |
-| 2283 | No More Beyond sends probes and a gate to the edge of the Solar System, with a warship that defends the gate and keeps it neutral. Humans arrive in Westerlund 1 |
+| 2283 | No More Beyond sends probes and a gate to the edge of the Solar System, with a warship that defends the gate and keeps it neutral. Humans arrive in Westerlund 1. (The gate and the warship are replaced: a Gate over every planet and no warship, see "Where the factions come from") |
 | early 2300s | The ASI goes rogue |
 | 2447 | Now. It replaces 2499 everywhere |
 
@@ -1580,3 +1580,39 @@ It changes the two texts above. Where they differ, this one counts.
 - Two proposals of the coordinator are dropped: that the Nevenite was enough for one great jump only, and that the moon died from a Folder Engine.
 
 **The lore is paused.** Still open when it goes on: the generational ships of the late 2100s, and one name for the Solar System ("Insol", "Intrasol" and "Sol" are all in the texts).
+
+### Where the factions come from (the Maintainer, 2026-12-26, 5:14 PM Central, word for word)
+
+It changes the texts above. Where they differ, this one counts.
+
+> 1. Reach. Once fringe humans living on the edge of Sol out past Neptune in the cold dark. They'd already begun heavily modifying their bodies for deep space before the Gate came back to Insol and gave them the chance to reach the stars. Becoming god like living ships, like the XFTs, is their ascension to paradise. Led by the First Father, Mouth of Heaven.
+>
+> 2. NMB. Didn't send back a warship; update lore: sent back a Gate (claimed to, anyway) over every planet in Insol, and probes containing data on building Folder Engines. when used, these Gates send ships to a paired Gate in Westerlund 1. "Normal" Gates aren't paired, and send ships slicing across space to seemingly random locations near a major body. Crew near the engine swear they can "see" the destination before they fold. Others swear that if some Gates can be paired, why can't others? Why can't all of them be conjoined? Are they already?
+>
+> Their xenohumans (not genefused--where did you get that term?) have XFT dna. The Great Work: their capital. If you can't make this, they say without speaking, don't come for us.
+>
+> 3. ASI. Rename to Aggregated Synthetic Intelligence.  Built by the Human Sphere in the early 2030s. Autonomous robots and individual synthetic intelligences were not uncommon before First Contact and were regular advisors to human societies. Having always been heavily aligned with human interest by virtue of their creation, it was not until conflict in Westerlund 1 over the transfer of consciousness from flesh to machine resulted in the creation of a new type--one that was opposed to human goals. The UIC, during their experiments with immortality, attempted to use Nevenite in the process, first testing it on synths. The ASI was the result, immediately pivoting out of UIC control and enslaving all synthetic intelligences to itself. Chaos and death was immediate; countless machines were destroyed in the aftermath, and the ones created after it are "Linted"--it's illegal to create anything else. The UIC has never revealed the ASI's origin and they would be destroyed by righteous revenge if they ever did--it drives their pacifism today. Years after ASI's rampage, The Congress was formed by continuing the failed research--only this time, it worked, and digital humans were created.
+>
+> 7. The Spacers Guild. Stragglers, spacers, the free spirited and the worldless--all the people of the belt between Earth and Mars and everyone else across Insol who never felt home anywhere else but in space. They banded together on arrival in Westerlund 1. The families fight over the right to lead the Guild.
+>
+> Rename the Pathos to the Innumerable Vanguard. They have little sense of "I" but are not a hivemind.
+
+**Decided:**
+
+- Perdition's Reach: once people at the edge of the Solar System, past Neptune, who changed their bodies for deep space before the Gates came. To become a living ship, like the Xenoforms, is their way to paradise. Their leader is the First Father, Mouth of Heaven.
+- No More Beyond sent no warship. It sent, or claims to have sent, a Gate over every planet in Insol, and probes with data on Folder Engines. Each of these Gates is paired with a Gate in Westerlund 1.
+- Other Gates are not paired. They send a ship to a place near a major body that seems random. That all Gates could be joined is a belief of crews, not a fact.
+- Their xenohumans have Xenoform DNA. "Genefused" was never a word of the Maintainer and is gone. The Great Work is their capital, the ring world.
+- ASI means Aggregated Synthetic Intelligence. An experiment of the UIC with Nevenite on synths made it, in Westerlund 1. It took all other synthetic intelligences for itself. Machines made after that are "Linted", and everything else is illegal.
+- The UIC keeps this secret, and the guilt is the reason for its pacifism. So no text in the game tells it to the player as a known fact.
+- The Congress came years later from the same research, which then worked.
+- Spacers Guild: people of the belt and all who were at home only in space. They came together after they arrived in Westerlund 1. The families fight over who leads.
+- Pathos and Pathos Vanguard are now the Innumerable Vanguard. That one name covers the people and the faction is the reading of the coordinator. They have little sense of "I", but they are no hivemind.
+
+**Open:**
+
+- "Early 2030s" for the building of the ASI, against the experiment of the UIC in Westerlund 1, where humans arrived in 2283. The reading of the coordinator: synthetic intelligences exist since the 2030s, and the ASI since the early 2300s.
+- How a normal Gate picks the destination. This text says "seemingly random"; the text of 7:33 AM says "gate to anywhere". No rule of gates or travel changes before an answer.
+- Whether the paired Gates lead one way only.
+- Whether the First Father and the capital of the Reach are one being.
+- How the Innumerable Vanguard knows at once what one of them sees, without being a hivemind. The plan in `docs/tasks/westerlund-ports.md` stays as it is.
