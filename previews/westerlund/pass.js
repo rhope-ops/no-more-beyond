@@ -13,10 +13,12 @@ export class Pass extends Duel {
   state(k) { const s = this.s[k]; return { p: s.p, v: s.v, n: s.n, up: s.up3, hard: s.hard, tips: !!s.spec.tips }; }
   // what the orders of both would give: for the buttons, and for the enemy that looks ahead
   plan(orders) { return fly([0, 1].map((k) => this.state(k)), orders, { seed: this.seed * 31 + this.turns }); }
+  // the best second for the own volley: when the ship lies as ordered, and not so late that the shots land after the turn
+  mine(f, face) { const from = Math.max(20, Math.min(42, Math.ceil(f.turn[0] * .9))); return moment(f, 0, face, from, Math.max(36, from)); }
   engage(orders) {
     this.o = orders; this.turns++; this.t0 = this.t; this.sec = 0; this.hold = []; const f = this.flight = fly([0, 1].map((k) => this.state(k)), orders, { seed: this.seed * 31 + this.turns - 1 }); for (const s of this.s) { s.o = {}; s.books = { guns: 0, shield: 0, engines: 0, cooled: 0 }; s.up = true; s.open = true; s.once = {}; s.hot = {}; s.fired = null; }
     // one window for each side. The own one comes when the ship lies as ordered; the other one keeps its distance to it
-    const mine = moment(f, 0, this.faceOf(0), Math.max(20, Math.ceil(f.turn[0] * .9)), 36), his = mine - REST - 8 >= 8 && this.turns % 2 === 0 ? mine - REST - 6 : mine + REST + 4; this.win = [0, 1].map((k) => ({ k, t: k ? his : mine, ...place(this.faceOf(k), f.d(k ? his : mine)) })); return this.win;
+    const mine = this.mine(f, this.faceOf(0)), his = mine - REST - 8 >= 8 && this.turns % 2 === 0 ? mine - REST - 6 : mine + REST + 4; this.win = [0, 1].map((k) => ({ k, t: k ? his : mine, ...place(this.faceOf(k), f.d(k ? his : mine)) })); return this.win;
   }
   tick() {
     if (this.over || this.sec >= SECS) return false; this.sec++; this.t++; for (const k of [0, 1]) { const s = this.s[k], q = this.flight.at(k, this.sec); s.p = q.p; s.v = q.v; s.n = q.n; s.up3 = q.up; this.warm(s, .05, 'engines'); this.cool(s); } this.hold = this.hold.filter((h) => h.t1 > this.sec); if (!this.hold.length) for (const s of this.s) this.broken(s); return !this.over && this.sec < SECS;
