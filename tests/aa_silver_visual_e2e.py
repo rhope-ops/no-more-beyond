@@ -20,7 +20,7 @@ const q = new URLSearchParams(location.search), canvas = document.querySelector(
 const C = new EffectComposer(R, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 })), pass = new RenderPass(new THREE.Scene(), new THREE.PerspectiveCamera()), bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), .32, .55, .82); C.addPass(pass); C.addPass(bloom); C.addPass(new OutputPass()); newLight(R, bloom).set(true); C.setSize(960, 720);
 const sky = (scene, o = {}) => { const tmp = new THREE.Scene(), { stars } = makeSky(R, tmp, { size: 768, ...o }); scene.background = tmp.background; scene.environment = tmp.environment; const st = new THREE.Points(stars.geometry, stars.material); st.frustumCulled = false; st.renderOrder = -1; scene.add(st); return { stars: st }; };
 const views = [[-1.45, .22, 1.05], [-1.2, -.18, -1.35], [1.5, .3, 1.0]]; let n = 0;
-const v = await film({ loop: 1e9, sky: { a: '#05070b', b: '#24364a', c: '#46301f', dust: .5 }, sun: 700, light: [1.15, .85, .8], near: 4, ships: [['A', q.get('m'), 0, 0, 0, Math.PI]], shots: [[0, { p: [0, 0, 0], l: [0, 0, 0], f: 34 }]] }, (api) => { api.cam.far = 9e4; return (t, from, at) => { from.set(...views[n].map((x) => x * 690)); at.set(0, 0, 0); }; })({ THREE, R, small: false, calm: false, sky, undo() {}, purge() {}, ship });
+const v = await film({ loop: 1e9, sky: { a: '#05070b', b: '#24364a', c: '#46301f', dust: .5 }, sun: 700, light: [1.15, .85, .8], near: 4, ships: [['A', q.get('m'), 0, 0, 0, Math.PI]], shots: [[0, { p: [0, 0, 0], l: [0, 0, 0], f: 34 }]] }, (api) => { api.cam.far = 9e4; return (t, from, at) => { from.set(...views[n].map((x) => x * 600)); at.set(0, 0, 0); }; })({ THREE, R, small: false, calm: false, sky, undo() {}, purge() {}, ship });
 pass.scene = v.scene; pass.camera = v.cam; window.draw = (i) => { n = i; v.cam.aspect = 960 / 720; v.step(0); C.render(); v.step(0); C.render(); return true; }; window.ready = true;
 </script>"""
 
@@ -46,12 +46,21 @@ def silver(src, name):
     return src
 
 
+def serve(body, route):
+    route.fulfill(body=body, content_type="text/javascript")
+
+
+class Quiet(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+
 def main():
     if os.environ.get("GITHUB_EVENT_NAME") != "workflow_dispatch":
         print("[SKIP] pictures of the silver ships: only a manual run")
         return 0
     from playwright.sync_api import sync_playwright
-    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(ROOT)))
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(ROOT)))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     base = f"http://127.0.0.1:{srv.server_address[1]}/previews/westerlund/"
     fleet = (ROOT / "previews/westerlund/fleet-cng.js").read_text(encoding="utf-8")
@@ -60,12 +69,13 @@ def main():
         for skin in ["today", *SILVER]:
             for m, name in [("cngOship2", "diamond"), ("cngAship2", "star")]:
                 p = b.new_page(viewport={"width": 960, "height": 720})
-                p.set_default_timeout(150_000)
+                p.set_default_timeout(100_000)
                 p.on("pageerror", lambda e: print("westerlund Error page", str(e)[:900], flush=True))
                 p.on("console", lambda e: print("westerlund console", e.text[:900], flush=True) if e.type == "error" else None)
                 p.route("**/aa-silver.html*", lambda r: r.fulfill(body=PAGE, content_type="text/html"))
                 if skin != "today":
-                    p.route("**/fleet-cng.js", lambda r, s=skin: r.fulfill(body=silver(fleet, s), content_type="text/javascript"))
+                    body = silver(fleet, skin)
+                    p.route("**/fleet-cng.js", functools.partial(serve, body))
                 try:
                     p.goto(f"{base}aa-silver.html?m={m}")
                     p.wait_for_function("window.ready")
