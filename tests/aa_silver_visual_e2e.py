@@ -26,18 +26,18 @@ pass.scene = v.scene; pass.camera = v.cam; window.draw = (i) => { n = i; v.cam.a
 
 # the silver of the proposal: only the surface changes. bend: how much a face mirrors like a slightly round one, dark: light of the empty sky, rough: of the metal, brush: fine lines along the face
 SILVER = {
-    "mirror": (".9", ".035", ".10", ".0"),
-    "satin": ("1.3", ".09", ".20", ".10"),
-    "chrome": ("1.9", ".02", ".07", ".03"),
+    "mirror": ("1.5", ".02", ".12", ".02"),
+    "satin": ("1.8", ".03", ".20", ".16"),
+    "chrome": ("2.6", ".015", ".10", ".05"),
 }
 
 
 def silver(src, name):
     bend, dark, rough, brush = SILVER[name]
     sky = f"""vec3 K=normalize(W+(T*q0.x+B*(q0.y-(uLo.y+m*.5)*B.y))/m*{bend}+T*tilt.x*1.6+B*tilt.y*1.6);float hh=K.y,gs=max(dot(K,normalize(vec3(-.50,.74,.45))),0.),br=(texture(uN,vec3(q0.x*.9/m*12.,q0.y*.02/m*12.,.3)).r-.5)*{brush};
- vec3 sky=vec3(.94,.97,1.)*({dark}+.50*smoothstep(.02,.95,hh)+1.15*exp(-pow((hh-.16)*6.5,2.))+.62*smoothstep(.30,.36,hh)*smoothstep(.62,.40,hh)+.9*pow(gs,14.)+3.*pow(gs,160.))+vec3(1.,.90,.80)*(.34*exp(-pow((hh+.38)*5.,2.))+.10*smoothstep(-.5,-1.,hh));sky*=1.+br*2.;"""
+ vec3 sky=vec3(.93,.97,1.)*({dark}+.80*exp(-pow((hh-.12)*5.,2.))+.55*smoothstep(.25,.95,hh)*smoothstep(-.6,.9,K.z*.5-K.x*.6)+1.1*pow(gs,10.)+3.*pow(gs,90.))+vec3(1.,.88,.76)*.22*exp(-pow((hh+.45)*4.,2.));sky*=1.+br*2.;"""
     for old, new in [
-        ("gA=mix(vec3(.010,.013,.0155),vec3(.052,.060,.064),f*f)*(1.+tone*.5)", "gA=vec3(.74,.76,.78)*(1.+tone*.2)"),
+        ("gA=mix(vec3(.010,.013,.0155),vec3(.052,.060,.064),f*f)*(1.+tone*.5)", "gA=vec3(.40,.415,.43)*(1.+tone*.2)"),
         ("gR=clamp(${o.rough}+", f"gR=clamp({rough}+"),
         ("gM=.12;", "gM=1.;"),
         ("float fr=.10+.90*pow(1.-c,4.)", "float fr=.62+.38*pow(1.-c,3.)"),

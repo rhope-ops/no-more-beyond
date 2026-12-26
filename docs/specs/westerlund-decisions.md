@@ -1486,3 +1486,17 @@ The answer:
 **Decided:** the ships of The Congress are gleaming silver. This replaces "keep the darker skin on the congress ships" of 2026-12-22. The shapes, the slits and the hard angles stay. The ships in the game change only after the Maintainer's yes to a picture of today's skin beside the silver one.
 
 **Open:** the theme of the JSN (Navy). The remark on it is still being discussed.
+
+### The Navy: cops who remember a destroyed moon (the Maintainer, 2026-12-26, 2:01 PM Central, word for word)
+
+> a Jovian moon was destroyed in the 2200s and they've never forgotten what uncontrolled power can do.
+>
+> I still don't like this weird "you wake up" unharmed kind of thing. they're cops but much less ruthless and brutal than the Federation nor obsessed with rule themselves like Union
+
+**Decided:**
+
+- "Never again" means this: a Jovian moon was destroyed in the 2200s, and the Navy has never forgotten what uncontrolled power can do.
+- The Navy are cops. They are much less ruthless and brutal than the Federation, and they are not obsessed with rule as the Union is.
+- The Maintainer refuses the idea that the people whom the Navy beats wake up unharmed.
+
+**A conflict with an older row:** the table of the fighting styles above says of the Jovian Systems Navy: "A silent seal on the hull, the air is changed, all sleep; wants no dead, gives the crew back". The words of today go against it. What takes its place is open, like everything else about the Navy.
