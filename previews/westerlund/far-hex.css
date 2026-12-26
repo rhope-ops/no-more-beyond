@@ -21,7 +21,7 @@ button,select{font:inherit;color:inherit;min-height:44px;border:1px solid var(--
 body.hex{padding:0;overflow:hidden;height:100dvh}.hex main{display:block;padding:0;max-width:none;margin:0}.hex #sky{position:fixed;inset:0;height:auto;min-height:0;max-height:none;margin:0;border:0}
 .hex header{position:fixed;inset:0 auto auto 0;display:block;margin:0;padding:12px 14px;max-width:min(70vw,560px);pointer-events:none;text-shadow:0 0 5px #000,0 0 9px #000;z-index:2}.hex h1{font-size:20px}.hex #where{color:var(--soft)}
 .hex #eye{position:fixed;inset:12px 12px auto auto;flex-direction:column;align-items:stretch;z-index:2}.hex #eye button{padding:0 14px}
-.hex #card{position:absolute;left:0;top:0;width:min(300px,calc(100vw - 24px));min-height:0;background:none;overflow:hidden;gap:8px;padding:10px 12px;font-size:15px;isolation:isolate}.hex #card::before{content:"";position:absolute;inset:0;background:#080d11e6;z-index:-1}.hex #card:has(.pre)::before{top:var(--pre)}
+.hex #card{position:absolute;left:0;top:0;width:min(300px,calc(100vw - 24px));min-height:0;background:none;overflow:hidden auto;gap:8px;padding:10px 12px;font-size:15px;isolation:isolate}.hex #card::before{content:"";position:absolute;inset:0;background:#080d11e6;z-index:-1}.hex #card:has(.pre)::before{top:var(--pre)}
 .pre{height:116px;margin:-10px -12px 0;border-bottom:1px solid var(--line)}.hex #card ul{padding-left:16px}.hex #card .do button{padding:6px 12px}.hex #card .main{min-height:48px}
 .hex #tip:has(.pre){background:none;overflow:hidden;width:240px;padding:0}.hex #tip .pre{margin:0;height:130px}.hex #tip>p{background:#0a0f13f2;padding:8px 10px}
 #side{position:fixed;inset:12px 122px auto auto;width:min(360px,calc(100vw - 24px));max-height:calc(100dvh - 150px);overflow:auto;display:grid;gap:10px;z-index:3;background:#05070a}
@@ -31,3 +31,7 @@ body.hex{padding:0;overflow:hidden;height:100dvh}.hex main{display:block;padding
 /* the wreck: the same page, the work stands at the left */
 .wreck #card{left:12px;top:92px;width:min(340px,calc(100vw - 24px));max-height:calc(100dvh - 230px);overflow:auto}.wreck #call{position:static;margin-top:8px;pointer-events:none;text-shadow:none}.wreck #side{inset:64px 12px auto auto}.wreck details summary{cursor:pointer;min-height:36px;padding-top:6px;color:var(--soft)}.wreck select{width:100%}.wreck .job{padding:6px 0}
 @media(max-width:700px){.wreck #card{top:auto;bottom:calc(118px + env(safe-area-inset-bottom));max-height:50dvh}.wreck header{max-width:calc(100vw - 150px)}}
+/* a browser without 3D: no picture, everything else stands one below the other */
+.flat #sky{height:auto;min-height:0;max-height:none;overflow:visible;position:static;border:0;margin:0}.flat #gl,.flat #names,.flat #tip,.flat #eye{display:none}.flat #card{position:static!important;width:auto;max-height:none!important}.flat #side{position:static;width:auto;max-height:none}
+.wreck:has(#call:not([hidden])) #card{top:178px;max-height:calc(100dvh - 316px)}
+@media(max-width:700px){.wreck:has(#call:not([hidden])) #card{top:auto;max-height:46dvh}}

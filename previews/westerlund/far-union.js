@@ -1,8 +1,8 @@
 // The sandbox of the Union from new game to first reward: it opens the pages of the places on top of itself and keeps the state between them. The words and rules: union-mission.js. Places: far-start.html, far-hex.html (which opens the wreck and the fights).
 import { start, load } from './union-mission.js'; import { pack } from './own-ship.js'; import { COLS, ROWS, HOME, GOAL } from './union-map.js';
 const $ = (s) => document.querySelector(s), esc = (s) => String(s).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`), KEY = 'nmb-union-mission', days = (t) => `Day ${Math.floor(t / 1440) + 1}, ${String(Math.floor(t / 60) % 24).padStart(2, '0')}:${String(Math.floor(t % 60)).padStart(2, '0')}`; let m = null;
-const keep = () => { try { if (m) sessionStorage.setItem(KEY, JSON.stringify(m.state)); else sessionStorage.removeItem(KEY); } catch { /* without a store a new visit starts new */ } };
-try { m = load(JSON.parse(sessionStorage.getItem(KEY))); } catch { m = null; }
+const keep = () => { try { if (m) localStorage.setItem(KEY, JSON.stringify(m.state)); else localStorage.removeItem(KEY); } catch { /* without a store a new visit starts new */ } };
+try { m = load(JSON.parse(localStorage.getItem(KEY))); } catch { m = null; }
 function open(title, src) { const box = $('#place'); box.hidden = false; box.innerHTML = `<iframe title="${title}" src="${src}"></iframe>`; box.firstChild.focus(); document.title = title; }
 function draw() {
   keep(); if (!m) return open('New game: Extrasolar Union', './far-start.html#union'); if (m.state.at === 'hex') return open('The hex', `./far-hex.html${pack('union', m.hex())}`);
@@ -17,7 +17,7 @@ function map(s) {
 }
 // the map goes nearer to the hex, then the hex opens
 async function dive(then) { const e = $('#map'), [, , w, h] = e.getAttribute('viewBox').split(' ').map(Number), g = e.querySelector('.me polygon')?.points; if (!g?.numberOfItems || matchMedia('(prefers-reduced-motion:reduce)').matches) return then(); const p = [...g], x = p.reduce((n, q) => n + q.x, 0) / 6, y = p.reduce((n, q) => n + q.y, 0) / 6; $('main').classList.add('dive'); for (let k = 0, t0 = performance.now(); k < 1;) { k = Math.min(1, (performance.now() - t0) / 700); const z = Math.exp(-k * 2.6); e.setAttribute('viewBox', `${x - (x) * z} ${y - y * z} ${w * z} ${h * z}`); await new Promise((r) => { requestAnimationFrame(r); setTimeout(r, 60); }); } $('main').classList.remove('dive'); then(); }
-document.addEventListener('click', (e) => { const q = e.target.closest?.('[data-id]'); if (!q || q.disabled || !m) return; if (q.dataset.id === 'again') { m = null; return draw(); } const id = q.dataset.id; if (m.act(id)) { if (m.state.at === 'hex') void dive(draw); else draw(); } });
+document.addEventListener('click', (e) => { const q = e.target.closest?.('[data-id]'); if (!q || q.disabled || !m) return; if (q.dataset.id === 'again') { m = null; try { localStorage.removeItem('nmb-union-start'); } catch { /* the page of the new game has its own start then */ } return draw(); } const id = q.dataset.id; if (m.act(id)) { if (m.state.at === 'hex') void dive(draw); else draw(); } });
 document.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('g[data-id]')) { e.preventDefault(); const id = e.target.dataset.id; e.target.dispatchEvent(new MouseEvent('click', { bubbles: true })); document.querySelector(`g[data-id="${id}"]`)?.focus(); } });
 addEventListener('message', (e) => { const f = $('#place iframe'); if (!f || e.source !== f.contentWindow) return; if (e.data?.start && !m) { m = start(e.data.start); if (!load(m.state)) m = null; draw(); } else if (e.data?.hex && m?.state.at === 'hex') { m.done(e.data.hex); draw(); } });
 draw(); window.union = { get m() { return m; }, set m(x) { m = x; }, draw, start }; // for the test: tests/westerlund_union_visual_e2e.py
