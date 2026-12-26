@@ -9,7 +9,7 @@ export const arc = { length: L, words: [[.2, 1.75, 'Pick a place'], [1.75, 3.5, 
     return (t, from, look) => { const s = go(t, A), s2 = go(t + .1), moving = ramp(t, GO, GO + .5) * (1 - ramp(t, 8.4, 9.2)); A.step(t, .12 + 1.05 * moving);
       const turn = V().crossVectors(s.f, s2.f).y / .1, on = sat(Math.abs(turn) * 1.8) * ramp(t, 6.8, 7.2) * (1 - ramp(t, 9.2, 9.6)); jets(fx, A, -turn, on);
       G.g.quaternion.copy(q0).slerp(q1, ease((t - 2) / 1.25)); G.g.position.copy(D); G.g.updateMatrixWorld(true); show(ramp(t, 1.75, 2) * (1 - ramp(t, 7.6, 9)) * 1.15);
-      const k = ease((t - 3.3) / 6.4) * .55 + sat((t - 3.3) / 7.1) * .45; along(way, k, from); look.copy(l0).lerp(p.copy(s.p).addScaledVector(s.f, 14), ramp(t, 3.4, 4.6)); vel.copy(s2.p).sub(s.p).multiplyScalar(5); dust(fx, s.p, V(), t, 60, 900, .4); last = s.p; };
+      const k = ease((t - 3.3) / 6.4) * .55 + sat((t - 3.3) / 7.1) * .45; along(way, k, from); api.cam.fov = mix(56, 38, ramp(t, 3.4, 5.4)); look.copy(l0).lerp(p.copy(s.p).addScaledVector(s.f, 14), ramp(t, 3.4, 4.6)); vel.copy(s2.p).sub(s.p).multiplyScalar(5); dust(fx, s.p, V(), t, 60, 900, .4); last = s.p; };
   }),
   over(pen, t, { P, D }) { const { at, ring, dot, line, sat: S } = pen, d = at(D); const tap = S((t - 1.05) * 3), off = 1 - S((t - 4.4) * 1.4);
     // the way, as points of light
