@@ -1403,4 +1403,50 @@ Decided by it: the six steps of the sandbox are finished first, as a guided way 
 
 This is faction design. Nothing is built from it yet.
 
-**Open, a conflict:** on 2026-12-24 the Maintainer decided that the leader of the ASI campaign "only takes its place" ("Answers in the tab Pending Approval"). Here the ASI player can splinter into a new ASI, or merge and take over. The coordinator reads it so that the new words apply to the sandbox and the older rule to the campaign; the Maintainer has not confirmed this.
+**Open, a conflict:** on 2026-12-24 the Maintainer decided that the leader of the ASI campaign "only takes its place" ("Answers in the tab Pending Approval"). Here the ASI player can splinter into a new ASI, or merge and take over. The coordinator reads it so that the new words apply to the sandbox and the older rule to the campaign; see the answer on the labels below.
+
+### The answer on the labels (the Maintainer, 2026-12-26, 1:40 PM Central, word for word)
+
+The coordinator proposed the labels, points for the ASI sandbox and one choice per faction that comes back later, and asked which label changes the Maintainer disagrees with. The answer:
+
+> none. rec for all
+
+**Decided: the labels.** They replace the labels in the message above where they differ.
+
+| Faction | Label | The reason in the proposal |
+|---|---|---|
+| Union | lawful neutral | elections, trained marines, mercy for those who surrender |
+| Federation | lawful evil | an emperor who formally demands surrender |
+| ASI | neutral evil | a mind that drops any deal that stops paying |
+| UIC | neutral good | altruists who share everything |
+| JSN (Navy) | neutral neutral | "the ends justify the means" is neutral |
+| NMB | chaotic neutral | "apolitical, only credits" |
+| Guild | lawful good | only with a strict code: nobody is left adrift |
+| Congress | lawful neutral | it votes on everything and offers politely to convert you |
+| Reach | chaotic evil | as the Maintainer set it |
+
+The Pathos Vanguard cannot be played; it only needs a temperament, which is open.
+
+**A reading, not confirmed word for word:** the coordinator takes "rec for all" to cover the two lists below too. The ideas in them are the coordinator's.
+
+The ASI sandbox:
+
+- Everything that the player leaves out of a sync is a gap, and each gap makes the ASI more suspicious.
+- The five other divisions are its named leaders, to turn or to absorb.
+- The player can find records of earlier test divisions that merged and were never heard of again.
+- Good or evil is no choice at the end. It comes from what the player taught it: who spent crews cheaply in the tests gets a new ASI that does so too.
+- The new words are the rule for the sandbox, so to splinter is allowed there. The rule of 2026-12-24 ("only takes its place") stays for the campaign.
+
+One early choice for each faction that comes back later. Each names the old choice when it lands, so that the player can trace it back:
+
+- **ASI:** you report that rescues cost more than they return. Later you call for help and get your own math back.
+- **UIC:** you publish a way to find hidden ships. Pirates use it on refugees that you hid.
+- **JSN (Navy):** you lock dangerous finds in one vault. Then somebody robs it.
+- **Guild:** a family saves you for free. Years later it calls in the debt, against your ally.
+- **Union:** you win votes with a promise to protect ports. Three call on the same day.
+- **Reach:** you convert a gifted captive. They become your best pilot, and they remember.
+- **NMB:** you arm both sides of a small war. The winner comes for you with your own guns.
+- **Federation:** your robots learn from your best officer. One day they refuse an order, as that officer would have.
+- **Congress:** you talk a dying admiral into becoming digital. Their vote later sinks your plan.
+
+Nothing of this is built yet.
