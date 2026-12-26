@@ -1,13 +1,4 @@
 { "fps": 24, "rate": 9000000, "rows": [
-  {"films": {"thrust": {"video": [0, 127]}}},
-  {"films": {"thrust": {"video": [127, 254]}}},
-  {"films": {"fold": {"video": [0, 120]}}},
-  {"films": {"fold": {"video": [120, 240]}}},
-  {"films": {"shield": {"video": [0, 132]}}},
-  {"films": {"shield": {"video": [132, 264]}}},
-  {"films": {"beam": {"video": [0, 132]}}},
-  {"films": {"beam": {"video": [132, 264]}}},
-  {"films": {"guns": {"video": [0, 139]}}},
-  {"films": {"guns": {"video": [139, 278]}}},
-  {"w": 1920, "films": {"choices": {"stills": [0]}}}
+  {"films": {"arc": {"video": [0, 125]}}},
+  {"films": {"arc": {"video": [125, 250]}}}
 ] }
