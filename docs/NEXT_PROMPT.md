@@ -2,7 +2,7 @@
 
 Status lives in `docs/status/`, one file per open workstream; read them as `.claude/skills/handoff/PROJECT.md` says. Queue: `docs/tasks/master-plan.md`. Branches not on main: `python3 tools/branches.py`.
 
-**Westerlund (2026-12-25): read `docs/reviews/2026-12-25-westerlund-handoff.md` first** (goal, state, next steps, what not to do). PR #156 is merged. The Union plan (`docs/tasks/westerlund-union.md`) is built from new game to first reward, `previews/westerlund/far-union.html`, on PR #157. **The Maintainer refused the page of the fight (flat map, not 3D): on hold until their direction.**
+**Westerlund (2026-12-25): read `docs/reviews/2026-12-25-westerlund-handoff.md` first** (goal, state, next steps, what not to do). PR #156 is merged. The Union plan (`docs/tasks/westerlund-union.md`) is built from new game to first reward, `previews/westerlund/far-union.html`, on PR #157. **The fight is in real 3D now. The Maintainer changes the rules of movement (interview open): moves, dodge, jump, flee, thrust and heat wait for the answers.**
 
 **Older hand-off (2026-12-12 09:00 CST, to Antigravity): read `docs/reviews/2026-12-12-antigravity-handoff/README.md` and its `LESSONS.md` first.** They hold the state at the stop, open PRs (#119 first), the work order, the rebuild and publish steps, the rules and the lessons. The older hand-off `docs/reviews/2026-12-12-handoff.md` is background only.
 

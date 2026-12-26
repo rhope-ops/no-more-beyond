@@ -1,6 +1,6 @@
 # Plan: the Union, from new game to first reward
 
-Date: 2026-12-25 · State: approved by the Maintainer on 2026-12-25 with the four recommendations at the end ("1-4 rec."); all six steps built (PR #157); the Maintainer refused the page of the fight, on hold · Rules it follows: `docs/specs/westerlund-decisions.md`, section "The sandbox, from new game to wreck". All numbers are samples until a test has measured them. Screens are plain and working in this build; their look comes later (answer 2).
+Date: 2026-12-25 · State: approved by the Maintainer on 2026-12-25 with the four recommendations at the end ("1-4 rec."); all six steps built (PR #157); the flat page of the fight was refused and is replaced by `docs/tasks/westerlund-fight-3d.md`; section 4 changes with the new words on movement (decisions, "Movement", interview open) · Rules it follows: `docs/specs/westerlund-decisions.md`, section "The sandbox, from new game to wreck". All numbers are samples until a test has measured them. Screens are simple and working in this build; the fight is in the 3D space of order point 5.
 
 ## The plan
 

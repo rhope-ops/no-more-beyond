@@ -4,7 +4,7 @@
 import { PERSON, add } from './start-union.js'; import { PARTS } from './parts.js'; import { Map20, GOAL } from './union-map.js';
 // the logs show what it does: when something hit it, when a curious captain stayed on it with every sensor, or after six turns near it
 const shows = (x) => !!(x.hits || x.stayed || x.turns >= 6);
-export const PAY = { base: 40000, star: 15000 }, HOURS = 3 /* sample: of one hex */;
+export const PAY = { base: 40000, star: 15000 }, HOURS = 3 /* sample: of one hex */, CHART = 2500 /* sample: credits for the chart of one hex */;
 // how many parts of these kinds a design has. sample: three sensors are one good one, a hold takes 295 t
 const count = (ship, ids) => (ship.design?.parts || []).filter(([id]) => ids.includes(id)).length;
 const HAS = (m, id) => m.who.person.includes(id), num = (n) => Math.round(n).toLocaleString('en');
@@ -31,7 +31,7 @@ export class Mission {
       case 'tug': return { title: 'Nineteen hours later', who: 'A Union tug', text: ['Your ship drifts without light. Then somebody knocks on the hull from outside, in Union code.', 'The tug takes you home.'], choices: [c('home', 'Go home to Relay Nine')] };
       case 'ask': return { title: 'Relay Nine', who: 'Captain Harrow', text: [...(s.asked ? [s.last] : s.hex.xeno?.how === 'broken' ? ['Three ships met it before you. We found one of them.'] : ['Sit. I read your logs. I have three questions.']), this.question().text], choices: this.question().answers.map((a) => c(a.id, a.text)) };
       case 'pay': { const r = this.stars(), n = r.all; return { title: 'The rating', who: `${n} of 9 stars`, stars: r, text: [`${num(this.pay())} credits, and your standing with the Union goes up by ${Math.floor(n / 3)}.`, n < 4 ? 'You may take one of three things. They are not the best that the Union has.' : 'You may take one of three things.'], choices: this.rewards().map((q) => c(q.id, q.name, q.text)) }; }
-      case 'end': { const N = ORDER[this.after()]; return { title: 'The first order is done', who: O.name, stars: this.stars(), text: [`You have ${num(s.money)} credits${s.debt ? ` and a debt of ${num(s.debt)}` : ''}. Your standing with the Union is ${s.standing}.`, `Your reward: ${s.reward.name}. ${s.reward.now || ''}`, `Harrow has the next order for you. ${N.name}: ${N.aim.toLowerCase()}.`], choices: [c('take', 'Take the order'), c('refuse', 'Refuse it', 'Your standing with the Union goes down by 1'), c('again', 'A new game')] }; }
+      case 'end': { const N = ORDER[this.after()]; return { title: 'The first order is done', who: O.name, stars: this.stars(), text: [`You have ${num(s.money)} credits${s.debt ? ` and a debt of ${num(s.debt)}` : ''}. Your standing with the Union is ${s.standing}.`, `Your reward: ${s.reward.name}. ${s.reward.now || ''}`, ...(s.extra || []), `Harrow has the next order for you. ${N.name}: ${N.aim.toLowerCase()}.`], choices: [c('take', 'Take the order'), ...(w.mods.assembly && !s.swap ? [c('other', 'Ask the assembly for another order', 'Your name there still counts, once a month')] : []), c('refuse', 'Refuse it', 'Your standing with the Union goes down by 1'), c('again', 'A new game')] }; }
       default: return { title: s.next ? 'The next order is yours' : 'You refused the order', who: ORDER[this.after()].name, text: [s.next ? 'Your ship gets ready for it.' : `Harrow gives it to somebody else, and remembers it. Your standing with the Union is ${s.standing}.`, 'This is the end of the sandbox for now.'], choices: [c('again', 'A new game')] };
     }
   }
@@ -42,13 +42,19 @@ export class Mission {
       case 'way': if (id === 'enter') { s.at = 'hex'; return true; } { const M = this.map, n = M.left(), g = M.go(s.pick && M.near().includes(s.pick) ? s.pick : M.next(), id === 'scan'); s.map = M.s; s.pick = null; s.way++; s.t += HOURS * 60; if (id === 'scan') s.scans++; s.last = [g.text, this.travel(id === 'scan', M.left(), n)].filter(Boolean).join(' '); } this.say(s.last); return true;
       case 'tug': s.at = 'ask'; return true;
       case 'ask': { const Q = this.question(), a = Q.answers.find((x) => x.id === id); s.last = a.true === false ? 'Your log says something else, Captain. I believe your log.' : a.back; if (a.true === false) s.standing--; s.asked++; if (s.asked >= 3) s.at = 'pay'; return true; }
-      case 'pay': { const r = this.stars(); s.reward = { ...this.rewards().find((x) => x.id === id) }; s.reward.now = this.give(id, r.all < 4); s.money += this.pay(); s.standing += Math.floor(r.all / 3); s.at = 'end'; return true; }
-      case 'end': if (id === 'again') return false; s.next = id === 'take'; if (!s.next) s.standing--; s.at = 'open'; return true;
+      case 'pay': { const r = this.stars(); s.reward = { ...this.rewards().find((x) => x.id === id) }; s.reward.now = this.give(id, r.all < 4); s.money += this.pay(); s.standing += Math.floor(r.all / 3); s.extra = this.payday(r); s.at = 'end'; return true; }
+      case 'end': if (id === 'again') return false; if (id === 'other') { s.swap = true; return true; } s.next = id === 'take'; if (!s.next) s.standing--; s.at = 'open'; return true;
       default: return false;
     }
   }
   // the Union always has an open order. It is of another kind than the first one
-  after() { return { fight: 'secure', secure: 'explore', explore: 'fight' }[this.who.job]; }
+  after() { const next = { fight: 'secure', secure: 'explore', explore: 'fight' }, k = next[this.who.job]; return this.state.swap ? next[k] : k; }
+  // what the past of the player does when the order is paid (start-union.js, GOOD and BAD)
+  payday(r) {
+    const s = this.state, w = s.who, m = w.mods, l = []; if (m.chart && s.scans) { const n = s.scans * CHART; s.money += n; l.push(`The survey buys your ${s.scans === 1 ? 'chart' : `${s.scans} charts`} of what you scanned: ${num(n)} credits.`); }
+    if (m.prize && s.hex.raider === 'beaten') { const d = w.ship.design && add(w.ship.design, 'laser'); if (d) w.ship.design = d; else (s.hold ??= []).push('laser'); l.push(`You keep one whole module of the raider: its ${PARTS.laser.name.toLowerCase()}. ${d ? 'It is on your ship now.' : 'It lies in the hold.'}`); }
+    if (m.pressed) { const n = Math.min(w.ship.people - 4, r.home === 3 ? 0 : HAS(this, 'kind') ? 2 : 4); w.ship.people -= Math.max(0, n); l.push(n > 0 ? `It is payday, and your first crew did not choose you. ${n} of them go. ${w.ship.people} stay.` : 'It is payday. Your first crew did not choose you, and all of them stay: everybody came home.'); } return l;
+  }
   // what a reward does at once: a module goes into the ship when there is a place for it, a person makes the crew better, a right has a last day
   give(id, low) {
     const s = this.state, w = s.who, ship = w.ship; if (id === 'right') { s.docks = Math.floor(s.t / 1440) + (low ? 30 : 90); return `It ends on day ${s.docks + 1}.`; }
@@ -62,7 +68,7 @@ export class Mission {
     scan ? 'At the edge of the sensors there is a point. It is small, and it does not answer. For a second there were two.' : 'At the edge of the sensors there is a point. It is small and quiet. Lindqvist listens for a long time and says nothing.',
   ][left]; }
   // for far-hex.js
-  hex() { const w = this.who, k = w.skills, m = w.mods; return { ship: w.ship, sensor: count(w.ship, ['sensor']) >= 3 ? 1 : 0, skill: k.science / 5, gain: m.listen || 1, scan: m.scan || 1, captain: Math.min(4, k.captain), gunnery: k.gunnery / 5, diplomacy: k.diplomacy, person: w.person, room: Math.round((2.5e5 + (w.ship.id === 'ilmenite' ? 2 : count(w.ship, ['cargo', 'bay'])) * 2.95e5) * (m.room || 1)), work: (m.work || 1) * (1 + k.engineering * .04), job: w.job, seed: this.state.seed, early: !!this.state.early, loud: !!m.beacon || this.state.scans > 1, nododge: !!m.nododge, aim: ORDER[w.job].aim }; }
+  hex() { const w = this.who, k = w.skills, m = w.mods; return { ship: w.ship, sensor: count(w.ship, ['sensor']) >= 3 ? 1 : 0, skill: k.science / 5, gain: m.listen || 1, scan: m.scan || 1, captain: Math.min(4, k.captain), gunnery: k.gunnery / 5, diplomacy: k.diplomacy, person: w.person, room: Math.round((2.5e5 + (w.ship.id === 'ilmenite' ? 2 : count(w.ship, ['cargo', 'bay'])) * 2.95e5) * (m.room || 1)), work: (m.work || 1) * (1 + k.engineering * .04), job: w.job, seed: this.state.seed, early: !!this.state.early, loud: !!m.beacon || this.state.scans > 1, nododge: !!m.nododge, aim: ORDER[w.job].aim, intel: !!m.intel }; }
   done(r) { const s = this.state; if (s.at !== 'hex') return false; s.hex = { raider: 'none', metal: 0, log: false, looked: false, knocked: false, saved: 0, left: 0, hidden: 0, dead: 0, credits: 0, rare: [], xeno: null, ...r }; s.t += r.t || 0; s.money += s.hex.credits; if (s.hex.xeno?.how === 'broken') { s.at = 'tug'; s.t += 19 * 60; } else s.at = 'ask'; return true; }
 
   // ---- what Harrow asks. true: false when the log says something else
