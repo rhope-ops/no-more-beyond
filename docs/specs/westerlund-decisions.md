@@ -1500,3 +1500,11 @@ The answer:
 - The Maintainer refuses the idea that the people whom the Navy beats wake up unharmed.
 
 **A conflict with an older row:** the table of the fighting styles above says of the Jovian Systems Navy: "A silent seal on the hull, the air is changed, all sleep; wants no dead, gives the crew back". The words of today go against it. What takes its place is open, like everything else about the Navy.
+
+Who destroyed the moon? (the coordinator's question; the Maintainer's answer, 2026-12-26, 2:07 PM Central, word for word)
+
+> their own work
+
+**Decided:** the Jovians destroyed their own moon. "Never again" is a promise about themselves.
+
+**A reading, not confirmed:** that it was an accident. The coordinator suggested it in the question.
