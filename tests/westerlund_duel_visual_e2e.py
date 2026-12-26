@@ -35,7 +35,7 @@ CLEAR = """() => { duel.stage.dirty = true; duel.stage.draw(); const l = duel.na
 FREE = """() => { const S = duel.b.s[0], e = duel.stage.plan.end; for (const r of [22, 30, 14, 40, 8]) for (let i = 0; i < 12; i++) { const w = i * Math.PI / 6, to = [e[0] + Math.cos(w) * r, e[1], e[2] + Math.sin(w) * r],
   [x, y, front] = duel.stage.spot(to), near = [0, 1].some((k) => { const q = duel.stage.spot(duel.b.s[k].p); return Math.hypot(q[0] - x, q[1] - y) < 40; }); if (front && !near && document.elementFromPoint(x, y)?.id === 'gl') return [x, y, to]; } return null; }"""
 MISS = "(to) => Math.hypot(...duel.d.move.to.map((v, i) => v - to[i]))"
-END = "() => { const [x, y, front] = duel.stage.spot(duel.b.s[duel.b.over.k].p); return front && x > innerWidth * .15 && x < innerWidth * .85 && y > innerHeight * .1 && y < innerHeight * .8; }"
+END = "() => { duel.stage.dirty = true; duel.stage.draw(); const [x, y, front] = duel.stage.spot(duel.b.s[duel.b.over.k].p); const k = duel.b.over.k, q = duel.stage.reel.ships; return front && duel.stage.sight(duel.stage.cam.position, q[k].g.position, q[1 - k]) && x > innerWidth * .15 && x < innerWidth * .85 && y > innerHeight * .1 && y < innerHeight * .8; }"
 INSIDE = "(q) => { const r = document.querySelector(q).getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight; }"
 
 

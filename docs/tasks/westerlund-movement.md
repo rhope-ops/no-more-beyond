@@ -32,9 +32,9 @@ Date: 2026-12-26 · State: fourth version, built, measured and passed by a fresh
 | | charge | circle | fold | kite | still | dodge | all |
 |---|---|---|---|---|---|---|---|
 | charge | 67 | 52 | 63 | 53 | 77 | 33 | 57 |
-| circle | 63 | 68 | 52 | 25 | 65 | 17 | 49 |
+| circle | 63 | 68 | 52 | 25 | 65 | 17 | 48 |
 | fold | 58 | 28 | 18 | 27 | 38 | 10 | 30 |
-| kite | 58 | 42 | 50 | 18 | 55 | 13 | 40 |
+| kite | 58 | 42 | 50 | 18 | 55 | 13 | 39 |
 | still | 58 | 57 | 40 | 38 | 70 | 27 | 48 |
 | dodge | 75 | 38 | 45 | 35 | 70 | 10 | 46 |
 | *Casting Vote*, all | 37 | 52 | 53 | 46 | 38 | 54 | 46 |

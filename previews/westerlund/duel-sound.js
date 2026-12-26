@@ -6,7 +6,7 @@ const KEY = 'nmb-fight-sound', REST = { pop: .5, shield: .3, hit: .3 };
 // [name, level] for an entry of the log, or null. fleets: the factions of both ships
 export function cueOf(e, fleets) {
   const f = fleets[e.k], cold = f === 'xft'; switch (e.kind) {
-    case 'launch': return e.what === 'slug' ? [`${f}-rail`, /1$/.test(e.gun || '') ? 1 : .8] : e.what === 'light' ? ['pop', .45] : e.what === 'pulse' ? ['emp', .5] : [f === 'exu' ? 'exu-cells' : 'launch', .8];
+    case 'launch': return e.what === 'slug' ? ['exu-rail', f === 'exu' && /1$/.test(e.gun || '') ? 1 : .8] : e.what === 'light' ? ['pop', .45] : e.what === 'pulse' ? ['emp', .5] : [f === 'exu' ? 'exu-cells' : 'launch', .8];
     case 'beam': return cold ? ['heat', .9] : [`${f}-beam`, .9]; case 'flak': return ['pop', .4]; case 'chaff': return ['order-decoy', .8];
     case 'hit': return e.what === 'pulse' ? ['emp', .9] : e.held > e.bite * .7 ? ['shield', .8] : e.held > 0 && e.what !== 'light' ? ['down', .8] : e.what === 'slug' ? ['bendhull', 1] : e.what === 'light' ? ['hit', .45] : ['slab', .85];
     case 'lost': return ['shear', .9]; case 'nofold': return ['shear', .7]; case 'burnt': return ['warn', .5]; case 'spool': return ['foldup', .8]; case 'fold': return ['jump', 1]; case 'blind': return ['ram', .9]; case 'yields': return ['broken', 1]; default: return null;
