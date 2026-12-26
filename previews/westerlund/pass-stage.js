@@ -10,7 +10,7 @@ export class PassStage extends Stage {
     const q = this.pace.frame(ms, { still: !this.live, slow: this.slow || !!this.live && this.k < .6 }); if (!q) return; this.edges(); if (q.plain) this.plainly(); try { localStorage.setItem(KEPT, JSON.stringify(this.pace.save)); } catch { /* not kept */ }
   }
   // edges smoothed after the picture (fx-pane.js)
-  edges() { this.view.scene.userData.pane.samples = this.pace.soft ? 0 : 4; }
+  edges() { this.view.scene.userData.pane.samples = this.pace.soft ? 0 : this.small ? 2 : 4; }
   // without glow and without shadows
   plainly() { const sun = this.view.scene.userData.lamps?.sun ?? this.api.scene.userData.lamps?.sun; if (sun) sun.castShadow = false; for (const p of this.C.passes) if (p.materialHighPassFilter) p.enabled = false; }
   run2(r, tick) { this.reel.turn(r); this.t = 0; this.plan = null; this.live = tick; this.slow = this.quiet = false; this.k = .02; this.run = r; }
