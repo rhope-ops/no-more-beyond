@@ -47,7 +47,7 @@ export function reel(api, cast) { // cast: for each side { f: fleet, arc: true, 
       }
       if (sun) { Z.copy(ships[0].g.position).add(ships[1].g.position).multiplyScalar(.5); sun.position.copy(s0).add(Z); sun.target.position.copy(Z); sun.target.updateMatrixWorld(); }
       for (const f of r.folds) { const x = (t - f.t) / RATE, a = v3(f.from, r.o), z = v3(f.to, r.o), s = size[f.k], VI = [.42, .62, 1.5]; for (const [p, b] of [[a, x + .3], [z, x]]) if (b > -.4 && b < 1) { const q = sat(b / .9); fx.puff(p.x, p.y, p.z, (30 + 300 * q) * s, VI[0] * 1.3 * (1 - q), VI[1] * 1.3 * (1 - q), VI[2] * 1.3 * (1 - q), 0, 2); fx.glow(p, 190 * s, VI, 3 * Math.exp(-Math.abs(b) * 6)); fx.glow(p, 60 * s, WHITE, 3 * Math.exp(-Math.abs(b) * 9), 3); } }
-      pack.begin(); for (const s of r.shots) if (!still || s.what !== 'light') this.shot(s, t, u); pack.end(); dust(fx, ships[0].g.position, V(), 0, 40, 2600, .3); return now;
+      pack.begin(); for (const s of r.shots) if (!still || s.what !== 'light' && !s.done) this.shot(s, t, u); pack.end(); dust(fx, ships[0].g.position, V(), 0, 40, 2600, .3); return now;
     },
     // the folder loads: light runs in from all sides
     charge(A, u, s, e) { const c = A.g.position; for (let i = 0; i < 60; i++) { const v = .4 + .9 * e, q = 1 - ((u * v + rnd(i)) % 1), an = rnd(i * 3) * 6.283, h = rnd(i * 3 + 1) * 2 - 1, d = (40 + 150 * q) * s, l = Math.sqrt(1 - h * h), x = h * 1.2, y = Math.cos(an) * l * .8, z = Math.sin(an) * l, f = e * (1 - q) * sat(q * 5) * .8, w = (8 + 20 * e) * s; fx.line(c.x + x * (d + w), c.y + y * (d + w), c.z + z * (d + w), c.x + x * d, c.y + y * d, c.z + z * d, .15 * s, .45 * s, .42 * f, .62 * f, 1.5 * f, 0, 1); } },

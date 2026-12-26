@@ -4,7 +4,7 @@ export const BASE = { hull: 56, hard: 2, turn: 3, long: .56, wide: .12 }; // har
 export const GENTLE = .5, UP_AGAIN = 4; // g with the crew at its stations · seconds until it is back there after a burn
 export const HEAT = { limit: 100, open: 30, closed: 20, burn: 20, start: 4, gentle: 3, fold: 20, far: 10, spool: 6, arc: .5, bubble: 4, cold: 25, glow: 70 };
 export const ARMS = { // speed: km/s. bite: damage. far: km at which half of it is left (slug, light: of the aim; beam: of the bite). load: seconds at stations
-  slug: { speed: 8, bite: 34, far: 130, load: 32, heat: 16, aim: .95 }, beam: { bite: 34, far: 115, load: 32, heat: 30, aim: 1 }, light: { speed: 12, bite: 7, far: 90, load: 18, heat: 2.5, aim: .9 }, missile: { g: 10, bite: 9, load: 90, heat: 2, life: 95 },
+  slug: { speed: 8, bite: 34, far: 130, load: 32, heat: 16, aim: .95 }, beam: { bite: 34, far: 110, load: 32, heat: 30, aim: 1 }, light: { speed: 12, bite: 7, far: 90, load: 18, heat: 2.5, aim: .9 }, missile: { g: 10, bite: 9, load: 90, heat: 2, life: 95 },
 };
 export const MOUNT = { fixed: { half: 6, far: 1, hard: 1 }, side: { half: 35, far: .85, hard: .75 }, // side: a battery along one flank, yaw -90 or 90. No arc shield of the nose reaches that far round, so a broadside costs cover
   narrow: { half: 35, far: .75, hard: .75 }, wide: { half: 110, far: .6, hard: .5 } };
