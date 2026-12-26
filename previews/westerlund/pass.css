@@ -11,3 +11,4 @@ header section{width:min(290px,30vw)}#foe{display:grid;gap:8px;align-content:sta
 #stop{display:flex;gap:10px;position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:1}#mute{top:136px;left:16px}
 #coach{position:fixed;left:16px;top:190px;width:min(290px,30vw);background:var(--box);border:1px solid var(--line);border-left:3px solid var(--blue);border-radius:8px;padding:10px 14px;font-size:16px;pointer-events:none}
 @media (min-width:1000px){#orders{display:grid;grid-template-columns:repeat(2,minmax(0,610px));gap:0 20px;justify-content:center}#orders[hidden]{display:none}#orders>*{max-width:none;margin:0 0 8px}#orders>p,#orders>.guns,#orders>#bar{grid-column:1/-1}}
+#start b.good{color:#a8f0c4}#start b.bad{color:#ffb59c}#start .dim{color:var(--soft);font-size:15px}

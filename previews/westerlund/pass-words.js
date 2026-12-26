@@ -18,6 +18,19 @@ export function news(b, e) {
 export function guess(b, k) { const w = b.will[k]; return w ? { text: `Likely: ${w.guess.says}`, p: w.p > .995 ? 100 : Math.max(5, Math.min(95, Math.round(w.p * 20) * 5)), facts: facts(b, k) } : null; }
 // what it does now, when the turn begins. It says so when the captain was wrong
 export const does = (b, k, w = b.will[k]) => (w ? { text: `${b.s[k].name} ${w.says}`, wrong: w.id !== w.guess.id } : null);
+// before the first fight: what the helm does for the player and what it takes away, then the same for the moment to strike. One point at a time: [title, what it is, for, against]
+export const TEACH = [
+  ['Your helm flies the ship', 'You say which side to show them and how far away you want to be. The helm flies the whole turn.', 'It rolls, dives and turns quicker than you could by hand, and you keep your eyes on the enemy.', 'You cannot change your mind until the next turn. If they do what nobody expected, the ship still does what you ordered.'],
+  ['You choose the moment', 'Once in a turn your weapons line up. Time slows down and two crescents come together. Click, or press space, when they meet.', 'A good moment gives the whole strike. Bow On and a long range make it longer.', 'Too early or too late gives much less. If you do not press, your gunners fire with average timing.'],
+  ['They strike too', 'Then green crescents come together. Press again when they meet.', 'You take away almost half of their strike.', 'It is a short moment when your side is open to them.'],
+];
+// near a thing that only looks
+export const COLD = [
+  ['cold1', (b, q, o) => o.fold === 'charge', 'It only watches. Your weapons hold fire, so that you do not make it angry. Your folder charges: press the blue button in each turn, and in the third it takes you away.'],
+  ['cold2', (b, q, o) => !o.fold && !b.turns, 'It only watches. Your weapons hold fire, so that you do not make it angry. To get away, charge the folder for two turns.'],
+  ['cold3', (b, q, o) => o.fold === 'away', 'The folder is ready. Press the blue button to get away.'],
+  ['cold4', (b, q, o) => !o.fold && b.turns > 0, 'You stay near it. After six turns your logs show what it does. To get away, charge the folder.'],
+];
 // a lesson for each choice, when it comes up for the first time. when: (b, q) → true. q: what the page knows of the orders
 export const LESSONS = [
   ['facing', () => true, 'Bow On: a long moment to strike, and your shield in front. A broadside: far more damage from near, but a short moment and no shield. Keep it for a turn in which they are weak.'],
@@ -31,7 +44,7 @@ export const LESSONS = [
   ['aims', (b) => b.turns > 1, 'Click a weapon to give it a target of its own: another ship, or a part of one. It keeps it until you change it.'],
   ['captain', (b) => b.turns > 2, 'Under each enemy stands what your captain expects. The number says how sure that is, so sometimes it is wrong. They learn too: give the same orders again and again, and they answer them.'],
 ];
-export const lesson = (b, q, told) => LESSONS.find(([id, when]) => !told.has(id) && when(b, q));
+export const lesson = (b, q, told, o = {}, cold = false) => (cold ? COLD : LESSONS).find(([id, when]) => !told.has(id) && when(b, q, o));
 export const DURING = { strike: 'Time slows down. Click or press space when the crescents meet in the mark. If you do not press, your gunners fire with average timing.', save: 'Now it strikes. Click or press space when the green crescents meet: your crew turns the ship, and almost half of the strike is lost.', chaff: 'Missiles. Click or press space when the green crescents meet, and your chaff draws them away.' };
 export function ending(b, set = {}) {
   const o = b.over, me = b.s[0], left = Math.round(100 * Math.max(0, me.hull) / me.spec.hull), names = b.s.slice(1).map((s) => s.name), all = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0]; if (o.how === 'away') return { won: null, title: 'You got away', text: 'Your folder took you out of their reach.' }; if (o.how === 'went') return { won: null, title: 'It goes', text: 'It has looked at you for long enough. Then the place where it was is empty.' };
