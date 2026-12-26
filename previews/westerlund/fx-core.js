@@ -113,6 +113,8 @@ export class Scrap {
   pool(x, glass = this.glass) { return this.k[glass && this.k[3] ? 3 : x < .62 ? 0 : x < .88 ? 1 : 2].r; }
   // size: half of its length. T: heat of its torn edge
   // A piece bounces off ships and off other large pieces: its way is a few straight legs (fx-bounce.js), and each leg is one instance that shows from its own time on. iL: when the leg ends, how old the piece was at its start, how far it had turned
+  // one piece of metal, and one of black glass where a ship takes part that breaks so: for a first picture that makes every program
+  both(x, y, z) { const was = this.glass; for (const g of this.k[3] ? [null, true] : [null]) { this.glass = g; this.put(x, y, z, 1, 1, 1, 3); } this.glass = was; }
   put(x, y, z, vx, vy, vz, size, T = 1.7, life = 40) { const r = this.pool(rn()); ball(B0); const w = this.u.uW.value, o = { r, w, life, at: [], S: [size, .6 + rn() * .9, T * (.75 + rn() * .4), rn()], X: [B0.x, B0.y, B0.z, .3 + rn() * 3.4] };
     const q = this.solids.piece([x, y, z], [vx, vy, vz], size * .5, life, w, o, (p) => this.legs(p)); this.legs(q); if (q.legs[1]) bounced(q.legs[1].t, size); }
   // an explosion takes the pieces with it that fly already: the push of blast.js, when its front arrives. lit(p): the shadow of a hull. What a piece would have done after that does not come
