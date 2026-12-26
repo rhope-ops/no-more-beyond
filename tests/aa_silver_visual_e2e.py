@@ -26,18 +26,18 @@ pass.scene = v.scene; pass.camera = v.cam; window.draw = (i) => { n = i; v.cam.a
 
 # the silver of the proposal: only the surface changes. bend: how much a face mirrors like a slightly round one, dark: light of the empty sky, rough: of the metal, brush: fine lines along the face
 SILVER = {
-    "dull": ("3.4", ".035", ".26", ".07", ".62", "1.15"),
-    "duller": ("3.0", ".035", ".32", ".09", ".46", "1.5"),
-    "pewter": ("2.6", ".045", ".38", ".12", ".36", "1.8"),
+    "dull": ("3.4", ".02", ".14", ".06", ".56", ".45", ".16"),
+    "duller": ("3.4", ".015", ".14", ".08", ".40", ".40", ".12"),
+    "pewter": ("2.8", ".012", ".18", ".10", ".28", ".30", ".09"),
 }
 
 
 def silver(src, name):
-    bend, dark, rough, brush, gain, cap = SILVER[name]
+    bend, dark, rough, brush, gain, cap, base = SILVER[name]
     sky = f"""vec3 K=normalize(W+(T*q0.x+B*(q0.y-(uLo.y+m*.5)*B.y))/m*{bend}+T*tilt.x*1.6+B*tilt.y*1.6);float hh=K.y,gs=max(dot(K,normalize(vec3(-.50,.74,.45))),0.),br=(texture(uN,vec3(q0.x*.9/m*12.,q0.y*.02/m*12.,.3)).r-.5)*{brush};
- vec3 sky=vec3(.93,.97,1.)*({dark}+.80*exp(-pow((hh-.12)*5.,2.))+.55*smoothstep(.25,.95,hh)*smoothstep(-.6,.9,K.z*.5-K.x*.6)+.5*pow(gs,8.))+vec3(.96,.97,1.)*.26*exp(-pow((hh+.45)*4.,2.));sky*=1.+br*2.;sky=sky/(vec3(1.)+sky*{cap})*{gain}*1.6;"""
+ vec3 sky=vec3(.93,.97,1.)*({dark}+.80*exp(-pow((hh-.12)*5.,2.))+.55*smoothstep(.25,.95,hh)*smoothstep(-.6,.9,K.z*.5-K.x*.6)+.5*pow(gs,8.))+vec3(.96,.97,1.)*.26*exp(-pow((hh+.45)*4.,2.));sky*=1.+br*2.;sky=sky/(vec3(1.)+sky*{cap})*{gain};"""
     for old, new in [
-        ("gA=mix(vec3(.010,.013,.0155),vec3(.052,.060,.064),f*f)*(1.+tone*.5)", "gA=vec3(.40,.415,.43)*(1.+tone*.2)"),
+        ("gA=mix(vec3(.010,.013,.0155),vec3(.052,.060,.064),f*f)*(1.+tone*.5)", f"gA=vec3(.97,1.,1.04)*{base}*(1.+tone*.2)"),
         ("gR=clamp(${o.rough}+", f"gR=clamp({rough}+"),
         ("gM=.12;", "gM=1.;"),
         ("float fr=.10+.90*pow(1.-c,4.)", "float fr=.62+.38*pow(1.-c,3.)"),
@@ -105,6 +105,7 @@ def main():
                 p.locator("[data-act=go]").first.wait_for()
                 p.locator("[data-act=go]").first.dispatch_event("click")
                 p.wait_for_timeout(6000)
+                p.add_style_tag(content="#marks{visibility:hidden}")
                 data = base64.b64encode(p.screenshot(type="jpeg", quality=90)).decode()
                 print(f"@@{skin}-fight.jpg")
                 for j in range(0, len(data), 3000):
