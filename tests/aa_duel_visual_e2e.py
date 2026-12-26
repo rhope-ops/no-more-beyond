@@ -45,6 +45,14 @@ def main(argv=None):
 
     plan = json.loads((ROOT / "tests/aa_duel_plan.json").read_text())
     row = plan[int(os.environ["GITHUB_RUN_NUMBER"]) % len(plan)]
+    if "e2e" in row:  # pictures of another browser test
+        import subprocess
+        out = Path("/tmp/aa_shots")
+        q = subprocess.run([sys.executable, str(ROOT / "tests" / row["e2e"]), "--out-dir", str(out)], capture_output=True, text=True, check=False)
+        print("westerlund js", "\n".join("westerlund js " + x for x in (q.stdout + q.stderr).splitlines()[-60:]), flush=True)
+        for f in sorted(out.glob("*.jpg")):
+            dump(f.name, base64.b64encode(f.read_bytes()).decode())
+        return 3
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(QuietHandler, directory=str(ROOT)))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     with sync_playwright() as pw:
