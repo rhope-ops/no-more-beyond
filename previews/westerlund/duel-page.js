@@ -8,7 +8,7 @@ const weak = () => { const g = document.createElement('canvas').getContext('webg
 const advice = () => fresh(b, { away: !!set.flee });
 async function begin(q = from?.seed ?? 1 + Math.floor(Math.random() * 9999)) {
   const my = ++tried; ready = busy = auto = false; seed = q; last = null; open = null; heard = 0; if (stage) { stage.free(); const c = $('gl'), n = c.cloneNode(); c.replaceWith(n); hand(n); stage = null; } for (const id of ['start', 'end', 'orders']) $(id).hidden = true; $('call').textContent = '';
-  set = from ? fightOf(from) : { ships: [RESOLUTION(), CASTING()], cast: [{ f: 'exu', model: 'exuPship2', arc: true }, { f: 'cng', model: 'cngAship2' }] }; b = new Duel(set.ships, { seed, at: startOf(seed, from?.ambush) }); if (set.spool) b.s[0].spool = set.spool; soft ??= weak(); const say = (t) => { if (my === tried) $('where').textContent = t; }; say('The ships get ready.');
+  set = from ? fightOf(from) : { ships: [RESOLUTION(), CASTING()], cast: [{ f: 'exu', model: 'exuPship2', arc: true }, { f: 'cng', model: 'cngAship2' }] }; b = new Duel(set.ships, { seed, at: startOf(seed, from?.ambush) }); b.s[0].spec.brave = true; if (set.spool) b.s[0].spool = set.spool; soft ??= weak(); const say = (t) => { if (my === tried) $('where').textContent = t; }; say('The ships get ready.');
   const made = await Stage.open($('gl'), { b, cast: set.cast, small, soft, say, closed: () => my !== tried }); if (!made) return; stage = made; hud = marks($('marks')); stage.over = (s) => hud.draw(s, b, d, busy); ready = true; d = advice(); const loop = (t) => { if (stage !== made) return; requestAnimationFrame(loop); made.step(t); if (busy) speak(); }; requestAnimationFrame(loop); head(); if (from?.how === 'auto') return go('auto'); intro();
 }
 function intro() {

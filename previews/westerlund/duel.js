@@ -3,6 +3,7 @@
 //   b.turn([orderA, orderB]) or b.begin(orders), b.tick() until it gives false. b.log: what happened, { t, k, kind, … }
 //   order: { go: [x, y, z] | null, face: 'foe' | [x, y, z], off: degrees to the right of the enemy, last: the final angle, a way or degrees to the right of the enemy (it turns there at the end of the turn), fire: { gun id: second | 'best' | 'steady' | null }, missiles: { n, t }, chaff: true, rads: 'open' | 'closed', crew: 'stations', spool: true, fold: [x, y, z] }
 import { SECS, G, GENTLE, UP_AGAIN, BASE, HEAT, ARMS, MOUNT, SHIELD, ARMOR, FOLD, SEEN, PULSE, add, sub, mul, len, unit, dot, angle, toward, axis, clamp, burnTo, aimAt, broad, dodged, beamAt, seek, flight, section, through, foldRange, foldHeat } from './duel-law.js';
+const GIVES_UP = .3;
 export function dice(seed) { let a = seed >>> 0 || 1; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 // the sheet of a ship. guns: [kind, mount, yaw, k] k: how large it is. tough: the share of the crew that works in a hard burn. cool: how well its radiators work. shocked: how much a pulse does to it. The size of a ship is its hull; larger ships also hit harder
 export function sheet({ name = 'Ship', guns = [['slug', 'fixed'], ['beam', 'narrow'], ['light', 'wide']], shield = 'arc', yaw = 0, holds = 1, missiles = 12, pulse = 0, chaff = 2, people = 20, tough = 0, folder = 1.5, cool = 1, sink = 1, shocked = 0, ...own } = {}) {
@@ -38,7 +39,10 @@ export class Duel {
     });
   }
   hurt(s, plan) { const n = Math.round(s.people * (1 - s.spec.tough) * .08 * (plan.t2 - plan.t1) / 30 * s.hard); s.people -= n; if (n) this.say(s.k, 'hurt', { n }); }
-  end() { for (const s of this.s) { if (s.spool) s.spool++; const F = this.foe(s.k); if (this.sees(F, s)) s.unseen = 0; else s.unseen++; if (s.unseen >= SEEN.away && !this.over) this.finish(null, 'away', s.k); } }
+  end() {
+    // a captain who cannot win any more gives up: little hull left, and the other has more than twice as much. brave: this one fights on (the player decides)
+    if (!this.over) for (const s of this.s) { const a = s.hull / s.spec.hull, z = this.foe(s.k).hull / this.foe(s.k).spec.hull; if (!s.spec.brave && a < GIVES_UP && z > 2 * a) { s.end = 'hopeless'; this.say(s.k, 'yields', { why: s.end }); this.finish(1 - s.k, s.end, s.k); break; } }
+    for (const s of this.s) { if (s.spool) s.spool++; const F = this.foe(s.k); if (this.sees(F, s)) s.unseen = 0; else s.unseen++; if (s.unseen >= SEEN.away && !this.over) this.finish(null, 'away', s.k); } }
   turn(orders) { this.begin(orders); while (this.tick()); return this; }
   cold(s) { return !s.open && !s.loud && s.heat < HEAT.cold; }
   sees(a, b) { return !this.cold(b) || len(sub(a.p, b.p)) < SEEN.cold; }
