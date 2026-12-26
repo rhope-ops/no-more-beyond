@@ -19,7 +19,7 @@ A sandbox that the Maintainer can play from new game to first reward, as the Ext
 - Branch: `claude/loving-turing-ahimfn`. Pull request: https://github.com/rhope-ops/no-more-beyond/pull/157 (open; #156 is merged; lane C: merge only with the Maintainer's own yes, with a merge commit).
 - The two checks that were red on it are repaired: model tags written again (ac6bdfaf), and the pirate test judges 8 worlds (9f937107, with the Maintainer's yes).
 - Interviews are finished: do not ask those questions again.
-- Private pages (only the account that owns them can update them): shipyard https://claude.ai/artifact/YQ7gRfi49n4fMDaLiV5sGo, screens https://claude.ai/artifact/BsRT1m3sbw6JzB2CGgvSQ7, game https://claude.ai/artifact/AXnMxaaCugbPHxWQK6x8s7. They show the state before the new direction.
+- Private pages (only the account that owns them can update them): shipyard https://claude.ai/artifact/YQ7gRfi49n4fMDaLiV5sGo, screens https://claude.ai/artifact/BsRT1m3sbw6JzB2CGgvSQ7, game https://claude.ai/artifact/AXnMxaaCugbPHxWQK6x8s7. They show the state before the new direction. The two pages of the new direction, with sounds: the fight https://claude.ai/artifact/9yha9j3egBg8RuMM2b2pgY, the sandbox https://claude.ai/artifact/VaEWxECZNXGLxKDecdK584. Each is a copy of the files that its page needs, with `index.html` = `duel.html` or `far-union.html`. A page takes 256 files at most; the sandbox has 251.
 
 ## The fight: what the Maintainer said
 
@@ -55,7 +55,7 @@ Open `previews/westerlund/far-union.html`: new game in six steps, a map of 20 he
 | 5 Own ships | `fleet-orders`, on the older rules `far-battle` `far-law` `far-plan` | none |
 | 6 Mission | `union-mission` `union-map` | `far-union.html` |
 
-Proof: `union-robot.test.mjs` plays 21 worlds to the reward. `tests/westerlund_{duel,hex,wreck,start,union}_visual_e2e.py` play the pages in a headless browser at 390 and 1,366 px (GitHub job `browser`, which has 20 minutes for all tests). Three fresh reviews of steps 2 to 6: all MAJOR findings are repaired; the repairs of the third (a reload keeps the wreck and the end of a fight) have tests and random play, and no further fresh review.
+Proof: `union-robot.test.mjs` plays 21 worlds to the reward. `tests/westerlund_{duel,hex,wreck,start,union}_visual_e2e.py` play the pages in a headless browser at 390 and 1,366 px (GitHub job `browser`, which has 20 minutes for all tests). In the night of 2026-12-26 three more fresh reviewers played the whole way in node (about 300 random ways, all to the reward) and one checked the repairs: all MAJOR findings are repaired, the last one (a wrong line over the hex after a won fight) without a further fresh review.
 
 Measured: `node tools/duel_table.mjs 40 70000` (about three minutes) prints the table of the fights; `node tools/duel_table.mjs 40 71000 --skill` the captain.
 
