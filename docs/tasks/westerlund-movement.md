@@ -44,6 +44,7 @@ Date: 2026-12-26 · State: fourth version, built, measured and passed by a fresh
 | Best plan | about 60 % at most | 57 % (charge, *Resolution*); 54 % (dodge, *Casting Vote*) | met |
 | Worst plan | 35 % at least | 30 % (fold, *Resolution*); 37 % (charge, *Casting Vote*) | nearly |
 | A winner | 85 % | 92 % | met |
+| Captain against the six plans | 60 to 85 % | 49 % and 42 % (108 fights each) | **not met**, and lower than before: the advice of the crew is a fair order, not a good one. To let it think of the orders of "dodge" too changed nothing (72 fights each) |
 | Length | the middle half ends in turn 6 to 10 | 5 to 15, half of them by turn 8 | the long ones are longer |
 
 The first fight of the game, *Second Watch* with the orders of its crew against *Point of Order*, 240 fights: 73 % end in 6 to 10 turns (40 % before), 15 % sooner, 13 % later; 69 % are won. The shield of *Point of Order* does not mend, it comes near after turn 4, and it gives up with two fifths of its hull. `own-ship.test.mjs` holds a part of this count.
