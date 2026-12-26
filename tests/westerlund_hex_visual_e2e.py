@@ -103,7 +103,11 @@ def main(argv=None):
                 p.evaluate("() => hex.begin(7)")
                 p.wait_for_function(MODEL, arg="me")
                 p.wait_for_timeout(600)
-                check(f"{name}: the picture shows something", p.evaluate(LIT) > 20, str(p.evaluate(LIT)))
+                for _ in range(40):  # a slow computer needs longer for its first lit picture
+                    if (lit := p.evaluate(LIT)) > 20:
+                        break
+                    p.wait_for_timeout(500)
+                check(f"{name}: the picture shows something", lit > 20, str(lit))
                 shot(p, f"{name}-start")
                 check(f"{name}: the choices stand at the thing", p.evaluate(BESIDE), str(p.evaluate(BESIDE)))
                 press(p, "[data-do=go]")

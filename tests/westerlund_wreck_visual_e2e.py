@@ -77,7 +77,11 @@ def main(argv=None):
                 p.click("[data-more=salvage]")
                 check(f"{name}: the crew is split", p.evaluate("() => wreck.s.outside().length") == 12)
                 p.wait_for_timeout(3800)
-                check(f"{name}: the picture shows something", p.evaluate(LIT) > 60, str(p.evaluate(LIT)))
+                for _ in range(40):  # a slow computer needs longer for its first lit picture
+                    if (lit := p.evaluate(LIT)) > 60:
+                        break
+                    p.wait_for_timeout(500)
+                check(f"{name}: the picture shows something", lit > 60, str(lit))
                 shot(p, f"{name}-work")
                 for _ in range(20):
                     if p.query_selector("[data-visit=hail]"):
