@@ -1175,3 +1175,52 @@ Not decided, with the builder's proposal (REC). The test fights may change every
 - A small crew (under 13 people) prepares a tow at the wreck instead of cutting out modules, because it cannot finish a module before somebody comes.
 - One line over the hex says what helps the order next.
 - Sounds in the fight: those of the shipyard (one sound for each kind of shot and hit, near for the own ship, dark and far for the enemy), with a switch. No music. The Maintainer has not said yet if they are heavy enough (row 6 of `docs/tasks/westerlund-waiting.md`).
+
+## The firing window, automatic movement and simple orders (the Maintainer, 2026-12-26, word for word)
+
+After playing the sandbox. This section wins over "Movement" and "Facing, arcs and shields" wherever they differ.
+
+6:37 AM Central:
+
+> 1. cinematic camera is too jerky and jumps around too much
+> 2. the congress ship randomly turns a side to the union ship. congress ships that are star shaped have weapons in each tip and so any side can fire from any rotation or angle and try to face forward so all tips can fire at once
+> 3. movement. ships don't move far enough imo during a turn. lots of drop-down settings, too many. needs to be Forward, Left, Right for facing, and then range Far, Medium, Close. give them appropriate naval terms.
+> 4. heat. does it even work? multiple times I fired nothing and my heat didn't go down. the whole ship turning red also made no sense. the shield should turn a fiery red before it breaks. the ship itself wouldn't turn red.
+> 5. on screen indicators. I want some kind of HUD where there's a "optimum" activation window. like a few lines in a crescent overlap or something appropriately futuristic and by triggering it means weapons are lined up and staggered automatically for maximum damage against the enemy ship per facing and distance. being outside the window means the next volley is less effective and as the window closes it becomes very ineffective.
+> 6. still doesn't feel quite right. I think allowing for automatic movement is the right call, but the player selects a ship to physically match and can select any target for individual weapons in each window, and the selection stays until otherwise. if automatic movement engaged per turn the game basically gets QTEs where the next window arrives and the player sees a kind of slowmo time dilation to trigger the attack. better skill would increase the window size, etc. with automatic movement you can have way more cinematic combat with rolls dives spins etc.
+
+6:39 AM Central, to the answer that facing and distance set how wide the window is and how hard it can hit, that timing decides how much of that the player gets, and that the window and the slow motion come first, on one pass between two ships:
+
+> that sounds appropriate for 5 and 6. have the game explain that in first combat tutorial so the player knows pros and cons. this should actually make it way simpler for non human ships to demonstrate mobility, and then we can discuss cradles
+
+Agreed by that answer: facing and distance set the width of the window and the most damage; timing decides how much of it the player gets; the first combat tutorial explains the pros and cons.
+
+Defaults, told to the Maintainer and open to change (REC):
+
+- Orders. Facing: Bow On, Port Broadside, Starboard Broadside. Range: Stand Off, Gun Range, Close Action. They replace the lists of settings. Ships travel clearly farther in a turn.
+- The player picks a ship to match and the game flies the path, with rolls, dives and spins. The orders steer how that flight places the ship. Each weapon has its own target, which stays until it is changed.
+- The window: crescent lines that overlap as weapons line up. A trigger inside it fires all lined-up weapons, staggered. Outside it the volley is weaker, and very weak as it closes. Time slows down when a window arrives. A better skill widens it.
+- Star ships of The Congress have weapons in each tip and fly face forward, so that all tips fire at once. No turns of a side to the enemy.
+- The hull never glows red from heat. The shield turns fiery red before it breaks.
+- The camera takes long smooth shots with few cuts, and is judged in full playback, not in still pictures.
+- The tutorial: short lessons, each one when its choice comes up for the first time, no page of text.
+- Ships without a human crew show their mobility: the ship of The Congress rolls and dives harder than the ship of the Union.
+
+6:42 AM Central, to the idea that strapping in allows the hard moves but costs the firing window:
+
+> sure. let's take it further: humans distrust "automatic" technologies after the ASI rebellion cost billions of lives across the Insol Sphere. so when a module is unmanned it has very limited capabilities.
+
+Defaults for cradles and unmanned modules (REC, open to change). They come with the whole new fight, not with the first page of the firing window:
+
+- Strapped in means that the modules are unmanned. An unmanned gun fires one weak preset shot at the target that it already has, with no firing window. Shields hold but nobody can strengthen them. Radiators and folder stay as the crew left them. A module whose crew is lost works the same way.
+- Tough crew keep working while the others lie in cradles ("Movement", answer 15). That stays as the exception.
+- Ships of The Congress do not pay this price: hard moves and full fire together. Something else balances them, such as how badly they shed heat.
+- No text of the game calls anything on a human ship "automatic". The helm flies the course, and the gunners time the volley. The skill of these people widens the window.
+
+6:43 AM Central:
+
+> there's a small degree or automation. it's called the Limited Intelligence. slang would be "Lint" or "Linted". illegal/illicit modules would have a higher degree of Artificial Intelligence, some even bordering ASI
+
+So the weak preset shot of an unmanned module is the work of its Limited Intelligence, and the screen marks such a module "Linted" while the crew is strapped in (REC). Open ideas, not agreed and not built: illicit modules keep working well when unmanned, and cost trouble with the law, the trust of the crew, and a will of their own the nearer they come to an ASI.
+
+New in the lore: the ASI rebellion, billions of dead, the Insol Sphere. Compared with what stands in this repository: it fits the Union ("No robots and no AI", now with the small Limited Intelligence as the one exception), and The Congress, whose minds are digital humans and not artificial. It does not fit the older decision "who flies and who works, per faction" (2026-12-22), which is left as it is until the Maintainer says more: the Golden Federation "prefers robots and uses AI heavily", and No More Beyond has "robots and AI, each with its own purpose". The ASI is today a power that trades and that a player can deal with. Nothing said so far who rebelled or when.

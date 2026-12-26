@@ -3,7 +3,7 @@ export const G = .0098, SECS = 60;
 export const BASE = { hull: 62, hard: 3, turn: 3, long: .56, wide: .12 }; // hard: g in a hard burn. turn: degrees a second. long, wide: km, so that a side is easier to hit than a nose
 export const GIMBAL = 30, turnFor = (s, u) => Math.ceil(Math.max(0, angle(s.n, u) - GIMBAL) / s.turn); // the engines can push so many degrees beside the nose, so a burn starts before the ship has turned all the way
 export const GENTLE = .5, UP_AGAIN = 4; // g with the crew at its stations · seconds until it is back there after a burn
-export const HEAT = { limit: 100, open: 28, closed: 18, burn: 20, start: 4, gentle: 3, fold: 20, far: 10, spool: 6, arc: .85, bubble: 4, cold: 32, glow: 60, slow: .5 };
+export const HEAT = { limit: 100, open: 36, closed: 24, burn: 8, start: 0, gentle: 3, fold: 20, far: 10, spool: 6, arc: .5, bubble: 4, cold: 32, glow: 60, slow: .5 };
 export const ARMS = { // speed: km/s. bite: damage. far: km at which half of it is left (slug, light: of the aim; beam: of the bite). load: seconds at stations
   slug: { speed: 8, bite: 34, far: 130, load: 32, heat: 24, aim: .95 }, beam: { bite: 28, far: 155, load: 32, heat: 40, aim: 1 }, light: { speed: 12, bite: 7, far: 90, load: 18, heat: 2.5, aim: .9 }, missile: { g: 10, bite: 9, load: 90, heat: 2, life: 95 },
 };

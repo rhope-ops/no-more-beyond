@@ -15,7 +15,7 @@ export class Stage {
     if (closed()) { s.free(); return null; } s.rest(); s.pass.scene = s.view.scene; s.pass.camera = s.view.cam; return s;
   }
   // a record of nothing, so that both ships stand where the rules have them
-  rest() { const q = this.b.s.map((s) => ({ p: [...s.p], v: [0, 0, 0], n: [...s.n], push: 0, heat: s.heat, sh: s.sh, down: false, hull: s.hull, spool: s.spool, stun: false, dead: !!s.end })), old = this.reel.r; if (old) { this.t = SECS; } else { this.reel.turn({ t0: 0, frames: Array.from({ length: SECS + 1 }, () => q), shots: [], log: [], folds: [], o: q[0].p.map((x, i) => (x + q[1].p[i]) / 2), over: null }); this.t = 0; } this.dirty = true; }
+  rest() { const q = this.b.s.map((s) => ({ p: [...s.p], v: [0, 0, 0], n: [...s.n], push: 0, heat: s.heat, sh: s.sh, top: this.b.shieldTop(s), down: false, hull: s.hull, spool: s.spool, stun: false, dead: !!s.end })), old = this.reel.r; if (old) { this.t = SECS; } else { this.reel.turn({ t0: 0, frames: Array.from({ length: SECS + 1 }, () => q), shots: [], log: [], folds: [], o: q[0].p.map((x, i) => (x + q[1].p[i]) / 2), over: null }); this.t = 0; } this.dirty = true; }
   // ---------- a turn as a film. The pictures cut to what counts: a large gun that fires, a ship that is hit
   show(r) {
     this.reel.turn(r); this.t = 0; this.plan = null; this.cuts = this.edit(r); this.eye.yaw = this.eye.pit = 0; this.eye.zoom = 1; this.eye.free = false; this.eye.at = 'both'; return new Promise((done) => { this.run = { done, last: r.over ? Math.min(SECS, Math.ceil(r.log.at(-1)?.t ?? SECS)) : SECS, tail: r.over ? 5 * RATE : 0 }; if (globalThis.document?.hidden) this.finish(); });
