@@ -67,8 +67,8 @@ Known limits:
 - Own ships are in the test fight only: the first order has one ship.
 - Two hours of repairs mend all damage after the first fight. The dead stay dead.
 - A reload during a fight begins that fight again, with the same seed.
-- About 8 % of the even fights have no winner after 25 turns.
-- Facing seldom forces a choice (the nose is best for nearly everything), and the folder is of use only to get away: the counts are in `docs/tasks/westerlund-movement.md`.
+- About 17 % of the fights between two fixed plans have no winner after 25 turns.
+- Facing is a choice since version 6 (nose first in 69 to 73 % of the turns of a good captain, 92 to 99 % before). The folder is of use only to get away. A player who never turns a side to the enemy loses six of ten first fights. The counts are in `docs/tasks/westerlund-movement.md`.
 
 ## Next, in this order
 

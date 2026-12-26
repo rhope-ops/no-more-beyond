@@ -1,6 +1,6 @@
 # Plan: the fight, with facing, heat and three choices a turn
 
-Date: 2026-12-26 · State: fourth version, built, measured and passed by a fresh reviewer who played as a new player. The numbers stand in `previews/westerlund/duel-law.js`; this page says what they are for · It obeys `docs/specs/westerlund-decisions.md`, "Movement" and "Facing, arcs and shields"
+Date: 2026-12-26 · State: sixth version, built and measured; two fresh reviewers found 14 faults in it, all repaired. The numbers stand in `previews/westerlund/duel-law.js`; this page says what they are for · It obeys `docs/specs/westerlund-decisions.md`, "Movement" and "Facing, arcs and shields"
 
 **Problem.** The Maintainer on the first fight: "a lot of clunkiness and overall boring, disconnected ideas". A ship moved, shot and cooled in the same turn, and none of the three cost the others anything. Facing counted for nothing.
 
@@ -11,7 +11,7 @@ Date: 2026-12-26 · State: fourth version, built, measured and passed by a fresh
 | Choice | Law | What it costs |
 |---|---|---|
 | 1 Where to go | Speed carries over. Gentle thrust reaches 9 km, a hard burn about 35. A burn turns the nose along the way | In a hard burn the crew lies in cradles: loaded guns fire, nobody reloads, radiators are closed, heat rises |
-| 2 Which way to face | Any angle. *Resolution* turns 2.5 degrees a second, *Casting Vote* 4 | The nose has the great gun, the best armor and the shield. A side has the battery, thinner armor and no shield. The stern has the engines |
+| 2 Which way to face | Any angle. *Resolution* turns 2.5 degrees a second, *Casting Vote* 4 | The nose has the great gun and the shield, and what the shield stops heats the ship. A side has the battery, the strongest guns up to about 100 km, and no shield. The stern has the engines and hardly any armor. Armor wears away where it is hit, each side has its own |
 | 3 What to fire, and when | The crew works out the best second for each large gun from the way that the ship flies, or the player orders: at once, after 20 or after 40 seconds | Heat. A ship over 70 reloads slowly; over 100 at the end of a turn parts burn |
 
 | Thing | Law | It punishes |
@@ -27,7 +27,43 @@ Date: 2026-12-26 · State: fourth version, built, measured and passed by a fresh
 | Cold and silent | Nobody sees it beyond 140 km. After 3 such turns it is away; the other one keeps the place | |
 | End | The hull, the bridge, the engines, all guns or half of the crew are gone, or less than 15 % of the hull is left while the other has more than twice that. After 8 turns without a shot both go their way | |
 
-**Results, 2026-12-26, version 5.** `node tools/duel_table.mjs 24 101` and `16 701`: 1,440 fights, 40 for each pair of plans, with rocks. Wins of *Resolution* in %, its plan in the row, the plan of *Casting Vote* in the column. What changed: *Casting Vote* has one beam and one railgun that can turn, no second beam, because nobody can dodge a beam and so a dodge never paid; and the plan "dodge" flies at 100 to 130 km, where a slug takes long.
+**Results, 2026-12-26, version 6: facing is a choice.** Before, the nose had the great gun, the best armor and the shield at one time, so nose first was right in 92 to 99 % of the turns. Three laws changed. (1) Each side has its own armor (nose 36, left and right 30, stern 8), and each point of damage takes .6 of a point away there, so who is hit at one place again and again gets thin and shows a fresher side. (2) The battery of a side does more than the great gun up to about 100 km (at 50 km twice as much) and little from 150 km on; small ships have their light guns along the sides, and *Casting Vote* has its railguns there. (3) The arc shield turns .85 of what it stops into heat (.65 before). A hit on one side cannot reach the battery on the other side.
+
+| Two captains, rocks in the space | Before (40 fights) | Now (48 fights) |
+|---|---|---|
+| *Second Watch* against *Point of Order* (first fight): nose / left / right / stern to the enemy, % of turns | 99 / 0 / 0 / 0 | 73 / 12 / 13 / 0 |
+| *Point of Order* | 99 / 0 / 0 / 0 | 50 / 24 / 25 / 0 |
+| *Resolution* against *Casting Vote* | 92 / 3 / 4 / 0 | 69 / 16 / 12 / 1 |
+| *Casting Vote* | 99 / 0 / 0 / 0 | 54 / 25 / 19 / 0 |
+| First fight, won with a good captain | 77 % | 83 % |
+| First fight, won with the nose always at the enemy | 75 % | 39 % |
+| *Resolution*, won with the nose always at the enemy | 50 % | 22 % |
+| First fight, ends in turn 6 to 10 | 75 % | 62 %, half by turn 9 |
+| Even fight, ends in turn 6 to 10 | 52 % | 43 %, half by turn 8 |
+
+The table of the plans, `node tools/duel_table.mjs 5` with the first seeds 1, 1001 and so on to 7001: 1,440 fights, 40 for each pair. Wins of *Resolution* in %.
+
+| | charge | circle | fold | kite | still | dodge | all |
+|---|---|---|---|---|---|---|---|
+| charge | 48 | 40 | 55 | 45 | 80 | 30 | 50 |
+| circle | 65 | 32 | 38 | 42 | 75 | 28 | 47 |
+| fold | 50 | 28 | 30 | 30 | 48 | 10 | 32 |
+| kite | 30 | 45 | 38 | 15 | 60 | 12 | 33 |
+| still | 65 | 55 | 40 | 48 | 65 | 10 | 47 |
+| dodge | 60 | 30 | 38 | 32 | 58 | 22 | 40 |
+| *Casting Vote*, all | 47 | 54 | 50 | 27 | 35 | 32 | 41 |
+
+| Mark | Wanted | Measured | |
+|---|---|---|---|
+| Nose first, good captains | about 50 to 70 % of the turns | 69 to 73 % (the ships of the player), 50 to 54 % (the enemies) | nearly |
+| Best plan | about 60 % at most | 54 % (circle, *Casting Vote*); 50 % (charge, *Resolution*) | met |
+| Worst plan | 35 % at least | 27 % (kite, *Casting Vote*); 32 % (fold, *Resolution*) | **not met** |
+| A winner after 25 turns | 85 % | 83 % (92 % before) | nearly: two stubborn plans can miss each other for long |
+| Length of the plans | the middle half ends in turn 6 to 10 | 7 to 21, half by turn 12 | **not met**; two captains end sooner, see above |
+
+Fixed plans never show a fresh side, so they say little about facing; the captains do. The captain against the six plans was not counted again for this version.
+
+**Results, version 5, before facing was a choice.** `node tools/duel_table.mjs 24 101` and `16 701`: 1,440 fights, 40 for each pair of plans, with rocks. Wins of *Resolution* in %, its plan in the row, the plan of *Casting Vote* in the column. What changed: *Casting Vote* has one beam and one railgun that can turn, no second beam, because nobody can dodge a beam and so a dodge never paid; and the plan "dodge" flies at 100 to 130 km, where a slug takes long.
 
 | | charge | circle | fold | kite | still | dodge | all |
 |---|---|---|---|---|---|---|---|
