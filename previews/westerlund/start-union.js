@@ -38,11 +38,15 @@ export const LIVES = {
   officer: { name: 'Lieutenant of the watch', says: 'You have a patrol ship, an oath and a line to guard.', skills: { captain: 2, gunnery: 2, diplomacy: 1 }, ships: { jackal: { name: 'Jackal', kind: 'gunboat', model: ['exu', 'P', 'role1'], hull: 'exu-P-role1', people: 20, job: 'fight' }, watch: { name: 'Common Watch', kind: 'patrol ship', model: ['exu', 'P', 'ship1'], hull: 'exu-P-ship1', people: 24, job: 'fight' } } },
   volunteer: { name: 'The volunteer', says: 'You flew freight until a raid burned your port. You have no commission.', skills: { trade: 2, engineering: 2, captain: 1 }, ships: { ilmenite: { name: 'Ilmenite', kind: 'miner with flak, a cutter and a crane, and no gun', model: ['exu', 'P', 'mining'], people: 12, job: 'secure' }, tranquility: { name: 'Tranquility', kind: 'second-hand frigate', model: ['exu', 'P', 'role3'], hull: 'exu-P-role3', people: 21, job: 'fight' } } },
 };
+// the two ready lives bring their own character
+export const TEMPER = { officer: ['bold', 'disciplined'], volunteer: ['careful', 'kind'] };
+// what a new game asks, one thing at a time. A ready life has its character, past and skills already
+export const steps = (c) => ['faction', 'life', ...(c.life === 'custom' ? ['person', 'past', 'points'] : []), 'ship'];
 export const JOBS = { fight: 'A raider near the picket line', secure: 'Rare metal from a rock', explore: 'A relay that went silent' };
-export const fresh = () => ({ life: 'custom', person: [], good: [], bad: null, points: Object.fromEntries(SKILLS.map((k) => [k, 0])), ship: 'fight', design: null, job: 'fight', name: '' });
+export const fresh = () => ({ step: 0, life: 'custom', person: [], good: [], bad: null, points: Object.fromEntries(SKILLS.map((k) => [k, 0])), ship: 'fight', design: null, job: 'fight', name: '' });
 // a saved choice of an older page, or a damaged one: every field is looked at, and a wrong one is new again
 export function mend(o) {
-  const f = fresh(); if (!o || typeof o !== 'object' || !LIVES[o.life]) return f; const c = { ...f, life: o.life }, l = (x, T) => (Array.isArray(x) ? [...new Set(x)].filter((id) => T.some((s) => s.id === id)).slice(0, 2) : []);
+  const f = fresh(); if (!o || typeof o !== 'object' || !LIVES[o.life]) return f; const c = { ...f, life: o.life, step: Math.min(5, Math.max(0, Math.floor(+o.step) || 0)) }, l = (x, T) => (Array.isArray(x) ? [...new Set(x)].filter((id) => T.some((s) => s.id === id)).slice(0, 2) : []);
   c.person = l(o.person, PERSON); if (c.person.length === 2 && opposite(c.person[0]) === c.person[1]) c.person.pop(); c.good = l(o.good, GOOD); c.bad = BAD.some((s) => s.id === o.bad) ? o.bad : null; if (clash(c)) c.bad = null;
   if (SKILLS.every((k) => Number.isInteger(o.points?.[k]) && o.points[k] >= 0 && o.points[k] <= POINTS.one) && SKILLS.reduce((n, k) => n + o.points[k], 0) <= POINTS.all) c.points = Object.fromEntries(SKILLS.map((k) => [k, o.points[k]]));
   const ships = c.life === 'custom' ? DESIGNS : LIVES[c.life].ships; c.ship = Object.hasOwn(ships, o.ship) ? o.ship : Object.keys(ships)[0]; if (Object.hasOwn(JOBS, o.job)) c.job = o.job; if (typeof o.name === 'string') c.name = o.name.slice(0, 40); try { if (o.design) { const d = { v: 1, name: 'Your ship', n: 14, parts: o.design.parts.map(([id, x, t]) => [id, x, t]), armor: [] }; if (d.parts.every(([id, x, t]) => SHOP.includes(id) && Number.isInteger(x) && Number.isInteger(t))) { sheet(d); c.design = d; } } } catch { /* a new hull */ } return c;

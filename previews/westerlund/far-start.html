@@ -1,17 +1,18 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>New game: Extrasolar Union</title>
-<meta name="claude:search" content="The new game screen of the space game No More Beyond for the Extrasolar Union. The player chooses a life, two sides of a character, a past, eight skill points on a hexagon chart, and a first ship, ready or built from parts. Also called character creation or the Westerlund start.">
+<meta name="claude:search" content="The new game screen of the space game No More Beyond for the Extrasolar Union. The player chooses a faction, a life, two sides of a character, a past, eight skill points on a hexagon chart, and a first ship, ready or built from parts. Also called character creation or the Westerlund start.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600&family=Barlow:wght@400;500;600&display=swap"><link rel="stylesheet" href="./far-hex.css"><link rel="stylesheet" href="./far-start.css">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script></head>
 <body class="start">
-<header><h1>New game</h1><p id="where">Extrasolar Union</p></header>
+<header><h1>New game</h1><p id="where"></p></header>
 <main><div id="steps">
-<section id="s-life"><h2>Your life</h2><div class="cards"></div></section>
-<section id="s-person"><h2>Your character: pick two</h2><p class="dim">Each one opens a way that others do not have. Opposite sides do not go together.</p><div class="cards"></div></section>
-<section id="s-past"><h2>Your past: two good things, one bad</h2><h3>Good</h3><div class="cards" data-l="good"></div><h3>Bad</h3><div class="cards" data-l="bad"></div></section>
-<section id="s-points"><h2>Your skills: <span id="left"></span></h2><div class="points"></div></section>
-<section id="s-ship"><h2>Your ship</h2><div class="cards"></div><div id="build" hidden></div></section>
+<section id="s-faction"><h2>Whom do you serve?</h2><div class="cards"></div></section>
+<section id="s-life"><h2>Who are you?</h2><div class="cards"></div></section>
+<section id="s-person"><h2>What are you like? Pick two</h2><div id="hexagon"></div><div id="sides" role="status"></div></section>
+<section id="s-past"><h2>Your past: two good things and one bad</h2><h3>Good</h3><div class="cards" data-l="good"></div><h3>Bad</h3><div class="cards" data-l="bad"></div></section>
+<section id="s-points"><h2>Your skills: <span id="left"></span></h2><div class="two"><svg id="chart" viewBox="-130 -104 260 208" role="img"></svg><div class="points"></div></div></section>
+<section id="s-ship"><h2>Your first ship</h2><div class="cards"></div><div id="build" hidden></div></section>
 </div>
-<aside><canvas id="gl" role="img" aria-label="Picture of your ship"></canvas><svg id="plan" viewBox="0 0 280 100" role="img" aria-label="Plan of your ship"></svg><p id="hull"></p><svg id="chart" viewBox="-130 -104 260 208" role="img"></svg></aside></main>
+<aside><canvas id="gl" role="img" aria-label="Picture of your ship"></canvas><svg id="plan" viewBox="0 0 280 100" role="img" aria-label="Plan of your ship"></svg><p id="hull"></p></aside></main>
 <footer id="bar"></footer><dialog id="ready"></dialog>
 <script type="module" src="./far-start.js"></script></body></html>

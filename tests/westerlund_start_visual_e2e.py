@@ -76,18 +76,30 @@ def main(argv=None):
                 except Exception:
                     check(f"{name}: the ship is built", False, "; ".join(errors)[:900] + p.evaluate("() => ` V ${!!window.start?.V} key ${window.start?.V?.key}`"))
                     continue
-                go = "[data-act=ready]"
-                check(f"{name}: an empty character cannot start", p.is_disabled(go))
-                p.wait_for_timeout(500)
-                check(f"{name}: the ready ship shows", p.evaluate(LIT) > 150, str(p.evaluate(LIT)))
-                shot(p, f"{name}-start")
-                for act, v in (("person", "kind"), ("person", "curious"), ("good", "engineer"), ("good", "freight"), ("bad", "wound")):
-                    p.click(f"[data-act={act}][data-v={v}]")
+                go, on = "[data-act=ready]", "[data-act=next]"
+                check(f"{name}: nine factions, one can be played", p.locator("[data-act=faction]").count() == 9 and p.locator("[data-act=faction]:not(:disabled)").count() == 1)
+                shot(p, f"{name}-1-faction")
+                p.click(on)
+                shot(p, f"{name}-2-life")
+                p.click(on)
+                check(f"{name}: no way on without a character", p.is_disabled(on), p.inner_text("#bar p"))
+                for v in ("kind", "curious"):
+                    p.click(f"[data-act=person][data-v={v}]")
                 check(f"{name}: opposite sides are off", p.is_disabled("[data-act=person][data-v=ruthless]"))
+                shot(p, f"{name}-3-character")
+                p.click(on)
+                for act, v in (("good", "engineer"), ("good", "freight"), ("bad", "wound")):
+                    p.click(f"[data-act={act}][data-v={v}]")
+                shot(p, f"{name}-4-past")
+                p.click(on)
                 for skill, n in (("captain", 3), ("gunnery", 3), ("science", 2)):
                     for _ in range(n):
                         p.click(f"[data-act=more][data-v={skill}]")
-                shot(p, f"{name}-points")
+                shot(p, f"{name}-5-skills")
+                p.click(on)
+                p.wait_for_timeout(1500)
+                check(f"{name}: the ready ship shows", p.evaluate(LIT) > 150, str(p.evaluate(LIT)))
+                shot(p, f"{name}-6-ship")
                 check(f"{name}: a full character can start", p.is_enabled(go), p.inner_text("#bar"))
                 p.click("[data-act=ship][data-v=blank]")
                 check(f"{name}: an empty hull cannot", p.is_disabled(go), p.inner_text("#bar"))
@@ -103,7 +115,10 @@ def main(argv=None):
                 shot(p, f"{name}-ready")
                 p.click("[data-act=shut]")
                 for life, ship in (("officer", "watch"), ("volunteer", "ilmenite")):
+                    while p.locator("[data-act=life]:visible").count() == 0:
+                        p.click("[data-act=back]")
                     p.click(f"[data-act=life][data-v={life}]")
+                    p.click(on)
                     p.click(f"[data-act=ship][data-v={ship}]")
                     p.wait_for_function(f"() => start.V.now && start.V.key === '{ship}'")
                     p.wait_for_timeout(400)

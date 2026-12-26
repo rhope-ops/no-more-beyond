@@ -59,11 +59,19 @@ def main(argv=None):
         p.goto(f"http://127.0.0.1:{srv.server_address[1]}/previews/westerlund/far-union.html")
         f = p.frame_locator("#place iframe")
         new = f.locator("#steps")
-        for act, v in (("person", "kind"), ("person", "curious"), ("good", "engineer"), ("good", "spine"), ("bad", "enemy")):
+        go = f.locator("[data-act=next]")
+        go.click()
+        go.click()
+        for v in ("kind", "curious"):
+            f.locator(f"[data-act=person][data-v={v}]").click()
+        go.click()
+        for act, v in (("good", "engineer"), ("good", "spine"), ("bad", "enemy")):
             f.locator(f"[data-act={act}][data-v={v}]").click()
+        go.click()
         for skill, n in (("captain", 3), ("gunnery", 3), ("diplomacy", 2)):
             for _ in range(n):
                 f.locator(f"[data-act=more][data-v={skill}]").click()
+        go.click()
         check(f"{name}: a captain is made", new.is_visible())
         f.locator("[data-act=ready]").click()
         f.locator("[data-act=leave]").click()

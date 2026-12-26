@@ -63,6 +63,11 @@ def main(argv=None):
     def hold(p, secs):  # the film runs so long, then the picture stands for the camera
         p.wait_for_timeout(secs * 1000)
 
+    def panel(p, what):  # on a phone the three buttons come back when the open panel is done
+        if p.locator("[data-act=shut]").count():
+            p.click("[data-act=shut]")
+        p.click(f"[data-open={what}]")
+
     def play(p, name):
         p.goto(f"http://127.0.0.1:{srv.server_address[1]}/previews/westerlund/far-fight.html")
         p.wait_for_function("() => window.far?.ready || /does not open/.test(document.getElementById('where').textContent)", timeout=200_000)
@@ -79,7 +84,7 @@ def main(argv=None):
         words = len(p.evaluate("() => document.body.innerText").split())
         check(f"{name}: few words at rest", words < 75, f"{words} words")
         check(f"{name}: one main button, three others", p.locator(".main:visible").count() == 1 and p.locator("#orders button").count() == 3)
-        p.click("[data-open=weapons]")
+        panel(p, "weapons")
         hold(p, 1)
         shot(p, f"{name}-03-weapons")
         p.locator("[data-open^='gun.']").first.click()
@@ -101,7 +106,7 @@ def main(argv=None):
         p.click("#sheet [data-open=weapons]")
         p.click("[data-do='land.0']")
         check(f"{name}: arrive together", p.evaluate("() => Object.values(far.d.guns).every((g) => g.t > 0)"))
-        p.click("[data-open=move]")
+        panel(p, "move")
         p.click("[data-do='move.point']")
         hold(p, 2.5)
         shot(p, f"{name}-05-point")
@@ -129,7 +134,7 @@ def main(argv=None):
         p.wait_for_function("() => !far.busy")
         check(f"{name}: one turn is 60 s", abs(p.evaluate("() => far.b.t") - 60) < .01)
         check(f"{name}: the ship went to the point", p.evaluate("() => far.b.sides[0].y") > 2000)
-        p.click("[data-open=move]")
+        panel(p, "move")
         p.click("[data-do='move.close']")
         p.click("[data-act=shut]")
         hold(p, 1.5)
@@ -149,7 +154,7 @@ def main(argv=None):
         shot(p, f"{name}-09-hit")
         p.click("[data-act=skip]")
         p.wait_for_function("() => !far.busy")
-        p.click("[data-open=more]")
+        panel(p, "more")
         hold(p, 1)
         shot(p, f"{name}-10-more")
         p.click("[data-act=auto]")
@@ -164,7 +169,7 @@ def main(argv=None):
         p.evaluate("() => { far.set.group = '1'; far.begin(4); }")
         p.wait_for_function("() => far.ready", timeout=200_000)
         p.click("[data-act=manual]")
-        p.click("[data-open=fleet]")
+        panel(p, "fleet")
         hold(p, 2)
         shot(p, "group-1-fleet")
         p.click("#sheet [data-open='ship.1']")
