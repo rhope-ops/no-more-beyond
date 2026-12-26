@@ -34,7 +34,7 @@ The fight of today: plan, laws, table of results and what is not proved: `docs/t
 
 | Words | Now |
 |---|---|
-| Point 5: the 3D fight | `duel.html`: one ship against one, in 3D, with the new rules. Rocks and lines of sight are not in it |
+| Point 5: the 3D fight | `duel.html`: one ship against one, in 3D, with the new rules, rocks and lines of sight. Mines are not in it, and the crew of the player's ship is always people |
 | Answers 20 to 22: orders to own ships | The rules `fleet-orders.js` are there; no page uses them since the old fight page left |
 | Answer 26: visitors are real ships of the system | One fixed visitor, and it is always the same thing |
 | Answer 28: taking from a wreck can be a crime | Not in the pages. In the first order Harrow allows it |
@@ -57,7 +57,7 @@ Open `previews/westerlund/far-union.html`: new game in six steps, a map of 20 he
 
 Proof: `union-robot.test.mjs` plays 21 worlds to the reward. `tests/westerlund_{duel,hex,wreck,start,union}_visual_e2e.py` play the pages in a headless browser at 390 and 1,366 px (GitHub job `browser`, which has 20 minutes for all tests). Three fresh reviews of steps 2 to 6: all MAJOR findings are repaired; the repairs of the third (a reload keeps the wreck and the end of a fight) have tests and random play, and no further fresh review.
 
-Measured: `node tools/duel_table.mjs 40 70000` (one minute) prints the table of the fights; `node tools/duel_table.mjs 40 71000 --skill` the captain.
+Measured: `node tools/duel_table.mjs 40 70000` (about three minutes) prints the table of the fights; `node tools/duel_table.mjs 40 71000 --skill` the captain.
 
 Known limits:
 - The next order can be taken or refused, but it cannot be played yet.

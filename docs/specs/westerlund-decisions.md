@@ -1154,3 +1154,15 @@ Not decided, with the builder's proposal (REC). The test fights may change every
 - Proof before polish: a bare version with two ships, and the computer plays hundreds of fights between clearly different plans. No plan wins more than about 60 % against all others together, an even fight ends in 6 to 10 turns, few fights end with no winner. Else the rules are repaired first.
 - The picture draws the way between ships 50 times shorter than the ships, as the films that the Maintainer liked did. So both ships, their angles and their arcs are seen at once. All distances on the screen are the true ones.
 - The turn and the roll of a ship are spread over the whole curve.
+- Built in the night of 2026-12-26 without a question to the Maintainer (REC, each open to change). The dock has two settings for the player's ship: the shield (in front, or all round) and the great gun (fixed, or on a turret with 35 degrees to each side and less reach).
+- A battery along each side of the line cruiser, so that a side is more than a weak place. No arc shield reaches round to it.
+- The engines push up to 30 degrees beside the nose, so a burn starts before the ship has turned all the way.
+- The crew picks the best second of the turn for each large gun. The player may order at once, after 20 or after 40 seconds.
+- Three rocks in each fight. A rock stops sight, shots and folds. A fold through a rock destroys the ship one time in two, and the page says so before.
+- A fold behind the enemy happens at second 30 of the turn, so that the enemy has little time to turn. The folder sets the ship down with its nose where the order wants it. The shield is down for 20 seconds and comes back as strong as it was. A fold away from the enemy happens at once.
+- The arc shield covers 50 degrees to each side of the nose. The Congress ship has a few missiles too, so that chaff has a use.
+- A ship with less than 15 % of its hull gives up when the other has more than twice as much. The ship of the player never gives up by itself.
+- Nobody sees a cold and silent ship beyond 140 km. After three turns out of sight it is away.
+- Names of the ships: Resolution, Casting Vote and, in the first mission, Point of Order (a small escort that fits the ship of the player).
+- The skill Captain (answer 19 of the sandbox: "make the intelligence of the set moves be closely tied to Captain skill"): one more way to fly a set move is tried for each point, and the advice of the crew looks at more orders.
+- Trade: 5 % more for each point on what comes home. Engineering: 4 % better cooling and 4 % quicker work on a wreck for each point. A wreck on the cables brings a quarter of its worth, when nothing comes before the ship leaves.
