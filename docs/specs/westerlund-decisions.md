@@ -1360,3 +1360,11 @@ Proposals of the same post that this answer does not name, so not decided: a mot
 > the flavor of the other factions isn't needed yet. I want the game to have fun combat first. is the sim updated
 
 Decided by it: a mothership ("Shipmother") comes last, after the first waves have secured the area; the proposal that it arrives first and alone is dropped. The flavor of the other factions waits. Fun combat comes first: the rest of the six points of 6:37 AM is built now, on top of the firing window.
+
+2026-12-26, 9:17 AM and 9:29 AM:
+
+> I'm sure there's an absolute mountain of optimizations you can do first. don't even pretend otherwise. check now then tell me if the sim is ready
+
+> are we experiencing drift? I want you to finish the 1-6 process from yesterday for the playable guided walkthrough. tell me what's happening? I think you're making many things at once
+
+Decided by it: the six steps of the sandbox are finished first, as a guided way from the new game to the first reward. Nothing else is begun until it is out.

@@ -31,7 +31,7 @@ function orders() {
 }
 // the list of targets of one weapon
 function targets(x) { const a = b.aims[x.w.id] || {}, own = a.ship && !b.s[a.ship].end; return `<div class="list">${b.foes.map((s) => `<p><b>${esc(s.name)}</b></p><div class="parts">${Object.entries(PARTS).map(([p, n]) => `<button data-aim="${s.k}-${p}" aria-pressed="${x.aim.ship === s.k && x.aim.part === p && !x.aim.hold}"><b>${n}</b><small>${WHY[p]}</small></button>`).join('')}</div>`).join('')}<div class="parts">${b.foes.length > 1 ? `<button data-aim="match" aria-pressed="${!own && !x.aim.hold}">The ship that I match</button>` : ''}<button data-aim="hold" aria-pressed="${x.aim.hold}">Hold fire</button></div></div>`; }
-function crew() { if (set.stay) { o = { ...o, ...CALM }; return; } const a = advise(b, { got: .85, skill: 0, keep: b.aims }); if (!a) return; o = { ...o, face: a.face, range: a.range, match: a.match }; for (const [id, q] of Object.entries(a.aims)) b.set(id, { hold: q.hold ? 'crew' : false }); }
+function crew() { if (set.stay) { o = { ...o, ...CALM }; return; } const a = advise(b, { got: .85, skill: Math.min(1, (from?.captain || 0) * .15) /* a better captain has a crew that errs less */, keep: b.aims }); if (!a) return; o = { ...o, face: a.face, range: a.range, match: a.match }; for (const [id, q] of Object.entries(a.aims)) b.set(id, { hold: q.hold ? 'crew' : false }); }
 function teach() { const l = lesson(b, asks, told, o, !!set.stay); if (!l) { $('coach').hidden = true; return; } $('coach').textContent = l[2]; $('coach').dataset.id = l[0]; $('coach').hidden = false; }
 function during(id) { if (told.has(id)) return; told.add(id); const t = DURING[id]; $('coach').textContent = t; $('coach').hidden = false; }
 // the picture keeps its middle where the page leaves it free
