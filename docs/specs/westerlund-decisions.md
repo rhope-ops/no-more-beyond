@@ -1352,3 +1352,11 @@ The ring world of No More Beyond was open here; the next message answers it. Pro
 Decided by it: the ring world of No More Beyond can cross to another star. So it is the only capital known to do this in the sandbox and the campaign; the capital of the Reach stays in its system. With the limit of mass at a gate, the ring crosses on its own, slowly (the "yes" of 8:27 AM to giants that skip the gates).
 
 Proposals of the same post that this answer does not name, so not decided: a mother without food sleeps or eats her sons, convoys of biomass between systems, the three stages of an invasion (arrival, rooting, grown), false signs of the Xenoforms and a heretic mother, heresy that grows slowly at communion. Nothing of this is built now.
+
+8:30 AM Central, on the order of an invasion and on what comes first:
+
+> be smart, please. why would a Shipmother go first and alone? it would go last once the first waves secured an area.
+>
+> the flavor of the other factions isn't needed yet. I want the game to have fun combat first. is the sim updated
+
+Decided by it: a mothership ("Shipmother") comes last, after the first waves have secured the area; the proposal that it arrives first and alone is dropped. The flavor of the other factions waits. Fun combat comes first: the rest of the six points of 6:37 AM is built now, on top of the firing window.
