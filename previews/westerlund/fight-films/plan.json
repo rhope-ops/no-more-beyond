@@ -1,4 +1,6 @@
 { "fps": 24, "rate": 9000000, "rows": [
-  {"films": {"arc": {"video": [0, 125]}}},
-  {"films": {"arc": {"video": [125, 250]}}}
+  {"films": {"chaff": {"video": [0, 120]}}},
+  {"films": {"beam": {"video": [0, 132]}}},
+  {"films": {"beam": {"video": [132, 264]}}},
+  {"films": {"guns": {"video": [0, 139]}}}
 ] }
