@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The hex</title>
+<meta name="claude:search" content="A playable test of one hex of the space game No More Beyond: a dark 3D map, 20,000 km wide, with rocks, a buoy, a broken ship and a ship of The Congress. The player listens or scans, flies nearer to learn more in five steps, hides behind rocks and chooses what to do with each thing. Also called the Westerlund hex or the sensor test.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600&family=Barlow:wght@400;500;600&display=swap"><link rel="stylesheet" href="./far-hex.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script></head>
+<body class="hex">
+<main><section id="sky" aria-label="The hex"><canvas id="gl" role="img" aria-label="Picture of the hex. The list of things has the same facts."></canvas><div id="names" aria-hidden="true"></div>
+<section id="card" aria-label="The thing that you chose"></section><div id="tip" hidden></div></section>
+<header><h1>The hex</h1><p id="next"></p><p id="where">The ships load.</p></header>
+<div id="eye"><button data-eye="near" aria-label="Nearer">+</button><button data-eye="far" aria-label="Farther">&minus;</button><button data-eye="me">My ship</button><button data-eye="all">Whole hex</button><button data-act="side" aria-expanded="false" aria-controls="side">All things</button></div>
+<div id="side" hidden><section id="list" aria-label="What you know"><h2>What you know</h2><div></div></section>
+<section id="log" aria-label="What happened"><h2>What happened</h2><ol></ol></section>
+<section id="new" aria-label="Another hex"><h2>Another hex</h2><div class="pick" data-set="kind"><button data-v="mission">Wreck and a ship of The Congress</button><button data-v="ambush">With a ship that hides</button></div><label>Sensors <select id="sensor"><option value="0">Basic</option><option value="1">Good</option><option value="2">Advanced</option><option value="3">Super advanced</option></select></label><button data-act="new">Open this hex</button></section></div></main>
+<footer><p id="say" aria-live="polite"></p><div id="bar"></div></footer><div id="fight" hidden></div><div id="site" hidden></div>
+<script type="module" src="./far-hex.js"></script></body></html>

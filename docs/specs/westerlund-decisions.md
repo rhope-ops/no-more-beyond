@@ -1059,3 +1059,312 @@ Pirate test (the Maintainer, 2026-12-25: "pirates yes"): the test of 5 years jud
 - "5. alien faction. identify a promising star that may contain habitable worlds in Westerlund and name the aliens for its star. they don't mind being called it, and only tell trusted humans their true name"
 - The alien faction, later the same day: "the alien faction is not playable, even in sandbox. they make for amazing allies and terrifying enemies because of their instanteous communication"
 - Their name (final): "no, let's keep their origin ambiguous. call them Pathos, which is both singular and plural, as a race, and the Pathos Vanguard as a faction". So the race is Pathos (one Pathos, many Pathos), the faction is the Pathos Vanguard, and no text says where they come from. It replaces the name from a star (the builder's proposal, refused) and "name will be derived from visuals" (2026-12-24). Their form stays open.
+
+## Movement (the Maintainer, 2026-12-25)
+
+Order and interview of 18 questions, complete. The order stands here word for word. The interview on weapons comes next and shares the heat and the cradles, so no code of a fight changes before it (moves, dodge, jump, flee, thrust, heat).
+
+> on further consideration we need to discuss interplay between systems. the test run of the 2d combat showed a lot of clunkiness and overall boring, disconnected ideas.
+>
+> 1. movement. there's two types of engines; "rocket" and "folder". rockets generate heat, and have a signature. running them can be sensed. folder engines spool up then displace the ship. this can't be at great distances without a Demi Gate, but short ones it effectively teleports the ship. a ship must have direct line of sight to fold, or it could be obliterated when activated. rockets can be pushed to full thrust instantly, but if crew aren't immobilized in cradles, they can be seriously injured. rockets can begin accelerating the ship, but they won't be able to move out of the way of incoming attacks without advanced planning. reverse thrust is also true; decelerating can be done with great force, but at cost if the crew isn't immobilized. the player must choose between moving and operating their modules. factions without crews, robots, cybernetics, and xenohumans are all differently affected, and can operate modules under stressful movement and in some cases at full thrust without injury. tradeoff: heat. engines, especially folders, create heat. so do modules. a ship cannot radiate it at great speed without radiators. this prevents constant movement and constant operation of some weaponry without cooloff periods, venting heat, or weapons like the heat lance that can fire it. ask me questions about movement before i proceed to weaponry.
+
+The answers. A letter without words means the option as it was asked, written here in short. Words in quotes are the Maintainer's own and win over the option.
+
+| # | Question | Answer |
+|---|---|---|
+| 1 | How crews get into cradles | A. One order for the whole ship: Stations or Cradles |
+| 2 | What still works while the crew is in cradles | A. Only what was set up before, like a timed shot or automatic flak |
+| 3 | Full thrust with people still at stations | A. Yes, and the player sees the likely injuries before they confirm |
+| 4 | The last-second dodge | A. It goes away. Shots are avoided only with a burn planned a turn ahead |
+| 5 | How far one fold goes in a fight | "depends on the size of the folder engine and mass being displaced." |
+| 6 | What the enemy sees while the folder spools up | A. That the ship is about to fold, but not where to. It takes about 2 turns |
+| 7 | Something blocks the line of sight during the spool | A. The player chooses: cancel and keep the heat, or gamble the ship |
+| 8 | The state after a fold | A. Speed and direction stay, the ship is very hot, and its shield is down for a moment |
+| 9 | The heat limit | A. One heat bar for engines, folder and weapons. The player can push past the limit, but parts start to burn out |
+| 10 | Radiators | A. Open: they cool fast, break easily and rule out hard thrust. Closed: they are protected, but heat builds |
+| 11 | A light ship with a big folder | "11a, let's make it so: folder engine has a max displacement, and ship size has a max folder engine size. having a small ship with a bigger folder lets you displace farther if you have less than the max mass, but the longer you fold the hotter you get. spool time is generally static outside special folder engines (like NMB or XFT)". (11a as asked: no hard limit on a light ship. Its "takes longer to spool" is replaced by these words) |
+| 12 | How exact a fold is | "it's a little inaccurate. experienced folder engine module crew can make it better, same for research / better modules." |
+| 13 | Hiding by coasting cold | A. With rockets off and little heat the enemy aims worse and can lose the ship completely. Thrust, open radiators or shots give it away |
+| 14 | How to escape | "14a, out of sight for a protracted period, otherwise hiding behind a rock makes you \"flee\"". (14a: fold out of their sight, and they must find you again; it replaces the old 12-turn jump) |
+| 15 | A mixed crew under hard thrust | A. Tough crew keep working while fragile crew are in cradles |
+| 16 | Speed between turns | A. It carries over. A ship drifts until it burns the other way, and the space shows where it will be next turn |
+| 17 | A planned dodge burn | A. The player picks a direction a turn ahead. The enemy sees the burn start and can aim the next shot at it |
+| 18 | Length of an even fight | A. 6 to 10 turns, from 1,000 km, with turns of 60 seconds. (The start at 1,000 km is replaced: see "Facing, arcs and shields") |
+
+Not decided, with the builder's proposal (REC):
+- Every number: heat, fold range, how far a fold misses, spool of about 2 turns, how long the shield is down, injuries. They are first guesses until a test has measured them.
+- "Protracted" in answer 14. REC: 3 turns out of the sight of every enemy.
+- Which folders are special, and how. REC: only those of No More Beyond and of the Xenoforms, and both only in their spool time.
+
+It replaces these older lines:
+- The sudden dodge of answer 19 of "The sandbox, from new game to wreck", with its cost in propellant, heat and injuries, and what is built on it: the snippet Old wound ("You cannot order the sudden dodge"), and that Captain skill saves the dodge for the right salvo. REC for Old wound: full thrust from stations always hurts you.
+- The jump of answer 24 there (12 turns to charge), and "hidden behind something" as an escape at once.
+- For fights from 1,000 km, the heat rule under which guns stop at the limit: now the player can go past it, and parts burn out.
+- "Keep the rules" of 2026-12-25, 5:19 PM, for moves, dodge, jump, flee, thrust and heat.
+
+## Facing, arcs and shields (the Maintainer, 2026-12-25)
+
+The Maintainer's words, word for word (7:29 PM Central):
+
+> i can't reconcile 3d movement and future weaponry with "age of sail" style mechanics. i want to have the direction a ship faces play a key role in how effective its weapons are. some weapons have angles of attack, others are spinal and must have the ship face the enemy directly, missiles and mines can angle anywhere. movement in 3d needs to be graceful and arcing with the player choosing the destination first then their angle second, so they can position fully. the game should automatically calculate stuff like tilt/roll/yaw as the ship moves so its natural and elegant.
+>
+> 1. angle vs fixed weaponry. angled: less range, simple as. less health/armor. being able to rotate exposes more of the weapon to space and makes it more vulnerable to damage. it also means shorter barrels compared to the fixed version. to prevent bloat, in dock the player can adjust a weapon module between each version and their angles.
+> 2. shields: same thing. they protect in a bubble or more of an arc. the bubble has more coverage but is weaker, needs more power, but produces less heat, but the arced shield can take much more damage and in turn generate much more heat as it does so. same rule for adjusting between versions and their coverage.
+
+Then (7:36 PM): "tell me what your recs are for each. and then comprehensively review my ideas and be adversarial. ship to ship battling must be the best part of this."
+
+Then (7:44 PM): "i'll take the recs. ensure there's heat chaff for missiles. i want to see these things visualized in brief animations/pictures before you develop anything further."
+
+The recommendations that they took:
+
+| # | Question | Answer |
+|---|---|---|
+| 1 | Turning speed | Small ships can face any way within a turn, big ones need several |
+| 2 | Distance | A fight starts near 300 km and is fought at 50 to 150 km, where facing decides it. This replaces the 1,000 km of answer 18 of "Movement" |
+| 3 | Facing while the ship burns | Hard thrust points the nose along the path. Coasting or gentle thrust lets the ship face anywhere. The player chooses between speed and aim |
+| 4 | Destination | The game shows everywhere that speed and engines can reach this turn. The player picks a point there, then the final angle, and the ship flies the arc that they see |
+| 5 | When a gun fires | The arc shows the stretch where each gun lines up, and the player picks the moment. The game suggests the best one |
+| 6 | Weapon angles, set in dock | Three settings: fixed, narrow and wide. Each wider one has less range and less armor |
+| 7 | Arc shield | It is locked to the hull, so the player turns the ship to use it |
+| 8 | Where a ship is hit | The nose is toughest, the sides are weaker, and the stern exposes engines and radiators |
+| 9 | Missiles and mines | They ignore facing. Limited ammunition, slow to arrive, and flak can stop them. They make little heat, and they are drawn to heat |
+
+The seven weak points of the ideas, with the fixes that they took:
+
+| # | Weak point | Fix |
+|---|---|---|
+| 1 | Everything rewards a nose that points at the enemy | (Replaced at 8:44 PM, see below: no gap.) The arc shield opens a gap to let the forward gun fire. So shooting exposes the ship |
+| 2 | Closing from 1,000 km takes the whole fight | Start near 300 km, about 3 turns at 3 g |
+| 3 | A small ship that folds behind a slow one wins always | It arrives hot, with its shield down, and its main gun cannot fire that turn |
+| 4 | Weapons without rivals | Slugs punish ships that hold still. Beams punish ships that dodge, but they overheat the shooter. Missiles chase hot ships |
+| 5 | Move one turn, shoot the next, repeat | Gentle thrust keeps the crew at stations. Only hard moves cost the guns |
+| 6 | Too many decisions | Three choices a turn: where to go, which way to face, what to fire. The game sets cradles and radiators to match, and the player can override them |
+| 7 | No ending | A ship that loses its guns, engines or bridge surrenders, and it can be taken as a prize |
+
+After the first films (8:25 PM), on the arc, the small ship behind the large one, and the chaff: "those 3 look excellent. the ui is obviously not there, but that's ok. resume construction of the build as i assume the rest of the clips will be to my desire." So building goes on. Then: "i will be checking your progress at 6am. work relentlessly until then." The films lie outside of the repo; the still of one turn shows the three choices.
+
+At 8:44 PM three changes, word for word: "shields don't open to let out projectiles. we'll handwave this and say that they block incoming but not outgoing mass. dodging slugs only works at significant distance, yes? up close they're traveling extremely fast. make the fight between a good Exun ship and a Congress vessel, not spacer". So:
+- No gap in any shield. It stops what comes in and lets out what the ship fires. This replaces the fix of weak point 1 above. REC for the cure of "nose to nose": heat. An arc shield heats its ship strongly for each hit that it takes, on the same bar as the guns.
+- No fixed distance for a dodge: the length of the target, its thrust and the flight of the slug decide. The page says in plain words if a dodge can work at this distance.
+- The fight is a good warship of the Extrasolar Union against a ship of The Congress, in the test fights, on the page of the fight and as the enemy of the first mission. REC: Resolution (line cruiser behind one long railgun, about 600 m) against Casting Vote in version A (diamond, 600 m, the same mass). In the first mission the enemy fits the ship of the player.
+
+Not decided, with the builder's proposal (REC). The test fights may change every number:
+- Heat chaff ("ensure there's heat chaff for missiles"): decoys that burn hot and draw missiles away; a limited number; they work badly while the own ship is hotter than the chaff.
+- Heat: beams make the most, slugs a middle amount, missiles the least. A ship of The Congress stores more heat and loses it slowly. All weapons may fire in one turn if heat and facing allow it. Neven rounds are not in the first sandbox.
+- Proof before polish: a bare version with two ships, and the computer plays hundreds of fights between clearly different plans. No plan wins more than about 60 % against all others together, an even fight ends in 6 to 10 turns, few fights end with no winner. Else the rules are repaired first.
+- The picture draws the way between ships 50 times shorter than the ships, as the films that the Maintainer liked did. So both ships, their angles and their arcs are seen at once. All distances on the screen are the true ones.
+- The turn and the roll of a ship are spread over the whole curve.
+- Built in the night of 2026-12-26 without a question to the Maintainer (REC, each open to change). The dock has two settings for the player's ship: the shield (in front, or all round) and the great gun (fixed, or on a turret with 35 degrees to each side and less reach).
+- A battery along each side of the line cruiser, so that a side is more than a weak place. No arc shield reaches round to it.
+- The engines push up to 30 degrees beside the nose, so a burn starts before the ship has turned all the way.
+- The crew picks the best second of the turn for each large gun. The player may order at once, after 20 or after 40 seconds.
+- Three rocks in each fight. A rock stops sight, shots and folds. A fold through a rock destroys the ship one time in two, and the page says so before.
+- A fold behind the enemy happens at second 30 of the turn, so that the enemy has little time to turn. The folder sets the ship down with its nose where the order wants it. The shield is down for 20 seconds and comes back as strong as it was. A fold away from the enemy happens at once.
+- The arc shield covers 50 degrees to each side of the nose. The Congress ship has a few missiles too, so that chaff has a use.
+- A ship with less than 15 % of its hull gives up when the other has more than twice as much. The ship of the player never gives up by itself.
+- Nobody sees a cold and silent ship beyond 140 km. After three turns out of sight it is away.
+- Names of the ships: Resolution, Casting Vote and, in the first mission, Point of Order (a small escort that fits the ship of the player).
+- The skill Captain (answer 19 of the sandbox: "make the intelligence of the set moves be closely tied to Captain skill"): one more way to fly a set move is tried for each point, and the advice of the crew looks at more orders.
+- Trade: 5 % more for each point on what comes home. Engineering: 4 % better cooling and 4 % quicker work on a wreck for each point. A wreck on the cables brings a quarter of its worth, when nothing comes before the ship leaves.
+- What comes to the wreck is a danger, but it never has to be beaten: with a folder that charged for the two minutes before, the ship folds away at once, and after three turns out of its sight it got away (a fold alone does not end the meeting, answer 14 above); who stays is struck from the third turn on, and it comes nearer when somebody shoots at it. After six turns near it the logs show what it does, so a star for learning costs something.
+- *Casting Vote* has one beam and one light railgun in place of two beams, so that a dodge far away is worth something. REC.
+- *Point of Order*: its shield does not mend, after turn 4 it comes near, and it gives up when two fifths of its hull are left ("The Congress has voted to save what is left of it"), so that a first fight has an end after 6 to 10 turns. REC.
+- The three ships of a new game keep the look of the warships of the Union everywhere: in new game, on the hex, in the fight and at the wreck. A ship of the player's own design keeps the look that the player built. REC.
+- Facing, so that it plays "a key role" (the Maintainer, 2026-12-25): each side has its own armor, which wears away where it is hit ("crack one tile and hit it again", the row of the Union above); the battery of a side does more than the great gun up to about 100 km and little from 150 km on; the arc shield makes more heat from what it stops, so a captain turns away to cool. The facing list says for each way what is good or bad there now, and a line under the bars names the thin sides. Counted: `docs/tasks/westerlund-movement.md`, version 6. A player who keeps the nose at the enemy all the time wins about four of ten first fights, one who follows the crew about eight. REC.
+- The crew never plans a fold away through a rock. It looks for a free way to the side.
+- A small crew (under 13 people) prepares a tow at the wreck instead of cutting out modules, because it cannot finish a module before somebody comes.
+- One line over the hex says what helps the order next.
+- Sounds in the fight: those of the shipyard (one sound for each kind of shot and hit, near for the own ship, dark and far for the enemy), with a switch. No music. The Maintainer has not said yet if they are heavy enough (row 6 of `docs/tasks/westerlund-waiting.md`).
+
+## The firing window, automatic movement and simple orders (the Maintainer, 2026-12-26, word for word)
+
+After playing the sandbox. This section wins over "Movement" and "Facing, arcs and shields" wherever they differ.
+
+6:37 AM Central:
+
+> 1. cinematic camera is too jerky and jumps around too much
+> 2. the congress ship randomly turns a side to the union ship. congress ships that are star shaped have weapons in each tip and so any side can fire from any rotation or angle and try to face forward so all tips can fire at once
+> 3. movement. ships don't move far enough imo during a turn. lots of drop-down settings, too many. needs to be Forward, Left, Right for facing, and then range Far, Medium, Close. give them appropriate naval terms.
+> 4. heat. does it even work? multiple times I fired nothing and my heat didn't go down. the whole ship turning red also made no sense. the shield should turn a fiery red before it breaks. the ship itself wouldn't turn red.
+> 5. on screen indicators. I want some kind of HUD where there's a "optimum" activation window. like a few lines in a crescent overlap or something appropriately futuristic and by triggering it means weapons are lined up and staggered automatically for maximum damage against the enemy ship per facing and distance. being outside the window means the next volley is less effective and as the window closes it becomes very ineffective.
+> 6. still doesn't feel quite right. I think allowing for automatic movement is the right call, but the player selects a ship to physically match and can select any target for individual weapons in each window, and the selection stays until otherwise. if automatic movement engaged per turn the game basically gets QTEs where the next window arrives and the player sees a kind of slowmo time dilation to trigger the attack. better skill would increase the window size, etc. with automatic movement you can have way more cinematic combat with rolls dives spins etc.
+
+6:39 AM Central, to the answer that facing and distance set how wide the window is and how hard it can hit, that timing decides how much of that the player gets, and that the window and the slow motion come first, on one pass between two ships:
+
+> that sounds appropriate for 5 and 6. have the game explain that in first combat tutorial so the player knows pros and cons. this should actually make it way simpler for non human ships to demonstrate mobility, and then we can discuss cradles
+
+Agreed by that answer: facing and distance set the width of the window and the most damage; timing decides how much of it the player gets; the first combat tutorial explains the pros and cons.
+
+Defaults, told to the Maintainer and open to change (REC):
+
+- Orders. Facing: Bow On, Port Broadside, Starboard Broadside. Range: Stand Off, Gun Range, Close Action. They replace the lists of settings. Ships travel clearly farther in a turn.
+- The player picks a ship to match and the game flies the path, with rolls, dives and spins. The orders steer how that flight places the ship. Each weapon has its own target, which stays until it is changed.
+- The window: crescent lines that overlap as weapons line up. A trigger inside it fires all lined-up weapons, staggered. Outside it the volley is weaker, and very weak as it closes. Time slows down when a window arrives. A better skill widens it.
+- Star ships of The Congress have weapons in each tip and fly face forward, so that all tips fire at once. No turns of a side to the enemy.
+- The hull never glows red from heat. The shield turns fiery red before it breaks.
+- The camera takes long smooth shots with few cuts, and is judged in full playback, not in still pictures.
+- The tutorial: short lessons, each one when its choice comes up for the first time, no page of text.
+- Ships without a human crew show their mobility: the ship of The Congress rolls and dives harder than the ship of the Union.
+
+6:42 AM Central, to the idea that strapping in allows the hard moves but costs the firing window:
+
+> sure. let's take it further: humans distrust "automatic" technologies after the ASI rebellion cost billions of lives across the Insol Sphere. so when a module is unmanned it has very limited capabilities.
+
+Defaults for cradles and unmanned modules (REC, still under discussion with the Maintainer: how the player chooses between cradles and manned guns, and what the sensors show of the plan of the enemy; no code before that is settled). They come with the whole new fight, not with the first page of the firing window:
+
+- Strapped in means that the modules are unmanned. An unmanned gun fires one weak preset shot at the target that it already has, with no firing window. Shields hold but nobody can strengthen them. Radiators and folder stay as the crew left them. A module whose crew is lost works the same way.
+- Tough crew keep working while the others lie in cradles ("Movement", answer 15). That stays as the exception.
+- Ships of The Congress do not pay this price: hard moves and full fire together. Something else balances them, such as how badly they shed heat.
+- No text of the game calls anything on a human ship "automatic". The helm flies the course, and the gunners time the volley. The skill of these people widens the window.
+
+6:43 AM Central:
+
+> there's a small degree or automation. it's called the Limited Intelligence. slang would be "Lint" or "Linted". illegal/illicit modules would have a higher degree of Artificial Intelligence, some even bordering ASI
+
+So the weak preset shot of an unmanned module is the work of its Limited Intelligence, and the screen marks such a module "Linted" while the crew is strapped in (REC). Open ideas, not agreed and not built: illicit modules keep working well when unmanned, and cost trouble with the law, the trust of the crew, and a will of their own the nearer they come to an ASI.
+
+6:51 AM Central, on the Golden Federation:
+
+> yes, Feddies use illegal Artificiality in their ships. they believe that the ASI can be brought back under human control with them as its master
+
+(The first sentence is replaced by the next message. The aim to be the master of the ASI stays.)
+
+6:53 AM Central:
+
+> dial it back then, let's have them rely heavily on robots. they miss the days of slaved machines and resent having to do manual labor. the robots are "borderline" AI, though. they'll be the most prized tech of the Federation. they still seek to re enslave the ASI
+
+Reading, open to change: "borderline" means that these robots are a legal grey area. Open ideas, not agreed and not built: robots keep modules manned through hard moves; a module that loses its robots is Linted for the rest of the fight, because few people of the Federation can work it by hand; electromagnetic weapons hit robots hardest; robots are valuable salvage.
+
+New in the lore: the ASI rebellion, billions of dead, the Insol Sphere. It fits the Union ("No robots and no AI", now with the small Limited Intelligence as the one exception), and The Congress, whose minds are digital humans and not artificial. The Golden Federation "prefers robots and uses AI heavily" (2026-12-22): of this the robots stay, and they are "borderline" AI. No More Beyond has "robots and AI, each with its own purpose"; nothing new was said about them. The ASI is today a power that trades and that a player can deal with. Nothing said so far when the rebellion was.
+
+6:57 AM Central, on cradles, what is legal, and larger battles:
+
+> there will be illegal ships as it's a per faction basis and it's believed NMB uses AI. Federation ships still have human crew. it's humans in charge of each module with robots being fed direct orders. these leaders can't issue orders from the cradle. captains can be wrong. I really want a capable auto battler with the ability to manually command. I just don't know how big fleet battles would work with manual command. it'd take too long and be too hard. automatic with strategic toggles and the player flagship having timed attack windows sounds correct. discusss
+
+Decided by it: what is illegal depends on the faction. People believe that No More Beyond uses AI; the game never confirms it. On a ship of the Federation a human leads each module and gives its robots direct orders, and this leader cannot give orders from the cradle; so the open idea "robots keep modules manned through hard moves" is off. What a captain reads in the enemy can be wrong. Battles: a capable automatic fight with strategic switches, and timed windows for the flagship of the player. Battles of fleets are still under discussion: nothing is built for them. The computer captain stays apart from the ship that it flies, so that it can fly the other ships of the player later.
+
+Defaults for step 2 of the plan, told to the Maintainer and open to change (REC):
+
+- Sensors show facts: the likely course, the heat, guns that are charged. The captain adds a guess with a chance, such as "Likely charge, 70%". It must be right about as often as it says, and experience with that faction makes it better.
+- To change between cradles and guns costs one window. A good sidestep makes the next window wider, on a weaker side of the enemy.
+- The ship of The Congress pays with heat for a hard move together with a full volley, and must cool after it. This replaces "do not pay this price" above.
+- The player lets a window pass: the gunners fire an average volley. Good timing beats it, bad timing does worse.
+- Test: a computer player with a fixed chart ("the enemy charges, so strap in") must win clearly less often than one that also reads heat and shields. If it does not, the design has failed, and the report says so.
+
+7:02 AM Central, on the size of fleets and on war:
+
+> I mean I imagined there being hundreds of ships in eventual endgame fleet battles. a civilization able to build a kilostructure can field that many. the player will have all kinds of natural incentives, rewards, and gameplay steps to leading larger and larger fleets. let's try getting the player up to 12 ships under their command, with the 13th being their flagship. they can't have more than that in sandbox and some campaigns they can temporarily command massive fleets. for sandbox when major conflict/war happens the player is ordered to join their faction at a specific location for an engagement where there's gigantic battling
+
+Decided by it: in the sandbox at most 12 ships under the command of the player, plus the flagship as the 13th, reached step by step. In some campaigns the player commands massive fleets for a time. In a major war the faction orders the player to a place where a giant battle is fought, with hundreds of ships in the end. Nothing of this is built now.
+
+7:07 AM Central, on the device, on refusing the call to war, and on how the sandbox grows:
+
+> this isn't for a phone. let's determine the absolute max number of ships on my laptop as the floor and my current PC as the mid. my current PC is 7 year old tech. yes, at a price. it's a simulation. I want almost every option to be possible. be bad, suffer consequences. it's also a time thing. the greater conflict / goal in the background of collecting resources for the kilostructures seems distant and not the players concern until the mid to late game of the sandbox. like I want, over time the size of the players fleet scales up and so does the complexity and danger of their orders. choosing the right time and place to execute their mission is even more important. maybe they have to follow an enemy fleet and ambush them to win, but the game only hints at that kind of strategy. smaller previous battles and missions might have taught the player such a thing is even possible.
+
+Decided by it: the fight is made for a laptop and a desktop, not for a phone (from now on no layouts, tests or pictures for phones). "Yes, at a price" answers the question whether the player may refuse the call to war of the faction. The number of ships is measured on the laptop of the Maintainer (the floor) and on their PC (the middle), in a session of its own.
+
+7:18 AM Central, on the war:
+
+> ok so, maybe you're not understanding. a factions people knows there's a conflict, knows about other factions and the XFTs. there's civilian populations out there living normal lives in Westerlund but they're rarer as far as refugees go. actual intelligence about the state and location of the Kilos is very secretive and only until the player is trusted will it be revealed to them. the war isn't silent. tensions are high from the very beginning and what begins as routine sabotage and disruption of resource collection and exploration becomes full blown conflict relatively quickly. the world absolutely moves on without the player. their faction will struggle if the player doesn't take active involvement in its goals and quests. this would look like: at port, the player is told a specific system is of key importance to the faction. the player reports there and the local port(s) have missions and needs. fulfilling them helps the faction, failing to do so causes the faction to be unable to maintain supply lines and rebuild fleets. other factions fight and one eventually wins and claims the system. that's a whole game system in and of itself. not every system has every faction at first. they attempt to spread into other systems. they all have a home major system on the rim of the region and they attempt to move deeper into the heart of Westerlund but must fight against Pathos and XFTs and each other. XFT presence and resource richness, and Nevenite, is denser in the core. show me a map of what you think this looks like.
+
+This replaces every earlier idea of a silent or distant war. Factions know each other and the XFTs from the start; only the state and the place of the Kilos is secret. Nothing of this is built now.
+
+Open conflict with these words: today the code puts the capitals of all factions around one star (`previews/westerlund/intel-data.js`, SITES). The Maintainer now wants a home system for each faction on the rim of the region. No code is changed for it yet. The region has no written shape, and the number of 24 star systems is a recommendation that is not confirmed.
+
+7:20 AM Central, on the leaders of the war:
+
+> there needs to be key leaders in the war. each faction has maybe 5? 6? and the player becomes one. trying to assassinate / recruit / neutralize them is critical.
+
+Nothing of this is built now.
+
+7:25 AM Central, on leaders, the map and death. It answers a post of the coordinator, whose last lines were: "If you're assassinated, I'd have you carry on as your successor, with your fleet weakened. Or should death end the game?"
+
+> in sandbox, yes. your map is a little simplified. there's a random number of systems, major bodies, minor bodies, etc. it's not symmetrical. yes, NMB uses their capital mini ring world and it moves. the player doesn't need to know every name, I just want you simulating them in the sandbox. a leader per major focus/discipline isn't a bad idea but those are like the faction heads, not the named NPCs I'm talking about. a faction could have 2 or 3 of them who are war experts and none in logistics. the player can become a faction lead by demonstrating capability in one of those disciplines maybe. discuss
+
+Decided by it: the map of the region is uneven and random, with a random number of systems. The capital of No More Beyond is its small ring world, and it moves. The named key people are simulated in the sandbox, uneven in what they are good at, and are not the same as the heads of a faction for each discipline.
+
+Open: "in sandbox, yes" has two readings. The coordinator reads it as "an assassinated player plays on as the successor". It can also answer the last question, "should death end the game?". The coordinator told the Maintainer the first reading at 7:26 AM, and the next message of the Maintainer did not object. Ask once more before a rule is built. The other points of that post are proposals and not decisions.
+
+7:33 AM Central, on the power of a head, and on gates:
+
+> in sandbox the player cannot run the faction alone. there's always a vote and the player votes or abstains if they don't vote in time. the Federation recalls it's commanders to petition the Emperor and sway him and hear his orders. the Congress votes from any station in their control. you're leaving out the gates: gate travel isn't gate to gate, its gate to anywhere. factions use them to travel immense distances toward major bodies and other stars. ships arrive at the edge of a system--its too dangerous to come in close. but gates can be anywhere in the system itself. they don't move and can't be moved by humans. yes, NMB is strong and their capital moves.
+
+Decided by it: a gate leads to anywhere, not to another gate. A ship arrives at the edge of a system. A gate can stand anywhere in a system, and no human can move it. So `docs/tasks/westerlund-star-systems.md`, which gives each system 2 to 4 gates with a link to one other gate each, is out of date on this point; it was never confirmed. In the sandbox no player runs a faction alone: there is a vote, and who does not vote in time abstains. No More Beyond stays strong, and its ring world moves; the idea that the ring cannot build while it moves is dropped. Nothing of this is built now.
+
+7:55 AM Central, on the limit of a gate and on how factions decide. It answers a post of the coordinator, which proposed to cap how much mass goes through a gate at once, and then to make the gate recharge, so that a giant fleet arrives in waves; and which said that "always a vote" does not fit every faction, such as the ASI and Perdition's Reach:
+
+> mass, yes.
+>
+> 2. correct, you have to extrapolate here and decide how this plays out diplomatically xehaye your isea
+
+Decided by it: a gate has a limit of mass for each opening, and then it recharges. "Always a vote" does not hold for every faction. How each faction decides and how factions deal with each other is a draft of the coordinator that waits for the Maintainer; it is not written here until it is decided. Nothing of this is built now.
+
+8:05 AM Central, on Perdition's Reach:
+
+> the reach doesn't serve the XFTs. they worship them and want everyone else to worship them too. nonbelievers are eaten
+
+Decided by it: the Reach worships the Xenoforms and is not their servant. Nobody shows that the Xenoforms give it orders. It wants everybody to worship them, and it eats who does not believe. This replaces "only submission to the Xenoforms saves the human race" in the first table of the factions in this file. The rule of 2026-12-22 stays beside it: people of value are turned into pilots, the others become biomass.
+
+Texts that still say submission. Correct them when that part is next worked on; nothing is changed now:
+
+- `previews/westerlund/data.js:10`: "only submission to the Xenoforms can save mankind". This one is shown to the player.
+- `previews/westerlund/fleet-mma.js:1`: "Metahumans who submit to the Xenoforms", and "their masters". A comment.
+- `previews/westerlund/quests-hand.js:128`: "submission to the Xenoforms". A comment.
+
+The campaign (`story-mma.js`) and the quests already speak of belief, of kneeling and of the Great Ones, which fits worship.
+
+8:15 AM Central, on Perdition's Reach and the Xenoforms:
+
+> ok, so, the Reach no longer has physical humans. they are their ships. they grow into ships. they're grown from a literal mothership, which needs biomass to grow more ships. their ships physically meet in space to commune. their stations are grotesqueries and any ship that docks there is terrified to have its crew go inside in case they're devoured. the XFTs are enigmatic and almost whimsical. the Reach is religious and is lead by faith and a single divine leader.
+
+Decided by it: no Reacher has a human body any more. Each one is a ship, and grows into it. All are grown from one real mothership, which needs biomass for each new ship. Their ships come together in space to commune. Other ships can dock at their stations, and fear for their crew. One divine leader leads them by faith; this replaces "the oldest pilots, as one voice" in the approved table of leaders (2026-12-23). The Xenoforms are enigmatic and almost whimsical. "The pilot is the ship" (2026-12-22) stays and goes further. Open: whether the divine leader is the mothership.
+
+Places that do not fit yet. Correct them when that part is next worked on; nothing is changed now:
+
+- Human bodies or crew: `intel-hulls.js:40` to `:45` give the ships a core with 2 to 8 seats, and `battle.js:121` puts a crew into each ship by its seats; `join-rivals.js:94` and `:95` count the crew of a Reach ship.
+- People of the Reach as persons: `quests-hand.js:129` to `:144` (preachers and captains), `people.js:32` (names for its crew; the names can stay as names of ships).
+- Leaders: `leaders-data.js:50` has five seats for "Oldest pilot".
+- Docking: `dock-mma.js:2` and `:3` say that no human guest comes and that nobody trades with the Reach. The new words have ships that dock there.
+- New ships: no text knows the mothership yet. `colony-mma.js:1` lets minds wait in the walls of a colony until a body is ready.
+
+All these files are in `previews/westerlund/`. The campaign in `story-mma.js` already has the pilot as the ship, with no crew and no bridge.
+
+8:20 AM Central, on the capital and the ships of Perdition's Reach:
+
+> so, their capital is a single gigantic ship. unlike the other factions that have both colonies and shipyards, the reach is both. they do have outposts that are also genderless. their motherships are female and their ships are male. the capital ship considers itself both.
+
+Decided by it: the capital of the Reach is one gigantic ship, and it is colony and shipyard in one. There is more than one mothership. Motherships are female, ships are male, outposts have no gender, and the capital considers itself both. This goes against the separate models of today: colonies in `previews/westerlund/colony-mma.js`, a shipyard in `works-mma.js`, and a capital that stays at one place in `game-map.js`. Correct them when that part is next worked on; nothing is changed now.
+
+Open, asked by the coordinator: how the capital of the Reach and the ring world of No More Beyond move between stars, since a gate now has a limit of mass. (Answered for the Reach by the next message.)
+
+8:27 AM Central, on giants and gates. It answers the question of the coordinator "Should giants like these skip the gates and crawl between stars?", in a post that also said that the faith goes to war with itself when the capital dies:
+
+> yes, but for the purpose of the sandbox and campaign the capital is confined to its system and can't use a gate. the motherships grow to the max size a gate allows for travel and once they arrive in a new system they grow further despite knowing they're never leaving that star. make sense? yes if the reach capital dies the faction can splinter and also if they believe the capital is disobeying the will of the XFTs
+
+Decided by it: giants can cross between stars on their own, slowly, but in the sandbox and the campaign the capital of the Reach stays in its system and uses no gate. A mothership grows up to the largest size that a gate lets through, travels once, and then grows further at its new star, which it never leaves. The Reach can splinter in two cases: its capital dies, or its believers think that the capital disobeys the will of the Xenoforms.
+
+The ring world of No More Beyond was open here; the next message answers it. Proposals of the same post that this answer does not name, so not decided: the capital is the divine leader, winning ships pass on their traits, a system that the Reach wins ends up barren, outposts hunt and store. Nothing of this is built now.
+
+8:28 AM Central. It answers the question of the coordinator "Is NMB's ring also stuck in its home system, or can it cross to another star?":
+
+> It can cross
+
+Decided by it: the ring world of No More Beyond can cross to another star. So it is the only capital known to do this in the sandbox and the campaign; the capital of the Reach stays in its system. With the limit of mass at a gate, the ring crosses on its own, slowly (the "yes" of 8:27 AM to giants that skip the gates).
+
+Proposals of the same post that this answer does not name, so not decided: a mother without food sleeps or eats her sons, convoys of biomass between systems, the three stages of an invasion (arrival, rooting, grown), false signs of the Xenoforms and a heretic mother, heresy that grows slowly at communion. Nothing of this is built now.
+
+8:30 AM Central, on the order of an invasion and on what comes first:
+
+> be smart, please. why would a Shipmother go first and alone? it would go last once the first waves secured an area.
+>
+> the flavor of the other factions isn't needed yet. I want the game to have fun combat first. is the sim updated
+
+Decided by it: a mothership ("Shipmother") comes last, after the first waves have secured the area; the proposal that it arrives first and alone is dropped. The flavor of the other factions waits. Fun combat comes first: the rest of the six points of 6:37 AM is built now, on top of the firing window.
+
+2026-12-26, 9:17 AM and 9:29 AM:
+
+> I'm sure there's an absolute mountain of optimizations you can do first. don't even pretend otherwise. check now then tell me if the sim is ready
+
+> are we experiencing drift? I want you to finish the 1-6 process from yesterday for the playable guided walkthrough. tell me what's happening? I think you're making many things at once
+
+Decided by it: the six steps of the sandbox are finished first, as a guided way from the new game to the first reward. Nothing else is begun until it is out.

@@ -1,0 +1,16 @@
+// The picture adapts to the computer: it measures how long pictures take and makes them cheaper until the fight runs smoothly. First fewer pixels, in small steps that nobody sees; then fewer effects, and those only while the ships wait for orders. Never while time is slow. Pure: duel-stage.js does what it says
+//   const p = new Pace({ most: 1.6, saved })   p.frame(ms, { still, slow }) → null, or { ratio, plain } to use from now on   p.save → what to keep for the next visit
+export const FINE = 17.6 /* ms: 60 pictures a second, with a little room */, LOW = .55, STEP = .86, COUNT = 24;
+export class Pace {
+  constructor({ most = 1.6, saved = null } = {}) { this.most = most; this.plain = !!saved?.plain; this.ratio = Math.max(LOW, Math.min(most, saved?.ratio || most)); this.l = []; this.rest = 12; this.tried = saved ? 0 : 1; this.good = 0; }
+  get save() { return { ratio: +this.ratio.toFixed(2), plain: this.plain }; }
+  // ms: since the last picture. still: the ships wait for orders, so an effect may go. slow: the moment is open, nothing changes
+  frame(ms, { still = false, slow = false } = {}) {
+    if (slow || ms > 400 || ms <= 0) { this.l.length = 0; return null; } if (this.rest > 0) { this.rest--; return null; } this.l.push(ms); const n = this.l.length, m = [...this.l].sort((a, z) => a - z)[Math.floor(n * .6)]; if (n < (n >= 9 && m > 28 ? 9 : COUNT)) /* very slow: no need to wait for more */ return null; this.l.length = 0;
+    if (m <= FINE) { this.good++; /* a second visit: once, look whether there is room for more */ if (still && !this.tried && this.good > 2 && this.ratio < this.most) { this.tried = 1; return this.to(Math.min(this.most, this.ratio / STEP), this.plain); } return null; } this.good = 0; this.tried = 1;
+    // pixels cost most: so many fewer would do. In the middle of a turn one small step, before it all of them at once
+    const want = this.ratio * Math.sqrt(FINE * .94 / m); if (this.ratio > LOW + .01 && (!still || this.plain || want >= LOW * .92)) return this.to(Math.max(LOW, still ? Math.min(this.ratio * STEP, want) : this.ratio * STEP), this.plain);
+    if (still && !this.plain) return this.to(Math.min(this.most, 1), true); return null;
+  }
+  to(ratio, plain) { this.ratio = ratio; this.plain = plain; this.rest = plain && !this.was ? 30 : 6; this.was = plain; return { ratio, plain }; }
+}
