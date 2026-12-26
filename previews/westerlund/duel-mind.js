@@ -16,7 +16,7 @@ export function fire(b, k, o, { want = ['slug', 'light', 'missile', 'beam'], roo
     if (kind === 'hot') continue;
     if (kind === 'pulse' || kind === 'many') { const n = s[kind === 'pulse' ? 'pulse' : 'missiles']; if (n > 0 && b.mod(s, 'tubes')?.load >= .4 && d < 330) { o.missiles = { n: Math.min(4, n), t: 1, ...(kind === 'pulse' && { pulse: true }) }; heat += o.missiles.n * ARMS.missile.heat / z; } continue; }
     if (kind === 'missile') { if (s.pulse > 0 && F.spec.shocked && d < 140 && F.sh < 18 && b.mod(s, 'tubes')?.load >= .4) { o.missiles = { n: Math.min(4, s.pulse), t: 1, pulse: true }; heat += 4 / z; } else if (s.missiles > 0 && b.mod(s, 'tubes')?.load >= .4 && d < 330 && heat + 8 / z < room && (F.heat > 40 || s.missiles > 8 || d < 90)) { o.missiles = { n: Math.min(4, s.missiles), t: 1 }; heat += 8 / z; } continue; }
-    for (const m of s.mods) if (m.gun && m.kind === kind && m.hp > 0) { if (o.fold && kind !== 'light') continue; const cost = (kind === 'light' ? ARMS.light.heat * 3 : ARMS[kind].heat * m.size) / z; if (heat + cost > room || kind === 'light' && d > 110 || kind === 'slug' && d > 200 || kind === 'beam' && d > 200 || kind === 'slug' && !points(b, k, m, o.off || 0, plan.hard)) continue; o.fire[m.id] = when[kind] ?? (kind === 'slug' ? 'steady' : 'best'); heat += cost; }
+    for (const m of s.mods) if (m.gun && m.kind === kind && m.hp > 0) { if (o.fold && kind !== 'light') continue; const cost = (kind === 'light' ? 3 : 1) * ARMS[kind].heat * m.size * (MOUNT[m.mount].heat ?? 1) / z; if (heat + cost > room || kind === 'light' && d > 110 || kind === 'slug' && d > 200 || kind === 'beam' && d > 200 || (kind === 'slug' || m.mount === 'side') && !points(b, k, m, o.off || 0, plan.hard)) continue; o.fire[m.id] = when[kind] ?? (kind === 'slug' ? 'steady' : 'best'); heat += cost; }
   }
   o.heat = heat; return o;
 }
@@ -52,9 +52,9 @@ export const COWARDS = {
   hop(b, k) { const s = b.s[k], o = { face: 'foe', go: null }; if (s.spool > FOLD.spool) o.fold = add(far(b.foe(k)), b.foe(k).n, -60); else if (!s.spool) o.spool = true; return fire(b, k, o, { want: ['light'] }); },
 };
 // ---------- the captain: tries orders on a copy of the fight, two turns deep, against an enemy that does the usual, and takes the best
-export const W = { from: 45, heat: .3, his: .15, armor: .3, sh: .3, fast: .06, far: .12, pass: 0, burn: 5, flank: 5, near: 0, most: 120, dark: 5, deep: 2 }; // what a captain thinks a thing is worth, in points of hull. A ship may have its own: spec.mind
+export const W = { from: 45, heat: .3, his: .15, armor: .3, sh: .3, fast: .06, far: .12, pass: 0, burn: 5, flank: 0, near: 0, most: 120, dark: 5, deep: 2 }; // what a captain thinks a thing is worth, in points of hull. A ship may have its own: spec.mind
 export function worth(b, k, band) {
-  const s = b.s[k], F = b.foe(k), w = s.spec.mind ? { ...W, ...s.spec.mind } : W, life = (q) => q.hull / q.spec.hull * 100 + b.share(q, 'slug') * 14 + b.share(q, 'beam') * 9 + b.share(q, 'light') * 5 + b.share(q, 'engines') * 14 + b.share(q, 'bridge') * 12 + b.share(q, 'rad') * 8 + b.share(q, 'shield') * 6 + q.sh / q.spec.bites * w.sh + (q.armor.nose + q.armor.side + q.armor.stern) * w.armor, d = foeD(b, k), [low, high] = band || [w.near, w.most];
+  const s = b.s[k], F = b.foe(k), w = s.spec.mind ? { ...W, ...s.spec.mind } : W, life = (q) => q.hull / q.spec.hull * 100 + b.share(q, 'slug') * 14 + b.share(q, 'beam') * 9 + b.share(q, 'light') * 5 + b.share(q, 'engines') * 14 + b.share(q, 'bridge') * 12 + b.share(q, 'rad') * 8 + b.share(q, 'shield') * 6 + q.sh / q.spec.bites * w.sh + (q.armor.nose + (q.armor.left + q.armor.right) / 2 + q.armor.stern) * w.armor, d = foeD(b, k), [low, high] = band || [w.near, w.most];
   let v = life(s) - life(F) + s.missiles * .3 + s.chaff * 1.2 - Math.max(0, s.heat - w.from) * w.heat + Math.max(0, F.heat - w.from) * w.his - Math.max(0, d - high, low - d) * w.far - (b.quiet > 1 ? Math.max(0, d - 100) * .3 : 0); if (F.end || F.hull <= 0) v += 200; if (s.end || s.hull <= 0) v -= 220;
   const g = sub(F.p, s.p), r = sub(F.v, s.v), t = clamp(-dot(g, r) / Math.max(1e-6, dot(r, r)), 0, SECS); v -= Math.max(0, 60 - len(add(g, r, t))) * w.pass * Math.min(1, t / 10); // the two ships are about to pass close by
   return v - Math.max(0, len(r) * SECS - 60) * w.fast - (b.sees(s, F) ? 0 : w.dark);
@@ -79,8 +79,9 @@ export function flee(b, k) {
 }
 function think(b, k, { orders, shots = SHOTS, foe = usual, band }) {
   if (!b.sees(b.s[k], b.foe(k))) return search(b, k);
-  // a ship with guns along its sides also thinks of each way with a side to the enemy
-  if (flank(b, k)) orders = orders.flatMap((o) => { if (o.fold || o.off || o.last != null) return [o]; const q = burnTo(b.s[k], o.go, { share: b.drive(b.s[k]) }); return [o, { ...o, off: flank(b, k, q.hard ? q.u : null) }]; });
+  // a ship with guns along its sides also thinks of each way with a side to the enemy, and so does every ship whose nose got thin: it shows its fresher side
+  const A = b.s[k].armor, thin = A.nose < Math.max(A.left, A.right) - 3, fresher = A.left > A.right ? -90 : 90;
+  if (flank(b, k) || thin) orders = orders.flatMap((o) => { if (o.fold || o.off || o.last != null) return [o]; const q = burnTo(b.s[k], o.go, { share: b.drive(b.s[k]) }), l = new Set([flank(b, k, q.hard ? q.u : null) || fresher, ...(thin ? [fresher] : [])]); return [o, ...[...l].map((off) => ({ ...o, off }))]; });
   // one turn for every order, then the later turns for the best few
   const l = [], ways = [[foe(b, 1 - k), 1]], w = b.s[k].spec.mind?.burn ?? (b.s[k].spec.tough < 1 ? W.burn : 0), cost = (c) => (c.s[k].plan.hard ? w : 0) + (c.s[k].o.off ? (b.s[k].spec.mind?.flank ?? W.flank) : 0); // an enemy with a charged folder may jump behind this ship, or only threaten to
   if (foe === usual && b.foe(k).spool > FOLD.spool) { const o = usual(b, 1 - k, true); if (o.fold) { ways[0][1] = .65; ways.push([o, .35]); } }
