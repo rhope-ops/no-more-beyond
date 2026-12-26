@@ -61,7 +61,7 @@ export class Pass extends Duel {
   points(s) { const l = weapons(s); return l.length ? l.reduce((n, w) => n + this.able(s, w.id), 0) / l.length : 0; }
   might(k) { return this.s[k].spec.might ?? 1; }
   tick() {
-    if (this.over || this.sec >= SECS) return false; this.sec++; this.t++; for (const s of this.s) { if (s.end) continue; const q = this.flight.at(s.k, this.sec); s.p = q.p; s.v = q.v; s.n = q.n; s.up3 = q.up; this.heatUp(s, WARM.fly / SECS, 'engines'); this.cool(s); }
+    if (this.over || !this.mid || this.sec >= SECS) return false; this.sec++; this.t++; for (const s of this.s) { if (s.end) continue; const q = this.flight.at(s.k, this.sec); s.p = q.p; s.v = q.v; s.n = q.n; s.up3 = q.up; this.heatUp(s, WARM.fly / SECS, 'engines'); this.cool(s); }
     if (this.s[0].jumps && this.sec === 24) { this.say(0, 'fold', {}); this.finish(null, 'away', 0); return false; }
     this.hold = this.hold.filter((h) => h.t1 > this.sec); if (!this.hold.length) for (const s of this.s) this.broken(s); if (!this.over && this.sec >= SECS) this.end(); return !this.over && this.sec < SECS;
   }
