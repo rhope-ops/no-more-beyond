@@ -10,7 +10,7 @@ export class PassStage extends Stage {
     const q = this.pace.frame(ms, { still: !this.live, slow: this.slow || !!this.live && this.k < .6 }); if (!q) return; if (q.plain) this.plainly(); try { localStorage.setItem(KEPT, JSON.stringify(this.pace.save)); } catch { /* not kept */ }
   }
   // without glow and without shadows, and with half of the samples at the edges
-  plainly() { const sun = this.view.scene.userData.lamps?.sun ?? this.api.scene.userData.lamps?.sun; if (sun) sun.castShadow = false; for (const p of this.C.passes) if (p.materialHighPassFilter) p.enabled = false; for (const t of [this.C.renderTarget1, this.C.renderTarget2]) if (t.samples > 2) { t.samples = 2; t.dispose(); } }
+  plainly() { const sun = this.view.scene.userData.lamps?.sun ?? this.api.scene.userData.lamps?.sun; if (sun) sun.castShadow = false; for (const p of this.C.passes) if (p.materialHighPassFilter) p.enabled = false; for (const t of [this.C.renderTarget1, this.C.renderTarget2]) { const n = this.pace.ratio < .85 ? 0 : 2; if (t.samples > n) { t.samples = n; t.dispose(); } } }
   run2(r, tick) { this.reel.turn(r); this.t = 0; this.plan = null; this.live = tick; this.slow = this.quiet = false; this.k = .02; this.run = r; }
   // the turn is over: the ships hang in the picture while the player gives orders
   rest2() { this.live = this.run = null; this.slow = false; this.from = null; }
