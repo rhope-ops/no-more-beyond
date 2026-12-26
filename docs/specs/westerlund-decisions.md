@@ -1368,3 +1368,39 @@ Decided by it: a mothership ("Shipmother") comes last, after the first waves hav
 > are we experiencing drift? I want you to finish the 1-6 process from yesterday for the playable guided walkthrough. tell me what's happening? I think you're making many things at once
 
 Decided by it: the six steps of the sandbox are finished first, as a guided way from the new game to the first reward. Nothing else is begun until it is out.
+
+## The factions, one by one (the Maintainer, 2026-12-26, 1:37 PM Central, word for word)
+
+> I like your perspective on unforeseen consequences. it's good and clever if early quests or behaviors come back like that in sometimes unexpected ways. let's go through each faction.
+>
+> ASI
+> ASI flavor themes: calculating, assessment, probabilities, raw costs, numerical outputs, quantities, values, efficiencies.
+> The ASI sandbox has the player become a division of the ASI itself. there are 5 others running a key division of the faction and then the player, the test division. the player is told that upon acquisition of sufficient data it will merge back into the ASI core. the player can eventually resist and splinter into a new ASI faction (good or evil), or merge and takeover based on choices made during the game.
+> Lawful evil.
+>
+> UIC
+> Technocrats who believe in emancipation through technology. Rational altruists. Neutral neutral.
+>
+> JSN
+> Never again. The JSN knows humans are their own worst enemy and seeks peace through war. They act on behalf of others if they believe the ends justify the means. Neutral good.
+>
+> Guild
+> Lawful good.
+>
+> Union
+> Chaotic neutral.
+>
+> Reach
+> Chaotic evil
+>
+> NMB
+> Chaotic good
+>
+> Federation
+> Neutral evil
+>
+> am I missing one?
+
+This is faction design. Nothing is built from it yet.
+
+**Open, a conflict:** on 2026-12-24 the Maintainer decided that the leader of the ASI campaign "only takes its place" ("Answers in the tab Pending Approval"). Here the ASI player can splinter into a new ASI, or merge and take over. The coordinator reads it so that the new words apply to the sandbox and the older rule to the campaign; the Maintainer has not confirmed this.
