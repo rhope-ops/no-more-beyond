@@ -1,7 +1,7 @@
 // The laws of the fleet battle. Run: node --test fleet.test.mjs. No three.js: small ships of plain cells.
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { Sim, lattice } from './sim.js'; import { Solids } from './fx-bounce.js'; import { Host, STEP, PIECE, POD, RIB, HEAD, SPHERES } from './fleet-host.js';
-import { Governor, STEPS } from './fleet-govern.js'; import { runs, left, live, pack } from './fleet-live.js'; import { plates } from './fleet-plates.js';
+import { Governor, STEPS } from './fleet-govern.js'; import { runs, left, live, pack } from './fleet-live.js'; import { plates } from './fleet-plates.js'; import { Lists, shows, fineness } from './fx-pieces.js';
 // a hull of boxes: triangles, 9 numbers each
 const box = (x0, x1, h, s) => { const P = []; for (let x = x0; x < x1; x += s) for (let y = -h; y < h; y += s) for (const z of [-h, h]) { P.push(x, y, z, x + s, y, z, x, y + s, z, x + s, y + s, z, x, y + s, z, x + s, y, z); P.push(x, z, y, x + s, z, y, x, z, y + s, x + s, z, y + s, x, z, y + s, x + s, z, y); } return new Float32Array(P); };
 const spec = (P, s) => { const l = lattice(P, s); return { fleet: 'exu', station: false, len: 200, units: [{ name: 'Main hull', kind: 'root', hold: undefined, parent: null, at: [0, 0, 0], w: 0, s, cells: l.at, near: l.near, r: 20, mods: [], cans: 0, crew: true }] }; };
@@ -69,3 +69,8 @@ test('far plates: each cell keeps its own plates in the order of the cells, so a
 test('far plates: what lies hidden behind the outer side gives no color, and a long part that moves keeps its length', () => {
   const side = { id: 1, u: [4, 0, 0], v: [0, 4, 0] }, { a } = plates(soup([{ ...side, at: [0, 0, 4], color: [1, 1, 1] }, { ...side, at: [0, 0, 1], color: [0, 0, 0] }]), 1, 6, .1, 4); assert.ok(a.color[0] > .99);
   const arm = plates(soup([{ id: 5, at: [0, 0, 0], u: [80, 0, 0], v: [0, 2, 0], n: 40 }]), 4, 6, .1, 8), x = arm.a.position.filter((_, i) => i % 3 === 0); assert.ok(arm.ix.length >= 60 && Math.max(...x) > 79); });
+test('flying scrap: only pieces that show now are drawn, a list never has a gap, and only changed places go to the card', () => {
+  const L = new Lists(200, 3), r = dice(11), want = new Array(200).fill(-1), card = [[], [], []]; for (let n = 0; n < 400; n++) { for (let j = 0; j < 9; j++) { const i = Math.floor(r() * 200), k = Math.floor(r() * 4) - 1; want[i] = k; L.put(i, k, r() < .3); } for (let k = 0; k < 3; k++) { for (const s of L.take(k)) { assert.ok(s < L.n[k]); card[k][s] = L.ids[k][s]; } card[k].length = L.n[k]; assert.deepEqual([...card[k]].sort((a, b) => a - b), want.flatMap((x, i) => (x === k ? [i] : []))); } }
+  L.clear(); assert.deepEqual(L.n, [0, 0, 0]);
+  assert.ok(shows(5, 2, 40, 0, 6) && !shows(5, 2, 40, 0, 7.5) && !shows(5, 2, 40, 0, 4) && !shows(5, 1e9, 40, 38, 8) && !shows(5, -1, 40, 0, 5.5)); // before its leg, in it, after it, too old, taken back
+  assert.equal(fineness(30, -1), 0); assert.equal(fineness(24, 0), 0); assert.equal(fineness(24, 1), 1); assert.equal(fineness(3, 1), 2); });
