@@ -50,7 +50,7 @@ def main(argv=None):
     with sync_playwright() as pw:
         b = launch(pw.chromium, "--js-flags=--max-old-space-size=6144")
         p = b.new_page(viewport={"width": row["w"], "height": row["h"]}, has_touch=row["w"] < 600)
-        p.set_default_timeout(400000)
+        p.set_default_timeout(45000)
         p.on("pageerror", lambda e: print("westerlund Error page", str(e)[:900], flush=True))
         p.on("console", lambda m: print("westerlund Error console", m.text[:900], flush=True) if m.type == "error" else None)
         t0 = time.monotonic()

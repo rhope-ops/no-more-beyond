@@ -42,7 +42,7 @@ export const LIVES = {
 export const TEMPER = { officer: ['bold', 'disciplined'], volunteer: ['careful', 'kind'] };
 // what a new game asks, one thing at a time. A ready life has its character, past and skills already
 export const steps = (c) => ['faction', 'life', ...(c.life === 'custom' ? ['person', 'past', 'points'] : []), 'ship'];
-export const JOBS = { fight: 'A raider near the picket line', secure: 'Rare metal from a rock', explore: 'A relay that went silent' };
+export const JOBS = { fight: 'A ship of The Congress that does not leave', secure: 'Rare metal from a rock', explore: 'A relay that went silent' };
 export const fresh = () => ({ step: 0, life: 'custom', person: [], good: [], bad: null, points: Object.fromEntries(SKILLS.map((k) => [k, 0])), ship: 'fight', design: null, job: 'fight', name: '' });
 // a saved choice of an older page, or a damaged one: every field is looked at, and a wrong one is new again
 export function mend(o) {

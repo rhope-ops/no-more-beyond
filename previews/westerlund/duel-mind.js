@@ -57,7 +57,15 @@ export function choices(b, k) {
   l.push({ face: 'foe', go: null, off: 60 }, { face: 'foe', go: null, off: 180 }); if (s.spool > FOLD.spool) l.push(...ordersOf(b, k, WAYS.fold).filter((o) => o.fold)); else if (!s.spool && b.mod(s, 'folder') && s.heat < 65) l.push({ face: 'foe', go: null, spool: true }, { face: 'foe', go: slow(b, k), spool: true }); return l;
 }
 export function captain(b, k, { skill = 1, foe = usual } = {}) { const l = choices(b, k); return think(b, k, { orders: skill >= 1 ? l : l.filter((_, i) => (i * 7 + b.seed + b.turns) % 10 < skill * 10), foe }); }
+// the enemy is out of sight: go to where it was, and look
+export const search = (b, k) => { const s = b.s[k], e = s.eye, at = add(e.p, e.v, b.t - e.t + SECS); return { face: unit(sub(at, s.p), s.n), go: s.heat < 70 ? add(far(s), unit(sub(at, far(s))), Math.min(40, len(sub(at, far(s))))) : null, fire: {} }; };
+// away from the enemy: a jump when the folder is ready, else a burn, and far off cold and silent
+export function flee(b, k) {
+  const s = b.s[k], F = b.foe(k), d = foeD(b, k), out = unit(sub(far(s), far(F)), [1, 0, 0]), o = { face: 'foe', go: null, fire: {}, rads: 'closed' }; if (s.spool > FOLD.spool && d < 240 && s.heat < 80) return { ...o, rads: 'open', fold: add(far(s), out, foldRange(1, s.spec.folder) * .97) };
+  if (!s.spool && d < 240 && b.mod(s, 'folder')) o.spool = true; if (len(sub(far(s), far(F))) < 250 && s.heat < 65) { o.go = add(far(s), out, 45); o.off = 180; o.rads = 'open'; } else if (s.heat > 30) o.rads = 'open'; return o;
+}
 function think(b, k, { orders, shots = SHOTS, foe = usual, band }) {
+  if (!b.sees(b.s[k], b.foe(k))) return search(b, k);
   // a ship with guns along its sides also thinks of each way with a side to the enemy
   if (flank(b, k)) orders = orders.flatMap((o) => { if (o.fold || o.off || o.last != null) return [o]; const q = burnTo(b.s[k], o.go, { share: b.drive(b.s[k]) }); return [o, { ...o, off: flank(b, k, q.hard ? q.u : null) }]; });
   // one turn for every order, then the later turns for the best few

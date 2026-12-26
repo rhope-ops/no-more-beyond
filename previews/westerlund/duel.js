@@ -17,7 +17,7 @@ const START = [{ p: [-150, 0, 0], v: [0, 0, 0], n: [1, 0, 0] }, { p: [150, 0, 0]
 export class Duel {
   constructor(ships, { seed = 1, at = START } = {}) {
     this.t = 0; this.turns = 0; this.seed = seed; this.roll = dice(seed); this.fly = []; this.log = []; this.over = null; this.id = 0; this.mean = false;
-    this.s = ships.map((spec, k) => ({ k, spec, name: spec.name, turn: spec.turn, hard: spec.hard, p: [...at[k].p], v: [...(at[k].v || [0, 0, 0])], n: unit(at[k].n), a: [0, 0, 0], since: -99, heat: spec.heat ?? 10, hull: spec.hull, armor: { nose: ARMOR.nose, side: ARMOR.side, stern: ARMOR.stern }, mods: spec.mods.map((m) => ({ ...m, load: m.gun || m.kind === 'tubes' ? 1 : 0 })), sh: SHIELD[spec.shield.kind].holds * spec.bites * spec.shield.holds, down: -1, stun: -1, people: spec.people, missiles: spec.missiles, pulse: spec.pulse, chaff: spec.chaff, spool: 0, unseen: 0, loud: 0, end: null }));
+    this.s = ships.map((spec, k) => ({ k, spec, name: spec.name, turn: spec.turn, hard: spec.hard, p: [...at[k].p], v: [...(at[k].v || [0, 0, 0])], n: unit(at[k].n), a: [0, 0, 0], since: -99, heat: spec.heat ?? 10, hull: spec.hull, armor: { nose: ARMOR.nose, side: ARMOR.side, stern: ARMOR.stern }, mods: spec.mods.map((m) => ({ ...m, load: m.gun || m.kind === 'tubes' ? 1 : 0 })), sh: SHIELD[spec.shield.kind].holds * spec.bites * spec.shield.holds, down: -1, stun: -1, people: spec.people, missiles: spec.missiles, pulse: spec.pulse, chaff: spec.chaff, spool: 0, unseen: 0, loud: 0, end: null })); for (const s of this.s) { const F = this.foe(s.k); s.eye = { p: [...F.p], v: [...F.v], t: 0 }; } // eye: where a ship last saw its enemy
   }
   // a copy that can be played on, for a captain who looks ahead. Chances become their mean
   copy() { const b = Object.create(Duel.prototype); Object.assign(b, this, { log: [], mean: true, fly: this.fly.map((m) => ({ ...m })), s: this.s.map((s) => ({ ...s, p: [...s.p], v: [...s.v], n: [...s.n], a: [...s.a], armor: { ...s.armor }, mods: s.mods.map((m) => ({ ...m })) })) }); return b; }
@@ -44,7 +44,7 @@ export class Duel {
   sees(a, b) { return !this.cold(b) || len(sub(a.p, b.p)) < SEEN.cold; }
   tick() {
     if (this.over) return false; const [A, B] = this.s; for (const s of this.s) this.move(s); if (this.sec === 2) for (const s of this.s) if (s.jump) this.fold(s); for (const s of this.s) this.cool(s);
-    this.sec++; this.t++; for (const s of [A, B]) if (!s.end) this.guns(s); this.lands(); for (const s of this.s) this.broken(s); if (this.over) return false; if (this.sec >= SECS) { this.end(); return false; } return true;
+    this.sec++; this.t++; for (const s of this.s) { const F = this.foe(s.k); if (this.sees(s, F)) s.eye = { p: [...F.p], v: [...F.v], t: this.t }; } for (const s of [A, B]) if (!s.end) this.guns(s); this.lands(); for (const s of this.s) this.broken(s); if (this.over) return false; if (this.sec >= SECS) { this.end(); return false; } return true;
   }
   // heat is a share of what the ship can store. sink: how much more that is than usual
   warm(s, x) { s.heat += x / s.spec.sink; }
@@ -102,6 +102,6 @@ export class Duel {
     const men = F.people * hurt / F.spec.hull * .45; F.people = Math.max(0, F.people - (this.mean ? men : Math.floor(men + this.roll())));
     if (!l.length) return; if (this.mean) { for (const m of l) m.hp -= hurt * .8 / l.length; return; } const m = l[Math.floor(this.roll() * l.length)]; m.hp -= hurt * .8; this.say(F.k, m.hp <= 0 ? 'lost' : 'dent', { id: m.id }); if (m.hp <= 0 && m.kind === 'folder' && F.spool) F.spool = 0; else if (m.kind === 'folder' && F.spool) { F.spool = 0; this.say(F.k, 'nofold'); }
   }
-  broken(s) { if (s.end || this.over || this.mean && s.hull > 0) return; const armed = s.mods.some((m) => m.gun && m.hp > 0 && m.kind !== 'light') || (s.missiles > 0) && this.mod(s, 'tubes'), why = s.hull <= 0 ? 'hull' : !this.mod(s, 'bridge') ? 'bridge' : !this.mod(s, 'engines') ? 'engines' : !armed ? 'guns' : s.people <= s.spec.people * .5 ? 'crew' : null; if (!why) return; s.end = why; this.say(s.k, 'yields', { why }); this.finish(1 - s.k, why, s.k); }
+  broken(s) { if (s.end || this.over || this.mean && s.hull > 0) return; const big = (m) => m.gun && m.kind !== 'light', armed = !s.spec.mods.some(big) && !s.spec.missiles || s.mods.some((m) => big(m) && m.hp > 0) || (s.missiles > 0) && this.mod(s, 'tubes'), why = s.hull <= 0 ? 'hull' : !this.mod(s, 'bridge') ? 'bridge' : !this.mod(s, 'engines') ? 'engines' : !armed ? 'guns' : s.people <= s.spec.people * .5 ? 'crew' : null; if (!why) return; s.end = why; this.say(s.k, 'yields', { why }); this.finish(1 - s.k, why, s.k); }
   finish(won, how, k) { this.over = { won, how, k, t: this.t, turns: this.turns }; this.say(k, 'over', this.over); }
 }

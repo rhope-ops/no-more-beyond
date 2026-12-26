@@ -1,6 +1,6 @@
 // The first order of the Union, "Nobody answered": from Relay Nine through four hexes to one hex with a wreck, and back to a rating and a reward. Pure: words and rules, plain data that can be saved. The plan: docs/tasks/westerlund-union.md, section 2
 //   const m = start(person(c)); m.act(id) … m.state -> plain data; load(state) -> the same mission. m.view() -> { title, text: [], choices: [{ id, text, note, why }] } of the present place
-//   m.hex() -> what the page of the hex needs; m.done(result) <- what happened there. m.stars() -> { order, learned, home }. The hex itself: hex-scene.js, the wreck: wreck-work.js, the fight: far-battle.js
+//   m.hex() -> what the page of the hex needs; m.done(result) <- what happened there. m.stars() -> { order, learned, home }. The hex itself: hex-scene.js, the wreck: wreck-work.js, the fight: duel.js
 import { PERSON, add } from './start-union.js'; import { PARTS } from './parts.js'; import { Map20, GOAL } from './union-map.js';
 // the logs show what it does: when something hit it, when a curious captain stayed on it with every sensor, or after six turns near it
 const shows = (x) => !!(x.hits || x.stayed || x.turns >= 6);
@@ -9,7 +9,7 @@ export const PAY = { base: 40000, star: 15000 }, HOURS = 3 /* sample: of one hex
 const count = (ship, ids) => (ship.design?.parts || []).filter(([id]) => ids.includes(id)).length;
 const HAS = (m, id) => m.who.person.includes(id), num = (n) => Math.round(n).toLocaleString('en');
 export const ORDER = {
-  fight: { name: 'A raider near the picket line', text: 'A raider cuts plate near the picket line. Make it stop. Long Patience went to look at it. They are late.', aim: 'Beat the raider, or drive it away' },
+  fight: { name: 'A ship of The Congress past the picket line', text: 'A ship of The Congress lies past the picket line and does not move on. It says that it waits for a vote. Make it leave. Long Patience went to look at it. They are late.', aim: 'Beat the ship of The Congress, or drive it away' },
   secure: { name: 'Rare metal from a rock', text: 'The yard has two drives without metal for them. There is a rock with thin veins, five hours past the picket line. Bring a sample that is worth a mine. Long Patience works near there. They do not answer.', aim: 'Bring rare metal from a rock' },
   explore: { name: 'A relay that went silent', text: 'A relay past the picket line went silent. Long Patience went to repair it, and now they are silent too. Go there. Listen first. Tell me what you see, and not what you think.', aim: 'Read the relay, and find out what happened to Long Patience' },
 };
@@ -24,7 +24,7 @@ export class Mission {
   // ---- where the player is, and what is possible there
   view() {
     const s = this.state, w = this.who, O = ORDER[w.job], c = (id, text, note = '', why = '') => ({ id, text, note, why }); switch (s.at) {
-      case 'relay': return { title: 'Relay Nine', who: 'Captain Harrow', text: [O.text, 'You take what you find on that wreck, if there is one. I allow it.', 'You leave with the next watch, in six hours. The escort is on the other side of the line, so you are alone.'], choices: [c('crew', 'Meet your crew'), ...(HAS(this, 'bold') ? [c('now', 'Leave now, and do not wait for the watch', 'Bold. The raider does not expect anybody yet')] : [])] };
+      case 'relay': return { title: 'Relay Nine', who: 'Captain Harrow', text: [O.text, 'You take what you find on that wreck, if there is one. I allow it.', 'You leave with the next watch, in six hours. The escort is on the other side of the line, so you are alone.'], choices: [c('crew', 'Meet your crew'), ...(HAS(this, 'bold') ? [c('now', 'Leave now, and do not wait for the watch', 'Bold. Nobody out there expects you yet')] : [])] };
       case 'crew': return { title: `On board: ${w.ship.name}`, who: `${w.ship.people} people`, crew: this.crew(), text: [], choices: [c('undock', 'Undock')] };
       case 'way': { const M = this.map, n = M.left(), to = s.pick && M.near().includes(s.pick) ? s.pick : null; return { title: n ? `${n} ${n === 1 ? 'hex' : 'hexes'} to the place` : 'You are at the place', who: O.aim, map: true, text: [s.way ? s.last : 'Click a hex to fly there, or fly straight on. Time passes only when you move.'], choices: n || to ? [c('listen', to ? 'Fly there and listen' : 'Fly on and listen', `${HOURS} hours. Nobody hears you`), c('scan', to ? 'Fly there and scan' : 'Fly on and scan', `${HOURS} hours. You see more, and everybody sees you`), ...(n ? [] : [c('enter', 'Go into the hex')])] : [c('enter', 'Go into the hex')] }; }
       case 'hex': return { title: 'The hex', who: O.aim, text: [], choices: [] };
@@ -52,7 +52,7 @@ export class Mission {
   // what the past of the player does when the order is paid (start-union.js, GOOD and BAD)
   payday(r) {
     const s = this.state, w = s.who, m = w.mods, l = []; if (m.chart && s.scans) { const n = s.scans * CHART; s.money += n; l.push(`The survey buys your ${s.scans === 1 ? 'chart' : `${s.scans} charts`} of what you scanned: ${num(n)} credits.`); }
-    if (m.prize && s.hex.raider === 'beaten') { const d = w.ship.design && add(w.ship.design, 'laser'); if (d) w.ship.design = d; else (s.hold ??= []).push('laser'); l.push(`You keep one whole module of the raider: its ${PARTS.laser.name.toLowerCase()}. ${d ? 'It is on your ship now.' : 'It lies in the hold.'}`); }
+    if (m.prize && s.hex.raider === 'beaten') { const d = w.ship.design && add(w.ship.design, 'laser'); if (d) w.ship.design = d; else (s.hold ??= []).push('laser'); l.push(`You keep one whole module of the beaten ship: its ${PARTS.laser.name.toLowerCase()}. ${d ? 'It is on your ship now.' : 'It lies in the hold.'}`); }
     if (m.pressed) { const n = Math.min(w.ship.people - 4, r.home === 3 ? 0 : HAS(this, 'kind') ? 2 : 4); w.ship.people -= Math.max(0, n); l.push(n > 0 ? `It is payday, and your first crew did not choose you. ${n} of them go. ${w.ship.people} stay.` : 'It is payday. Your first crew did not choose you, and all of them stay: everybody came home.'); } return l;
   }
   // what a reward does at once: a module goes into the ship when there is a place for it, a person makes the crew better, a right has a last day

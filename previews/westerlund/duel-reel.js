@@ -11,7 +11,7 @@ export function record(b, orders, last = null) {
 }
 // the second of the rules at a second of the film, and back
 export const GUN = { exu: { slug1: ['spine', 0], slug2: ['rail', 0], slug3: ['rail', 0], light1: ['laser', 0] }, cng: { beam1: ['laser', 0], beam2: ['beam', 0], light1: ['beam', 0] } };
-const SHADE = { exu: [.45, .85, 1.35], cng: [1.2, 1.1, .95] }, BEAMS = { exu: [.7, 1.1, 1.7], cng: [1.5, 1.4, 1.25] };
+const SHADE = { xft: [.75, .4, 1.3], exu: [.45, .85, 1.35], cng: [1.2, 1.1, .95] }, BEAMS = { xft: [1.1, .5, 1.8], exu: [.7, 1.1, 1.7], cng: [1.5, 1.4, 1.25] };
 export function reel(api, cast) { // cast: for each side { f: fleet, arc: true, guns }
   const { fx } = api, ships = [api.A, api.B], size = ships.map((a) => a.len / 160), hot = ships.map((a) => hotSkin(a, { from: -1, to: .8 })), shell = ships.map((a, k) => { const S = new Shell(a, { pad: 16 * size[k], c: SHADE[cast[k].f] || SHADE.exu, cell: 17 * size[k] }); if (cast[k].arc) S.u.uArc.value = Math.cos(SHIELD.arc.half * Math.PI / 180); S.u.uSize.value = 46 * size[k]; api.keep({ dispose() { S.dispose(); } }); return S; }), pack = api.keep(new Swarm(api.scene, 16, 'slim', { hull: '#c9c2b0', hull2: '#7a2f22', trim: '#a2402c' }, { panel: 1 })), X = V(), Y = V(), D = V(), Z = V(), sun = api.scene.userData.lamps?.sun, s0 = sun?.position.clone(); let r = null, before = null, burnt = [[], []];
   const frame = (i) => (i < 0 ? before?.frames[SECS + i] : r.frames[Math.min(SECS, i)]) || r.frames[Math.max(0, Math.min(SECS, i))];
