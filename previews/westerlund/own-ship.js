@@ -13,14 +13,3 @@ function whole(ship) { if (ship.design) return hands(toShip(ship.design, { name:
 // what one page gives to the next behind the # of its address: plain data as text. A line that is damaged gives null
 export const pack = (name, o) => `#${name}=${encodeURIComponent(JSON.stringify(o))}`, unpack = (name, hash) => { try { return hash.startsWith(`#${name}=`) ? JSON.parse(decodeURIComponent(hash.slice(name.length + 2))) : null; } catch { return null; } };
 export const armed = (h) => h.parts.some((p) => ['gun', 'missiles'].includes(p.kind));
-// The raider of the first order fits the ship of the player. A small ship of 12 people meets one that an old fight left with half a gun and nothing else: sample, measured in own-ship.test.mjs
-export function raider(ship, early = false) { // early: a part of its crew is still on the wreck
-  const h = strong(ship); if (early) { const n = Math.ceil(h.crew.length * .6); h.crew = h.crew.slice(0, n); } return h;
-}
-function strong(ship) {
-  const h = { ...copy(HULLS['spc-R-role1']) }; if (ship && !ship.design && ship.id !== 'ilmenite') return h;
-  const old = h.parts, keep = old.filter((p) => !['cells', 'beam'].includes(p.part) && !(p.arm === 'laser')); for (const p of keep) { if (p.arm === 'rail') p.share *= RAID.gun; if (p.plate) p.plate.t *= RAID.plate; if (p.kind === 'shield') p.share *= RAID.shield; } h.parts = keep; h.crew = h.crew.map((m) => ({ ...m, at: keep.indexOf(old[m.at]) })).slice(0, RAID.crew); return h;
-}
-// after so many turns it has enough and runs, sooner from a ship that has no gun for the long way
-export const nerve = (ship) => (!ship || hullOf(ship).parts.some((p) => p.arm === 'rail') ? 10 : 4);
-export const RAID = { gun: .5, plate: .5, shield: .3, crew: 12 };

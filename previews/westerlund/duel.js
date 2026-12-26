@@ -33,7 +33,7 @@ export class Duel {
   begin(orders) {
     this.turns++; this.t0 = this.t; this.sec = 0; this.s.forEach((s, k) => {
       const o = s.o = orders[k] || {}; s.loud = 0; s.shot = false; s.main = true; s.once = {}; s.hot = {}; if (o.spool && this.mod(s, 'folder') && !s.spool) { s.spool = 1; this.say(k, 'spool'); } else if (s.spool && o.spool === false) s.spool = 0;
-      s.jump = o.fold && s.spool > FOLD.spool && this.mod(s, 'folder') ? o.fold : null; s.plan = burnTo(s, s.jump ? null : o.go, { share: this.drive(s) }); if (this.drive(s) <= 0) s.plan = { hard: false, u: s.n, a: 0, t1: 0, t2: SECS, end: add(s.p, s.v, SECS) }; if (s.plan.hard) this.warm(s, HEAT.start);
+      s.jump = o.fold && s.spool > FOLD.spool && this.mod(s, 'folder') ? o.fold : null; if (s.jump) s.main = false; s.plan = burnTo(s, s.jump ? null : o.go, { share: this.drive(s) }); if (this.drive(s) <= 0) s.plan = { hard: false, u: s.n, a: 0, t1: 0, t2: SECS, end: add(s.p, s.v, SECS) }; if (s.plan.hard) this.warm(s, HEAT.start);
       s.open = !s.plan.hard && o.rads !== 'closed'; s.ride = s.plan.hard && o.crew !== 'stations' && s.spec.tough < 1; s.aims = {}; for (const m of s.mods) if (m.gun && o.fire?.[m.id] != null) s.aims[m.id] = o.fire[m.id]; if (s.plan.hard && !s.ride && s.spec.tough < 1) this.hurt(s, s.plan); s.wave = o.missiles?.n > 0 ? { ...o.missiles } : null;
     });
   }

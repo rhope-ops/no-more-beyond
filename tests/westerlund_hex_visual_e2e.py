@@ -3,7 +3,7 @@
 Usage: python3 tests/westerlund_hex_visual_e2e.py [--target server|bundle] [--out-dir DIR]
 
 Checks, in a headless browser on a local server: the 3D picture runs and shows the ships, the player flies to the buoy,
-reads its log, flies to the wreck, meets the raider, fights it on the page of the long fight and comes back to the hex,
+reads its log, flies to the wreck, meets the ship of The Congress, fights it on the page of the fight and comes back to the hex,
 a tap on the picture picks a thing or a free place, and nothing is wider than a phone. The rules without a page:
 previews/westerlund/hex-sense.test.mjs and hex-scene.test.mjs.
 The page takes three from its public address; with THREE_DIR=.../node_modules/three it comes from that folder.
@@ -34,7 +34,21 @@ MODEL = "(id) => { const o = hex.V.items.get(id); return !!o && o.node.children.
 SEVEN = """async () => { const { pack } = await import('./own-ship.js'), { design, LIVES } = await import('./start-union.js'), l = [];
   for (const [id, q] of Object.entries({ ...LIVES.officer.ships, ...LIVES.volunteer.ships })) l.push([id, { id, ...q }]);
   for (const id of ['fight', 'haul', 'explore']) if (!l.some((x) => x[0] === id)) l.push([id, { id, name: id, design: design(id), people: 12 }]);
-  return l.map(([id, ship]) => [id, pack('hex', { ship, foe: 'spc-R-role1', how: 'manual', ambush: 'none', captain: 2, gunnery: .4 })]); }"""
+  return l.map(([id, ship]) => [id, pack('hex', { ship, how: 'manual', ambush: 'none', captain: 2, gunnery: .4 })]); }"""
+
+
+def fight(g, shot=None):  # one fight on the page of the fight (duel.html), to its end
+    g.locator("[data-act=go],[data-act=skip],[data-act=leave]").first.wait_for()
+    if g.locator("[data-act=go]").count():
+        g.locator("[data-act=go]").click()
+        g.locator("[data-act=auto]").click()
+    g.locator("[data-act=hurry],[data-act=leave]").first.wait_for()
+    if shot:
+        shot()
+    if g.locator("[data-act=hurry]").count():
+        g.locator("[data-act=hurry]").click()
+    g.locator("[data-act=leave]").wait_for()
+    g.locator("[data-act=leave]").click()
 
 
 class QuietHandler(http.server.SimpleHTTPRequestHandler):
@@ -105,7 +119,7 @@ def main(argv=None):
                     p.evaluate("() => document.querySelector('[data-pick=wreck]').click()")
                     press(p, "[data-do=go]")
                 over = p.evaluate("() => hex.s.over")
-                check(f"{name}: the raider comes and it is a fight", bool(over) and over["ambush"] == "none", str(over))
+                check(f"{name}: the ship of The Congress comes and it is a fight", bool(over) and over["ambush"] == "none", str(over))
                 p.wait_for_timeout(2500)
                 shot(p, f"{name}-raider")
                 check(f"{name}: the page fits", p.evaluate(WIDE) <= 0, f"{p.evaluate(WIDE)} px")
@@ -113,10 +127,7 @@ def main(argv=None):
                     p.close()
                     continue
                 p.click("[data-act=auto]")
-                f = p.frame_locator("#fight iframe")
-                f.locator("[data-act=leave]").wait_for()
-                shot(p, f"{name}-fight")
-                f.locator("[data-act=leave]").click()
+                fight(p.frame_locator("#fight iframe"), lambda: shot(p, f"{name}-fight"))
                 p.wait_for_function("() => !hex.s.over && document.getElementById('fight').hidden")
                 check(f"{name}: after the fight the hex goes on", True, p.evaluate("() => hex.s.log.at(-1).text"))
                 for _ in range(16):
@@ -167,26 +178,20 @@ def main(argv=None):
             links = p.evaluate(SEVEN)
             check("seven ships to fight with", len(links) == 7, str(len(links)))
             for n, (ship, link) in enumerate([q for q in links if q[0] in ("jackal", "ilmenite", "fight")]):
-                p.goto(f"{base}far-fight.html?n={n}{link}")
-                p.wait_for_function("() => window.far?.ready && document.querySelector('[data-act=play]')")
-                p.click("[data-act=play]")
-                p.evaluate("() => document.querySelector('[data-act=skip]')?.click()")
-                p.wait_for_function("() => !far.busy")
-                check(f"{ship}: one turn of the fight in space", p.evaluate("() => far.b.turns") == 1)
+                p.goto(f"{base}duel.html?n={n}{link}")
+                p.wait_for_function("() => window.duel?.ready")
+                p.click("[data-act=go]")
+                p.click("[data-act=run]")
+                p.wait_for_function("() => duel.stage.run")
+                p.click("[data-act=skip]")
+                p.wait_for_function("() => !duel.busy")
+                check(f"{ship}: one turn of the fight in space", p.evaluate("() => duel.b.turns") == 1)
             p.close()
             check("no page error", errors == [], "; ".join(errors)[:500])
         finally:
             browser.close()
             srv.shutdown()
     print(f"{'FAIL' if fails else 'PASS'}: westerlund hex, {len(fails)} failed")
-    if out:  # TEMPORARY: the pictures in the log, to look at the layout
-        import base64
-        for f in sorted(out.glob("*.jpg")):
-            t = base64.b64encode(f.read_bytes()).decode()
-            print(f"@@{f.name} {len(t)}")
-            for i in range(0, len(t), 4000):
-                print(t[i:i + 4000])
-        print("@@END")
     return 1 if fails else 0
 
 

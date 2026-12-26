@@ -3,7 +3,7 @@
 Usage: python3 tests/westerlund_union_visual_e2e.py [--target server|bundle] [--out-dir DIR]
 
 Checks, in a headless browser on a local server: a captain and a ship, the order at Relay Nine, four hexes, the hex with
-its wreck and its raider, the work, what comes, the way home, the rating and the reward; a reload in the middle keeps
+its wreck and its ship of The Congress, the work, what comes, the way home, the rating and the reward; a reload in the middle keeps
 the game; nothing is wider than a phone. The same way without pages, in 21 worlds: union-robot.test.mjs.
 The page takes three from its public address; with THREE_DIR=.../node_modules/three it comes from that folder.
 Exit 0 only when every check passes. With --out-dir it writes pictures there. The numbers are not performance numbers.
@@ -23,6 +23,20 @@ sys.path.insert(0, str(ROOT / "tools"))
 from browser import launch  # noqa: E402
 
 WIDE = "() => document.documentElement.scrollWidth - innerWidth"
+
+
+def fight(g, shot=None):  # one fight on the page of the fight (duel.html), to its end
+    g.locator("[data-act=go],[data-act=skip],[data-act=leave]").first.wait_for()
+    if g.locator("[data-act=go]").count():
+        g.locator("[data-act=go]").click()
+        g.locator("[data-act=auto]").click()
+    g.locator("[data-act=hurry],[data-act=leave]").first.wait_for()
+    if shot:
+        shot()
+    if g.locator("[data-act=hurry]").count():
+        g.locator("[data-act=hurry]").click()
+    g.locator("[data-act=leave]").wait_for()
+    g.locator("[data-act=leave]").click()
 
 
 class QuietHandler(http.server.SimpleHTTPRequestHandler):
@@ -76,7 +90,7 @@ def main(argv=None):
         f.locator("[data-act=ready]").click()
         f.locator("[data-act=leave]").click()
         p.wait_for_selector("[data-id=crew]")
-        check(f"{name}: Harrow gives the order", "raider" in p.inner_text("#text"), p.inner_text("#text")[:120])
+        check(f"{name}: Harrow gives the order", "The Congress" in p.inner_text("#text"), p.inner_text("#text")[:120])
         shot(p, f"{name}-order")
         p.click("[data-id=crew]")
         check(f"{name}: four of the crew speak", p.locator("#crew div").count() == 4)
@@ -108,13 +122,7 @@ def main(argv=None):
             press("[data-pick=wreck]")
             if f.locator("[data-act=manual]").count():
                 f.locator("[data-act=auto]").click()
-                g = f.frame_locator("#fight iframe")
-                g.locator("[data-act=hurry]").wait_for()
-                shot(p, f"{name}-raider-space")
-                g.locator("[data-act=hurry]").click()
-                g.locator("[data-act=leave]").wait_for()
-                shot(p, f"{name}-raider")
-                g.locator("[data-act=leave]").click()
+                fight(f.frame_locator("#fight iframe"), lambda: shot(p, f"{name}-fight"))
                 continue
             if f.locator("[data-do=board]:not(:disabled)").count():
                 break
@@ -162,15 +170,7 @@ def main(argv=None):
                 break
             f.locator("[data-act=meet]").click()
         g = f.frame_locator("#fight iframe")
-        g.locator("[data-act=play]").wait_for()
-        shot(p, f"{name}-it")
-        for _ in range(14):
-            if g.locator("[data-act=leave]").count():
-                break
-            g.locator("[data-act=play]").click()
-            g.locator("[data-act=skip]").dispatch_event("click", timeout=5_000)
-            g.locator("[data-act=play],[data-act=leave]").first.wait_for()
-        g.locator("[data-act=leave]").click()
+        fight(g, lambda: shot(p, f"{name}-it"))
         p.wait_for_selector("[data-id=a],[data-id=home]")
         if p.locator("[data-id=home]").count():
             p.click("[data-id=home]")
@@ -208,14 +208,6 @@ def main(argv=None):
             browser.close()
             srv.shutdown()
     print(f"{'FAIL' if fails else 'PASS'}: westerlund union, {len(fails)} failed")
-    if out:  # TEMPORARY: the pictures in the log, to look at the layout
-        import base64
-        for f in sorted(out.glob("*.jpg")):
-            t = base64.b64encode(f.read_bytes()).decode()
-            print(f"@@{f.name} {len(t)}")
-            for i in range(0, len(t), 4000):
-                print(t[i:i + 4000])
-        print("@@END")
     return 1 if fails else 0
 
 

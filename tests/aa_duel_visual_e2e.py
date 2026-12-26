@@ -69,6 +69,9 @@ def main(argv=None):
             try:
                 if "js" in step:
                     print("westerlund js", str(p.evaluate(step["js"]))[:900], flush=True)
+                if "goto" in step:  # a page that a line of code names
+                    p.goto(p.evaluate(step["goto"]))
+                    p.wait_for_function("() => window.duel?.ready")
                 if "click" in step:
                     p.click(step["click"])
                 if "wait" in step:

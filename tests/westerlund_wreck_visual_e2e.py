@@ -104,14 +104,6 @@ def main(argv=None):
             browser.close()
             srv.shutdown()
     print(f"{'FAIL' if fails else 'PASS'}: westerlund wreck, {len(fails)} failed")
-    if out:  # TEMPORARY: the pictures in the log, to look at the layout
-        import base64
-        for f in sorted(out.glob("*.jpg")):
-            t = base64.b64encode(f.read_bytes()).decode()
-            print(f"@@{f.name} {len(t)}")
-            for i in range(0, len(t), 4000):
-                print(t[i:i + 4000])
-        print("@@END")
     return 1 if fails else 0
 
 
