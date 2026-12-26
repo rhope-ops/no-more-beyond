@@ -2,6 +2,8 @@
 
 Date: 2026-12-25 · State: the Maintainer chose "keep the rules, rebuild the fight in 3D" · It obeys `docs/specs/westerlund-decisions.md`, order point 5 and answers 5 to 7, 18 to 24. Those words win over the line "plain screens" of `westerlund-union.md`.
 
+**On hold (2026-12-25, 19:04):** the Maintainer changes how movement works (`docs/specs/westerlund-decisions.md`, "Movement", interview open). "Keep the rules" no longer covers moves, dodge, jump, flee, thrust and heat. Those rules and their panels wait for the answers. The stage, cameras, marks and sky go on.
+
 **Problem.** The rules are 3D (each place is [x, z, y], shots too), but the page draws a flat map with a form. The two ships also start at the same height, and "circle" stays in one plane.
 
 **Done, all seven seen in a browser, on pictures, by a fresh reviewer:** 1 the hex goes, the photoreal space of that place opens (its star, world, ring, far stars) · 2 real ship models; the camera goes to every own ship; direct orders only for the personal one · 3 a target and a time for each weapon, with its seconds to impact: now, at a second, hold, arrive together · 4 set moves by Captain skill, a free point in 3D, normal or hard thrust, the sudden dodge · 5 the enemy's path as a cone in 3D; sensors and crew narrow it, a hard boost breaks it · 6 time stops, both plan, both plans play at once, shots in flight go on · 7 manual, auto or flee before the fight; an ambush opens with shots on the way.

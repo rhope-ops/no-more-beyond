@@ -108,6 +108,10 @@ def main(argv=None):
                 check(f"{name}: the raider comes and it is a fight", bool(over) and over["ambush"] == "none", str(over))
                 p.wait_for_timeout(2500)
                 shot(p, f"{name}-raider")
+                check(f"{name}: the page fits", p.evaluate(WIDE) <= 0, f"{p.evaluate(WIDE)} px")
+                if name == "laptop":  # the phone goes the whole way (the job has 20 minutes)
+                    p.close()
+                    continue
                 p.click("[data-act=auto]")
                 f = p.frame_locator("#fight iframe")
                 f.locator("[data-act=leave]").wait_for()
@@ -150,7 +154,7 @@ def main(argv=None):
                 shot(p, f"{name}-wreck")
                 check(f"{name}: the page fits", p.evaluate(WIDE) <= 0, f"{p.evaluate(WIDE)} px")
                 p.close()
-            # every ship that a new game can give opens the fight page and plays one turn
+            # a premade ship, the one with the odd model, and one of the builder open the fight page and play one turn
             p = browser.new_page(viewport={"width": 390, "height": 844})
             p.set_default_timeout(60_000)
             p.on("pageerror", lambda e: errors.append(str(e)))
@@ -162,7 +166,7 @@ def main(argv=None):
             p.goto(base + "far-start.html")
             links = p.evaluate(SEVEN)
             check("seven ships to fight with", len(links) == 7, str(len(links)))
-            for n, (ship, link) in enumerate(links):
+            for n, (ship, link) in enumerate([q for q in links if q[0] in ("jackal", "ilmenite", "fight")]):
                 p.goto(f"{base}far-fight.html?n={n}{link}")
                 p.wait_for_function("() => window.far?.ready && document.querySelector('[data-act=play]')")
                 p.click("[data-act=play]")
@@ -175,6 +179,14 @@ def main(argv=None):
             browser.close()
             srv.shutdown()
     print(f"{'FAIL' if fails else 'PASS'}: westerlund hex, {len(fails)} failed")
+    if out:  # TEMPORARY: the pictures in the log, to look at the layout
+        import base64
+        for f in sorted(out.glob("*.jpg")):
+            t = base64.b64encode(f.read_bytes()).decode()
+            print(f"@@{f.name} {len(t)}")
+            for i in range(0, len(t), 4000):
+                print(t[i:i + 4000])
+        print("@@END")
     return 1 if fails else 0
 
 

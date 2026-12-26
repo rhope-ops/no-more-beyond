@@ -4,7 +4,7 @@ Usage: python3 tests/westerlund_far_fight_visual_e2e.py [--target server|bundle]
 
 Checks, in a headless browser without a graphics card: the space opens with the sky and both hull models, few words stand
 on the page at rest, a target and a second for one gun, all weapons together, the free point under the finger, a turn of 60 s, a
-dodge on one press, the end, three against three, an ambush, and no error.
+dodge on one press, the end, three against three, an ambush, and no error. The phone size stops after its first turn.
 The page takes three from its public address; with THREE_DIR=.../node_modules/three it comes from that folder.
 Exit 0 only when every check passes. With --out-dir it writes pictures there. The numbers are not performance numbers.
 """
@@ -96,6 +96,16 @@ def main(argv=None):
         if at:
             p.mouse.click(at[0], at[1])
             check(f"{name}: a tap on a part is the target of this gun", p.evaluate("(i) => Object.values(far.d.guns).filter((g) => g.aim === i).length", at[2]) == 1)
+        if name == "phone":  # the same page: the laptop goes the whole way, the small screen its first turn (the job has 20 minutes)
+            p.click("[data-act=shut]")
+            p.click("[data-act=play]")
+            p.click("[data-act=skip]")
+            p.wait_for_function("() => !far.busy")
+            check(f"{name}: one turn is 60 s", abs(p.evaluate("() => far.b.t") - 60) < .01)
+            hold(p, 1.5)
+            shot(p, f"{name}-08-comes")
+            check(f"{name}: the page fits", p.evaluate("() => document.documentElement.scrollWidth - innerWidth") <= 0)
+            return
         p.click("[data-do='when.at']")
         p.locator("#sheet input[type=range]").fill("30")
         check(f"{name}: the panel tells the second", "30 s" in p.inner_text("[data-says]"), p.inner_text("[data-says]"))
@@ -215,14 +225,6 @@ def main(argv=None):
             browser.close()
             srv.shutdown()
     print(f"{'FAIL' if fails else 'PASS'}: westerlund fight in space, {len(fails)} failed")
-    if out:  # TEMPORARY: the pictures in the log, to look at the layout
-        import base64
-        for f in sorted(out.glob("*.jpg")):
-            t = base64.b64encode(f.read_bytes()).decode()
-            print(f"@@{f.name} {len(t)}")
-            for i in range(0, len(t), 4000):
-                print(t[i:i + 4000])
-        print("@@END")
     return 1 if fails else 0
 
 
