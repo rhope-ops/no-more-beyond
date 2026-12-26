@@ -57,6 +57,8 @@ Open `previews/westerlund/far-union.html`: new game in six steps, a map of 20 he
 
 Proof: `union-robot.test.mjs` plays 21 worlds to the reward. `tests/westerlund_{duel,hex,wreck,start,union}_visual_e2e.py` play the pages in a headless browser at 390 and 1,366 px (GitHub job `browser`, which has 20 minutes for all tests). In the night of 2026-12-26 three more fresh reviewers played the whole way in node (about 300 random ways, all to the reward) and one checked the repairs: all MAJOR findings are repaired, the last one (a wrong line over the hex after a won fight) without a further fresh review.
 
+Later in the same night eight faults from pictures of every screen were repaired (names on names, two looks of one ship, a first fight of 20 turns, an escape after one turn, an old text on the sudden dodge, the beaten ship outside of the picture, a card over names, a double sentence), and the enemy of the fight page got a gun that can be dodged. Two fresh reviewers looked at these repairs, and what they found is repaired too. The duel test proves the free point with a mouse and with a finger, that no name lies on another, and that the beaten ship is in the picture.
+
 Measured: `node tools/duel_table.mjs 40 70000` (about three minutes) prints the table of the fights; `node tools/duel_table.mjs 40 71000 --skill` the captain.
 
 Known limits:
@@ -65,7 +67,8 @@ Known limits:
 - Own ships are in the test fight only: the first order has one ship.
 - Two hours of repairs mend all damage after the first fight. The dead stay dead.
 - A reload during a fight begins that fight again, with the same seed.
-- About 5 % of the fights have no winner after 25 turns.
+- About 8 % of the even fights have no winner after 25 turns.
+- Facing seldom forces a choice (the nose is best for nearly everything), and the folder is of use only to get away: the counts are in `docs/tasks/westerlund-movement.md`.
 
 ## Next, in this order
 
