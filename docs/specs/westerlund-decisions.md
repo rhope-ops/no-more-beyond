@@ -1485,6 +1485,14 @@ The answer:
 
 **Decided:** the ships of The Congress are gleaming silver. This replaces "keep the darker skin on the congress ships" of 2026-12-22. The shapes, the slits and the hard angles stay. The ships in the game change only after the Maintainer's yes to a picture of today's skin beside the silver one.
 
+Three pictures led to the skin in the game:
+
+- On the first silver (2:22 PM Central): "that silver doesn't look right in the context of space. dull it a bit."
+- On the duller one (3:19 PM Central): "a twinge darker."
+- On the third one (3:53 PM Central): "Use the darker silver".
+
+**Decided:** every ship and small craft of The Congress has the darker of these silvers (`fleet-cng.js`, the text `SILVER`), and its debris has the same metal. The decision speaks of ships, so stations and colonies keep their black glass (`glass: true` in `station-cng.js`).
+
 **Open:** the theme of the JSN (Navy). The remark on it is still being discussed.
 
 ### The Navy: cops who remember a destroyed moon (the Maintainer, 2026-12-26, 2:01 PM Central, word for word)
