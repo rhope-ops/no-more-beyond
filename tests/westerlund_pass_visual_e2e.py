@@ -73,8 +73,8 @@ def main(argv=None):
     with sync_playwright() as pw:
         browser = launch(pw.chromium, headless=True)
         try:
-            for name, size in (("phone", (390, 844)), ("laptop", (1366, 768))):
-                p = browser.new_page(viewport={"width": size[0], "height": size[1]}, has_touch=name == "phone")
+            for name, size in (("laptop", (1366, 768)), ("desktop", (1920, 1080))):
+                p = browser.new_page(viewport={"width": size[0], "height": size[1]})
                 p.set_default_timeout(90_000)
                 p.add_init_script(CLOCK)
                 p.on("pageerror", lambda e: errors.append(str(e)))
@@ -124,8 +124,8 @@ def main(argv=None):
                 p.evaluate("() => __go(3)")
                 p.click("#engage")
                 p.evaluate(RUN, ["win", None])
-                (p.touchscreen.tap if name == "phone" else p.mouse.click)(size[0] / 2, size[1] * .6)
-                check(f"{name}: a {'finger' if name == 'phone' else 'click'} anywhere strikes", p.evaluate("() => !pass.win && !!pass.film.mine"))
+                p.mouse.click(size[0] / 2, size[1] * .6)
+                check(f"{name}: a click anywhere strikes", p.evaluate("() => !pass.win && !!pass.film.mine"))
                 p.close()
             check("no page error", errors == [], "; ".join(errors)[:500])
         finally:

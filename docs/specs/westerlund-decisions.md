@@ -1250,3 +1250,15 @@ Defaults for step 2 of the plan, told to the Maintainer and open to change (REC)
 - The ship of The Congress pays with heat for a hard move together with a full volley, and must cool after it. This replaces "do not pay this price" above.
 - The player lets a window pass: the gunners fire an average volley. Good timing beats it, bad timing does worse.
 - Test: a computer player with a fixed chart ("the enemy charges, so strap in") must win clearly less often than one that also reads heat and shields. If it does not, the design has failed, and the report says so.
+
+7:02 AM Central, on the size of fleets and on war:
+
+> I mean I imagined there being hundreds of ships in eventual endgame fleet battles. a civilization able to build a kilostructure can field that many. the player will have all kinds of natural incentives, rewards, and gameplay steps to leading larger and larger fleets. let's try getting the player up to 12 ships under their command, with the 13th being their flagship. they can't have more than that in sandbox and some campaigns they can temporarily command massive fleets. for sandbox when major conflict/war happens the player is ordered to join their faction at a specific location for an engagement where there's gigantic battling
+
+Decided by it: in the sandbox at most 12 ships under the command of the player, plus the flagship as the 13th, reached step by step. In some campaigns the player commands massive fleets for a time. In a major war the faction orders the player to a place where a giant battle is fought, with hundreds of ships in the end. Nothing of this is built now.
+
+7:07 AM Central, on the device, on refusing the call to war, and on how the sandbox grows:
+
+> this isn't for a phone. let's determine the absolute max number of ships on my laptop as the floor and my current PC as the mid. my current PC is 7 year old tech. yes, at a price. it's a simulation. I want almost every option to be possible. be bad, suffer consequences. it's also a time thing. the greater conflict / goal in the background of collecting resources for the kilostructures seems distant and not the players concern until the mid to late game of the sandbox. like I want, over time the size of the players fleet scales up and so does the complexity and danger of their orders. choosing the right time and place to execute their mission is even more important. maybe they have to follow an enemy fleet and ambush them to win, but the game only hints at that kind of strategy. smaller previous battles and missions might have taught the player such a thing is even possible.
+
+Decided by it: the fight is made for a laptop and a desktop, not for a phone (from now on no layouts, tests or pictures for phones). "Yes, at a price" answers the question whether the player may refuse the call to war of the faction. The number of ships is measured on the laptop of the Maintainer (the floor) and on their PC (the middle), in a session of its own.

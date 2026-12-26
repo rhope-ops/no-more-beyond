@@ -2,8 +2,8 @@
 import { ITS, SAYS, opening, cover } from './pass.js'; import { GUNNERS, LEAD, place, share, gone, word, moment } from './volley.js'; import { SECS } from './duel-law.js'; import { PassStage, SLOW } from './pass-stage.js'; import { RATE } from './duel-reel.js'; import { hud } from './pass-hud.js'; import { DuelSound } from './duel-sound.js'; import { news } from './duel-desk.js';
 const $ = (id) => document.getElementById(id), esc = (s) => String(s).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`), small = matchMedia('(max-width:900px)').matches || matchMedia('(pointer:coarse)').matches, still = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const FACE = { port: 'Port Broadside', bow: 'Bow On', star: 'Starboard Broadside' }, RANGE = { off: 'Stand Off', gun: 'Gun Range', close: 'Close Action' }, TURNS = 3, CAST = [{ f: 'exu', model: 'exuPship2', arc: true }, { f: 'cng', model: 'cngAship2' }];
-const LESSON = { orders: 'Facing and range make your moment. Near and side on hits hardest, but the moment is short and no shield covers you.', window: 'Time slows down soon. Strike when the crescents meet in the mark: click, touch or press space.', after: 'Timing decides how much of the volley lands. Facing and range decide how big it can be.' };
-let b = null, o = { face: 'bow', range: 'gun' }, stage = null, marks = null, ears = null, seed = 1, busy = false, ready = false, win = null, hit = null, film = null, his = null, rows = [], told = new Set(), tried = 0, tone = null;
+const LESSON = { orders: 'Facing and range make your moment. Near and side on hits hardest, but the moment is short and no shield covers you.', window: 'Time slows down soon. Strike when the crescents meet in the mark: click, or press space.', after: 'Timing decides how much of the volley lands. Facing and range decide how big it can be.' };
+let b = null, o = { face: 'bow', range: 'gun' }, stage = null, marks = null, ears = null, seed = 1, busy = false, ready = false, win = null, hit = null, film = null, his = null, rows = [], told = new Set(), tried = 0, tone = null, said = 0;
 const weak = () => { const g = document.createElement('canvas').getContext('webgl2'), x = g?.getExtension('WEBGL_debug_renderer_info'), n = String(g?.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER)); g?.getExtension('WEBGL_lose_context')?.loseContext(); return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(n); };
 async function begin(q = 1 + Math.floor(Math.random() * 999)) {
   const my = ++tried; ready = busy = false; seed = q; rows = []; win = hit = film = null; for (const id of ['orders', 'end', 'strike', 'coach']) $(id).hidden = true; $('call').textContent = ''; if (stage) { stage.free(); const c = $('gl'), n = c.cloneNode(); c.replaceWith(n); stage = null; }
@@ -29,11 +29,13 @@ function engage() {
 const lag = (LEAD + .3) * SLOW * RATE + .6; // so many seconds of the rules before the best second the time slows down
 function live(t) {
   while (b.sec < Math.min(SECS, Math.floor(t)) && b.tick()); const now = performance.now();
-  if (!film.mine && !win && t >= film.w[0].t - lag && !b.over) { win = { best: now + (LEAD + .3) * 1000, half: film.w[0].half, n: 3 }; stage.slow = true; $('strike').hidden = false; $('coach').hidden = true; hum(true); }
+  if (!film.mine && !win && t >= film.w[0].t - lag && !b.over) { win = { best: now + (LEAD + .3) * 1000, half: film.w[0].half, n: 3 }; stage.slow = true; said = 0; $('call').textContent = ''; $('strike').hidden = false; $('coach').hidden = true; hum(true); }
+  const near = (x) => t > x - 7 && t < x + 9; stage.quiet = !win && !near(his.t) && !near(film.w[0].t) && !b.hold.some((h) => near(h.t1));
   if (win && gone((now - win.best) / 1000, win.half)) strike(now, true);
-  if (!his.done && t >= his.t && !win && !b.over) { his.done = true; const l = b.volley(1, his.got, t); send(l, 1); $('call').textContent = l.length ? `${b.s[1].name} fires ${l.length > 3 ? 'all its points' : `${['', 'one point', 'two points', 'three points'][l.length]}`}` : `${b.s[1].name} has no weapon left`; $('call').className = 'bad'; }
-  for (const e of film.news) if (!e.said && t >= e.t) { e.said = true; ears?.hear(e); const n = e.kind === 'hit' || e.kind === 'lost' ? news(e) : null; if (n) { $('call').textContent = n.text; $('call').className = n.good === true ? 'good' : n.good === false ? 'bad' : ''; } } head();
-  const last = Math.max(0, ...b.hold.map((h) => h.t1)); if (t >= SECS - .05 && t >= last || b.over && t >= last + 9) done();
+  if (said && now > said && !win) { said = 0; $('call').textContent = ''; }
+  if (!his.done && t >= his.t && !win && !b.over) { his.done = true; const l = b.volley(1, his.got, t); send(l, 1); $('call').textContent = l.length ? `${b.s[1].name} fires ${l.length > 3 ? 'all its points' : `${['', 'one point', 'two points', 'three points'][l.length]}`}` : `${b.s[1].name} has no weapon left`; $('call').className = 'bad'; said = now + 2600; }
+  for (const e of film.news) if (!e.said && t >= e.t) { e.said = true; ears?.hear(e); const n = e.kind === 'hit' || e.kind === 'lost' ? news(e) : null; if (n) { $('call').textContent = n.text.replace('left side', 'port side').replace('right side', 'starboard side').replace(/nose$/, 'bow'); $('call').className = n.good === true ? 'good' : n.good === false ? 'bad' : ''; said = now + 2600; } } head();
+  const last = Math.max(0, ...b.hold.map((h) => h.t1)); if (t >= SECS - .3 && t >= last || b.over && t >= last + 9) done();
 }
 function send(l, k) { stage.reel.add(l); film.news.push(...l.flatMap((s) => s.news)); film.news.sort((x, y) => x.t - y.t); const less = l.reduce((n, s) => n + s.less.hull, 0); if (k) film.lost = less; else film.took = less; }
 // the trigger. at: ms on the clock of the page

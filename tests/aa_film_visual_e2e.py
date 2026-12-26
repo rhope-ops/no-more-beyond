@@ -19,13 +19,11 @@ def main():
         print("[SKIP] film of the firing window: only a manual run")
         return 0
     from playwright.sync_api import sync_playwright
-    run = int(os.environ["GITHUB_RUN_NUMBER"])
-    phone = run % 2
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(QuietHandler, directory=str(ROOT)))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     with sync_playwright() as pw:
         b = launch(pw.chromium, headless=True)
-        p = b.new_page(viewport={"width": 390, "height": 844} if phone else {"width": 1280, "height": 720})
+        p = b.new_page(viewport={"width": 1366, "height": 768})
         p.set_default_timeout(100_000)
         p.add_init_script(CLOCK)
         p.on("pageerror", lambda e: print("westerlund Error page", str(e)[:500], flush=True))

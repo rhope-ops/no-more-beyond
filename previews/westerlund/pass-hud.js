@@ -12,7 +12,7 @@ export function hud(canvas, { still = false } = {}) {
     draw({ w = null, hit = null, name = null, low = 0 } = {}) {
       const r = Math.min(2, devicePixelRatio || 1); if (canvas.clientWidth !== W || canvas.clientHeight !== H) { W = canvas.clientWidth; H = canvas.clientHeight; canvas.width = W * r; canvas.height = H * r; } g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, W, H); g.textAlign = 'center'; g.textBaseline = 'middle';
       if (name && !w && !hit) { g.font = `600 16px ${FONT}`; g.fillStyle = '#ffb59c'; g.shadowColor = '#000'; g.shadowBlur = 6; g.fillText(name[2], Math.max(90, Math.min(W - 90, name[0])), Math.max(110, Math.min(H - low - 20, name[1]))); g.shadowBlur = 0; }
-      const R = Math.max(84, Math.min(W, H) * .235), cx = W / 2, cy = H * .43; if (!w && !hit) return; g.save(); g.translate(cx, cy);
+      const R = Math.max(84, Math.min(W * .27, H * .235)), cx = W / 2, cy = H * .43; if (!w && !hit) return; g.save(); g.translate(cx, cy);
       if (w) {
         const { dt, half, n } = w, inside = Math.abs(dt) <= half, near = sat(1 - Math.abs(dt) / LEAD), late = dt > half ? sat((dt - half) / LATE) : 0, col = late ? blend(GOLD, RED, sat(late * 1.6)) : blend(BLUE, GOLD, inside ? 1 : near ** 3), in0 = sat((dt + LEAD + .25) / .35), out = 1 - late * .75;
         // the mark: where the crescents meet
@@ -21,7 +21,7 @@ export function hud(canvas, { still = false } = {}) {
         if (dt < 0 && !still) { g.lineWidth = 1.2; g.strokeStyle = rgb(BLUE, .5 * in0 * near); g.beginPath(); g.arc(0, 0, R * (1 + .75 * -dt / LEAD) + 7, 0, 7); g.stroke(); }
         g.globalCompositeOperation = 'lighter'; for (let i = 0; i < n; i++) { const a = TOP + (still ? 0 : Math.max(-3.4, Math.min(3.4, away(i, dt, half)))), k = still ? sat(1 - Math.abs(dt) / LEAD) ** 1.5 : 1; crescent(g, R - i * 9, a, .56, 15); g.fillStyle = rgb(col, (inside ? .62 : .42) * in0 * out * k); g.shadowColor = rgb(col, .9); g.shadowBlur = inside ? 22 : 8; g.fill(); } g.shadowBlur = 0; g.globalCompositeOperation = 'source-over';
         if (inside) { g.strokeStyle = rgb(GOLD, .8 * share(dt, half)); g.lineWidth = 2; g.beginPath(); g.arc(0, 0, R - n * 9 - 14, 0, 7); g.stroke(); }
-        if (w.hint) { g.font = `600 19px ${FONT}`; g.fillStyle = rgb([238, 240, 241], in0); g.shadowColor = '#000'; g.shadowBlur = 8; g.fillText(w.hint, 0, R + 34); g.shadowBlur = 0; }
+        if (w.hint) { g.font = `600 19px ${FONT}`; g.fillStyle = rgb([238, 240, 241], in0); g.shadowColor = '#000'; g.shadowBlur = 8; g.fillText(w.hint, 0, -R - 34); g.shadowBlur = 0; }
       }
       if (hit) { const a = hit.age, k = sat(1 - (a - .9) / .6), c = hit.share > .85 ? GOLD : hit.share > .55 ? BLUE : RED; g.strokeStyle = rgb(c, .8 * sat(1 - a / .5)); g.lineWidth = 3; g.beginPath(); g.arc(0, 0, R * (1 + (still ? 0 : a * 1.1)), 0, 7); g.stroke(); g.fillStyle = rgb(c, k); g.shadowColor = '#000'; g.shadowBlur = 10; g.font = `600 ${W < 600 ? 30 : 38}px ${FONT}`; g.fillText(hit.word, 0, -R - 4); { g.font = `500 19px ${FONT}`; g.fillText(`${Math.round(hit.share * 100)} % of what this place allows`, 0, -R + 26); } g.shadowBlur = 0; }
       g.restore();
