@@ -1539,9 +1539,19 @@ The first line answers the picture of the duller silver for the Congress ships.
 
 **Decided:** all of it is canon. Nothing is built from it yet.
 
+How humanity reached Westerlund 1, and what came back (the Maintainer, 2026-12-26, 3:34 PM Central, word for word):
+
+> They turned on the Folder Engine. It was a Demi ship, and they sliced back to Westerlund 1. From there they began their great work, finally sending probes back to every major body in Sol with details for building a Folder Engine and enough Nevenite to power one when they were ready to reveal their glory. Why else make something beautiful if there's no one to see it? How could the rest of humanity not know their humble place in the universe?
+
+**Decided:**
+
+- The derelict was a Demiurge ship. No More Beyond switched on its Folder Engine, and it took them to Westerlund 1.
+- No More Beyond began its great work there. Later it sent probes to every major body in Sol, with the plans for a Folder Engine and enough Nevenite to power one.
+
 **Open, not decided:**
 
-- How anyone reached Westerlund 1. It is more than 10,000 light-years away, so generational ships that left in the 2190s cannot have arrived by 2499.
-- What came back with the derelict ship in the early 2200s.
-- Whether that is linked to the Jovian moon that was destroyed in the 2200s.
-- The name: "Insol" and "Intrasol" both stand for the Solar System in the text.
+- How this fits the rule in "Movement" that a folder cannot reach great distances without a Demi Gate. The coordinator's proposal: the Nevenite was enough for one great jump.
+- Whether the return of the derelict ship in the early 2200s and the probes are the same event.
+- Whether the Jovian moon that was destroyed in the 2200s died from such an engine.
+- The generational ships of the late 2100s: Westerlund 1 is more than 10,000 light-years away, so they cannot have arrived by 2499.
+- The name: "Insol", "Intrasol" and now "Sol" stand for the Solar System in the texts.
