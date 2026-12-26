@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The firing window</title>
+<meta name="claude:search" content="A first test of the firing window from the space game No More Beyond: the Extrasolar Union cruiser Resolution against Casting Vote, a star ship of The Congress. Give two orders, facing and range, the helm flies, time slows down, and you strike when the crescents meet. Three turns.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600&family=Barlow:wght@400;500;600&display=swap"><link rel="stylesheet" href="./duel.css"><link rel="stylesheet" href="./pass.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script></head>
+<body>
+<canvas id="gl" role="img" aria-label="The space of the fight"></canvas><canvas id="marks" aria-hidden="true"></canvas>
+<header><section id="me" aria-label="Your ship"></section><p id="where" role="status">The ships get ready.</p><section id="foe" aria-label="The enemy"></section></header>
+<button id="mute" hidden>Sound on</button><p id="call" aria-live="polite"></p><p id="coach" hidden></p>
+<button id="strike" class="main" hidden>Strike</button>
+<main id="orders" hidden></main>
+<section id="end" hidden></section>
+<noscript>This page needs JavaScript.</noscript>
+<script type="module" src="./pass-page.js"></script></body></html>

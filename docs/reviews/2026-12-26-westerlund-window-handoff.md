@@ -8,4 +8,4 @@
 
 **How to work here.** No browser in the sandbox: pages run in the `browser` workflow (20 minutes at most), pictures come out of its log. The name list for the push check stands outside of the repository. Tests in short parts, side by side.
 
-**Open for the Maintainer.** The Golden Federation "uses AI heavily" (2026-12-22) against a mankind that distrusts it after the ASI rebellion. What illicit modules cost.
+**Cradles.** The Maintainer gave more points at 6:57 AM; defaults for step 2 stand in the decisions file. Open: battles of fleets; nothing is built for them.

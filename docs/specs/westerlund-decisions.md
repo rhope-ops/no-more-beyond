@@ -1210,7 +1210,7 @@ Defaults, told to the Maintainer and open to change (REC):
 
 > sure. let's take it further: humans distrust "automatic" technologies after the ASI rebellion cost billions of lives across the Insol Sphere. so when a module is unmanned it has very limited capabilities.
 
-Defaults for cradles and unmanned modules (REC, open to change). They come with the whole new fight, not with the first page of the firing window:
+Defaults for cradles and unmanned modules (REC, still under discussion with the Maintainer: how the player chooses between cradles and manned guns, and what the sensors show of the plan of the enemy; no code before that is settled). They come with the whole new fight, not with the first page of the firing window:
 
 - Strapped in means that the modules are unmanned. An unmanned gun fires one weak preset shot at the target that it already has, with no firing window. Shields hold but nobody can strengthen them. Radiators and folder stay as the crew left them. A module whose crew is lost works the same way.
 - Tough crew keep working while the others lie in cradles ("Movement", answer 15). That stays as the exception.
@@ -1223,4 +1223,30 @@ Defaults for cradles and unmanned modules (REC, open to change). They come with 
 
 So the weak preset shot of an unmanned module is the work of its Limited Intelligence, and the screen marks such a module "Linted" while the crew is strapped in (REC). Open ideas, not agreed and not built: illicit modules keep working well when unmanned, and cost trouble with the law, the trust of the crew, and a will of their own the nearer they come to an ASI.
 
-New in the lore: the ASI rebellion, billions of dead, the Insol Sphere. Compared with what stands in this repository: it fits the Union ("No robots and no AI", now with the small Limited Intelligence as the one exception), and The Congress, whose minds are digital humans and not artificial. It does not fit the older decision "who flies and who works, per faction" (2026-12-22), which is left as it is until the Maintainer says more: the Golden Federation "prefers robots and uses AI heavily", and No More Beyond has "robots and AI, each with its own purpose". The ASI is today a power that trades and that a player can deal with. Nothing said so far who rebelled or when.
+6:51 AM Central, on the Golden Federation:
+
+> yes, Feddies use illegal Artificiality in their ships. they believe that the ASI can be brought back under human control with them as its master
+
+(The first sentence is replaced by the next message. The aim to be the master of the ASI stays.)
+
+6:53 AM Central:
+
+> dial it back then, let's have them rely heavily on robots. they miss the days of slaved machines and resent having to do manual labor. the robots are "borderline" AI, though. they'll be the most prized tech of the Federation. they still seek to re enslave the ASI
+
+Reading, open to change: "borderline" means that these robots are a legal grey area. Open ideas, not agreed and not built: robots keep modules manned through hard moves; a module that loses its robots is Linted for the rest of the fight, because few people of the Federation can work it by hand; electromagnetic weapons hit robots hardest; robots are valuable salvage.
+
+New in the lore: the ASI rebellion, billions of dead, the Insol Sphere. It fits the Union ("No robots and no AI", now with the small Limited Intelligence as the one exception), and The Congress, whose minds are digital humans and not artificial. The Golden Federation "prefers robots and uses AI heavily" (2026-12-22): of this the robots stay, and they are "borderline" AI. No More Beyond has "robots and AI, each with its own purpose"; nothing new was said about them. The ASI is today a power that trades and that a player can deal with. Nothing said so far when the rebellion was.
+
+6:57 AM Central, on cradles, what is legal, and larger battles:
+
+> there will be illegal ships as it's a per faction basis and it's believed NMB uses AI. Federation ships still have human crew. it's humans in charge of each module with robots being fed direct orders. these leaders can't issue orders from the cradle. captains can be wrong. I really want a capable auto battler with the ability to manually command. I just don't know how big fleet battles would work with manual command. it'd take too long and be too hard. automatic with strategic toggles and the player flagship having timed attack windows sounds correct. discusss
+
+Decided by it: what is illegal depends on the faction. People believe that No More Beyond uses AI; the game never confirms it. On a ship of the Federation a human leads each module and gives its robots direct orders, and this leader cannot give orders from the cradle; so the open idea "robots keep modules manned through hard moves" is off. What a captain reads in the enemy can be wrong. Battles: a capable automatic fight with strategic switches, and timed windows for the flagship of the player. Battles of fleets are still under discussion: nothing is built for them. The computer captain stays apart from the ship that it flies, so that it can fly the other ships of the player later.
+
+Defaults for step 2 of the plan, told to the Maintainer and open to change (REC):
+
+- Sensors show facts: the likely course, the heat, guns that are charged. The captain adds a guess with a chance, such as "Likely charge, 70%". It must be right about as often as it says, and experience with that faction makes it better.
+- To change between cradles and guns costs one window. A good sidestep makes the next window wider, on a weaker side of the enemy.
+- The ship of The Congress pays with heat for a hard move together with a full volley, and must cool after it. This replaces "do not pay this price" above.
+- The player lets a window pass: the gunners fire an average volley. Good timing beats it, bad timing does worse.
+- Test: a computer player with a fixed chart ("the enemy charges, so strap in") must win clearly less often than one that also reads heat and shields. If it does not, the design has failed, and the report says so.
