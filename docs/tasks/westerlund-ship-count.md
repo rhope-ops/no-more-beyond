@@ -26,3 +26,25 @@ Date: 2026-12-26 · State: plan, corrected after a fresh review of 12 findings; 
 **Risks.** One `Fleet` ends at about 220 ships (its table of cells), so the page uses up to four, with one damage thread each; it works out how many fit, never goes over that, and says when the page itself is the limit. A graphics card that stops the page ends the run; what was found before stays, shown and saved after each count. A software card or no threads makes the run not valid, and the page says so. A browser that holds 30 pictures (battery): the page measures the screen first, tells the person, and measures it again between the parts. Rules and pictures of the fight still change: the numbers are for the code of this commit.
 **Not shown.** The new firing window, captains who choose among many enemies, sound, menus, other browsers.
 **Test.** Search on made-up computers (fast, slow, noisy, 60 and 144 Hz, held at 30) finds a count that is not more than 30 % under and not more than 15 % over the true one (most are nearer; the raw times of all counts are saved, so the limit can be read again); rules: same seed, same fight, no NaN, dead ships come back; the real page in a browser at 1859 x 935 and at 2560 x 1440 to the end with small counts; save and read back; a fresh reviewer.
+
+## Results of 2026-12-26 (code 12d9aa5c)
+
+One run on each computer, in Firefox, full screen, on the laptop at 1920 x 1200 and 60 Hz, on the PC at 3840 x 2160 and 144 Hz. Each run went to its end; no window was hidden and no screen was held back.
+
+| Largest count that holds | Laptop, 60 | Laptop, 30 | PC, 60 | PC, 30 |
+|---|---|---|---|---|
+| Full ships, simple picture (warm) | 22 (26 cold) | 90 (114 cold) | 230 | 230 |
+| Full ships, full picture | none (4 fails) | 4 | 218 | 256 |
+| Far ships beside 26 full ones, simple picture | none (24 fail) | 10,368 | 12,288 or more | 12,288 or more |
+
+**What stops first.** Firefox gives no time of the graphics card, so the cause is read from the other values.
+- Laptop at 60: the picture. 28 full ships fail at full resolution and pass at half of it (one run, no far ships). 26 is on the edge: one pass and two fails in three runs, 58 to 59 pictures a second in the mean. The slow moments come when ships break near the camera.
+- Laptop at 30: the damage threads and the picture together, from about 102 to 136 ships.
+- PC, simple picture: the damage threads (more than 1 s late at 256 ships). Half of the resolution does not help.
+- PC, full picture at 60: the picture (at 230 the damage is in time).
+- Far ships cost little. On the laptop 1,536 of them beside 26 full ships gave 57 pictures a second in the mean, the same as 384 (58), but the slow moments do not hold 60.
+- Captains: 96 ms each on the laptop and 45 ms on the PC. One thread can plan for 94 and for 204 ships.
+
+**Limit: proposed, not decided.** The same battle on both computers: up to 26 full ships and up to 1,000 far ones. The laptop draws the simple picture at a lower resolution, the PC the full picture.
+- Holds now: 30 pictures a second on the laptop at full resolution (1,536 far ships pass). 60 on the PC with the simple picture (12,288 far ships pass).
+- Not measured: 26 full ships with far ones at a lower resolution on the laptop, and far ships with the full picture on the PC. So 60 on the laptop is a good sign and no proof.
