@@ -3,7 +3,7 @@ export const G = .0098, SECS = 60;
 export const BASE = { hull: 62, hard: 3, turn: 3, long: .56, wide: .12 }; // hard: g in a hard burn. turn: degrees a second. long, wide: km, so that a side is easier to hit than a nose
 export const GIMBAL = 30, turnFor = (s, u) => Math.ceil(Math.max(0, angle(s.n, u) - GIMBAL) / s.turn); // the engines can push so many degrees beside the nose, so a burn starts before the ship has turned all the way
 export const GENTLE = .5, UP_AGAIN = 4; // g with the crew at its stations · seconds until it is back there after a burn
-export const HEAT = { limit: 100, open: 28, closed: 18, burn: 20, start: 4, gentle: 3, fold: 20, far: 10, spool: 6, arc: .65, bubble: 4, cold: 25, glow: 60, slow: .5 };
+export const HEAT = { limit: 100, open: 28, closed: 18, burn: 20, start: 4, gentle: 3, fold: 20, far: 10, spool: 6, arc: .65, bubble: 4, cold: 32, glow: 60, slow: .5 };
 export const ARMS = { // speed: km/s. bite: damage. far: km at which half of it is left (slug, light: of the aim; beam: of the bite). load: seconds at stations
   slug: { speed: 8, bite: 34, far: 130, load: 32, heat: 24, aim: .95 }, beam: { bite: 28, far: 155, load: 32, heat: 40, aim: 1 }, light: { speed: 12, bite: 7, far: 90, load: 18, heat: 2.5, aim: .9 }, missile: { g: 10, bite: 9, load: 90, heat: 2, life: 95 },
 };
@@ -11,7 +11,7 @@ export const MOUNT = { fixed: { half: 6, far: 1, hard: 1 }, side: { half: 25, fa
   narrow: { half: 35, far: .75, hard: .75 }, wide: { half: 110, far: .6, hard: .5 } };
 export const SHIELD = { bubble: { half: 180, holds: 36, back: 5 }, arc: { half: 50, holds: 60, back: 4 } };
 export const PULSE = { secs: 12, heat: 8 };
-export const ARMOR = { nose: 24, side: 16, stern: 8 }, FOLD = { spool: 2, range: 200, most: 400, off: .05, bare: 20 }, SEEN = { cold: 140, dim: 50, away: 3 };
+export const ARMOR = { nose: 24, side: 16, stern: 8 }, FOLD = { spool: 2, range: 200, most: 400, off: .05, bare: 20, at: 30 /* s: a jump beside the enemy waits, so that it has no time left to turn. Any other jump goes at once */ }, SEEN = { cold: 140, dim: 50, away: 3 };
 
 // ---------- three numbers as a place or a way
 export const add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], mul = (a, k) => [a[0] * k, a[1] * k, a[2] * k], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], len = (a) => Math.hypot(a[0], a[1], a[2]);
@@ -46,6 +46,8 @@ export const aimAt = (kind, d, far) => clamp(ARMS[kind].aim * Math.pow(.5, (d / 
 // how wide a ship looks from there, half of it in km. n: its nose, u: the way to the shooter
 export const broad = (s, n, u) => { const c = Math.abs(dot(n, u)); return .5 * (s.long * Math.sqrt(1 - Math.min(1, c * c)) + s.wide * c + s.wide); };
 // Dodging. A shell goes where the ship would be. miss: km that a change of its burn has brought it away from there. A ship that burns hard also weaves (a: km/s², T: s in flight), so far away it is hard to hit even when the burn was seen. Close by the shell is there before the ship has moved its own width
+// so many missiles of a wave of n get through to a ship this hot: guns shoot one or two of them down, chaff draws others away
+export const lands = (n, { heat, flak, chaff }) => Math.max(0, n - (flak ? 1.4 : 0)) * seek(heat) * (chaff && heat > 15 ? heat > HEAT.glow ? .75 : .4 : 1);
 export const WEAVE = .4, dodged = (miss, a, T, r) => { const w = Math.max(miss, WEAVE * a * T * T / 2); return w <= r ? 1 : Math.exp(-(((w - r) / r) ** 2)); };
 // km from which a hard burn of so many g makes shells miss a ship that shows a half width r
 export const dodgeFrom = (g, r) => ARMS.slug.speed * Math.sqrt(2 * r * 1.8 / (g * G));

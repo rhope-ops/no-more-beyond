@@ -23,7 +23,7 @@ export function reel(api, cast) { // cast: for each side { f: fleet, arc: true, 
   const N0 = V(), N1 = V(), UP = V(0, 1, 0), lean = (k, t) => { nose(k, t - 1.5, N0); nose(k, t + 1.5, N1); const c = N0.x * N1.z - N0.z * N1.x; return Math.max(-.75, Math.min(.75, c / 3 * 14)); }; // c: how far the nose turns to the right in 3 s
   const pose = (k, t) => { const A = ships[k], f = nose(k, t, V()), side = V().crossVectors(f, UP).normalize(); let l = 0; for (let j = -2; j <= 2; j++) l += lean(k, t + j * 2) / 5; const u = UP.clone().addScaledVector(side, l); A.g.quaternion.copy(quat(f, u)); A.g.position.copy(apart(k, t)); A.g.scale.set(1, 1, 1); A.g.updateMatrixWorld(true); return l; };
   const gunOf = (k, id, n) => { const [kind, i] = cast[k].guns?.[id] || GUN[cast[k].f]?.[id] || ['rail', 0]; return ships[k].gun(kind, i + n); };
-  const mouth = (k, s, n = 0) => { const A = ships[k], F = ships[1 - k], g = gunOf(k, s.gun, n); A.aim(g, F.g.position, 1); A.barrel(g, n); return g; };
+  const mouth = (k, s, n = 0) => { const A = ships[k], F = ships[1 - k]; let g = null; try { g = gunOf(k, s.gun, n); } catch { /* a model with no gun on it, like the miner: its tool sits at the nose */ return { muzzle: A.g.localToWorld(V(A.box.max.x, 0, 0)), dir: V().copy(F.g.position).sub(A.g.position).normalize(), none: true }; } A.aim(g, F.g.position, 1); A.barrel(g, n); return g; };
   // before the turn is shown: from where each shot leaves and where it goes in
   function ready() {
     let looks = 0; for (const s of r.shots) {

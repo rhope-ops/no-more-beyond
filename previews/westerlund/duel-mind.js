@@ -11,7 +11,7 @@ export const drift = (s, secs = SECS) => add(add(s.p, s.v, secs), s.a, 0);
 // the weapons of an order, as far as the heat allows it. want: which kinds, best first. room: how hot it may get
 export function fire(b, k, o, { want = ['slug', 'light', 'missile', 'beam'], room = 96, when = {} } = {}) {
   const s = b.s[k], F = b.foe(k), d = len(sub(far(F), far(s))), plan = burnTo(s, o.fold ? null : o.go, { share: b.drive(s) }), z = s.spec.sink, c = s.spec.cool, cool = c * (HEAT.closed + (plan.hard || o.rads === 'closed' ? 0 : (HEAT.open - HEAT.closed) * b.share(s, 'rad'))); let heat = Math.max(0, s.heat + ((o.fold ? foldHeat(len(sub(o.fold, s.p))) : 0) + (plan.hard ? HEAT.start + HEAT.burn * (plan.t2 - plan.t1) / SECS : 0)) / z - cool); o.fire = {};
-  if (want.at(-1) === 'hot') room = 118;
+  if (want.at(-1) === 'hot' && !s.mods.some((m) => m.gun && m.kind !== 'light' && m.hp > 0 && m.hp < m.max * .8)) room = 118; // only while its guns can still stand it
   for (const kind of want) {
     if (kind === 'hot') continue;
     if (kind === 'pulse' || kind === 'many') { const n = s[kind === 'pulse' ? 'pulse' : 'missiles']; if (n > 0 && b.mod(s, 'tubes')?.load >= .4 && d < 330) { o.missiles = { n: Math.min(4, n), t: 1, ...(kind === 'pulse' && { pulse: true }) }; heat += o.missiles.n * ARMS.missile.heat / z; } continue; }
@@ -27,8 +27,8 @@ export function travel(b, k, to, room = 88) {
   const s = b.s[k], F = b.foe(k), A = s.hard * G * b.drive(s) * .5, v0 = sub(s.v, F.v), gap = sub(sub(to, mul(F.v, SECS)), s.p), rest = sub(gap, mul(v0, SECS / 2)), d = len(rest), u = unit(rest), h = SECS / 2, v = d < 1 ? 0 : A * (Math.sqrt(h * h + 2 * d / A) - h), go = add(far(s), sub(mul(u, v), v0), SECS / 2), q = burnTo(s, go, { share: b.drive(s) }); if (!q.hard) return go;
   const most = Math.max(0, (((room - s.heat) + HEAT.closed * s.spec.cool) * s.spec.sink - HEAT.start) / HEAT.burn) * SECS, t = q.t2 - q.t1; if (t <= most) return go; const T = Math.max(0, SECS - q.t1); return most < 18 ? null : add(far(s), q.u, q.a * (most * most / 2 + most * (T - most))); // too hot for the whole burn: a shorter one
 }
-// where a jump behind the enemy lands: it happens in the third second of the turn
-export const behind = (F, r) => add(add(F.p, F.v, 3), F.n, -r);
+// where a jump behind the enemy lands: it happens late in the turn, FOLD.at
+export const behind = (F, r) => add(add(F.p, F.v, FOLD.at + 1), F.n, -r);
 export const foeD = (b, k) => len(sub(b.foe(k).p, b.s[k].p));
 const ALL = ['slug', 'light', 'missile', 'beam'], BEAM = ['beam', 'light', 'missile', 'slug'], SHOTS = [ALL, BEAM, ['light', 'missile'], [...ALL, 'hot'], ['pulse', 'slug', 'light', 'beam'], ['many', 'slug', 'light', 'beam']] /* hot: all of them, also over the limit */;
 // Six plans of play. Each looks ahead like the captain, but only among the orders of its own way: the distances (at) and sides (by, degrees round the enemy) that it flies to, and the weapons it likes
@@ -68,7 +68,7 @@ export function choices(b, k) {
 }
 export function captain(b, k, { skill = 1, foe = usual } = {}) { const l = choices(b, k); return think(b, k, { orders: skill >= 1 ? l : l.filter((_, i) => (i * 7 + b.seed + b.turns) % 10 < skill * 10), foe }); }
 // the enemy is out of sight: go to where it was, and look
-export const search = (b, k) => { const s = b.s[k], e = s.eye, at = add(e.p, e.v, b.t - e.t + SECS); return { face: unit(sub(at, s.p), s.n), go: s.heat < 70 ? add(far(s), unit(sub(at, far(s))), Math.min(40, len(sub(at, far(s))))) : null, fire: {} }; };
+export const search = (b, k) => { const s = b.s[k], e = s.eye, at = add(e.p, e.v, b.t - e.t + SECS), w = sub(at, s.p), d = len(w), dv = sub(add(e.v, unit(w), Math.min(80, d / 1.5) / SECS), s.v); return { face: unit(w, s.n), go: s.heat < 70 ? add(far(s), unit(dv), Math.min(40, len(dv) * SECS / 2)) : null, fire: {} }; }; // as fast as it can still stop there
 // away from the enemy: a jump when the folder is ready, else a burn, and far off cold and silent
 export function flee(b, k) {
   const s = b.s[k], F = b.foe(k), d = foeD(b, k), out = unit(sub(far(s), far(F)), [1, 0, 0]), next = len(sub(far(s), far(F))), o = { face: 'foe', go: null, fire: {}, rads: 'closed' }, folder = b.mod(s, 'folder'); if (s.spool > FOLD.spool && next < 200 && s.heat < 80) return { ...o, rads: 'open', fold: add(far(s), out, foldRange(1, s.spec.folder) * .97) };

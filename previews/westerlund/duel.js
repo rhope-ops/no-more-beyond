@@ -14,7 +14,7 @@ export function sheet({ name = 'Ship', guns = [['slug', 'fixed'], ['beam', 'narr
 // The two ships of the test fights. Resolution, a line cruiser of the Extrasolar Union: a spine gun, a battery on each side, missiles, a few pulse heads, people in cradles. Casting Vote, a cruiser of The Congress: beams, no people, so it works in any burn; it stores much heat and cools badly, so a long fight is bad for it, and a pulse hurts it
 // dock: { shield: 'arc' | 'bubble', main: 'fixed' | 'narrow' } what the player had set there
 export const RESOLUTION = ({ shield = 'arc', main = 'fixed' } = {}) => sheet({ name: 'Resolution', turn: 2.5, guns: [['slug', main, 0, 1.2], ['slug', 'side', -90, 2], ['slug', 'side', 90, 2], ['light', 'wide']], shield, missiles: 8, pulse: 4, people: 54 });
-export const CASTING = () => sheet({ name: 'Casting Vote', hard: 3.5, turn: 5, long: .3, wide: .36, guns: [['beam', 'narrow', 0, 1.45], ['beam', 'wide', 0, .8], ['light', 'wide']], shield: 'bubble', holds: 1.2, missiles: 6, people: 44, tough: 1, hull: 74, cool: .95, sink: 1.6, shocked: 1 });
+export const CASTING = () => sheet({ name: 'Casting Vote', hard: 3.5, turn: 4, long: .3, wide: .36, guns: [['beam', 'narrow', 0, 1.6], ['beam', 'wide', 0, .8], ['light', 'wide']], shield: 'bubble', holds: 1.2, missiles: 6, people: 44, tough: 1, hull: 74, cool: .95, sink: 1.6, shocked: 1 });
 const START = [{ p: [-150, 0, 0], v: [0, 0, 0], n: [1, 0, 0] }, { p: [150, 0, 0], v: [0, 0, 0], n: [-1, 0, 0] }];
 export class Duel {
   constructor(ships, { seed = 1, at = START, rocks = [] } = {}) {
@@ -35,7 +35,7 @@ export class Duel {
   begin(orders) {
     this.turns++; this.t0 = this.t; this.sec = 0; this.s.forEach((s, k) => {
       const o = s.o = orders[k] || {}; s.loud = 0; s.shot = false; s.main = true; s.once = {}; s.hot = {}; if (o.spool && this.mod(s, 'folder') && !s.spool) { s.spool = 1; this.say(k, 'spool'); } else if (s.spool && o.spool === false) s.spool = 0;
-      s.jump = o.fold && s.spool > FOLD.spool && this.mod(s, 'folder') ? o.fold : null; if (s.jump) s.main = false; s.plan = burnTo(s, s.jump ? null : o.go, { share: this.drive(s) }); if (this.drive(s) <= 0) s.plan = { hard: false, u: s.n, a: 0, t1: 0, t2: SECS, end: add(s.p, s.v, SECS) }; if (s.plan.hard) this.warm(s, HEAT.start);
+      s.jump = o.fold && s.spool > FOLD.spool && this.mod(s, 'folder') ? o.fold : null; if (s.jump) s.main = false; s.plan = s.jump && o.stay ? this.beside(s, 0) : burnTo(s, s.jump ? null : o.go, { share: this.drive(s) }); if (this.drive(s) <= 0) s.plan = { hard: false, u: s.n, a: 0, t1: 0, t2: SECS, end: add(s.p, s.v, SECS) }; if (s.plan.hard) this.warm(s, HEAT.start);
       s.open = !s.plan.hard && o.rads !== 'closed'; s.ride = s.plan.hard && o.crew !== 'stations' && s.spec.tough < 1; s.aims = {}; for (const m of s.mods) if (m.gun && o.fire?.[m.id] != null) s.aims[m.id] = o.fire[m.id]; if (s.plan.hard && !s.ride && s.spec.tough < 1) this.hurt(s, s.plan); s.at = {}; for (const m of s.mods) if (m.gun && m.kind !== 'light' && m.hp > 0 && (s.aims[m.id] === 'best' || s.aims[m.id] === 'steady')) s.at[m.id] = this.moment(s, m).t; s.wave = o.missiles?.n > 0 ? { ...o.missiles } : null;
     });
   }
@@ -49,12 +49,12 @@ export class Duel {
     // a captain who cannot win any more gives up: little hull left, and the other has more than twice as much. brave: this one fights on (the player decides)
     if (!this.over) for (const s of this.s) { const a = s.hull / s.spec.hull, z = this.foe(s.k).hull / this.foe(s.k).spec.hull; if (!s.spec.brave && a < GIVES_UP && z > 2 * a) { s.end = 'hopeless'; this.say(s.k, 'yields', { why: s.end }); this.finish(1 - s.k, s.end, s.k); break; } }
     if (!this.over && this.s.some((s) => s.shot)) this.quiet = 0; else if (!this.over && ++this.quiet >= QUIET) this.finish(null, 'apart', 0);
-    for (const s of this.s) { if (s.spool) s.spool++; const F = this.foe(s.k); if (this.sees(F, s)) s.unseen = 0; else s.unseen++; if (s.unseen >= SEEN.away && !this.over) this.finish(null, 'away', s.k); } }
+    for (const s of this.s) { if (s.spool) s.spool++; const F = this.foe(s.k); if (this.sees(F, s)) s.unseen = Math.max(0, s.unseen - .5); else s.unseen++; if (s.unseen >= SEEN.away && !this.over) this.finish(null, 'away', s.k); } }
   turn(orders) { this.begin(orders); while (this.tick()); return this; }
   cold(s) { return !s.open && !s.loud && s.heat < HEAT.cold; }
   sees(a, b) { return (!this.cold(b) || len(sub(a.p, b.p)) < SEEN.cold) && !(this.rocks.length && between(a.p, b.p, this.rocks)); }
   tick() {
-    if (this.over) return false; const [A, B] = this.s; for (const s of this.s) this.move(s); if (this.sec === 2) for (const s of this.s) if (s.jump) this.fold(s); for (const s of this.s) this.cool(s);
+    if (this.over) return false; const [A, B] = this.s; for (const s of this.s) this.move(s); for (const s of this.s) if (s.jump && this.sec === (s.o.stay ? FOLD.at : 2)) this.fold(s); for (const s of this.s) this.cool(s);
     this.sec++; this.t++; for (const s of this.s) { const F = this.foe(s.k); if (this.sees(s, F)) s.eye = { p: [...F.p], v: [...F.v], t: this.t }; } for (const s of [A, B]) if (!s.end) this.guns(s); this.lands(); for (const s of this.s) this.broken(s); if (this.over) return false; if (this.sec >= SECS) { this.end(); return false; } return true;
   }
   // heat is a share of what the ship can store. sink: how much more that is than usual
@@ -75,7 +75,9 @@ export class Duel {
   }
   // over the limit the parts that made the heat burn out
   scorch(s) { let n = Math.ceil((s.heat - HEAT.limit) / 10); const l = s.mods.filter((m) => m.hp > 0 && (s.hot?.[m.id] || m.kind === 'engines' && s.plan.hard || m.kind === 'folder' && s.jump)); for (const m of l) if (n-- > 0) { m.hp = Math.max(m.kind === 'engines' ? m.max * .15 : 0, m.hp - m.max * (this.mean ? .4 : .25 + this.roll() * .5)); this.say(s.k, 'burnt', { id: m.id, dead: m.hp <= 0 }); } }
-  fold(s) { const d = len(sub(s.jump, s.p)), far = Math.min(d, foldRange(1, s.spec.folder)), off = far * FOLD.off, u = unit(sub(s.jump, s.p)), miss = this.mean ? [0, 0, 0] : mul(unit([this.roll() - .5, this.roll() - .5, this.roll() - .5]), off * this.roll()), was = s.p, wall = this.rocks.length && between(was, add(was, u, far), this.rocks); if (wall) { const bad = this.luck(.5); this.say(s.k, 'blind', { bad }); if (bad) { s.hull -= s.spec.hull * 1.2 * bad; if (s.hull <= 0 && !this.mean) { s.end = 'fold'; this.say(s.k, 'yields', { why: 'fold' }); return this.finish(1 - s.k, 'fold', s.k); } } } s.p = clear(add(add(s.p, u, far), miss), this.rocks); this.warm(s, foldHeat(far)); s.down = this.t + FOLD.bare; s.sh = 0; s.main = false; s.spool = 0; s.loud = 2; s.since = this.t; s.jolt = 1; s.leapt = this.t; this.say(s.k, 'fold', { from: was, to: s.p }); if (s.o.stay) { const F = this.foe(s.k), T = SECS - this.sec, v = sub(add(F.v, F.a, 0), s.v), a = Math.min(GENTLE * G * this.drive(s), len(v) / T * 1.6); s.plan = { hard: false, u: unit(v, s.n), a, t1: this.sec + 1, t2: Math.min(SECS, this.sec + 1 + (a > 0 ? len(v) / a : 0)), end: s.p }; } }
+  fold(s) { const d = len(sub(s.jump, s.p)), far = Math.min(d, foldRange(1, s.spec.folder)), off = far * FOLD.off, u = unit(sub(s.jump, s.p)), miss = this.mean ? [0, 0, 0] : mul(unit([this.roll() - .5, this.roll() - .5, this.roll() - .5]), off * this.roll()), was = s.p, wall = this.rocks.length && between(was, add(was, u, far), this.rocks); if (wall) { const bad = this.luck(.5); this.say(s.k, 'blind', { bad }); if (bad) { s.hull -= s.spec.hull * 1.2 * bad; if (s.hull <= 0 && !this.mean) { s.end = 'fold'; this.say(s.k, 'yields', { why: 'fold' }); return this.finish(1 - s.k, 'fold', s.k); } } } s.p = clear(add(add(s.p, u, far), miss), this.rocks); this.warm(s, foldHeat(far)); s.down = this.t + FOLD.bare; s.main = false; s.spool = 0; s.loud = 2; s.since = this.t; s.jolt = 1; s.leapt = this.t; this.say(s.k, 'fold', { from: was, to: s.p }); if (s.o.stay) { s.plan = this.beside(s, this.sec + 1); s.n = this.want(s, this.foe(s.k)); } } // the folder sets the ship down with its nose where the order wants it
+  // gentle thrust that makes the ship as fast as its enemy, for a jump beside it
+  beside(s, t1) { const v = sub(this.foe(s.k).v, s.v), a = Math.min(GENTLE * G * this.drive(s), len(v) / 15); return { hard: false, u: unit(v, s.n), a, t1, t2: Math.min(SECS, t1 + (a > 0 ? len(v) / a : 0)), end: s.p }; }
   // ---------- guns
   bears(s, m, F, slack = 0) { const M = MOUNT[m.mount]; return angle(axis(s.n, m.yaw), unit(sub(F.p, s.p))) <= M.half + slack; }
   guns(s) {
