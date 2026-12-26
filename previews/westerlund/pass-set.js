@@ -1,0 +1,11 @@
+// Which ships meet. Pure. The page of the fight alone goes through the fights of foes.js, one after the other. Another page (far-hex.js) sends its own ship and what waits there
+//   setOf(from, n, seed) → { ships, cast, at, title, says, stay, hex }
+import { MEET, escort, star, startAll } from './foes.js'; import { RESOLUTION } from './duel.js'; import { COLD, STAY, sheetOf } from './duel-ships.js'; import { armed, hullOf } from './own-ship.js';
+const OWN = { f: 'exu', model: 'exuPship2', arc: true }, IT = 'It has no heat, no radio and no flame. You cannot beat it, and nobody asks you to. Charge your folder and fold away. Or stay near it: after six turns your logs show what it does.', visitor = () => ({ ...COLD(), tips: true, sheds: 40, mind3: 'cold', might: 1.1 });
+export function setOf(from, n = 0, seed = 1) {
+  if (!from) { const m = MEET[n % MEET.length], foes = m.foes(); return { ships: [{ ...RESOLUTION(), missiles: 12 }, ...foes], cast: [OWN, ...m.cast], at: startAll(seed, foes.length), title: m.title, says: m.says, n }; }
+  const own = !from.ship, h = own ? null : hullOf(from.ship), me = own ? RESOLUTION() : sheetOf(h, { skill: Math.min(1, (from.gunnery || 0) * .12), cool: 1 + (from.engineering || 0) * .04 }), cast = own ? OWN : { f: 'exu', model: (from.ship.look || from.ship.model || ['ownDbuilt']).join(''), ...(!from.ship.look && !from.ship.model && { design: from.ship.design }), arc: true }, near = from.ambush && from.ambush !== 'none' ? 95 : 150;
+  if (from.it) return { ships: [me, visitor()], cast: [cast, { f: 'xft', model: 'xftBship2' }], at: startAll(seed, 1, near), title: 'Something without heat', says: IT, stay: STAY, spool: from.early2 ? Math.min(2, Math.floor(from.early2)) : 0, hex: true };
+  if (own) return { ships: [me, star()], cast: [cast, { f: 'cng', model: 'cngAship2' }], at: startAll(seed, 1, near), title: MEET[0].title, says: MEET[0].says, hex: true };
+  const ready = armed(h), k = from.early ? .85 : 1; return { ships: [me, escort({ hull: 40 * k, might: .8 * k })], cast: [cast, { f: 'cng', model: 'cngAship1' }], at: startAll(seed, 1, near), title: `${me.name} against Point of Order`, says: ready ? 'An escort of The Congress. One mind flies it, so it turns harder than you can. Beat it, or fold away from it.' : 'You have no weapon for this. Charge your folder and get away.', hex: true };
+}

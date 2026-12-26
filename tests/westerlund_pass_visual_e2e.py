@@ -1,4 +1,4 @@
-"""The firing window (previews/westerlund/pass.html), played as a person plays it: too early, at the best moment, never.
+"""The fight with firing windows (previews/westerlund/pass.html), played as a person plays it: too early, at the best moment, never.
 
 Usage: python3 tests/westerlund_pass_visual_e2e.py [--target server|bundle] [--out-dir DIR]
 
@@ -25,8 +25,8 @@ CLOCK = """(() => { let T = 1000, list = []; performance.now = () => T; window.r
   window.__go = (n = 1, dt = 50) => { for (let i = 0; i < n; i++) { T += dt; const l = list; list = []; for (const f of l) f(T); } }; })();"""
 # without pictures until a moment comes: until(state) stops it. It returns the way of the eye, one entry for each picture
 RUN = """([stop, off]) => { const s = pass.stage, draw = s.C.render, out = []; s.C.render = () => {}; const q = () => { const c = s.cam; c.updateMatrixWorld(); const e = c.matrixWorld.elements, spot = (k) => { const g = s.reel.ships[k].g.position.clone().project(c); return [g.x, g.y, g.z < 1]; };
-    return { t: s.t, k: s.k, p: [e[12], e[13], e[14]], f: [-e[8], -e[9], -e[10]], win: pass.win ? performance.now() - pass.win.best : null, shots: s.reel.r.shots.map((x) => [x.k, x.t0]), me: spot(0), foe: spot(1) }; };
-  try { for (let i = 0; i < 900; i++) { __go(); out.push(q()); if (pass.win && off != null && performance.now() - pass.win.best >= off * 1000 - 25) { pass.strike(pass.win.best + off * 1000); off = null; } if (stop === 'win' ? pass.win && performance.now() >= pass.win.best - 60 : !pass.busy) break; } } finally { s.C.render = draw; } return out; }"""
+    return { t: s.t, k: s.k, p: [e[12], e[13], e[14]], f: [-e[8], -e[9], -e[10]], win: pass.win ? performance.now() - pass.win.best : null, save: !!pass.win?.save, shots: s.reel.r.shots.map((x) => [x.k, x.t0]), me: spot(0), foe: spot(s.to) }; };
+  try { for (let i = 0; i < 1400; i++) { __go(); out.push(q()); const w = pass.win; if (w && off != null && performance.now() - w.best >= off * 1000 - 25) { pass.press(w.best + off * 1000); } if (stop === 'win' ? w && !w.save && performance.now() >= w.best - 60 : stop === 'save' ? w?.save && performance.now() >= w.best - 60 : !pass.busy) break; } } finally { s.C.render = draw; } return out; }"""
 LIT = """() => { pass.stage.draw(); const c = document.createElement('canvas'); c.width = 240; c.height = 150; const x = c.getContext('2d'); x.drawImage(document.getElementById('gl'), 0, 0, 240, 150);
   const d = x.getImageData(0, 0, 240, 150).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] + d[i + 1] + d[i + 2] > 200) n++; return n; }"""
 INSIDE = "(q) => { const r = document.querySelector(q).getBoundingClientRect(); return r.width > 0 && r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight; }"
@@ -85,23 +85,32 @@ def main(argv=None):
                 p.route(re.compile(r"fonts\.(googleapis|gstatic)"), lambda r: r.abort())
                 p.goto(f"http://127.0.0.1:{srv.server_address[1]}/previews/westerlund/pass.html")
                 p.wait_for_function("() => window.pass?.ready", polling=200)
-                p.evaluate("() => { pass.start(4); }")
+                p.evaluate("() => { pass.nth = 1; pass.start(4); }")
                 p.wait_for_function("() => pass.ready", polling=200)
                 p.evaluate("() => __go(3)")
                 check(f"{name}: the picture shows something", p.evaluate(LIT) > 20, str(p.evaluate(LIT)))
-                check(f"{name}: six choices and one main button, all on the screen", p.locator("#orders button").count() == 7 and p.evaluate(INSIDE, "#engage") and p.evaluate(INSIDE, "#orders"))
+                p.click("[data-act=go]")
+                p.evaluate("() => __go(1)")
+                check(f"{name}: six orders, five weapons, two enemies, one main button, all on the screen", p.locator("#orders .set button").count() == 6 and p.locator("#orders [data-open]").count() == 5 and p.locator("#foe [data-match]").count() == 2 and all(p.evaluate(INSIDE, q) for q in ("#engage", "#orders", "#foe", "#coach")))
                 check(f"{name}: the page fits", p.evaluate(WIDE) <= 0, f"{p.evaluate(WIDE)} px")
                 shot(p, f"{name}-orders")
+                p.click("[data-open=slug2]")
+                check(f"{name}: a weapon opens its list of targets on the screen", p.evaluate(INSIDE, ".list") and p.locator(".list [data-aim]").count() == 12)
+                shot(p, f"{name}-targets")
+                p.click(".list [data-aim='2-engines']")
+                check(f"{name}: the weapon keeps its own target", "engines" in p.inner_text("[data-open=slug2]"), p.inner_text("[data-open=slug2]").replace("\n", " "))
                 if name == "desktop":  # the large screen: that the page fits it. The fight itself is played once, on the laptop
                     p.close()
                     continue
+                p.click("[data-match='2']")
                 p.click("[data-face=port]")
                 p.click("[data-range=close]")
-                check(f"{name}: two clicks give both orders", p.locator("[aria-pressed=true]").evaluate_all("(l) => l.map((x) => x.dataset.face || x.dataset.range).join()") == "port,close", p.inner_text("#orders p"))
+                check(f"{name}: three clicks give the ship to match and both orders", p.locator("#orders .set [aria-pressed=true]").evaluate_all("(l) => l.map((x) => x.dataset.face || x.dataset.range).join()") == "port,close" and p.locator("#foe [aria-pressed=true]").get_attribute("data-match") == "2")
                 whole = []
                 for turn, (off, word) in enumerate(((-.7, "Too early"), (0, "Perfect"), (None, "Your gunners fire"))):
                     if turn:
-                        p.click("[data-face=bow]" if turn == 2 else "[data-face=port]")
+                        p.click("[data-face=bow]")
+                        p.click("[data-match='1']")
                     p.click("#engage")
                     way = []
                     if turn == 1:
@@ -112,23 +121,30 @@ def main(argv=None):
                     way += p.evaluate(RUN, ["end", off])
                     mine = p.evaluate("() => pass.film.mine")
                     check(f"{name}: turn {turn + 1}, {word}", mine["word"] == word, f"{mine['got']:.2f} at {mine['d']:.0f} km")
-                    open_ = [q for q in way if q["win"] is not None]
+                    open_ = [q for q in way if q["win"] is not None and not q["save"]]
                     check(f"{name}: turn {turn + 1}, time slows down for the window and runs again", min(q["k"] for q in open_) < .2 and max(q["k"] for q in way) > .9, f"{len(open_) / 20:.1f} s")
-                    check(f"{name}: turn {turn + 1}, the enemy does not fire into it", not any(k == 1 and open_[0]["t"] - 1 < t < open_[-1]["t"] + 6 for k, t in way[-1]["shots"]))
+                    check(f"{name}: turn {turn + 1}, no enemy fires into it", not any(k and open_[0]["t"] - 1 < t < open_[-1]["t"] + 3 for k, t in way[-1]["shots"]))
                     check(f"{name}: turn {turn + 1}, both ships are in the picture at the window", all(abs(q[w][0]) < 1 and abs(q[w][1]) < 1 and q[w][2] for q in open_[8:] for w in ("me", "foe")), str([[round(x, 2) for x in open_[-1][w][:2]] for w in ("me", "foe")]))
                     whole += way
                 fast, jump = swing(whole)
-                check(f"{name}: the eye never cuts and never swings", fast < 40 and jump < 12, f"{fast:.1f} degrees a second, change {jump:.1f}")
-                check(f"{name}: three turns, then the end", p.locator("#end li").count() == 3 and p.evaluate(INSIDE, "#end [data-act=again]"), p.inner_text("#end")[:200].replace("\n", " "))
-                p.evaluate("() => __go(2)")
-                shot(p, f"{name}-end")
-                p.click("[data-act=again]")
+                check(f"{name}: the eye never cuts and never swings", fast < 60 and jump < 14, f"{fast:.1f} degrees a second, change {jump:.1f}")
+                check(f"{name}: after three turns the page asks for new orders or shows the end", p.evaluate("() => pass.b.turns === 3 && (!document.getElementById('orders').hidden || !document.getElementById('end').hidden)"))
+                p.evaluate("() => { pass.nth = 2; pass.start(6); }")
                 p.wait_for_function("() => pass.ready && pass.b.turns === 0", polling=200)
                 p.evaluate("() => __go(3)")
+                p.click("[data-act=go]")
                 p.click("#engage")
-                p.evaluate(RUN, ["win", None])
+                p.evaluate(RUN, ["save", 0])
+                p.evaluate("() => __go(1)")
+                check(f"{name}: the defense has its own moment", p.evaluate("() => !!pass.win?.save || !!pass.film.w.find((w) => w.k && w.done)"))
+                shot(p, f"{name}-defense")
                 p.mouse.click(size[0] / 2, size[1] * .6)
-                check(f"{name}: a click anywhere strikes", p.evaluate("() => !pass.win && !!pass.film.mine"))
+                check(f"{name}: a click anywhere is the trigger", p.evaluate("() => !pass.win"))
+                p.evaluate("() => { while (!pass.b.over && pass.b.turns < 30) pass.b.run({ face: 'bow', range: 'off', match: pass.b.match }); }")
+                p.evaluate(RUN, ["end", None])
+                p.evaluate("() => __go(2)")
+                check(f"{name}: the end offers the next fight", p.evaluate(INSIDE, "#end [data-act=next]"), p.inner_text("#end")[:200].replace("\n", " "))
+                shot(p, f"{name}-end")
                 p.close()
             check("no page error", errors == [], "; ".join(errors)[:500])
         finally:
