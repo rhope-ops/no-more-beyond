@@ -1312,3 +1312,19 @@ Texts that still say submission. Correct them when that part is next worked on; 
 - `previews/westerlund/quests-hand.js:128`: "submission to the Xenoforms". A comment.
 
 The campaign (`story-mma.js`) and the quests already speak of belief, of kneeling and of the Great Ones, which fits worship.
+
+8:15 AM Central, on Perdition's Reach and the Xenoforms:
+
+> ok, so, the Reach no longer has physical humans. they are their ships. they grow into ships. they're grown from a literal mothership, which needs biomass to grow more ships. their ships physically meet in space to commune. their stations are grotesqueries and any ship that docks there is terrified to have its crew go inside in case they're devoured. the XFTs are enigmatic and almost whimsical. the Reach is religious and is lead by faith and a single divine leader.
+
+Decided by it: no Reacher has a human body any more. Each one is a ship, and grows into it. All are grown from one real mothership, which needs biomass for each new ship. Their ships come together in space to commune. Other ships can dock at their stations, and fear for their crew. One divine leader leads them by faith; this replaces "the oldest pilots, as one voice" in the approved table of leaders (2026-12-23). The Xenoforms are enigmatic and almost whimsical. "The pilot is the ship" (2026-12-22) stays and goes further. Open: whether the divine leader is the mothership.
+
+Places that do not fit yet. Correct them when that part is next worked on; nothing is changed now:
+
+- Human bodies or crew: `intel-hulls.js:40` to `:45` give the ships a core with 2 to 8 seats, and `battle.js:121` puts a crew into each ship by its seats; `join-rivals.js:94` and `:95` count the crew of a Reach ship.
+- People of the Reach as persons: `quests-hand.js:129` to `:144` (preachers and captains), `people.js:32` (names for its crew; the names can stay as names of ships).
+- Leaders: `leaders-data.js:50` has five seats for "Oldest pilot".
+- Docking: `dock-mma.js:2` and `:3` say that no human guest comes and that nobody trades with the Reach. The new words have ships that dock there.
+- New ships: no text knows the mothership yet. `colony-mma.js:1` lets minds wait in the walls of a colony until a body is ready.
+
+All these files are in `previews/westerlund/`. The campaign in `story-mma.js` already has the pilot as the ship, with no crew and no bridge.
