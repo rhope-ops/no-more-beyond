@@ -1133,7 +1133,7 @@ The seven weak points of the ideas, with the fixes that they took:
 
 | # | Weak point | Fix |
 |---|---|---|
-| 1 | Everything rewards a nose that points at the enemy | The arc shield opens a gap to let the forward gun fire. So shooting exposes the ship |
+| 1 | Everything rewards a nose that points at the enemy | (Replaced at 8:44 PM, see below: no gap.) The arc shield opens a gap to let the forward gun fire. So shooting exposes the ship |
 | 2 | Closing from 1,000 km takes the whole fight | Start near 300 km, about 3 turns at 3 g |
 | 3 | A small ship that folds behind a slow one wins always | It arrives hot, with its shield down, and its main gun cannot fire that turn |
 | 4 | Weapons without rivals | Slugs punish ships that hold still. Beams punish ships that dodge, but they overheat the shooter. Missiles chase hot ships |
@@ -1142,6 +1142,11 @@ The seven weak points of the ideas, with the fixes that they took:
 | 7 | No ending | A ship that loses its guns, engines or bridge surrenders, and it can be taken as a prize |
 
 After the first films (8:25 PM), on the arc, the small ship behind the large one, and the chaff: "those 3 look excellent. the ui is obviously not there, but that's ok. resume construction of the build as i assume the rest of the clips will be to my desire." So building goes on. Then: "i will be checking your progress at 6am. work relentlessly until then." The films lie outside of the repo; the still of one turn shows the three choices.
+
+At 8:44 PM three changes, word for word: "shields don't open to let out projectiles. we'll handwave this and say that they block incoming but not outgoing mass. dodging slugs only works at significant distance, yes? up close they're traveling extremely fast. make the fight between a good Exun ship and a Congress vessel, not spacer". So:
+- No gap in any shield. It stops what comes in and lets out what the ship fires. This replaces the fix of weak point 1 above. REC for the cure of "nose to nose": heat. An arc shield heats its ship strongly for each hit that it takes, on the same bar as the guns.
+- No fixed distance for a dodge: the length of the target, its thrust and the flight of the slug decide. The page says in plain words if a dodge can work at this distance.
+- The fight is a good warship of the Extrasolar Union against a ship of The Congress, in the test fights, on the page of the fight and as the enemy of the first mission. REC: Resolution (line cruiser behind one long railgun, about 600 m) against Casting Vote in version A (diamond, 600 m, the same mass). In the first mission the enemy fits the ship of the player.
 
 Not decided, with the builder's proposal (REC). The test fights may change every number:
 - Heat chaff ("ensure there's heat chaff for missiles"): decoys that burn hot and draw missiles away; a limited number; they work badly while the own ship is hotter than the chaff.

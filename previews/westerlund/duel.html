@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ship against ship</title>
+<meta name="claude:search" content="A playable fight between two warships from the space game No More Beyond, in photoreal 3D space. Turns of 60 seconds with three choices: where to go, which way to face, what to fire. The Extrasolar Union cruiser Resolution against Casting Vote, a ship of The Congress. Also called the Westerlund fight.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600&family=Barlow:wght@400;500;600&display=swap"><link rel="stylesheet" href="./duel.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script></head>
+<body>
+<canvas id="gl" role="img" aria-label="The space of the fight. The buttons below give the same orders."></canvas><canvas id="marks" aria-hidden="true"></canvas>
+<header><section id="me" aria-label="Your ship"></section><p id="where" role="status">The ships get ready.</p><section id="foe" aria-label="The enemy"></section></header>
+<p id="call" aria-live="polite"></p>
+<section id="start" hidden></section>
+<main id="orders" hidden><p id="says"></p><div id="three"></div><div id="bar"></div></main>
+<section id="end" hidden></section>
+<noscript>This page needs JavaScript.</noscript>
+<script type="module" src="./duel-page.js"></script></body></html>

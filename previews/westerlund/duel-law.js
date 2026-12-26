@@ -1,0 +1,42 @@
+// The laws of the fight: numbers, turning, reach, arcs, hits. Pure. Units: km, s, km/s, degrees, points of heat and damage. Plan: docs/tasks/westerlund-movement.md. Every number is a sample that the test fights have measured (duel.test.mjs)
+export const G = .0098, SECS = 60;
+export const BASE = { hull: 56, hard: 2, turn: 3, long: .56, wide: .12 }; // hard: g in a hard burn. turn: degrees a second. long, wide: km, so that a side is easier to hit than a nose
+export const GENTLE = .5, UP_AGAIN = 4; // g with the crew at its stations · seconds until it is back there after a burn
+export const HEAT = { limit: 100, open: 30, closed: 20, burn: 20, start: 4, gentle: 3, fold: 20, far: 10, spool: 6, arc: .5, bubble: 4, cold: 25, glow: 70 };
+export const ARMS = { // speed: km/s. bite: damage. far: km at which half of it is left (slug, light: of the aim; beam: of the bite). load: seconds at stations
+  slug: { speed: 8, bite: 34, far: 130, load: 32, heat: 16, aim: .95 }, beam: { bite: 34, far: 115, load: 32, heat: 30, aim: 1 }, light: { speed: 12, bite: 7, far: 90, load: 18, heat: 2.5, aim: .9 }, missile: { g: 10, bite: 9, load: 90, heat: 2, life: 95 },
+};
+export const MOUNT = { fixed: { half: 6, far: 1, hard: 1 }, narrow: { half: 35, far: .75, hard: .75 }, wide: { half: 110, far: .6, hard: .5 } };
+export const SHIELD = { bubble: { half: 180, holds: 32, back: 9 }, arc: { half: 60, holds: 45, back: 5 } };
+export const PULSE = { secs: 12, heat: 8 };
+export const ARMOR = { nose: 24, side: 16, stern: 8 }, FOLD = { spool: 2, range: 200, most: 400, off: .05, bare: 20 }, SEEN = { cold: 200, dim: 50, away: 3 };
+
+// ---------- three numbers as a place or a way
+export const add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], mul = (a, k) => [a[0] * k, a[1] * k, a[2] * k], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], len = (a) => Math.hypot(a[0], a[1], a[2]);
+export const unit = (a, or = [1, 0, 0]) => { const l = len(a); return l > 1e-9 ? [a[0] / l, a[1] / l, a[2] / l] : or; }, cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+export const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), angle = (a, b) => Math.acos(clamp(dot(a, b), -1, 1)) * 180 / Math.PI;
+// from the way a to the way b, at most so many degrees
+export function toward(a, b, most) { const w = angle(a, b); if (w <= most || w < 1e-6) return b; let s = sub(b, mul(a, dot(a, b))); if (len(s) < 1e-6) s = cross(a, Math.abs(a[1]) < .9 ? [0, 1, 0] : [1, 0, 0]); s = unit(s); const r = most * Math.PI / 180; return unit(add(mul(a, Math.cos(r)), s, Math.sin(r))); }
+// a way in the ship: yaw degrees to the right of the nose
+export const axis = (n, yaw = 0) => { if (!yaw) return n; const r = unit(cross(n, [0, 1, 0]), [0, 0, 1]), w = yaw * Math.PI / 180; return add(mul(n, Math.cos(w)), r, Math.sin(w)); };
+
+// ---------- where to go: the burn that brings a ship to a place in one turn. s: { p, v, n, turn, hard }, share: how good its engines still are
+//   -> { hard, u, a, t1, t2, end, short }   burn along u with a (km/s²) from t1 to t2; end: where it is then. short: it does not get there
+export function burnTo(s, go, { secs = SECS, share = 1 } = {}) {
+  const free = add(s.p, s.v, secs); if (!go) return { hard: false, u: s.n, a: 0, t1: 0, t2: secs, end: free }; const need = sub(go, free), d = len(need), u = unit(need, s.n), soft = GENTLE * G * share; if (d <= soft * secs * secs / 2 + 1e-6) return { hard: false, u, a: 2 * d / secs / secs, t1: 0, t2: secs, end: go };
+  const A = s.hard * G * share, t1 = Math.ceil(angle(s.n, u) / s.turn), T = Math.max(0, secs - t1), all = A * T * T / 2, short = d > all + 1e-6, t = short ? T : T - Math.sqrt(Math.max(0, T * T - 2 * d / A)); return { hard: true, u, a: A, t1, t2: t1 + t, end: add(free, u, Math.min(d, all)), short }; // burn first, then turn
+}
+// how far a hard burn in the way u brings the ship from where it drifts to
+export const reach = (s, u, share = 1) => { const T = Math.max(0, SECS - Math.ceil(angle(s.n, u) / s.turn)); return s.hard * G * share * T * T / 2; };
+
+// ---------- hits
+export const aimAt = (kind, d, far) => clamp(ARMS[kind].aim * Math.pow(.5, (d / far) ** 2), 0, .97);
+// how wide a ship looks from there, half of it in km. n: its nose, u: the way to the shooter
+export const broad = (s, n, u) => { const c = Math.abs(dot(n, u)); return .5 * (s.long * Math.sqrt(1 - Math.min(1, c * c)) + s.wide * c + s.wide); };
+// Dodging. A shell goes where the ship would be. miss: km that a change of its burn has brought it away from there. A ship that burns hard also weaves (a: km/s², T: s in flight), so far away it is hard to hit even when the burn was seen. Close by the shell is there before the ship has moved its own width
+export const WEAVE = .4, dodged = (miss, a, T, r) => { const w = Math.max(miss, WEAVE * a * T * T / 2); return w <= r ? 1 : Math.exp(-(((w - r) / r) ** 2)); };
+// km from which a hard burn of so many g makes shells miss a ship that shows a half width r
+export const dodgeFrom = (g, r) => ARMS.slug.speed * Math.sqrt(2 * r * 1.8 / (g * G));
+export const beamAt = (bite, d, far) => bite / (1 + (d / far) ** 2), seek = (heat) => clamp(.25 + heat * .0075, .25, .95), flight = (d) => Math.sqrt(2 * d / (ARMS.missile.g * G));
+export const section = (n, from) => { const w = angle(n, from); return w < 50 ? 'nose' : w > 130 ? 'stern' : 'side'; }, through = (bite, armor) => bite * 20 / (20 + armor);
+export const foldRange = (mass, most) => (mass > most ? 0 : Math.min(FOLD.most, FOLD.range * most / mass)), foldHeat = (d) => HEAT.fold + HEAT.far * d / 100;

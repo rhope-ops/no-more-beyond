@@ -1,0 +1,12 @@
+// The ships of a fight that another page asks for (the hex of the first order), and what that page learns from it. Pure. ship, foe: see own-ship.js. The sheets: duel.js
+import { hullOf } from './own-ship.js'; import { sheet } from './duel.js';
+const near = (kind, l) => l.filter((p) => p.kind === kind), sum = (l) => l.reduce((n, p) => n + (p.share || 1), 0);
+// the sheet of a ship of the player, from its true parts
+export function sheetOf(h, more = {}) {
+  const rail = h.parts.filter((p) => p.arm === 'rail'), beam = h.parts.filter((p) => p.arm === 'beam'), laser = h.parts.filter((p) => p.arm === 'laser' || p.kind === 'cutter' || p.kind === 'flak'), cells = near('missiles', h.parts), guns = []; if (rail.length) guns.push(['slug', 'fixed', 0, Math.min(1.3, .55 + .25 * sum(rail))]); if (rail.length > 1) guns.push(['slug', 'narrow', 0, .5]); if (beam.length) guns.push(['beam', 'narrow', 0, .5]); if (laser.length) guns.push(['light', 'wide', 0, 1]);
+  return sheet({ name: h.name, long: h.len / 1000, wide: h.len / 4000, hard: 3, turn: 6, guns, shield: 'arc', holds: near('shield', h.parts).length ? 1 : .3, missiles: Math.round(sum(cells) * 9), pulse: cells.length ? 2 : 0, people: h.crew.length, folder: near('folder', h.parts).length ? 1.5 : 0, ...more });
+}
+// the enemy of the first order: a small ship of The Congress that fits the ship of the player
+export const DELEGATE = (k = 1) => sheet({ name: 'Point of Order', hard: 4, turn: 7, long: .16, wide: .2, hull: 56 * k, guns: [['beam', 'narrow', 0, .9 * k], ['light', 'wide']], shield: 'bubble', holds: k, missiles: 0, people: 12, tough: 1, cool: .6, sink: 1.6, shocked: 1 });
+export function fightOf(from) { const h = hullOf(from.ship), me = sheetOf(h, { ...(from.gunnery != null && { gunnery: .9 + from.gunnery * .05 }) }); return { ships: [me, DELEGATE(from.early ? .7 : .85)], cast: [{ f: 'exu', model: from.ship.model ? from.ship.model.join('') : 'exuProle1', arc: true }, { f: 'cng', model: 'cngAship1' }], skill: .5, says: null }; }
+export function result(b, last) { const o = b.over, me = b.s[0]; void last; return { won: !o || o.how === 'away' ? null : o.won === 0, gone: o?.how === 'away' && o.k === 0, min: Math.round(b.t / 60), dead: Math.max(0, me.spec.people - me.people), hurt: me.mods.some((m) => m.hp < m.max * .85), turns: b.turns, shots: b.log.some((e) => e.k === 0 && (e.kind === 'launch' || e.kind === 'beam')), hits: b.log.filter((e) => e.k === 1 && e.kind === 'hit').length }; }
