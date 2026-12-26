@@ -62,7 +62,7 @@ def main(argv=None):
         browser = launch(pw.chromium, headless=True)
         try:
             for name, size in (("phone", (390, 844)), ("laptop", (1366, 768))):
-                p = browser.new_page(viewport={"width": size[0], "height": size[1]})
+                p = browser.new_page(viewport={"width": size[0], "height": size[1]}, reduced_motion="reduce" if name == "laptop" else None)  # both ways are seen, and the job stays under its 20 minutes
                 p.set_default_timeout(150_000)
                 p.on("pageerror", lambda e: errors.append(str(e)))
                 p.on("console", lambda m: errors.append(m.text) if m.type == "error" and "ERR_FAILED" not in m.text else None)
