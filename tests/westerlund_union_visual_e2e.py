@@ -159,7 +159,9 @@ def main(argv=None):
         for _ in range(12):
             if w.locator("[data-act=back]").count():
                 break
-            if w.locator("[data-act=minute]:not(:disabled)").count():
+            if w.locator("[data-act=all]").count():
+                w.locator("[data-act=all]").click()
+            elif w.locator("[data-act=minute]:not(:disabled)").count():
                 w.locator("[data-act=minute]").click()
             else:
                 w.locator("[data-act=go]").click()

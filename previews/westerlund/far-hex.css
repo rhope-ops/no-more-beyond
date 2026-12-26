@@ -27,7 +27,7 @@ body.hex{padding:0;overflow:hidden;height:100dvh}.hex main{display:block;padding
 #side{position:fixed;inset:12px 122px auto auto;width:min(360px,calc(100vw - 24px));max-height:calc(100dvh - 150px);overflow:auto;display:grid;gap:10px;z-index:3;background:#05070a}
 .hex footer{position:fixed;inset:auto 0 0;z-index:3;padding:26px 12px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(#05070a00,#05070ae6 45%);pointer-events:none}.hex footer>*{pointer-events:auto}#say{text-align:center;margin:0 auto 10px;max-width:640px;pointer-events:none;color:var(--soft)}#say.foe{color:var(--bad)}
 .hex #bar{position:static;background:none;border:0;padding:0;justify-content:center;max-width:760px;margin:auto}.hex #bar button{flex:1 1 0}
-@media(max-width:700px){.hex #eye{gap:5px}.hex #eye button{padding:0 10px;font-size:15px}#side{inset:12px 12px auto;width:auto;z-index:4}}
+@media(max-width:700px){.hex:not(.wreck) #eye{display:grid;grid-template-columns:1fr 1fr}.hex:not(.wreck) #eye button:nth-child(n+3){grid-column:1/-1}.hex #eye{gap:5px}.hex #eye button{padding:0 10px;font-size:15px}#side{inset:12px 12px auto;width:auto;z-index:4}}
 /* the wreck: the same page, the work stands at the left */
 .wreck #card{left:12px;top:92px;width:min(340px,calc(100vw - 24px));max-height:calc(100dvh - 230px);overflow:auto}.wreck #call{position:static;margin-top:8px;pointer-events:none;text-shadow:none}.wreck #side{inset:64px 12px auto auto}.wreck details summary{cursor:pointer;min-height:36px;padding-top:6px;color:var(--soft)}.wreck select{width:100%}.wreck .job{padding:6px 0}
 @media(max-width:700px){.wreck #card{top:auto;bottom:calc(118px + env(safe-area-inset-bottom));max-height:50dvh}.wreck header{max-width:calc(100vw - 150px)}}
