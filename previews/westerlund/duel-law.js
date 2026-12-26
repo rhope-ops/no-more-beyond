@@ -11,7 +11,7 @@ export const MOUNT = { fixed: { half: 6, far: 1, hard: 1 }, side: { half: 30, fa
   narrow: { half: 35, far: .75, hard: .75 }, wide: { half: 110, far: .6, hard: .5 } };
 export const SHIELD = { bubble: { half: 180, holds: 36, back: 5 }, arc: { half: 50, holds: 60, back: 4 } };
 export const PULSE = { secs: 12, heat: 8 };
-export const WEAR = .8 /* armor that a point of damage takes away: who is hit at one place again and again gets thin there */, ARMOR = { nose: 36, side: 30, stern: 8 } /* each side has its own */, FOLD = { spool: 2, range: 200, most: 400, off: .05, bare: 20, at: 30 /* s: a jump beside the enemy waits, so that it has no time left to turn. Any other jump goes at once */ }, SEEN = { cold: 140, dim: 50, away: 3 };
+export const WEAR = .6 /* armor that a point of damage takes away: who is hit at one place again and again gets thin there */, ARMOR = { nose: 36, side: 30, stern: 8 } /* each side has its own */, FOLD = { spool: 2, range: 200, most: 400, off: .05, bare: 20, at: 30 /* s: a jump beside the enemy waits, so that it has no time left to turn. Any other jump goes at once */ }, SEEN = { cold: 140, dim: 50, away: 3 };
 
 // ---------- three numbers as a place or a way
 export const add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], mul = (a, k) => [a[0] * k, a[1] * k, a[2] * k], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], len = (a) => Math.hypot(a[0], a[1], a[2]);
