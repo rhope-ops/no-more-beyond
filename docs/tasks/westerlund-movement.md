@@ -27,7 +27,30 @@ Date: 2026-12-26 · State: fourth version, built, measured and passed by a fresh
 | Cold and silent | Nobody sees it beyond 140 km. After 3 such turns it is away; the other one keeps the place | |
 | End | The hull, the bridge, the engines, all guns or half of the crew are gone, or less than 15 % of the hull is left while the other has more than twice that. After 8 turns without a shot both go their way | |
 
-**Results, 2026-12-26, version 4.** `node tools/duel_table.mjs 40 70000`: 1,440 fights, 40 for each pair of plans, with rocks. Wins of *Resolution* in %, its plan in the row, the plan of *Casting Vote* in the column.
+**Results, 2026-12-26, version 5.** `node tools/duel_table.mjs 24 101` and `16 701`: 1,440 fights, 40 for each pair of plans, with rocks. Wins of *Resolution* in %, its plan in the row, the plan of *Casting Vote* in the column. What changed: *Casting Vote* has one beam and one railgun that can turn, no second beam, because nobody can dodge a beam and so a dodge never paid; and the plan "dodge" flies at 100 to 130 km, where a slug takes long.
+
+| | charge | circle | fold | kite | still | dodge | all |
+|---|---|---|---|---|---|---|---|
+| charge | 67 | 52 | 63 | 53 | 77 | 33 | 57 |
+| circle | 63 | 68 | 52 | 25 | 65 | 17 | 49 |
+| fold | 58 | 28 | 18 | 27 | 38 | 10 | 30 |
+| kite | 58 | 42 | 50 | 18 | 55 | 13 | 40 |
+| still | 58 | 57 | 40 | 38 | 70 | 27 | 48 |
+| dodge | 75 | 38 | 45 | 35 | 70 | 10 | 46 |
+| *Casting Vote*, all | 37 | 52 | 53 | 46 | 38 | 54 | 46 |
+
+| Mark | Wanted | Measured | |
+|---|---|---|---|
+| Best plan | about 60 % at most | 57 % (charge, *Resolution*); 54 % (dodge, *Casting Vote*) | met |
+| Worst plan | 35 % at least | 30 % (fold, *Resolution*); 37 % (charge, *Casting Vote*) | nearly |
+| A winner | 85 % | 92 % | met |
+| Length | the middle half ends in turn 6 to 10 | 5 to 15, half of them by turn 8 | the long ones are longer |
+
+The first fight of the game, *Second Watch* with the orders of its crew against *Point of Order*, 240 fights: 73 % end in 6 to 10 turns (40 % before), 15 % sooner, 13 % later; 69 % are won. The shield of *Point of Order* does not mend, it comes near after turn 4, and it gives up with two fifths of its hull. `own-ship.test.mjs` holds a part of this count.
+
+How often two captains take each choice (72 fights, 526 turns, *Resolution*): no large gun in 26 % of the turns, mostly for the heat; under 60 km 36 %, 60 to 120 km 44 %, farther 21 %; missiles 27 %, pulse 13 %, hard burn 10 %. Hardly ever taken: a side to the enemy 6 % (more with a stronger battery, but not over 13 %), the folder in an even fight under 1 %, closed radiators 0 %. So heat and distance force a choice in many turns, **facing does not yet**: the nose has the great gun, the best armor and the shield at one time. The folder and the closed radiators are of use only to get away.
+
+**Results, version 4, before that change.** `node tools/duel_table.mjs 40 70000`: 1,440 fights, 40 for each pair of plans, with rocks. Wins of *Resolution* in %, its plan in the row, the plan of *Casting Vote* in the column.
 
 | | charge | circle | fold | kite | still | dodge | all |
 |---|---|---|---|---|---|---|---|
