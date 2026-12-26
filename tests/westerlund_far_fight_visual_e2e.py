@@ -112,11 +112,15 @@ def main(argv=None):
         p.mouse.up()
         check(f"{name}: the free point goes up under the finger", p.evaluate("() => far.d.to[2]") > grip[2] + 1000, str(grip))
         p.click("[data-act=shut]")
-        p.click("#eye")
-        if p.evaluate("() => far.space.eye.d < 1000"):
+        if p.inner_text("#eye") == "Back to my ship":
             p.click("#eye")
+        p.click("#eye")
         hold(p, 2.5)
         shot(p, f"{name}-06-space")
+        both = p.evaluate("() => far.b.sides.map((S) => far.space.spot([S.at[0], S.y, S.at[1]])).every(([x, y, front]) => front && x > 0 && x < innerWidth && y > 0 && y < innerHeight - far.space.pad)")
+        check(f"{name}: the whole space holds both ships", both)
+        p.click("#eye")
+        hold(p, 1)
         p.click("[data-act=play]")
         for n in range(3):
             hold(p, 4)
