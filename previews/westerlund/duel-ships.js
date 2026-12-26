@@ -8,7 +8,7 @@ export function sheetOf(h, more = {}) {
   return sheet({ name: h.name, long: h.len / 1000, wide: h.len / 4000, hard: 3, turn: 6, guns, shield: 'arc', holds: parts('shield', h.parts).length ? 1 : .3, missiles: Math.round(sum(cells) * 9), pulse: cells.length ? 2 : 0, people: h.crew.length, folder: parts('folder', h.parts).length ? 1.5 : 0, ...more });
 }
 // the enemy of the first order: a small ship of The Congress that fits the ship of the player. k: how strong it is
-export const DELEGATE = (k = 1) => sheet({ name: 'Point of Order', hard: 4, turn: 7, long: .16, wide: .2, hull: 56 * k, guns: [['beam', 'narrow', 0, .9 * k], ['light', 'wide']], shield: 'bubble', holds: k, missiles: 0, people: 12, tough: 1, cool: .6, sink: 1.6, shocked: 1 });
+export const DELEGATE = (k = 1) => sheet({ name: 'Point of Order', hard: 4, turn: 7, long: .16, wide: .2, hull: 48 * k, guns: [['beam', 'narrow', 0, .9 * k], ['light', 'wide']], shield: 'bubble', holds: k, missiles: 0, people: 12, tough: 1, cool: .6, sink: 1.6, shocked: 1 });
 // what comes to the wreck. It has no heat, nobody can beat it, and it goes when it has seen enough
 export const COLD = () => sheet({ name: 'Something without heat', hard: 5, turn: 12, long: .5, wide: .4, hull: 150, guns: [['beam', 'wide', 0, .5]], shield: 'bubble', holds: 3, missiles: 0, people: 99, tough: 1, folder: 0, cool: 5, sink: 4, heat: 0 });
 export const STAY = 8; // turns that it stays at most
