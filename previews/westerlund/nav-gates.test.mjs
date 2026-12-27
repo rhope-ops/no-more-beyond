@@ -164,6 +164,20 @@ test('nav-gates: glimpsed gates require elite navigator and every disaster has a
     if (kind === 'xeno_encounter') assert.equal(res.state.pendingEvents[0]?.kind, 'xeno_encounter');
   }
 
+  // Seed sweep proves both success (adds gGlimpse to seenGates) and disaster occur.
+  let sawSuccess = false;
+  let sawDisaster = false;
+  for (let seed = 1; seed <= 40; seed++) {
+    const res = executeFold(sElite, 'sElite', 'gHome', 'gGlimpse', seed);
+    assert.ok(res.ok);
+    if (res.disaster) sawDisaster = true;
+    else {
+      sawSuccess = true;
+      assert.ok(res.state.navigators.nElite.seenGates.includes('gGlimpse'));
+    }
+  }
+  assert.ok(sawSuccess && sawDisaster, `expected both success and disaster across seeds (${sawSuccess}, ${sawDisaster})`);
+
   // Determinism on glimpsed fold.
   const d1 = executeFold(sElite, 'sElite', 'gHome', 'gGlimpse', 19);
   const d2 = executeFold(restoreGateState(serializeGateState(sElite)), 'sElite', 'gHome', 'gGlimpse', 19);
@@ -180,6 +194,10 @@ test('nav-gates: secret gates sync across navigator assignment, enforce ASI blin
   assert.deepEqual(revWithNav.revealed, []);
   assert.ok(revWithNav.state.navigators.nEmpty.seenGates.includes('gSecretExu'));
 
+  // Low loyalty or growth denied for judged faction.
+  assert.deepEqual(evaluateSecretGates(s0, { id: 'cLow', faction: 'exu', loyalty: 10, growth: 3, outsiderShare: 0 }).revealed, []);
+  assert.deepEqual(evaluateSecretGates(s0, { id: 'cSmall', faction: 'exu', loyalty: 60, growth: 0, outsiderShare: 0 }).revealed, []);
+
   // Non-ASI captain claiming isAsiShard must NOT perceive asiBlind gates.
   const fakeShard = evaluateSecretGates(s0, { id: 'cX', faction: 'exu', loyalty: 90, growth: 5, isAsiShard: true });
   assert.deepEqual(fakeShard.shardRevealed, []);
@@ -188,6 +206,7 @@ test('nav-gates: secret gates sync across navigator assignment, enforce ASI blin
   const mixedGfd = evaluateSecretGates(s0, { id: 'c2', faction: 'gfd', loyalty: 95, growth: 5, outsiderShare: 0.05 });
   assert.deepEqual(mixedGfd.revealed, []);
   assert.equal(mixedGfd.mixedDenied, true);
+  assert.equal(mixedGfd.trustPenalty, 1.0);
 
   let cs = mixedGfd.state;
   for (let i = 0; i < 3; i++) cs = recordMixedCrewClue(cs, 'c2', 'gSecretGfd', 'rumor', { captain: { faction: 'gfd', outsiderShare: 0.05 } }).state;
@@ -203,13 +222,14 @@ test('nav-gates: secret gates sync across navigator assignment, enforce ASI blin
   assert.equal(lastClue.thresholdMet, true);
   assert.equal(lastClue.discovered, false);
 
-  // Non-shard ASI captain with mixed crew cannot bypass asiBlind via clues.
+  // ASI apart tier: denies when odds < minGoodUseOdds; non-shard cannot bypass asiBlind via clues; shard sees asiBlind.
+  const asiDeny = evaluateSecretGates(s0, { id: 'c3', faction: 'asi', goodUseOdds: 0.4 });
+  assert.deepEqual(asiDeny.revealed, []);
   let cAsi = s0;
   for (let i = 0; i < 3; i++) cAsi = recordMixedCrewClue(cAsi, 'cAsi', 'gAsiBlind', 'rumor').state;
   const asiBlocked = evaluateSecretGates(cAsi, { id: 'cAsi', faction: 'asi', goodUseOdds: 0.9, outsiderShare: 0.5 });
   assert.deepEqual(asiBlocked.clueRevealed, []);
 
-  // Real ASI shard sees asiBlind gate.
   const asiGrant = evaluateSecretGates(s0, { id: 'c4', faction: 'asi', goodUseOdds: 0.9, isAsiShard: true });
   assert.deepEqual(asiGrant.revealed, ['gSecretAsi']);
   assert.deepEqual(asiGrant.shardRevealed, ['gAsiBlind']);
@@ -255,17 +275,22 @@ test('nav-gates: mothership crosses once, fleet splits into exact 2 waves, tethe
   });
   assert.equal(discoverTether(sNoXeno, 'player').ok, false);
   assert.equal(discoverTether(s0, 'exu').ok, false);
-  assert.equal(executeFold(s0, 'sFaction', 'gHome', 'gAlpha', 7, { pullShipIds: ['sDry'], actor: 'exu' }).ok, false);
+  assert.equal(executeFold(s0, 'sFaction', 'gHome', 'gAlpha', 7, { pullShipIds: ['sDry'], actor: 'exu' }).code, 'tether_forbidden');
 
   const td = discoverTether(s0, 'player');
   assert.ok(td.ok);
-  // Direct executeFold blocks duplicates, self-pull, unknown id, remote ship, Reach capital, and outgrown mothership.
-  assert.equal(executeFold(td.state, 'sLead', 'gHome', 'gAlpha', 7, { pullShipIds: ['sLead'], actor: 'player' }).ok, false);
-  assert.equal(executeFold(td.state, 'sLead', 'gHome', 'gAlpha', 7, { pullShipIds: ['sDry', 'sDry'], actor: 'player' }).ok, false);
-  assert.equal(executeFold(td.state, 'sLead', 'gHome', 'gAlpha', 7, { pullShipIds: ['missing'], actor: 'player' }).ok, false);
-  assert.equal(executeFold(td.state, 'sLead', 'gHome', 'gAlpha', 7, { pullShipIds: ['sRemote'], actor: 'player' }).ok, false);
-  assert.equal(executeFold(td.state, 'sLead', 'gHome', 'gAlpha', 7, { pullShipIds: ['sReachCap'], actor: 'player' }).ok, false);
-  assert.equal(executeFold(td.state, 'sLead', 'gHome', 'gAlpha', 7, { pullShipIds: ['sMother'], actor: 'player' }).ok, false);
+  const sOutgrown = createGateState({
+    ...td.state,
+    gates: { ...td.state.gates, gHome: { ...td.state.gates.gHome, massLimitTonnes: 100000, chargeTonnes: 100000 } },
+    ships: { ...td.state.ships, sOutMother: { name: 'OutMother', faction: 'exu', role: 'mothership', massTonnes: 55000, hasFolder: true, neveniteKg: 0, gateId: 'gHome', lockedOutgrown: true, navigatorIds: [] } },
+  });
+  // Direct executeFold blocks duplicates, self-pull, unknown id, remote ship, Reach capital, and outgrown mothership by exact code.
+  assert.equal(executeFold(td.state, 'sLead', 'gHome', 'gAlpha', 7, { pullShipIds: ['sLead'], actor: 'player' }).code, 'tether_invalid');
+  assert.equal(executeFold(td.state, 'sLead', 'gHome', 'gAlpha', 7, { pullShipIds: ['sDry', 'sDry'], actor: 'player' }).code, 'tether_invalid');
+  assert.equal(executeFold(td.state, 'sLead', 'gHome', 'gAlpha', 7, { pullShipIds: ['missing'], actor: 'player' }).code, 'tether_invalid');
+  assert.equal(executeFold(td.state, 'sLead', 'gHome', 'gAlpha', 7, { pullShipIds: ['sRemote'], actor: 'player' }).code, 'not_at_gate');
+  assert.equal(executeFold(sOutgrown, 'sLead', 'gHome', 'gAlpha', 7, { pullShipIds: ['sReachCap'], actor: 'player' }).code, 'capital_locked');
+  assert.equal(executeFold(sOutgrown, 'sLead', 'gHome', 'gAlpha', 7, { pullShipIds: ['sOutMother'], actor: 'player' }).code, 'outgrown');
 
   // Valid player tether pull is deterministic across save/load.
   const p1 = foldFleet(td.state, ['sLead', 'sDry'], 'gHome', 'gAlpha', 7, { useTether: true, actor: 'player' });
@@ -285,12 +310,18 @@ test('nav-gates: undecided settings (captainIsNavigator, hexSizeKm), background 
   assert.equal(effectiveNavigators(makeFixture({ captainIsNavigator: 'some', captainNavigatorFactions: ['exu'] }), 'sLead').some((n) => n.id === 'nCap'), true);
   assert.equal(effectiveNavigators(makeFixture({ captainIsNavigator: 'all' }), 'sLead').some((n) => n.id === 'nCap'), true);
 
-  let st = sNone;
+  let st = createGateState({
+    ...sNone,
+    ships: { ...sNone.ships, sLead: { ...sNone.ships.sLead, neveniteKg: 5000 } },
+  });
   for (let i = 0; i < 20; i++) {
     const from = i % 2 === 0 ? 'gHome' : 'gAlpha';
     const to = i % 2 === 0 ? 'gAlpha' : 'gHome';
     st = tickGates(st, 12);
-    st = executeFold(st, 'sLead', from, to, i + 1).state;
+    const res = executeFold(st, 'sLead', from, to, i + 1);
+    assert.ok(res.ok, `fold ${i} failed: ${res.reason}`);
+    st = res.state;
   }
-  assert.ok(st.log.length <= 15, `log grew past cap: ${st.log.length}`);
+  assert.equal(st.log.length, 15, `expected log capped strictly at 15, got ${st.log.length}`);
+  assert.equal(st.log.at(-1).t, st.clockHours);
 });
