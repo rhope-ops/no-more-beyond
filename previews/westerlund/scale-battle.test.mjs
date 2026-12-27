@@ -376,6 +376,16 @@ test('scale-battle: mid-battle save/load exact determinism and strict corrupt pa
   }
   const badFs = JSON.parse(saved); badFs.fsCfg.screenBoostMax = 'bad'; assert.throws(() => loadScaleBattle(badFs));
   const badId = JSON.parse(saved); badId.shipIds[0] = 123; assert.throws(() => loadScaleBattle(badId));
+
+  // R8: Float64->Float32 radius rounding (130.1 rounds up to ~130.100006 in Float32) must still round-trip cleanly.
+  const simR = createScaleBattle({ seed: 411, maxShips: 16 });
+  addShip(simR, { team: 0, cls: 'flagship', radius: 130.1, isFlagship: true });
+  const bigShip = addShip(simR, { team: 1, cls: 'flagship', radius: 400, p: [100, 0, 0], shieldFace: 0 });
+  simR.dAlive[0] = 1; simR.dRadius[0] = 30.1; simR.dMass[0] = 50; simR.dLife[0] = 20;
+  simR.maxDebrisRadius = simR.dRadius[0]; simR.activeDebris = 1;
+  assert.ok(simR.radius[0] > 130.1 && simR.maxShipRadius === simR.radius[0]);
+  assert.doesNotThrow(() => loadScaleBattle(saveScaleBattle(simR)), 'Float32-rounded ship/debris radius save must reload');
+  assert.ok(bigShip >= 1);
 });
 
 test('scale-battle: R4 hero demotion/death/overflow, vacuum drift & flak intercept momentum, missile sweep, chaff radius, nearest debris, maneuver validation, snapshot', () => {

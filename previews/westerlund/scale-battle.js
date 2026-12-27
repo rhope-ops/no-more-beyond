@@ -441,7 +441,7 @@ export function addShip(sim, spec = {}) {
   sim.tonnes[i] = tonnes;
   sim.initTonnes[i] = tonnes;
   sim.radius[i] = radius;
-  if (radius > sim.maxShipRadius) sim.maxShipRadius = radius;
+  if (sim.radius[i] > sim.maxShipRadius) sim.maxShipRadius = sim.radius[i];
   sim.sensorRating[i] = Number.isFinite(spec.sensorRating) && spec.sensorRating > 0 ? spec.sensorRating : base.sensorRating;
 
   sim.px[i] = p[0]; sim.py[i] = p[1]; sim.pz[i] = p[2];
@@ -992,8 +992,7 @@ function spawnDebris(sim, origin, mat, x, y, z, vx, vy, vz, mass, radius, heat =
   const idx = sim.debrisCursor;
   sim.debrisCursor = (idx + 1) % sim.maxDebris;
   if (!sim.dAlive[idx]) sim.activeDebris++;
-  const rad = Math.max(2, radius);
-  if (rad > sim.maxDebrisRadius) sim.maxDebrisRadius = rad;
+  const rad = clamp(Math.max(2, radius), 2, 2000);
   sim.dAlive[idx] = 1; sim.dMat[idx] = mat; sim.dOrigin[idx] = origin;
   sim.dX[idx] = x; sim.dY[idx] = y; sim.dZ[idx] = z;
   sim.dVX[idx] = vx; sim.dVY[idx] = vy; sim.dVZ[idx] = vz;
@@ -1003,6 +1002,7 @@ function spawnDebris(sim, origin, mat, x, y, z, vx, vy, vz, mass, radius, heat =
   sim.dAngle[idx] = nextRand(sim) * Math.PI * 2;
   sim.dMass[idx] = Math.max(0.5, mass);
   sim.dRadius[idx] = rad;
+  if (sim.dRadius[idx] > sim.maxDebrisRadius) sim.maxDebrisRadius = sim.dRadius[idx];
   sim.dLife[idx] = sim.cfg.debrisLife * (0.7 + nextRand(sim) * 0.6);
   sim.dHeat[idx] = heat;
   sim.stats.debrisSpawned++;
@@ -2161,12 +2161,13 @@ export function releaseFromDetailSim(sim, shipIdx, opts = {}) {
     return { ok: false, reason: 'Invalid ship index.' };
   }
   const i = shipIdx;
+  const hadPendingEvade = sim.heroPendingEvade[i] === 1;
   sim.heroFlag[i] = 0;
   sim.heroPendingEvade[i] = 0;
   let appliedHits = 0;
+  const apply = opts.applyPendingHits !== false;
   if (sim.heroIncomingHits.length > 0) {
     const keep = [];
-    const apply = opts.applyPendingHits !== false;
     for (const hit of sim.heroIncomingHits) {
       if (hit.targetIdx === i) {
         if (apply && sim.alive[i]) {
@@ -2184,7 +2185,14 @@ export function releaseFromDetailSim(sim, shipIdx, opts = {}) {
     }
     sim.heroIncomingHits = keep;
   }
-  return { ok: true, shipIdx: i, alive: !!sim.alive[i], hero: false, appliedHits };
+  let evadeTriggered = false;
+  if (hadPendingEvade && apply && sim.alive[i]) {
+    evadeTriggered = triggerShipEmergencyEvade(sim, i).ok;
+  }
+  return {
+    ok: true, shipIdx: i, alive: !!sim.alive[i], hero: false, appliedHits,
+    evadeTriggered, evadeDropped: hadPendingEvade && !evadeTriggered,
+  };
 }
 
 // Sync hero-tier fracture simulation state back into macro SoA pools.
