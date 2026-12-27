@@ -52,7 +52,7 @@ export class Site {
     if (r() < 1 - (1 - WORK.rare) ** (h / WORK.team)) { const l = [...(RARE[w.fleet] || []), ...RARE.any].filter((x) => !this.rares?.includes(x)); if (l.length) { const x = l[Math.floor(r() * l.length)]; (this.rares ??= []).push(x); this.rare++; this.say('rare', `Now that’s rare: ${x}.`); } }
   }
   // what is worth nothing as a module goes to scrap by weight
-  scrap(i) { const { w, me } = this, m = w.mods.find((q) => q.i === i); if (!m || m.kg > this.free() * 2) return false; const g = scrap(m.part, m.kg); let got = 0; for (const q in g) { add(me.goods, q, g[q]); got += g[q]; } w.mods.splice(w.mods.indexOf(m), 1); w.out += got; w.slag += m.kg - got; return true; }
+  scrap(i) { const { w, me } = this, m = w.mods.find((q) => q.i === i); if (!m || m.at !== 'main') return false; const g = scrap(m.part, m.kg); let got = 0; for (const q in g) got += g[q]; if (got > this.free() + 1e-6) return false; for (const q in g) add(me.goods, q, g[q]); w.mods.splice(w.mods.indexOf(m), 1); w.out += got; w.slag += m.kg - got; return true; }
 
   // ---- the way back
   call() { for (const m of this.crew) if (!m.left) this.recall(m); const l = this.crew.filter((m) => m.job && !m.left); this.calls = l.length > 0; this.say('call', l.length ? `${this.quick < 1 ? 'You say it once. Nobody asks why. ' : ''}Everyone’s coming back. The last one needs ${Math.max(...l.map((m) => m.home))} minutes.` : 'Everyone’s aboard.'); return { min: Math.max(0, ...l.map((m) => m.home)) }; }
@@ -62,7 +62,7 @@ export class Site {
   // the ship was elsewhere for min minutes and is here again. true: somebody else came meanwhile
   again(min = 0) { this.t += min; for (const g of this.guests) if (!g.seen && g.hour * 60 - g.warn <= this.t) this.shows(g); for (const name of this.fetch()) this.say('home', `${name} climbs out of the wreck and comes back aboard.`); return !!this.coming(); }
   // people of the ship died elsewhere: so many hands are left for this work
-  fewer(n) { for (let l; (l = this.crew.filter((m) => !m.left)).length > Math.max(1, n);) { const m = l.filter((q) => !q.job && q.kind === 'person').at(-1); if (!m) break; this.crew.splice(this.crew.indexOf(m), 1); } }
+  fewer(n) { for (let l; (l = this.crew.filter((m) => !m.left)).length > Math.max(1, n);) { const m = l.filter((q) => !q.job && q.kind === 'person').at(-1) || l.filter((q) => q.kind === 'person').at(-1); if (!m) break; this.crew.splice(this.crew.indexOf(m), 1); } if (this.calls && !this.outside().length) this.calls = false; }
   // who of those that stayed is still there
   fetch() { const l = []; for (const m of this.crew) if (m.left) { const ok = m.kind === 'machine' || this.t <= this.until && (m.kind === 'cyborg' || !this.coming()) /* a suit has 6 hours of air too, when nothing came */; if (ok) { m.left = m.comes = m.went = false; m.job = null; l.push(m.name); } } return l; }
 }
