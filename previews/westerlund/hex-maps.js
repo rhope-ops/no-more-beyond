@@ -164,7 +164,7 @@ function hover() {
 // ---------- each picture
 const stat = { ms: [], at: 0, up: 0, cpu: 0 }; let last = 0, held = new URLSearchParams(location.search).has('hold');
 function step(dt) {
-  const fast = live(dt); eyeStep(dt); hover(); for (const k in shown) { shown[k] = clamp(shown[k] + (k === map ? 1 : -1) * dt * 2.6); planes[k].place(cam.f, wells[k]); planes[k].show(ease(shown[k])); } if (fresh || Math.floor(t * 4) !== painted) { painted = Math.floor(t * 4); fresh = false; paint(); }
+  const fast = live(dt); eyeStep(dt); hover(); for (const k in shown) { shown[k] = clamp(shown[k] + (k === map ? 1 : -1) * dt * 2.6); planes[k].place(cam.f, wells[k]); planes[k].show(ease(shown[k]), mix(.05, 1, ease((cam.D - 1) / 30))); } if (fresh || Math.floor(t * 4) !== painted) { painted = Math.floor(t * 4); fresh = false; paint(); }
   world.at(cam.f, t); ships.place(eye, cam.f, cam.D, H, t, (p) => world.behind(p, cam.f)); const ring = Math.hypot(you.p[0], you.p[2]); ships.drift(cam.on, cam.on && ring > BODY.ring[0] && ring < BODY.ring[1] + 6 && cam.on !== xeno, new THREE.Vector3(...you.dir).multiplyScalar(cam.on === you ? dt * (30 + 2600 * fast) : dt * 30)); ships.fill.position.set(-cam.f[0], -cam.f[1] - 20, -cam.f[2]).normalize(); draw();
 }
 function frame(ts) {

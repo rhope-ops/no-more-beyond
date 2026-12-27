@@ -22,6 +22,7 @@ VIEWS = [
     ("2-xeno", "maps.stop('xeno'); maps.step(3)"),
     ("2-ship", "maps.stop('ship'); maps.step(4)"),
     ("2-low", "maps.move({ f: [110, 0, 60], D: 150, pit: .2, yaw: .5 }); maps.step(3)"),
+    ("2-dive", "maps.move({ on: maps.things[0], D: 1.2, pit: .3 }); maps.step(4)"),
     ("2-all", "maps.stop('all'); maps.step(3)"),
     ("2-patrol", "maps.move({ on: maps.things[1], D: 6e-4, pit: .3 }); maps.step(4)"),
 ]
