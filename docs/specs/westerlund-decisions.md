@@ -155,7 +155,7 @@ Build slice 1 as a private comparison page and review it with the Maintainer.
 - Wanted next: the ship builder screen, with examples of placing modules.
 - Stars, skies and worlds are liked as they are.
 - A system view with the capital colony at the center and its world below, full of activity: construction, ships that come and go.
-- Precursor Gates are rare: each star system has only a few (random weight). A gate takes the player almost anywhere, free and at incredible speed. All other travel across a system uses the Folder engine, which costs nevenite and is slower. Smaller engines are less efficient and need several hops.
+- Precursor Gates are rare: each star system has only a few (random weight). (Since 2026-12-26 "almost anywhere" means: close to a gate that the navigator has seen, see "Gates, navigators and the birth of the ASI".) A gate takes the player almost anywhere, free and at incredible speed. All other travel across a system uses the Folder engine, which costs nevenite and is slower. Smaller engines are less efficient and need several hops.
 - Assumption (confidence medium): "Precursor Gates" are the gates that earlier notes call Folder Gates.
 - Assumption (confidence medium): the black hole weapon means the family of guns a1, guns a2 and blasts a1.
 
@@ -1289,7 +1289,7 @@ Open: "in sandbox, yes" has two readings. The coordinator reads it as "an assass
 
 > in sandbox the player cannot run the faction alone. there's always a vote and the player votes or abstains if they don't vote in time. the Federation recalls it's commanders to petition the Emperor and sway him and hear his orders. the Congress votes from any station in their control. you're leaving out the gates: gate travel isn't gate to gate, its gate to anywhere. factions use them to travel immense distances toward major bodies and other stars. ships arrive at the edge of a system--its too dangerous to come in close. but gates can be anywhere in the system itself. they don't move and can't be moved by humans. yes, NMB is strong and their capital moves.
 
-Decided by it: a gate leads to anywhere, not to another gate. A ship arrives at the edge of a system. A gate can stand anywhere in a system, and no human can move it. So `docs/tasks/westerlund-star-systems.md`, which gives each system 2 to 4 gates with a link to one other gate each, is out of date on this point; it was never confirmed. In the sandbox no player runs a faction alone: there is a vote, and who does not vote in time abstains. No More Beyond stays strong, and its ring world moves; the idea that the ring cannot build while it moves is dropped. Nothing of this is built now.
+(Replaced on 2026-12-26, 7:37 PM, see "Gates, navigators and the birth of the ASI": a gate takes a ship close to another gate, and a navigator must have seen that gate.) Decided by it at that time: a gate leads to anywhere, not to another gate. A ship arrives at the edge of a system. A gate can stand anywhere in a system, and no human can move it. So `docs/tasks/westerlund-star-systems.md`, which gives each system 2 to 4 gates with a link to one other gate each, is out of date on this point; it was never confirmed. In the sandbox no player runs a faction alone: there is a vote, and who does not vote in time abstains. No More Beyond stays strong, and its ring world moves; the idea that the ring cannot build while it moves is dropped. Nothing of this is built now.
 
 7:55 AM Central, on the limit of a gate and on how factions decide. It answers a post of the coordinator, which proposed to cap how much mass goes through a gate at once, and then to make the gate recharge, so that a giant fleet arrives in waves; and which said that "always a vote" does not fit every faction, such as the ASI and Perdition's Reach:
 
@@ -1571,7 +1571,7 @@ It changes the two texts above. Where they differ, this one counts.
 | 2103 | First Contact: the derelict Demiurge ship. After a short fight No More Beyond powers it on, and it takes their people to Westerlund 1 |
 | 2200s | The test of a superweapon cracks a Jovian moon and kills millions |
 | 2283 | No More Beyond sends probes and a gate to the edge of the Solar System, with a warship that defends the gate and keeps it neutral. Humans arrive in Westerlund 1. (The gate and the warship are replaced: a Gate over every planet and no warship, see "Where the factions come from") |
-| early 2300s | The ASI goes rogue |
+| 2309 | The ASI is "born" and goes rogue (before: early 2300s) |
 | 2447 | Now. It replaces 2499 everywhere |
 
 - Nobody in the world of the game knows how the gate got there, because gates cannot be moved.
@@ -1599,11 +1599,11 @@ It changes the texts above. Where they differ, this one counts.
 
 **Decided:**
 
-- Perdition's Reach: once people at the edge of the Solar System, past Neptune, who changed their bodies for deep space before the Gates came. To become a living ship, like the Xenoforms, is their way to paradise. Their leader is the First Father, Mouth of Heaven.
+- Perdition's Reach: once people at the edge of the Solar System, past Neptune, who changed their bodies for deep space before the Gates came. To become a living ship, like the Xenoforms, is their way to paradise. Their leader is the Mouth of Heaven (the name First Father is dropped, see "Gates, navigators and the birth of the ASI").
 - No More Beyond sent no warship. It sent, or claims to have sent, a Gate over every planet in Insol, and probes with data on Folder Engines. Each of these Gates is paired with a Gate in Westerlund 1.
-- Other Gates are not paired. They send a ship to a place near a major body that seems random. That all Gates could be joined is a belief of crews, not a fact.
+- Other Gates are not paired. (Replaced, see "Gates, navigators and the birth of the ASI": they send a ship to a place near a major body that seems random.) That all Gates could be joined is a belief of crews, not a fact.
 - Their xenohumans have Xenoform DNA. "Genefused" was never a word of the Maintainer and is gone. The Great Work is their capital, the ring world.
-- ASI means Aggregated Synthetic Intelligence. An experiment of the UIC with Nevenite on synths made it, in Westerlund 1. It took all other synthetic intelligences for itself. Machines made after that are "Linted", and everything else is illegal.
+- ASI means Aggregated Synthetic Intelligence, born in 2309. An experiment of the UIC with Nevenite on synths made it, in Westerlund 1. It took all other synthetic intelligences for itself. Machines made after that are "Linted", and everything else is illegal.
 - The UIC keeps this secret, and the guilt is the reason for its pacifism. So no text in the game tells it to the player as a known fact.
 - The Congress came years later from the same research, which then worked.
 - Spacers Guild: people of the belt and all who were at home only in space. They came together after they arrived in Westerlund 1. The families fight over who leads.
@@ -1611,8 +1611,38 @@ It changes the texts above. Where they differ, this one counts.
 
 **Open:**
 
-- "Early 2030s" for the building of the ASI, against the experiment of the UIC in Westerlund 1, where humans arrived in 2283. The reading of the coordinator: synthetic intelligences exist since the 2030s, and the ASI since the early 2300s.
-- How a normal Gate picks the destination. This text says "seemingly random"; the text of 7:33 AM says "gate to anywhere". No rule of gates or travel changes before an answer.
+- (Answered, see "Gates, navigators and the birth of the ASI": the birth of the ASI, the leader of the Reach, and how a normal Gate picks the destination.)
 - Whether the paired Gates lead one way only.
-- Whether the First Father and the capital of the Reach are one being.
+- Whether the Mouth of Heaven and the capital of the Reach are one being.
 - How the Innumerable Vanguard knows at once what one of them sees, without being a hivemind. The plan in `docs/tasks/westerlund-ports.md` stays as it is.
+
+### Gates, navigators and the birth of the ASI (the Maintainer, 2026-12-26, 7:37 PM Central, word for word)
+
+It answers five questions of the coordinator on the origins: 1 the year of the ASI, 2 whether the Congress needs a secret about its origin, 3 the name First Father, 4 how the families of the Spacers Guild differ, 5 how a Gate picks its destination. It changes the texts above. Where they differ, this one counts.
+
+> 1. robots and synths have origins then. "born" 2309  
+> 2. I don't think that's a conflict  
+> 3. Mouth of Heaven, then. drop father  
+> 4. I'll think about this.  
+> 5. gates. a gate takes you within close distance of another gate. factions have built enormous defensive presences near gates they control for this purpose. importantly, you have to "see" your destination gate to travel there. that means navigators that control folder engines are prized, and the better traveled they are, the more places they can take a ship. in the nearly 2 centuries since the factions arrived navigation as a job has become prized and coveted, with elite navigators having seen most of Westerlund 1. whispers abound about how the very first navigators could have seen their destination to the Westerlies (common name for W1)--touching an artifact in the probes sent back to Insol imprinted the sight on their mind. This tech is rarely spoken of outside of navigation crews, as it allows a ship to travel somewhere its crew has never been. The Demi homeworld in the Westerlies could be found by using an artifact like that... Navigation crew become much more in demand and valuable the more traveled they are, with quests rewarding these relics or experienced navigators.  There are rumors of lost gates, where everyone who's seen them is dead, and gates that nobody has ever truly seen, but only glimpsed during a fold.
+
+**Decided:**
+
+- The ASI was "born" in 2309. Robots and synths have an earlier origin of their own. That "early 2030s" is the date of that earlier origin is the reading of the coordinator.
+- The origin of the Congress is no conflict. It needs no secret.
+- The leader of Perdition's Reach is the Mouth of Heaven. "First Father" is dropped.
+- A gate takes a ship close to another gate. The navigator must have seen the destination gate. This replaces "gate to anywhere" (7:33 AM) and "seemingly random" (5:14 PM).
+- Factions keep very large defenses near the gates that they control.
+- A navigator controls the Folder Engine. The more gates a navigator has seen, the more places the ship can reach, and the more the navigator is worth. The best have seen most of Westerlund 1.
+- Some artifacts imprint the sight of a place on the mind, so that a ship can go where nobody of its crew has been. The first navigators are said to have touched one in the probes that came to Insol. Navigators rarely speak of it to others. An artifact like this could lead to the home world of the Demiurges.
+- Quests can give such a relic, or an experienced navigator, as a reward.
+- Rumors tell of lost gates, where everyone who saw them is dead, and of gates that people only glimpsed during a fold.
+- "The Westerlies" is the common name for Westerlund 1.
+
+**Open:**
+
+- How the families of the Spacers Guild differ: the Maintainer thinks about it.
+- Whether a navigator can aim for a gate that they only glimpsed.
+- Whether anything is left of "ships arrive at the edge of a system" (7:33 AM). A ship now arrives close to a gate, and a gate can stand anywhere in a system.
+
+Nothing of this is built, and no travel rule in the code changes yet. The limit of mass for each opening (7:55 AM) stays.
