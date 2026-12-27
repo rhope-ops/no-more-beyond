@@ -3,11 +3,11 @@
 // A move: range and by (flight.js), power: how strong its strike is, gather: it strikes twice as hard in the next turn, vent: it cools with no shield, salvo: missiles, screen: it stands before another ship
 import { CASTING, sheet } from './duel.js'; import { unit } from './duel-law.js';
 export const MOVES = {
-  charge: { says: 'charges in close', range: 'close', by: 40, power: 1 }, strike: { says: 'fires from gun range', range: 'gun', by: 45, power: 1 }, back: { says: 'falls back and fires', range: 'off', by: 40, power: .9 },
-  gather: { says: 'gathers for a heavy strike next turn', range: 'gun', by: 45, power: 0, gather: true }, heavy: { says: 'fires its heavy strike', range: 'gun', by: 40, power: 2.2, heavy: true }, vent: { says: 'vents its heat, with no shield', range: 'off', by: 50, power: 0, vent: true },
-  flank: { says: 'goes for your side', range: 'gun', by: 88, power: 1 }, dart: { says: 'darts in close', range: 'close', by: 75, power: 1.3 }, screen: { says: 'screens the other ship', range: 'gun', by: 14, power: .5, screen: true },
-  salvo: { says: 'launches missiles', range: 'off', by: 30, power: 1, salvo: 6 }, load: { says: 'loads its missile cells', range: 'off', by: 45, power: 0 }, last: { says: 'puts all its power into one strike, with no shield', range: 'close', by: 40, power: 1.7, bare: true },
-  watch: { says: 'watches you', range: 'gun', by: 30, power: 0 },
+  charge: { says: 'coming in close', range: 'close', by: 40, power: 1 }, strike: { says: 'shooting from gun range', range: 'gun', by: 45, power: 1 }, back: { says: 'backing off and shooting', range: 'off', by: 40, power: .9 },
+  gather: { says: 'charging up something big', range: 'gun', by: 45, power: 0, gather: true }, heavy: { says: 'firing the big one', range: 'gun', by: 40, power: 2.2, heavy: true }, vent: { says: 'dumping heat, shield down', range: 'off', by: 50, power: 0, vent: true },
+  flank: { says: 'going for your flank', range: 'gun', by: 88, power: 1 }, dart: { says: 'darting in', range: 'close', by: 75, power: 1.3 }, screen: { says: 'covering its friend', range: 'gun', by: 14, power: .5, screen: true },
+  salvo: { says: 'launching missiles', range: 'off', by: 30, power: 1, salvo: 6 }, load: { says: 'reloading', range: 'off', by: 45, power: 0 }, last: { says: 'going all in, shield down', range: 'close', by: 40, power: 1.7, bare: true },
+  watch: { says: 'watching you', range: 'gun', by: 30, power: 0 },
 };
 // how likely each move is now. s: the ship, me: the ship of the player
 const MIND = {
@@ -22,7 +22,7 @@ export function choose(b, k) {
   if (id === 'salvo') s.tale = { ...s.tale, next: b.turns + 2 }; return { id, ...MOVES[id], guess: { id: top[0], ...MOVES[top[0]] }, p: top[1] / all, odds: l.map(([i, x]) => [i, x / all]) };
 }
 // what the sensors see of a ship: facts, no guess
-export const facts = (b, k) => { const s = b.s[k], l = []; if (s.gather) l.push('its points glow: a heavy strike is ready'); const n = s.mods.filter((m) => m.gun && m.hp > 0).length; if (s.spec.mind3 === 'cold') return l; if (s.spec.tips && n < 4) l.push(`${n} of its 4 points still fire`); if (s.heat > 66) l.push(`hot, ${Math.round(s.heat)} of 100`); if (b.share(s, 'engines') < .5) l.push('slow: engines hit'); if (b.share(s, 'rad') < .5) l.push('cools badly'); if (b.share(s, 'shield') <= 0) l.push('no shield any more'); return l; };
+export const facts = (b, k) => { const s = b.s[k], l = []; if (s.gather) l.push('points glowing, big shot ready'); const n = s.mods.filter((m) => m.gun && m.hp > 0).length; if (s.spec.mind3 === 'cold') return l; if (s.spec.tips && n < 4) l.push(`${n} of 4 points left`); if (s.heat > 66) l.push('running hot'); if (b.share(s, 'engines') < .5) l.push('engines hurt'); if (b.share(s, 'rad') < .5) l.push('cooling hurt'); if (b.share(s, 'shield') <= 0) l.push('no shield'); return l; };
 // ---------- the ships
 const points = (S) => ({ ...S, tips: true, shield: { ...S.shield, kind: 'bubble' }, mods: S.mods.map((m) => (m.gun ? { ...m, at: 'nose', mount: 'narrow', yaw: 0, hp: m.hp * 1.8, max: m.max * 1.8 } : m)) }), GUNS = [['beam', 'narrow', 0, .9], ['slug', 'side', -90, .8], ['slug', 'side', 90, .8], ['light', 'wide']];
 export const star = (o = {}) => ({ ...points(CASTING()), missiles: 0, hull: 116, turn: 9, sheds: 17, heat: 22, mind3: 'star', might: 1.75, yields: .15, ...o });
@@ -33,9 +33,9 @@ export function startAll(seed, n, d = 150) { const r = (i) => { const x = Math.s
 // ---------- the fights of the page: each asks for something else
 const SHIP2 = { f: 'cng', model: 'cngAship2' }, SHIP1 = { f: 'cng', model: 'cngAship1' };
 export const MEET = [
-  { title: 'One star', says: 'Casting Vote, a cruiser of The Congress, comes with all four points on you. It hits hard and grows hot. When it vents, its shield is down.', foes: () => [star({ hull: 96, might: 1.5 })], cast: [SHIP2] },
-  { title: 'A star and its escort', says: 'Casting Vote brings Point of Order, a small and quick escort. It goes for the side that your shield does not cover, or it stands before the cruiser and takes your shots.', foes: () => [star({ hull: 66, might: 1.15 }), escort()], cast: [SHIP2, SHIP1] },
-  { title: 'Missiles from far away', says: 'Filibuster runs before you and sends missiles every second turn. You need some turns to get near, fewer when its engines are hit. Missiles find hot ships best, and you have chaff for only a few waves.', foes: () => [rockets(), escort()], cast: [SHIP2, SHIP1] },
-  { title: 'Three escorts', says: 'Three small stars from three sides. Each is weak alone. Your shield covers only one way.', foes: () => [['Point of Order', 'flank'], ['Roll Call', 'strike'], ['Show of Hands', 'dart']].map(([name, bent]) => escort({ name, bent, hull: 33, might: .53 })), cast: [SHIP1, SHIP1, SHIP1] },
-  { title: 'The flagship', says: 'Majority Leader, the strongest star that they have here. It gathers for heavy strikes again and again. Hit it hard while it gathers, or take the strike on your shield from far away.', foes: () => [star({ name: 'Majority Leader', eager: 1.6 })], cast: [SHIP2] },
+  { title: 'Casting Vote', says: 'A Congress cruiser, all four points on you. She hits hard and she runs hot. When she dumps that heat, her shield goes with it.', foes: () => [star({ hull: 112, might: 2.1 })], cast: [SHIP2] },
+  { title: 'The cruiser and her shadow', says: "Casting Vote brought a friend. Point of Order is small, quick and goes wherever your shield isn't. Sometimes it parks in front of the cruiser and eats your shots.", foes: () => [star({ hull: 72, might: 1.35 }), escort({ might: .84 })], cast: [SHIP2, SHIP1] },
+  { title: 'Long arm', says: "Filibuster keeps running and keeps throwing missiles. Chase it down, or shoot out its engines first. Missiles love a hot ship, and you've only got chaff for a few waves.", foes: () => [rockets({ hull: 80, might: .9, warhead: 1.65 }), escort({ might: .8 })], cast: [SHIP2, SHIP1] },
+  { title: 'Three on one', says: 'Three escorts, three directions, one shield. None of them is much on its own.', foes: () => [['Point of Order', 'flank'], ['Roll Call', 'strike'], ['Show of Hands', 'dart']].map(([name, bent]) => escort({ name, bent, hull: 33, might: .55 })), cast: [SHIP1, SHIP1, SHIP1] },
+  { title: 'Majority Leader', says: "The biggest thing they have out here. She keeps winding up for one huge shot. Hurt her while she's winding up, or take it bow on from as far away as you can.", foes: () => [star({ name: 'Majority Leader', eager: 1, hull: 138, might: 3.3 })], cast: [SHIP2] },
 ];

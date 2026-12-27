@@ -48,7 +48,7 @@ export class Show {
   async open(group, at = null, back = null) {
     this.back = at ? back : null; this.group = group; this.on = true; EASE.off = true; LEVEL.lite = !!this.lite; if (this.gov) this.apply(); if (!this.hz) { this.hz = 16.7; screenTime().then((ms) => { if (!ms) { this.hz = 0; return; } this.hz = ms; if (!this.gov.proved) this.gov.set(ms); this.gov.seen = ms; }); } const list = (await load()).filter((e) => e.group === group); if (!this.on || this.group !== group) return; this.list = list; const s = (this.S.show ??= {}), aim = at && (list.find((e) => at === e.id) || list.find((e) => at.startsWith(`${e.id}-`) && live(e, at.slice(e.id.length + 1)))); if (aim) { s[group] = aim.id; this.keep(); } this.e = aim || list.find((e) => e.id === s[group]) || list[0]; this.id = aim && at !== aim.id ? at.slice(aim.id.length + 1) : null; this.build();
   }
-  close() { this.on = false; LEVEL.value = EASE.value = 1; LEVEL.lite = false; EASE.off = false; this.job++; this.drop(); for (const f of this.purges) f(); this.clean(); this.closed?.(); if (this.R) { this.k = null; this.C.setSize(4, 4); this.R.setSize(4, 4, false); } }
+  close() { this.on = false; LEVEL.value = EASE.value = 1; LEVEL.lite = false; LEVEL.samples = 4; EASE.off = false; this.job++; this.drop(); for (const f of this.purges) f(); this.clean(); this.closed?.(); if (this.R) { this.k = null; this.C.setSize(4, 4); this.R.setSize(4, 4, false); } }
   clean() { for (const q of this.skies.values()) q.free(); this.skies.clear(); }
   // the quality of the picture: one governor for all films. A new film starts at the step that the last one needed
   settle() { this.gov ??= new Governor(10, 0, 500); this.gov.clear(true); this.n = 0; }
@@ -114,7 +114,7 @@ export class Show {
   // light: hulls, shadows and glow for a weak computer. It stays for the film, because each change makes programs. A new film tries the full picture one time more; after the second time it stays light for this visit, and the next visit starts light
   goLite() { if (this.lite) return; this.lite = LEVEL.lite = true; this.lites = (this.lites || 0) + 1; this.S.lite = true; this.keep(); this.k = null; if (this.view?.scenes) lighten(this.view.scenes); }
   goFull() { this.lite = LEVEL.lite = this.S.lite = false; this.keep(); this.k = null; unlight(); }
-  apply() { const g = this.gov.now; if (g.lite) this.goLite(); else if (this.lite && this.gov.found) { this.goFull(); this.lites = 0; this.gov.found = false; } /* it was only a slow screen */ this.size = g.scale; LEVEL.value = g.level; EASE.value = 1; this.dirty = true;
+  apply() { const g = this.gov.now; if (g.lite) this.goLite(); else if (this.lite && this.gov.found) { this.goFull(); this.lites = 0; this.gov.found = false; } /* it was only a slow screen */ this.size = g.scale; LEVEL.value = g.level; LEVEL.samples = g.samples ?? 4; EASE.value = 1; this.dirty = true;
   }
 }
 // the light level (lite.js): hulls with one texture read, no depth drawing before them, no shadows. Safe to call again: it changes only what is new

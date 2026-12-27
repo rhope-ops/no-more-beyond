@@ -5,6 +5,7 @@ import { volume, NOISE } from './show-sky-kit.js';
 import { Solids, LIMITS, leg } from './fx-bounce.js';
 import { bounced, touches } from './sound-fight.js';
 import { FRONT, load } from './blast.js';
+import { Lists, shows, fineness } from './fx-pieces.js';
 export { THREE, volume, NOISE };
 export const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 
@@ -15,7 +16,7 @@ export const ball = (o) => { const a = rn() * 6.2832, z = rn() * 2 - 1, s = Math
 
 // ---------- the light of a hot body, in linear light with no upper limit. T: thousands of kelvin. The hue is that of a real black body (Wien); the range is pressed together, as film does it
 // one number for slow graphics cards, .5 to 1: fewer steps through gas, and a smaller picture for it. The page can change it at any time: LEVEL.value = .7
-export const LEVEL = { value: 1, lite: false }; // lite: a weak computer. Fewer points for each pixel in the pictures behind a glass
+export const LEVEL = { value: 1, lite: false, samples: 4 }; // samples: the most for each point of the picture. 0: the edges are smoothed after the picture (fx-pane.js), which costs a small part of it // lite: a weak computer. Fewer points for each pixel in the pictures behind a glass
 // Fire must not cost frames. Each picture tells this how long it took. The calm frame time is the measure: when pictures with fire take a quarter longer than that, the gas is drawn in fewer steps (1, .75, .5). It goes back up only when the fire is out
 export class Ease {
   constructor() { this.value = 1; this.calm = 16.7; this.t = []; this.last = 0; this.out = 0; }
@@ -64,16 +65,31 @@ export class Motes {
   free() { this.m.removeFromParent(); this.m.geometry.dispose(); this.m.material.dispose(); }
 }
 
+// many small things of one form: the ring of their instances (r) stays on the page, and the card gets only those that show now (fx-pieces.js). geos: one for each fineness. names: { attribute: numbers }
+export class Pieces {
+  constructor(scene, geos, mat, max, names) { let w = 0; this.put = Object.entries(names).map(([k, n]) => [k, n, (w += n) - n]); this.wide = w; this.r = new Ring({ setAttribute() {} }, max, names); this.L = new Lists(max, geos.length); this.ms = geos.map((geo) => { const b = new THREE.InstancedInterleavedBuffer(new Float32Array(max * w), w).setUsage(THREE.DynamicDrawUsage); for (const [k, n, o] of this.put) geo.setAttribute(k, new THREE.InterleavedBufferAttribute(b, n, o)); geo.instanceCount = 0; const m = new THREE.Mesh(geo, mat); m.userData.b = b; m.frustumCulled = m.visible = false; scene.add(m); return m; }); this.fresh = new Uint8Array(max); }
+  // to(i, was): the list of instance i for this picture, -1: it does not show
+  send(to) {
+    const { r, L, ms, fresh, wide: w } = this, n = Math.min(r.n, r.max); for (let i = r.n - Math.min(r.dirty, r.max); i < r.n; i++) fresh[i % r.max] = 1; for (const i of r.old) fresh[i] = 1; r.dirty = r.old.length = 0; const all = ms.length < 2; this.turn = (this.turn || 0) + 1; for (let i = 0; i < n; i++) { if (!all && !fresh[i] && (i + this.turn) & 3) continue; /* in a battle each one is looked at in every fourth picture: the shader hides it to the exact time */ L.put(i, to(i, L.at[i]), fresh[i] === 1); fresh[i] = 0; }
+    ms.forEach((m, k) => { const l = L.take(k), b = m.userData.b, A = b.array, ids = L.ids[k]; m.geometry.instanceCount = L.n[k]; m.visible = L.n[k] > 0; if (!l.length) return; for (const [q, z, o] of this.put) { const from = r.a[q].array; for (const s of l) { const i = ids[s] * z, j = s * w + o; for (let c = 0; c < z; c++) A[j + c] = from[i + c]; } }
+      /* three.js forgets the ranges when it has sent them. Without a picture since the last step they are still there */ if (b.updateRanges.length > 60) { b.clearUpdateRanges(); b.addUpdateRange(0, A.length); } else if (l.length > 12) b.addUpdateRange(l[0] * w, (l.at(-1) - l[0] + 1) * w); else for (const s of l) b.addUpdateRange(s * w, w); b.needsUpdate = true; }); }
+  clear() { this.r.clear(); this.L.clear(); this.fresh.fill(0); for (const m of this.ms) { m.geometry.instanceCount = 0; m.visible = false; } }
+  free() { for (const m of this.ms) { m.removeFromParent(); m.geometry.dispose(); m.material.dispose(); } }
+}
+const METAL = { iP: 4, iV: 4, iS: 4, iX: 4, iL: 3 };
 // ---------- torn metal: a bent plate with a ragged edge, a broken frame, a bundle of pipes. Three draw calls. Real materials: the sun, the sky and the lamps light them
 const weld = (L) => { const P = [], E = []; for (const [g, e] of L) { const q = g.index ? g.toNonIndexed() : g, p = q.attributes.position; for (let i = 0; i < p.count; i++) { P.push(p.getX(i), p.getY(i), p.getZ(i)); E.push(e(p.getX(i), p.getY(i), p.getZ(i))); } g.dispose(); if (q !== g) q.dispose(); } const o = new THREE.InstancedBufferGeometry(); o.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); o.setAttribute('edge', new THREE.Float32BufferAttribute(E, 1)); o.computeVertexNormals(); return o; };
-// light: a third of the triangles, for many small pieces
-export function plateGeo(light) { const N = light ? 7 : 11, P = [], at = (i, k, y) => { const a = i / N * 6.2832, r = k * (.62 + .38 * Math.abs(Math.sin(i * 2.4 + 1.1)) + .18 * Math.sin(i * 5.3)), x = Math.cos(a) * r, z = Math.sin(a) * r * .72; return [x, y + x * x * .30 - .22 * z * Math.abs(z) + .1 * Math.sin(x * 5), z]; }; const E = [];
+// light: a third of the triangles, for many small pieces. 2: 5 to 20 triangles, for pieces of some points of the picture
+const star = (n, rx, rz) => { const g = new THREE.BufferGeometry(), P = []; for (let i = 0; i < n; i++) { const c = (k) => { const a = k % n / n * 6.2832, r = .7 + .3 * Math.abs(Math.sin(k % n * 2.4 + 1.1)); return [Math.cos(a) * r * rx, .28 * (Math.cos(a) * r) ** 2, Math.sin(a) * r * rz]; }; P.push(0, 0, 0, ...c(i + 1), ...c(i)); } g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); return g; };
+// a bar as two flat bands that cross
+const strip = (a, b, w) => { const A = V(...a), B = V(...b), d = B.clone().sub(A).normalize(), P = []; for (const n of [V(0, 1, 0), V(0, 0, 1)]) { const s = n.addScaledVector(d, -n.dot(d)).normalize().multiplyScalar(w * .55), q = [A.clone().sub(s), B.clone().sub(s), B.clone().add(s), A.clone().add(s)]; for (const i of [0, 1, 2, 0, 2, 3]) P.push(...q[i].toArray()); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); return g; };
+export function plateGeo(light) { if (light === 2) return weld([[star(5, 1, .72), (x, y, z) => Math.min(1, Math.hypot(x, z / .72))]]); const N = light ? 7 : 11, P = [], at = (i, k, y) => { const a = i / N * 6.2832, r = k * (.62 + .38 * Math.abs(Math.sin(i * 2.4 + 1.1)) + .18 * Math.sin(i * 5.3)), x = Math.cos(a) * r, z = Math.sin(a) * r * .72; return [x, y + x * x * .30 - .22 * z * Math.abs(z) + .1 * Math.sin(x * 5), z]; }; const E = [];
   for (let i = 0; i < N; i++) for (const y of [.018, -.018]) { const a = at(i, 1, y), b = at(i + 1, 1, y), c = at(i, .55, y), d = at(i + 1, .55, y), o = [0, y, 0], f = y > 0 ? [[o, 0], [d, 0], [c, 0], [c, 0], [d, 0], [a, 1], [a, 1], [d, 0], [b, 1]] : [[o, 0], [c, 0], [d, 0], [c, 0], [a, 1], [d, 0], [a, 1], [b, 1], [d, 0]]; for (const [p, e] of f) { P.push(...p); E.push(e); } if (y > 0) { const a2 = at(i, 1, -y), b2 = at(i + 1, 1, -y); for (const p of [a, b, a2, a2, b, b2]) { P.push(...p); E.push(1); } } }
   const rib = new THREE.BoxGeometry(1.25, .1, .05, light ? 1 : 4, 1, 1), p = rib.attributes.position; rib.translate(0, -.06, .12); for (let i = 0; i < p.count; i++) p.setY(i, p.getY(i) + p.getX(i) ** 2 * .3); const r = rib.toNonIndexed(); for (let i = 0; i < r.attributes.position.count; i++) { P.push(r.attributes.position.getX(i), r.attributes.position.getY(i), r.attributes.position.getZ(i)); E.push(Math.abs(r.attributes.position.getX(i)) > .5 ? 1 : 0); } rib.dispose(); r.dispose();
   const o = new THREE.InstancedBufferGeometry(); o.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); o.setAttribute('edge', new THREE.Float32BufferAttribute(E, 1)); o.computeVertexNormals(); return o; }
-export function frameGeo(light) { const L = [], bar = (x0, y0, z0, x1, y1, z1, w) => { const a = V(x0, y0, z0), b = V(x1, y1, z1), l = a.distanceTo(b), g = new THREE.BoxGeometry(l, w, w * .6, light ? 1 : 2, 1, 1); g.applyMatrix4(new THREE.Matrix4().compose(a.clone().add(b).multiplyScalar(.5), new THREE.Quaternion().setFromUnitVectors(V(1, 0, 0), b.sub(a).normalize()), V(1, 1, 1))); L.push([g, (x) => Math.max(0, Math.abs(x) - .7) * 3]); };
+export function frameGeo(light) { const L = [], bar = (x0, y0, z0, x1, y1, z1, w) => { if (light === 2) { L.push([strip([x0, y0, z0], [x1, y1, z1], w), (x) => Math.max(0, Math.abs(x) - .7) * 3]); return; } const a = V(x0, y0, z0), b = V(x1, y1, z1), l = a.distanceTo(b), g = new THREE.BoxGeometry(l, w, w * .6, light ? 1 : 2, 1, 1); g.applyMatrix4(new THREE.Matrix4().compose(a.clone().add(b).multiplyScalar(.5), new THREE.Quaternion().setFromUnitVectors(V(1, 0, 0), b.sub(a).normalize()), V(1, 1, 1))); L.push([g, (x) => Math.max(0, Math.abs(x) - .7) * 3]); };
   bar(-1, .22, 0, .9, .27, .05, .07); bar(-.8, -.25, .02, 1, -.2, 0, .07); bar(-.7, -.24, 0, -.2, .24, .02, .045); bar(-.2, .24, .02, .3, -.22, 0, .045); bar(.3, -.22, 0, .75, .26, .04, .045); if (!light) bar(-.75, .22, 0, -.95, -.1, .2, .045); return weld(L); }
-export function pipeGeo(light) { const L = []; for (let k = 0; k < (light ? 2 : 4); k++) { const c = new THREE.CatmullRomCurve3([V(-1 + k * .1, k * .07, k * .06), V(-.4, .1 * k - .1, .1), V(.2, -.12 + .06 * k, -.05 * k), V(.7 - k * .12, .25 * Math.sin(k * 2.1), .3 * Math.cos(k * 1.7))]); L.push([new THREE.TubeGeometry(c, light ? 5 : 10, .03 + .012 * (k % 2), light ? 3 : 5), (x) => Math.max(0, x - .35) * 2.4]); } return weld(L); }
+export function pipeGeo(light) { const L = []; if (light === 2) { for (const [a, b, c] of [[[-1, 0, 0], [0, -.08, .02], [.7, .02, .28]], [[-.8, .15, .12], [0, .03, -.06], [.45, .08, -.28]]]) for (const [p, q] of [[a, b], [b, c]]) L.push([strip(p, q, .075), (x) => Math.max(0, x - .35) * 2.4]); return weld(L); } for (let k = 0; k < (light ? 2 : 4); k++) { const c = new THREE.CatmullRomCurve3([V(-1 + k * .1, k * .07, k * .06), V(-.4, .1 * k - .1, .1), V(.2, -.12 + .06 * k, -.05 * k), V(.7 - k * .12, .25 * Math.sin(k * 2.1), .3 * Math.cos(k * 1.7))]); L.push([new THREE.TubeGeometry(c, light ? 5 : 10, .03 + .012 * (k % 2), light ? 3 : 5), (x) => Math.max(0, x - .35) * 2.4]); } return weld(L); }
 // how large the flash of a hit starts. The cloud grows to about four times that, so on a ship under 60 m it starts smaller: it then does not hide the ship
 export const flashOf = (r, len) => (len < 60 ? Math.min(r, len * .22) : r);
 export class Scrap {
@@ -84,19 +100,21 @@ export class Scrap {
       .replace('#include <beginnormal_vertex>', 'vec3 objectNormal=tw(normal/vec3(1.,iS.y,1.));').replace('#include <begin_vertex>', 'float age=uW-iP.w,old=age+iL.y;vQ=position+iS.w*7.;vH=vec4(edge,old,iS.z,step(0.,age)*step(age,iL.x)*step(old,iV.w));vec3 transformed=iP.xyz+iV.xyz*age+tw(position*vec3(1.,iS.y,1.)*iS.x*smoothstep(iV.w,iV.w*.8,old))*vH.w;');
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec4 vH;varying vec3 vQ;${NOISE}${HEAT}`).replace('#include <color_fragment>', 'if(vH.w<.5)discard;float nq=fbm(vQ*2.6),nr=T(vQ*.9).a;if(vH.x+(T(vQ*1.5).a-.6)*2.4>1.02)discard;float soot=smoothstep(.62,.3,nq);diffuseColor.rgb*=mix(1.,.16,soot)*(.7+.6*nr);').replace('#include <roughnessmap_fragment>', 'float roughnessFactor=clamp(roughness+.4*soot-.3*(nr-.5),.2,1.);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=metalness*(1.-.7*soot);')
         .replace('#include <emissivemap_fragment>', 'float Tq=vH.z*exp(-vH.y*.32)*(.42+.62*smoothstep(0.,1.,vH.x+(nq-.5)*.9));totalEmissiveRadiance+=heat(Tq)*1.5*smoothstep(.72,1.,Tq);'); };
-    this.scene = scene; this.max = max; this.glass = null; /* set for the pieces of one hit: they are pieces of a silver hull, see shards() */
-    this.k = [plateGeo(), frameGeo(), pipeGeo()].map((g, i) => { const n = [max, max >> 1, max >> 2][i], r = new Ring(g, n, { iP: 4, iV: 4, iS: 4, iX: 4, iL: 3 }), m = new THREE.Mesh(g, this.mat); m.frustumCulled = false; scene.add(m); return { r, m }; });
+    this.scene = scene; this.max = max; this.many = max > 200; /* a battle: far pieces are drawn with fewer triangles. A film has some dozens, near the eye */ this.glass = null; /* set for the pieces of one hit: they are pieces of a silver hull, see shards() */
+    this.k = [plateGeo, frameGeo, pipeGeo].map((f, i) => new Pieces(scene, this.many ? [f(), f(true), f(2)] : [f()], this.mat, [max, max >> 1, max >> 2][i], METAL));
   }
   // a fleet whose hulls do not tear as metal gives its own form: { P: corners, E: 1 on the rim } (the Congress: long shards of silver, and each sixth piece a bronze rod from the inside). One more draw, made only when such a ship takes part
   shards({ P, E }) { if (this.k[3]) return; const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('edge', new THREE.Float32BufferAttribute(E, 1)); g.scale(.55, .55, .55); g.computeVertexNormals();
     const mat = new THREE.MeshStandardMaterial({ color: '#6a6e73', roughness: .3, metalness: .95, side: THREE.DoubleSide, envMapIntensity: 2.2 }), base = this.mat.onBeforeCompile; mat.customProgramCacheKey = () => 'fx-shard';
     mat.onBeforeCompile = (s) => { base(s); s.vertexShader = s.vertexShader.replace('varying vec3 vQ;', 'varying vec3 vQ;varying float vRod;varying vec3 vUp;').replace('vec3 transformed=iP.xyz', 'vUp=objectNormal;vRod=step(iS.w,.1667);vec3 rod=mix(vec3(1.),vec3(.6,.9,.2),vRod);vec3 transformed=iP.xyz').replace('tw(position*vec3(1.,iS.y,1.)', 'tw(position*rod*vec3(1.,iS.y,1.)');
       s.fragmentShader = s.fragmentShader.replace('varying vec3 vQ;', 'varying vec3 vQ;varying float vRod;varying vec3 vUp;').replace(/if\(vH\.w<\.5\)discard;[^]*?diffuseColor\.rgb\*=mix[^;]*;/, 'if(vH.w<.5)discard;float nq=.5,nr=.5,soot=0.;if(vRod>.5)diffuseColor.rgb=vec3(.40,.26,.15);').replace('smoothstep(0.,1.,vH.x+', 'smoothstep(.55,1.,vH.x+').replace('float Tq=', 'float up=clamp(vUp.y*(gl_FrontFacing?.5:-.5)+.5,0.,1.);totalEmissiveRadiance+=vec3(.13,.137,.145)*up*up*(1.-vRod);/* the metal shows only what it mirrors: the light from above */float Tq='); };
-    const r = new Ring(g, this.max, { iP: 4, iV: 4, iS: 4, iX: 4, iL: 3 }), m = new THREE.Mesh(g, mat); m.frustumCulled = false; this.scene.add(m); this.k[3] = { r, m }; }
+    this.k[3] = new Pieces(this.scene, [g], mat, this.max, METAL); }
   // which pool a piece goes to. x: 0 to 1
   pool(x, glass = this.glass) { return this.k[glass && this.k[3] ? 3 : x < .62 ? 0 : x < .88 ? 1 : 2].r; }
   // size: half of its length. T: heat of its torn edge
   // A piece bounces off ships and off other large pieces: its way is a few straight legs (fx-bounce.js), and each leg is one instance that shows from its own time on. iL: when the leg ends, how old the piece was at its start, how far it had turned
+  // one piece of metal, and one of a silver hull where a ship takes part that breaks so: for a first picture that makes every program
+  both(x, y, z) { const was = this.glass; for (const g of this.k[3] ? [null, true] : [null]) { this.glass = g; this.put(x, y, z, 1, 1, 1, 3); } this.glass = was; }
   put(x, y, z, vx, vy, vz, size, T = 1.7, life = 40) { const r = this.pool(rn()); ball(B0); const w = this.u.uW.value, o = { r, w, life, at: [], S: [size, .6 + rn() * .9, T * (.75 + rn() * .4), rn()], X: [B0.x, B0.y, B0.z, .3 + rn() * 3.4] };
     const q = this.solids.piece([x, y, z], [vx, vy, vz], size * .5, life, w, o, (p) => this.legs(p)); this.legs(q); if (q.legs[1]) bounced(q.legs[1].t, size); }
   // an explosion takes the pieces with it that fly already: the push of blast.js, when its front arrives. lit(p): the shadow of a hull. What a piece would have done after that does not come
@@ -105,9 +123,11 @@ export class Scrap {
       o.legs.length = i + 1; for (const m of more) o.legs.push({ ...m, t: m.t + t }); o.legs[i + 1].w = Math.min(14, T.X[3] + v * .25 / Math.max(.6, o.r)); this.legs(o); } }
   // writes the legs of a piece. A leg that is already on the card only gets a new end
   legs({ legs, tag: o }) { let turned = 0; for (let i = 0; i < legs.length; i++) { const l = legs[i], end = legs[i + 1] ? legs[i + 1].t - l.t : 1e9, spin = l.w ?? o.X[3] * (i % 2 ? -.6 : 1); let s = o.at[i]; if (s && o.r.n - s.n > o.r.max) return; const A = o.r.a; if (s) { if (s.end !== end) { s.end = end; A.iL.setX(s.i, end); o.r.touch(s.i); } } else { const n = o.r.n, j = o.r.next(), k = j * 4, P = A.iP.array, F = A.iV.array, S = A.iS.array, X = A.iX.array, L = A.iL.array; o.at[i] = { i: j, n, end }; for (let c = 0; c < 3; c++) { P[k + c] = l.p[c]; F[k + c] = l.v[c]; S[k + c] = o.S[c]; X[k + c] = o.X[c]; } P[k + 3] = l.t; F[k + 3] = o.life; S[k + 3] = o.S[3]; X[k + 3] = spin; L[j * 3] = end; L[j * 3 + 1] = l.t - o.w; L[j * 3 + 2] = turned; } turned += spin * Math.min(end, o.life); } }
-  send() { touches(this.u.uW.value); for (const q of this.k) q.r.send(); }
-  clear() { this.solids.clear(); for (const q of this.k) q.r.clear(); }
-  free() { for (const q of this.k) { q.m.removeFromParent(); q.m.geometry.dispose(); q.m.material.dispose(); } }
+  // eye, sharp: the camera, and how many points of the picture a metre has at a distance of 1 m
+  send(eye, sharp = 0) { touches(this.u.uW.value); const w = this.u.uW.value; for (const q of this.k) { const { iP, iV, iS, iL } = q.r.a, P = iP.array, F = iV.array, S = iS.array, E = iL.array, some = q.ms.length > 1 && eye;
+    q.send((i, was) => { const k = i * 4, a = w - P[k + 3]; if (!shows(P[k + 3], E[i * 3], F[k + 3], E[i * 3 + 1], w)) return -1; if (!some) return 0; const x = P[k] + F[k] * a - eye.x, y = P[k + 1] + F[k + 1] * a - eye.y, z = P[k + 2] + F[k + 2] * a - eye.z; return fineness(2 * S[k] * sharp / (Math.sqrt(x * x + y * y + z * z) || 1), was); }); } }
+  clear() { this.solids.clear(); for (const q of this.k) q.clear(); }
+  free() { for (const q of this.k) q.free(); }
 }
 const B0 = V();
 

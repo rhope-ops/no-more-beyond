@@ -1759,3 +1759,60 @@ Nothing of this is built.
 **Proposals of the coordinator in the same post, not decided:** the record of the first Xenoform encounter in the ship of the player leads to the tether much later; each pulled ship adds mass, so it costs more nevenite and heat and can go wrong; a tether can drag an enemy along; a tether can rescue a ship without nevenite.
 
 Nothing of this is built.
+
+## Eight points after playing the guided sandbox (the Maintainer, 2026-12-27, 10:21 AM Central, word for word)
+
+This is an order to build. Where it differs from an older rule, this one counts.
+
+> 1. camera is too focused on the enemy ship and never pans/tilts/moves back to the player. needs a good balance
+> 2. the HUD needs to show time until the next window. the location on the alignment window for clicking needs to change randomly and sometimes the player might need to wait longer for more to align. the idea is: every weapon firing in that window is a thin line/crescent, and sometimes only 1 can be in the window. the player might need to wait 2 or even 3 passes for all lines to be aligned for the perfect strike. does that make sense? same for shielding/evasive maneuvers.
+> 3. ailerons/wingtip trails. it's hard to percieve distance. the enemy ships look like they're fighting right in melee range with my ship. the fights should be at medium distance, with smaller ships darting in close. ships seem to float around and not actively fire thrusters/attitude rocketry/engines. they just move without clear energy/kineticism. i should see exhaust plumes/engines firing from the nose/body as the ships make crazy movements. this is especially true for congress; they should have engines and those thrusters in the edges of their ships allowing for wild spins and slices through space. the heavier the acceleration, the more intense the wingtip "smoke/trail" coming off the ships.
+> 4. windows between new tactics. it should be 3 instead of 2. it's too obtrusive, currently. the ui for the tactics is also extremely dense and not clear what's happening, especially when i try to toggle settings.
+> 5. shields. i don't like how they just flicker on and flicker off instantly, and don't seem to move or radiate. i thought i had multiple types of shield visuals selected and each faction has a relatively unique style of them. if not, the effect needs to be hugely improved. ripples and distortions, shimmers and waves as they take damage.
+> 6. lag. very laggy at times. when i trigger a strike during a window sometimes no text appears. optimizations we discussed need to be in here.
+> 7. the hex grid. it's supposed to look like the "current" isometric view, not top-down, showing a major body and the hexes around it in a beautiful skybox of the entire system. ask me if you're confused here. this was already really solved. the ships and silhouettes/renders of objects float over the hex grid and the player can spin the camera around anything, zooming in and out on the cursor and smartly so.
+> 8. navigation should be fluid and smooth. not click 1 hex, move, text pops up. the more i think about it, the more the game needs to be in 3d when fully zoomed into the player's ship and take on the isometric/vector silhouette when zoomed out to show grids. the player clicks their destination and the ship is actually traveling there in 3d making graceful arcs around space and re-navigating if unforeseen objects appear. time can dilate when unusual objects/anomalies appear giving the player a chance to stop, scan, react, etc. when fully zoomed in, they see in 3d where the ship is going. when zoomed out, the player can click an object and travel there automatically.
+
+**Order of the work:** points 1 to 6 (the fight) first. Points 7 and 8 (the map and flying) are one piece; they get a short plan and a fresh review before any code.
+
+**What it replaces:**
+
+- The one arc that the player strikes in (point 5 of 2026-12-26, "The firing window"): each weapon is now a thin line of its own, the places change at random, and all lines can need 2 or 3 passes to meet. The same holds for shields and evasive maneuvers.
+- Two windows between orders: now three.
+- One shield look for all ships in the fight: each faction has its own.
+- Hex by hex travel in the sandbox: the player clicks a destination and the ship flies there. The top-down map becomes the angled view.
+
+**The price of waiting (the Maintainer, 2026-12-27, 10:35 AM Central, word for word).** The coordinator had written: "Your strike has one hole. If waiting is free, everybody waits for the perfect hit every time. So I'd have the enemy lining up its own shot while you wait, and blocking or dodging uses up that pass. That also means one choice per pass instead of twice the clicking". He answered:
+
+> yes, waiting longer should have a risk. it probably should be a smaller subsequent window. the enemy ship should also be able to predict you better next time
+
+So: the enemy lines up its own shot while the player waits; to block or to dodge uses up that pass; who waits gets a smaller window next; the enemy predicts the player better the next time.
+
+Defaults of the coordinator, told to him, open to change: a perfect strike does what quick shots cannot do (it breaks the shield or a module); the enemy starts to read the player from zero when the player changes orders; one marker that gets tighter round the ship of the player shows how well the enemy reads it. A test with computer players shows that to fire early and to wait each win some fights.
+
+**The text of the game (the Maintainer, 2026-12-27, 10:35 AM Central, word for word):**
+
+> I also want allllllll of the sandbox text to be cleaned up. it's so bizarre and written inhumanly.
+
+So the rule of Simplified Technical English does not hold for what the player reads: new game, orders, talk, logs, scenes, hints, buttons, the fight, its lessons and the endings. People talk as people, with contractions, each with an own way to speak. Buttons and hints are as short as they can be. Facts, names and what a line tells the player to do stay. The rule still holds for code comments and for the files in `docs/`. Three samples of the voice, shown to him by the coordinator:
+
+| Was | Is |
+|---|---|
+| It does not brake like a ship. It stops, and then it is somewhere else, and there is no flame between. | It doesn't slow down. It's there, and then it's somewhere else. No burn, no flare. |
+| It comes here. Next: listen to it, the order pays for that | It's coming this way. Listen in. Command will pay for whatever you get. |
+| Tell me what you see, and not what you think. | Tell me what you see. Keep your theories. |
+
+**The voice and the read (the Maintainer, 2026-12-27, 10:36 AM Central, word for word):**
+
+> it's fine for now. I like the "read" idea. have an elegant implementation on first pass
+
+So the voice of the three samples stands. The read of the enemy shows as thin arcs that close round the ship of the player, in the style of the lines of the own strike: tighter with each pass that the player waits, and they break apart when the player changes orders. No number and no panel. Proof: a fresh reviewer who gets no explanation says after one fight what the arcs mean.
+
+**The map, his answer to "which angled hex view" (the Maintainer, 2026-12-27, 10:28 AM Central, word for word; the numbers are those of `previews/westerlund/stills/sheets/hex.jpg`):**
+
+> it's like 2, 3, 7, and 9. XFTs distort space around them and the grid shows it. the hexes are also not big enough. they dont represent a single ship; they're supposed to be huge volumes of space. show me:
+>
+> 1. a hex system using the hybrid of the numbers above
+> 2. a hex system like i imagine, where they're huge and meant to indicate a large volume of space
+
+So one hex is a huge volume of space and not the place of one ship. Two previews are made on the branch `claude/nmb-hex-map-views`. The plan for points 7 and 8 waits until he has picked one.
