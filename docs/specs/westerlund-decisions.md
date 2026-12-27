@@ -1749,3 +1749,13 @@ Nothing of this is built.
 **Open:** proposals of the coordinator in the same post that this answer does not name: a fleet goes only where all its navigators have been, and a first ship with a folder knows only the gate of its home.
 
 Nothing of this is built.
+
+9:28 AM Central on 2026-12-27, on the folder tether. It answers the question of the coordinator "Is the tether something the player discovers, or do the factions already have it?":
+
+> discovers.
+
+**Decided:** the folder tether is something that the player discovers. The factions do not have it. This makes the "maybe" of 9:25 AM a part of the game.
+
+**Proposals of the coordinator in the same post, not decided:** the record of the first Xenoform encounter in the ship of the player leads to the tether much later; each pulled ship adds mass, so it costs more nevenite and heat and can go wrong; a tether can drag an enemy along; a tether can rescue a ship without nevenite.
+
+Nothing of this is built.
