@@ -53,7 +53,7 @@ def main():
         p.on("console", lambda e: print("hexmaps console", e.type, e.text[:2500], flush=True) if e.type in ("error", "warning") else None)
         t0 = time.time()
         p.goto(url)
-        p.wait_for_function("window.maps")
+        p.wait_for_function("window.maps && maps.hold")
         p.evaluate("maps.hold(true)")
         p.wait_for_function("maps.info().ready")
         print("hexmaps ready after", round(time.time() - t0, 1), "s", flush=True)
