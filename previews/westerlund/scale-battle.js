@@ -14,6 +14,8 @@ import {
 } from './firing-solution.js';
 
 const EPS = 1e-9;
+const MISSILE_MASS = 2.5;
+const FLAK_MASS = 0.25;
 const HASH_BITS = 12;
 const HASH_SIZE = 1 << HASH_BITS; // 4096 buckets
 const HASH_MASK = HASH_SIZE - 1;
@@ -358,6 +360,8 @@ function makeBuffers(maxShips, maxProj, maxMissiles, maxChaff, maxDebris) {
 
 export function createScaleBattle(opts = {}) {
   const cfg = { ...DEFAULTS, ...(opts.settings || {}) };
+  cfg.gridCellSize = Math.max(20, Number.isFinite(cfg.gridCellSize) ? cfg.gridCellSize : DEFAULTS.gridCellSize);
+  cfg.debrisCellSize = Math.max(20, Number.isFinite(cfg.debrisCellSize) ? cfg.debrisCellSize : DEFAULTS.debrisCellSize);
   const fsCfg = { ...FS_DEFAULTS, ...(opts.fsSettings || {}) };
   const maxShips = Math.max(16, Math.min(2048, Math.floor(opts.maxShips ?? cfg.maxShips)));
   const maxProj = Math.max(64, Math.min(32768, Math.floor(opts.maxProj ?? cfg.maxProj)));
@@ -420,7 +424,7 @@ export function addShip(sim, spec = {}) {
     : (spec.crewKind && CREW_ID[spec.crewKind] != null ? spec.crewKind : 'human');
   const ckId = CREW_ID[crewKindStr];
   const tonnes = Number.isFinite(spec.tonnes) && spec.tonnes > 0 ? spec.tonnes : base.tonnes;
-  const radius = Number.isFinite(spec.radius) && spec.radius > 0 ? spec.radius : base.radius;
+  const radius = clamp(Number.isFinite(spec.radius) && spec.radius > 0 ? spec.radius : base.radius, 1, 5000);
 
   sim.shipCount = i + 1;
   sim.shipIds[i] = spec.id ? String(spec.id) : `s${team}_${i}`;
@@ -652,12 +656,12 @@ function orderLatencyFor(sim, team, div) {
 export function issueFlagshipOrder(sim, team, order = {}) {
   const t = team === 1 ? 1 : 0;
   const kind = order?.type || order?.order || 'engage';
-  sim.stats.ordersIssued++;
 
   if (kind === 'maneuver') {
     if (order.heading === null) {
       sim.manualHeading[t] = null;
       sim.manualThrust[t] = 0;
+      sim.stats.ordersIssued++;
       return { ok: true, kind: 'maneuver', released: true };
     }
     if (order.heading !== undefined) {
@@ -669,8 +673,11 @@ export function issueFlagshipOrder(sim, team, order = {}) {
         return { ok: false, reason: 'Maneuver heading must be non-zero.' };
       }
       sim.manualHeading[t] = [order.heading[0] / l, order.heading[1] / l, order.heading[2] / l];
+    } else if (!sim.manualHeading[t]) {
+      return { ok: false, reason: 'Maneuver heading required when no manual heading is set.' };
     }
     sim.manualThrust[t] = clamp(Number.isFinite(order.thrust) ? order.thrust : 1, 0, 1);
+    sim.stats.ordersIssued++;
     return { ok: true, kind: 'maneuver' };
   }
   if (kind === 'lock') {
@@ -681,12 +688,15 @@ export function issueFlagshipOrder(sim, team, order = {}) {
     sim.lockedTarget[t] = tgt;
     const fIdx = sim.flagshipIdx[t];
     if (fIdx >= 0 && sim.alive[fIdx]) sim.targetIdx[fIdx] = tgt;
+    sim.stats.ordersIssued++;
     return { ok: true, kind: 'lock', targetIdx: tgt };
   }
   if (kind === 'evasive') {
     const fIdx = sim.flagshipIdx[t];
     if (fIdx < 0 || !sim.alive[fIdx]) return { ok: false, reason: 'No active flagship.' };
-    return triggerShipEmergencyEvade(sim, fIdx);
+    const ev = triggerShipEmergencyEvade(sim, fIdx);
+    if (ev.ok) sim.stats.ordersIssued++;
+    return ev;
   }
 
   const oid = ORDER_ID[kind];
@@ -741,6 +751,7 @@ export function issueFlagshipOrder(sim, team, order = {}) {
       sim.pendingOrderPoint[pb + 2] = pt[2];
     }
   }
+  if (queued > 0 || dropped > 0) sim.stats.ordersIssued++;
   return { ok: queued > 0, queued, dropped, order: kind };
 }
 
@@ -1840,10 +1851,10 @@ function updateProjectiles(sim, dt) {
     if (q.bestKind === 1) {
       // Exact linear momentum conservation for missile + flak intercept fragment.
       const mIdx = q.bestIdx;
-      const mMass = 2.5, fMass = 0.25, totM = mMass + fMass;
-      const cvx = (mMass * sim.mVX[mIdx] + fMass * sim.pVX[p]) / totM;
-      const cvy = (mMass * sim.mVY[mIdx] + fMass * sim.pVY[p]) / totM;
-      const cvz = (mMass * sim.mVZ[mIdx] + fMass * sim.pVZ[p]) / totM;
+      const totM = MISSILE_MASS + FLAK_MASS;
+      const cvx = (MISSILE_MASS * sim.mVX[mIdx] + FLAK_MASS * sim.pVX[p]) / totM;
+      const cvy = (MISSILE_MASS * sim.mVY[mIdx] + FLAK_MASS * sim.pVY[p]) / totM;
+      const cvz = (MISSILE_MASS * sim.mVZ[mIdx] + FLAK_MASS * sim.pVZ[p]) / totM;
       sim.mAlive[mIdx] = 0; sim.activeMissiles--; sim.stats.missileIntercepts++; sim.stats.flakIntercepts++;
       spawnDebris(sim, sim.mOwner[mIdx], 0, sim.mX[mIdx], sim.mY[mIdx], sim.mZ[mIdx], cvx, cvy, cvz, totM, 4, 0.85);
       sim.pAlive[p] = 0; sim.activeProj--;
@@ -1851,13 +1862,14 @@ function updateProjectiles(sim, dt) {
       applyDamage(sim, q.bestIdx, sim.pDmg[p], sim.pSubPen[p], x0, y0, z0, sim.pOwner[p]);
       sim.pAlive[p] = 0; sim.activeProj--;
     } else if (q.bestKind === 3) {
-      // Mass-based linear momentum transfer into debris chunk.
+      // Perfectly inelastic merge: add projectile mass to debris so linear momentum is conserved.
       const dIdx = q.bestIdx;
       const impMass = Math.max(0.05, sim.pDmg[p] * 0.01);
       const k = impMass / (sim.dMass[dIdx] + impMass);
       sim.dVX[dIdx] += (sim.pVX[p] - sim.dVX[dIdx]) * k;
       sim.dVY[dIdx] += (sim.pVY[p] - sim.dVY[dIdx]) * k;
       sim.dVZ[dIdx] += (sim.pVZ[p] - sim.dVZ[dIdx]) * k;
+      sim.dMass[dIdx] += impMass;
       sim.stats.projDebrisHits++; sim.pAlive[p] = 0; sim.activeProj--;
     }
   }
@@ -1965,12 +1977,14 @@ function updateMissiles(sim, dt) {
       applyDamage(sim, q.bestIdx, sim.mDmg[m], 0.25, x, y, z, sim.mOwner[m]);
       sim.mAlive[m] = 0; sim.activeMissiles--;
     } else if (q.bestKind === 3) {
+      // Perfectly inelastic merge: add missile mass to debris so linear momentum is conserved.
       const dIdx = q.bestIdx;
-      const impMass = 0.8;
+      const impMass = MISSILE_MASS;
       const k = impMass / (sim.dMass[dIdx] + impMass);
       sim.dVX[dIdx] += (sim.mVX[m] - sim.dVX[dIdx]) * k;
       sim.dVY[dIdx] += (sim.mVY[m] - sim.dVY[dIdx]) * k;
       sim.dVZ[dIdx] += (sim.mVZ[m] - sim.dVZ[dIdx]) * k;
+      sim.dMass[dIdx] += impMass;
       sim.mAlive[m] = 0; sim.activeMissiles--; sim.stats.missileIntercepts++;
     }
   }
@@ -2095,6 +2109,7 @@ export function promoteToDetailSim(sim, shipIdx, debrisRadius = 450) {
     return { ok: false, reason: 'Invalid ship index.' };
   }
   const i = shipIdx;
+  if (!sim.alive[i]) return { ok: false, reason: 'Ship destroyed.' };
   const sBase = i * 6;
   const px = sim.px[i], py = sim.py[i], pz = sim.pz[i], m = sim.tonnes[i], r2 = debrisRadius * debrisRadius;
   const found = [];

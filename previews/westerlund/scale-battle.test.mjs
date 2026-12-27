@@ -480,19 +480,57 @@ test('scale-battle: R4 hero demotion/death/overflow, vacuum drift & flak interce
   assert.equal(pkg.nearbyDebris.length, 64);
   assert.equal(pkg.nearbyDebris[0].id, 79, 'nearest debris must come first');
 
-  // 8. issueFlagshipOrder('maneuver') rejects invalid/zero heading without changing manualThrust.
+  // 8. issueFlagshipOrder('maneuver') rejects invalid/zero/missing initial heading without changing manualThrust or ordersIssued.
   const simO = createScaleBattle({ seed: 407, maxShips: 16 });
   addShip(simO, { team: 0, cls: 'flagship', isFlagship: true });
   assert.equal(issueFlagshipOrder(simO, 0, { type: 'maneuver', heading: [0, 0, 0], thrust: 1 }).ok, false);
   assert.equal(issueFlagshipOrder(simO, 0, { type: 'maneuver', heading: [NaN, 0, 1], thrust: 1 }).ok, false);
+  assert.equal(issueFlagshipOrder(simO, 0, { type: 'maneuver', thrust: 1 }).ok, false);
   assert.equal(simO.manualThrust[0], 0);
+  assert.equal(simO.stats.ordersIssued, 0, 'rejected orders must not increment ordersIssued');
 
-  // 9. exportRenderSnapshot exposes ship up vectors and chaff arrays.
+  // 9. exportRenderSnapshot exposes ship up vectors and chaff arrays; promoteToDetailSim rejects dead ships.
   const snap = exportRenderSnapshot(simC);
   assert.ok(snap.ships.ux instanceof Float32Array);
   assert.ok(snap.ships.uy instanceof Float32Array);
   assert.ok(snap.ships.uz instanceof Float32Array);
   assert.ok(snap.chaff && snap.chaff.strength instanceof Float32Array);
+  assert.equal(promoteToDetailSim(simH, f1).ok, false, 'dead ship must be rejected by promoteToDetailSim');
+
+  // 10. Projectile->debris and missile->debris inelastic merges conserve mass and linear momentum exactly.
+  const simPD = createScaleBattle({ seed: 408, maxShips: 16 });
+  simPD.dAlive[0] = 1; simPD.dX[0] = 100; simPD.dY[0] = 0; simPD.dZ[0] = 0;
+  simPD.dVX[0] = 20; simPD.dVY[0] = -10; simPD.dVZ[0] = 5; simPD.dMass[0] = 1.0; simPD.dRadius[0] = 20; simPD.dLife[0] = 30;
+  simPD.activeDebris = 1;
+  simPD.pAlive[0] = 1; simPD.pTeam[0] = 0; simPD.pKind[0] = 0; simPD.pOwner[0] = -1;
+  simPD.pX[0] = 0; simPD.pY[0] = 0; simPD.pZ[0] = 0;
+  simPD.pVX[0] = 2000; simPD.pVY[0] = 100; simPD.pVZ[0] = -40; simPD.pDmg[0] = 100; simPD.pRadius[0] = 6; simPD.pLife[0] = 1;
+  simPD.activeProj = 1;
+  const pImpM = 1.0; // pDmg * 0.01
+  const pdP0 = [1.0 * 20 + pImpM * 2000, 1.0 * -10 + pImpM * 100, 1.0 * 5 + pImpM * -40];
+  stepScaleBattle(simPD, 0.1);
+  assert.equal(simPD.stats.projDebrisHits, 1);
+  assert.ok(Math.abs(simPD.dMass[0] - 2.0) < 1e-5, `dMass must include impMass (${simPD.dMass[0]})`);
+  assert.ok(Math.abs(simPD.dMass[0] * simPD.dVX[0] - pdP0[0]) < 1e-2);
+  assert.ok(Math.abs(simPD.dMass[0] * simPD.dVY[0] - pdP0[1]) < 1e-2);
+  assert.ok(Math.abs(simPD.dMass[0] * simPD.dVZ[0] - pdP0[2]) < 1e-2);
+
+  const simMD = createScaleBattle({ seed: 409, maxShips: 16 });
+  simMD.dAlive[0] = 1; simMD.dX[0] = 120; simMD.dY[0] = 0; simMD.dZ[0] = 0;
+  simMD.dVX[0] = -30; simMD.dVY[0] = 12; simMD.dVZ[0] = 0; simMD.dMass[0] = 5.0; simMD.dRadius[0] = 20; simMD.dLife[0] = 30;
+  simMD.activeDebris = 1;
+  simMD.mAlive[0] = 1; simMD.mTeam[0] = 0; simMD.mOwner[0] = -1; simMD.mTarget[0] = -1; simMD.mDecoy[0] = -1;
+  simMD.mX[0] = 0; simMD.mY[0] = 0; simMD.mZ[0] = 0;
+  simMD.mVX[0] = 2500; simMD.mVY[0] = -200; simMD.mVZ[0] = 80; simMD.mLife[0] = 4; simMD.mFuel[0] = 0;
+  simMD.activeMissiles = 1;
+  const mImpM = 2.5; // shared MISSILE_MASS
+  const mdP0 = [5.0 * -30 + mImpM * 2500, 5.0 * 12 + mImpM * -200, 5.0 * 0 + mImpM * 80];
+  stepScaleBattle(simMD, 0.1);
+  assert.equal(simMD.stats.missileIntercepts, 1);
+  assert.ok(Math.abs(simMD.dMass[0] - 7.5) < 1e-5, `dMass must include MISSILE_MASS (${simMD.dMass[0]})`);
+  assert.ok(Math.abs(simMD.dMass[0] * simMD.dVX[0] - mdP0[0]) < 1e-2);
+  assert.ok(Math.abs(simMD.dMass[0] * simMD.dVY[0] - mdP0[1]) < 1e-2);
+  assert.ok(Math.abs(simMD.dMass[0] * simMD.dVZ[0] - mdP0[2]) < 1e-2);
 });
 
 test('scale-battle: fixed 300-alive + 1,800-step CPU benchmark and heap stability (no FPS claim)', () => {
