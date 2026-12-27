@@ -317,7 +317,7 @@ export function toWorld(game, sandboxInput, opts = {}) {
     !oldShip
     || (oldShip.state === 'wreck' && opts.replaceWreck)
     || oldShip.hull !== data.ship.hull
-    || oldShip.name !== data.ship.name
+    || (oldShip.name || oldShip.hull) !== data.ship.name
     || JSON.stringify(oldShip.mods || []) !== JSON.stringify(data.ship.mods || [])
   ));
 
@@ -346,202 +346,243 @@ export function toWorld(game, sandboxInput, opts = {}) {
     return { ok: false, reason };
   };
 
-  const x = game.x('core');
-  const sx = game.x(game.keeper || 'core');
+  try {
+    const x = game.x('core');
+    const sx = game.x(game.keeper || 'core');
 
-  let shipId = reusedWreckId ?? oldShipId;
-  let becameWreck = false;
-  if (!data.ship) {
-    if (oldShip && opts.clearShip) {
-      if (!x.set('me', { ship: null })) return fail('Could not clear player ship.');
-      shipId = null;
-    }
-  } else if (needsNewShip) {
-    const yard = data.ship.hull.startsWith('yard:') ? yardHullForDesign(data.ship.design, data.ship.tonnes) : null;
-    const newId = x.ship({
-      hull: data.ship.hull,
-      own: 'me',
-      at,
-      crew: data.ship.people ?? 12,
-      mods: data.ship.mods,
-      hold: {},
-      wear: data.ship.wear ?? 0,
-      state: wantWreck ? 'fit' : (data.ship.state || 'fit'),
-      tags: data.ship.tags ? [...data.ship.tags] : [],
-      name: data.ship.name,
-      ...(yard ? { cls: yard.cls, t: data.ship.tonnes || 1200 } : {}),
-    });
-    if (!newId) return fail(`Could not create ship ${data.ship.name} (${data.ship.hull}).`);
-    if (!x.set('me', { ship: newId })) return fail(`Could not assign player ship ${newId}.`);
-    if (oldShipId && w.ships[oldShipId] && !x.scrap(oldShipId)) {
-      return fail(`Could not scrap replaced ship ${oldShipId}.`);
-    }
-    shipId = newId;
-    becameWreck = wantWreck;
-  } else if (!keepWreck && oldShip) {
-    const patch = {};
-    if (data.ship.people !== undefined && oldShip.crew !== data.ship.people) patch.crew = data.ship.people;
-    if (data.ship.tags !== undefined && JSON.stringify(oldShip.tags || []) !== JSON.stringify(data.ship.tags)) {
-      patch.tags = [...data.ship.tags];
-    }
-    if (Object.keys(patch).length && !x.set(shipId, patch)) {
-      return fail(`Could not update ship ${shipId}.`);
-    }
-    if (data.ship.wear !== undefined) {
-      const wearDiff = data.ship.wear - (oldShip.wear || 0);
-      if (wearDiff > EPS && !x.harm(shipId, wearDiff)) return fail('Failed to apply ship wear.');
-      if (wearDiff < -EPS && !x.mend(shipId, -wearDiff)) return fail('Failed to mend ship wear.');
-    }
-    if (wantWreck && oldShip.state !== 'wreck') becameWreck = true;
-  }
-
-  if (w.me.faction !== faction && !x.set('me', { faction })) {
-    return fail(`Could not assign faction ${faction}.`);
-  }
-
-  if (shipId && w.ships[shipId] && data.ship && !keepWreck && data.cargo !== undefined) {
-    const curHold = w.ships[shipId].hold;
-    const goods = new Set([...Object.keys(curHold), ...Object.keys(data.cargo)]);
-    for (const g of [...goods].sort()) {
-      const want = data.cargo[g] || 0;
-      const have = curHold[g] || 0;
-      const diff = want - have;
-      if (diff > EPS && !x.make(shipId, g, diff, 'sandbox')) return fail(`Failed to add cargo ${g}.`);
-      if (diff < -EPS && !x.use(shipId, g, -diff, 'sandbox')) return fail(`Failed to remove cargo ${g}.`);
-    }
-  }
-
-  if (becameWreck && shipId && w.ships[shipId]?.state !== 'wreck') {
-    if (!x.lose(shipId, 'sandbox-sync')) return fail(`Failed to mark ship ${shipId} as wreck.`);
-  }
-
-  if (data.credits !== undefined) {
-    const curCredits = w.money.me || 0;
-    const crDiff = Math.round(data.credits) - curCredits;
-    if (crDiff > 0 && !x.pay(null, 'me', crDiff, 'sandbox')) return fail('Failed to credit player.');
-    if (crDiff < 0 && !x.pay('me', null, -crDiff, 'sandbox')) return fail('Failed to debit player.');
-  }
-
-  for (const [f, want] of Object.entries(data.standing)) {
-    if (!f || f === 'me') continue;
-    const k = pair('me', f);
-    const cur = w.standing[k] || 0;
-    const delta = want - cur;
-    if (Math.abs(delta) > EPS && !sx.stand('me', f, delta, 'sandbox')) {
-      return fail(`Failed to set standing for ${f}.`);
-    }
-  }
-
-  const worldShip = shipId ? w.ships[shipId] : null;
-  const preserveDefeatedMeta = !data.ship
-    && !opts.clearShip
-    && existingCap?.sandbox?.shipMeta?.worldShipId
-    && w.ships[existingCap.sandbox.shipMeta.worldShipId]?.state === 'wreck';
-  const newCapAt = preserveDefeatedMeta ? existingCap.at : (shipId || null);
-  const standingKeySet = new Set(Object.keys(data.standing));
-  for (const k of Object.keys(w.standing)) {
-    const [a, b] = k.split('|');
-    if (a === 'me') standingKeySet.add(b);
-    else if (b === 'me') standingKeySet.add(a);
-  }
-  const effectiveShip = data.ship
-    ? {
-      ...clone(data.ship),
-      people: data.ship.people !== undefined ? data.ship.people : (worldShip?.crew ?? 12),
-      wear: data.ship.wear !== undefined ? data.ship.wear : (worldShip?.wear ?? 0),
-      tags: data.ship.tags !== undefined ? [...data.ship.tags] : [...(worldShip?.tags || [])],
-      state: data.ship.state !== undefined ? data.ship.state : (worldShip?.state ?? 'fit'),
-    }
-    : null;
-  const newCapSandbox = {
-    captain: clone(data.captain),
-    ship: preserveDefeatedMeta ? clone(existingCap.sandbox.ship) : effectiveShip,
-    shipMeta: preserveDefeatedMeta
-      ? clone(existingCap.sandbox.shipMeta)
-      : (worldShip ? { worldShipId: shipId, worldHull: worldShip.hull, worldMods: [...(worldShip.mods || [])] } : null),
-    debt: data.debt !== undefined ? data.debt : (existingCap?.sandbox?.debt ?? 0),
-    standingKeys: [...standingKeySet].sort(),
-  };
-
-  const canon = (v) => {
-    if (!v || typeof v !== 'object') return JSON.stringify(v);
-    if (Array.isArray(v)) return `[${v.map(canon).join(',')}]`;
-    return `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${canon(v[k])}`).join(',')}}`;
-  };
-
-  let captainId = existingCapPid;
-  const capSame = existingCap
-    && existingCap.name === data.captain.name
-    && existingCap.job === 'captain'
-    && existingCap.at === newCapAt
-    && canon(existingCap.sandbox) === canon(newCapSandbox);
-  if (!capSame) {
-    if (existingCapPid) x.gone(existingCapPid, 'sandbox-sync');
-    captainId = x.person({
-      name: data.captain.name,
-      kind: 'person',
-      job: 'captain',
-      at: newCapAt,
-      own: 'me',
-      sandboxRole: 'captain',
-      sandbox: newCapSandbox,
-    });
-    if (!captainId) return fail('Failed to record sandbox captain.');
-  }
-
-  // Diff-match existing sandbox crew records so unchanged crew keep their exact world person ids with no events.
-  const crewIds = [];
-  if (data.crew === undefined) {
-    for (const [pid, person] of Object.entries(w.people)) {
-      if (person.own === 'me' && person.sandboxRole === 'crew') crewIds.push(pid);
-    }
-  } else {
-    const crewKey = (name, job, atVal, sbx) => canon({ name, job, at: atVal, sbx });
-    const existingCrewBuckets = new Map();
-    for (const [pid, person] of Object.entries(w.people)) {
-      if (person.own === 'me' && person.sandboxRole === 'crew') {
-        const k = crewKey(person.name, person.job || 'hand', person.at, person.sandbox);
-        if (!existingCrewBuckets.has(k)) existingCrewBuckets.set(k, []);
-        existingCrewBuckets.get(k).push(pid);
+    let shipId = reusedWreckId ?? oldShipId;
+    let becameWreck = false;
+    let inheritedCargo = null;
+    if (!data.ship) {
+      if (oldShip && opts.clearShip) {
+        if (!x.set('me', { ship: null })) return fail('Could not clear player ship.');
+        shipId = null;
       }
-    }
-    const keepCrewIds = new Set();
-    const toAdd = [];
-    for (const m of data.crew) {
-      const job = m.job || 'hand';
-      const sbx = clone(m);
-      const k = crewKey(m.name, job, newCapAt, sbx);
-      const bucket = existingCrewBuckets.get(k);
-      if (bucket && bucket.length) {
-        const pid = bucket.shift();
-        keepCrewIds.add(pid);
-        crewIds.push(pid);
-      } else {
-        toAdd.push({ name: m.name, job, sbx });
+    } else if (needsNewShip) {
+      const yard = data.ship.hull.startsWith('yard:') ? yardHullForDesign(data.ship.design, data.ship.tonnes) : null;
+      const inheritFrom = oldShip && oldShip.state !== 'wreck' ? oldShip : null;
+      if (inheritFrom && data.cargo === undefined && isObj(inheritFrom.hold)) {
+        inheritedCargo = cleanCargo(inheritFrom.hold);
       }
-    }
-    for (const [pid, person] of Object.entries({ ...w.people })) {
-      if (person.own === 'me' && person.sandboxRole === 'crew' && !keepCrewIds.has(pid)) {
-        x.gone(pid, 'sandbox-sync');
-      }
-    }
-    for (const addItem of toAdd) {
-      const cid = x.person({
-        name: addItem.name,
-        kind: 'person',
-        job: addItem.job,
-        at: newCapAt,
+      const newId = x.ship({
+        hull: data.ship.hull,
         own: 'me',
-        sandboxRole: 'crew',
-        sandbox: addItem.sbx,
+        at,
+        crew: data.ship.people !== undefined ? data.ship.people : (inheritFrom?.crew ?? 12),
+        mods: data.ship.mods,
+        hold: {},
+        wear: data.ship.wear !== undefined ? data.ship.wear : (inheritFrom?.wear ?? 0),
+        state: wantWreck ? 'fit' : (data.ship.state ?? inheritFrom?.state ?? 'fit'),
+        tags: data.ship.tags !== undefined ? [...data.ship.tags] : [...(inheritFrom?.tags || [])],
+        name: data.ship.name,
+        ...(yard ? { cls: yard.cls, t: data.ship.tonnes || 1200 } : {}),
       });
-      if (!cid) return fail(`Failed to record crew member ${addItem.name}.`);
-      crewIds.push(cid);
+      if (!newId) return fail(`Could not create ship ${data.ship.name} (${data.ship.hull}).`);
+      if (inheritedCargo) {
+        for (const [g, qty] of Object.entries(inheritedCargo)) {
+          if (qty > EPS && !x.make(newId, g, qty, 'sandbox-transfer')) {
+            return fail(`Failed to transfer cargo ${g} to replaced ship.`);
+          }
+        }
+      }
+      if (!x.set('me', { ship: newId })) return fail(`Could not assign player ship ${newId}.`);
+      if (oldShipId && w.ships[oldShipId] && !x.scrap(oldShipId)) {
+        return fail(`Could not scrap replaced ship ${oldShipId}.`);
+      }
+      shipId = newId;
+      becameWreck = wantWreck;
+    } else if (!keepWreck && oldShip) {
+      const patch = {};
+      if (data.ship.people !== undefined && oldShip.crew !== data.ship.people) patch.crew = data.ship.people;
+      if (data.ship.tags !== undefined && JSON.stringify(oldShip.tags || []) !== JSON.stringify(data.ship.tags)) {
+        patch.tags = [...data.ship.tags];
+      }
+      if (Object.keys(patch).length && !x.set(shipId, patch)) {
+        return fail(`Could not update ship ${shipId}.`);
+      }
+      if (data.ship.wear !== undefined) {
+        const wearDiff = data.ship.wear - (oldShip.wear || 0);
+        if (wearDiff > EPS && !x.harm(shipId, wearDiff)) return fail('Failed to apply ship wear.');
+        if (wearDiff < -EPS && !x.mend(shipId, -wearDiff)) return fail('Failed to mend ship wear.');
+      }
+      if (wantWreck && oldShip.state !== 'wreck') becameWreck = true;
     }
-  }
 
-  if (game.queue.length) game.drain();
-  return { ok: true, shipId, captainId, crewIds, faction, balance: game.balance() };
+    if (w.me.faction !== faction && !x.set('me', { faction })) {
+      return fail(`Could not assign faction ${faction}.`);
+    }
+
+    if (shipId && w.ships[shipId] && data.ship && !keepWreck && data.cargo !== undefined) {
+      const curHold = w.ships[shipId].hold;
+      const goods = new Set([...Object.keys(curHold), ...Object.keys(data.cargo)]);
+      for (const g of [...goods].sort()) {
+        const want = data.cargo[g] || 0;
+        const have = curHold[g] || 0;
+        const diff = want - have;
+        if (diff > EPS && !x.make(shipId, g, diff, 'sandbox')) return fail(`Failed to add cargo ${g}.`);
+        if (diff < -EPS && !x.use(shipId, g, -diff, 'sandbox')) return fail(`Failed to remove cargo ${g}.`);
+      }
+    }
+
+    if (becameWreck && shipId && w.ships[shipId]?.state !== 'wreck') {
+      if (!x.lose(shipId, 'sandbox-sync')) return fail(`Failed to mark ship ${shipId} as wreck.`);
+    }
+
+    if (data.credits !== undefined) {
+      const curCredits = w.money.me || 0;
+      const crDiff = Math.round(data.credits) - curCredits;
+      if (crDiff > 0 && !x.pay(null, 'me', crDiff, 'sandbox')) return fail('Failed to credit player.');
+      if (crDiff < 0 && !x.pay('me', null, -crDiff, 'sandbox')) return fail('Failed to debit player.');
+    }
+
+    for (const [f, want] of Object.entries(data.standing)) {
+      if (!f || f === 'me') continue;
+      const k = pair('me', f);
+      const cur = w.standing[k] || 0;
+      const delta = want - cur;
+      if (Math.abs(delta) > EPS && !sx.stand('me', f, delta, 'sandbox')) {
+        return fail(`Failed to set standing for ${f}.`);
+      }
+    }
+
+    const worldShip = shipId ? w.ships[shipId] : null;
+    const preserveDefeatedMeta = !data.ship
+      && !opts.clearShip
+      && existingCap?.sandbox?.shipMeta?.worldShipId
+      && w.ships[existingCap.sandbox.shipMeta.worldShipId]?.state === 'wreck';
+    const newCapAt = preserveDefeatedMeta ? existingCap.at : (shipId || null);
+
+    // Store only sandbox-owned static fields (world-owned wear/crew/tags/state/standing keys live on w.ships / w.standing).
+    const staticShipFields = (s) => {
+      if (!s) return null;
+      return {
+        id: s.id ?? null,
+        name: s.name,
+        hull: s.hull,
+        ...(s.design ? { design: clone(s.design) } : {}),
+        ...(s.line ? { line: s.line } : {}),
+        ...(s.model ? { model: [...s.model] } : {}),
+        ...(s.look ? { look: [...s.look] } : {}),
+        tonnes: s.tonnes ?? null,
+        mods: [...(s.mods || [])],
+      };
+    };
+    const isSyntheticPlaceholder = !existingCap
+      && data.captain.name === 'Captain'
+      && data.captain.life == null
+      && data.captain.job == null
+      && data.captain.person.length === 0
+      && Object.keys(data.captain.skills).length === 0
+      && data.captain.good.length === 0
+      && data.captain.bad == null
+      && Object.keys(data.captain.mods).length === 0
+      && !(data.debt > 0)
+      && !(data.crew && data.crew.length > 0);
+
+    const newStandingKeys = new Set(existingCap?.sandbox?.standingKeys || []);
+    for (const k of Object.keys(data.standing)) {
+      if (k && k !== 'me' && !(pair('me', k) in w.standing)) newStandingKeys.add(k);
+    }
+    const newCapSandbox = {
+      captain: clone(data.captain),
+      ship: preserveDefeatedMeta ? clone(existingCap.sandbox.ship) : staticShipFields(data.ship),
+      shipMeta: preserveDefeatedMeta
+        ? clone(existingCap.sandbox.shipMeta)
+        : (worldShip ? { worldShipId: shipId, worldHull: worldShip.hull, worldMods: [...(worldShip.mods || [])] } : null),
+      debt: data.debt !== undefined ? data.debt : (existingCap?.sandbox?.debt ?? 0),
+      standingKeys: [...newStandingKeys].sort(),
+    };
+
+    const canon = (v) => {
+      if (!v || typeof v !== 'object') return JSON.stringify(v);
+      if (Array.isArray(v)) return `[${v.map(canon).join(',')}]`;
+      return `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${canon(v[k])}`).join(',')}}`;
+    };
+
+    let captainId = existingCapPid;
+    if (!isSyntheticPlaceholder) {
+      const capSame = existingCap
+        && existingCap.name === data.captain.name
+        && existingCap.job === 'captain'
+        && existingCap.at === newCapAt
+        && canon(existingCap.sandbox) === canon(newCapSandbox);
+      if (!capSame) {
+        if (existingCapPid) x.gone(existingCapPid, 'sandbox-sync');
+        captainId = x.person({
+          name: data.captain.name,
+          kind: 'person',
+          job: 'captain',
+          at: newCapAt,
+          own: 'me',
+          sandboxRole: 'captain',
+          sandbox: newCapSandbox,
+        });
+        if (!captainId) return fail('Failed to record sandbox captain.');
+      }
+    }
+
+    // Diff-match existing sandbox crew records so unchanged crew keep their exact world person ids with no events.
+    const crewIds = [];
+    if (data.crew === undefined) {
+      for (const [pid, person] of Object.entries(w.people)) {
+        if (person.own === 'me' && person.sandboxRole === 'crew') {
+          if (shipId !== oldShipId && person.at === oldShipId && !x.set(pid, { at: newCapAt })) {
+            return fail(`Failed to re-home crew member ${pid} to replaced ship.`);
+          }
+          crewIds.push(pid);
+        }
+      }
+    } else {
+      const crewKey = (name, job, atVal, sbx) => canon({ name, job, at: atVal, sbx });
+      const existingCrewBuckets = new Map();
+      for (const [pid, person] of Object.entries(w.people)) {
+        if (person.own === 'me' && person.sandboxRole === 'crew') {
+          const k = crewKey(person.name, person.job || 'hand', person.at, person.sandbox);
+          if (!existingCrewBuckets.has(k)) existingCrewBuckets.set(k, []);
+          existingCrewBuckets.get(k).push(pid);
+        }
+      }
+      const keepCrewIds = new Set();
+      const toAdd = [];
+      for (const m of data.crew) {
+        const job = m.job || 'hand';
+        const sbx = clone(m);
+        const k = crewKey(m.name, job, newCapAt, sbx);
+        const bucket = existingCrewBuckets.get(k);
+        if (bucket && bucket.length) {
+          const pid = bucket.shift();
+          keepCrewIds.add(pid);
+          crewIds.push(pid);
+        } else {
+          toAdd.push({ name: m.name, job, sbx });
+        }
+      }
+      for (const [pid, person] of Object.entries({ ...w.people })) {
+        if (person.own === 'me' && person.sandboxRole === 'crew' && !keepCrewIds.has(pid)) {
+          x.gone(pid, 'sandbox-sync');
+        }
+      }
+      for (const addItem of toAdd) {
+        const cid = x.person({
+          name: addItem.name,
+          kind: 'person',
+          job: addItem.job,
+          at: newCapAt,
+          own: 'me',
+          sandboxRole: 'crew',
+          sandbox: addItem.sbx,
+        });
+        if (!cid) return fail(`Failed to record crew member ${addItem.name}.`);
+        crewIds.push(cid);
+      }
+    }
+
+    if (game.queue.length) game.drain();
+    return { ok: true, shipId, captainId, crewIds, faction, balance: game.balance() };
+  } catch (err) {
+    rollbackGame(game, snap);
+    return { ok: false, reason: `toWorld threw and rolled back: ${err?.message || String(err)}` };
+  }
 }
 
 // Read-only extraction of player state, nearby ships, and current place/hex from the world.
@@ -991,10 +1032,20 @@ export function toFightSetup(game, opts = {}) {
       return { ok: false, reason: 'Duel mode supports exactly one foe ship.' };
     }
     const place = opts.place ?? w.ships[ownId].at ?? w.ships[foes[0]].at ?? w.me.at;
-    if (!place || !game.x('core').fight({ sides: [[ownId], foes], place, why: opts.why || 'sandbox' })) {
-      return { ok: false, reason: 'Could not open fight in the world.' };
+    const openSnap = snapshotGame(game);
+    try {
+      if (!place || !game.x('core').fight({ sides: [[ownId], foes], place, why: opts.why || 'sandbox' })) {
+        return { ok: false, reason: 'Could not open fight in the world.' };
+      }
+      game.drain();
+      if (!game.setup(fighter)) {
+        rollbackGame(game, openSnap);
+        return { ok: false, reason: 'World has no active fight.' };
+      }
+    } catch (err) {
+      rollbackGame(game, openSnap);
+      return { ok: false, reason: `toFightSetup failed and rolled back: ${err?.message || String(err)}` };
     }
-    game.drain();
   }
 
   if (w.fight) {
@@ -1143,6 +1194,7 @@ export function fromFightResult(game, battle, setup) {
   }
 
   const snap = snapshotGame(game);
+  try {
   const x = game.x('core');
   const over = battle.over;
   const how = over.how || 'apart';
@@ -1322,4 +1374,8 @@ export function fromFightResult(game, battle, setup) {
     wrecks: left,
     balance: game.balance(),
   };
+  } catch (err) {
+    rollbackGame(game, snap);
+    return { ok: false, reason: `fromFightResult threw and rolled back: ${err?.message || String(err)}` };
+  }
 }

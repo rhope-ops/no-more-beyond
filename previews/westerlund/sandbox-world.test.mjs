@@ -142,7 +142,7 @@ test('sandbox-world: round-trip and snapshot idempotence preserve all player fie
       ...expected.ship,
       people: expected.ship.people ?? 12,
       wear: expected.ship.wear ?? 0,
-      tags: expected.ship.tags ?? [],
+      tags: expected.ship.tags ?? [...(g.w.ships[_wid].tags || [])],
       state: expected.ship.state ?? 'fit',
     };
     assert.deepEqual(backShip, expectedShipMerged, `ship round-trip mismatch on ship ${n}`);
@@ -279,6 +279,58 @@ test('sandbox-world: round-trip and snapshot idempotence preserve all player fie
   assert.equal(fromWorld(gw).ship.state, 'fit');
   assert.ok(toWorld(gw, { ...baseSnap, ship: null, cargo: {} }, { clearShip: true }).ok);
   assert.equal(fromWorld(gw).ship, null);
+
+  // R6 MAJOR 1: toWorld(g, fromWorld(g)) stays a byte-for-byte no-op AFTER harm, new standing key, and 30 days.
+  const gn = create({ seed: 58 });
+  const mn = startMission(makeCaptain(0), 58);
+  mn.state.cargo = { food: 4000, fuel: 12000 };
+  assert.ok(toWorld(gn, mn).ok);
+  const nid = gn.w.me.ship;
+  gn.x('core').harm(nid, 0.3);
+  gn.x(gn.keeper || 'core').stand('me', 'spc', 12, 'test-stand');
+  gn.drain();
+  const afterMutSave = gn.save();
+  assert.ok(toWorld(gn, fromWorld(gn)).ok);
+  assert.equal(gn.save(), afterMutSave, 'toWorld(fromWorld) mutated captain after harm/standing change');
+  assert.equal(advanceWorld(gn, 30), 30);
+  const after30Save = gn.save();
+  assert.ok(toWorld(gn, fromWorld(gn)).ok);
+  assert.equal(gn.save(), after30Save, 'toWorld(fromWorld) mutated world after 30 days');
+
+  // R6 MAJOR 2: partial ship replacement (rename with cargo/wear/people/crew omitted) preserves cargo, wear, crew, and named crew.
+  const gr = create({ seed: 59 });
+  const mr = startMission(makeCaptain(0), 59);
+  mr.state.cargo = { food: 2500, fuel: 7000 };
+  assert.ok(toWorld(gr, mr).ok);
+  const oldId = gr.w.me.ship;
+  gr.x('core').harm(oldId, 0.35);
+  gr.x('core').set(oldId, { crew: 6 });
+  gr.drain();
+  const crewCount0 = Object.values(gr.w.people).filter((p) => p.own === 'me' && p.sandboxRole === 'crew' && p.at === oldId).length;
+  assert.ok(crewCount0 > 0);
+  const renamedPartial = {
+    state: {
+      who: { ...mr.state.who, ship: { id: mr.state.who.ship.id, name: 'Renamed Hull', hull: gr.w.ships[oldId].hull, mods: [...(gr.w.ships[oldId].mods || [])] } },
+    },
+  };
+  delete renamedPartial.state.who.money;
+  const rRep = toWorld(gr, renamedPartial);
+  assert.ok(rRep.ok, rRep.reason);
+  const newShip = gr.w.ships[gr.w.me.ship];
+  assert.notEqual(gr.w.me.ship, oldId);
+  assert.equal(newShip.hold.food, 2500, 'partial replacement lost food cargo');
+  assert.equal(newShip.hold.fuel, 7000, 'partial replacement lost fuel cargo');
+  assert.equal(newShip.wear, 0.35, 'partial replacement repaired wear for free');
+  assert.equal(newShip.crew, 6, 'partial replacement overwrote crew count');
+  const crewRehomed = Object.values(gr.w.people).filter((p) => p.own === 'me' && p.sandboxRole === 'crew' && p.at === gr.w.me.ship).length;
+  assert.equal(crewRehomed, crewCount0, 'partial replacement stranded named crew on scrapped ship');
+
+  // R6 MAJOR 3: never-synced world (including unnamed player ship) round-trips as a byte-for-byte no-op.
+  const gu = create({ seed: 60 });
+  if (gu.w.me.ship && gu.w.ships[gu.w.me.ship]) delete gu.w.ships[gu.w.me.ship].name;
+  const guBefore = gu.save();
+  assert.ok(toWorld(gu, fromWorld(gu)).ok);
+  assert.equal(gu.save(), guBefore, 'never-synced world round-trip mutated state');
 });
 
 test('sandbox-world: strict ammo budgets, destruction before flee, crew casualties, foes and side mapping', () => {
