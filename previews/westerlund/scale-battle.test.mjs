@@ -91,10 +91,11 @@ test('scale-battle: two-tier LOD selectHeroTier, promoteToDetailSim, and syncFro
   assert.equal(promoteToDetailSim(sim, NaN).ok, false, 'NaN shipIdx must be rejected');
 
   // Inject enemy slug aimed directly at hero f0 to prove damage is queued rather than applied in macro tier.
+  if (!sim.pAlive[0]) sim.activeProj++;
   sim.pAlive[0] = 1; sim.pTeam[0] = 1; sim.pKind[0] = 0; sim.pOwner[0] = f1;
   sim.pX[0] = sim.px[f0] - 40; sim.pY[0] = sim.py[f0]; sim.pZ[0] = sim.pz[f0];
   sim.pVX[0] = 4000; sim.pVY[0] = 0; sim.pVZ[0] = 0;
-  sim.pDmg[0] = 500; sim.pRadius[0] = 10; sim.pLife[0] = 1; sim.activeProj = Math.max(1, sim.activeProj);
+  sim.pDmg[0] = 500; sim.pRadius[0] = 10; sim.pLife[0] = 1;
   const f0PosBefore = [sim.px[f0], sim.py[f0], sim.pz[f0]];
   const f0HullBefore = sim.hull[f0];
   stepScaleBattle(sim, 0.1);
@@ -332,6 +333,166 @@ test('scale-battle: mid-battle save/load exact determinism and strict corrupt pa
   pBuf[pIdx] = 1e9;
   bad10.arrays.pVX = Buffer.from(pBuf.buffer).toString('base64');
   assert.throws(() => loadScaleBattle(bad10));
+
+  // R4 corrupt-payload checks per group: NaN maxAccel, NaN ax, bad pendingOrder.oid, corrupt activeWindow, out-of-range targetIdx, NaN mAccel, NaN dWX.
+  const corruptFloat = (key, len, idx, val) => {
+    const bad = JSON.parse(saved);
+    const buf = new Float32Array(len);
+    buf.set(s2[key]);
+    buf[idx] = val;
+    bad.arrays[key] = Buffer.from(buf.buffer).toString('base64');
+    return bad;
+  };
+  assert.throws(() => loadScaleBattle(corruptFloat('maxAccel', s2.maxShips, 0, NaN)), 'NaN maxAccel must fail');
+  assert.throws(() => loadScaleBattle(corruptFloat('ax', s2.maxShips, 0, NaN)), 'NaN ax must fail');
+  assert.throws(() => loadScaleBattle(corruptFloat('mAccel', s2.maxMissiles, 0, NaN)), 'NaN mAccel must fail');
+  assert.throws(() => loadScaleBattle(corruptFloat('dWX', s2.maxDebris, 0, NaN)), 'NaN dWX must fail');
+
+  const badIdx = JSON.parse(saved);
+  const tBuf = new Int32Array(s2.maxShips);
+  tBuf.set(s2.targetIdx);
+  tBuf[0] = s2.shipCount + 5;
+  badIdx.arrays.targetIdx = Buffer.from(tBuf.buffer).toString('base64');
+  assert.throws(() => loadScaleBattle(badIdx), 'out-of-range targetIdx must fail');
+
+  const badOid = JSON.parse(saved);
+  badOid.divisions[0].pendingOrder = { order: 'flank', oid: 200, targetIdx: -1, hasPoint: false, point: [0, 0, 0] };
+  assert.throws(() => loadScaleBattle(badOid), 'mismatched pendingOrder.oid must fail');
+
+  const badWin = JSON.parse(saved);
+  badWin.activeWindow[0] = { ok: true, trackLock: 5 };
+  assert.throws(() => loadScaleBattle(badWin), 'corrupt activeWindow must fail');
+});
+
+test('scale-battle: R4 hero demotion/death/overflow, vacuum drift & flak intercept momentum, missile sweep, chaff radius, nearest debris, maneuver validation, snapshot', () => {
+  // 1. Hero demotion via selectHeroTier applies pending hits; hero death purges hits; >512 hits merge with no damage loss.
+  const simH = createScaleBattle({ seed: 401, maxShips: 16 });
+  const h0 = addShip(simH, { team: 0, cls: 'flagship', isFlagship: true, p: [0, 0, 0], shieldFace: 0 });
+  const f1 = addShip(simH, { team: 1, cls: 'cruiser', p: [200, 0, 0], shieldFace: 0 });
+  simH.heroFlag[h0] = 1;
+  simH.heroIncomingHits.push({ targetIdx: h0, dmg: 120, subBonus: 0.1, src: [200, 0, 0], attackerIdx: f1, t: 0 });
+  const hullBeforeDemote = simH.hull[h0];
+  selectHeroTier(simH, [0, 0, 0], { maxHero: 0 });
+  assert.ok(simH.hull[h0] < hullBeforeDemote, 'demoted hero must receive pending macro hits');
+  assert.equal(simH.heroIncomingHits.length, 0);
+
+  // Death purges orphaned hits.
+  simH.heroFlag[f1] = 1;
+  simH.heroIncomingHits.push({ targetIdx: f1, dmg: 50, subBonus: 0, src: [0, 0, 0], attackerIdx: h0, t: 0 });
+  syncFromDetailSim(simH, f1, { alive: false, hull: 0, spawnMacroDebris: false });
+  assert.equal(simH.heroIncomingHits.length, 0, 'dead hero pending hits must be purged');
+
+  // >512 incoming hero hits merge cleanly without losing damage.
+  simH.heroFlag[h0] = 1;
+  simH.hull[h0] = simH.maxHull[h0];
+  for (let k = 0; k < 600; k++) {
+    simH.pAlive[0] = 1; simH.pTeam[0] = 1; simH.pKind[0] = 0; simH.pOwner[0] = -1;
+    simH.pX[0] = 10; simH.pY[0] = 0; simH.pZ[0] = 0;
+    simH.pVX[0] = -500; simH.pVY[0] = 0; simH.pVZ[0] = 0;
+    simH.pDmg[0] = 1; simH.pRadius[0] = 6; simH.pLife[0] = 1;
+    if (k === 0) simH.activeProj++;
+    // Directly invoke step via queued hits using debris/slug overflow simulation
+    if (simH.heroIncomingHits.length < 512) {
+      simH.heroIncomingHits.push({ targetIdx: h0, dmg: 1, subBonus: 0, src: [10, 0, 0], attackerIdx: -1, t: simH.t });
+    } else {
+      simH.pAlive[0] = 1; simH.pTeam[0] = 1; simH.pKind[0] = 0; simH.pOwner[0] = -1;
+      simH.pX[0] = 20; simH.pY[0] = 0; simH.pZ[0] = 0;
+      simH.pVX[0] = -500; simH.pVY[0] = 0; simH.pVZ[0] = 0;
+      simH.pDmg[0] = 2; simH.pRadius[0] = 10; simH.pLife[0] = 1;
+      stepScaleBattle(simH, 0.1);
+      break;
+    }
+  }
+  const mergedSum = simH.heroIncomingHits.filter((h) => h.targetIdx === h0).reduce((a, b) => a + b.dmg, 0);
+  assert.equal(mergedSum, 514, 'overflow hero hit must merge instead of being silently dropped');
+
+  // 2. Hero ship refuses macro emergency evade & debris hit queues impulse without mutating velocity.
+  simH.maxThreatTrack[h0] = 0.95;
+  assert.equal(triggerShipEmergencyEvade(simH, h0).ok, false, 'hero ship must reject macro emergency evade');
+  simH.vx[h0] = 0; simH.vy[h0] = 0; simH.vz[h0] = 0;
+  simH.heroIncomingHits = [];
+  simH.dAlive[0] = 1; simH.dOrigin[0] = -1; simH.dX[0] = simH.radius[h0] + 5; simH.dY[0] = 0; simH.dZ[0] = 0;
+  simH.dVX[0] = -200; simH.dVY[0] = 0; simH.dVZ[0] = 0; simH.dMass[0] = 500; simH.dRadius[0] = 10; simH.dLife[0] = 30;
+  simH.activeDebris = 1;
+  stepScaleBattle(simH, 0.1);
+  assert.equal(simH.vx[h0], 0, 'hero macro velocity must not be mutated by debris collision');
+  assert.ok(simH.heroIncomingHits.some((h) => h.targetIdx === h0 && Array.isArray(h.impulse) && h.impulse[0] < 0),
+    'hero debris collision must queue velocity impulse');
+
+  // 3. Free-drifting debris conserves momentum over 300 steps (debrisDrag=0).
+  const simD = createScaleBattle({ seed: 402, maxShips: 16 });
+  simD.dAlive[0] = 1; simD.dX[0] = 0; simD.dY[0] = 0; simD.dZ[0] = 0;
+  simD.dVX[0] = 40; simD.dVY[0] = -15; simD.dVZ[0] = 22;
+  simD.dMass[0] = 25; simD.dRadius[0] = 5; simD.dLife[0] = 60; simD.activeDebris = 1;
+  const pD0 = [25 * 40, 25 * -15, 25 * 22];
+  for (let k = 0; k < 300; k++) stepScaleBattle(simD, 0.1);
+  assert.ok(Math.abs(simD.dMass[0] * simD.dVX[0] - pD0[0]) < 1e-4);
+  assert.ok(Math.abs(simD.dMass[0] * simD.dVY[0] - pD0[1]) < 1e-4);
+  assert.ok(Math.abs(simD.dMass[0] * simD.dVZ[0] - pD0[2]) < 1e-4);
+
+  // 4. Flak intercept conserves total linear momentum (mMass=2.5, fMass=0.25).
+  const simI = createScaleBattle({ seed: 403, maxShips: 16 });
+  simI.mAlive[0] = 1; simI.mTeam[0] = 1; simI.mOwner[0] = -1; simI.mTarget[0] = -1; simI.mDecoy[0] = -1;
+  simI.mX[0] = 100; simI.mY[0] = 0; simI.mZ[0] = 0;
+  simI.mVX[0] = -300; simI.mVY[0] = 40; simI.mVZ[0] = 0; simI.mLife[0] = 5; simI.mFuel[0] = 0; simI.activeMissiles = 1;
+  simI.pAlive[0] = 1; simI.pTeam[0] = 0; simI.pKind[0] = 2; simI.pOwner[0] = -1;
+  simI.pX[0] = 0; simI.pY[0] = 0; simI.pZ[0] = 0;
+  simI.pVX[0] = 2000; simI.pVY[0] = -100; simI.pVZ[0] = 50; simI.pRadius[0] = 42; simI.pLife[0] = 2; simI.activeProj = 1;
+  const expPx = 2.5 * -300 + 0.25 * 2000;
+  const expPy = 2.5 * 40 + 0.25 * -100;
+  const expPz = 0.25 * 50;
+  stepScaleBattle(simI, 0.1);
+  assert.equal(simI.stats.flakIntercepts, 1);
+  const di = simI.dAlive.findIndex((v) => v === 1);
+  assert.ok(di >= 0);
+  assert.ok(Math.abs(simI.dMass[di] * simI.dVX[di] - expPx) < 1e-2);
+  assert.ok(Math.abs(simI.dMass[di] * simI.dVY[di] - expPy) < 1e-2);
+  assert.ok(Math.abs(simI.dMass[di] * simI.dVZ[di] - expPz) < 1e-2);
+
+  // 5. Missile hits intervening enemy ship along path (not only mTarget).
+  const simM = createScaleBattle({ seed: 404, maxShips: 16 });
+  const blocker = addShip(simM, { team: 1, cls: 'cruiser', p: [150, 0, 0], shieldFace: 0 });
+  const farTgt = addShip(simM, { team: 1, cls: 'cruiser', p: [1500, 0, 0], shieldFace: 0 });
+  simM.mAlive[0] = 1; simM.mTeam[0] = 0; simM.mOwner[0] = -1; simM.mTarget[0] = farTgt; simM.mDecoy[0] = -1;
+  simM.mX[0] = 0; simM.mY[0] = 0; simM.mZ[0] = 0;
+  simM.mVX[0] = 3000; simM.mVY[0] = 0; simM.mVZ[0] = 0; simM.mBlastR[0] = 34; simM.mDmg[0] = 90; simM.mLife[0] = 4; simM.mFuel[0] = 0; simM.activeMissiles = 1;
+  const bHull0 = simM.hull[blocker];
+  stepScaleBattle(simM, 0.1);
+  assert.ok(simM.hull[blocker] < bHull0, 'missile must hit intervening enemy ship');
+
+  // 6. Chaff search radius scales with small gridCellSize (100 units, chaff at 500 units away < 650).
+  const simC = createScaleBattle({ seed: 405, maxShips: 16, settings: { gridCellSize: 100 } });
+  simC.cAlive[0] = 1; simC.cTeam[0] = 1; simC.cGen[0] = 1; simC.cX[0] = 500; simC.cY[0] = 0; simC.cZ[0] = 0; simC.cLife[0] = 5; simC.cStrength[0] = 1; simC.activeChaff = 1;
+  simC.mAlive[0] = 1; simC.mTeam[0] = 0; simC.mOwner[0] = -1; simC.mTarget[0] = -1; simC.mDecoy[0] = -1;
+  simC.mX[0] = 0; simC.mY[0] = 0; simC.mZ[0] = 0; simC.mVX[0] = 100; simC.mVY[0] = 0; simC.mVZ[0] = 0; simC.mLife[0] = 5; simC.mFuel[0] = 1; simC.activeMissiles = 1;
+  stepScaleBattle(simC, 0.1);
+  assert.equal(simC.stats.missileSpoofs, 1, 'chaff within 650 units must spoof missile even at gridCellSize=100');
+
+  // 7. promoteToDetailSim returns nearest 64 debris sorted by distance with id.
+  const simP = createScaleBattle({ seed: 406, maxShips: 16, maxDebris: 128 });
+  const ps = addShip(simP, { team: 0, cls: 'cruiser', p: [0, 0, 0] });
+  for (let d = 0; d < 80; d++) {
+    simP.dAlive[d] = 1; simP.dX[d] = 400 - d * 4; simP.dY[d] = 0; simP.dZ[d] = 0;
+    simP.dMass[d] = 5; simP.dRadius[d] = 3; simP.dLife[d] = 30;
+  }
+  simP.activeDebris = 80;
+  const pkg = promoteToDetailSim(simP, ps, 500);
+  assert.equal(pkg.nearbyDebris.length, 64);
+  assert.equal(pkg.nearbyDebris[0].id, 79, 'nearest debris must come first');
+
+  // 8. issueFlagshipOrder('maneuver') rejects invalid/zero heading without changing manualThrust.
+  const simO = createScaleBattle({ seed: 407, maxShips: 16 });
+  addShip(simO, { team: 0, cls: 'flagship', isFlagship: true });
+  assert.equal(issueFlagshipOrder(simO, 0, { type: 'maneuver', heading: [0, 0, 0], thrust: 1 }).ok, false);
+  assert.equal(issueFlagshipOrder(simO, 0, { type: 'maneuver', heading: [NaN, 0, 1], thrust: 1 }).ok, false);
+  assert.equal(simO.manualThrust[0], 0);
+
+  // 9. exportRenderSnapshot exposes ship up vectors and chaff arrays.
+  const snap = exportRenderSnapshot(simC);
+  assert.ok(snap.ships.ux instanceof Float32Array);
+  assert.ok(snap.ships.uy instanceof Float32Array);
+  assert.ok(snap.ships.uz instanceof Float32Array);
+  assert.ok(snap.chaff && snap.chaff.strength instanceof Float32Array);
 });
 
 test('scale-battle: fixed 300-alive + 1,800-step CPU benchmark and heap stability (no FPS claim)', () => {
