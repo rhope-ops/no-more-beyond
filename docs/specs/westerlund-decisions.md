@@ -1733,3 +1733,19 @@ Nothing of this is built.
 **To solve before this is built:** in the sandbox of today the player gets away from that first encounter with the folder. A first ship without one needs another way out.
 
 Nothing of this is built.
+
+9:25 AM Central on 2026-12-27, on who sees the Demiurge gate, and on nevenite. The first two words answer the question of the coordinator who sees the gate, the player or their navigator:
+
+> the player. folders require nevenite to run so factions are careful with giving them out. nevenite is the most prized resource in the game sans only XFT and Demi tech. maybe there can be a folder tether where multiple ships can be "drawn in" by the pull--a similar effect happened with the XFT and the player, but it's extraordinarily rare
+
+**Decided:**
+
+- The player glimpses the Demiurge gate, not the navigator.
+- A folder needs nevenite to run, so factions are careful to whom they give one.
+- Nevenite is the most prized resource in the game. Only the technology of the Xenoforms and of the Demiurges is worth more.
+
+**Direction, not a final rule ("maybe"):** a folder tether. The pull of one folder draws several ships in with it. Something like this happened to the player in the first encounter with the Xenoforms. It is extremely rare.
+
+**Open:** proposals of the coordinator in the same post that this answer does not name: a fleet goes only where all its navigators have been, and a first ship with a folder knows only the gate of its home.
+
+Nothing of this is built.
