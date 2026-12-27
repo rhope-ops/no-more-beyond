@@ -319,5 +319,5 @@ Grounded directly in `previews/westerlund/sim.js`, `previews/westerlund/collide.
 ## Not Built / Branch Status
 
 - `origin/main` (`61ff3088`, PR #160 removing the Archimedes kit install) was merged cleanly into `ag/westerlund-f` (`a871d713`) with zero conflicts.
-- Final push status to `origin/ag/westerlund-f` will be recorded after Task 6 R2 review passes.
+- Push status: **pushed** to `origin/ag/westerlund-f` (pre-push fast lane `CHECK PASS: 9 passed, 5 skipped, of 14`, `CONTENT CHECK PASS: 0 finding(s) in 5995 tracked files, 52 commit(s)`). No merge to `main` or `claude/*`.
 
