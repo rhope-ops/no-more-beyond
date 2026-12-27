@@ -14,6 +14,8 @@ export const DEFAULTS = {
   substepRealSec: 0.05, // internal integration substep to prevent jumps on large realDt
   maxRealDtPerStep: 10, // hard cap on accepted realDt per stepTime call (unused remainder returned)
   maxKnownEntries: 256, // cap on remembered contact records (oldest cleared records pruned first)
+  maxLatchAheadSimSec: 1200, // max future timeToEnter allowed to keep a prediction latch active
+  maxLatchRealSec: 1.5, // max real seconds a prediction latch stays active without confirmed presence
   severityScales: {
     hazard: 1,
     hostile: 1,
@@ -62,6 +64,8 @@ function cloneConfig(cfg = {}) {
     substepRealSec: posNum(cfg?.substepRealSec, DEFAULTS.substepRealSec),
     maxRealDtPerStep: posNum(cfg?.maxRealDtPerStep, DEFAULTS.maxRealDtPerStep),
     maxKnownEntries: Math.max(1, Math.floor(posNum(cfg?.maxKnownEntries, DEFAULTS.maxKnownEntries))),
+    maxLatchAheadSimSec: nonNegNum(cfg?.maxLatchAheadSimSec, DEFAULTS.maxLatchAheadSimSec),
+    maxLatchRealSec: nonNegNum(cfg?.maxLatchRealSec, DEFAULTS.maxLatchRealSec),
     severityScales: { ...DEFAULTS.severityScales, ...(cfg?.severityScales || {}) },
     severityRanks: { ...DEFAULTS.severityRanks, ...(cfg?.severityRanks || {}) },
   };
@@ -114,6 +118,8 @@ function sanitizeRec(v) {
     latched: !!v.latched,
     wasPresent: !!v.wasPresent,
     inHold: !!v.inHold,
+    latchSimT: Number.isFinite(v.latchSimT) ? v.latchSimT : null,
+    latchRealT: Number.isFinite(v.latchRealT) ? v.latchRealT : null,
   };
 }
 
@@ -241,6 +247,8 @@ function resetRec(rec, c, simTime, realTime) {
   rec.latched = false;
   rec.wasPresent = true;
   rec.inHold = false;
+  rec.latchSimT = null;
+  rec.latchRealT = null;
 }
 
 function betterDuplicate(a, b) {
@@ -295,7 +303,11 @@ export function stepTime(prev, realDt, contacts = [], opts = {}) {
 
   // Clear latch on contacts omitted or explicitly marked out of range (inRange: false).
   for (const k of Object.keys(state.known)) {
-    if (!byId.has(k)) state.known[k].latched = false;
+    if (!byId.has(k)) {
+      state.known[k].latched = false;
+      state.known[k].latchSimT = null;
+      state.known[k].latchRealT = null;
+    }
   }
 
   if (paused || dtRaw <= 0) {
@@ -335,7 +347,23 @@ export function stepTime(prev, realDt, contacts = [], opts = {}) {
 
     for (const c of parsedContacts) {
       const rec0 = state.known[c.id];
-      const alreadyPresent = c.timeToEnter == null || c.timeToEnter <= totalSimDt + EPS || !!(rec0 && rec0.latched);
+      let latchValid = false;
+      if (rec0 && rec0.latched) {
+        if (c.timeToEnter == null) {
+          latchValid = true;
+        } else {
+          const withinAhead = c.timeToEnter <= cfg.maxLatchAheadSimSec;
+          const withinReal = rec0.latchRealT == null || (state.realTime - rec0.latchRealT <= cfg.maxLatchRealSec + EPS);
+          const withinSim = rec0.latchSimT == null || (state.simTime - rec0.latchSimT <= cfg.maxLatchAheadSimSec + EPS);
+          latchValid = withinAhead && withinReal && withinSim;
+          if (!latchValid) {
+            rec0.latched = false;
+            rec0.latchSimT = null;
+            rec0.latchRealT = null;
+          }
+        }
+      }
+      const alreadyPresent = c.timeToEnter == null || c.timeToEnter <= totalSimDt + EPS || latchValid;
       if (!alreadyPresent) {
         const remSim = c.timeToEnter - totalSimDt;
         const cooledAtEntry = rec0 && (state.simTime + remSim - rec0.lastSeenSimT >= cfg.retriggerCooldownSimSec - EPS);
@@ -357,6 +385,9 @@ export function stepTime(prev, realDt, contacts = [], opts = {}) {
           escalations: 0,
           latched: c.timeToEnter != null,
           wasPresent: true,
+          inHold: false,
+          latchSimT: c.timeToEnter != null ? state.simTime : null,
+          latchRealT: c.timeToEnter != null ? state.realTime : null,
         };
         state.known[c.id] = rec;
         newlyDetected.push(c.id);
@@ -365,7 +396,11 @@ export function stepTime(prev, realDt, contacts = [], opts = {}) {
         // Require actual prior absence (!rec.wasPresent) so retriggerCooldownSimSec: 0 never loops on a continuously present contact.
         if (!rec.wasPresent && absentSim >= cfg.retriggerCooldownSimSec - EPS) {
           resetRec(rec, c, state.simTime, state.realTime);
-          rec.latched = c.timeToEnter != null;
+          if (c.timeToEnter != null) {
+            rec.latched = true;
+            rec.latchSimT = state.simTime;
+            rec.latchRealT = state.realTime;
+          }
           newlyDetected.push(c.id);
         } else if (c.rank > rec.lastSeverityRank && rec.escalations < cfg.maxEscalations) {
           rec.acknowledged = false;
@@ -374,12 +409,20 @@ export function stepTime(prev, realDt, contacts = [], opts = {}) {
           rec.escalations += 1;
           rec.lastSeverityRank = c.rank;
           rec.latched = c.timeToEnter != null;
+          rec.latchSimT = c.timeToEnter != null ? state.simTime : null;
+          rec.latchRealT = c.timeToEnter != null ? state.realTime : null;
           newlyDetected.push(c.id);
         } else if (c.timeToEnter != null) {
-          rec.latched = true;
+          if (!rec.latched) {
+            rec.latched = true;
+            rec.latchSimT = state.simTime;
+            rec.latchRealT = state.realTime;
+          }
         } else {
           // Confirmed present: clear prediction latch so a future pass after exit is never missed.
           rec.latched = false;
+          rec.latchSimT = null;
+          rec.latchRealT = null;
         }
         rec.wasPresent = true;
         rec.lastSeenSimT = state.simTime;
@@ -409,38 +452,49 @@ export function stepTime(prev, realDt, contacts = [], opts = {}) {
     for (const c of active) {
       if (c.desiredScale < desiredTarget) desiredTarget = c.desiredScale;
     }
+    const anyHolding = Object.keys(state.known).some((k) => state.known[k].inHold && !state.known[k].acknowledged && !state.known[k].expired);
     let dt = Math.min(remainingDt, maxSub);
     let switchTargetAfter = false;
     if (desiredTarget < state.targetScale - EPS) {
       state.targetScale = desiredTarget;
       state.releaseTimer = 0;
     } else if (desiredTarget > state.targetScale + EPS) {
-      const remRelease = cfg.releaseHysteresisSec - state.releaseTimer;
-      if (remRelease <= EPS) {
+      if (!active.length && !anyHolding) {
+        // Quiet flight cruise raise (no contact holding time down): update target immediately without release hysteresis.
         state.targetScale = desiredTarget;
         state.releaseTimer = 0;
-      } else if (remRelease < dt - EPS) {
-        dt = remRelease;
-        switchTargetAfter = true;
-      } else if (Math.abs(remRelease - dt) <= EPS) {
-        switchTargetAfter = true;
+      } else {
+        const remRelease = cfg.releaseHysteresisSec - state.releaseTimer;
+        if (remRelease <= EPS) {
+          state.targetScale = desiredTarget;
+          state.releaseTimer = 0;
+        } else if (remRelease < dt - EPS) {
+          dt = remRelease;
+          switchTargetAfter = true;
+        } else if (Math.abs(remRelease - dt) <= EPS) {
+          switchTargetAfter = true;
+        }
       }
     } else {
       state.releaseTimer = 0;
     }
 
-    // Also cap dt at the earliest hold expiry across currently holding contacts (including flickering contacts during hysteresis).
+    // Charge present active contacts, plus absent contacts ONLY while their own release window is still running
+    // (state.targetScale strictly below desiredTarget). When another contact takes over at <= targetScale, clear absent inHold.
     const holdingKeys = [];
+    const inReleaseWindow = state.targetScale < desiredTarget - EPS;
     for (const k of Object.keys(state.known)) {
       const rec = state.known[k];
       if (rec.inHold && !rec.acknowledged && !rec.expired) {
-        if (presentIds.has(k) || state.targetScale < cruise - EPS) {
+        if (presentIds.has(k) || inReleaseWindow) {
           holdingKeys.push(k);
           const remHold = cfg.maxHoldRealSec - rec.holdRealUsed;
           if (remHold > EPS && remHold < dt - EPS) {
             dt = remHold;
             switchTargetAfter = false;
           }
+        } else {
+          rec.inHold = false;
         }
       }
     }
@@ -491,8 +545,10 @@ export function stepTime(prev, realDt, contacts = [], opts = {}) {
         if (!expired.includes(k)) expired.push(k);
       }
     }
-    if (state.targetScale >= cruise - EPS && desiredTarget >= cruise - EPS) {
-      for (const k of Object.keys(state.known)) state.known[k].inHold = false;
+    if (state.targetScale >= desiredTarget - EPS) {
+      for (const k of Object.keys(state.known)) {
+        if (!presentIds.has(k)) state.known[k].inHold = false;
+      }
     }
 
     lastActive = active.filter((c) => !state.known[c.id]?.expired);

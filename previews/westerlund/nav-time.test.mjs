@@ -417,6 +417,55 @@ test('nav-time: cooldown=0 expiry/ack, Infinity/NaN timeToEnter, inRange latch, 
   // Paused step always reports unusedRealDt === 0.
   const rPause = stepTime(setPaused(createTimeState({ maxRealDtPerStep: 5 }), true), 20, []);
   assert.equal(rPause.unusedRealDt, 0);
+
+  // MAJOR 1 regression: A leaves after 0.1 s, B takes over inside hysteresis and holds 8 s; A must NOT expire!
+  let ab = createTimeState({ cruiseScale: 600, maxHoldRealSec: 8, releaseHysteresisSec: 0.8 });
+  ab = stepTime(ab, 0.1, [{ id: 'A', kind: 'hostile' }]).state;
+  ab = stepTime(ab, 0.2, []).state;
+  // B arrives with same scale (hostile): B takes over, A stops getting charged.
+  for (let i = 0; i < 160; i++) ab = stepTime(ab, 0.05, [{ id: 'B', kind: 'hostile' }]).state;
+  assert.equal(ab.known.B.expired, true, 'B should expire after holding 8 s');
+  assert.equal(ab.known.A.expired, false, 'absent A was wrongly charged for B hold');
+  assert.ok(ab.known.A.holdRealUsed < 1.0, `absent A holdRealUsed too high: ${ab.known.A.holdRealUsed}`);
+  // A returns (even before cooldown): must trigger and slow time down again!
+  const rARet = stepTime(ab, 0.2, [{ id: 'A', kind: 'hostile' }]);
+  assert.ok(rARet.active.some((c) => c.id === 'A'), 'returning A was skipped as expired');
+  assert.ok(rARet.scale < 50, `returning A did not slow time: ${rARet.scale}`);
+
+  // Also when B is weaker (anomaly 1.5 vs hostile 1): A finishes at most its own 0.8 s release window, never B's 8 s.
+  let ab2 = createTimeState({ cruiseScale: 600, maxHoldRealSec: 8, releaseHysteresisSec: 0.8 });
+  ab2 = stepTime(ab2, 0.1, [{ id: 'A', kind: 'hostile' }]).state;
+  ab2 = stepTime(ab2, 0.2, []).state;
+  for (let i = 0; i < 165; i++) ab2 = stepTime(ab2, 0.05, [{ id: 'B', kind: 'anomaly' }]).state;
+  assert.equal(ab2.known.B.expired, true);
+  assert.equal(ab2.known.A.expired, false);
+  assert.ok(ab2.known.A.holdRealUsed <= 1.0, `absent A holdRealUsed exceeded release window: ${ab2.known.A.holdRealUsed}`);
+
+  // MAJOR 2 regression: direct transition predicted entry -> distant timeToEnter (no confirmed presence) -> real entry.
+  let lp = createTimeState({ cruiseScale: 3600, retriggerCooldownSimSec: 1800 });
+  lp = stepTime(lp, 0.5, [{ id: 'fast-orbit', kind: 'anomaly', timeToEnter: 300 }]).state;
+  assert.equal(lp.known['fast-orbit'].latched, true);
+  const rDistant = stepTime(lp, 0.05, [{ id: 'fast-orbit', kind: 'anomaly', timeToEnter: 9000 }]);
+  assert.equal(rDistant.state.known['fast-orbit'].latched, false, 'distant timeToEnter did not release latch');
+  assert.equal(rDistant.active.length, 0, 'distant pass stayed falsely active');
+  const lpAfter = { ...rDistant.state, simTime: rDistant.state.simTime + 8800, scale: 3600, targetScale: 3600 };
+  const rRealEntry = stepTime(lpAfter, 0.5, [{ id: 'fast-orbit', kind: 'anomaly', timeToEnter: 200 }]);
+  assert.ok(rRealEntry.splitCount >= 1 && rRealEntry.newlyDetected.includes('fast-orbit'), 'real second pass missed');
+  assert.ok(rRealEntry.scale < 50);
+
+  // Also test stale real-time latch expiry (repeated modest timeToEnter > maxLatchRealSec without confirmation).
+  let ls = createTimeState({ cruiseScale: 3600, maxLatchRealSec: 1.5 });
+  ls = stepTime(ls, 0.5, [{ id: 'stale-l', kind: 'anomaly', timeToEnter: 300 }]).state;
+  assert.equal(ls.known['stale-l'].latched, true);
+  for (let i = 0; i < 30; i++) ls = stepTime(ls, 0.05, [{ id: 'stale-l', kind: 'anomaly', timeToEnter: 500 }]).state;
+  assert.equal(ls.known['stale-l'].latched, false, 'stale prediction latch stayed active past maxLatchRealSec');
+
+  // Minor 6 regression: raising cruiseScale in quiet flight updates targetScale immediately (no 0.8 s delay).
+  let q = createTimeState({ cruiseScale: 600, releaseHysteresisSec: 0.8 });
+  q = setCruiseScale(q, 1200);
+  const rq = stepTime(q, 0.05, []);
+  assert.equal(rq.state.targetScale, 1200);
+  assert.ok(rq.scale > 600, 'cruise raise was delayed by hysteresis');
 });
 test('nav-time: pause, cruise change, serialize/restore, and 500 seeded flights are deterministic and bounded', () => {
   const paused = setPaused(createTimeState(), true);
