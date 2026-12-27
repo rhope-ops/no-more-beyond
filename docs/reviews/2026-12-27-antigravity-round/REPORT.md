@@ -2,7 +2,7 @@
 
 - Base commit: `2c5319aa` (`origin/claude/loving-turing-ahimfn`)
 - Branch: `ag/westerlund-f`
-- Updated: `2026-12-27 12:44 CST`
+- Updated: `2026-12-27 16:56 CST`
 - Scope: pure code, rules, tests, and speed work in `previews/westerlund/`. No visuals, no audio, no edits to Claude-owned files or guard files.
 
 ## Task 1: Flight Paths (`nav-path.js`, `nav-path.test.mjs`)
@@ -192,37 +192,108 @@
 
 ## Task 6: Faster Tests
 
-- Status: **not started**.
+- Status: **done** (local commits `d30bba8e`, `35b7440a`; `ag-g8.test.mjs`, `join-supply.test.mjs`, `join-pirates.test.mjs`, `game-core.js`, `game-hex.js`, `game-war.js`, `join-leaders.js`, `join-pirates.js`, `join-quests.js`, `leaders.js`).
+- Source optimizations (exact-equivalence, verified `world-before.json: 10/10` exact SHA-256 of `g.save()`):
+  - `game-core.js`: `rel()` thresholds and `this.listeners` `Map<kind, system[]>` dispatch in constructor and `drain()`.
+  - `game-hex.js`: `parse()` `indexOf` parser (with `TypeError` guard on missing delimiters), `placesAt()` and `byField()` `.push()` instead of O(n^2) spread copies, deduplicated `plan()`, inlined `base()`, single-pass `pals()`.
+  - `game-war.js`: `ROAD_CACHE` `WeakMap`, `of()`, `block()`, `near()`, `path()`, O(k) `search()`, and `dig()` route reuse.
+  - `join-leaders.js`: `copy()` fast path skipping `Map`/`Set` checks on plain objects.
+  - `join-pirates.js`: `port()` precomputed maps, `bySys` buckets, lazy-hex fallback in `roads(i)`, null `hexAt` guard in setup/`sys()`, `Math.hypot` in `far()`, and frozen cached `home()` arrays.
+  - `join-quests.js`: `dress(w, list, onlySys)` skips allocations outside `onlySys`.
+  - `leaders.js`: `say()` avoids `Object.fromEntries` for non-seat rules; single-pass `policy()`.
+- Test parallelizations (exact same seeds, assertions, and console output; hardened `messageerror`, exit-without-message, and `terminate()` cleanup):
+  - `ag-g8.test.mjs`: `fair()` runs the 100 seeds x 3 full 3v3 `Melee` fights across 4 `worker_threads` with JSON `FAIR_WEAPONS` dispatch.
+  - `join-supply.test.mjs`: `careful()` runs seeds `1..20` x `730` days across 4 `worker_threads`, sorted by `seed`.
+- Command: `node previews/westerlund/run-tests.mjs <file> --jobs=1` (solo, idle CPU, 1 file at a time):
+
+| Test file | Before (s) | After (s) | Change | Subtests (`ok`) |
+| --- | ---: | ---: | ---: | ---: |
+| `join-economy.test.mjs` | 294 | 225 | -69 s (-23.5%) | 39 -> 39 |
+| `game-long.test.mjs` | 263 | 220 | -43 s (-16.3%) | 1 -> 1 |
+| `join-crew.test.mjs` | 255 | 207 | -48 s (-18.8%) | 24 -> 24 |
+| `bow-group.test.mjs` | 226 | 223 | -3 s (-1.3%) | 1 -> 1 |
+| `join-leaders.test.mjs` | 214 | 166 | -48 s (-22.4%) | 40 -> 40 |
+| `join-pirates.test.mjs` | 205 | 172 | -33 s (-16.1%) | 30 -> 30 (31 after R2 test) |
+| `ag-g8.test.mjs` | 189 | 68 | -121 s (-64.0%) | 8 -> 8 |
+| `leaders-rise.test.mjs` | 170 | 143 | -27 s (-15.9%) | 38 -> 38 |
+| `join-supply.test.mjs` | 162 | 64 | -98 s (-60.5%) | 26 -> 26 |
+| `fight-groups.test.mjs` | 119 | 107 | -12 s (-10.1%) | 30 -> 30 |
+| **Total (10 slowest)** | **2,097** | **1,595** | **-502 s (-23.9%)** | **237 -> 237** |
+
+- Full 12-part suite (`node previews/westerlund/run-tests.mjs --part=k/12 --jobs=4`, `k=1..12`):
+  - `223` test files total: `220` green on first pass (`2,443` `ok` subtests, `12` files with skipped tests).
+  - `2` CPU-contention timing checks re-verified green solo: `join-holdings.test.mjs` (`32 s`, `23 ok`, earlier contended by an orphaned `game-long.test.mjs` process) and `nav-path.test.mjs` (`3 s`, `18 ok`, contended by `ag-g8.test.mjs` workers).
+  - `1` pre-existing failure on Claude-owned `content.js`: `tags.test.mjs` Test 1 (`content.js was written from the present models`).
+  - Effective result: **`222/223` green** (zero Task 6 regressions).
+- Fresh external API review:
+  - Round 1 (`d30bba8e`): 1 MAJOR (`join-pirates.js` `port().roads(i)` lazy-hex fallback outside start-of-day `ids`) plus minor notes on `Math.hypot`, null `hexAt`, frozen `home()`, `parse()` error, and worker lifecycle cleanup — all fixed in `35b7440a` (re-verified: `ag-g8.test.mjs` `8 ok`, `join-supply.test.mjs` `26 ok`, `join-pirates.test.mjs` `31 ok`, `world-before: 10/10`, `parse` `TypeError: true`).
+  - Round 2 (`35b7440a`): **`VERDICT: NO MAJOR FINDINGS`**.
+
+## Task 7A: Firing Solution, Track Lock & Deterministic Cradle/Evasive (`firing-solution.js`, `firing-solution.test.mjs`)
+
+- Status: **done** (local commit `fb448991`; registered in `CODEMAP.md`).
+- What is built (per approved Option 1 REC — no "Yomi" jargon, no RNG fatality, no seat cushions):
+  - `previews/westerlund/firing-solution.js`: pure physics-based Track Lock engine mapped to `gate.js` `read` (`0..3`), `projectTarget()` (physical reachability check at `scale=1.0` without floor), `openFiringSolution()` / `evaluateSolution()` (hit probability + subsystem/weak-spot precision only, no magic plate penetration), deterministic Cradle / Emergency Evasive (`cradleLinted` state, `bioStress`/G-load accumulation, uncrewed `drone`/`digital` shear exemption, passive `driveHeat` cooling `0.05/s` + overheat gate `>= 1.8`), `dt=0` filter guard, `loadState()` contradiction checks, and null-prototype maps.
+  - `previews/westerlund/firing-solution.test.mjs`: 5 tests covering 60/10/1 Hz tolerances (`sustainedTurn`, `velTurn`, `fixedNoseTurn`, `accelRamp`), `gate.js` `read` parity, reachability, `bioStress`/G-load incap guards, `driveHeat` cooling, and save/load determinism.
+- Commands run and results (on `fb448991`):
+  - `node --test previews/westerlund/firing-solution.test.mjs`: **5/5 pass** (`duration_ms 377.0`).
+  - `python3 tools/check.py --lint`: `CHECK PASS: lint ok`.
+  - `python3 scripts/check_content.py`: `CONTENT CHECK PASS: 0 finding(s)`.
+- Fresh external API review:
+  - Rounds 1–10 caught and drove fixes for continuous `aFiltered`, `dt=0` bypass, G-load incap enforcement, physical reachability, uncrewed shear, passive heat cooling, and tolerance tightening.
+  - Round 11 (`fb448991`): **`VERDICT: NO MAJOR FINDINGS`**.
+
+## Task 7B: Macro LOD 300-Ship Fleet Combat Engine (`scale-battle.js`, `scale-battle.test.mjs`)
+
+- Status: **done** (local commit `e5b9b467`; registered in `CODEMAP.md`).
+- What is built (per approved Option 1 REC):
+  - `previews/westerlund/scale-battle.js`: pure deterministic Structure-of-Arrays (SoA) typed-array macro fleet combat engine supporting 300+ ships (150v150), 6-arc directional shields, swept projectiles/beams/flak with zero-allocation static spatial-grid visitors (`_q`), proportional-navigation homing missiles, chaff spoofing with dynamic cell radius, vacuum-conserved tumbling debris (`debrisDrag: 0`), exact linear momentum conservation across spall, free drift, flak intercepts (`MISSILE_MASS = 2.5`, `FLAK_MASS = 0.25`), projectile->debris merges, and missile->debris merges, smooth `staleThreatTrack` decay (no flicker), subordinate division delegation with skill/bridge latency, flagship direct helm/lock/single-use Firing Solution click, and two-tier LOD hero handoff (`selectHeroTier`, `promoteToDetailSim`, `syncFromDetailSim`, `releaseFromDetailSim`, `drainHeroHits`).
+  - Hero-tier ownership: macro skips kinematics, shields, cooling, and weapon heat additions for promoted hero ships while keeping macro weapons, PD, chaff, and `clickFlagshipSolution` bonus firing active; queued `heroPendingEvade` and debris impulses transfer cleanly through promotion/release/sync (`tonnes`, `ammo`, `missiles`, `chaff`, `evadeConsumed`).
+  - Strict `saveScaleBattle` / `loadScaleBattle`: validates all float arrays for finiteness, all index/enum arrays, `pendingOrder.oid`, `activeWindow` schema, `lastSolutionEval`, `heroIncomingHits`, all `DEFAULTS`/`FS_DEFAULTS` keys, `shipIds` strings, query-radius upper bounds (`pRadius <= 500`, `mBlastR <= 1000`, `flakRadius <= 500`, `missileBlastR <= 1000`, `maxShipRadius <= 5000`, `maxDebrisRadius <= 2000`), Float32-consistent `maxShipRadius`/`maxDebrisRadius` updates, and deep-copied loaded objects.
+  - `previews/westerlund/scale-battle.test.mjs`: 8 tests covering 300-ship dynamic battle, hero handoff/demotion/death/overflow merge/promoted flagship fire, flagship commands/latency/broken bridge, deterministic Cradle/Evasive and drone/digital exemption, cell-border/long-beam/debris-blocking/hold-braking/dead-drive/momentum conservation (spall, drift, flak, projectile->debris, missile->debris), save/load determinism and corrupt payloads (including Float32 radius rounding), and CPU benchmark + `--expose-gc` heap stability.
+- Commands run and results (on `e5b9b467`, idle CPU, **no FPS claimed because this VM has no real GPU**):
+  - `node --expose-gc --test previews/westerlund/scale-battle.test.mjs`: **8/8 pass** (`duration_ms 2900.32`).
+    - `FIXED 300-alive x 120 steps`: `med=0.851ms`, `p99=2.220ms`, `worst=2.369ms`.
+    - `300 ships x 1800 steps`: `med=0.545ms`, `p99=1.272ms`, `worst=2.462ms`, `heapDelta=0.10MB` (`shotsFired=5182`, `beamsFired=1357`, `flakFired=7458`, `missilesFired=1735`, `chaffDeployed=940`, `shieldHits=3750`, `hullHits=2275`, `projDebrisHits=953`, `missileIntercepts=1262`, `flakIntercepts=1164`, `missileSpoofs=1027`, `debrisShipHits=626`, `debrisSpawned=4360`, `kills=281`, `evasiveCount=8`).
+  - `python3 tools/check.py --lint`: `CHECK PASS: lint ok`.
+  - `python3 scripts/check_content.py previews/westerlund/scale-battle.js previews/westerlund/scale-battle.test.mjs`: `CONTENT CHECK PASS: 0 finding(s)`.
+- Fresh external API review:
+  - Rounds 1–7 fixed 12+ MAJOR findings covering chunked sweeps, earliest-hit ordering, basis orthonormalization, full save validation, hero demotion/purge/overflow, vacuum drift & inelastic merge mass/momentum, zero-alloc visitors, hero weapons/heat ownership, bounded query radii, and Float32 radius rounding.
+  - Round 8 (`e5b9b467`): **`VERDICT: NO MAJOR FINDINGS`**.
+
+## Destruction & Effects Fidelity Upgrade Plan
+
+Grounded directly in `previews/westerlund/sim.js`, `previews/westerlund/collide.js`, and `previews/westerlund/blast.js`:
+
+1. **Two-tier LOD handoff (`scale-battle.js` <-> `sim.js`/`collide.js`/`blast.js`):** promote up to `maxHeroShips` (default `16`) priority ships near the camera/flagship/locked target via `selectHeroTier()` and `promoteToDetailSim()`, keeping 300+ ships simulated at macro cost while hero wrecks run full Voronoi fracture and `Front` blast occlusion. Sync back `hull`, `shields`, `tonnes`, `heat`, `ammo`, `missiles`, `chaff`, `a`, `u`, `structuralStrain`, and `evadeConsumed` via `syncFromDetailSim()` / `releaseFromDetailSim()`.
+2. **Adaptive blast cube-map resolution in `blast.js`:** `N = 16` (`BINS = 6 * 16 * 16 = 1,536` bins) and `FRONT.cells = 6,000` work cleanly for small blasts (`FRONT.small = 20`), but large hero capital blasts (`r > FRONT.small * 3`) suffer angular stair-stepping on hull shadows. Add an adaptive `N = 24` (`3,456` bins) scratch tier for hero blasts while retaining the `FRONT.cells` cap and deterministic `load(d, r, e)` attenuation.
+3. **Decoupled secondary micro-shard pool:** keep cosmetic/light-mass shards in a fixed SoA ring pool outside `collide.js`'s `World` (`LIMIT.work = 5,000`, `LIMIT.search = 1,200`, `LIMIT.bricks = 6,000`, `LIMIT.contacts = 1,500`, `LIMIT.blows = 60`) so large breakups add visual density without spending rigid-body solver budget or starving hero ship-vs-ship contacts.
+4. **Pre-snap joint stress telemetry:** both `blast.js:36` and `sim.js:163` already test `j.stress > j.hold * .3` (`j.stress / j.hold` inside `hit()` and `wrench()`). Emit deterministic pre-snap stress events (position, joint axis, `stress / hold` fraction, material) into `sim.fx` before release so Claude's renderer can drive groan sparks, seam glows, and hairline hull cracks before a section tears free.
+5. **Breached-compartment venting gas plumes & thermal glow:** extend `sim.js` venting records and `scale-battle.js` debris `dHeat` cooling into renderer-readable plume events (origin, vent direction, remaining pressure, heat `0..1`) for persistent gas trails, white-hot spall, and cooling embers.
+6. **Directional 6-arc shield-ripple events:** expose a small fixed ring buffer of `{ targetIdx, arc, normal, energy, t }` events from `scale-battle.js` `applyDamage()` (`hitArcIndex`, arcs `0..5`) so Claude's renderer can draw localized impact ripples, grazing flashes, and failing-face arcs without scanning shield diffs per frame.
 
 ## Needed from Claude
 
 ### Out-of-scope sandbox faults found in Task 4 (files owned by Claude)
 
 1. **`previews/westerlund/union-mission.js:72` — negative `credits`, `dead`, and `left` accepted in `done()`**
-   - Seed: `9999`.
-   - Steps: start a Mission with `s.at = 'hex'`, then call `m.done({ dead: -5, left: -3, credits: -500 })`.
-   - Observed: money drops (`-575` credits) and crew rises (`12 -> 20`).
-   - Proposed fix: clamp `credits`, `dead`, and `left` to `>= 0` before applying them in `done()`.
+   - Seed: `9999`. Steps: start a Mission with `s.at = 'hex'`, then call `m.done({ dead: -5, left: -3, credits: -500 })`.
+   - Observed: money drops (`-575` credits) and crew rises (`12 -> 20`). Proposed fix: clamp `credits`, `dead`, and `left` to `>= 0`.
 2. **`previews/westerlund/union-mission.js:42,54` — unlimited `surveyor` chart pay**
-   - Seed: `501`.
-   - Steps: pick `surveyor` (`mods.chart: true`), then repeatedly bounce between two adjacent hexes with `act('scan')` before entering the goal.
-   - Observed: `s.scans` increments on already-visited hexes and `payday()` pays `s.scans * CHART` (`scans=6 -> 15000` credits).
-   - Proposed fix: store charted hex IDs in a set and pay once per unique hex.
+   - Seed: `501`. Steps: pick `surveyor` (`mods.chart: true`), then bounce between two adjacent hexes with `act('scan')`.
+   - Observed: `s.scans` increments on already-visited hexes (`scans=6 -> 15000` credits). Proposed fix: track unique charted hex IDs in a set.
 3. **`previews/westerlund/union-mission.js:56` — wrong `pressed` crew payday message at crew floor**
-   - Seed: `502`.
-   - Steps: pick `pressed` (`mods.pressed: true`), complete the hex with `dead: 8, saved: 0` (so `w.ship.people` hits the floor of `4`), then finish `pay`.
-   - Observed: `payday()` prints `"You brought everybody home."` because `Math.min(w.ship.people - 4, ...)` clamps walks `n` to `0`.
-   - Proposed fix: check `!s.hex.dead && !s.hex.left` (and `r.home === 3`) before printing that everyone came home.
+   - Seed: `502`. Steps: pick `pressed`, finish with `dead: 8, saved: 0` (hitting crew floor `4`), then finish `pay`.
+   - Observed: prints `"You brought everybody home."`. Proposed fix: check `!s.hex.dead && !s.hex.left` (and `r.home === 3`).
 4. **`previews/westerlund/union-mission.js:61` — `veteran` reward wastes skill point at max 5**
-   - Seed: `503`.
-   - Steps: give the captain skill `5` in `gunnery` (or `engineering` if `saved > 0`), earn `>= 4` stars, and pick `veteran`.
-   - Observed: `Math.min(5, w.skills[k] + 1)` leaves the skill unchanged while announcing `"<Skill> goes up to 5."`.
-   - Proposed fix: raise the next skill below `5`, or state clearly that the skill is already at max `5`.
+   - Seed: `503`. Steps: set `gunnery` (or `engineering`) to `5`, earn `>= 4` stars, pick `veteran`.
+   - Observed: skill stays `5` while printing `"<Skill> goes up to 5."`. Proposed fix: raise next skill below `5`, or report max `5`.
 5. **`previews/westerlund/visit.js:11` — `act('jump')` succeeds at `min === 0`**
-   - Seed: none (`new Visit({ min: 0 })`).
-   - Steps: construct `new Visit({ min: 0 })` and call `v.act('jump')`.
-   - Observed: returns `{ min: 0, text: "The folder’s charging..." }` even though `0 < FOLDS` (`2`) minutes remain.
-   - Proposed fix: refuse `jump` when `this.min < FOLDS` (or `<= 0`).
+   - Steps: `new Visit({ min: 0 }).act('jump')`. Observed: returns `{ min: 0, text: "The folder’s charging..." }`. Proposed fix: refuse when `this.min < FOLDS`.
+
+### Pre-existing test failure in Claude-owned data
+
+- **`previews/westerlund/tags.test.mjs` Test 1:** `content.js was written from the present models` (regenerate `content.js` from present models).
 
 ### World-system conflicts found in Task 1B
 
@@ -236,8 +307,17 @@
   - `yard`, `hub`, `supply`: need fitted `mods` for full ammo/hub views; `join-supply.js:99` double-charges missiles/slugs on `fight.end` if `ships[id].supply` is omitted (`sandbox-world.js` passes `{ missiles: 0, slugs: 0 }`).
   - `quests`: rumors (`gate-watch@7`) do not grant navigator sight or relics yet.
 
-(Task 6 slow out-of-scope test files will be added when Task 6 completes.)
+### Wiring hooks for new pure modules (all standalone, not yet wired into `flight.js` / `pass*` / `duel*` / `game-gates.js` / renderers)
 
-## Not Built / Blocked
+1. **`nav-path.js`:** call `planPath()` / `replan()` on click-to-fly destinations; read `at(t)` (`p`, `v`, `n`, `up`, `a`, `thrust`, `throttle`, `w`) to draw ship arcs, engine plumes, and trails.
+2. **`nav-time.js`:** step `stepTime()` each frame during cruise, feed sensor-range anomalies and `timeToEnter`, and call `acknowledge()` on player stop/scan/dismiss.
+3. **`nav-gates.js`:** replace static 1-to-1 `game-gates.js` links once `captainIsNavigator` and `hexSizeKm` settings are decided; wire apprentice ride-alongs, relics, secret-gate policies, and autonomous fleet folding waves.
+4. **`sandbox-world.js`:** call `fromSandbox` / `toWorld` / `fromWorld` and `toFightSetup` / `saveFight` / `loadFight` / `fromFightResult` to connect the Union sandbox and `Pass`/`Duel` fights to `game-systems.js`.
+5. **`firing-solution.js`:** integrate `trackLock` (`read` `0..3`), `projectTarget()` lead arc, `openFiringSolution()` / `evaluateSolution()` click window, and deterministic `cradleLinted` / emergency evasive HUD arcs into `gate.js` / `pass*` / `duel*` / `fx-*`.
+6. **`scale-battle.js`:** drive instanced ship, projectile, missile, chaff, and tumbling-debris meshes from live `exportRenderSnapshot()` typed arrays; bind flagship HUD/order panels to `exportFlagshipHud()`, `issueFlagshipOrder()`, `openFlagshipSolution()`, and `clickFlagshipSolution()`; connect `selectHeroTier()` / `promoteToDetailSim()` / `syncFromDetailSim()` / `releaseFromDetailSim()` / `drainHeroHits()` to `sim.js`/`collide.js`/`blast.js`.
 
-- Push status: `origin/main` (`6961625c`) still carries `.check.lock` and no local kit package is present on this VM. Per instructions, the kit will not be installed and `--no-verify` will not be used. Local commits remain on `ag/westerlund-f`.
+## Not Built / Branch Status
+
+- `origin/main` (`61ff3088`, PR #160 removing the Archimedes kit install) was merged cleanly into `ag/westerlund-f` (`a871d713`) with zero conflicts.
+- Final push status to `origin/ag/westerlund-f` will be recorded after Task 6 R2 review passes.
+
