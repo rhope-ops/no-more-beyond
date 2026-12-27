@@ -46,6 +46,37 @@ test('firing-solution: gate.js read mapping, real intercept residuals, receding 
   assert.ok(high.precisionFactor > low.precisionFactor);
   assert.equal(high.projectedPath.length, DEFAULTS.leadPathSamples + 1);
 
+  // Fast closing target (p=8000, v=-4500, proj=4000) has true intercept at ~0.94 s.
+  const closing = projectTarget(
+    { p: [0, 0, 0], v: [0, 0, 0] },
+    { p: [8000, 0, 0], v: [-4500, 0, 0], a: [0, 0, 0], radius: 40 },
+    4000,
+    1.0,
+  );
+  assert.equal(closing.reachable, true, `fast closing target must be reachable (res=${closing.interceptResidual})`);
+  assert.ok(Math.abs(closing.tFlight - 8000 / 8500) < 0.05, `closing tFlight=${closing.tFlight}`);
+  assert.ok(closing.precisionFactor > 0.9, `closing precisionFactor=${closing.precisionFactor}`);
+
+  // Fast receding reachable target (p=8000, v=+3200, proj=4000) has true intercept at 10 s.
+  const recReach = projectTarget(
+    { p: [0, 0, 0], v: [0, 0, 0] },
+    { p: [8000, 0, 0], v: [3200, 0, 0], a: [0, 0, 0], radius: 40 },
+    4000,
+    1.0,
+  );
+  assert.equal(recReach.reachable, true, `fast receding reachable target failed (res=${recReach.interceptResidual})`);
+  assert.ok(Math.abs(recReach.tFlight - 10) < 0.05, `receding reachable tFlight=${recReach.tFlight}`);
+
+  // Short-range outrunning target (p=300, v=+4000, proj=4000, r=14) can never be hit.
+  const shortOutrun = projectTarget(
+    { p: [0, 0, 0], v: [0, 0, 0] },
+    { p: [300, 0, 0], v: [4000, 0, 0], a: [0, 0, 0], radius: 14 },
+    4000,
+    1.0,
+  );
+  assert.equal(shortOutrun.reachable, false, `short-range outrunning target must be unreachable (res=${shortOutrun.interceptResidual})`);
+  assert.equal(shortOutrun.precisionFactor, 0);
+
   // Receding target outrunning the projectile MUST be flagged unreachable even below the time clamp.
   const receding = projectTarget(
     { p: [0, 0, 0], v: [0, 0, 0] },
@@ -128,6 +159,8 @@ test('firing-solution: gate.js read mapping, real intercept residuals, receding 
   assert.ok(eCalm.ok && rCalm.perfect && rAcc.perfect);
   assert.equal('armorPenBonus' in rCalm, false);
   assert.ok(rCalm.subsystemPrecisionBonus > rAcc.subsystemPrecisionBonus * 1.5);
+  assert.ok(rCalm.subsystemPrecisionBonus <= DEFAULTS.windowSubsystemBonusMax + 1e-12);
+  assert.ok(rAcc.subsystemPrecisionBonus <= DEFAULTS.windowSubsystemBonusMax + 1e-12);
 
   assert.equal(evaluateSolution(wA, -0.5).share, 0);
   assert.equal(evaluateSolution(wA, wA.end + 1.0).share, 0);
@@ -147,13 +180,22 @@ test('firing-solution: physics tracking, 60/10/1 Hz sustained turn equivalence, 
   assert.ok(trackingDifficulty(cap, slowTarget) > trackingDifficulty(cap, agileTarget) * 2.5);
   assert.ok(trackingDifficulty(cap, slowTarget, DEFAULTS, 16000) > trackingDifficulty(cap, slowTarget, DEFAULTS, 2000));
 
-  // dt=0 applies alive/hull updates and guards non-finite vectors.
-  const st0 = createTracker([{ id: 'a', side: 0, p: [5, 6, 7] }, { id: 'b', side: 1 }], { seed: 4 });
-  stepTracking(st0, 0, { a: { targets: ['b'], p: [NaN, 0, 0] }, b: { alive: false, hull: 0 } });
+  // dt=0 applies alive/hull updates (including revival with hull>0), String() ID normalization, and guards non-finite vectors.
+  const st0 = createTracker([{ id: 'a', side: 0, p: [5, 6, 7] }, { id: 'b', side: 1 }, { id: '5', side: 0 }], { seed: 4 });
+  stepTracking(st0, 0, {
+    a: { targets: ['b'], p: [NaN, 0, 0] },
+    b: { alive: false, hull: 0 },
+    5: { screeningFor: 5, targets: [5, '5', 'b', 'b'] },
+  });
   assert.equal(st0.ships.b.alive, false);
   assert.equal(st0.ships.b.hull, 0);
   assert.deepEqual(st0.ships.a.p, [5, 6, 7], 'NaN vector update must be ignored');
   assert.deepEqual(st0.engaged.a, []);
+  assert.equal(st0.ships['5'].screeningFor, null, 'numeric self screeningFor must be rejected');
+  assert.deepEqual(st0.engaged['5'], []);
+  stepTracking(st0, 0, { b: { alive: true, hull: 1 } });
+  assert.equal(st0.ships.b.alive, true, 'alive:true with hull>0 must revive ship');
+  assert.equal(st0.ships.b.hull, 1);
 
   // Sustained 1 s turn at 60 Hz, 10 Hz, and 1 Hz MUST all shed Track Lock and agree closely!
   const runSustainedTurn = (hz) => {
@@ -177,11 +219,41 @@ test('firing-solution: physics tracking, 60/10/1 Hz sustained turn equivalence, 
   assert.ok(Math.abs(l60 - l10) < 0.08 && Math.abs(l60 - l1) < 0.12,
     `60/10/1 Hz sustained turns must agree closely (${l60.toFixed(3)}, ${l10.toFixed(3)}, ${l1.toFixed(3)})`);
 
-  // Short grace boundary (0.05 s) is respected at start of coarse dt=0.5 step.
-  const stB = createTracker([{ id: 'o', side: 0 }, { id: 't', side: 1, graceTimer: 0.05 }], { seed: 1 });
-  stB.trackLock.o.t = 0.8;
-  stepTracking(stB, 0.05, {});
-  assert.ok(getTrackLock(stB, 'o', 't') < 0.8, 'short grace substep must suppress growth before expiring');
+  // Sustained 1 s lateral acceleration ramp at 60 Hz vs 1 Hz MUST also shed Track Lock and agree closely.
+  const runAccelRamp = (hz) => {
+    const s = createTracker([
+      { id: 'obs', side: 0, cls: 2, tonnes: 30000, p: [0, 0, 0] },
+      { id: 'tgt', side: 1, cls: 0, tonnes: 180, radius: 14, isFighter: true, p: [4000, 0, 0], a: [0, 0, 0], predictability: 0.9 },
+    ], { seed: 16 });
+    s.trackLock.obs.tgt = 0.85;
+    const dt = 1 / hz;
+    for (let i = 1; i <= hz; i++) {
+      const frac = i / hz;
+      stepTracking(s, dt, { tgt: { a: [0, 60 * frac, 0] } });
+    }
+    return getTrackLock(s, 'obs', 'tgt');
+  };
+  const a60 = runAccelRamp(60);
+  const a1 = runAccelRamp(1);
+  assert.ok(a60 < 0.7 && a1 < 0.7, `60 Hz and 1 Hz accel ramps must shed lock (${a60}, ${a1})`);
+  assert.ok(Math.abs(a60 - a1) < 0.12, `60/1 Hz accel ramps must agree closely (${a60.toFixed(3)}, ${a1.toFixed(3)})`);
+
+  // Short grace boundary (0.05 s): single 0.5 s step must match 0.05 s + 0.45 s closely, and timers snap to 0.
+  const stB1 = createTracker([{ id: 'o', side: 0 }, { id: 't', side: 1, graceTimer: 0.05, evasiveCooldown: 0.2 }], { seed: 1 });
+  const stB2 = createTracker([{ id: 'o', side: 0 }, { id: 't', side: 1, graceTimer: 0.05, evasiveCooldown: 0.2 }], { seed: 1 });
+  stB1.trackLock.o.t = 0.8;
+  stB2.trackLock.o.t = 0.8;
+  stepTracking(stB1, 0.5, {});
+  stepTracking(stB2, 0.05, {});
+  assert.ok(getTrackLock(stB2, 'o', 't') < 0.8, 'short grace substep must suppress growth before expiring');
+  assert.equal(stB2.ships.t.graceTimer, 0, 'expired graceTimer must snap to exact 0');
+  stepTracking(stB2, 0.45, {});
+  assert.ok(Math.abs(getTrackLock(stB1, 'o', 't') - getTrackLock(stB2, 'o', 't')) < 1e-4,
+    `0.5 s step (${getTrackLock(stB1, 'o', 't')}) must match 0.05+0.45 s (${getTrackLock(stB2, 'o', 't')})`);
+  assert.equal(stB1.ships.t.evasiveCooldown, 0, 'expired evasiveCooldown must snap to exact 0');
+  const stSnap = createTracker([{ id: 'o', side: 0 }, { id: 't', side: 1, evasiveCooldown: 0.2 }], { seed: 1 });
+  stepTracking(stSnap, 0.2, {});
+  assert.equal(stSnap.ships.t.evasiveCooldown, 0, 'evasiveCooldown at exact expiry must equal 0');
 
   // Agile small ship sheds Track Lock faster than huge ship.
   const stSize = createTracker([
@@ -224,6 +296,10 @@ test('firing-solution: resolved target lists, side-scoped screening, and no thir
     stepTracking(stOne, 0.5, { cap: { targets: ['sw0'] }, sw0: { targets: ['cap'] } });
   }
   assert.ok(Math.abs(getTrackLock(stDis, 'cap', 'sw0') - getTrackLock(stOne, 'cap', 'sw0')) < 1e-6);
+  assert.equal(getTrackLock(stDis, 'idle0', 'cap'), 0, 'explicit targets:[] observer must not build lock');
+  stDis.trackLock.idle0.cap = 0.5;
+  stepTracking(stDis, 1.0, uDis);
+  assert.ok(getTrackLock(stDis, 'idle0', 'cap') < 0.5, 'explicit targets:[] observer must decay pre-existing lock');
 
   // 3-party screen scoping: side 2 MUST NOT gain side 1's fighter screen boost against side 0!
   const sim3 = (withScreen) => {
@@ -285,17 +361,97 @@ test('firing-solution: deterministic Cradle / Emergency Evasive, incapacitated f
   st.ships.hum.cradleLintedTimer = 0;
   assert.equal(openFiringSolution(st, 'hum', 'foe').ok, false);
 
-  // Partial repair above driveFailStrain (strain=3 -> 2 >= 1.5) must NOT restore driveOk yet.
+  // Partial repair above driveFailStrain (strain=3 -> 2 >= 1.5) must NOT restore driveOk or clear needsRepair.
   st.ships.hum.structuralStrain = 3.0;
+  st.ships.hum.driveHeat = 1.2;
   applyCare(st, 'hum', { repaired: true, medical: false });
   assert.equal(st.ships.hum.driveOk, false, 'drive must remain offline while strain >= driveFailStrain');
+  assert.equal(st.ships.hum.needsRepair, true, 'needsRepair must stay true while strain >= driveFailStrain');
+  assert.equal(st.ships.hum.crewIncapacitated, true, 'repair must NOT cure crewIncapacitated');
+  assert.ok(st.ships.hum.crewGLoad > 0, 'repair must NOT lower crewGLoad');
+  const effAfterRepair = st.ships.hum.stationEfficiency;
+  const gAfterRepair = st.ships.hum.crewGLoad;
+
+  const heatAfterRepair = st.ships.hum.driveHeat;
+  // Medical-only care must NOT repair drive, structuralStrain, or driveHeat.
+  applyCare(st, 'hum', { repaired: false, medical: true });
+  assert.equal(st.ships.hum.driveOk, false, 'medical must NOT restore driveOk');
+  assert.equal(st.ships.hum.structuralStrain, 2.0, 'medical must NOT reduce structuralStrain');
+  assert.equal(st.ships.hum.driveHeat, heatAfterRepair, 'medical must NOT reduce driveHeat');
+  assert.ok(Math.abs(heatAfterRepair - 0.4) < 1e-12);
+  assert.ok(st.ships.hum.crewGLoad < gAfterRepair, 'medical must reduce crewGLoad');
+  assert.ok(st.ships.hum.stationEfficiency >= effAfterRepair, 'medical must not worsen stationEfficiency');
+
+  // Strict separation: medical on combat-disabled drive (needsRepair=false, driveOk=false) must NOT fix drive.
+  const stSep = createTracker([
+    { id: 'f', side: 1, cls: 2, tonnes: 28000, p: [4000, 0, 0] },
+    { id: 's1', side: 0, cls: 2, tonnes: 28000, crewCount: 20, evasiveUses: 2, driveOk: false, structuralStrain: 2.0, driveHeat: 1.0, needsRepair: false },
+    { id: 's2', side: 0, cls: 2, tonnes: 28000, crewCount: 20, evasiveUses: 2, crewIncapacitated: true, crewGLoad: 3.0, stationEfficiency: 0.4, needsMedical: false },
+    { id: 'm1', side: 0, cls: 2, tonnes: 28000, crewCount: 20, evasiveUses: 2, driveOk: false, structuralStrain: 2.0, needsRepair: true, crewIncapacitated: true, crewGLoad: 2.0, needsMedical: true },
+    { id: 'm2', side: 0, cls: 2, tonnes: 28000, crewCount: 20, evasiveUses: 2, driveOk: false, structuralStrain: 2.0, needsRepair: true, crewIncapacitated: true, crewGLoad: 2.0, needsMedical: true },
+    { id: 'nocrew', side: 0, cls: 2, tonnes: 28000, crewCount: 0, isDrone: false, crewKind: 'human' },
+  ], { seed: 22 });
+
+  // Order 1: medical alone cannot fix drive; repair alone cannot cure crew.
+  applyCare(stSep, 's1', { medical: true });
+  assert.equal(stSep.ships.s1.driveOk, false);
+  assert.equal(stSep.ships.s1.structuralStrain, 2.0);
+  assert.equal(stSep.ships.s1.driveHeat, 1.0);
+  assert.equal(stSep.ships.s1.evasiveUses, 2, 'evasiveUses must not reset while drive is offline');
+
+  applyCare(stSep, 's2', { repaired: true });
+  assert.equal(stSep.ships.s2.crewIncapacitated, true);
+  assert.equal(stSep.ships.s2.crewGLoad, 3.0);
+  assert.equal(stSep.ships.s2.stationEfficiency, 0.4);
+  assert.equal(stSep.ships.s2.evasiveUses, 2, 'evasiveUses must not reset while crew is incapacitated');
+
+  // Both care orders reset evasiveUses ONLY once both repair and medical clear.
+  applyCare(stSep, 'm1', { repaired: true });
+  assert.equal(stSep.ships.m1.evasiveUses, 2);
+  applyCare(stSep, 'm1', { medical: true });
+  assert.equal(stSep.ships.m1.evasiveUses, 0);
+
+  applyCare(stSep, 'm2', { medical: true });
+  assert.equal(stSep.ships.m2.evasiveUses, 2);
+  applyCare(stSep, 'm2', { repaired: true });
+  assert.equal(stSep.ships.m2.evasiveUses, 0);
+
+  // maxIncomingTrack and ALL canEmergencyEvade rejection gates.
+  stSep.trackLock.f.nocrew = 0.95;
+  const inc = maxIncomingTrack(stSep, 'nocrew');
+  assert.equal(inc.trackLock, 0.95);
+  assert.equal(inc.gateRead, 3);
+  assert.equal(inc.by, 'f');
+  assert.equal(canEmergencyEvade(stSep, 'nocrew').ok, false, 'zero-crew non-drone must be rejected');
+  assert.equal(canEmergencyEvade(stSep, 's1').ok, false, 'low incoming track must be rejected');
+  stSep.trackLock.f.s1 = 0.95;
+  assert.equal(canEmergencyEvade(stSep, 's1').ok, false, 'offline drive must be rejected');
+  stSep.ships.s1.driveOk = true;
+  stSep.ships.s1.evasiveCooldown = 1.0;
+  assert.equal(canEmergencyEvade(stSep, 's1').ok, false, 'active cooldown must be rejected');
+  stSep.ships.s1.evasiveCooldown = 0;
+  stSep.ships.s1.alive = false;
+  assert.equal(canEmergencyEvade(stSep, 's1').ok, false, 'dead ship must be rejected');
+  stSep.ships.s1.alive = true;
+  assert.equal(canEmergencyEvade(stSep, 's1').ok, true);
 
   assert.ok(triggerEmergencyEvade(st, 'bio').crewGLoad < ev1.crewGLoad);
   for (const id of ['dig', 'drn']) {
     const r = triggerEmergencyEvade(st, id);
     assert.ok(r.ok && !r.cradleLinted && r.crewGLoad === 0 && !r.incapacitated);
     assert.equal(st.ships[id].needsMedical, false);
-    assert.equal(applyCare(st, id, { repaired: true }).evasiveUses, 0);
+    // Partial repair on drone/digital at strain=3.0 must NOT bypass driveFailStrain.
+    st.ships[id].structuralStrain = 3.0;
+    st.ships[id].driveOk = false;
+    st.ships[id].needsRepair = true;
+    const p1 = applyCare(st, id, { repaired: true });
+    assert.equal(st.ships[id].driveOk, false, `${id} partial repair must keep driveOk=false`);
+    assert.equal(st.ships[id].needsRepair, true, `${id} partial repair must keep needsRepair=true`);
+    assert.ok(p1.evasiveUses > 0, `${id} partial repair must not reset evasiveUses`);
+    const p2 = applyCare(st, id, { repaired: true });
+    assert.equal(st.ships[id].driveOk, true, `${id} second repair must restore driveOk`);
+    assert.equal(st.ships[id].needsRepair, false, `${id} second repair must clear needsRepair`);
+    assert.equal(p2.evasiveUses, 0, `${id} cleared repair must reset evasiveUses`);
   }
 });
 
@@ -336,5 +492,17 @@ test('firing-solution: 1,000-seed determinism with cradle burns, firing windows,
   assert.equal(loadState(badDup).ok, false);
   const badRange = JSON.parse(saveState(base)); badRange.trackLock.a.b = 1.5;
   assert.equal(loadState(badRange).ok, false);
+  const badCycles = JSON.parse(saveState(base)); delete badCycles.ships.a.tacticCycles;
+  assert.equal(loadState(badCycles).ok, false);
+  const badAccel = JSON.parse(saveState(base)); delete badAccel.ships.a.maxAccel;
+  assert.equal(loadState(badAccel).ok, false);
+  const badId = JSON.parse(saveState(base)); badId.ships.a.id = 'wrong';
+  assert.equal(loadState(badId).ok, false);
+  const badSelfScreen = JSON.parse(saveState(base)); badSelfScreen.ships.a.screeningFor = 'a';
+  assert.equal(loadState(badSelfScreen).ok, false);
+  const badEng = JSON.parse(saveState(base)); badEng.engaged.a = ['missing'];
+  assert.equal(loadState(badEng).ok, false);
+  const badEngSelf = JSON.parse(saveState(base)); badEngSelf.engaged.a = ['a'];
+  assert.equal(loadState(badEngSelf).ok, false);
   assert.equal(loadState('bad').ok, false);
 });
