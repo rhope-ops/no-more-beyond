@@ -68,7 +68,7 @@ test('nav-time: single anomaly slows smoothly, never traps forever, and speeds b
 });
 
 test('nav-time: acknowledge immediately releases hold smoothly, and escalation re-triggers cleanly (capped)', () => {
-  let st = createTimeState({ cruiseScale: 600 });
+  let st = createTimeState({ cruiseScale: 600, maxEscalations: 2 });
   for (let i = 0; i < 20; i++) st = stepTime(st, 0.05, [{ id: 'sig-1', kind: 'signal' }]).state;
   assert.ok(st.scale < 5);
 
@@ -76,14 +76,98 @@ test('nav-time: acknowledge immediately releases hold smoothly, and escalation r
   for (let i = 0; i < 120; i++) st = stepTime(st, 0.05, [{ id: 'sig-1', kind: 'signal' }]).state;
   assert.ok(st.scale > 590, `did not ramp up after ack: ${st.scale}`);
 
-  // Escalating same id from signal -> hostile triggers a new slow-down.
+  // Escalation 1: signal (rank 3) -> anomaly (rank 4).
   let minEsc = Infinity;
+  for (let i = 0; i < 30; i++) {
+    const r = stepTime(st, 0.05, [{ id: 'sig-1', kind: 'anomaly' }]);
+    minEsc = Math.min(minEsc, r.scale);
+    st = r.state;
+  }
+  assert.ok(minEsc < 2, `escalation 1 did not slow down: ${minEsc}`);
+  st = acknowledge(st, 'sig-1');
+  for (let i = 0; i < 120; i++) st = stepTime(st, 0.05, [{ id: 'sig-1', kind: 'anomaly' }]).state;
+  assert.ok(st.scale > 590);
+
+  // Escalation 2: anomaly (rank 4) -> hostile (rank 6).
+  minEsc = Infinity;
   for (let i = 0; i < 30; i++) {
     const r = stepTime(st, 0.05, [{ id: 'sig-1', kind: 'hostile' }]);
     minEsc = Math.min(minEsc, r.scale);
     st = r.state;
   }
-  assert.ok(minEsc < 2, `escalation did not slow down: ${minEsc}`);
+  assert.ok(minEsc < 2, `escalation 2 did not slow down: ${minEsc}`);
+  assert.equal(st.known['sig-1'].escalations, 2);
+  st = acknowledge(st, 'sig-1');
+  for (let i = 0; i < 120; i++) st = stepTime(st, 0.05, [{ id: 'sig-1', kind: 'hostile' }]).state;
+  assert.ok(st.scale > 590);
+
+  // Escalation 3 (past cap maxEscalations = 2): hostile (rank 6) -> hazard (rank 7) must NOT re-trigger.
+  for (let i = 0; i < 20; i++) {
+    const r = stepTime(st, 0.05, [{ id: 'sig-1', kind: 'hazard' }]);
+    assert.ok(r.scale > 590, `escalation past cap slowed time: ${r.scale}`);
+    st = r.state;
+  }
+});
+
+test('nav-time: same-rank re-encounter cooldown, hold reset after absence, and continuous presence', () => {
+  const cfg = { cruiseScale: 600, maxHoldRealSec: 8, retriggerCooldownSimSec: 1800 };
+  let st = createTimeState(cfg);
+  // Hold hostile contact for 7.5 s (nearly expired), then leave.
+  for (let i = 0; i < 150; i++) st = stepTime(st, 0.05, [{ id: 'p1', kind: 'hostile' }]).state;
+  assert.ok(st.scale < 1.2);
+  assert.ok(st.known.p1.holdRealUsed >= 7.4);
+
+  // Absence of 600 sim sec (< 1800 cooldown): hold budget must NOT reset yet.
+  st = { ...st, simTime: st.simTime + 600, scale: 600, targetScale: 600 };
+  const earlyReturn = stepTime(st, 0.05, [{ id: 'p1', kind: 'hostile' }]);
+  assert.ok(earlyReturn.state.known.p1.holdRealUsed >= 7.4, 'hold should not reset before cooldown');
+  assert.equal(earlyReturn.newlyDetected.length, 0);
+
+  // Let it expire, then wait past cooldown (1900 sim sec absent) and return at SAME rank.
+  let st2 = earlyReturn.state;
+  for (let i = 0; i < 20; i++) st2 = stepTime(st2, 0.05, [{ id: 'p1', kind: 'hostile' }]).state;
+  assert.equal(st2.known.p1.expired, true);
+
+  st2 = { ...st2, simTime: st2.simTime + 1900, scale: 600, targetScale: 600 };
+  const lateReturn = stepTime(st2, 0.05, [{ id: 'p1', kind: 'hostile' }]);
+  assert.ok(lateReturn.newlyDetected.includes('p1'), 'same-rank re-encounter after cooldown must re-trigger');
+  assert.equal(lateReturn.state.known.p1.expired, false);
+  assert.ok(lateReturn.state.known.p1.holdRealUsed < 0.1, `hold should reset on cooldown, got ${lateReturn.state.known.p1.holdRealUsed}`);
+  assert.ok(lateReturn.state.targetScale <= 1.01);
+
+  // Continuously present cleared contact must NOT falsely trigger cooldown even when substep simDt > cooldown.
+  let st3 = createTimeState({ cruiseScale: 3600, retriggerCooldownSimSec: 100 });
+  st3 = stepTime(st3, 0.05, [{ id: 'stay-1', kind: 'signal' }]).state;
+  st3 = acknowledge(st3, 'stay-1');
+  for (let i = 0; i < 40; i++) {
+    const r = stepTime(st3, 0.05, [{ id: 'stay-1', kind: 'signal' }]);
+    assert.equal(r.newlyDetected.length, 0, 'continuously present acked contact re-triggered');
+    st3 = r.state;
+  }
+});
+
+test('nav-time: escalation while active renews hold budget and respects maxEscalations', () => {
+  let st = createTimeState({ cruiseScale: 600, maxHoldRealSec: 8, maxEscalations: 1 });
+  // Hold signal for 7.5 s (0.5 s left).
+  for (let i = 0; i < 150; i++) st = stepTime(st, 0.05, [{ id: 'esc-1', kind: 'signal' }]).state;
+  assert.ok(st.known['esc-1'].holdRealUsed >= 7.4);
+  assert.equal(st.known['esc-1'].expired, false);
+
+  // Escalate to hostile right before expiry: hold must renew to ~0 and stay active well past 1 s.
+  const rEsc = stepTime(st, 0.05, [{ id: 'esc-1', kind: 'hostile' }]);
+  assert.ok(rEsc.newlyDetected.includes('esc-1'));
+  assert.ok(rEsc.state.known['esc-1'].holdRealUsed < 0.1);
+  assert.equal(rEsc.state.known['esc-1'].escalations, 1);
+  st = rEsc.state;
+  for (let i = 0; i < 40; i++) st = stepTime(st, 0.05, [{ id: 'esc-1', kind: 'hostile' }]).state;
+  assert.equal(st.known['esc-1'].expired, false, 'renewed hold expired too soon');
+  assert.ok(st.scale < 1.2);
+
+  // Second escalation past maxEscalations=1 while active must NOT renew hold.
+  for (let i = 0; i < 100; i++) st = stepTime(st, 0.05, [{ id: 'esc-1', kind: 'hostile' }]).state;
+  const usedBefore = st.known['esc-1'].holdRealUsed;
+  const rCapped = stepTime(st, 0.05, [{ id: 'esc-1', kind: 'hazard' }]);
+  assert.ok(rCapped.state.known['esc-1'].holdRealUsed > usedBefore, 'capped escalation wrongly reset hold');
 });
 
 test('nav-time: two close events do not fight or oscillate', () => {
@@ -130,12 +214,88 @@ test('nav-time: two close events do not fight or oscillate', () => {
   assert.ok(st2.scale > 590, 'both acked must recover to cruise');
 });
 
-test('nav-time: anti-tunneling splits step at high cruise scale when contact enters mid-step', () => {
+test('nav-time: anti-tunneling handles present hazard + future crossing, acceleration entry, and latching', () => {
+  // High cruise mid-step crossing.
   const st = createTimeState({ cruiseScale: 3600 });
   const r = stepTime(st, 0.5, [{ id: 'surprise', kind: 'anomaly', timeToEnter: 300 }]);
   assert.ok(r.splitCount >= 1, 'expected mid-step crossing split');
   assert.ok(r.simDt < 1800, `should have slowed instead of jumping full 1800 s: ${r.simDt}`);
   assert.ok(r.scale < 50, `expected strong slow-down after entry, got ${r.scale}`);
+
+  // Present hazard plus a future contact must react to the present hazard immediately (never fly 290 sim s at cruise).
+  const st2 = createTimeState({ cruiseScale: 600 });
+  const r2 = stepTime(st2, 0.5, [
+    { id: 'haz-now', kind: 'hazard' },
+    { id: 'later', kind: 'ship', timeToEnter: 290 },
+  ]);
+  assert.ok(r2.newlyDetected.includes('haz-now'));
+  assert.ok(r2.simDt < 80, `present hazard was bypassed by future contact: simDt=${r2.simDt}`);
+  assert.ok(r2.scale < 2, `present hazard did not slow time immediately: ${r2.scale}`);
+
+  // Entry while accelerating from scale 2 toward cruise 600 must split accurately near timeToEnter = 2.
+  const st3 = createTimeState({ cruiseScale: 600, initialScale: 2 });
+  const r3 = stepTime(st3, 2, [{ id: 'acc-hit', kind: 'hazard', timeToEnter: 2 }]);
+  assert.ok(r3.splitCount >= 1, 'expected split during acceleration');
+  assert.ok(r3.newlyDetected.includes('acc-hit'));
+  assert.ok(r3.simDt < 6, `overshot entry while accelerating: simDt=${r3.simDt}`);
+  assert.ok(r3.scale < 2, `did not slow down after accelerating entry: ${r3.scale}`);
+
+  // Early-crossing latch stays active even if caller later reports larger timeToEnter.
+  const rLatch = stepTime(r.state, 0.05, [{ id: 'surprise', kind: 'anomaly', timeToEnter: 500 }]);
+  assert.ok(rLatch.active.some((c) => c.id === 'surprise'), 'latched contact dropped out');
+
+  // Approaching contact that cooled down while absent must still split at entry.
+  let stCool = createTimeState({ cruiseScale: 3600, retriggerCooldownSimSec: 1800 });
+  stCool = stepTime(stCool, 0.05, [{ id: 'ret-1', kind: 'hazard' }]).state;
+  stCool = acknowledge(stCool, 'ret-1');
+  stCool = { ...stCool, simTime: stCool.simTime + 2000, scale: 3600, targetScale: 3600 };
+  const rCool = stepTime(stCool, 0.5, [{ id: 'ret-1', kind: 'hazard', timeToEnter: 300 }]);
+  assert.ok(rCool.splitCount >= 1 && rCool.newlyDetected.includes('ret-1'));
+  assert.ok(rCool.simDt < 600);
+});
+
+test('nav-time: unsafe IDs, invalid config/restore, paused state view, and cleared-first pruning', () => {
+  // Unsafe IDs ("constructor", "__proto__") must not pollute Object.prototype or produce NaN.
+  let st = createTimeState({ cruiseScale: 600, maxHoldRealSec: 1 });
+  for (let i = 0; i < 30; i++) {
+    const r = stepTime(st, 0.05, [{ id: 'constructor', kind: 'hazard' }, { id: '__proto__', kind: 'anomaly' }]);
+    assert.ok(Number.isFinite(r.scale) && Number.isFinite(r.simDt));
+    st = r.state;
+  }
+  assert.equal(({}).holdRealUsed, undefined, 'Object.prototype polluted');
+  assert.equal(st.known.constructor.expired, true);
+  assert.equal(st.known.__proto__.expired, true);
+  const rt = restore(serialize(st));
+  assert.equal(rt.known.constructor.expired, true);
+  assert.equal(rt.known.__proto__.expired, true);
+
+  // Invalid config numbers fall back cleanly without NaN/Infinity poisoning.
+  const bad = createTimeState({ cruiseScale: NaN, minScale: 0, maxScale: Infinity, slowDownRate: 0, speedUpRate: -5 });
+  assert.ok(Number.isFinite(bad.scale) && bad.scale >= 1);
+  assert.ok(Number.isFinite(bad.config.slowDownRate) && bad.config.slowDownRate > 0);
+  assert.ok(Number.isFinite(bad.config.speedUpRate) && bad.config.speedUpRate > 0);
+  assert.throws(() => restore(null));
+  assert.throws(() => restore('[]'));
+
+  // Paused step keeps active and primary contacts visible without advancing time.
+  let sp = createTimeState({ cruiseScale: 600 });
+  sp = stepTime(sp, 0.1, [{ id: 'vis-1', kind: 'hazard' }]).state;
+  sp = setPaused(sp, true);
+  const rp = stepTime(sp, 1.0, [{ id: 'vis-1', kind: 'hazard' }]);
+  assert.equal(rp.simDt, 0);
+  assert.equal(rp.active.length, 1);
+  assert.equal(rp.primary.id, 'vis-1');
+
+  // Cleared-first eviction: cleared older record is dropped before uncleared older record.
+  let pr = createTimeState({ maxKnownEntries: 2, retriggerCooldownSimSec: 99999 });
+  pr = stepTime(pr, 0.05, [{ id: 'uncleared-old', kind: 'hazard' }]).state;
+  pr = { ...pr, simTime: pr.simTime + 10 };
+  pr = stepTime(pr, 0.05, [{ id: 'cleared-mid', kind: 'ship' }]).state;
+  pr = acknowledge(pr, 'cleared-mid');
+  pr = { ...pr, simTime: pr.simTime + 10 };
+  pr = stepTime(pr, 0.05, [{ id: 'new-3', kind: 'anomaly' }]).state;
+  assert.ok(pr.known['uncleared-old'], 'uncleared record was evicted before cleared record');
+  assert.equal(pr.known['cleared-mid'], undefined, 'cleared record should have been evicted first');
 });
 
 test('nav-time: pause, cruise change, serialize/restore, and 500 seeded flights are deterministic and bounded', () => {
@@ -162,6 +322,12 @@ test('nav-time: pause, cruise change, serialize/restore, and 500 seeded flights 
       assert.ok(Number.isFinite(out.simDt) && out.simDt >= 0);
       assert.ok(out.state.simTime >= st.simTime);
       assert.ok(out.scale >= DEFAULTS.minScale - 1e-9 && out.scale <= DEFAULTS.maxScale + 1e-9);
+      const maxRate = out.scale < st.scale ? DEFAULTS.slowDownRate : DEFAULTS.speedUpRate;
+      const dLog = Math.abs(Math.log(out.scale / st.scale)) / dt;
+      assert.ok(dLog <= maxRate + 1e-3, `seed ${seed} tick ${tick}: rate ${dLog} > ${maxRate}`);
+      for (const rec of Object.values(out.state.known)) {
+        assert.ok(rec.holdRealUsed <= DEFAULTS.maxHoldRealSec + dt + 1e-6, `seed ${seed}: hold ${rec.holdRealUsed} exceeded cap`);
+      }
       if (tick === 80) st = restore(serialize(out.state));
       else st = out.state;
       scales.push(st.scale);
