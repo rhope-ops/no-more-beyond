@@ -2,7 +2,7 @@
 //   await stage.warm(): every effect is drawn once before the fight, so that none is made in the middle of it   stage.win: 'strike' or 'save' while a window is open
 //   stage.run2(r, tick)   r: { t0, fly, shots, … } for duel-reel.js   tick(t): the page looks at each picture what is due   stage.slow = true: time runs at a tenth   stage.to = the ship that the eye keeps in the picture, stage.from: another ship that is about to fire
 import { Stage } from './duel-stage.js'; import { V, mix } from './duel-fx.js'; import { RATE, WARMS } from './duel-reel.js'; import { SECS } from './duel-law.js'; import { Pace } from './pace.js';
-const KEPT = 'nmb-fight-picture'; export const SLOW = .1, QUIET = 1.35;
+const KEPT = 'nmb-fight-picture'; export const SLOW = .1, QUIET = 1;
 // where the eye stands in each scene. [degrees to the side of the line from the enemy through the own ship, degrees above, distance in lengths of the own ship, where it looks: 0 own ship … 1 enemy, angle of the lens, how quick it gets there]
 const VIEW = { fly: [36, 14, 2.7, .42, 44, 1.1], wait: [31, 15, 2.7, .42, 44, 1.2], strike: [23, 10, 2.3, .56, 40, 1.9], save: [50, 13, 2.1, .30, 47, 1.9], far: [21, 9, 2.4, .94, 20, 2.3], me: [68, 15, 2, .10, 44, 2.1], calm: [28, 14, 2.7, .45, 44, 1] }; const D = V(), S = V(), F = V(), A = V(), N = V(), W = V(), UP = V(0, 1, 0);
 export class PassStage extends Stage {
