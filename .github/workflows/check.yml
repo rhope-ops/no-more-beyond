@@ -30,8 +30,6 @@ jobs:
         run: |
           pip install playwright==1.63.0 pillow==13.0.0
           python3 -m playwright install --with-deps chromium
-      - name: Kit package (package mode only; else it prints "not used")
-        run: scripts/check.sh --kit-install
       - name: Repo checks (self-tests, project log in the full tier, project tests)
         run: scripts/check.sh
       - name: Content check of files and commits

@@ -10,4 +10,4 @@ Update 2026-12-12 08:00 CST: merged #102, #106/#107, #108 (Esc menu), #104 (Blen
 
 Open workstreams: m25-expansion (`docs/status/m25-expansion.md`, plan `docs/tasks/cc-m25-wire-stubs.md`), code-size-debt, menus, music, node-field, owner-name, weapon-picks.
 
-Kit (2026-11-25): kit 11.1.0 and package mode are on main (PR #67, PR #68). A fresh checkout, or one that pulls PR #68 or later, needs `scripts/check.sh --kit-install` before the checks and the next push (the SessionStart hook does it in Claude Code; a plain git client does not). Until then `scripts/check.sh` shows `FAIL  kit package`, and the lint of `tools/check.py` also reports broken links to the missing kit scripts.
+Check scripts (2026-12-27): all of them are in this repo. A fresh checkout needs no install from Archimedes (`docs/DECISIONS.md` 2026-12-27); an older note that says to run `scripts/check.sh --kit-install` is out of date.

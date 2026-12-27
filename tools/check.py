@@ -16,10 +16,8 @@ Plan rules:
             tools/README.md table and every table row names a real tool; node-field.html is current;
             docs/load-order.md is current; relative markdown links in live docs exist (history, archive and audit docs are skipped: they
             may cite files that no longer exist), and backticked `docs/...`/`tools/...`/`.claude/...` paths
-            exist in the instruction files (briefs are skipped: they name files a task will create); a file
-            .check.lock lists counts as present (in package mode the kit scripts exist only after
-            scripts/check.sh --kit-install); no changed file under docs/ is over 500 KB (raw evidence goes in
-            the PR, a summary in the repo).
+            exist in the instruction files (briefs are skipped: they name files a task will create); no changed file
+            under docs/ is over 500 KB (raw evidence goes in the PR, a summary in the repo).
   smoke     any game file changed (root *.js/*.mjs/*.css/*.html, data/, assets/, audio/, music/), or a
             browser test tool (smoke, equiv*, browser, bench*) changed, so a broken checker is caught too.
   equiv     --refactor: tools/equiv.py --ref BASE must print EQUIVALENT.
@@ -47,7 +45,6 @@ Exit code 0 only if every check that ran passed. Browser checks run one at a tim
 --base or origin/main that does not exist) stops the run with exit 1: an empty diff must never pass as "no change".
 """
 import os
-import json
 import tempfile
 import argparse, re, subprocess, sys
 from pathlib import Path
@@ -99,41 +96,22 @@ INSTRUCTIONS = {"CLAUDE.md", "AGENTS.md", "CODEMAP.md", "docs/claude-context.md"
 HISTORY = re.compile(r"^docs/(audit|tasks/archive|music)/|^docs/(handoff-history|changelog)\.md$")
 
 
-def lock_files():
-    """Files .check.lock lists. In package mode git does not track them; they exist after scripts/check.sh --kit-install."""
-    try:
-        return set(json.loads((ROOT / ".check.lock").read_text(encoding="utf-8")).get("files", {}))
-    except (OSError, ValueError, AttributeError):
-        return set()
-
-
-def present(path, locked):
-    """True when path exists, or is a repo file that .check.lock lists."""
-    if path.exists():
-        return True
-    try:
-        return Path(os.path.normpath(path)).relative_to(ROOT).as_posix() in locked
-    except ValueError:  # outside the repo
-        return False
-
-
 def dead_links():
     """Relative markdown links and backticked repo paths in live docs that point at nothing."""
     out = []
-    locked = lock_files()
     for f in sorted(ROOT.rglob("*.md")):
         rel = f.relative_to(ROOT).as_posix()
         if ".git" in f.parts or HISTORY.match(rel) or rel.startswith(("previews/", "node_modules/")):
             continue
         text = f.read_text(encoding="utf-8")
         for target in re.findall(r"\]\(([^)\s#]+)(?:#[^)]*)?\)", text):
-            if not re.match(r"[a-z]+:", target) and not present(f.parent / target, locked):
+            if not re.match(r"[a-z]+:", target) and not (f.parent / target).exists():
                 out.append(f"{rel}: broken link {target}")
         if rel not in INSTRUCTIONS and not rel.startswith(".claude/"):
             continue
         for path in set(re.findall(r"`((?:docs|tools|\.claude)/[\w./-]+\.\w+)`", text)):
             # <name>, * and YYYY-MM-DD (the kit's file-name pattern for dated reviews) mark a pattern, not a path.
-            if "<" not in path and "*" not in path and "YYYY" not in path and not present(ROOT / path, locked):
+            if "<" not in path and "*" not in path and "YYYY" not in path and not (ROOT / path).exists():
                 out.append(f"{rel}: names {path}, which does not exist")
     return out
 
@@ -312,9 +290,6 @@ def selftest():
     case("--lint plans lint only", names(["system-world.js"], lint_only=True) == [])
     case("the hardening step skips the fixture",
          all(c[2] not in HARDENING_FIXTURES for c in dict((n, c) for n, c, _ in make_plan(["ring.js"], "B"))["hardening"]))
-    case("a lock-listed file counts as present", present(ROOT / "scripts/check.sh", {"scripts/check.sh"})
-         and present(ROOT / "scripts/no-such-kit-file.py", {"scripts/no-such-kit-file.py"})
-         and not present(ROOT / "scripts/no-such-kit-file.py", set()))
     fake = [("fake-status.md", "- [done] Invented feature. test: tests/acceptance/no-such-feature.js"),
             ("fake-status.md", "- status: done Invented feature with no test"),
             ("fake-status.md", "- [done] Real test. test: tests/acceptance/x.js"),
