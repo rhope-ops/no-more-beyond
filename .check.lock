@@ -30,7 +30,7 @@
   "scripts/bloat_check_timing.py": "791fd309ef8333cd3c8cd5b760596d49f5c4bbbde858202c500b764f27c36a96",
   "scripts/build_site.py": "79fa40452d7e93674e40a5bff61440902fbbe37400e74c99b0655a1249fe99ed",
   "scripts/build_site_html.py": "9ba3d96dac03db62781670e33223c2a6f74de02fff308b4a57167a9de624d815",
-  "scripts/check.sh": "aa307c6df723c1ed4abd62ba15f76024d6fac822029fbdd3ae9fe065384a07a6",
+  "scripts/check.sh": "1beb13bbc7854cd1fcdf5b533181252f25c557d7721803dc22d7a24e8eb20b48",
   "scripts/check_blocks.py": "c48ca75113c3cc223f3e5e3f14d20be8652fc4ed697141512d0560aecacf6569",
   "scripts/check_content.py": "efafb44178b1bf3e28ad0089fd76b40e23a3b714c48766ca02c4c03148946c4f",
   "scripts/check_content_finders.py": "9392028385a2ee47fc8f76c2742d5206ec1a4b40c28b9dd22548d52082683034",

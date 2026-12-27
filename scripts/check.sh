@@ -19,7 +19,7 @@
 #   1d. bandit on scripts/ and gitleaks on the tracked files (full lane; the scans of .github/workflows/security.yml;
 #       a SKIP line when one is missing),
 #   1e. the locked scripts: each script that .check.lock lists is tracked in git and present, else the run fails (a check
-#       whose script is missing would only be left out, with no word),
+#       whose script is missing would only be left out, with no word), and scripts/check_lock.py is the one the lock names,
 #   2. the rule caps and the paths AGENTS.md names, the lint of changed rule lines (WARN lines), and in the full lane
 #      the conflict-check record for changed rule lines (scripts/bloat_check.py --rules [--gate]; full tier),
 #   3. the project log check (full tier),
@@ -242,6 +242,12 @@ rc=1"
   ok "a tracked locked script that is gone from disk is named" "$(c --fast | grep -c '^      missing: scripts/gone.py ')" 1
   printf '%s\n' '{"commit": "c0ffee"}' > "$t/r/.check.lock"
   ok "a lock with no file list fails the step, never skips it" "$(c | grep -c '^FAIL  locked scripts$')" 1
+  printf 'print("LOCK PASS: fake")\n' > "$t/r/scripts/check_lock.py"; g add -f scripts/check_lock.py
+  printf '{"files": {"scripts/check_lock.py": "%s"}}\n' "$(python3 -c 'import hashlib, sys; print(hashlib.sha256(open(sys.argv[1], "rb").read()).hexdigest())' "$t/r/scripts/check_lock.py")" > "$t/r/.check.lock"
+  ok "the check_lock.py that the lock names passes" "$(c | grep -c '^PASS  locked scripts$')" 1
+  echo "# edited" >> "$t/r/scripts/check_lock.py"
+  ok "an edited check_lock.py that says PASS still fails the run" "$(c | grep -c -e '^PASS  kit lock$' -e '^FAIL  locked scripts$')" 2
+  g rm -q -f scripts/check_lock.py; printf '%s\n' '{"files": {}}' > "$t/r/.check.lock"
   # --kit-install is retired: a fake python3 writes down each pip call; there must be none.
   mkdir -p "$t/pipbin"; printf '#!/bin/sh\necho "$*" >>"%s/pip.log"\n' "$t" > "$t/pipbin/python3"; chmod +x "$t/pipbin/python3"
   ok "--kit-install installs nothing and exits 0" \
@@ -487,10 +493,12 @@ fi
 [ -f scripts/check_lock.py ] && [ -f .check.lock ] && run "kit lock" python3 scripts/check_lock.py --verify
 # Each script that .check.lock lists is tracked in git and present. The list comes from the lock alone: a step above whose
 # script is missing does not run, and check_lock.py can be the missing one. A lock that does not parse fails too.
+# check_lock.py compares every locked file, but an edited copy could pass itself: its own hash is compared here.
 locked_scripts() {
   python3 - <<'PY'
-import json, os, subprocess, sys
-locked = [k for k in json.load(open(".check.lock"))["files"] if k.startswith("scripts/")]
+import hashlib, json, os, subprocess, sys
+files = json.load(open(".check.lock"))["files"]
+locked = [k for k in files if k.startswith("scripts/")]
 tracked = set(subprocess.run(["git", "ls-files", "-z"], capture_output=True, text=True, check=True).stdout.split("\0"))
 gone = [k for k in locked if not os.path.isfile(k)]
 loose = [k for k in locked if k not in tracked and k not in gone]
@@ -498,7 +506,12 @@ for k in gone:
     print(f"missing: {k} (get it back from git: git checkout origin/main -- {k})")
 for k in loose:
     print("not tracked in git: " + k)
-sys.exit(1 if gone or loose else 0)
+own = "scripts/check_lock.py"
+edited = own in locked and own not in gone and \
+    hashlib.sha256(open(own, encoding="utf-8").read().encode("utf-8")).hexdigest() != files[own]
+if edited:
+    print("changed, and .check.lock does not name this version: " + own)
+sys.exit(1 if gone or loose or edited else 0)
 PY
 }
 [ -f .check.lock ] && run "locked scripts" locked_scripts
