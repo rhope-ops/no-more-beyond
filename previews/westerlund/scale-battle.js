@@ -319,7 +319,7 @@ function makeBuffers(maxShips, maxProj, maxMissiles, maxChaff, maxDebris) {
     maxThreatTrack: new Float32Array(maxShips), maxThreatBy: new Int32Array(maxShips).fill(-1),
     staleThreatTrack: new Float32Array(maxShips), staleThreatBy: new Int32Array(maxShips).fill(-1),
     screenCount: new Float32Array(maxShips), maxScreenFaced: new Float32Array(maxShips),
-    engagedCount: new Uint16Array(maxShips), heroFlag: new Uint8Array(maxShips),
+    engagedCount: new Uint16Array(maxShips), heroFlag: new Uint8Array(maxShips), heroPendingEvade: new Uint8Array(maxShips),
 
     pAlive: new Uint8Array(maxProj), pTeam: new Uint8Array(maxProj), pKind: new Uint8Array(maxProj), pOwner: new Int32Array(maxProj).fill(-1),
     pX: new Float32Array(maxProj), pY: new Float32Array(maxProj), pZ: new Float32Array(maxProj),
@@ -654,8 +654,9 @@ function orderLatencyFor(sim, team, div) {
 }
 
 export function issueFlagshipOrder(sim, team, order = {}) {
+  if (!order || typeof order !== 'object') return { ok: false, reason: 'Invalid order.' };
   const t = team === 1 ? 1 : 0;
-  const kind = order?.type || order?.order || 'engage';
+  const kind = order.type || order.order || 'engage';
 
   if (kind === 'maneuver') {
     if (order.heading === null) {
@@ -848,7 +849,6 @@ export function clickFlagshipSolution(sim, team = 0, clickT = null) {
 // Deterministic Cradle / Emergency Evasive maneuver (zero RNG fatality, zero seat cushions).
 export function triggerShipEmergencyEvade(sim, i) {
   if (i < 0 || i >= sim.shipCount || !sim.alive[i]) return { ok: false, reason: 'Ship destroyed.' };
-  if (sim.heroFlag[i] === 1) return { ok: false, reason: 'Ship is owned by detail sim.' };
   const ck = sim.crewKind[i];
   const isUncrewedHighG = ck === CREW_ID.drone || ck === CREW_ID.digital;
   if (sim.crewIncapacitated[i]) return { ok: false, reason: 'Crew incapacitated.' };
@@ -857,6 +857,10 @@ export function triggerShipEmergencyEvade(sim, i) {
   if (sim.evadeCooldown[i] > 0) return { ok: false, reason: 'Drive cooling.' };
   const threatLock = sim.maxThreatTrack[i];
   if (threatLock < sim.fsCfg.evasiveThreshold) return { ok: false, reason: 'Incoming read below threshold.' };
+  if (sim.heroFlag[i] === 1) {
+    sim.heroPendingEvade[i] = 1;
+    return { ok: true, queued: true, hero: true };
+  }
 
   const cfg = sim.fsCfg;
   const threatIdx = sim.maxThreatBy[i];
@@ -1008,6 +1012,7 @@ function killShip(sim, i, killerIdx, spawnMacroDebris = undefined) {
   if (!sim.alive[i]) return;
   const wasHero = sim.heroFlag[i] === 1;
   sim.heroFlag[i] = 0;
+  sim.heroPendingEvade[i] = 0;
   if (sim.heroIncomingHits.length > 0) {
     sim.heroIncomingHits = sim.heroIncomingHits.filter((h) => h.targetIdx !== i);
   }
@@ -1470,10 +1475,9 @@ function updateShipsAndWeapons(sim, dt) {
     const team = sim.team[i];
     const tgt = sim.targetIdx[i];
     const isHero = sim.heroFlag[i] === 1;
-    if (isHero) continue;
 
     const sBase = i * 6;
-    {
+    if (!isHero) {
       const regen = sim.shieldRegen[i] * dt;
       for (let f = 0; f < 6; f++) {
         if (sim.shieldDelay[sBase + f] > 0) sim.shieldDelay[sBase + f] = Math.max(0, sim.shieldDelay[sBase + f] - dt);
@@ -1633,7 +1637,7 @@ function updateShipsAndWeapons(sim, dt) {
           sim.vx[i] + (sx / sl) * speed, sim.vy[i] + (sy / sl) * speed, sim.vz[i] + (sz / sl) * speed,
           sim.gunDmg[i] * dmgMul, subPen, 6, clamp(sim.gunRange[i] / speed + 0.4, 0.5, 4.0),
         );
-        sim.ammo[i]--; sim.heat[i] += 5; sim.gunCooldown[i] = sim.gunRate[i];
+        sim.ammo[i]--; if (!isHero) sim.heat[i] += 5; sim.gunCooldown[i] = sim.gunRate[i];
         if (bonusSlot) usedBonus = true;
       }
 
@@ -1646,7 +1650,7 @@ function updateShipsAndWeapons(sim, dt) {
           nx * beamSpeed, ny * beamSpeed, nz * beamSpeed,
           sim.beamDmg[i] * dmgMul, clamp(subPen + 0.12, 0, 0.85), 9, clamp(sim.beamRange[i] / beamSpeed + 0.12, 0.25, 0.9),
         );
-        sim.heat[i] += 14; sim.beamCooldown[i] = sim.beamRate[i];
+        if (!isHero) sim.heat[i] += 14; sim.beamCooldown[i] = sim.beamRate[i];
         if (bonusSlot) usedBonus = true;
       }
       if (usedBonus && bonusSlot) {
@@ -1663,7 +1667,7 @@ function updateShipsAndWeapons(sim, dt) {
           sim.vz[i] + nz * 160 + (nextRand(sim) - 0.5) * 35,
           sim.cfg.missileDmg * (0.9 + sim.clsId[i] * 0.12),
         );
-        sim.missiles[i]--; sim.heat[i] += 8; sim.missileCooldown[i] = sim.missileRate[i];
+        sim.missiles[i]--; if (!isHero) sim.heat[i] += 8; sim.missileCooldown[i] = sim.missileRate[i];
       }
     }
 
@@ -2141,7 +2145,13 @@ export function promoteToDetailSim(sim, shipIdx, debrisRadius = 450) {
     shields: [sim.shield[sBase], sim.shield[sBase + 1], sim.shield[sBase + 2], sim.shield[sBase + 3], sim.shield[sBase + 4], sim.shield[sBase + 5]],
     crewCount: sim.crewCount[i], ammo: sim.ammo[i], missiles: sim.missiles[i], chaff: sim.chaff[i],
     structuralStrain: sim.structuralStrain[i], crewGLoad: sim.crewGLoad[i],
-    stationEfficiency: sim.stationEfficiency[i], nearbyDebris,
+    stationEfficiency: sim.stationEfficiency[i],
+    pendingEvade: sim.heroPendingEvade[i] === 1,
+    manualHeading: sim.flagshipIdx[sim.team[i]] === i && sim.manualHeading[sim.team[i]]
+      ? sim.manualHeading[sim.team[i]].slice() : null,
+    manualThrust: sim.flagshipIdx[sim.team[i]] === i ? sim.manualThrust[sim.team[i]] : 0,
+    nextFireBonus: sim.flagshipIdx[sim.team[i]] === i ? { ...sim.nextFireBonus[sim.team[i]] } : null,
+    nearbyDebris,
   };
 }
 
@@ -2152,6 +2162,7 @@ export function releaseFromDetailSim(sim, shipIdx, opts = {}) {
   }
   const i = shipIdx;
   sim.heroFlag[i] = 0;
+  sim.heroPendingEvade[i] = 0;
   let appliedHits = 0;
   if (sim.heroIncomingHits.length > 0) {
     const keep = [];
@@ -2208,6 +2219,8 @@ export function syncFromDetailSim(sim, shipIdx, patch = {}) {
   if (Number.isFinite(patch.ammo) && patch.ammo >= 0) sim.ammo[i] = Math.floor(patch.ammo);
   if (Number.isFinite(patch.missiles) && patch.missiles >= 0) sim.missiles[i] = Math.floor(patch.missiles);
   if (Number.isFinite(patch.chaff) && patch.chaff >= 0) sim.chaff[i] = Math.floor(patch.chaff);
+  if (Number.isFinite(patch.tonnes) && patch.tonnes > 0) sim.tonnes[i] = Math.min(sim.initTonnes[i], patch.tonnes);
+  if (patch.evadeConsumed === true) sim.heroPendingEvade[i] = 0;
   if (Number.isFinite(patch.structuralStrain)) {
     sim.structuralStrain[i] = clamp(patch.structuralStrain, 0, 3);
     if (sim.structuralStrain[i] >= sim.fsCfg.driveFailStrain) sim.driveOk[i] = 0;
@@ -2331,7 +2344,7 @@ const SERIALIZED_ARRAYS = [
   'needsRepair', 'needsMedical', 'crewIncapacitated', 'driveOk',
   'trackLock', 'orderKind', 'orderTargetIdx', 'orderHasPoint', 'orderPoint',
   'pendingOrderKind', 'pendingOrderTimer', 'pendingOrderTargetIdx', 'pendingOrderHasPoint', 'pendingOrderPoint',
-  'focusBonus', 'maxThreatTrack', 'maxThreatBy', 'staleThreatTrack', 'staleThreatBy', 'screenCount', 'maxScreenFaced', 'engagedCount', 'heroFlag',
+  'focusBonus', 'maxThreatTrack', 'maxThreatBy', 'staleThreatTrack', 'staleThreatBy', 'screenCount', 'maxScreenFaced', 'engagedCount', 'heroFlag', 'heroPendingEvade',
   'pAlive', 'pTeam', 'pKind', 'pOwner', 'pX', 'pY', 'pZ', 'pPrevX', 'pPrevY', 'pPrevZ', 'pVX', 'pVY', 'pVZ', 'pDmg', 'pSubPen', 'pRadius', 'pLife',
   'mAlive', 'mTeam', 'mPhase', 'mOwner', 'mTarget', 'mDecoy', 'mDecoyGen', 'mX', 'mY', 'mZ', 'mVX', 'mVY', 'mVZ', 'mAccel', 'mFuel', 'mLife', 'mDmg', 'mBlastR', 'mNavGain',
   'cAlive', 'cTeam', 'cGen', 'cX', 'cY', 'cZ', 'cVX', 'cVY', 'cVZ', 'cLife', 'cStrength',
@@ -2532,7 +2545,7 @@ export function loadScaleBattle(json) {
   let sumShips = 0, sumT0 = 0, sumT1 = 0, maxSR = 124;
   for (let i = 0; i < data.shipCount; i++) {
     if (sim.alive[i] > 1 || sim.team[i] > 1 || sim.clsId[i] > 5 || sim.crewKind[i] > 3
-      || sim.orderKind[i] > 6 || sim.pendingOrderKind[i] > 6 || sim.role[i] > 5 || sim.heroFlag[i] > 1
+      || sim.orderKind[i] > 6 || sim.pendingOrderKind[i] > 6 || sim.role[i] > 5 || sim.heroFlag[i] > 1 || sim.heroPendingEvade[i] > 1
       || sim.isFlagship[i] > 1 || sim.needsRepair[i] > 1 || sim.needsMedical[i] > 1
       || sim.crewIncapacitated[i] > 1 || sim.driveOk[i] > 1
       || sim.orderHasPoint[i] > 1 || sim.pendingOrderHasPoint[i] > 1) {
@@ -2652,13 +2665,13 @@ export function loadScaleBattle(json) {
   sim.chaffCursor = data.chaffCursor; sim.debrisCursor = data.debrisCursor;
   sim.activeShips = data.activeShips; sim.activeProj = data.activeProj;
   sim.activeMissiles = data.activeMissiles; sim.activeChaff = data.activeChaff; sim.activeDebris = data.activeDebris;
-  sim.heroIncomingHits = Array.isArray(data.heroIncomingHits) ? data.heroIncomingHits.slice() : [];
+  sim.heroIncomingHits = Array.isArray(data.heroIncomingHits) ? JSON.parse(JSON.stringify(data.heroIncomingHits)) : [];
   sim.teamAlive = data.teamAlive.slice(); sim.flagshipIdx = data.flagshipIdx.slice();
   sim.commanderSkill = data.commanderSkill.slice(); sim.lockedTarget = data.lockedTarget.slice();
   sim.manualHeading = data.manualHeading.map((h) => (isFiniteV3(h) ? h.slice() : null));
   sim.manualThrust = data.manualThrust.slice();
-  sim.activeWindow = data.activeWindow.map((w) => (w ? w : null));
-  sim.lastSolutionEval = data.lastSolutionEval.map((e) => (e ? e : null));
+  sim.activeWindow = data.activeWindow.map((w) => (w ? JSON.parse(JSON.stringify(w)) : null));
+  sim.lastSolutionEval = data.lastSolutionEval.map((e) => (e ? JSON.parse(JSON.stringify(e)) : null));
   sim.nextFireBonus = data.nextFireBonus.map((b) => ({
     hitBonus: b.hitBonus, subsystemPrecisionBonus: b.subsystemPrecisionBonus,
     perfect: b.perfect, expiresAt: b.expiresAt, targetIdx: b.targetIdx ?? -1,

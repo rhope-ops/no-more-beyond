@@ -406,9 +406,12 @@ test('scale-battle: R4 hero demotion/death/overflow, vacuum drift & flak interce
   const mergedSum = simH.heroIncomingHits.filter((h) => h.targetIdx === h0).reduce((a, b) => a + b.dmg, 0);
   assert.equal(mergedSum, 514, 'overflow hero hit must merge instead of being silently dropped');
 
-  // 2. Hero ship refuses macro emergency evade & debris hit queues impulse without mutating velocity.
+  // 2. Hero ship queues emergency evade without mutating macro state, and debris hit queues impulse without mutating velocity.
   simH.maxThreatTrack[h0] = 0.95;
-  assert.equal(triggerShipEmergencyEvade(simH, h0).ok, false, 'hero ship must reject macro emergency evade');
+  const evQ = triggerShipEmergencyEvade(simH, h0);
+  assert.ok(evQ.ok && evQ.queued && evQ.hero, 'hero ship must queue emergency evade for detail sim');
+  assert.equal(simH.heroPendingEvade[h0], 1);
+  assert.equal(simH.evadeUses[h0], 0, 'queued hero evade must not mutate macro evadeUses');
   simH.vx[h0] = 0; simH.vy[h0] = 0; simH.vz[h0] = 0;
   simH.heroIncomingHits = [];
   simH.dAlive[0] = 1; simH.dOrigin[0] = -1; simH.dX[0] = simH.radius[h0] + 5; simH.dY[0] = 0; simH.dZ[0] = 0;
@@ -531,6 +534,42 @@ test('scale-battle: R4 hero demotion/death/overflow, vacuum drift & flak interce
   assert.ok(Math.abs(simMD.dMass[0] * simMD.dVX[0] - mdP0[0]) < 1e-2);
   assert.ok(Math.abs(simMD.dMass[0] * simMD.dVY[0] - mdP0[1]) < 1e-2);
   assert.ok(Math.abs(simMD.dMass[0] * simMD.dVZ[0] - mdP0[2]) < 1e-2);
+
+  // 11. Promoted flagship still fires macro weapons, consumes clickFlagshipSolution bonus, keeps heat untouched,
+  //     exports pending commands, syncs tonnes/evadeConsumed, and rejects null orders.
+  const simHF = createScaleBattle({ seed: 410, maxShips: 16 });
+  const hf0 = addShip(simHF, { team: 0, cls: 'flagship', isFlagship: true, p: [0, 0, 0] });
+  const hft = addShip(simHF, { team: 1, cls: 'cruiser', p: [1800, 0, 0] });
+  simHF.heroFlag[hf0] = 1;
+  simHF.trackLock[hf0 * simHF.maxShips + hft] = 0.8;
+  simHF.maxThreatTrack[hf0] = 0.95;
+  assert.equal(issueFlagshipOrder(simHF, 0, null).ok, false, 'null order must be rejected without throwing');
+  assert.equal(issueFlagshipOrder(simHF, 0, { type: 'lock', targetIdx: hft }).ok, true);
+  assert.equal(issueFlagshipOrder(simHF, 0, { type: 'maneuver', heading: [1, 0, 0], thrust: 0.75 }).ok, true);
+  assert.equal(issueFlagshipOrder(simHF, 0, { type: 'evasive' }).queued, true);
+  const wOpen = openFlagshipSolution(simHF, 0);
+  assert.ok(wOpen.ok);
+  // Save/load round-trip with valid open Firing Solution + queued hero hit with impulse (no aliasing).
+  simHF.heroIncomingHits.push({ targetIdx: hf0, dmg: 12, subBonus: 0.1, src: [100, 0, 0], attackerIdx: hft, t: simHF.t, impulse: [-1, 0, 0] });
+  const objSave = JSON.parse(saveScaleBattle(simHF));
+  const reloadedHF = loadScaleBattle(objSave);
+  reloadedHF.heroIncomingHits[0].impulse[0] = -999;
+  assert.equal(objSave.heroIncomingHits[0].impulse[0], -1, 'loadScaleBattle must not alias caller impulse array');
+  assert.ok(reloadedHF.activeWindow[0] && reloadedHF.activeWindow[0].ok);
+  const wClick = clickFlagshipSolution(reloadedHF, 0, reloadedHF.activeWindow[0].idealT);
+  assert.ok(wClick.ok && wClick.perfect);
+  const pkgHF = promoteToDetailSim(reloadedHF, hf0);
+  assert.ok(pkgHF.pendingEvade && pkgHF.manualThrust === 0.75 && pkgHF.nextFireBonus.perfect);
+  const shotsBefore = reloadedHF.stats.shotsFired;
+  const heatBefore = reloadedHF.heat[hf0];
+  reloadedHF.gunCooldown[hf0] = 0;
+  stepScaleBattle(reloadedHF, 0.1);
+  assert.ok(reloadedHF.stats.shotsFired > shotsBefore, 'promoted flagship must still fire macro weapons');
+  assert.equal(reloadedHF.heat[hf0], heatBefore, 'macro fire must not mutate hero ship heat');
+  assert.equal(reloadedHF.nextFireBonus[0].expiresAt, -1, 'promoted flagship must consume Firing Solution bonus');
+  assert.equal(syncFromDetailSim(reloadedHF, hf0, { tonnes: reloadedHF.initTonnes[hf0] * 0.85, evadeConsumed: true }).ok, true);
+  assert.ok(Math.abs(reloadedHF.tonnes[hf0] - reloadedHF.initTonnes[hf0] * 0.85) < 1e-1);
+  assert.equal(reloadedHF.heroPendingEvade[hf0], 0);
 });
 
 test('scale-battle: fixed 300-alive + 1,800-step CPU benchmark and heap stability (no FPS claim)', () => {
