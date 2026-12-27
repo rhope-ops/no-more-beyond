@@ -18,8 +18,8 @@
 #   1c. shellcheck on the shell files the code standard covers: findings are WARN lines and never fail (a SKIP line when it is missing),
 #   1d. bandit on scripts/ and gitleaks on the tracked files (full lane; the scans of .github/workflows/security.yml;
 #       a SKIP line when one is missing),
-#   1e. the kit package (scripts/kit_package.py --verify), when .check.lock lists a script that git does not track
-#       (scripts/check.sh --kit-install installs it at the lock commit),
+#   1e. the locked scripts: each script that .check.lock lists is tracked in git and present, else the run fails (a check
+#       whose script is missing would only be left out, with no word), and scripts/check_lock.py is the one the lock names,
 #   2. the rule caps and the paths AGENTS.md names, the lint of changed rule lines (WARN lines), and in the full lane
 #      the conflict-check record for changed rule lines (scripts/bloat_check.py --rules [--gate]; full tier),
 #   3. the project log check (full tier),
@@ -229,53 +229,45 @@ rc=1"
   ok "fast lane: a change to the kit file it extends runs it" "$(c --fast | grep -c '^PASS  check_content_local self-test')" 1
   printf '%s\n' 'import sys' 'if "--test" in sys.argv:' '    raise SystemExit(1)' > "$t/r/scripts/check_content_local.py"
   c >/dev/null; ok "a failing self-test of an extension file fails the run" "$?" 1
-  # Package mode (scripts/kit_package.py): a lock-listed script that git does not track needs the installed package.
-  printf '%s\n' '{"commit": "c0ffee", "files": {"scripts/gone.py": "x"}}' > "$t/r/.check.lock"
-  nopkg="$t/nopkg:$(dirname "$(command -v python3)"):$(dirname "$(command -v git)"):/usr/bin:/bin"  # a PATH with no archimedes-kit
-  out="$(cd "$t/r" && PATH="$nopkg" bash scripts/check.sh 2>&1)"
-  ok "package mode with no package fails and names the install" "$(printf '%s\n' "$out" | grep -c -e '^FAIL  kit package' -e 'install: scripts/check.sh --kit-install')" 2
+  # The locked scripts: a script that .check.lock lists and git does not track, or that is gone from disk, fails the run.
+  ok "no lock file: no locked-scripts step" "$(c | grep -c 'locked scripts')" 0
+  printf '%s\n' '{"commit": "c0ffee", "files": {"AGENTS.md": "x", "scripts/gone.py": "x"}}' > "$t/r/.check.lock"
+  out="$(c)"; ok "a locked script that is missing fails the run" "$?" 1
+  ok "the missing script is named" "$(printf '%s\n' "$out" | grep -c -e '^FAIL  locked scripts$' -e '^      missing: scripts/gone.py ')" 2
+  printf 'x\n' > "$t/r/scripts/gone.py"
+  ok "a locked script on disk that git does not track is named" "$(c | grep -c '^      not tracked in git: scripts/gone.py$')" 1
+  g add -f .check.lock scripts/gone.py
+  ok "with each locked script tracked the step passes" "$(c | grep -c '^PASS  locked scripts$')" 1
+  rm "$t/r/scripts/gone.py"
+  ok "a tracked locked script that is gone from disk is named" "$(c --fast | grep -c '^      missing: scripts/gone.py ')" 1
   printf '%s\n' '{"commit": "c0ffee"}' > "$t/r/.check.lock"
-  ok "a lock with no file list fails the package step, never skips it" "$(cd "$t/r" && PATH="$nopkg" bash scripts/check.sh 2>&1 | grep -c '^FAIL  kit package')" 1
-  printf '%s\n' '{"commit": "c0ffee", "files": {"scripts/gone.py": "x"}}' > "$t/r/.check.lock"
-  mkdir -p "$t/pkgbin"; printf '#!/bin/sh\necho "KIT PACKAGE PASS: $*"\n' > "$t/pkgbin/archimedes-kit"; chmod +x "$t/pkgbin/archimedes-kit"
-  ok "package mode runs the package's verify" "$(cd "$t/r" && PATH="$t/pkgbin:$PATH" bash scripts/check.sh 2>&1 | grep -c '^PASS  kit package')" 1
-  # --kit-install under PEP 668: a fake python3 whose pip refuses the system Python (or fails with $PIPERR).
-  mkdir -p "$t/pep668"
-  cat >"$t/pep668/python3" <<EOF
-#!/bin/sh
-case "\$*" in
-  *"-m pip install"*) echo "\$*" >>"$t/pip.log"; case "\$*" in *--user*) exit 0;; esac
-    echo "error: \${PIPERR:-externally-managed-environment}" >&2; exit 1;;
-  *"-m archimedes_kit.kit_package"*) shift 2; echo "KIT PACKAGE PASS: module \$*"; exit 0;;
-esac
-exec $(command -v python3) "\$@"
-EOF
-  chmod +x "$t/pep668/python3"; nokit="$t/pep668:$(dirname "$(command -v git)"):/usr/bin:/bin"  # no archimedes-kit command
-  out="$(cd "$t/r" && PATH="$nokit" bash scripts/check.sh --kit-install 2>&1)"
-  ok "--kit-install: pip refused by PEP 668 makes a user install" "$(grep -c -- '--user --break-system-packages' "$t/pip.log")" 1
-  ok "--kit-install: with no archimedes-kit command the package module writes the scripts" \
-    "$(printf '%s\n' "$out" | grep -c '^KIT PACKAGE PASS: module --install$')" 1
-  ok "the package step finds the package module with no archimedes-kit command" \
-    "$(cd "$t/r" && PATH="$nokit" bash scripts/check.sh 2>&1 | grep -c '^PASS  kit package')" 1
-  rm "$t/pip.log"; out="$(cd "$t/r" && PIPERR="no network" PATH="$nokit" bash scripts/check.sh --kit-install 2>&1; echo "rc=$?")"
-  ok "--kit-install: another pip error fails, shows it and makes no user install" "$(printf '%s\n' "$out" | grep -c -e '^error: no network$' -e '^rc=1$')$(grep -c -- '--user' "$t/pip.log")" 20
-  g add -f .check.lock; printf 'x\n' > "$t/r/scripts/gone.py"; g add -f scripts/gone.py
-  ok "with each locked script tracked there is no package step" "$(c | grep -c 'kit package')" 0
-  ok "with each locked script tracked --kit-install does nothing" "$(c --kit-install; echo "rc=$?")" "KIT PACKAGE: not used (each kit script in .check.lock is tracked)
+  ok "a lock with no file list fails the step, never skips it" "$(c | grep -c '^FAIL  locked scripts$')" 1
+  printf 'print("LOCK PASS: fake")\n' > "$t/r/scripts/check_lock.py"; g add -f scripts/check_lock.py
+  printf '{"files": {"scripts/check_lock.py": "%s"}}\n' "$(python3 -c 'import hashlib, sys; print(hashlib.sha256(open(sys.argv[1], "rb").read()).hexdigest())' "$t/r/scripts/check_lock.py")" > "$t/r/.check.lock"
+  ok "the check_lock.py that the lock names passes" "$(c | grep -c '^PASS  locked scripts$')" 1
+  echo "# edited" >> "$t/r/scripts/check_lock.py"
+  ok "an edited check_lock.py that says PASS still fails the run" "$(c | grep -c -e '^PASS  kit lock$' -e '^FAIL  locked scripts$')" 2
+  g rm -q -f scripts/check_lock.py; printf '%s\n' '{"files": {}}' > "$t/r/.check.lock"
+  # --kit-install is retired: a fake python3 writes down each pip call; there must be none.
+  mkdir -p "$t/pipbin"; printf '#!/bin/sh\necho "$*" >>"%s/pip.log"\n' "$t" > "$t/pipbin/python3"; chmod +x "$t/pipbin/python3"
+  ok "--kit-install installs nothing and exits 0" \
+    "$(cd "$t/r" && PATH="$t/pipbin:$PATH" bash scripts/check.sh --kit-install; echo "rc=$?"; [ -e "$t/pip.log" ] && echo "python3 ran")" \
+    "KIT PACKAGE: not used (the check scripts are in this repo)
 rc=0"
   [ "$fails" = 0 ] && echo "CHECK SELF-TEST PASS" || { echo "CHECK SELF-TEST FAIL"; exit 1; }
   exit 0
 fi
 
-lane=full cached=0 pii=1 record=0 kitinstall=0
+lane=full cached=0 pii=1 record=0
 for a in "$@"; do
   case "$a" in
     --fast) lane=fast ;;
     --cached) cached=1 ;;
     --no-content) pii=0 ;;
     --record) record=1 ;;
-    --kit-install) kitinstall=1 ;;
-    *) echo "usage: scripts/check.sh [--fast] [--cached] [--no-content] [--record] | --kit-install | --content ARGS... | --status | --hook" >&2; exit 2 ;;
+    # Retired: the check scripts are in this repo. An old setup script or an old branch can still call it, so it is not an error.
+    --kit-install) echo "KIT PACKAGE: not used (the check scripts are in this repo)"; exit 0 ;;
+    *) echo "usage: scripts/check.sh [--fast] [--cached] [--no-content] [--record] | --content ARGS... | --status | --hook" >&2; exit 2 ;;
   esac
 done
 [ "$record" = 1 ] && [ "$lane" = fast ] && { echo "usage: --record needs the full lane" >&2; exit 2; }
@@ -285,32 +277,7 @@ stamp="$gitdir/check-pass"
 head="$(git rev-parse HEAD 2>/dev/null || echo none)"
 # true when the work tree has no changes; a git error is not "clean"
 clean() { local s; s="$(git status --porcelain 2>/dev/null)" || return 1; [ -z "$s" ]; }
-# Package mode (scripts/kit_package.py): .check.lock lists a script that git does not track. A lock that does not parse
-# counts as package mode, so the package step runs and fails. git status cannot see the untracked kit scripts, so no cached pass.
-pkg_mode() {
-  [ -f .check.lock ] && python3 -c 'import json, subprocess, sys
-try: f = [k for k in json.load(open(".check.lock"))["files"] if k.startswith("scripts/")]
-except Exception: sys.exit(0)
-sys.exit(0 if set(f) - set(subprocess.run(["git", "ls-files", "-z", "--"] + f, capture_output=True, text=True).stdout.split("\0")) else 1)'
-}
-# The kit package's command: archimedes-kit, else its module (a user install can put the command off PATH).
-kit() { if command -v archimedes-kit >/dev/null; then archimedes-kit "$@"; else python3 -m archimedes_kit.kit_package "$@"; fi; }
-# --kit-install: in package mode, install the kit package at the lock commit and write the kit scripts (the CI step, the
-# SessionStart hook at startup and a setup script that calls it use it: one home for the install command); else nothing.
-if [ "$kitinstall" = 1 ]; then
-  pkg_mode || { echo "KIT PACKAGE: not used (each kit script in .check.lock is tracked)"; exit 0; }
-  c="$(python3 -c 'import json; print(json.load(open(".check.lock"))["commit"])')" || exit 1
-  u="git+https://github.com/rhope-ops/archimedes_lever@$c"
-  if ! o="$(python3 -m pip install -q --force-reinstall "$u" 2>&1)"; then
-    # PEP 668: a system Python that refuses pip outside a venv gets a user install (many such systems have no venv module).
-    grep -q 'externally-managed-environment' <<<"$o" || { printf '%s\n' "$o"; exit 1; }
-    echo "KIT PACKAGE: pip refuses the system Python (PEP 668); it makes a user install"
-    python3 -m pip install -q --user --break-system-packages --force-reinstall "$u" || exit 1
-  fi
-  kit --install
-  exit $?
-fi
-if [ "$cached" = 1 ] && [ -f "$stamp" ] && clean && ! pkg_mode; then
+if [ "$cached" = 1 ] && [ -f "$stamp" ] && clean; then
   read -r s_lane s_head <"$stamp" || true
   if [ "${s_head:-}" = "$head" ] && { [ "${s_lane:-}" = full ] || [ "$lane" = fast ]; }; then
     echo "CHECK PASS (cached: the $s_lane lane passed on ${head:0:7}, clean tree)"
@@ -524,15 +491,30 @@ fi
 [ -f scripts/check_blocks.py ] && [ -f .claude/settings.json ] && run "deny rules" python3 scripts/check_blocks.py --settings
 # The kit files of a project are as the last sync wrote them (scripts/check_lock.py; the kit itself has no lock).
 [ -f scripts/check_lock.py ] && [ -f .check.lock ] && run "kit lock" python3 scripts/check_lock.py --verify
-# Package mode (scripts/kit_package.py, plan 2026-11-23 P3): .check.lock lists a script that git does not track, so the
-# installed kit package must be at the lock commit and each such file must equal its copy (pkg_mode, above: from the lock
-# alone, because with the package missing the untracked scripts are missing too, and their steps above skip).
-kit_package() {
-  kit --verify && return 0
-  echo "install: scripts/check.sh --kit-install (pip installs the kit package at the commit in .check.lock)"
-  return 1
+# Each script that .check.lock lists is tracked in git and present. The list comes from the lock alone: a step above whose
+# script is missing does not run, and check_lock.py can be the missing one. A lock that does not parse fails too.
+# check_lock.py compares every locked file, but an edited copy could pass itself: its own hash is compared here.
+locked_scripts() {
+  python3 - <<'PY'
+import hashlib, json, os, subprocess, sys
+files = json.load(open(".check.lock"))["files"]
+locked = [k for k in files if k.startswith("scripts/")]
+tracked = set(subprocess.run(["git", "ls-files", "-z"], capture_output=True, text=True, check=True).stdout.split("\0"))
+gone = [k for k in locked if not os.path.isfile(k)]
+loose = [k for k in locked if k not in tracked and k not in gone]
+for k in gone:
+    print(f"missing: {k} (get it back from git: git checkout origin/main -- {k})")
+for k in loose:
+    print("not tracked in git: " + k)
+own = "scripts/check_lock.py"
+edited = own in locked and own not in gone and \
+    hashlib.sha256(open(own, encoding="utf-8").read().encode("utf-8")).hexdigest() != files[own]
+if edited:
+    print("changed, and .check.lock does not name this version: " + own)
+sys.exit(1 if gone or loose or edited else 0)
+PY
 }
-pkg_mode && run "kit package" kit_package
+[ -f .check.lock ] && run "locked scripts" locked_scripts
 # The site page says what the README says (scripts/build_site.py), when README.md has site sections.
 [ -f scripts/build_site.py ] && grep -qs -- '<!-- site:' README.md && run "site from README" python3 scripts/build_site.py --check
 
