@@ -558,7 +558,38 @@ function diagnoseEnclosure(pack, list, p) {
 //   B5 = p1
 // Velocity v(u) is degree-4 Bézier with V_i = 5*(B_{i+1}-B_i)/T; max|v| <= max(|V_i|).
 // Acceleration a(u) is degree-3 Bézier with A_i = 4*(V_{i+1}-V_i)/T; max|a| <= max(|A_i|).
-function quinticLimits(p0, v0, a0, p1, v1, a1, dt) {
+// Exact de Casteljau midpoint subdivision check for degree-4 velocity Bézier curve: returns true iff proven |v(u)|^2 <= limitSq for all u in [0,1].
+function bezier4Bounded(v0x, v0y, v0z, v1x, v1y, v1z, v2x, v2y, v2z, v3x, v3y, v3z, v4x, v4y, v4z, limitSq, depth) {
+  const s0 = v0x * v0x + v0y * v0y + v0z * v0z;
+  const s4 = v4x * v4x + v4y * v4y + v4z * v4z;
+  if (s0 > limitSq || s4 > limitSq) return false;
+  const s1 = v1x * v1x + v1y * v1y + v1z * v1z;
+  const s2 = v2x * v2x + v2y * v2y + v2z * v2z;
+  const s3 = v3x * v3x + v3y * v3y + v3z * v3z;
+  if (s0 <= limitSq && s1 <= limitSq && s2 <= limitSq && s3 <= limitSq && s4 <= limitSq) return true;
+  if (depth <= 0) return false;
+
+  const p01x = (v0x + v1x) * 0.5, p01y = (v0y + v1y) * 0.5, p01z = (v0z + v1z) * 0.5;
+  const p12x = (v1x + v2x) * 0.5, p12y = (v1y + v2y) * 0.5, p12z = (v1z + v2z) * 0.5;
+  const p23x = (v2x + v3x) * 0.5, p23y = (v2y + v3y) * 0.5, p23z = (v2z + v3z) * 0.5;
+  const p34x = (v3x + v4x) * 0.5, p34y = (v3y + v4y) * 0.5, p34z = (v3z + v4z) * 0.5;
+
+  const q01x = (p01x + p12x) * 0.5, q01y = (p01y + p12y) * 0.5, q01z = (p01z + p12z) * 0.5;
+  const q12x = (p12x + p23x) * 0.5, q12y = (p12y + p23y) * 0.5, q12z = (p12z + p23z) * 0.5;
+  const q23x = (p23x + p34x) * 0.5, q23y = (p23y + p34y) * 0.5, q23z = (p23z + p34z) * 0.5;
+
+  const r01x = (q01x + q12x) * 0.5, r01y = (q01y + q12y) * 0.5, r01z = (q01z + q12z) * 0.5;
+  const r12x = (q12x + q23x) * 0.5, r12y = (q12y + q23y) * 0.5, r12z = (q12z + q23z) * 0.5;
+
+  const sx = (r01x + r12x) * 0.5, sy = (r01y + r12y) * 0.5, sz = (r01z + r12z) * 0.5;
+  if (sx * sx + sy * sy + sz * sz > limitSq) return false;
+
+  const d1 = depth - 1;
+  return bezier4Bounded(v0x, v0y, v0z, p01x, p01y, p01z, q01x, q01y, q01z, r01x, r01y, r01z, sx, sy, sz, limitSq, d1)
+    && bezier4Bounded(sx, sy, sz, r12x, r12y, r12z, q23x, q23y, q23z, p34x, p34y, p34z, v4x, v4y, v4z, limitSq, d1);
+}
+
+function quinticFeasible(p0, v0, a0, p1, v1, a1, dt, maxAccelSq, maxSpeedSq) {
   const t5 = dt * 0.2;
   const t2_20 = (dt * dt) * 0.05;
   const b0x = p0[0], b0y = p0[1], b0z = p0[2];
@@ -576,20 +607,26 @@ function quinticLimits(p0, v0, a0, p1, v1, a1, dt) {
   const v4x = (b5x - b4x) * sv, v4y = (b5y - b4y) * sv, v4z = (b5z - b4z) * sv;
 
   const sa = 4 / dt;
-  const maxA = Math.max(
-    len3((v1x - v0x) * sa, (v1y - v0y) * sa, (v1z - v0z) * sa),
-    len3((v2x - v1x) * sa, (v2y - v1y) * sa, (v2z - v1z) * sa),
-    len3((v3x - v2x) * sa, (v3y - v2y) * sa, (v3z - v2z) * sa),
-    len3((v4x - v3x) * sa, (v4y - v3y) * sa, (v4z - v3z) * sa),
-  );
-  const maxV = Math.max(
-    len3(v0x, v0y, v0z),
-    len3(v1x, v1y, v1z),
-    len3(v2x, v2y, v2z),
-    len3(v3x, v3y, v3z),
-    len3(v4x, v4y, v4z),
-  );
-  return { maxA, maxV };
+  const a0x = (v1x - v0x) * sa, a0y = (v1y - v0y) * sa, a0z = (v1z - v0z) * sa;
+  if (a0x * a0x + a0y * a0y + a0z * a0z > maxAccelSq) return false;
+  const a1x = (v2x - v1x) * sa, a1y = (v2y - v1y) * sa, a1z = (v2z - v1z) * sa;
+  if (a1x * a1x + a1y * a1y + a1z * a1z > maxAccelSq) return false;
+  const a2x = (v3x - v2x) * sa, a2y = (v3y - v2y) * sa, a2z = (v3z - v2z) * sa;
+  if (a2x * a2x + a2y * a2y + a2z * a2z > maxAccelSq) return false;
+  const a3x = (v4x - v3x) * sa, a3y = (v4y - v3y) * sa, a3z = (v4z - v3z) * sa;
+  if (a3x * a3x + a3y * a3y + a3z * a3z > maxAccelSq) return false;
+
+  if (maxSpeedSq == null) return true;
+  if (
+    v0x * v0x + v0y * v0y + v0z * v0z <= maxSpeedSq
+    && v1x * v1x + v1y * v1y + v1z * v1z <= maxSpeedSq
+    && v2x * v2x + v2y * v2y + v2z * v2z <= maxSpeedSq
+    && v3x * v3x + v3y * v3y + v3z * v3z <= maxSpeedSq
+    && v4x * v4x + v4y * v4y + v4z * v4z <= maxSpeedSq
+  ) {
+    return true;
+  }
+  return bezier4Bounded(v0x, v0y, v0z, v1x, v1y, v1z, v2x, v2y, v2z, v3x, v3y, v3z, v4x, v4y, v4z, maxSpeedSq, 5);
 }
 
 function fitSegmentDt(p0, v0, a0, p1, v1, a1, maxAccel, maxSpeed, minTurnDt = 0, durationScale = 1) {
@@ -604,21 +641,17 @@ function fitSegmentDt(p0, v0, a0, p1, v1, a1, maxAccel, maxSpeed, minTurnDt = 0,
     return { ok: false, reason: `Endpoint speed exceeds maxSpeed (${Math.max(v0Mag, v1Mag).toFixed(2)} > ${maxSpeed}).` };
   }
 
+  const maxAccelSq = maxAccel * maxAccel;
+  const maxSpeedSq = maxSpeed != null ? speedLim * speedLim : null;
   const vChange = len3(v1[0] - v0[0], v1[1] - v0[1], v1[2] - v0[2]);
   const loSpeed = maxSpeed ? d / maxSpeed : 0;
   let lo = Math.max(DEFAULTS.minSegmentTime * (d < 1e-3 ? 0.1 : 1), loSpeed, vChange / maxAccel * 0.5, Math.sqrt(Math.max(0, 10 * d / maxAccel)) * 0.2, minTurnDt);
-  let hi = Math.max(lo, loSpeed + 1, Math.sqrt(Math.max(1, 10 * d / maxAccel)) * 2 + (v0Mag + v1Mag) * 5 / maxAccel + 1);
 
-  const ok = (dt) => {
-    const lim = quinticLimits(p0, v0, a0, p1, v1, a1, dt);
-    if (lim.maxA > maxAccel) return false;
-    if (maxSpeed != null && lim.maxV > speedLim) return false;
-    return true;
-  };
+  const ok = (dt) => quinticFeasible(p0, v0, a0, p1, v1, a1, dt, maxAccelSq, maxSpeedSq);
 
   if (ok(lo)) return { ok: true, dt: bestScale(lo, durationScale, ok) };
 
-  // Scan geometrically from lo up to hi to find the FIRST feasible bracket (quintic limits can be non-monotone when v0/v1 are large).
+  // Scan geometrically from lo up to maxDtLimit to find the FIRST feasible bracket.
   let prevBad = lo;
   let firstGood = -1;
   let probe = lo;
@@ -633,7 +666,7 @@ function fitSegmentDt(p0, v0, a0, p1, v1, a1, maxAccel, maxSpeed, minTurnDt = 0,
 
   let a = prevBad;
   let b = firstGood;
-  for (let i = 0; i < 18; i++) {
+  for (let i = 0; i < DEFAULTS.maxDurationIters; i++) {
     const mid = (a + b) * 0.5;
     if (ok(mid)) b = mid;
     else a = mid;
@@ -649,15 +682,7 @@ function bestScale(dt, scale, ok) {
   return dt;
 }
 
-function buildQuintic(pts, vStart, aStart, vEnd, aEnd, n0, endDirUnit, maxAccel, maxTurn, maxSpeed, speedCapScale = 1, durationScale = 1) {
-  // If maxSpeed is set and endpoints are close to maxSpeed on a single long span, insert a smooth cruise midpoint to avoid quintic reversal.
-  if (maxSpeed != null && pts.length === 2) {
-    const d01 = dist3(pts[0], pts[1]);
-    if (d01 > 20 && (len3(vStart[0], vStart[1], vStart[2]) > maxSpeed * 0.6 || len3(vEnd[0], vEnd[1], vEnd[2]) > maxSpeed * 0.6)) {
-      const mid = [(pts[0][0] + pts[1][0]) * 0.5, (pts[0][1] + pts[1][1]) * 0.5, (pts[0][2] + pts[1][2]) * 0.5];
-      pts = [pts[0], mid, pts[1]];
-    }
-  }
+function buildQuintic(pts, vStart, aStart, vEnd, aEnd, n0, endDirUnit, maxAccel, maxTurn, maxSpeed, speedCapScale = 1, durationScale = 1, useInteriorAccel = true) {
   const m = pts.length;
   const vels = new Array(m);
   const accs = new Array(m);
@@ -688,11 +713,15 @@ function buildQuintic(pts, vStart, aStart, vEnd, aEnd, n0, endDirUnit, maxAccel,
     const localDist = Math.min(dIn, dOut);
     const sp = Math.min(vLimit * turnFactor, Math.sqrt(maxAccel * Math.max(0.5, localDist) * 0.55));
     vels[i] = [bis[0] * sp, bis[1] * sp, bis[2] * sp];
-    const curveDir = [uOut[0] - uIn[0], uOut[1] - uIn[1], uOut[2] - uIn[2]];
-    const curveMag = len3(curveDir[0], curveDir[1], curveDir[2]);
-    if (curveMag > 1e-4 && localDist > 1e-3) {
-      const aMag = Math.min(maxAccel * DEFAULTS.knotAccelShare, (sp * sp * curveMag) / Math.max(1, localDist));
-      accs[i] = [(curveDir[0] / curveMag) * aMag, (curveDir[1] / curveMag) * aMag, (curveDir[2] / curveMag) * aMag];
+    if (useInteriorAccel) {
+      const curveDir = [uOut[0] - uIn[0], uOut[1] - uIn[1], uOut[2] - uIn[2]];
+      const curveMag = len3(curveDir[0], curveDir[1], curveDir[2]);
+      if (curveMag > 1e-4 && localDist > 1e-3) {
+        const aMag = Math.min(maxAccel * DEFAULTS.knotAccelShare, (sp * sp * curveMag) / Math.max(1, localDist));
+        accs[i] = [(curveDir[0] / curveMag) * aMag, (curveDir[1] / curveMag) * aMag, (curveDir[2] / curveMag) * aMag];
+      } else {
+        accs[i] = [0, 0, 0];
+      }
     } else {
       accs[i] = [0, 0, 0];
     }
@@ -713,13 +742,14 @@ function buildQuintic(pts, vStart, aStart, vEnd, aEnd, n0, endDirUnit, maxAccel,
     const turnNeed = angleBetween(dirA, chordDir) * (i === 0 ? 0.5 : 0.35) + angleBetween(chordDir, dirB) * (i === m - 2 && endDirUnit ? 1 : 0.35);
     const minTurnDt = turnNeed > 1e-4 ? (turnNeed / maxTurn) * DEFAULTS.maxTurnTimeFactor : 0;
 
-    let fitted = fitSegmentDt(p0, v0, a0, p1, v1, a1, maxAccel, maxSpeed, minTurnDt, durationScale);
-    if (!fitted.ok && (len3(a0[0], a0[1], a0[2]) > 0 || len3(a1[0], a1[1], a1[2]) > 0) && i > 0 && i < m - 2) {
-      accs[i] = [0, 0, 0];
-      accs[i + 1] = [0, 0, 0];
-      fitted = fitSegmentDt(p0, v0, accs[i], p1, v1, accs[i + 1], maxAccel, maxSpeed, minTurnDt, durationScale);
+    const fitted = fitSegmentDt(p0, v0, a0, p1, v1, a1, maxAccel, maxSpeed, minTurnDt, durationScale);
+    if (!fitted.ok) {
+      // Restart cleanly with zero interior accelerations so C2 continuity holds across every knot.
+      if (useInteriorAccel && m > 2) {
+        return buildQuintic(pts, vStart, aStart, vEnd, aEnd, n0, endDirUnit, maxAccel, maxTurn, maxSpeed, speedCapScale, durationScale, false);
+      }
+      return { ok: false, reason: fitted.reason };
     }
-    if (!fitted.ok) return { ok: false, reason: fitted.reason };
 
     const dt = fitted.dt;
     segs[i] = {
@@ -803,22 +833,60 @@ function evalSegKin(s, u) {
   return { p: [px, py, pz], v: [vx, vy, vz], a: [ax, ay, az] };
 }
 
+function subChordClear(s, pack, i, radI, maxAccel, u0, u1, t0, t1, p0x, p0y, p0z, p1x, p1y, p1z, depth, outHit, midBuf) {
+  const dtSub = t1 - t0;
+  const sag = (maxAccel * dtSub * dtSub) * 0.125;
+  const rPad = radI + sag;
+  const sx = p1x - p0x;
+  const sy = p1y - p0y;
+  const sz = p1z - p0z;
+  const rx = p0x - (pack.bx[i] + pack.bvx[i] * t0);
+  const ry = p0y - (pack.by[i] + pack.bvy[i] * t0);
+  const rz = p0z - (pack.bz[i] + pack.bvz[i] * t0);
+  const wx = sx - pack.bvx[i] * dtSub;
+  const wy = sy - pack.bvy[i] * dtSub;
+  const wz = sz - pack.bvz[i] * dtSub;
+  const ww = wx * wx + wy * wy + wz * wz;
+  let uu = ww > TINY ? -(rx * wx + ry * wy + rz * wz) / ww : 0;
+  if (uu < 0) uu = 0;
+  else if (uu > 1) uu = 1;
+  const dx = rx + wx * uu;
+  const dy = ry + wy * uu;
+  const dz = rz + wz * uu;
+  const d2 = dx * dx + dy * dy + dz * dz;
+  if (d2 >= rPad * rPad) return true;
+  if (d2 < radI * radI || depth >= 12 || sag < 1e-4) {
+    outHit.t = t0 + dtSub * uu;
+    outHit.pos = [p0x + sx * uu, p0y + sy * uu, p0z + sz * uu];
+    outHit.gap = Math.sqrt(d2) - radI;
+    return false;
+  }
+  const uMid = (u0 + u1) * 0.5;
+  const tMid = (t0 + t1) * 0.5;
+  evalSegPos(s, uMid, midBuf);
+  const mx = midBuf[0];
+  const my = midBuf[1];
+  const mz = midBuf[2];
+  return subChordClear(s, pack, i, radI, maxAccel, u0, uMid, t0, tMid, p0x, p0y, p0z, mx, my, mz, depth + 1, outHit, midBuf)
+    && subChordClear(s, pack, i, radI, maxAccel, uMid, u1, tMid, t1, mx, my, mz, p1x, p1y, p1z, depth + 1, outHit, midBuf);
+}
+
 // Conservative curve clearance check: inflates each sub-chord radius by exact curve-to-chord deviation bound maxAccel * h^2 / 8.
-// Tightens endpoint sub-chords to zero sag allowance only if an endpoint is physically touching hard radius within sag.
 function firstCurveHit(segs, pack, list, maxAccel, useHard = false) {
   const rad = useHard ? pack.bHard : pack.bSoft;
   const tmp = [0, 0, 0];
   const prev = [0, 0, 0];
+  const midBuf = [0, 0, 0];
+  const hitInfo = { t: 0, pos: null, gap: 0 };
   for (let si = 0; si < segs.length; si++) {
     const s = segs[si];
     if (s.dt <= TINY) continue;
     const neededBySag = Math.ceil(s.dt * Math.sqrt(maxAccel / (8 * DEFAULTS.sagBudgetMax)));
-    const segLen = Math.hypot(s.dx, s.dy, s.dz) + (len3(s.v0[0], s.v0[1], s.v0[2]) + len3(s.v1[0], s.v1[1], s.v1[2])) * s.dt * 0.25;
+    const segLen = Math.sqrt(s.dx * s.dx + s.dy * s.dy + s.dz * s.dz) + (len3(s.v0[0], s.v0[1], s.v0[2]) + len3(s.v1[0], s.v1[1], s.v1[2])) * s.dt * 0.25;
     const neededByLen = Math.ceil(segLen / 4);
     const steps = Math.max(DEFAULTS.curveSamplesMin, Math.min(DEFAULTS.curveSamplesMax, Math.max(neededBySag, neededByLen)));
     const h = s.dt / steps;
     const sagPad = (maxAccel * h * h) * 0.125;
-    // Fast per-segment bbox cull so distant bodies are skipped before inner sampling.
     const vPad = (len3(s.v0[0], s.v0[1], s.v0[2]) + len3(s.v1[0], s.v1[1], s.v1[2])) * s.dt * 0.5 + (maxAccel * s.dt * s.dt) * 0.125;
     const minX = Math.min(s.p0[0], s.p1[0]) - vPad;
     const maxX = Math.max(s.p0[0], s.p1[0]) + vPad;
@@ -844,8 +912,9 @@ function firstCurveHit(segs, pack, list, maxAccel, useHard = false) {
     if (!segList.length) continue;
     evalSegPos(s, 0, prev);
     for (let k = 1; k <= steps; k++) {
+      const u0 = (k - 1) / steps;
       const u = k / steps;
-      const t0 = s.t0 + ((k - 1) / steps) * s.dt;
+      const t0 = s.t0 + u0 * s.dt;
       const t1 = s.t0 + u * s.dt;
       const dtSub = t1 - t0;
       evalSegPos(s, u, tmp);
@@ -869,31 +938,39 @@ function firstCurveHit(segs, pack, list, maxAccel, useHard = false) {
         const dz = rz + wz * uu;
         const d2 = dx * dx + dy * dy + dz * dz;
         if (d2 < r * r) {
-          const realD2 = sagPad > 0 && d2 >= rad[i] * rad[i] && (si === 0 && k === 1 || si === segs.length - 1 && k === steps)
-            ? (() => {
-              const mid = [0, 0, 0];
-              evalSegPos(s, (k - 0.5) / steps, mid);
-              const mt = (t0 + t1) * 0.5;
-              const q1 = segBodyCPA(pack, i, px, py, pz, mid[0], mid[1], mid[2], t0, mt);
-              const q2 = segBodyCPA(pack, i, mid[0], mid[1], mid[2], tmp[0], tmp[1], tmp[2], mt, t1);
-              return Math.min(q1.d2, q2.d2);
-            })()
-            : d2;
-          if (realD2 < rad[i] * rad[i] || (realD2 === d2 && d2 < r * r)) {
-            return {
-              segIdx: si,
-              bodyIdx: i,
-              t: t0 + dtSub * uu,
-              pos: [px + sx * uu, py + sy * uu, pz + sz * uu],
-              gap: Math.sqrt(realD2) - rad[i],
-            };
+          if (d2 >= rad[i] * rad[i]) {
+            const uMid = (u0 + u) * 0.5;
+            const tMid = (t0 + t1) * 0.5;
+            evalSegPos(s, uMid, midBuf);
+            const mx = midBuf[0];
+            const my = midBuf[1];
+            const mz = midBuf[2];
+            if (
+              subChordClear(s, pack, i, rad[i], maxAccel, u0, uMid, t0, tMid, px, py, pz, mx, my, mz, 1, hitInfo, midBuf)
+              && subChordClear(s, pack, i, rad[i], maxAccel, uMid, u, tMid, t1, mx, my, mz, tmp[0], tmp[1], tmp[2], 1, hitInfo, midBuf)
+            ) {
+              continue;
+            }
           }
+          return {
+            segIdx: si,
+            bodyIdx: i,
+            t: d2 < rad[i] * rad[i] ? t0 + dtSub * uu : hitInfo.t,
+            pos: d2 < rad[i] * rad[i] ? [px + sx * uu, py + sy * uu, pz + sz * uu] : hitInfo.pos,
+            gap: d2 < rad[i] * rad[i] ? Math.sqrt(d2) - rad[i] : hitInfo.gap,
+          };
         }
       }
       prev[0] = tmp[0]; prev[1] = tmp[1]; prev[2] = tmp[2];
     }
   }
   return null;
+}
+
+// Check moving bodies against a fixed parked ship position over [tA, tB] (for in-place turns).
+function stationaryTurnHit(pack, pos, tA, tB) {
+  if (tB <= tA) return null;
+  return firstSegHit(pack, allIndices(pack.n), pos, pos, tA, tB, true);
 }
 
 // ---- Precomputed attitude table with exact |w(t)| <= maxTurn guarantee
@@ -1025,15 +1102,36 @@ function pushAwayFromBody(pack, i, pos, t, useHard, scale = 1.25) {
   return [cx + (dx / l) * targetR, cy + (dy / l) * targetR, cz + (dz / l) * targetR];
 }
 
+function reconstructBodies(pack, radius, bodyIds) {
+  const out = new Array(pack.n);
+  for (let i = 0; i < pack.n; i++) {
+    const b = {
+      p: [pack.bx[i], pack.by[i], pack.bz[i]],
+      r: pack.bHard[i] - radius,
+      margin: pack.bClear[i] - pack.bHard[i],
+    };
+    if (bodyIds[i] != null) b.id = bodyIds[i];
+    if (pack.bMoving[i]) b.v = [pack.bvx[i], pack.bvy[i], pack.bvz[i]];
+    out[i] = b;
+  }
+  return out;
+}
+
 // Shared replan helper guaranteeing consistent bodiesAtNow handling across stationary and moving paths.
 function makeReplanner(atFn, baseParams, goal) {
   return (tNow, newBodies, overrides = {}) => {
     const cur = atFn(tNow);
     const { bodiesAtNow = true, ...rest } = overrides;
     const dtShift = tNow - baseParams.t0;
-    const shifted = bodiesAtNow
-      ? newBodies
-      : newBodies.map((b) => (b.v ? { ...b, p: [b.p[0] + b.v[0] * dtShift, b.p[1] + b.v[1] * dtShift, b.p[2] + b.v[2] * dtShift] } : b));
+    const useOriginal = newBodies === undefined;
+    const srcBodies = useOriginal ? reconstructBodies(baseParams.pack, baseParams.radius, baseParams.bodyIds) : newBodies;
+    if (!Array.isArray(srcBodies)) {
+      return { ok: false, reason: 'replan bodies must be an array.' };
+    }
+    const advance = useOriginal || !bodiesAtNow;
+    const shifted = advance
+      ? srcBodies.map((b) => (b.v ? { ...b, p: [b.p[0] + b.v[0] * dtShift, b.p[1] + b.v[1] * dtShift, b.p[2] + b.v[2] * dtShift] } : b))
+      : srcBodies;
     return planPath({
       p: cur.p,
       v: cur.v,
@@ -1101,12 +1199,19 @@ export function planPath(input) {
   const all = allIndices(pack.n);
   const directDist = dist3(p0, goal);
   const seedAngle = hashSeed(seed) * TAU;
-  const baseParams = { maxAccel, maxTurn, maxSpeed, radius, margin, endSpeed, endDir: endDirUnit, t0, seed };
+  const bodyIds = bodies.map((b) => (b?.id != null ? String(b.id) : null));
+  const baseParams = { maxAccel, maxTurn, maxSpeed, radius, margin, endSpeed, endDir: endDirUnit, pack, bodyIds, t0, seed };
 
   // Stationary case: smoothly rotate in place at maxTurn when endDir differs from current heading.
   if (directDist <= EPS && v0Mag <= EPS && endSpeed <= EPS) {
     const turnAng = endDirUnit ? angleBetween(n0, endDirUnit) : 0;
     const duration = turnAng > 1e-7 ? turnAng / maxTurn : 0;
+    if (duration > 0) {
+      const turnHit = stationaryTurnHit(pack, p0, 0, duration);
+      if (turnHit) {
+        return { ok: false, reason: `Destination unreachable: moving body ${pack.ids[turnHit.idx]} crosses ship during in-place turn at ${turnHit.t.toFixed(2)} s.` };
+      }
+    }
     const axis = turnAng > 1e-7 ? (Math.PI - turnAng < 1e-5 ? up0 : norm3(cross3(n0, endDirUnit), up0)) : up0;
     const attAt = (tRel) => {
       if (duration <= 0 || tRel <= 0) return { n: cloneVec(n0), up: cloneVec(up0), w: [0, 0, 0] };
@@ -1144,12 +1249,34 @@ export function planPath(input) {
   const pad = Math.max(90, brakeRad * 1.2) + maxBodyClear * 2.2;
   const active = broadPhase(pack, p0, goal, pad, tHorizon);
 
-  const makeVEnd = (pts) => {
+  const makeVEnd = (curPts) => {
     if (endSpeed <= 0) return [0, 0, 0];
-    const last = pts[pts.length - 1];
-    const prev = pts[pts.length - 2] || p0;
+    const last = curPts[curPts.length - 1];
+    const prev = curPts[curPts.length - 2] || p0;
     const dir = endDirUnit || norm3([last[0] - prev[0], last[1] - prev[1], last[2] - prev[2]], n0);
     return [dir[0] * endSpeed, dir[1] * endSpeed, dir[2] * endSpeed];
+  };
+
+  const zeroA = [0, 0, 0];
+  let aInit = aStart;
+  const fitWithFallback = (curPts, sScale, dScale, fallbackScale = sScale) => {
+    let res = buildQuintic(curPts, v0, aInit, makeVEnd(curPts), zeroA, n0, endDirUnit, maxAccel, maxTurn, maxSpeed, sScale, dScale);
+    if (!res.ok && (aInit[0] !== 0 || aInit[1] !== 0 || aInit[2] !== 0 || fallbackScale < sScale)) {
+      res = buildQuintic(curPts, v0, zeroA, makeVEnd(curPts), zeroA, n0, endDirUnit, maxAccel, maxTurn, maxSpeed, fallbackScale, dScale);
+      if (res.ok) aInit = zeroA;
+    }
+    return res;
+  };
+
+  const tryDelayedArrival = (curPts, sScale, hardMode) => {
+    for (const df of DEFAULTS.arrivalDelayFactors) {
+      const retry = fitWithFallback(curPts, sScale / Math.sqrt(df), df);
+      if (!retry.ok) continue;
+      if (pointClear(pack, all, goal[0], goal[1], goal[2], retry.duration, true) >= 0) continue;
+      if (firstCurveHit(retry.segs, pack, all, maxAccel, hardMode)) continue;
+      return retry;
+    }
+    return null;
   };
 
   // Phase 1: waypoint generation (no premature enclosure rejection — try planners first).
@@ -1185,12 +1312,9 @@ export function planPath(input) {
   }
 
   let pts = wp.pts;
-  let fitted = buildQuintic(pts, v0, aStart, makeVEnd(pts), [0, 0, 0], n0, endDirUnit, maxAccel, maxTurn, maxSpeed, 1, 1);
-  if (!fitted.ok) {
-    // Retry with zero initial accel (still matching p0 and v0 exactly) if tight initial accel prevented fitting.
-    fitted = buildQuintic(pts, v0, [0, 0, 0], makeVEnd(pts), [0, 0, 0], n0, endDirUnit, maxAccel, maxTurn, maxSpeed, 0.7, 1);
-    if (!fitted.ok) return { ok: false, reason: fitted.reason };
-  }
+  let fitted = fitWithFallback(pts, 1, 1, 0.7);
+  if (!fitted.ok) return { ok: false, reason: fitted.reason };
+  pts = fitted.pts;
 
   // Phase 2: verify actual C2 quintic curve with sag-inflated collision bounds against ALL bodies; refine if needed.
   let refines = 0;
@@ -1201,6 +1325,20 @@ export function planPath(input) {
     const hit = firstCurveHit(fitted.segs, pack, all, maxAccel, useHard);
     if (!hit) { clear = true; break; }
     lastHit = hit;
+
+    // If a moving body temporarily occupies the destination at arrival time, try gently delayed arrivals first.
+    const goalHit = pointClear(pack, all, goal[0], goal[1], goal[2], fitted.duration, true);
+    if (goalHit >= 0 && pack.bMoving[goalHit]) {
+      const delayed = tryDelayedArrival(pts, speedScale, true);
+      if (delayed) {
+        fitted = delayed;
+        pts = delayed.pts;
+        method += '-delayed';
+        clear = true;
+        break;
+      }
+    }
+
     if (pass === DEFAULTS.maxCurveRefines) break;
     refines++;
 
@@ -1215,46 +1353,42 @@ export function planPath(input) {
     const seg = fitted.segs[hit.segIdx];
     if (dist3(wpNew, seg.p0) > 1e-2 && dist3(wpNew, seg.p1) > 1e-2 && nextPts.length < 36) {
       nextPts.splice(hit.segIdx + 1, 0, wpNew);
-      pts = nextPts;
     } else {
       speedScale *= 0.6;
     }
     if (pass >= 3) speedScale *= 0.75;
-    const retry = buildQuintic(pts, v0, aStart, makeVEnd(pts), [0, 0, 0], n0, endDirUnit, maxAccel, maxTurn, maxSpeed, speedScale, 1);
+    const retry = fitWithFallback(nextPts, speedScale, 1);
     if (!retry.ok) break;
     fitted = retry;
+    pts = retry.pts;
   }
 
   if (!clear && !method.startsWith('astar')) {
     const fallback = aStarWaypoints(p0, goal, pack, active, fitted.duration || tHorizon, true, seedAngle);
     if (fallback.ok) {
-      pts = fallback.pts;
+      const fbPts = fallback.pts;
       for (const sScale of [0.65, 0.3]) {
-        const retry = buildQuintic(pts, v0, [0, 0, 0], makeVEnd(pts), [0, 0, 0], n0, endDirUnit, maxAccel, maxTurn, maxSpeed, sScale, 1);
+        const retry = buildQuintic(fbPts, v0, zeroA, makeVEnd(fbPts), zeroA, n0, endDirUnit, maxAccel, maxTurn, maxSpeed, sScale, 1);
         if (!retry.ok) continue;
         const h = firstCurveHit(retry.segs, pack, all, maxAccel, true);
-        if (!h) { fitted = retry; clear = true; method = 'astar-refined'; break; }
+        if (!h) { fitted = retry; pts = retry.pts; clear = true; method = 'astar-refined'; break; }
         lastHit = h;
       }
     }
   }
 
-  // If a moving body temporarily occupies the destination at arrival time, try gently delayed arrival durations.
-  if (clear && pointClear(pack, all, goal[0], goal[1], goal[2], fitted.duration, true) >= 0) {
-    let delayed = false;
-    for (const df of DEFAULTS.arrivalDelayFactors) {
-      const retry = buildQuintic(pts, v0, aStart, makeVEnd(pts), [0, 0, 0], n0, endDirUnit, maxAccel, maxTurn, maxSpeed, speedScale / Math.sqrt(df), df);
-      if (!retry.ok) continue;
-      if (pointClear(pack, all, goal[0], goal[1], goal[2], retry.duration, true) >= 0) continue;
-      if (firstCurveHit(retry.segs, pack, all, maxAccel, true)) continue;
-      fitted = retry;
-      method += '-delayed';
-      delayed = true;
-      break;
-    }
-    if (!delayed) {
-      const arrivalHit = pointClear(pack, all, goal[0], goal[1], goal[2], fitted.duration, true);
-      return { ok: false, reason: `Destination occupied by moving body ${pack.ids[arrivalHit]} at arrival time ${fitted.duration.toFixed(2)} s.` };
+  if (!clear) {
+    const arrivalHit = pointClear(pack, all, goal[0], goal[1], goal[2], fitted.duration, true);
+    if (arrivalHit >= 0 && pack.bMoving[arrivalHit]) {
+      const delayed = tryDelayedArrival(pts, speedScale, true);
+      if (delayed) {
+        fitted = delayed;
+        pts = delayed.pts;
+        method += '-delayed';
+        clear = true;
+      } else {
+        return { ok: false, reason: `Destination occupied by moving body ${pack.ids[arrivalHit]} at arrival time ${fitted.duration.toFixed(2)} s.` };
+      }
     }
   }
 
@@ -1264,9 +1398,18 @@ export function planPath(input) {
   }
 
   const segs = fitted.segs;
+  if (segs.length && dist3(segs[segs.length - 1].p1, goal) > 1e-5) {
+    return { ok: false, reason: 'Destination unreachable: internal spline endpoint mismatch.' };
+  }
   const moveDuration = fitted.duration;
   const att = buildAttitude(segs, n0, up0, maxAccel, maxTurn, endDirUnit, endSpeed);
   const totalDuration = moveDuration + att.extraTurnTime;
+  if (att.extraTurnTime > 0) {
+    const turnHit = stationaryTurnHit(pack, goal, moveDuration, totalDuration);
+    if (turnHit) {
+      return { ok: false, reason: `Destination occupied by moving body ${pack.ids[turnHit.idx]} during final turn at ${turnHit.t.toFixed(2)} s.` };
+    }
+  }
   const vFinal = makeVEnd(pts);
 
   function at(t) {
