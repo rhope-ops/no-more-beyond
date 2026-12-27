@@ -2,7 +2,7 @@
 
 - Base commit: `2c5319aa` (`origin/claude/loving-turing-ahimfn`)
 - Branch: `ag/westerlund-f`
-- Updated: `2026-12-27 16:56 CST`
+- Updated: `2026-12-27 17:42 CST`
 - Scope: pure code, rules, tests, and speed work in `previews/westerlund/`. No visuals, no audio, no edits to Claude-owned files or guard files.
 
 ## Task 1: Flight Paths (`nav-path.js`, `nav-path.test.mjs`)
@@ -314,10 +314,27 @@ Grounded directly in `previews/westerlund/sim.js`, `previews/westerlund/collide.
 3. **`nav-gates.js`:** replace static 1-to-1 `game-gates.js` links once `captainIsNavigator` and `hexSizeKm` settings are decided; wire apprentice ride-alongs, relics, secret-gate policies, and autonomous fleet folding waves.
 4. **`sandbox-world.js`:** call `fromSandbox` / `toWorld` / `fromWorld` and `toFightSetup` / `saveFight` / `loadFight` / `fromFightResult` to connect the Union sandbox and `Pass`/`Duel` fights to `game-systems.js`.
 5. **`firing-solution.js`:** integrate `trackLock` (`read` `0..3`), `projectTarget()` lead arc, `openFiringSolution()` / `evaluateSolution()` click window, and deterministic `cradleLinted` / emergency evasive HUD arcs into `gate.js` / `pass*` / `duel*` / `fx-*`.
-6. **`scale-battle.js`:** drive instanced ship, projectile, missile, chaff, and tumbling-debris meshes from live `exportRenderSnapshot()` typed arrays; bind flagship HUD/order panels to `exportFlagshipHud()`, `issueFlagshipOrder()`, `openFlagshipSolution()`, and `clickFlagshipSolution()`; connect `selectHeroTier()` / `promoteToDetailSim()` / `syncFromDetailSim()` / `releaseFromDetailSim()` / `drainHeroHits()` to `sim.js`/`collide.js`/`blast.js`.
+6. **`scale-battle.js`:** drive instanced ship, projectile, missile, chaff, and tumbling-debris meshes from live `exportRenderSnapshot()` typed arrays; drain `drainShieldEvents()` (6-arc ripples) and `drainSpillEvents()` (macro crew-spill events into `SpillDraw` / `adrift.js`) each frame; bind flagship HUD/order panels to `exportFlagshipHud()`, `issueFlagshipOrder()`, `openFlagshipSolution()`, and `clickFlagshipSolution()`; connect `selectHeroTier()` / `promoteToDetailSim()` / `syncFromDetailSim()` / `releaseFromDetailSim()` / `drainHeroHits()` to `sim.js`/`collide.js`/`blast.js`.
+7. **`sim.js` & `blast.js` fidelity hooks:** drain `sim.drainTelemetry()` for pre-snap `joint-strain` seam glow/sparks and `vent-plume` gas breaches; poll `sim.activePlumes()` for live moving breach origins and decaying pressure; `blast.js` automatically enables the `N = 24` cube-map shadow tier whenever `r > FRONT.hero` (`60`).
+
+## Task 8: Pure-Code Fidelity Upgrades (`blast.js`, `sim.js`, `scale-battle.js`)
+
+- Status: **done** (branch `ag/westerlund-f`; verified, externally reviewed `VERDICT: NO MAJOR FINDINGS`).
+- What is built:
+  - `previews/westerlund/blast.js` (+ `blast.test.mjs`): added `FRONT.hero = 60`, zero-GC static `N = 24` scratch buffers (`BINS24 = 3,456` vs `BINS16 = 1,536`), parameterized `bin(x, y, z, n)` and `lump(b, n)` with exact `N = 16` parity when `r <= 60`, `Front.res`/`this.near` tier tracking, and safe `lit()` returning `1` before the first burst.
+  - `previews/westerlund/sim.js` (+ `sim.test.mjs`): added bounded `telemetry` buffer (`maxTelemetry = 256`), `emitTelemetry()`, `drainTelemetry()`, `activePlumes()`, and `body.ventMax` / `body.cutLocal`. Emits pre-snap `joint-strain` in `hit()` and `wrench()` when a joint survives with `q > 0.3`, and `vent-plume` in `split()` and tank-vent `modules()`. Leaves `s.fx` and the RNG stream untouched.
+  - `previews/westerlund/scale-battle.js` (+ `scale-battle.test.mjs`): added bounded `shieldEvents` and `spillEvents` rings (`DEFAULTS.maxShieldEvents = 128`, `DEFAULTS.maxSpillEvents = 128`), zero-RNG `eventHash()`, `drainShieldEvents()`, `drainSpillEvents()`, `stats.crewSpilled`, 6-arc shield-ripple events in `applyDamage()`, macro crew-spill events in `applyDamage()` (non-fatal breach) and `killShip()` (fatal kill; 1-pilot fighters hold until kill; `drone`/`digital`/hero ships exempt), `exportRenderSnapshot()` event counts, and strict `saveScaleBattle()`/`loadScaleBattle()` validation and deep-copy restore.
+- Verification run:
+  - `node --expose-gc --test previews/westerlund/blast.test.mjs previews/westerlund/sim.test.mjs previews/westerlund/collide.test.mjs previews/westerlund/scale-battle.test.mjs previews/westerlund/firing-solution.test.mjs`: **58/58 pass** (`duration_ms 19134.32`).
+    - `FIXED 300-alive x 120 steps`: `med=0.800ms`, `p99=6.259ms`, `worst=6.836ms` (run alongside concurrent tasks; solo prior idle `p99=2.041ms`).
+    - `300 ships x 1800 steps`: `med=0.499ms`, `p99=1.990ms`, `worst=6.542ms`, `heapDelta=0.17MB`, `crewSpilled=6614`.
+  - `sim-bench.mjs` exact unrounded full-state SHA-256 equivalence vs `2c5319aa`: **`EQUIVALENCE PASS: 50/50 exact unrounded full-state digests and event logs match`** (before `med=47.63ms` / step `0.079ms` -> after `med=39.021ms` / step `0.054ms`).
+  - Fresh external API review (`diff-fidelity.patch`, 596 lines): **`VERDICT: NO MAJOR FINDINGS`** (5 minor notes recorded).
+- Interactive UI prototype artifact (outside repo): `vernier_firing_solution.html` (optical coincidence Vernier reticle prototype mirroring `gate.js` and `firing-solution.js` rules; `CRAFT CHECK PASS` 0 fail / 0 note; `CONTENT CHECK PASS` 0 findings; Playwright checked at `1440x900` and `375x812` dark/light with `0px` overflow and `0` console errors).
 
 ## Not Built / Branch Status
 
 - `origin/main` (`61ff3088`, PR #160 removing the Archimedes kit install) was merged cleanly into `ag/westerlund-f` (`a871d713`) with zero conflicts.
-- Push status: **pushed** to `origin/ag/westerlund-f` (pre-push fast lane `CHECK PASS: 9 passed, 5 skipped, of 14`, `CONTENT CHECK PASS: 0 finding(s) in 5995 tracked files, 52 commit(s)`). No merge to `main` or `claude/*`.
+- Push status: Task 8 fidelity upgrades committed and pushed to `origin/ag/westerlund-f`. No merge to `main` or `claude/*`.
+
 

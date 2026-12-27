@@ -21,6 +21,8 @@ import {
   releaseFromDetailSim,
   syncFromDetailSim,
   drainHeroHits,
+  drainShieldEvents,
+  drainSpillEvents,
   exportRenderSnapshot,
   exportFlagshipHud,
   stepScaleBattle,
@@ -640,4 +642,106 @@ test('scale-battle: fixed 300-alive + 1,800-step CPU benchmark and heap stabilit
   console.log(`# scale-battle 300 ships x ${STEPS} steps: med=${med.toFixed(3)}ms p99=${p99.toFixed(3)}ms worst=${worst.toFixed(3)}ms heapDelta=${heapDeltaMB.toFixed(2)}MB stats=${JSON.stringify(sim.stats)}`);
   assert.ok(med < 12, `median step too slow: ${med.toFixed(3)}ms`);
   assert.ok(heapDeltaMB < 40, `unexpected heap growth: ${heapDeltaMB.toFixed(2)}MB`);
+  assert.ok(sim.shieldEvents.length <= sim.cfg.maxShieldEvents);
+  assert.ok(sim.spillEvents.length <= sim.cfg.maxSpillEvents);
 });
+
+test('shieldEvents and spillEvents rings: 6-arc ripples, crew breaches/kills, exemptions, and save/load validation', () => {
+  // 1. 6-arc shield ripples and collapse flag + bounded cap + drain.
+  const simS = createScaleBattle({ seed: 701, maxShips: 16, settings: { maxShieldEvents: 4, maxSpillEvents: 4 } });
+  const a = addShip(simS, { team: 0, cls: 'cruiser', p: [0, 0, 0], crewKind: 'human', crewCount: 120 });
+  const b = addShip(simS, { team: 1, cls: 'cruiser', p: [300, 0, 0], crewKind: 'human', crewCount: 120 });
+  // Fire 6 heavy projectiles at target b from team 0 so shield drops & breaks, then hull breaches.
+  for (let k = 0; k < 6; k++) {
+    simS.pAlive[k] = 1; simS.pTeam[k] = 0; simS.pKind[k] = 0; simS.pOwner[k] = a;
+    simS.pX[k] = 200; simS.pY[k] = (k % 3) * 2; simS.pZ[k] = 0;
+    simS.pVX[k] = 2000; simS.pVY[k] = 0; simS.pVZ[k] = 0;
+    simS.pDmg[k] = 260; simS.pSubPen[k] = 0.2; simS.pRadius[k] = 8; simS.pLife[k] = 1;
+  }
+  simS.activeProj = 6;
+  simS.shield[b * 6 + 1] = 220;
+  stepScaleBattle(simS, 0.1);
+  const snap = exportRenderSnapshot(simS);
+  assert.equal(snap.shieldEventCount, simS.shieldEvents.length);
+  assert.equal(snap.spillEventCount, simS.spillEvents.length);
+  assert.ok(simS.shieldEvents.length >= 1 && simS.shieldEvents.length <= 4);
+  for (const ev of simS.shieldEvents) {
+    assert.ok(ev.arc >= 0 && ev.arc <= 5);
+    assert.ok(ev.normal.every(Number.isFinite));
+    assert.ok(ev.load >= 0 && ev.load <= 1 && ev.energy >= 0);
+    assert.equal(typeof ev.broke, 'boolean');
+  }
+  const drainedS = drainShieldEvents(simS);
+  assert.ok(drainedS.length >= 1);
+  assert.equal(simS.shieldEvents.length, 0);
+
+  // 2. Crew spill: non-fatal breach and fatal kill spill crew; 1-pilot fighter holds until kill; drone/digital/hero never spill.
+  const simC = createScaleBattle({ seed: 702, maxShips: 16 });
+  const humCr = addShip(simC, { team: 1, cls: 'cruiser', p: [300, 0, 0], crewKind: 'human', crewCount: 100 });
+  const bioCr = addShip(simC, { team: 1, cls: 'cruiser', p: [300, 200, 0], crewKind: 'bio', crewCount: 80 });
+  const ftr = addShip(simC, { team: 1, cls: 'fighter', p: [300, 400, 0], crewKind: 'human', crewCount: 1 });
+  const drone = addShip(simC, { team: 1, cls: 'cruiser', p: [300, 600, 0], crewKind: 'drone', crewCount: 50 });
+  const digi = addShip(simC, { team: 1, cls: 'cruiser', p: [300, 800, 0], crewKind: 'digital', crewCount: 50 });
+  const hero = addShip(simC, { team: 1, cls: 'cruiser', p: [300, 1000, 0], crewKind: 'human', crewCount: 100 });
+  simC.heroFlag[hero] = 1;
+  for (const s of [humCr, bioCr, ftr, drone, digi, hero]) {
+    simC.shield.fill(0, s * 6, s * 6 + 6);
+    simC.hull[s] = simC.maxHull[s] * 0.6;
+  }
+  // Fire one breaching shot (non-fatal) at each ship.
+  const targets = [humCr, bioCr, ftr, drone, digi, hero];
+  targets.forEach((s, k) => {
+    simC.pAlive[k] = 1; simC.pTeam[k] = 0; simC.pKind[k] = 0; simC.pOwner[k] = -1;
+    simC.pX[k] = 200; simC.pY[k] = simC.py[s]; simC.pZ[k] = 0;
+    simC.pVX[k] = 2000; simC.pVY[k] = 0; simC.pVZ[k] = 0;
+    simC.pDmg[k] = s === ftr ? 22 : 120; simC.pRadius[k] = 8; simC.pLife[k] = 1;
+  });
+  simC.activeProj = targets.length;
+  stepScaleBattle(simC, 0.1);
+  assert.ok(simC.alive[ftr] === 1, `1-pilot fighter breach shot must be non-fatal (hull=${simC.hull[ftr]}/${simC.maxHull[ftr]})`);
+  assert.ok(simC.crewCount[humCr] < 100, 'human cruiser breach spills crew');
+  assert.ok(simC.crewCount[bioCr] < 80, 'bio cruiser breach spills crew');
+  assert.equal(simC.crewCount[ftr], 1, '1-pilot fighter must stay crewed on non-fatal breach');
+  assert.equal(simC.crewCount[drone], 50, 'drone must not spill');
+  assert.equal(simC.crewCount[digi], 50, 'digital must not spill');
+  assert.equal(simC.crewCount[hero], 100, 'hero ship must not macro-spill');
+  assert.ok(simC.stats.crewSpilled > 0);
+  const breachSpills = simC.spillEvents.slice();
+  assert.ok(breachSpills.length === 2);
+  for (const ev of breachSpills) {
+    assert.equal(ev.fatal, false);
+    assert.ok(ev.count >= 1 && ev.suited <= ev.count && ev.alive <= ev.count);
+    assert.ok(ev.p.every(Number.isFinite) && ev.v.every(Number.isFinite) && ev.dir.every(Number.isFinite));
+  }
+  // Save & load round-trip preserves event rings identically.
+  const saved = saveScaleBattle(simC);
+  const loaded = loadScaleBattle(saved);
+  assert.deepEqual(loaded.spillEvents, simC.spillEvents);
+  assert.deepEqual(loaded.shieldEvents, simC.shieldEvents);
+  // Corrupt event payloads rejected.
+  const badShield = JSON.parse(saved);
+  badShield.shieldEvents = [{ t: 0, targetIdx: 0, attackerIdx: -1, arc: 6, normal: [1, 0, 0], energy: 10, load: 0.5, broke: false }];
+  assert.throws(() => loadScaleBattle(badShield));
+  const badSpill = JSON.parse(saved);
+  badSpill.spillEvents = [{ t: 0, shipIdx: 0, team: 0, crewKind: 0, count: 2, suited: 3, alive: 1, p: [0, 0, 0], v: [0, 0, 0], dir: [1, 0, 0], radius: 10, fatal: false }];
+  assert.throws(() => loadScaleBattle(badSpill));
+  // Now drain and confirm fighter spills on fatal kill.
+  assert.equal(drainSpillEvents(simC).length, 2);
+  assert.equal(simC.spillEvents.length, 0);
+  simC.dAlive.fill(0); simC.activeDebris = 0;
+  simC.vx[ftr] = 0; simC.vy[ftr] = 0; simC.vz[ftr] = 0;
+  simC.shield.fill(0, ftr * 6, ftr * 6 + 6);
+  simC.shieldDelay.fill(10, ftr * 6, ftr * 6 + 6);
+  simC.hull[ftr] = 10;
+  simC.pAlive[0] = 1; simC.pTeam[0] = 0; simC.pKind[0] = 0; simC.pOwner[0] = -1;
+  simC.pX[0] = simC.px[ftr] - 50; simC.pY[0] = simC.py[ftr]; simC.pZ[0] = simC.pz[ftr];
+  simC.pVX[0] = 1000; simC.pVY[0] = 0; simC.pVZ[0] = 0;
+  simC.pDmg[0] = 200; simC.pRadius[0] = 15; simC.pLife[0] = 1;
+  simC.activeProj = Math.max(simC.activeProj, 1);
+  stepScaleBattle(simC, 0.1);
+  assert.equal(simC.alive[ftr], 0);
+  assert.equal(simC.crewCount[ftr], 0);
+  assert.equal(simC.spillEvents.length, 1);
+  assert.equal(simC.spillEvents[0].fatal, true);
+});
+

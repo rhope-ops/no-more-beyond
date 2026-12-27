@@ -121,6 +121,8 @@ export const DEFAULTS = Object.freeze({
   maxOrderLatency: 9.0,
   commsBreakThreshold: 0.15,
   focusTrackShareMax: 0.28,
+  maxShieldEvents: 128,
+  maxSpillEvents: 128,
 });
 
 const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
@@ -262,11 +264,44 @@ function hitArcIndex(sim, i, ix, iy, iz) {
   return du >= 0 ? 4 : 5;
 }
 
+function eventHash(seed, steps, idx, salt) {
+  let h = (Math.imul(seed | 0, 374761393) + Math.imul(steps | 0, 668265263) + Math.imul(idx | 0, 2246822519) + Math.imul(salt | 0, 3266489917)) | 0;
+  h = Math.imul(h ^ (h >>> 15), 2246822519);
+  h = Math.imul(h ^ (h >>> 13), 3266489917);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+
+function pushShieldEvent(sim, ev) {
+  const cap = sim.cfg.maxShieldEvents;
+  if (cap <= 0) return;
+  if (sim.shieldEvents.length >= cap) sim.shieldEvents.shift();
+  sim.shieldEvents.push(ev);
+}
+
+function pushSpillEvent(sim, ev) {
+  const cap = sim.cfg.maxSpillEvents;
+  if (cap <= 0) return;
+  if (sim.spillEvents.length >= cap) sim.spillEvents.shift();
+  sim.spillEvents.push(ev);
+}
+
+export function drainShieldEvents(sim) {
+  const out = sim.shieldEvents;
+  sim.shieldEvents = [];
+  return out;
+}
+
+export function drainSpillEvents(sim) {
+  const out = sim.spillEvents;
+  sim.spillEvents = [];
+  return out;
+}
+
 function makeStats() {
   return {
     shotsFired: 0, beamsFired: 0, flakFired: 0, missilesFired: 0, chaffDeployed: 0,
     shieldHits: 0, hullHits: 0, projDebrisHits: 0, missileIntercepts: 0, flakIntercepts: 0, missileSpoofs: 0,
-    debrisShipHits: 0, debrisSpawned: 0, kills: 0, evasiveCount: 0,
+    debrisShipHits: 0, debrisSpawned: 0, kills: 0, evasiveCount: 0, crewSpilled: 0,
     ordersIssued: 0, ordersDelivered: 0, ordersDropped: 0,
   };
 }
@@ -362,6 +397,8 @@ export function createScaleBattle(opts = {}) {
   const cfg = { ...DEFAULTS, ...(opts.settings || {}) };
   cfg.gridCellSize = Math.max(20, Number.isFinite(cfg.gridCellSize) ? cfg.gridCellSize : DEFAULTS.gridCellSize);
   cfg.debrisCellSize = Math.max(20, Number.isFinite(cfg.debrisCellSize) ? cfg.debrisCellSize : DEFAULTS.debrisCellSize);
+  cfg.maxShieldEvents = Math.max(0, Math.min(4096, Math.floor(Number.isFinite(cfg.maxShieldEvents) ? cfg.maxShieldEvents : DEFAULTS.maxShieldEvents)));
+  cfg.maxSpillEvents = Math.max(0, Math.min(4096, Math.floor(Number.isFinite(cfg.maxSpillEvents) ? cfg.maxSpillEvents : DEFAULTS.maxSpillEvents)));
   const fsCfg = { ...FS_DEFAULTS, ...(opts.fsSettings || {}) };
   const maxShips = Math.max(16, Math.min(2048, Math.floor(opts.maxShips ?? cfg.maxShips)));
   const maxProj = Math.max(64, Math.min(32768, Math.floor(opts.maxProj ?? cfg.maxProj)));
@@ -388,6 +425,8 @@ export function createScaleBattle(opts = {}) {
     maxDebrisRadius: 24,
     queryTick: 0,
     heroIncomingHits: [],
+    shieldEvents: [],
+    spillEvents: [],
     teamAlive: [0, 0],
     flagshipIdx: [-1, -1],
     commanderSkill: [2.5, 2.5],
@@ -1008,15 +1047,66 @@ function spawnDebris(sim, origin, mat, x, y, z, vx, vy, vz, mass, radius, heat =
   sim.stats.debrisSpawned++;
 }
 
-function killShip(sim, i, killerIdx, spawnMacroDebris = undefined) {
+function emitCrewSpill(sim, shipIdx, dx, dy, dz, frac, fatal) {
+  if (sim.heroFlag[shipIdx] === 1) return;
+  const ck = sim.crewKind[shipIdx];
+  if (ck === CREW_ID.drone || ck === CREW_ID.digital) return;
+  const avail = sim.crewCount[shipIdx];
+  if (avail <= 0) return;
+  let count;
+  if (fatal) {
+    count = Math.max(1, Math.min(avail, Math.round(avail * 0.65)));
+  } else {
+    if (avail <= 1) return;
+    count = Math.min(avail - 1, Math.max(1, Math.floor(avail * clamp(frac, 0.04, 0.25))));
+  }
+  const hSuit = eventHash(sim.seed, sim.steps, shipIdx, 101);
+  const hAlive = eventHash(sim.seed, sim.steps, shipIdx, 202);
+  const hSpeed = eventHash(sim.seed, sim.steps, shipIdx, 303);
+  const suitBase = ck === CREW_ID.bio ? 0.55 : (fatal ? 0.35 : 0.45);
+  const suitShare = clamp(suitBase + (hSuit - 0.5) * 0.2, 0.1, 0.9);
+  const suited = Math.min(count, Math.max(0, Math.round(count * suitShare)));
+  const aliveBase = ck === CREW_ID.bio ? 0.65 : 0.5;
+  const alive = suited > 0
+    ? Math.min(count, Math.max(0, Math.round(suited * clamp(aliveBase + (hAlive - 0.5) * 0.3, 0.2, 0.95))))
+    : 0;
+  sim.crewCount[shipIdx] = avail - count;
+  sim.stats.crewSpilled += count;
+  const dl = Math.hypot(dx, dy, dz) || 1;
+  const nx = dx / dl, ny = dy / dl, nz = dz / dl;
+  const r = sim.radius[shipIdx];
+  const ejV = 6 + hSpeed * 12;
+  pushSpillEvent(sim, {
+    t: sim.t,
+    shipIdx,
+    team: sim.team[shipIdx],
+    crewKind: ck,
+    count,
+    suited,
+    alive,
+    p: [sim.px[shipIdx] + nx * r, sim.py[shipIdx] + ny * r, sim.pz[shipIdx] + nz * r],
+    v: [sim.vx[shipIdx] + nx * ejV, sim.vy[shipIdx] + ny * ejV, sim.vz[shipIdx] + nz * ejV],
+    dir: [nx, ny, nz],
+    radius: r,
+    fatal: !!fatal,
+  });
+}
+
+function killShip(sim, i, killerIdx, spawnMacroDebris = undefined, spillDir = null) {
   if (!sim.alive[i]) return;
   const wasHero = sim.heroFlag[i] === 1;
+  const doMacro = spawnMacroDebris === undefined ? !wasHero : !!spawnMacroDebris;
+  if (doMacro && !wasHero) {
+    const sdx = spillDir ? spillDir[0] : sim.hx[i];
+    const sdy = spillDir ? spillDir[1] : sim.hy[i];
+    const sdz = spillDir ? spillDir[2] : sim.hz[i];
+    emitCrewSpill(sim, i, sdx, sdy, sdz, 1.0, true);
+  }
   sim.heroFlag[i] = 0;
   sim.heroPendingEvade[i] = 0;
   if (sim.heroIncomingHits.length > 0) {
     sim.heroIncomingHits = sim.heroIncomingHits.filter((h) => h.targetIdx !== i);
   }
-  const doMacro = spawnMacroDebris === undefined ? !wasHero : !!spawnMacroDebris;
   sim.alive[i] = 0;
   sim.hull[i] = 0;
   sim.staleThreatTrack[i] = 0;
@@ -1118,6 +1208,17 @@ function applyDamage(sim, targetIdx, dmg, subBonus, srcX, srcY, srcZ, attackerId
     sim.shield[sIdx] -= abs;
     rem -= abs;
     sim.stats.shieldHits++;
+    const sMax = Math.max(1, sim.shieldMax[targetIdx]);
+    pushShieldEvent(sim, {
+      t: sim.t,
+      targetIdx,
+      attackerIdx,
+      arc,
+      normal: [dx, dy, dz],
+      energy: abs,
+      load: clamp(1 - sim.shield[sIdx] / sMax, 0, 1),
+      broke: sim.shield[sIdx] <= 0.01,
+    });
   }
   if (rem > 0.01) {
     const hullDmg = Math.max(rem * 0.22, rem - sim.armor[targetIdx] * 0.35);
@@ -1165,7 +1266,11 @@ function applyDamage(sim, targetIdx, dmg, subBonus, srcX, srcY, srcZ, attackerId
         sim.vz[targetIdx] = svz - rvz * recoil;
       }
     }
-    if (sim.hull[targetIdx] <= 0) killShip(sim, targetIdx, attackerIdx);
+    const maxH = Math.max(1, sim.maxHull[targetIdx]);
+    if (hullDmg >= 14 && sim.hull[targetIdx] > 0 && sim.hull[targetIdx] / maxH < 0.75) {
+      emitCrewSpill(sim, targetIdx, dx, dy, dz, hullDmg / maxH, false);
+    }
+    if (sim.hull[targetIdx] <= 0) killShip(sim, targetIdx, attackerIdx, undefined, [dx, dy, dz]);
   }
 }
 
@@ -2252,6 +2357,8 @@ export function exportRenderSnapshot(sim) {
     t: sim.t, steps: sim.steps,
     activeShips: sim.activeShips, activeProj: sim.activeProj, activeMissiles: sim.activeMissiles,
     activeChaff: sim.activeChaff, activeDebris: sim.activeDebris,
+    shieldEventCount: sim.shieldEvents.length,
+    spillEventCount: sim.spillEvents.length,
     teamAlive: [sim.teamAlive[0], sim.teamAlive[1]],
     ships: {
       count: sim.shipCount, alive: sim.alive, team: sim.team, clsId: sim.clsId, heroFlag: sim.heroFlag,
@@ -2373,6 +2480,8 @@ export function saveScaleBattle(sim) {
     activeShips: sim.activeShips, activeProj: sim.activeProj, activeMissiles: sim.activeMissiles, activeChaff: sim.activeChaff, activeDebris: sim.activeDebris,
     maxShipRadius: sim.maxShipRadius, maxDebrisRadius: sim.maxDebrisRadius,
     heroIncomingHits: sim.heroIncomingHits,
+    shieldEvents: sim.shieldEvents,
+    spillEvents: sim.spillEvents,
     teamAlive: sim.teamAlive, flagshipIdx: sim.flagshipIdx, commanderSkill: sim.commanderSkill,
     lockedTarget: sim.lockedTarget, manualHeading: sim.manualHeading, manualThrust: sim.manualThrust,
     activeWindow: sim.activeWindow, lastSolutionEval: sim.lastSolutionEval, nextFireBonus: sim.nextFireBonus,
@@ -2445,7 +2554,9 @@ export function loadScaleBattle(json) {
     || !isIntIn(data.cfg.maxHeroShips, 0, 64)
     || !isFinIn(data.cfg.heroTierRadius, 1, 1e6)
     || !isIntIn(data.cfg.debrisKillMin, 0, 128) || !isIntIn(data.cfg.debrisKillMax, data.cfg.debrisKillMin, 256)
-    || !isIntIn(data.cfg.maxDebrisPerHit, 0, 64)) {
+    || !isIntIn(data.cfg.maxDebrisPerHit, 0, 64)
+    || !isIntIn(data.cfg.maxShieldEvents, 0, 4096)
+    || !isIntIn(data.cfg.maxSpillEvents, 0, 4096)) {
     throw new Error('scale-battle: invalid save cfg.');
   }
   if (!data.fsCfg || typeof data.fsCfg !== 'object'
@@ -2531,6 +2642,42 @@ export function loadScaleBattle(json) {
         || (h.t !== undefined && (!Number.isFinite(h.t) || h.t < 0))
         || (h.impulse !== undefined && !isFiniteV3(h.impulse))) {
         throw new Error('scale-battle: invalid heroIncomingHits entry.');
+      }
+    }
+  }
+  if (data.shieldEvents !== undefined) {
+    if (!Array.isArray(data.shieldEvents) || data.shieldEvents.length > data.cfg.maxShieldEvents) {
+      throw new Error('scale-battle: invalid shieldEvents.');
+    }
+    for (const ev of data.shieldEvents) {
+      if (!ev || typeof ev !== 'object' || !Number.isFinite(ev.t) || ev.t < 0
+        || !isIntIn(ev.targetIdx, 0, data.shipCount - 1)
+        || !isIntIn(ev.attackerIdx, -1, data.shipCount - 1)
+        || !isIntIn(ev.arc, 0, 5)
+        || !isFiniteV3(ev.normal)
+        || !Number.isFinite(ev.energy) || ev.energy < 0
+        || !isFinIn(ev.load, 0, 1)
+        || typeof ev.broke !== 'boolean') {
+        throw new Error('scale-battle: invalid shieldEvents entry.');
+      }
+    }
+  }
+  if (data.spillEvents !== undefined) {
+    if (!Array.isArray(data.spillEvents) || data.spillEvents.length > data.cfg.maxSpillEvents) {
+      throw new Error('scale-battle: invalid spillEvents.');
+    }
+    for (const ev of data.spillEvents) {
+      if (!ev || typeof ev !== 'object' || !Number.isFinite(ev.t) || ev.t < 0
+        || !isIntIn(ev.shipIdx, 0, data.shipCount - 1)
+        || (ev.team !== 0 && ev.team !== 1)
+        || !isIntIn(ev.crewKind, 0, 3)
+        || !isIntIn(ev.count, 1, 1e6)
+        || !isIntIn(ev.suited, 0, ev.count)
+        || !isIntIn(ev.alive, 0, ev.count)
+        || !isFiniteV3(ev.p) || !isFiniteV3(ev.v) || !isFiniteV3(ev.dir)
+        || !Number.isFinite(ev.radius) || ev.radius < 0
+        || typeof ev.fatal !== 'boolean') {
+        throw new Error('scale-battle: invalid spillEvents entry.');
       }
     }
   }
@@ -2688,6 +2835,8 @@ export function loadScaleBattle(json) {
   sim.activeShips = data.activeShips; sim.activeProj = data.activeProj;
   sim.activeMissiles = data.activeMissiles; sim.activeChaff = data.activeChaff; sim.activeDebris = data.activeDebris;
   sim.heroIncomingHits = Array.isArray(data.heroIncomingHits) ? JSON.parse(JSON.stringify(data.heroIncomingHits)) : [];
+  sim.shieldEvents = Array.isArray(data.shieldEvents) ? JSON.parse(JSON.stringify(data.shieldEvents)) : [];
+  sim.spillEvents = Array.isArray(data.spillEvents) ? JSON.parse(JSON.stringify(data.spillEvents)) : [];
   sim.teamAlive = data.teamAlive.slice(); sim.flagshipIdx = data.flagshipIdx.slice();
   sim.commanderSkill = data.commanderSkill.slice(); sim.lockedTarget = data.lockedTarget.slice();
   sim.manualHeading = data.manualHeading.map((h) => (isFiniteV3(h) ? h.slice() : null));

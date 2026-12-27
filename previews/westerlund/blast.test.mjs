@@ -16,3 +16,37 @@ test('small pieces, pods, rocks and the wreck of a neighbour in the same space g
 test('a part on a bent junction can come off when a front shakes it, a whole one stays', () => { const off = (bent) => { let n = 0; for (let i = 1; i < 40; i++) { const s = field([[[0, 0, 0], [6, 2, 2]], [[25, 0, 0], [2, 2, 2]]], i), t = new Sim(s.spec, i); t.held = true; const j = t.joints[0]; j.stress = bent * j.hold; t.hit([75, 0, 0], { r: 14, e: 3 }); run(t, 1); if (!j.ok) n++; } return n; }; const a = off(.7), b = off(0); assert.ok(a > 4 && b < a, `${a} ${b}`); });
 test('blasts of one step that are near each other are worked out as one, and a step without a blast does nothing', () => { const s = field([FAR, [[60, 0, 0], [2, 2, 2]]]); for (let i = 0; i < 9; i++) s.hit([i, 0, 0], { r: 10, e: 2 }); assert.equal(s.front.next.length, 1); let n = 0; const f = s.front.step; s.front.step = function () { n++; f.call(this); }; run(s, 6); assert.equal(s.front.bursts, 1); assert.ok(n > 0 && n < 40, `${n}`); assert.ok(!s.front.on); for (let i = 0; i < 90; i++) s.hit([i * 400, 5000, 0], { r: 10, e: 2 }); assert.ok(s.front.next.length <= 24); });
 test('a hull that is blown up from inside is not pushed away as a whole more than its pieces are pushed apart', () => { const s = field([[[0, 0, 0], [20, 5, 5]]]); s.hit([0, 0, 0], { r: 24, e: 3 }); run(s, 3); const B = s.bodies.filter((b) => b.chunks.size), M = B.reduce((a, b) => a + b.m, 0), c = len([0, 1, 2].map((k) => B.reduce((a, b) => a + b.v[k] * b.m, 0) / M)), v = B.reduce((a, b) => a + len(b.v) * b.m, 0) / M; assert.ok(B.length > 3 && c < v * .6, `${c} ${v}`); assert.ok(B.every((b) => [...b.v, ...b.o].every(Number.isFinite))); assert.ok(FRONT.rows >= 512); });
+test('hero capital blast above FRONT.hero uses N=24 cube-map tier with clean wall shadow and determinism', () => {
+  const probe = (wall, seed = 7) => {
+    const s = field([FAR, [[240, 0, 0], [2, 2, 2]], [[120, wall ? 0 : 900, 0], [1, 14, 14]]], seed);
+    s.front = new Front(s);
+    assert.equal(s.front.lit([240, 0, 0]), 1);
+    s.hit([0, 0, 0], { r: 120, e: 3 });
+    s.step();
+    s.step();
+    let push = 0;
+    for (let i = 0; i < s.front.n; i++) if (s.front.who[i].c === s.chunks[1]) push = Math.hypot(s.front.d[i * 9 + 2], s.front.d[i * 9 + 3], s.front.d[i * 9 + 4]);
+    return { res: s.front.res, push, litTarget: s.front.lit([240, 0, 0]) };
+  };
+  const open = probe(false, 7), shut = probe(true, 7), shutRepeat = probe(true, 7);
+  assert.equal(FRONT.hero, 60);
+  assert.equal(open.res, 24);
+  assert.equal(shut.res, 24);
+  assert.equal(shut.push, shutRepeat.push);
+  assert.ok(open.push > 0 && shut.push < open.push * .25, `${open.push} ${shut.push}`);
+  assert.equal(shut.litTarget, FRONT.leak);
+});
+test('switching from N=24 hero blast back to N=16 resets tier and clears stale occlusion', () => {
+  const s = field([FAR, [[120, 0, 0], [1, 12, 12]], [[240, 0, 0], [2, 2, 2]]], 3);
+  s.hit([0, 0, 0], { r: 120, e: 3 });
+  s.step(); s.step();
+  assert.equal(s.front.res, 24);
+  assert.equal(s.front.lit([240, 0, 0]), FRONT.leak);
+  run(s, 3);
+  s.hit([0, 400, 0], { r: 20, e: 3 });
+  s.step(); s.step();
+  assert.equal(s.front.res, 16);
+  assert.equal(s.front.lit([240, 0, 0]), 1);
+  for (const b of s.bodies) assert.ok([...b.v, ...b.o].every(Number.isFinite));
+});
+
