@@ -56,7 +56,7 @@ def main():
           const raf = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = (f) => raf((t) => { const a = performance.now(); f(t); say('frame', a); }); })()""")
         t0 = time.time()
         p.goto(url + "?hold")
-        p.wait_for_function("window.maps && maps.hold", polling=500)
+        p.wait_for_function("!!window.maps?.info", polling=500)
         p.wait_for_function("maps.info().made === 1", polling=500)
         print("hexmaps sky after", round(time.time() - t0, 1), "s", flush=True)
         p.evaluate("maps.hold(true)")
