@@ -148,15 +148,25 @@ test('sandbox-world: round-trip and snapshot idempotence preserve all player fie
       assert.equal(back.standing[f], val, `standing mismatch for ${f}`);
     }
 
-    // Round-trip fromWorld -> toWorld -> fromWorld must not wipe captain or crew.
+    // Same-world round-trip MUST be a byte-for-byte no-op (zero person/event churn).
+    const beforeSame = g.save();
+    assert.ok(toWorld(g, back).ok);
+    assert.equal(g.save(), beforeSame, `same-world toWorld(fromWorld) mutated state on ship ${n}`);
+
+    // Round-trip fromWorld -> toWorld -> fromWorld into fresh world preserves all player fields.
     const g2 = create({ seed: 1200 + n });
     const res2 = toWorld(g2, back);
     assert.ok(res2.ok, res2.reason);
     const back2 = fromWorld(g2);
     assert.deepEqual(back2.captain, back.captain);
+    const { worldId: _w2, ...back2Ship } = back2.ship;
+    assert.ok(_w2);
+    assert.deepEqual(back2Ship, backShip, `second-leg ship mismatch on ship ${n}`);
     assert.deepEqual(back2.crew, back.crew);
     assert.equal(back2.credits, back.credits);
+    assert.equal(back2.debt, back.debt);
     assert.deepEqual(back2.cargo, back.cargo);
+    assert.deepEqual(back2.standing, back.standing);
     assert.equal(back2.faction, back.faction);
     assert.ok(Array.isArray(back.nearbyShips));
     assert.ok(back.place && back.place.hex && back.place.content);
@@ -192,7 +202,7 @@ test('sandbox-world: round-trip and snapshot idempotence preserve all player fie
     coreX.pay = origPay;
   }
 
-  // Wreck <-> fit state transitions and ship: null / non-empty cargo guards.
+  // Wreck <-> fit state transitions, repeated wreck sync idempotence, and ship: null / non-empty cargo guards.
   const gw = create({ seed: 56 });
   const baseSnap = fromSandbox(startMission(makeCaptain(0), 56));
   assert.ok(toWorld(gw, baseSnap).ok);
@@ -201,9 +211,18 @@ test('sandbox-world: round-trip and snapshot idempotence preserve all player fie
   assert.equal(toWorld(gw, { ...baseSnap, ship: null, cargo: { food: 50 } }).ok, false, 'non-empty cargo with ship: null must fail');
   assert.equal(gw.save(), gwBeforeLive);
   const liveId = gw.w.me.ship;
-  assert.ok(toWorld(gw, { ...baseSnap, ship: { ...baseSnap.ship, state: 'wreck' } }).ok);
+  const wreckSnap = { ...baseSnap, ship: { ...baseSnap.ship, state: 'wreck' } };
+  assert.ok(toWorld(gw, wreckSnap).ok);
   assert.equal(gw.w.ships[liveId].state, 'wreck', 'fit -> wreck transition did not wreck ship');
   assert.equal(fromWorld(gw).ship, null, 'game-me clears me.ship after ship.lost');
+  const shipCountAfterWreck = Object.keys(gw.w.ships).length;
+  const wreckSave = gw.save();
+  // Syncing the exact same wreck again MUST reuse the wreck record and never mint a duplicate wreck/cargo.
+  assert.ok(toWorld(gw, wreckSnap).ok);
+  assert.equal(Object.keys(gw.w.ships).length, shipCountAfterWreck, 'repeated wreck sync minted duplicate wreck');
+  assert.equal(gw.save(), wreckSave, 'repeated wreck sync mutated world');
+  // Unrelated wreck input without opts.createWreck must refuse cleanly.
+  assert.equal(toWorld(gw, { ...wreckSnap, ship: { ...wreckSnap.ship, name: 'Other Wreck' } }).ok, false);
   // Pin me.ship directly to the wreck record (bypassing game-me drain) to verify the wreck -> fit guard.
   gw.w.me.ship = liveId;
   const gwWreck = gw.save();
@@ -290,6 +309,30 @@ test('sandbox-world: strict ammo budgets, destruction before flee, crew casualti
   assert.ok(resSync.ok);
   const shipAfterSync = g0.w.me.ship ? g0.w.ships[g0.w.me.ship] : null;
   assert.ok(shipAfterSync === null || shipAfterSync.state === 'wreck', 'round-trip resurrected a destroyed ship');
+
+  // Destroyed ship with hull > 0 (bridge with 0 battle casualties, fold with 1 battle casualty) removes all crew consistently.
+  for (const [ending, battleLost] of [['bridge', 0], ['fold', 1]]) {
+    const gc = create({ seed: ending === 'bridge' ? 321 : 322 });
+    assert.ok(toWorld(gc, m0).ok);
+    const cOwn = gc.w.me.ship;
+    const cFoe = pickOrPlaceHostileFoe(gc, cOwn);
+    const sc = toFightSetup(gc, { seed: 323, mode: 'duel', foes: [cFoe] });
+    assert.ok(sc.ok);
+    const crew0 = gc.w.ships[cOwn].crew;
+    const fakeEnd = {
+      over: { won: 1, how: ending, k: 0 },
+      turns: 2,
+      log: [],
+      s: [
+        { hull: sc.ships[0].hull * 0.5, end: ending, jumps: 0, people: sc.ships[0].people - battleLost, missiles: 0, pulse: 0, p: [0, 0, 0], n: [1, 0, 0], mods: [], spec: sc.ships[0] },
+        { hull: sc.ships[1].hull, end: null, jumps: 0, people: sc.ships[1].people, missiles: 0, pulse: 0, p: [50, 0, 0], n: [-1, 0, 0], mods: [], spec: sc.ships[1] },
+      ],
+    };
+    const rEnd = fromFightResult(gc, fakeEnd, sc);
+    assert.ok(rEnd.ok);
+    assert.equal(rEnd.dead[cOwn], crew0, `${ending}: dead count must equal full crew`);
+    assert.equal(Object.values(gc.w.people).filter((p) => p.own === 'me' && p.sandboxRole === 'crew').length, 0, `${ending}: named crew must all be removed`);
+  }
 
   // Refit / ship-swap invalidates stale sandbox ship metadata in fromWorld & toFightSetup.
   const gRefit = create({ seed: 303 });
