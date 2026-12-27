@@ -15,11 +15,12 @@ const kinds = new Map();
 const kind = (id) => { const key = id.join('-'); if (!kinds.has(key)) kinds.set(key, make(id)); return kinds.get(key); };
 async function make(id) {
   const C = await mould(id), skin = (far) => { const m = hullMaterial(null, { ...C.o, burn: false }, C.u), q = new THREE.Mesh(C.whole[0], m); if (far) m.defines.FAR = 1; C.dress?.(THREE, { userData: { info: {} }, add() {}, traverse: (f) => f(q) }); return q.material; };
-  const near = skin(false); return { C, len: C.len, r: C.sphere.radius, mid: C.sphere.center, near, far: skin(true), first: near.userData.first || null, u: C.u };
+  for (const g of C.whole) g.boundingSphere ??= C.sphere.clone(); /* the places of the corners leave the memory once the card has them */ const near = skin(false); return { C, len: C.len, r: C.sphere.radius, mid: C.sphere.center, near, far: skin(true), first: near.userData.first || null, u: C.u };
 }
 
 export class Ships {
-  constructor(R, world, small) {
+  constructor(R, world, small, warm) {
+    this.warm = warm; // makes the programs of the card before the first picture needs them
     this.scene = new THREE.Scene(); this.cam = new THREE.PerspectiveCamera(40, 1, .02, 4000); this.scene.environmentIntensity = .34; this.groups = []; this.small = small; this.world = world;
     const sun = new THREE.DirectionalLight('#fff3e2', 5.6); sun.position.copy(STAR).multiplyScalar(10); this.fill = new THREE.DirectionalLight('#e0bd8c', .9); this.scene.add(sun, this.fill, new THREE.HemisphereLight('#41506a', '#5a4a38', .55));
     // pieces of the ring round a ship: they pass by when it flies
@@ -29,7 +30,7 @@ export class Ships {
   add(g) { g.node = new THREE.Group(); g.ships = []; g.burn = 0; g.roll = 0; g.px = 60; g.span = Math.max(...g.list.map((q) => Math.hypot(...q.at))) || 0; this.scene.add(g.node); this.groups.push(g); return g; }
   async load(g) {
     for (const q of g.list) { const K = await kind(q.id), n = new THREE.Group(), hull = new THREE.Mesh(K.C.whole[0], K.near), pre = K.first ? new THREE.Mesh(K.C.whole[0], K.first) : null, line = new THREE.Mesh(K.C.whole[0], flat(g.col)); n.position.set(...q.at); if (q.turn) n.rotation.set(...q.turn); if (pre) { pre.renderOrder = -.5; n.add(pre); } line.renderOrder = 1; n.add(hull, line); let fire = null; if (K.C.engines.length && !g.dead) { fire = plumes({ userData: { engines: K.C.engines } }, q.fire || '#9fc4ff', 1); n.add(fire); } for (const x of n.children) x.traverse((c) => { c.frustumCulled = false; }); g.node.add(n); g.ships.push({ K, n, hull, pre, line, fire, at: q.at, level: 0 }); g.len = Math.max(g.len || 0, K.len); g.near = Math.max(g.near || 0, g.ships.length === 1 ? K.len : 0); await new Promise((r) => setTimeout(r)); }
-    g.reach = Math.max(...g.ships.map((s) => Math.hypot(...s.at) + s.K.r)); g.ready = true;
+    for (const s of g.ships) s.hull.material = [s.K.near, s.K.far]; await this.warm(g.node, this.cam, this.scene); for (const s of g.ships) s.hull.material = s.K.near; g.reach = Math.max(...g.ships.map((s) => Math.hypot(...s.at) + s.K.r)); g.ready = true;
   }
   // eye: the camera of the world. focus: its origin. D: how far the eye is from it. H: height of the picture in points. hidden(p): behind a world
   place(eye, focus, D, H, t, hidden) {

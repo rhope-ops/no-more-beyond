@@ -12,7 +12,7 @@ const C = { you: '#8cc09a', gfd: '#ff8d7d', spc: '#e0a66e', cng: '#cfd8de', xft:
 
 // ---------- the picture
 const small = innerWidth * innerHeight < 5e5, R = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' }); R.autoClear = false; R.info.autoReset = false;
-const world = new World(R, small), ships = new Ships(R, world, small), eye = world.cam;
+const warm = (node, cam, scene) => { const was = R.getRenderTarget(); R.setRenderTarget(film.renderTarget1); const p = R.compileAsync(node, cam, scene); R.setRenderTarget(was); return p.catch((e) => console.warn(e)); }, world = new World(R, small), ships = new Ships(R, world, small, warm), eye = world.cam;
 class Both extends Pass { constructor() { super(); this.needsSwap = false; } render(r, write, read) { r.setRenderTarget(read); r.clear(); r.render(world.scene, eye); r.clearDepth(); r.render(ships.scene, ships.cam); } }
 const QUALITY = [[1.5, 4, true], [1.25, 4, true], [1, 4, true], [1, 2, false], [.8, 2, false], [.65, 0, false], [.5, 0, false]]; // points for each point of the page at most, samples, glow
 const target = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 }), film = new EffectComposer(R, target), bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), .3, .6, 1.1); film.addPass(new Both()); film.addPass(bloom); film.addPass(new OutputPass()); lens(R, bloom, { exposure: 1.32, glow: .26, from: 1.05 });
@@ -162,13 +162,13 @@ function hover() {
 }
 
 // ---------- each picture
-const stat = { ms: [], at: 0, up: 0, cpu: 0 }; let last = 0, held = false;
+const stat = { ms: [], at: 0, up: 0, cpu: 0 }; let last = 0, held = new URLSearchParams(location.search).has('hold');
 function step(dt) {
   const fast = live(dt); eyeStep(dt); hover(); for (const k in shown) { shown[k] = clamp(shown[k] + (k === map ? 1 : -1) * dt * 2.6); planes[k].place(cam.f, wells[k]); planes[k].show(ease(shown[k])); } if (fresh || Math.floor(t * 4) !== painted) { painted = Math.floor(t * 4); fresh = false; paint(); }
   world.at(cam.f, t); ships.place(eye, cam.f, cam.D, H, t, (p) => world.behind(p, cam.f)); const ring = Math.hypot(you.p[0], you.p[2]); ships.drift(cam.on, cam.on && ring > BODY.ring[0] && ring < BODY.ring[1] + 6 && cam.on !== xeno, new THREE.Vector3(...you.dir).multiplyScalar(cam.on === you ? dt * (30 + 2600 * fast) : dt * 30)); ships.fill.position.set(-cam.f[0], -cam.f[1] - 20, -cam.f[2]).normalize(); draw();
 }
 function frame(ts) {
-  requestAnimationFrame(frame); if (held) return; const raw = last ? ts - last : 16; last = ts; if (!world.done) { made = world.make(raw); tell(); return; } const a = performance.now(); step(Math.min(.05, raw / 1000)); R.info.reset(); film.render(); stat.cpu = mix(stat.cpu, performance.now() - a, .05);
+  requestAnimationFrame(frame); const raw = last ? ts - last : 16; last = ts; if (made < 1) { made = world.make(raw); tell(); if (made === 1) warm(world.scene, eye).then(() => { world.done = true; tell(); }); return; } if (held || !world.done) return; const a = performance.now(); step(Math.min(.05, raw / 1000)); R.info.reset(); film.render(); stat.cpu = mix(stat.cpu, performance.now() - a, .05);
   // a slow computer gets fewer points, and gets them back when it has time
   if (raw < 400 && !document.hidden && ready) { stat.ms.push(raw); if (stat.ms.length >= 50) { const s = [...stat.ms].sort((x, y) => x - y), mid = s[25]; stat.ms.length = 0; stat.mid = mid; if (mid > 20 && level < QUALITY.length - 1) { level += mid > 45 ? 2 : 1; level = Math.min(level, QUALITY.length - 1); stat.up = ts + 20000; size(); } else if (mid < 12.5 && level > 0 && ts > stat.up) { level--; stat.up = ts + 20000; size(); } } }
 }

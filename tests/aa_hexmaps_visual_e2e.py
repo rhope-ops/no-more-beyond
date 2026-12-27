@@ -51,13 +51,16 @@ def main():
         p.set_default_timeout(200_000)
         p.on("pageerror", lambda e: print("hexmaps Error page", str(e.stack)[:1500], flush=True))
         p.on("console", lambda e: print("hexmaps console", e.type, e.text[:2500], flush=True) if e.type != "debug" else None)
+        p.add_init_script("""(() => { const G = WebGL2RenderingContext.prototype, t0 = performance.now(), say = (n, a) => { const d = performance.now() - a; if (d > 600) console.log(`slow ${n} ${Math.round(d)} ms at ${Math.round(performance.now() - t0)}`); };
+          for (const n of ['linkProgram', 'getProgramParameter', 'getProgramInfoLog', 'getShaderInfoLog', 'getActiveUniform', 'getUniformLocation', 'drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced', 'texImage2D', 'texSubImage2D', 'texImage3D', 'texSubImage3D', 'bufferData', 'blitFramebuffer', 'generateMipmap', 'finish', 'readPixels', 'checkFramebufferStatus']) { const f = G[n]; G[n] = function (...l) { const a = performance.now(), r = f.apply(this, l); say(n, a); return r; }; }
+          const raf = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = (f) => raf((t) => { const a = performance.now(); f(t); say('frame', a); }); })()""")
         t0 = time.time()
-        p.goto(url)
-        p.wait_for_function("window.maps && maps.hold")
-        p.wait_for_function("maps.info().made === 1")
+        p.goto(url + "?hold")
+        p.wait_for_function("window.maps && maps.hold", polling=500)
+        p.wait_for_function("maps.info().made === 1", polling=500)
         print("hexmaps sky after", round(time.time() - t0, 1), "s", flush=True)
         p.evaluate("maps.hold(true)")
-        p.wait_for_function("maps.info().ready")
+        p.wait_for_function("maps.info().ready", polling=500)
         print("hexmaps ready after", round(time.time() - t0, 1), "s", flush=True)
         for name, js in VIEWS:
             try:
