@@ -178,13 +178,20 @@ test('sandbox-world: strict ammo budgets, destruction before flee, crew casualti
   assert.equal(toFightSetup(g0, { mode: 'pass', foes: [] }).ok, false);
 
   const foe0 = pickOrPlaceHostileFoe(g0, g0.w.me.ship);
+  const foe0b = g0.x('core').ship({ hull: 'mma-P-ship3', own: 'mma', at: g0.w.ships[g0.w.me.ship].at, crew: 18, name: 'Second Reach' });
+  g0.drain();
+  // Rejected Duel setup with 2 foes MUST leave g.save() completely unchanged (no open w.fight).
+  const beforeDuelReject = g0.save();
+  assert.equal(toFightSetup(g0, { mode: 'duel', foes: [foe0, foe0b] }).ok, false);
+  assert.equal(g0.save(), beforeDuelReject, 'rejected Duel setup mutated world state');
+
   // First verify default open-fight supply load stays booked (balance === 0).
   const sSupply = toFightSetup(g0, { seed: 102, mode: 'pass', foes: [foe0] });
   assert.ok(sSupply.ok, sSupply.reason);
   const myRec = g0.w.ships[g0.w.me.ship];
   assert.ok((sSupply.ships[0].missiles + sSupply.ships[0].pulse) * BRIDGE.heavyMissileKg <= (myRec.hold.missiles || 0));
   assert.ok(g0.balance() < 1e-12);
-  // Now drain missiles, slugs, and nevenite via x.use() on the open fight and verify zero-ammo enforcement.
+  // Drain missiles, slugs, and nevenite via x.use() on the open fight and verify zero-ammo enforcement.
   const x0 = g0.x('core');
   for (const sid of [g0.w.me.ship, foe0]) {
     const h = g0.w.ships[sid].hold;
@@ -207,7 +214,7 @@ test('sandbox-world: strict ammo budgets, destruction before flee, crew casualti
   assert.equal(fromFightResult(g0, bUnfinished, s0).ok, false);
   assert.ok(g0.w.fight, 'unfinished fight should remain open');
 
-  // Destruction takes priority over jumps/fold; tactical fold + win is NOT fled.
+  // Destruction takes priority over jumps/fold; named crew MUST be non-empty and removed when ship destroyed.
   const fakeDestroyed = {
     over: { won: 1, how: 'away', k: 0 },
     turns: 3,
@@ -218,12 +225,71 @@ test('sandbox-world: strict ammo budgets, destruction before flee, crew casualti
     ],
   };
   const crewBefore = Object.values(g0.w.people).filter((p) => p.own === 'me' && p.sandboxRole === 'crew').length;
+  assert.ok(crewBefore > 0, 'fixture must include named sandbox crew');
   const rDest = fromFightResult(g0, fakeDestroyed, s0);
   assert.ok(rDest.ok);
   assert.ok(rDest.lost.includes(s0.shipIds[0]), 'destroyed ship with jumps>0 must be lost');
   assert.equal(rDest.fled.includes(s0.shipIds[0]), false, 'destroyed ship must not be reported as fled');
   assert.equal(Object.values(g0.w.people).filter((p) => p.own === 'me' && p.sandboxRole === 'crew').length, 0, 'named crew should be removed when ship destroyed');
-  assert.ok(crewBefore >= 0);
+
+  // Round-trip after defeat must NOT resurrect the destroyed/wrecked ship!
+  const afterDefeat = fromWorld(g0);
+  assert.ok(afterDefeat.ship === null || afterDefeat.ship.state === 'wreck', `unexpected ship after defeat: ${JSON.stringify(afterDefeat.ship)}`);
+  const resSync = toWorld(g0, afterDefeat);
+  assert.ok(resSync.ok);
+  const shipAfterSync = g0.w.me.ship ? g0.w.ships[g0.w.me.ship] : null;
+  assert.ok(shipAfterSync === null || shipAfterSync.state === 'wreck', 'round-trip resurrected a destroyed ship');
+
+  // Refit / ship-swap invalidates stale sandbox ship metadata in fromWorld & toFightSetup.
+  const gRefit = create({ seed: 303 });
+  assert.ok(toWorld(gRefit, m0).ok);
+  const swapId = gRefit.x('core').ship({ hull: 'exu-P-role3', own: 'me', at: gRefit.w.ships[gRefit.w.me.ship].at, crew: 20, name: 'New Hull', wear: 0.5 });
+  assert.ok(gRefit.x('core').set('me', { ship: swapId }));
+  gRefit.drain();
+  const rw = fromWorld(gRefit);
+  assert.equal(rw.ship.hull, 'exu-P-role3');
+  assert.equal(rw.ship.design, undefined, 'stale design leaked onto new world ship');
+
+  // Worn untouched ship reports ZERO new damaged parts!
+  const foeW = pickOrPlaceHostileFoe(gRefit, swapId);
+  const sw = toFightSetup(gRefit, { seed: 304, mode: 'duel', foes: [foeW] });
+  assert.ok(sw.ok, sw.reason);
+  const untouched = {
+    over: { won: 0, how: 'vote', k: 1 },
+    turns: 1,
+    log: [],
+    s: [
+      { hull: sw.ships[0].hull, end: null, jumps: 0, people: sw.ships[0].people, missiles: sw.ships[0].missiles, pulse: sw.ships[0].pulse, p: [0, 0, 0], n: [1, 0, 0], mods: sw.ships[0].mods.map((m) => ({ ...m })), spec: sw.ships[0] },
+      { hull: sw.ships[1].hull, end: 'vote', jumps: 0, people: sw.ships[1].people, missiles: sw.ships[1].missiles, pulse: sw.ships[1].pulse, p: [50, 0, 0], n: [-1, 0, 0], mods: sw.ships[1].mods.map((m) => ({ ...m })), spec: sw.ships[1] },
+    ],
+  };
+  const rUntouched = fromFightResult(gRefit, untouched, sw);
+  assert.ok(rUntouched.ok);
+  assert.equal(gRefit.log.filter((e) => e.kind === 'fight.end').at(-1).ships[swapId], undefined, 'worn untouched ship reported fake module damage');
+
+  // Player on world side 1 + multi-foe Pass mixed endings (1 destroyed, 1 escaped, NOT both wrecked!).
+  const gMix = create({ seed: 205 });
+  assert.ok(toWorld(gMix, m0).ok);
+  const mxOwn = gMix.w.me.ship;
+  const mf1 = pickOrPlaceHostileFoe(gMix, mxOwn);
+  const mf2 = gMix.x('core').ship({ hull: 'mma-P-ship3', own: 'mma', at: gMix.w.ships[mxOwn].at, crew: 18, name: 'Escaper' });
+  gMix.drain();
+  const sMix = toFightSetup(gMix, { seed: 206, mode: 'pass', foes: [mf1, mf2] });
+  assert.ok(sMix.ok, sMix.reason);
+  const fakeMix = {
+    over: { won: 0, how: 'hull', k: 1 },
+    turns: 3,
+    log: [],
+    s: [
+      { hull: sMix.ships[0].hull, end: null, jumps: 0, people: sMix.ships[0].people, missiles: sMix.ships[0].missiles, pulse: sMix.ships[0].pulse, p: [0, 0, 0], n: [1, 0, 0], mods: [], spec: sMix.ships[0] },
+      { hull: 0, end: 'hull', jumps: 0, people: 0, missiles: 0, pulse: 0, p: [20, 0, 0], n: [-1, 0, 0], mods: [], spec: sMix.ships[1] },
+      { hull: sMix.ships[2].hull, end: 'away', jumps: 1, people: sMix.ships[2].people, missiles: 0, pulse: 0, p: [90, 0, 0], n: [1, 0, 0], mods: [], spec: sMix.ships[2] },
+    ],
+  };
+  const rMix = fromFightResult(gMix, fakeMix, sMix);
+  assert.ok(rMix.ok);
+  assert.deepEqual(rMix.lost, [mf1], 'only destroyed foe should be lost');
+  assert.deepEqual(rMix.fled, [mf2], 'second escaping foe should be fled, not lost');
 
   // Player on world side 1 + Duel >1 rejection + Pass ownSide >1 rejection.
   const g1 = create({ seed: 202 });
@@ -239,7 +305,7 @@ test('sandbox-world: strict ammo budgets, destruction before flee, crew casualti
   assert.equal(toFightSetup(g1, { mode: 'pass' }).ok, false, 'Pass must reject >1 ship on player side');
   assert.equal(toFightSetup(g1, { mode: 'duel' }).ok, false, 'Duel must reject >1 ship per side');
 
-  // Player alone on world side 1: won maps back to world side 1 cleanly.
+  // Player alone on world side 1: won maps back to world side 1 cleanly; exact 1-shot slug/fold stock enforced.
   const g2 = create({ seed: 203 });
   assert.ok(toWorld(g2, m1).ok);
   const s2Own = g2.w.me.ship;
@@ -261,15 +327,35 @@ test('sandbox-world: strict ammo budgets, destruction before flee, crew casualti
     ],
   };
   const namedBefore = Object.values(g2.w.people).filter((p) => p.own === 'me' && p.sandboxRole === 'crew').length;
+  assert.ok(namedBefore > 0);
   const rSide1 = fromFightResult(g2, fakeWinWithFold, s2);
   assert.ok(rSide1.ok);
   assert.equal(rSide1.won, 1, 'battle win by slot 0 on world side 1 must map to world won=1');
   assert.equal(rSide1.fled.length, 0, 'tactical fold then win must not count as fled');
   assert.equal(rSide1.used.nevenite, BRIDGE.nevenitePerFoldKg);
-  if (namedBefore > 0) {
-    const namedAfter = Object.values(g2.w.people).filter((p) => p.own === 'me' && p.sandboxRole === 'crew').length;
-    assert.ok(namedAfter < namedBefore, `expected named crew casualties (${namedBefore} -> ${namedAfter})`);
-  }
+  const namedAfter = Object.values(g2.w.people).filter((p) => p.own === 'me' && p.sandboxRole === 'crew').length;
+  assert.ok(namedAfter < namedBefore, `expected named crew casualties (${namedBefore} -> ${namedAfter})`);
+
+  // Stock enforcement: exact 1-shot slug & 1-fold nevenite disables guns/folder after use.
+  const gLim = create({ seed: 207 });
+  const mLim = startMission(makeCaptain(0), 207);
+  mLim.state.cargo = { food: 1000, fuel: 5000, nevenite: BRIDGE.nevenitePerFoldKg, slugs: BRIDGE.slugKgPerShot };
+  assert.ok(toWorld(gLim, mLim).ok);
+  const lOwn = gLim.w.me.ship;
+  const lFoe = pickOrPlaceHostileFoe(gLim, lOwn);
+  const sLim = toFightSetup(gLim, { seed: 208, mode: 'duel', foes: [lFoe] });
+  assert.ok(sLim.ok);
+  // Drain any supply-system top-up back down to exact 1 slug shot and 1 fold nevenite.
+  const xL = gLim.x('core');
+  if ((gLim.w.ships[lOwn].hold.slugs || 0) > BRIDGE.slugKgPerShot) xL.use(lOwn, 'slugs', gLim.w.ships[lOwn].hold.slugs - BRIDGE.slugKgPerShot, 'trim');
+  if ((gLim.w.ships[lOwn].hold.nevenite || 0) > BRIDGE.nevenitePerFoldKg) xL.use(lOwn, 'nevenite', gLim.w.ships[lOwn].hold.nevenite - BRIDGE.nevenitePerFoldKg, 'trim');
+  const sLim2 = toFightSetup(gLim, { seed: 208, mode: 'duel' });
+  const bLim = sLim2.createFight();
+  assert.equal(bLim.s[0].mods.some((m) => m.kind === 'slug' && m.mount === 'side'), false);
+  bLim.log.push({ k: 0, kind: 'launch', what: 'slug' }, { k: 0, kind: 'fold' });
+  bLim.turn([{}, {}]);
+  assert.equal(bLim.s[0].mods.some((m) => m.kind === 'slug'), false, 'exhausted slug gun remained enabled');
+  assert.equal(bLim.s[0].mods.some((m) => m.kind === 'folder'), false, 'exhausted folder remained enabled');
 });
 
 test('sandbox-world: conservation, determinism, and mid-fight save/load match exactly', () => {
@@ -298,6 +384,7 @@ test('sandbox-world: conservation, determinism, and mid-fight save/load match ex
     const out = fromFightResult(g, b, setup);
     assert.ok(out.ok);
     assert.equal(out.overdrawn.missiles, 0);
+    assert.equal(out.overdrawn.slugs, 0);
     assert.equal(out.overdrawn.nevenite, 0);
     assert.ok(g.balance() < 1e-12, `balance after Pass fight: ${g.balance()}`);
 
@@ -318,6 +405,32 @@ test('sandbox-world: conservation, determinism, and mid-fight save/load match ex
   assert.equal(a.save, b.save);
   assert.equal(a.save, c.save);
   assert.deepEqual(a.view, c.view);
+});
+
+test('sandbox-world: live Pass fight enforces exact 1-shot slug stock within a single turn', () => {
+  const g = create({ seed: 311 });
+  const m = startMission(makeCaptain(0), 311);
+  m.state.cargo = { food: 2000, fuel: 8000, nevenite: BRIDGE.nevenitePerFoldKg, missiles: BRIDGE.heavyMissileKg * 4, slugs: BRIDGE.slugKgPerShot };
+  assert.ok(toWorld(g, m).ok);
+  const ownId = g.w.me.ship;
+  const foeId = pickOrPlaceHostileFoe(g, ownId);
+  const sOpen = toFightSetup(g, { seed: 312, mode: 'pass', foes: [foeId] });
+  assert.ok(sOpen.ok);
+  // Trim any supply-system slug top-up to exact 1 shot.
+  const xg = g.x('core');
+  if ((g.w.ships[ownId].hold.slugs || 0) > BRIDGE.slugKgPerShot) {
+    xg.use(ownId, 'slugs', g.w.ships[ownId].hold.slugs - BRIDGE.slugKgPerShot, 'trim');
+  }
+  const sTrim = toFightSetup(g, { seed: 312, mode: 'pass' });
+  assert.ok(sTrim.ok);
+  const battle = runPassFight(sTrim.createFight());
+  const fired = battle.log.filter((e) => e.k === 0 && e.kind === 'launch' && e.what === 'slug').length;
+  assert.ok(fired <= 1, `expected <= 1 slug shot, fired ${fired}`);
+  const fr = fromFightResult(g, battle, sTrim);
+  assert.ok(fr.ok);
+  assert.equal(fr.overdrawn.slugs, 0);
+  assert.equal(fr.overdrawn.missiles, 0);
+  assert.equal(fr.overdrawn.nevenite, 0);
 });
 
 test('sandbox-world: 200 seeds from new game through full fight into exactly 30 world days', () => {
@@ -346,6 +459,7 @@ test('sandbox-world: 200 seeds from new game through full fight into exactly 30 
     assert.ok(fr.ok, `seed ${i}: fromFightResult failed`);
     assert.equal(g.w.fight, null, `seed ${i}: fight stayed open`);
     assert.equal(fr.overdrawn.missiles, 0, `seed ${i}: missiles overdrawn`);
+    assert.equal(fr.overdrawn.slugs, 0, `seed ${i}: slugs overdrawn`);
     assert.equal(fr.overdrawn.nevenite, 0, `seed ${i}: nevenite overdrawn`);
     outcomes.add(fr.how);
 
