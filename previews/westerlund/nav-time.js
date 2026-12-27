@@ -12,6 +12,7 @@ export const DEFAULTS = {
   retriggerCooldownSimSec: 1800, // sim seconds of absence before a contact resets and may re-trigger
   maxEscalations: 2, // maximum severity escalations allowed per contact id
   substepRealSec: 0.05, // internal integration substep to prevent jumps on large realDt
+  maxRealDtPerStep: 10, // hard cap on accepted realDt per stepTime call (unused remainder returned)
   maxKnownEntries: 256, // cap on remembered contact records (oldest cleared records pruned first)
   severityScales: {
     hazard: 1,
@@ -59,6 +60,7 @@ function cloneConfig(cfg = {}) {
     retriggerCooldownSimSec: nonNegNum(cfg?.retriggerCooldownSimSec, DEFAULTS.retriggerCooldownSimSec),
     maxEscalations: Math.max(0, Math.floor(nonNegNum(cfg?.maxEscalations, DEFAULTS.maxEscalations))),
     substepRealSec: posNum(cfg?.substepRealSec, DEFAULTS.substepRealSec),
+    maxRealDtPerStep: posNum(cfg?.maxRealDtPerStep, DEFAULTS.maxRealDtPerStep),
     maxKnownEntries: Math.max(1, Math.floor(posNum(cfg?.maxKnownEntries, DEFAULTS.maxKnownEntries))),
     severityScales: { ...DEFAULTS.severityScales, ...(cfg?.severityScales || {}) },
     severityRanks: { ...DEFAULTS.severityRanks, ...(cfg?.severityRanks || {}) },
@@ -67,18 +69,32 @@ function cloneConfig(cfg = {}) {
 
 function sanitizeContact(c, cfg) {
   if (!c || typeof c !== 'object' || c.id == null) return null;
+  if (c.unusual === false || c.inRange === false) return null;
   const id = String(c.id);
   const kind = typeof c.kind === 'string' && c.kind ? c.kind : (c.unusual ? 'anomaly' : 'unknown');
-  if (c.unusual === false) return null;
-  const baseScale = c.severity != null && Number.isFinite(c.severity)
-    ? c.severity
-    : Object.hasOwn(cfg.severityScales, kind)
-      ? cfg.severityScales[kind]
-      : (c.unusual ? cfg.severityScales.anomaly : null);
+
+  // timeToEnter: null/undefined or <= 0 means present now; Infinity or NaN never enters / invalid -> ignore.
+  let timeToEnter = null;
+  if (c.timeToEnter != null) {
+    if (typeof c.timeToEnter !== 'number' || Number.isNaN(c.timeToEnter) || c.timeToEnter === Infinity) {
+      return null;
+    }
+    timeToEnter = c.timeToEnter <= 0 ? null : c.timeToEnter;
+  }
+
+  let baseScale = null;
+  if (c.severity != null && Number.isFinite(c.severity)) {
+    baseScale = c.severity;
+  } else if (Object.hasOwn(cfg.severityScales, kind)) {
+    baseScale = cfg.severityScales[kind];
+    if (baseScale == null && c.unusual === true) baseScale = cfg.severityScales.anomaly;
+  } else {
+    baseScale = c.unusual === true ? cfg.severityScales.anomaly : cfg.severityScales.unknown;
+  }
   if (baseScale == null || !Number.isFinite(baseScale)) return null;
+
   const desiredScale = clamp(baseScale, cfg.minScale, cfg.maxScale);
   const rank = Number.isFinite(c.rank) ? c.rank : (Object.hasOwn(cfg.severityRanks, kind) ? cfg.severityRanks[kind] : 3);
-  const timeToEnter = Number.isFinite(c.timeToEnter) && c.timeToEnter >= 0 ? c.timeToEnter : null;
   return { id, kind, desiredScale, rank, timeToEnter };
 }
 
@@ -86,12 +102,26 @@ function newKnown() {
   return Object.create(null);
 }
 
+function sanitizeRec(v) {
+  return {
+    firstRealT: Number.isFinite(v.firstRealT) ? v.firstRealT : 0,
+    holdRealUsed: nonNegNum(v.holdRealUsed, 0),
+    acknowledged: !!v.acknowledged,
+    expired: !!v.expired,
+    lastSeverityRank: Number.isFinite(v.lastSeverityRank) ? v.lastSeverityRank : 0,
+    lastSeenSimT: Number.isFinite(v.lastSeenSimT) ? v.lastSeenSimT : 0,
+    escalations: Math.max(0, Math.floor(nonNegNum(v.escalations, 0))),
+    latched: !!v.latched,
+    wasPresent: !!v.wasPresent,
+  };
+}
+
 function cloneKnown(known) {
   const out = newKnown();
   if (!known || typeof known !== 'object') return out;
   for (const k of Object.keys(known)) {
     const v = known[k];
-    if (v && typeof v === 'object') out[k] = { ...v };
+    if (v && typeof v === 'object') out[k] = sanitizeRec(v);
   }
   return out;
 }
@@ -115,17 +145,18 @@ function pruneKnown(known, presentSet, limit) {
 }
 
 export function createTimeState(overrides = {}) {
-  const config = cloneConfig(overrides);
-  const cruise = clamp(posNum(overrides.cruiseScale, config.cruiseScale), config.minScale, config.maxScale);
-  const startScale = clamp(posNum(overrides.initialScale, cruise), config.minScale, cruise);
+  const o = overrides && typeof overrides === 'object' ? overrides : {};
+  const config = cloneConfig(o);
+  const cruise = clamp(posNum(o.cruiseScale, config.cruiseScale), config.minScale, config.maxScale);
+  const startScale = clamp(posNum(o.initialScale, cruise), config.minScale, cruise);
   return {
     scale: startScale,
     targetScale: startScale,
     cruiseScale: cruise,
-    simTime: Number.isFinite(overrides.simTime) ? overrides.simTime : 0,
-    realTime: Number.isFinite(overrides.realTime) ? overrides.realTime : 0,
-    paused: !!overrides.paused,
-    releaseTimer: 0,
+    simTime: Number.isFinite(o.simTime) ? o.simTime : 0,
+    realTime: Number.isFinite(o.realTime) ? o.realTime : 0,
+    paused: !!o.paused,
+    releaseTimer: nonNegNum(o.releaseTimer, 0),
     known: newKnown(),
     activeIds: [],
     primaryId: null,
@@ -134,7 +165,6 @@ export function createTimeState(overrides = {}) {
 }
 
 // Integrate log(scale) smoothly over dt real seconds toward targetScale.
-// Returns { endScale, simDt } using exact integral of exp(logScale) over linear log-scale ramp.
 function integrateScale(curScale, targetScale, dt, cfg) {
   if (dt <= 0) return { endScale: curScale, simDt: 0 };
   const logCur = Math.log(curScale);
@@ -208,13 +238,30 @@ function resetRec(rec, c, simTime, realTime) {
   rec.lastSeverityRank = c.rank;
   rec.lastSeenSimT = simTime;
   rec.latched = false;
+  rec.wasPresent = true;
 }
 
-// Pure step: never mutates input state. Advances realTime/simTime smoothly with exact anti-tunneling
-// substep splitting, bounded hold time per contact, clean escalation/cooldown, and hysteresis.
+function betterDuplicate(a, b) {
+  // Prefer present contact over future; then lower desiredScale; then higher rank; then earlier timeToEnter.
+  const ap = a.timeToEnter == null ? 0 : 1;
+  const bp = b.timeToEnter == null ? 0 : 1;
+  if (ap !== bp) return ap < bp;
+  if (a.desiredScale !== b.desiredScale) return a.desiredScale < b.desiredScale;
+  if (a.rank !== b.rank) return a.rank > b.rank;
+  const at = a.timeToEnter ?? 0;
+  const bt = b.timeToEnter ?? 0;
+  if (at !== bt) return at < bt;
+  return a.kind < b.kind;
+}
+
+// Pure step: never mutates input state. Advances realTime/simTime smoothly with bounded work per call,
+// exact anti-tunneling substep splitting, bounded hold time per contact, clean escalation/cooldown, and hysteresis.
 export function stepTime(prev, realDt, contacts = [], opts = {}) {
   const cfg = prev.config;
-  const dtRaw = Number.isFinite(realDt) && realDt > 0 ? realDt : 0;
+  const dtInput = Number.isFinite(realDt) && realDt > 0 ? realDt : 0;
+  const maxCallDt = cfg.maxRealDtPerStep || DEFAULTS.maxRealDtPerStep;
+  const dtRaw = Math.min(dtInput, maxCallDt);
+  const unusedRealDt = Math.max(0, dtInput - dtRaw);
   const cruise = clamp(posNum(opts.cruiseScale, prev.cruiseScale), cfg.minScale, cfg.maxScale);
   const paused = opts.paused != null ? !!opts.paused : prev.paused;
 
@@ -225,28 +272,26 @@ export function stepTime(prev, realDt, contacts = [], opts = {}) {
     simTime: prev.simTime,
     realTime: prev.realTime,
     paused,
-    releaseTimer: prev.releaseTimer,
+    releaseTimer: nonNegNum(prev.releaseTimer, 0),
     known: cloneKnown(prev.known),
     activeIds: [...prev.activeIds],
     primaryId: prev.primaryId,
     config: cfg,
   };
 
-  // Deduplicate incoming contacts deterministically (keep lowest desiredScale / highest rank per id).
+  // Deduplicate incoming contacts deterministically (present wins, then lowest desiredScale, highest rank, earliest entry).
   const byId = new Map();
   if (Array.isArray(contacts)) {
     for (const raw of contacts) {
       const c = sanitizeContact(raw, cfg);
       if (!c) continue;
       const old = byId.get(c.id);
-      if (!old || c.desiredScale < old.desiredScale || (c.desiredScale === old.desiredScale && c.rank > old.rank)) {
-        byId.set(c.id, c);
-      }
+      if (!old || betterDuplicate(c, old)) byId.set(c.id, c);
     }
   }
   const parsedContacts = [...byId.values()].sort((a, b) => (a.id < b.id ? -1 : 1));
 
-  // Clear latch on contacts no longer supplied by caller.
+  // Clear latch on contacts omitted or explicitly marked out of range (inRange: false).
   for (const k of Object.keys(state.known)) {
     if (!byId.has(k)) state.known[k].latched = false;
   }
@@ -267,6 +312,7 @@ export function stepTime(prev, realDt, contacts = [], opts = {}) {
       expired: [],
       slowed: state.scale < cruise - 1e-3 || state.targetScale < cruise - 1e-3,
       splitCount: 0,
+      unusedRealDt,
     };
   }
 
@@ -281,7 +327,6 @@ export function stepTime(prev, realDt, contacts = [], opts = {}) {
   let lastPrimary = null;
 
   while (remainingDt > EPS) {
-    // 1. Evaluate contacts that are already present (or latched from crossing) at the START of this substep.
     const active = [];
     const presentIds = new Set();
     let nextCrossingSim = Infinity;
@@ -291,7 +336,7 @@ export function stepTime(prev, realDt, contacts = [], opts = {}) {
       const alreadyPresent = c.timeToEnter == null || c.timeToEnter <= totalSimDt + EPS || !!(rec0 && rec0.latched);
       if (!alreadyPresent) {
         const remSim = c.timeToEnter - totalSimDt;
-        const cooledAtEntry = rec0 && (state.simTime + remSim - rec0.lastSeenSimT >= cfg.retriggerCooldownSimSec - EPS);
+        const cooledAtEntry = rec0 && !rec0.wasPresent && (state.simTime + remSim - rec0.lastSeenSimT >= cfg.retriggerCooldownSimSec - EPS);
         const canTrigger = !rec0 || (!rec0.acknowledged && !rec0.expired) || cooledAtEntry || (c.rank > rec0.lastSeverityRank && rec0.escalations < cfg.maxEscalations);
         if (canTrigger && remSim > EPS && remSim < nextCrossingSim) nextCrossingSim = remSim;
         continue;
@@ -300,17 +345,27 @@ export function stepTime(prev, realDt, contacts = [], opts = {}) {
       presentIds.add(c.id);
       let rec = state.known[c.id];
       if (!rec) {
-        rec = { firstRealT: state.realTime, holdRealUsed: 0, acknowledged: false, expired: false, lastSeverityRank: c.rank, lastSeenSimT: state.simTime, escalations: 0, latched: c.timeToEnter != null };
+        rec = {
+          firstRealT: state.realTime,
+          holdRealUsed: 0,
+          acknowledged: false,
+          expired: false,
+          lastSeverityRank: c.rank,
+          lastSeenSimT: state.simTime,
+          escalations: 0,
+          latched: c.timeToEnter != null,
+          wasPresent: true,
+        };
         state.known[c.id] = rec;
         newlyDetected.push(c.id);
       } else {
         const absentSim = state.simTime - rec.lastSeenSimT;
-        if (absentSim >= cfg.retriggerCooldownSimSec - EPS) {
+        // Require actual prior absence (!rec.wasPresent) so retriggerCooldownSimSec: 0 never loops on a continuously present contact.
+        if (!rec.wasPresent && absentSim >= cfg.retriggerCooldownSimSec - EPS) {
           resetRec(rec, c, state.simTime, state.realTime);
           rec.latched = c.timeToEnter != null;
           newlyDetected.push(c.id);
         } else if (c.rank > rec.lastSeverityRank && rec.escalations < cfg.maxEscalations) {
-          // Escalation resets hold budget for both active and cleared contacts, capped at maxEscalations.
           rec.acknowledged = false;
           rec.expired = false;
           rec.holdRealUsed = 0;
@@ -321,6 +376,7 @@ export function stepTime(prev, realDt, contacts = [], opts = {}) {
         } else if (c.timeToEnter != null) {
           rec.latched = true;
         }
+        rec.wasPresent = true;
         rec.lastSeenSimT = state.simTime;
       }
 
@@ -333,24 +389,42 @@ export function stepTime(prev, realDt, contacts = [], opts = {}) {
       active.push(c);
     }
 
-    // 2. Update targetScale with one-way hysteresis so close events never oscillate.
+    // Mark contacts not present this substep as absent so future returns can satisfy cooldown.
+    for (const k of Object.keys(state.known)) {
+      if (!presentIds.has(k)) state.known[k].wasPresent = false;
+    }
+
+    // Update targetScale with one-way hysteresis (clamp dt at release boundary so crossing split uses the exact targetScale).
     let desiredTarget = cruise;
     for (const c of active) {
       if (c.desiredScale < desiredTarget) desiredTarget = c.desiredScale;
     }
+    let dt = Math.min(remainingDt, maxSub);
+    let releasingThisStep = false;
     if (desiredTarget < state.targetScale - EPS) {
       state.targetScale = desiredTarget;
       state.releaseTimer = 0;
+    } else if (desiredTarget > state.targetScale + EPS) {
+      const remRelease = cfg.releaseHysteresisSec - state.releaseTimer;
+      if (remRelease <= EPS) {
+        state.targetScale = desiredTarget;
+        state.releaseTimer = 0;
+      } else if (remRelease < dt - EPS) {
+        dt = remRelease;
+        releasingThisStep = true;
+      }
+    } else {
+      state.releaseTimer = 0;
     }
 
-    // 3. Choose bounded substep dt, splitting precisely at the earliest future crossing (exact ramp inverse).
-    let dt = Math.min(remainingDt, maxSub);
+    // Split precisely at the earliest future crossing using exact ramp inverse under the active targetScale.
     if (nextCrossingSim < Infinity) {
       const predSim = integrateScale(state.scale, state.targetScale, dt, cfg).simDt;
       if (nextCrossingSim < predSim - EPS) {
         const dtHit = timeForSimDt(state.scale, state.targetScale, nextCrossingSim, cfg);
         if (dtHit > EPS && dtHit < dt - EPS) {
           dt = dtHit;
+          releasingThisStep = false;
           splitCount++;
         }
       }
@@ -359,12 +433,10 @@ export function stepTime(prev, realDt, contacts = [], opts = {}) {
 
     if (desiredTarget > state.targetScale + EPS) {
       state.releaseTimer += dt;
-      if (state.releaseTimer >= cfg.releaseHysteresisSec - EPS) {
+      if (releasingThisStep || state.releaseTimer >= cfg.releaseHysteresisSec - EPS) {
         state.targetScale = desiredTarget;
         state.releaseTimer = 0;
       }
-    } else {
-      state.releaseTimer = 0;
     }
 
     const stepRes = integrateScale(state.scale, state.targetScale, dt, cfg);
@@ -406,6 +478,7 @@ export function stepTime(prev, realDt, contacts = [], opts = {}) {
     expired,
     slowed: state.scale < cruise - 1e-3 || state.targetScale < cruise - 1e-3,
     splitCount,
+    unusedRealDt,
   };
 }
 
@@ -424,7 +497,7 @@ export function acknowledge(prev, idOrAll = 'all') {
     ...prev,
     known,
     activeIds,
-    primaryId: activeIds.includes(prev.primaryId) ? prev.primaryId : (activeIds[0] ?? null),
+    primaryId: activeIds.includes(prev.primaryId) ? prev.primaryId : null,
   };
 }
 

@@ -123,11 +123,12 @@ test('nav-time: same-rank re-encounter cooldown, hold reset after absence, and c
   assert.ok(earlyReturn.state.known.p1.holdRealUsed >= 7.4, 'hold should not reset before cooldown');
   assert.equal(earlyReturn.newlyDetected.length, 0);
 
-  // Let it expire, then wait past cooldown (1900 sim sec absent) and return at SAME rank.
+  // Let it expire, leave sensor range, then wait past cooldown (1900 sim sec absent) and return at SAME rank.
   let st2 = earlyReturn.state;
   for (let i = 0; i < 20; i++) st2 = stepTime(st2, 0.05, [{ id: 'p1', kind: 'hostile' }]).state;
   assert.equal(st2.known.p1.expired, true);
 
+  st2 = stepTime(st2, 0.05, []).state;
   st2 = { ...st2, simTime: st2.simTime + 1900, scale: 600, targetScale: 600 };
   const lateReturn = stepTime(st2, 0.05, [{ id: 'p1', kind: 'hostile' }]);
   assert.ok(lateReturn.newlyDetected.includes('p1'), 'same-rank re-encounter after cooldown must re-trigger');
@@ -285,7 +286,6 @@ test('nav-time: unsafe IDs, invalid config/restore, paused state view, and clear
   assert.equal(rp.simDt, 0);
   assert.equal(rp.active.length, 1);
   assert.equal(rp.primary.id, 'vis-1');
-
   // Cleared-first eviction: cleared older record is dropped before uncleared older record.
   let pr = createTimeState({ maxKnownEntries: 2, retriggerCooldownSimSec: 99999 });
   pr = stepTime(pr, 0.05, [{ id: 'uncleared-old', kind: 'hazard' }]).state;
@@ -298,6 +298,85 @@ test('nav-time: unsafe IDs, invalid config/restore, paused state view, and clear
   assert.equal(pr.known['cleared-mid'], undefined, 'cleared record should have been evicted first');
 });
 
+test('nav-time: cooldown=0 expiry/ack, Infinity/NaN timeToEnter, inRange latch, maxRealDt cap, dedup, and record sanitization', () => {
+  // retriggerCooldownSimSec: 0 must NOT loop on a continuously present contact (expiry & ack must hold).
+  let s0 = createTimeState({ cruiseScale: 600, maxHoldRealSec: 1, retriggerCooldownSimSec: 0 });
+  for (let i = 0; i < 40; i++) {
+    const r = stepTime(s0, 0.05, [{ id: 'stay', kind: 'hazard' }]);
+    s0 = r.state;
+    if (i > 0) assert.equal(r.newlyDetected.length, 0, 'cooldown=0 re-triggered while continuously present');
+  }
+  assert.equal(s0.known.stay.expired, true);
+  assert.ok(s0.targetScale === 600, 'expired contact with cooldown=0 did not release');
+
+  // After real absence of 1 step, cooldown=0 re-triggers immediately on return.
+  s0 = stepTime(s0, 0.05, []).state;
+  const rBack = stepTime(s0, 0.05, [{ id: 'stay', kind: 'hazard' }]);
+  assert.ok(rBack.newlyDetected.includes('stay'));
+
+  // Same for acknowledge with cooldown=0.
+  let sa = createTimeState({ cruiseScale: 600, retriggerCooldownSimSec: 0 });
+  sa = stepTime(sa, 0.05, [{ id: 'ack-0', kind: 'hostile' }]).state;
+  sa = acknowledge(sa, 'ack-0');
+  const ra = stepTime(sa, 0.05, [{ id: 'ack-0', kind: 'hostile' }]);
+  assert.equal(ra.newlyDetected.length, 0);
+  assert.equal(ra.active.length, 0);
+
+  // Infinity and NaN timeToEnter are ignored (never treated as already present).
+  const sInf = createTimeState({ cruiseScale: 600 });
+  const rInf = stepTime(sInf, 0.5, [
+    { id: 'never', kind: 'hazard', timeToEnter: Infinity },
+    { id: 'broken', kind: 'hazard', timeToEnter: NaN },
+  ]);
+  assert.equal(rInf.newlyDetected.length, 0);
+  assert.equal(rInf.active.length, 0);
+  assert.equal(rInf.scale, 600);
+
+  // inRange: false releases latch cleanly.
+  let sl = createTimeState({ cruiseScale: 3600 });
+  sl = stepTime(sl, 0.5, [{ id: 'latch-1', kind: 'anomaly', timeToEnter: 100 }]).state;
+  assert.equal(sl.known['latch-1'].latched, true);
+  sl = stepTime(sl, 0.05, [{ id: 'latch-1', kind: 'anomaly', inRange: false }]).state;
+  assert.equal(sl.known['latch-1'].latched, false);
+
+  // maxRealDtPerStep caps work and reports unusedRealDt.
+  const rCap = stepTime(createTimeState({ cruiseScale: 600, maxRealDtPerStep: 2 }), 10, []);
+  assert.equal(rCap.unusedRealDt, 8);
+  assert.ok(Math.abs(rCap.state.realTime - 2) < 1e-6);
+
+  // Duplicate with present + future keeps present contact.
+  const rDup = stepTime(createTimeState({ cruiseScale: 600 }), 0.05, [
+    { id: 'a', kind: 'hazard', timeToEnter: 300 },
+    { id: 'a', kind: 'ship' },
+  ]);
+  assert.ok(rDup.active.some((c) => c.id === 'a' && c.kind === 'ship'));
+
+  // acknowledge clears primaryId when primary is acked.
+  let sk = createTimeState({ cruiseScale: 600 });
+  sk = stepTime(sk, 0.1, [{ id: 'p-hi', kind: 'hazard' }, { id: 'p-lo', kind: 'ship' }]).state;
+  assert.equal(sk.primaryId, 'p-hi');
+  sk = acknowledge(sk, 'p-hi');
+  assert.equal(sk.primaryId, null);
+
+  // unusual: true overrides familiar null scale; unlisted kind defaults to unknown.
+  const ru = stepTime(createTimeState({ cruiseScale: 600 }), 0.1, [
+    { id: 'u1', kind: 'familiar', unusual: true },
+    { id: 'u2', kind: 'pirate' },
+  ]);
+  assert.equal(ru.active.length, 2);
+
+  // createTimeState(null) works; corrupted holdRealUsed sanitizes to finite 0 on restore.
+  assert.equal(createTimeState(null).scale, DEFAULTS.cruiseScale);
+  const corrupt = restore({
+    scale: 1,
+    targetScale: 1,
+    cruiseScale: 600,
+    known: { bad: { holdRealUsed: 'oops', acknowledged: 1, expired: 0, wasPresent: 'yes' } },
+  });
+  assert.equal(corrupt.known.bad.holdRealUsed, 0);
+  assert.equal(corrupt.known.bad.acknowledged, true);
+  assert.equal(corrupt.known.bad.expired, false);
+});
 test('nav-time: pause, cruise change, serialize/restore, and 500 seeded flights are deterministic and bounded', () => {
   const paused = setPaused(createTimeState(), true);
   assert.equal(stepTime(paused, 1, [{ id: 'x', kind: 'hostile' }]).simDt, 0);
