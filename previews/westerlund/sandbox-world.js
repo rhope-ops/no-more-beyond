@@ -19,7 +19,7 @@ export const BRIDGE = {
   slugKgPerShot: 40, // railgun slug mass per fired shot
   nevenitePerFoldKg: 15, // nevenite consumed per logged fold jump
   defaultFaction: 'exu',
-  wearScale: 0.85, // share of unworn hull HP loss mapped to world wear (total wear capped at 0.99)
+  wearScale: 1.0, // 1:1 share of unworn hull HP loss mapped to world wear (total wear capped at 0.99)
   defaultNpcPulse: 2,
   machineFactions: ['cng', 'asi', 'xft'],
   hullMap: {
@@ -55,6 +55,17 @@ function cleanCargo(cargo) {
   return out;
 }
 
+function validateCargo(cargo) {
+  if (!isObj(cargo)) return null;
+  for (const k of Object.keys(cargo).sort()) {
+    const v = Number(cargo[k]);
+    if (!Number.isFinite(v) || v < 0) {
+      return `Cargo quantity for ${k} must be a finite non-negative number (got ${cargo[k]}).`;
+    }
+  }
+  return null;
+}
+
 function cleanStanding(standing, defaultFaction) {
   const out = {};
   if (typeof standing === 'number' && Number.isFinite(standing)) {
@@ -83,7 +94,7 @@ export function fromSandbox(input) {
   if (!isObj(input)) throw new Error('sandbox-world: expected sandbox mission or state object.');
   const state = isObj(input.state) ? input.state : input;
   const who = isObj(state.who) ? state.who : isObj(state.captain) ? state.captain : input;
-  const explicitNoShip = (state.ship === null && !isObj(who.ship)) || who.ship === null;
+  const explicitNoShip = state.ship === null || who.ship === null;
   const shipIn = explicitNoShip ? null : (isObj(who.ship) ? who.ship : isObj(state.ship) ? state.ship : {});
   const faction = typeof state.faction === 'string' && state.faction
     ? state.faction
@@ -122,6 +133,13 @@ export function fromSandbox(input) {
         ? [designLine]
         : [];
 
+    const hasPeople = shipIn.people !== undefined;
+    const hasWear = shipIn.wear !== undefined;
+    const hasTags = Array.isArray(shipIn.tags);
+    const hasState = typeof shipIn.state === 'string' && shipIn.state.length > 0;
+    const rawPeople = hasPeople ? Number(shipIn.people) : undefined;
+    const rawWear = hasWear ? Number(shipIn.wear) : undefined;
+
     ship = {
       id: shipIn.id ?? null,
       name: typeof shipIn.name === 'string' && shipIn.name ? shipIn.name : 'Ship',
@@ -130,16 +148,16 @@ export function fromSandbox(input) {
       ...(designLine ? { line: designLine } : {}),
       ...(shipIn.model ? { model: [...shipIn.model] } : {}),
       ...(shipIn.look ? { look: [...shipIn.look] } : {}),
-      people: Number.isFinite(shipIn.people) ? Math.max(0, Math.round(shipIn.people)) : 12,
+      ...(hasPeople ? { people: Number.isFinite(rawPeople) ? Math.max(0, Math.round(rawPeople)) : rawPeople } : {}),
       tonnes,
-      wear: Number.isFinite(shipIn.wear) ? clamp(shipIn.wear, 0, 1) : 0,
+      ...(hasWear ? { wear: Number.isFinite(rawWear) ? clamp(rawWear, 0, 1) : rawWear } : {}),
       mods,
-      tags: Array.isArray(shipIn.tags) ? [...shipIn.tags] : [],
-      state: typeof shipIn.state === 'string' && shipIn.state ? shipIn.state : 'fit',
+      ...(hasTags ? { tags: [...shipIn.tags] } : {}),
+      ...(hasState ? { state: shipIn.state } : {}),
     };
   }
 
-  let crew = [];
+  let crew;
   if (Array.isArray(state.crew)) {
     crew = state.crew.map((m, i) => ({
       name: typeof m.name === 'string' && m.name ? m.name : `Crew ${i + 1}`,
@@ -158,11 +176,20 @@ export function fromSandbox(input) {
     }));
   }
 
-  const creditsRaw = state.money !== undefined ? state.money : (state.credits !== undefined ? state.credits : (who.money !== undefined ? who.money : 0));
-  const credits = typeof creditsRaw === 'number' ? creditsRaw : Number(creditsRaw);
-  const debtRaw = state.debt ?? who.debt ?? 0;
-  const debt = Number.isFinite(debtRaw) ? Math.max(0, Math.round(debtRaw)) : 0;
-  const cargo = cleanCargo(state.cargo ?? state.hold ?? shipIn?.hold ?? {});
+  const creditsRaw = state.money !== undefined
+    ? state.money
+    : (state.credits !== undefined ? state.credits : (who.money !== undefined ? who.money : undefined));
+  const credits = creditsRaw === undefined
+    ? undefined
+    : (typeof creditsRaw === 'number' ? creditsRaw : Number(creditsRaw));
+  const debtRaw = state.debt !== undefined ? state.debt : (who.debt !== undefined ? who.debt : undefined);
+  const debt = debtRaw === undefined
+    ? undefined
+    : (Number.isFinite(debtRaw) ? Math.max(0, Math.round(debtRaw)) : debtRaw);
+  const rawCargo = isObj(state.cargo)
+    ? state.cargo
+    : (isObj(state.hold) ? state.hold : (isObj(shipIn?.hold) ? shipIn.hold : undefined));
+  const cargo = rawCargo === undefined ? undefined : cleanCargo(rawCargo);
   const standing = cleanStanding(state.standing, faction);
 
   return { captain, ship, crew, faction, credits, debt, cargo, standing };
@@ -217,14 +244,35 @@ export function toWorld(game, sandboxInput, opts = {}) {
   const w = game.w;
   if (w.fight) return { ok: false, reason: 'Cannot sync sandbox state while a fight is open.' };
 
+  if (isObj(sandboxInput)) {
+    const rawState = isObj(sandboxInput.state) ? sandboxInput.state : sandboxInput;
+    const rawWho = isObj(rawState.who) ? rawState.who : isObj(rawState.captain) ? rawState.captain : sandboxInput;
+    const rawShip = (rawState.ship === null || rawWho.ship === null) ? null : (isObj(rawWho.ship) ? rawWho.ship : isObj(rawState.ship) ? rawState.ship : null);
+    const cargoErr = validateCargo(
+      isObj(rawState.cargo) ? rawState.cargo : (isObj(rawState.hold) ? rawState.hold : (isObj(rawShip?.hold) ? rawShip.hold : null))
+    );
+    if (cargoErr) return { ok: false, reason: cargoErr };
+  }
+
   const data = fromSandbox(sandboxInput);
   if (data.faction === 'xft') {
     return { ok: false, reason: 'Faction xft cannot be assigned to the player.' };
   }
-  if (!Number.isFinite(data.credits) || data.credits < 0 || Math.abs(data.credits - Math.round(data.credits)) > EPS) {
+  if (data.credits !== undefined && (!Number.isFinite(data.credits) || data.credits < 0 || Math.abs(data.credits - Math.round(data.credits)) > EPS)) {
     return { ok: false, reason: `Credits must be a finite non-negative integer (got ${data.credits}).` };
   }
-  if (!data.ship && Object.keys(data.cargo).length > 0) {
+  if (data.debt !== undefined && !Number.isFinite(data.debt)) {
+    return { ok: false, reason: `Debt must be a finite number (got ${data.debt}).` };
+  }
+  if (data.ship) {
+    if (data.ship.people !== undefined && (!Number.isFinite(data.ship.people) || data.ship.people < 0)) {
+      return { ok: false, reason: `Ship people must be a finite non-negative number (got ${data.ship.people}).` };
+    }
+    if (data.ship.wear !== undefined && !Number.isFinite(data.ship.wear)) {
+      return { ok: false, reason: `Ship wear must be a finite number (got ${data.ship.wear}).` };
+    }
+  }
+  if (!data.ship && data.cargo && Object.keys(data.cargo).length > 0) {
     return { ok: false, reason: 'Cannot sync non-empty cargo when ship is null.' };
   }
 
@@ -241,26 +289,30 @@ export function toWorld(game, sandboxInput, opts = {}) {
       return { ok: false, reason: 'World has a live player ship; pass opts.clearShip to clear it with ship: null.' };
     }
   }
-  if (oldShip && oldShip.state === 'wreck' && data.ship && data.ship.state !== 'wreck' && !opts.replaceWreck) {
-    return { ok: false, reason: 'World ship is a wreck; pass opts.replaceWreck to replace it with a fit ship.' };
+  const wantWreck = !!(data.ship && data.ship.state === 'wreck');
+  const implicitOrWreck = !!(data.ship && (data.ship.state === undefined || data.ship.state === 'wreck'));
+  if (oldShip && oldShip.state === 'wreck' && data.ship && !opts.replaceWreck) {
+    const sameWreck = implicitOrWreck && oldShip.hull === data.ship.hull && oldShip.name === data.ship.name;
+    if (!sameWreck) {
+      return { ok: false, reason: 'World ship is a wreck; pass opts.replaceWreck to replace it with a fit ship.' };
+    }
   }
 
-  const wantWreck = !!(data.ship && data.ship.state === 'wreck');
   let reusedWreckId = null;
-  if (wantWreck && !oldShip) {
+  if (implicitOrWreck && !oldShip && !opts.replaceWreck) {
     const metaId = existingCap?.sandbox?.shipMeta?.worldShipId;
     const metaShip = metaId ? w.ships[metaId] : null;
     if (metaShip && metaShip.state === 'wreck' && metaShip.hull === data.ship.hull && metaShip.name === data.ship.name) {
       reusedWreckId = metaId;
-    } else if (!opts.createWreck) {
+    } else if (wantWreck && !opts.createWreck) {
       return { ok: false, reason: 'Cannot create a new ship from wreck input without opts.createWreck.' };
     }
   }
 
-  const keepWreck = wantWreck && !opts.replaceWreck && (
-    (oldShip && oldShip.state === 'wreck')
+  const keepWreck = !!(data.ship && !opts.replaceWreck && (
+    (oldShip && oldShip.state === 'wreck' && implicitOrWreck)
     || !!reusedWreckId
-  );
+  ));
   const needsNewShip = !!(data.ship && !keepWreck && (
     !oldShip
     || (oldShip.state === 'wreck' && opts.replaceWreck)
@@ -280,7 +332,7 @@ export function toWorld(game, sandboxInput, opts = {}) {
     if (opts.at && oldShip.at !== opts.at) {
       return { ok: false, reason: 'Cannot relocate an existing reused ship via opts.at.' };
     }
-    if (data.ship.state !== oldShip.state && data.ship.state !== 'wreck') {
+    if (data.ship.state !== undefined && data.ship.state !== oldShip.state && data.ship.state !== 'wreck') {
       return { ok: false, reason: `Cannot change reused ship state from ${oldShip.state} to ${data.ship.state}.` };
     }
     if (data.ship.tonnes != null && oldShip.t != null && data.ship.tonnes !== oldShip.t) {
@@ -310,30 +362,36 @@ export function toWorld(game, sandboxInput, opts = {}) {
       hull: data.ship.hull,
       own: 'me',
       at,
-      crew: data.ship.people,
+      crew: data.ship.people ?? 12,
       mods: data.ship.mods,
       hold: {},
-      wear: data.ship.wear,
+      wear: data.ship.wear ?? 0,
       state: wantWreck ? 'fit' : (data.ship.state || 'fit'),
-      tags: data.ship.tags,
+      tags: data.ship.tags ? [...data.ship.tags] : [],
       name: data.ship.name,
       ...(yard ? { cls: yard.cls, t: data.ship.tonnes || 1200 } : {}),
     });
     if (!newId) return fail(`Could not create ship ${data.ship.name} (${data.ship.hull}).`);
     if (!x.set('me', { ship: newId })) return fail(`Could not assign player ship ${newId}.`);
-    if (oldShipId && w.ships[oldShipId]) x.scrap(oldShipId);
+    if (oldShipId && w.ships[oldShipId] && !x.scrap(oldShipId)) {
+      return fail(`Could not scrap replaced ship ${oldShipId}.`);
+    }
     shipId = newId;
     becameWreck = wantWreck;
   } else if (!keepWreck && oldShip) {
     const patch = {};
-    if (oldShip.crew !== data.ship.people) patch.crew = data.ship.people;
-    if (JSON.stringify(oldShip.tags || []) !== JSON.stringify(data.ship.tags || [])) patch.tags = [...data.ship.tags];
+    if (data.ship.people !== undefined && oldShip.crew !== data.ship.people) patch.crew = data.ship.people;
+    if (data.ship.tags !== undefined && JSON.stringify(oldShip.tags || []) !== JSON.stringify(data.ship.tags)) {
+      patch.tags = [...data.ship.tags];
+    }
     if (Object.keys(patch).length && !x.set(shipId, patch)) {
       return fail(`Could not update ship ${shipId}.`);
     }
-    const wearDiff = data.ship.wear - (oldShip.wear || 0);
-    if (wearDiff > EPS && !x.harm(shipId, wearDiff)) return fail('Failed to apply ship wear.');
-    if (wearDiff < -EPS && !x.mend(shipId, -wearDiff)) return fail('Failed to mend ship wear.');
+    if (data.ship.wear !== undefined) {
+      const wearDiff = data.ship.wear - (oldShip.wear || 0);
+      if (wearDiff > EPS && !x.harm(shipId, wearDiff)) return fail('Failed to apply ship wear.');
+      if (wearDiff < -EPS && !x.mend(shipId, -wearDiff)) return fail('Failed to mend ship wear.');
+    }
     if (wantWreck && oldShip.state !== 'wreck') becameWreck = true;
   }
 
@@ -341,7 +399,7 @@ export function toWorld(game, sandboxInput, opts = {}) {
     return fail(`Could not assign faction ${faction}.`);
   }
 
-  if (shipId && w.ships[shipId] && data.ship && !keepWreck) {
+  if (shipId && w.ships[shipId] && data.ship && !keepWreck && data.cargo !== undefined) {
     const curHold = w.ships[shipId].hold;
     const goods = new Set([...Object.keys(curHold), ...Object.keys(data.cargo)]);
     for (const g of [...goods].sort()) {
@@ -357,10 +415,12 @@ export function toWorld(game, sandboxInput, opts = {}) {
     if (!x.lose(shipId, 'sandbox-sync')) return fail(`Failed to mark ship ${shipId} as wreck.`);
   }
 
-  const curCredits = w.money.me || 0;
-  const crDiff = Math.round(data.credits) - curCredits;
-  if (crDiff > 0 && !x.pay(null, 'me', crDiff, 'sandbox')) return fail('Failed to credit player.');
-  if (crDiff < 0 && !x.pay('me', null, -crDiff, 'sandbox')) return fail('Failed to debit player.');
+  if (data.credits !== undefined) {
+    const curCredits = w.money.me || 0;
+    const crDiff = Math.round(data.credits) - curCredits;
+    if (crDiff > 0 && !x.pay(null, 'me', crDiff, 'sandbox')) return fail('Failed to credit player.');
+    if (crDiff < 0 && !x.pay('me', null, -crDiff, 'sandbox')) return fail('Failed to debit player.');
+  }
 
   for (const [f, want] of Object.entries(data.standing)) {
     if (!f || f === 'me') continue;
@@ -373,18 +433,33 @@ export function toWorld(game, sandboxInput, opts = {}) {
   }
 
   const worldShip = shipId ? w.ships[shipId] : null;
-  const newCapAt = shipId || null;
+  const preserveDefeatedMeta = !data.ship
+    && !opts.clearShip
+    && existingCap?.sandbox?.shipMeta?.worldShipId
+    && w.ships[existingCap.sandbox.shipMeta.worldShipId]?.state === 'wreck';
+  const newCapAt = preserveDefeatedMeta ? existingCap.at : (shipId || null);
   const standingKeySet = new Set(Object.keys(data.standing));
   for (const k of Object.keys(w.standing)) {
     const [a, b] = k.split('|');
     if (a === 'me') standingKeySet.add(b);
     else if (b === 'me') standingKeySet.add(a);
   }
+  const effectiveShip = data.ship
+    ? {
+      ...clone(data.ship),
+      people: data.ship.people !== undefined ? data.ship.people : (worldShip?.crew ?? 12),
+      wear: data.ship.wear !== undefined ? data.ship.wear : (worldShip?.wear ?? 0),
+      tags: data.ship.tags !== undefined ? [...data.ship.tags] : [...(worldShip?.tags || [])],
+      state: data.ship.state !== undefined ? data.ship.state : (worldShip?.state ?? 'fit'),
+    }
+    : null;
   const newCapSandbox = {
     captain: clone(data.captain),
-    ship: data.ship ? clone(data.ship) : null,
-    shipMeta: worldShip ? { worldShipId: shipId, worldHull: worldShip.hull, worldMods: [...(worldShip.mods || [])] } : null,
-    debt: data.debt,
+    ship: preserveDefeatedMeta ? clone(existingCap.sandbox.ship) : effectiveShip,
+    shipMeta: preserveDefeatedMeta
+      ? clone(existingCap.sandbox.shipMeta)
+      : (worldShip ? { worldShipId: shipId, worldHull: worldShip.hull, worldMods: [...(worldShip.mods || [])] } : null),
+    debt: data.debt !== undefined ? data.debt : (existingCap?.sandbox?.debt ?? 0),
     standingKeys: [...standingKeySet].sort(),
   };
 
@@ -415,48 +490,54 @@ export function toWorld(game, sandboxInput, opts = {}) {
   }
 
   // Diff-match existing sandbox crew records so unchanged crew keep their exact world person ids with no events.
-  const crewKey = (name, job, atVal, sbx) => canon({ name, job, at: atVal, sbx });
-  const existingCrewBuckets = new Map();
-  for (const [pid, person] of Object.entries(w.people)) {
-    if (person.own === 'me' && person.sandboxRole === 'crew') {
-      const k = crewKey(person.name, person.job || 'hand', person.at, person.sandbox);
-      if (!existingCrewBuckets.has(k)) existingCrewBuckets.set(k, []);
-      existingCrewBuckets.get(k).push(pid);
-    }
-  }
-  const keepCrewIds = new Set();
   const crewIds = [];
-  const toAdd = [];
-  for (const m of data.crew) {
-    const job = m.job || 'hand';
-    const sbx = clone(m);
-    const k = crewKey(m.name, job, newCapAt, sbx);
-    const bucket = existingCrewBuckets.get(k);
-    if (bucket && bucket.length) {
-      const pid = bucket.shift();
-      keepCrewIds.add(pid);
-      crewIds.push(pid);
-    } else {
-      toAdd.push({ name: m.name, job, sbx });
+  if (data.crew === undefined) {
+    for (const [pid, person] of Object.entries(w.people)) {
+      if (person.own === 'me' && person.sandboxRole === 'crew') crewIds.push(pid);
     }
-  }
-  for (const [pid, person] of Object.entries({ ...w.people })) {
-    if (person.own === 'me' && person.sandboxRole === 'crew' && !keepCrewIds.has(pid)) {
-      x.gone(pid, 'sandbox-sync');
+  } else {
+    const crewKey = (name, job, atVal, sbx) => canon({ name, job, at: atVal, sbx });
+    const existingCrewBuckets = new Map();
+    for (const [pid, person] of Object.entries(w.people)) {
+      if (person.own === 'me' && person.sandboxRole === 'crew') {
+        const k = crewKey(person.name, person.job || 'hand', person.at, person.sandbox);
+        if (!existingCrewBuckets.has(k)) existingCrewBuckets.set(k, []);
+        existingCrewBuckets.get(k).push(pid);
+      }
     }
-  }
-  for (const addItem of toAdd) {
-    const cid = x.person({
-      name: addItem.name,
-      kind: 'person',
-      job: addItem.job,
-      at: newCapAt,
-      own: 'me',
-      sandboxRole: 'crew',
-      sandbox: addItem.sbx,
-    });
-    if (!cid) return fail(`Failed to record crew member ${addItem.name}.`);
-    crewIds.push(cid);
+    const keepCrewIds = new Set();
+    const toAdd = [];
+    for (const m of data.crew) {
+      const job = m.job || 'hand';
+      const sbx = clone(m);
+      const k = crewKey(m.name, job, newCapAt, sbx);
+      const bucket = existingCrewBuckets.get(k);
+      if (bucket && bucket.length) {
+        const pid = bucket.shift();
+        keepCrewIds.add(pid);
+        crewIds.push(pid);
+      } else {
+        toAdd.push({ name: m.name, job, sbx });
+      }
+    }
+    for (const [pid, person] of Object.entries({ ...w.people })) {
+      if (person.own === 'me' && person.sandboxRole === 'crew' && !keepCrewIds.has(pid)) {
+        x.gone(pid, 'sandbox-sync');
+      }
+    }
+    for (const addItem of toAdd) {
+      const cid = x.person({
+        name: addItem.name,
+        kind: 'person',
+        job: addItem.job,
+        at: newCapAt,
+        own: 'me',
+        sandboxRole: 'crew',
+        sandbox: addItem.sbx,
+      });
+      if (!cid) return fail(`Failed to record crew member ${addItem.name}.`);
+      crewIds.push(cid);
+    }
   }
 
   if (game.queue.length) game.drain();
@@ -677,7 +758,7 @@ function toFightSheet(worldShipRecord, fightShip, { isPlayer, isEnemy, leadSkill
   const unwornHull = spec.hull;
   const wear = clamp(worldShipRecord.wear || 0, 0, 0.95);
   if (wear > 0) {
-    spec.hull = Math.max(1, spec.hull * (1 - wear * 0.7));
+    spec.hull = Math.max(1, spec.hull * (1 - wear));
     spec.mods = spec.mods.map((m) => ({
       ...m,
       hp: Math.max(m.max * 0.1, m.hp * (1 - wear * 0.6)),
@@ -770,7 +851,8 @@ function attachStockEnforcement(battle, baseline, mode) {
     const origVolley = Pass.prototype.volley;
     const origRun = Pass.prototype.run;
     battle.shoot = function shootChecked(k, x, harm, a, i) {
-      const isSlug = x && !['light', 'tip', 'ray', 'flank'].includes(x.kind);
+      const mod = x?.id ? this.s[k]?.mods?.find((m) => m.id === x.id) : null;
+      const isSlug = mod ? mod.kind === 'slug' : (x?.kind === 'lance' || x?.kind === 'battery' || x?.kind === 'slug');
       if (isSlug && baseline[k]) {
         const { slugUsed } = countsFor(this, k);
         if (baseline[k].slugBudget - slugUsed <= 0) return null;
@@ -915,6 +997,23 @@ export function toFightSetup(game, opts = {}) {
     game.drain();
   }
 
+  if (w.fight) {
+    if (opts.place != null && opts.place !== w.fight.place) {
+      return { ok: false, reason: `opts.place (${opts.place}) does not match open world fight place (${w.fight.place}).` };
+    }
+    if (opts.foes != null) {
+      const f0 = w.fight.sides[0].includes(ownId);
+      const f1 = w.fight.sides[1].includes(ownId);
+      if (f0 || f1) {
+        const oppIds = [...w.fight.sides[f0 ? 1 : 0]].sort();
+        const wantIds = Array.isArray(opts.foes) ? [...opts.foes].sort() : null;
+        if (!wantIds || wantIds.length !== oppIds.length || wantIds.some((id, idx) => id !== oppIds[idx])) {
+          return { ok: false, reason: 'opts.foes does not match the open world fight opponents.' };
+        }
+      }
+    }
+  }
+
   const worldSetup = game.setup(fighter);
   if (!worldSetup) return { ok: false, reason: 'World has no active fight.' };
 
@@ -1022,6 +1121,9 @@ export function fromFightResult(game, battle, setup) {
   if (!w.fight) return { ok: false, reason: 'World has no open fight to settle.' };
   if (!battle?.over || typeof battle.over !== 'object') {
     return { ok: false, reason: 'Battle is not finished (battle.over is missing).' };
+  }
+  if (!Number.isFinite(battle.turns) || battle.turns < 0) {
+    return { ok: false, reason: `Battle turns must be a finite non-negative number (got ${battle.turns}).` };
   }
   if (!setup || !Array.isArray(setup.shipIds) || !setup.shipIds.length || !Array.isArray(setup.baseline)) {
     return { ok: false, reason: 'Invalid fight setup.' };
@@ -1149,9 +1251,11 @@ export function fromFightResult(game, battle, setup) {
         }
       }
     }
-    if (damagedParts.length) {
-      ships[id] = { damage: { parts: damagedParts.sort((a, b) => a[0] - b[0]) } };
-    }
+    ships[id] = {
+      ...(damagedParts.length ? { damage: { parts: damagedParts.sort((a, b) => a[0] - b[0]) } } : {}),
+      // fromFightResult already deducted exact missiles/slugs via x.use(); zero supply tells join-supply.js not to double-charge on fight.end.
+      supply: { missiles: 0, slugs: 0 },
+    };
 
     const consume = (good, kg, why) => {
       if (kg <= EPS) return true;

@@ -138,7 +138,14 @@ test('sandbox-world: round-trip and snapshot idempotence preserve all player fie
     assert.deepEqual(back.captain, expected.captain);
     const { worldId: _wid, ...backShip } = back.ship;
     assert.ok(_wid);
-    assert.deepEqual(backShip, expected.ship, `ship round-trip mismatch on ship ${n}`);
+    const expectedShipMerged = {
+      ...expected.ship,
+      people: expected.ship.people ?? 12,
+      wear: expected.ship.wear ?? 0,
+      tags: expected.ship.tags ?? [],
+      state: expected.ship.state ?? 'fit',
+    };
+    assert.deepEqual(backShip, expectedShipMerged, `ship round-trip mismatch on ship ${n}`);
     assert.deepEqual(back.crew, expected.crew);
     assert.equal(back.faction, expected.faction);
     assert.equal(back.credits, expected.credits);
@@ -172,7 +179,10 @@ test('sandbox-world: round-trip and snapshot idempotence preserve all player fie
     assert.ok(back.place && back.place.hex && back.place.content);
   }
 
-  // Rejects xft, negative/fractional/NaN/Infinity credits, and late write failures without mutating world state.
+  // state.ship === null takes priority over who.ship.
+  assert.equal(fromSandbox({ ship: null, who: { ship: { name: 'Ghost' } } }).ship, null);
+
+  // Rejects xft, negative/fractional/NaN/Infinity credits, invalid cargo, and late write failures without mutating world state.
   const gx = create({ seed: 55 });
   const m0 = startMission(makeCaptain(0), 55);
   assert.ok(toWorld(gx, m0).ok);
@@ -182,7 +192,41 @@ test('sandbox-world: round-trip and snapshot idempotence preserve all player fie
   assert.equal(toWorld(gx, { ...fromSandbox(m0), credits: 10.5 }).ok, false);
   assert.equal(toWorld(gx, { ...fromSandbox(m0), credits: NaN }).ok, false);
   assert.equal(toWorld(gx, { ...fromSandbox(m0), credits: Infinity }).ok, false);
+  assert.equal(toWorld(gx, { ...fromSandbox(m0), cargo: { food: NaN } }).ok, false);
+  assert.equal(toWorld(gx, { ...fromSandbox(m0), cargo: { food: -5 } }).ok, false);
   assert.equal(gx.save(), before, 'failed toWorld mutated world');
+
+  // Partial Mission re-sync after world wear/crew/cargo/credit changes MUST NOT repair wear or wipe omitted fields.
+  const gp = create({ seed: 57 });
+  const mp = startMission(makeCaptain(0), 57);
+  mp.state.cargo = { food: 3000, fuel: 9000 };
+  assert.ok(toWorld(gp, mp).ok);
+  const pid = gp.w.me.ship;
+  gp.x('core').harm(pid, 0.4);
+  gp.x('core').set(pid, { crew: 5 });
+  gp.x('core').use(pid, 'food', 1200, 'test-eat');
+  gp.x('core').pay(null, 'me', 750, 'test-earn');
+  gp.drain();
+  const partial = {
+    state: {
+      who: { ...mp.state.who, ship: { ...mp.state.who.ship } },
+      faction: mp.state.faction || undefined,
+    },
+  };
+  delete partial.state.who.money;
+  delete partial.state.who.ship.people;
+  delete partial.state.who.ship.wear;
+  delete partial.state.who.ship.state;
+  delete partial.state.who.ship.tags;
+  const wearBefore = gp.w.ships[pid].wear;
+  const crewBefore = gp.w.ships[pid].crew;
+  const foodBefore = gp.w.ships[pid].hold.food;
+  const moneyBefore = gp.w.money.me;
+  assert.ok(toWorld(gp, partial).ok);
+  assert.equal(gp.w.ships[pid].wear, wearBefore, 'partial re-sync repaired ship wear for free');
+  assert.equal(gp.w.ships[pid].crew, crewBefore, 'partial re-sync overwrote ship crew');
+  assert.equal(gp.w.ships[pid].hold.food, foodBefore, 'partial re-sync wiped cargo hold');
+  assert.equal(gp.w.money.me, moneyBefore, 'partial re-sync overwrote credits');
 
   // Late failure after ship replacement and cargo writes rolls back game.save() byte-for-byte.
   const coreX = gx.x('core');
@@ -221,6 +265,9 @@ test('sandbox-world: round-trip and snapshot idempotence preserve all player fie
   assert.ok(toWorld(gw, wreckSnap).ok);
   assert.equal(Object.keys(gw.w.ships).length, shipCountAfterWreck, 'repeated wreck sync minted duplicate wreck');
   assert.equal(gw.save(), wreckSave, 'repeated wreck sync mutated world');
+  // Post-defeat toWorld(g, fromWorld(g)) MUST also be a byte-for-byte no-op preserving shipMeta.
+  assert.ok(toWorld(gw, fromWorld(gw)).ok);
+  assert.equal(gw.save(), wreckSave, 'post-defeat toWorld(fromWorld) mutated world');
   // Unrelated wreck input without opts.createWreck must refuse cleanly.
   assert.equal(toWorld(gw, { ...wreckSnap, ship: { ...wreckSnap.ship, name: 'Other Wreck' } }).ok, false);
   // Pin me.ship directly to the wreck record (bypassing game-me drain) to verify the wreck -> fit guard.
@@ -363,7 +410,7 @@ test('sandbox-world: strict ammo budgets, destruction before flee, crew casualti
   };
   const rUntouched = fromFightResult(gRefit, untouched, sw);
   assert.ok(rUntouched.ok);
-  assert.equal(gRefit.log.filter((e) => e.kind === 'fight.end').at(-1).ships[swapId], undefined, 'worn untouched ship reported fake module damage');
+  assert.equal(gRefit.log.filter((e) => e.kind === 'fight.end').at(-1).ships[swapId]?.damage, undefined, 'worn untouched ship reported fake module damage');
 
   // Player on world side 1 + multi-foe Pass mixed endings (1 destroyed, 1 escaped, NOT both wrecked!).
   const gMix = create({ seed: 205 });
@@ -465,6 +512,40 @@ test('sandbox-world: strict ammo budgets, destruction before flee, crew casualti
   assert.ok(frDry.ok);
   const dmgEntry = gLim.log.filter((e) => e.kind === 'fight.end').at(-1).ships[lOwn];
   assert.ok(dmgEntry?.damage?.parts?.length > 0, 'damage to exhausted railgun must be reported');
+
+  // Open-fight opts.place / opts.foes mismatch and battle.turns: NaN must be rejected cleanly.
+  const gOpen = create({ seed: 305 });
+  assert.ok(toWorld(gOpen, m0).ok);
+  const oOwn = gOpen.w.me.ship;
+  const oFoe = pickOrPlaceHostileFoe(gOpen, oOwn);
+  const oOther = gOpen.x('core').ship({ hull: 'mma-P-ship3', own: 'mma', at: gOpen.w.ships[oOwn].at, crew: 18, name: 'Wrong Foe' });
+  gOpen.drain();
+  const sOpen = toFightSetup(gOpen, { seed: 306, mode: 'duel', foes: [oFoe] });
+  assert.ok(sOpen.ok);
+  const wrongPlace = Object.keys(gOpen.w.places).find((p) => p !== gOpen.w.fight.place);
+  assert.equal(toFightSetup(gOpen, { mode: 'duel', place: wrongPlace }).ok, false);
+  assert.equal(toFightSetup(gOpen, { mode: 'duel', foes: [oOther] }).ok, false);
+  assert.equal(fromFightResult(gOpen, { over: { won: 0, how: 'vote', k: 1 }, turns: NaN, log: [], s: sOpen.createFight().s }, sOpen).ok, false);
+
+  // Two consecutive fights: 50% hull loss gives ~0.5 wear and fight 2 starts at ~50% hull (no free 20% recovery).
+  const gWear = create({ seed: 307 });
+  const mWear = startMission(makeCaptain(0), 307);
+  mWear.state.cargo = { food: 1000, fuel: 8000, missiles: BRIDGE.heavyMissileKg * 4, slugs: 800 };
+  assert.ok(toWorld(gWear, mWear).ok);
+  const wOwn = gWear.w.me.ship;
+  const wFoe = pickOrPlaceHostileFoe(gWear, wOwn);
+  const sw1 = toFightSetup(gWear, { seed: 308, mode: 'duel', foes: [wFoe] });
+  assert.ok(sw1.ok);
+  const hullMax = sw1.ships[0].hull;
+  const bHalf = sw1.createFight();
+  bHalf.s[0].hull = hullMax * 0.5;
+  bHalf.turns = 2;
+  bHalf.over = { won: 0, how: 'vote', k: 1 };
+  assert.ok(fromFightResult(gWear, bHalf, sw1).ok);
+  assert.ok(Math.abs((gWear.w.ships[wOwn].wear || 0) - 0.5) < 0.01, `expected ~0.5 wear, got ${gWear.w.ships[wOwn].wear}`);
+  const sw2 = toFightSetup(gWear, { seed: 309, mode: 'duel', foes: [wFoe] });
+  assert.ok(sw2.ok);
+  assert.ok(Math.abs(sw2.ships[0].hull / hullMax - 0.5) < 0.01, `expected fight 2 hull ~50%, got ${sw2.ships[0].hull / hullMax}`);
 });
 
 test('sandbox-world: conservation, determinism, and mid-fight save/load match exactly', () => {
@@ -489,12 +570,21 @@ test('sandbox-world: conservation, determinism, and mid-fight save/load match ex
       setup = toFightSetup(g, { seed: seed + 17, mode: 'pass' });
       assert.ok(setup.ok, setup.reason);
     }
+    const goodsTracked = ['fuel', 'missiles', 'slugs', 'nevenite'];
+    const sumBefore = {};
+    for (const k of goodsTracked) {
+      sumBefore[k] = setup.shipIds.reduce((n, id) => n + (g.w.ships[id].hold[k] || 0), 0);
+    }
     const b = runPassFight(setup.createFight());
     const out = fromFightResult(g, b, setup);
     assert.ok(out.ok);
     assert.equal(out.overdrawn.missiles, 0);
     assert.equal(out.overdrawn.slugs, 0);
     assert.equal(out.overdrawn.nevenite, 0);
+    for (const k of goodsTracked) {
+      const sumAfter = setup.shipIds.reduce((n, id) => n + (g.w.ships[id]?.hold[k] || 0), 0);
+      assert.ok(Math.abs((sumBefore[k] - out.used[k]) - sumAfter) < 1e-6, `direct hold conservation mismatch for ${k}`);
+    }
     assert.ok(g.balance() < 1e-12, `balance after Pass fight: ${g.balance()}`);
 
     const d1 = advanceWorld(g, 15);
