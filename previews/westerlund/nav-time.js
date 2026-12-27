@@ -113,6 +113,7 @@ function sanitizeRec(v) {
     escalations: Math.max(0, Math.floor(nonNegNum(v.escalations, 0))),
     latched: !!v.latched,
     wasPresent: !!v.wasPresent,
+    inHold: !!v.inHold,
   };
 }
 
@@ -239,6 +240,7 @@ function resetRec(rec, c, simTime, realTime) {
   rec.lastSeenSimT = simTime;
   rec.latched = false;
   rec.wasPresent = true;
+  rec.inHold = false;
 }
 
 function betterDuplicate(a, b) {
@@ -383,12 +385,17 @@ export function stepTime(prev, realDt, contacts = [], opts = {}) {
         rec.lastSeenSimT = state.simTime;
       }
 
-      if (rec.acknowledged || rec.expired) continue;
+      if (rec.acknowledged || rec.expired) {
+        rec.inHold = false;
+        continue;
+      }
       if (rec.holdRealUsed >= cfg.maxHoldRealSec - EPS) {
         rec.expired = true;
+        rec.inHold = false;
         expired.push(c.id);
         continue;
       }
+      rec.inHold = true;
       active.push(c);
     }
 
@@ -422,12 +429,32 @@ export function stepTime(prev, realDt, contacts = [], opts = {}) {
       state.releaseTimer = 0;
     }
 
+    // Also cap dt at the earliest hold expiry across currently holding contacts (including flickering contacts during hysteresis).
+    const holdingKeys = [];
+    for (const k of Object.keys(state.known)) {
+      const rec = state.known[k];
+      if (rec.inHold && !rec.acknowledged && !rec.expired) {
+        if (presentIds.has(k) || state.targetScale < cruise - EPS) {
+          holdingKeys.push(k);
+          const remHold = cfg.maxHoldRealSec - rec.holdRealUsed;
+          if (remHold > EPS && remHold < dt - EPS) {
+            dt = remHold;
+            switchTargetAfter = false;
+          }
+        }
+      }
+    }
+
     // Split precisely at the earliest future crossing using exact ramp inverse under the active targetScale.
     if (nextCrossingSim < Infinity) {
       const predSim = integrateScale(state.scale, state.targetScale, dt, cfg).simDt;
       if (nextCrossingSim < predSim - EPS) {
         const dtHit = timeForSimDt(state.scale, state.targetScale, nextCrossingSim, cfg);
-        if (dtHit > EPS && dtHit < dt - EPS) {
+        if (dtHit <= EPS) {
+          dt = Math.min(dt, EPS);
+          switchTargetAfter = false;
+          splitCount++;
+        } else if (dtHit < dt - EPS) {
           dt = dtHit;
           switchTargetAfter = false;
           splitCount++;
@@ -454,13 +481,18 @@ export function stepTime(prev, realDt, contacts = [], opts = {}) {
       const rec = state.known[id];
       if (rec) rec.lastSeenSimT = state.simTime;
     }
-    for (const c of active) {
-      const rec = state.known[c.id];
+    for (const k of holdingKeys) {
+      const rec = state.known[k];
+      if (!rec) continue;
       rec.holdRealUsed += dt;
       if (rec.holdRealUsed >= cfg.maxHoldRealSec - EPS && !rec.expired) {
         rec.expired = true;
-        if (!expired.includes(c.id)) expired.push(c.id);
+        rec.inHold = false;
+        if (!expired.includes(k)) expired.push(k);
       }
+    }
+    if (state.targetScale >= cruise - EPS && desiredTarget >= cruise - EPS) {
+      for (const k of Object.keys(state.known)) state.known[k].inHold = false;
     }
 
     lastActive = active.filter((c) => !state.known[c.id]?.expired);
@@ -491,11 +523,17 @@ export function acknowledge(prev, idOrAll = 'all') {
   const known = cloneKnown(prev.known);
   if (idOrAll === 'all' || idOrAll == null) {
     for (const id of prev.activeIds) {
-      if (known[id]) known[id].acknowledged = true;
+      if (known[id]) {
+        known[id].acknowledged = true;
+        known[id].inHold = false;
+      }
     }
   } else {
     const key = String(idOrAll);
-    if (known[key]) known[key].acknowledged = true;
+    if (known[key]) {
+      known[key].acknowledged = true;
+      known[key].inHold = false;
+    }
   }
   const activeIds = prev.activeIds.filter((id) => known[id] && !known[id].acknowledged && !known[id].expired);
   return {

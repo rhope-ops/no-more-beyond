@@ -117,7 +117,8 @@ test('nav-time: same-rank re-encounter cooldown, hold reset after absence, and c
   assert.ok(st.scale < 1.2);
   assert.ok(st.known.p1.holdRealUsed >= 7.4);
 
-  // Absence of 600 sim sec (< 1800 cooldown): hold budget must NOT reset yet.
+  // Leave range, then absence of 600 sim sec (< 1800 cooldown): hold budget must NOT reset yet.
+  st = stepTime(st, 0.05, []).state;
   st = { ...st, simTime: st.simTime + 600, scale: 600, targetScale: 600 };
   const earlyReturn = stepTime(st, 0.05, [{ id: 'p1', kind: 'hostile' }]);
   assert.ok(earlyReturn.state.known.p1.holdRealUsed >= 7.4, 'hold should not reset before cooldown');
@@ -386,7 +387,7 @@ test('nav-time: cooldown=0 expiry/ack, Infinity/NaN timeToEnter, inRange latch, 
   lf = acknowledge(lf, 'orbit-1');
   const rLeave = stepTime(lf, 0.05, [{ id: 'orbit-1', kind: 'anomaly', timeToEnter: 9000 }]);
   assert.equal(rLeave.active.length, 0);
-  assert.equal(rLeave.known?.['orbit-1']?.latched ?? rLeave.state.known['orbit-1'].latched, false);
+  assert.equal(rLeave.state.known['orbit-1'].latched, false);
   const rWait = { ...rLeave.state, simTime: rLeave.state.simTime + 2000, scale: 3600, targetScale: 3600 };
   const rReturn = stepTime(rWait, 0.5, [{ id: 'orbit-1', kind: 'anomaly', timeToEnter: 200 }]);
   assert.ok(rReturn.splitCount >= 1 && rReturn.newlyDetected.includes('orbit-1'), 'second real pass missed after latch');
@@ -397,6 +398,21 @@ test('nav-time: cooldown=0 expiry/ack, Infinity/NaN timeToEnter, inRange latch, 
   assert.ok(rEx.expired.includes('exp-1'));
   assert.equal(rEx.active.some((c) => c.id === 'exp-1'), false);
   assert.equal(rEx.state.activeIds.includes('exp-1'), false);
+
+  // Flickering contact (1/60 s on, 0.7 s off < 0.8 s hysteresis) must still expire near maxHoldRealSec = 8 s.
+  let fl = createTimeState({ cruiseScale: 600, maxHoldRealSec: 8, releaseHysteresisSec: 0.8 });
+  let flickerExpiredAt = null;
+  for (let cycle = 0; cycle < 30; cycle++) {
+    const rOn = stepTime(fl, 1 / 60, [{ id: 'flick-1', kind: 'hazard' }]);
+    fl = rOn.state;
+    if (rOn.expired.includes('flick-1') && flickerExpiredAt == null) flickerExpiredAt = fl.realTime;
+    const rOff = stepTime(fl, 0.7, []);
+    fl = rOff.state;
+    if (rOff.expired.includes('flick-1') && flickerExpiredAt == null) flickerExpiredAt = fl.realTime;
+  }
+  assert.ok(flickerExpiredAt != null && flickerExpiredAt <= 8.75, `flickering contact bypassed hold cap: expired at ${flickerExpiredAt} s`);
+  assert.ok(fl.known['flick-1'].holdRealUsed <= 8 + 1e-6, `holdRealUsed exceeded cap: ${fl.known['flick-1'].holdRealUsed}`);
+  assert.ok(fl.scale > 590, `flickering contact did not release to cruise: ${fl.scale}`);
 
   // Paused step always reports unusedRealDt === 0.
   const rPause = stepTime(setPaused(createTimeState({ maxRealDtPerStep: 5 }), true), 20, []);
