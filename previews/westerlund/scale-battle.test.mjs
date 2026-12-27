@@ -18,6 +18,7 @@ import {
   triggerShipEmergencyEvade,
   selectHeroTier,
   promoteToDetailSim,
+  releaseFromDetailSim,
   syncFromDetailSim,
   drainHeroHits,
   exportRenderSnapshot,
@@ -57,6 +58,7 @@ test('scale-battle: 300-ship (150v150) dynamic battle exercises shields, project
   assert.ok(st.debrisSpawned > 10, `expected >10 debrisSpawned, got ${st.debrisSpawned}`);
   assert.ok(st.kills >= 1, `expected at least 1 kill, got ${st.kills}`);
   assert.ok(st.flakFired > 0, `expected flakFired > 0, got ${st.flakFired}`);
+  assert.ok(st.flakIntercepts > 0, `expected flakIntercepts > 0, got ${st.flakIntercepts}`);
   assert.ok(st.missileIntercepts > 0, `expected missileIntercepts > 0, got ${st.missileIntercepts}`);
   assert.ok(st.chaffDeployed > 0, `expected chaffDeployed > 0, got ${st.chaffDeployed}`);
   assert.ok(st.missileSpoofs > 0, `expected missileSpoofs > 0, got ${st.missileSpoofs}`);
@@ -82,18 +84,33 @@ test('scale-battle: two-tier LOD selectHeroTier, promoteToDetailSim, and syncFro
   const f1 = sim.flagshipIdx[1];
   assert.equal(issueFlagshipOrder(sim, 0, { type: 'lock', targetIdx: f1 }).ok, true);
 
-  const hero = selectHeroTier(sim, [sim.px[f0], sim.py[f0], sim.pz[f0]], { maxHero: 12, radius: 2200 });
+  const hero = selectHeroTier(sim, [sim.px[f0], sim.py[f0], sim.pz[f0]], { maxHeroShips: 12, heroTierRadius: 2200 });
   assert.ok(hero.length >= 2 && hero.length <= 12, `hero cap respected (got ${hero.length})`);
   assert.ok(hero.includes(f0), 'flagship must be promoted to hero tier');
   assert.ok(hero.includes(f1), 'locked target must be promoted to hero tier');
+  assert.equal(promoteToDetailSim(sim, NaN).ok, false, 'NaN shipIdx must be rejected');
 
-  // Hero ownership freezes macro integration and queues incoming hits instead of mutating macro hull.
+  // Inject enemy slug aimed directly at hero f0 to prove damage is queued rather than applied in macro tier.
+  sim.pAlive[0] = 1; sim.pTeam[0] = 1; sim.pKind[0] = 0; sim.pOwner[0] = f1;
+  sim.pX[0] = sim.px[f0] - 40; sim.pY[0] = sim.py[f0]; sim.pZ[0] = sim.pz[f0];
+  sim.pVX[0] = 4000; sim.pVY[0] = 0; sim.pVZ[0] = 0;
+  sim.pDmg[0] = 500; sim.pRadius[0] = 10; sim.pLife[0] = 1; sim.activeProj = Math.max(1, sim.activeProj);
   const f0PosBefore = [sim.px[f0], sim.py[f0], sim.pz[f0]];
   const f0HullBefore = sim.hull[f0];
   stepScaleBattle(sim, 0.1);
   assert.deepEqual([sim.px[f0], sim.py[f0], sim.pz[f0]], f0PosBefore, 'hero ship must not drift in macro step');
   assert.equal(sim.hull[f0], f0HullBefore, 'hero ship macro hull must not mutate from macro hits');
-  drainHeroHits(sim);
+  const hits = drainHeroHits(sim);
+  assert.ok(hits.some((h) => h.targetIdx === f0), 'injected slug must queue hit for hero ship');
+
+  // Release f0 back to macro tier and confirm it resumes moving; maxHero:0 clears all hero flags.
+  const rel = releaseFromDetailSim(sim, f0, { applyPendingHits: false });
+  assert.ok(rel.ok && !rel.hero);
+  stepScaleBattle(sim, 0.1);
+  assert.ok(Math.hypot(sim.px[f0] - f0PosBefore[0], sim.py[f0] - f0PosBefore[1], sim.pz[f0] - f0PosBefore[2]) > 0,
+    'released ship must resume macro movement');
+  assert.deepEqual(selectHeroTier(sim, [0, 0, 0], { maxHero: 0 }), []);
+  assert.equal(sim.heroFlag[f1], 0, 'maxHero:0 must release all ships including flagships');
 
   const pkg = promoteToDetailSim(sim, f0, 600);
   assert.ok(pkg.ok);
@@ -277,6 +294,8 @@ test('scale-battle: cell-border hit, long +x/-x beams, debris blocking ship, hol
   assert.ok(simM.activeDebris >= 1, 'high-damage hull hit must spawn spall');
   assert.ok(Math.abs(totM - m0) / m0 < 1e-5, `mass must be conserved (${totM} vs ${m0})`);
   assert.ok(Math.abs(totP[0] - p0[0]) / Math.max(1, Math.abs(p0[0])) < 1e-4, `px momentum drift (${totP[0]} vs ${p0[0]})`);
+  assert.ok(Math.abs(totP[1] - p0[1]) / Math.max(1, Math.abs(p0[1])) < 1e-4, `py momentum drift (${totP[1]} vs ${p0[1]})`);
+  assert.ok(Math.abs(totP[2] - p0[2]) / Math.max(1, Math.abs(p0[2])) < 1e-4, `pz momentum drift (${totP[2]} vs ${p0[2]})`);
 });
 
 test('scale-battle: mid-battle save/load exact determinism and strict corrupt payload rejection', () => {
@@ -302,6 +321,17 @@ test('scale-battle: mid-battle save/load exact determinism and strict corrupt pa
   const bad4 = JSON.parse(saved); bad4.cfg.gridCellSize = 0; assert.throws(() => loadScaleBattle(bad4));
   const bad5 = JSON.parse(saved); bad5.arrays.alive = 'é' + bad5.arrays.alive.slice(1); assert.throws(() => loadScaleBattle(bad5));
   const bad6 = JSON.parse(saved); bad6.arrays.alive = 'AA==AAAA'; assert.throws(() => loadScaleBattle(bad6));
+  const bad7 = JSON.parse(saved); bad7.nextFireBonus = [null, null]; assert.throws(() => loadScaleBattle(bad7));
+  const bad8 = JSON.parse(saved); delete bad8.divisions[0].skill; assert.throws(() => loadScaleBattle(bad8));
+  const bad9 = JSON.parse(saved); bad9.stats.kills = -1; assert.throws(() => loadScaleBattle(bad9));
+  const bad10 = JSON.parse(saved);
+  const pBuf = new Float32Array(s2.maxProj);
+  pBuf.set(s2.pVX);
+  const pIdx = s2.pAlive.findIndex((v) => v === 1);
+  assert.ok(pIdx >= 0, 'saved battle must have at least one active projectile');
+  pBuf[pIdx] = 1e9;
+  bad10.arrays.pVX = Buffer.from(pBuf.buffer).toString('base64');
+  assert.throws(() => loadScaleBattle(bad10));
 });
 
 test('scale-battle: fixed 300-alive + 1,800-step CPU benchmark and heap stability (no FPS claim)', () => {
