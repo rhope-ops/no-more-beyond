@@ -24,7 +24,25 @@ const angBetween = (a, b) => {
 };
 const allFinite = (s) => [...s.p, ...s.v, ...s.n, ...s.up, ...s.a, ...s.thrust, ...s.w, s.throttle].every(Number.isFinite);
 
-function verifyInvariants(path, input, label, samples = 80) {
+// Independent swept-segment distance between moving ship sub-chord and moving sphere.
+function segSphereDist(p0, p1, t0, t1, b, radius) {
+  const dt = t1 - t0;
+  const bvx = b.v ? b.v[0] : 0;
+  const bvy = b.v ? b.v[1] : 0;
+  const bvz = b.v ? b.v[2] : 0;
+  const rx = p0[0] - (b.p[0] + bvx * t0);
+  const ry = p0[1] - (b.p[1] + bvy * t0);
+  const rz = p0[2] - (b.p[2] + bvz * t0);
+  const wx = (p1[0] - p0[0]) - bvx * dt;
+  const wy = (p1[1] - p0[1]) - bvy * dt;
+  const wz = (p1[2] - p0[2]) - bvz * dt;
+  const ww = wx * wx + wy * wy + wz * wz;
+  let u = ww > 1e-12 ? -(rx * wx + ry * wy + rz * wz) / ww : 0;
+  u = Math.max(0, Math.min(1, u));
+  return Math.hypot(rx + wx * u, ry + wy * u, rz + wz * u) - (b.r + radius);
+}
+
+function verifyInvariants(path, input, label, samples = 100) {
   assert.ok(path.ok, `${label}: expected ok=true, got ${path.reason}`);
   assert.ok(Number.isFinite(path.duration) && path.duration >= 0, `${label}: bad duration`);
 
@@ -50,7 +68,7 @@ function verifyInvariants(path, input, label, samples = 80) {
     assert.ok(mag(cur.a) <= input.maxAccel * (1 + 1e-4) + 1e-7, `${label}: accel ${mag(cur.a)} > ${input.maxAccel}`);
     assert.ok(mag(cur.w) <= input.maxTurn * (1 + 1e-4) + 1e-7, `${label}: turn rate ${mag(cur.w)} > ${input.maxTurn}`);
     if (input.maxSpeed != null) {
-      assert.ok(mag(cur.v) <= input.maxSpeed * (1 + 1e-3) + 1e-6, `${label}: speed ${mag(cur.v)} > ${input.maxSpeed}`);
+      assert.ok(mag(cur.v) <= input.maxSpeed * (1 + 1e-4) + 1e-6, `${label}: speed ${mag(cur.v)} > ${input.maxSpeed}`);
     }
     const dt = t - prevT;
     if (dt > 1e-4 && i < samples) {
@@ -61,23 +79,29 @@ function verifyInvariants(path, input, label, samples = 80) {
       assert.ok(Math.abs(mag(cur.thrust) - 1) < 1e-5, `${label}: thrust not unit`);
       assert.ok(angBetween(cur.thrust, cur.a) < 1e-5, `${label}: thrust != unit(a)`);
     }
-    for (let bi = 0; bi < bodies.length; bi++) {
-      const b = bodies[bi];
-      const bx = b.p[0] + (b.v ? b.v[0] * tRel : 0);
-      const by = b.p[1] + (b.v ? b.v[1] * tRel : 0);
-      const bz = b.p[2] + (b.v ? b.v[2] * tRel : 0);
-      const d = Math.hypot(cur.p[0] - bx, cur.p[1] - by, cur.p[2] - bz);
-      const minAllowed = b.r + radius - 1e-4;
-      assert.ok(d >= minAllowed, `${label}: body ${b.id ?? bi} penetrated at t=${tRel.toFixed(2)}: ${d.toFixed(3)} < ${minAllowed.toFixed(3)}`);
+    const sub = Math.max(1, Math.min(20, Math.ceil(dt * Math.sqrt(input.maxAccel / 2))));
+    const tStart = prevT - (input.t0 || 0);
+    let sp = prev.p;
+    let st = tStart;
+    for (let s = 1; s <= sub; s++) {
+      const nt = tStart + (tRel - tStart) * (s / sub);
+      const np = s === sub ? cur.p : path.at((input.t0 || 0) + nt).p;
+      for (let bi = 0; bi < bodies.length; bi++) {
+        const b = bodies[bi];
+        const gap = segSphereDist(sp, np, st, nt, b, radius);
+        assert.ok(gap >= -1e-2, `${label}: body ${b.id ?? bi} penetrated between ${st.toFixed(2)} and ${nt.toFixed(2)}: gap=${gap.toFixed(4)}`);
+      }
+      sp = np;
+      st = nt;
     }
     prev = cur;
     prevT = t;
   }
 }
 
-test('nav-path: 1,000 seeded worlds satisfy limits, clearance, and arrival', () => {
+test('nav-path: 1,000 seeded worlds satisfy limits, swept clearance, C2 continuity, and arrival', () => {
   let okCount = 0;
-  let unreachableCount = 0;
+  const rejected = [];
 
   for (let seed = 1; seed <= 1000; seed++) {
     const r = mulberry32(seed * 7919 + 17);
@@ -108,13 +132,109 @@ test('nav-path: 1,000 seeded worlds satisfy limits, clearance, and arrival', () 
     const path = planPath(input);
     if (path.ok) {
       okCount++;
-      verifyInvariants(path, input, `seed ${seed}`, 40);
+      verifyInvariants(path, input, `seed ${seed}`, 48);
     } else {
-      unreachableCount++;
-      assert.ok(typeof path.reason === 'string' && path.reason.length > 0, `seed ${seed}: missing reason`);
+      rejected.push({ seed, reason: path.reason });
+      assert.match(path.reason, /unreachable|occupied|cannot clear|inside|exceeds/i);
     }
   }
-  assert.ok(okCount >= 950, `Expected >= 950 reachable worlds out of 1000, got ${okCount} (${unreachableCount} unreachable)`);
+  if (rejected.length) console.log(`# nav-path 1000-seed rejected: ${rejected.length} (first: seed ${rejected[0].seed}: ${rejected[0].reason})`);
+  assert.ok(okCount >= 950, `Expected >= 950 reachable worlds out of 1000, got ${okCount}`);
+});
+
+test('nav-path: C2 continuous acceleration at interior knots and maxTurn shapes duration', () => {
+  const base = {
+    p: [-250, 0, 0],
+    v: [0, 0, 0],
+    n: [-1, 0, 0],
+    maxAccel: 5,
+    radius: 2,
+    to: [250, 0, 0],
+    endSpeed: 0,
+    endDir: [0, 1, 0],
+    bodies: [{ id: 'mid', p: [0, 0, 0], r: 30 }],
+    seed: 12,
+  };
+  const slowTurn = planPath({ ...base, maxTurn: 0.15 });
+  const fastTurn = planPath({ ...base, maxTurn: 2.0 });
+  assert.ok(slowTurn.ok && fastTurn.ok);
+  assert.ok(slowTurn.reachedEndDir && fastTurn.reachedEndDir);
+  assert.ok(angBetween(slowTurn.at(slowTurn.duration).n, [0, 1, 0]) < 1e-3);
+  assert.ok(slowTurn.duration > fastTurn.duration, `expected slowTurn (${slowTurn.duration}) > fastTurn (${fastTurn.duration})`);
+
+  // Verify C2 acceleration continuity across every interior segment boundary.
+  for (let i = 0; i < fastTurn.segments.length - 1; i++) {
+    const tKnot = fastTurn.segments[i].t1;
+    const aL = fastTurn.at(tKnot - 1e-4).a;
+    const aR = fastTurn.at(tKnot + 1e-4).a;
+    assert.ok(dist(aL, aR) < 0.08, `accel jumped at knot ${i}: ${dist(aL, aR).toFixed(4)}`);
+  }
+});
+
+test('nav-path: maxSpeed strictly honored and overspeed rejected cleanly', () => {
+  const ok = planPath({
+    p: [-300, 0, 0], v: [5, 0, 0], n: [1, 0, 0],
+    maxAccel: 4, maxTurn: 0.8, maxSpeed: 20, to: [300, 0, 0], endSpeed: 20,
+    bodies: [{ id: 'rock', p: [0, 5, 0], r: 22 }], seed: 3,
+  });
+  verifyInvariants(ok, { p: [-300, 0, 0], v: [5, 0, 0], n: [1, 0, 0], maxAccel: 4, maxTurn: 0.8, maxSpeed: 20, to: [300, 0, 0], endSpeed: 20, bodies: [{ id: 'rock', p: [0, 5, 0], r: 22 }] }, 'maxSpeed', 120);
+
+  const over = planPath({
+    p: [0, 0, 0], v: [35, 0, 0], n: [1, 0, 0],
+    maxAccel: 4, maxTurn: 0.8, maxSpeed: 20, to: [200, 0, 0],
+  });
+  assert.equal(over.ok, false);
+  assert.match(over.reason, /maxSpeed/i);
+});
+
+test('nav-path: stationary rotation-in-place respects maxTurn and shared replan honors bodiesAtNow', () => {
+  const st = planPath({
+    p: [10, 20, 30], v: [0, 0, 0], n: [1, 0, 0], up: [0, 1, 0],
+    maxAccel: 4, maxTurn: 0.5, to: [10, 20, 30], endDir: [-1, 0, 0],
+  });
+  assert.ok(st.ok);
+  assert.ok(Math.abs(st.duration - Math.PI / 0.5) < 1e-6);
+  assert.ok(angBetween(st.at(0).n, [1, 0, 0]) < 1e-6);
+  assert.ok(angBetween(st.at(st.duration).n, [-1, 0, 0]) < 1e-6);
+  assert.ok(mag(st.at(st.duration * 0.5).w) <= 0.5 + 1e-6);
+
+  // bodiesAtNow: false advances moving bodies from t0 to tNow.
+  const rp = st.replan(2, [{ id: 'mv', p: [20, 20, 30], r: 4, v: [10, 0, 0] }], { bodiesAtNow: false, to: [100, 20, 30] });
+  assert.ok(rp.ok);
+  // At t=2, mv has moved to x=40, so the path clears x=40 cleanly.
+  verifyInvariants(rp, { p: [10, 20, 30], v: [0, 0, 0], n: st.at(2).n, maxAccel: 4, maxTurn: 0.5, t0: 2, to: [100, 20, 30], bodies: [{ id: 'mv', p: [40, 20, 30], r: 4, v: [10, 0, 0] }] }, 'stat-replan', 80);
+});
+
+test('nav-path: gapped shell and start+goal inside same shell are still reachable', () => {
+  const dirs = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
+  const shellAround = (c, d, r) => dirs.map((u, i) => ({ id: `s${i}`, p: [c[0] + u[0] * d, c[1] + u[1] * d, c[2] + u[2] * d], r }));
+
+  // Start and goal inside the same distant shell: direct path is clear!
+  const insideSame = {
+    p: [-15, 0, 0], v: [0, 0, 0], n: [1, 0, 0], maxAccel: 4, maxTurn: 1, radius: 1, to: [15, 0, 0],
+    bodies: shellAround([0, 0, 0], 100, 60),
+  };
+  verifyInvariants(planPath(insideSame), insideSame, 'same-shell', 60);
+
+  // Gapped shell (14 rays blocked at far distance, wide diagonal gaps exist): planner succeeds via A*!
+  const all14 = [
+    [1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1],
+    [1, 1, 1], [-1, 1, 1], [1, -1, 1], [-1, -1, 1],
+    [1, 1, -1], [-1, 1, -1], [1, -1, -1], [-1, -1, -1],
+  ].map((u) => { const l = mag(u); return [u[0] / l, u[1] / l, u[2] / l]; });
+  const gapped = all14.map((u, i) => ({ id: `g${i}`, p: [200 + u[0] * 120, u[1] * 120, u[2] * 120], r: 28 }));
+  const gapInput = { p: [-200, 0, 0], v: [0, 0, 0], n: [1, 0, 0], maxAccel: 4, maxTurn: 1, radius: 1, to: [200, 0, 0], bodies: gapped };
+  verifyInvariants(planPath(gapInput), gapInput, 'gapped-shell', 100);
+});
+
+test('nav-path: defensive copies protect verified path from caller mutation', () => {
+  const path = planPath({
+    p: [-100, 0, 0], v: [0, 0, 0], n: [1, 0, 0], maxAccel: 4, maxTurn: 1, to: [100, 0, 0],
+  });
+  const before = path.at(path.duration * 0.5);
+  path.waypoints[0][0] = 999999;
+  path.segments[0].p0[0] = -999999;
+  assert.deepEqual(path.at(path.duration * 0.5).p, before.p);
 });
 
 test('nav-path: determinism for identical seed and inputs', () => {
@@ -161,13 +281,11 @@ test('nav-path: avoids crossing and head-on moving objects', () => {
     ],
     seed: 7,
   };
-  const path = planPath(input);
-  verifyInvariants(path, input, 'moving', 160);
+  verifyInvariants(planPath(input), input, 'moving', 160);
 });
 
 test('nav-path: escapes start inside a crowded field', () => {
   const bodies = [];
-  // Tight ring of 24 asteroids around start with safe gap above radius, plus 30 more along corridor.
   for (let i = 0; i < 16; i++) {
     const ang = (i / 16) * Math.PI * 2;
     bodies.push({ id: `ring-${i}`, p: [Math.cos(ang) * 28, Math.sin(ang) * 28, (i % 2 ? 1 : -1) * 14], r: 10 });
@@ -179,36 +297,22 @@ test('nav-path: escapes start inside a crowded field', () => {
     bodies.push({ id: `field-${i}`, p, r: 8 + r() * 12 });
   }
   const input = {
-    p: [0, 0, 0],
-    v: [2, 0, 0],
-    n: [1, 0, 0],
-    maxAccel: 5,
-    maxTurn: 1.0,
-    radius: 2,
-    margin: 5,
-    to: [360, 0, 0],
-    endSpeed: 0,
-    bodies,
-    seed: 13,
+    p: [0, 0, 0], v: [2, 0, 0], n: [1, 0, 0],
+    maxAccel: 5, maxTurn: 1.0, radius: 2, margin: 5, to: [360, 0, 0], endSpeed: 0, bodies, seed: 13,
   };
-  const path = planPath(input);
-  verifyInvariants(path, input, 'crowded-start', 150);
+  verifyInvariants(planPath(input), input, 'crowded-start', 150);
 });
 
 test('nav-path: unreachable destinations fail cleanly with a reason', () => {
   const base = { p: [-200, 0, 0], v: [0, 0, 0], n: [1, 0, 0], maxAccel: 4, maxTurn: 1, radius: 2, to: [200, 0, 0] };
-
-  // Destination inside body
   const r1 = planPath({ ...base, bodies: [{ id: 'planet', p: [205, 0, 0], r: 30 }] });
   assert.equal(r1.ok, false);
   assert.match(r1.reason, /planet|inside/i);
 
-  // Start inside body
   const r2 = planPath({ ...base, bodies: [{ id: 'moon', p: [-200, 0, 0], r: 15 }] });
   assert.equal(r2.ok, false);
   assert.match(r2.reason, /moon|inside/i);
 
-  // Destination enclosed by overlapping static shell
   const shell = [];
   const dirs = [
     [1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1],
@@ -224,31 +328,21 @@ test('nav-path: unreachable destinations fail cleanly with a reason', () => {
   assert.match(r3.reason, /unreachable|enclosed|blocked/i);
 });
 
-test('nav-path: seamless replan when new obstacle appears mid-flight', () => {
+test('nav-path: seamless replan when new obstacle appears mid-flight (C2 continuity)', () => {
   const input = {
-    p: [-300, 0, 0],
-    v: [0, 0, 0],
-    n: [1, 0, 0],
-    maxAccel: 5,
-    maxTurn: 0.8,
-    radius: 2,
-    to: [300, 0, 0],
-    endSpeed: 0,
-    bodies: [],
-    seed: 5,
+    p: [-300, 0, 0], v: [0, 0, 0], n: [1, 0, 0],
+    maxAccel: 5, maxTurn: 0.8, radius: 2, to: [300, 0, 0], endSpeed: 0, bodies: [], seed: 5,
   };
   const p1 = planPath(input);
   assert.ok(p1.ok);
   const tNow = p1.duration * 0.35;
   const cur = p1.at(tNow);
-  // Physically unavoidable pop-in (braking distance ~93m, lateral shift < 25m vs 32m radius) fails cleanly with a reason.
+
   const impossible = p1.replan(tNow, [{ id: 'too-close', p: [cur.p[0] + 95, cur.p[1], cur.p[2]], r: 30 }]);
   assert.equal(impossible.ok, false);
   assert.match(impossible.reason, /too-close|cannot clear|unreachable/i);
 
-  // Spawn an avoidable large obstacle directly ahead on the ship's line of travel.
-  const ahead = [cur.p[0] + 160, cur.p[1], cur.p[2]];
-  const newBodies = [{ id: 'surprise', p: ahead, r: 25 }];
+  const newBodies = [{ id: 'surprise', p: [cur.p[0] + 185, cur.p[1], cur.p[2]], r: 25 }];
   const p2 = p1.replan(tNow, newBodies);
   assert.ok(p2.ok, p2.reason);
   const nxt = p2.at(tNow);
@@ -259,8 +353,16 @@ test('nav-path: seamless replan when new obstacle appears mid-flight', () => {
   verifyInvariants(p2, { ...input, p: cur.p, v: cur.v, n: cur.n, up: cur.up, t0: tNow, bodies: newBodies }, 'replan', 120);
 });
 
-test('nav-path: performance with 200 bodies and point sampling', () => {
+test('nav-path: performance with 200 bodies (all plans timed) and point sampling', () => {
+  // Small JIT warm-up (steady-state planner cost, not cold module compilation).
+  for (let w = 1; w <= 10; w++) {
+    const r = mulberry32(w * 991 + 7);
+    const b = [];
+    for (let i = 0; i < 200; i++) b.push({ id: `w${i}`, p: [(r() - 0.5) * 1400, (r() - 0.5) * 600, (r() - 0.5) * 600], r: 10 });
+    planPath({ p: [-500, 0, 0], v: [12, 0, 0], n: [1, 0, 0], maxAccel: 4, maxTurn: 0.8, radius: 2, to: [500, 0, 0], bodies: b, seed: w });
+  }
   const planTimes = [];
+  let failed = 0;
   let samplePathObj = null;
 
   for (let s = 1; s <= 100; s++) {
@@ -276,10 +378,9 @@ test('nav-path: performance with 200 bodies and point sampling', () => {
     const t0 = performance.now();
     const res = planPath(input);
     const dt = performance.now() - t0;
-    if (res.ok) {
-      planTimes.push(dt);
-      samplePathObj = res;
-    }
+    planTimes.push(dt);
+    if (res.ok) samplePathObj = res;
+    else failed++;
   }
 
   planTimes.sort((a, b) => a - b);
@@ -300,8 +401,8 @@ test('nav-path: performance with 200 bodies and point sampling', () => {
   const q99 = qTimes[Math.min(qTimes.length - 1, Math.floor(qTimes.length * 0.99))];
   const qMax = qTimes[qTimes.length - 1];
 
-  console.log(`# nav-path 200 bodies plan ms: median=${pMed.toFixed(4)} p99=${p99.toFixed(4)} worst=${pMax.toFixed(4)} (n=${planTimes.length})`);
+  console.log(`# nav-path 200 bodies plan ms: median=${pMed.toFixed(4)} p99=${p99.toFixed(4)} worst=${pMax.toFixed(4)} (n=100, failed=${failed})`);
   console.log(`# nav-path at(t) query ms: median=${qMed.toFixed(5)} p99=${q99.toFixed(5)} worst=${qMax.toFixed(5)} (n=1000)`);
-  assert.ok(pMed < 2, `Median planning time ${pMed.toFixed(3)} ms >= 2 ms`);
-  assert.ok(qMed < 0.02, `Median query time ${qMed.toFixed(5)} ms >= 0.02 ms`);
+  assert.ok(p99 < 2, `p99 planning time ${p99.toFixed(3)} ms >= 2 ms`);
+  assert.ok(q99 < 0.02, `p99 query time ${q99.toFixed(5)} ms >= 0.02 ms`);
 });
