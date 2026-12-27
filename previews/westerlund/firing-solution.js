@@ -208,8 +208,12 @@ function normCrewKind(s) {
   return 'human';
 }
 
-function normShip(s) {
+function normShip(s, cfg = DEFAULTS) {
   if (!isObj(s) || !s.id) throw new Error('firing-solution: each ship requires an id.');
+  const sid = String(s.id);
+  if (sid === '__proto__' || sid === 'prototype' || sid === 'constructor') {
+    throw new Error(`firing-solution: unsafe ship id ${sid}.`);
+  }
   const cls = Number.isFinite(s.cls) ? s.cls : 1;
   const tonnes = Number.isFinite(s.tonnes) && s.tonnes > 0
     ? s.tonnes
@@ -224,9 +228,18 @@ function normShip(s) {
     : defaultSensorRating(cls, tonnes, isFighter);
   const radius = shipRadiusOf({ radius: s.radius, tonnes });
   const hull = clamp(Number.isFinite(s.hull) ? s.hull : 1, 0, 1);
+  const crewGLoad = clamp(Number.isFinite(s.crewGLoad) ? s.crewGLoad : 0, 0, 3);
+  const stationEfficiency = clamp(Number.isFinite(s.stationEfficiency) ? s.stationEfficiency : 1, 0.25, 1);
+  const expectedGEff = crewGLoad > cfg.gEfficiencyLossStart
+    ? clamp(1 - (crewGLoad - cfg.gEfficiencyLossStart) * cfg.gEfficiencyLossSlope, 0.25, 1)
+    : 1;
+  const inferredBaseEff = (crewGLoad > cfg.gEfficiencyLossStart && Math.abs(stationEfficiency - expectedGEff) < 1e-6)
+    ? 1
+    : stationEfficiency;
+  const aVec = copyV3(s.a);
 
   return {
-    id: String(s.id),
+    id: sid,
     side: s.side ?? 0,
     cls,
     tonnes,
@@ -240,7 +253,8 @@ function normShip(s) {
     role: s.role || (isFighter ? 'fighter' : cls >= 3 ? 'capital' : 'line'),
     p: copyV3(s.p),
     v: copyV3(s.v),
-    a: copyV3(s.a),
+    a: aVec,
+    aFiltered: copyV3(s.aFiltered ?? aVec),
     n: unit3(copyV3(s.n, [1, 0, 0])),
     up: unit3(copyV3(s.up, [0, 1, 0]), [0, 1, 0]),
     maxAccel: Number.isFinite(s.maxAccel) && s.maxAccel > 0 ? s.maxAccel : (isFighter ? 70 : cls === 0 ? 45 : cls === 1 ? 26 : 14),
@@ -257,7 +271,7 @@ function normShip(s) {
     hull,
     driveOk: s.driveOk !== false,
     alive: s.alive !== false && hull > 0,
-    screeningFor: s.screeningFor != null && String(s.screeningFor) !== String(s.id) ? String(s.screeningFor) : null,
+    screeningFor: s.screeningFor != null && String(s.screeningFor) !== sid ? String(s.screeningFor) : null,
     // Deterministic Cradle / Emergency Evasive state
     evasiveUses: Number.isFinite(s.evasiveUses) && s.evasiveUses >= 0 ? Math.floor(s.evasiveUses) : 0,
     evasiveCooldown: Number.isFinite(s.evasiveCooldown) && s.evasiveCooldown > 0 ? s.evasiveCooldown : 0,
@@ -265,14 +279,10 @@ function normShip(s) {
     cradleLintedTimer: Number.isFinite(s.cradleLintedTimer) && s.cradleLintedTimer > 0 ? s.cradleLintedTimer : 0,
     driveHeat: clamp(Number.isFinite(s.driveHeat) ? s.driveHeat : 0, 0, 2),
     structuralStrain: clamp(Number.isFinite(s.structuralStrain) ? s.structuralStrain : 0, 0, 3),
-    crewGLoad: clamp(Number.isFinite(s.crewGLoad) ? s.crewGLoad : 0, 0, 3),
-    stationEfficiency: clamp(Number.isFinite(s.stationEfficiency) ? s.stationEfficiency : 1, 0.25, 1),
+    crewGLoad,
+    stationEfficiency,
     baseStationEfficiency: clamp(
-      Number.isFinite(s.baseStationEfficiency)
-        ? s.baseStationEfficiency
-        : ((Number.isFinite(s.crewGLoad) ? s.crewGLoad : 0) <= DEFAULTS.gEfficiencyLossStart
-          ? (Number.isFinite(s.stationEfficiency) ? s.stationEfficiency : 1)
-          : 1),
+      Number.isFinite(s.baseStationEfficiency) ? s.baseStationEfficiency : inferredBaseEff,
       0.25,
       1,
     ),
@@ -350,7 +360,7 @@ export function createTracker(ships, opts = {}) {
     }
   }
   const seed = Number.isFinite(opts.seed) ? Math.floor(opts.seed) : 1;
-  const list = (Array.isArray(ships) ? ships : []).map((s) => normShip(s));
+  const list = (Array.isArray(ships) ? ships : []).map((s) => normShip(s, cfg));
   const byId = {};
   const trackLock = {};
   const engaged = {};
@@ -588,7 +598,7 @@ export function projectTarget(shooter, target, projSpeed = 8000, trackLock = 0, 
   };
 }
 
-function applyImmediateUpdates(state, updates) {
+function applyImmediateUpdates(state, updates, dt = 0) {
   const cfg = state.cfg;
   const tacticChanged = {};
   const maneuverImpulse = {};
@@ -608,8 +618,11 @@ function applyImmediateUpdates(state, updates) {
     if (!s.alive) {
       s.maneuverHoldTimer = 0;
       s.maneuverEnergy = 0;
+      clearShipLocks(state, id);
     }
   }
+
+  const alpha = dt <= EPS ? 1 : (1 - Math.exp(-dt / 0.12));
 
   for (const id of state.order) {
     const s = state.ships[id];
@@ -618,14 +631,15 @@ function applyImmediateUpdates(state, updates) {
 
     // Capture old velocity/heading frame BEFORE overwriting s.v or s.n.
     const oldVLen = Math.hypot(s.v[0], s.v[1], s.v[2]);
-    const oldVelDir = oldVLen > 1.0 ? [s.v[0] / oldVLen, s.v[1] / oldVLen, s.v[2] / oldVLen] : null;
+    const oldVelDir = oldVLen > 5.0 ? [s.v[0] / oldVLen, s.v[1] / oldVLen, s.v[2] / oldVLen] : null;
     const oldHeading = unit3(s.n, [1, 0, 0]);
     const oldAxis = oldVelDir || oldHeading;
-    const oldAPar = dot3(s.a, oldAxis);
+    const af = isV3(s.aFiltered) ? s.aFiltered : s.a;
+    const oldAPar = dot3(af, oldAxis);
     const oldALat = [
-      s.a[0] - oldAxis[0] * oldAPar,
-      s.a[1] - oldAxis[1] * oldAPar,
-      s.a[2] - oldAxis[2] * oldAPar,
+      af[0] - oldAxis[0] * oldAPar,
+      af[1] - oldAxis[1] * oldAPar,
+      af[2] - oldAxis[2] * oldAPar,
     ];
 
     if (isV3(u.p)) s.p = [u.p[0], u.p[1], u.p[2]];
@@ -634,7 +648,7 @@ function applyImmediateUpdates(state, updates) {
     if (isV3(u.v)) {
       s.v = [u.v[0], u.v[1], u.v[2]];
       newVLen = Math.hypot(s.v[0], s.v[1], s.v[2]);
-      newVelDir = newVLen > 1.0 ? [s.v[0] / newVLen, s.v[1] / newVLen, s.v[2] / newVLen] : null;
+      newVelDir = newVLen > 5.0 ? [s.v[0] / newVLen, s.v[1] / newVLen, s.v[2] / newVLen] : null;
     }
     let headingAng = 0;
     if (isV3(u.n)) {
@@ -644,7 +658,8 @@ function applyImmediateUpdates(state, updates) {
     }
     let velAng = 0;
     if (isV3(u.v) && oldVelDir && newVelDir) {
-      velAng = Math.acos(clamp(dot3(oldVelDir, newVelDir), -1, 1));
+      const sRatio = clamp(Math.min(oldVLen, newVLen) / 60, 0, 1);
+      velAng = Math.acos(clamp(dot3(oldVelDir, newVelDir), -1, 1)) * sRatio * sRatio;
     }
     const dAng = Math.max(headingAng, velAng);
     if (dAng > 0) maneuverImpulse[id] = (maneuverImpulse[id] || 0) + dAng / Math.max(0.05, cfg.turnEnergyThresh);
@@ -674,9 +689,20 @@ function applyImmediateUpdates(state, updates) {
         u.a[1] - newAxis[1] * newAPar,
         u.a[2] - newAxis[2] * newAPar,
       ];
-      const latDa = Math.hypot(newALat[0] - rotOld[0], newALat[1] - rotOld[1], newALat[2] - rotOld[2]);
+      // Low-pass filter lateral acceleration to reject high-frequency controller dithering.
+      const nextALat = [
+        rotOld[0] + (newALat[0] - rotOld[0]) * alpha,
+        rotOld[1] + (newALat[1] - rotOld[1]) * alpha,
+        rotOld[2] + (newALat[2] - rotOld[2]) * alpha,
+      ];
+      const latDa = Math.hypot(nextALat[0] - rotOld[0], nextALat[1] - rotOld[1], nextALat[2] - rotOld[2]);
       if (latDa > EPS) maneuverImpulse[id] = (maneuverImpulse[id] || 0) + latDa / Math.max(0.5, cfg.accelEnergyThresh);
       s.a = [u.a[0], u.a[1], u.a[2]];
+      s.aFiltered = [
+        newAxis[0] * newAPar + nextALat[0],
+        newAxis[1] * newAPar + nextALat[1],
+        newAxis[2] * newAPar + nextALat[2],
+      ];
     }
     if (isV3(u.up)) s.up = unit3(u.up, s.up);
     if (u.driveOk !== undefined) {
@@ -740,34 +766,16 @@ function applyTrackBleed(state, targetId, frac) {
   }
 }
 
-function stepOnce(state, stepDt, energyRates = null) {
-  const cfg = state.cfg;
-
-  // 0. Capture start-of-substep suppression/hold state BEFORE decrementing timers,
-  //    and integrate maneuver energy uniformly across substeps (call-rate independent).
-  const startSuppressed = {};
-  const startGraceKind = {}; // 0=none, 1=tactic, 2=hold, 3=evade
-  const startPred = {};
-  for (const id of state.order) {
-    const s = state.ships[id];
-    if (!s.alive) continue;
-    const rate = energyRates ? (energyRates[id] || 0) : 0;
-    if (rate > 0) {
-      s.maneuverEnergy = Math.min(8.0, s.maneuverEnergy + rate * stepDt);
-      s.predictability = clamp(s.predictability - clamp(rate * stepDt * 0.52, 0, 0.85), 0.05, 1);
-      // Process EVERY threshold crossing with a fixed bleed independent of per-call step size.
-      while (s.maneuverEnergy >= 1.0) {
-        s.maneuverEnergy -= 1.0;
-        s.maneuverHoldTimer = Math.max(s.maneuverHoldTimer, cfg.maneuverHoldSec);
-        applyTrackBleed(state, id, cfg.maneuverBleedFrac);
-      }
-    }
-    const gKind = s.evasiveGrace > 0 ? 3 : (s.maneuverHoldTimer > 0 ? 2 : (s.graceTimer > 0 ? 1 : 0));
-    startGraceKind[id] = gKind;
-    startSuppressed[id] = gKind > 0;
-    startPred[id] = s.predictability;
+function clearShipLocks(state, deadId) {
+  if (state.trackLock && Object.hasOwn(state.trackLock, deadId)) state.trackLock[deadId] = {};
+  for (const oid of state.order) {
+    if (oid === deadId) continue;
+    const row = state.trackLock && Object.hasOwn(state.trackLock, oid) ? state.trackLock[oid] : null;
+    if (row && Object.hasOwn(row, deadId)) delete row[deadId];
   }
+}
 
+function buildStepContext(state) {
   // 1. Count active friendly screening fighters per protected ship (reject self-reference and incapacitated crews).
   const screenCount = {};
   for (const id of state.order) {
@@ -823,6 +831,37 @@ function stepOnce(state, stepDt, energyRates = null) {
       if (!sideMap) { sideMap = {}; screenFacedBySide.set(sideKey, sideMap); }
       if (sc > (sideMap[id] || 0)) sideMap[id] = sc;
     }
+  }
+  return { screenCount, resolved, resolvedSets, attackersOn, screenFacedBySide };
+}
+
+function stepOnce(state, stepDt, energyRates = null, ctx = null) {
+  const cfg = state.cfg;
+  const { screenCount, resolvedSets, attackersOn, screenFacedBySide } = ctx || buildStepContext(state);
+
+  // 0. Capture start-of-substep suppression/hold state BEFORE decrementing timers,
+  //    and integrate maneuver energy uniformly across substeps (call-rate independent).
+  const startSuppressed = {};
+  const startGraceKind = {}; // 0=none, 1=tactic, 2=hold, 3=evade
+  const startPred = {};
+  for (const id of state.order) {
+    const s = state.ships[id];
+    if (!s.alive) continue;
+    const rate = energyRates ? (energyRates[id] || 0) : 0;
+    if (rate > 0) {
+      s.maneuverEnergy = Math.min(8.0, s.maneuverEnergy + rate * stepDt);
+      s.predictability = clamp(s.predictability - clamp(rate * stepDt * 0.52, 0, 0.85), 0.05, 1);
+      // Process EVERY threshold crossing with a fixed bleed independent of per-call step size.
+      while (s.maneuverEnergy >= 1.0) {
+        s.maneuverEnergy -= 1.0;
+        s.maneuverHoldTimer = Math.max(s.maneuverHoldTimer, cfg.maneuverHoldSec);
+        applyTrackBleed(state, id, cfg.maneuverBleedFrac);
+      }
+    }
+    const gKind = s.evasiveGrace > 0 ? 3 : (s.maneuverHoldTimer > 0 ? 2 : (s.graceTimer > 0 ? 1 : 0));
+    startGraceKind[id] = gKind;
+    startSuppressed[id] = gKind > 0;
+    startPred[id] = s.predictability;
   }
 
   // 3. Update pairwise Track Lock for all living hostile pairs using start-of-substep state.
@@ -890,7 +929,10 @@ function stepOnce(state, stepDt, energyRates = null) {
     const s = state.ships[id];
     if (s.graceTimer > 0) s.graceTimer = tickTimer(s.graceTimer);
     if (s.tacticBleedCooldown > 0) s.tacticBleedCooldown = tickTimer(s.tacticBleedCooldown);
-    if (s.tacticSwitchHeat > 0) s.tacticSwitchHeat = Math.max(0, s.tacticSwitchHeat - stepDt / Math.max(1, cfg.tacticMemorySec));
+    if (s.tacticSwitchHeat > 0) {
+      s.tacticSwitchHeat *= Math.exp(-stepDt / Math.max(1, cfg.tacticMemorySec));
+      if (s.tacticSwitchHeat < 1e-4) s.tacticSwitchHeat = 0;
+    }
     if (s.evasiveCooldown > 0) s.evasiveCooldown = tickTimer(s.evasiveCooldown);
     if (s.evasiveGrace > 0) s.evasiveGrace = tickTimer(s.evasiveGrace);
     if (s.cradleLintedTimer > 0) s.cradleLintedTimer = tickTimer(s.cradleLintedTimer);
@@ -913,7 +955,8 @@ function stepOnce(state, stepDt, energyRates = null) {
 
 // Advance tracking state with substepping and timer-boundary splitting for dt-independence.
 export function stepTracking(state, dt, updates = {}) {
-  const { tacticChanged, maneuverImpulse } = applyImmediateUpdates(state, updates);
+  let rem = Math.max(0, Number.isFinite(dt) ? dt : 0);
+  const { tacticChanged, maneuverImpulse } = applyImmediateUpdates(state, updates, rem);
   const cfg = state.cfg;
 
   // Apply tactic-switch bleeds immediately (scaled by repeat decay so toggling cannot stall lock).
@@ -927,7 +970,6 @@ export function stepTracking(state, dt, updates = {}) {
     }
   }
 
-  let rem = Math.max(0, Number.isFinite(dt) ? dt : 0);
   if (rem <= EPS) {
     // Even for dt=0, record abrupt maneuver energy crossings immediately.
     for (const id of state.order) {
@@ -953,6 +995,8 @@ export function stepTracking(state, dt, updates = {}) {
     if (imp > 0) energyRates[id] = imp / rem;
   }
 
+  // Build topology context ONCE per stepTracking call (unchanged across substeps).
+  const stepCtx = buildStepContext(state);
   const maxSub = Math.min(0.1, Math.max(0.02, cfg.maneuverSubstepMaxSec));
   while (rem > EPS) {
     let sub = Math.min(rem, maxSub);
@@ -966,7 +1010,7 @@ export function stepTracking(state, dt, updates = {}) {
       if (s.cradleLintedTimer > EPS && s.cradleLintedTimer < sub) sub = s.cradleLintedTimer;
       if (s.evasiveCooldown > EPS && s.evasiveCooldown < sub) sub = s.evasiveCooldown;
     }
-    stepOnce(state, sub, energyRates);
+    stepOnce(state, sub, energyRates, stepCtx);
     rem -= sub;
   }
   return state;
@@ -986,8 +1030,7 @@ export function canEmergencyEvade(state, shipId) {
   if (inc.trackLock < state.cfg.evasiveThreshold) {
     return { ok: false, reason: `Incoming read (${inc.readLevel.toFixed(1)}) is below threshold.`, threatTrack: inc.trackLock, gateRead: inc.gateRead };
   }
-  const hasCrewStress = !s.isDrone && s.crewKind !== 'digital';
-  const hazardous = s.evasiveUses >= state.cfg.evasiveSafeUses && (s.needsRepair || (hasCrewStress && s.needsMedical));
+  const hazardous = s.evasiveUses + 1 > state.cfg.evasiveSafeUses;
   return { ok: true, threatTrack: inc.trackLock, gateRead: inc.gateRead, threatBy: inc.by, hazardous, evasiveUses: s.evasiveUses, safeUses: state.cfg.evasiveSafeUses };
 }
 
@@ -1031,6 +1074,7 @@ export function triggerEmergencyEvade(state, shipId, opts = {}) {
   // Single clean kinematic update: apply deltaV impulse only (no lingering s.a, no position jump).
   s.v = [s.v[0] + evadeDir[0] * deltaV, s.v[1] + evadeDir[1] * deltaV, s.v[2] + evadeDir[2] * deltaV];
   s.a = [0, 0, 0];
+  s.aFiltered = [0, 0, 0];
   s.lastEvasiveAccel = burnAccel;
   s.lastEvasiveDir = evadeDir;
   s.tacticCycles = 0;
@@ -1062,6 +1106,7 @@ export function triggerEmergencyEvade(state, shipId, opts = {}) {
       s.alive = false;
       s.maneuverHoldTimer = 0;
       s.maneuverEnergy = 0;
+      clearShipLocks(state, shipId);
     }
   }
   if (s.structuralStrain >= cfg.driveFailStrain) {
@@ -1095,6 +1140,8 @@ export function triggerEmergencyEvade(state, shipId, opts = {}) {
     evasiveUses: s.evasiveUses,
     hazardous: overUses > 0,
     cradleLinted: !isUncrewedHighG,
+    hull: s.hull,
+    destroyed: !s.alive,
     hullDamage,
     driveHeat: s.driveHeat,
     structuralStrain: s.structuralStrain,
@@ -1385,13 +1432,16 @@ export function loadState(json) {
   const shipKeys = Object.keys(data.ships);
   const seenOrder = new Set();
   for (const id of data.order) {
-    if (typeof id !== 'string' || seenOrder.has(id) || !Object.hasOwn(data.ships, id) || !isObj(data.ships[id])) {
+    if (typeof id !== 'string' || id === '__proto__' || id === 'prototype' || id === 'constructor'
+      || seenOrder.has(id) || !Object.hasOwn(data.ships, id) || !isObj(data.ships[id])) {
       return { ok: false, reason: `Invalid or duplicate order entry: ${id}.` };
     }
     seenOrder.add(id);
   }
-  if (seenOrder.size !== shipKeys.length) {
-    return { ok: false, reason: 'Order list does not match ships table 1-to-1.' };
+  if (seenOrder.size !== shipKeys.length
+    || Object.keys(data.trackLock).length !== seenOrder.size
+    || Object.keys(data.engaged).length !== seenOrder.size) {
+    return { ok: false, reason: 'Order list does not match ships/trackLock/engaged tables 1-to-1.' };
   }
   for (const id of data.order) {
     const s = data.ships[id];
@@ -1403,6 +1453,9 @@ export function loadState(json) {
     if (!isV3(s.p) || !isV3(s.v) || !isV3(s.a) || !isV3(s.n) || !isV3(s.up)) {
       return { ok: false, reason: `Invalid kinematic vector for ship ${id}.` };
     }
+    if (s.aFiltered !== undefined && !isV3(s.aFiltered)) {
+      return { ok: false, reason: `Invalid aFiltered vector for ship ${id}.` };
+    }
     if (s.lastEvasiveDir !== null && s.lastEvasiveDir !== undefined && !isV3(s.lastEvasiveDir)) {
       return { ok: false, reason: `Invalid lastEvasiveDir for ship ${id}.` };
     }
@@ -1412,14 +1465,16 @@ export function loadState(json) {
       'tacticCycles', 'graceTimer', 'tacticBleedCooldown', 'tacticSwitchHeat',
       'maneuverEnergy', 'maneuverHoldTimer', 'evasiveUses', 'evasiveCooldown',
       'evasiveGrace', 'cradleLintedTimer', 'driveHeat', 'structuralStrain', 'crewGLoad',
+      'lastEvasiveAccel',
     ];
     for (const fk of requiredNums) {
       if (!Number.isFinite(s[fk])) {
         return { ok: false, reason: `Invalid ship scalar ${id}.${fk}.` };
       }
     }
-    if (s.id !== id || typeof s.tactic !== 'string' || !s.tactic || s.cls < 0
-      || s.maxAccel <= 0 || s.maxTurn <= 0 || s.tonnes <= 0 || s.radius <= 0
+    if (s.id !== id || typeof s.tactic !== 'string' || !s.tactic
+      || typeof s.role !== 'string' || !s.role
+      || s.cls < 0 || s.maxAccel <= 0 || s.maxTurn <= 0 || s.tonnes <= 0 || s.radius <= 0
       || s.sensorRating <= 0 || s.projSpeed <= 0
       || s.captainSkill < 0 || s.captainSkill > 5
       || s.crewCount < 0 || !Number.isInteger(s.tacticCycles) || s.tacticCycles < 0
@@ -1430,7 +1485,10 @@ export function loadState(json) {
       || s.graceTimer < 0 || s.tacticBleedCooldown < 0 || s.tacticSwitchHeat < 0
       || s.maneuverEnergy < 0 || s.maneuverHoldTimer < 0
       || s.evasiveCooldown < 0 || s.evasiveGrace < 0 || s.cradleLintedTimer < 0
-      || s.driveHeat < 0 || s.structuralStrain < 0 || s.crewGLoad < 0
+      || s.lastEvasiveAccel < 0
+      || s.driveHeat < 0 || s.driveHeat > 2
+      || s.structuralStrain < 0 || s.structuralStrain > 3
+      || s.crewGLoad < 0 || s.crewGLoad > 3
       || (s.screeningFor !== null && s.screeningFor !== undefined
         && (typeof s.screeningFor !== 'string' || s.screeningFor === id || !Object.hasOwn(data.ships, s.screeningFor)))) {
       return { ok: false, reason: `Invalid ship metadata for ${id}.` };
@@ -1454,7 +1512,7 @@ export function loadState(json) {
       return { ok: false, reason: `Invalid ship flags for ${id}.` };
     }
     for (const [tid, val] of Object.entries(row)) {
-      if (!Number.isFinite(val) || val < 0 || val > 1 || !Object.hasOwn(data.ships, tid)) {
+      if (tid === id || !Number.isFinite(val) || val < 0 || val > 1 || !Object.hasOwn(data.ships, tid)) {
         return { ok: false, reason: `Invalid trackLock entry ${id}->${tid}.` };
       }
     }

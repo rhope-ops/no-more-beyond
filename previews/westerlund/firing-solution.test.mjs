@@ -17,6 +17,7 @@ import {
   trackArcMetrics,
   projectTarget,
   openFiringSolution,
+  windowWidthAt,
   evaluateSolution,
   canEmergencyEvade,
   triggerEmergencyEvade,
@@ -24,6 +25,7 @@ import {
   saveState,
   loadState,
 } from './firing-solution.js';
+import { PASS, PASSES, LEAD, NARROW, READ, gate as gateMake, width as gateWidth } from './gate.js';
 
 function assertFinite(v, path = 'root') {
   if (typeof v === 'number') {
@@ -189,6 +191,26 @@ test('firing-solution: gate.js read mapping, real intercept residuals, receding 
   assert.equal(stSafe.cfg.trackBaseRate, DEFAULTS.trackBaseRate);
   assert.equal(stSafe.cfg.tacticGraceRepeatDecay, DEFAULTS.tacticGraceRepeatDecay);
   assert.equal(stSafe.cfg.maneuverSubstepMaxSec, DEFAULTS.maneuverSubstepMaxSec);
+
+  // Read-only parity check against gate.js constants and width narrowing across reads 0..3.
+  assert.equal(DEFAULTS.windowPassSec, PASS);
+  assert.equal(DEFAULTS.windowPasses, PASSES);
+  assert.equal(DEFAULTS.windowLeadSec, LEAD);
+  assert.equal(DEFAULTS.windowNarrowPerPass, NARROW);
+  assert.equal(DEFAULTS.windowReadShrink, READ);
+  for (let r = 0; r <= 3; r++) {
+    const g = gateMake(2, DEFAULTS.windowBaseHalf, { seed: 7, read: r });
+    const stP = createTracker([
+      { id: 'me', side: 0, captainSkill: 0 },
+      { id: 'foe', side: 1 },
+    ], { seed: 7 });
+    stP.trackLock.foe.me = r / 3;
+    const wP = openFiringSolution(stP, 'me', 'foe', [{ id: 'a', harm: 1, speed: 8000 }, { id: 'b', harm: 1, speed: 8000 }]);
+    assert.ok(Math.abs(wP.wide - g.wide) < 1e-9, `read ${r}: wide ${wP.wide} vs gate ${g.wide}`);
+    for (const T of [LEAD, LEAD + PASS, LEAD + 2 * PASS]) {
+      assert.ok(Math.abs(windowWidthAt(wP, T) - gateWidth(g, T)) < 1e-9, `read ${r} T=${T} width mismatch`);
+    }
+  }
 });
 
 test('firing-solution: physics tracking, 60/10/1 Hz sustained turn equivalence, agile bleed, and diminishing toggle bleed', () => {
@@ -277,6 +299,32 @@ test('firing-solution: physics tracking, 60/10/1 Hz sustained turn equivalence, 
   assert.ok(sLat.ships.tgt.maneuverHoldTimer > 0, 'lateral accel change must trigger hold timer');
   assert.ok(getTrackLock(sLat, 'obs', 'tgt') < getTrackLock(sLong, 'obs', 'tgt') - 0.1,
     `lateral Δa (${getTrackLock(sLat, 'obs', 'tgt')}) must bleed lock sharply vs longitudinal (${getTrackLock(sLong, 'obs', 'tgt')})`);
+
+  // Near-stationary capital ship velocity reversals (1.1 <-> -1.1 m/s at 60 Hz) must cause negligible bleed and no hold.
+  const stRev = createTracker([
+    { id: 'obs', side: 0, cls: 2, tonnes: 30000, p: [0, 0, 0] },
+    { id: 'cap', side: 1, cls: 3, tonnes: 120000, p: [5000, 0, 0], v: [1.1, 0, 0], n: [1, 0, 0], predictability: 0.95 },
+  ], { seed: 28 });
+  stRev.trackLock.obs.cap = 0.7;
+  for (let i = 0; i < 60; i++) {
+    const vx = (i & 1) === 0 ? -1.1 : 1.1;
+    stepTracking(stRev, 1 / 60, { cap: { v: [vx, 0, 0] } });
+  }
+  assert.equal(stRev.ships.cap.maneuverHoldTimer, 0, 'low-speed reversal must not trigger hold timer');
+  assert.ok(getTrackLock(stRev, 'obs', 'cap') >= 0.7, `low-speed reversal must not bleed lock (${getTrackLock(stRev, 'obs', 'cap')})`);
+
+  // 60 Hz +/-0.5 m/s^2 acceleration dither over 2 s must NOT cross maneuver threshold.
+  const stDit = createTracker([
+    { id: 'obs', side: 0, cls: 2, tonnes: 30000, p: [0, 0, 0] },
+    { id: 'tgt', side: 1, cls: 2, tonnes: 30000, p: [4000, 0, 0], v: [200, 0, 0], a: [0, 0, 0], n: [1, 0, 0], predictability: 0.95 },
+  ], { seed: 28 });
+  stDit.trackLock.obs.tgt = 0.7;
+  for (let i = 0; i < 120; i++) {
+    const ay = (i & 1) === 0 ? 0.5 : -0.5;
+    stepTracking(stDit, 1 / 60, { tgt: { a: [0, ay, 0] } });
+  }
+  assert.equal(stDit.ships.tgt.maneuverHoldTimer, 0, '60 Hz accel dither must not trigger hold timer');
+  assert.ok(getTrackLock(stDit, 'obs', 'tgt') >= 0.7, `60 Hz accel dither must not bleed lock (${getTrackLock(stDit, 'obs', 'tgt')})`);
 
   // Coordinated steady turn (v, a, n all rotating together at speed=100, A=60, omega=0.6 rad/s for 3 s):
   // rotating oldALat into new velocity frame removes false latDa so 60/10/1 Hz agree on lock AND hold timer.
@@ -494,6 +542,17 @@ test('firing-solution: resolved target lists, side-scoped screening, and no thir
   assert.equal(stDeadTiny.ships.dead.maneuverHoldTimer, 0, 'dead ship hold timer must be cleared');
   assert.ok(Math.abs(getTrackLock(stDeadTiny, 'a', 'b') - getTrackLock(stDeadCtrl, 'a', 'b')) < 1e-9,
     'dead ship leftover hold timer must not alter surviving ships');
+
+  // Dying ship clears its trackLock row and column; reviving starts cleanly at 0.
+  const stDie = createTracker([{ id: 'a', side: 0 }, { id: 'b', side: 1 }], { seed: 49 });
+  stDie.trackLock.a.b = 0.85;
+  stDie.trackLock.b.a = 0.75;
+  stepTracking(stDie, 0, { b: { alive: false, hull: 0 } });
+  assert.equal(getTrackLock(stDie, 'a', 'b'), 0);
+  assert.equal(getTrackLock(stDie, 'b', 'a'), 0);
+  stepTracking(stDie, 0, { b: { alive: true, hull: 1 } });
+  assert.equal(getTrackLock(stDie, 'a', 'b'), 0);
+  assert.equal(getTrackLock(stDie, 'b', 'a'), 0);
 
   // 3-party screen scoping: side 2 MUST NOT gain side 1's fighter screen boost against side 0!
   const sim3 = (withScreen) => {
@@ -725,6 +784,28 @@ test('firing-solution: deterministic Cradle / Emergency Evasive, incapacitated f
   assert.equal(stEff.ships.digI.crewIncapacitated, false);
   assert.equal(canEmergencyEvade(stEff, 'drnI').ok, true);
   assert.equal(canEmergencyEvade(stEff, 'digI').ok, true);
+
+  // Injured ship whose stationEfficiency (0.4) does NOT match G-derived (0.805) keeps base 0.4.
+  const stInj = createTracker([
+    { id: 'foe', side: 1, cls: 2, tonnes: 28000, p: [4000, 0, 0] },
+    { id: 'inj', side: 0, cls: 2, tonnes: 28000, crewCount: 20, crewGLoad: 0.8, stationEfficiency: 0.4 },
+    { id: 'haz', side: 0, cls: 2, tonnes: 28000, crewCount: 20, evasiveUses: 2, hull: 0.3, needsRepair: false, needsMedical: false },
+  ], { seed: 34 });
+  assert.equal(stInj.ships.inj.baseStationEfficiency, 0.4);
+  applyCare(stInj, 'inj', { medical: true });
+  assert.equal(stInj.ships.inj.stationEfficiency, 0.4);
+
+  // canEmergencyEvade.hazardous must match triggerEmergencyEvade even when care flags are false,
+  // and fatal repeat hull shear must report hull=0 and destroyed=true.
+  stInj.trackLock.foe.haz = 0.95;
+  const hChk = canEmergencyEvade(stInj, 'haz');
+  assert.equal(hChk.ok, true);
+  assert.equal(hChk.hazardous, true, 'pre-check hazardous must match evasiveUses + 1 > evasiveSafeUses');
+  const hRes = triggerEmergencyEvade(stInj, 'haz');
+  assert.equal(hRes.hazardous, true);
+  assert.equal(hRes.hull, 0);
+  assert.equal(hRes.destroyed, true);
+  assert.equal(getTrackLock(stInj, 'foe', 'haz'), 0, 'destroyed ship locks must be cleared');
 });
 
 test('firing-solution: 1,000-seed determinism with cradle burns, firing windows, and strict loadState', () => {
@@ -803,5 +884,16 @@ test('firing-solution: 1,000-seed determinism with cradle burns, firing windows,
   assert.equal(loadState(badDrnIncap).ok, false);
   const badBaseEff = JSON.parse(saveState(base)); badBaseEff.ships.a.baseStationEfficiency = 2;
   assert.equal(loadState(badBaseEff).ok, false);
+  assert.throws(() => createTracker([{ id: '__proto__', side: 0 }, { id: 'b', side: 1 }]), /unsafe ship id/);
+  const badLastAcc = JSON.parse(saveState(base)); delete badLastAcc.ships.a.lastEvasiveAccel;
+  assert.equal(loadState(badLastAcc).ok, false);
+  const badSelfLock = JSON.parse(saveState(base)); badSelfLock.trackLock.a.a = 0.2;
+  assert.equal(loadState(badSelfLock).ok, false);
+  const badExtraRow = JSON.parse(saveState(base)); badExtraRow.trackLock.extra = {};
+  assert.equal(loadState(badExtraRow).ok, false);
+  const badExtraEng = JSON.parse(saveState(base)); badExtraEng.engaged.extra = null;
+  assert.equal(loadState(badExtraEng).ok, false);
+  const badStrainCap = JSON.parse(saveState(base)); badStrainCap.ships.a.structuralStrain = 5;
+  assert.equal(loadState(badStrainCap).ok, false);
   assert.equal(loadState('bad').ok, false);
 });
