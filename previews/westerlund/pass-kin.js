@@ -41,7 +41,7 @@ export class Kin {
     // the drives: as long as the ship pushes forward, and never quite cold while it fights
     const go = dead || gone ? 0 : this.idle ? .16 : sat(.24 + Math.max(0, f.x) * kA * 1.1 + hard * kA * .28); S.go += (go - S.go) * soft; for (const [i, p] of S.plumes.entries()) { p.m.scale.y = p.y * (.45 + 1.9 * S.go + .05 * Math.sin(T * 47 + i)); if (S.go > .12 && i < 6) { p.m.getWorldPosition(A); fx.puff(A.x, A.y, A.z, S.tall * .05 * (.5 + S.go), J[0] * 1.1 * S.go, J[1] * 1.1 * S.go, J[2] * 1.1 * S.go); } }
     // the trails: the harder it pulls, the thicker
-    const st = strength(hard, spin * (S.star ? 1 : 2.2)) * (dead ? .4 : 1); if (gone) for (const t of S.tips) this.trails.wipe(t.row); else for (const t of S.tips) this.trails.add(t.row, A.copy(t.p).applyMatrix4(ship.g.matrixWorld), t.drive ? .12 + .6 * S.go : st, this.now, S.tall * (t.drive ? .02 : S.star ? .0085 : .0115));
+    const st = strength(hard, spin * (S.star ? 1 : 2.2)) * (dead ? .4 : 1); if (gone) for (const t of S.tips) this.trails.wipe(t.row); else for (const t of S.tips) this.trails.add(t.row, A.copy(t.p).applyMatrix4(ship.g.matrixWorld), t.drive ? .12 + .6 * S.go : st, this.now, S.tall * (t.drive ? .02 : S.star ? .0135 : .013));
     // the shield
     const full = q.sh / Math.max(1, q.top ?? 45), up = !dead && !gone && !q.down && q.sh > (S.veil.on ? .5 : 2 + .04 * (q.top ?? 45)); S.hits = S.hits.filter((h) => this.now - h.at < 3.6); S.veil.step(this.now, this.dt + this.real * (this.idle ? 1 : .15), { up, load: 1 - sat(full), quick: this.jump, hits: S.hits.slice(-10).map((h) => [h.e, this.now - h.at, h.s]) }); if (gone) S.veil.m.visible = false; return S.go;
   }

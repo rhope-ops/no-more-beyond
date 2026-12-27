@@ -8,12 +8,12 @@ export function far(a, b) { const seen = new Set([a]); let l = [a], n = 0; while
 // what a hex holds. heard: what a silent ear gets of it, found: what a scan shows, here: what the crew says when the ship is in it
 export const THINGS = {
   quiet: { heard: 'quiet', found: 'empty', here: ['Nothing out here. The crew eats together for once.', 'Three hours of nothing. Somebody’s humming on the open channel.', 'Empty. Osei does the math on the fuel, twice.', 'Nothing. You can hear the pumps.', 'Still nothing. Brandt cleans the gun again.'] },
-  road: { heard: 'voices', found: 'the liner road', here: 'Two liners are arguing about the price of water. Nothing else on the road.' },
+  road: { heard: 'voices', found: 'the liner road', here: 'Two liners are arguing about the price of water. It’s the only traffic you hear all day.' },
   dust: { heard: 'quiet', found: 'dust', here: 'Dust ticks against the hull for an hour. Nobody’d see you in here, either.' },
   buoy: { heard: 'a beacon', found: 'an old beacon', here: 'An old picket line beacon is still reading out its number. It’s been at it for eleven years.' },
   rocks: { heard: 'quiet', found: 'rocks', here: 'Rocks. Big, slow, dark ones. Lindqvist counts to forty and gives up.' },
   tug: { heard: 'an engine', found: 'a tug', here: 'A tug with a busted light. The captain waves and keeps going.' },
-  hulk: { heard: 'quiet', found: 'a hulk', here: 'Half a freighter, cold for years. Somebody painted a name on it. Somebody else scratched it off.' },
+  hulk: { heard: 'quiet', found: 'a hulk', here: 'Half a freighter, cold for years. The name on the side’s been scratched off.' },
   goal: { heard: 'nothing at all', found: 'a dot that won’t answer', here: '' },
 };
 const SPREAD = ['road', 'road', 'dust', 'dust', 'buoy', 'rocks', 'rocks', 'tug', 'hulk', ...Array(9).fill('quiet')];
