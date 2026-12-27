@@ -2,7 +2,7 @@
 
 - Base commit: `2c5319aa` (`origin/claude/loving-turing-ahimfn`)
 - Branch: `ag/westerlund-f`
-- Updated: `2026-12-27 11:38 CST`
+- Updated: `2026-12-27 12:44 CST`
 - Scope: pure code, rules, tests, and speed work in `previews/westerlund/`. No visuals, no audio, no edits to Claude-owned files or guard files.
 
 ## Task 1: Flight Paths (`nav-path.js`, `nav-path.test.mjs`)
@@ -36,23 +36,159 @@
 
 ## Task 1B: Connect Sandbox to World (`sandbox-world.js`, `sandbox-world.test.mjs`)
 
-- Status: **in progress** (awaiting review and final commit).
+- Status: **done** (local commits `194e5f3b`, `716af6de`, `d964fb7e`, `3c99aa3c`, `969e93f1`, `71d429cc`, `700cc046`, `13c1479a`; registered in `CODEMAP.md`).
+- What is built:
+  - `previews/westerlund/sandbox-world.js`: pure bridge connecting the Union sandbox (`start-union`, `union-mission`, `pass`, `duel`) to the one world (`game-core`, `game-systems`). Modifies neither side's files; writes go strictly through `game.x()` tools.
+  - `fromSandbox` / `toWorld` / `fromWorld`: keeps absent `ship`, `hull`, `name`, `mods`, `faction`, and `captain` distinct from `null` so partial patches preserve live world values (including non-`exu` factions, refitted mods, captain records, and un-refitted ship metadata), catches malformed `fromSandbox` inputs, validates raw cargo, performs atomic `try/catch` rollback, reuses wrecks via `shipMeta.worldShipId`, inherits omitted hold/wear/crew/tags and re-homes named crew on replacement, uses a sandbox-only static captain record so `toWorld(g, fromWorld(g))` stays a byte-for-byte no-op, omits unknown `tonnes` symmetrically, and extracts unfiltered `nearbyShips` plus `place`.
+  - `toFightSetup` / `saveFight` / `loadFight` / `fromFightResult`: builds Pass or Duel setups from real world ships and crews with exact stock enforcement (no deleted `s.mods`, exact `mod.kind === 'slug'` check, `WeakMap` watermark cache for `countsFor`), full `openSnap` rollback across sheet construction, `wrapBattleRoll` / `wrapInitialBattleRoll` RNG draw tracking (matching two consecutive draws against `dice(seed)` so constructor `Pass.look()` draws are counted with zero draws lost), plain-JSON `saveFight`/`loadFight` for both `Pass` (including mid-turn `_flightArgs` rebuild via `fly()`) and `Duel`, `fightId` and open-fight `opts.place`/`opts.foes` guards, `battle.turns` validation, unified `bridge`/`fold` casualties, symmetric `wearScale: 1.0`, and `ships[id].supply = { missiles: 0, slugs: 0 }` so `join-supply.js:99` does not double-charge ammunition on `fight.end`.
+  - `previews/westerlund/sandbox-world.test.mjs`: 7 tests covering round-trips across all ship/life combos, partial re-sync (credits-only on `spc`, omitted `mods`/`hull`/`name` after refit, un-refitted metadata preservation), malformed inputs, `toFightSetup` throw rollback, replacement inheritance, wreck transitions, exact 1-shot slug/fold stock, direct hold conservation, `Duel` determinism, mid-fight `saveFight`/`loadFight` in both `Pass` (including mid-turn) and `Duel` matching uninterrupted runs, 200 seeds through fight + 30 world days, and live 25-system probe.
+- Commands run and results (on `13c1479a`):
+  - `node --test previews/westerlund/sandbox-world.test.mjs`: **7/7 pass** (`duration_ms 112245.16`).
+    - 200 seeds summary: `pass=160, duel=40, outcomes=crew,guns,hopeless,hull,vote, maxBalance=4.97e-15`.
+  - `python3 tools/check.py --lint`: `CHECK PASS: lint ok`.
+  - `python3 scripts/check_content.py previews/westerlund/sandbox-world.js previews/westerlund/sandbox-world.test.mjs`: `CONTENT CHECK PASS: 0 finding(s)`.
+- Fresh external API review:
+  - Rounds 1–7 found and drove fixes for ammo double-charging (`join-supply.js:99`), symmetric wear, wreck reuse, partial-patch defaults, `fromSandbox` error handling, `openSnap` sheet rollback, and mid-fight `saveFight`/`loadFight` persistence.
+  - Round 8 (`13c1479a`): **`VERDICT: NO MAJOR FINDINGS`** (14 minor follow-up notes: captainless `debt`/design holder, `typeof === 'number'` before finite check, yard `tonnes` resolution, derived yard `mods` marker, `x.set()` for small crew/debt updates, `game.log.slice()` snapshot in `rollbackGame`, `_flightArgs` schema validation + `try/catch` in `loadFight`, stamping `fightId` on battle, checking `bridge`/`fold` castaway semantics against `westerlund-world.md`, cloning inputs in `toFightSetup().createFight`, rejecting unknown `mode`/non-finite `seed`, `clearShip` reuse/refusal, asserting exact scrapped starter key in `stripDeadSupplyShips`, and adding a `Duel` mid-turn save test).
+- Verified 25-row `SYSTEMS` audit table (run live against `game-systems.js`):
+
+| System | Status | Evidence / Conflict |
+| --- | --- | --- |
+| `map` | Conflicts | `nmb` capital `p3` (`South Shoal`) and `mma` capital `p6` (`Lantern`) are static `kind: 'capital', tags: ['kind:place','body:gas',...]`; conflicts with moving ring world and Reach colony+shipyard capital ship (2026-12-26 08:20/08:27). |
+| `war` | Ready | `front: ['p6']`, `wars`, `sovereigns`; `mma` at war with all. |
+| `pirates` | Ready | `posts`, `deals`, 21 `acts`; `den` -> `ok:false`. |
+| `me` | Conflicts | `me.act('go',{to:'y1.b6:0,-11'})` -> `ok:true, days:1` (hex-by-hex jump conflicts with 2026-12-27 point 8 click-to-fly 3D smooth arcs + time dilation). `me.act('gate',{to:'nonexistent'})` -> `ok:false`. |
+| `gates` | Conflicts | No `view()`, `w.sys.gates={}`, static 1-to-1 `link` (`p15`<->`p24`, `p16`<->`p25`), no navigator sight, no nevenite cost, no mass limit/recharge. |
+| `trade` | Ready | `buy` `food` 100 kg -> `ok:true, credits:-9`. |
+| `yard` | Needs change | `modules: [], fitted: [], here: false`; needs fitted `mods` for `hub`/`supply` ammo tracking. |
+| `research` | Ready | `parts, craft, build, counter, xeno, demi`, live `uic` news; `open` -> `ok:false` (needs 30000 cr). |
+| `leaders` | Conflicts | Reach (`mma`) has 5 `tissue` leaders (`mma-pilot-1..5`, `seat:'pilot'`) instead of divine leader `Mouth of Heaven`; `mma` doors stay `false` even at `+100` (conflicts with 08:15 docking); `gfd` at `+100`: `dock:true, trade:false, crew:false`; `cng` has 9 `mind`, `asi` has `The Intelligence:mind`, `nmb` has 7 `director`. |
+| `run` | Ready | `mode:'sandbox'`, live `leads` step `shadow`. |
+| `quests` | Needs change | Rumors (`gate-watch@7`) fit; does not grant navigator sight or relics yet. |
+| `demis` | Ready | `search` -> `ok:true, days:6, ran:6`. |
+| `crew` | Conflicts | Skill names differ from `start-union.js`, no `navigator` dept/gate-sight/apprentice, no GFD own-station recruit / MMA no-recruit enforcement; Reach ship (`mma-P-ship3`) has numeric `crew: 181` (conflicts with 2026-12-26 08:15 living ships, no human crew). |
+| `supply` | Needs change | Stores tracked (`food: 3692.1`, `fuel: 23280`, `parts: 4160`), `ammo: {missiles:null, slugs:null}` when `s205` has `mods: []`; `game.setup(fighter)` triggers `supply`'s `fight` hook stocking booked `missiles`/`slugs`. Note: `join-supply.js:99` double-charges if `ships[id].supply` is omitted on `fight.end` (bridged in `sandbox-world.js`). |
+| `hub` | Needs change | `view()` returned `null` (needs fitted `mods`); note 2026-12-24 decision refused crew pictures and hub interiors (pure data ok). |
+| `damage` | Ready | Live Pass fight damage mapped onto `fighter(S).parts` indices. |
+| `rescue` | Ready | `tow: {days:12, credits:6000, to:'p18'}`. |
+| `salvage` | Ready | `to:'p18'`. |
+| `kilo` | Ready | `structures, leads, ally, found, guard, notes, news`. |
+| `life` | Ready | `region: y1.b6/ice`, `watch:'some'`, `near`. |
+| `rivals` | Ready | `list:[], scene:null, log:[]`. |
+| `holdings` | Ready | `band:null, list:[]`. |
+| `story` | Ready | `begin` offers separate campaign starts e.g. `nmb.pilot`. |
+| `moods` | Ready | `seen.nmb` moods matrix across factions. |
+| `log` (`join-ships.js`) | Ready | `files.nmb`, `offers, ships, marks`. |
+
+- Choices made:
+  - Kept `fromFightResult()` setting `ships[id].supply = { missiles: 0, slugs: 0 }` so `join-supply.js` is not modified while preventing double-charging.
+  - Kept `wearScale: 1.0` so hull damage maps symmetrically between consecutive fights.
+  - Kept flat `BRIDGE.fuelPerTurnKg` (`120` kg/turn) because `Pass` and `Duel` expose no per-ship burn or delta-v telemetry.
+  - Note: `fromWorld().nearbyShips` is unfiltered (caller applies sight/view rules).
+
+
 
 ## Task 2: Time and Surprises (`nav-time.js`, `nav-time.test.mjs`)
 
-- Status: **in progress** (draft tests passing 6/6; awaiting registration and review).
+- Status: **done** (local commits `dcb0a13c`, `dcdff70b`, `40bc6b35`, `124b7949`, `a97470af`, `acc5843f`, `a85e5cb9`; registered in `CODEMAP.md`).
+- What is built:
+  - `previews/westerlund/nav-time.js`: pure smooth time-dilation controller (`DEFAULTS`, `stepTime`, `acknowledge`, state create/restore helpers). No drawing, no `Math.random`, no `Date`.
+  - Runs fast during quiet cruise (`cruiseScale: 600`, cap `maxScale: 3600`) and slows smoothly in log-scale (`slowDownRate: 12`, `speedUpRate: 2.2`, `substepRealSec: 0.05`) when unusual contacts enter sensor range or approach (`timeToEnter`).
+  - Handles anti-tunneling crossing splits, bounded prediction latches (`maxLatchAheadSimSec: 1200`, `maxLatchRealSec: 1.5`), absent-contact release hysteresis (`releaseHysteresisSec: 0.8`), per-contact hold budgets (`maxHoldRealSec: 8`), cooldown re-encounter (`retriggerCooldownSimSec: 1800`), escalation caps (`maxEscalations: 2`), `maxRealDtPerStep: 10`, null `opts` guards, and sub-EPS `realDt` state preservation.
+  - `previews/westerlund/nav-time.test.mjs`: 10 tests covering quiet cruise, single anomaly expiry/recovery, acknowledgement and capped escalation, cooldown and continuous presence, two-event arbitration, anti-tunneling and latching, invalid config/restore and pruning, `cooldown=0` and `Infinity`/`NaN` `timeToEnter`, and 500 deterministic seeded flights.
+- Commands run and results (on `a85e5cb9`):
+  - `node --test previews/westerlund/nav-time.test.mjs` (run together with neighbor and `nav-gates` tests): **10/10 pass**.
+  - `python3 tools/check.py --lint`: `CHECK PASS: lint ok`.
+  - `python3 scripts/check_content.py`: `CONTENT CHECK PASS: 0 finding(s)`.
+- Fresh external API review:
+  - Rounds 1–7 found and drove fixes for cooldown re-encounter, active escalation, exact crossing splits, `cooldown=0` continuous loop, `Infinity`/`NaN` `timeToEnter`, latch bounding, flickering contact hysteresis charging, quiet-cruise hysteresis skip, sub-EPS `realDt`, and null `opts` guards.
+  - Round 8 (`a85e5cb9`): **`VERDICT: NO MAJOR FINDINGS`** (8 minor follow-up notes: top-rank escalation past cap, `acknowledge('all')` covering release-window contacts, updating `primaryId` immediately on acknowledge, latch expiry with zero cooldown, masked-contact hold charging, naming clarity for `severity`, cross-engine `Math.log`/`Math.exp` rounding, and broader seeded `timeToEnter`/pause tests).
+- Choices made:
+  - Log-scale integration keeps slow-down and ramp-up perceptually smooth with no jumps.
+  - Unknown `familiar` contacts do not slow time.
 
 ## Task 3: Gates and Navigators (`nav-gates.js`, `nav-gates.test.mjs`)
 
-- Status: **not started**.
+- Status: **done** (standalone; NOT wired into `game-gates.js` or `game-systems.js`; local commits `a898d0cd`, `e6db8c33`, `61ab47b3`; registered in `CODEMAP.md`).
+- What is built:
+  - `previews/westerlund/nav-gates.js`: pure gate and navigator rules implementing 2026-12-26 and 2026-12-27 decisions. No drawing, no `Math.random`, no `Date`.
+  - Enforces origin presence, seen destination gate, nevenite fuel cost, mass limits and recharge (`50000` t, `12` h), single mothership gate crossing, Reach capital lock, apprentice ride-along gate learning and graduation, relic gate imprinting, glimpsed-gate attempts by near-max navigators with disaster rolls (`misjump_lost`, `folder_burnout`, `hull_breach`, `xeno_encounter`), faction secret-gate policies (open/judged/closed/apart, ASI blindness, player shard override), autonomous fleet folding waves, and folder tether discovery/origin/lock checks.
+  - `previews/westerlund/nav-gates.test.mjs`: 6 tests covering gate checks, multi-gate apprentices and relics, elite glimpsed-gate seed sweep and disaster effects (no hull healing), secret-gate sync and ASI blindness/shard rules, mothership/fleet/tether rules, and undecided settings/log caps.
+- Commands run and results (on `61ab47b3`):
+  - `node --test previews/westerlund/nav-gates.test.mjs` (run together with neighbor and `nav-time` tests): **6/6 pass**.
+- Fresh external API review:
+  - Round 1 (`a898d0cd`): 7 MAJOR findings fixed in `e6db8c33`.
+  - Round 2 (`e6db8c33`): **`VERDICT: NO MAJOR FINDINGS`**.
+  - Round 3 (`61ab47b3`, restored glimpsed sweep, ASI denial, `trustPenalty`, and refueled log-cap tests): **`VERDICT: NO MAJOR FINDINGS`** (12 minor notes left as standalone follow-ups: secret-gate re-eligibility on crew/faction change, `mothership_crossed` ordering before `lockedOutgrown`, clue eligibility sync, `factionsHaveIt` actor scoping, ride-along counter for auto-graduation, `graduateApprentice` guard, `pendingEvents` cap/drain, `hull_breach` low-hull penalty, `foldFleet` summary reason, `useRelic` `used` check when reusable, single-clone fleet fold, restoring fleet wave `gateId` assertions).
+- Undecided, open, and proposed settings kept configurable in `DEFAULT_SETTINGS`:
+  - `captainIsNavigator`: `'none'` (`'none' | 'some' | 'all'`, undecided 2026-12-27 09:04) and `captainNavigatorFactions: []`.
+  - `hexSizeKm`: `1000000` (undecided 2026-12-27 10:28).
+  - `allowLegacyEdgeArrival`: `false` (metadata only; open 2026-12-26 19:37).
+  - `glimpseBaseSuccess`: `0.35`, `glimpseMaxLevelBonus`: `0.25`, `glimpseDisasters` (open 2026-12-27 08:47).
+  - `apprenticeGatesToGraduate`: `null` (manual graduation default; open tuning).
+  - `relicSingleUse`: `true` (open tuning).
+  - `regularShipsHaveFolders`: `true`, `firstShipFolderByBackground`, `startingKnownGatesMode`: `'home-only'`, `fleetRequiresAllNavigators`: `false` (open 2026-12-27 09:04–09:25).
+  - `mixedCrewDiscoveryMode`: `'clues'`, `mixedCrewCluesNeeded`: `3` (open 2026-12-27 08:52).
+  - `tether`: `discoveredByPlayer: false`, `factionsHaveIt: false`, `extraNevenitePerPulledTonneKg: 0.004`, `extraHeatPerPulledShip: 25`, `failureRiskPerPulledShip: 0.08`, `canDragEnemy: true`, `canRescueDryShip: true`, `requiresXenoRecord: true` (proposals 2026-12-27 09:28).
 
-## Task 4: Find What Breaks (`sandbox-stress.test.mjs`)
+## Task 4: Find What Breaks (`sandbox-stress.test.mjs`, `wreck-work.js`, `hex-scene.js`)
 
-- Status: **not started**.
+- Status: **done** (local commits `7b26ffcc`, `1dc02430`; `sandbox-stress.test.mjs` registered in `CODEMAP.md`).
+- What is built and fixed:
+  - `previews/westerlund/sandbox-stress.test.mjs`: plays the Union sandbox from new game to first reward across 360 seeds covering all 3 lives, all 8 ships, all 12 goods, all 8 bads, all 6 traits, and careless choices. Uses recursive live-object `checkFinite` (catches numeric `NaN`, `Infinity`, and unexpected `undefined`), per-seed `try/catch` action traces, reachability counters, loop/dead-end fault recording, no-op checks, save/load snapshot equality, and targeted regression/fault probes.
+  - `previews/westerlund/wreck-work.js`:
+    - Line 55 (`scrap()`): requires `m.at === 'main'` and exact `got <= this.free() + 1e-6`.
+    - Line 65 (`fewer(n)`): falls back to assigned human crew if no idle crew remain, clears `m.job = null; m.comes = m.went = false;` before splicing, and clears `calls = false` when no crew remain outside.
+  - `previews/westerlund/hex-scene.js`:
+    - Line 86 (`hide`): when combat interrupts hiding, returns early without disabling the drive or claiming undetected, with neutral text `'They catch you before you can settle in behind the rock.'`.
+- Commands run and results (on `1dc02430`):
+  - `node --test previews/westerlund/sandbox-stress.test.mjs`: **1/1 pass** (`duration_ms 203460.40`).
+    - Summary: `seeds=360 lives=3 ships=8 goods=12 bads=8 persons=6 reach={"hex":360,"boarded":270,"guestCame":270,"leftCrew":67,"paid":360} faults=0 reportedFaults=5`.
+  - `node --test previews/westerlund/wreck-work.test.mjs previews/westerlund/hex-scene.test.mjs previews/westerlund/union-robot.test.mjs previews/westerlund/nav-time.test.mjs previews/westerlund/nav-gates.test.mjs`: **49/49 pass** (`33/33` neighbor tests, `10/10` `nav-time`, `6/6` `nav-gates`; `duration_ms 18330.19`).
+  - `python3 tools/check.py --lint`: `CHECK PASS: lint ok`.
+  - `python3 scripts/check_content.py previews/westerlund/sandbox-stress.test.mjs previews/westerlund/wreck-work.js previews/westerlund/hex-scene.js`: `CONTENT CHECK PASS: 0 finding(s)`.
+- Fresh external API review:
+  - Round 1 (`7b26ffcc`): 3 MAJOR, 7 MINOR (all 3 MAJORs and key minors fixed in `1dc02430`: neutral fault labels with no AI model names, recursive finite check replacing regex-only stringify, reachability and loop fault tracking, worker cleanup, neutral `hide` text).
+  - Round 2 (`1dc02430`): **`VERDICT: NO MAJOR FINDINGS`** (10 minor follow-up notes: tighten `sTight` free room between `kg/2` and `yield`, check `go()` arrival explicitly, report unfinished `runDuel()` at turn 40, exercise `hex:*` movement and wreck visits under careless play, tighten hex `act()` exemptions, restrict `makeCaptain()` fallback fault codes, split targeted probes into separate tests, attach full steps/fix metadata in console array, prefer aboard assigned crew in `Site.fewer()`).
 
-## Task 5: Speed of Code That Does Not Draw (`sim.js`, `collide.js`, `pack-page.mjs`)
+## Task 5: Speed of Code That Does Not Draw (`sim.js`, `collide.js`, `sim-bench.mjs`, `pack-page.mjs`)
 
-- Status: **not started**.
+- Status: **done** (local commits `1412b533`, `a1bff0dc`; `sim-bench.mjs` registered in `CODEMAP.md`).
+- What is built and optimized:
+  - `previews/westerlund/sim-bench.mjs`: 50-fight benchmark across 4 scenarios (solo, rock collision, ship-vs-ship, rotating habitat), per-step timing across all `15,000` steps, full unrounded SHA-256 state digest (`log`, `fx`, `hits`, `bangs`, `pods`, `podsLost`, every body `p/q/v/o/com/m/R/vent/gas/chunks`, chunk `cells/bit/live/pre/m/on`, unit `own/dmg/fuel/cuts/ang`, joint `ok/stress/torn/told`), `--mem` 10-minute probe requiring `--expose-gc`, and `--dir` support to compare directly against pre-change `2c5319aa`.
+  - `previews/westerlund/sim.js`: inline `Math.hypot` and hoisted typed arrays in `hit()`; `this.changed.size` guard, indexed body loop, and 1-chunk fast path in `split()`; reusable key+value scratch arrays in `burn()`; indexed body loop and in-place venting in `step()` with copied `v: [...c.body.v]` in `shatter()` debris `fx`; allocation-free `bits()` scan preserving external `.bit = true` writers.
+  - `previews/westerlund/collide.js`: persistent `Rig.inOrder` broadphase list, hoisted broadphase fields, `d2` fast-reject/skip in `meet()`, cached `rotReady` matrix and hoisted `J` scalars in `spin()`, unrolled `pose()` multiply, hoisted grid arrays + `scanCells:` early break + `n > 1` guard in `skin()`, `hasPods` early exit in `steer()`, and unrolled `Pairs.find()` writes.
+- Command:
+  - `node --expose-gc previews/westerlund/sim-bench.mjs --dir=/tmp/sim-orig --save=<scratch>/sim-before-full.json` (with `2c5319aa` `sim.js`/`collide.js`)
+  - `node --expose-gc previews/westerlund/sim-bench.mjs --compare=<scratch>/sim-before-full.json --mem --save=<scratch>/sim-after-full.json` (3 solo runs)
+- Results (solo, zero competing jobs, `EQUIVALENCE PASS: 50/50 exact unrounded full-state digests and event logs match` on all 3 runs):
+
+| Run | 50 fights median (ms) | p99 (ms) | worst (ms) | total (ms) | 15,000 steps median (ms) | p99 (ms) | worst (ms) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Before (`2c5319aa`) | 42.507 | 77.673 | 101.187 | 2319.701 | 0.067 | 1.117 | 5.844 |
+| After solo 1 | 38.026 | 79.635 | 84.710 | 2127.518 | 0.057 | 1.096 | 5.053 |
+| After solo 2 | 39.823 | 77.766 | 89.031 | 2167.449 | 0.057 | 1.092 | 4.692 |
+| After solo 3 | 36.412 | 80.116 | 91.412 | 2116.233 | 0.055 | 1.070 | 7.546 |
+
+- 10-minute memory probe (`18,000` steps at `1/30 s`, `--expose-gc`, Solo Run 1):
+  - `quiet-10min`: heap `7.86 -> 7.86 MB`, rss `129.61 -> 128.46 MB`, `fx 342 -> 342`, `bodies 109 -> 109`, `pairsUsed 576 -> 576`, `log 14 -> 14`.
+  - `periodic-hits-10min` (undrained): heap `7.81 -> 7.95 MB`, rss `140.94 -> 127.70 MB`, `fx 344 -> 362` (`+18`; renderer/caller must drain `s.fx`).
+  - `periodic-hits-drained-10min` (`s.fx.length = 0`): heap `7.85 -> 7.90 MB`, rss `128.08 -> 128.48 MB`, `fx 0 -> 0`.
+  - Conclusion: no unbounded leak in bodies, chunks, rigs, pairs, or log; `s.fx` grows slowly on new hits only if the caller never drains it.
+- Unit tests and checks (on `a1bff0dc`):
+  - `node --test previews/westerlund/sim.test.mjs previews/westerlund/collide.test.mjs previews/westerlund/blast.test.mjs`: **40/40 pass** (`duration_ms 18586.53`).
+  - `python3 tools/check.py --lint`: `CHECK PASS: lint ok`.
+  - `python3 scripts/check_content.py previews/westerlund/sim.js previews/westerlund/collide.js previews/westerlund/sim-bench.mjs CODEMAP.md`: `CONTENT CHECK PASS: 0 finding(s)`.
+- `pack-page.mjs` sizes (built outside repo with `rollup@5.2.1`; warning: no audio folder):
+  - `app` (`--no-bench`): `40` code files, `11,189,584` bytes; start: `3` files, `1,589,843` bytes.
+  - `game` (`--page=game`): `44` code files, `17,078,630` bytes; start: `4` files, `3,117,460` bytes.
+- Headless Chromium cold-start (`5` runs each, CPU-only headless Chromium, `0` page errors — **no FPS claimed because this VM has no real GPU**):
+  - `app` (`index.html`): `DOMContentLoaded` med `323.89 ms` (p99/worst `360.97 ms`); `load` med `326.06 ms` (p99/worst `361.62 ms`); `ready` med `3154.72 ms` (p99/worst `3413.16 ms`).
+  - `game` (`game.html`): `DOMContentLoaded` med `257.72 ms` (p99/worst `315.04 ms`); `load` med `299.14 ms` (p99/worst `367.24 ms`); `ready` med `325.10 ms` (p99/worst `405.41 ms`).
+- Note: temporary `/tmp/pack`, `/tmp/pack-app`, `/tmp/pack-game`, and `/tmp/sim-orig` directories were deleted after measuring.
+- Fresh external API review:
+  - Round 1 (`1412b533`): 1 MAJOR (incomplete rounded digest) plus minor notes on `fx.v` aliasing, external `.bit` writers, and `burn()` snapshot objects — all fixed in `a1bff0dc`.
+  - Round 2 (`a1bff0dc`): **`VERDICT: NO MAJOR FINDINGS`** (8 minor follow-up notes: digest `s2`/rock/World counters, add explicit `solo: true` World and hab-in-World cases, include opening hit inside step timing, encode `NaN`/`Infinity`/`-0` in JSON replacer, `meet()` fallback sort for large bursts, rename `whole20` and remove dead `TMP`, note debris `fx.v` snapshot change).
 
 ## Task 6: Faster Tests
 
@@ -60,8 +196,48 @@
 
 ## Needed from Claude
 
-- (Will be filled from Task 1B 25-system audit, Task 4 fault catalog, and Task 6 slow Claude-owned test files.)
+### Out-of-scope sandbox faults found in Task 4 (files owned by Claude)
+
+1. **`previews/westerlund/union-mission.js:72` — negative `credits`, `dead`, and `left` accepted in `done()`**
+   - Seed: `9999`.
+   - Steps: start a Mission with `s.at = 'hex'`, then call `m.done({ dead: -5, left: -3, credits: -500 })`.
+   - Observed: money drops (`-575` credits) and crew rises (`12 -> 20`).
+   - Proposed fix: clamp `credits`, `dead`, and `left` to `>= 0` before applying them in `done()`.
+2. **`previews/westerlund/union-mission.js:42,54` — unlimited `surveyor` chart pay**
+   - Seed: `501`.
+   - Steps: pick `surveyor` (`mods.chart: true`), then repeatedly bounce between two adjacent hexes with `act('scan')` before entering the goal.
+   - Observed: `s.scans` increments on already-visited hexes and `payday()` pays `s.scans * CHART` (`scans=6 -> 15000` credits).
+   - Proposed fix: store charted hex IDs in a set and pay once per unique hex.
+3. **`previews/westerlund/union-mission.js:56` — wrong `pressed` crew payday message at crew floor**
+   - Seed: `502`.
+   - Steps: pick `pressed` (`mods.pressed: true`), complete the hex with `dead: 8, saved: 0` (so `w.ship.people` hits the floor of `4`), then finish `pay`.
+   - Observed: `payday()` prints `"You brought everybody home."` because `Math.min(w.ship.people - 4, ...)` clamps walks `n` to `0`.
+   - Proposed fix: check `!s.hex.dead && !s.hex.left` (and `r.home === 3`) before printing that everyone came home.
+4. **`previews/westerlund/union-mission.js:61` — `veteran` reward wastes skill point at max 5**
+   - Seed: `503`.
+   - Steps: give the captain skill `5` in `gunnery` (or `engineering` if `saved > 0`), earn `>= 4` stars, and pick `veteran`.
+   - Observed: `Math.min(5, w.skills[k] + 1)` leaves the skill unchanged while announcing `"<Skill> goes up to 5."`.
+   - Proposed fix: raise the next skill below `5`, or state clearly that the skill is already at max `5`.
+5. **`previews/westerlund/visit.js:11` — `act('jump')` succeeds at `min === 0`**
+   - Seed: none (`new Visit({ min: 0 })`).
+   - Steps: construct `new Visit({ min: 0 })` and call `v.act('jump')`.
+   - Observed: returns `{ min: 0, text: "The folder’s charging..." }` even though `0 < FOLDS` (`2`) minutes remain.
+   - Proposed fix: refuse `jump` when `this.min < FOLDS` (or `<= 0`).
+
+### World-system conflicts found in Task 1B
+
+- **Conflicts with newer decisions (2026-12-26 / 2026-12-27):**
+  - `map`: `nmb` capital `p3` and `mma` capital `p6` are static planet places instead of the moving ring world and Reach colony+shipyard capital ship.
+  - `me`: `me.act('go', ...)` performs hex-by-hex jumps instead of click-to-fly 3D smooth arcs with time dilation.
+  - `gates`: static 1-to-1 `link` with no `view()`, no navigator sight, no nevenite cost, and no mass limit/recharge (standalone rules built in `nav-gates.js`).
+  - `leaders`: Reach (`mma`) uses 5 `tissue` leaders instead of `Mouth of Heaven`, and `mma` docking stays `false` at `+100`.
+  - `crew`: skill names differ from `start-union.js`, no `navigator` dept/apprentice/gate-sight, no GFD own-station / MMA no-recruit enforcement, and Reach ships carry numeric `crew: 181` instead of living ships with no human crew.
+- **Needs change before sandbox integration:**
+  - `yard`, `hub`, `supply`: need fitted `mods` for full ammo/hub views; `join-supply.js:99` double-charges missiles/slugs on `fight.end` if `ships[id].supply` is omitted (`sandbox-world.js` passes `{ missiles: 0, slugs: 0 }`).
+  - `quests`: rumors (`gate-watch@7`) do not grant navigator sight or relics yet.
+
+(Task 6 slow out-of-scope test files will be added when Task 6 completes.)
 
 ## Not Built / Blocked
 
-- Push status: pending first attempt after this commit. `origin/main` (`6961625c`) still carries `.check.lock` and no local kit package is present on this VM. Per instructions, the kit will not be installed and `--no-verify` will not be used.
+- Push status: `origin/main` (`6961625c`) still carries `.check.lock` and no local kit package is present on this VM. Per instructions, the kit will not be installed and `--no-verify` will not be used. Local commits remain on `ag/westerlund-f`.
