@@ -97,6 +97,33 @@ const POSITIVE_CFG_KEYS = new Set([
   'difficultyMax', 'windowPassSec', 'windowPasses', 'windowBaseHalf',
   'leadMaxTimeSec', 'evasiveDurationSec', 'driveFailStrain', 'gIncapThreshold',
 ]);
+const CFG_RANGES = {
+  tacticGraceRepeatDecay: [0, 1],
+  maneuverSubstepMaxSec: [0.02, 0.1],
+  evasiveLockSlash: [0, 1],
+  tacticChangeBleed: [0, 1],
+  maneuverBleedFrac: [0, 1],
+  evasiveThreshold: [0, 1],
+  evasiveFighterGLimitMul: [0.1, 10],
+  evasiveBioGLimitMul: [0.1, 10],
+  difficultyMin: [0, 10],
+  windowSubsystemBonusMax: [0, 2],
+  windowHitBonusMax: [0, 2],
+  windowReadShrink: [0, 0.3],
+  screenThreatCutMax: [0, 0.95],
+  tacticRepeatBonus: [0, 5],
+};
+function isValidCfgValue(k, v) {
+  if (!Number.isFinite(v)) return false;
+  if (POSITIVE_CFG_KEYS.has(k) && v <= 0) return false;
+  if (Object.hasOwn(CFG_RANGES, k)) {
+    const [lo, hi] = CFG_RANGES[k];
+    if (v < lo || v > hi) return false;
+  } else if (v < 0) {
+    return false;
+  }
+  return true;
+}
 
 const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
 const wrapAngle = (a) => a - TAU * Math.round(a / TAU);
@@ -246,27 +273,34 @@ function normShip(s) {
 // Larger sensor-equipped ships track BETTER; small fast high-accel craft evade via
 // transverse angular velocity, lateral acceleration, projectile flight time, and small radius.
 export function trackingDifficulty(observer, target, cfg = DEFAULTS, projSpeed = 8000) {
-  const sp = copyV3(observer?.p);
-  const sv = copyV3(observer?.v);
-  const tp = copyV3(target?.p);
-  const tv = copyV3(target?.v);
-  const ta = copyV3(target?.a);
-  const rx = tp[0] - sp[0], ry = tp[1] - sp[1], rz = tp[2] - sp[2];
+  const sp = observer?.p;
+  const sv = observer?.v;
+  const tp = target?.p;
+  const tv = target?.v;
+  const ta = target?.a;
+  const rx = (tp?.[0] || 0) - (sp?.[0] || 0);
+  const ry = (tp?.[1] || 0) - (sp?.[1] || 0);
+  const rz = (tp?.[2] || 0) - (sp?.[2] || 0);
   const r2 = rx * rx + ry * ry + rz * rz;
   const dist = Math.sqrt(r2);
-  const rvx = tv[0] - sv[0], rvy = tv[1] - sv[1], rvz = tv[2] - sv[2];
+  const rvx = (tv?.[0] || 0) - (sv?.[0] || 0);
+  const rvy = (tv?.[1] || 0) - (sv?.[1] || 0);
+  const rvz = (tv?.[2] || 0) - (sv?.[2] || 0);
+  const tax = ta?.[0] || 0;
+  const tay = ta?.[1] || 0;
+  const taz = ta?.[2] || 0;
 
   // Transverse angular velocity omega = |r x v_rel| / |r|^2
   let omega = 0;
-  let latAccel = Math.hypot(ta[0], ta[1], ta[2]);
+  let latAccel = Math.hypot(tax, tay, taz);
   if (dist > 1.0) {
     const cx = ry * rvz - rz * rvy;
     const cy = rz * rvx - rx * rvz;
     const cz = rx * rvy - ry * rvx;
     omega = Math.hypot(cx, cy, cz) / r2;
     const rnx = rx / dist, rny = ry / dist, rnz = rz / dist;
-    const ar = ta[0] * rnx + ta[1] * rny + ta[2] * rnz;
-    latAccel = Math.hypot(ta[0] - rnx * ar, ta[1] - rny * ar, ta[2] - rnz * ar);
+    const ar = tax * rnx + tay * rny + taz * rnz;
+    latAccel = Math.hypot(tax - rnx * ar, tay - rny * ar, taz - rnz * ar);
   }
 
   const speed = Math.max(50, Number.isFinite(projSpeed) ? projSpeed : 8000);
@@ -290,9 +324,13 @@ export function createTracker(ships, opts = {}) {
       if (!(k in DEFAULTS)) continue;
       if (typeof DEFAULTS[k] === 'boolean') {
         cfg[k] = !!v;
-      } else if (Number.isFinite(v) && (!POSITIVE_CFG_KEYS.has(k) || v > 0)) {
+      } else if (isValidCfgValue(k, v)) {
         cfg[k] = v;
       }
+    }
+    if (cfg.difficultyMin > cfg.difficultyMax) {
+      cfg.difficultyMin = DEFAULTS.difficultyMin;
+      cfg.difficultyMax = DEFAULTS.difficultyMax;
     }
   }
   const seed = Number.isFinite(opts.seed) ? Math.floor(opts.seed) : 1;
@@ -301,10 +339,16 @@ export function createTracker(ships, opts = {}) {
   const trackLock = {};
   const engaged = {};
   for (const s of list) {
-    if (byId[s.id]) throw new Error(`firing-solution: duplicate ship id ${s.id}.`);
+    if (Object.hasOwn(byId, s.id)) throw new Error(`firing-solution: duplicate ship id ${s.id}.`);
     byId[s.id] = s;
     trackLock[s.id] = {};
     engaged[s.id] = null; // null = unspecified; [] = explicitly disengaged
+  }
+  // Normalize unknown or self screeningFor references to null so saves always load cleanly.
+  for (const s of list) {
+    if (s.screeningFor !== null && (s.screeningFor === s.id || !Object.hasOwn(byId, s.screeningFor))) {
+      s.screeningFor = null;
+    }
   }
   return {
     v: 1,
@@ -320,7 +364,9 @@ export function createTracker(ships, opts = {}) {
 }
 
 export function getTrackLock(state, observerId, targetId) {
-  return state?.trackLock?.[observerId]?.[targetId] ?? 0;
+  if (!state?.trackLock || !Object.hasOwn(state.trackLock, observerId)) return 0;
+  const row = state.trackLock[observerId];
+  return row && Object.hasOwn(row, targetId) ? row[targetId] : 0;
 }
 
 // Convert Track Lock [0, 1] directly to gate.js read parameter (0..3).
@@ -336,12 +382,16 @@ export function getGateRead(state, observerId, targetId) {
 export function maxIncomingTrack(state, targetId) {
   let maxT = 0;
   let byId = null;
+  if (!state?.ships || !Object.hasOwn(state.ships, targetId)) {
+    return { trackLock: 0, readLevel: 0, gateRead: 0, by: null };
+  }
+  const tgt = state.ships[targetId];
   for (const obsId of state.order) {
     if (obsId === targetId) continue;
-    const obs = state.ships[obsId];
-    const tgt = state.ships[targetId];
+    const obs = Object.hasOwn(state.ships, obsId) ? state.ships[obsId] : null;
     if (!obs?.alive || !tgt || obs.side === tgt.side) continue;
-    const lock = state.trackLock[obsId]?.[targetId] ?? 0;
+    const row = state.trackLock && Object.hasOwn(state.trackLock, obsId) ? state.trackLock[obsId] : null;
+    const lock = row && Object.hasOwn(row, targetId) ? row[targetId] : 0;
     if (lock > maxT) {
       maxT = lock;
       byId = obsId;
@@ -399,11 +449,45 @@ export function projectTarget(shooter, target, projSpeed = 8000, trackLock = 0, 
   let bestAbs = Math.abs(f(0));
   if (dist0 > EPS) {
     const N = 64;
-    let prevT = 0;
-    let prevF = f(0);
+    const pts = [];
+    for (let i = 0; i <= N; i++) pts.push((tMax * i) / N);
+    // Dense probes for very short intercept windows (closing speed > projectile speed).
+    for (const st of [0.001, 0.002, 0.005, 0.01, 0.02, 0.04, 0.08, 0.16, 0.25]) {
+      if (st < tMax) pts.push(st);
+    }
+    // Constant-velocity quadratic roots: (|v|^2 - speed^2) t^2 + 2(r·v) t + |r|^2 = 0
+    const vv = effVx * effVx + effVy * effVy + effVz * effVz;
+    const rv = rx * effVx + ry * effVy + rz * effVz;
+    const rr = rx * rx + ry * ry + rz * rz;
+    if (vv > EPS) {
+      const tca = -rv / vv;
+      if (tca > 0 && tca < tMax) pts.push(tca);
+    }
+    const qa = vv - speed * speed;
+    const qb = 2 * rv;
+    if (Math.abs(qa) < EPS) {
+      if (Math.abs(qb) > EPS) {
+        const root = -rr / qb;
+        if (root > 0 && root < tMax) pts.push(root);
+      }
+    } else {
+      const disc = qb * qb - 4 * qa * rr;
+      if (disc >= 0) {
+        const sd = Math.sqrt(disc);
+        const r1 = (-qb - sd) / (2 * qa);
+        const r2 = (-qb + sd) / (2 * qa);
+        if (r1 > 0 && r1 < tMax) pts.push(r1);
+        if (r2 > 0 && r2 < tMax) pts.push(r2);
+      }
+    }
+    pts.sort((a, b) => a - b);
+
+    let prevT = pts[0];
+    let prevF = f(prevT);
     let found = false;
-    for (let i = 1; i <= N; i++) {
-      const curT = (tMax * i) / N;
+    for (let i = 1; i < pts.length; i++) {
+      const curT = pts[i];
+      if (curT - prevT <= 1e-12) continue;
       const curF = f(curT);
       const af = Math.abs(curF);
       if (af < bestAbs) { bestAbs = af; bestT = curT; }
@@ -514,8 +598,27 @@ function applyImmediateUpdates(state, updates) {
     if (isV3(u.p)) s.p = [u.p[0], u.p[1], u.p[2]];
     if (isV3(u.v)) s.v = [u.v[0], u.v[1], u.v[2]];
     if (isV3(u.a)) {
-      const da = Math.hypot(u.a[0] - s.a[0], u.a[1] - s.a[1], u.a[2] - s.a[2]);
-      if (da > 0) maneuverImpulse[id] = (maneuverImpulse[id] || 0) + da / Math.max(0.5, cfg.accelEnergyThresh);
+      const dax = u.a[0] - s.a[0];
+      const day = u.a[1] - s.a[1];
+      const daz = u.a[2] - s.a[2];
+      // Use lateral acceleration change only (strip component parallel to velocity, fallback normalized heading s.n).
+      const vLen = Math.hypot(s.v[0], s.v[1], s.v[2]);
+      let ux = 1, uy = 0, uz = 0;
+      if (vLen > 1.0) {
+        ux = s.v[0] / vLen;
+        uy = s.v[1] / vLen;
+        uz = s.v[2] / vLen;
+      } else {
+        const nLen = Math.hypot(s.n[0], s.n[1], s.n[2]);
+        if (nLen > EPS) {
+          ux = s.n[0] / nLen;
+          uy = s.n[1] / nLen;
+          uz = s.n[2] / nLen;
+        }
+      }
+      const par = dax * ux + day * uy + daz * uz;
+      const latDa = Math.hypot(dax - ux * par, day - uy * par, daz - uz * par);
+      if (latDa > EPS) maneuverImpulse[id] = (maneuverImpulse[id] || 0) + latDa / Math.max(0.5, cfg.accelEnergyThresh);
       s.a = [u.a[0], u.a[1], u.a[2]];
     }
     if (isV3(u.n)) {
@@ -526,12 +629,15 @@ function applyImmediateUpdates(state, updates) {
       s.n = nn;
     }
     if (isV3(u.up)) s.up = unit3(u.up, s.up);
-    if (u.driveOk !== undefined) s.driveOk = !!u.driveOk;
+    if (u.driveOk !== undefined) {
+      if (u.driveOk === false) s.driveOk = false;
+      else if (s.structuralStrain < cfg.driveFailStrain) s.driveOk = true;
+    }
     if (Number.isFinite(u.sensorRating) && u.sensorRating > 0) s.sensorRating = u.sensorRating;
     if (Number.isFinite(u.projSpeed) && u.projSpeed > 0) s.projSpeed = u.projSpeed;
     if (u.screeningFor !== undefined) {
       const sf = u.screeningFor != null ? String(u.screeningFor) : null;
-      s.screeningFor = (sf && sf !== id) ? sf : null;
+      s.screeningFor = (sf && sf !== id && Object.hasOwn(state.ships, sf)) ? sf : null;
     }
     if (typeof u.tactic === 'string' && u.tactic) {
       if (u.tactic !== s.tactic) {
@@ -557,7 +663,7 @@ function applyImmediateUpdates(state, updates) {
       for (const rawTid of u.targets) {
         if (rawTid == null) continue;
         const tid = String(rawTid);
-        if (tid === id || seen.has(tid)) continue;
+        if (tid === id || seen.has(tid) || !Object.hasOwn(state.ships, tid)) continue;
         const t = state.ships[tid];
         if (!t?.alive || t.side === s.side) continue;
         seen.add(tid);
@@ -617,7 +723,7 @@ function stepOnce(state, stepDt, energyRates = null) {
   for (const id of state.order) {
     const s = state.ships[id];
     if (!s.alive || !s.screeningFor || s.screeningFor === id) continue;
-    const prot = state.ships[s.screeningFor];
+    const prot = Object.hasOwn(state.ships, s.screeningFor) ? state.ships[s.screeningFor] : null;
     if (!prot?.alive || prot.side !== s.side) continue;
     screenCount[prot.id] = (screenCount[prot.id] || 0) + (s.isFighter ? 1 : 0.6);
   }
@@ -764,7 +870,7 @@ export function stepTracking(state, dt, updates = {}) {
     }
   }
 
-  let rem = Math.max(0, Number.isFinite(dt) ? dt : 0);
+  let rem = Math.min(60, Math.max(0, Number.isFinite(dt) ? dt : 0));
   if (rem <= EPS) {
     // Even for dt=0, record abrupt maneuver energy crossings immediately.
     for (const id of state.order) {
@@ -790,7 +896,7 @@ export function stepTracking(state, dt, updates = {}) {
     if (imp > 0) energyRates[id] = imp / rem;
   }
 
-  const maxSub = Math.max(0.02, cfg.maneuverSubstepMaxSec);
+  const maxSub = Math.min(0.1, Math.max(0.02, cfg.maneuverSubstepMaxSec));
   while (rem > EPS) {
     let sub = Math.min(rem, maxSub);
     for (const id of state.order) {
@@ -809,7 +915,7 @@ export function stepTracking(state, dt, updates = {}) {
 }
 
 export function canEmergencyEvade(state, shipId) {
-  const s = state?.ships?.[shipId];
+  const s = state?.ships && Object.hasOwn(state.ships, shipId) ? state.ships[shipId] : null;
   if (!s) return { ok: false, reason: 'Unknown ship.' };
   if (!s.alive) return { ok: false, reason: 'Ship is destroyed.' };
   if (s.crewIncapacitated) return { ok: false, reason: 'Crew is incapacitated.' };
@@ -836,7 +942,7 @@ export function triggerEmergencyEvade(state, shipId, opts = {}) {
   if (!check.ok) return { ok: false, reason: check.reason };
   const cfg = state.cfg;
   const s = state.ships[shipId];
-  const threat = check.threatBy ? state.ships[check.threatBy] : null;
+  const threat = check.threatBy && Object.hasOwn(state.ships, check.threatBy) ? state.ships[check.threatBy] : null;
   state.evadeCount++;
 
   const speed = Math.hypot(s.v[0], s.v[1], s.v[2]);
@@ -850,7 +956,7 @@ export function triggerEmergencyEvade(state, shipId, opts = {}) {
   if (Math.hypot(e1[0], e1[1], e1[2]) < 0.05) e1 = cross3(velDir, [0, 0, 1]);
   e1 = unit3(e1);
   const e2 = unit3(cross3(velDir, e1));
-  const roll = hashSeed(state.seed + state.evadeCount * 97, Math.floor(state.t * 100) + (opts.salt || 0));
+  const roll = hashSeed(state.seed + state.evadeCount * 97, Math.round(state.t * 100) + (opts.salt || 0));
   const ang = roll * TAU;
   const evadeDir = unit3([
     e1[0] * Math.cos(ang) + e2[0] * Math.sin(ang),
@@ -938,28 +1044,30 @@ export function triggerEmergencyEvade(state, shipId, opts = {}) {
 }
 
 export function applyCare(state, shipId, { repaired = false, medical = false } = {}) {
-  const s = state?.ships?.[shipId];
+  const s = state?.ships && Object.hasOwn(state.ships, shipId) ? state.ships[shipId] : null;
   if (!s) return { ok: false, reason: 'Unknown ship.' };
   if (!s.alive) return { ok: false, reason: 'Ship is destroyed.' };
+  const cfg = state.cfg;
   const isUncrewedHighG = s.isDrone || s.crewKind === 'digital';
   const didCare = !!repaired || (!!medical && !isUncrewedHighG);
   if (repaired) {
     s.structuralStrain = Math.max(0, s.structuralStrain - 1.0);
     s.driveHeat = Math.max(0, s.driveHeat - 0.8);
-    if (s.structuralStrain < state.cfg.driveFailStrain) {
-      s.driveOk = true;
-      s.needsRepair = false;
-    } else {
-      s.needsRepair = true;
-    }
+    if (s.structuralStrain < cfg.driveFailStrain) s.driveOk = true;
+    // Stay flagged for repair if one more normal burn would immediately fail the drive.
+    s.needsRepair = s.structuralStrain + cfg.evasiveStrainPerUse >= cfg.driveFailStrain;
   }
   if (medical && !isUncrewedHighG) {
     s.crewGLoad = Math.max(0, s.crewGLoad - 1.0);
-    s.crewIncapacitated = s.crewGLoad >= state.cfg.gIncapThreshold;
-    s.stationEfficiency = s.crewGLoad > state.cfg.gEfficiencyLossStart
-      ? clamp(1 - (s.crewGLoad - state.cfg.gEfficiencyLossStart) * state.cfg.gEfficiencyLossSlope, 0.25, 1)
+    s.crewIncapacitated = s.crewGLoad >= cfg.gIncapThreshold;
+    s.stationEfficiency = s.crewGLoad > cfg.gEfficiencyLossStart
+      ? clamp(1 - (s.crewGLoad - cfg.gEfficiencyLossStart) * cfg.gEfficiencyLossSlope, 0.25, 1)
       : 1;
-    s.needsMedical = s.crewIncapacitated;
+    const tolMul = s.crewKind === 'bio'
+      ? cfg.evasiveBioGLimitMul
+      : (s.isFighter ? cfg.evasiveFighterGLimitMul : 1.0);
+    const nextNormalG = s.crewGLoad + cfg.evasiveGLoadPerUse / tolMul;
+    s.needsMedical = s.crewIncapacitated || nextNormalG >= cfg.gIncapThreshold;
   }
   // Combined block resets ONLY evasiveUses when both relevant flags are clear.
   const medClear = isUncrewedHighG || (!s.needsMedical && !s.crewIncapacitated);
@@ -981,8 +1089,8 @@ export function applyCare(state, shipId, { repaired = false, medical = false } =
 
 // Open a Firing Solution timing window aligned with gate.js (read 0..3).
 export function openFiringSolution(state, shooterId, targetId, weapons = [], opts = {}) {
-  const shooter = state?.ships?.[shooterId];
-  const target = state?.ships?.[targetId];
+  const shooter = state?.ships && Object.hasOwn(state.ships, shooterId) ? state.ships[shooterId] : null;
+  const target = state?.ships && Object.hasOwn(state.ships, targetId) ? state.ships[targetId] : null;
   if (!shooter?.alive || !target?.alive) return { ok: false, reason: 'Shooter or target is unavailable.' };
   if (shooterId === targetId || shooter.side === target.side) {
     return { ok: false, reason: 'Target must be a hostile ship.' };
@@ -1020,7 +1128,7 @@ export function openFiringSolution(state, shooterId, targetId, weapons = [], opt
 
   const winSeed = (
     Math.floor(opts.seed ?? state.seed)
-    ^ Math.floor(state.t * 1000)
+    ^ Math.round(state.t * 1000)
     ^ fnv1a(String(shooterId))
     ^ Math.imul(fnv1a(String(targetId)), 37)
   ) >>> 0;
@@ -1185,19 +1293,25 @@ export function loadState(json) {
     || !isObj(data.trackLock) || !isObj(data.cfg) || !isObj(data.engaged)) {
     return { ok: false, reason: 'Invalid firing-solution save structure.' };
   }
-  if (!Number.isFinite(data.t) || !Number.isFinite(data.seed) || !Number.isFinite(data.evadeCount)) {
+  if (!Number.isFinite(data.t) || data.t < 0 || !Number.isFinite(data.seed)
+    || !Number.isInteger(data.evadeCount) || data.evadeCount < 0) {
     return { ok: false, reason: 'Invalid firing-solution save numeric metadata.' };
   }
+  if (typeof data.cfg.leadInheritVelocity !== 'boolean') {
+    return { ok: false, reason: 'Invalid firing-solution cfg field: leadInheritVelocity.' };
+  }
   for (const k of ALL_NUMERIC_CFG_KEYS) {
-    const v = data.cfg[k];
-    if (!Number.isFinite(v) || (POSITIVE_CFG_KEYS.has(k) && v <= 0)) {
+    if (!isValidCfgValue(k, data.cfg[k])) {
       return { ok: false, reason: `Invalid firing-solution cfg field: ${k}.` };
     }
+  }
+  if (data.cfg.difficultyMin > data.cfg.difficultyMax) {
+    return { ok: false, reason: 'Invalid firing-solution cfg range: difficultyMin > difficultyMax.' };
   }
   const shipKeys = Object.keys(data.ships);
   const seenOrder = new Set();
   for (const id of data.order) {
-    if (typeof id !== 'string' || seenOrder.has(id) || !isObj(data.ships[id])) {
+    if (typeof id !== 'string' || seenOrder.has(id) || !Object.hasOwn(data.ships, id) || !isObj(data.ships[id])) {
       return { ok: false, reason: `Invalid or duplicate order entry: ${id}.` };
     }
     seenOrder.add(id);
@@ -1207,16 +1321,19 @@ export function loadState(json) {
   }
   for (const id of data.order) {
     const s = data.ships[id];
-    const row = data.trackLock[id];
-    const eng = data.engaged[id];
+    const row = Object.hasOwn(data.trackLock, id) ? data.trackLock[id] : null;
+    const eng = Object.hasOwn(data.engaged, id) ? data.engaged[id] : undefined;
     if (!isObj(row) || (eng !== null && !Array.isArray(eng))) {
       return { ok: false, reason: `Invalid firing-solution save references for ship ${id}.` };
     }
     if (!isV3(s.p) || !isV3(s.v) || !isV3(s.a) || !isV3(s.n) || !isV3(s.up)) {
       return { ok: false, reason: `Invalid kinematic vector for ship ${id}.` };
     }
+    if (s.lastEvasiveDir !== null && s.lastEvasiveDir !== undefined && !isV3(s.lastEvasiveDir)) {
+      return { ok: false, reason: `Invalid lastEvasiveDir for ship ${id}.` };
+    }
     const requiredNums = [
-      'cls', 'tonnes', 'radius', 'sensorRating', 'projSpeed', 'maxAccel', 'crewCount',
+      'cls', 'tonnes', 'radius', 'sensorRating', 'projSpeed', 'maxAccel', 'maxTurn', 'crewCount',
       'captainSkill', 'predictability', 'stationEfficiency', 'hull',
       'tacticCycles', 'graceTimer', 'tacticBleedCooldown', 'tacticSwitchHeat',
       'maneuverEnergy', 'maneuverHoldTimer', 'evasiveUses', 'evasiveCooldown',
@@ -1228,8 +1345,11 @@ export function loadState(json) {
       }
     }
     if (s.id !== id || typeof s.tactic !== 'string' || !s.tactic || s.cls < 0
-      || s.maxAccel <= 0 || s.tonnes <= 0 || s.radius <= 0 || s.sensorRating <= 0 || s.projSpeed <= 0
-      || s.crewCount < 0 || s.tacticCycles < 0 || s.evasiveUses < 0
+      || s.maxAccel <= 0 || s.maxTurn <= 0 || s.tonnes <= 0 || s.radius <= 0
+      || s.sensorRating <= 0 || s.projSpeed <= 0
+      || s.captainSkill < 0 || s.captainSkill > 10
+      || s.crewCount < 0 || !Number.isInteger(s.tacticCycles) || s.tacticCycles < 0
+      || !Number.isInteger(s.evasiveUses) || s.evasiveUses < 0
       || s.predictability < 0 || s.predictability > 1
       || s.stationEfficiency < 0 || s.stationEfficiency > 1
       || s.hull < 0 || s.hull > 1
@@ -1238,12 +1358,12 @@ export function loadState(json) {
       || s.evasiveCooldown < 0 || s.evasiveGrace < 0 || s.cradleLintedTimer < 0
       || s.driveHeat < 0 || s.structuralStrain < 0 || s.crewGLoad < 0
       || (s.screeningFor !== null && s.screeningFor !== undefined
-        && (typeof s.screeningFor !== 'string' || s.screeningFor === id || !data.ships[s.screeningFor]))) {
+        && (typeof s.screeningFor !== 'string' || s.screeningFor === id || !Object.hasOwn(data.ships, s.screeningFor)))) {
       return { ok: false, reason: `Invalid ship metadata for ${id}.` };
     }
     if (Array.isArray(eng)) {
       for (const tid of eng) {
-        if (typeof tid !== 'string' || tid === id || !data.ships[tid]) {
+        if (typeof tid !== 'string' || tid === id || !Object.hasOwn(data.ships, tid)) {
           return { ok: false, reason: `Invalid engaged reference ${id}->${tid}.` };
         }
       }
@@ -1255,7 +1375,7 @@ export function loadState(json) {
       return { ok: false, reason: `Invalid ship flags for ${id}.` };
     }
     for (const [tid, val] of Object.entries(row)) {
-      if (!Number.isFinite(val) || val < 0 || val > 1 || !data.ships[tid]) {
+      if (!Number.isFinite(val) || val < 0 || val > 1 || !Object.hasOwn(data.ships, tid)) {
         return { ok: false, reason: `Invalid trackLock entry ${id}->${tid}.` };
       }
     }

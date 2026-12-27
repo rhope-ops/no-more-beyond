@@ -57,6 +57,17 @@ test('firing-solution: gate.js read mapping, real intercept residuals, receding 
   assert.ok(Math.abs(closing.tFlight - 8000 / 8500) < 0.05, `closing tFlight=${closing.tFlight}`);
   assert.ok(closing.precisionFactor > 0.9, `closing precisionFactor=${closing.precisionFactor}`);
 
+  // Very short intercept window (100 m range, closing 4500 m/s, proj 4000 m/s, r=14).
+  const shortClose = projectTarget(
+    { p: [0, 0, 0], v: [0, 0, 0] },
+    { p: [100, 0, 0], v: [-4500, 0, 0], a: [0, 0, 0], radius: 14 },
+    4000,
+    1.0,
+  );
+  assert.equal(shortClose.reachable, true, `short closing window must be reachable (res=${shortClose.interceptResidual})`);
+  assert.ok(Math.abs(shortClose.tFlight - 100 / 8500) < 0.005, `shortClose tFlight=${shortClose.tFlight}`);
+  assert.ok(shortClose.precisionFactor > 0.9, `shortClose precisionFactor=${shortClose.precisionFactor}`);
+
   // Fast receding reachable target (p=8000, v=+3200, proj=4000) has true intercept at 10 s.
   const recReach = projectTarget(
     { p: [0, 0, 0], v: [0, 0, 0] },
@@ -166,9 +177,13 @@ test('firing-solution: gate.js read mapping, real intercept residuals, receding 
   assert.equal(evaluateSolution(wA, wA.end + 1.0).share, 0);
 
   // Invalid settings ignored safely in createTracker.
-  const stSafe = createTracker([{ id: 'a', side: 0 }, { id: 'b', side: 1 }], { settings: { windowPassSec: 0, trackBaseRate: NaN } });
+  const stSafe = createTracker([{ id: 'a', side: 0 }, { id: 'b', side: 1 }], {
+    settings: { windowPassSec: 0, trackBaseRate: NaN, tacticGraceRepeatDecay: -0.5, maneuverSubstepMaxSec: 10 },
+  });
   assert.equal(stSafe.cfg.windowPassSec, DEFAULTS.windowPassSec);
   assert.equal(stSafe.cfg.trackBaseRate, DEFAULTS.trackBaseRate);
+  assert.equal(stSafe.cfg.tacticGraceRepeatDecay, DEFAULTS.tacticGraceRepeatDecay);
+  assert.equal(stSafe.cfg.maneuverSubstepMaxSec, DEFAULTS.maneuverSubstepMaxSec);
 });
 
 test('firing-solution: physics tracking, 60/10/1 Hz sustained turn equivalence, agile bleed, and diminishing toggle bleed', () => {
@@ -237,6 +252,26 @@ test('firing-solution: physics tracking, 60/10/1 Hz sustained turn equivalence, 
   const a1 = runAccelRamp(1);
   assert.ok(a60 < 0.7 && a1 < 0.7, `60 Hz and 1 Hz accel ramps must shed lock (${a60}, ${a1})`);
   assert.ok(Math.abs(a60 - a1) < 0.12, `60/1 Hz accel ramps must agree closely (${a60.toFixed(3)}, ${a1.toFixed(3)})`);
+
+  // Pure longitudinal throttle change along velocity must cause ZERO maneuver bleed,
+  // while an equal lateral acceleration change must shed lock and trigger maneuverHoldTimer.
+  const mkLongLat = () => {
+    const s = createTracker([
+      { id: 'obs', side: 0, cls: 2, tonnes: 30000, p: [0, 0, 0] },
+      { id: 'tgt', side: 1, cls: 2, tonnes: 30000, p: [4000, 0, 0], v: [300, 0, 0], n: [1, 0, 0], a: [0, 0, 0], predictability: 1.0 },
+    ], { seed: 18 });
+    s.trackLock.obs.tgt = 0.8;
+    return s;
+  };
+  const sLong = mkLongLat();
+  const sLat = mkLongLat();
+  stepTracking(sLong, 0.5, { tgt: { a: [26, 0, 0] } });
+  stepTracking(sLat, 0.5, { tgt: { a: [0, 26, 0] } });
+  assert.equal(sLong.ships.tgt.maneuverHoldTimer, 0, 'pure longitudinal throttle change must not trigger hold');
+  assert.equal(sLong.ships.tgt.maneuverEnergy, 0, 'pure longitudinal throttle change must add zero maneuver energy');
+  assert.ok(sLat.ships.tgt.maneuverHoldTimer > 0, 'lateral accel change must trigger hold timer');
+  assert.ok(getTrackLock(sLat, 'obs', 'tgt') < getTrackLock(sLong, 'obs', 'tgt') - 0.1,
+    `lateral Δa (${getTrackLock(sLat, 'obs', 'tgt')}) must bleed lock sharply vs longitudinal (${getTrackLock(sLong, 'obs', 'tgt')})`);
 
   // Short grace boundary (0.05 s): single 0.5 s step must match 0.05 s + 0.45 s closely, and timers snap to 0.
   const stB1 = createTracker([{ id: 'o', side: 0 }, { id: 't', side: 1, graceTimer: 0.05, evasiveCooldown: 0.2 }], { seed: 1 });
@@ -326,6 +361,17 @@ test('firing-solution: resolved target lists, side-scoped screening, and no thir
   const sOn = sim3(true);
   assert.ok(sOn.cap1 > sOff.cap1 * 1.35);
   assert.ok(Math.abs(sOn.obs2 - sOff.obs2) < 1e-6, 'third-party side must not inherit another side screen boost');
+
+  // Unknown screeningFor references must normalize to null in both createTracker and stepTracking so saves load cleanly.
+  const stGhost = createTracker([
+    { id: 'a', side: 0, screeningFor: 'ghost' },
+    { id: 'b', side: 1 },
+  ], { seed: 43 });
+  assert.equal(stGhost.ships.a.screeningFor, null);
+  assert.equal(loadState(saveState(stGhost)).ok, true);
+  stepTracking(stGhost, 0, { a: { screeningFor: 'not-in-this-fight' } });
+  assert.equal(stGhost.ships.a.screeningFor, null);
+  assert.equal(loadState(saveState(stGhost)).ok, true);
 });
 
 test('firing-solution: deterministic Cradle / Emergency Evasive, incapacitated fire block, and applyCare rules', () => {
@@ -387,10 +433,14 @@ test('firing-solution: deterministic Cradle / Emergency Evasive, incapacitated f
     { id: 'f', side: 1, cls: 2, tonnes: 28000, p: [4000, 0, 0] },
     { id: 's1', side: 0, cls: 2, tonnes: 28000, crewCount: 20, evasiveUses: 2, driveOk: false, structuralStrain: 2.0, driveHeat: 1.0, needsRepair: false },
     { id: 's2', side: 0, cls: 2, tonnes: 28000, crewCount: 20, evasiveUses: 2, crewIncapacitated: true, crewGLoad: 3.0, stationEfficiency: 0.4, needsMedical: false },
-    { id: 'm1', side: 0, cls: 2, tonnes: 28000, crewCount: 20, evasiveUses: 2, driveOk: false, structuralStrain: 2.0, needsRepair: true, crewIncapacitated: true, crewGLoad: 2.0, needsMedical: true },
-    { id: 'm2', side: 0, cls: 2, tonnes: 28000, crewCount: 20, evasiveUses: 2, driveOk: false, structuralStrain: 2.0, needsRepair: true, crewIncapacitated: true, crewGLoad: 2.0, needsMedical: true },
+    { id: 'm1', side: 0, cls: 2, tonnes: 28000, crewCount: 20, evasiveUses: 2, driveOk: false, structuralStrain: 2.0, needsRepair: true, crewIncapacitated: true, crewGLoad: 1.8, needsMedical: true },
+    { id: 'm2', side: 0, cls: 2, tonnes: 28000, crewCount: 20, evasiveUses: 2, driveOk: false, structuralStrain: 2.0, needsRepair: true, crewIncapacitated: true, crewGLoad: 1.8, needsMedical: true },
     { id: 'nocrew', side: 0, cls: 2, tonnes: 28000, crewCount: 0, isDrone: false, crewKind: 'human' },
   ], { seed: 22 });
+
+  // Routine snapshot update driveOk:true must NOT undo deterministic drive failure while strained.
+  stepTracking(stSep, 0, { s1: { driveOk: true } });
+  assert.equal(stSep.ships.s1.driveOk, false, 'driveOk:true must be ignored while structuralStrain >= driveFailStrain');
 
   // Order 1: medical alone cannot fix drive; repair alone cannot cure crew.
   applyCare(stSep, 's1', { medical: true });
@@ -453,6 +503,29 @@ test('firing-solution: deterministic Cradle / Emergency Evasive, incapacitated f
     assert.equal(st.ships[id].needsRepair, false, `${id} second repair must clear needsRepair`);
     assert.equal(p2.evasiveUses, 0, `${id} cleared repair must reset evasiveUses`);
   }
+
+  // Residual strain after repair: 3 un-cared drone burns (~2.50) -> 1 repair leaves ~1.50
+  // which cannot absorb one more normal burn (+0.45 >= 1.5), so needsRepair stays true and evasiveUses > 0.
+  const stRes = createTracker([
+    { id: 'foe', side: 1, cls: 2, tonnes: 28000, p: [4000, 0, 0] },
+    { id: 'd3', side: 0, cls: 0, tonnes: 180, crewCount: 0, isDrone: true, p: [0, 0, 0], v: [0, 0, 300] },
+  ], { seed: 31 });
+  for (let i = 0; i < 3; i++) {
+    stRes.ships.d3.evasiveCooldown = 0;
+    stRes.trackLock.foe.d3 = 0.95;
+    assert.ok(triggerEmergencyEvade(stRes, 'd3').ok);
+  }
+  assert.ok(stRes.ships.d3.structuralStrain > 2.4 && stRes.ships.d3.structuralStrain < 2.6);
+  const rc1 = applyCare(stRes, 'd3', { repaired: true });
+  assert.equal(rc1.needsRepair, true, '1 repair after 3 drone burns must keep needsRepair=true');
+  assert.ok(rc1.evasiveUses > 0, '1 repair after 3 drone burns must not reset evasiveUses');
+  const rc2 = applyCare(stRes, 'd3', { repaired: true });
+  assert.equal(rc2.needsRepair, false, '2nd repair must clear needsRepair');
+  assert.equal(rc2.evasiveUses, 0, '2nd repair must reset evasiveUses');
+  stRes.ships.d3.evasiveCooldown = 0;
+  stRes.trackLock.foe.d3 = 0.95;
+  assert.equal(triggerEmergencyEvade(stRes, 'd3').hazardous, false);
+  assert.equal(stRes.ships.d3.driveOk, true, 'next normal burn after cleared care must not fail drive');
 });
 
 test('firing-solution: 1,000-seed determinism with cradle burns, firing windows, and strict loadState', () => {
@@ -504,5 +577,21 @@ test('firing-solution: 1,000-seed determinism with cradle burns, firing windows,
   assert.equal(loadState(badEng).ok, false);
   const badEngSelf = JSON.parse(saveState(base)); badEngSelf.engaged.a = ['a'];
   assert.equal(loadState(badEngSelf).ok, false);
+  const badLeadBool = JSON.parse(saveState(base)); delete badLeadBool.cfg.leadInheritVelocity;
+  assert.equal(loadState(badLeadBool).ok, false);
+  const badEvadeCount = JSON.parse(saveState(base)); badEvadeCount.evadeCount = 1.5;
+  assert.equal(loadState(badEvadeCount).ok, false);
+  const badMaxTurn = JSON.parse(saveState(base)); delete badMaxTurn.ships.a.maxTurn;
+  assert.equal(loadState(badMaxTurn).ok, false);
+  const badEvadeDir = JSON.parse(saveState(base)); badEvadeDir.ships.a.lastEvasiveDir = [1, 2];
+  assert.equal(loadState(badEvadeDir).ok, false);
+  const badSkill = JSON.parse(saveState(base)); badSkill.ships.a.captainSkill = 15;
+  assert.equal(loadState(badSkill).ok, false);
+  const badProtoScreen = JSON.parse(saveState(base)); badProtoScreen.ships.a.screeningFor = 'constructor';
+  assert.equal(loadState(badProtoScreen).ok, false);
+  const badProtoEng = JSON.parse(saveState(base)); badProtoEng.engaged.a = ['constructor'];
+  assert.equal(loadState(badProtoEng).ok, false);
+  const badDiffRange = JSON.parse(saveState(base)); badDiffRange.cfg.difficultyMin = 3; badDiffRange.cfg.difficultyMax = 1;
+  assert.equal(loadState(badDiffRange).ok, false);
   assert.equal(loadState('bad').ok, false);
 });
