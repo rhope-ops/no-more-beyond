@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { create, open, SYSTEMS } from './game-systems.js';
 import { fresh, person, GOOD, BAD, PERSON, SKILLS, opposite, LIVES } from './start-union.js';
 import { start as startMission } from './union-mission.js';
-import { fromSandbox, toWorld, fromWorld, toFightSetup, fromFightResult, BRIDGE } from './sandbox-world.js';
+import { fromSandbox, toWorld, fromWorld, toFightSetup, fromFightResult, saveFight, loadFight, BRIDGE } from './sandbox-world.js';
 import { captain as duelMind } from './duel-mind.js';
 import { advise } from './pass.js';
 
@@ -130,6 +130,7 @@ test('sandbox-world: round-trip and snapshot idempotence preserve all player fie
     assert.deepEqual(fromSandbox(expected), expected, `fromSandbox not idempotent on ship ${n}`);
 
     const g = create({ seed: 1000 + n });
+    const startFaction = g.w.me.faction;
     const res = toWorld(g, m);
     assert.ok(res.ok, res.reason);
     assert.ok(g.balance() < 1e-12, `balance drift after toWorld (ship ${n}): ${g.balance()}`);
@@ -142,12 +143,13 @@ test('sandbox-world: round-trip and snapshot idempotence preserve all player fie
       ...expected.ship,
       people: expected.ship.people ?? 12,
       wear: expected.ship.wear ?? 0,
+      mods: expected.ship.mods ?? [...(g.w.ships[_wid].mods || [])],
       tags: expected.ship.tags ?? [...(g.w.ships[_wid].tags || [])],
       state: expected.ship.state ?? 'fit',
     };
     assert.deepEqual(backShip, expectedShipMerged, `ship round-trip mismatch on ship ${n}`);
     assert.deepEqual(back.crew, expected.crew);
-    assert.equal(back.faction, expected.faction);
+    assert.equal(back.faction, expected.faction ?? startFaction);
     assert.equal(back.credits, expected.credits);
     assert.equal(back.debt, expected.debt);
     assert.deepEqual(back.cargo, expected.cargo);
@@ -759,3 +761,197 @@ test('sandbox-world: live audit probe exercises all 25 SYSTEMS after bridge sync
   }
   assert.ok(g.balance() < 1e-6);
 });
+
+test('sandbox-world: R8 partial patch preservation, malformed inputs, setup rollback, and mid-fight saveFight/loadFight', () => {
+  // (a) Credits-only patch on a non-exu player with a real captain and refitted ship preserves everything else.
+  const g = create({ seed: 801 });
+  const m = startMission(makeCaptain(0), 801);
+  m.state.faction = 'spc';
+  m.state.cargo = { food: 3000, fuel: 9000 };
+  assert.ok(toWorld(g, m).ok);
+  const shipId0 = g.w.me.ship;
+  const origCap = Object.values(g.w.people).find((p) => p.own === 'me' && p.sandboxRole === 'captain');
+  assert.ok(origCap);
+  const capSnap0 = JSON.stringify(origCap);
+  const prevShip = g.w.ships[shipId0];
+  const shipMods0 = ['refit-sensor'];
+  const refitId = g.x('core').ship({
+    hull: prevShip.hull,
+    own: 'me',
+    at: prevShip.at,
+    crew: prevShip.crew,
+    mods: shipMods0,
+    name: prevShip.name,
+  });
+  assert.ok(refitId);
+  assert.ok(g.x('core').set('me', { ship: refitId }));
+  assert.ok(g.x('core').scrap(shipId0));
+  g.drain();
+  const shipBefore = JSON.stringify(g.w.ships[refitId]);
+  const rCred = toWorld(g, { credits: 100 });
+  assert.ok(rCred.ok, rCred.reason);
+  assert.equal(g.w.money.me, 100);
+  assert.equal(g.w.me.faction, 'spc', 'credits-only patch overwrote non-exu faction');
+  assert.equal(g.w.me.ship, refitId, 'credits-only patch replaced player ship');
+  assert.equal(JSON.stringify(g.w.ships[refitId]), shipBefore, 'credits-only patch modified player ship');
+  const capAfter = Object.values(g.w.people).find((p) => p.own === 'me' && p.sandboxRole === 'captain');
+  assert.equal(JSON.stringify(capAfter), capSnap0, 'credits-only patch overwrote captain');
+
+  // (b) Re-syncing ship object omitting mods (and hull/name) after a world refit preserves refitted mods and ship ID.
+  const rMods = toWorld(g, { ship: { people: g.w.ships[refitId].crew } });
+  assert.ok(rMods.ok, rMods.reason);
+  assert.equal(g.w.me.ship, refitId, 'omitted mods/hull/name replaced refitted ship');
+  assert.deepEqual(g.w.ships[refitId].mods, shipMods0, 'omitted mods cleared refitted modules');
+  assert.equal(g.w.me.faction, 'spc', 'omitted faction overwrote non-exu faction');
+
+  // (b2) Partial { ship: { people } } on an un-refitted reused ship preserves id, model, and tonnes metadata.
+  const gKeep = create({ seed: 804 });
+  const mKeep = startMission(makeCaptain(0), 804);
+  mKeep.state.cargo = { food: 1000, fuel: 5000 };
+  assert.ok(toWorld(gKeep, mKeep).ok);
+  const shipMetaBefore = fromWorld(gKeep).ship;
+  assert.ok(shipMetaBefore.id && shipMetaBefore.tonnes);
+  assert.ok(toWorld(gKeep, { ship: { people: Math.max(1, shipMetaBefore.people - 1) } }).ok);
+  const shipMetaAfter = fromWorld(gKeep).ship;
+  assert.equal(shipMetaAfter.id, shipMetaBefore.id, 'partial ship update lost ship id metadata');
+  assert.deepEqual(shipMetaAfter.model, shipMetaBefore.model, 'partial ship update lost ship model metadata');
+  assert.equal(shipMetaAfter.tonnes, shipMetaBefore.tonnes, 'partial ship update lost ship tonnes metadata');
+
+  // (c) Malformed inputs return { ok: false } without throwing or mutating world state.
+  const beforeBad = g.save();
+  for (const bad of [null, undefined, 42, 'bad', [], { crew: [null] }, { crew: [123] }]) {
+    const rb = toWorld(g, bad);
+    assert.equal(rb.ok, false, `expected failure for malformed input ${JSON.stringify(bad)}`);
+  }
+  assert.equal(g.save(), beforeBad, 'malformed toWorld input mutated world');
+
+  // (d) Throw during sheet construction after opening w.fight rolls back w.fight and game.save() byte-for-byte.
+  const gRb = create({ seed: 802 });
+  const mRb = startMission(makeCaptain(0), 802);
+  mRb.state.cargo = { food: 1000, fuel: 5000 };
+  assert.ok(toWorld(gRb, mRb).ok);
+  const foeRb = pickOrPlaceHostileFoe(gRb, gRb.w.me.ship);
+  const beforeRb = gRb.save();
+  const origAsk = gRb.ask;
+  gRb.ask = (...args) => {
+    if (args[0] === 'crew' && args[1] === 'lead') throw new Error('injected sheet failure');
+    return origAsk.apply(gRb, args);
+  };
+  try {
+    const failSetup = toFightSetup(gRb, { seed: 803, mode: 'duel', foes: [foeRb] });
+    assert.equal(failSetup.ok, false);
+    assert.equal(gRb.w.fight, null, 'toFightSetup left w.fight open after throw');
+    assert.equal(gRb.save(), beforeRb, 'toFightSetup did not roll back byte-for-byte after throw');
+  } finally {
+    gRb.ask = origAsk;
+  }
+
+  // (e) Real mid-fight saveFight/loadFight + open(g.save()) matches uninterrupted runs identically in both Pass and Duel.
+  assert.throws(() => saveFight({}, { mode: 'pass' }), /createFight/);
+  assert.throws(() => saveFight({ _rollWrapped: true }, { mode: 'other' }), /mode/);
+  const baseSaved = { v: 1, mode: 'pass', rolls: 0, setup: { ships: [{}], shipIds: ['a'], baseline: [{}] }, state: { seed: 1, s: [{}] } };
+  assert.equal(loadFight('not-json').ok, false);
+  assert.equal(loadFight({ v: 99, mode: 'pass', setup: {}, state: {} }).ok, false);
+  assert.equal(loadFight({ ...baseSaved, mode: 'other' }).ok, false);
+  assert.equal(loadFight({ ...baseSaved, rolls: -1 }).ok, false);
+  assert.equal(loadFight({ ...baseSaved, rolls: NaN }).ok, false);
+  assert.equal(loadFight({ ...baseSaved, rolls: 1.5 }).ok, false);
+  assert.equal(loadFight({ ...baseSaved, rolls: 1_000_001 }).ok, false);
+  assert.equal(loadFight({ ...baseSaved, state: { seed: 1, s: [] } }).ok, false);
+  assert.equal(loadFight({ ...baseSaved, state: { seed: 1, s: [{}], mid: true } }).ok, false);
+
+  const runMidSave = (mode, seed, saveAfterTurns) => {
+    const cap = makeCaptain(0);
+    const ms = startMission(cap, seed);
+    ms.state.cargo = { food: 4000, fuel: 14000, nevenite: 200, missiles: BRIDGE.heavyMissileKg * 8, slugs: 4000 };
+    ms.state.standing = { exu: 15, cng: -25 };
+
+    let gs = create({ seed });
+    assert.ok(toWorld(gs, ms).ok);
+    const foe = pickOrPlaceHostileFoe(gs, gs.w.me.ship);
+    stockShip(gs, foe, { fuel: 8000, nevenite: 100, missiles: BRIDGE.heavyMissileKg * 6, slugs: 4000 });
+    let setup = toFightSetup(gs, { seed: seed + 19, mode, foes: [foe] });
+    assert.ok(setup.ok, setup.reason);
+    let battle = setup.createFight();
+
+    const stepTurn = (b) => {
+      if (mode === 'duel') b.turn([duelMind(b, 0), duelMind(b, 1)]);
+      else b.run(advise(b, { skill: 0.7 }), { mine: () => 0.75, save: () => 0.65 });
+    };
+
+    for (let t = 0; t < saveAfterTurns && !battle.over; t++) stepTurn(battle);
+    if (saveAfterTurns > 0) {
+      const savedFight = saveFight(battle, setup);
+      const savedWorld = gs.save();
+      gs = open(savedWorld);
+      const loaded = loadFight(savedFight);
+      assert.ok(loaded.ok, loaded.reason);
+      battle = loaded.battle;
+      setup = loaded.setup;
+      assert.equal(battle.turns, saveAfterTurns, `${mode}: resumed fight did not keep turn count`);
+    }
+
+    if (mode === 'duel') runDuelFight(battle);
+    else runPassFight(battle);
+
+    const fr = fromFightResult(gs, battle, setup);
+    assert.ok(fr.ok, fr.reason);
+    assert.ok(gs.balance() < 1e-12);
+    const view = fromWorld(gs);
+    const openSave = open(gs.save()).save();
+    assert.equal(advanceWorld(gs, 5), 5, `${mode}: failed to advance 5 days after fight`);
+    return { log: battle.log, over: battle.over, result: fr, openSave, after5Save: gs.save(), view };
+  };
+
+  const stripDeadSupplyShips = (saveStr) => {
+    const o = JSON.parse(saveStr);
+    if (o?.sys?.supply?.ships) {
+      for (const k of Object.keys(o.sys.supply.ships)) {
+        if (!o.ships?.[k]) delete o.sys.supply.ships[k];
+      }
+    }
+    return JSON.stringify(o);
+  };
+
+  for (const [mode, seed] of [['pass', 811], ['duel', 822]]) {
+    const clean1 = runMidSave(mode, seed, 0);
+    const clean2 = runMidSave(mode, seed, 0);
+    const resumed = runMidSave(mode, seed, 2);
+    assert.deepEqual(clean1.over, clean2.over, `${mode} non-deterministic over`);
+    assert.deepEqual(clean1.log, clean2.log, `${mode} non-deterministic log`);
+    assert.equal(clean1.openSave, clean2.openSave, `${mode} non-deterministic world openSave`);
+    assert.equal(clean1.after5Save, clean2.after5Save, `${mode} non-deterministic world after5Save`);
+    assert.deepEqual(resumed.over, clean1.over, `${mode} resumed over diverged`);
+    // JSON serialization drops optional undefined id/gun keys from pre-save Duel log entries.
+    assert.deepEqual(resumed.log, JSON.parse(JSON.stringify(clean1.log)), `${mode} resumed log diverged`);
+    assert.deepEqual(resumed.result, clean1.result, `${mode} resumed result diverged`);
+    // open() runs join-supply repair() on the scrapped starter ship key when loading mid-fight; after 5 days both match byte-for-byte.
+    assert.equal(stripDeadSupplyShips(resumed.openSave), stripDeadSupplyShips(clean1.openSave), `${mode} resumed world openSave diverged`);
+    assert.equal(resumed.after5Save, clean1.after5Save, `${mode} resumed world after5Save diverged`);
+    assert.deepEqual(resumed.view, clean1.view, `${mode} resumed view diverged`);
+  }
+
+  // Also test Pass mid-turn save/load (after engage + 10 ticks, matching uninterrupted engage + tick identically).
+  const runPassMidTurn = (withSave) => {
+    const gm = create({ seed: 833 });
+    const mm = startMission(makeCaptain(0), 833);
+    mm.state.cargo = { food: 4000, fuel: 14000, nevenite: 200, missiles: BRIDGE.heavyMissileKg * 8, slugs: 4000 };
+    assert.ok(toWorld(gm, mm).ok);
+    const foe = pickOrPlaceHostileFoe(gm, gm.w.me.ship);
+    stockShip(gm, foe, { fuel: 8000, nevenite: 100, missiles: BRIDGE.heavyMissileKg * 6, slugs: 4000 });
+    const st = toFightSetup(gm, { seed: 852, mode: 'pass', foes: [foe] });
+    assert.ok(st.ok, st.reason);
+    let b = st.createFight();
+    b.engage(advise(b, { skill: 0.7 }));
+    for (let sec = 0; sec < 10 && b.tick(); sec++);
+    if (withSave) {
+      const loaded = loadFight(saveFight(b, st));
+      assert.ok(loaded.ok, loaded.reason);
+      b = loaded.battle;
+    }
+    while (b.tick());
+    return { t: b.t, sec: b.sec, mid: b.mid, log: b.log, s: b.s, will: b.will };
+  };
+  assert.deepEqual(runPassMidTurn(true), runPassMidTurn(false), 'pass mid-turn save/load diverged');
+});
+
