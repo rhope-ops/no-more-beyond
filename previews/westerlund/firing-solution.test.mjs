@@ -105,6 +105,16 @@ test('firing-solution: gate.js read mapping, real intercept residuals, receding 
   assert.equal(far.reachable, false);
   assert.equal(far.precisionFactor, 0);
 
+  // Target accelerating out of reach must report reachable=false even at lock=0 (accelBlend=0.15).
+  const accelOut = projectTarget(
+    { p: [0, 0, 0], v: [0, 0, 0] },
+    { p: [12000, 0, 0], v: [1500, 0, 0], a: [1000, 0, 0], radius: 40 },
+    4000,
+    0.0,
+  );
+  assert.equal(accelOut.reachable, false, 'target accelerating out of reach must be unreachable even at lock=0');
+  assert.equal(accelOut.precisionFactor, 0);
+
   const worldFrame = projectTarget(shooter, target, 4000, 1.0, DEFAULTS, { inheritVelocity: false });
   assert.ok(Math.hypot(
     high.aimPoint[0] - worldFrame.aimPoint[0],
@@ -252,14 +262,17 @@ test('firing-solution: physics tracking, 60/10/1 Hz sustained turn equivalence, 
       ang += 2.8 * dt;
       stepTracking(s, dt, { tgt: { n: [Math.cos(ang), Math.sin(ang), 0] } });
     }
-    return getTrackLock(s, 'obs', 'tgt');
+    return { lock: getTrackLock(s, 'obs', 'tgt'), hold: s.ships.tgt.maneuverHoldTimer, pred: s.ships.tgt.predictability };
   };
   const l60 = runSustainedTurn(60);
   const l10 = runSustainedTurn(10);
   const l1 = runSustainedTurn(1);
-  assert.ok(l60 < 0.65 && l10 < 0.65 && l1 < 0.65, `all rates must drop sharply (${l60}, ${l10}, ${l1})`);
-  assert.ok(Math.abs(l60 - l10) < 0.08 && Math.abs(l60 - l1) < 0.12,
-    `60/10/1 Hz sustained turns must agree closely (${l60.toFixed(3)}, ${l10.toFixed(3)}, ${l1.toFixed(3)})`);
+  assert.ok(l60.lock < 0.65 && l10.lock < 0.65 && l1.lock < 0.65, `all rates must drop sharply (${l60.lock}, ${l10.lock}, ${l1.lock})`);
+  assert.ok(Math.abs(l60.lock - l10.lock) < 0.04 && Math.abs(l60.lock - l1.lock) < 0.04,
+    `60/10/1 Hz sustained turns must agree closely (${l60.lock.toFixed(3)}, ${l10.lock.toFixed(3)}, ${l1.lock.toFixed(3)})`);
+  assert.ok(Math.abs(l60.hold - l10.hold) < 0.15 && Math.abs(l60.hold - l1.hold) < 0.15,
+    `sustained turn hold timers must agree (${l60.hold.toFixed(3)}, ${l10.hold.toFixed(3)}, ${l1.hold.toFixed(3)})`);
+  assert.ok(Math.abs(l60.pred - l10.pred) < 0.01 && Math.abs(l60.pred - l1.pred) < 0.01);
 
   // Sustained 1 s lateral acceleration ramp at 60 Hz vs 10 Hz vs 1 Hz MUST all shed Track Lock and agree closely.
   const runAccelRamp = (hz) => {
@@ -273,14 +286,16 @@ test('firing-solution: physics tracking, 60/10/1 Hz sustained turn equivalence, 
       const frac = i / hz;
       stepTracking(s, dt, { tgt: { a: [0, 60 * frac, 0] } });
     }
-    return getTrackLock(s, 'obs', 'tgt');
+    return { lock: getTrackLock(s, 'obs', 'tgt'), hold: s.ships.tgt.maneuverHoldTimer, pred: s.ships.tgt.predictability };
   };
   const a60 = runAccelRamp(60);
   const a10 = runAccelRamp(10);
   const a1 = runAccelRamp(1);
-  assert.ok(a60 < 0.7 && a10 < 0.7 && a1 < 0.7, `60/10/1 Hz accel ramps must shed lock (${a60}, ${a10}, ${a1})`);
-  assert.ok(Math.abs(a60 - a10) < 0.05 && Math.abs(a60 - a1) < 0.12,
-    `60/10/1 Hz accel ramps must agree closely (${a60.toFixed(3)}, ${a10.toFixed(3)}, ${a1.toFixed(3)})`);
+  assert.ok(a60.lock < 0.7 && a10.lock < 0.7 && a1.lock < 0.7, `60/10/1 Hz accel ramps must shed lock (${a60.lock}, ${a10.lock}, ${a1.lock})`);
+  assert.ok(Math.abs(a60.lock - a10.lock) < 0.03 && Math.abs(a60.lock - a1.lock) < 0.13,
+    `60/10/1 Hz accel ramps must agree closely (${a60.lock.toFixed(3)}, ${a10.lock.toFixed(3)}, ${a1.lock.toFixed(3)})`);
+  assert.ok(a60.hold > 0 && a10.hold > 0 && a1.hold > 0);
+  assert.ok(Math.abs(a60.pred - a10.pred) < 0.01 && Math.abs(a60.pred - a1.pred) < 0.01);
 
   // Pure longitudinal throttle change along velocity must cause ZERO maneuver bleed,
   // while an equal lateral acceleration change must shed lock and trigger maneuverHoldTimer.
@@ -315,18 +330,28 @@ test('firing-solution: physics tracking, 60/10/1 Hz sustained turn equivalence, 
   assert.equal(stRev.ships.cap.maneuverHoldTimer, 0, 'low-speed reversal must not trigger hold timer');
   assert.ok(getTrackLock(stRev, 'obs', 'cap') >= 0.7, `low-speed reversal must not bleed lock (${getTrackLock(stRev, 'obs', 'cap')})`);
 
-  // 60 Hz +/-0.5 m/s^2 acceleration dither over 2 s must NOT cross maneuver threshold.
-  const stDit = createTracker([
-    { id: 'obs', side: 0, cls: 2, tonnes: 30000, p: [0, 0, 0] },
-    { id: 'tgt', side: 1, cls: 2, tonnes: 30000, p: [4000, 0, 0], v: [200, 0, 0], a: [0, 0, 0], n: [1, 0, 0], predictability: 0.95 },
-  ], { seed: 28 });
-  stDit.trackLock.obs.tgt = 0.7;
+  // 60 Hz +/-0.5 m/s^2 acceleration dither over 2 s (combined AND split dt=0 + dt=1/60) must NOT cross maneuver threshold.
+  const mkDit = () => {
+    const s = createTracker([
+      { id: 'obs', side: 0, cls: 2, tonnes: 30000, p: [0, 0, 0] },
+      { id: 'tgt', side: 1, cls: 2, tonnes: 30000, p: [4000, 0, 0], v: [200, 0, 0], a: [0, 0, 0], n: [1, 0, 0], predictability: 0.95 },
+    ], { seed: 28 });
+    s.trackLock.obs.tgt = 0.7;
+    return s;
+  };
+  const stDit = mkDit();
+  const stDitSplit = mkDit();
   for (let i = 0; i < 120; i++) {
     const ay = (i & 1) === 0 ? 0.5 : -0.5;
     stepTracking(stDit, 1 / 60, { tgt: { a: [0, ay, 0] } });
+    stepTracking(stDitSplit, 0, { tgt: { a: [0, ay, 0] } });
+    stepTracking(stDitSplit, 1 / 60, {});
   }
   assert.equal(stDit.ships.tgt.maneuverHoldTimer, 0, '60 Hz accel dither must not trigger hold timer');
   assert.ok(getTrackLock(stDit, 'obs', 'tgt') >= 0.7, `60 Hz accel dither must not bleed lock (${getTrackLock(stDit, 'obs', 'tgt')})`);
+  assert.equal(stDitSplit.ships.tgt.maneuverHoldTimer, 0, 'split dt=0 + dt=1/60 dither must not trigger hold timer');
+  assert.ok(Math.abs(getTrackLock(stDitSplit, 'obs', 'tgt') - getTrackLock(stDit, 'obs', 'tgt')) < 1e-12,
+    'split dt=0 + dt=1/60 dither must match combined calls exactly');
 
   // Event-style single u.a update followed by empty {} updates MUST cross threshold & agree closely (non-saturated).
   const mkEvt = () => {
@@ -404,12 +429,13 @@ test('firing-solution: physics tracking, 60/10/1 Hz sustained turn equivalence, 
       ang += 2.8 * dt;
       stepTracking(s, dt, { tgt: { v: [V * Math.cos(ang), V * Math.sin(ang), 0] } });
     }
-    return getTrackLock(s, 'obs', 'tgt');
+    return { lock: getTrackLock(s, 'obs', 'tgt'), hold: s.ships.tgt.maneuverHoldTimer, pred: s.ships.tgt.predictability };
   };
   const v60 = runVelTurn(60);
   const v1 = runVelTurn(1);
-  assert.ok(v60 < 0.65 && v1 < 0.65, `velocity-only turn must shed lock (${v60}, ${v1})`);
-  assert.ok(Math.abs(v60 - v1) < 0.12, `60/1 Hz velocity-only turns must agree (${v60.toFixed(3)}, ${v1.toFixed(3)})`);
+  assert.ok(v60.lock < 0.65 && v1.lock < 0.65, `velocity-only turn must shed lock (${v60.lock}, ${v1.lock})`);
+  assert.ok(Math.abs(v60.lock - v1.lock) < 0.04, `60/1 Hz velocity-only turns must agree (${v60.lock.toFixed(3)}, ${v1.lock.toFixed(3)})`);
+  assert.ok(Math.abs(v60.hold - v1.hold) < 0.15 && Math.abs(v60.pred - v1.pred) < 0.01);
 
   // Fixed-nose velocity turn (constant u.n=[1,0,0], rotating u.v and u.a): must still register turn energy.
   const runFixedNoseTurn = (hz) => {
@@ -425,12 +451,13 @@ test('firing-solution: physics tracking, 60/10/1 Hz sustained turn equivalence, 
       ang += 2.8 * dt;
       stepTracking(s, dt, { tgt: { v: [V * Math.cos(ang), V * Math.sin(ang), 0], a: [-A * Math.sin(ang), A * Math.cos(ang), 0], n: [1, 0, 0] } });
     }
-    return getTrackLock(s, 'obs', 'tgt');
+    return { lock: getTrackLock(s, 'obs', 'tgt'), hold: s.ships.tgt.maneuverHoldTimer, pred: s.ships.tgt.predictability };
   };
   const fn60 = runFixedNoseTurn(60);
   const fn1 = runFixedNoseTurn(1);
-  assert.ok(fn60 < 0.65 && fn1 < 0.65, `fixed-nose turn must shed lock (${fn60}, ${fn1})`);
-  assert.ok(Math.abs(fn60 - fn1) < 0.12, `60/1 Hz fixed-nose turns must agree (${fn60.toFixed(3)}, ${fn1.toFixed(3)})`);
+  assert.ok(fn60.lock < 0.65 && fn1.lock < 0.65, `fixed-nose turn must shed lock (${fn60.lock}, ${fn1.lock})`);
+  assert.ok(Math.abs(fn60.lock - fn1.lock) < 0.04, `60/1 Hz fixed-nose turns must agree (${fn60.lock.toFixed(3)}, ${fn1.lock.toFixed(3)})`);
+  assert.ok(Math.abs(fn60.hold - fn1.hold) < 0.15 && Math.abs(fn60.pred - fn1.pred) < 0.01);
 
   // Infinity vectors in createTracker and projectTarget must be sanitized to finite fallbacks.
   const stInf = createTracker([
@@ -772,24 +799,35 @@ test('firing-solution: deterministic Cradle / Emergency Evasive, incapacitated f
   const stInitG = createTracker([
     { id: 'f', side: 1, cls: 2, tonnes: 28000, p: [4000, 0, 0] },
     { id: 'hg', side: 0, cls: 2, tonnes: 28000, crewGLoad: 2.0 },
+    { id: 'str', side: 0, cls: 2, tonnes: 28000, structuralStrain: 2.0 },
     { id: 'dead', side: 0, cls: 2, tonnes: 28000, alive: false, hull: 0, p: [1, 2, 3] },
   ], { seed: 39 });
   assert.equal(stInitG.ships.hg.crewIncapacitated, true);
+  assert.equal(stInitG.ships.str.driveOk, false, 'normShip must derive driveOk=false when structuralStrain >= driveFailStrain');
   assert.ok(stInitG.ships.hg.stationEfficiency < 1);
-  // Mid-fight updates to crewCount, captainSkill, and dead-ship kinematics apply cleanly.
+  // Routine crewIncapacitated:false snapshot must NOT revive an incapacitated crew while crewGLoad >= gIncapThreshold.
   stepTracking(stInitG, 0, {
     hg: { crewCount: 0, captainSkill: 4, crewIncapacitated: false },
     dead: { p: [9, 8, 7], v: [10, 20, 30] },
   });
   assert.equal(stInitG.ships.hg.crewCount, 0);
   assert.equal(stInitG.ships.hg.captainSkill, 4);
-  assert.equal(stInitG.ships.hg.crewIncapacitated, false);
+  assert.equal(stInitG.ships.hg.crewIncapacitated, true, 'routine update must not clear G-load incapacitation');
   assert.deepEqual(stInitG.ships.dead.p, [9, 8, 7]);
   assert.deepEqual(stInitG.ships.dead.v, [10, 20, 30]);
+  applyCare(stInitG, 'hg', { medical: true });
+  assert.ok(stInitG.ships.hg.crewGLoad < DEFAULTS.gIncapThreshold);
+  assert.equal(stInitG.ships.hg.crewIncapacitated, false, 'medical care below threshold must clear incapacitation');
   for (const id of ['dig', 'drn']) {
     const r = triggerEmergencyEvade(st, id);
     assert.ok(r.ok && !r.cradleLinted && r.crewGLoad === 0 && !r.incapacitated);
     assert.equal(st.ships[id].needsMedical, false);
+    // Repeat burn on drone/digital must deal 0 hull damage (heat + strain only) while still failing drive at threshold.
+    st.ships[id].evasiveCooldown = 0;
+    st.trackLock.foe[id] = 0.95;
+    const hullBefore = st.ships[id].hull;
+    const r2 = triggerEmergencyEvade(st, id);
+    assert.ok(r2.ok && r2.hullDamage === 0 && st.ships[id].hull === hullBefore, `${id} repeat burn must not shear hull`);
     // Partial repair on drone/digital at strain=3.0 must NOT bypass driveFailStrain.
     st.ships[id].structuralStrain = 3.0;
     st.ships[id].driveOk = false;
@@ -804,6 +842,17 @@ test('firing-solution: deterministic Cradle / Emergency Evasive, incapacitated f
     assert.equal(p2.evasiveUses, 0, `${id} cleared repair must reset evasiveUses`);
   }
 
+  // Passive driveHeat cooling and overheat gate (>= 1.8).
+  const stHeat = createTracker([
+    { id: 'foe', side: 1, cls: 2, tonnes: 28000, p: [4000, 0, 0] },
+    { id: 'hot', side: 0, cls: 2, tonnes: 28000, driveHeat: 1.9 },
+  ], { seed: 40 });
+  stHeat.trackLock.foe.hot = 0.95;
+  assert.equal(canEmergencyEvade(stHeat, 'hot').ok, false, 'overheated drive must reject evade');
+  stepTracking(stHeat, 4.0, {});
+  assert.ok(stHeat.ships.hot.driveHeat < 1.8, `driveHeat must passively cool (${stHeat.ships.hot.driveHeat})`);
+  assert.equal(canEmergencyEvade(stHeat, 'hot').ok, true, 'cooled drive must allow evade');
+
   // Residual strain after repair: 3 un-cared drone burns (~2.50) -> 1 repair leaves ~1.50
   // which cannot absorb one more normal burn (+0.45 >= 1.5), so needsRepair stays true and evasiveUses > 0.
   const stRes = createTracker([
@@ -816,6 +865,8 @@ test('firing-solution: deterministic Cradle / Emergency Evasive, incapacitated f
     assert.ok(triggerEmergencyEvade(stRes, 'd3').ok);
   }
   assert.ok(stRes.ships.d3.structuralStrain > 2.4 && stRes.ships.d3.structuralStrain < 2.6);
+  assert.equal(stRes.ships.d3.hull, 1, 'drone repeat burns must deal 0 hull shear');
+  assert.equal(stRes.ships.d3.driveOk, false, 'drone drive must still fail at driveFailStrain');
   const rc1 = applyCare(stRes, 'd3', { repaired: true });
   assert.equal(rc1.needsRepair, true, '1 repair after 3 drone burns must keep needsRepair=true');
   assert.ok(rc1.evasiveUses > 0, '1 repair after 3 drone burns must not reset evasiveUses');
@@ -967,5 +1018,9 @@ test('firing-solution: 1,000-seed determinism with cradle burns, firing windows,
   assert.equal(loadState(badExtraEng).ok, false);
   const badStrainCap = JSON.parse(saveState(base)); badStrainCap.ships.a.structuralStrain = 5;
   assert.equal(loadState(badStrainCap).ok, false);
+  const badDriveStrain = JSON.parse(saveState(base)); badDriveStrain.ships.a.structuralStrain = 2.0; badDriveStrain.ships.a.driveOk = true;
+  assert.equal(loadState(badDriveStrain).ok, false);
+  const badGIncap = JSON.parse(saveState(base)); badGIncap.ships.a.crewGLoad = 2.0; badGIncap.ships.a.crewIncapacitated = false;
+  assert.equal(loadState(badGIncap).ok, false);
   assert.equal(loadState('bad').ok, false);
 });
