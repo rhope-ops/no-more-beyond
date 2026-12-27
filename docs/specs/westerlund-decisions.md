@@ -1642,7 +1642,31 @@ It answers five questions of the coordinator on the origins: 1 the year of the A
 **Open:**
 
 - How the families of the Spacers Guild differ: the Maintainer thinks about it.
-- Whether a navigator can aim for a gate that they only glimpsed.
+- (Answered by the next message: whether a navigator can aim for a gate that they only glimpsed.)
 - Whether anything is left of "ships arrive at the edge of a system" (7:33 AM). A ship now arrives close to a gate, and a gate can stand anywhere in a system.
 
 Nothing of this is built, and no travel rule in the code changes yet. The limit of mass for each opening (7:55 AM) stays.
+
+8:47 AM Central on 2026-12-27, on glimpsed gates, secret gates and teachers. It answers the question of the coordinator whether a navigator can aim for a gate that they only glimpsed:
+
+> Yes, with disastrous results on failure, and only if the navigator is close to max if not max level. how does anyone reach a new gate? faction secrets. captains/commanders are given treasured knowledge by their faction as they prove loyalty and growth, revealing secret, coveted gates. I want this to be a secret gameplay element--diverse crews and disloyal captains will not be informed of these Gates, but it may be hinted at during quests and throughout the game.
+>
+> Yes, apprentices have to ride along. Players should question who the very first teachers were, since apprentices would have to learn from someone. The implication is that the original teachers traveled throughout the Westerlies at "normal" speed, and then hopped back with Gates. But...
+>
+> Factions now covetously protect their navigators. Ones for hire are rare, and like I said, the player's faction will reward them with new navigators and direct knowledge of gates depending on their performance.
+
+**Decided:**
+
+- A navigator can aim for a gate that they only glimpsed, but only at the highest level or close to it. A failure is a disaster.
+- New gates are reached through the secrets of a faction. A faction shows secret gates to captains who prove loyalty and growth.
+- This is a secret part of the game. A captain with a diverse crew, or a disloyal one, is not told about these gates. Quests and other places in the game can hint at them, so no help text explains them.
+- An apprentice learns a gate by riding along with a navigator.
+- Who the first teachers were stays an open question that the player is meant to ask. The game implies that they crossed the Westerlies at normal speed and came back through gates. It does not confirm this.
+- Factions guard their navigators. Navigators for hire are rare. The faction of the player gives navigators and knowledge of gates as a reward for performance.
+
+**Open:**
+
+- A tension with 2026-12-24, "Mixed crews": a mixed crew grows into an efficient force over time, but a diverse crew is not told about the secret gates. Whether this is the price of a mixed crew, or whether a mixed crew that has proven its loyalty is told after all, is not decided.
+- What a disaster is when a navigator misses a glimpsed gate.
+
+Nothing of this is built.
