@@ -7,7 +7,7 @@ export const near = (k) => { const [c, r] = at(k), d = c % 2 ? [[1, 0], [1, 1], 
 export function far(a, b) { const seen = new Set([a]); let l = [a], n = 0; while (!l.includes(b)) { n++; l = [...new Set(l.flatMap(near))].filter((k) => !seen.has(k)); for (const k of l) seen.add(k); if (!l.length) return Infinity; } return n; }
 // what a hex holds. heard: what a silent ear gets of it, found: what a scan shows, here: what the crew says when the ship is in it
 export const THINGS = {
-  quiet: { heard: 'quiet', found: 'empty', here: 'Nothing out here. The crew eats together for once.' },
+  quiet: { heard: 'quiet', found: 'empty', here: ['Nothing out here. The crew eats together for once.', 'Three hours of nothing. Somebody’s humming on the open channel.', 'Empty. Osei does the math on the fuel, twice.', 'Nothing. You can hear the pumps.', 'Still nothing. Brandt cleans the gun again.'] },
   road: { heard: 'voices', found: 'the liner road', here: 'Two liners are arguing about the price of water. Nothing else on the road.' },
   dust: { heard: 'quiet', found: 'dust', here: 'Dust ticks against the hull for an hour. Nobody’d see you in here, either.' },
   buoy: { heard: 'a beacon', found: 'an old beacon', here: 'An old picket line beacon is still reading out its number. It’s been at it for eleven years.' },
@@ -26,7 +26,7 @@ export class Map20 {
   sense(reach, level = 1) { for (const k of this.what.keys()) if (far(this.s.at, k) <= reach) this.s.seen[k] = Math.max(this.s.seen[k] || 0, level); }
   // the hex on the straight way to the goal
   next() { return this.near().sort((a, b) => far(a, GOAL) - far(b, GOAL) || (a < b ? -1 : 1))[0]; }
-  go(k, scan) { const s = this.s; if (!this.near().includes(k)) return null; const first = (s.seen[k] || 0) < 3, id = this.what.get(k); s.at = k; s.steps++; s.seen[k] = 3; this.sense(1); if (scan) this.sense(2, 2); s.seen[k] = 3; return { minutes: FLIGHT, first, id, text: first ? THINGS[id].here : 'You’ve been here before.' }; }
+  go(k, scan) { const s = this.s; if (!this.near().includes(k)) return null; const first = (s.seen[k] || 0) < 3, id = this.what.get(k); s.at = k; s.steps++; s.seen[k] = 3; this.sense(1); if (scan) this.sense(2, 2); s.seen[k] = 3; return { minutes: FLIGHT, first, id, text: first ? [THINGS[id].here].flat()[(s.steps - 1) % [THINGS[id].here].flat().length] : 'You’ve been here before.' }; }
   shows(k) { const n = this.s.seen[k] || 0, t = THINGS[this.what.get(k)]; return !n ? null : { word: n === 1 ? t.heard : t.found, sure: n > 1 }; }
   left() { return far(this.s.at, GOAL); }
   // the liner and the tug move each time that you move: everybody uses the same hours

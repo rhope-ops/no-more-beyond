@@ -11,7 +11,7 @@ const add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k]
 export const trip = (d) => { const v = Math.min(HEX.cruise, Math.sqrt(d * HEX.push)); return (v / HEX.push * 2 + Math.max(0, d - v * v / HEX.push) / v) / 60 || 0; };
 // law: km flown after m min of such a flight
 const flown = (d, m) => { const v = Math.min(HEX.cruise, Math.sqrt(d * HEX.push)), a = v / HEX.push, T = trip(d) * 60, t = Math.min(T, m * 60); return t < a ? HEX.push * t * t / 2 : t > T - a ? d - HEX.push * (T - t) ** 2 / 2 : v * v / HEX.push / 2 + v * (t - a); };
-const SIDE = { exu: 'Extrasolar Union', cng: 'The Congress' };
+const SIDE = { exu: '. One of ours', cng: '. Congress' };
 
 export class Scene {
   // person: two sides of the character of the player, diplomacy: 0 to 5, always: everybody knows where the ship is
@@ -30,7 +30,7 @@ export class Scene {
   knows(q, scan = false) { const n = know(this.me, q, { scan, rocks: this.rocks }); return q.call ? Math.max(n, 3) : n; }
   // the best step that the player ever had stays as a memory, with the place of that moment
   note(scan = false) { const news = []; for (const q of this.things) { const n = this.knows(q, scan), o = this.best.get(q.id); if (n && (!o || n >= o.step || n >= 2)) { const step = Math.max(n, o?.step || 0); if (!o || n > o.step) news.push({ id: q.id, step: n, was: o?.step || 0, foe: n >= 3 && !!q.foe }); this.best.set(q.id, { step, now: n, t: this.t, mark: o?.mark, p: n >= 2 ? [...q.p] : o?.p || null, way: unit(this.me.p, q.p) }); } else if (o) o.now = n; } for (const n of news) if (!this.get(n.id).r) this.say(this.word(n)); /* rocks stand in the list, not in the log */ return news; }
-  word({ id, step }) { const q = this.get(id), w = { 1: 'There’s a dot at the edge of your sensors', 2: `Something ${q.len >= 2000 ? `${(q.len / 1000).toFixed(0)} km` : `${Math.round(q.len / 10) * 10} m`} long, made of ${q.stuff}`, 3: `It’s ${q.rough}${q.own ? `, ${SIDE[q.own]}` : ''}`, 4: `${q.name}: ${(q.facts[0] || '').toLowerCase()}`, 5: `${q.name} is lying in wait` }; return `${w[step]}.`; }
+  word({ id, step }) { const q = this.get(id), w = { 1: 'There’s a dot at the edge of your sensors', 2: `Something ${q.len >= 2000 ? `${(q.len / 1000).toFixed(0)} km` : `${Math.round(q.len / 10) * 10} m`} long, made of ${q.stuff}`, 3: `It’s ${q.rough}${q.own ? SIDE[q.own] : ''}`, 4: `${q.name}: ${(q.facts[0] || '').toLowerCase()}`, 5: `${q.name} is lying in wait` }; return `${w[step]}.`; }
   say(text, foe) { this.log.push({ t: this.t, text, foe: !!foe }); return text; }
   // what the page may show: only readings. now: false is a memory
   sees() { return this.things.map((q) => { const o = this.best.get(q.id); if (!o) return null; const a = read(q, o.step); if (o.step >= 2 || o.mark) a.p = o.now >= 2 ? [...q.p] : o.p; return { ...a, mark: !!o.mark, now: o.now >= Math.min(2, o.step), way: o.now ? unit(this.me.p, q.p) : o.way, age: this.t - o.t, foe: o.step >= 3 && !!q.foe, d: a.p ? away(this.me.p, a.p) : null, model: o.step >= 3 ? q.model : undefined, r: o.step >= 2 ? q.r : undefined, seed: q.seed, ...(a.drive != null && o.now < 4 && { drive: undefined }) /* a memory does not know it */ }; }).filter(Boolean); }
@@ -58,7 +58,7 @@ export class Scene {
   visited(min, text, foe) { this.t += min; this.say(text, foe); }
 
   // the crew comes back from the wreck. w: what the page of the wreck says. mission: what came there comes after the ship too
-  returned(w, mission = false) { this.get('wreck').cold = !!w.it; this.spend(Math.max(0, +w.min || 0)); const n = (k) => Math.max(0, +w[k] || 0); this.say(`${n('left') ? 'You’re clear of the wreck.' : 'Your people are back.'} ${n('saved') ? `They brought ${n('saved')} survivors.` : 'That sealed door’s still shut.'}${n('left') ? ` ${n('left')} of your own got left behind.` : ''}${n('waits') + n('hidden') ? ` ${n('waits') + n('hidden')} ${w.it ? `${n('waits') + n('hidden') === 1 ? 'is' : 'are'} hiding in the wreck.` : 'can hold out in the wreck. Go back over to get them.'}` : ''}`); if (mission && w.it) this.over = null; }
+  returned(w, mission = false) { this.get('wreck').cold = !!w.it; this.spend(Math.max(0, +w.min || 0)); const n = (k) => Math.max(0, +w[k] || 0); this.say(`${n('left') ? 'You’re clear of the wreck.' : 'Your people are back.'} ${n('saved') ? `You’ve got ${n('saved')} survivors aboard.` : 'That sealed door’s still shut.'}${n('left') ? ` ${n('left')} of your own got left behind.` : ''}${n('waits') + n('hidden') ? ` ${n('waits') + n('hidden')} ${w.it ? `${n('waits') + n('hidden') === 1 ? 'is' : 'are'} hiding in the wreck.` : 'can hold out in the wreck. Go back over to get them.'}` : ''}`); if (mission && w.it) this.over = null; }
 
   // after the fight: won true, false, or null when both live. gone: the player got away
   settle({ won = null, gone = false, min = 20, dead = 0, hurt = false } = {}) {
