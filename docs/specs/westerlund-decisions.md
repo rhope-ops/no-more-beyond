@@ -1683,7 +1683,38 @@ Nothing of this is built.
 
 **Open:**
 
-- Which factions tolerate mixed crews, and how much.
+- (Answered by the next message: which factions tolerate mixed crews, and how much.)
 - How a mixed crew works a gate out. The coordinator proposed that each outsider brings a rumor, a relic or a glimpse from home; the answer does not name this part.
+
+Nothing of this is built.
+
+9:04 AM Central on 2026-12-27, on open and closed factions, recruits and folders. "The split" is a proposal in a post of the coordinator; the table below gives it:
+
+> twist: we'll make it so the shard of the ASI begins seeing gates that the ASI can't perceive.
+>
+> yes, the split looks right.
+>
+> we'll make it so the Federation must recruit only from its own stations and colonies. the Reach doesn't recruit; the Mouth of Heaven awards new ships to obey the player.
+>
+> I'm trying to decide if other factions have their captain be their navigator, or all of them. that might be more useful; regular ships without folders are confined to their local system/major body, and only trusted faction captains are given ships with folders and allowed to see gates.
+
+**Decided:**
+
+| How open to outsiders | Factions | What it means |
+|---|---|---|
+| Open | UIC, Spacers Guild | They take people from everywhere. Their gates are half known already, but their crews hear rumors from all sides |
+| Judged by use | No More Beyond, Navy, Union, The Congress | They take outsiders who prove themselves, and trust them slowly. The Congress would rather convert them |
+| Closed | Golden Federation, Perdition's Reach | One wants the right blood, the other wants believers. They guard the best hidden gates, and an outsider on board costs their trust at once |
+| Apart | ASI | It trusts nobody. It gives a gate when the odds say that it will be used well |
+
+- The more open a faction is, the fewer gates it has left to hide. This is part of the same post, and "the split looks right" is read as a yes to it too.
+- A player who plays the shard of the ASI begins to see gates that the ASI cannot perceive.
+- The Golden Federation recruits only from its own stations and colonies.
+- Perdition's Reach does not recruit. The Mouth of Heaven awards new ships, and they obey the player.
+
+**Open, the Maintainer is still deciding:**
+
+- Whether a captain is their own navigator: in some factions, in all, or in none.
+- Which ships have a folder. The idea: a regular ship has none and stays in its local system or at its major body, and only trusted captains get a ship with a folder and may see gates. This would change the fights and the movement of today, where a folder is a normal part of a ship.
 
 Nothing of this is built.
