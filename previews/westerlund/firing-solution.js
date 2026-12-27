@@ -211,16 +211,17 @@ function normCrewKind(s) {
 function normShip(s, cfg = DEFAULTS) {
   if (!isObj(s) || !s.id) throw new Error('firing-solution: each ship requires an id.');
   const sid = String(s.id);
-  if (sid === '__proto__' || sid === 'prototype' || sid === 'constructor') {
+  if (sid === '__proto__' || (sid in Object.prototype)) {
     throw new Error(`firing-solution: unsafe ship id ${sid}.`);
   }
-  const cls = Number.isFinite(s.cls) ? s.cls : 1;
+  const cls = Number.isFinite(s.cls) && s.cls >= 0 ? s.cls : 1;
   const tonnes = Number.isFinite(s.tonnes) && s.tonnes > 0
     ? s.tonnes
     : (cls === 0 ? 180 : cls === 1 ? 3500 : cls === 2 ? 28000 : 120000);
   const isFighter = s.isFighter != null ? !!s.isFighter : (cls === 0 && tonnes <= 600);
   const crewKind = normCrewKind(s);
   const isDrone = crewKind === 'drone' || !!s.isDrone;
+  const isUncrewedHighG = isDrone || crewKind === 'digital';
   const defaultCrew = isDrone ? 0 : crewKind === 'digital' ? 1 : (isFighter ? 1 : 20);
   const crewCount = Number.isFinite(s.crewCount) && s.crewCount >= 0 ? Math.floor(s.crewCount) : defaultCrew;
   const sensorRating = Number.isFinite(s.sensorRating) && s.sensorRating > 0
@@ -228,19 +229,25 @@ function normShip(s, cfg = DEFAULTS) {
     : defaultSensorRating(cls, tonnes, isFighter);
   const radius = shipRadiusOf({ radius: s.radius, tonnes });
   const hull = clamp(Number.isFinite(s.hull) ? s.hull : 1, 0, 1);
+  // Note: for crewKind === 'bio', crewGLoad represents bio-stress.
   const crewGLoad = clamp(Number.isFinite(s.crewGLoad) ? s.crewGLoad : 0, 0, 3);
-  const stationEfficiency = clamp(Number.isFinite(s.stationEfficiency) ? s.stationEfficiency : 1, 0.25, 1);
-  const expectedGEff = crewGLoad > cfg.gEfficiencyLossStart
+  const rawEff = clamp(Number.isFinite(s.stationEfficiency) ? s.stationEfficiency : 1, 0.25, 1);
+  const expectedGEff = (!isUncrewedHighG && crewGLoad > cfg.gEfficiencyLossStart)
     ? clamp(1 - (crewGLoad - cfg.gEfficiencyLossStart) * cfg.gEfficiencyLossSlope, 0.25, 1)
     : 1;
-  const inferredBaseEff = (crewGLoad > cfg.gEfficiencyLossStart && Math.abs(stationEfficiency - expectedGEff) < 1e-6)
+  const stationEfficiency = isUncrewedHighG ? rawEff : Math.min(rawEff, expectedGEff);
+  const inferredBaseEff = (s.stationEfficiency === undefined
+    || (!isUncrewedHighG && crewGLoad > cfg.gEfficiencyLossStart && Math.abs(rawEff - expectedGEff) < 1e-6))
     ? 1
-    : stationEfficiency;
+    : rawEff;
+  const side = (s.side === undefined || s.side === null || (typeof s.side === 'number' && !Number.isFinite(s.side)))
+    ? 0
+    : s.side;
   const aVec = copyV3(s.a);
 
   return {
     id: sid,
-    side: s.side ?? 0,
+    side,
     cls,
     tonnes,
     radius,
@@ -250,7 +257,7 @@ function normShip(s, cfg = DEFAULTS) {
     crewCount,
     sensorRating,
     projSpeed: Number.isFinite(s.projSpeed) && s.projSpeed > 0 ? s.projSpeed : 8000,
-    role: s.role || (isFighter ? 'fighter' : cls >= 3 ? 'capital' : 'line'),
+    role: typeof s.role === 'string' && s.role ? s.role : (isFighter ? 'fighter' : cls >= 3 ? 'capital' : 'line'),
     p: copyV3(s.p),
     v: copyV3(s.v),
     a: aVec,
@@ -288,8 +295,8 @@ function normShip(s, cfg = DEFAULTS) {
     ),
     needsRepair: !!s.needsRepair,
     needsMedical: !!s.needsMedical,
-    crewIncapacitated: (isDrone || crewKind === 'digital') ? false : !!s.crewIncapacitated,
-    lastEvasiveAccel: Number.isFinite(s.lastEvasiveAccel) ? s.lastEvasiveAccel : 0,
+    crewIncapacitated: isUncrewedHighG ? false : (!!s.crewIncapacitated || crewGLoad >= cfg.gIncapThreshold),
+    lastEvasiveAccel: Number.isFinite(s.lastEvasiveAccel) && s.lastEvasiveAccel >= 0 ? s.lastEvasiveAccel : 0,
     lastEvasiveDir: s.lastEvasiveDir ? unit3(copyV3(s.lastEvasiveDir)) : null,
   };
 }
@@ -598,10 +605,10 @@ export function projectTarget(shooter, target, projSpeed = 8000, trackLock = 0, 
   };
 }
 
-function applyImmediateUpdates(state, updates, dt = 0) {
+function applyImmediateUpdates(state, updates) {
   const cfg = state.cfg;
-  const tacticChanged = {};
-  const maneuverImpulse = {};
+  const tacticChanged = Object.create(null);
+  const maneuverImpulse = Object.create(null);
   if (!isObj(updates)) return { tacticChanged, maneuverImpulse };
 
   // Pre-pass: apply alive/hull first so u.targets filtering is independent of state.order.
@@ -622,25 +629,16 @@ function applyImmediateUpdates(state, updates, dt = 0) {
     }
   }
 
-  const alpha = dt <= EPS ? 1 : (1 - Math.exp(-dt / 0.12));
-
   for (const id of state.order) {
     const s = state.ships[id];
     const u = isObj(updates[id]) ? updates[id] : null;
-    if (!u || !s.alive) continue;
+    if (!u) continue;
 
     // Capture old velocity/heading frame BEFORE overwriting s.v or s.n.
     const oldVLen = Math.hypot(s.v[0], s.v[1], s.v[2]);
     const oldVelDir = oldVLen > 5.0 ? [s.v[0] / oldVLen, s.v[1] / oldVLen, s.v[2] / oldVLen] : null;
     const oldHeading = unit3(s.n, [1, 0, 0]);
     const oldAxis = oldVelDir || oldHeading;
-    const af = isV3(s.aFiltered) ? s.aFiltered : s.a;
-    const oldAPar = dot3(af, oldAxis);
-    const oldALat = [
-      af[0] - oldAxis[0] * oldAPar,
-      af[1] - oldAxis[1] * oldAPar,
-      af[2] - oldAxis[2] * oldAPar,
-    ];
 
     if (isV3(u.p)) s.p = [u.p[0], u.p[1], u.p[2]];
     let newVelDir = oldVelDir;
@@ -656,6 +654,15 @@ function applyImmediateUpdates(state, updates, dt = 0) {
       headingAng = Math.acos(clamp(dot3(oldHeading, nn), -1, 1));
       s.n = nn;
     }
+    if (isV3(u.up)) s.up = unit3(u.up, s.up);
+    if (!s.alive) {
+      if (isV3(u.a)) {
+        s.a = [u.a[0], u.a[1], u.a[2]];
+        s.aFiltered = [u.a[0], u.a[1], u.a[2]];
+      }
+      continue;
+    }
+
     let velAng = 0;
     if (isV3(u.v) && oldVelDir && newVelDir) {
       const sRatio = clamp(Math.min(oldVLen, newVLen) / 60, 0, 1);
@@ -663,54 +670,50 @@ function applyImmediateUpdates(state, updates, dt = 0) {
     }
     const dAng = Math.max(headingAng, velAng);
     if (dAng > 0) maneuverImpulse[id] = (maneuverImpulse[id] || 0) + dAng / Math.max(0.05, cfg.turnEnergyThresh);
-    if (isV3(u.a)) {
-      const newAxis = newVelDir || unit3(s.n, [1, 0, 0]);
-      // Rotate oldALat from oldAxis into newAxis (minimal Rodrigues rotation) so coordinated turns add zero false latDa.
+
+    // Rotate persisted aFiltered ONLY when the frame source (velocity vs heading) stays the same
+    // so drifting across the 5 m/s threshold never produces a false 90-degree spike.
+    const newAxis = newVelDir || unit3(s.n, [1, 0, 0]);
+    if (!!oldVelDir === !!newVelDir && isV3(s.aFiltered)) {
       const c = clamp(dot3(oldAxis, newAxis), -1, 1);
-      const k = cross3(oldAxis, newAxis);
-      const kLen = Math.hypot(k[0], k[1], k[2]);
-      let rotOld;
-      if (c < -1 + 1e-7) {
-        rotOld = [-oldALat[0], -oldALat[1], -oldALat[2]];
-      } else if (kLen < 1e-9) {
-        rotOld = oldALat;
-      } else {
-        const kv = cross3(k, oldALat);
-        const kd = dot3(k, oldALat) / (1 + c);
-        rotOld = [
-          oldALat[0] * c + kv[0] + k[0] * kd,
-          oldALat[1] * c + kv[1] + k[1] * kd,
-          oldALat[2] * c + kv[2] + k[2] * kd,
-        ];
+      if (c < 1 - 1e-12) {
+        const af = s.aFiltered;
+        const k = cross3(oldAxis, newAxis);
+        const kLen = Math.hypot(k[0], k[1], k[2]);
+        if (c < -1 + 1e-7) {
+          s.aFiltered = [-af[0], -af[1], -af[2]];
+        } else if (kLen >= 1e-9) {
+          const kv = cross3(k, af);
+          const kd = dot3(k, af) / (1 + c);
+          s.aFiltered = [
+            af[0] * c + kv[0] + k[0] * kd,
+            af[1] * c + kv[1] + k[1] * kd,
+            af[2] * c + kv[2] + k[2] * kd,
+          ];
+        }
       }
-      const newAPar = dot3(u.a, newAxis);
-      const newALat = [
-        u.a[0] - newAxis[0] * newAPar,
-        u.a[1] - newAxis[1] * newAPar,
-        u.a[2] - newAxis[2] * newAPar,
-      ];
-      // Low-pass filter lateral acceleration to reject high-frequency controller dithering.
-      const nextALat = [
-        rotOld[0] + (newALat[0] - rotOld[0]) * alpha,
-        rotOld[1] + (newALat[1] - rotOld[1]) * alpha,
-        rotOld[2] + (newALat[2] - rotOld[2]) * alpha,
-      ];
-      const latDa = Math.hypot(nextALat[0] - rotOld[0], nextALat[1] - rotOld[1], nextALat[2] - rotOld[2]);
-      if (latDa > EPS) maneuverImpulse[id] = (maneuverImpulse[id] || 0) + latDa / Math.max(0.5, cfg.accelEnergyThresh);
-      s.a = [u.a[0], u.a[1], u.a[2]];
-      s.aFiltered = [
-        newAxis[0] * newAPar + nextALat[0],
-        newAxis[1] * newAPar + nextALat[1],
-        newAxis[2] * newAPar + nextALat[2],
-      ];
     }
-    if (isV3(u.up)) s.up = unit3(u.up, s.up);
+    if (isV3(u.a)) s.a = [u.a[0], u.a[1], u.a[2]];
+
     if (u.driveOk !== undefined) {
       if (u.driveOk === false) s.driveOk = false;
       else if (s.structuralStrain < cfg.driveFailStrain) s.driveOk = true;
     }
     if (Number.isFinite(u.sensorRating) && u.sensorRating > 0) s.sensorRating = u.sensorRating;
     if (Number.isFinite(u.projSpeed) && u.projSpeed > 0) s.projSpeed = u.projSpeed;
+    if (Number.isFinite(u.crewCount) && u.crewCount >= 0) s.crewCount = Math.floor(u.crewCount);
+    if (Number.isFinite(u.captainSkill)) s.captainSkill = clamp(u.captainSkill, 0, 5);
+    if (u.crewIncapacitated !== undefined) {
+      s.crewIncapacitated = (s.isDrone || s.crewKind === 'digital') ? false : !!u.crewIncapacitated;
+    }
+    if (Number.isFinite(u.stationEfficiency)) {
+      const clampedEff = clamp(u.stationEfficiency, 0.25, 1);
+      s.baseStationEfficiency = clampedEff;
+      const gEff = (!s.isDrone && s.crewKind !== 'digital' && s.crewGLoad > cfg.gEfficiencyLossStart)
+        ? clamp(1 - (s.crewGLoad - cfg.gEfficiencyLossStart) * cfg.gEfficiencyLossSlope, 0.25, 1)
+        : 1;
+      s.stationEfficiency = Math.min(clampedEff, gEff);
+    }
     if (u.screeningFor !== undefined) {
       const sf = u.screeningFor != null ? String(u.screeningFor) : null;
       s.screeningFor = (sf && sf !== id && Object.hasOwn(state.ships, sf)) ? sf : null;
@@ -777,7 +780,7 @@ function clearShipLocks(state, deadId) {
 
 function buildStepContext(state) {
   // 1. Count active friendly screening fighters per protected ship (reject self-reference and incapacitated crews).
-  const screenCount = {};
+  const screenCount = Object.create(null);
   for (const id of state.order) {
     const s = state.ships[id];
     if (!s.alive || isCrewIncap(s) || !s.screeningFor || s.screeningFor === id) continue;
@@ -787,9 +790,9 @@ function buildStepContext(state) {
   }
 
   // 2. Build ONE resolved target list and Set per living, able-crewed ship (O(1) membership).
-  const resolved = {};
-  const resolvedSets = {};
-  const attackersOn = {};
+  const resolved = Object.create(null);
+  const resolvedSets = Object.create(null);
+  const attackersOn = Object.create(null);
   for (const id of state.order) attackersOn[id] = 0;
 
   for (const id of state.order) {
@@ -806,7 +809,7 @@ function buildStepContext(state) {
       list = [];
       for (const rawTid of raw) {
         const tid = String(rawTid);
-        if (tid === id || set.has(tid)) continue;
+        if (tid === id || set.has(tid) || !Object.hasOwn(state.ships, tid)) continue;
         if (state.ships[tid]?.alive && state.ships[tid].side !== s.side) {
           set.add(tid);
           list.push(tid);
@@ -828,7 +831,7 @@ function buildStepContext(state) {
       if (sc <= 0) continue;
       const sideKey = state.ships[tid].side;
       let sideMap = screenFacedBySide.get(sideKey);
-      if (!sideMap) { sideMap = {}; screenFacedBySide.set(sideKey, sideMap); }
+      if (!sideMap) { sideMap = Object.create(null); screenFacedBySide.set(sideKey, sideMap); }
       if (sc > (sideMap[id] || 0)) sideMap[id] = sc;
     }
   }
@@ -840,17 +843,40 @@ function stepOnce(state, stepDt, energyRates = null, ctx = null) {
   const { screenCount, resolvedSets, attackersOn, screenFacedBySide } = ctx || buildStepContext(state);
 
   // 0. Capture start-of-substep suppression/hold state BEFORE decrementing timers,
-  //    and integrate maneuver energy uniformly across substeps (call-rate independent).
-  const startSuppressed = {};
-  const startGraceKind = {}; // 0=none, 1=tactic, 2=hold, 3=evade
-  const startPred = {};
+  //    relax aFiltered -> s.a continuously every substep, and integrate maneuver energy.
+  const startSuppressed = Object.create(null);
+  const startGraceKind = Object.create(null); // 0=none, 1=tactic, 2=hold, 3=evade
+  const startPred = Object.create(null);
+  const alpha = 1 - Math.exp(-stepDt / 0.12);
   for (const id of state.order) {
     const s = state.ships[id];
     if (!s.alive) continue;
-    const rate = energyRates ? (energyRates[id] || 0) : 0;
-    if (rate > 0) {
-      s.maneuverEnergy = Math.min(8.0, s.maneuverEnergy + rate * stepDt);
-      s.predictability = clamp(s.predictability - clamp(rate * stepDt * 0.52, 0, 0.85), 0.05, 1);
+    let dEnergy = energyRates ? (energyRates[id] || 0) * stepDt : 0;
+    const af = isV3(s.aFiltered) ? s.aFiltered : s.a;
+    const vLen = Math.hypot(s.v[0], s.v[1], s.v[2]);
+    const axis = vLen > 5.0 ? [s.v[0] / vLen, s.v[1] / vLen, s.v[2] / vLen] : unit3(s.n, [1, 0, 0]);
+    const curPar = dot3(af, axis);
+    const tgtPar = dot3(s.a, axis);
+    const curLatX = af[0] - axis[0] * curPar;
+    const curLatY = af[1] - axis[1] * curPar;
+    const curLatZ = af[2] - axis[2] * curPar;
+    const tgtLatX = s.a[0] - axis[0] * tgtPar;
+    const tgtLatY = s.a[1] - axis[1] * tgtPar;
+    const tgtLatZ = s.a[2] - axis[2] * tgtPar;
+    const dLatX = (tgtLatX - curLatX) * alpha;
+    const dLatY = (tgtLatY - curLatY) * alpha;
+    const dLatZ = (tgtLatZ - curLatZ) * alpha;
+    const latStep = Math.hypot(dLatX, dLatY, dLatZ);
+    const nextPar = curPar + (tgtPar - curPar) * alpha;
+    s.aFiltered = [
+      axis[0] * nextPar + curLatX + dLatX,
+      axis[1] * nextPar + curLatY + dLatY,
+      axis[2] * nextPar + curLatZ + dLatZ,
+    ];
+    if (latStep > EPS) dEnergy += latStep / Math.max(0.5, cfg.accelEnergyThresh);
+    if (dEnergy > 0) {
+      s.maneuverEnergy = Math.min(8.0, s.maneuverEnergy + dEnergy);
+      s.predictability = clamp(s.predictability - clamp(dEnergy * 0.52, 0, 0.85), 0.05, 1);
       // Process EVERY threshold crossing with a fixed bleed independent of per-call step size.
       while (s.maneuverEnergy >= 1.0) {
         s.maneuverEnergy -= 1.0;
@@ -874,11 +900,12 @@ function stepOnce(state, stepDt, energyRates = null, ctx = null) {
     const sideScreens = screenFacedBySide.get(obs.side);
     const obsEngagedExplicit = Array.isArray(state.engaged[obsId]);
     const obsSet = resolvedSets[obsId];
+    const obsRow = state.trackLock[obsId];
 
     for (const tgtId of state.order) {
       const tgt = state.ships[tgtId];
       if (obsId === tgtId || !tgt.alive || obs.side === tgt.side) continue;
-      const prev = state.trackLock[obsId][tgtId] ?? 0;
+      const prev = Object.hasOwn(obsRow, tgtId) ? obsRow[tgtId] : 0;
       const gKind = startGraceKind[tgtId];
       const pred = startPred[tgtId];
       const agileBleed = agilityBleedScale(tgt, cfg);
@@ -955,8 +982,12 @@ function stepOnce(state, stepDt, energyRates = null, ctx = null) {
 
 // Advance tracking state with substepping and timer-boundary splitting for dt-independence.
 export function stepTracking(state, dt, updates = {}) {
-  let rem = Math.max(0, Number.isFinite(dt) ? dt : 0);
-  const { tacticChanged, maneuverImpulse } = applyImmediateUpdates(state, updates, rem);
+  if (Number.isFinite(dt) && dt > 3600) {
+    throw new RangeError('firing-solution: dt exceeds maximum single-call step (3600 s).');
+  }
+  const remInit = Math.max(0, Number.isFinite(dt) ? dt : 0);
+  let rem = remInit;
+  const { tacticChanged, maneuverImpulse } = applyImmediateUpdates(state, updates);
   const cfg = state.cfg;
 
   // Apply tactic-switch bleeds immediately (scaled by repeat decay so toggling cannot stall lock).
@@ -971,11 +1002,23 @@ export function stepTracking(state, dt, updates = {}) {
   }
 
   if (rem <= EPS) {
-    // Even for dt=0, record abrupt maneuver energy crossings immediately.
+    // Even for dt=0, snap aFiltered -> s.a and record abrupt maneuver energy crossings immediately.
     for (const id of state.order) {
       const s = state.ships[id];
       if (!s.alive) continue;
-      const imp = maneuverImpulse[id] || 0;
+      let imp = maneuverImpulse[id] || 0;
+      const vLen = Math.hypot(s.v[0], s.v[1], s.v[2]);
+      const axis = vLen > 5.0 ? [s.v[0] / vLen, s.v[1] / vLen, s.v[2] / vLen] : unit3(s.n, [1, 0, 0]);
+      const af = isV3(s.aFiltered) ? s.aFiltered : s.a;
+      const curPar = dot3(af, axis);
+      const tgtPar = dot3(s.a, axis);
+      const latDa = Math.hypot(
+        (s.a[0] - axis[0] * tgtPar) - (af[0] - axis[0] * curPar),
+        (s.a[1] - axis[1] * tgtPar) - (af[1] - axis[1] * curPar),
+        (s.a[2] - axis[2] * tgtPar) - (af[2] - axis[2] * curPar),
+      );
+      s.aFiltered = [s.a[0], s.a[1], s.a[2]];
+      if (latDa > EPS) imp += latDa / Math.max(0.5, cfg.accelEnergyThresh);
       if (imp <= 0) continue;
       s.maneuverEnergy = Math.min(8.0, s.maneuverEnergy + imp);
       s.predictability = clamp(s.predictability - clamp(imp * 0.52, 0, 0.85), 0.05, 1);
@@ -988,8 +1031,8 @@ export function stepTracking(state, dt, updates = {}) {
     return state;
   }
 
-  // Distribute this call's maneuver impulses uniformly as rates across substeps.
-  const energyRates = {};
+  // Distribute this call's turn impulses uniformly as rates across substeps.
+  const energyRates = Object.create(null);
   for (const id of state.order) {
     const imp = maneuverImpulse[id] || 0;
     if (imp > 0) energyRates[id] = imp / rem;
@@ -1146,6 +1189,7 @@ export function triggerEmergencyEvade(state, shipId, opts = {}) {
     driveHeat: s.driveHeat,
     structuralStrain: s.structuralStrain,
     crewGLoad: s.crewGLoad,
+    bioStress: s.crewKind === 'bio' ? s.crewGLoad : 0,
     stationEfficiency: s.stationEfficiency,
     driveFailed,
     crewInjured,
@@ -1192,6 +1236,7 @@ export function applyCare(state, shipId, { repaired = false, medical = false } =
     needsMedical: s.needsMedical,
     structuralStrain: s.structuralStrain,
     crewGLoad: s.crewGLoad,
+    bioStress: s.crewKind === 'bio' ? s.crewGLoad : 0,
     stationEfficiency: s.stationEfficiency,
     driveOk: s.driveOk,
     crewIncapacitated: s.crewIncapacitated,
@@ -1432,7 +1477,7 @@ export function loadState(json) {
   const shipKeys = Object.keys(data.ships);
   const seenOrder = new Set();
   for (const id of data.order) {
-    if (typeof id !== 'string' || id === '__proto__' || id === 'prototype' || id === 'constructor'
+    if (typeof id !== 'string' || !id || id === '__proto__' || (id in Object.prototype)
       || seenOrder.has(id) || !Object.hasOwn(data.ships, id) || !isObj(data.ships[id])) {
       return { ok: false, reason: `Invalid or duplicate order entry: ${id}.` };
     }
