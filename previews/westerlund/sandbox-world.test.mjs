@@ -110,6 +110,16 @@ function advanceWorld(game, targetDays = 30) {
   return game.w.day - startDay;
 }
 
+function assertAllFinite(val, path = 'w') {
+  if (typeof val === 'number') {
+    assert.ok(Number.isFinite(val), `${path} is non-finite: ${val}`);
+    return;
+  }
+  if (val && typeof val === 'object') {
+    for (const [k, v] of Object.entries(val)) assertAllFinite(v, `${path}.${k}`);
+  }
+}
+
 test('sandbox-world: round-trip and snapshot idempotence preserve all player fields exactly', () => {
   for (let n = 0; n < SHIPS.length; n++) {
     const cap = makeCaptain(n);
@@ -126,11 +136,9 @@ test('sandbox-world: round-trip and snapshot idempotence preserve all player fie
 
     const back = fromWorld(g);
     assert.deepEqual(back.captain, expected.captain);
-    assert.equal(back.ship.name, expected.ship.name);
-    assert.equal(back.ship.hull, expected.ship.hull);
-    assert.equal(back.ship.people, expected.ship.people);
-    assert.equal(back.ship.wear, expected.ship.wear);
-    assert.deepEqual(back.ship.mods, expected.ship.mods);
+    const { worldId: _wid, ...backShip } = back.ship;
+    assert.ok(_wid);
+    assert.deepEqual(backShip, expected.ship, `ship round-trip mismatch on ship ${n}`);
     assert.deepEqual(back.crew, expected.crew);
     assert.equal(back.faction, expected.faction);
     assert.equal(back.credits, expected.credits);
@@ -154,7 +162,7 @@ test('sandbox-world: round-trip and snapshot idempotence preserve all player fie
     assert.ok(back.place && back.place.hex && back.place.content);
   }
 
-  // Rejects xft, negative credits, fractional credits, and syncing during an open fight without partial writes.
+  // Rejects xft, negative/fractional/NaN/Infinity credits, and late write failures without mutating world state.
   const gx = create({ seed: 55 });
   const m0 = startMission(makeCaptain(0), 55);
   assert.ok(toWorld(gx, m0).ok);
@@ -162,7 +170,49 @@ test('sandbox-world: round-trip and snapshot idempotence preserve all player fie
   assert.equal(toWorld(gx, { ...fromSandbox(m0), faction: 'xft' }).ok, false);
   assert.equal(toWorld(gx, { ...fromSandbox(m0), credits: -10 }).ok, false);
   assert.equal(toWorld(gx, { ...fromSandbox(m0), credits: 10.5 }).ok, false);
+  assert.equal(toWorld(gx, { ...fromSandbox(m0), credits: NaN }).ok, false);
+  assert.equal(toWorld(gx, { ...fromSandbox(m0), credits: Infinity }).ok, false);
   assert.equal(gx.save(), before, 'failed toWorld mutated world');
+
+  // Late failure after ship replacement and cargo writes rolls back game.save() byte-for-byte.
+  const coreX = gx.x('core');
+  const origPay = coreX.pay;
+  coreX.pay = () => false;
+  try {
+    const changed = {
+      ...fromSandbox(m0),
+      ship: { ...fromSandbox(m0).ship, name: 'Different Hull Name' },
+      cargo: { food: 9000 },
+      credits: 123456,
+    };
+    const rLate = toWorld(gx, changed);
+    assert.equal(rLate.ok, false);
+    assert.equal(gx.save(), before, 'late failure left half-synced world');
+  } finally {
+    coreX.pay = origPay;
+  }
+
+  // Wreck <-> fit state transitions and ship: null / non-empty cargo guards.
+  const gw = create({ seed: 56 });
+  const baseSnap = fromSandbox(startMission(makeCaptain(0), 56));
+  assert.ok(toWorld(gw, baseSnap).ok);
+  const gwBeforeLive = gw.save();
+  assert.equal(toWorld(gw, { ...baseSnap, ship: null, cargo: {} }).ok, false, 'ship: null must not silently keep live world ship');
+  assert.equal(toWorld(gw, { ...baseSnap, ship: null, cargo: { food: 50 } }).ok, false, 'non-empty cargo with ship: null must fail');
+  assert.equal(gw.save(), gwBeforeLive);
+  const liveId = gw.w.me.ship;
+  assert.ok(toWorld(gw, { ...baseSnap, ship: { ...baseSnap.ship, state: 'wreck' } }).ok);
+  assert.equal(gw.w.ships[liveId].state, 'wreck', 'fit -> wreck transition did not wreck ship');
+  assert.equal(fromWorld(gw).ship, null, 'game-me clears me.ship after ship.lost');
+  // Pin me.ship directly to the wreck record (bypassing game-me drain) to verify the wreck -> fit guard.
+  gw.w.me.ship = liveId;
+  const gwWreck = gw.save();
+  assert.equal(toWorld(gw, { ...baseSnap, ship: { ...baseSnap.ship, state: 'fit' } }).ok, false, 'wreck -> fit without replaceWreck must fail');
+  assert.equal(gw.save(), gwWreck);
+  assert.ok(toWorld(gw, { ...baseSnap, ship: { ...baseSnap.ship, state: 'fit' } }, { replaceWreck: true }).ok);
+  assert.equal(fromWorld(gw).ship.state, 'fit');
+  assert.ok(toWorld(gw, { ...baseSnap, ship: null, cargo: {} }, { clearShip: true }).ok);
+  assert.equal(fromWorld(gw).ship, null);
 });
 
 test('sandbox-world: strict ammo budgets, destruction before flee, crew casualties, foes and side mapping', () => {
@@ -203,15 +253,16 @@ test('sandbox-world: strict ammo budgets, destruction before flee, crew casualti
   assert.ok(s0.ok, s0.reason);
   assert.equal(s0.ships[0].missiles, 0);
   assert.equal(s0.ships[0].pulse, 0);
-  assert.equal(s0.ships[0].mods.some((m) => m.kind === 'slug'), false);
-  assert.equal(s0.ships[0].mods.some((m) => m.kind === 'folder'), false);
+  assert.equal(s0.ships[0].folder, 0);
   assert.equal(s0.ships[1].missiles, 0);
   assert.equal(s0.ships[1].pulse, 0);
+  assert.ok(s0.fightId);
   assert.equal(toWorld(g0, m0).ok, false, 'toWorld must refuse during an open fight');
 
-  // Calling fromFightResult on an unfinished battle must refuse without mutating.
+  // Calling fromFightResult on an unfinished battle or mismatched fightId must refuse without mutating.
   const bUnfinished = s0.createFight();
   assert.equal(fromFightResult(g0, bUnfinished, s0).ok, false);
+  assert.equal(fromFightResult(g0, { over: { won: 0, how: 'vote', k: 1 }, turns: 1, log: [], s: bUnfinished.s }, { ...s0, fightId: 'stale:id' }).ok, false);
   assert.ok(g0.w.fight, 'unfinished fight should remain open');
 
   // Destruction takes priority over jumps/fold; named crew MUST be non-empty and removed when ship destroyed.
@@ -249,6 +300,10 @@ test('sandbox-world: strict ammo budgets, destruction before flee, crew casualti
   const rw = fromWorld(gRefit);
   assert.equal(rw.ship.hull, 'exu-P-role3');
   assert.equal(rw.ship.design, undefined, 'stale design leaked onto new world ship');
+
+  // opts.place mismatch with player ship location must be rejected unless allowRemote is set.
+  const otherPlace = Object.keys(gRefit.w.places).find((p) => p !== gRefit.w.ships[swapId].at);
+  assert.equal(toFightSetup(gRefit, { mode: 'duel', place: otherPlace }).ok, false);
 
   // Worn untouched ship reports ZERO new damaged parts!
   const foeW = pickOrPlaceHostileFoe(gRefit, swapId);
@@ -336,7 +391,7 @@ test('sandbox-world: strict ammo budgets, destruction before flee, crew casualti
   const namedAfter = Object.values(g2.w.people).filter((p) => p.own === 'me' && p.sandboxRole === 'crew').length;
   assert.ok(namedAfter < namedBefore, `expected named crew casualties (${namedBefore} -> ${namedAfter})`);
 
-  // Stock enforcement: exact 1-shot slug & 1-fold nevenite disables guns/folder after use.
+  // Stock enforcement: exact 1-shot slug & 1-fold nevenite blocks firing/folding WITHOUT deleting s.mods, preserving damage!
   const gLim = create({ seed: 207 });
   const mLim = startMission(makeCaptain(0), 207);
   mLim.state.cargo = { food: 1000, fuel: 5000, nevenite: BRIDGE.nevenitePerFoldKg, slugs: BRIDGE.slugKgPerShot };
@@ -345,17 +400,28 @@ test('sandbox-world: strict ammo budgets, destruction before flee, crew casualti
   const lFoe = pickOrPlaceHostileFoe(gLim, lOwn);
   const sLim = toFightSetup(gLim, { seed: 208, mode: 'duel', foes: [lFoe] });
   assert.ok(sLim.ok);
-  // Drain any supply-system top-up back down to exact 1 slug shot and 1 fold nevenite.
   const xL = gLim.x('core');
   if ((gLim.w.ships[lOwn].hold.slugs || 0) > BRIDGE.slugKgPerShot) xL.use(lOwn, 'slugs', gLim.w.ships[lOwn].hold.slugs - BRIDGE.slugKgPerShot, 'trim');
   if ((gLim.w.ships[lOwn].hold.nevenite || 0) > BRIDGE.nevenitePerFoldKg) xL.use(lOwn, 'nevenite', gLim.w.ships[lOwn].hold.nevenite - BRIDGE.nevenitePerFoldKg, 'trim');
   const sLim2 = toFightSetup(gLim, { seed: 208, mode: 'duel' });
   const bLim = sLim2.createFight();
-  assert.equal(bLim.s[0].mods.some((m) => m.kind === 'slug' && m.mount === 'side'), false);
+  const slugMod = bLim.s[0].mods.find((m) => m.kind === 'slug');
+  assert.ok(slugMod, 'slug module must stay in s.mods');
+  assert.ok(bLim.s[0].mods.some((m) => m.kind === 'folder'), 'folder module must stay in s.mods');
+  slugMod.hp = slugMod.max * 0.4;
   bLim.log.push({ k: 0, kind: 'launch', what: 'slug' }, { k: 0, kind: 'fold' });
-  bLim.turn([{}, {}]);
-  assert.equal(bLim.s[0].mods.some((m) => m.kind === 'slug'), false, 'exhausted slug gun remained enabled');
-  assert.equal(bLim.s[0].mods.some((m) => m.kind === 'folder'), false, 'exhausted folder remained enabled');
+  const logLenBefore = bLim.log.length;
+  bLim.shoot(bLim.s[0], slugMod, bLim.s[1], 100);
+  bLim.s[0].jump = [50, 0, 0];
+  bLim.fold(bLim.s[0]);
+  assert.equal(bLim.log.length, logLenBefore, 'exhausted slug/folder must not fire or fold again');
+  assert.equal(bLim.s[0].mods.some((m) => m.kind === 'slug'), true, 'exhausted slug module must not be deleted');
+  assert.equal(bLim.s[0].mods.some((m) => m.kind === 'folder'), true, 'exhausted folder module must not be deleted');
+  bLim.over = { won: 0, how: 'vote', k: 1 };
+  const frDry = fromFightResult(gLim, bLim, sLim2);
+  assert.ok(frDry.ok);
+  const dmgEntry = gLim.log.filter((e) => e.kind === 'fight.end').at(-1).ships[lOwn];
+  assert.ok(dmgEntry?.damage?.parts?.length > 0, 'damage to exhausted railgun must be reported');
 });
 
 test('sandbox-world: conservation, determinism, and mid-fight save/load match exactly', () => {
@@ -414,6 +480,7 @@ test('sandbox-world: live Pass fight enforces exact 1-shot slug stock within a s
   assert.ok(toWorld(g, m).ok);
   const ownId = g.w.me.ship;
   const foeId = pickOrPlaceHostileFoe(g, ownId);
+  stockShip(g, foeId, { fuel: 8000 });
   const sOpen = toFightSetup(g, { seed: 312, mode: 'pass', foes: [foeId] });
   assert.ok(sOpen.ok);
   // Trim any supply-system slug top-up to exact 1 shot.
@@ -423,14 +490,24 @@ test('sandbox-world: live Pass fight enforces exact 1-shot slug stock within a s
   }
   const sTrim = toFightSetup(g, { seed: 312, mode: 'pass' });
   assert.ok(sTrim.ok);
-  const battle = runPassFight(sTrim.createFight());
+  const battle = sTrim.createFight();
+  const slugSpec = battle.s[0].mods.find((q) => q.kind === 'slug');
+  assert.ok(slugSpec, 'slug module retained for Pass firing test');
+  // Initialize flight plan so Pass.shoot can read distance, then fire twice directly: first succeeds, second is blocked.
+  battle.flight = battle.plan(advise(battle, { skill: 0.7 }), false);
+  const shot1 = battle.shoot(0, { id: slugSpec.id, kind: 'slug', arc: 60, to: 1 }, 5, 0.5, 0);
+  const shot2 = battle.shoot(0, { id: slugSpec.id, kind: 'slug', arc: 60, to: 1 }, 5, 0.6, 1);
+  assert.ok(shot1 !== null, 'first slug shot within budget should succeed');
+  assert.equal(shot2, null, 'second slug shot past 1-shot budget must be blocked');
+  runPassFight(battle);
   const fired = battle.log.filter((e) => e.k === 0 && e.kind === 'launch' && e.what === 'slug').length;
-  assert.ok(fired <= 1, `expected <= 1 slug shot, fired ${fired}`);
+  assert.equal(fired, 1, `expected exactly 1 slug shot, fired ${fired}`);
   const fr = fromFightResult(g, battle, sTrim);
   assert.ok(fr.ok);
   assert.equal(fr.overdrawn.slugs, 0);
   assert.equal(fr.overdrawn.missiles, 0);
   assert.equal(fr.overdrawn.nevenite, 0);
+  assert.equal(fr.overdrawn.fuel, 0);
 });
 
 test('sandbox-world: 200 seeds from new game through full fight into exactly 30 world days', () => {
@@ -468,7 +545,7 @@ test('sandbox-world: 200 seeds from new game through full fight into exactly 30 
     const bal = g.balance();
     if (bal > maxBalance) maxBalance = bal;
     assert.ok(bal < 1e-6, `seed ${i}: balance drift ${bal}`);
-    assert.ok(!/NaN|undefined/.test(g.save()), `seed ${i}: non-finite save`);
+    assertAllFinite(g.w, `seed${i}.w`);
   }
 
   console.log(`# sandbox-world 200 seeds ok: pass=${passCount}, duel=${duelCount}, outcomes=${[...outcomes].sort().join(',')}, maxBalance=${maxBalance.toExponential(2)}`);

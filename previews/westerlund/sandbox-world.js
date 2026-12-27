@@ -111,10 +111,11 @@ export function fromSandbox(input) {
       designLine = shipIn.line;
     }
 
-    const tonnes = Number.isFinite(shipIn.tonnes) && shipIn.tonnes > 0 ? Math.round(shipIn.tonnes) : null;
-    const yard = shipIn.design ? yardHullForDesign(shipIn.design, tonnes) : null;
+    const rawTonnes = Number.isFinite(shipIn.tonnes) && shipIn.tonnes > 0 ? Math.round(shipIn.tonnes) : null;
+    const yard = shipIn.design ? yardHullForDesign(shipIn.design, rawTonnes) : null;
     const hull = shipIn.hull
       || (yard ? yard.hull : BRIDGE.hullMap[shipIn.id] || 'exu-P-role1');
+    const tonnes = rawTonnes ?? (HULLS[hull]?.tonnes ?? null);
     const mods = Array.isArray(shipIn.mods)
       ? [...shipIn.mods]
       : hull.startsWith('yard:') && designLine
@@ -157,14 +158,34 @@ export function fromSandbox(input) {
     }));
   }
 
-  const creditsRaw = state.money ?? state.credits ?? who.money ?? 0;
-  const credits = Number.isFinite(creditsRaw) ? creditsRaw : 0;
+  const creditsRaw = state.money !== undefined ? state.money : (state.credits !== undefined ? state.credits : (who.money !== undefined ? who.money : 0));
+  const credits = typeof creditsRaw === 'number' ? creditsRaw : Number(creditsRaw);
   const debtRaw = state.debt ?? who.debt ?? 0;
   const debt = Number.isFinite(debtRaw) ? Math.max(0, Math.round(debtRaw)) : 0;
   const cargo = cleanCargo(state.cargo ?? state.hold ?? shipIn?.hold ?? {});
   const standing = cleanStanding(state.standing, faction);
 
   return { captain, ship, crew, faction, credits, debt, cargo, standing };
+}
+
+function snapshotGame(game) {
+  return {
+    w: JSON.stringify(game.w),
+    queue: game.queue.slice(),
+    why: game.why,
+    logLen: game.log.length,
+  };
+}
+
+function rollbackGame(game, snap) {
+  const prevW = JSON.parse(snap.w);
+  for (const k of Object.keys(game.w)) delete game.w[k];
+  Object.assign(game.w, prevW);
+  game.queue.length = 0;
+  for (const e of snap.queue) game.queue.push(e);
+  game.why = snap.why;
+  game.log.length = snap.logLen;
+  delete game.locks;
 }
 
 function pickStartPlace(w, faction) {
@@ -188,7 +209,8 @@ function matchingShipMeta(capSnap, shipId, S) {
 
 // Push sandbox player data into a Game instance strictly through game.x() tools so game.balance() stays 0.
 // Omitted standing keys are left unchanged in the world (partial patch semantics).
-// Never resurrects ship: null or state: 'wreck' unless opts.createShip / opts.replaceWreck is true.
+// Never resurrects ship: null or state: 'wreck' unless opts.clearShip / opts.replaceWreck is explicitly set.
+// Atomic: any failure rolls back game.w, queue, why, and log to the exact pre-call snapshot.
 export function toWorld(game, sandboxInput, opts = {}) {
   const w = game.w;
   if (w.fight) return { ok: false, reason: 'Cannot sync sandbox state while a fight is open.' };
@@ -200,25 +222,57 @@ export function toWorld(game, sandboxInput, opts = {}) {
   if (!Number.isFinite(data.credits) || data.credits < 0 || Math.abs(data.credits - Math.round(data.credits)) > EPS) {
     return { ok: false, reason: `Credits must be a finite non-negative integer (got ${data.credits}).` };
   }
+  if (!data.ship && Object.keys(data.cargo).length > 0) {
+    return { ok: false, reason: 'Cannot sync non-empty cargo when ship is null.' };
+  }
 
   const faction = data.faction || BRIDGE.defaultFaction;
   const oldShipId = w.me.ship;
   const oldShip = oldShipId ? w.ships[oldShipId] : null;
+  if (!data.ship) {
+    if (opts.createShip) return { ok: false, reason: 'Cannot create a ship from null ship data.' };
+    if (oldShip && oldShip.state !== 'wreck' && !opts.clearShip) {
+      return { ok: false, reason: 'World has a live player ship; pass opts.clearShip to clear it with ship: null.' };
+    }
+  }
+  if (oldShip && oldShip.state === 'wreck' && data.ship && data.ship.state !== 'wreck' && !opts.replaceWreck) {
+    return { ok: false, reason: 'World ship is a wreck; pass opts.replaceWreck to replace it with a fit ship.' };
+  }
+
   const at = opts.at ?? oldShip?.at ?? w.me.at ?? pickStartPlace(w, faction);
-  if (!at || !w.places[at]) return { ok: false, reason: 'No valid place in world for player ship.' };
+  if (data.ship && oldShip && oldShip.at == null && !opts.at) {
+    const wantsReplace = (oldShip.state === 'wreck' && opts.replaceWreck)
+      || oldShip.hull !== data.ship.hull
+      || oldShip.name !== data.ship.name
+      || JSON.stringify(oldShip.mods || []) !== JSON.stringify(data.ship.mods || []);
+    if (wantsReplace) {
+      return { ok: false, reason: 'Cannot replace an in-transit ship without explicit opts.at.' };
+    }
+  }
+  if (data.ship && (!at || !w.places[at])) return { ok: false, reason: 'No valid place in world for player ship.' };
   if (opts.at && oldShip && oldShip.at !== opts.at && data.ship && oldShip.hull === data.ship.hull && oldShip.name === data.ship.name) {
     return { ok: false, reason: 'Cannot relocate an existing reused ship via opts.at.' };
   }
+
+  const snap = snapshotGame(game);
+  const fail = (reason) => {
+    rollbackGame(game, snap);
+    return { ok: false, reason };
+  };
 
   const x = game.x('core');
   const sx = game.x(game.keeper || 'core');
 
   let shipId = oldShipId;
+  let becameWreck = false;
   if (!data.ship) {
-    // Keep world ship untouched (do not conjure a replacement for ship: null).
-    if (opts.createShip) return { ok: false, reason: 'Cannot create a ship from null ship data.' };
+    if (oldShip && opts.clearShip) {
+      if (!x.set('me', { ship: null })) return fail('Could not clear player ship.');
+      shipId = null;
+    }
   } else {
-    const keepWreck = oldShip && oldShip.state === 'wreck' && data.ship.state === 'wreck' && !opts.replaceWreck;
+    const wantWreck = data.ship.state === 'wreck';
+    const keepWreck = oldShip && oldShip.state === 'wreck' && wantWreck && !opts.replaceWreck;
     const needsNewShip = !keepWreck && (
       !oldShip
       || (oldShip.state === 'wreck' && opts.replaceWreck)
@@ -236,29 +290,28 @@ export function toWorld(game, sandboxInput, opts = {}) {
         mods: data.ship.mods,
         hold: {},
         wear: data.ship.wear,
-        state: data.ship.state || 'fit',
+        state: wantWreck ? 'fit' : (data.ship.state || 'fit'),
         tags: data.ship.tags,
         name: data.ship.name,
         ...(yard ? { cls: yard.cls, t: data.ship.tonnes || 1200 } : {}),
       });
-      if (!newId) return { ok: false, reason: `Could not create ship ${data.ship.name} (${data.ship.hull}).` };
-      if (!x.set('me', { ship: newId })) {
-        x.scrap(newId);
-        return { ok: false, reason: `Could not assign player ship ${newId}.` };
-      }
+      if (!newId) return fail(`Could not create ship ${data.ship.name} (${data.ship.hull}).`);
+      if (!x.set('me', { ship: newId })) return fail(`Could not assign player ship ${newId}.`);
       if (oldShipId && w.ships[oldShipId]) x.scrap(oldShipId);
       shipId = newId;
+      becameWreck = wantWreck;
     } else if (!keepWreck && oldShip) {
       if (!x.set(shipId, { crew: data.ship.people, tags: [...data.ship.tags] })) {
-        return { ok: false, reason: `Could not update ship ${shipId}.` };
+        return fail(`Could not update ship ${shipId}.`);
       }
       const wearDiff = data.ship.wear - (oldShip.wear || 0);
-      if (wearDiff > EPS && !x.harm(shipId, wearDiff)) return { ok: false, reason: 'Failed to apply ship wear.' };
-      if (wearDiff < -EPS && !x.mend(shipId, -wearDiff)) return { ok: false, reason: 'Failed to mend ship wear.' };
+      if (wearDiff > EPS && !x.harm(shipId, wearDiff)) return fail('Failed to apply ship wear.');
+      if (wearDiff < -EPS && !x.mend(shipId, -wearDiff)) return fail('Failed to mend ship wear.');
+      if (wantWreck && oldShip.state !== 'wreck') becameWreck = true;
     }
   }
 
-  if (!x.set('me', { faction })) return { ok: false, reason: `Could not assign faction ${faction}.` };
+  if (!x.set('me', { faction })) return fail(`Could not assign faction ${faction}.`);
 
   if (shipId && w.ships[shipId] && data.ship) {
     const curHold = w.ships[shipId].hold;
@@ -267,15 +320,19 @@ export function toWorld(game, sandboxInput, opts = {}) {
       const want = data.cargo[g] || 0;
       const have = curHold[g] || 0;
       const diff = want - have;
-      if (diff > EPS && !x.make(shipId, g, diff, 'sandbox')) return { ok: false, reason: `Failed to add cargo ${g}.` };
-      if (diff < -EPS && !x.use(shipId, g, -diff, 'sandbox')) return { ok: false, reason: `Failed to remove cargo ${g}.` };
+      if (diff > EPS && !x.make(shipId, g, diff, 'sandbox')) return fail(`Failed to add cargo ${g}.`);
+      if (diff < -EPS && !x.use(shipId, g, -diff, 'sandbox')) return fail(`Failed to remove cargo ${g}.`);
     }
+  }
+
+  if (becameWreck && shipId && w.ships[shipId]?.state !== 'wreck') {
+    if (!x.lose(shipId, 'sandbox-sync')) return fail(`Failed to mark ship ${shipId} as wreck.`);
   }
 
   const curCredits = w.money.me || 0;
   const crDiff = Math.round(data.credits) - curCredits;
-  if (crDiff > 0 && !x.pay(null, 'me', crDiff, 'sandbox')) return { ok: false, reason: 'Failed to credit player.' };
-  if (crDiff < 0 && !x.pay('me', null, -crDiff, 'sandbox')) return { ok: false, reason: 'Failed to debit player.' };
+  if (crDiff > 0 && !x.pay(null, 'me', crDiff, 'sandbox')) return fail('Failed to credit player.');
+  if (crDiff < 0 && !x.pay('me', null, -crDiff, 'sandbox')) return fail('Failed to debit player.');
 
   for (const [f, want] of Object.entries(data.standing)) {
     if (!f || f === 'me') continue;
@@ -283,7 +340,7 @@ export function toWorld(game, sandboxInput, opts = {}) {
     const cur = w.standing[k] || 0;
     const delta = want - cur;
     if (Math.abs(delta) > EPS && !sx.stand('me', f, delta, 'sandbox')) {
-      return { ok: false, reason: `Failed to set standing for ${f}.` };
+      return fail(`Failed to set standing for ${f}.`);
     }
   }
 
@@ -309,7 +366,7 @@ export function toWorld(game, sandboxInput, opts = {}) {
       standingKeys: Object.keys(data.standing).sort(),
     },
   });
-  if (!captainId) return { ok: false, reason: 'Failed to record sandbox captain.' };
+  if (!captainId) return fail('Failed to record sandbox captain.');
 
   const crewIds = [];
   for (const m of data.crew) {
@@ -322,7 +379,7 @@ export function toWorld(game, sandboxInput, opts = {}) {
       sandboxRole: 'crew',
       sandbox: clone(m),
     });
-    if (!cid) return { ok: false, reason: `Failed to record crew member ${m.name}.` };
+    if (!cid) return fail(`Failed to record crew member ${m.name}.`);
     crewIds.push(cid);
   }
 
@@ -499,14 +556,11 @@ function toFightSheet(worldShipRecord, fightShip, { isPlayer, isEnemy, leadSkill
     const ammo = budgetMunitions(worldShipRecord.hold, spec.missiles, spec.pulse);
     spec.missiles = ammo.missiles;
     spec.pulse = ammo.pulse;
-    if (ammo.missiles === 0 && ammo.pulse === 0) spec.mods = spec.mods.filter((m) => m.kind !== 'tubes');
-    if (slugBudget <= 0) spec.mods = spec.mods.filter((m) => m.kind !== 'slug');
-    else if (slugBudget < 2) spec.mods = spec.mods.filter((m) => !(m.kind === 'slug' && m.mount === 'side'));
   } else {
     const guns = [];
     const main = dock?.main || 'fixed';
-    if (rail.length && slugBudget > 0) guns.push(['slug', main, 0, Math.min(1.5, 0.75 + 0.25 * sumShare(rail))]);
-    if (rail.length > 1 && slugBudget >= 2) {
+    if (rail.length) guns.push(['slug', main, 0, Math.min(1.5, 0.75 + 0.25 * sumShare(rail))]);
+    if (rail.length > 1) {
       guns.push(['slug', 'side', -90, Math.min(2.8, 1.4 + 0.3 * sumShare(rail))]);
       guns.push(['slug', 'side', 90, Math.min(2.8, 1.4 + 0.3 * sumShare(rail))]);
     }
@@ -542,7 +596,6 @@ function toFightSheet(worldShipRecord, fightShip, { isPlayer, isEnemy, leadSkill
 
   if (foldBudget <= 0) {
     spec.folder = 0;
-    spec.mods = spec.mods.filter((m) => m.kind !== 'folder');
   }
 
   const unwornHull = spec.hull;
@@ -602,7 +655,13 @@ function startPositions(seed, foeCount, ambush = 'none', mode = 'pass') {
   return out;
 }
 
+function fightIdentity(fight) {
+  if (!fight) return null;
+  return `${fight.seed}:${fight.place}:${fight.sides.map((l) => l.join(',')).join('|')}`;
+}
+
 // Enforce exact per-shot slug and per-fold nevenite stock limits inside each turn for both Pass and Duel modes.
+// Keeps every module in s.mods (never deletes exhausted guns/folders) so hit selection and HP damage reporting stay accurate.
 // Uses unbound functions referencing `this` and prototype methods so battle.copy() never mutates the original battle.
 function attachStockEnforcement(battle, baseline, mode) {
   const countsFor = (b, slot) => {
@@ -617,21 +676,16 @@ function attachStockEnforcement(battle, baseline, mode) {
     }
     return { slugUsed, foldUsed };
   };
-  const enforceMods = (b) => {
+  const clearDrySpools = (b) => {
     for (let slot = 0; slot < baseline.length; slot++) {
       const s = b.s[slot];
       const base = baseline[slot];
       if (!s || !base) continue;
-      const { slugUsed, foldUsed } = countsFor(b, slot);
-      const slugRem = base.slugBudget - slugUsed;
-      if (slugRem <= 0) {
-        s.mods = s.mods.filter((m) => m.kind !== 'slug');
-      } else if (slugRem < 2) {
-        s.mods = s.mods.filter((m) => !(m.kind === 'slug' && m.mount === 'side'));
-      }
+      const { foldUsed } = countsFor(b, slot);
       if (base.foldBudget - foldUsed <= 0) {
-        s.mods = s.mods.filter((m) => m.kind !== 'folder');
         s.spool = 0;
+        if ('jump' in s) s.jump = null;
+        if ('jumps' in s) s.jumps = false;
       }
     }
   };
@@ -643,10 +697,7 @@ function attachStockEnforcement(battle, baseline, mode) {
       const isSlug = x && !['light', 'tip', 'ray', 'flank'].includes(x.kind);
       if (isSlug && baseline[k]) {
         const { slugUsed } = countsFor(this, k);
-        if (baseline[k].slugBudget - slugUsed <= 0) {
-          this.s[k].mods = this.s[k].mods.filter((m) => m.kind !== 'slug');
-          return null;
-        }
+        if (baseline[k].slugBudget - slugUsed <= 0) return null;
       }
       return origShoot.call(this, k, x, harm, a, i);
     };
@@ -654,10 +705,15 @@ function attachStockEnforcement(battle, baseline, mode) {
       const out = origVolley.apply(this, args);
       return Array.isArray(out) ? out.filter(Boolean) : out;
     };
-    battle.run = function runChecked(...args) {
-      enforceMods(this);
-      const res = origRun.apply(this, args);
-      enforceMods(this);
+    battle.run = function runChecked(o, ...rest) {
+      let ord = o;
+      if (ord && ord.fold && baseline[0]) {
+        const { foldUsed } = countsFor(this, 0);
+        if (baseline[0].foldBudget - foldUsed <= 0) ord = { ...ord, fold: null };
+      }
+      clearDrySpools(this);
+      const res = origRun.call(this, ord, ...rest);
+      clearDrySpools(this);
       return res;
     };
   } else {
@@ -669,10 +725,7 @@ function attachStockEnforcement(battle, baseline, mode) {
       const k = s?.k;
       if (m?.kind === 'slug' && k != null && baseline[k]) {
         const { slugUsed } = countsFor(this, k);
-        if (baseline[k].slugBudget - slugUsed <= 0) {
-          s.mods = s.mods.filter((q) => q.kind !== 'slug');
-          return;
-        }
+        if (baseline[k].slugBudget - slugUsed <= 0) return;
       }
       return origShoot.call(this, s, m, F, d);
     };
@@ -688,23 +741,35 @@ function attachStockEnforcement(battle, baseline, mode) {
       }
       return origFold.call(this, s);
     };
-    battle.turn = function turnChecked(...args) {
-      enforceMods(this);
-      const res = origTurn.apply(this, args);
-      enforceMods(this);
+    battle.begin = function beginChecked(orders, ...rest) {
+      const nextOrders = Array.isArray(orders)
+        ? orders.map((o, k) => {
+          if (!o || !baseline[k]) return o;
+          const { foldUsed } = countsFor(this, k);
+          if (baseline[k].foldBudget - foldUsed <= 0 && (o.spool || o.fold)) {
+            return { ...o, spool: false, fold: null };
+          }
+          return o;
+        })
+        : orders;
+      clearDrySpools(this);
+      const res = origBegin.call(this, nextOrders, ...rest);
+      clearDrySpools(this);
       return res;
     };
-    battle.begin = function beginChecked(...args) {
-      enforceMods(this);
-      return origBegin.apply(this, args);
+    battle.turn = function turnChecked(...args) {
+      clearDrySpools(this);
+      const res = origTurn.apply(this, args);
+      clearDrySpools(this);
+      return res;
     };
   }
-  enforceMods(battle);
+  clearDrySpools(battle);
   return battle;
 }
 
 // Build a Pass or Duel setup from real ships and crews in the world.
-// Validates mode/participant count BEFORE opening w.fight so a rejected setup leaves the world unchanged.
+// Validates mode/participant count/location BEFORE opening w.fight so a rejected setup leaves the world unchanged.
 export function toFightSetup(game, opts = {}) {
   const w = game.w;
   const mode = opts.mode === 'duel' ? 'duel' : 'pass';
@@ -715,7 +780,11 @@ export function toFightSetup(game, opts = {}) {
   }
 
   if (!w.fight) {
-    const myAt = opts.place ?? w.ships[ownId].at ?? w.me.at;
+    const shipAt = w.ships[ownId].at ?? w.me.at;
+    if (opts.place != null && !opts.allowRemote && shipAt != null && opts.place !== shipAt) {
+      return { ok: false, reason: `opts.place (${opts.place}) does not match player ship location (${shipAt}).` };
+    }
+    const myAt = opts.place ?? shipAt;
     const myHex = myAt ? hexAt(w, myAt) : hexAt(w, ownId);
     const myField = myHex ? fieldOf(myHex) : null;
     let foes = [];
@@ -839,6 +908,7 @@ export function toFightSetup(game, opts = {}) {
   }
 
   const seed = opts.seed ?? worldSetup.seed;
+  const fightId = fightIdentity(w.fight);
   const at = startPositions(seed, ships.length - 1, ambush, mode);
   const rocks = mode === 'duel' && Array.isArray(worldSetup.field?.rocks)
     ? worldSetup.field.rocks.slice(0, 3).map((rk) => ({
@@ -850,6 +920,7 @@ export function toFightSetup(game, opts = {}) {
 
   return {
     ok: true,
+    fightId,
     mode,
     seed,
     playerWorldSide,
@@ -869,7 +940,7 @@ export function toFightSetup(game, opts = {}) {
 }
 
 // Feed finished Pass or Duel results back into the world through game.x().use(), game.x().gone(), and game.end().
-// Validates battle.over and participant matching before mutating any world state.
+// Validates fight identity, battle.over, and participant matching before mutating state; rolls back if game.end() fails.
 export function fromFightResult(game, battle, setup) {
   const w = game.w;
   if (!w.fight) return { ok: false, reason: 'World has no open fight to settle.' };
@@ -878,6 +949,9 @@ export function fromFightResult(game, battle, setup) {
   }
   if (!setup || !Array.isArray(setup.shipIds) || !setup.shipIds.length || !Array.isArray(setup.baseline)) {
     return { ok: false, reason: 'Invalid fight setup.' };
+  }
+  if (setup.fightId && setup.fightId !== fightIdentity(w.fight)) {
+    return { ok: false, reason: 'Fight setup fightId does not match the open world fight.' };
   }
   const worldParticipantIds = new Set(w.fight.sides.flat());
   if (worldParticipantIds.size !== setup.shipIds.length || setup.shipIds.some((id) => !worldParticipantIds.has(id))) {
@@ -890,6 +964,7 @@ export function fromFightResult(game, battle, setup) {
     }
   }
 
+  const snap = snapshotGame(game);
   const x = game.x('core');
   const over = battle.over;
   const how = over.how || 'apart';
@@ -905,7 +980,7 @@ export function fromFightResult(game, battle, setup) {
   const ships = {};
   const left = [];
   const used = { fuel: 0, missiles: 0, slugs: 0, nevenite: 0 };
-  const overdrawn = { missiles: 0, slugs: 0, nevenite: 0 };
+  const overdrawn = { fuel: 0, missiles: 0, slugs: 0, nevenite: 0 };
 
   for (let slot = 0; slot < setup.shipIds.length; slot++) {
     const id = setup.shipIds[slot];
@@ -939,12 +1014,13 @@ export function fromFightResult(game, battle, setup) {
     if (!destroyed) {
       const hullLost = Math.max(0, base.hull0 - Math.max(0, s.hull));
       const denom = Math.max(1, base.unwornHull ?? base.specHull);
-      const wearDelta = r3(clamp((hullLost / denom) * BRIDGE.wearScale, 0, 0.9));
+      const maxDelta = Math.max(0, 0.99 - (base.wear0 || 0));
+      const wearDelta = r3(clamp((hullLost / denom) * BRIDGE.wearScale, 0, maxDelta));
       if (wearDelta > 0.001) hurt[id] = wearDelta;
     }
 
     // One unified casualty decision for both dead[id] and named sandboxRole:'crew' removal.
-    const casualties = destroyed
+    const casualties = (s.hull <= 0 || s.people <= 0)
       ? (rec.crew || 0)
       : Math.min(rec.crew || 0, Math.max(0, Math.round(base.people0 - Math.max(0, s.people))));
     if (casualties > 0) dead[id] = casualties;
@@ -1004,6 +1080,7 @@ export function fromFightResult(game, battle, setup) {
     const fuelWant = Math.max(0, battle.turns * BRIDGE.fuelPerTurnKg);
     const fuelUse = Math.min(rec.hold.fuel || 0, fuelWant);
     if (fuelUse > EPS && x.use(id, 'fuel', fuelUse, 'fight')) used.fuel += fuelUse;
+    if (fuelWant > fuelUse + EPS) overdrawn.fuel += fuelWant - fuelUse;
 
     const usedRounds = Math.max(0, (base.missiles0 + base.pulse0) - ((s.missiles || 0) + (s.pulse || 0)));
     const missileKgWant = usedRounds * BRIDGE.heavyMissileKg;
@@ -1036,9 +1113,13 @@ export function fromFightResult(game, battle, setup) {
     left,
     nevenite: 0,
   });
+  if (!endRes) {
+    rollbackGame(game, snap);
+    return { ok: false, reason: 'World rejected battle end result; rolled back.' };
+  }
 
   return {
-    ok: !!endRes,
+    ok: true,
     won,
     how,
     lost,
