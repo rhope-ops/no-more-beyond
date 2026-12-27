@@ -43,7 +43,7 @@ const BREAK = 2000; // sample: J for each kg of a hull cell until it comes apart
 export class Sim {
   constructor(spec, seed = 1, part = null, { solid = true } = {}) {
     this.crush = BREAK; this.front = null; this.world = null; if (solid) new World([this], { solo: true }); // solid: the pieces collide (collide.js). sim.world = null stops it
-    this.spec = spec; this.kg = part?.kg || null; const up = (u, i) => !part?.up || !!part.up[u.id][i]; this.r = dice(seed * 7919 + 13); this.t = 0; this.log = []; this.fx = []; this.pods = []; this.queue = []; this.bodies = []; this.chunks = []; this.changed = new Set(); this.hits = 0; this.quiet = 0; this.fires = new Map(); this.bangs = 0; const D = DOCTRINE[spec.fleet] || DOCTRINE.exu;
+    this.spec = spec; this.kg = part?.kg || null; const up = (u, i) => !part?.up || !!part.up[u.id][i]; this.r = dice(seed * 7919 + 13); this.t = 0; this.log = []; this.fx = []; this.pods = []; this.queue = []; this.bodies = []; this.chunks = []; this.bitCount = 0; this.changed = new Set(); this.hits = 0; this.quiet = 0; this.fires = new Map(); this.bangs = 0; const D = DOCTRINE[spec.fleet] || DOCTRINE.exu;
     this.nerve = this.rand(...D.nerve) * (spec.station ? 1.15 : 1); this.dumps = this.r() < D.dump; this.scuttles = this.r() < D.scuttle; this.odd = spec.fleet === 'xft'; this.crew = this.odd ? 'gone' : 'fight'; this.reactor = { state: 'ok', until: 0 }; this.power = 1; this.sail = clamp(Math.round(spec.len / 28), 4, 32) * (spec.station ? 1 : .7) | 0; this.podsLeft = Math.max(2, this.sail); this.podsLost = 0;
     this.units = spec.units.map((u, i) => { const n = u.cells.length, lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (const c of u.cells) for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], c[k]); hi[k] = Math.max(hi[k], c[k]); } const d = sub(hi, lo), ax = d[0] >= d[1] && d[0] >= d[2] ? 0 : d[1] >= d[2] ? 1 : 2, U = { ...u, id: i, n, dmg: new Float32Array(n), own: new Int32Array(n), tough: Float32Array.from({ length: n }, () => this.rand(.7, 1.35)), ax, lo, bin: null, full: new Map(), cuts: new Set(), ang: 0, w: u.w || 0, mass: u.s ** 3 * .22 * (u.heavy || 1) };
       U.bin = Int16Array.from(u.cells, (c) => Math.floor((c[ax] - lo[ax]) / (u.s * 1.5))); U.bin.forEach((b, q) => { if (up(U, q)) U.full.set(b, (U.full.get(b) || 0) + 1); });
@@ -64,7 +64,7 @@ export class Sim {
   toRest(c, p) { const b = c.body, i = (q) => [-q[0], -q[1], -q[2], q[3]]; let x = add(turnBy(i(b.q), sub(p, b.p)), b.com); if (c.pre) return turnBy(i(c.pre.q), sub(x, c.pre.p)); if (c.live) return add(turnBy(about(c.u.axis, -c.u.ang), sub(x, c.u.at)), c.u.at); return x; }
   freeze(c) { if (c.live && !c.pre) { const q = about(c.u.axis, c.u.ang); c.pre = { q, p: sub(c.u.at, turnBy(q, c.u.at)) }; } c.live = false; }
   // new mass, centre and size after the parts of a body have changed; the body does not jump
-  settle(b) { let m = 0, c = [0, 0, 0]; for (const k of b.chunks) { k.m = k.cells.length * k.u.mass; if (k.sum !== k.cells) { k.sum = k.cells; let x = 0, y = 0, z = 0, R = 0; const n = 1 / Math.max(1, k.cells.length); for (const i of k.cells) { const e = k.u.cells[i]; x += e[0]; y += e[1]; z += e[2]; } k.mid = [x * n, y * n, z * n]; for (const i of k.cells) { const e = k.u.cells[i]; R = Math.max(R, (e[0] - k.mid[0]) ** 2 + (e[1] - k.mid[1]) ** 2 + (e[2] - k.mid[2]) ** 2); } k.R = k.cells.length ? Math.sqrt(R) + k.u.s * .7 : 0; } m += k.m; c = add(c, this.inBody(k, k.mid), k.m); } m = Math.max(m, 1); c = mul(c, 1 / m); const d = turnBy(b.q, sub(c, b.com)); b.v = add(b.v, cross(b.o, d)); b.p = add(b.p, d); b.com = c; b.m = m; let R = 0; for (const k of b.chunks) { R += (len(sub(this.inBody(k, k.mid), c)) + k.R * .6) ** 2 * k.m; } b.R = Math.max(1, Math.sqrt(R / m)); }
+  settle(b) { let m = 0, cx = 0, cy = 0, cz = 0; for (const k of b.chunks) { const cl = k.cells, nLen = cl.length; k.m = nLen * k.u.mass; if (k.sum !== cl) { k.sum = cl; let x = 0, y = 0, z = 0, R = 0; const n = 1 / Math.max(1, nLen), uc = k.u.cells; for (let j = 0; j < nLen; j++) { const e = uc[cl[j]]; x += e[0]; y += e[1]; z += e[2]; } const mx = x * n, my = y * n, mz = z * n; k.mid = [mx, my, mz]; for (let j = 0; j < nLen; j++) { const e = uc[cl[j]], dx = e[0] - mx, dy = e[1] - my, dz = e[2] - mz, q = dx * dx + dy * dy + dz * dz; if (q > R) R = q; } k.R = nLen ? Math.sqrt(R) + k.u.s * .7 : 0; } const km = k.m; m += km; const ib = this.inBody(k, k.mid); cx += ib[0] * km; cy += ib[1] * km; cz += ib[2] * km; } m = Math.max(m, 1); const invM = 1 / m, c = [cx * invM, cy * invM, cz * invM]; const d = turnBy(b.q, sub(c, b.com)); b.v = add(b.v, cross(b.o, d)); b.p = add(b.p, d); b.com = c; b.m = m; let R = 0; for (const k of b.chunks) { const ib = this.inBody(k, k.mid), dx = ib[0] - c[0], dy = ib[1] - c[1], dz = ib[2] - c[2], rr = Math.hypot(dx, dy, dz) + k.R * .6; R += rr * rr * k.m; } b.R = Math.max(1, Math.sqrt(R / m)); }
 
   // an aimed shot: the junction moves, the seeker is not perfect
   aim(j, w) { const c = this.chunks[j.u.own[j.a.find((i) => j.u.own[i] >= 0)] ?? -1], W = WEAPONS[w], g = () => (this.r() + this.r() + this.r() - 1.5) * 1.6, e = W.line ? 1 + this.spec.len * .002 : 2 + W.r * .45 + this.spec.len * .003; return add(c ? this.place(c, j.u.at) : j.u.at, [g(), g(), g()], e); }
@@ -75,9 +75,9 @@ export class Sim {
   // ---- a shot or an explosion. from: direction of flight for a line weapon
   hit(p, w, from, why) {
     const W = typeof w === 'string' ? WEAPONS[w] : w, touched = new Set(), lost = []; this.hits++; this.quiet = 0; if (!W.chain) this.struck = this.t; this.fx.push({ kind: 'blast', p, r: W.r, line: !!W.line }); const near = [], F = from && unit(from), mark = this.fx.at(-1); let best = Infinity;
-    for (const c of this.chunks) { if (!c.cells.length || c.bit) continue; const u = c.u, x = this.toRest(c, p), reach = W.line ? Infinity : W.r * 2.6 + u.s; if (len(sub(x, c.mid)) - c.R > reach && !W.line) continue; const f = F && sub(this.toRest(c, add(p, F)), x), cap = Math.min(1.25, (W.r / u.s) ** 1.2);
-      const far = W.line ? Infinity : (W.r * 2.5 + u.s * .35) ** 2 * 1.0001; for (const i of c.cells) { const e = u.cells[i], dx = e[0] - x[0], dy = e[1] - x[1], dz = e[2] - x[2], dd = dx * dx + dy * dy + dz * dz; if (dd > far) continue; let D; if (W.line) { const d = [dx, dy, dz], a = dot(d, f); if (a < -u.s || a > W.r * 9) continue; D = Math.max(0, len(sub(d, mul(f, a))) - u.s * .3) / W.r; D = Math.sqrt(D * D * 3 + (Math.max(0, a) / (W.r * 7)) ** 2); } else D = Math.max(0, Math.sqrt(dd) - u.s * .35) / W.r; if (D < best) { best = D; mark.rest = x; } if (D > 2.5) continue;
-        const dose = (W.shaped ? .5 : 1) * W.e * this.rand(.55, 1.45) * cap / (1 + D * D) ** 1.6 / u.tough[i]; if (dose < .03) continue; u.dmg[i] += dose; touched.add(c); if (u.dmg[i] >= 1) { lost.push([c, i]); u.own[i] = -1; } }
+    for (const c of this.chunks) { if (!c.cells.length || c.bit) continue; const u = c.u, x = this.toRest(c, p), reach = W.line ? Infinity : W.r * 2.6 + u.s, cm = c.mid; if (!W.line && Math.hypot(x[0] - cm[0], x[1] - cm[1], x[2] - cm[2]) - c.R > reach) continue; const f = F && sub(this.toRest(c, add(p, F)), x), cap = Math.min(1.25, (W.r / u.s) ** 1.2);
+      const rad = W.r * 2.5 + u.s * .35, far = W.line ? Infinity : rad * rad * 1.0001; const cl = c.cells, uc = u.cells, dmg = u.dmg, tough = u.tough, own = u.own, x0 = x[0], x1 = x[1], x2 = x[2]; for (let ci = 0; ci < cl.length; ci++) { const i = cl[ci], e = uc[i], dx = e[0] - x0, dy = e[1] - x1, dz = e[2] - x2, dd = dx * dx + dy * dy + dz * dz; if (dd > far) continue; let D; if (W.line) { const a = dx * f[0] + dy * f[1] + dz * f[2]; if (a < -u.s || a > W.r * 9) continue; const rx = dx - f[0] * a, ry = dy - f[1] * a, rz = dz - f[2] * a, rl = Math.max(0, Math.hypot(rx, ry, rz) - u.s * .3) / W.r, al = Math.max(0, a) / (W.r * 7); D = Math.sqrt(rl * rl * 3 + al * al); } else D = Math.max(0, Math.sqrt(dd) - u.s * .35) / W.r; if (D < best) { best = D; mark.rest = x; } if (D > 2.5) continue;
+        const dose = (W.shaped ? .5 : 1) * W.e * this.rand(.55, 1.45) * cap / (1 + D * D) ** 1.6 / tough[i]; if (dose < .03) continue; dmg[i] += dose; touched.add(c); if (dmg[i] >= 1) { lost.push([c, i]); own[i] = -1; } }
       if (touched.has(c)) near.push({ c, x, p }); }
     for (const c of touched) { const u = c.u, was = c.cells; c.cells = was.filter((i) => u.own[i] === c.id); if (c.cells.length !== was.length) this.changed.add(c); }
     this.modules(touched, p);
@@ -108,8 +108,8 @@ export class Sim {
   // broken cells: some leave as pieces of hull, the rest is only debris
   shatter(lost, p, W) { const by = new Map(); for (const [c, i] of lost) { if (!by.has(c)) by.set(c, new Set()); by.get(c).add(i); }
     for (const [c, set] of by) { const u = c.u; while (set.size) { const i = set.values().next().value, g = [i], want = 1 + Math.floor(this.r() ** 2 * 7); set.delete(i); for (let k = 0; k < g.length && g.length < want; k++) for (const q of u.near[g[k]]) if (set.has(q) && g.length < want) { set.delete(q); g.push(q); }
-      const at = this.place(c, u.cells[i]); if (this.r() < .55 && this.bits() < 70) { const b = this.body(), src = c.body; b.p = [...src.p]; b.q = [...src.q]; b.com = [...src.com]; b.v = [...src.v]; b.o = [...src.o]; const k = this.chunk(u, g, b, c); k.bit = true; k.live = c.live; this.wheel(k, b, c); this.freeze(k); this.settle(b); const d = add(unit(sub(b.p, p)), [this.rand(-.6, .6), this.rand(-.6, .6), this.rand(-.6, .6)]); b.v = add(b.v, d, this.cap() * this.rand(.3, 1.3)); b.o = add(b.o, [this.rand(-1, 1), this.rand(-1, 1), this.rand(-1, 1)]); } else this.fx.push({ kind: 'debris', p: at, r: u.s * Math.cbrt(g.length), v: c.body.v }); } } }
-  bits() { let n = 0; for (const c of this.chunks) if (c.bit) n++; return n; }
+      const at = this.place(c, u.cells[i]); if (this.r() < .55 && this.bitCount < 70) { const b = this.body(), src = c.body; b.p = [...src.p]; b.q = [...src.q]; b.com = [...src.com]; b.v = [...src.v]; b.o = [...src.o]; const k = this.chunk(u, g, b, c); k.bit = true; this.bitCount++; k.live = c.live; this.wheel(k, b, c); this.freeze(k); this.settle(b); const d = add(unit(sub(b.p, p)), [this.rand(-.6, .6), this.rand(-.6, .6), this.rand(-.6, .6)]); b.v = add(b.v, d, this.cap() * this.rand(.3, 1.3)); b.o = add(b.o, [this.rand(-1, 1), this.rand(-1, 1), this.rand(-1, 1)]); } else this.fx.push({ kind: 'debris', p: at, r: u.s * Math.cbrt(g.length), v: c.body.v }); } } }
+  bits() { return this.bitCount; }
   // a thing that leaves a turning habitat keeps its own speed: it goes off along the tangent
   wheel(k, b, c) { if (!c.live) return; const u = k.u, w = turnBy(b.q, mul(u.axis, u.w)); this.settle(b); const hub = add(turnBy(b.q, sub(u.at, b.com)), b.p); b.v = add(b.v, cross(w, sub(b.p, hub))); b.o = add(b.o, w); }
   // a hull that has lost most of its section at one place gives way there
@@ -119,12 +119,21 @@ export class Sim {
   release(j, why) { if (!j.ok) return; j.ok = false; if (why === 'break') this.fx.push({ kind: 'sparks', p: this.place(this.chunks[j.u.own[j.a.find((i) => j.u.own[i] >= 0)]], j.u.at), r: j.u.r }); }
   // what still hangs together?
   split(p, W) {
-    for (const c of [...this.changed]) { if (c.bit || c.cells.length < 2) continue; const u = c.u, left = (u.left ??= new Uint8Array(u.n)), bin = u.bin, parts = []; for (const i of c.cells) left[i] = 1; for (const i of c.cells) { if (!left[i]) continue; const g = [i]; left[i] = 0; for (let k = 0; k < g.length; k++) { const a = g[k]; for (const q of u.near[a]) if (left[q] && !(bin[q] !== bin[a] && u.cuts.size && u.cuts.has(Math.min(bin[q], bin[a])))) { left[q] = 0; g.push(q); } } parts.push(g); } if (parts.length < 2) continue; parts.sort((a, b) => b.length - a.length); c.cells = parts[0]; for (const g of parts.slice(1)) { const k = this.chunk(u, g, c.body, c); k.live = c.live; } }
+    if (this.changed.size) for (const c of [...this.changed]) { if (c.bit || c.cells.length < 2) continue; const u = c.u, left = (u.left ??= new Uint8Array(u.n)), bin = u.bin, parts = []; for (const i of c.cells) left[i] = 1; for (const i of c.cells) { if (!left[i]) continue; const g = [i]; left[i] = 0; for (let k = 0; k < g.length; k++) { const a = g[k]; for (const q of u.near[a]) if (left[q] && !(bin[q] !== bin[a] && u.cuts.size && u.cuts.has(Math.min(bin[q], bin[a])))) { left[q] = 0; g.push(q); } } parts.push(g); } if (parts.length < 2) continue; parts.sort((a, b) => b.length - a.length); c.cells = parts[0]; for (const g of parts.slice(1)) { const k = this.chunk(u, g, c.body, c); k.live = c.live; } }
     for (const j of this.joints) if (j.ok) for (const [u, l] of [[j.u, j.a], [j.P, j.b]]) if (l.filter((i) => u.own[i] >= 0 && !this.chunks[u.own[i]].bit).length < l.length * .3) j.ok = false;
     if (!this.spill) for (const j of this.joints) if (!j.ok && !j.torn) { j.torn = true; for (const [u, l] of [[j.u, j.a], [j.P, j.b]]) if (u.kind !== 'loose' && j.u.kind !== 'loose') for (let q = 0; q < 2; q++) if (this.r() < (j.u.hold === 'weak' ? .12 : .6)) this.light(u, l[Math.floor(this.r() * l.length)]); } // torn lines burn on both sides
     const hold = (u, l) => { const n = new Map(); for (const i of l) { const o = u.own[i]; if (o >= 0 && !this.chunks[o].bit) n.set(o, (n.get(o) || 0) + 1); } let b = 0, k = null; for (const [o, v] of n) if (v > b) { b = v; k = this.chunks[o]; } return k; };
     const link = new Map(), tie = (a, b) => { if (!link.has(a)) link.set(a, []); link.get(a).push(b); }; for (const j of this.joints) { j.c = null; if (!j.ok) continue; const a = hold(j.u, j.a), b = hold(j.P, j.b); if (a && b) { j.c = a; tie(a, b); tie(b, a); } else j.ok = false; }
-    for (const B of [...this.bodies]) { for (const c of [...B.chunks]) if (!c.cells.length) B.chunks.delete(c); if (!B.chunks.size) continue; const left = new Set(B.chunks), parts = []; while (left.size) { const g = [left.values().next().value]; left.delete(g[0]); for (let k = 0; k < g.length; k++) for (const q of link.get(g[k]) || []) if (left.has(q)) { left.delete(q); g.push(q); } parts.push(g); }
+    for (let bi = 0, bLen = this.bodies.length; bi < bLen; bi++) {
+      const B = this.bodies[bi];
+      if (!B.chunks.size) continue;
+      if (B.chunks.size === 1) {
+        const c0 = B.chunks.values().next().value;
+        if (!c0.cells.length) { B.chunks.delete(c0); continue; }
+        if (this.changed.has(c0)) this.settle(B);
+        continue;
+      }
+      for (const c of [...B.chunks]) if (!c.cells.length) B.chunks.delete(c); if (!B.chunks.size) continue; const left = new Set(B.chunks), parts = []; while (left.size) { const g = [left.values().next().value]; left.delete(g[0]); for (let k = 0; k < g.length; k++) for (const q of link.get(g[k]) || []) if (left.has(q)) { left.delete(q); g.push(q); } parts.push(g); }
       if (parts.length < 2) { for (const c of B.chunks) if (this.changed.has(c)) { this.settle(B); break; } continue; }
       const mass = (g) => g.reduce((s, c) => s + c.cells.length * c.u.mass, 0); parts.sort((a, b) => mass(b) - mass(a)); const made = [B], loads = [];
       for (const g of parts.slice(1)) { const b = this.body(); b.p = [...B.p]; b.q = [...B.q]; b.com = [...B.com]; b.v = [...B.v]; b.o = [...B.o]; for (const c of g) { B.chunks.delete(c); b.chunks.add(c); c.body = b; if (c.live && !this.joints.some((j) => j.ok && j.c === c)) { if (g.length === 1) this.wheel(c, b, c); this.freeze(c); this.changed.add(c); } } made.push(b); loads.push([mass(g), g]); }
@@ -147,7 +156,7 @@ export class Sim {
 
   // ---- fire. It creeps from cell to cell, also in a part that has broken away. Where it finds fuel, that cell explodes, and the blast lights new fires. A chain ends when it finds nothing more
   light(u, i) { const k = u.id * 65536 + i; if (u.own[i] >= 0 && !this.chunks[u.own[i]].bit && !this.fires.has(k) && this.fires.size < 60) this.fires.set(k, { u, i, end: this.t + this.rand(2, 7) }); }
-  burn() { for (const [k, f] of [...this.fires]) { const { u, i } = f; if (u.own[i] < 0 || this.t > f.end) { this.fires.delete(k); continue; } u.dmg[i] = Math.min(.97, u.dmg[i] + .02); const c0 = this.chunks[u.own[i]], fought = this.crew === 'fight' && c0.on !== 0 && c0.body === this.main; if (fought && this.r() < .09) { this.fires.delete(k); continue; } if (this.r() < (fought ? .06 : .13) * Math.exp(-Math.max(0, this.t - (this.struck || 0) - 18) / 9)) { /* the crew fights the fire where it still can */ const l = u.near[i], q = l[Math.floor(this.r() * l.length)]; if (q != null && u.dmg[q] < .95) this.light(u, q); }
+  burn() { const keys = this._fireSnap ??= []; keys.length = 0; for (const k of this.fires.keys()) keys.push(k); for (let ki = 0; ki < keys.length; ki++) { const k = keys[ki], f = this.fires.get(k); if (!f) continue; const { u, i } = f; if (u.own[i] < 0 || this.t > f.end) { this.fires.delete(k); continue; } u.dmg[i] = Math.min(.97, u.dmg[i] + .02); const c0 = this.chunks[u.own[i]], fought = this.crew === 'fight' && c0.on !== 0 && c0.body === this.main; if (fought && this.r() < .09) { this.fires.delete(k); continue; } if (this.r() < (fought ? .06 : .13) * Math.exp(-Math.max(0, this.t - (this.struck || 0) - 18) / 9)) { /* the crew fights the fire where it still can */ const l = u.near[i], q = l[Math.floor(this.r() * l.length)]; if (q != null && u.dmg[q] < .95) this.light(u, q); }
       if (this.r() < u.fuel[i] * .3 && this.bangs < 48 && this.t > (this.nextBang || 0)) { this.fires.delete(k); const w = u.fuel[i]; u.fuel[i] = 0; for (const q of u.near[i]) u.fuel[q] *= .5; this.bangs++; this.nextBang = this.t + this.rand(.05, .3); const c = this.chunks[u.own[i]], first = !u.chain; u.chain = (u.chain || 0) + 1; this.hit(this.place(c, u.cells[i]), { r: clamp(u.s * this.rand(1, 1.7) * (.7 + w * .7), 7, 150), e: 1.35, chain: 1 }, null, first && u.kind !== 'loose' ? `Fire reaches a fuel line: explosions in the ${low(u.name)}` : null); } } }
 
   // ---- orders of the captain
@@ -166,8 +175,22 @@ export class Sim {
   // one fixed step. The page and the tests use the same step, so the result does not depend on the frame rate
   step() {
     const h = STEP; this.t += h; this.quiet += h;  // no drag: a piece that moves goes on
-    for (const u of this.units) if (u.w && u.kind === 'hab') u.ang += u.w * h;
-    for (const b of this.bodies) { if (!b.chunks.size) continue; if (b.vent > 0) { b.vent -= h; const a = Math.min(1.4, 5e4 / b.m + .12); b.v = add(b.v, b.gas, a * h); b.o = add(b.o, cross(b.gas, [.3, .5, -.4]), a / b.R * h * .5); } if (this.world) continue; b.p = add(b.p, b.v, h); const w = len(b.o); if (w > 1e-6) { b.q = qmul(about(mul(b.o, 1 / w), w * h), b.q); const l = Math.hypot(...b.q); b.q = b.q.map((x) => x / l); } }
+    for (let ui = 0; ui < this.units.length; ui++) { const u = this.units[ui]; if (u.w && u.kind === 'hab') u.ang += u.w * h; }
+    const hasWorld = !!this.world, bs = this.bodies;
+    for (let bi = 0; bi < bs.length; bi++) {
+      const b = bs[bi];
+      if (!b.chunks.size) continue;
+      if (b.vent > 0) {
+        b.vent -= h;
+        const a = Math.min(1.4, 5e4 / b.m + .12), g = b.gas, g0 = g[0], g1 = g[1], g2 = g[2], ah = a * h, ak = a / b.R * h * .5;
+        b.v[0] += g0 * ah; b.v[1] += g1 * ah; b.v[2] += g2 * ah;
+        b.o[0] += (g1 * -.4 - g2 * .5) * ak; b.o[1] += (g2 * .3 - g0 * -.4) * ak; b.o[2] += (g0 * .5 - g1 * .3) * ak;
+      }
+      if (hasWorld) continue;
+      b.p = add(b.p, b.v, h);
+      const w = len(b.o);
+      if (w > 1e-6) { b.q = qmul(about(mul(b.o, 1 / w), w * h), b.q); const l = Math.hypot(...b.q); b.q = b.q.map((x) => x / l); }
+    }
     for (const q of this.pods) if (q.ok) { if (q.burn > 0) { q.burn -= h; q.v = add(q.v, q.d, 3 * h); } if (!this.world) q.p = add(q.p, q.v, h); }
     if (this.world?.solo) this.world.step(h); // it moves the bodies and the pods. A World with several ships in it is called by its owner, after all of them
     if (this.front?.on) this.front.step();
