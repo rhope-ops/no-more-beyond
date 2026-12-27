@@ -17,7 +17,6 @@ const EPS = 1e-9;
 const HASH_BITS = 12;
 const HASH_SIZE = 1 << HASH_BITS; // 4096 buckets
 const HASH_MASK = HASH_SIZE - 1;
-const MAX_CELL_QUERY = 2;
 
 export const SHIP_CLASSES = Object.freeze({
   fighter: {
@@ -141,10 +140,11 @@ function nextRand(sim) {
 function sweepSegmentSphere(x0, y0, z0, x1, y1, z1, cx, cy, cz, r) {
   const dx = x1 - x0, dy = y1 - y0, dz = z1 - z0;
   const fx = x0 - cx, fy = y0 - cy, fz = z0 - cz;
-  const a = dx * dx + dy * dy + dz * dz;
-  if (a < EPS) return (fx * fx + fy * fy + fz * fz <= r * r) ? 0 : -1;
-  const b = 2 * (fx * dx + fy * dy + fz * dz);
   const c = fx * fx + fy * fy + fz * fz - r * r;
+  if (c <= 0) return 0; // segment starts inside sphere
+  const a = dx * dx + dy * dy + dz * dz;
+  if (a < EPS) return -1;
+  const b = 2 * (fx * dx + fy * dy + fz * dz);
   let disc = b * b - 4 * a * c;
   if (disc < 0) return -1;
   disc = Math.sqrt(disc);
@@ -153,6 +153,94 @@ function sweepSegmentSphere(x0, y0, z0, x1, y1, z1, cx, cy, cz, r) {
   const t2 = (-b + disc) / (2 * a);
   if (t2 >= 0 && t2 <= 1) return t2;
   return -1;
+}
+
+function orthonormalizeBasis(sim, i) {
+  let hx = sim.hx[i], hy = sim.hy[i], hz = sim.hz[i];
+  const hl = Math.hypot(hx, hy, hz);
+  if (hl < EPS) { hx = sim.team[i] === 1 ? -1 : 1; hy = 0; hz = 0; }
+  else { hx /= hl; hy /= hl; hz /= hl; }
+  let ux = sim.ux[i], uy = sim.uy[i], uz = sim.uz[i];
+  const dot = ux * hx + uy * hy + uz * hz;
+  ux -= dot * hx; uy -= dot * hy; uz -= dot * hz;
+  let ul = Math.hypot(ux, uy, uz);
+  if (ul < 1e-5) {
+    // Deterministic perpendicular fallback when up is nearly parallel to heading.
+    const ax = Math.abs(hy) < 0.9 ? 0 : 1;
+    const ay = Math.abs(hy) < 0.9 ? 1 : 0;
+    const d2 = ax * hx + ay * hy;
+    ux = ax - d2 * hx; uy = ay - d2 * hy; uz = -d2 * hz;
+    ul = Math.hypot(ux, uy, uz) || 1;
+  }
+  sim.hx[i] = hx; sim.hy[i] = hy; sim.hz[i] = hz;
+  sim.ux[i] = ux / ul; sim.uy[i] = uy / ul; sim.uz[i] = uz / ul;
+}
+
+function rotateHeading(sim, i, gx, gy, gz, maxAngle) {
+  const hx = sim.hx[i], hy = sim.hy[i], hz = sim.hz[i];
+  const ux = sim.ux[i], uy = sim.uy[i], uz = sim.uz[i];
+  const dot = clamp(hx * gx + hy * gy + hz * gz, -1, 1);
+  if (dot >= 1 - 1e-12) return 0;
+  const fullAng = Math.acos(dot);
+  const ang = Math.min(fullAng, Math.max(0, maxAngle));
+  if (ang <= 1e-12) return 0;
+  let kx = hy * gz - hz * gy, ky = hz * gx - hx * gz, kz = hx * gy - hy * gx;
+  let kl = Math.hypot(kx, ky, kz);
+  if (kl < 1e-6) {
+    // Antiparallel fallback: rotate around current up axis.
+    kx = ux; ky = uy; kz = uz; kl = Math.hypot(kx, ky, kz) || 1;
+  }
+  kx /= kl; ky /= kl; kz /= kl;
+  const c = Math.cos(ang), s = Math.sin(ang), oc = 1 - c;
+  // Rodrigues' rotation for h
+  const kh = kx * hx + ky * hy + kz * hz;
+  sim.hx[i] = hx * c + (ky * hz - kz * hy) * s + kx * kh * oc;
+  sim.hy[i] = hy * c + (kz * hx - kx * hz) * s + ky * kh * oc;
+  sim.hz[i] = hz * c + (kx * hy - ky * hx) * s + kz * kh * oc;
+  // Rodrigues' rotation for u
+  const ku = kx * ux + ky * uy + kz * uz;
+  sim.ux[i] = ux * c + (ky * uz - kz * uy) * s + kx * ku * oc;
+  sim.uy[i] = uy * c + (kz * ux - kx * uz) * s + ky * ku * oc;
+  sim.uz[i] = uz * c + (kx * uy - ky * ux) * s + kz * ku * oc;
+  orthonormalizeBasis(sim, i);
+  return ang;
+}
+
+function nextQueryStamp(sim) {
+  sim.queryTick = (sim.queryTick + 1) | 0;
+  if (sim.queryTick <= 0 || sim.queryTick >= 0x3fffffff) {
+    sim.queryTick = 1;
+    sim.shipQueryStamp.fill(0);
+    sim.debrisQueryStamp.fill(0);
+    sim.missileQueryStamp.fill(0);
+  }
+  return sim.queryTick;
+}
+
+// Chunked ordered traversal along [x0..x1] expanded by pad so no cell-border or long-beam hit is missed.
+function forEachExpandedCellAlongSegment(x0, y0, z0, x1, y1, z1, pad, cellSize, visit) {
+  const inv = 1 / cellSize;
+  const segLen = Math.hypot(x1 - x0, y1 - y0, z1 - z0);
+  const chunks = Math.max(1, Math.ceil(segLen / (cellSize * 0.75)));
+  const invChunks = 1 / chunks;
+  for (let k = 0; k < chunks; k++) {
+    const t0 = k * invChunks, t1 = (k + 1) * invChunks;
+    const ax = x0 + (x1 - x0) * t0, ay = y0 + (y1 - y0) * t0, az = z0 + (z1 - z0) * t0;
+    const bx = x0 + (x1 - x0) * t1, by = y0 + (y1 - y0) * t1, bz = z0 + (z1 - z0) * t1;
+    const minCx = Math.floor((Math.min(ax, bx) - pad) * inv);
+    const maxCx = Math.floor((Math.max(ax, bx) + pad) * inv);
+    const minCy = Math.floor((Math.min(ay, by) - pad) * inv);
+    const maxCy = Math.floor((Math.max(ay, by) + pad) * inv);
+    const minCz = Math.floor((Math.min(az, bz) - pad) * inv);
+    const maxCz = Math.floor((Math.max(az, bz) + pad) * inv);
+    for (let cz = minCz; cz <= maxCz; cz++) {
+      for (let cy = minCy; cy <= maxCy; cy++) {
+        for (let cx = minCx; cx <= maxCx; cx++) {
+          visit(cellHash(cx, cy, cz));
+        }
+      }
+    }
+  }
 }
 
 // 0=+fwd, 1=-aft, 2=+stbd, 3=-port, 4=+dorsal, 5=-ventral
@@ -191,6 +279,7 @@ function makeBuffers(maxShips, maxProj, maxMissiles, maxChaff, maxDebris) {
     crewKind: new Uint8Array(maxShips),
     crewCount: new Int16Array(maxShips),
     tonnes: new Float32Array(maxShips),
+    initTonnes: new Float32Array(maxShips),
     radius: new Float32Array(maxShips),
     sensorRating: new Float32Array(maxShips),
     px: new Float32Array(maxShips), py: new Float32Array(maxShips), pz: new Float32Array(maxShips),
@@ -220,8 +309,9 @@ function makeBuffers(maxShips, maxProj, maxMissiles, maxChaff, maxDebris) {
     crewIncapacitated: new Uint8Array(maxShips), driveOk: new Uint8Array(maxShips),
     trackLock: new Float32Array(maxShips * maxShips),
     orderKind: new Uint8Array(maxShips), orderTargetIdx: new Int32Array(maxShips).fill(-1),
-    orderPoint: new Float32Array(maxShips * 3), pendingOrderKind: new Uint8Array(maxShips),
-    pendingOrderTimer: new Float32Array(maxShips), pendingOrderTargetIdx: new Int32Array(maxShips).fill(-1),
+    orderHasPoint: new Uint8Array(maxShips), orderPoint: new Float32Array(maxShips * 3),
+    pendingOrderKind: new Uint8Array(maxShips), pendingOrderTimer: new Float32Array(maxShips),
+    pendingOrderTargetIdx: new Int32Array(maxShips).fill(-1), pendingOrderHasPoint: new Uint8Array(maxShips),
     pendingOrderPoint: new Float32Array(maxShips * 3), focusBonus: new Float32Array(maxShips),
     maxThreatTrack: new Float32Array(maxShips), maxThreatBy: new Int32Array(maxShips).fill(-1),
     screenCount: new Float32Array(maxShips), maxScreenFaced: new Float32Array(maxShips),
@@ -234,13 +324,14 @@ function makeBuffers(maxShips, maxProj, maxMissiles, maxChaff, maxDebris) {
     pDmg: new Float32Array(maxProj), pSubPen: new Float32Array(maxProj), pRadius: new Float32Array(maxProj), pLife: new Float32Array(maxProj),
 
     mAlive: new Uint8Array(maxMissiles), mTeam: new Uint8Array(maxMissiles), mPhase: new Uint8Array(maxMissiles),
-    mOwner: new Int32Array(maxMissiles).fill(-1), mTarget: new Int32Array(maxMissiles).fill(-1), mDecoy: new Int32Array(maxMissiles).fill(-1),
+    mOwner: new Int32Array(maxMissiles).fill(-1), mTarget: new Int32Array(maxMissiles).fill(-1),
+    mDecoy: new Int32Array(maxMissiles).fill(-1), mDecoyGen: new Uint32Array(maxMissiles),
     mX: new Float32Array(maxMissiles), mY: new Float32Array(maxMissiles), mZ: new Float32Array(maxMissiles),
     mVX: new Float32Array(maxMissiles), mVY: new Float32Array(maxMissiles), mVZ: new Float32Array(maxMissiles),
     mAccel: new Float32Array(maxMissiles), mFuel: new Float32Array(maxMissiles), mLife: new Float32Array(maxMissiles),
     mDmg: new Float32Array(maxMissiles), mBlastR: new Float32Array(maxMissiles), mNavGain: new Float32Array(maxMissiles),
 
-    cAlive: new Uint8Array(maxChaff), cTeam: new Uint8Array(maxChaff),
+    cAlive: new Uint8Array(maxChaff), cTeam: new Uint8Array(maxChaff), cGen: new Uint32Array(maxChaff),
     cX: new Float32Array(maxChaff), cY: new Float32Array(maxChaff), cZ: new Float32Array(maxChaff),
     cVX: new Float32Array(maxChaff), cVY: new Float32Array(maxChaff), cVZ: new Float32Array(maxChaff),
     cLife: new Float32Array(maxChaff), cStrength: new Float32Array(maxChaff),
@@ -256,6 +347,10 @@ function makeBuffers(maxShips, maxProj, maxMissiles, maxChaff, maxDebris) {
     debrisGridHead: new Int32Array(HASH_SIZE), debrisGridNext: new Int32Array(maxDebris),
     missileGridHead: new Int32Array(HASH_SIZE), missileGridNext: new Int32Array(maxMissiles),
     chaffGridHead: new Int32Array(HASH_SIZE), chaffGridNext: new Int32Array(maxChaff),
+    activeMissileIdx: new Int32Array(maxMissiles),
+    shipQueryStamp: new Int32Array(maxShips),
+    debrisQueryStamp: new Int32Array(maxDebris),
+    missileQueryStamp: new Int32Array(maxMissiles),
   };
 }
 
@@ -282,6 +377,11 @@ export function createScaleBattle(opts = {}) {
     shipCount: 0,
     projCursor: 0, missileCursor: 0, chaffCursor: 0, debrisCursor: 0,
     activeShips: 0, activeProj: 0, activeMissiles: 0, activeChaff: 0, activeDebris: 0,
+    activeMissileCount: 0,
+    maxShipRadius: 124,
+    maxDebrisRadius: 24,
+    queryTick: 0,
+    heroIncomingHits: [],
     teamAlive: [0, 0],
     flagshipIdx: [-1, -1],
     commanderSkill: [2.5, 2.5],
@@ -318,6 +418,7 @@ export function addShip(sim, spec = {}) {
     : (spec.crewKind && CREW_ID[spec.crewKind] != null ? spec.crewKind : 'human');
   const ckId = CREW_ID[crewKindStr];
   const tonnes = Number.isFinite(spec.tonnes) && spec.tonnes > 0 ? spec.tonnes : base.tonnes;
+  const radius = Number.isFinite(spec.radius) && spec.radius > 0 ? spec.radius : base.radius;
 
   sim.shipCount = i + 1;
   sim.shipIds[i] = spec.id ? String(spec.id) : `s${team}_${i}`;
@@ -332,7 +433,9 @@ export function addShip(sim, spec = {}) {
     ? Math.max(0, Math.floor(spec.crewCount))
     : (ckId === CREW_ID.drone ? 0 : ckId === CREW_ID.digital ? 1 : base.crew);
   sim.tonnes[i] = tonnes;
-  sim.radius[i] = Number.isFinite(spec.radius) && spec.radius > 0 ? spec.radius : base.radius;
+  sim.initTonnes[i] = tonnes;
+  sim.radius[i] = radius;
+  if (radius > sim.maxShipRadius) sim.maxShipRadius = radius;
   sim.sensorRating[i] = Number.isFinite(spec.sensorRating) && spec.sensorRating > 0 ? spec.sensorRating : base.sensorRating;
 
   sim.px[i] = p[0]; sim.py[i] = p[1]; sim.pz[i] = p[2];
@@ -340,6 +443,7 @@ export function addShip(sim, spec = {}) {
   sim.ax[i] = 0; sim.ay[i] = 0; sim.az[i] = 0;
   sim.hx[i] = h[0] / hl; sim.hy[i] = h[1] / hl; sim.hz[i] = h[2] / hl;
   sim.ux[i] = u[0] / ul; sim.uy[i] = u[1] / ul; sim.uz[i] = u[2] / ul;
+  orthonormalizeBasis(sim, i);
   sim.maxAccel[i] = Number.isFinite(spec.maxAccel) && spec.maxAccel > 0 ? spec.maxAccel : base.maxAccel;
   sim.maxTurn[i] = Number.isFinite(spec.maxTurn) && spec.maxTurn > 0 ? spec.maxTurn : base.maxTurn;
   sim.maxSpeed[i] = Number.isFinite(spec.maxSpeed) && spec.maxSpeed > 0 ? spec.maxSpeed : base.maxSpeed;
@@ -572,6 +676,25 @@ export function issueFlagshipOrder(sim, team, order = {}) {
 
   const oid = ORDER_ID[kind];
   if (oid == null) return { ok: false, reason: `Unknown order: ${kind}` };
+  let targetIdx = -1;
+  if (order.targetIdx !== undefined && order.targetIdx !== null && order.targetIdx !== -1) {
+    if (!Number.isInteger(order.targetIdx) || order.targetIdx < 0 || order.targetIdx >= sim.shipCount || !sim.alive[order.targetIdx]) {
+      return { ok: false, reason: 'Invalid order targetIdx.' };
+    }
+    if (kind === 'screen' && sim.team[order.targetIdx] !== t) {
+      return { ok: false, reason: 'Screen target must be on the same team.' };
+    }
+    if ((kind === 'engage' || kind === 'flank' || kind === 'swarm') && sim.team[order.targetIdx] === t) {
+      return { ok: false, reason: 'Attack target must be an enemy ship.' };
+    }
+    targetIdx = order.targetIdx;
+  }
+  const hasPoint = order.point !== undefined && order.point !== null;
+  if (hasPoint && !isFiniteV3(order.point)) {
+    return { ok: false, reason: 'Invalid order point.' };
+  }
+  const pt = hasPoint ? [order.point[0], order.point[1], order.point[2]] : [0, 0, 0];
+
   const targetDivs = sim.divisions.filter((d) => {
     if (d.team !== t) return false;
     if (order.divisionId != null) return d.id === order.divisionId;
@@ -585,20 +708,22 @@ export function issueFlagshipOrder(sim, team, order = {}) {
     if (lat.dropped) { dropped++; sim.stats.ordersDropped++; continue; }
     div.pendingOrder = {
       order: kind, oid,
-      targetIdx: Number.isFinite(order.targetIdx) ? Math.floor(order.targetIdx) : -1,
-      point: isFiniteV3(order.point) ? [order.point[0], order.point[1], order.point[2]] : [0, 0, 0],
+      targetIdx,
+      hasPoint,
+      point: pt.slice(),
     };
     div.pendingTimer = lat.delay;
     queued++;
     for (const si of div.shipIndices) {
       if (!sim.alive[si]) continue;
       sim.pendingOrderKind[si] = oid;
-      sim.pendingOrderTargetIdx[si] = div.pendingOrder.targetIdx;
+      sim.pendingOrderTargetIdx[si] = targetIdx;
+      sim.pendingOrderHasPoint[si] = hasPoint ? 1 : 0;
       sim.pendingOrderTimer[si] = lat.delay;
       const pb = si * 3;
-      sim.pendingOrderPoint[pb] = div.pendingOrder.point[0];
-      sim.pendingOrderPoint[pb + 1] = div.pendingOrder.point[1];
-      sim.pendingOrderPoint[pb + 2] = div.pendingOrder.point[2];
+      sim.pendingOrderPoint[pb] = pt[0];
+      sim.pendingOrderPoint[pb + 1] = pt[1];
+      sim.pendingOrderPoint[pb + 2] = pt[2];
     }
   }
   return { ok: queued > 0, queued, dropped, order: kind };
@@ -662,6 +787,7 @@ export function openFlagshipSolution(sim, team = 0, weapons = null) {
   const win = openFiringSolution(miniState, fSnap.id, tSnap.id, wList, { seed: sim.seed });
   if (!win.ok) return win;
   win.openedAt = sim.t;
+  win.consumed = false;
   sim.activeWindow[t] = win;
   return { ok: true, window: win };
 }
@@ -669,9 +795,11 @@ export function openFlagshipSolution(sim, team = 0, weapons = null) {
 export function clickFlagshipSolution(sim, team = 0, clickT = null) {
   const t = team === 1 ? 1 : 0;
   const win = sim.activeWindow[t];
-  if (!win) return { ok: false, reason: 'No active Firing Solution window.' };
+  if (!win || win.consumed) return { ok: false, reason: 'No active Firing Solution window.' };
   const relT = clickT == null ? Math.max(0, sim.t - (win.openedAt ?? sim.t)) : clickT;
   const evalRes = evaluateSolution(win, relT);
+  win.consumed = true;
+  sim.activeWindow[t] = null;
   sim.lastSolutionEval[t] = evalRes;
   if (evalRes.ok && !evalRes.outOfBounds) {
     sim.nextFireBonus[t] = {
@@ -819,6 +947,7 @@ function spawnChaff(sim, team, x, y, z, vx, vy, vz) {
   sim.chaffCursor = (idx + 1) % sim.maxChaff;
   if (!sim.cAlive[idx]) sim.activeChaff++;
   sim.cAlive[idx] = 1; sim.cTeam[idx] = team;
+  sim.cGen[idx] = ((sim.cGen[idx] + 1) >>> 0) || 1;
   sim.cX[idx] = x; sim.cY[idx] = y; sim.cZ[idx] = z;
   sim.cVX[idx] = vx; sim.cVY[idx] = vy; sim.cVZ[idx] = vz;
   sim.cLife[idx] = sim.cfg.chaffLife; sim.cStrength[idx] = 1.0;
@@ -829,6 +958,8 @@ function spawnDebris(sim, origin, mat, x, y, z, vx, vy, vz, mass, radius, heat =
   const idx = sim.debrisCursor;
   sim.debrisCursor = (idx + 1) % sim.maxDebris;
   if (!sim.dAlive[idx]) sim.activeDebris++;
+  const rad = Math.max(2, radius);
+  if (rad > sim.maxDebrisRadius) sim.maxDebrisRadius = rad;
   sim.dAlive[idx] = 1; sim.dMat[idx] = mat; sim.dOrigin[idx] = origin;
   sim.dX[idx] = x; sim.dY[idx] = y; sim.dZ[idx] = z;
   sim.dVX[idx] = vx; sim.dVY[idx] = vy; sim.dVZ[idx] = vz;
@@ -837,14 +968,17 @@ function spawnDebris(sim, origin, mat, x, y, z, vx, vy, vz, mass, radius, heat =
   sim.dWZ[idx] = (nextRand(sim) - 0.5) * 4.0;
   sim.dAngle[idx] = nextRand(sim) * Math.PI * 2;
   sim.dMass[idx] = Math.max(0.5, mass);
-  sim.dRadius[idx] = Math.max(2, radius);
+  sim.dRadius[idx] = rad;
   sim.dLife[idx] = sim.cfg.debrisLife * (0.7 + nextRand(sim) * 0.6);
   sim.dHeat[idx] = heat;
   sim.stats.debrisSpawned++;
 }
 
-function killShip(sim, i, killerIdx, spawnMacroDebris = true) {
+function killShip(sim, i, killerIdx, spawnMacroDebris = undefined) {
   if (!sim.alive[i]) return;
+  const wasHero = sim.heroFlag[i] === 1;
+  sim.heroFlag[i] = 0;
+  const doMacro = spawnMacroDebris === undefined ? !wasHero : !!spawnMacroDebris;
   sim.alive[i] = 0;
   sim.hull[i] = 0;
   const team = sim.team[i];
@@ -852,7 +986,7 @@ function killShip(sim, i, killerIdx, spawnMacroDebris = true) {
   sim.teamAlive[team] = Math.max(0, sim.teamAlive[team] - 1);
   sim.stats.kills++;
   if (sim.flagshipIdx[team] === i) { sim.bridgeHealth[i] = 0; sim.commsHealth[i] = 0; }
-  if (!spawnMacroDebris) return;
+  if (!doMacro) return;
 
   const count = clamp(
     Math.floor(sim.cfg.debrisKillMin + (sim.clsId[i] / 5) * (sim.cfg.debrisKillMax - sim.cfg.debrisKillMin)),
@@ -885,8 +1019,22 @@ function killShip(sim, i, killerIdx, spawnMacroDebris = true) {
   }
 }
 
+export function drainHeroHits(sim) {
+  const out = sim.heroIncomingHits;
+  sim.heroIncomingHits = [];
+  return out;
+}
+
 function applyDamage(sim, targetIdx, dmg, subBonus, srcX, srcY, srcZ, attackerIdx) {
   if (!sim.alive[targetIdx] || dmg <= 0) return;
+  if (sim.heroFlag[targetIdx] === 1) {
+    if (sim.heroIncomingHits.length < 512) {
+      sim.heroIncomingHits.push({
+        targetIdx, dmg, subBonus, src: [srcX, srcY, srcZ], attackerIdx, t: sim.t,
+      });
+    }
+    return;
+  }
   let dx = srcX - sim.px[targetIdx], dy = srcY - sim.py[targetIdx], dz = srcZ - sim.pz[targetIdx];
   const dl = Math.hypot(dx, dy, dz) || 1;
   dx /= dl; dy /= dl; dz /= dl;
@@ -921,29 +1069,39 @@ function applyDamage(sim, targetIdx, dmg, subBonus, srcX, srcY, srcZ, attackerId
     }
 
     if (hullDmg >= 14 && sim.activeDebris < sim.maxDebris - 8) {
+      const minKeep = Math.max(10, sim.initTonnes[targetIdx] * 0.25);
       const spallN = hullDmg >= 70 ? sim.cfg.maxDebrisPerHit : 1;
       for (let k = 0; k < spallN; k++) {
+        const oldM = sim.tonnes[targetIdx];
+        if (oldM <= minKeep + 1) break;
+        const mChunk = Math.min(oldM - minKeep, Math.max(1, oldM * 0.008));
+        const newM = oldM - mChunk;
+        const rvx = dx * (28 + nextRand(sim) * 45) + (nextRand(sim) - 0.5) * 30;
+        const rvy = dy * (28 + nextRand(sim) * 45) + (nextRand(sim) - 0.5) * 30;
+        const rvz = dz * (28 + nextRand(sim) * 45) + (nextRand(sim) - 0.5) * 30;
+        const svx = sim.vx[targetIdx], svy = sim.vy[targetIdx], svz = sim.vz[targetIdx];
         spawnDebris(
           sim, targetIdx, 0,
           sim.px[targetIdx] + dx * sim.radius[targetIdx],
           sim.py[targetIdx] + dy * sim.radius[targetIdx],
           sim.pz[targetIdx] + dz * sim.radius[targetIdx],
-          sim.vx[targetIdx] + dx * (28 + nextRand(sim) * 45) + (nextRand(sim) - 0.5) * 30,
-          sim.vy[targetIdx] + dy * (28 + nextRand(sim) * 45) + (nextRand(sim) - 0.5) * 30,
-          sim.vz[targetIdx] + dz * (28 + nextRand(sim) * 45) + (nextRand(sim) - 0.5) * 30,
-          Math.max(1, sim.tonnes[targetIdx] * 0.008),
-          Math.max(2.5, sim.radius[targetIdx] * 0.09),
-          0.65,
+          svx + rvx, svy + rvy, svz + rvz,
+          mChunk, Math.max(2.5, sim.radius[targetIdx] * 0.09), 0.65,
         );
+        // Exact linear momentum recoil on parent ship.
+        sim.tonnes[targetIdx] = newM;
+        const recoil = mChunk / newM;
+        sim.vx[targetIdx] = svx - rvx * recoil;
+        sim.vy[targetIdx] = svy - rvy * recoil;
+        sim.vz[targetIdx] = svz - rvz * recoil;
       }
     }
     if (sim.hull[targetIdx] <= 0) killShip(sim, targetIdx, attackerIdx);
   }
 }
 
-function rebuildSpatialGrids(sim) {
+function rebuildShipGrid(sim) {
   const invGs = 1 / sim.cfg.gridCellSize;
-  const invDs = 1 / sim.cfg.debrisCellSize;
   sim.shipGridHead.fill(-1);
   for (let i = 0; i < sim.shipCount; i++) {
     if (!sim.alive[i]) continue;
@@ -951,6 +1109,10 @@ function rebuildSpatialGrids(sim) {
     sim.shipGridNext[i] = sim.shipGridHead[h];
     sim.shipGridHead[h] = i;
   }
+}
+
+function rebuildDebrisGrid(sim) {
+  const invDs = 1 / sim.cfg.debrisCellSize;
   sim.debrisGridHead.fill(-1);
   for (let i = 0; i < sim.maxDebris; i++) {
     if (!sim.dAlive[i]) continue;
@@ -958,13 +1120,24 @@ function rebuildSpatialGrids(sim) {
     sim.debrisGridNext[i] = sim.debrisGridHead[h];
     sim.debrisGridHead[h] = i;
   }
+}
+
+function rebuildMissileGrid(sim) {
+  const invGs = 1 / sim.cfg.gridCellSize;
   sim.missileGridHead.fill(-1);
+  let mCount = 0;
   for (let i = 0; i < sim.maxMissiles; i++) {
     if (!sim.mAlive[i]) continue;
+    sim.activeMissileIdx[mCount++] = i;
     const h = cellHash(Math.floor(sim.mX[i] * invGs), Math.floor(sim.mY[i] * invGs), Math.floor(sim.mZ[i] * invGs));
     sim.missileGridNext[i] = sim.missileGridHead[h];
     sim.missileGridHead[h] = i;
   }
+  sim.activeMissileCount = mCount;
+}
+
+function rebuildChaffGrid(sim) {
+  const invGs = 1 / sim.cfg.gridCellSize;
   sim.chaffGridHead.fill(-1);
   for (let i = 0; i < sim.maxChaff; i++) {
     if (!sim.cAlive[i]) continue;
@@ -988,6 +1161,7 @@ function updateDivisions(sim, dt) {
         const po = div.pendingOrder;
         div.order = po.order;
         div.targetIdx = po.targetIdx;
+        div.hasPoint = !!po.hasPoint;
         div.point[0] = po.point[0]; div.point[1] = po.point[1]; div.point[2] = po.point[2];
         div.pendingOrder = null;
         div.pendingTimer = 0;
@@ -996,9 +1170,15 @@ function updateDivisions(sim, dt) {
           if (!sim.alive[si]) continue;
           sim.orderKind[si] = po.oid;
           sim.orderTargetIdx[si] = po.targetIdx;
+          sim.orderHasPoint[si] = po.hasPoint ? 1 : 0;
           const b = si * 3;
           sim.orderPoint[b] = po.point[0]; sim.orderPoint[b + 1] = po.point[1]; sim.orderPoint[b + 2] = po.point[2];
           sim.pendingOrderTimer[si] = 0;
+          sim.pendingOrderHasPoint[si] = 0;
+          if (po.oid === ORDER_ID.screen && po.targetIdx >= 0 && sim.alive[po.targetIdx]
+            && sim.team[po.targetIdx] === div.team && si !== po.targetIdx) {
+            sim.screenTargetIdx[si] = po.targetIdx;
+          }
         }
       }
     }
@@ -1008,7 +1188,7 @@ function updateDivisions(sim, dt) {
       0, 1,
     );
     const bonus = sim.cfg.focusTrackShareMax * focusQuality;
-    let bestFocus = div.targetIdx >= 0 && sim.alive[div.targetIdx] ? div.targetIdx : -1;
+    let bestFocus = (div.targetIdx >= 0 && sim.alive[div.targetIdx] && sim.team[div.targetIdx] !== div.team) ? div.targetIdx : -1;
     for (const si of div.shipIndices) {
       if (!sim.alive[si]) continue;
       sim.focusBonus[si] = bonus;
@@ -1038,7 +1218,7 @@ function selectTargetsAndTracking(sim, dt) {
     sim.maxThreatBy[i] = -1;
   }
   for (let i = 0; i < n; i++) {
-    if (!sim.alive[i]) continue;
+    if (!sim.alive[i] || sim.crewIncapacitated[i]) continue;
     const st = sim.screenTargetIdx[i];
     if (st >= 0 && st !== i && sim.alive[st] && sim.team[st] === sim.team[i]) {
       sim.screenCount[st] += sim.clsId[i] === 0 ? 1.0 : 0.65;
@@ -1051,6 +1231,11 @@ function selectTargetsAndTracking(sim, dt) {
     const myTeam = sim.team[i];
     if (sim.isFlagship[i] && sim.lockedTarget[myTeam] >= 0 && sim.alive[sim.lockedTarget[myTeam]]) {
       sim.targetIdx[i] = sim.lockedTarget[myTeam];
+      continue;
+    }
+    const ordTgt = sim.orderTargetIdx[i];
+    if (ordTgt >= 0 && sim.alive[ordTgt] && sim.team[ordTgt] !== myTeam) {
+      sim.targetIdx[i] = ordTgt;
       continue;
     }
     const cur = sim.targetIdx[i];
@@ -1081,7 +1266,7 @@ function selectTargetsAndTracking(sim, dt) {
   }
 
   for (let i = 0; i < n; i++) {
-    if (!sim.alive[i]) continue;
+    if (!sim.alive[i] || sim.crewIncapacitated[i]) continue;
     const tgt = sim.targetIdx[i];
     if (tgt >= 0 && sim.alive[tgt]) {
       sim.engagedCount[tgt]++;
@@ -1090,7 +1275,7 @@ function selectTargetsAndTracking(sim, dt) {
   }
 
   const decayStep = (sim.steps % 4) === 0;
-  const decayDt = decayStep ? dt * 4 : 0;
+  const decayDt = decayStep ? dt * 16 : 0; // each row decays once per 16 steps
   for (let i = 0; i < n; i++) {
     if (!sim.alive[i]) continue;
     if (sim.graceTimer[i] > 0) sim.graceTimer[i] = Math.max(0, sim.graceTimer[i] - dt);
@@ -1098,8 +1283,26 @@ function selectTargetsAndTracking(sim, dt) {
     if (sim.evadeCooldown[i] > 0) sim.evadeCooldown[i] = Math.max(0, sim.evadeCooldown[i] - dt);
     if (sim.cradleLintedTimer[i] > 0) sim.cradleLintedTimer[i] = Math.max(0, sim.cradleLintedTimer[i] - dt);
 
+    const row = i * stride;
+    const myTeam = sim.team[i];
     const tgt = sim.targetIdx[i];
-    if (tgt < 0 || !sim.alive[tgt]) continue;
+    const canBuild = tgt >= 0 && sim.alive[tgt] && !sim.crewIncapacitated[i];
+
+    // Decay stale locks BEFORE skipping ships with no live target or incapacitated crews.
+    if (decayStep && (i & 3) === ((sim.steps >> 2) & 3)) {
+      const keep = canBuild ? tgt : -1;
+      for (let j = 0; j < n; j++) {
+        if (j === keep || sim.team[j] === myTeam) continue;
+        const lv = sim.trackLock[row + j];
+        if (lv > 0.001) {
+          const nv = Math.max(0, lv - 0.03 * decayDt);
+          sim.trackLock[row + j] = nv;
+          if (nv > sim.maxThreatTrack[j]) { sim.maxThreatTrack[j] = nv; sim.maxThreatBy[j] = i; }
+        }
+      }
+    }
+
+    if (!canBuild) continue;
 
     // Inline physics-based tracking difficulty matching firing-solution.js (no allocations).
     const rx = sim.px[tgt] - sim.px[i], ry = sim.py[tgt] - sim.py[i], rz = sim.pz[tgt] - sim.pz[i];
@@ -1132,7 +1335,6 @@ function selectTargetsAndTracking(sim, dt) {
     const screenBoost = 1 + Math.min(fsCfg.screenBoostMax, effScreen * fsCfg.screenBoostPerFighter);
     const tgtScreenCut = 1 - Math.min(fsCfg.screenThreatCutMax, sim.screenCount[tgt] * fsCfg.screenThreatCut);
     const coordBoost = 1 + sim.focusBonus[i];
-    const row = i * stride;
     const prev = sim.trackLock[row + tgt];
     let nextL = prev;
     if (sim.evadeGrace[tgt] > 0 || sim.graceTimer[tgt] > 0) {
@@ -1149,22 +1351,9 @@ function selectTargetsAndTracking(sim, dt) {
       sim.maxThreatBy[tgt] = i;
     }
 
-    if (!sim.isFlagship[tgt] && nextL >= fsCfg.evasiveThreshold + 0.16
+    if (!sim.isFlagship[tgt] && !sim.heroFlag[tgt] && nextL >= fsCfg.evasiveThreshold + 0.16
       && sim.evadeCooldown[tgt] <= 0 && !sim.needsRepair[tgt] && sim.driveOk[tgt] && !sim.crewIncapacitated[tgt]) {
       triggerShipEmergencyEvade(sim, tgt);
-    }
-
-    if (decayStep && (i & 3) === ((sim.steps >> 2) & 3)) {
-      const myTeam = sim.team[i];
-      for (let j = 0; j < n; j++) {
-        if (j === tgt || sim.team[j] === myTeam) continue;
-        const lv = sim.trackLock[row + j];
-        if (lv > 0.001) {
-          const nv = Math.max(0, lv - 0.03 * decayDt);
-          sim.trackLock[row + j] = nv;
-          if (nv > sim.maxThreatTrack[j]) { sim.maxThreatTrack[j] = nv; sim.maxThreatBy[j] = i; }
-        }
-      }
     }
   }
 }
@@ -1172,101 +1361,138 @@ function selectTargetsAndTracking(sim, dt) {
 function updateShipsAndWeapons(sim, dt) {
   const n = sim.shipCount;
   const stride = sim.maxShips;
-  const invGs = 1 / sim.cfg.gridCellSize;
 
   for (let i = 0; i < n; i++) {
     if (!sim.alive[i]) continue;
     const team = sim.team[i];
     const tgt = sim.targetIdx[i];
+    const isHero = sim.heroFlag[i] === 1;
 
     const sBase = i * 6;
-    const regen = sim.shieldRegen[i] * dt;
-    for (let f = 0; f < 6; f++) {
-      if (sim.shieldDelay[sBase + f] > 0) sim.shieldDelay[sBase + f] = Math.max(0, sim.shieldDelay[sBase + f] - dt);
-      else if (sim.shield[sBase + f] < sim.shieldMax[sBase + f]) {
-        sim.shield[sBase + f] = Math.min(sim.shieldMax[sBase + f], sim.shield[sBase + f] + regen);
-      }
-    }
-    if (sim.heat[i] > 0) sim.heat[i] = Math.max(0, sim.heat[i] - sim.coolRate[i] * dt);
-    if (sim.driveHeat[i] > 0) sim.driveHeat[i] = Math.max(0, sim.driveHeat[i] - 0.05 * dt);
-
-    let gx = sim.hx[i], gy = sim.hy[i], gz = sim.hz[i];
-    let throttle = 0.7;
-    if (sim.isFlagship[i] && sim.manualHeading[team]) {
-      gx = sim.manualHeading[team][0]; gy = sim.manualHeading[team][1]; gz = sim.manualHeading[team][2];
-      throttle = sim.manualThrust[team];
-    } else if (!sim.driveOk[i] || sim.crewIncapacitated[i]) {
-      throttle = 0;
-    } else {
-      const ord = sim.orderKind[i];
-      if (ord === ORDER_ID.hold) {
-        gx = -sim.vx[i]; gy = -sim.vy[i]; gz = -sim.vz[i];
-        throttle = Math.hypot(gx, gy, gz) > 5 ? 0.55 : 0;
-      } else if (ord === ORDER_ID.screen && sim.screenTargetIdx[i] >= 0 && sim.alive[sim.screenTargetIdx[i]]) {
-        const pIdx = sim.screenTargetIdx[i];
-        const ang = sim.t * (0.45 - sim.clsId[i] * 0.05) + i * 1.618;
-        const orbitR = sim.radius[pIdx] + 240 + (i % 4) * 55;
-        gx = sim.px[pIdx] + Math.cos(ang) * orbitR - sim.px[i];
-        gy = sim.py[pIdx] + Math.sin(ang * 0.7) * orbitR * 0.35 - sim.py[i];
-        gz = sim.pz[pIdx] + Math.sin(ang) * orbitR - sim.pz[i];
-        throttle = 0.92;
-      } else if (ord === ORDER_ID.regroup && sim.flagshipIdx[team] >= 0 && sim.alive[sim.flagshipIdx[team]]) {
-        const fIdx = sim.flagshipIdx[team];
-        gx = sim.px[fIdx] - sim.px[i]; gy = sim.py[fIdx] - sim.py[i]; gz = sim.pz[fIdx] - sim.pz[i];
-        throttle = Math.hypot(gx, gy, gz) > 500 ? 0.85 : 0.2;
-      } else if (ord === ORDER_ID.fallback) {
-        gx = team === 0 ? -1 : 1; gy = 0; gz = (i & 1) ? 0.25 : -0.25;
-        throttle = 1.0;
-      } else if (tgt >= 0 && sim.alive[tgt]) {
-        const dx = sim.px[tgt] - sim.px[i], dy = sim.py[tgt] - sim.py[i], dz = sim.pz[tgt] - sim.pz[i];
-        const dist = Math.hypot(dx, dy, dz) || 1;
-        const pref = sim.clsId[i] === 0 ? 750 : sim.clsId[i] <= 2 ? 1500 : 2500;
-        if (ord === ORDER_ID.flank || ord === ORDER_ID.swarm) {
-          const sgn = (i & 1) ? 1 : -1;
-          const radScale = dist > pref * 1.1 ? 0.8 : (dist < pref * 0.55 ? -0.7 : 0.1);
-          gx = (dx / dist) * radScale + (-dz / dist) * sgn * 0.9;
-          gy = (dy / dist) * radScale + Math.sin(sim.t * 0.8 + i) * 0.35;
-          gz = (dz / dist) * radScale + (dx / dist) * sgn * 0.9;
-          throttle = ord === ORDER_ID.swarm ? 1.0 : 0.88;
-        } else {
-          const radScale = dist > pref ? 0.95 : (dist < pref * 0.6 ? -0.55 : 0.08);
-          gx = (dx / dist) * radScale + (-dz / dist) * 0.35;
-          gy = (dy / dist) * radScale;
-          gz = (dz / dist) * radScale + (dx / dist) * 0.35;
-          throttle = 0.72;
+    if (!isHero) {
+      const regen = sim.shieldRegen[i] * dt;
+      for (let f = 0; f < 6; f++) {
+        if (sim.shieldDelay[sBase + f] > 0) sim.shieldDelay[sBase + f] = Math.max(0, sim.shieldDelay[sBase + f] - dt);
+        else if (sim.shield[sBase + f] < sim.shieldMax[sBase + f]) {
+          sim.shield[sBase + f] = Math.min(sim.shieldMax[sBase + f], sim.shield[sBase + f] + regen);
         }
       }
-    }
+      if (sim.heat[i] > 0) sim.heat[i] = Math.max(0, sim.heat[i] - sim.coolRate[i] * dt);
+      if (sim.driveHeat[i] > 0) sim.driveHeat[i] = Math.max(0, sim.driveHeat[i] - 0.05 * dt);
 
-    const gl = Math.hypot(gx, gy, gz);
-    if (gl > EPS) {
-      gx /= gl; gy /= gl; gz /= gl;
-      const turnAlpha = clamp(sim.maxTurn[i] * dt, 0, 1);
-      const nhx = sim.hx[i] + (gx - sim.hx[i]) * turnAlpha;
-      const nhy = sim.hy[i] + (gy - sim.hy[i]) * turnAlpha;
-      const nhz = sim.hz[i] + (gz - sim.hz[i]) * turnAlpha;
-      const nl = Math.hypot(nhx, nhy, nhz) || 1;
-      const dh = Math.hypot(nhx / nl - sim.hx[i], nhy / nl - sim.hy[i], nhz / nl - sim.hz[i]);
-      sim.hx[i] = nhx / nl; sim.hy[i] = nhy / nl; sim.hz[i] = nhz / nl;
-      const predTarget = clamp(1 - (dh / Math.max(dt, 0.01)) * 0.45, 0.15, 1);
-      sim.predictability[i] += (predTarget - sim.predictability[i]) * clamp(1.2 * dt, 0, 1);
-    }
+      const canSteer = !!sim.driveOk[i] && !sim.crewIncapacitated[i];
+      let gx = sim.hx[i], gy = sim.hy[i], gz = sim.hz[i];
+      let throttle = 0;
+      let wantBrake = false;
+      const spdNow = Math.hypot(sim.vx[i], sim.vy[i], sim.vz[i]);
+      const hasPt = sim.orderHasPoint[i] === 1;
+      const pb = i * 3;
+      const opx = sim.orderPoint[pb], opy = sim.orderPoint[pb + 1], opz = sim.orderPoint[pb + 2];
 
-    const acc = sim.maxAccel[i] * throttle;
-    sim.ax[i] = sim.hx[i] * acc; sim.ay[i] = sim.hy[i] * acc; sim.az[i] = sim.hz[i] * acc;
-    sim.vx[i] += sim.ax[i] * dt; sim.vy[i] += sim.ay[i] * dt; sim.vz[i] += sim.az[i] * dt;
-    const spd = Math.hypot(sim.vx[i], sim.vy[i], sim.vz[i]);
-    if (spd > sim.maxSpeed[i]) {
-      const s = sim.maxSpeed[i] / spd;
-      sim.vx[i] *= s; sim.vy[i] *= s; sim.vz[i] *= s;
+      if (!canSteer) {
+        throttle = 0;
+      } else if (sim.isFlagship[i] && sim.manualHeading[team]) {
+        gx = sim.manualHeading[team][0]; gy = sim.manualHeading[team][1]; gz = sim.manualHeading[team][2];
+        throttle = sim.manualThrust[team];
+      } else {
+        throttle = 0.7;
+        const ord = sim.orderKind[i];
+        if (ord === ORDER_ID.hold) {
+          if (hasPt && Math.hypot(opx - sim.px[i], opy - sim.py[i], opz - sim.pz[i]) > 250) {
+            gx = opx - sim.px[i]; gy = opy - sim.py[i]; gz = opz - sim.pz[i];
+            throttle = 0.65;
+          } else if (spdNow > 5) {
+            gx = -sim.vx[i]; gy = -sim.vy[i]; gz = -sim.vz[i];
+            wantBrake = true;
+            throttle = 0.75;
+          } else {
+            throttle = 0;
+          }
+        } else if (ord === ORDER_ID.screen && sim.screenTargetIdx[i] >= 0 && sim.alive[sim.screenTargetIdx[i]]) {
+          const pIdx = sim.screenTargetIdx[i];
+          const ang = sim.t * (0.45 - sim.clsId[i] * 0.05) + i * 1.618;
+          const orbitR = sim.radius[pIdx] + 240 + (i % 4) * 55;
+          gx = sim.px[pIdx] + Math.cos(ang) * orbitR - sim.px[i];
+          gy = sim.py[pIdx] + Math.sin(ang * 0.7) * orbitR * 0.35 - sim.py[i];
+          gz = sim.pz[pIdx] + Math.sin(ang) * orbitR - sim.pz[i];
+          throttle = 0.92;
+        } else if (ord === ORDER_ID.regroup) {
+          if (hasPt) {
+            gx = opx - sim.px[i]; gy = opy - sim.py[i]; gz = opz - sim.pz[i];
+            throttle = Math.hypot(gx, gy, gz) > 500 ? 0.85 : 0.2;
+          } else if (sim.flagshipIdx[team] >= 0 && sim.alive[sim.flagshipIdx[team]]) {
+            const fIdx = sim.flagshipIdx[team];
+            gx = sim.px[fIdx] - sim.px[i]; gy = sim.py[fIdx] - sim.py[i]; gz = sim.pz[fIdx] - sim.pz[i];
+            throttle = Math.hypot(gx, gy, gz) > 500 ? 0.85 : 0.2;
+          }
+        } else if (ord === ORDER_ID.fallback) {
+          if (hasPt) {
+            gx = opx - sim.px[i]; gy = opy - sim.py[i]; gz = opz - sim.pz[i];
+          } else {
+            gx = team === 0 ? -1 : 1; gy = 0; gz = (i & 1) ? 0.25 : -0.25;
+          }
+          throttle = 1.0;
+        } else if (hasPt && Math.hypot(opx - sim.px[i], opy - sim.py[i], opz - sim.pz[i]) > 600
+          && (tgt < 0 || !sim.alive[tgt] || ord === ORDER_ID.flank)) {
+          gx = opx - sim.px[i]; gy = opy - sim.py[i]; gz = opz - sim.pz[i];
+          throttle = 0.85;
+        } else if (tgt >= 0 && sim.alive[tgt]) {
+          const dx = sim.px[tgt] - sim.px[i], dy = sim.py[tgt] - sim.py[i], dz = sim.pz[tgt] - sim.pz[i];
+          const dist = Math.hypot(dx, dy, dz) || 1;
+          const pref = sim.clsId[i] === 0 ? 750 : sim.clsId[i] <= 2 ? 1500 : 2500;
+          if (ord === ORDER_ID.flank || ord === ORDER_ID.swarm) {
+            const sgn = (i & 1) ? 1 : -1;
+            const radScale = dist > pref * 1.1 ? 0.8 : (dist < pref * 0.55 ? -0.7 : 0.1);
+            gx = (dx / dist) * radScale + (-dz / dist) * sgn * 0.9;
+            gy = (dy / dist) * radScale + Math.sin(sim.t * 0.8 + i) * 0.35;
+            gz = (dz / dist) * radScale + (dx / dist) * sgn * 0.9;
+            throttle = ord === ORDER_ID.swarm ? 1.0 : 0.88;
+          } else {
+            const radScale = dist > pref ? 0.95 : (dist < pref * 0.6 ? -0.55 : 0.08);
+            gx = (dx / dist) * radScale + (-dz / dist) * 0.35;
+            gy = (dy / dist) * radScale;
+            gz = (dz / dist) * radScale + (dx / dist) * 0.35;
+            throttle = 0.72;
+          }
+        }
+      }
+
+      const gl = Math.hypot(gx, gy, gz);
+      if (canSteer && gl > EPS) {
+        gx /= gl; gy /= gl; gz /= gl;
+        const dh = rotateHeading(sim, i, gx, gy, gz, sim.maxTurn[i] * dt);
+        const predTarget = clamp(1 - (dh / Math.max(dt, 0.01)) * 0.45, 0.15, 1);
+        sim.predictability[i] += (predTarget - sim.predictability[i]) * clamp(1.2 * dt, 0, 1);
+        if (wantBrake) {
+          const align = sim.hx[i] * gx + sim.hy[i] * gy + sim.hz[i] * gz;
+          if (align <= 0.7) {
+            throttle = 0; // turn around before braking so hold never thrusts forward
+          } else {
+            const maxBrakeThrottle = spdNow / Math.max(EPS, sim.maxAccel[i] * dt);
+            throttle = Math.min(throttle, maxBrakeThrottle);
+          }
+        }
+      }
+
+      const acc = canSteer ? sim.maxAccel[i] * throttle : 0;
+      sim.ax[i] = sim.hx[i] * acc; sim.ay[i] = sim.hy[i] * acc; sim.az[i] = sim.hz[i] * acc;
+      sim.vx[i] += sim.ax[i] * dt; sim.vy[i] += sim.ay[i] * dt; sim.vz[i] += sim.az[i] * dt;
+      const spd = Math.hypot(sim.vx[i], sim.vy[i], sim.vz[i]);
+      const spdCap = sim.evadeGrace[i] > 0 ? sim.maxSpeed[i] * 1.8 : sim.maxSpeed[i];
+      if (spd > spdCap) {
+        const s = spdCap / spd;
+        sim.vx[i] *= s; sim.vy[i] *= s; sim.vz[i] *= s;
+      }
+      sim.px[i] += sim.vx[i] * dt; sim.py[i] += sim.vy[i] * dt; sim.pz[i] += sim.vz[i] * dt;
     }
-    sim.px[i] += sim.vx[i] * dt; sim.py[i] += sim.vy[i] * dt; sim.pz[i] += sim.vz[i] * dt;
 
     if (sim.gunCooldown[i] > 0) sim.gunCooldown[i] -= dt;
     if (sim.beamCooldown[i] > 0) sim.beamCooldown[i] -= dt;
     if (sim.pdCooldown[i] > 0) sim.pdCooldown[i] -= dt;
     if (sim.missileCooldown[i] > 0) sim.missileCooldown[i] -= dt;
     if (sim.chaffCooldown[i] > 0) sim.chaffCooldown[i] -= dt;
+
+    if (sim.crewIncapacitated[i]) continue;
 
     // Linted cradle slows fire to weak preset shots (no bonus).
     const linted = sim.cradleLintedTimer[i] > 0;
@@ -1275,9 +1501,10 @@ function updateShipsAndWeapons(sim, dt) {
       const dx = sim.px[tgt] - sim.px[i], dy = sim.py[tgt] - sim.py[i], dz = sim.pz[tgt] - sim.pz[i];
       const dist = Math.hypot(dx, dy, dz) || 1;
       const lock = linted ? 0 : sim.trackLock[i * stride + tgt];
-      const bonus = (!linted && sim.isFlagship[i] && sim.nextFireBonus[team].expiresAt >= sim.t) ? sim.nextFireBonus[team] : null;
-      const subPen = clamp(lock * sim.fsCfg.windowSubsystemBonusMax + (bonus ? bonus.subsystemPrecisionBonus : 0), 0, 0.85);
-      const dmgMul = (linted ? 0.45 : (1 + lock * 0.25 + (bonus ? bonus.hitBonus * 0.6 : 0))) * sim.stationEfficiency[i];
+      const bonusSlot = (!linted && sim.isFlagship[i] && sim.nextFireBonus[team].expiresAt >= sim.t) ? sim.nextFireBonus[team] : null;
+      const subPen = clamp(lock * sim.fsCfg.windowSubsystemBonusMax + (bonusSlot ? bonusSlot.subsystemPrecisionBonus : 0), 0, 0.85);
+      const dmgMul = (linted ? 0.45 : (1 + lock * 0.25 + (bonusSlot ? bonusSlot.hitBonus * 0.6 : 0))) * sim.stationEfficiency[i];
+      let usedBonus = false;
 
       if (sim.gunCooldown[i] <= 0 && sim.ammo[i] > 0 && dist <= sim.gunRange[i]) {
         const speed = sim.gunSpeed[i];
@@ -1301,6 +1528,7 @@ function updateShipsAndWeapons(sim, dt) {
           sim.gunDmg[i] * dmgMul, subPen, 6, clamp(sim.gunRange[i] / speed + 0.4, 0.5, 4.0),
         );
         sim.ammo[i]--; sim.heat[i] += 5; sim.gunCooldown[i] = sim.gunRate[i];
+        if (bonusSlot) usedBonus = true;
       }
 
       if (sim.beamRate[i] > 0 && sim.beamCooldown[i] <= 0 && dist <= sim.beamRange[i]) {
@@ -1313,6 +1541,10 @@ function updateShipsAndWeapons(sim, dt) {
           sim.beamDmg[i] * dmgMul, clamp(subPen + 0.12, 0, 0.85), 9, clamp(sim.beamRange[i] / beamSpeed + 0.12, 0.25, 0.9),
         );
         sim.heat[i] += 14; sim.beamCooldown[i] = sim.beamRate[i];
+        if (bonusSlot) usedBonus = true;
+      }
+      if (usedBonus && bonusSlot) {
+        bonusSlot.expiresAt = -1; // single-shot consumption
       }
 
       if (sim.missileRate[i] > 0 && sim.missileCooldown[i] <= 0 && sim.missiles[i] > 0 && dist <= sim.missileRange[i] && dist >= 450) {
@@ -1329,33 +1561,27 @@ function updateShipsAndWeapons(sim, dt) {
       }
     }
 
-    if (sim.pdRate[i] > 0 || sim.chaff[i] > 0) {
-      const cx0 = Math.floor(sim.px[i] * invGs), cy0 = Math.floor(sim.py[i] * invGs), cz0 = Math.floor(sim.pz[i] * invGs);
+    if ((sim.pdRate[i] > 0 || sim.chaff[i] > 0) && sim.activeMissileCount > 0) {
       let threatM = -1, threatD2 = (sim.pdRange[i] || 950) ** 2;
-      for (let dz = -1; dz <= 1 && threatM < 0; dz++) {
-        for (let dy = -1; dy <= 1 && threatM < 0; dy++) {
-          for (let dx = -1; dx <= 1; dx++) {
-            let m = sim.missileGridHead[cellHash(cx0 + dx, cy0 + dy, cz0 + dz)];
-            while (m >= 0) {
-              if (sim.mAlive[m] && sim.mTeam[m] !== team) {
-                const mx = sim.mX[m] - sim.px[i], my = sim.mY[m] - sim.py[i], mz = sim.mZ[m] - sim.pz[i];
-                const d2 = mx * mx + my * my + mz * mz;
-                if (d2 < threatD2) { threatD2 = d2; threatM = m; break; }
-              }
-              m = sim.missileGridNext[m];
-            }
-          }
+      const px = sim.px[i], py = sim.py[i], pz = sim.pz[i];
+      for (let k = 0; k < sim.activeMissileCount; k++) {
+        const m = sim.activeMissileIdx[k];
+        if (!sim.mAlive[m] || sim.mTeam[m] === team) continue;
+        const mx = sim.mX[m] - px, my = sim.mY[m] - py, mz = sim.mZ[m] - pz;
+        const d2 = mx * mx + my * my + mz * mz;
+        if (d2 < threatD2 || (d2 === threatD2 && (threatM < 0 || m < threatM))) {
+          threatD2 = d2; threatM = m;
         }
       }
       if (threatM >= 0) {
         if (sim.pdRate[i] > 0 && sim.pdCooldown[i] <= 0) {
-          const mdx = sim.mX[threatM] - sim.px[i], mdy = sim.mY[threatM] - sim.py[i], mdz = sim.mZ[threatM] - sim.pz[i];
+          const mdx = sim.mX[threatM] - px, mdy = sim.mY[threatM] - py, mdz = sim.mZ[threatM] - pz;
           const ml = Math.hypot(mdx, mdy, mdz) || 1;
           spawnProjectile(
             sim, i, team, 2,
-            sim.px[i] + (mdx / ml) * (sim.radius[i] + 4),
-            sim.py[i] + (mdy / ml) * (sim.radius[i] + 4),
-            sim.pz[i] + (mdz / ml) * (sim.radius[i] + 4),
+            px + (mdx / ml) * (sim.radius[i] + 4),
+            py + (mdy / ml) * (sim.radius[i] + 4),
+            pz + (mdz / ml) * (sim.radius[i] + 4),
             (mdx / ml) * sim.cfg.flakSpeed, (mdy / ml) * sim.cfg.flakSpeed, (mdz / ml) * sim.cfg.flakSpeed,
             24, 0, sim.cfg.flakRadius, sim.cfg.flakLife,
           );
@@ -1364,9 +1590,9 @@ function updateShipsAndWeapons(sim, dt) {
         if (sim.chaff[i] > 0 && sim.chaffCooldown[i] <= 0 && threatD2 < 900 * 900) {
           spawnChaff(
             sim, team,
-            sim.px[i] + (nextRand(sim) - 0.5) * 80,
-            sim.py[i] + (nextRand(sim) - 0.5) * 80,
-            sim.pz[i] + (nextRand(sim) - 0.5) * 80,
+            px + (nextRand(sim) - 0.5) * 80,
+            py + (nextRand(sim) - 0.5) * 80,
+            pz + (nextRand(sim) - 0.5) * 80,
             sim.vx[i] * 0.4 + (nextRand(sim) - 0.5) * 45,
             sim.vy[i] * 0.4 + (nextRand(sim) - 0.5) * 45,
             sim.vz[i] * 0.4 + (nextRand(sim) - 0.5) * 45,
@@ -1379,8 +1605,8 @@ function updateShipsAndWeapons(sim, dt) {
 }
 
 function updateProjectiles(sim, dt) {
-  const invGs = 1 / sim.cfg.gridCellSize;
-  const invDs = 1 / sim.cfg.debrisCellSize;
+  const gs = sim.cfg.gridCellSize;
+  const ds = sim.cfg.debrisCellSize;
   for (let p = 0; p < sim.maxProj; p++) {
     if (!sim.pAlive[p]) continue;
     sim.pLife[p] -= dt;
@@ -1391,57 +1617,77 @@ function updateProjectiles(sim, dt) {
     sim.pX[p] = x1; sim.pY[p] = y1; sim.pZ[p] = z1;
 
     const pTeam = sim.pTeam[p], pKind = sim.pKind[p], pR = sim.pRadius[p];
-    const minCx = Math.floor(Math.min(x0, x1) * invGs), minCy = Math.floor(Math.min(y0, y1) * invGs), minCz = Math.floor(Math.min(z0, z1) * invGs);
-    const spanX = Math.min(MAX_CELL_QUERY, Math.floor(Math.max(x0, x1) * invGs) - minCx);
-    const spanY = Math.min(MAX_CELL_QUERY, Math.floor(Math.max(y0, y1) * invGs) - minCy);
-    const spanZ = Math.min(MAX_CELL_QUERY, Math.floor(Math.max(z0, z1) * invGs) - minCz);
-    let hit = false;
+    const stamp = nextQueryStamp(sim);
+    let bestT = 2.0, bestKind = 0, bestIdx = -1; // 1=missile, 2=ship, 3=debris
 
-    if (pKind === 2) {
-      for (let dz = 0; dz <= spanZ && !hit; dz++) {
-        for (let dy = 0; dy <= spanY && !hit; dy++) {
-          for (let dx = 0; dx <= spanX && !hit; dx++) {
-            let m = sim.missileGridHead[cellHash(minCx + dx, minCy + dy, minCz + dz)];
-            while (m >= 0) {
-              if (sim.mAlive[m] && sim.mTeam[m] !== pTeam && sweepSegmentSphere(x0, y0, z0, x1, y1, z1, sim.mX[m], sim.mY[m], sim.mZ[m], pR + 12) >= 0) {
-                sim.mAlive[m] = 0; sim.activeMissiles--; sim.stats.missileIntercepts++;
-                spawnDebris(sim, sim.mOwner[m], 0, sim.mX[m], sim.mY[m], sim.mZ[m], sim.mVX[m] * 0.4, sim.mVY[m] * 0.4, sim.mVZ[m] * 0.4, 2.5, 4, 0.85);
-                hit = true; break;
+    if (pKind === 2 && sim.activeMissileCount > 0) {
+      forEachExpandedCellAlongSegment(x0, y0, z0, x1, y1, z1, pR + 12, gs, (h) => {
+        let m = sim.missileGridHead[h];
+        while (m >= 0) {
+          if (sim.missileQueryStamp[m] !== stamp) {
+            sim.missileQueryStamp[m] = stamp;
+            if (sim.mAlive[m] && sim.mTeam[m] !== pTeam) {
+              const t = sweepSegmentSphere(x0, y0, z0, x1, y1, z1, sim.mX[m], sim.mY[m], sim.mZ[m], pR + 12);
+              if (t >= 0 && (t < bestT || (t === bestT && m < bestIdx))) {
+                bestT = t; bestKind = 1; bestIdx = m;
               }
-              m = sim.missileGridNext[m];
+            }
+          }
+          m = sim.missileGridNext[m];
+        }
+      });
+    }
+
+    forEachExpandedCellAlongSegment(x0, y0, z0, x1, y1, z1, sim.maxShipRadius + pR, gs, (h) => {
+      let s = sim.shipGridHead[h];
+      while (s >= 0) {
+        if (sim.shipQueryStamp[s] !== stamp) {
+          sim.shipQueryStamp[s] = stamp;
+          if (sim.alive[s] && sim.team[s] !== pTeam) {
+            const t = sweepSegmentSphere(x0, y0, z0, x1, y1, z1, sim.px[s], sim.py[s], sim.pz[s], sim.radius[s] + pR);
+            if (t >= 0 && (t < bestT || (t === bestT && (bestKind !== 2 || s < bestIdx)))) {
+              bestT = t; bestKind = 2; bestIdx = s;
             }
           }
         }
+        s = sim.shipGridNext[s];
       }
-      if (hit) { sim.pAlive[p] = 0; sim.activeProj--; continue; }
-    }
+    });
 
-    for (let dz = 0; dz <= spanZ && !hit; dz++) {
-      for (let dy = 0; dy <= spanY && !hit; dy++) {
-        for (let dx = 0; dx <= spanX && !hit; dx++) {
-          let s = sim.shipGridHead[cellHash(minCx + dx, minCy + dy, minCz + dz)];
-          while (s >= 0) {
-            if (sim.alive[s] && sim.team[s] !== pTeam && sweepSegmentSphere(x0, y0, z0, x1, y1, z1, sim.px[s], sim.py[s], sim.pz[s], sim.radius[s] + pR) >= 0) {
-              applyDamage(sim, s, sim.pDmg[p], sim.pSubPen[p], x0, y0, z0, sim.pOwner[p]);
-              hit = true; break;
+    if ((pKind === 0 || pKind === 1) && sim.activeDebris > 0) {
+      forEachExpandedCellAlongSegment(x0, y0, z0, x1, y1, z1, sim.maxDebrisRadius + pR, ds, (h) => {
+        let d = sim.debrisGridHead[h];
+        while (d >= 0) {
+          if (sim.debrisQueryStamp[d] !== stamp) {
+            sim.debrisQueryStamp[d] = stamp;
+            if (sim.dAlive[d]) {
+              const t = sweepSegmentSphere(x0, y0, z0, x1, y1, z1, sim.dX[d], sim.dY[d], sim.dZ[d], sim.dRadius[d] + pR);
+              if (t >= 0 && (t < bestT || (t === bestT && bestKind === 3 && d < bestIdx))) {
+                bestT = t; bestKind = 3; bestIdx = d;
+              }
             }
-            s = sim.shipGridNext[s];
           }
+          d = sim.debrisGridNext[d];
         }
-      }
+      });
     }
-    if (hit) { sim.pAlive[p] = 0; sim.activeProj--; continue; }
 
-    if (pKind === 0 && sim.activeDebris > 0) {
-      let d = sim.debrisGridHead[cellHash(Math.floor(x1 * invDs), Math.floor(y1 * invDs), Math.floor(z1 * invDs))];
-      while (d >= 0) {
-        if (sim.dAlive[d] && sweepSegmentSphere(x0, y0, z0, x1, y1, z1, sim.dX[d], sim.dY[d], sim.dZ[d], sim.dRadius[d] + pR) >= 0) {
-          const imp = Math.min(0.15, (sim.pDmg[p] * 0.45 / Math.max(1, sim.dMass[d])) * 0.01);
-          sim.dVX[d] += sim.pVX[p] * imp; sim.dVY[d] += sim.pVY[p] * imp; sim.dVZ[d] += sim.pVZ[p] * imp;
-          sim.stats.projDebrisHits++; sim.pAlive[p] = 0; sim.activeProj--; break;
-        }
-        d = sim.debrisGridNext[d];
-      }
+    if (bestKind === 1) {
+      sim.mAlive[bestIdx] = 0; sim.activeMissiles--; sim.stats.missileIntercepts++;
+      spawnDebris(sim, sim.mOwner[bestIdx], 0, sim.mX[bestIdx], sim.mY[bestIdx], sim.mZ[bestIdx],
+        sim.mVX[bestIdx] * 0.4, sim.mVY[bestIdx] * 0.4, sim.mVZ[bestIdx] * 0.4, 2.5, 4, 0.85);
+      sim.pAlive[p] = 0; sim.activeProj--;
+    } else if (bestKind === 2) {
+      applyDamage(sim, bestIdx, sim.pDmg[p], sim.pSubPen[p], x0, y0, z0, sim.pOwner[p]);
+      sim.pAlive[p] = 0; sim.activeProj--;
+    } else if (bestKind === 3) {
+      // Mass-based linear momentum transfer into debris chunk.
+      const impMass = Math.max(0.05, sim.pDmg[p] * 0.01);
+      const k = impMass / (sim.dMass[bestIdx] + impMass);
+      sim.dVX[bestIdx] += (sim.pVX[p] - sim.dVX[bestIdx]) * k;
+      sim.dVY[bestIdx] += (sim.pVY[p] - sim.dVY[bestIdx]) * k;
+      sim.dVZ[bestIdx] += (sim.pVZ[p] - sim.dVZ[bestIdx]) * k;
+      sim.stats.projDebrisHits++; sim.pAlive[p] = 0; sim.activeProj--;
     }
   }
 }
@@ -1457,8 +1703,8 @@ function updateChaff(sim, dt) {
 }
 
 function updateMissiles(sim, dt) {
-  const invGs = 1 / sim.cfg.gridCellSize;
-  const invDs = 1 / sim.cfg.debrisCellSize;
+  const gs = sim.cfg.gridCellSize;
+  const ds = sim.cfg.debrisCellSize;
   for (let m = 0; m < sim.maxMissiles; m++) {
     if (!sim.mAlive[m]) continue;
     sim.mLife[m] -= dt;
@@ -1466,20 +1712,38 @@ function updateMissiles(sim, dt) {
     const mTeam = sim.mTeam[m];
     const x = sim.mX[m], y = sim.mY[m], z = sim.mZ[m];
 
-    if (sim.mDecoy[m] < 0 && sim.activeChaff > 0) {
-      let c = sim.chaffGridHead[cellHash(Math.floor(x * invGs), Math.floor(y * invGs), Math.floor(z * invGs))];
-      while (c >= 0) {
-        if (sim.cAlive[c] && sim.cTeam[c] !== mTeam) {
-          const dx = sim.cX[c] - x, dy = sim.cY[c] - y, dz = sim.cZ[c] - z;
-          if (dx * dx + dy * dy + dz * dz < 650 * 650) { sim.mDecoy[m] = c; sim.stats.missileSpoofs++; break; }
+    // Clear expired or reused-slot chaff decoy references.
+    let dec = sim.mDecoy[m];
+    if (dec >= 0 && (!sim.cAlive[dec] || sim.mDecoyGen[m] !== sim.cGen[dec])) {
+      sim.mDecoy[m] = -1;
+      sim.mDecoyGen[m] = 0;
+      dec = -1;
+    }
+
+    if (dec < 0 && sim.activeChaff > 0) {
+      const invGs = 1 / gs;
+      const cx0 = Math.floor(x * invGs), cy0 = Math.floor(y * invGs), cz0 = Math.floor(z * invGs);
+      for (let dz = -2; dz <= 2 && dec < 0; dz++) {
+        for (let dy = -2; dy <= 2 && dec < 0; dy++) {
+          for (let dx = -2; dx <= 2 && dec < 0; dx++) {
+            let c = sim.chaffGridHead[cellHash(cx0 + dx, cy0 + dy, cz0 + dz)];
+            while (c >= 0) {
+              if (sim.cAlive[c] && sim.cTeam[c] !== mTeam) {
+                const ddx = sim.cX[c] - x, ddy = sim.cY[c] - y, ddz = sim.cZ[c] - z;
+                if (ddx * ddx + ddy * ddy + ddz * ddz < 650 * 650) {
+                  sim.mDecoy[m] = c; sim.mDecoyGen[m] = sim.cGen[c]; dec = c;
+                  sim.stats.missileSpoofs++; break;
+                }
+              }
+              c = sim.chaffGridNext[c];
+            }
+          }
         }
-        c = sim.chaffGridNext[c];
       }
     }
 
     let tx = x + sim.mVX[m], ty = y + sim.mVY[m], tz = z + sim.mVZ[m], tvx = 0, tvy = 0, tvz = 0, hasTarget = false;
-    const dec = sim.mDecoy[m];
-    if (dec >= 0 && sim.cAlive[dec]) {
+    if (dec >= 0 && sim.cAlive[dec] && sim.mDecoyGen[m] === sim.cGen[dec]) {
       tx = sim.cX[dec]; ty = sim.cY[dec]; tz = sim.cZ[dec]; tvx = sim.cVX[dec]; tvy = sim.cVY[dec]; tvz = sim.cVZ[dec]; hasTarget = true;
     } else if (sim.mTarget[m] >= 0 && sim.alive[sim.mTarget[m]]) {
       const tgt = sim.mTarget[m];
@@ -1506,67 +1770,104 @@ function updateMissiles(sim, dt) {
     const nx = x + sim.mVX[m] * dt, ny = y + sim.mVY[m] * dt, nz = z + sim.mVZ[m] * dt;
     sim.mX[m] = nx; sim.mY[m] = ny; sim.mZ[m] = nz;
 
-    if (dec >= 0 && sim.cAlive[dec]) {
-      const dx = nx - sim.cX[dec], dy = ny - sim.cY[dec], dz = nz - sim.cZ[dec];
-      if (dx * dx + dy * dy + dz * dz <= (sim.mBlastR[m] + 24) ** 2) { sim.mAlive[m] = 0; sim.activeMissiles--; continue; }
+    // Earliest swept hit among decoy chaff, target ship, and debris.
+    let bestT = 2.0, bestKind = 0, bestIdx = -1; // 1=chaff, 2=target, 3=debris
+    if (dec >= 0 && sim.cAlive[dec] && sim.mDecoyGen[m] === sim.cGen[dec]) {
+      const t = sweepSegmentSphere(x, y, z, nx, ny, nz, sim.cX[dec], sim.cY[dec], sim.cZ[dec], sim.mBlastR[m] + 24);
+      if (t >= 0 && t < bestT) { bestT = t; bestKind = 1; bestIdx = dec; }
     }
     const tgt = sim.mTarget[m];
-    if (tgt >= 0 && sim.alive[tgt] && sweepSegmentSphere(x, y, z, nx, ny, nz, sim.px[tgt], sim.py[tgt], sim.pz[tgt], sim.radius[tgt] + sim.mBlastR[m]) >= 0) {
-      applyDamage(sim, tgt, sim.mDmg[m], 0.25, x, y, z, sim.mOwner[m]);
-      sim.mAlive[m] = 0; sim.activeMissiles--; continue;
+    if (tgt >= 0 && sim.alive[tgt]) {
+      const t = sweepSegmentSphere(x, y, z, nx, ny, nz, sim.px[tgt], sim.py[tgt], sim.pz[tgt], sim.radius[tgt] + sim.mBlastR[m]);
+      if (t >= 0 && t < bestT) { bestT = t; bestKind = 2; bestIdx = tgt; }
     }
     if (sim.activeDebris > 0) {
-      let d = sim.debrisGridHead[cellHash(Math.floor(nx * invDs), Math.floor(ny * invDs), Math.floor(nz * invDs))];
-      while (d >= 0) {
-        if (sim.dAlive[d]) {
-          const dx = nx - sim.dX[d], dy = ny - sim.dY[d], dz = nz - sim.dZ[d], rad = sim.dRadius[d] + 10;
-          if (dx * dx + dy * dy + dz * dz <= rad * rad) {
-            sim.dVX[d] += sim.mVX[m] * 0.08; sim.dVY[d] += sim.mVY[m] * 0.08; sim.dVZ[d] += sim.mVZ[m] * 0.08;
-            sim.mAlive[m] = 0; sim.activeMissiles--; sim.stats.missileIntercepts++; break;
+      const stamp = nextQueryStamp(sim);
+      forEachExpandedCellAlongSegment(x, y, z, nx, ny, nz, sim.maxDebrisRadius + 10, ds, (h) => {
+        let d = sim.debrisGridHead[h];
+        while (d >= 0) {
+          if (sim.debrisQueryStamp[d] !== stamp) {
+            sim.debrisQueryStamp[d] = stamp;
+            if (sim.dAlive[d]) {
+              const t = sweepSegmentSphere(x, y, z, nx, ny, nz, sim.dX[d], sim.dY[d], sim.dZ[d], sim.dRadius[d] + 10);
+              if (t >= 0 && t < bestT) { bestT = t; bestKind = 3; bestIdx = d; }
+            }
           }
+          d = sim.debrisGridNext[d];
         }
-        d = sim.debrisGridNext[d];
-      }
+      });
+    }
+
+    if (bestKind === 1) {
+      sim.mAlive[m] = 0; sim.activeMissiles--;
+    } else if (bestKind === 2) {
+      applyDamage(sim, bestIdx, sim.mDmg[m], 0.25, x, y, z, sim.mOwner[m]);
+      sim.mAlive[m] = 0; sim.activeMissiles--;
+    } else if (bestKind === 3) {
+      const impMass = 0.8;
+      const k = impMass / (sim.dMass[bestIdx] + impMass);
+      sim.dVX[bestIdx] += (sim.mVX[m] - sim.dVX[bestIdx]) * k;
+      sim.dVY[bestIdx] += (sim.mVY[m] - sim.dVY[bestIdx]) * k;
+      sim.dVZ[bestIdx] += (sim.mVZ[m] - sim.dVZ[bestIdx]) * k;
+      sim.mAlive[m] = 0; sim.activeMissiles--; sim.stats.missileIntercepts++;
     }
   }
 }
 
 function updateDebris(sim, dt) {
   const drag = Math.max(0, 1 - sim.cfg.debrisDrag * dt);
-  const invGs = 1 / sim.cfg.gridCellSize;
+  const gs = sim.cfg.gridCellSize;
   for (let d = 0; d < sim.maxDebris; d++) {
     if (!sim.dAlive[d]) continue;
     sim.dLife[d] -= dt;
     if (sim.dLife[d] <= 0) { sim.dAlive[d] = 0; sim.activeDebris--; continue; }
     sim.dVX[d] *= drag; sim.dVY[d] *= drag; sim.dVZ[d] *= drag;
-    const x = sim.dX[d] + sim.dVX[d] * dt, y = sim.dY[d] + sim.dVY[d] * dt, z = sim.dZ[d] + sim.dVZ[d] * dt;
-    sim.dX[d] = x; sim.dY[d] = y; sim.dZ[d] = z;
+    const x0 = sim.dX[d], y0 = sim.dY[d], z0 = sim.dZ[d];
+    const x1 = x0 + sim.dVX[d] * dt, y1 = y0 + sim.dVY[d] * dt, z1 = z0 + sim.dVZ[d] * dt;
+    sim.dX[d] = x1; sim.dY[d] = y1; sim.dZ[d] = z1;
     sim.dAngle[d] += Math.hypot(sim.dWX[d], sim.dWY[d], sim.dWZ[d]) * dt;
     if (sim.dHeat[d] > 0) sim.dHeat[d] = Math.max(0, sim.dHeat[d] - 0.04 * dt);
 
-    let s = sim.shipGridHead[cellHash(Math.floor(x * invGs), Math.floor(y * invGs), Math.floor(z * invGs))];
-    while (s >= 0) {
-      if (sim.alive[s] && (s !== sim.dOrigin[d] || sim.dLife[d] < sim.cfg.debrisLife * 0.92)) {
-        const dx = x - sim.px[s], dy = y - sim.py[s], dz = z - sim.pz[s];
-        const minR = sim.radius[s] + sim.dRadius[d], d2 = dx * dx + dy * dy + dz * dz;
-        if (d2 < minR * minR && d2 > EPS) {
-          const dist = Math.sqrt(d2), nx = dx / dist, ny = dy / dist, nz = dz / dist;
-          const vn = (sim.dVX[d] - sim.vx[s]) * nx + (sim.dVY[d] - sim.vy[s]) * ny + (sim.dVZ[d] - sim.vz[s]) * nz;
-          if (vn < 0) {
-            const invMD = 1 / sim.dMass[d], invMS = 1 / sim.tonnes[s];
-            const j = -1.42 * vn / (invMD + invMS);
-            sim.dVX[d] += j * nx * invMD; sim.dVY[d] += j * ny * invMD; sim.dVZ[d] += j * nz * invMD;
-            sim.vx[s] -= j * nx * invMS; sim.vy[s] -= j * ny * invMS; sim.vz[s] -= j * nz * invMS;
-            const push = minR - dist;
-            sim.dX[d] += nx * push; sim.dY[d] += ny * push; sim.dZ[d] += nz * push;
-            const kinDmg = Math.min(85, Math.abs(j) * 0.0025);
-            if (kinDmg >= 1.5) applyDamage(sim, s, kinDmg, 0.1, x, y, z, sim.dOrigin[d]);
-            sim.stats.debrisShipHits++;
+    const dR = sim.dRadius[d];
+    const stamp = nextQueryStamp(sim);
+    let bestT = 2.0, bestS = -1;
+    forEachExpandedCellAlongSegment(x0, y0, z0, x1, y1, z1, sim.maxShipRadius + dR, gs, (h) => {
+      let s = sim.shipGridHead[h];
+      while (s >= 0) {
+        if (sim.shipQueryStamp[s] !== stamp) {
+          sim.shipQueryStamp[s] = stamp;
+          if (sim.alive[s] && (s !== sim.dOrigin[d] || sim.dLife[d] < sim.cfg.debrisLife * 0.92)) {
+            const t = sweepSegmentSphere(x0, y0, z0, x1, y1, z1, sim.px[s], sim.py[s], sim.pz[s], sim.radius[s] + dR);
+            if (t >= 0 && (t < bestT || (t === bestT && s < bestS))) {
+              bestT = t; bestS = s;
+            }
           }
-          break;
+        }
+        s = sim.shipGridNext[s];
+      }
+    });
+
+    if (bestS >= 0) {
+      const s = bestS;
+      const hx = x0 + (x1 - x0) * bestT, hy = y0 + (y1 - y0) * bestT, hz = z0 + (z1 - z0) * bestT;
+      const dx = hx - sim.px[s], dy = hy - sim.py[s], dz = hz - sim.pz[s];
+      const dist = Math.hypot(dx, dy, dz);
+      if (dist > EPS) {
+        const nx = dx / dist, ny = dy / dist, nz = dz / dist;
+        const vn = (sim.dVX[d] - sim.vx[s]) * nx + (sim.dVY[d] - sim.vy[s]) * ny + (sim.dVZ[d] - sim.vz[s]) * nz;
+        if (vn < 0) {
+          const invMD = 1 / sim.dMass[d], invMS = 1 / sim.tonnes[s];
+          const j = -1.42 * vn / (invMD + invMS);
+          sim.dVX[d] += j * nx * invMD; sim.dVY[d] += j * ny * invMD; sim.dVZ[d] += j * nz * invMD;
+          sim.vx[s] -= j * nx * invMS; sim.vy[s] -= j * ny * invMS; sim.vz[s] -= j * nz * invMS;
+          const minR = sim.radius[s] + dR;
+          const push = Math.max(0, minR - dist);
+          sim.dX[d] = hx + nx * push; sim.dY[d] = hy + ny * push; sim.dZ[d] = hz + nz * push;
+          const kinDmg = Math.min(85, Math.abs(j) * 0.0025);
+          if (kinDmg >= 1.5) applyDamage(sim, s, kinDmg, 0.1, hx, hy, hz, sim.dOrigin[d]);
+          sim.stats.debrisShipHits++;
         }
       }
-      s = sim.shipGridNext[s];
     }
   }
 }
@@ -1574,12 +1875,16 @@ function updateDebris(sim, dt) {
 export function stepScaleBattle(sim, dt = 0.1) {
   const stepDt = clamp(Number.isFinite(dt) && dt > 0 ? dt : 0.1, 0.005, 0.25);
   sim.t += stepDt; sim.steps++;
-  rebuildSpatialGrids(sim);
+  rebuildMissileGrid(sim);
+  rebuildDebrisGrid(sim);
   updateDivisions(sim, stepDt);
   selectTargetsAndTracking(sim, stepDt);
   updateShipsAndWeapons(sim, stepDt);
   updateChaff(sim, stepDt);
+  rebuildShipGrid(sim);
+  rebuildChaffGrid(sim);
   updateMissiles(sim, stepDt);
+  rebuildMissileGrid(sim);
   updateProjectiles(sim, stepDt);
   updateDebris(sim, stepDt);
   return sim;
@@ -1653,12 +1958,22 @@ export function syncFromDetailSim(sim, shipIdx, patch = {}) {
   if (i < 0 || i >= sim.shipCount || !patch || typeof patch !== 'object') {
     return { ok: false, reason: 'Invalid ship index or patch.' };
   }
+  if (!sim.alive[i]) {
+    return { ok: false, reason: 'Ship is already destroyed.' };
+  }
   if (isFiniteV3(patch.p)) { sim.px[i] = patch.p[0]; sim.py[i] = patch.p[1]; sim.pz[i] = patch.p[2]; }
   if (isFiniteV3(patch.v)) { sim.vx[i] = patch.v[0]; sim.vy[i] = patch.v[1]; sim.vz[i] = patch.v[2]; }
+  if (isFiniteV3(patch.a)) { sim.ax[i] = patch.a[0]; sim.ay[i] = patch.a[1]; sim.az[i] = patch.a[2]; }
+  let basisChanged = false;
   if (isFiniteV3(patch.h)) {
-    const l = Math.hypot(patch.h[0], patch.h[1], patch.h[2]) || 1;
-    sim.hx[i] = patch.h[0] / l; sim.hy[i] = patch.h[1] / l; sim.hz[i] = patch.h[2] / l;
+    const l = Math.hypot(patch.h[0], patch.h[1], patch.h[2]);
+    if (l > EPS) { sim.hx[i] = patch.h[0] / l; sim.hy[i] = patch.h[1] / l; sim.hz[i] = patch.h[2] / l; basisChanged = true; }
   }
+  if (isFiniteV3(patch.u)) {
+    const l = Math.hypot(patch.u[0], patch.u[1], patch.u[2]);
+    if (l > EPS) { sim.ux[i] = patch.u[0] / l; sim.uy[i] = patch.u[1] / l; sim.uz[i] = patch.u[2] / l; basisChanged = true; }
+  }
+  if (basisChanged) orthonormalizeBasis(sim, i);
   if (Array.isArray(patch.shields) && patch.shields.length === 6) {
     const sBase = i * 6;
     for (let f = 0; f < 6; f++) {
@@ -1666,7 +1981,14 @@ export function syncFromDetailSim(sim, shipIdx, patch = {}) {
     }
   }
   if (Number.isFinite(patch.heat)) sim.heat[i] = clamp(patch.heat, 0, sim.maxHeat[i] * 1.4);
-  if (patch.driveOk !== undefined) sim.driveOk[i] = patch.driveOk ? 1 : 0;
+  if (Number.isFinite(patch.structuralStrain)) {
+    sim.structuralStrain[i] = clamp(patch.structuralStrain, 0, 3);
+    if (sim.structuralStrain[i] >= sim.fsCfg.driveFailStrain) sim.driveOk[i] = 0;
+  }
+  if (patch.driveOk !== undefined) {
+    if (!patch.driveOk) sim.driveOk[i] = 0;
+    else if (sim.structuralStrain[i] < sim.fsCfg.driveFailStrain) sim.driveOk[i] = 1;
+  }
   if (Number.isFinite(patch.hull)) sim.hull[i] = clamp(patch.hull, 0, sim.maxHull[i]);
   if (patch.alive === false || (Number.isFinite(patch.hull) && patch.hull <= 0)) {
     killShip(sim, i, Number.isFinite(patch.killerIdx) ? patch.killerIdx : -1, !!patch.spawnMacroDebris);
@@ -1739,14 +2061,22 @@ const B64_REV = new Int8Array(128).fill(-1);
 for (let i = 0; i < B64_ALPHA.length; i++) B64_REV[B64_ALPHA.charCodeAt(i)] = i;
 function base64ToBytes(str) {
   if (typeof str !== 'string' || str.length % 4 !== 0) throw new Error('scale-battle: invalid base64 length.');
+  const eqIdx = str.indexOf('=');
+  if (eqIdx >= 0 && eqIdx < str.length - 2) throw new Error('scale-battle: interior base64 padding.');
   const pad = str.endsWith('==') ? 2 : (str.endsWith('=') ? 1 : 0);
+  if (pad === 1 && str[str.length - 2] === '=') throw new Error('scale-battle: invalid base64 padding.');
   const out = new Uint8Array((str.length * 3) / 4 - pad);
   let p = 0;
   for (let i = 0; i < str.length; i += 4) {
-    const a = B64_REV[str.charCodeAt(i)], b = B64_REV[str.charCodeAt(i + 1)];
-    const c = str[i + 2] === '=' ? -2 : B64_REV[str.charCodeAt(i + 2)];
-    const d = str[i + 3] === '=' ? -2 : B64_REV[str.charCodeAt(i + 3)];
-    if (a < 0 || b < 0 || c === -1 || d === -1) throw new Error('scale-battle: invalid base64 character.');
+    const c0 = str.charCodeAt(i), c1 = str.charCodeAt(i + 1), c2 = str.charCodeAt(i + 2), c3 = str.charCodeAt(i + 3);
+    if (c0 >= 128 || c1 >= 128 || c2 >= 128 || c3 >= 128) throw new Error('scale-battle: non-ASCII base64 character.');
+    const a = B64_REV[c0], b = B64_REV[c1];
+    const isLast = i + 4 === str.length;
+    const c = (c2 === 61 && isLast) ? -2 : B64_REV[c2];
+    const d = (c3 === 61 && isLast) ? -2 : B64_REV[c3];
+    if (a < 0 || b < 0 || c === -1 || d === -1 || (c === -2 && d !== -2)) {
+      throw new Error('scale-battle: invalid base64 character.');
+    }
     out[p++] = (a << 2) | (b >> 4);
     if (c >= 0) out[p++] = ((b & 15) << 4) | (c >> 2);
     if (d >= 0) out[p++] = ((c & 3) << 6) | d;
@@ -1756,7 +2086,7 @@ function base64ToBytes(str) {
 
 const SERIALIZED_ARRAYS = [
   'alive', 'team', 'clsId', 'isFlagship', 'division', 'role', 'crewKind', 'crewCount',
-  'tonnes', 'radius', 'sensorRating', 'px', 'py', 'pz', 'vx', 'vy', 'vz', 'ax', 'ay', 'az',
+  'tonnes', 'initTonnes', 'radius', 'sensorRating', 'px', 'py', 'pz', 'vx', 'vy', 'vz', 'ax', 'ay', 'az',
   'hx', 'hy', 'hz', 'ux', 'uy', 'uz', 'maxAccel', 'maxTurn', 'maxSpeed',
   'hull', 'maxHull', 'armor', 'heat', 'maxHeat', 'coolRate', 'bridgeHealth', 'commsHealth',
   'shield', 'shieldMax', 'shieldDelay', 'shieldRegen', 'shieldDelaySec',
@@ -1767,12 +2097,12 @@ const SERIALIZED_ARRAYS = [
   'graceTimer', 'evadeGrace', 'evadeCooldown', 'cradleLintedTimer', 'driveHeat',
   'structuralStrain', 'crewGLoad', 'stationEfficiency', 'evadeUses',
   'needsRepair', 'needsMedical', 'crewIncapacitated', 'driveOk',
-  'trackLock', 'orderKind', 'orderTargetIdx', 'orderPoint',
-  'pendingOrderKind', 'pendingOrderTimer', 'pendingOrderTargetIdx', 'pendingOrderPoint',
+  'trackLock', 'orderKind', 'orderTargetIdx', 'orderHasPoint', 'orderPoint',
+  'pendingOrderKind', 'pendingOrderTimer', 'pendingOrderTargetIdx', 'pendingOrderHasPoint', 'pendingOrderPoint',
   'focusBonus', 'maxThreatTrack', 'maxThreatBy', 'screenCount', 'maxScreenFaced', 'engagedCount', 'heroFlag',
   'pAlive', 'pTeam', 'pKind', 'pOwner', 'pX', 'pY', 'pZ', 'pPrevX', 'pPrevY', 'pPrevZ', 'pVX', 'pVY', 'pVZ', 'pDmg', 'pSubPen', 'pRadius', 'pLife',
-  'mAlive', 'mTeam', 'mPhase', 'mOwner', 'mTarget', 'mDecoy', 'mX', 'mY', 'mZ', 'mVX', 'mVY', 'mVZ', 'mAccel', 'mFuel', 'mLife', 'mDmg', 'mBlastR', 'mNavGain',
-  'cAlive', 'cTeam', 'cX', 'cY', 'cZ', 'cVX', 'cVY', 'cVZ', 'cLife', 'cStrength',
+  'mAlive', 'mTeam', 'mPhase', 'mOwner', 'mTarget', 'mDecoy', 'mDecoyGen', 'mX', 'mY', 'mZ', 'mVX', 'mVY', 'mVZ', 'mAccel', 'mFuel', 'mLife', 'mDmg', 'mBlastR', 'mNavGain',
+  'cAlive', 'cTeam', 'cGen', 'cX', 'cY', 'cZ', 'cVX', 'cVY', 'cVZ', 'cLife', 'cStrength',
   'dAlive', 'dMat', 'dOrigin', 'dX', 'dY', 'dZ', 'dVX', 'dVY', 'dVZ', 'dWX', 'dWY', 'dWZ', 'dAngle', 'dMass', 'dRadius', 'dLife', 'dHeat',
 ];
 
@@ -1788,6 +2118,7 @@ export function saveScaleBattle(sim) {
     maxShips: sim.maxShips, maxProj: sim.maxProj, maxMissiles: sim.maxMissiles, maxChaff: sim.maxChaff, maxDebris: sim.maxDebris,
     shipCount: sim.shipCount, projCursor: sim.projCursor, missileCursor: sim.missileCursor, chaffCursor: sim.chaffCursor, debrisCursor: sim.debrisCursor,
     activeShips: sim.activeShips, activeProj: sim.activeProj, activeMissiles: sim.activeMissiles, activeChaff: sim.activeChaff, activeDebris: sim.activeDebris,
+    heroIncomingHits: sim.heroIncomingHits,
     teamAlive: sim.teamAlive, flagshipIdx: sim.flagshipIdx, commanderSkill: sim.commanderSkill,
     lockedTarget: sim.lockedTarget, manualHeading: sim.manualHeading, manualThrust: sim.manualThrust,
     activeWindow: sim.activeWindow, lastSolutionEval: sim.lastSolutionEval, nextFireBonus: sim.nextFireBonus,
@@ -1795,6 +2126,7 @@ export function saveScaleBattle(sim) {
   });
 }
 
+const isIntIn = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
 export function loadScaleBattle(json) {
   let data;
   try {
@@ -1805,13 +2137,60 @@ export function loadScaleBattle(json) {
   if (!data || typeof data !== 'object' || data.v !== 1 || !data.arrays || typeof data.arrays !== 'object') {
     throw new Error('scale-battle: invalid save payload.');
   }
-  if (!Number.isFinite(data.seed) || !Number.isFinite(data.t) || !Number.isFinite(data.steps)
-    || !Number.isFinite(data.maxShips) || data.maxShips < 16 || data.maxShips > 2048
-    || !Number.isFinite(data.shipCount) || data.shipCount < 0 || data.shipCount > data.maxShips) {
+  if (!isIntIn(data.seed, 0, 0xffffffff) || !isIntIn(data.rngState, 0, 0xffffffff)
+    || !Number.isFinite(data.t) || data.t < 0 || !isIntIn(data.steps, 0, 1e9)
+    || !isIntIn(data.maxShips, 16, 2048) || !isIntIn(data.maxProj, 64, 32768)
+    || !isIntIn(data.maxMissiles, 64, 16384) || !isIntIn(data.maxChaff, 32, 4096)
+    || !isIntIn(data.maxDebris, 64, 32768) || !isIntIn(data.shipCount, 0, data.maxShips)) {
     throw new Error('scale-battle: invalid save bounds.');
   }
-  if (!Array.isArray(data.teamAlive) || data.teamAlive.length !== 2 || !Array.isArray(data.divisions) || !Array.isArray(data.shipIds)) {
+  if (!isIntIn(data.projCursor, 0, data.maxProj - 1) || !isIntIn(data.missileCursor, 0, data.maxMissiles - 1)
+    || !isIntIn(data.chaffCursor, 0, data.maxChaff - 1) || !isIntIn(data.debrisCursor, 0, data.maxDebris - 1)
+    || !isIntIn(data.activeShips, 0, data.shipCount) || !isIntIn(data.activeProj, 0, data.maxProj)
+    || !isIntIn(data.activeMissiles, 0, data.maxMissiles) || !isIntIn(data.activeChaff, 0, data.maxChaff)
+    || !isIntIn(data.activeDebris, 0, data.maxDebris)) {
+    throw new Error('scale-battle: invalid save cursors or active counts.');
+  }
+  if (!data.cfg || typeof data.cfg !== 'object'
+    || !(data.cfg.gridCellSize > 0 && Number.isFinite(data.cfg.gridCellSize))
+    || !(data.cfg.debrisCellSize > 0 && Number.isFinite(data.cfg.debrisCellSize))
+    || !(data.cfg.debrisLife > 0 && Number.isFinite(data.cfg.debrisLife))
+    || !(data.cfg.chaffLife > 0 && Number.isFinite(data.cfg.chaffLife))) {
+    throw new Error('scale-battle: invalid save cfg.');
+  }
+  if (!data.fsCfg || typeof data.fsCfg !== 'object'
+    || !(data.fsCfg.driveFailStrain > 0 && Number.isFinite(data.fsCfg.driveFailStrain))
+    || !(data.fsCfg.gIncapThreshold > 0 && Number.isFinite(data.fsCfg.gIncapThreshold))) {
+    throw new Error('scale-battle: invalid save fsCfg.');
+  }
+  if (!Array.isArray(data.teamAlive) || data.teamAlive.length !== 2
+    || !Array.isArray(data.flagshipIdx) || data.flagshipIdx.length !== 2
+    || !Array.isArray(data.commanderSkill) || data.commanderSkill.length !== 2
+    || !Array.isArray(data.lockedTarget) || data.lockedTarget.length !== 2
+    || !Array.isArray(data.manualHeading) || data.manualHeading.length !== 2
+    || !Array.isArray(data.manualThrust) || data.manualThrust.length !== 2
+    || !Array.isArray(data.activeWindow) || data.activeWindow.length !== 2
+    || !Array.isArray(data.lastSolutionEval) || data.lastSolutionEval.length !== 2
+    || !Array.isArray(data.nextFireBonus) || data.nextFireBonus.length !== 2
+    || !Array.isArray(data.divisions) || !Array.isArray(data.shipIds)
+    || data.shipIds.length !== data.shipCount) {
     throw new Error('scale-battle: invalid save metadata.');
+  }
+  for (let t = 0; t < 2; t++) {
+    if (!isIntIn(data.teamAlive[t], 0, data.shipCount)
+      || !isIntIn(data.flagshipIdx[t], -1, data.shipCount - 1)
+      || !isIntIn(data.lockedTarget[t], -1, data.shipCount - 1)
+      || !Number.isFinite(data.commanderSkill[t]) || data.commanderSkill[t] < 0 || data.commanderSkill[t] > 5
+      || !Number.isFinite(data.manualThrust[t]) || data.manualThrust[t] < 0 || data.manualThrust[t] > 1) {
+      throw new Error('scale-battle: invalid team metadata.');
+    }
+  }
+  for (const div of data.divisions) {
+    if (!div || typeof div !== 'object' || (div.team !== 0 && div.team !== 1)
+      || !Array.isArray(div.shipIndices) || !isFiniteV3(div.point)
+      || !div.shipIndices.every((si) => isIntIn(si, 0, data.shipCount - 1))) {
+      throw new Error('scale-battle: invalid division metadata.');
+    }
   }
   const sim = createScaleBattle({
     seed: data.seed, maxShips: data.maxShips, maxProj: data.maxProj,
@@ -1826,12 +2205,76 @@ export function loadScaleBattle(json) {
     }
     new Uint8Array(dst.buffer, dst.byteOffset, dst.byteLength).set(raw);
   }
+
+  // Reconcile alive counts and validate active entity fields/indices/finiteness.
+  let sumShips = 0, sumT0 = 0, sumT1 = 0, maxSR = 124;
+  for (let i = 0; i < data.shipCount; i++) {
+    if (sim.alive[i] > 1 || sim.team[i] > 1 || sim.clsId[i] > 5 || sim.crewKind[i] > 3
+      || sim.orderKind[i] > 6 || sim.role[i] > 5 || sim.heroFlag[i] > 1) {
+      throw new Error(`scale-battle: invalid ship enum at ${i}.`);
+    }
+    if (!Number.isFinite(sim.px[i]) || !Number.isFinite(sim.py[i]) || !Number.isFinite(sim.pz[i])
+      || !Number.isFinite(sim.vx[i]) || !Number.isFinite(sim.vy[i]) || !Number.isFinite(sim.vz[i])
+      || !Number.isFinite(sim.tonnes[i]) || sim.tonnes[i] <= 0
+      || !Number.isFinite(sim.radius[i]) || sim.radius[i] <= 0
+      || !Number.isFinite(sim.hull[i]) || !Number.isFinite(sim.maxHull[i]) || sim.maxHull[i] <= 0) {
+      throw new Error(`scale-battle: invalid ship scalar at ${i}.`);
+    }
+    if (sim.radius[i] > maxSR) maxSR = sim.radius[i];
+    if (sim.alive[i]) { sumShips++; if (sim.team[i] === 0) sumT0++; else sumT1++; }
+  }
+  let sumP = 0;
+  for (let i = 0; i < data.maxProj; i++) {
+    if (sim.pAlive[i] > 1) throw new Error(`scale-battle: invalid pAlive at ${i}.`);
+    if (sim.pAlive[i]) {
+      if (sim.pTeam[i] > 1 || sim.pKind[i] > 2 || !Number.isFinite(sim.pX[i]) || !Number.isFinite(sim.pY[i]) || !Number.isFinite(sim.pZ[i])) {
+        throw new Error(`scale-battle: invalid active projectile at ${i}.`);
+      }
+      sumP++;
+    }
+  }
+  let sumM = 0;
+  for (let i = 0; i < data.maxMissiles; i++) {
+    if (sim.mAlive[i] > 1) throw new Error(`scale-battle: invalid mAlive at ${i}.`);
+    if (sim.mAlive[i]) {
+      if (sim.mTeam[i] > 1 || !isIntIn(sim.mTarget[i], -1, data.shipCount - 1)
+        || !isIntIn(sim.mDecoy[i], -1, data.maxChaff - 1)
+        || !Number.isFinite(sim.mX[i]) || !Number.isFinite(sim.mY[i]) || !Number.isFinite(sim.mZ[i])) {
+        throw new Error(`scale-battle: invalid active missile at ${i}.`);
+      }
+      sumM++;
+    }
+  }
+  let sumC = 0;
+  for (let i = 0; i < data.maxChaff; i++) {
+    if (sim.cAlive[i] > 1) throw new Error(`scale-battle: invalid cAlive at ${i}.`);
+    if (sim.cAlive[i]) sumC++;
+  }
+  let sumD = 0, maxDR = 24;
+  for (let i = 0; i < data.maxDebris; i++) {
+    if (sim.dAlive[i] > 1) throw new Error(`scale-battle: invalid dAlive at ${i}.`);
+    if (sim.dAlive[i]) {
+      if (!Number.isFinite(sim.dMass[i]) || sim.dMass[i] <= 0 || !Number.isFinite(sim.dRadius[i]) || sim.dRadius[i] <= 0) {
+        throw new Error(`scale-battle: invalid active debris at ${i}.`);
+      }
+      if (sim.dRadius[i] > maxDR) maxDR = sim.dRadius[i];
+      sumD++;
+    }
+  }
+  if (sumShips !== data.activeShips || sumT0 !== data.teamAlive[0] || sumT1 !== data.teamAlive[1]
+    || sumP !== data.activeProj || sumM !== data.activeMissiles || sumC !== data.activeChaff || sumD !== data.activeDebris) {
+    throw new Error('scale-battle: active count mismatch with alive arrays.');
+  }
+
+  sim.maxShipRadius = maxSR;
+  sim.maxDebrisRadius = maxDR;
   sim.rngState = data.rngState >>> 0;
   sim.t = data.t; sim.steps = data.steps; sim.shipCount = data.shipCount;
   sim.projCursor = data.projCursor; sim.missileCursor = data.missileCursor;
   sim.chaffCursor = data.chaffCursor; sim.debrisCursor = data.debrisCursor;
   sim.activeShips = data.activeShips; sim.activeProj = data.activeProj;
   sim.activeMissiles = data.activeMissiles; sim.activeChaff = data.activeChaff; sim.activeDebris = data.activeDebris;
+  sim.heroIncomingHits = Array.isArray(data.heroIncomingHits) ? data.heroIncomingHits.slice() : [];
   sim.teamAlive = data.teamAlive.slice(); sim.flagshipIdx = data.flagshipIdx.slice();
   sim.commanderSkill = data.commanderSkill.slice(); sim.lockedTarget = data.lockedTarget.slice();
   sim.manualHeading = data.manualHeading.map((h) => (isFiniteV3(h) ? h.slice() : null));
