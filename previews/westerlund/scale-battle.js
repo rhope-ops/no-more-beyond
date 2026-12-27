@@ -2431,12 +2431,18 @@ export function loadScaleBattle(json) {
     || !(isFinIn(data.cfg.gridCellSize, 20, 1e5)) || !(isFinIn(data.cfg.debrisCellSize, 20, 1e5))
     || !POS_CFG.every((k) => Number.isFinite(data.cfg[k]) && data.cfg[k] > 0)
     || !NONNEG_CFG.every((k) => Number.isFinite(data.cfg[k]) && data.cfg[k] >= 0)
+    || !Object.entries(DEFAULTS).every(([k, v]) => (typeof v === 'number' ? Number.isFinite(data.cfg[k]) : true))
+    || !isFinIn(data.cfg.flakRadius, 0, 500)
+    || !isFinIn(data.cfg.missileBlastR, 0, 1000)
+    || !isIntIn(data.cfg.maxHeroShips, 0, 64)
+    || !isFinIn(data.cfg.heroTierRadius, 1, 1e6)
     || !isIntIn(data.cfg.debrisKillMin, 0, 128) || !isIntIn(data.cfg.debrisKillMax, data.cfg.debrisKillMin, 256)
     || !isIntIn(data.cfg.maxDebrisPerHit, 0, 64)) {
     throw new Error('scale-battle: invalid save cfg.');
   }
   if (!data.fsCfg || typeof data.fsCfg !== 'object'
     || !POS_FSCFG.every((k) => Number.isFinite(data.fsCfg[k]) && data.fsCfg[k] > 0)
+    || !Object.entries(FS_DEFAULTS).every(([k, v]) => (typeof v === 'number' ? Number.isFinite(data.fsCfg[k]) : typeof data.fsCfg[k] === typeof v))
     || !isFinIn(data.fsCfg.evasiveThreshold, 0, 1) || !isFinIn(data.fsCfg.evasiveLockSlash, 0, 1)) {
     throw new Error('scale-battle: invalid save fsCfg.');
   }
@@ -2451,6 +2457,7 @@ export function loadScaleBattle(json) {
     || !Array.isArray(data.nextFireBonus) || data.nextFireBonus.length !== 2
     || !Array.isArray(data.divisions) || !Array.isArray(data.shipIds)
     || data.shipIds.length !== data.shipCount
+    || !data.shipIds.every((id) => typeof id === 'string')
     || !data.stats || typeof data.stats !== 'object') {
     throw new Error('scale-battle: invalid save metadata.');
   }
@@ -2482,6 +2489,7 @@ export function loadScaleBattle(json) {
       || typeof div.name !== 'string' || ROLE_ID[div.role] == null || ORDER_ID[div.order] == null
       || !isFinIn(div.skill, 0, 5) || !isFinIn(div.loyalty, 0, 1) || !isFinIn(div.initiative, 0, 1)
       || !isFinIn(div.commsLink, 0, 1) || !Number.isFinite(div.pendingTimer) || div.pendingTimer < 0
+      || (div.targetIdx !== undefined && !isIntIn(div.targetIdx, -1, data.shipCount - 1))
       || (div.focusTargetIdx !== undefined && !isIntIn(div.focusTargetIdx, -1, data.shipCount - 1))
       || !Array.isArray(div.shipIndices) || !isFiniteV3(div.point)
       || !div.shipIndices.every((si) => isIntIn(si, 0, data.shipCount - 1))) {
@@ -2603,7 +2611,7 @@ export function loadScaleBattle(json) {
         || !isIntIn(sim.pOwner[i], -1, data.shipCount - 1)
         || !isFinIn(sim.pX[i], -MAX_POS, MAX_POS) || !isFinIn(sim.pY[i], -MAX_POS, MAX_POS) || !isFinIn(sim.pZ[i], -MAX_POS, MAX_POS)
         || !isFinIn(sim.pVX[i], -MAX_VEL, MAX_VEL) || !isFinIn(sim.pVY[i], -MAX_VEL, MAX_VEL) || !isFinIn(sim.pVZ[i], -MAX_VEL, MAX_VEL)
-        || sim.pDmg[i] < 0 || !isFinIn(sim.pSubPen[i], 0, 1) || sim.pRadius[i] < 0) {
+        || sim.pDmg[i] < 0 || !isFinIn(sim.pSubPen[i], 0, 1) || !isFinIn(sim.pRadius[i], 0, 500)) {
         throw new Error(`scale-battle: invalid active projectile at ${i}.`);
       }
       sumP++;
@@ -2619,7 +2627,7 @@ export function loadScaleBattle(json) {
         || !isIntIn(sim.mDecoy[i], -1, data.maxChaff - 1)
         || !isFinIn(sim.mX[i], -MAX_POS, MAX_POS) || !isFinIn(sim.mY[i], -MAX_POS, MAX_POS) || !isFinIn(sim.mZ[i], -MAX_POS, MAX_POS)
         || !isFinIn(sim.mVX[i], -MAX_VEL, MAX_VEL) || !isFinIn(sim.mVY[i], -MAX_VEL, MAX_VEL) || !isFinIn(sim.mVZ[i], -MAX_VEL, MAX_VEL)
-        || sim.mAccel[i] < 0 || sim.mBlastR[i] < 0 || sim.mNavGain[i] < 0 || sim.mDmg[i] < 0) {
+        || sim.mAccel[i] < 0 || !isFinIn(sim.mBlastR[i], 0, 1000) || sim.mNavGain[i] < 0 || sim.mDmg[i] < 0) {
         throw new Error(`scale-battle: invalid active missile at ${i}.`);
       }
       sumM++;
@@ -2657,8 +2665,14 @@ export function loadScaleBattle(json) {
     throw new Error('scale-battle: active count mismatch with alive arrays.');
   }
 
-  sim.maxShipRadius = (Number.isFinite(data.maxShipRadius) && data.maxShipRadius >= maxSR) ? data.maxShipRadius : maxSR;
-  sim.maxDebrisRadius = (Number.isFinite(data.maxDebrisRadius) && data.maxDebrisRadius >= maxDR) ? data.maxDebrisRadius : maxDR;
+  if (data.maxShipRadius !== undefined && !isFinIn(data.maxShipRadius, maxSR, 5000)) {
+    throw new Error('scale-battle: invalid maxShipRadius.');
+  }
+  if (data.maxDebrisRadius !== undefined && !isFinIn(data.maxDebrisRadius, maxDR, 2000)) {
+    throw new Error('scale-battle: invalid maxDebrisRadius.');
+  }
+  sim.maxShipRadius = data.maxShipRadius !== undefined ? data.maxShipRadius : maxSR;
+  sim.maxDebrisRadius = data.maxDebrisRadius !== undefined ? data.maxDebrisRadius : maxDR;
   sim.rngState = data.rngState >>> 0;
   sim.t = data.t; sim.steps = data.steps; sim.shipCount = data.shipCount;
   sim.projCursor = data.projCursor; sim.missileCursor = data.missileCursor;

@@ -362,6 +362,20 @@ test('scale-battle: mid-battle save/load exact determinism and strict corrupt pa
   const badWin = JSON.parse(saved);
   badWin.activeWindow[0] = { ok: true, trackLock: 5 };
   assert.throws(() => loadScaleBattle(badWin), 'corrupt activeWindow must fail');
+
+  // R7 unbounded query-radius & config checks.
+  const badMSR = JSON.parse(saved); badMSR.maxShipRadius = 1e30; assert.throws(() => loadScaleBattle(badMSR));
+  const badMDR = JSON.parse(saved); badMDR.maxDebrisRadius = 1e12; assert.throws(() => loadScaleBattle(badMDR));
+  const badFlakR = JSON.parse(saved); badFlakR.cfg.flakRadius = 1e9; assert.throws(() => loadScaleBattle(badFlakR));
+  const badMisBR = JSON.parse(saved); badMisBR.cfg.missileBlastR = 1e9; assert.throws(() => loadScaleBattle(badMisBR));
+  const badPR = corruptFloat('pRadius', s2.maxProj, pIdx, 1e9); assert.throws(() => loadScaleBattle(badPR));
+  const mIdx = s2.mAlive.findIndex((v) => v === 1);
+  if (mIdx >= 0) {
+    const badMR = corruptFloat('mBlastR', s2.maxMissiles, mIdx, 1e9);
+    assert.throws(() => loadScaleBattle(badMR));
+  }
+  const badFs = JSON.parse(saved); badFs.fsCfg.screenBoostMax = 'bad'; assert.throws(() => loadScaleBattle(badFs));
+  const badId = JSON.parse(saved); badId.shipIds[0] = 123; assert.throws(() => loadScaleBattle(badId));
 });
 
 test('scale-battle: R4 hero demotion/death/overflow, vacuum drift & flak intercept momentum, missile sweep, chaff radius, nearest debris, maneuver validation, snapshot', () => {
