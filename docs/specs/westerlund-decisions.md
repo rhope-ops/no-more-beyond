@@ -1661,12 +1661,29 @@ Nothing of this is built, and no travel rule in the code changes yet. The limit 
 - New gates are reached through the secrets of a faction. A faction shows secret gates to captains who prove loyalty and growth.
 - This is a secret part of the game. A captain with a diverse crew, or a disloyal one, is not told about these gates. Quests and other places in the game can hint at them, so no help text explains them.
 - An apprentice learns a gate by riding along with a navigator.
-- Who the first teachers were stays an open question that the player is meant to ask. The game implies that they crossed the Westerlies at normal speed and came back through gates. It does not confirm this.
+- (See the next message for the answer behind it.) Who the first teachers were stays an open question that the player is meant to ask. The game implies that they crossed the Westerlies at normal speed and came back through gates. It does not confirm this.
 - Factions guard their navigators. Navigators for hire are rare. The faction of the player gives navigators and knowledge of gates as a reward for performance.
 
 **Open:**
 
-- A tension with 2026-12-24, "Mixed crews": a mixed crew grows into an efficient force over time, but a diverse crew is not told about the secret gates. Whether this is the price of a mixed crew, or whether a mixed crew that has proven its loyalty is told after all, is not decided.
+- (Answered by the next message: a mixed crew grows efficient over time, "Mixed crews" of 2026-12-24, but is not told about the secret gates.)
 - What a disaster is when a navigator misses a glimpsed gate.
+
+Nothing of this is built.
+
+8:52 AM Central on 2026-12-27, on the first teachers and mixed crews. It answers a post of the coordinator, which said that only No More Beyond was in the Westerlies early enough to teach the first navigators, asked who then taught No More Beyond, and proposed that mixed crews must work out the hidden gates while loyal captains are told:
+
+> yes, that is where I'm heading. yes, mixed crews have to work it out, depending on faction. some would be more tolerant of diversity than others.
+
+**Decided:**
+
+- No More Beyond taught the first navigators of all factions. Its people were in the Westerlies since the early 2100s, and everybody else came in 2283. The game never says it; a player can find it from the dates.
+- Who taught No More Beyond stays an open mystery.
+- A captain with a mixed crew is not told about the secret gates and has to work them out. How much a faction tolerates a mixed crew differs by faction.
+
+**Open:**
+
+- Which factions tolerate mixed crews, and how much.
+- How a mixed crew works a gate out. The coordinator proposed that each outsider brings a rumor, a relic or a glimpse from home; the answer does not name this part.
 
 Nothing of this is built.
