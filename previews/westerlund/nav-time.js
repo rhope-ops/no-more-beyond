@@ -272,8 +272,8 @@ export function stepTime(prev, realDt, contacts = [], opts = {}) {
   const maxCallDt = cfg.maxRealDtPerStep || DEFAULTS.maxRealDtPerStep;
   const dtRaw = Math.min(dtInput, maxCallDt);
   const unusedRealDt = Math.max(0, dtInput - dtRaw);
-  const cruise = clamp(posNum(opts.cruiseScale, prev.cruiseScale), cfg.minScale, cfg.maxScale);
-  const paused = opts.paused != null ? !!opts.paused : prev.paused;
+  const cruise = clamp(posNum(opts?.cruiseScale, prev.cruiseScale), cfg.minScale, cfg.maxScale);
+  const paused = opts?.paused != null ? !!opts.paused : prev.paused;
 
   const state = {
     scale: clamp(posNum(prev.scale, cruise), cfg.minScale, cfg.maxScale),
@@ -310,7 +310,7 @@ export function stepTime(prev, realDt, contacts = [], opts = {}) {
     }
   }
 
-  if (paused || dtRaw <= 0) {
+  if (paused || dtRaw <= EPS) {
     const activeSet = new Set(state.activeIds);
     const active = parsedContacts.filter((c) => activeSet.has(c.id)).map((c) => ({ ...c }));
     const primary = active.find((c) => c.id === state.primaryId) || (active.length ? pickPrimary(active, state.known) : null);
@@ -326,7 +326,7 @@ export function stepTime(prev, realDt, contacts = [], opts = {}) {
       expired: [],
       slowed: state.scale < cruise - 1e-3 || state.targetScale < cruise - 1e-3,
       splitCount: 0,
-      unusedRealDt: paused ? 0 : unusedRealDt,
+      unusedRealDt: paused ? 0 : dtInput,
     };
   }
 

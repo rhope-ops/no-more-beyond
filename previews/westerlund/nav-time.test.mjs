@@ -418,7 +418,7 @@ test('nav-time: cooldown=0 expiry/ack, Infinity/NaN timeToEnter, inRange latch, 
   const rPause = stepTime(setPaused(createTimeState({ maxRealDtPerStep: 5 }), true), 20, []);
   assert.equal(rPause.unusedRealDt, 0);
 
-  // MAJOR 1 regression: A leaves after 0.1 s, B takes over inside hysteresis and holds 8 s; A must NOT expire!
+  // Absent contact isolation: A leaves after 0.1 s, B takes over inside hysteresis and holds 8 s; A must NOT expire.
   let ab = createTimeState({ cruiseScale: 600, maxHoldRealSec: 8, releaseHysteresisSec: 0.8 });
   ab = stepTime(ab, 0.1, [{ id: 'A', kind: 'hostile' }]).state;
   ab = stepTime(ab, 0.2, []).state;
@@ -441,7 +441,7 @@ test('nav-time: cooldown=0 expiry/ack, Infinity/NaN timeToEnter, inRange latch, 
   assert.equal(ab2.known.A.expired, false);
   assert.ok(ab2.known.A.holdRealUsed <= 1.0, `absent A holdRealUsed exceeded release window: ${ab2.known.A.holdRealUsed}`);
 
-  // MAJOR 2 regression: direct transition predicted entry -> distant timeToEnter (no confirmed presence) -> real entry.
+  // Distant future pass releases prediction latch directly without requiring an intermediate confirmed-present report.
   let lp = createTimeState({ cruiseScale: 3600, retriggerCooldownSimSec: 1800 });
   lp = stepTime(lp, 0.5, [{ id: 'fast-orbit', kind: 'anomaly', timeToEnter: 300 }]).state;
   assert.equal(lp.known['fast-orbit'].latched, true);
@@ -460,12 +460,20 @@ test('nav-time: cooldown=0 expiry/ack, Infinity/NaN timeToEnter, inRange latch, 
   for (let i = 0; i < 30; i++) ls = stepTime(ls, 0.05, [{ id: 'stale-l', kind: 'anomaly', timeToEnter: 500 }]).state;
   assert.equal(ls.known['stale-l'].latched, false, 'stale prediction latch stayed active past maxLatchRealSec');
 
-  // Minor 6 regression: raising cruiseScale in quiet flight updates targetScale immediately (no 0.8 s delay).
+  // Raising cruiseScale in quiet flight updates targetScale immediately without release hysteresis delay.
   let q = createTimeState({ cruiseScale: 600, releaseHysteresisSec: 0.8 });
   q = setCruiseScale(q, 1200);
   const rq = stepTime(q, 0.05, []);
   assert.equal(rq.state.targetScale, 1200);
   assert.ok(rq.scale > 600, 'cruise raise was delayed by hysteresis');
+
+  // Tiny positive realDt <= EPS preserves activeIds/primaryId and reports unusedRealDt; null opts does not throw.
+  const activeSt = stepTime(createTimeState({ cruiseScale: 600 }), 0.1, [{ id: 'tiny-1', kind: 'hazard' }]).state;
+  const rTiny = stepTime(activeSt, 1e-12, [{ id: 'tiny-1', kind: 'hazard' }]);
+  assert.deepEqual(rTiny.state.activeIds, ['tiny-1']);
+  assert.equal(rTiny.state.primaryId, 'tiny-1');
+  assert.equal(rTiny.unusedRealDt, 1e-12);
+  assert.doesNotThrow(() => stepTime(activeSt, 0.05, [], null));
 });
 test('nav-time: pause, cruise change, serialize/restore, and 500 seeded flights are deterministic and bounded', () => {
   const paused = setPaused(createTimeState(), true);
