@@ -130,6 +130,8 @@ test('firing-solution: gate.js read mapping, real intercept residuals, receding 
 
   assert.equal(openFiringSolution(st, 'me', 'me').ok, false);
   assert.equal(openFiringSolution(st, 'me', 'ally').ok, false);
+  assert.equal(openFiringSolution(st, 'me', 'foe', []).ok, false, 'empty weapon list must be refused');
+  assert.equal(openFiringSolution(st, 'me', 'foe', [null]).ok, false, 'all-invalid weapon list must be refused');
 
   const wA = openFiringSolution(st, 'me', 'foe', [
     null,
@@ -273,6 +275,70 @@ test('firing-solution: physics tracking, 60/10/1 Hz sustained turn equivalence, 
   assert.ok(getTrackLock(sLat, 'obs', 'tgt') < getTrackLock(sLong, 'obs', 'tgt') - 0.1,
     `lateral Δa (${getTrackLock(sLat, 'obs', 'tgt')}) must bleed lock sharply vs longitudinal (${getTrackLock(sLong, 'obs', 'tgt')})`);
 
+  // Coordinated steady turn (v, a, n all rotating together at speed=100, A=60, omega=0.6 rad/s for 3 s):
+  // rotating oldALat into new velocity frame removes false latDa so 60/10/1 Hz agree on lock AND hold timer.
+  const runCoordTurn = (hz) => {
+    const V = 100, A = 60, w = 0.6;
+    const s = createTracker([
+      { id: 'obs', side: 0, cls: 2, tonnes: 30000, p: [0, 0, 0] },
+      { id: 'tgt', side: 1, cls: 2, tonnes: 30000, p: [4000, 0, 0], v: [V, 0, 0], a: [0, A, 0], n: [1, 0, 0], predictability: 0.9 },
+    ], { seed: 29 });
+    s.trackLock.obs.tgt = 0.8;
+    const dt = 1 / hz;
+    const steps = 3 * hz;
+    for (let i = 1; i <= steps; i++) {
+      const ang = w * i * dt;
+      const c = Math.cos(ang), sn = Math.sin(ang);
+      stepTracking(s, dt, { tgt: { v: [V * c, V * sn, 0], a: [-A * sn, A * c, 0], n: [c, sn, 0] } });
+    }
+    return { lock: getTrackLock(s, 'obs', 'tgt'), hold: s.ships.tgt.maneuverHoldTimer, energy: s.ships.tgt.maneuverEnergy };
+  };
+  const ct60 = runCoordTurn(60);
+  const ct10 = runCoordTurn(10);
+  const ct1 = runCoordTurn(1);
+  assert.ok(Math.abs(ct60.lock - ct10.lock) < 0.05 && Math.abs(ct60.lock - ct1.lock) < 0.08,
+    `60/10/1 Hz coordinated turns must agree on lock (${ct60.lock.toFixed(3)}, ${ct10.lock.toFixed(3)}, ${ct1.lock.toFixed(3)})`);
+  assert.equal(ct60.hold, 0, `60 Hz steady turn should not trigger hold (got ${ct60.hold})`);
+  assert.equal(ct10.hold, 0, `10 Hz steady turn should not trigger hold (got ${ct10.hold})`);
+  assert.equal(ct1.hold, 0, `1 Hz steady turn must not trigger false hold (got ${ct1.hold})`);
+
+  // Velocity-only turn (no u.n provided) must still register turn energy and shed lock consistently.
+  const runVelTurn = (hz) => {
+    const V = 200;
+    const s = createTracker([
+      { id: 'obs', side: 0, cls: 2, tonnes: 30000, p: [0, 0, 0] },
+      { id: 'tgt', side: 1, cls: 0, tonnes: 180, radius: 14, isFighter: true, p: [4000, 0, 0], v: [V, 0, 0], n: [1, 0, 0], predictability: 0.9 },
+    ], { seed: 30 });
+    s.trackLock.obs.tgt = 0.85;
+    const dt = 1 / hz;
+    let ang = 0;
+    for (let i = 0; i < hz; i++) {
+      ang += 2.8 * dt;
+      stepTracking(s, dt, { tgt: { v: [V * Math.cos(ang), V * Math.sin(ang), 0] } });
+    }
+    return getTrackLock(s, 'obs', 'tgt');
+  };
+  const v60 = runVelTurn(60);
+  const v1 = runVelTurn(1);
+  assert.ok(v60 < 0.65 && v1 < 0.65, `velocity-only turn must shed lock (${v60}, ${v1})`);
+  assert.ok(Math.abs(v60 - v1) < 0.12, `60/1 Hz velocity-only turns must agree (${v60.toFixed(3)}, ${v1.toFixed(3)})`);
+
+  // hull: NaN normalizes hull=1 AND alive=true consistently.
+  const stNan = createTracker([{ id: 'a', side: 0, hull: NaN }, { id: 'b', side: 1 }], { seed: 31 });
+  assert.equal(stNan.ships.a.hull, 1);
+  assert.equal(stNan.ships.a.alive, true);
+
+  // Full finite dt=120 matches two dt=60 calls (no silent 60 s truncation).
+  const st120 = createTracker([{ id: 'a', side: 0 }, { id: 'b', side: 1 }], { seed: 32 });
+  const st60x2 = createTracker([{ id: 'a', side: 0 }, { id: 'b', side: 1 }], { seed: 32 });
+  stepTracking(st120, 120, {});
+  stepTracking(st60x2, 60, {});
+  stepTracking(st60x2, 60, {});
+  assert.ok(Math.abs(st120.t - 120) < 1e-9, `st120.t=${st120.t}`);
+  assert.ok(Math.abs(st120.t - st60x2.t) < 1e-9, `t drift ${st120.t} vs ${st60x2.t}`);
+  assert.ok(Math.abs(getTrackLock(st120, 'a', 'b') - getTrackLock(st60x2, 'a', 'b')) < 1e-9);
+  assert.ok(Math.abs(getTrackLock(st120, 'b', 'a') - getTrackLock(st60x2, 'b', 'a')) < 1e-9);
+
   // Short grace boundary (0.05 s): single 0.5 s step must match 0.05 s + 0.45 s closely, and timers snap to 0.
   const stB1 = createTracker([{ id: 'o', side: 0 }, { id: 't', side: 1, graceTimer: 0.05, evasiveCooldown: 0.2 }], { seed: 1 });
   const stB2 = createTracker([{ id: 'o', side: 0 }, { id: 't', side: 1, graceTimer: 0.05, evasiveCooldown: 0.2 }], { seed: 1 });
@@ -336,6 +402,28 @@ test('firing-solution: resolved target lists, side-scoped screening, and no thir
   stepTracking(stDis, 1.0, uDis);
   assert.ok(getTrackLock(stDis, 'idle0', 'cap') < 0.5, 'explicit targets:[] observer must decay pre-existing lock');
 
+  // Disengaged observer during target evasiveGrace must decay at least as fast as active suppression.
+  const stSup = createTracker([
+    { id: 'act', side: 0, cls: 2, tonnes: 30000, p: [0, 0, 0] },
+    { id: 'dis', side: 0, cls: 2, tonnes: 30000, p: [0, 0, 0] },
+    { id: 'inc', side: 0, cls: 2, tonnes: 30000, p: [0, 0, 0], crewIncapacitated: true },
+    { id: 'tgt', side: 1, cls: 2, tonnes: 30000, p: [4000, 0, 0], evasiveGrace: 3.0 },
+  ], { seed: 45 });
+  stSup.trackLock.act.tgt = 0.8;
+  stSup.trackLock.dis.tgt = 0.8;
+  stSup.trackLock.inc.tgt = 0.9;
+  assert.equal(maxIncomingTrack(stSup, 'tgt').by, 'act', 'incapacitated observer must be excluded from maxIncomingTrack');
+  stepTracking(stSup, 0.5, { act: { targets: ['tgt'] }, dis: { targets: [] }, inc: { targets: ['tgt'] } });
+  assert.ok(getTrackLock(stSup, 'dis', 'tgt') <= getTrackLock(stSup, 'act', 'tgt') + 1e-12,
+    'disengaged observer must decay at least as fast as active suppression during evasiveGrace');
+  assert.ok(getTrackLock(stSup, 'inc', 'tgt') < 0.9, 'incapacitated observer must decay lock');
+  const stInc = createTracker([
+    { id: 'inc', side: 0, cls: 2, tonnes: 30000, p: [0, 0, 0], crewIncapacitated: true },
+    { id: 'tgt', side: 1, cls: 2, tonnes: 30000, p: [4000, 0, 0] },
+  ], { seed: 46 });
+  stepTracking(stInc, 2.0, {});
+  assert.equal(getTrackLock(stInc, 'inc', 'tgt'), 0, 'incapacitated observer must never grow Track Lock');
+
   // 3-party screen scoping: side 2 MUST NOT gain side 1's fighter screen boost against side 0!
   const sim3 = (withScreen) => {
     const ships = [
@@ -372,6 +460,27 @@ test('firing-solution: resolved target lists, side-scoped screening, and no thir
   stepTracking(stGhost, 0, { a: { screeningFor: 'not-in-this-fight' } });
   assert.equal(stGhost.ships.a.screeningFor, null);
   assert.equal(loadState(saveState(stGhost)).ok, true);
+
+  // Side 1 and side '1' are distinct under === hostility and must NOT share screen boosts.
+  const runSideType = (withScreen) => {
+    const stT = createTracker([
+      { id: 'c1', side: 1, cls: 3, tonnes: 120000, p: [0, 0, 0] },
+      { id: 'cs', side: '1', cls: 2, tonnes: 28000, p: [2000, 3000, 0] },
+      { id: 'att', side: 0, cls: 0, tonnes: 900, p: [4000, 0, 0] },
+      ...Array.from({ length: 4 }, (_, i) => ({
+        id: `sfg${i}`, side: 1, cls: 0, tonnes: 180, isFighter: true,
+        screeningFor: withScreen ? 'c1' : null, p: [1500, i * 200, 0],
+      })),
+    ], { seed: 44 });
+    for (let t = 0; t < 8; t++) {
+      stepTracking(stT, 0.5, { c1: { targets: ['att'] }, att: { targets: ['c1'] }, cs: { targets: ['att'] } });
+    }
+    return { c1: getTrackLock(stT, 'c1', 'att'), cs: getTrackLock(stT, 'cs', 'att') };
+  };
+  const stOff = runSideType(false);
+  const stOn = runSideType(true);
+  assert.ok(stOn.c1 > stOff.c1 * 1.25);
+  assert.ok(Math.abs(stOn.cs - stOff.cs) < 1e-6, 'side 1 and side "1" must not share screen boost');
 });
 
 test('firing-solution: deterministic Cradle / Emergency Evasive, incapacitated fire block, and applyCare rules', () => {
@@ -593,5 +702,11 @@ test('firing-solution: 1,000-seed determinism with cradle burns, firing windows,
   assert.equal(loadState(badProtoEng).ok, false);
   const badDiffRange = JSON.parse(saveState(base)); badDiffRange.cfg.difficultyMin = 3; badDiffRange.cfg.difficultyMax = 1;
   assert.equal(loadState(badDiffRange).ok, false);
+  const badDeadAlive = JSON.parse(saveState(base)); badDeadAlive.ships.a.alive = true; badDeadAlive.ships.a.hull = 0;
+  assert.equal(loadState(badDeadAlive).ok, false);
+  const badSkill6 = JSON.parse(saveState(base)); badSkill6.ships.a.captainSkill = 6;
+  assert.equal(loadState(badSkill6).ok, false);
+  const badCrewKind = JSON.parse(saveState(base)); badCrewKind.ships.a.crewKind = 'bogus';
+  assert.equal(loadState(badCrewKind).ok, false);
   assert.equal(loadState('bad').ok, false);
 });
