@@ -1,7 +1,10 @@
 // The space of a turn that runs while the player looks: the ships, one long calm shot, and time that can almost stand still. It holds no rules.
-//   stage.run2(r, tick)   r: { t0, fly, shots, … } for duel-reel.js   tick(t): the page looks at each picture what is due   stage.slow = true: time runs at an eighth   stage.to = the ship that the eye keeps in the picture, stage.from: another ship that is about to fire
-import { Stage } from './duel-stage.js'; import { V, mix, ease } from './duel-fx.js'; import { RATE } from './duel-reel.js'; import { SECS } from './duel-law.js'; import { Pace } from './pace.js';
-const KEPT = 'nmb-fight-picture'; export const SLOW = .125, QUIET = 1.6; const D = V(), S = V(), F = V(), A = V(), N = V(), W = V(), UP = V(0, 1, 0);
+//   await stage.warm(): every effect is drawn once before the fight, so that none is made in the middle of it   stage.win: 'strike' or 'save' while a window is open
+//   stage.run2(r, tick)   r: { t0, fly, shots, … } for duel-reel.js   tick(t): the page looks at each picture what is due   stage.slow = true: time runs at a tenth   stage.to = the ship that the eye keeps in the picture, stage.from: another ship that is about to fire
+import { Stage } from './duel-stage.js'; import { V, mix } from './duel-fx.js'; import { RATE, WARMS } from './duel-reel.js'; import { SECS } from './duel-law.js'; import { Pace } from './pace.js';
+const KEPT = 'nmb-fight-picture'; export const SLOW = .1, QUIET = 1.35;
+// where the eye stands in each scene. [degrees to the side of the line from the enemy through the own ship, degrees above, distance in lengths of the own ship, where it looks: 0 own ship … 1 enemy, angle of the lens, how quick it gets there]
+const VIEW = { fly: [36, 14, 2.7, .42, 44, 1.1], wait: [31, 15, 2.7, .42, 44, 1.2], strike: [23, 10, 2.3, .56, 40, 1.9], save: [50, 13, 2.1, .30, 47, 1.9], far: [21, 9, 2.4, .94, 20, 2.3], me: [68, 15, 2, .10, 44, 2.1], calm: [28, 14, 2.7, .45, 44, 1] }; const D = V(), S = V(), F = V(), A = V(), N = V(), W = V(), UP = V(0, 1, 0);
 export class PassStage extends Stage {
   static plain = true; // no shape of light: the orders are words
   // the picture gets cheaper until the fight runs smoothly (pace.js). What it learned is kept in the browser. A computer that draws without a graphics chip has its own small picture (soft)
@@ -13,22 +16,28 @@ export class PassStage extends Stage {
   edges() { this.view.scene.userData.pane.samples = this.pace.soft ? 0 : this.small ? 2 : 4; }
   // without glow and without shadows
   plainly() { const sun = this.view.scene.userData.lamps?.sun ?? this.api.scene.userData.lamps?.sun; if (sun) sun.castShadow = false; for (const p of this.C.passes) if (p.materialHighPassFilter) p.enabled = false; }
+  async warm(say = () => {}) { const n = WARMS, keep = this.eye2; for (let i = 0; i < n; i++) { if (this.dead) return; say(i / n); this.warming = i; this.was = performance.now(); this.draw(); await new Promise((r) => setTimeout(r)); } this.warming = null; this.eye2 = keep; this.jump = true; }
   run2(r, tick) { this.reel.turn(r); this.t = 0; this.plan = null; this.live = tick; this.slow = this.quiet = false; this.k = .02; this.run = r; }
   // the turn is over: the ships hang in the picture while the player gives orders
-  rest2() { this.live = this.run = null; this.slow = false; this.from = null; }
+  rest2() { this.live = this.run = null; this.slow = false; this.from = this.win = null; }
   // the way from the own ship to where the eye looks. It turns softly, never faster than `most` radians in a second
   way(a, dt) {
     const l = this.reel.ships, to = D.copy(l[this.to || 1].g.position).sub(a).normalize(); this.side = mix(this.side ?? 0, this.from && !this.calm ? .5 : 0, 1 - Math.exp(-dt * 1.3)); if (this.from) this.was2 = this.from; if (this.side > .01 && l[this.was2]) to.lerp(W.copy(l[this.was2].g.position).sub(a).normalize(), this.side).normalize(); if (!this.dir || this.jump) { this.dir = to.clone(); this.v2 = 0; return this.dir; }
     const w = this.dir.angleTo(to), most = this.live ? .62 : .95; this.v2 = mix(this.v2, Math.min(most, w * 2.2), 1 - Math.exp(-dt * 3)); if (w > 1e-4) { const k = Math.min(1, this.v2 * dt / w); if (w > 3) this.dir.applyAxisAngle(UP, .02); this.dir.lerp(to, k).normalize(); } return this.dir;
   }
-  // the eye: behind and beside the own ship, over its back to the enemy. One shot for the whole fight. near: 0 far, 1 while the window is open. It never cuts, it only follows softly
+  // what counts now: the own strike, the strike that comes, the hit on the enemy, the hit on the own ship, or the flight itself
+  scene() {
+    if (this.calm) return 'calm'; if (this.win) return this.win; const r = this.reel.r, film = (x) => (this.t - x) / RATE; if (this.b.over) return this.b.over.k ? 'far' : this.b.over.how === 'away' ? 'fly' : 'me'; if (!this.live) return 'wait';
+    let me = false, far = false; for (const s of r.shots) { if (s.what === 'light') continue; const z = film(s.t1), a = film(s.t0); if (!s.k && a > .25 && z < 1.5) far = true; else if (s.k && z > -.7 && z < 1.5) me = true; } return far ? 'far' : me ? 'me' : 'fly';
+  }
+  // the eye goes round the own ship and never leaves it for long. It turns to the enemy when a strike lands there, and comes back. One shot for the whole fight: it never cuts, all its numbers only flow
   look(from, at) {
-    const l = this.reel.ships, P = l[0], Q = l[this.to || 1], a = P.g.position, L = P.len, dt = this.dt || .016, far = a.distanceTo(Q.g.position), d = N.copy(this.way(a, dt)), z = W.copy(a).addScaledVector(d, far); d.y *= .55; d.normalize(); if (!this.calm) d.applyAxisAngle(UP, .07 * Math.sin((this.was || 0) / 5200)); /* it breathes a little, also while the orders are given */ const s = S.crossVectors(d, UP).normalize(), many = Math.min(1, Math.max(0, l.filter((q, k) => k && q.g.visible).length - 1));
-    this.near = mix(this.near ?? 0, this.slow && !this.calm ? 1 : 0, 1 - Math.exp(-dt * 1.6)); const n = ease(this.near), back = mix(1.75, 1.25, n), high = mix(.62, .46, n), off = mix(.62, .5, n), flat = 1 - Math.abs(F.set(1, 0, 0).applyQuaternion(P.g.quaternion).dot(d)) /* 1: it shows the enemy a side, so it lies across the picture and the eye goes higher to see over it */;
-    F.copy(a).addScaledVector(d, -L * back).addScaledVector(s, L * off).addScaledVector(UP, L * (high + .5 * flat * flat)); A.copy(a).lerp(z, mix(.5, .93, n));
-    // two soft followers, one behind the other: no push at the start and none at the end
-    const g = this.gl2, lens = 42 + 9 * many; if (!g || this.jump) { this.gl2 = { f: F.clone(), a: A.clone(), vf: V(), va: V(), v: lens }; this.jump = false; } else { const w = 2.4, step = (x, v, to) => { for (let i = 0; i < 3; i++) for (const q of ['x', 'y', 'z']) { const h = dt / 3; v[q] += (w * w * (to[q] - x[q]) - 2 * w * v[q]) * h; x[q] += v[q] * h; } }; step(g.f, g.vf, F); step(g.a, g.va, A); g.v = mix(g.v, mix(lens, 34 + 9 * many, n), 1 - Math.exp(-dt * 2)); }
-    from.copy(this.gl2.f); at.copy(this.gl2.a); this.api.cam.fov = this.gl2.v;
+    const l = this.reel.ships, P = l[0], Q = l[this.to || 1], a = P.g.position, L = Math.max(P.len, (P.box.max.z - P.box.min.z) * 1.1), dt = this.dt || .016, d = N.copy(this.way(a, dt)), T = (this.was || 0) / 1000, how = this.scene(), [yaw, up, back, aim, lens, quick] = VIEW[how];
+    d.y *= .6; d.normalize(); const side = (this.b.turns % 2 ? 1 : -1), roam = how === 'fly' || how === 'wait' ? 1 : how === 'calm' ? 0 : .35, want = [side * (yaw + 15 * roam * Math.sin(T / 5.2)), up + 6 * roam * Math.sin(T / 7.1 + 1), back * (this.cam.aspect < 1.4 ? 1.25 : 1), aim, lens];
+    const E = this.eye2; if (!E || this.jump) { this.eye2 = { x: [...want], v: [0, 0, 0, 0, 0], off: V() }; } else for (let i = 0; i < 5; i++) { const w = quick * (i === 4 ? 1.2 : 1), n = 3, h = dt / n; for (let j = 0; j < n; j++) { E.v[i] += (w * w * (want[i] - E.x[i]) - 2 * w * E.v[i]) * h; E.x[i] += E.v[i] * h; } } this.jump = false;
+    const [y, p, b, m, f] = this.eye2.x, rad = Math.PI / 180, off = this.eye2.off; // a hard burn throws the ship forward in the picture, and the eye follows it a little late
+    const burn = this.live && this.reel.r.burn && !this.calm ? this.reel.r.burn(0, this.t).a : [0, 0, 0]; off.lerp(F.set(...burn).multiplyScalar(-L * .11), 1 - Math.exp(-dt * 2.5)); if (off.length() > L * .3) off.setLength(L * .3);
+    F.copy(d).negate().applyAxisAngle(UP, y * rad); S.crossVectors(F, UP).normalize(); F.applyAxisAngle(S, p * rad); from.copy(a).addScaledVector(F, L * b).add(off); A.copy(a).sub(from).normalize(); W.copy(a).addScaledVector(this.dir, a.distanceTo(Q.g.position)).sub(from).normalize(); const w = A.angleTo(W); if (w > 1e-3) { S.copy(A).multiplyScalar(Math.sin((1 - m) * w)).addScaledVector(W, Math.sin(m * w)).divideScalar(Math.sin(w)); } else S.copy(A); at.copy(from).addScaledVector(S.normalize(), 1000); this.api.cam.fov = f;
   }
   step(now) {
     if (this.hold) return false; if (this.was) this.tune(now - this.was); const dt = this.dt = Math.min(.1, Math.max(0, (now - (this.was || now)) / 1000)); this.was = now;

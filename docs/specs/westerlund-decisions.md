@@ -1782,7 +1782,31 @@ This is an order to build. Where it differs from an older rule, this one counts.
 - One shield look for all ships in the fight: each faction has its own.
 - Hex by hex travel in the sandbox: the player clicks a destination and the ship flies there. The top-down map becomes the angled view.
 
-**A default of the coordinator, not yet answered:** the enemy lines up its own shot while the player waits, and to block or to dodge uses up that pass. It must be easy to change.
+**The price of waiting (the Maintainer, 2026-12-27, 10:35 AM Central, word for word).** The coordinator had written: "Your strike has one hole. If waiting is free, everybody waits for the perfect hit every time. So I'd have the enemy lining up its own shot while you wait, and blocking or dodging uses up that pass. That also means one choice per pass instead of twice the clicking". He answered:
+
+> yes, waiting longer should have a risk. it probably should be a smaller subsequent window. the enemy ship should also be able to predict you better next time
+
+So: the enemy lines up its own shot while the player waits; to block or to dodge uses up that pass; who waits gets a smaller window next; the enemy predicts the player better the next time.
+
+Defaults of the coordinator, told to him, open to change: a perfect strike does what quick shots cannot do (it breaks the shield or a module); the enemy starts to read the player from zero when the player changes orders; one marker that gets tighter round the ship of the player shows how well the enemy reads it. A test with computer players shows that to fire early and to wait each win some fights.
+
+**The text of the game (the Maintainer, 2026-12-27, 10:35 AM Central, word for word):**
+
+> I also want allllllll of the sandbox text to be cleaned up. it's so bizarre and written inhumanly.
+
+So the rule of Simplified Technical English does not hold for what the player reads: new game, orders, talk, logs, scenes, hints, buttons, the fight, its lessons and the endings. People talk as people, with contractions, each with an own way to speak. Buttons and hints are as short as they can be. Facts, names and what a line tells the player to do stay. The rule still holds for code comments and for the files in `docs/`. Three samples of the voice, shown to him by the coordinator:
+
+| Was | Is |
+|---|---|
+| It does not brake like a ship. It stops, and then it is somewhere else, and there is no flame between. | It doesn't slow down. It's there, and then it's somewhere else. No burn, no flare. |
+| It comes here. Next: listen to it, the order pays for that | It's coming this way. Listen in. Command will pay for whatever you get. |
+| Tell me what you see, and not what you think. | Tell me what you see. Keep your theories. |
+
+**The voice and the read (the Maintainer, 2026-12-27, 10:36 AM Central, word for word):**
+
+> it's fine for now. I like the "read" idea. have an elegant implementation on first pass
+
+So the voice of the three samples stands. The read of the enemy shows as thin arcs that close round the ship of the player, in the style of the lines of the own strike: tighter with each pass that the player waits, and they break apart when the player changes orders. No number and no panel. Proof: a fresh reviewer who gets no explanation says after one fight what the arcs mean.
 
 **The map, his answer to "which angled hex view" (the Maintainer, 2026-12-27, 10:28 AM Central, word for word; the numbers are those of `previews/westerlund/stills/sheets/hex.jpg`):**
 

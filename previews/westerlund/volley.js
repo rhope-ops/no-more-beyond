@@ -22,7 +22,7 @@ export const WEAPON = {
   battery: { at: [1.32, 1.04, .2], heat: 25, arc: 46 }, // the heavy guns along one side
   flank: { at: [.95, .62, .06], heat: 13, arc: 50 }, // light guns along one side, on a small ship
   light: { at: [.28, .24, .1], heat: 4, arc: 180 }, // small guns that turn to every side
-  tip: { at: [.44, .29, .2], heat: 8, arc: 60 }, // one point of a star of The Congress
+  tip: { at: [.5, .29, .19], heat: 8, arc: 60 }, // one point of a star of The Congress
 };
 export const might = (kind, d) => { const l = WEAPON[kind].at, i = d < AT[1] ? 0 : 1, k = Math.max(0, Math.min(1, (d - AT[i]) / (AT[i + 1] - AT[i]))); return (l[i] + (l[i + 1] - l[i]) * k) * (d > AT[2] ? Math.max(.3, 1 - (d - AT[2]) / 200) : 1); };
 // the moment to raise the shield or to turn the armor away: longer with the shield in front. Pressed too early it is half lost; the crew alone does .4
