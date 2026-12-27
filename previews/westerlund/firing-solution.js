@@ -88,15 +88,15 @@ export const DEFAULTS = {
   gEfficiencyLossSlope: 0.65,   // stationEfficiency loss per unit G-load above start
 };
 
-const REQUIRED_CFG_KEYS = [
-  'trackBaseRate', 'trackMinGrowth', 'trackMaxDecayRate',
-  'tacticChangeBleed', 'tacticGraceSec', 'accelEnergyThresh',
-  'turnEnergyThresh', 'maneuverEnergyDecay', 'maneuverHoldSec',
-  'maneuverBleedFrac', 'predictabilityRecover', 'windowPassSec',
-  'windowPasses', 'windowLeadSec', 'windowBaseHalf', 'windowNarrowPerPass',
-  'evasiveThreshold', 'evasiveLockSlash', 'evasiveDurationSec',
-  'driveFailStrain', 'gIncapThreshold',
-];
+const ALL_NUMERIC_CFG_KEYS = Object.keys(DEFAULTS).filter((k) => typeof DEFAULTS[k] === 'number');
+const POSITIVE_CFG_KEYS = new Set([
+  'trackBaseRate', 'trackMaxDecayRate', 'tacticGraceSec', 'tacticMemorySec',
+  'maneuverSubstepMaxSec', 'accelEnergyThresh', 'turnEnergyThresh',
+  'maneuverEnergyDecay', 'maneuverHoldSec', 'predictabilityRecover',
+  'sensorRef', 'omegaRef', 'latAccelRef', 'radiusRef', 'flightTimeRef',
+  'difficultyMax', 'windowPassSec', 'windowPasses', 'windowBaseHalf',
+  'leadMaxTimeSec', 'evasiveDurationSec', 'driveFailStrain', 'gIncapThreshold',
+]);
 
 const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
 const wrapAngle = (a) => a - TAU * Math.round(a / TAU);
@@ -203,6 +203,7 @@ function normShip(s) {
     crewKind,
     crewCount,
     sensorRating,
+    projSpeed: Number.isFinite(s.projSpeed) && s.projSpeed > 0 ? s.projSpeed : 8000,
     role: s.role || (isFighter ? 'fighter' : cls >= 3 ? 'capital' : 'line'),
     p: copyV3(s.p),
     v: copyV3(s.v),
@@ -283,7 +284,17 @@ export function trackingDifficulty(observer, target, cfg = DEFAULTS, projSpeed =
 }
 
 export function createTracker(ships, opts = {}) {
-  const cfg = { ...DEFAULTS, ...(isObj(opts.settings) ? opts.settings : {}) };
+  const cfg = { ...DEFAULTS };
+  if (isObj(opts.settings)) {
+    for (const [k, v] of Object.entries(opts.settings)) {
+      if (!(k in DEFAULTS)) continue;
+      if (typeof DEFAULTS[k] === 'boolean') {
+        cfg[k] = !!v;
+      } else if (Number.isFinite(v) && (!POSITIVE_CFG_KEYS.has(k) || v > 0)) {
+        cfg[k] = v;
+      }
+    }
+  }
   const seed = Number.isFinite(opts.seed) ? Math.floor(opts.seed) : 1;
   const list = (Array.isArray(ships) ? ships : []).map((s) => normShip(s));
   const byId = {};
@@ -339,7 +350,7 @@ export function maxIncomingTrack(state, targetId) {
   return { trackLock: maxT, readLevel: maxT * 3, gateRead: Math.round(maxT * 3), by: byId };
 }
 
-// Metadata for the existing closing enemy read arcs around the ship (no second Yomi ring).
+// Metadata for the closing enemy read arcs around the ship (single indicator set aligned with gate.js).
 export function trackArcMetrics(trackLock, threatTrack, evasiveReady, cfg = DEFAULTS) {
   const lock = clamp(Number.isFinite(trackLock) ? trackLock : 0, 0, 1);
   const tLock = clamp(Number.isFinite(threatTrack) ? threatTrack : 0, 0, 1);
@@ -377,17 +388,20 @@ export function projectTarget(shooter, target, projSpeed = 8000, trackLock = 0, 
   // Higher Track Lock estimates target acceleration curvature accurately.
   const accelBlend = 0.15 + 0.85 * lock;
   let tFlight = clamp(dist0 / speed, 0, cfg.leadMaxTimeSec);
-  let residual = Infinity;
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 12; i++) {
     const px = rx + effVx * tFlight + 0.5 * ta[0] * accelBlend * tFlight * tFlight;
     const py = ry + effVy * tFlight + 0.5 * ta[1] * accelBlend * tFlight * tFlight;
     const pz = rz + effVz * tFlight + 0.5 * ta[2] * accelBlend * tFlight * tFlight;
     const d = Math.hypot(px, py, pz);
     const nextT = clamp(d / speed, 0, cfg.leadMaxTimeSec);
-    residual = Math.abs(d - speed * nextT);
+    if (Math.abs(nextT - tFlight) < 1e-6) { tFlight = nextT; break; }
     tFlight = nextT;
   }
-
+  const fx = rx + effVx * tFlight + 0.5 * ta[0] * accelBlend * tFlight * tFlight;
+  const fy = ry + effVy * tFlight + 0.5 * ta[1] * accelBlend * tFlight * tFlight;
+  const fz = rz + effVz * tFlight + 0.5 * ta[2] * accelBlend * tFlight * tFlight;
+  const dFinal = Math.hypot(fx, fy, fz);
+  const residual = Math.abs(dFinal - speed * tFlight);
   const reachable = residual <= Math.max(25, speed * 0.05);
   const trueLead = [
     tp[0] + tv[0] * tFlight + 0.5 * ta[0] * tFlight * tFlight,
@@ -472,28 +486,24 @@ function applyImmediateUpdates(state, updates) {
     const u = isObj(updates[id]) ? updates[id] : null;
     if (!u || !s.alive) continue;
 
-    if (Array.isArray(u.p)) s.p = copyV3(u.p, s.p);
-    if (Array.isArray(u.v)) s.v = copyV3(u.v, s.v);
-    if (Array.isArray(u.a)) {
-      const na = copyV3(u.a, s.a);
-      const da = Math.hypot(na[0] - s.a[0], na[1] - s.a[1], na[2] - s.a[2]);
+    if (isV3(u.p)) s.p = [u.p[0], u.p[1], u.p[2]];
+    if (isV3(u.v)) s.v = [u.v[0], u.v[1], u.v[2]];
+    if (isV3(u.a)) {
+      const da = Math.hypot(u.a[0] - s.a[0], u.a[1] - s.a[1], u.a[2] - s.a[2]);
       if (da > 0) maneuverImpulse[id] = (maneuverImpulse[id] || 0) + da / Math.max(0.5, cfg.accelEnergyThresh);
-      s.a = na;
+      s.a = [u.a[0], u.a[1], u.a[2]];
     }
-    if (Array.isArray(u.n)) {
-      const nn = unit3(copyV3(u.n, s.n), s.n);
+    if (isV3(u.n)) {
+      const nn = unit3(u.n, s.n);
       const c = clamp(dot3(s.n, nn), -1, 1);
       const dAng = Math.acos(c);
       if (dAng > 0) maneuverImpulse[id] = (maneuverImpulse[id] || 0) + dAng / Math.max(0.05, cfg.turnEnergyThresh);
       s.n = nn;
     }
-    if (Array.isArray(u.up)) s.up = unit3(copyV3(u.up, s.up), s.up);
-    if (Number.isFinite(u.hull)) {
-      s.hull = clamp(u.hull, 0, 1);
-      if (s.hull <= 0) s.alive = false;
-    }
+    if (isV3(u.up)) s.up = unit3(u.up, s.up);
     if (u.driveOk !== undefined) s.driveOk = !!u.driveOk;
     if (Number.isFinite(u.sensorRating) && u.sensorRating > 0) s.sensorRating = u.sensorRating;
+    if (Number.isFinite(u.projSpeed) && u.projSpeed > 0) s.projSpeed = u.projSpeed;
     if (u.screeningFor !== undefined) {
       s.screeningFor = (u.screeningFor && u.screeningFor !== id) ? u.screeningFor : null;
     }
@@ -502,12 +512,12 @@ function applyImmediateUpdates(state, updates) {
         s.tactic = u.tactic;
         s.tacticCycles = 0;
         if (s.tacticBleedCooldown <= 0) {
-          // Diminishing grace if toggling tactics repeatedly within tacticMemorySec.
-          const graceScale = cfg.tacticGraceRepeatDecay ** s.tacticSwitchHeat;
-          s.graceTimer = cfg.tacticGraceSec * graceScale * (1 + s.captainSkill * 0.1);
+          // Diminish BOTH grace and immediate bleed when toggling tactics repeatedly.
+          const repeatScale = cfg.tacticGraceRepeatDecay ** s.tacticSwitchHeat;
+          s.graceTimer = cfg.tacticGraceSec * repeatScale * (1 + s.captainSkill * 0.1);
           s.tacticBleedCooldown = cfg.tacticBleedCooldownSec;
           s.tacticSwitchHeat = Math.min(6, s.tacticSwitchHeat + 1);
-          tacticChanged[id] = true;
+          tacticChanged[id] = repeatScale;
         }
       } else {
         s.tacticCycles = Math.min(20, s.tacticCycles + (u.newCycle ? 1 : 0));
@@ -546,34 +556,35 @@ function applyTrackBleed(state, targetId, frac) {
   }
 }
 
-function stepOnce(state, stepDt) {
+function stepOnce(state, stepDt, energyRates = null) {
   const cfg = state.cfg;
-  state.t += stepDt;
 
-  // 1. Update timers and predictability recovery after hold expires.
+  // 0. Capture start-of-substep suppression/hold state BEFORE decrementing timers,
+  //    and integrate maneuver energy uniformly across substeps (call-rate independent).
+  const startSuppressed = {};
+  const startGraceKind = {}; // 0=none, 1=tactic, 2=hold, 3=evade
+  const startPred = {};
   for (const id of state.order) {
     const s = state.ships[id];
-    if (s.graceTimer > 0) s.graceTimer = Math.max(0, s.graceTimer - stepDt);
-    if (s.tacticBleedCooldown > 0) s.tacticBleedCooldown = Math.max(0, s.tacticBleedCooldown - stepDt);
-    if (s.tacticSwitchHeat > 0) s.tacticSwitchHeat = Math.max(0, s.tacticSwitchHeat - stepDt / Math.max(1, cfg.tacticMemorySec));
-    if (s.evasiveCooldown > 0) s.evasiveCooldown = Math.max(0, s.evasiveCooldown - stepDt);
-    if (s.evasiveGrace > 0) s.evasiveGrace = Math.max(0, s.evasiveGrace - stepDt);
-    if (s.cradleLintedTimer > 0) s.cradleLintedTimer = Math.max(0, s.cradleLintedTimer - stepDt);
     if (!s.alive) continue;
-
-    if (s.maneuverHoldTimer > 0) {
-      s.maneuverHoldTimer = Math.max(0, s.maneuverHoldTimer - stepDt);
-    } else {
-      const rec = 1 - Math.exp(-cfg.predictabilityRecover * stepDt);
-      s.predictability = clamp(s.predictability + (1 - s.predictability) * rec, 0.05, 1);
+    const rate = energyRates ? (energyRates[id] || 0) : 0;
+    if (rate > 0) {
+      s.maneuverEnergy = Math.min(8.0, s.maneuverEnergy + rate * stepDt);
+      s.predictability = clamp(s.predictability - clamp(rate * stepDt * 0.52, 0, 0.85), 0.05, 1);
+      // Process EVERY threshold crossing with a fixed bleed independent of per-call step size.
+      while (s.maneuverEnergy >= 1.0) {
+        s.maneuverEnergy -= 1.0;
+        s.maneuverHoldTimer = Math.max(s.maneuverHoldTimer, cfg.maneuverHoldSec);
+        applyTrackBleed(state, id, cfg.maneuverBleedFrac);
+      }
     }
-    // Decay accumulated maneuver energy smoothly over time (independent of dt).
-    if (s.maneuverEnergy > 0) {
-      s.maneuverEnergy = Math.max(0, s.maneuverEnergy * Math.exp(-cfg.maneuverEnergyDecay * stepDt));
-    }
+    const gKind = s.evasiveGrace > 0 ? 3 : (s.maneuverHoldTimer > 0 ? 2 : (s.graceTimer > 0 ? 1 : 0));
+    startGraceKind[id] = gKind;
+    startSuppressed[id] = gKind > 0;
+    startPred[id] = s.predictability;
   }
 
-  // 2. Count active friendly screening fighters per protected ship (reject self-reference).
+  // 1. Count active friendly screening fighters per protected ship (reject self-reference).
   const screenCount = {};
   for (const id of state.order) {
     const s = state.ships[id];
@@ -583,9 +594,7 @@ function stepOnce(state, stepDt) {
     screenCount[prot.id] = (screenCount[prot.id] || 0) + (s.isFighter ? 1 : 0.6);
   }
 
-  // 3. Build ONE resolved target list per living ship.
-  //    engaged[id] === null => unspecified (assumed aware of all living hostiles).
-  //    engaged[id] === []   => explicitly disengaged (attacks nobody).
+  // 2. Build ONE resolved target list per living ship.
   const resolved = {};
   const attackersOn = {};
   for (const id of state.order) attackersOn[id] = 0;
@@ -612,63 +621,88 @@ function stepOnce(state, stepDt) {
     for (const tid of list) attackersOn[tid] = (attackersOn[tid] || 0) + 1;
   }
 
-  // Map each hostile to the highest friendly screen count on any ship it is actively attacking.
-  const maxScreenFaced = {};
+  // Map (observerSide -> hostileId -> highest friendly screen count on that side being attacked by hostile).
+  const screenFacedBySide = {};
   for (const id of state.order) {
     const s = state.ships[id];
     if (!s.alive) continue;
-    let best = 0;
     for (const tid of resolved[id]) {
       const sc = screenCount[tid] || 0;
-      if (sc > best) best = sc;
+      if (sc <= 0) continue;
+      const sideKey = String(state.ships[tid].side);
+      if (!screenFacedBySide[sideKey]) screenFacedBySide[sideKey] = {};
+      if (sc > (screenFacedBySide[sideKey][id] || 0)) screenFacedBySide[sideKey][id] = sc;
     }
-    maxScreenFaced[id] = best;
   }
 
-  // 4. Update pairwise Track Lock for all living hostile pairs.
+  // 3. Update pairwise Track Lock for all living hostile pairs using start-of-substep state.
   for (const obsId of state.order) {
     const obs = state.ships[obsId];
     if (!obs.alive) continue;
     const obsReadMul = (1 + obs.captainSkill * cfg.captainReadBonus) * obs.stationEfficiency;
     const satMul = 1 / (Math.max(1, attackersOn[obsId] || 1) ** cfg.saturationExp);
+    const sideScreens = screenFacedBySide[String(obs.side)];
 
     for (const tgtId of state.order) {
       const tgt = state.ships[tgtId];
       if (obsId === tgtId || !tgt.alive || obs.side === tgt.side) continue;
       const prev = state.trackLock[obsId][tgtId] ?? 0;
 
-      // Apply friendly screen boost ONLY when tgt is actively attacking a screened friendly ship.
-      const tgtHitsScreened = maxScreenFaced[tgtId] || 0;
+      const tgtHitsOwnScreened = sideScreens ? (sideScreens[tgtId] || 0) : 0;
       const tgtEngagesObs = resolved[tgtId].includes(obsId);
-      const effectiveScreen = Math.max(tgtHitsScreened, tgtEngagesObs ? (screenCount[obsId] || 0) : 0);
+      const effectiveScreen = Math.max(tgtHitsOwnScreened, tgtEngagesObs ? (screenCount[obsId] || 0) : 0);
       const screenBoost = 1 + Math.min(cfg.screenBoostMax, effectiveScreen * cfg.screenBoostPerFighter);
 
       const tgtScreeners = screenCount[tgtId] || 0;
       const tgtScreenCut = 1 - Math.min(cfg.screenThreatCutMax, tgtScreeners * cfg.screenThreatCut);
-      const diff = trackingDifficulty(obs, tgt, cfg);
+      const diff = trackingDifficulty(obs, tgt, cfg, obs.projSpeed);
       const resistMul = 1 / (1 + tgt.captainSkill * cfg.captainResistBonus);
       const repeatMul = 1 + Math.min(1.0, tgt.tacticCycles * cfg.tacticRepeatBonus);
       const agileBleed = agilityBleedScale(tgt, cfg);
-      const suppressed = tgt.graceTimer > 0 || tgt.evasiveGrace > 0 || tgt.maneuverHoldTimer > 0;
+      const gKind = startGraceKind[tgtId];
+      const pred = startPred[tgtId];
 
-      if (suppressed) {
-        const baseDecay = tgt.evasiveGrace > 0
+      if (startSuppressed[tgtId]) {
+        const baseDecay = gKind === 3
           ? cfg.trackMaxDecayRate * 0.65
-          : tgt.maneuverHoldTimer > 0
+          : gKind === 2
             ? cfg.trackMaxDecayRate * 0.55
             : cfg.trackMaxDecayRate * 0.30;
-        const decay = baseDecay * (1 + (1 - tgt.predictability) * 0.45) * agileBleed;
+        const decay = baseDecay * (1 + (1 - pred) * 0.45) * agileBleed;
         state.trackLock[obsId][tgtId] = clamp(prev - decay * stepDt, 0, 1);
       } else {
-        const rawRate = cfg.trackBaseRate * tgt.predictability * repeatMul * diff * obsReadMul * resistMul * satMul * screenBoost * tgtScreenCut;
-        if (tgt.predictability < 0.32) {
-          const bleed = cfg.trackMaxDecayRate * (0.32 - tgt.predictability) * 1.45 * agileBleed;
+        const rawRate = cfg.trackBaseRate * pred * repeatMul * diff * obsReadMul * resistMul * satMul * screenBoost * tgtScreenCut;
+        if (pred < 0.32) {
+          const bleed = cfg.trackMaxDecayRate * (0.32 - pred) * 1.45 * agileBleed;
           state.trackLock[obsId][tgtId] = clamp(prev - bleed * stepDt, 0, 1);
         } else {
           const gain = Math.max(cfg.trackMinGrowth * diff * resistMul * satMul, rawRate) * (1 - prev * 0.5);
           state.trackLock[obsId][tgtId] = clamp(prev + gain * stepDt, 0, 1);
         }
       }
+    }
+  }
+
+  // 4. Advance clock, decrement timers, recover predictability (if not holding), and decay maneuver energy.
+  state.t += stepDt;
+  for (const id of state.order) {
+    const s = state.ships[id];
+    if (s.graceTimer > 0) s.graceTimer = Math.max(0, s.graceTimer - stepDt);
+    if (s.tacticBleedCooldown > 0) s.tacticBleedCooldown = Math.max(0, s.tacticBleedCooldown - stepDt);
+    if (s.tacticSwitchHeat > 0) s.tacticSwitchHeat = Math.max(0, s.tacticSwitchHeat - stepDt / Math.max(1, cfg.tacticMemorySec));
+    if (s.evasiveCooldown > 0) s.evasiveCooldown = Math.max(0, s.evasiveCooldown - stepDt);
+    if (s.evasiveGrace > 0) s.evasiveGrace = Math.max(0, s.evasiveGrace - stepDt);
+    if (s.cradleLintedTimer > 0) s.cradleLintedTimer = Math.max(0, s.cradleLintedTimer - stepDt);
+    if (!s.alive) continue;
+
+    if (s.maneuverHoldTimer > 0) {
+      s.maneuverHoldTimer = Math.max(0, s.maneuverHoldTimer - stepDt);
+    } else {
+      const rec = 1 - Math.exp(-cfg.predictabilityRecover * stepDt);
+      s.predictability = clamp(s.predictability + (1 - s.predictability) * rec, 0.05, 1);
+    }
+    if (s.maneuverEnergy > 0) {
+      s.maneuverEnergy = Math.max(0, s.maneuverEnergy * Math.exp(-cfg.maneuverEnergyDecay * stepDt));
     }
   }
 }
@@ -678,45 +712,56 @@ export function stepTracking(state, dt, updates = {}) {
   const { tacticChanged, maneuverImpulse } = applyImmediateUpdates(state, updates);
   const cfg = state.cfg;
 
-  // Apply tactic-switch bleeds and accumulated maneuver-energy bleeds immediately.
+  // Apply tactic-switch bleeds immediately (scaled by repeat decay so toggling cannot stall lock).
   for (const id of state.order) {
     const s = state.ships[id];
     if (!s.alive) continue;
     if (tacticChanged[id]) {
-      const bleedBase = clamp(cfg.tacticChangeBleed + s.captainSkill * cfg.captainBleedBonus, 0.05, 0.75);
+      const repeatScale = tacticChanged[id];
+      const bleedBase = clamp((cfg.tacticChangeBleed + s.captainSkill * cfg.captainBleedBonus) * repeatScale, 0.02, 0.75);
       applyTrackBleed(state, id, bleedBase);
-    }
-    const imp = maneuverImpulse[id] || 0;
-    if (imp > 0) {
-      s.maneuverEnergy = Math.min(4.0, s.maneuverEnergy + imp);
-      const drop = clamp(imp * 0.52, 0, 0.85);
-      s.predictability = clamp(s.predictability - drop, 0.05, 1);
-      // Crossed maneuver threshold: enter hold and shed Track Lock immediately (no per-call dead zone).
-      if (s.maneuverEnergy >= 1.0) {
-        s.maneuverHoldTimer = Math.max(s.maneuverHoldTimer, cfg.maneuverHoldSec * Math.min(1.5, s.maneuverEnergy * 0.75));
-        const bleed = clamp(cfg.maneuverBleedFrac * Math.min(1.8, imp > 0.2 ? 1.0 : s.maneuverEnergy * 0.45), 0.04, 0.45);
-        applyTrackBleed(state, id, bleed);
-        s.maneuverEnergy *= 0.35;
-      }
     }
   }
 
   let rem = Math.max(0, Number.isFinite(dt) ? dt : 0);
-  if (rem <= EPS) return state;
+  if (rem <= EPS) {
+    // Even for dt=0, record abrupt maneuver energy crossings immediately.
+    for (const id of state.order) {
+      const s = state.ships[id];
+      if (!s.alive) continue;
+      const imp = maneuverImpulse[id] || 0;
+      if (imp <= 0) continue;
+      s.maneuverEnergy = Math.min(8.0, s.maneuverEnergy + imp);
+      s.predictability = clamp(s.predictability - clamp(imp * 0.52, 0, 0.85), 0.05, 1);
+      while (s.maneuverEnergy >= 1.0) {
+        s.maneuverEnergy -= 1.0;
+        s.maneuverHoldTimer = Math.max(s.maneuverHoldTimer, cfg.maneuverHoldSec);
+        applyTrackBleed(state, id, cfg.maneuverBleedFrac);
+      }
+    }
+    return state;
+  }
+
+  // Distribute this call's maneuver impulses uniformly as rates across substeps.
+  const energyRates = {};
+  for (const id of state.order) {
+    const imp = maneuverImpulse[id] || 0;
+    if (imp > 0) energyRates[id] = imp / rem;
+  }
 
   const maxSub = Math.max(0.02, cfg.maneuverSubstepMaxSec);
   while (rem > EPS) {
     let sub = Math.min(rem, maxSub);
-    // Split cleanly at the earliest positive timer boundary inside this substep.
     for (const id of state.order) {
       const s = state.ships[id];
       if (s.graceTimer > EPS && s.graceTimer < sub) sub = s.graceTimer;
+      if (s.tacticBleedCooldown > EPS && s.tacticBleedCooldown < sub) sub = s.tacticBleedCooldown;
       if (s.evasiveGrace > EPS && s.evasiveGrace < sub) sub = s.evasiveGrace;
       if (s.maneuverHoldTimer > EPS && s.maneuverHoldTimer < sub) sub = s.maneuverHoldTimer;
       if (s.cradleLintedTimer > EPS && s.cradleLintedTimer < sub) sub = s.cradleLintedTimer;
       if (s.evasiveCooldown > EPS && s.evasiveCooldown < sub) sub = s.evasiveCooldown;
     }
-    stepOnce(state, sub);
+    stepOnce(state, sub, energyRates);
     rem -= sub;
   }
   return state;
@@ -856,11 +901,12 @@ export function applyCare(state, shipId, { repaired = false, medical = false } =
   if (!s) return { ok: false, reason: 'Unknown ship.' };
   if (!s.alive) return { ok: false, reason: 'Ship is destroyed.' };
   const isUncrewedHighG = s.isDrone || s.crewKind === 'digital';
+  const didCare = !!repaired || (!!medical && !isUncrewedHighG);
   if (repaired) {
     s.needsRepair = false;
     s.structuralStrain = Math.max(0, s.structuralStrain - 1.0);
     s.driveHeat = Math.max(0, s.driveHeat - 0.8);
-    s.driveOk = true;
+    if (s.structuralStrain < state.cfg.driveFailStrain) s.driveOk = true;
   }
   if (medical && !isUncrewedHighG) {
     s.needsMedical = false;
@@ -871,10 +917,11 @@ export function applyCare(state, shipId, { repaired = false, medical = false } =
       : 1;
   }
   const medClear = isUncrewedHighG || !s.needsMedical;
-  if (!s.needsRepair && medClear) {
+  if (didCare && !s.needsRepair && medClear) {
     s.evasiveUses = 0;
     s.structuralStrain = 0;
     s.driveHeat = 0;
+    s.driveOk = true;
     if (!isUncrewedHighG) {
       s.crewGLoad = 0;
       s.stationEfficiency = 1;
@@ -901,6 +948,9 @@ export function openFiringSolution(state, shooterId, targetId, weapons = [], opt
   if (!shooter?.alive || !target?.alive) return { ok: false, reason: 'Shooter or target is unavailable.' };
   if (shooterId === targetId || shooter.side === target.side) {
     return { ok: false, reason: 'Target must be a hostile ship.' };
+  }
+  if (!shooter.isDrone && shooter.crewKind !== 'digital' && shooter.crewIncapacitated) {
+    return { ok: false, reason: 'Crew is incapacitated.' };
   }
   if (shooter.cradleLintedTimer > 0) {
     return { ok: false, reason: 'Crew strapped in cradles (modules Linted during emergency burn).' };
@@ -1100,23 +1150,51 @@ export function loadState(json) {
   if (!Number.isFinite(data.t) || !Number.isFinite(data.seed) || !Number.isFinite(data.evadeCount)) {
     return { ok: false, reason: 'Invalid firing-solution save numeric metadata.' };
   }
-  for (const k of REQUIRED_CFG_KEYS) {
-    if (!Number.isFinite(data.cfg[k])) {
+  for (const k of ALL_NUMERIC_CFG_KEYS) {
+    const v = data.cfg[k];
+    if (!Number.isFinite(v) || (POSITIVE_CFG_KEYS.has(k) && v <= 0)) {
       return { ok: false, reason: `Invalid firing-solution cfg field: ${k}.` };
     }
+  }
+  const shipKeys = Object.keys(data.ships);
+  const seenOrder = new Set();
+  for (const id of data.order) {
+    if (typeof id !== 'string' || seenOrder.has(id) || !isObj(data.ships[id])) {
+      return { ok: false, reason: `Invalid or duplicate order entry: ${id}.` };
+    }
+    seenOrder.add(id);
+  }
+  if (seenOrder.size !== shipKeys.length) {
+    return { ok: false, reason: 'Order list does not match ships table 1-to-1.' };
   }
   for (const id of data.order) {
     const s = data.ships[id];
     const row = data.trackLock[id];
     const eng = data.engaged[id];
-    if (!isObj(s) || !isObj(row) || (eng !== null && !Array.isArray(eng))) {
+    if (!isObj(row) || (eng !== null && !Array.isArray(eng))) {
       return { ok: false, reason: `Invalid firing-solution save references for ship ${id}.` };
     }
     if (!isV3(s.p) || !isV3(s.v) || !isV3(s.a) || !isV3(s.n) || !isV3(s.up)) {
       return { ok: false, reason: `Invalid kinematic vector for ship ${id}.` };
     }
+    const requiredNums = [
+      'tonnes', 'radius', 'sensorRating', 'projSpeed', 'captainSkill', 'predictability',
+      'stationEfficiency', 'hull', 'graceTimer', 'tacticBleedCooldown', 'tacticSwitchHeat',
+      'maneuverEnergy', 'maneuverHoldTimer', 'evasiveUses', 'evasiveCooldown',
+      'evasiveGrace', 'cradleLintedTimer', 'driveHeat', 'structuralStrain', 'crewGLoad',
+    ];
+    for (const fk of requiredNums) {
+      if (!Number.isFinite(s[fk])) {
+        return { ok: false, reason: `Invalid ship scalar ${id}.${fk}.` };
+      }
+    }
+    if (typeof s.alive !== 'boolean' || typeof s.driveOk !== 'boolean' || typeof s.crewIncapacitated !== 'boolean'
+      || typeof s.needsRepair !== 'boolean' || typeof s.needsMedical !== 'boolean'
+      || s.side === undefined || s.side === null) {
+      return { ok: false, reason: `Invalid ship flags for ${id}.` };
+    }
     for (const [tid, val] of Object.entries(row)) {
-      if (!Number.isFinite(val) || !data.ships[tid]) {
+      if (!Number.isFinite(val) || val < 0 || val > 1 || !data.ships[tid]) {
         return { ok: false, reason: `Invalid trackLock entry ${id}->${tid}.` };
       }
     }
