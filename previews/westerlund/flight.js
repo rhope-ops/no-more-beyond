@@ -19,6 +19,8 @@ const dot4 = (a, b) => a.reduce((n, x, i) => n + x * b[i], 0), like = (q, r) => 
 // where the nose and the up are when the ship holds this side to the other. u: the way to it, U: up across u
 const lies = (face, u, U) => { const s = SIDES[face]; return s ? { n: s < 0 ? cross(u, U) : cross(U, u), up: U } : { n: u, up: U }; };
 
+// the seconds of the windows of a turn: turn = how long the own ship needs until its side faces the enemy
+export const beats = (turn) => { const lie = Math.max(18, Math.min(34, Math.ceil(turn * .9))); return lie <= 22 ? [lie, Math.round((lie + 49) / 2), 49] : [12, lie, 49]; };
 export function fly(all, wants, { seed = 1, pair = 1 } = {}) {
   const list = [0, pair, ...all.map((_, i) => i).filter((i) => i && i !== pair)], ships = list.map((i) => all[i]), orders = list.map((i) => wants[i] || {}), slot = list.reduce((m, i, j) => ((m[i] = j), m), []); // inside, the own ship is 0 and the ship that it matches is 1
   const rnd = (i) => { const x = Math.sin(seed * 127.1 + i * 311.7) * 43758.5453; return x - Math.floor(x); }, D0 = len(sub(ships[1].p, ships[0].p)), end = meets(ships.slice(0, 2), orders, D0), e = unit(sub(ships[1].p, ships[0].p)), C = mul(add(ships[0].p, ships[1].p), .5);
@@ -32,15 +34,18 @@ export function fly(all, wants, { seed = 1, pair = 1 } = {}) {
   const aside = (k, t) => burns[k].reduce((n, b) => { const q = b.far * (ease((t - b.t0) / b.dur) - ease((t - b.back) / b.dur)); n[0] += q * Math.cos(b.a); n[1] += q * Math.sin(b.a); return n; }, [0, 0]), snaps = (k, t) => burns[k].reduce((n, b) => n + (ships[k].tips ? b.roll * ease((t - b.t0) / (b.dur * (Math.abs(b.roll) > 4 ? 2.6 : 1.7))) : b.roll * (ease((t - b.t0) / (b.dur * .7)) - ease((t - b.t0 - b.dur * .75) / b.dur))), 0);
   // how far (0 to 1) a small ship is in one of its runs at the enemy, from far to near and out again
   const dart = (k, t) => (ships[k].darts ? [15 + 7 * rnd(80 + k), 40 + 7 * rnd(90 + k)].reduce((m, c) => Math.max(m, Math.exp(-(((t - c) / 5.5) ** 2))), 0) * ease(t / 6) * ease((SECS - t) / 7) : 0);
+  const turn = ships.map((s, k) => { const u = k ? unit(sub(ships[0].p, s.p)) : e, want = lies(s.tips ? 'bow' : orders[k].face, u, square(N, u)).n, w = Math.acos(Math.max(-1, Math.min(1, dot(unit(s.n), want)))) / rad; return (s.tips ? 14 : 9) + w / (s.tips ? 9 : 6.8); });
+  // between two windows they swing in close, then far out, and are back at the ordered distance when the guns speak. The ship of machines does the larger part of it
+  const beat = beats(turn[0]), swing = (t) => { for (let i = 0; i < 2; i++) { const a = beat[i], l = beat[i + 1] - a; if (t > a && t < beat[i + 1]) return (4 * (t - a) * (beat[i + 1] - t) / (l * l)) ** 3 * (i ? Math.min(20, end * .26) : -Math.min(24, end * .36) * Math.max(0, Math.min(1, (end - 40) / 28)) /* already close: the nose of a heavy ship could not follow */) * Math.min(1, (l / 13) ** 2); } return 0; }, own = ships[1].tips && !ships[0].tips ? .36 : .5;
   const raw = (k, t) => {
     if (k > 1) { const x = t / SECS, q = beside[k], u = dir(x), z = about(about(u, N, q.by), unit(cross(N, u)), q.up), R = (q.from + (q.end - q.from) * ease(x * 1.5)) * (1 - .6 * dart(k, t)), [i0, i1] = aside(k, t), w = 2 * Math.PI * (1.2 + .5 * rnd(30 + k)) * x + 6 * rnd(40 + k), a = Math.min(9, R * .13) * Math.sin(Math.PI * Math.max(0, Math.min(1, x))) ** 2; return add(add(add(raw(0, t), z, R), N, a * Math.cos(w) + i0), cross(z, N), a * Math.sin(w) + i1); }
-    const x = t / SECS, u = dir(x), R = gone(x) * (1 - .55 * dart(1, t)), s = k ? .5 : -.5, [i0, i1] = aside(k, t), hump = Math.sin(Math.PI * Math.max(0, Math.min(1, x))) ** 2; let p = add(add(C, drift, x), u, R * s);
+    const x = t / SECS, u = dir(x), R = gone(x) * (1 - .55 * dart(1, t)), s = k ? .5 : -.5, sw = swing(t) * (k ? 1 - own : -own), [i0, i1] = aside(k, t), hump = Math.sin(Math.PI * Math.max(0, Math.min(1, x))) ** 2; let p = add(add(C, drift, x), u, R * s + sw);
     if (ships[k].tips) { const w = 2 * Math.PI * 1.8 * x + 6 * rnd(10), r = Math.min(10, R * .14) * hump; p = add(add(p, N, r * Math.cos(w)), cross(u, N), r * Math.sin(w)); } else p = add(p, N, Math.min(Math.abs(weave[0]), R * .1) * Math.sign(weave[0]) * hump); // the ship of machines flies a corkscrew that no crew could stand
     return add(add(p, N, i0), cross(u, N), i1);
   };
   // the way begins where the ship is and as fast as it is, and flows into the new one within T seconds
   const T = 19, H = .02, off = ships.map((s, k) => sub(s.p, raw(k, 0))), offV = ships.map((s, k) => sub(s.v, mul(sub(raw(k, H), raw(k, -H)), 1 / (2 * H)))), place = (k, t) => { const x = Math.max(0, Math.min(1, t / T)), a = 1 - ease(x), b = t * (1 - x) ** 3 * (1 + 3 * x) * (t < T ? 1 : 0); return add(add(raw(k, t), off[k], a), offV[k], b); };
-  const start = ships.map((s) => quatOf(unit(s.n), s.up || [0, 1, 0])), turn = ships.map((s, k) => { const u = k ? unit(sub(ships[0].p, s.p)) : e, want = lies(s.tips ? 'bow' : orders[k].face, u, square(N, u)).n, w = Math.acos(Math.max(-1, Math.min(1, dot(unit(s.n), want)))) / rad; return (s.tips ? 14 : 9) + w / (s.tips ? 9 : 6.8); });
+  const start = ships.map((s) => quatOf(unit(s.n), s.up || [0, 1, 0]));
   const lie = (k, t) => { const u = unit(sub(place(k ? 0 : 1, t), place(k, t))), x = t / SECS, U = about(square(N, u), u, snaps(k, t) + (ships[k].tips ? spin[1] * ease(x * 1.1 - .05) : spin[0] * Math.sin(2 * Math.PI * x) * Math.min(1, Math.max(0, x) * 4))), L = lies(ships[k].tips ? 'bow' : orders[k].face, u, U); return quatOf(L.n, L.up); };
   // the sign of each second, one after the other, begun so that the ship takes the short way
   const signs = ships.map((s, k) => { const l = [lie(k, 0)]; for (let t = 1; t <= SECS; t++) l.push(like(lie(k, t), l[t - 1])); const m = Math.round(Math.min(SECS, turn[k] * .55)); return dot4(start[k], l[m]) < 0 ? l.map((q) => q.map((x) => -x)) : l; });

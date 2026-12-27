@@ -4,7 +4,7 @@
 import { Stage } from './duel-stage.js'; import { V, mix } from './duel-fx.js'; import { RATE, WARMS } from './duel-reel.js'; import { SECS } from './duel-law.js'; import { Pace } from './pace.js';
 const KEPT = 'nmb-fight-picture'; export const SLOW = .1, QUIET = 1;
 // where the eye stands in each scene. [degrees to the side of the line from the enemy through the own ship, degrees above, distance in lengths of the own ship, where it looks: 0 own ship … 1 enemy, angle of the lens, how quick it gets there]
-const VIEW = { fly: [36, 14, 2.7, .42, 44, 1.1], wait: [31, 15, 2.7, .42, 44, 1.2], strike: [23, 10, 2.3, .56, 40, 1.9], save: [50, 13, 2.1, .30, 47, 1.9], far: [21, 9, 2.4, .94, 20, 2.3], me: [68, 15, 2, .10, 44, 2.1], calm: [28, 14, 2.7, .45, 44, 1] }; const D = V(), S = V(), F = V(), A = V(), N = V(), W = V(), UP = V(0, 1, 0);
+const VIEW = { fly: [36, 14, 2.7, .42, 44, 1.1], wait: [31, 15, 2.7, .42, 44, 1.2], strike: [24, 10, 2.4, .54, 42, 1.9], save: [50, 13, 2.1, .30, 47, 1.9], far: [25, 10, 2.4, .66, 33, 2], me: [47, 15, 2.1, .27, 48, 2], calm: [28, 14, 2.7, .45, 44, 1] }; const D = V(), S = V(), F = V(), A = V(), N = V(), W = V(), UP = V(0, 1, 0);
 export class PassStage extends Stage {
   static plain = true; // no shape of light: the orders are words
   // the picture gets cheaper until the fight runs smoothly (pace.js). What it learned is kept in the browser. A computer that draws without a graphics chip has its own small picture (soft)
@@ -22,8 +22,8 @@ export class PassStage extends Stage {
   rest2() { this.live = this.run = null; this.slow = false; this.from = this.win = null; }
   // the way from the own ship to where the eye looks. It turns softly, never faster than `most` radians in a second
   way(a, dt) {
-    const l = this.reel.ships, to = D.copy(l[this.to || 1].g.position).sub(a).normalize(); this.side = mix(this.side ?? 0, this.from && !this.calm ? .5 : 0, 1 - Math.exp(-dt * 1.3)); if (this.from) this.was2 = this.from; if (this.side > .01 && l[this.was2]) to.lerp(W.copy(l[this.was2].g.position).sub(a).normalize(), this.side).normalize(); if (!this.dir || this.jump) { this.dir = to.clone(); this.v2 = 0; return this.dir; }
-    const w = this.dir.angleTo(to), most = this.live ? .62 : .95; this.v2 = mix(this.v2, Math.min(most, w * 2.2), 1 - Math.exp(-dt * 3)); if (w > 1e-4) { const k = Math.min(1, this.v2 * dt / w); if (w > 3) this.dir.applyAxisAngle(UP, .02); this.dir.lerp(to, k).normalize(); } return this.dir;
+    const l = this.reel.ships, to = D.copy(l[this.to || 1].g.position).sub(a).normalize(); const near = this.reel.ships.findIndex((_, i) => i && i !== (this.to || 1) && !this.b.s[i]?.end); this.side = mix(this.side ?? 0, this.calm || this.win === 'strike' ? 0 : this.from ? .8 : near > 0 ? .2 : 0, 1 - Math.exp(-dt * 1.8)); if (this.from) this.was2 = this.from; else if (near > 0 && this.side < .25) this.was2 = near; if (this.side > .01 && l[this.was2]) to.lerp(W.copy(l[this.was2].g.position).sub(a).normalize(), this.side).normalize(); if (!this.dir || this.jump) { this.dir = to.clone(); this.v2 = 0; return this.dir; }
+    const w = this.dir.angleTo(to), most = this.live ? .74 : .95; this.v2 = mix(this.v2, Math.min(most, w * 2.2), 1 - Math.exp(-dt * 3)); if (w > 1e-4) { const k = Math.min(1, this.v2 * dt / w); if (w > 3) this.dir.applyAxisAngle(UP, .02); this.dir.lerp(to, k).normalize(); } return this.dir;
   }
   // what counts now: the own strike, the strike that comes, the hit on the enemy, the hit on the own ship, or the flight itself
   scene() {
