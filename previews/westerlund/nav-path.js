@@ -1,6 +1,6 @@
-// Smooth 3D flight paths with C2 quintic Hermite arcs, obstacle avoidance, exact accel/speed/turn limits, moving bodies, and seamless replanning.
-// Thruster model: omnidirectional RCS + main drive (thrust vector equals unit(a); heading n smoothly tracks thrust/velocity/endDir within maxTurn,
-// and segment timing stretches to respect maxTurn when turning along curved arcs).
+// Smooth 3D flight paths with C2 quintic Hermite arcs, obstacle avoidance, exact accel/speed/heading-rate limits, moving bodies, and seamless replanning.
+// Thruster model: omnidirectional RCS + main drive (thrust = unit(a)). maxTurn strictly caps nose heading rate n(t), while segment timing stretches
+// heuristically toward turns; engines aligned with the nose can differ from thrust during sharp lateral accelerations.
 // Pure rules: no drawing, no three.js, no Math.random, no Date. Same seed and input give the exact same path.
 
 export const DEFAULTS = {
@@ -178,11 +178,11 @@ function packBodies(bodies, p0, to, radius, margin, eps) {
     bMoving[i] = (vx !== 0 || vy !== 0 || vz !== 0) ? 1 : 0;
 
     const d0 = len3(p0[0] - px, p0[1] - py, p0[2] - pz);
-    if (d0 < hard - eps) {
+    if (d0 < hard) {
       return { error: `Start position is inside body ${bodyId(bodies, i)} (distance ${d0.toFixed(2)} < ${hard.toFixed(2)}).` };
     }
     const d1Static = bMoving[i] ? Infinity : len3(to[0] - px, to[1] - py, to[2] - pz);
-    if (!bMoving[i] && d1Static < hard - eps) {
+    if (!bMoving[i] && d1Static < hard) {
       return { error: `Destination is inside body ${bodyId(bodies, i)} (distance ${d1Static.toFixed(2)} < ${hard.toFixed(2)}).` };
     }
     let soft = clear;
@@ -1129,9 +1129,17 @@ function makeReplanner(atFn, baseParams, goal) {
       return { ok: false, reason: 'replan bodies must be an array.' };
     }
     const advance = useOriginal || !bodiesAtNow;
-    const shifted = advance
-      ? srcBodies.map((b) => (b.v ? { ...b, p: [b.p[0] + b.v[0] * dtShift, b.p[1] + b.v[1] * dtShift, b.p[2] + b.v[2] * dtShift] } : b))
-      : srcBodies;
+    let shifted = srcBodies;
+    if (advance) {
+      shifted = new Array(srcBodies.length);
+      for (let i = 0; i < srcBodies.length; i++) {
+        const b = srcBodies[i];
+        if (!b || !isVec3(b.p) || (b.v != null && !isVec3(b.v))) {
+          return { ok: false, reason: `Invalid body at index ${i}.` };
+        }
+        shifted[i] = b.v ? { ...b, p: [b.p[0] + b.v[0] * dtShift, b.p[1] + b.v[1] * dtShift, b.p[2] + b.v[2] * dtShift] } : b;
+      }
+    }
     return planPath({
       p: cur.p,
       v: cur.v,
@@ -1168,6 +1176,10 @@ export function planPath(input) {
   if (!isVec3(p) || !isVec3(v) || !isVec3(a) || !isVec3(n) || !isVec3(up) || !isVec3(to)) {
     return { ok: false, reason: 'Position, velocity, acceleration, heading, up, and destination must be finite 3D vectors.' };
   }
+  if (len3(n[0], n[1], n[2]) <= TINY) return { ok: false, reason: 'Heading vector n must be non-zero.' };
+  if (endDir != null && (!isVec3(endDir) || len3(endDir[0], endDir[1], endDir[2]) <= TINY)) {
+    return { ok: false, reason: 'endDir must be a non-zero finite 3D vector.' };
+  }
   if (!Number.isFinite(maxAccel) || maxAccel <= 0) return { ok: false, reason: 'maxAccel must be a positive finite number.' };
   if (!Number.isFinite(maxTurn) || maxTurn <= 0) return { ok: false, reason: 'maxTurn must be a positive finite number.' };
   if (maxSpeed != null && (!Number.isFinite(maxSpeed) || maxSpeed <= 0)) return { ok: false, reason: 'maxSpeed must be a positive finite number.' };
@@ -1176,7 +1188,6 @@ export function planPath(input) {
   if (!Number.isFinite(endSpeed) || endSpeed < 0) return { ok: false, reason: 'endSpeed must be a non-negative finite number.' };
   if (maxSpeed != null && endSpeed > maxSpeed * (1 + SPEED_TOL)) return { ok: false, reason: 'endSpeed exceeds maxSpeed.' };
   if (!Number.isFinite(t0) || !Number.isFinite(seed)) return { ok: false, reason: 't0 and seed must be finite numbers.' };
-  if (endDir != null && !isVec3(endDir)) return { ok: false, reason: 'endDir must be a finite 3D vector.' };
   if (!Array.isArray(bodies)) return { ok: false, reason: 'bodies must be an array.' };
 
   const v0Mag = len3(v[0], v[1], v[2]);
@@ -1209,7 +1220,7 @@ export function planPath(input) {
     if (duration > 0) {
       const turnHit = stationaryTurnHit(pack, p0, 0, duration);
       if (turnHit) {
-        return { ok: false, reason: `Destination unreachable: moving body ${pack.ids[turnHit.idx]} crosses ship during in-place turn at ${turnHit.t.toFixed(2)} s.` };
+        return { ok: false, reason: `Destination unreachable: body ${pack.ids[turnHit.idx]} crosses ship during in-place turn at ${turnHit.t.toFixed(2)} s.` };
       }
     }
     const axis = turnAng > 1e-7 ? (Math.PI - turnAng < 1e-5 ? up0 : norm3(cross3(n0, endDirUnit), up0)) : up0;
@@ -1259,11 +1270,15 @@ export function planPath(input) {
 
   const zeroA = [0, 0, 0];
   let aInit = aStart;
+  let accelReset = false;
   const fitWithFallback = (curPts, sScale, dScale, fallbackScale = sScale) => {
     let res = buildQuintic(curPts, v0, aInit, makeVEnd(curPts), zeroA, n0, endDirUnit, maxAccel, maxTurn, maxSpeed, sScale, dScale);
     if (!res.ok && (aInit[0] !== 0 || aInit[1] !== 0 || aInit[2] !== 0 || fallbackScale < sScale)) {
       res = buildQuintic(curPts, v0, zeroA, makeVEnd(curPts), zeroA, n0, endDirUnit, maxAccel, maxTurn, maxSpeed, fallbackScale, dScale);
-      if (res.ok) aInit = zeroA;
+      if (res.ok) {
+        if (aInit[0] !== 0 || aInit[1] !== 0 || aInit[2] !== 0) accelReset = true;
+        aInit = zeroA;
+      }
     }
     return res;
   };
@@ -1302,10 +1317,10 @@ export function planPath(input) {
         } else {
           const encGoal = diagnoseEnclosure(pack, all, goal);
           const encStart = diagnoseEnclosure(pack, all, p0);
-          if (encGoal) return { ok: false, reason: `Destination unreachable: enclosed by bodies (${encGoal.join(', ')}).` };
-          if (encStart) return { ok: false, reason: `Start unreachable: enclosed by bodies (${encStart.join(', ')}).` };
+          if (encGoal) return { ok: false, reason: `Destination unreachable: no route found within search limits; nearest blockers around destination (${encGoal.join(', ')}).` };
+          if (encStart) return { ok: false, reason: `Start unreachable: no route found within search limits; nearest blockers around start (${encStart.join(', ')}).` };
           const names = wp.blockers.length ? wp.blockers.slice(0, 6).join(', ') : 'obstacle field';
-          return { ok: false, reason: `Destination unreachable: blocked by ${names}.` };
+          return { ok: false, reason: `Destination unreachable: no route found within search limits; blocked by ${names}.` };
         }
       }
     }
@@ -1333,6 +1348,7 @@ export function planPath(input) {
       if (delayed) {
         fitted = delayed;
         pts = delayed.pts;
+        useHard = true;
         method += '-delayed';
         clear = true;
         break;
@@ -1363,16 +1379,30 @@ export function planPath(input) {
     pts = retry.pts;
   }
 
-  if (!clear && !method.startsWith('astar')) {
-    const fallback = aStarWaypoints(p0, goal, pack, active, fitted.duration || tHorizon, true, seedAngle);
-    if (fallback.ok) {
-      const fbPts = fallback.pts;
-      for (const sScale of [0.65, 0.3]) {
-        const retry = buildQuintic(fbPts, v0, zeroA, makeVEnd(fbPts), zeroA, n0, endDirUnit, maxAccel, maxTurn, maxSpeed, sScale, 1);
-        if (!retry.ok) continue;
-        const h = firstCurveHit(retry.segs, pack, all, maxAccel, true);
-        if (!h) { fitted = retry; pts = retry.pts; clear = true; method = 'astar-refined'; break; }
-        lastHit = h;
+  // If soft-margin checks failed (including routes from soft A*), accept if hard clearance passes or fall back to hard A*.
+  if (!clear && !useHard) {
+    if (!firstCurveHit(fitted.segs, pack, all, maxAccel, true)) {
+      useHard = true;
+      clear = true;
+    } else {
+      const fallback = aStarWaypoints(p0, goal, pack, active, fitted.duration || tHorizon, true, seedAngle);
+      if (fallback.ok) {
+        const fbPts = fallback.pts;
+        for (const sScale of [0.65, 0.3]) {
+          const retry = buildQuintic(fbPts, v0, zeroA, makeVEnd(fbPts), zeroA, n0, endDirUnit, maxAccel, maxTurn, maxSpeed, sScale, 1);
+          if (!retry.ok) continue;
+          const h = firstCurveHit(retry.segs, pack, all, maxAccel, true);
+          if (!h) {
+            if (aStart[0] !== 0 || aStart[1] !== 0 || aStart[2] !== 0) accelReset = true;
+            fitted = retry;
+            pts = retry.pts;
+            useHard = true;
+            clear = true;
+            method = 'astar-refined';
+            break;
+          }
+          lastHit = h;
+        }
       }
     }
   }
@@ -1384,6 +1414,7 @@ export function planPath(input) {
       if (delayed) {
         fitted = delayed;
         pts = delayed.pts;
+        useHard = true;
         method += '-delayed';
         clear = true;
       } else {
@@ -1407,7 +1438,7 @@ export function planPath(input) {
   if (att.extraTurnTime > 0) {
     const turnHit = stationaryTurnHit(pack, goal, moveDuration, totalDuration);
     if (turnHit) {
-      return { ok: false, reason: `Destination occupied by moving body ${pack.ids[turnHit.idx]} during final turn at ${turnHit.t.toFixed(2)} s.` };
+      return { ok: false, reason: `Destination occupied by body ${pack.ids[turnHit.idx]} during final turn at ${turnHit.t.toFixed(2)} s.` };
     }
   }
   const vFinal = makeVEnd(pts);
@@ -1500,6 +1531,7 @@ export function planPath(input) {
       refines,
       attitudeKnots: att.times.length,
       usedHardClearance: useHard,
+      accelReset,
       extraTurnTime: att.extraTurnTime,
     },
     at,

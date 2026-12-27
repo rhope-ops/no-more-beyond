@@ -86,7 +86,7 @@ function verifyInvariants(path, input, label, samples = 100) {
       assert.ok(mag(cur.v) <= input.maxSpeed * (1 + 1e-4) + 1e-6, `${label}: speed ${mag(cur.v)} > ${input.maxSpeed}`);
     }
     const dt = t - prevT;
-    if (dt > 1e-4 && i < samples) {
+    if (dt > 1e-4) {
       const fdTurn = angBetween(prev.n, cur.n) / dt;
       assert.ok(fdTurn <= input.maxTurn * (1 + 1e-3) + 1e-4, `${label}: fd turn ${fdTurn} > ${input.maxTurn}`);
     }
@@ -156,7 +156,7 @@ test('nav-path: 1,000 seeded worlds satisfy limits, swept clearance, C2 continui
       verifyInvariants(path, input, `seed ${seed}`, 48);
     } else {
       rejected.push({ seed, reason: path.reason });
-      assert.match(path.reason, /unreachable|occupied|cannot clear|inside|exceeds|mismatch/i);
+      assert.match(path.reason, /unreachable|occupied|cannot clear|inside|exceeds|no route found/i);
     }
   }
   if (rejected.length) console.log(`# nav-path 1000-seed rejected: ${rejected.length} (first: seed ${rejected[0].seed}: ${rejected[0].reason})`);
@@ -349,7 +349,7 @@ test('nav-path: unreachable destinations fail cleanly with a reason', () => {
   assert.match(r3.reason, /unreachable|enclosed|blocked/i);
 });
 
-test('nav-path: seamless replan when new obstacle appears mid-flight (C2 continuity)', () => {
+test('nav-path: seamless replan when new obstacle appears mid-flight (p/v/n continuity)', () => {
   const input = {
     p: [-300, 0, 0], v: [0, 0, 0], n: [1, 0, 0],
     maxAccel: 5, maxTurn: 0.8, radius: 2, to: [300, 0, 0], endSpeed: 0, bodies: [], seed: 5,
@@ -371,7 +371,61 @@ test('nav-path: seamless replan when new obstacle appears mid-flight (C2 continu
   assert.ok(dist(cur.p, nxt.p) < 1e-9, `position jumped: ${dist(cur.p, nxt.p)}`);
   assert.ok(dist(cur.v, nxt.v) < 1e-9, `velocity jumped: ${dist(cur.v, nxt.v)}`);
   assert.ok(angBetween(cur.n, nxt.n) < 1e-9, `heading jumped: ${angBetween(cur.n, nxt.n)}`);
+  if (!p2.stats.accelReset) {
+    assert.ok(dist(cur.a, nxt.a) < 1e-6, `acceleration jumped without accelReset flag: ${dist(cur.a, nxt.a)}`);
+  }
   verifyInvariants(p2, { ...input, p: cur.p, v: cur.v, n: cur.n, up: cur.up, t0: tNow, bodies: newBodies }, 'replan', 120);
+});
+
+test('nav-path: rejects zero-length directions and malformed replan bodies without throwing', () => {
+  const base = { p: [0, 0, 0], v: [0, 0, 0], maxAccel: 4, maxTurn: 1, to: [100, 0, 0] };
+  assert.equal(planPath({ ...base, n: [0, 0, 0] }).ok, false);
+  assert.equal(planPath({ ...base, n: [1, 0, 0], endDir: [0, 0, 0] }).ok, false);
+  const p1 = planPath({ ...base, n: [1, 0, 0] });
+  assert.ok(p1.ok);
+  const bad = p1.replan(1, [null], { bodiesAtNow: false });
+  assert.equal(bad.ok, false);
+  assert.match(bad.reason, /invalid body/i);
+  const bad2 = p1.replan(1, [{ id: 'novec', v: [1, 0, 0] }], { bodiesAtNow: false });
+  assert.equal(bad2.ok, false);
+  assert.match(bad2.reason, /invalid body/i);
+});
+
+test('nav-path: soft-margin failure triggers hard-clearance A* fallback (seed 120 regression)', () => {
+  const seed = 120;
+  const r = mulberry32(seed * 7919 + 17);
+  const bodyCount = 200;
+  const p = [(r() - 0.5) * 400 - 250, (r() - 0.5) * 200, (r() - 0.5) * 200];
+  const to = [(r() - 0.5) * 400 + 250, (r() - 0.5) * 200, (r() - 0.5) * 200];
+  const v = [(r() - 0.5) * 30, (r() - 0.5) * 30, (r() - 0.5) * 30];
+  const n = [r() - 0.5, r() - 0.5, r() - 0.5];
+  if (mag(n) < 1e-3) n[0] = 1;
+  const maxAccel = 1.5 + r() * 8;
+  const maxTurn = 0.25 + r() * 1.5;
+  const endSpeed = r() < 0.5 ? 0 : 1 + r() * 18;
+  const useMaxSpeed = r() < 0.5;
+  const maxSpeed = useMaxSpeed ? Math.max(mag(v), endSpeed) * (1.1 + r() * 0.8) + 2 : null;
+  const useEndDir = r() < 0.4;
+  let endDir = null;
+  if (useEndDir) {
+    const rawEnd = [r() - 0.5, r() - 0.5, r() - 0.5];
+    if (mag(rawEnd) < 1e-3) rawEnd[0] = 1;
+    endDir = rawEnd;
+  }
+  const radius = 1 + r() * 2;
+  const bodies = [];
+  for (let i = 0; i < bodyCount; i++) {
+    const br = 4 + r() * 22;
+    const bp = [(r() - 0.5) * 900, (r() - 0.5) * 500, (r() - 0.5) * 500];
+    if (dist(bp, p) < br + radius + 6 || dist(bp, to) < br + radius + 6) continue;
+    const moving = r() < 0.15;
+    bodies.push({ id: `b${i}`, p: bp, r: br, ...(moving ? { v: [(r() - 0.5) * 8, (r() - 0.5) * 8, (r() - 0.5) * 8] } : {}) });
+  }
+  const input = { p, v, n, maxAccel, maxTurn, radius, to, endSpeed, ...(maxSpeed != null ? { maxSpeed } : {}), ...(endDir ? { endDir } : {}), bodies, seed };
+  const path = planPath(input);
+  verifyInvariants(path, input, 'soft-astar-hard-fallback', 120);
+  assert.ok(path.stats.method.startsWith('astar'), `expected astar fallback, got ${path.stats.method}`);
+  assert.equal(path.stats.usedHardClearance, true);
 });
 
 test('nav-path: midpoint insertion with sideways endDir and obstacle never jumps at goal', () => {
