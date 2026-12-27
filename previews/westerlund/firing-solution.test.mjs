@@ -154,6 +154,9 @@ test('firing-solution: gate.js read mapping, real intercept residuals, receding 
   const wFast = openFiringSolution(st, 'me', 'fast', [{ id: 'g', harm: 1, speed: 4000 }]);
   const eFast = evaluateSolution(wFast, wFast.idealT);
   assert.equal(eFast.reachable, false);
+  assert.equal(eFast.perfect, false);
+  assert.equal(eFast.hitCount, 0);
+  assert.equal(eFast.share, 0);
   assert.equal(eFast.hitBonus, 0);
   assert.equal(eFast.subsystemPrecisionBonus, 0);
 
@@ -323,6 +326,39 @@ test('firing-solution: physics tracking, 60/10/1 Hz sustained turn equivalence, 
   assert.ok(v60 < 0.65 && v1 < 0.65, `velocity-only turn must shed lock (${v60}, ${v1})`);
   assert.ok(Math.abs(v60 - v1) < 0.12, `60/1 Hz velocity-only turns must agree (${v60.toFixed(3)}, ${v1.toFixed(3)})`);
 
+  // Fixed-nose velocity turn (constant u.n=[1,0,0], rotating u.v and u.a): must still register turn energy.
+  const runFixedNoseTurn = (hz) => {
+    const V = 200, A = 40;
+    const s = createTracker([
+      { id: 'obs', side: 0, cls: 2, tonnes: 30000, p: [0, 0, 0] },
+      { id: 'tgt', side: 1, cls: 0, tonnes: 180, radius: 14, isFighter: true, p: [4000, 0, 0], v: [V, 0, 0], a: [0, A, 0], n: [1, 0, 0], predictability: 0.9 },
+    ], { seed: 34 });
+    s.trackLock.obs.tgt = 0.85;
+    const dt = 1 / hz;
+    let ang = 0;
+    for (let i = 0; i < hz; i++) {
+      ang += 2.8 * dt;
+      stepTracking(s, dt, { tgt: { v: [V * Math.cos(ang), V * Math.sin(ang), 0], a: [-A * Math.sin(ang), A * Math.cos(ang), 0], n: [1, 0, 0] } });
+    }
+    return getTrackLock(s, 'obs', 'tgt');
+  };
+  const fn60 = runFixedNoseTurn(60);
+  const fn1 = runFixedNoseTurn(1);
+  assert.ok(fn60 < 0.65 && fn1 < 0.65, `fixed-nose turn must shed lock (${fn60}, ${fn1})`);
+  assert.ok(Math.abs(fn60 - fn1) < 0.12, `60/1 Hz fixed-nose turns must agree (${fn60.toFixed(3)}, ${fn1.toFixed(3)})`);
+
+  // Infinity vectors in createTracker and projectTarget must be sanitized to finite fallbacks.
+  const stInf = createTracker([
+    { id: 'a', side: 0, p: [Infinity, 0, -Infinity], v: [0, Infinity, 0] },
+    { id: 'b', side: 1, p: [4000, 0, 0] },
+  ], { seed: 35 });
+  assert.equal(stInf.ships.a.p[0], 0);
+  assert.equal(stInf.ships.a.p[2], 0);
+  assert.equal(stInf.ships.a.v[1], 0);
+  stepTracking(stInf, 0.5, {});
+  assert.equal(loadState(saveState(stInf)).ok, true);
+  assertFinite(projectTarget({ p: [Infinity, 0, 0] }, { p: [4000, 0, 0], v: [0, 0, 0] }, 4000, 0.5));
+
   // hull: NaN normalizes hull=1 AND alive=true consistently.
   const stNan = createTracker([{ id: 'a', side: 0, hull: NaN }, { id: 'b', side: 1 }], { seed: 31 });
   assert.equal(stNan.ships.a.hull, 1);
@@ -423,6 +459,41 @@ test('firing-solution: resolved target lists, side-scoped screening, and no thir
   ], { seed: 46 });
   stepTracking(stInc, 2.0, {});
   assert.equal(getTrackLock(stInc, 'inc', 'tgt'), 0, 'incapacitated observer must never grow Track Lock');
+
+  // Incapacitated ship must NOT provide screen boost or saturate hostile fire control.
+  const runIncapScreen = (incap) => {
+    const s = createTracker([
+      { id: 'c', side: 1, cls: 3, tonnes: 120000, p: [0, 0, 0] },
+      { id: 'f', side: 0, cls: 0, tonnes: 900, p: [4000, 0, 0] },
+      { id: 'scr', side: 1, cls: 0, tonnes: 180, isFighter: true, screeningFor: 'c', crewIncapacitated: incap, p: [1500, 0, 0] },
+    ], { seed: 47 });
+    stepTracking(s, 2.0, { c: { targets: ['f'] }, f: { targets: ['c'] }, scr: { targets: ['f'] } });
+    return getTrackLock(s, 'c', 'f');
+  };
+  const sNoScr = createTracker([
+    { id: 'c', side: 1, cls: 3, tonnes: 120000, p: [0, 0, 0] },
+    { id: 'f', side: 0, cls: 0, tonnes: 900, p: [4000, 0, 0] },
+  ], { seed: 47 });
+  stepTracking(sNoScr, 2.0, { c: { targets: ['f'] }, f: { targets: ['c'] } });
+  assert.ok(Math.abs(runIncapScreen(true) - getTrackLock(sNoScr, 'c', 'f')) < 1e-9,
+    'incapacitated screener must behave identically to no screener');
+  assert.ok(runIncapScreen(false) > runIncapScreen(true) * 1.1);
+
+  // Dead ship with tiny leftover maneuverHoldTimer (1e-6) must NOT hang or alter surviving ships.
+  const stDeadCtrl = createTracker([
+    { id: 'a', side: 0, p: [0, 0, 0] },
+    { id: 'b', side: 1, p: [4000, 0, 0] },
+  ], { seed: 48 });
+  const stDeadTiny = createTracker([
+    { id: 'a', side: 0, p: [0, 0, 0] },
+    { id: 'b', side: 1, p: [4000, 0, 0] },
+    { id: 'dead', side: 1, p: [9000, 0, 0], alive: false, hull: 0, maneuverHoldTimer: 1e-6 },
+  ], { seed: 48 });
+  stepTracking(stDeadCtrl, 1.0, {});
+  stepTracking(stDeadTiny, 1.0, {});
+  assert.equal(stDeadTiny.ships.dead.maneuverHoldTimer, 0, 'dead ship hold timer must be cleared');
+  assert.ok(Math.abs(getTrackLock(stDeadTiny, 'a', 'b') - getTrackLock(stDeadCtrl, 'a', 'b')) < 1e-9,
+    'dead ship leftover hold timer must not alter surviving ships');
 
   // 3-party screen scoping: side 2 MUST NOT gain side 1's fighter screen boost against side 0!
   const sim3 = (withScreen) => {
@@ -635,6 +706,25 @@ test('firing-solution: deterministic Cradle / Emergency Evasive, incapacitated f
   stRes.trackLock.foe.d3 = 0.95;
   assert.equal(triggerEmergencyEvade(stRes, 'd3').hazardous, false);
   assert.equal(stRes.ships.d3.driveOk, true, 'next normal burn after cleared care must not fail drive');
+
+  // Pre-existing low stationEfficiency (0.4) must NOT be raised by a burn or medical care.
+  const stEff = createTracker([
+    { id: 'foe', side: 1, cls: 2, tonnes: 28000, p: [4000, 0, 0] },
+    { id: 'low', side: 0, cls: 2, tonnes: 28000, crewCount: 20, stationEfficiency: 0.4, crewGLoad: 0.5 },
+    { id: 'drnI', side: 0, cls: 0, tonnes: 180, isDrone: true, crewIncapacitated: true },
+    { id: 'digI', side: 0, cls: 2, tonnes: 28000, crewKind: 'digital', crewIncapacitated: true },
+  ], { seed: 33 });
+  stEff.trackLock.foe.low = 0.95;
+  stEff.trackLock.foe.drnI = 0.95;
+  stEff.trackLock.foe.digI = 0.95;
+  assert.ok(triggerEmergencyEvade(stEff, 'low').ok);
+  assert.ok(stEff.ships.low.stationEfficiency <= 0.4, `burn must not raise efficiency (${stEff.ships.low.stationEfficiency})`);
+  applyCare(stEff, 'low', { medical: true });
+  assert.ok(stEff.ships.low.stationEfficiency <= 0.4, `medical care must not raise base efficiency (${stEff.ships.low.stationEfficiency})`);
+  assert.equal(stEff.ships.drnI.crewIncapacitated, false);
+  assert.equal(stEff.ships.digI.crewIncapacitated, false);
+  assert.equal(canEmergencyEvade(stEff, 'drnI').ok, true);
+  assert.equal(canEmergencyEvade(stEff, 'digI').ok, true);
 });
 
 test('firing-solution: 1,000-seed determinism with cradle burns, firing windows, and strict loadState', () => {
@@ -708,5 +798,10 @@ test('firing-solution: 1,000-seed determinism with cradle burns, firing windows,
   assert.equal(loadState(badSkill6).ok, false);
   const badCrewKind = JSON.parse(saveState(base)); badCrewKind.ships.a.crewKind = 'bogus';
   assert.equal(loadState(badCrewKind).ok, false);
+  const badDrnIncap = JSON.parse(saveState(createTracker([{ id: 'd', side: 0, isDrone: true }, { id: 'b', side: 1 }], { seed: 1 })));
+  badDrnIncap.ships.d.crewIncapacitated = true;
+  assert.equal(loadState(badDrnIncap).ok, false);
+  const badBaseEff = JSON.parse(saveState(base)); badBaseEff.ships.a.baseStationEfficiency = 2;
+  assert.equal(loadState(badBaseEff).ok, false);
   assert.equal(loadState('bad').ok, false);
 });
