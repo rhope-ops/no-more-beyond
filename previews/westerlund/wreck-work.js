@@ -62,7 +62,7 @@ export class Site {
   // the ship was elsewhere for min minutes and is here again. true: somebody else came meanwhile
   again(min = 0) { this.t += min; for (const g of this.guests) if (!g.seen && g.hour * 60 - g.warn <= this.t) this.shows(g); for (const name of this.fetch()) this.say('home', `${name} climbs out of the wreck and comes back aboard.`); return !!this.coming(); }
   // people of the ship died elsewhere: so many hands are left for this work
-  fewer(n) { for (let l; (l = this.crew.filter((m) => !m.left)).length > Math.max(1, n);) { const m = l.filter((q) => !q.job && q.kind === 'person').at(-1) || l.filter((q) => q.kind === 'person').at(-1); if (!m) break; this.crew.splice(this.crew.indexOf(m), 1); } if (this.calls && !this.outside().length) this.calls = false; }
+  fewer(n) { for (let l; (l = this.crew.filter((m) => !m.left)).length > Math.max(1, n);) { const m = l.filter((q) => !q.job && q.kind === 'person').at(-1) || l.filter((q) => q.kind === 'person').at(-1); if (!m) break; m.job = null; m.comes = m.went = false; this.crew.splice(this.crew.indexOf(m), 1); } if (this.calls && !this.outside().length) this.calls = false; }
   // who of those that stayed is still there
   fetch() { const l = []; for (const m of this.crew) if (m.left) { const ok = m.kind === 'machine' || this.t <= this.until && (m.kind === 'cyborg' || !this.coming()) /* a suit has 6 hours of air too, when nothing came */; if (ok) { m.left = m.comes = m.went = false; m.job = null; l.push(m.name); } } return l; }
 }
