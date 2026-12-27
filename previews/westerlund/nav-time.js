@@ -312,7 +312,7 @@ export function stepTime(prev, realDt, contacts = [], opts = {}) {
       expired: [],
       slowed: state.scale < cruise - 1e-3 || state.targetScale < cruise - 1e-3,
       splitCount: 0,
-      unusedRealDt,
+      unusedRealDt: paused ? 0 : unusedRealDt,
     };
   }
 
@@ -336,7 +336,7 @@ export function stepTime(prev, realDt, contacts = [], opts = {}) {
       const alreadyPresent = c.timeToEnter == null || c.timeToEnter <= totalSimDt + EPS || !!(rec0 && rec0.latched);
       if (!alreadyPresent) {
         const remSim = c.timeToEnter - totalSimDt;
-        const cooledAtEntry = rec0 && !rec0.wasPresent && (state.simTime + remSim - rec0.lastSeenSimT >= cfg.retriggerCooldownSimSec - EPS);
+        const cooledAtEntry = rec0 && (state.simTime + remSim - rec0.lastSeenSimT >= cfg.retriggerCooldownSimSec - EPS);
         const canTrigger = !rec0 || (!rec0.acknowledged && !rec0.expired) || cooledAtEntry || (c.rank > rec0.lastSeverityRank && rec0.escalations < cfg.maxEscalations);
         if (canTrigger && remSim > EPS && remSim < nextCrossingSim) nextCrossingSim = remSim;
         continue;
@@ -375,6 +375,9 @@ export function stepTime(prev, realDt, contacts = [], opts = {}) {
           newlyDetected.push(c.id);
         } else if (c.timeToEnter != null) {
           rec.latched = true;
+        } else {
+          // Confirmed present: clear prediction latch so a future pass after exit is never missed.
+          rec.latched = false;
         }
         rec.wasPresent = true;
         rec.lastSeenSimT = state.simTime;
@@ -394,13 +397,13 @@ export function stepTime(prev, realDt, contacts = [], opts = {}) {
       if (!presentIds.has(k)) state.known[k].wasPresent = false;
     }
 
-    // Update targetScale with one-way hysteresis (clamp dt at release boundary so crossing split uses the exact targetScale).
+    // Update targetScale with one-way hysteresis: integrate dt with the old target first, then switch at boundary.
     let desiredTarget = cruise;
     for (const c of active) {
       if (c.desiredScale < desiredTarget) desiredTarget = c.desiredScale;
     }
     let dt = Math.min(remainingDt, maxSub);
-    let releasingThisStep = false;
+    let switchTargetAfter = false;
     if (desiredTarget < state.targetScale - EPS) {
       state.targetScale = desiredTarget;
       state.releaseTimer = 0;
@@ -411,7 +414,9 @@ export function stepTime(prev, realDt, contacts = [], opts = {}) {
         state.releaseTimer = 0;
       } else if (remRelease < dt - EPS) {
         dt = remRelease;
-        releasingThisStep = true;
+        switchTargetAfter = true;
+      } else if (Math.abs(remRelease - dt) <= EPS) {
+        switchTargetAfter = true;
       }
     } else {
       state.releaseTimer = 0;
@@ -424,26 +429,26 @@ export function stepTime(prev, realDt, contacts = [], opts = {}) {
         const dtHit = timeForSimDt(state.scale, state.targetScale, nextCrossingSim, cfg);
         if (dtHit > EPS && dtHit < dt - EPS) {
           dt = dtHit;
-          releasingThisStep = false;
+          switchTargetAfter = false;
           splitCount++;
         }
       }
     }
     remainingDt -= dt;
 
-    if (desiredTarget > state.targetScale + EPS) {
-      state.releaseTimer += dt;
-      if (releasingThisStep || state.releaseTimer >= cfg.releaseHysteresisSec - EPS) {
-        state.targetScale = desiredTarget;
-        state.releaseTimer = 0;
-      }
-    }
-
     const stepRes = integrateScale(state.scale, state.targetScale, dt, cfg);
     state.scale = clamp(stepRes.endScale, cfg.minScale, cfg.maxScale);
     state.simTime += stepRes.simDt;
     state.realTime += dt;
     totalSimDt += stepRes.simDt;
+
+    if (desiredTarget > state.targetScale + EPS) {
+      state.releaseTimer += dt;
+      if (switchTargetAfter || state.releaseTimer >= cfg.releaseHysteresisSec - EPS) {
+        state.targetScale = desiredTarget;
+        state.releaseTimer = 0;
+      }
+    }
 
     for (const id of presentIds) {
       const rec = state.known[id];
@@ -458,8 +463,8 @@ export function stepTime(prev, realDt, contacts = [], opts = {}) {
       }
     }
 
-    lastActive = active;
-    lastPrimary = pickPrimary(active, state.known);
+    lastActive = active.filter((c) => !state.known[c.id]?.expired);
+    lastPrimary = pickPrimary(lastActive, state.known);
     pruneKnown(state.known, presentIds, cfg.maxKnownEntries);
   }
 

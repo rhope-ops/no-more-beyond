@@ -376,6 +376,31 @@ test('nav-time: cooldown=0 expiry/ack, Infinity/NaN timeToEnter, inRange latch, 
   assert.equal(corrupt.known.bad.holdRealUsed, 0);
   assert.equal(corrupt.known.bad.acknowledged, true);
   assert.equal(corrupt.known.bad.expired, false);
+
+  // future -> present (clears latch) -> future (no stale hold) -> re-entry after cooldown splits & triggers.
+  let lf = createTimeState({ cruiseScale: 3600, retriggerCooldownSimSec: 1800 });
+  lf = stepTime(lf, 0.5, [{ id: 'orbit-1', kind: 'anomaly', timeToEnter: 100 }]).state;
+  assert.equal(lf.known['orbit-1'].latched, true);
+  lf = stepTime(lf, 0.05, [{ id: 'orbit-1', kind: 'anomaly' }]).state;
+  assert.equal(lf.known['orbit-1'].latched, false, 'confirmed presence must clear latch');
+  lf = acknowledge(lf, 'orbit-1');
+  const rLeave = stepTime(lf, 0.05, [{ id: 'orbit-1', kind: 'anomaly', timeToEnter: 9000 }]);
+  assert.equal(rLeave.active.length, 0);
+  assert.equal(rLeave.known?.['orbit-1']?.latched ?? rLeave.state.known['orbit-1'].latched, false);
+  const rWait = { ...rLeave.state, simTime: rLeave.state.simTime + 2000, scale: 3600, targetScale: 3600 };
+  const rReturn = stepTime(rWait, 0.5, [{ id: 'orbit-1', kind: 'anomaly', timeToEnter: 200 }]);
+  assert.ok(rReturn.splitCount >= 1 && rReturn.newlyDetected.includes('orbit-1'), 'second real pass missed after latch');
+
+  // Expired contact on final substep is excluded from activeIds and primaryId.
+  let ex = createTimeState({ cruiseScale: 600, maxHoldRealSec: 0.1 });
+  const rEx = stepTime(ex, 0.15, [{ id: 'exp-1', kind: 'hazard' }]);
+  assert.ok(rEx.expired.includes('exp-1'));
+  assert.equal(rEx.active.some((c) => c.id === 'exp-1'), false);
+  assert.equal(rEx.state.activeIds.includes('exp-1'), false);
+
+  // Paused step always reports unusedRealDt === 0.
+  const rPause = stepTime(setPaused(createTimeState({ maxRealDtPerStep: 5 }), true), 20, []);
+  assert.equal(rPause.unusedRealDt, 0);
 });
 test('nav-time: pause, cruise change, serialize/restore, and 500 seeded flights are deterministic and bounded', () => {
   const paused = setPaused(createTimeState(), true);
