@@ -1,7 +1,7 @@
 // The place of both hex maps: one star system in the sky, a ringed giant, a moon of ice, a moon that broke, and the dust of the ring. 1 unit = 1,000 km.
 // The point that the eye turns round is the origin of the scene; at(focus) moves everything else.
 import { THREE, SUN } from './stage.js';
-import { V, stage, stars, suns, planet, points, stone, rockAt, rockGeo, rnd } from './show-sky-kit.js';
+import { V, volume, NOISE, stage, stars, suns, planet, points, stone, rockAt, rockGeo, rnd } from './show-sky-kit.js';
 import { JOVE, CLOUDS } from './fx-planet.js';
 import { BODY } from './hex-maps-law.js';
 export const STAR = V(.30, .36, .88).normalize();
@@ -14,12 +14,20 @@ const SKY = `vec4 at(vec3 d){vec3 w=d+.45*(vec3(fbm(d*2.3),fbm(d*2.3+4.),fbm(d*2
  vec3 c=vec3(.0030,.0040,.0072)+mix(vec3(.018,.050,.105),vec3(.150,.062,.026),side)*gas*(.45+1.1*y*y*1.6);c+=mix(vec3(.03,.06,.12),vec3(.30,.13,.06),side)*pow(smoothstep(.55,.86,x*.6+z*.4),2.)*band*.9;c*=1.-.86*dark;
  float cl=max(dot(d,normalize(vec3(-.52,.20,-.83))),0.);c+=vec3(.34,.40,.60)*(pow(cl,260.)*.55+pow(cl,40.)*.10)*(1.-.5*dark);return vec4(c,1.);}`;
 
+// like bake() of show-sky-kit.js, but in small parts, some in each picture: one large draw can stop a slow graphics card. jobs gets one entry for each part
+function parts(R, jobs, tile, size, code, uniforms = {}) {
+  const m = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, depthTest: false, toneMapped: false, blending: THREE.NoBlending, uniforms: { uN: { value: volume() }, ...uniforms }, vertexShader: 'varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `varying vec3 vD;${NOISE}${code}\nvoid main(){gl_FragColor=at(normalize(vD));}` });
+  const g = new THREE.BoxGeometry(10, 10, 10), s = new THREE.Scene(), rt = new THREE.WebGLCubeRenderTarget(size, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }), C = new THREE.CubeCamera(.1, 30, rt), n = Math.ceil(size / tile); s.add(new THREE.Mesh(g, m)); rt.texture.anisotropy = 4; rt.scissorTest = true; C.coordinateSystem = R.coordinateSystem; C.updateCoordinateSystem(); C.updateMatrixWorld(true);
+  for (let f = 0; f < 6; f++) for (let i = 0; i < n * n; i++) jobs.push(() => { const last = f === 5 && i === n * n - 1; rt.scissor.set(i % n * tile, Math.floor(i / n) * tile, tile, tile); rt.texture.generateMipmaps = last; R.setRenderTarget(rt, f); R.render(s, C.children[f]); R.setRenderTarget(null); if (last) { g.dispose(); m.dispose(); } }); return rt;
+}
+
 export class World {
   constructor(R, small) {
-    const ctx = { R, small, undo() {} }, S = this.S = stage(ctx, { fov: 40, near: .01 }); this.scene = S.scene; this.cam = S.cam; S.sky(SKY, {}, small ? 512 : 1024); S.scene.environmentIntensity = .5;
+    this.jobs = []; this.n = 0; this.each = 1; const ctx = { R, small, undo() {}, bake: (r, size, code, u) => parts(r, this.jobs, size > 500 ? 128 : 192, size, code, u) }, S = this.S = stage(ctx, { fov: 40, near: .01 }); this.scene = S.scene; this.cam = S.cam;
+    { const sky = parts(R, this.jobs, 256, small ? 512 : 1024, SKY); this.jobs.push(() => { const pm = new THREE.PMREMGenerator(R); S.scene.background = sky.texture; S.scene.environment = this.light = pm.fromCubemap(sky.texture).texture; S.scene.environmentIntensity = .5; pm.dispose(); R.setRenderTarget(null); }); }
     S.pts(stars({ n: small ? 3200 : 5200, seed: 31, cluster: [V(-.52, .20, -.83).normalize(), .30, .34], gain: 1.1 })); S.pts(suns([[STAR, '#fff1dc', 26, 760], ...SISTERS]));
     const cc = (...l) => Object.fromEntries(['uA', 'uB', 'uD', 'uE'].map((k, i) => [k, { value: new THREE.Color(l[i]) }]));
-    this.body = planet(S, { at: V(), R: BODY.r, sun: STAR, lum: 2.7, size: small ? 768 : 1280, surf: CLOUDS, map: JOVE({ bands: 15, steps: small ? 10 : 18, swirl: .0095, storm: '.62,-.26,.70', tight: '54.' }), uniforms: cc('#c9ab7c', '#8f6a45', '#efe0bd', '#c07a4c'), define: ['RINGLOD'], rings: [BODY.ring[0] / BODY.r, BODY.ring[1] / BODY.r, '#d9c8a8', '#7b7266'], wrap: .08, atm: .5, air: '#e0c090', bump: .0035, dark: .55, turn: [0, .6, 0] });
+    this.body = planet(S, { at: V(), R: BODY.r, sun: STAR, lum: 2.7, size: small ? 768 : 1024, surf: CLOUDS, map: JOVE({ bands: 15, steps: small ? 10 : 14, swirl: .0095, storm: '.62,-.26,.70', tight: '54.' }), uniforms: cc('#c9ab7c', '#8f6a45', '#efe0bd', '#c07a4c'), define: ['RINGLOD'], rings: [BODY.ring[0] / BODY.r, BODY.ring[1] / BODY.r, '#d9c8a8', '#7b7266'], wrap: .08, atm: .5, air: '#e0c090', bump: .0035, dark: .55, turn: [0, .6, 0] });
     const ice = (o, seed, a, b) => planet(S, { at: V(...o.p), R: o.r, sun: STAR, lum: 1.9, size: small ? 256 : 384, map: `float cr(vec3 d,float k){vec3 p=d*k,c=floor(p),f=fract(p)-.5;float r=h1(c),q=length(f-(vec3(h1(c+7.),h1(c+13.),h1(c+19.))-.5)*.4)/(.12+.2*r);return r<.45?0.:smoothstep(1.35,1.,q)*(smoothstep(.45,1.,q)*1.35-.85);}vec4 at(vec3 d){float n=fbm(d*3.1+${seed}.),c=cr(d,5.)*.6+cr(d+3.,11.)*.4,k=smoothstep(.76,.9,rg(d*3.+${seed}.));vec3 a=mix(vec3(${a}),vec3(${b}),smoothstep(.4,.62,n+.2*k));a*=.8+.5*fbm(d*21.)+c*.35;return vec4(a,.5+n*.12+c*.05-k*.03);}`, bump: .09, wrap: .01, amb: .012, order: -.8 });
     this.moons = [[ice(ICE, 3, '.50,.56,.62', '.30,.24,.21'), ICE], [ice(BARE, 8, '.22,.20,.185', '.10,.092,.088'), BARE]];
     // balls that nobody sees: they hide the grid and the lines behind a world
@@ -31,6 +39,8 @@ export class World {
     // the dust of the ring and loose motes over it: they give the plane a depth when the eye moves
     { const P = [], C = [], Z = [], n = small ? 2600 : 6000; for (let i = 0; i < n; i++) { const ring = i < n * .8, a = r() * 6.283, d = ring ? BODY.ring[0] + (BODY.ring[1] - BODY.ring[0]) * r() : 155 + 150 * r(), k = .05 + .9 * r() ** 7; P.push(Math.cos(a) * d, (r() - .5) * (ring ? 1.4 : 26), Math.sin(a) * d); const w = r(); C.push(k * 1.0, k * (.80 + .12 * w), k * (.52 + .4 * w)); Z.push(1.4 + 3.2 * k); } this.motes = points(P, C, Z, { near: true, uniforms: { uO: { value: V() } }, head: 'uniform vec3 uO;', move: 'q-=uO;k=clamp(90./length((viewMatrix*vec4(q,1.)).xyz),.55,1.8);', order: 1 }); S.pts(this.motes); }
   }
+  // makes some parts of the sky and the worlds. ms: how long the last picture took. Gives how much is made, 0 to 1
+  make(ms) { this.each = ms < 24 ? Math.min(32, this.each * 2) : ms > 50 ? Math.max(1, this.each >> 1) : this.each; for (let i = 0; i < this.each && this.n < this.jobs.length; i++) this.jobs[this.n++](); if (this.n < this.jobs.length) return this.n / this.jobs.length; this.done = true; return 1; }
   at(focus, t) {
     const f = V(...focus), [x, y, z] = focus; this.body.C.set(-x, -y, -z); this.body.turn(0, .6 + t * .0022, 0); for (const [m, o] of this.moons) { m.C.set(o.p[0] - x, o.p[1] - y, o.p[2] - z); /* a moon behind the giant is drawn before it */ const far = this.cam.position.distanceTo(m.C) > this.cam.position.distanceTo(this.body.C); m.mesh.renderOrder = far ? -.95 : -.8; }
     for (const [b, p] of this.balls) b.position.set(p[0] - x, p[1] - y, p[2] - z); this.rocks.position.set(ROCK.p[0] - x, ROCK.p[1] - y, ROCK.p[2] - z); this.rocks.rotation.y = t * .006; this.motes.u.uO.value.copy(f);
