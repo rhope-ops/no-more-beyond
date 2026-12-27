@@ -39,6 +39,15 @@ def main():
         p = b.new_page(viewport={"width": 1120, "height": 630})
         p.set_default_timeout(200_000)
         p.add_init_script(CLOCK)
+        def look(route):
+            r = route.fetch()
+            t = r.text()
+            a = "u.setValue( gl, v.value, textures );"
+            print("westerlund patch", t.count(a), flush=True)
+            route.fulfill(response=r, body=t.replace(a, "try { u.setValue( gl, v.value, textures ); } catch ( e ) { console.error( 'UNIFORM', u.id, u.size, v.value && v.value.length, Object.keys( values ).join() ); throw e; }"))
+
+        p.route("**/three.module.js", look)
+        p.route("**/three.core.js", lambda route: route.continue_())
         p.on("pageerror", lambda e: print("westerlund Error page", str(e)[:900], flush=True))
         p.on("console", lambda m: print("westerlund Error console", m.text[:1500], flush=True) if m.type in ("error", "warning") and "fonts" not in m.text and "GPU stall" not in m.text else None)
         n = 0

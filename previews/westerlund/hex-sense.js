@@ -3,7 +3,7 @@
 // me: { p, sensor: 0 basic, 1 good, 2 advanced, 3 super advanced, skill: 0 to 1 }. thing: { p, len (m), drive: is it on, lurks: does it hide }. p: [x, y, z] in km
 // sample: all numbers. law: a thing behind a rock is seen only by what goes round the rock
 export const SENSE = { km: [20000, 5000, 2000, 500], hidden: 3000, grade: [1, 2, 4, 8], scan: 3, off: .1, behind: .2, skill: .2, len: 160 };
-export const STEPS = ['Nothing', 'Something is there', 'Size and material', 'What it is', 'All of it', 'Hidden threats'], GRADES = ['Basic', 'Good', 'Advanced', 'Super advanced'];
+export const STEPS = ['Nothing', 'Something’s there', 'Size and material', 'What it is', 'All of it', 'Hidden threats'], GRADES = ['Basic', 'Good', 'Advanced', 'Super advanced'];
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 export const away = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 // the rock that stands between two points, or null. rocks: [{ id, p, r (km) }]
