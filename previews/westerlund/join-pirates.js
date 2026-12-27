@@ -28,24 +28,27 @@ const value = (x, goods, at) => sum(Object.entries(goods || {}), ([k, n]) => n *
 const COVER = new Set(['rocks', 'ice', 'dust', 'gas', 'ring', 'moon']), hides = (w, k) => { const c = content(w, k); return COVER.has(c.kind) ? .4 + .6 * c.dust : .1; }; // where a ship is hard to see: rocks, rings and clouds of a body, and the back of a moon
 const turn = (w, j) => Math.floor((w.day + hash(j) % 6) / 6); // the number of the convoy that flies from this outpost now
 // ---- W of pirates.js, made new for each day from the shared world. Nothing of it is saved
-function port(w, my, x) {
+export function port(w, my, x) {
   const real = Object.keys(w.places).sort(), sites = Object.fromEntries(real.map((i) => [i, { i, name: w.places[i].name, own: FS.includes(w.places[i].own) ? w.places[i].own : null, hide: w.places[i].dust || 0, calm: w.places[i].own === 'free' }])), buyer = (i) => (sites[i].calm ? 'free' : sites[i].own); for (const k of new Set([...my.lairs, ...Object.values(w.ships).filter((s) => s.own === 'pir' && isHex(s.at)).map((s) => s.at), ...my.P.groups.flatMap((g) => [g.at, g.to]).filter((k) => isHex(k) && exists(w, k))])) sites[k] = { i: k, name: k, own: null, hide: hides(w, k) }; // a free port buys from everybody, sells food, repair, guns and paint, and lets nobody fight
   const ids = Object.keys(sites), P = Object.create(null), sysOf = Object.create(null), areaOf = Object.create(null), isHexOf = Object.create(null), isGateOf = Object.create(null), bySys = Object.create(null);
   for (let k = 0; k < ids.length; k++) {
     const i = ids[k], pt = point(w, i);
     P[i] = pt;
-    const h = hexAt(w, i), y = parse(h).y;
-    sysOf[i] = y;
-    areaOf[i] = fieldOf(h);
     isHexOf[i] = isHex(i);
     isGateOf[i] = w.places[i]?.kind === 'gate';
-    if (pt) (bySys[y] ??= []).push(i);
+    const h = hexAt(w, i);
+    if (h) {
+      const y = parse(h).y;
+      sysOf[i] = y;
+      areaOf[i] = fieldOf(h);
+      if (pt) (bySys[y] ??= []).push(i);
+    }
   }
   const spot = (i) => (P[i] !== undefined ? P[i] : (P[i] = isHex(i) && exists(w, i) ? point(w, i) : null));
-  const sys = (i) => (sysOf[i] !== undefined ? sysOf[i] : parse(hexAt(w, i)).y);
-  const far = (i, j) => { const a = P[i], b = P[j]; let s = 0; for (let k = 0; k < a.length; k++) { const d = a[k] - b[k]; s += d * d; } return Math.sqrt(s); };
+  const sys = (i) => { if (sysOf[i] !== undefined) return sysOf[i]; const h = hexAt(w, i); return h ? parse(h).y : undefined; };
+  const far = (i, j) => { const a = P[i], b = P[j]; return Math.hypot(a[0] - b[0], a[1] - b[1], (a[2] || 0) - (b[2] || 0)); };
   const memo = Object.create(null), roads = (i) => {
-    const sy = sysOf[i], ar = areaOf[i], pool = bySys[sy] || [], l = [];
+    const h = hexAt(w, i), sy = sysOf[i] ?? (h ? parse(h).y : undefined), ar = areaOf[i] ?? (h ? fieldOf(h) : undefined), pool = bySys[sy] || [], l = [];
     for (let k = 0; k < pool.length; k++) { const j = pool[k]; if (j !== i && !isGateOf[j]) l.push(j); }
     l.sort((a, b) => far(i, a) - far(i, b));
     const herePlace = [], hereHex = [], outPlace = [];
@@ -57,7 +60,7 @@ function port(w, my, x) {
     return [...herePlace, ...hereHex, ...outPlace];
   }, near = new Proxy(memo, { get: (t, i) => (typeof i !== 'string' ? t[i] : !spot(i) ? [] : (t[i] ??= roads(i))) });
   const at = {}, ships = Object.entries(w.ships); let list = null; for (const [id, s] of ships) if (s.at && sites[s.at]) (at[s.at] ??= []).push([id, s]);
-  const homes = Object.create(null), home = (f) => (homes[f] ??= real.filter((i) => sites[i].own === f));
+  const homes = Object.create(null), home = (f) => (homes[f] ??= Object.freeze(real.filter((i) => sites[i].own === f)));
   const fleets = () => { if (list) return list; const o = {}; for (const [id, s] of ships) if (FS.includes(s.own) && known(s) && HULLS[s.hull].cls < 3 && s.state === 'fit' && s.at && sites[s.at]) (o[`${s.own}@${s.at}`] ??= { id: `${s.own}@${s.at}`, f: s.own, at: s.at, ships: [] }).ships.push({ id, hull: s.hull, packs: [] }); return (list = Object.values(o)); }, worn = (s) => clamp(w.ships[s.id]?.wear || 0), pay = (who, cr) => { const n = Math.floor(Math.min(cr, w.money[who] || 0)); return n > 0 && x.pay(who, 'pir', n, 'pirates') ? n : 0; };
   const need = {}, poor = (f) => (need[f] ??= (() => { const men = sum(ships, ([, s]) => (s.own === f ? s.crew || 0 : 0)) || 1; const wars = FS.filter((g) => g !== f && x.rel(f, g) === 'war').length; return { pay: clamp(Math.max(1 - (w.money[f] || 0) / (men * WAGE), LATE * wars + .25 * Math.sin(w.day / 70 + hash(f, my.P.seed) % 7))), food: clamp(1 - sum(home(f), (i) => (w.places[i].store.supplies || 0) + (w.places[i].store.food || 0)) / (men * FOOD)) }; })());
   // what flies past a place: a part of the store of an outpost on its way to the capital. The goods are still in the store, so what is robbed is missing there. A ship with goods on board that lies here can be robbed too

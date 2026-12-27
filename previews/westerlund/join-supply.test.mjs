@@ -29,12 +29,21 @@ let runs = null;
 async function careful() {
   if (runs) return runs;
   const groups = [[1, 2, 3, 4, 5], [6, 7, 8, 9, 10], [11, 12, 13, 14, 15], [16, 17, 18, 19, 20]];
-  const parts = await Promise.all(groups.map((seeds) => new Promise((resolve, reject) => {
-    const w = new Worker(new URL(import.meta.url), { workerData: { seeds } });
-    w.once('message', resolve);
-    w.once('error', reject);
-    w.once('exit', (code) => { if (code !== 0) reject(new Error(`careful worker exited ${code}`)); });
-  })));
+  const workers = [];
+  let parts;
+  try {
+    parts = await Promise.all(groups.map((seeds) => new Promise((resolve, reject) => {
+      let settled = false;
+      const w = new Worker(new URL(import.meta.url), { workerData: { seeds } });
+      workers.push(w);
+      w.once('message', (msg) => { settled = true; resolve(msg); });
+      w.once('messageerror', (err) => { if (!settled) { settled = true; reject(err); } });
+      w.once('error', (err) => { if (!settled) { settled = true; reject(err); } });
+      w.once('exit', (code) => { if (!settled) { settled = true; reject(new Error(`careful worker exited ${code} without message`)); } });
+    })));
+  } finally {
+    await Promise.allSettled(workers.map((w) => w.terminate()));
+  }
   runs = parts.flat().sort((a, b) => a.seed - b.seed);
   return runs;
 }

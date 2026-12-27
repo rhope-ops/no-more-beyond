@@ -8,7 +8,7 @@ export const WIDE = 2e7, SPACE = .075 * EDGE * Math.sqrt(3);          // m from 
 const S3 = Math.sqrt(3), TAU = Math.PI * 2;
 export const isHex = (k) => typeof k === 'string' && /^\w+\.\w+:-?\d+,-?\d+$/.test(k);
 const read = new Map(); // names that were read already. Everybody only reads what comes back
-export const parse = (k) => { let o = read.get(k); if (!o) { const c1 = k.indexOf(':'), dot = k.indexOf('.'), cm = k.indexOf(',', c1 + 1), f = k.slice(0, c1), y = k.slice(0, dot), b = k.slice(dot + 1, c1), q = +k.slice(c1 + 1, cm), r = +k.slice(cm + 1); if (read.size > 20000) read.clear(); read.set(k, o = Object.freeze({ f, y, b, q, r })); } return o; };
+export const parse = (k) => { let o = read.get(k); if (!o) { const c1 = k.indexOf(':'), dot = k.indexOf('.'), cm = k.indexOf(',', c1 + 1); if (c1 < 0 || dot < 0 || dot > c1 || cm < 0) throw new TypeError(`invalid hex: ${k}`); const f = k.slice(0, c1), y = k.slice(0, dot), b = k.slice(dot + 1, c1), q = +k.slice(c1 + 1, cm), r = +k.slice(cm + 1); if (read.size > 20000) read.clear(); read.set(k, o = Object.freeze({ f, y, b, q, r })); } return o; };
 export const fieldOf = (k) => k.slice(0, k.indexOf(':'));
 export const bodyOf = (w, k) => { const { y, b } = parse(k); return w.systems[y]?.bodies?.[b] || null; };
 export const real = (w, k) => { if (!isHex(k)) return false; const { y, b, q, r } = parse(k); if (!w.systems[y]) return false; if (b === 'o') return true; const B = w.systems[y].bodies[b]; return !!B && size(q, r) <= radius(B); };
