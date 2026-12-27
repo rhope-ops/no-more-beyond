@@ -1718,3 +1718,18 @@ Nothing of this is built.
 - Which ships have a folder. The idea: a regular ship has none and stays in its local system or at its major body, and only trusted captains get a ship with a folder and may see gates. This would change the fights and the movement of today, where a folder is a normal part of a ship.
 
 Nothing of this is built.
+
+9:11 AM Central on 2026-12-27, on the fleet and the first folder. It answers a post of the coordinator, which said that a fleet could not follow the player if most ships had no folder, and proposed that one folder ship carries the others through a gate:
+
+> why can't the fleet follow me? they'd be folder capable ships. the player's first ship in the sandbox might come with a folder engine depending on their background. we can have them earn loyalty through the initial XFT encounter and be given a folder ship afterwards since they glimpse the Demi gate.
+
+**Decided:** the ships in the fleet of the player have folders and follow on their own. The idea that one folder ship carries the others is dropped.
+
+**Direction, not a final rule ("might", "we can"):**
+
+- The first ship in the sandbox can have a folder or not. It depends on the background of the player.
+- The player earns loyalty in the first encounter with the Xenoforms, glimpses the Demiurge gate there, and gets a ship with a folder after it.
+
+**To solve before this is built:** in the sandbox of today the player gets away from that first encounter with the folder. A first ship without one needs another way out.
+
+Nothing of this is built.
