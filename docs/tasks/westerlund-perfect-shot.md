@@ -20,3 +20,9 @@ Date: 2026-12-28 · State: built, in test · His words, 8:58 AM Central: "when g
 
 **Risks.** Boring after the tenth time: short form, click to skip, switch off. A whip of the camera: the eye only moves along one line and never turns more than TURN allows; tested. The spot lies behind a point of the star: the place comes from a ray of the eye, so the eye and the slugs see it. The own ship or an escort stands in the way of the ride: the eye keeps to the side of the line. The shield hides the hull: thin while picking, torn at the hit. The target dies: the eye stays for the hit, then home.
 **Test.** All slugs land in the same instant at any distance; no enemy lock moves from click to resume; the picked part breaks and no other; without a click the nearest place counts; short form only within 20 s and only with the switch; a scene in the pause, at the end of the fight and with the last enemy; the eye makes no jump. Real pictures of pick, ride (3), hit, and home, for the own ship, the capital and the small one.
+
+## After the second set of pictures
+
+- The shots of the capital ship burned out into one white bar near the eye. A shot is now never broader than a few points of the screen, and many shots together shine less each, so that each one stays visible. The beam of a large ship has the width of the Resolution's beam.
+- Ships of one kind share one skin. The burnt places of the last one covered those of the others. The ship that you look at, or the one that was hit last, now shows its own.
+- Not proved: how these two look in a real browser. The next picture run shows it.
