@@ -105,7 +105,7 @@ def still(copper, steel, frame, g):
         b.box(at + [x, y, .12 + rng.random() * (.17 - .8 * x * x) * (.6 + y)], rng.uniform(.035, .075, 3), rng.normal(size=3) * 1.5)
     b.make('embers', mat.embers(1.8), .009)
     f = kit.area('fire', at + [0, -.36, .36], at + [.5, -2.4, 1.25], (.58, .34), 92 * g('fire'), (1., .50, .20), 165)
-    o, l = hall.lamp('POINT', 'on the copper', 26 * g('fire'), (1., .56, .26))
+    o, l = hall.lamp('POINT', 'on the copper', 34 * g('fire'), (1., .56, .26))
     o.location, l.shadow_soft_size = tuple(at + [.25, -.55, .75]), .10
     f.data.volume_factor = l.volume_factor = .12  # or the smoke right before the door is brighter than the fire in it
 
@@ -186,7 +186,7 @@ def coat(at, turn, m, rng):
     at = np.asarray(at, float)
     c, s = np.cos(turn), np.sin(turn)
     T = lambda P: at + np.stack([P[..., 0] * c - P[..., 1] * s, P[..., 0] * s + P[..., 1] * c, P[..., 2]], -1)
-    U, W = np.meshgrid(np.linspace(-.27, .27, 60), np.linspace(-.50, .42, 96), indexing='ij')
+    U, W = np.meshgrid(np.linspace(-.27, .27, 26), np.linspace(-.50, .42, 44), indexing='ij')
     P = T(np.stack([U * (1 + .22 * np.abs(W)) + .015 * np.sin(W * 9), W, .99 + .012 * np.sin(U * 21) + .010 * np.sin(W * 13 + U * 6)], -1))
     o = kit.grid('coat', P[..., 0], P[..., 1], P[..., 2], m)
     a = o.data.attributes.new('rest', 'FLOAT_VECTOR', 'POINT')
@@ -206,12 +206,11 @@ def coat(at, turn, m, rng):
         w.collision.thickness_outer, w.collision.cloth_friction = .006, 30
     k = o.modifiers.new('cloth', 'CLOTH')
     q = k.settings
-    q.quality, q.mass, q.tension_stiffness, q.bending_stiffness, q.air_damping = 8, .5, 25, 2.2, 2.
-    k.collision_settings.use_self_collision = True
-    k.collision_settings.distance_min = .005
-    k.point_cache.frame_end = 70
+    q.quality, q.mass, q.tension_stiffness, q.bending_stiffness, q.air_damping = 5, .5, 15, 1.2, 2.
+    k.collision_settings.distance_min = .006
+    k.point_cache.frame_end = 50
     sc = bpy.context.scene
-    for f in range(1, 71):
+    for f in range(1, 51):
         sc.frame_set(f)
     dg = bpy.context.evaluated_depsgraph_get()
     n = np.empty(len(o.data.vertices) * 3, np.float32)
@@ -224,7 +223,7 @@ def coat(at, turn, m, rng):
     k = o.modifiers.new('thick', 'SOLIDIFY')
     k.thickness = .006
     k = o.modifiers.new('fine', 'SUBSURF')
-    k.levels = k.render_levels = 1
+    k.levels = k.render_levels = 2
     del walls
 
 
@@ -313,8 +312,8 @@ def build(shot, opt):
 
 
 EYE = ((3.05, -2.25, 1.60), (-.62, .72, 1.20), 29, 2.4, (-.2, .6, 1.35))
-FOLK = [('b-gun', -2.62, .54, 98, 0, dict(jacket=(.034, .046, .036), trousers=(.030, .030, .028), dust=.16, rub=.25)),   # Tamune, over the counter to
-        ('b-mate', -1.78, .50, 262, 0, dict(jacket=(.060, .034, .020), trousers=(.022, .022, .026), dust=.20, rub=.30)),     # one of her gunners, his back to us
+FOLK = [('b-gun', -2.74, .46, 82, 0, dict(jacket=(.034, .046, .036), trousers=(.030, .030, .028), dust=.16, rub=.25)),   # Tamune, over the counter to
+        ('b-mate', -1.62, .46, 258, 0, dict(jacket=(.060, .034, .020), trousers=(.022, .022, .026), dust=.20, rub=.30)),     # one of her gunners, his back to us
         ('b-raein', -.34, .42, 66, 0, dict(jacket=(.052, .036, .022), trousers=(.026, .026, .030), dust=.15, rub=.30)),     # Raein, who tells it
         ('b-dam', 1.27, .34, 196, 0, dict(jacket=(.020, .030, .044), trousers=(.024, .022, .022), dust=.14, rub=.30)),      # Brenwyn on her stool
         ('b-keep', -.30, 1.82, 18, 0, dict(jacket=(.090, .080, .062), trousers=(.03, .03, .03), dust=.10, rub=.2)),
