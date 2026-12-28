@@ -53,7 +53,7 @@ export class MapView {
     const cam = this.cam, q = cam.run, eye = this.eye; if (q) { q.t += dt / q.s; const x = q.s < .5 ? 1 - (1 - clamp(q.t)) ** 3 : ease(q.t), at = this.spotOf(q.g); cam.D = Math.exp(mix(Math.log(q.D), Math.log(q.g.D), x)); cam.yaw = mix(q.yaw, q.g.yaw, x); cam.pit = mix(q.pit, q.g.pit, x); const r = Math.abs(q.D / q.g.D - 1) > .02 ? (cam.D - q.g.D) / (q.D - q.g.D) : 1 - x; cam.f = add(at, q.off, r); if (q.t >= 1) { cam.run = null; cam.f = [...at]; } } else if (cam.on) cam.f = [...cam.on.at];
     const c = Math.cos(cam.pit); eye.position.set(Math.sin(cam.yaw) * c, Math.sin(cam.pit), Math.cos(cam.yaw) * c).multiplyScalar(cam.D); { const s = add(cam.f, eye.position.toArray()), l = len3(s), low = BODY.r * 1.07; if (l < low && l > 0) eye.position.set(...sub(s.map((x) => x / l * low), cam.f)); } eye.up.set(0, 1, 0); eye.lookAt(0, 0, 0); eye.near = Math.max(.02, Math.min(1, cam.D * .02)); eye.far = 4000; eye.updateProjectionMatrix(); eye.updateMatrixWorld();
   }
-  at2(p) { const v = this.v3.set(p[0] - this.cam.f[0], p[1] - this.cam.f[1], p[2] - this.cam.f[2]).project(this.eye); return [(v.x + 1) * this.W / 2, (1 - v.y) * this.H / 2, v.z < 1 && v.z > -1]; }
+  at2(p) { const v = this.v3.set(p[0] - this.cam.f[0], p[1] - this.cam.f[1], p[2] - this.cam.f[2]).applyMatrix4(this.eye.matrixWorldInverse), ok = v.z < 0; /* also what is nearer than the near plane of the worlds: the ships have an eye of their own */ v.applyMatrix4(this.eye.projectionMatrix); return [(v.x + 1) * this.W / 2, (1 - v.y) * this.H / 2, ok]; }
   seat() { const e = this.eye.position; return [this.cam.f[0] + e.x, this.cam.f[1] + e.y, this.cam.f[2] + e.z]; }
   // what lies under the cursor: a thing, the giant, or a place on the plane
   under(x, y, wide = 30) {

@@ -23,7 +23,7 @@ function minute() {
   if (f.here) slower(2.6); const k = v.known(true); if (k > seenBy && k >= 3) { slower(3.5); stop = true; if (v.log.length === from) v.say('They’ve seen us. They know what we are.', true); } seenBy = k; if (v.log.length > from) { const l = v.log.at(-1); line = { text: l.text, foe: l.foe, till: performance.now() + 7500 }; }
   if (f.came) { stop = true; arrive(f.came); } if (v.near && !road?.site && V && V.cam.D > 34) { (road ||= {}).site = true; look('site', 2.6); } if (v.over) { stop = true; foe(); } if (since >= 40 || stop) { since = 0; keep(); } if (stop || f.news.length || v.log.length > from) draw(); return stop;
 }
-function arrive(goal) { if (goal.id && V && !v.over) { const q = v.get(goal.id); if (!moved && !q.course) { if (['wreck', 'buoy'].includes(q.id)) V.before(q.id, q.id === 'wreck' ? .00056 : .0002); else V.over(v.wide(q.p), q.r ? Math.max(.003, q.r * .0022) : null); } } draw(); focus(); }
+function arrive(goal) { follow = 0; tour = false; if (goal.id && V && !v.over) { const q = v.get(goal.id); if (!moved && !q.course) { if (['wreck', 'buoy'].includes(q.id)) V.before(q.id, q.id === 'wreck' ? .00056 : .0002); else V.over(v.wide(q.p), q.r ? Math.max(.003, q.r * .0022) : null); } } draw(); focus(); }
 function foe() { pick = v.over.with; waits = 0; const q = v.get(pick); if (V && q) V.frame([v.wide(v.me.p), v.wide(q.p)], 1.8, 1.7, 1.6); draw(); focus(); }
 // to the next thing that matters
 function skip() { slow = 0; held = false; for (let i = 0; i < 1600 && flying(); i++) if (minute()) break; acc = 0; was = now; draw(); focus(); }
