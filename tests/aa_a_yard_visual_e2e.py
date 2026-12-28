@@ -49,30 +49,33 @@ def main():
                 print(data[i:i + 3000])
             print("@@END", f"{time.monotonic() - began:.0f} s", flush=True)
 
-        def ship(fleet, no, view="one"):
-            p.evaluate("([f, n, view]) => wl.go({ tab: 'ships', kind: 'ship', f, view, n })", [fleet, str(no), view])
+        def ship(fleet, no, view="one", size="Small"):
+            p.evaluate("([f, n, view, z]) => { wl.S.size = { ...wl.S.size, ship: z }; wl.go({ tab: 'ships', kind: 'ship', f, view, n }); }", [fleet, str(no), view, size])
             p.wait_for_function("(one) => (one ? wl.shown.length === 1 : wl.shown.length > 1) && document.getElementById('load').hidden", arg=view == "one")
             print("SHOWS", fleet, no, p.evaluate("() => wl.shown.map((g) => g.userData.name).join(' | ')"), "light", p.evaluate("() => wl.S.light"))
-            shot(f"{fleet}-{no}-{view}")
+            shot(f"{fleet}-{size}-{no}-{view}")
 
         try:
             p.goto(f"http://127.0.0.1:{srv.server_address[1]}/index.html#ships")
             p.wait_for_function("() => window.wl?.show")
             shot("start", 8000)
-            for tab in ("now", "pending", "combat"):
-                p.locator(f"[data-tab={tab}]").first.dispatch_event("click")
-                shot(tab, 5000)
+            p.locator("[data-tab=now]").first.dispatch_event("click")
+            p.wait_for_timeout(1500)
+            p.get_by_role("button", name="Your requests").first.dispatch_event("click")
+            shot("requests", 2500)
             p.locator("[data-tab=ships]").first.dispatch_event("click")
             p.wait_for_timeout(1000)
-            todo = [("f2-agf", i, "one") for i in (22, 1, 4, 10, 12, 2, 3, 5, 6, 7, 8, 9, 11, 13, 14, 15, 16, 17, 18, 19, 20, 21)]
-            for f, i, view in [("f2-agf", 1, "nine"), ("f2-cng", 1, "nine"), ("f2-cng", 6, "one"), *todo, ("f2-uic", 2, "one")]:
+            todo = [("Craft", i) for i in range(1, 9)] + [("Large", i) for i in range(19, 22)] + [("Sovereign", 22)]
+            for size, i, view in [("Craft", 1, "nine"), ("Large", 19, "nine"), *[(z, i, "one") for z, i in todo]]:
                 if time.monotonic() - began > BUDGET:
-                    print("OUT OF TIME before", f, i)
+                    print("OUT OF TIME before", size, i)
                     break
                 try:
-                    ship(f, i, view)
+                    ship("f2-agf", i, view, size)
                 except Exception as e:  # one picture that fails must not hide the others
-                    print("NO PICTURE", f, i, str(e)[:300], flush=True)
+                    print("NO PICTURE", size, i, str(e)[:300], flush=True)
+            for size in ("Medium", "Large"):
+                ship("f2-cng", 1, "nine", size)
         finally:
             b.close()
             srv.shutdown()
