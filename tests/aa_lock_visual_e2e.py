@@ -32,7 +32,7 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
 
 
 def show(p, name):
-    data = base64.b64encode(p.screenshot(type="jpeg", quality=72)).decode()
+    data = base64.b64encode(p.screenshot(type="jpeg", quality=86)).decode()
     print(f"@@{name}.jpg")
     for j in range(0, len(data), 3000):
         print(data[j:j + 3000])
@@ -46,36 +46,36 @@ def main():
     from playwright.sync_api import sync_playwright
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(ROOT)))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
-    runs = [("a", 0, 3, "own", "", "guns", ["early", "kick", "full", "shots", "hits", "flare"]), ("b", 1, 5, "own", "port", "guns", ["flare", "full", "shots", "paint", "trail", "beaten"]),
-            ("c", 1, 6, "own", "", "behind", ["kick", "roll", "full"]), ("d", 1, 7, "own", "port", "hide", ["kick", "roll"]), ("e", 1, 8, "own", "", "far", ["kick", "roll"]),
-            ("f", 2, 8, "own", "star", "guns", ["flare", "kick", "full"]), ("g", 3, 4, "capital", "port", "guns", ["early", "flare", "kick", "roll", "full", "shots"]), ("h", 2, 9, "small", "", "behind", ["flare", "kick"])]
+    # the same moments as the picture was at its cheapest before this round (old), as it was at its best (best), and as it is now
+    runs = [("a", 1, 5, "own", "", "guns", ["early", "full", "shots"], (1920, 1080), "old"), ("a", 1, 5, "own", "", "guns", ["early", "full", "shots"], (1920, 1080), "best"), ("a", 1, 5, "own", "", "guns", ["early", "full", "shots"], (1920, 1080), "now"),
+            ("b", 1, 5, "own", "", "guns", ["full"], (2560, 1440), "old"), ("b", 1, 5, "own", "", "guns", ["full"], (2560, 1440), "now"),
+            ("c", 3, 4, "capital", "port", "guns", ["early", "full", "shots", "flare"], (1366, 768), "now"), ("d", 2, 8, "own", "star", "guns", ["full", "paint", "trail"], (1366, 768), "now")]
     with sync_playwright() as pw:
         b = launch(pw.chromium, headless=True)
-        for run, fight, seed, ship, face, order, want in runs:
-            p = b.new_page(viewport={"width": 1366, "height": 768})
-            p.set_default_timeout(240_000)
+        for run, fight, seed, ship, face, order, want, (wide, high), look in runs:
+            p = b.new_page(viewport={"width": wide, "height": high})
+            p.set_default_timeout(900_000)
             p.add_init_script(CLOCK)
             p.on("pageerror", lambda e: print("lock Error page", str(e)[:900], (getattr(e, "stack", "") or "")[:900], flush=True))
             p.on("console", lambda e: print("lock console", e.text[:900], flush=True) if e.type == "error" else None)
             p.route(re.compile("^never"), lambda r: r.abort())
             t0 = time.time()
+            if look != "now":
+                p.route("**/lock-stage.js", lambda r: r.fulfill(content_type="text/javascript", body=(ROOT / "previews/westerlund/lock-stage.js").read_text(encoding="utf-8").replace("veil: .4, wide: .55, thick: .7", "veil: 1, wide: 1, thick: 1").replace("dust: .16, size: 1024", "dust: .5, size: 768")))
             try:
-                if run == "a":
-                    p.goto(f"http://127.0.0.1:{srv.server_address[1]}/previews/westerlund/lock.html")
-                    p.wait_for_selector("#start h1")
-                    show(p, "a-start")
                 p.goto(f"http://127.0.0.1:{srv.server_address[1]}/previews/westerlund/lock.html?go&fine&fight={fight}&seed={seed}&ship={ship}")
                 p.wait_for_function("() => window.lock?.f && window.lock.stage && !window.lock.over", polling=300)
                 p.evaluate("([f, o]) => { window.__face = f || null; window.__miss = false; window.lock.f.prefer = o; }", [face, order])
+                p.evaluate("""(look) => { const st = window.lock.stage; if (!st.pace) st.tune(16); const q = st.pace; q.hold = true; q.step = 0; if (look === 'old') { q.ratio = .55; Object.defineProperty(q, 'now', { value: { samples: 0, gas: 1, dust: 120, glow: 1, map: 2048, shade: true } }); } st.apply(); }""", look)
                 left = list(want)
                 while left:
                     name, t = p.evaluate(PLAY, left)
                     print(f"lock run {run} {name} at {t:.1f} s, real {time.time() - t0:.0f} s", flush=True)
-                    show(p, f"{run}-{name}")
+                    show(p, f"{run}-{name}-{look}")
                     if name not in left:
                         break
                     left.remove(name)
-                if run in "abg":
+                if run == "c":
                     p.evaluate("() => { document.hasFocus(); window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', key: 'Escape' })); for (let i = 0; i < 3; i++) __go(33); }")
                     show(p, f"{run}-pause")
             except Exception as e:  # the other fights still count
