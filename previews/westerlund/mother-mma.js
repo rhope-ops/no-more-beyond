@@ -71,3 +71,4 @@ const mother = (k) => { fineness(1, k);
   const r = rng(5); k.sec('Lamps', [0, 0, 0], [0, 1, 0], (q) => { for (let i = 0; i < 700; i++) { const x = mix(-880, 960, r()), s = r() < .5 ? -1 : 1, a = s * (rho(x, s) + .2 + 1.4 * r()); if (bare(x, a)) continue; q.box(...H(x, a, 10.5), 1 + 2.4 * r() ** 3, .9, .9, r() > .3 ? '#ffb27a' : '#ff8a52', LAMP, { bevel: 0 }); } });
   k.mod('reactor', 'Reactors', -860, 0, 0, 70); k.mod('bridge', 'The mother’s mind', 780, 40, 0, 40); k.marks.reactor = [-860, 0, 0]; k.marks.bridge = [780, 40, 0]; };
 export const mothers = { mother1: ['Every Mother’s Son', 'Mothership: she comes last, when her sons hold the place. Then she eats, and she never leaves again', mother] };
+export { arm, tooth }; // for the smaller ships of the own list (own-mma.js)
