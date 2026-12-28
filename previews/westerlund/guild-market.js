@@ -62,7 +62,7 @@ export function ticks(V) { const { G } = V, o = {}; for (const g of goods(V.pick
 
 // ---- the crew hall is the same table: each family brings one person that it stands up for, on a line of their own
 export function hall(k, V) {
-  const { G } = V, u = k.u, l = Object.keys(PEOPLE).map((f) => HANDS.find((h) => h.by === f)), p = l.find((q) => q.id === V.pick), free = START.beds - G.crew, top = k.h - 262 * u, L = 60 * u, R = k.w - 620 * u, wide = Math.min(320 * u, (R - L) / l.length), near = [];
+  const { G } = V, u = k.u, l = Object.keys(PEOPLE).map((f) => HANDS.find((h) => h.by === f)), p = l.find((q) => q.id === V.pick), free = START.beds - G.crew, top = k.h - 262 * u, L = 220 * u, R = k.w - 620 * u, wide = Math.min(320 * u, (R - L) / l.length), near = [];
   for (const h of l) person(k, h.by, { act: `pick|${h.id}`, on: p === h, html: `<b>${esc(PEOPLE[h.by].name)}</b><small>speaks for ${esc(h.name.split(' ')[0])}</small>` });
   l.forEach((h, i) => { const x = L + wide * i, P = [...rope(k.f(PEOPLE[h.by].hand), x, top), [x, k.h - 74 * u]], d = P.map((q, j) => `${j ? 'L' : 'M'}${f1(q[0])} ${f1(q[1])}`).join(''), mine = G.hired.includes(h.id), on = p === h; k.svg(`<path class="rope back" d="${d}"/><path class="rope${on || mine ? ' full' : ''}" d="${d}"/><circle class="spot" cx="${f1(x)}" cy="${f1(k.h - 74 * u)}" r="${f1(6 * u)}"/>`); k.balls.push([x + wide * .4, top + 90 * u, 90 * u]);
     near.push(`<button class="col wall" data-do="pick|${h.id}" aria-pressed="${on}" style="left:${f1(x + 6 * u)}px;top:${f1(top + 22 * u)}px;width:${f1(wide - 30 * u)}px"><b>${esc(h.name)}</b><small>${esc(h.job)}, level ${h.level}</small><small${mine ? ' class="own"' : ''}>${mine ? 'comes with you' : `asks ${cr(h.fee)}`}</small></button>`); });

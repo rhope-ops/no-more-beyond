@@ -96,7 +96,7 @@ def main():
             b.close()
     srv.shutdown()
     subprocess.run([sys.executable, str(ROOT / "tests/westerlund_guild_visual_e2e.py"), "--out-dir", "/tmp/guild"], check=False)
-    for f in sorted(Path("/tmp/guild").glob("*.jpg")):
+    for f in sorted(Path("/tmp/guild").glob("*.jpg"), key=lambda f: f.stat().st_mtime):
         send(f.name, f.read_bytes())
     print(f"all: {round(time.time() - begun)} s")
     return 1
