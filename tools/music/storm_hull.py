@@ -2,8 +2,8 @@
 """A gun as long as a truck, bolted to thousands of tons. through() turns a shot that cracks like a rifle into one that you hear through the ship: the crack goes, a deep blow runs through the frame, the breech
 falls back, and the metal of the maker rings on. judge() says how much a sound is like a rifle: 0 a ship, 1 a rifle.
 
-  python3 tools/music/storm_hull.py DIR [--limit .52,.67]      every sound in DIR (storm_game.py), worst first; ends with an error when one is nearer to a rifle than to the great railgun
-  that the Maintainer picked (.09, and .39 from a laptop; the limits are half way)
+  python3 tools/music/storm_hull.py DIR [--limit .52,.67,.75]      every sound in DIR (storm_game.py), worst first; ends with an error when one is nearer to a rifle than to the great railgun
+  that the Maintainer picked (.09, .39 from a laptop, .55 from a phone; the limits are half way)
 
 The Maintainer (2026-12-28): "some of it sounds like rifles firing in a trench ... it doesn't sound like a starship firing it sounds like an infantryman shooting an ar15."
 The rifle here is computed (a muzzle blast of half a millisecond, the crack of the bullet, the slap of a trench), not a recording.
@@ -14,7 +14,7 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 import numpy as np
 from scipy.ndimage import maximum_filter1d, uniform_filter1d
-from storm_kit import N, SR, T, Panel, blast, db, haystack, hi, lo, noise, nwave, slow, st, steepen, tint
+from storm_kit import N, SR, T, Panel, blast, bp, bump, db, disperse, groan, haystack, hi, lo, noise, nwave, place, slow, st, steepen, tint
 from storm_arms import FACTIONS
 from westerlund_storm import kweight, load, struck
 
@@ -64,6 +64,9 @@ def judge(x):
     return float(np.percentile([s for s, _ in out], 75)), len(on), max(out, key=lambda q: q[0])[1]
 
 
+def phone(x): return hi(x, 420, 3)  # what the speaker of a phone leaves
+
+
 def both(x): a = judge(x); return a[0], judge(hi(x, 180, 4))[0], a[1], a[2]  # full, and from a laptop, which has nothing under 180 Hz
 
 
@@ -75,25 +78,92 @@ def mass(r, who, k):
     return y
 
 
-def voice(x, who, k, much=2.3):
+# the knock of the breech, in Hz and seconds: where a small speaker finds the blow. It is a dull knock, no crack: nothing over 1.5 kHz, and it takes 2 ms to rise
+KNOCK = {'std': (520, .030), 'exu': (430, .045), 'jsn': (340, .022), 'spc': (620, .035), 'nmb': (760, .024), 'uic': (980, .015), 'gfd': (560, .060), 'mma': (400, .060), 'cng': (900, .013), 'asi': (460, .028), 'xft': (680, .040)}
+
+
+def knock(r, who, k):
+    f, d = KNOCK[who]; f = f / k ** .2 * r.uniform(.93, 1.07); d = d * k ** .35 * r.uniform(.9, 1.1); n = N(8 * d + .02); x = steepen(tint(noise(r, n, .35), lambda q, s: haystack(q, f, 1.6, 1.3) + .8 * bump(q, f * 1.62, .22) * np.exp(-s / (.5 * d))), 8) * np.minimum(1, T(n) / .002) * np.exp(-T(n) / d); return lo(x / np.abs(x).max(), 1500, 2)
+
+
+def own(r, who, k):
+    """What only the guns of this maker do when they load, strike and come to rest. It has its place between 200 Hz and 2 kHz, so that every speaker has it, and it never cracks."""
+    q = k ** .35; n = N(1.0 * q); t = T(n); y = np.zeros((2, n)); v = lambda dur, at=.003: np.minimum(1, t / at) * np.exp(-t / dur)
+    def thud(at, big, top, g, ms=3.0): x = lo(struck(r, Panel(r, 1.1 * big * q, .6 * big * q, .05, .10 * big, 90, 2 * top, -.2, 120), ms), 1.7 * top, 2)[:, :N(.5)]; place(y, x / np.abs(x).max(), N(at * q), db(g + r.normal(0, 1)), r.uniform(-.3, .3))
+    if who == 'std': thud(.10, 1.0, 900, -2)
+    elif who == 'exu':  # four breeches, one after the other, and a hall
+        for i in range(4): thud(.055 + .034 * i * r.uniform(.9, 1.1), 1.5, 800, -3 * (i % 2))
+        y += db(-9) * tint(noise(r, n, .9), lambda f, s: haystack(f, 330, 1.2, .8)) * v(.40, .08)
+    elif who == 'jsn':  # a shutter as thick as a wall, then nothing
+        thud(.012, 2.3, 520, 0, 6); thud(.20, 2.6, 480, 1, 7); y *= np.interp(t, (0, .31 * q, .36 * q), (1, 1, .02))
+    elif who == 'spc':  # the frame sticks and slips under the load
+        g = groan(r, .62 * q, ((0, 74), (.12, 38), (.62 * q, 21)), .16); m = min(n, g.shape[1]); y[:, :m] += g[:, :m] / np.abs(g).max(); y = tint(y, lambda f, s: .25 + 1.6 * bump(f, 560 / q, .18) + 1.3 * bump(f, 1250 / q, .16)) * np.exp(.5 * slow(r, n, 9))
+    elif who == 'nmb':  # the hole fills again: air goes back in, faster and faster, and a lid shuts
+        u = np.minimum(1, t / (.40 * q)); y += tint(noise(r, n, .8), lambda f, s: haystack(f, 240 * 3.6 ** np.minimum(1, s / (.40 * q)), 1.6, 2.2)) * u ** 1.3 * np.clip((.45 * q - t) / (.09 * q), 0, 1); y /= np.abs(y).max(); thud(.40, 2.2, 520, -6, 7); g = lo(struck(r, Panel(r, 2.0 * q, 1.4 * q, .06, .9, 90, 620, -.2, 60), 6), 620, 1); place(y, g / np.abs(g).max(), N(.38 * q), db(-3))
+    elif who == 'uic':  # the strain runs away through glass, three times, exactly timed
+        for i in range(3):
+            w = lo(disperse(np.pad(bp(r.standard_normal(N(.006)) * np.hanning(N(.006)), 220, 2000), (0, 300)), 20 + 12 * i, 620 / q), 1300, 2); w = w * np.minimum(1, T(w.shape[-1]) / .016); place(y, w / np.abs(w).max(), N((.05 + .085 * i) * q), db(-2.5 * i), (-.8, .8, 0)[i])
+        x = tint(noise(r, n, .8), lambda f, s: bump(f, 740 / q, .16) + 1.2 * bump(f, 300 / q, .25)) * v(.26 * q, .03); y += .9 * x / np.abs(x).max()  # the pane goes on under it
+    elif who == 'gfd':  # bronze: a second blow like an order that is repeated, and a gong that swells
+        g = lo(struck(r, Panel(r, 1.8 * q, 1.5 * q, .055, 3.2, 70, 1500, -.1, 60), 5), 1500, 1)[:, :n]; g = g / np.abs(g).max(); y[:, :g.shape[1]] += g * (.35 + .65 * np.minimum(1, t[:g.shape[1]] / .12)); thud(.17, 1.7, 700, 2, 4)
+    elif who == 'mma':  # living muscle: it swallows, and what is wet lets go
+        f = 66 / q * np.interp(t, (0, .1, .55 * q), (1.3, 1.0, .5)) * np.exp(.10 * slow(r, n, 30)); ph = np.cumsum(f) / SR; x = st(2 * (ph % 1) - 1) + .8 * noise(r, n, .7); y += tint(x, lambda q0, s: bump(q0, np.interp(s, (0, .12, .5 * q), (720, 460, 260)), .26) + .7 * bump(q0, np.interp(s, (0, .12, .5 * q), (1250, 900, 620)), .18)) * v(.17 * q, .02) * (1 + .5 * slow(r, n, 14)); y /= np.abs(y).max()
+        for a in np.sort(r.uniform(.08, .42, 7)) * q: m = N(r.uniform(.012, .03)); u = T(m) / (m / SR); z = np.sin(2 * np.pi * np.cumsum(r.uniform(260, 420) * (1 + 1.4 * u ** 2)) / SR) * np.sin(np.pi * u) ** 2; place(y, z, N(a), db(r.uniform(-10, -4)), r.uniform(-.8, .8))
+    elif who == 'cng':  # five magnets let go, one after the other, as if they were one machine. Then it is over, at once
+        for i in range(5):
+            m = N((.034 + .10 * (i == 4)) * q); u = T(m); z = np.abs(np.sin(2 * np.pi * (250 - 34 * i) * u)); z = lo(steepen(st(z - z.mean()), 10), 1500, 2) + .7 * np.sin(2 * np.pi * (170 - 14 * i) * u); z = z * np.minimum(1, u / .004) * np.minimum(1, (m / SR - u) / .004) * np.exp(-u / (.05 if i == 4 else 1)); place(y, z / np.abs(z).max(), N((.030 + .040 * i) * q), db(-i), -.95 + 1.9 * i / 4)
+    elif who == 'asi':  # it reads the result and corrects itself: hard steps, each one lower
+        at = .03
+        for i, (a, f) in enumerate(((.050, 620), (.022, 390), (.022, 390), (.070, 250), (.016, 520), (.110, 130))): m = N(a * q); u = T(m); z = np.sign(np.sin(2 * np.pi * f / q * u)) * (1 + .5 * np.sign(np.sin(2 * np.pi * 61 * u))); z = lo(z, 1500, 2) * np.minimum(1, np.minimum(u, m / SR - u) / .001); place(y, z / np.abs(z).max(), N(at * q), db(-4 if f > 200 else 0), (-.5, .5)[i % 2]); at += a + .012
+    elif who == 'xft':  # the ring comes backwards, and its pitch bends the wrong way
+        g = lo(struck(r, Panel(r, 1.3 * q, .8 * q, .03, .9, 150, 1900, .0, 40), 3), 2200, 1)[:, :N(.62 * q)][:, ::-1]; m = g.shape[1]; u = np.linspace(0, 1, m); at = (m - 1) * (u + .10 * np.sin(2 * np.pi * 1.5 * u)); at = np.clip(at, 0, m - 1); y[:, :m] = np.stack([np.interp(at, np.arange(m), c) for c in g]); y[:, :m] *= np.minimum(1, (1 - u) / .02); y /= np.abs(y).max(); thud(.62, .8, 700, -6)
+    if who in ('exu', 'jsn', 'gfd', 'xft', 'asi'): y = steepen(hi(y, {'jsn': 420, 'gfd': 360}.get(who, 260), 2 if who in ('jsn', 'gfd') else 1), 10)  # their weight is in mass(): here is what a small speaker hears of it
+    y = lo(y, 2600, 1); return y / np.abs(y).max()
+
+
+def voice(x, who, k, much=2.3, of=None):
     """The maker's own colour (storm_arms.py), stronger: it is the hull that speaks now, and two hulls are never the same."""
-    f = FACTIONS[who]
-    if not f['voice']: return x
-    hz, g = np.array(f['voice']).T; g = np.where(hz < 200, np.minimum(g, 0), g)  # a colour, not a bass that small speakers lose
+    of = FACTIONS[who]['voice'] if of is None else of
+    if not of: return x
+    hz, g = np.array(of).T; g = np.where(hz < 200, np.minimum(g, 0), g)  # a colour, not a bass that small speakers lose
     hz = hz / k ** .25; m = x.shape[1]; q = np.fft.rfftfreq(m, 1 / SR); return np.fft.irfft(np.fft.rfft(x) * db(much * np.interp(np.log(np.maximum(q, 20)), np.log(hz), g)), m)
 
 
-def through(x, r, who='exu', k=1.0, crack=-16, blow=-1.0, ring=-2.5, back=-9.0, least=.30, top=1000):
-    """x: a sound. crack: dB on what lies over `top` in the first 25 ms of each blow. blow, ring, back: levels of the frame, of the metal and of the breech that falls back, in dB against the sound."""
+# the sound of the whole gun, (Hz, dB): where each maker is loud and where it is hollow. No two are alike
+SPEAKS = {
+    'std': (), 'exu': ((110, 2), (190, 7), (300, 4), (460, -5), (640, 5), (900, 6), (1300, -6), (3000, -5)), 'jsn': ((110, 3), (330, 8), (520, 4), (800, -9), (2500, -14)), 'spc': ((200, -4), (380, -8), (570, 8), (820, -7), (1250, 8), (1900, -8), (3500, 0)),
+    'nmb': ((140, 0), (300, -8), (560, -4), (900, 7), (1500, 6), (2300, -4), (4500, -10)), 'uic': ((90, 4), (200, -9), (480, -10), (740, 10), (1050, -7), (1900, 7), (3000, -4), (7000, 0)), 'gfd': ((120, -6), (200, -4), (330, 9), (470, -9), (690, 10), (980, -9), (1450, 8), (2600, -6)),
+    'mma': ((120, -4), (240, -3), (450, 9), (800, 7), (1300, -4), (2200, -12)), 'cng': ((120, -2), (300, -7), (600, 0), (1000, 7), (1600, 5), (2600, -4), (5200, 3)), 'asi': ((70, 3), (150, 5), (300, -8), (600, -14), (1200, -8), (2600, 2), (6000, 5)),
+    'xft': ((120, 0), (190, 7), (290, -10), (430, 7), (650, -11), (1000, 7), (1500, -11), (2300, 5), (3600, -10)),
+}
+
+
+def rest(n, first, last, who, k, r):
+    """How the gun comes to rest: the loudness of everything after the last blow, as a gain for each sample."""
+    t = T(n) - last / SR; q = k ** .35; u = np.maximum(0, t); one = np.ones(n)
+    return {'jsn': lambda: np.interp(t, (.06, .16 * q, .34 * q, .40 * q), (1, .5, .4, .01)), 'cng': lambda: np.interp(t, (.30 * q, .312 * q), (1, .008)), 'uic': lambda: np.exp(-u / (.16 * q)) * .85 + .15, 'exu': lambda: 1 + 2.4 * np.minimum(1, u / .12), 'gfd': lambda: 1 + 1.0 * np.minimum(1, u / .10),
+            'spc': lambda: np.exp(np.minimum(1, u / .04) * 1.0 * slow(r, n, 13)), 'mma': lambda: 1 - np.minimum(1, u / .03) * .45 * (1 + np.sin(2 * np.pi * (9 / q) * u)), 'nmb': lambda: np.interp(t, (.05, .15, .40 * q, .46 * q), (1, .40, 1.7, .7)),
+            'asi': lambda: np.where((u > .03) & (((u / (.045 * q)) % 2.7) < 1.1), .06, 1.0), 'xft': lambda: np.interp(t, (.02, .07, .50 * q, .52 * q), (1, .18, 1.9, .25))}.get(who, lambda: one)()
+
+
+def through(x, r, who='exu', k=1.0, crack=-16, blow=-1.0, ring=-2.5, back=-9.0, least=.30, top=1000, knocks=-2.0, twist=None, colour=1.0, air=None):
+    """x: a sound. crack: dB on what lies over `top` in the first 25 ms of each blow. blow, ring, back: levels of the frame, of the metal and of the breech that falls back, in dB against the sound. knocks: of the dull knock that a phone has too. twist: of what only this maker does (own), which then stands in the place of the breech. colour: how strongly SPEAKS stamps the whole gun. air: of the scream of a burst."""
     n = x.shape[1]; on = onsets(x, least); a = lo(x, top, 2); b = x - a; g = np.zeros(n)
     for i in on: g[max(0, i - N(.002)):i + N(.022)] = 1
-    g = uniform_filter1d(maximum_filter1d(g, N(.002)), N(.006)); y = a + b * db(crack * g); e = np.sqrt((kweight(x) ** 2).mean(axis=0)); size = [e[i:i + N(.03)].mean() for i in on]; most = max(size); frame = np.zeros((2, n + N(5))); metal = np.zeros((2, n + N(5))); lx, ly, h, t60, low, high, tilt, modes = STEEL[who]; dense = len(on) > 6
+    g = uniform_filter1d(maximum_filter1d(g, N(.002)), N(.006)); y = a + b * db(crack * g)
+    if air is not None and len(on) > 6:  # a burst keeps its scream: the same high part, but even, with no crack in it
+        h = hi(x, 1700, 2); w = np.sqrt((h ** 2).mean(axis=0)); y = y + db(air) * h / (uniform_filter1d(w, N(.004)) + 1e-9 + .05 * w.max()) * uniform_filter1d(w, N(.09))
+    e = np.sqrt((kweight(x) ** 2).mean(axis=0)); size = [e[i:i + N(.03)].mean() for i in on]; most = max(size); frame = np.zeros((2, n + N(5))); metal = np.zeros((2, n + N(5))); dull = np.zeros((2, n + N(5))); mine = np.zeros((2, n + N(5))); heard = -9; lx, ly, h, t60, low, high, tilt, modes = STEEL[who]; dense = len(on) > 6
     plates = [Panel(r, lx * k ** .35 * r.uniform(.9, 1.1), ly * k ** .35 * r.uniform(.9, 1.1), h * k ** .2, t60 * k ** .3, modes, high / k ** .25, tilt, low / k ** .3) for _ in range(2)]; hits = [[struck(r, p, 2.2 * k ** .4) for p in plates] for _ in range(4 if dense else 2)]
     for c, (i, s) in enumerate(zip(on, size)):
         v = (s / most) ** .7 * db(r.normal(0, 1.6)) * (.62 if dense else 1); m = mass(r, who, k); pan = r.uniform(-.15, .15); frame[:, i:i + len(m)] += v * m * np.array([[1 - pan], [1 + pan]]); p = hits[r.integers(len(hits))][c % 2]; j = min(p.shape[1], frame.shape[1] - i); metal[:, i:i + j] += v * p[:, :j] * db(r.normal(0, 2))
-        if not dense or c == len(on) - 1:  # the breech falls back
+        z = knock(r, who, k); j = min(z.shape[1], dull.shape[1] - i); dull[:, i:i + j] += v * z[:, :j]
+        if twist is not None and (not dense or c in (0, len(on) - 1) or i - heard > N(.30)): z = own(r, who, k); mine[:, i:i + z.shape[1]] += v * z * (.6 if dense and c < len(on) - 1 else 1); heard = i
+        if twist is None and (not dense or c == len(on) - 1):  # the breech falls back
             w = i + N((.13 + .05 * k) * r.uniform(.9, 1.15)); q = struck(r, Panel(r, 1.5 * k ** .4, .9 * k ** .4, .06, .16, 60, 900, -.35, 80), 4)[:, :N(.4)]; q = lo(q, 900, 1); j = min(q.shape[1], metal.shape[1] - w); z = np.zeros_like(metal); z[:, w:w + j] = q[:, :j]; peak = np.abs(q).max(); y = np.pad(y, ((0, 0), (0, max(0, w + j - y.shape[1])))); y[:, w:w + j] += z[:, w:w + j] / peak * v * db(back) * np.abs(x).max()
-    frame, metal = voice(frame, who, k), voice(metal, who, k); y = y[:, :n]; lev = lambda z: np.sqrt(np.maximum(0, uniform_filter1d((kweight(z) ** 2).mean(axis=0), N(.05), mode='constant')).max()) + 1e-12; ref = lev(x); y = y + frame[:, :n] * db(blow) * ref / lev(frame) + metal[:, :n] * db(ring) * ref / lev(metal)
+    frame, metal = voice(frame, who, k), voice(metal, who, k); y = y[:, :n]; lev = lambda z: np.sqrt(np.maximum(0, uniform_filter1d((kweight(z) ** 2).mean(axis=0), N(.05), mode='constant')).max()) + 1e-12; ref = lev(x); y = y + frame[:, :n] * db(blow) * ref / lev(frame) + metal[:, :n] * db(ring) * ref / lev(metal) + dull[:, :n] * db(knocks) * ref / lev(dull)
+    if twist is not None:
+        y = voice(y, who, k, colour, SPEAKS[who]); g = rest(n, on[0], on[-1], who, k, r); y = y * uniform_filter1d(g, N(.004)) * ref / lev(y); y = y + mine[:, :n] * db(twist) * ref / lev(mine)
     return y
 
 
@@ -107,16 +177,17 @@ def discharge(r, k):
     n = N(.10 + .10 * k); x = steepen(tint(noise(r, n, .6), lambda q, s: haystack(q, 260 / k ** .3 + 620 / k ** .3 * np.exp(-s / .03), 1.0, .7)) * (1 + .5 * np.sign(np.sin(2 * np.pi * 120 * T(n)))), 16) * np.minimum(1, T(n) / .003) * np.exp(-T(n) / (.030 + .030 * k)); return x / np.abs(x).max()
 
 
-def job(p): x = load(p); return p.stem, *both(x)
+def job(p):
+    x = load(p); y = phone(x); top = lambda z: 10 * np.log10(uniform_filter1d((kweight(z) ** 2).sum(axis=0), N(.05), mode='constant').max() + 1e-12); return p.stem, *both(x), judge(y)[0], top(y) - top(x)
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__.split('\n')[0]); ap.add_argument('dir'); ap.add_argument('--limit', default='.52,.67'); ap.add_argument('--show', type=int, default=20); a = ap.parse_args(); full, small = map(float, a.limit.split(',')); by = {}
-    for n, x in (('one rifle', rifle()), ('five shots', rifle(2, .09, 5))): print(n, '%.2f, laptop %.2f' % both(x)[:2])
+    ap = argparse.ArgumentParser(description=__doc__.split('\n')[0]); ap.add_argument('dir'); ap.add_argument('--limit', default='.52,.67,.75'); ap.add_argument('--show', type=int, default=20); a = ap.parse_args(); full, small, pocket = map(float, a.limit.split(',')); by = {}
+    for n, x in (('one rifle', rifle()), ('five shots', rifle(2, .09, 5))): print(n, '%.2f, laptop %.2f, phone %.2f' % (*both(x)[:2], judge(phone(x))[0]))
     with ProcessPoolExecutor(4) as ex:
         for q in ex.map(job, [p for p in sorted(Path(a.dir).glob('*.mp3')) if not p.stem.startswith('music') and p.stem.rsplit('-', 1)[0] not in GOES_ON]): by.setdefault(q[0].rsplit('-', 1)[0], []).append(q)
-    rows = sorted(((max(np.mean([q[1] for q in v]) / full, np.mean([q[2] for q in v]) / small), k, v) for k, v in by.items()), reverse=True); print('name, full, laptop | body dB, crack dB, over 1 kHz %, metal dB, centre Hz')
-    for s, k, v in rows[:a.show]: print(f"{'OVER' if s > 1 else 'ok  '} {k:<18}{np.mean([q[1] for q in v]):.2f} {np.mean([q[2] for q in v]):.2f} | " + ' '.join('%5.0f' % z for z in v[0][4]))
+    rows = sorted(((max(np.mean([q[1] for q in v]) / full, np.mean([q[2] for q in v]) / small, np.mean([q[5] for q in v]) / pocket), k, v) for k, v in by.items()), reverse=True); print('name, full, laptop, phone, dB that the hardest 50 ms lose on a phone | body dB, crack dB, over 1 kHz %, metal dB, centre Hz')
+    for s, k, v in rows[:a.show]: print(f"{'OVER' if s > 1 else 'ok  '} {k:<18}{np.mean([q[1] for q in v]):.2f} {np.mean([q[2] for q in v]):.2f} {np.mean([q[5] for q in v]):.2f} {np.mean([q[6] for q in v]):5.1f} | " + ' '.join('%5.0f' % z for z in v[0][4]))
     over = [k for s, k, _ in rows if s > 1]; print(len(by), 'sounds,', len(over), 'over the limit', *over); sys.exit(bool(over))
 
 

@@ -56,11 +56,12 @@ arm('heavy-cng', 4, .85, -14.5, .02, 'beam', 'cng', 'M', beam=(.62, .50))
 CUTS = {'gun': dict(S=(1.5, dict(long=.55)), M=(2.0, dict(long=.8)), L=(2.8, dict(long=1.1))), 'rail': dict(S=(1.4, {}), M=(2.0, {}), L=(3.4, {})), 'missiles': dict(S=(1.4, dict(count=1)), M=(2.0, dict(count=1)), L=(2.8, dict(count=1))), 'beam': dict(S=(1.0, dict(beam=(.52, .40))), M=(1.4, dict(beam=(.66, .54))), L=(2.4, dict(beam=(.90, .72))))}
 DONE = {('beam', 'exu', 'M'), ('beam', 'exu', 'L'), ('beam', 'cng', 'S'), ('beam', 'cng', 'M'), ('rail', 'exu', 'M'), ('rail', 'exu', 'L'), ('missiles', 'exu', 'M')}  # they have their own names above
 FIRST = {'gun': {'jsn': .32, 'nmb': .42, 'xft': .5}, 'rail': {'jsn': .34, 'spc': .55, 'nmb': .55, 'xft': .6, 'uic': .18, 'gfd': .15, 'asi': .02}, 'missiles': {'jsn': .32, 'nmb': .5, 'xft': .5}, 'beam': {'jsn': .32, 'nmb': .45, 'xft': .5}}
+PACE = {'spc': dict(pace=.72), 'nmb': dict(warp=.62), 'uic': dict(pace=1.4), 'xft': dict(pace=.8), 'std': dict(pace=.9), 'exu': dict(pace=.62), 'cng': dict(pace=1.15)}  # a burst has the rhythm of its maker
 for _c in CATS:
     for _w in FACTIONS:
         for _s, (_d, _cut) in CUTS[_c].items():
             if (_c, _w, _s) in DONE: continue
-            lead = FIRST[_c].get(_w, .11 if _c == 'rail' else 0) + (.3 * {'S': .5, 'M': 1, 'L': 2.1}[_s] if (_c, _w) == ('rail', 'nmb') else 0); arm(f'{_c}-{_w}-{_s}', 2, round(_d + lead, 2), {'S': -15.5, 'M': -14.5, 'L': -13.5}[_s], min(.6, _d * .3), _c, _w, _s, **_cut); LEAD[f'{_c}-{_w}-{_s}'] = round(lead, 2)
+            lead = FIRST[_c].get(_w, .11 if _c == 'rail' else 0) + (.3 * {'S': .5, 'M': 1, 'L': 2.1}[_s] if (_c, _w) == ('rail', 'nmb') else 0); arm(f'{_c}-{_w}-{_s}', 2, round(_d + lead, 2), {'S': -15.5, 'M': -14.5, 'L': -13.5}[_s], min(.6, _d * .3), _c, _w, _s, **_cut, **(PACE.get(_w, {}) if _c == 'gun' else {})); LEAD[f'{_c}-{_w}-{_s}'] = round(lead, 2)
 
 
 # ---------------------------------------------------------------- the light guns: beside the barrels (A), down range (B: the rip, and the growl that comes later), the hull that howls (C). As long as the trigger is held
@@ -394,12 +395,14 @@ def snap(m):
 BEAM = dict(crack=-20, blow=-2, ring=-5, back=-16, least=.50)  # a beam has one blow, at its start
 SHIELD = dict(ring=-7, back=-60)  # a field, with the ship under it
 HULL = {
-    'slug-exu': ('exu', 1.0, {}), 'gun-exu': ('exu', .6, dict(crack=-8)), 'gun-a': ('exu', .6, dict(crack=-6)), 'gun-b': ('exu', .6, dict(crack=-9)), 'lance-a': ('exu', 2.1, dict(crack=-9, blow=-5, ring=-6)), 'beam-exu': ('exu', 1.0, BEAM), 'great-exu': ('exu', 2.1, BEAM), 'beam-a': ('exu', 1.0, BEAM), 'beam-b': ('exu', 1.0, BEAM), 'beam-c': ('exu', 1.4, BEAM),
+    'slug-exu': ('exu', 1.0, {}), 'gun-exu': ('exu', .6, dict(crack=-8, knocks=0)), 'gun-a': ('exu', .6, dict(crack=-6, knocks=1)), 'gun-b': ('exu', .6, dict(crack=-9, knocks=2)), 'lance-a': ('exu', 2.1, dict(crack=-9, blow=-5, ring=-6)), 'beam-exu': ('exu', 1.0, BEAM), 'great-exu': ('exu', 2.1, BEAM), 'beam-a': ('exu', 1.0, BEAM), 'beam-b': ('exu', 1.0, BEAM), 'beam-c': ('exu', 1.4, BEAM),
     'missiles-cng-S': ('cng', 1.0, dict(crack=-24, blow=6, ring=3, least=.12)), 'missile-a': ('exu', .8, dict(crack=-10, blow=-3, ring=-6)), 'missile-b': ('exu', .8, dict(crack=-10, blow=-3, ring=-6)), 'missile-c': ('exu', .8, dict(crack=-8, blow=-3, ring=-6)),
-    'bite': ('std', 1.4, dict(back=-60)), 'patter': ('std', .5, dict(back=-60)), 'wall': ('std', 1.4, SHIELD), 'ice': ('std', 1.2, SHIELD | dict(crack=-10)), 'field': ('std', 1.2, SHIELD | dict(crack=-12)), 'tear': ('std', 2.0, SHIELD | dict(crack=-9)), 'ice-breaks': ('std', 2.0, SHIELD | dict(crack=-8, least=.5)), 'field-breaks': ('std', 2.0, SHIELD | dict(crack=-9)),
-    'roof': ('exu', 1.4, dict(crack=-12, back=-60)), 'pierced': ('exu', 1.4, dict(crack=-13, back=-60)), 'snap': ('exu', .8, dict(back=-60, ring=-6)), 'tock': ('exu', .5, dict(back=-60, ring=-8, blow=-4)), 'tick': ('exu', .5, dict(back=-60, ring=-10, blow=-6)), 'dry': ('exu', .8, dict(back=-60, ring=-6, blow=-4)),
+    'bite': ('std', 1.4, dict(back=-60, knocks=1)), 'patter': ('std', .5, dict(back=-60)), 'wall': ('std', 1.4, SHIELD), 'ice': ('std', 1.2, SHIELD | dict(crack=-10)), 'field': ('std', 1.2, SHIELD | dict(crack=-12)), 'tear': ('std', 2.0, SHIELD | dict(crack=-9)), 'ice-breaks': ('std', 2.0, SHIELD | dict(crack=-8, least=.5)), 'field-breaks': ('std', 2.0, SHIELD | dict(crack=-9)),
+    'roof': ('exu', 1.4, dict(crack=-12, back=-60, knocks=2)), 'pierced': ('exu', 1.4, dict(crack=-13, back=-60)), 'snap': ('exu', .8, dict(back=-60, ring=-6)), 'tock': ('exu', .5, dict(back=-60, ring=-8, blow=-4)), 'tick': ('exu', .5, dict(back=-60, ring=-10, blow=-6)), 'dry': ('exu', .8, dict(back=-60, ring=-6, blow=-4)),
 }
-SMALL, LIMIT = {'S': .55, 'M': 1.0, 'L': 2.1}, (.30, .50)
+SMALL, LIMIT = {'S': .55, 'M': 1.0, 'L': 2.1}, (.30, .50, .70)
+TWIST = {'gun': -1, 'rail': 5, 'missiles': 0, 'beam': -3}  # dB: how loud a maker's own load and rest is, against its shot
+COLOUR = {'gun-nmb': 1.2, 'gun-cng': 1.2, 'rail-nmb': 1.1, 'beam-nmb': .6}  # the bright makers, or they crack again
 RAIL = {'S': .07, 'M': .10, 'L': .20}  # s: the rails fill before the shot
 
 
@@ -413,12 +416,14 @@ def ship(name, take, x):
     """The hull, and for a railgun the current: the rails fill, and what is left in them goes to ground. A weapon that is no rifle stays as it is; its first take decides for all."""
     r = np.random.default_rng([ord(c) for c in name] + [take, 77]); how = HULL.get(name)
     if name in LEAD and not how:
-        cat, who, size = name.split('-'); a = H.both(tame(raw(name, 0), SOUNDS[name][3], -1.5)[0])
-        if a[0] <= LIMIT[0] and a[1] <= LIMIT[1]: return x, LEAD[name]
+        cat, who, size = name.split('-'); a = tame(raw(name, 0), SOUNDS[name][3], -1.5)[0]; a = (*H.both(a)[:2], H.judge(H.phone(a))[0])
+        if all(u <= v for u, v in zip(a, LIMIT)): return x, LEAD[name]
         how = (who, SMALL[size], BEAM if cat == 'beam' else dict(crack=-14, blow=-1, ring=-3, least=.12) if cat == 'missiles' else dict(crack=-9, blow=-7, ring=-1) if cat == 'gun' else dict(crack=-13, blow=-6, ring=-2))
-        if who in ('cng', 'uic', 'nmb', 'asi', 'xft'): o = how[2]; how = (who, how[1], o | {'crack': o['crack'] - 6, 'blow': o['blow'] + 3, 'least': min(.25, o.get('least', .3))} | ({'ring': o['ring'] + 6, 'blow': o['blow'] + 6 + 4 * (cat == 'missiles')} if who == 'cng' else {'crack': -26} if who == 'asi' else {}))  # they are the bright ones
+        if who == 'exu' and cat == 'gun': how = (*how[:2], how[2] | dict(knocks=0 if size == 'S' else 3, twist=4))  # or the largest guns of the Union are gone on a phone
+        if cat == 'beam' and who in ('spc', 'nmb'): how = (*how[:2], how[2] | dict(crack=-30, blow=1))
+        if who in ('cng', 'uic', 'nmb', 'asi', 'xft'): o = how[2]; how = (who, how[1], o | {'crack': o['crack'] - 6, 'blow': o['blow'] + 3, 'least': min(.25, o.get('least', .3))} | ({'ring': o['ring'] + 6, 'blow': o['blow'] + 6 + 4 * (cat == 'missiles')} if who == 'cng' else {'crack': -26} if who == 'asi' else {'crack': -28, 'blow': o['blow'] + 7, 'ring': o['ring'] + 3} if cat != 'beam' and who == 'uic' else {'crack': -36, 'blow': o['blow'] + 10, 'ring': o['ring'] + 7} if cat == 'rail' and who == 'nmb' else {'crack': -34, 'blow': o['blow'] + 9, 'ring': o['ring'] + 5} if who == 'nmb' and cat != 'beam' else {}))  # they are the bright ones
     if not how: return x, 0
-    who, k, o = how; x = H.through(x, r, who, k, **o); first = LEAD.get(name, 0)
+    who, k, o = how; x = H.through(x, r, who, k, **({'twist': TWIST[name.split('-')[0]], 'air': 5, 'colour': COLOUR.get('-'.join(name.split('-')[:2]), 1.6 if name[:3] == 'gun' else 1.5 if name[:4] == 'rail' else 1.0)} if name in LEAD else {}) | o); first = LEAD.get(name, 0)
     if name == 'slug-exu' or name.startswith('rail-'):
         c = N(RAIL['M' if name == 'slug-exu' else name[-1]]); at = N(first) if name in LEAD else 0; y = np.pad(x, ((0, 0), (c, 0))); top = np.abs(x).max(); q = H.charge(r, (c + at) / SR, k); y[:, :c + at] += db(-13) * top * q; z = H.discharge(r, k); m = min(z.shape[1], y.shape[1] - c - at); y[:, c + at:c + at + m] += db(-9) * top * z[:, :m]; x = y; first += c / SR
     return x, first

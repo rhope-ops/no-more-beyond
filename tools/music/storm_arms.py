@@ -43,7 +43,7 @@ FACTIONS = {
 
 class Arm(Mix):
     """A Mix that knows its builder and its size. on(layer, level): the level of a layer that this builder has, or None."""
-    def __init__(self, cat, who, size, dur, take=0, **cut):  # cut: long, count, beam or room, when a game needs it shorter than the board (storm_game.py)
+    def __init__(self, cat, who, size, dur, take=0, **cut):  # cut: long, count, beam, room, pace or warp, when a game needs it shorter than the board (storm_game.py)
         super().__init__(f'arms.{cat}.{who}.{size}', dur, take); self.cut = cut; self.cat, self.who, self.f, self.size, self.k = cat, who, FACTIONS[who] | {k: v for k, v in cut.items() if k == 'room'}, size, BIG[size]
 
     def on(self, layer, level=0.0): return None if layer not in self.f['use'] else self.f['use'][layer] + level
@@ -102,7 +102,7 @@ def close(m, end):
 
 # ================================================================ the four categories
 def gun(m):
-    r, k, f = m.r, m.k, m.f; rate, long = {'S': (98, .80), 'M': (66, 1.45), 'L': (27, 2.1)}[m.size]; long = m.cut.get('long', long); a0 = m.first = {'jsn': .32, 'nmb': .42, 'xft': .5}.get(m.who, 0.0)
+    r, k, f = m.r, m.k, m.f; rate, long = {'S': (98, .80), 'M': (66, 1.45), 'L': (27, 2.1)}[m.size]; long = m.cut.get('long', long); rate *= m.cut.get('pace', 1); a0 = m.first = {'jsn': .32, 'nmb': .42, 'xft': .5}.get(m.who, 0.0)
     if m.who == 'exu': t = np.sort(np.concatenate([when(long, rate / 4, .05, rate / 5, .02, r=r) + i * .0062 * k ** .6 for i in range(4)]))  # four barrels, one after the other, then a breath
     elif m.who == 'gfd': b = when(long, rate / 2, .06, rate / 3, f['even'], r=r); t = np.sort(np.concatenate([b, b + .30 / rate]))
     elif m.who == 'asi':  # it tries a rate, reads the result, takes another
@@ -111,6 +111,7 @@ def gun(m):
         t = np.array(t)
     elif m.who == 'xft': t = np.sort(r.uniform(0, long, int(rate * long * .7)) ** 1.0); t = t[(np.sin(t * 2 * np.pi * 5.3 / k ** .3 + 2 * np.sin(t * 3)) > -.55)]
     else: t = when(long, rate, .08, rate * .4, f['even'], r=r)
+    if 'warp' in m.cut: t = t[-1] * (t / t[-1]) ** m.cut['warp']  # under 1 it gets faster and faster
     tips = 5 if m.who == 'cng' else 1; end = m.end = a0 + t[-1] + .03; n = N(long + .5); top = min(9000, f['top']) * (1.25 if k < 1 else 1)
     bank = [shell(r, 2.0 * k ** .75, 6.5 * k ** .8, 3.2 * k ** .6, tuple(x * k ** .4 for x in (.0011, .0027, .0052)), .85, .9 if f['top'] > 5000 else .35, top) for _ in range(14)]
     if m.who == 'spc': bank = [x * np.exp(.45 * r.standard_normal()) if r.random() > .12 else lo(x, 700, 1) * 1.7 for x in bank]
