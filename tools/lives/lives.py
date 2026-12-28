@@ -441,6 +441,9 @@ def custom(S):
         S.box((1.02, 1.55, z + .68), (.02, .05, .022), f'l{i}', .003)
     S.ship('a', R=turn(180), at=(1.62, .33, 0), plate=.3, tint=1.0, made=('suit', 'a:exu:suit:stand:.2'))
     S.box((1.78, 1.45, 0), (.10, .10, 1.2), steel, .02)
+    S.mat('neck', (.20, .195, .18), 'cloth', .75, scale=.2, bump=.1)  # the neck of the suit: folds of cloth and one ring, so that the helmet sits on it
+    S.pipe([(1.608, 1.825 + .0125 * k, -.008) for k in range(11)], [.128 if k % 2 else .114 for k in range(11)], 'neck', 28)
+    S.pipe([(1.608, 1.938, -.008), (1.608, 1.962, -.008)], .131, steel, 28)
     S.box((-.05, .24, 1.05), (.42, .05, 1.5), steel, .015)
     for e in (-1, 1):
         S.box((-.05, .12, 1.05 + e * .6), (.36, .24, .05), steel, .01)
