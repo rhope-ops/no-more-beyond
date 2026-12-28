@@ -2,7 +2,7 @@
 //   const m = new Melee(war, { crew, prefer … })   m.step(dt, { on, weave })   dt: seconds of the player. The war goes on by the seconds of the fight, so a slow moment is slow for all
 //   m.course({ hex, edge })   the flagship and her group go there. In a fight that is breaking off
 //   f.s[k].of: the ship of the war behind ship k. m.free: nobody is in the eye. Everything else is as in lock.js
-import { add, angle, cross, dot, len, mul, sub, unit } from './duel-law.js'; import { Fight, LOCK, RANGE } from './lock.js'; import { Helm, Way, ease, rad, shows } from './lock-fly.js'; import { KIND, MATCH, MOVES, match } from './lock-ships.js'; import { CAPTAIN, RUN, sideOf, wreck } from './big-law.js';
+import { add, angle, cross, dot, len, mul, sub, unit } from './duel-law.js'; import { Fight, LOCK, RANGE } from './lock.js'; import { Helm, Way, ease, rad, shows } from './lock-fly.js'; import { KIND, MATCH, MOVES, match } from './lock-ships.js'; import { BRAKE, CAPTAIN, RUN, sideOf, wreck } from './big-law.js';
 const SEATS = [3, -15, 21, -29, 34], TALL = [12, 3, 6, 15, 10], NEAR = 13000 /* m: so near an enemy can come into the eye */, SHARED = ['hull', 'sh', 'hurt', 'since', 'x', 'down', 'hit', 'has', 'gone'];
 const polar = (v) => { const R = len(v) || 1; return { az: Math.atan2(v[2], v[0]) / rad, el: Math.asin(Math.max(-1, Math.min(1, v[1] / R))) / rad, R }; }, near = (a, b) => a - 360 * Math.round((a - b) / 360);
 // a way that begins where the ship is, with the speed that it has
@@ -10,7 +10,7 @@ class Drift extends Way { constructor(slot, t, v) { super(slot, t); this.v0 = v;
 export class Melee extends Fight {
   constructor(war, o = {}) {
     super({ fight: 0, seed: war.seed * 31 + 7, ship: war.me.rolls ? 'capital' : 'own', ...o, how: { paint: 'off', ...o.how } }); this.war = war; const own = this.own = war.me; war.pulled = true; own.eye = false; const M = this.me; this.s = [M]; M.of = own; M.name = own.name; M.len = own.len; own.has = M.has; for (const k of ['hull', 'sh', 'hurt', 'since', 'x']) { const v = k === 'hull' ? own.full : k === 'sh' ? own.top : M[k]; own[k] = v; Object.defineProperty(M, k, { get: () => own[k], set: (x) => { own[k] = x; }, enumerable: true }); } M.full = own.full; M.top = own.top; own.x = M.x;
-    this.free = true; this.cur = 0; this.last = []; this.line = []; this.wins = {}; this.wins[0] = { strike: .3, dodge: .3 }; M.ref = 0; M.p = [...own.p]; M.v = [0, 0, 0]; M.helm = new Helm(own.n, [0, 1, 0], 1); this.base = 0; this.came = -9; this.eyes = o.eyes || war.eyes; this.mark0 = [0, 0, 0];
+    this.free = true; this.cur = 0; this.last = []; this.line = []; this.wins = {}; this.wins[0] = { strike: .3, dodge: .3 }; M.ref = 0; M.p = [...own.p]; M.v = [0, 0, 0]; this.nimble = M.helm?.k ?? 1; M.helm = new Helm(own.n, [0, 1, 0], this.nimble); this.base = 0; this.came = -9; this.eyes = o.eyes || war.eyes; this.mark0 = [0, 0, 0];
   }
   // the ships of the eye share their body with the ships of the war
   take1(s, surprise, m1 = null) {
@@ -40,15 +40,17 @@ export class Melee extends Fight {
   aft(s) { return sideOf(s.helm.n, unit(mul(this.to(s.k), -1))); } // the side of ship s that the player sees
   // every hit on a ship of the eye goes through the same door as all others: the side decides
   hurt(k, bite, what, part = null) {
-    const s = this.s[k]; if (!k || this.war.over) return; const o = s.of; if (s.out && !o.gone) { this.war.wound(o, bite, this.at(0), { by: this.own, what, part }); return; } /* it left the eye while the shot was on its way */ if (s.gone) return; o.p = this.at(k); o.n = s.helm.n; const h = this.war.wound(o, bite, this.at(0), { by: this.own, what, part }); this.say('hit', { k, what, held: h.held, bite: h.bite, wall: h.wall }); if (h.part) this.say('part', { k, part: h.part }); if (o.gone) { this.say('beaten', { k }); this.back1 = this.at(k); o.p = this.at(k); this.drop(s); }
+    const s = this.s[k]; if (!k || this.war.over) return; const o = s.of; if (s.out && !o.gone) { this.war.wound(o, bite, this.at(0), { by: this.own, what, part }); return; } /* it left the eye while the shot was on its way */ if (s.gone) return; o.p = this.at(k); o.n = s.helm.n; const was = [...o.hurt], h = this.war.wound(o, bite, this.at(0), { by: this.own, what, part }); this.say('hit', { k, what, held: h.held, bite: h.bite, wall: h.wall }); for (const p of o.hurt) if (!was.includes(p)) this.say('part', { k, part: p }); if (o.gone) { this.say('beaten', { k }); this.back1 = this.at(k); o.p = this.at(k); this.drop(s); }
   }
   breaks(k) { const s = this.s[k]; if (k && s && !s.gone) super.breaks(k); }
   wreck(s, part) { if (s === this.me) { super.wreck(s, part); this.own.hurt = s.hurt; } else if (part && !s.hurt.includes(part)) { wreck(s.of, part, this.war.t); this.say('part', { k: s.k, part }); } }
+  // a full hit from behind goes into the engines, for the player as for everybody
+  strikes(...a) { const n = this.log.length, r = super.strikes(...a), h = this.log.slice(n).find((e) => e.kind === 'struck'); if (h?.wall === 'stern' && h.share === 1 && !this.over) this.wreck(this.me, 'engines'); return r; }
   leaves(s, why, more = 1) { super.leaves(s, why, more); }
   dead(why) { if (this.me.hull <= 0 && !this.war.over) { this.over = { won: false, why, t: this.t }; this.say('lost', { why }); this.own.p = this.at(0); this.war.dies(this.own, null); } }
   // ---------- time
   tick(h) {
-    const w = this.war, M = this.me; if (this.shaken && this.t > this.shaken) { this.shaken = 0; M.helm.k = 1; } this.eye(h); if (this.free) this.runs(h); else { super.tick(h); M.v = this.velocity(); }
+    const w = this.war, M = this.me; if (this.shaken && this.t > this.shaken) { this.shaken = 0; M.helm.k = this.nimble; } this.eye(h); if (this.free) this.runs(h); else { super.tick(h); M.v = this.velocity(); }
     // the war hears where the own ship is and where the ships of the eye are
     if (w.t + 1 / 30 <= this.t - this.lagged()) { const o = this.own; o.p = this.at(0); o.v = this.velocity(); o.n = M.helm.n; for (const e of this.foes) this.back(e); w.run(this.t - this.t0war); for (const e of this.s) if (e.k && !e.out && e.of.gone) { this.say('beaten', { k: e.k, by: 'them' }); this.drop(e); } if (w.over && !this.over) this.over = { won: w.over.won, why: w.over.why, t: this.t }; }
   }
@@ -57,8 +59,8 @@ export class Melee extends Fight {
   runs(h) {
     const M = this.me, w = this.war, g = w.mine, to = this.paused ? .01 : 1; this.rate += (to - this.rate) * (1 - Math.exp(-h * 9)); if (this.paused) this.rate = .01; const dt = h * this.rate; this.t += dt; const t = this.t; for (const e of this.later.filter((q) => q.t <= t)) e.do(); this.later = this.later.filter((q) => q.t > t);
     M.heat = Math.max(0, M.heat - 7.5 * M.x.cool * dt); if (this.hotLock && M.heat < 55) this.hotLock = false; M.sh = Math.min(M.top, M.sh + 5 * dt); this.steady += (1 - this.steady) * (1 - Math.exp(-dt)); this.flow = 0; for (const k in this.wounds) this.wounds[k] = Math.max(0, this.wounds[k] - dt / 18);
-    let want = [0, 0, 0]; if (g.goal && (g.state === 'run' || g.state === 'flee')) { w.trail(g); const l = g.goal.way; let left = 0, p = M.p; for (const q of l) { left += len(sub(q, p)); p = q; } let v = sub(l[0], M.p); if (l.length > 1 && len(v) < 2600) { l.shift(); v = sub(l[0], M.p); } const most = Math.min(RUN, Math.sqrt(2 * 620 * Math.max(0, Math.min(left, w.ahead(g, M.p, v)))) + 90); want = mul(unit(v), most); if (left < 700) { g.left.clear(); g.state = 'still'; g.still = 0; g.goal = null; w.say('arrives', { g: g.id, side: 0 }); } }
-    const dv = sub(want, M.v), a = len(dv), cap = (g.left.size ? 1100 : 900) * dt; M.v = a > cap ? add(M.v, dv, cap / a) : want; M.p = add(M.p, M.v, dt); g.p = [...M.p]; g.v = M.v; const fast = len(M.v); if (fast > 150) { g.n = unit([M.v[0], 0, M.v[2]]); M.course = Math.atan2(M.v[2], M.v[0]); } const n = fast > 150 ? unit(M.v) : g.n; M.helm.step(dt, n, [0, 1, 0]);
+    let want = [0, 0, 0]; if (g.goal && (g.state === 'run' || g.state === 'flee')) { w.trail(g); const l = g.goal.way; let left = 0, p = M.p; for (const q of l) { left += len(sub(q, p)); p = q; } let v = sub(l[0], M.p); if (l.length > 1 && len(v) < 2600) { l.shift(); v = sub(l[0], M.p); } const most = Math.min(RUN, Math.sqrt(2 * BRAKE * Math.max(0, Math.min(left, w.ahead(g, M.p, v)))) + 90); want = mul(unit(v), most); if (left < 700) { g.left.clear(); g.state = 'still'; g.still = 0; g.goal = null; w.say('arrives', { g: g.id, side: 0 }); } }
+    const dv = sub(want, M.v), a = len(dv), cap = (g.left.size ? 2000 : 1700) * dt; M.v = a > cap ? add(M.v, dv, cap / a) : want; M.p = add(M.p, M.v, dt); g.p = [...M.p]; g.v = M.v; const fast = len(M.v); if (fast > 150) { g.n = unit([M.v[0], 0, M.v[2]]); M.course = Math.atan2(M.v[2], M.v[0]); } const n = fast > 150 ? unit(M.v) : g.n; M.helm.step(dt, n, [0, 1, 0]);
   }
   fly(s, dt) { if (s.gone) return; const n0 = s.helm.n, wake = s.of.wake > this.war.t; if (wake) { super.fly(s, 0); s.helm.step(dt, n0, s.helm.up); } else super.fly(s, dt); s.of.n = s.helm.n; }
   // who does not see the player before its guns cannot aim

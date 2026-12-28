@@ -1,3 +1,4 @@
 #marks{pointer-events:auto}#keys{flex-wrap:wrap;justify-content:flex-end;max-width:80vw}
 #speed{position:fixed;left:22px;top:18px;padding:12px 16px 14px;background:#04070bd9;border-left:2px solid var(--blue);font-size:16px;color:var(--soft)}#speed pre{margin:0 0 8px;font:inherit;white-space:pre-wrap;user-select:text}#speed button{font-size:18px}
 .order{font-size:25px;line-height:1.25;color:#fff;margin-top:16px;max-width:560px}.from{color:var(--dim);font-size:18px;margin-top:6px}
+#start{background:linear-gradient(90deg,#030507f2 0,#030507d9 42%,#03050726 78%),url(./stills/big-start.jpg) center/cover fixed #04070b}
