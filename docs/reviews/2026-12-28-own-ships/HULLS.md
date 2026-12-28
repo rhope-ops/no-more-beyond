@@ -1,6 +1,6 @@
 # Hulls with fixed places: what each faction has, and what is missing
 
-December 28, 2026, 9:05 AM Central. A list only: no ship is drawn and no fight is changed. Read from the 3D models by a script (`hulls.mjs`), written as data (`hull-places.js`).
+December 28, 2026, 9:05 AM Central. A list only: no ship is drawn and no fight is changed. Read from the 3D models by a script (`hulls.mjs`), written as data (`hull-places.js`), both in `docs/reviews/2026-12-28-own-ships/`.
 
 **The answer:** there are enough hulls, but too few different ones. 225 ships are 189 different hulls. Most large sizes give you only one way to fight: at Capital size, 7 of 9 factions have only one kind of hull. 17 new hulls close the gaps that matter.
 

@@ -1,14 +1,14 @@
 // Writes hull-places.js: the fixed places of every ship, read from the model itself. The Maintainer, 2026-12-28, 8:32 AM Central: "fixed places based on hull. let's give a lot of options for hulls."
 // Usage: node hulls.mjs <folder of the npm package three> [--check] [--list]. --check writes nothing and exits 1 when hull-places.js is different. --list prints the twins and the gaps for each faction and size.
-// Nothing in the game reads hull-places.js yet. It is a list to talk about, and no ship changes.
+// It stands outside the game folder: it reads the proposals, and nothing of the game may load those (proposals.test.mjs). It is a list to talk about, and no ship changes.
 import { registerHooks } from 'node:module';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { resolve, dirname } from 'node:path';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
-const HERE = dirname(fileURLToPath(import.meta.url)), OUT = resolve(HERE, 'hull-places.js'), args = process.argv.slice(2), dir = args.find((x) => !x.startsWith('--'));
+const ME = dirname(fileURLToPath(import.meta.url)), OUT = resolve(ME, 'hull-places.js'), HERE = resolve(ME, '../../../previews/westerlund'), args = process.argv.slice(2), dir = args.find((x) => !x.startsWith('--'));
 if (!dir) { console.error('usage: node hulls.mjs <three folder> [--check] [--list]'); process.exit(2); }
 registerHooks({ resolve: (s, c, next) => next(s === 'three' ? pathToFileURL(resolve(dir, 'build/three.module.js')).href : s, c) });
-const { Yard } = await import('./yard.js'), { fleet } = await import('./game-models.js'), { catalog, FLEETS } = await import('./data.js');
+const { Yard } = await import('../../../previews/westerlund/yard.js'), { fleet } = await import('../../../previews/westerlund/game-models.js'), { catalog, FLEETS } = await import('../../../previews/westerlund/data.js');
 // what a module name is for the person who builds a ship. The names are those of shipdata.js; a new name stops the work
 const NAMED = Function(`return ${readFileSync(resolve(HERE, 'shipdata.js'), 'utf8').match(/const NAMED = (\{[\s\S]*?\n\});/)[1]}`)();
 const SLOT = { rail: 'railgun', laser: 'beam', missiles: 'missiles', flak: 'point defence', shield: 'shield', reactor: 'reactor', radiator: 'radiator', drive: 'engine', folder: 'folder', bridge: 'bridge', '=sensor': 'sensor', '=tank': 'tank', '=green': 'garden', '=cargo': 'hold', '=crane': 'arm', '=cutter': 'cutter', '=relay': 'relay', '=rocks': 'thrower', '=bank': 'battery' };
@@ -38,7 +38,7 @@ async function read(f, set, key, from, unit = 1) {
 }
 const SKIP = /suit|body|Probe|probe/; const ships = [];
 for (const f of FLEETS.map((r) => r[3])) for (const q of catalog(f)) if (q.sec === 'ship' && !SKIP.test(q.type) && q.set !== 'S') { const m = (await fleet(f, q.set)).models?.[q.set]?.[q.key]; if (m) ships.push({ ...await read(f, q.set, q.key), role: q.type, shelf: q.size }); }
-{ const own = await import('./fleet-own.js'); for (const key of Object.keys(own.models.A)) ships.push({ ...await read('own', 'A', key, own.from[key], own.unit?.[key]), role: own.models.A[key][1].split(':')[0], idea: 1 }); }
+{ const own = await import('../../../previews/westerlund/fleet-own.js'); for (const key of Object.keys(own.models.A)) ships.push({ ...await read('own', 'A', key, own.from[key], own.unit?.[key]), role: own.models.A[key][1].split(':')[0], idea: 1 }); }
 const text = `// Written by hulls.mjs. Do not change it by hand. The fixed places of each ship, as its model has them. idea: a proposal that waits for the Yes of the Maintainer\n// places: [what goes in, size, where it looks, how many]. Sizes by the radius of the module in the model: S under 3 m, M under 9 m, L under 24 m, XL over that\nexport const HULLS = [\n${ships.map((s) => `  ${JSON.stringify(s)},`).join('\n')}\n];\n`;
 if (args.includes('--check')) { const same = existsSync(OUT) && readFileSync(OUT, 'utf8') === text; console.log(same ? 'hull-places.js is up to date' : 'hull-places.js is different: run node hulls.mjs <three folder>'); process.exitCode = same ? 0 : 1; } else writeFileSync(OUT, text);
 // ---- twins and gaps
