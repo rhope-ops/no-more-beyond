@@ -74,7 +74,7 @@ def main():
                     ship("f2-agf", i, view, size)
                 except Exception as e:  # one picture that fails must not hide the others
                     print("NO PICTURE", size, i, str(e)[:300], flush=True)
-            for size in ("Medium", "Large"):
+            for size in ("Large", "Capital"):
                 ship("f2-cng", 1, "nine", size)
         finally:
             b.close()
