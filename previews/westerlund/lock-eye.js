@@ -8,7 +8,7 @@ export class Eye {
   // one angle goes to another one with weight
   swing(x, v, to, dt) { let d = to - x; d -= 360 * Math.round(d / 360); const w = 1.5, a = w * w * d - 2 * w * v; v += Math.max(-60, Math.min(60, a)) * dt; v = Math.max(-TURN, Math.min(TURN, v)); return [x + v * dt, v]; }
   step(dt, { me, foes, push = [0, 0, 0] }, L = 600) {
-    let m = [0, 0, 0], all = 0; for (const f of foes) { m = add(m, unit(sub(f.p, me)), f.w); all += f.w; } if (all) { m = unit(m); const az = Math.atan2(m[2], m[0]) / rad, el = Math.asin(m[1]) / rad * .7; if (this.az == null) { this.az = az; this.el = el; } [this.az, this.va] = this.swing(this.az, this.va, az, dt); [this.el, this.ve] = this.swing(this.el, this.ve, el, dt); } this.az ??= 0;
+    let m = [0, 0, 0], all = 0; for (const f of foes) { m = add(m, unit(sub(f.p, me)), f.w); all += f.w; } if (all) { m = unit(m); const az = Math.atan2(m[2], m[0]) / rad, el = Math.asin(m[1]) / rad * .95; if (this.az == null) { this.az = az; this.el = el; } [this.az, this.va] = this.swing(this.az, this.va, az, dt); [this.el, this.ve] = this.swing(this.el, this.ve, el, dt); } this.az ??= 0;
     const a = (this.az + ASIDE[0]) * rad, e = (this.el + ASIDE[1]) * rad, f = this.f = [Math.cos(e) * Math.cos(a), Math.sin(e), Math.cos(e) * Math.sin(a)], r = this.r = unit(cross(f, [0, 1, 0])), u = this.u = cross(r, f);
     this.lag = this.lag.map((x, i) => x + (push[i] - x) * soft(dt, 2.6)); // a hard push throws the ship forward in the picture, and the eye follows it a little late
     this.at = sub(add(add(add(me, f, -BACK * L), r, SIDE * L), u, UP * L), this.lag); return this;
