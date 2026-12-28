@@ -11,7 +11,7 @@ const SISTERS = [[V(-.62, .10, -.77), '#9fc4ff', 1.5, 120], [V(.35, .16, -.92), 
 // a young, dense cluster behind clouds of dust, warm on one side and cold on the other
 const SKY = `vec4 at(vec3 d){vec3 w=d+.45*(vec3(fbm(d*2.3),fbm(d*2.3+4.),fbm(d*2.3+9.))-.5);vec3 ax=normalize(vec3(.34,.80,-.49));float s=dot(d,ax),band=exp(-s*s*7.5),x=fbm(w*3.1),y=fbm(w*9.+2.),z=fbm(w*23.+5.);
  float gas=smoothstep(.40,.74,x*.72+y*.28)*(.12+1.05*band),dark=smoothstep(.47,.62,fbm(w*4.3+11.)*.75+z*.25)*band,side=smoothstep(-.35,.65,dot(d,normalize(vec3(-.55,.1,-.8)))+(fbm(d*1.9+7.)-.5)*1.1);
- vec3 c=vec3(.0030,.0040,.0072)+mix(vec3(.018,.050,.105),vec3(.150,.062,.026),side)*gas*(.45+1.1*y*y*1.6);c+=mix(vec3(.03,.06,.12),vec3(.30,.13,.06),side)*pow(smoothstep(.55,.86,x*.6+z*.4),2.)*band*.9;c*=1.-.86*dark;
+ vec3 c=vec3(.0030,.0040,.0072)+mix(vec3(.018,.050,.105),vec3(.108,.048,.024),side)*gas*(.45+1.1*y*y*1.6);c+=mix(vec3(.03,.06,.12),vec3(.30,.13,.06),side)*pow(smoothstep(.55,.86,x*.6+z*.4),2.)*band*.9;c*=1.-.86*dark;
  float cl=max(dot(d,normalize(vec3(-.52,.20,-.83))),0.);c+=vec3(.34,.40,.60)*(pow(cl,260.)*.55+pow(cl,40.)*.10)*(1.-.5*dark);return vec4(c,1.);}`;
 
 // like bake() of show-sky-kit.js, but in small parts, some in each picture: one large draw can stop a slow graphics card. jobs gets one entry for each part

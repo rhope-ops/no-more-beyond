@@ -29,7 +29,7 @@ void main(){vec2 p=flatXZ(vP),c=cell(p),l=p-vec2(1.7320508*uS*(c.x+c.y*.5),1.5*u
  // px: how much of the plane one point of the picture covers, across this side of the hex. big: along the worst way
  float px=length(vec2(dot(dx,ax),dot(dy,ax)))+1e-9,big=max(length(dx),length(dy)),e=uS*.8660254-m,see=clamp(1.-big*2.6/uS,0.,1.);see*=see;
  vec4 f=at(tA,c),b=at(tB,c),b2=in1>uN+.5?vec4(0.):at(tB,c+nb);
- float w=uL*.5*(in1>uN+.5?1.6:1.),ln=smoothstep(px*(w+.7),px*max(w-.7,0.),e)*see,halo=exp(-e/(px*4.))*.16*see,soft=uSoft*exp(-e/(uS*.10))*.5;
+ float w=uL*.5*(in1>uN+.5?1.6:1.),ln=smoothstep(px*(w+.7),px*max(w-.7,0.),e)*see,halo=exp(-e/(px*4.))*.16*see,soft=uSoft*uFill*exp(-e/(uS*.10))*.5;
  float k=length(vP-uW.xy)/uW.w,near=uW.z>0.?exp(-k*k*.9):0.;vec3 lc=mix(uC,uGlow*1.6+.25,near*.75);float gain=uG*(1.+near*1.6);
  vec3 col=lc*(ln+halo+soft)*(gain+b.g*1.3);float al=clamp((ln+halo+soft)*(gain+b.g)*1.2,0.,1.);
  col+=f.rgb*f.a*uFill;al=max(al,f.a*.75*uFill);
