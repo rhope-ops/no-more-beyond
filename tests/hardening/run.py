@@ -1,15 +1,11 @@
 """Isolated lifecycle contracts, repeat stability and exact pre/post behavior traces."""
-import argparse,asyncio,json,mimetypes,re,subprocess,sys,tempfile
+import argparse,asyncio,json,mimetypes,subprocess,sys,tempfile
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2];sys.path.insert(0,str(ROOT/'tools'))
 from equiv_scenarios import Server,BROWSER_ARGS,evaluate,INIT,FROZEN_DATE,digest
+from page_header import page_of
 from playwright.async_api import async_playwright
 mimetypes.add_type('text/javascript','.mjs')
-PAGES=('index.html','v2.html')
-def page_of(text):
- m=re.match(r'\s*//\s*page:\s*(\S+)',text);page=m.group(1) if m else 'index.html'
- assert page in PAGES,'page header must be one of '+', '.join(PAGES)+': '+page
- return page
 async def evaluate_v2(b,url,script):
  # v2.html (src/main.js) has no global start(); it is ready when window.__nmb exists. Same frozen date and fresh context.
  ctx=await b.new_context(viewport={'width':640,'height':360});errors=[]
