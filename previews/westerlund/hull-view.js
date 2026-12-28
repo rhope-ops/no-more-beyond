@@ -9,6 +9,8 @@ import { spread } from './one-place.js';
 export const SIZES = ['Craft', 'Small', 'Large', 'Capital', 'Sovereign'], SPAN = { Craft: 'under 60 m', Small: '60 to 300 m', Large: '300 to 1,000 m', Capital: '1,000 to 2,500 m', Sovereign: 'over 2,500 m' };
 // every hull with its proposals in one list. idea: nobody said Yes to this ship yet
 export const ALL = [...HULLS.map((h) => ({ ...h, ships: [...h.ships, ...(JOIN[h.id] || []).map((q) => ({ ...q, idea: true }))] })), ...NEW.map((h) => ({ ...h, idea: true, ships: h.ships.map((q) => ({ ...q, idea: true })) }))];
+// where the second ship stands: box a is the first ship, box c the second. Over it with both sterns on one line, so that the longer one shows; a tall ship stands to the left. So far back that its shadow falls behind the first ship, and a tall one so far left that it does not stand behind it in the picture
+export function besideAt(a, c, sun) { const L = a.max.x - a.min.x, deep = a.max.z - a.min.z + c.max.z - c.min.z, tall = a.max.y - a.min.y > L * .8, gap = tall ? Math.max(L * .5, deep * .45) : L * .12, z = Math.min(0, a.min.z - c.max.z + gap * sun.z / Math.abs(tall ? sun.x : sun.y)); return tall ? [a.min.x - c.max.x - gap, 0, z] : [a.min.x - c.min.x, a.max.y - c.min.y + gap, z]; }
 export const of = (f, size) => ALL.filter((h) => h.faction === f && (!size || h.size === size)), gaps = (f, size) => GAPS.map((g, i) => ({ id: `gap-${i}`, f: g[0], size: g[1], what: g[2], why: g[3] })).filter((g) => g.f === f && g.size === size);
 
 // [one, more]
@@ -59,6 +61,7 @@ export class HullView {
   get longer() { return this.hull?.special?.[this.S.special] || null; }
   async load() { this.wipe(); this.dom(); const h = this.hull, q = this.ship3, l = await this.ship(h ? { f: h.faction, set: q.set, key: q.key, idea: q.idea } : null, h ? this.longer : null, this.mate); if (!this.on || (h && !l)) return; [this.g, this.b] = l || []; this.labels(); this.touch(); }
   wipe() { this.place = this.g = this.b = this.pts = this.at = null; this.list = []; this.words.replaceChildren(); this.svg.replaceChildren(); }
+  spot(a, c, sun) { return besideAt(a, c, sun); }
   // the ship beside the one in view: the first of the hull, and beside the first one the second. It comes by itself for a ship that may be a hull of its own and for the special class
   get pair() { const s = this.S, h = this.hull, q = this.ship3; return !this.other ? null : s.pair ?? !!((q.doubt && h.ships.length > 1) || this.longer); }
   get other() { const h = this.hull; return !h ? null : this.longer || this.ship3 !== h.ships[0] ? h.ships[0] : h.ships[1] || null; }
