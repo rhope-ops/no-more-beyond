@@ -27,19 +27,19 @@ void main(){vec2 q=texture2D(uDepth,vU).rg;float e=(q.r*65280.+q.g*255.)/65535.,
 };
 
 // ---- small clouds in one draw: the gas of the thrusters, vapor at the clamps, the lights of a ship. p, r: place and size in m, c: colour, a: how dense, k: how much it covers, 0 = only light
-const CLOUDS = 160;
+const CLOUDS = 256;
 class Clouds {
   constructor(scene) {
     const g = this.g = new THREE.BufferGeometry(), n = CLOUDS * 4, ix = []; for (let i = 0; i < CLOUDS; i++) ix.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3); g.setIndex(ix); for (const [k, z] of [['position', 3], ['corner', 4], ['tone', 4]]) g.setAttribute(k, new THREE.BufferAttribute(new Float32Array(n * z), z).setUsage(THREE.DynamicDrawUsage));
     this.m = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, vertexShader: 'attribute vec4 corner,tone;varying vec2 vC;varying vec4 vT;varying float vS;void main(){vC=corner.xy;vT=tone;vS=corner.w;vec4 p=modelViewMatrix*vec4(position,1.);p.xy+=corner.xy*corner.z;gl_Position=projectionMatrix*p;}',
       fragmentShader: `varying vec2 vC;varying vec4 vT;varying float vS;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
-void main(){float r=length(vC);if(r>1.)discard;float a;if(vS<0.)a=.012/(r*r+.012)*smoothstep(1.,.5,r);else{float q=n(vC*1.7+vS)*.6+n(vC*4.1-vS)*.4;a=smoothstep(1.,.1,r+(q-.5)*.8);a*=a;}gl_FragColor=vec4(vT.rgb*a,1.);
+void main(){float r=length(vC);if(r>1.)discard;float a;if(vS<-1.5)a=exp(-r*r*5.)*(1.-r);else if(vS<0.)a=.012/(r*r+.012)*smoothstep(1.,.5,r);else{float q=n(vC*1.7+vS)*.6+n(vC*4.1-vS)*.4;a=smoothstep(1.,.1,r+(q-.5)*.8);a*=a;}gl_FragColor=vec4(vT.rgb*a,1.);
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
 gl_FragColor.a=max(0.,vT.a)*a;}` })); this.m.frustumCulled = false; this.m.renderOrder = 50; scene.add(this.m); this.n = 0;
   }
   start() { this.n = 0; }
-  // seed < 0: a point of light with a small halo
+  // seed -1: a point of light with a small halo. -2: a soft glow
   put(p, r, c, a, cover, seed) { if (this.n >= CLOUDS || a <= .003) return; const { position: P, corner: K, tone: T } = this.g.attributes, o = this.n++ * 4; for (let i = 0; i < 4; i++) { P.setXYZ(o + i, p[0], p[1], p[2]); K.setXYZW(o + i, i === 0 || i === 3 ? -1 : 1, i < 2 ? -1 : 1, r, seed); T.setXYZW(o + i, c[0] * a, c[1] * a, c[2] * a, cover * a); } }
   end() { this.g.setDrawRange(0, this.n * 6); for (const k of ['position', 'corner', 'tone']) this.g.attributes[k].needsUpdate = true; }
 }
@@ -52,7 +52,7 @@ export async function open(kit, view) {
 class Live {
   constructor(kit, canvas, R) {
     Object.assign(this, { kit, canvas, R, views: {}, ships: {}, jobs: {}, works: {}, dead: false, took: [], pace: { fine: true, fly: 1, work: 1, known: false }, mode: 'fly', times: [] }); canvas.addEventListener('webglcontextlost', () => { this.dead = true; canvas.remove(); });
-    R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05; R.setClearColor(0, 0); R.autoClear = false; const S = this.scene = new THREE.Scene(), v3 = () => ({ value: V() }); this.cam = new THREE.PerspectiveCamera(40, 16 / 9, 8, 3e5); sky(S); lamps(S); this.slip = slip(S);
+    R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05; R.setClearColor(0, 0); R.autoClear = false; const S = this.scene = new THREE.Scene(), v3 = () => ({ value: V() }); this.cam = new THREE.PerspectiveCamera(40, 16 / 9, 8, 3e5); sky(S); lamps(S); this.slip = slip(S); /* two that a ship brings along: its engine, and the lamps on its own hull. They are always there, because one lamp more makes every surface new */ this.fire = new THREE.PointLight('#9fc4ff', 0, 260, 1.5); this.own = new THREE.PointLight('#e6efff', 0, 900, 1.2); S.add(this.fire, this.own);
     this.u = { uDepth: { value: null }, uPic: { value: null }, uEye: v3(), uF: v3(), uR: v3(), uU: v3(), uA: v3(), uB: v3(), uWide: { value: 0 }, uNear: { value: 8 }, uFar: { value: 3e5 }, uL: { value: Array.from({ length: LIGHTS }, () => new THREE.Vector4(0, 0, 0, 1)) }, uC: { value: Array.from({ length: LIGHTS }, () => V()) } };
     const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ ...STATION, uniforms: this.u, depthFunc: THREE.AlwaysDepth, blending: THREE.NoBlending, toneMapped: false })); q.frustumCulled = false; q.renderOrder = -1e3; S.add(q); this.clouds = new Clouds(S); this.m = new THREE.Matrix4();
   }
@@ -68,9 +68,11 @@ class Live {
     if (v) { const m = await ship(...v.hull); m.u.held = true; m.u.step?.(0, true); node.add(m.g); s = { box: m.box, len: m.len, burn: m.burn }; } else { own = await wreck('exu', 'role1'); node.add(own.G); s = { box: own.u.box, len: own.u.len, burn: own.burn }; }
     const mid = (s.box.min.x + s.box.max.x) / 2, o = { id, n, node, mid, own, ...s, jets: null }; node.visible = false; this.scene.add(node); this.put(o, way(n, COME, true)); o.home = pier(BERTH[n], OFF, 14);
     // the gear and the jets are found on the whole hull; then your ship gets its holes
-    o.gear = gear(n, grips(n, node, s.len)); o.gear.G.visible = false; this.scene.add(o.gear.G); o.gear.set(1); o.jets = this.nozzles(o); o.half = Math.max(-s.box.min.z, s.box.max.z); if (own) { o.balls = holes(own, (p) => own.G.localToWorld(V(...p)).toArray(), YARD).balls; this.break(o); }
+    o.gear = gear(n, grips(n, node, s.len)); o.gear.G.visible = false; this.scene.add(o.gear.G); o.gear.set(1); o.jets = this.nozzles(o); o.half = Math.max(-s.box.min.z, s.box.max.z); o.flames = this.flames(o); if (own) { o.balls = holes(own, (p) => own.G.localToWorld(V(...p)).toArray(), YARD).balls; this.break(o); }
     this.tidy(node); if (!this.pace.fine) plain(node, true); await this.warm(o); this.ships[id] = o; this.took.push([id, Math.round(performance.now() - from)]); return true;
   }
+  // its engines: where each one burns, how wide it is, and which way its flame goes
+  flames(o) { const l = [], inv = o.node.matrixWorld.clone().invert(); o.node.traverse((m) => { if (!m.isMesh || !m.material?.uniforms?.uG) return; const t = inv.clone().multiply(m.matrixWorld), g = m.geometry.parameters, p = V().setFromMatrixPosition(t), d = V(0, -1, 0).transformDirection(t); if (d.x < -.5) l.push({ p: p.toArray(), d: d.toArray(), r: (g?.radiusTop || 2) * Math.max(1, m.scale.x) }); }); return l.sort((a, b) => b.r - a.r).slice(0, 8); }
   break(o) { o.own.soot = SOOT; o.own.hurt(Object.values(o.balls).map((b) => [b])); o.broken = true; }
   tidy(G) { G.traverse((x) => { x.frustumCulled = false; for (const m of [x.material].flat()) if (m) adds(m); }); }
   force(fine, scale) { Object.assign(this.pace, { fine, fly: scale, work: scale, known: true, fixed: true }); this.slow = false; for (const o of Object.values(this.ships)) plain(o.node, !fine); }
@@ -98,6 +100,8 @@ class Live {
     o.node.traverse((m) => { const a = m.isMesh && !m.isInstancedMesh && m.geometry.attributes.position; if (!a || m.material?.transparent || m.material?.colorWrite === false) return; const t = inv.clone().multiply(m.matrixWorld); for (let i = 0; i < a.count; i += 3) { P.fromBufferAttribute(a, i).applyMatrix4(t); if (P.x < min.x || P.x > max.x || Math.abs(P.y) > 200) continue; const x = (P.x - min.x) / L; for (const [k, lo, hi, f] of want) if (x >= lo && x <= hi) { const w = f(P); if (!best[k] || w > best[k].w) best[k] = { w, p: P.toArray() }; } } });
     const way = { L: [0, 0, -1], R: [0, 0, 1], d: [0, -1, 0], u: [0, 1, 0], h: [1, 0, 0] }; return Object.fromEntries(Object.entries(best).map(([k, b]) => [k, { p: b.p, d: way[k.startsWith('head') ? 'h' : k.startsWith('down') ? 'd' : k.startsWith('up') ? 'u' : k.at(-1)] }]));
   }
+  // the box of the hull in the picture, in shares: words keep out of it
+  shape(o) { const { min, max } = o.box, P = V(), b = [9, 9, -9, -9]; for (const x of [min.x, max.x]) for (const y of [min.y, max.y]) for (const z of [min.z, max.z]) { P.set(x, y, z).applyMatrix4(o.node.matrixWorld).project(this.cam); if (P.z > 1) continue; const u = (P.x + 1) / 2, v = (1 - P.y) / 2; b[0] = Math.min(b[0], u); b[1] = Math.min(b[1], v); b[2] = Math.max(b[2], u); b[3] = Math.max(b[3], v); } return b; }
   put(o, q) { const x = V(...q.nose), z = V().crossVectors(x, V(0, 1, 0)).normalize(), y = V().crossVectors(z, x); o.node.quaternion.setFromRotationMatrix(this.m.makeBasis(x, y, z)); if (q.roll) o.node.rotateX(q.roll); o.node.position.set(...q.p).addScaledVector(x, -o.mid); o.node.updateMatrixWorld(true); }
   size() { const { kit } = this, W = Math.min(2560, Math.round(16 * kit.z * Math.min(devicePixelRatio || 1, 2) * this.pace[this.mode])), H = Math.round(W * 9 / 16); if (this.W === W) return; this.W = W; this.H = H; this.R.setPixelRatio(1); this.R.setSize(W, H, false); }
   // box: the part of the picture that changes, in shares. null: all
@@ -110,13 +114,18 @@ class Live {
   rest() { const c = this.canvas; this.busy = false; if (!c.classList.contains('on')) return; c.classList.remove('on'); setTimeout(() => { if (!this.busy && !c.classList.contains('on') && !c.closest('.film')) c.remove(); }, 450); }
   draw(list, t = performance.now() / 1000) {
     list = this.dead ? [] : list.filter((q) => this.ships[q.id]); if (!list.length) return; this.busy = true; if (this.mode !== 'fly') { this.mode = 'fly'; this.times.length = 0; this.stuck = false; } this.look('berth'); if (!this.hang(Math.min(...list.map((q) => q.n)))) return;
-    this.beat(); this.size(); this.only(...list.map((q) => q.id)); const { uL, uC, uA, uB, uWide } = this.u, tan = this.tan; for (const l of uC.value) l.set(0, 0, 0); uWide.value = 0; let k = 0; const lit = (p, r, c, a) => { if (k < LIGHTS && a > .01) { uL.value[k].set(...p, r); uC.value[k++].set(c[0] * a, c[1] * a, c[2] * a); seen(p, r * 2.5); } }, box = [1, 1, 0, 0], P = V(); this.clouds.start();
+    this.beat(); this.size(); this.only(...list.map((q) => q.id)); const { uL, uC, uA, uB, uWide } = this.u, tan = this.tan; for (const l of uC.value) l.set(0, 0, 0); uWide.value = 0; let k = 0; const lit = (p, r, c, a) => { if (k < LIGHTS && a > .01) { uL.value[k].set(...p, r); uC.value[k++].set(c[0] * a, c[1] * a, c[2] * a); seen(p, r * 2.5); } }, box = [1, 1, 0, 0], P = V(); let hot = 0; this.fire.intensity = this.own.intensity = 0; this.boxes = []; this.clouds.start();
     const seen = (p, r) => { P.set(...p).applyMatrix4(this.cam.matrixWorldInverse); const d = -P.z; if (d < 1) return; P.applyMatrix4(this.cam.projectionMatrix); const h = r / d / tan / 2, w = h * 9 / 16, x = (P.x + 1) / 2, y = (1 - P.y) / 2; box[0] = Math.min(box[0], x - w); box[1] = Math.min(box[1], y - h); box[2] = Math.max(box[2], x + w); box[3] = Math.max(box[3], y + h); };
     for (const { id, n, s, comes } of list) {
       const o = this.ships[id], q = way(n, s, comes), off = dot(q.p.map((x, i) => x - o.home[i]), SIDE); if (o.own && !o.broken) { this.break(o); plain(o.node, !this.pace.fine); } this.put(o, q); o.burn(q.burn, t); o.gear.set(q.gear, t, Math.max(-1, Math.min(4, off))); const at = (p) => o.node.localToWorld(V(...p)), aim = (d) => V(...d).transformDirection(o.node.matrixWorld);
-      seen(q.p, o.len * .62 + 26); seen(pier(BERTH[n], 185, 24), 62); if (!uWide.value && off < 90) { uA.value.copy(at([o.box.min.x + o.half, 0, 0])); uB.value.copy(at([o.box.max.x - o.half, 0, 0])); uWide.value = o.half; }
-      // the engine: a star at the stern that throws light behind it
-      if (q.burn > .02) { const p = at([o.box.min.x - 4, 0, 0]), d = P.copy(p).distanceTo(this.cam.position); this.clouds.put(p.toArray(), Math.max(o.half * 1.1, d * .008), [1.1, 1.7, 3.2], q.burn * 1.5 * q.solid, 0, -1); lit(p.toArray(), 90, [.5, .8, 1.5], q.burn * 1.4); seen(p.toArray(), o.len * .5 + d * .01); }
+      if (!comes || s < TOUCH) this.boxes.push(this.shape(o)); seen(q.p, o.len * .62 + 26); seen(pier(BERTH[n], 185, 24), 62); if (!uWide.value && off < 90) { uA.value.copy(at([o.box.min.x + o.half, 0, 0])); uB.value.copy(at([o.box.max.x - o.half, 0, 0])); uWide.value = o.half; }
+      // the engines: a slim flame from each, long and soft, with a small hot core. They light the stern and what is near. Far away one small star is left of them
+      if (q.burn > .02) {
+        const p = at([o.box.min.x - 4, 0, 0]), d = P.copy(p).distanceTo(this.cam.position), g = q.burn * q.solid, shake = .94 + .06 * noise(t * 23); for (const e of o.flames) { const a = at(e.p).toArray(), w = aim(e.d).toArray(), n = Math.min(9, Math.round(72 / o.flames.length)); for (let i = 0; i < n; i++) { const f = i / (n - 1), far = e.r * (1 + 26 * f ** 1.4 * q.burn); this.clouds.put(a.map((x, k) => x + w[k] * far), e.r * (1.5 + 1.1 * f), [.55 + .7 * (1 - f) ** 3, .95 + .7 * (1 - f) ** 3, 2.3], g * shake * .85 * (1 - f) ** 1.7, 0, -2); } this.clouds.put(a, e.r * 1.6, [1.5, 1.8, 2.4], g * .8, 0, -1); }
+        this.clouds.put(p.toArray(), d * .0045, [1.1, 1.7, 3], g * clip((d - 1200) / 1500), 0, -1); lit(p.toArray(), 60, [.4, .65, 1.2], g); seen(p.toArray(), o.len * .5 + d * .01); if (q.burn > hot) { hot = q.burn; this.fire.position.copy(at([o.box.min.x - 10, o.half * .4, 0])); this.fire.intensity = 3000 * g; }
+      }
+      // on its way in it shows its lamps: two at the bow, and light on its own hull, so that the eye finds it. They go down when the lamps of the pier take over
+      const show = comes ? 1 - clip((s - 6.5) / 4) : 0; if (show > .01) { for (const e of [-.35, .35]) { const p = at([o.box.max.x - o.len * .06, 0, o.half * e]), d = P.copy(p).distanceTo(this.cam.position); this.clouds.put(p.toArray(), Math.max(5, d * .011), [2.2, 2.3, 2.5], show * q.solid * (.45 + .55 * clip(aim([1, 0, 0]).dot(P.copy(this.cam.position).sub(p).normalize()) + .5)), 0, -1); } const m = at([0, 0, 0]); this.own.position.copy(this.cam.position).sub(m).normalize().multiplyScalar(170).add(m); this.own.position.y += 90; this.own.intensity = 2600 * show; }
       // the thrusters: each push needs a jet on the other side. They fire in short bursts, never like a lamp
       const J = o.jets, u = q.push, fire = (name, x) => { const j = J[name]; if (!j || x < .05) return; const i = name.length * 7 + name.charCodeAt(0) + n, a = clip((x * (.55 + .9 * noise(t * 5.5 + i * 3.7)) - .22) * 2.2); if (a < .02) return; const p = at(j.p).toArray(), d = aim(j.d).toArray(); for (let m = 0; m < 6; m++) { const f = ((m + (t * 3.2 + i) % 1) / 6), r = .7 + 6.5 * f; this.clouds.put(p.map((x, k) => x + d[k] * (1 + 24 * f)), r, [.62, .76, .92], a * .42 * (1 - f) ** 1.6, .35, i + m * 1.7 + t * .8); } this.clouds.put(p, 2.6, [1.3, 1.7, 2.3], a * .8, 0, -1); lit(p.map((x, k) => x + d[k] * 8), 26, [.55, .7, .95], a * .55); };
       fire('bowL', u.side - u.turn); fire('sternL', u.side + u.turn); fire('bowR', -u.side + u.turn); fire('sternR', -u.side - u.turn); fire('downB', u.up); fire('downS', u.up); fire('upB', -u.up); fire('upS', -u.up); fire('headL', -u.ahead); fire('headR', -u.ahead);
@@ -139,6 +148,6 @@ class Live {
   stage(id) { this.leave(); const e = document.createElement('div'), img = new Image(); e.className = 'film'; img.alt = ''; img.src = this.views[`work.${id}`].src; e.append(img, this.canvas); this.canvas.classList.add('on'); return e; }
   work(id, x, t) {
     if (this.dead || !this.works[id]) return; this.busy = true; this.last = [id, x, t]; const o = this.ships.own; if (this.mode !== 'work') { this.mode = 'work'; this.times.length = 0; this.stuck = false; } this.look(`work.${id}`); this.beat(); this.size(); this.only('own', `work.${id}`); this.put(o, way(1, COME, true)); o.burn(0, t); o.gear.set(1, t); o.broken = false; this.u.uWide.value = 0; for (const l of this.u.uC.value) l.set(0, 0, 0); this.clouds.start(); this.clouds.end();
-    const from = performance.now(); this.works[id].W.at(x, t); this.most = Math.max(this.most || 0, performance.now() - from); this.shot(null);
+    const from = performance.now(); this.fire.intensity = this.own.intensity = 0; this.works[id].W.at(x, t); this.most = Math.max(this.most || 0, performance.now() - from); this.shot(null);
   }
 }

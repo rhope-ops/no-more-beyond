@@ -82,10 +82,10 @@ function stand() {
 }
 function sail(now = performance.now()) {
   frame = 0; if (V.film) { reel(now); return; } const dt = since(now); if (dt > 0 && V.G.moves().length !== V.G.moves(V.G.t + dt).length) { last = now; pass(dt); } // the clock of the rules beats once a second: a way that begins or ends in between counts at once
-  if (V.place !== 'berth') { L?.rest(); return; } const own = coming(now), l = flying(V.G.t + since(now)).map((m) => ({ id: idOf(m.v), n: m.v.berth, s: m.s, comes: m.comes })); if (own != null && L.has('own')) l.push({ id: 'own', n: 1, s: own, comes: true });
-  if (l.length) k.pics.lastElementChild.classList.add('now'); k.shows(stand()); if (landed !== !lands()) { landed = !landed; k.draw(); live(); } if (l.length) { idle = now; L.draw(l, now / 1000); for (const m of flying()) air.get(m.v.name + m.comes).at ||= now; if (own != null && V.comes) V.comes.on = true; } else if (L?.busy) { const p = k.pics.lastElementChild; L.rest(); setTimeout(() => { if (!L.busy) p.classList.remove('now'); }, 500); } if (l.length || V.comes) wake();
+  if (V.place !== 'berth') { if (L?.busy) { k.clear([]); L.rest(); } return; } const own = coming(now), l = flying(V.G.t + since(now)).map((m) => ({ id: idOf(m.v), n: m.v.berth, s: m.s, comes: m.comes })); if (own != null && L.has('own')) l.push({ id: 'own', n: 1, s: own, comes: true });
+  if (l.length) k.pics.lastElementChild.classList.add('now'); k.shows(stand()); if (landed !== !lands()) { landed = !landed; k.draw(); live(); } if (l.length) { idle = now; L.draw(l, now / 1000); k.clear(L.boxes); for (const m of flying()) air.get(m.v.name + m.comes).at ||= now; if (own != null && V.comes) V.comes.on = true; } else if (L?.busy) { const p = k.pics.lastElementChild; k.clear([]); L.rest(); setTimeout(() => { if (!L.busy) p.classList.remove('now'); }, 500); } if (l.length || V.comes) wake();
 }
-const wake = () => { if (!frame) frame = requestAnimationFrame(sail); };
+const wake = () => { if (!frame && !V.still) frame = requestAnimationFrame(sail); };
 // hulls are built one after the other, and only while nothing moves: it stops the page for a moment
 const want = new Set(['own', 'aunt-sela']); async function feed() {
   if (load || !can() || L.making || V.comes || V.film || V.place === 'yard' || V.G.moves().length || performance.now() - idle < 1200) return; const next = V.G.moves(V.G.t + 4)[0], id = [...want].find((q) => !L.has(q) && !L.jobs[q] && (!next || q === 'own' || q === idOf(next.v))); load = true;

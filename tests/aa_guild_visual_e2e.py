@@ -27,6 +27,7 @@ SHOTS = [("berth", [], True, True), ("yard", ["own"], False, False), ("office", 
 DOCK = "// Made by tests/aa_guild_visual_e2e.py from guild-scenes.js: the drydock (guild-dock.js). near: the picture near each place, with every fit that has a look of its own. wide: the same fits over the picture of the yard. shelf: each module of the stock alone. Do not change it by hand\nexport const DOCK = "
 PLACES = ["top", "lasers", "beam", "guns", "cells", "guard", "sensor"]
 LAST = 780  # s: no new part starts later than this
+GEAR = 2  # the pictures of ships and berths are drawn again when the gear or the hulls change: then this number goes up
 
 
 class QuietHandler(http.server.SimpleHTTPRequestHandler):
@@ -116,6 +117,7 @@ def bake(names, bare=False):
                 c["src"] = f"stills/guild/{one}"
             s["at"] = {k: v for k, v in (s.get("at") or {}).items() if ".box" not in k or name == "yard"}
             print("DEEP", name, s.pop("deep", None), flush=True)
+            s["gear"] = GEAR
             out[name] = s
             store("guild-shots.js", HEAD, out)
             print("DREW", name, round(time.time() - begun), "s", flush=True)
@@ -161,13 +163,14 @@ def near(who):
 def parts():
     """What is still missing, in groups that fit into one run. Each run begins with another group."""
     shots, have = stored("guild-shots.js"), stored("dock-shots.js")
-    pier = [("berth", bake(["berth"]))] if "gear.1" not in shots.get("berth", {}).get("cuts", {}) else []
-    work = [(f"work {w}", bake([f"work.{w}"])) for w in HURT if f"work.{w}" not in shots]
-    yard = [("pier for the page", bake(["berth"], True)), *work, ("yard", bake(["yard"]))] if work else []
+    pier = [("berth", bake(["berth"]))] if shots.get("berth", {}).get("gear") != GEAR else []
+    yard = [*[(f"work {w}", bake([f"work.{w}"])) for w in HURT if f"work.{w}" not in shots], *([("yard", bake(["yard"]))] if shots.get("yard", {}).get("gear") != GEAR else [])]
     dock = [(f"dock {w}", near(w)) for w in PLACES if w not in have.get("near", {})]
-    groups = [g for g in [pier, yard, dock] if g]
-    n = int(os.environ.get("GITHUB_RUN_NUMBER", "0")) % max(1, len(groups))
-    return groups[n] if groups else []
+    # what is drawn, and what is played after it
+    groups = [(g, t) for g, t in [(pier, "rest,dock"), (yard, "leave,work"), (dock, "smooth")] if g or t]
+    # one more start, or one more try of the same start, takes the next one
+    n = int(os.environ.get("GITHUB_RUN_NUMBER", "0")) + int(os.environ.get("GITHUB_RUN_ATTEMPT", "1"))
+    return groups[n % len(groups)]
 
 
 def main():
@@ -179,8 +182,8 @@ def main():
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(QuietHandler, directory=str(ROOT)))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     begun = time.time()
-    jobs = parts()
-    print("missing:", [name for name, _ in jobs], flush=True)
+    jobs, play = parts()
+    print("missing:", [name for name, _ in jobs], "plays:", play, flush=True)
     for name, job in jobs:
         if time.time() - begun > LAST:
             print("LEFT for another run:", name, flush=True)
@@ -197,11 +200,8 @@ def main():
                 print("Error bake", name, str(e)[:1500], flush=True)
             b.close()
     srv.shutdown()
-    if time.time() - begun < 840 and not any(name.startswith("dock") for name, _ in jobs):
-        for test, more in [("westerlund_guild_live_visual_e2e.py", ["--size", "1920x1080"]), *([] if len(jobs) > 1 else [("westerlund_guild_visual_e2e.py", [])])]:
-            if time.time() - begun > 840:
-                print("LEFT:", test)
-                continue
+    if play:
+        for test, more in [("westerlund_guild_live_visual_e2e.py", ["--size", "1920x1080", "--part", play]), *([] if jobs else [("westerlund_guild_visual_e2e.py", [])])]:
             try:
                 subprocess.run([sys.executable, str(ROOT / "tests" / test), "--out-dir", "/tmp/guild", *more], check=False, timeout=1080 - (time.time() - begun))
             except subprocess.TimeoutExpired:

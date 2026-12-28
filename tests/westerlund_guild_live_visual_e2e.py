@@ -1,6 +1,6 @@
 """What moves at the station of the Spacers Guild (previews/westerlund/guild.html), drawn live over its pictures.
 
-Usage: python3 tests/westerlund_guild_live_visual_e2e.py [--target server|bundle] [--out-dir DIR] [--size WxH]
+Usage: python3 tests/westerlund_guild_live_visual_e2e.py [--target server|bundle] [--out-dir DIR] [--size WxH] [--part rest,smooth,leave,dock,work]
 
 In a headless browser: your ship comes in, docks and is held; a ship leaves its berth; the ship at rest looks like the stored one; the repairs run at the real holes.
 It prints how long one picture takes. That is a software renderer: the numbers compare changes of the code and say nothing about a real graphics card.
@@ -42,6 +42,7 @@ def main(argv=None):
     ap.add_argument("--target", choices=["server", "bundle"], default="server")
     ap.add_argument("--out-dir", default="")
     ap.add_argument("--size", default="1280x720")
+    ap.add_argument("--part", default="rest,smooth,leave,dock,work")
     args = ap.parse_args(argv)
     if args.target != "server":
         print("[SKIP] westerlund guild live: runs on the server target")
@@ -51,6 +52,7 @@ def main(argv=None):
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(QuietHandler, directory=str(ROOT)))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     w, h = map(int, args.size.split("x"))
+    part = args.part.split(",")
     out = Path(args.out_dir) if args.out_dir else None
     if out:
         out.mkdir(parents=True, exist_ok=True)
@@ -68,6 +70,11 @@ def main(argv=None):
         p.on("pageerror", lambda e: errors.append(str(e)))
         p.on("console", lambda m: (errors.append(m.text) if m.type == "error" and "favicon" not in m.text else print("note", m.text[:900], flush=True) if m.type in ("info", "warning") and "GL Driver" not in m.text else None))
 
+        def settle():  # the canvas came over the stored ship; now that one goes
+            p.wait_for_timeout(450)
+            p.evaluate("() => guild.sail()")
+            p.wait_for_timeout(400)
+
         def see(name):
             if out:
                 p.screenshot(path=str(out / f"live-{name}.jpg"), type="jpeg", quality=80, timeout=240_000)
@@ -83,7 +90,7 @@ def main(argv=None):
             took = p.evaluate("async () => { const a = await guild.L.need('own'), b = await guild.L.need('aunt-sela'); return { ok: a && b, took: guild.L.took, pace: guild.L.pace, info: guild.L.R.info.render }; }")
             print("BUILT", json.dumps(took), flush=True)
             check("both hulls are built", took["ok"])
-            for fine in (True, False):
+            for fine in (True, False) if "rest" in part else ():
                 ms = p.evaluate("""(fine) => { const { L } = guild, gl = L.R.getContext(), px = new Uint8Array(4), l = [], js = []; L.force(fine, 1); for (let i = 0; i < 7; i++) { const t = performance.now(); L.draw([{ id: 'own', n: 1, s: 6 + i, comes: true }], i); js.push(performance.now() - t); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); l.push(performance.now() - t); } const mid = (a) => Math.round(a.slice(1).sort((x, y) => x - y)[3] * 10) / 10; return { whole: mid(l), script: mid(js), calls: L.R.info.render.calls, triangles: L.R.info.render.triangles }; }""", fine)
                 print(f"TIME for a picture, {'full' if fine else 'simple'} hull, ms:", json.dumps(ms), flush=True)
                 if not p.evaluate("() => !!guild.k.shots.berth.cuts['gear.1']"):
@@ -94,28 +101,50 @@ def main(argv=None):
                 if out:
                     (out / f"live-same-{'full' if fine else 'simple'}.jpg").write_bytes(base64.b64decode(img.split(",", 1)[1]))
                 check(f"the {'full' if fine else 'simple'} ship at rest looks like the stored one", r["mean"] < 16 and .8 < r["light"] < 1.25, json.dumps(r))
-            p.evaluate("() => { guild.L.force(true, 1); guild.L.rest(); }")
-            # a ship leaves
-            p.evaluate("() => { guild.pass(22.6); guild.k.draw(); }")
-            for s in LEAVE:
-                p.evaluate("(s) => { guild.V.G.t = 22.5 + s; guild.k.draw(); guild.sail(); }", s)
-                p.wait_for_timeout(700)
-                see(f"leave-{s:05.2f}")
-            check("the ship that leaves is only on the canvas", p.locator('.ff .cut.here[data-cut="aunt-sela"]').count() == 0 and p.locator(".ff canvas.live.on").count() == 1)
-            # yours comes in
-            p.evaluate("() => { guild.k.call('over'); guild.k.call('skip'); guild.pass(41); guild.k.draw(); guild.k.call('dock'); }")
-            for s in DOCK:
-                p.evaluate("(s) => { guild.V.comes = { s }; guild.sail(); }", s)
-                p.wait_for_timeout(600)
-                if s < 17:
-                    check(f"{s}: no door is open", p.locator('.ff [data-do="go|market"]').count() == 0)
-                see(f"dock-{s:05.2f}")
-            p.evaluate("() => { guild.V.comes = null; guild.sail(); }")
-            p.wait_for_timeout(1500)
-            check("then the stored ship lies there and nothing is drawn", p.locator(".ff canvas.live").count() == 0 and p.locator('.ff .cut.here[data-cut="own"]').count() == 1 and p.locator('.ff [data-do="go|market"]').count() > 0)
-            see("docked")
-            jobs = p.evaluate("() => guild.V.G.places.filter((q) => q.hurt && guild.k.shots[`work.${q.id}`]).map((q) => q.id)")
+            p.evaluate("() => { guild.L.rest(); }")
+            # every picture of the whole docking, 60 a second: what the page itself needs for one. The canvas is tiny, because this computer has no graphics card
+            if "smooth" in part:
+                ms = p.evaluate("""() => { const { L } = guild, gl = L.R.getContext(), px = new Uint8Array(4), js = [], all = [], mid = (a, q) => +[...a].sort((x, y) => x - y)[Math.floor((a.length - 1) * q)].toFixed(2); L.force(true, .08);
+                  for (let i = 0; i < 21.5 * 60; i++) { const t = performance.now(); L.draw([{ id: 'own', n: 1, s: i / 60, comes: true }], i / 60); js.push(performance.now() - t); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); all.push(performance.now() - t); }
+                  return { pictures: js.length, script: { median: mid(js, .5), p99: mid(js, .99), worst: mid(js, 1) }, whole: { median: mid(all, .5), p99: mid(all, .99), worst: mid(all, 1) } }; }""")
+                print("SMOOTH each picture of the docking, ms, canvas of 154 points:", json.dumps(ms), flush=True)
+                check("the page itself needs under 6 ms for a picture", ms["script"]["median"] < 6, json.dumps(ms["script"]))
+                p.evaluate("() => { guild.L.force(false, .08); guild.L.rest(); guild.k.call('over'); guild.k.call('skip'); guild.pass(41); guild.k.draw(); guild.L.draw([{ id: 'own', n: 1, s: 8, comes: true }], 0); guild.L.rest(); guild.hold(false); }")
+                p.wait_for_timeout(1500)
+                p.wait_for_function("() => guild.quiet")
+                real = p.evaluate("""async () => { const { L, V } = guild, at = [], s = [], draw = L.draw.bind(L); L.draw = (l, t) => { const o = l.find((q) => q.id === 'own'); if (o) { at.push(performance.now()); s.push(o.s); } draw(l, t); }; guild.k.call('dock'); const end = performance.now() + 26000; await new Promise((r) => { const f = () => (performance.now() > end || !V.comes && at.length ? r() : setTimeout(f, 50)); f(); }); delete L.draw;
+                  if (at.length < 9) return { pictures: at.length, back: 0, late: 99 }; const d = at.slice(1).map((x, i) => x - at[i]), g = s.slice(1).map((x, i) => (x - s[i]) * 1000), mid = (a, q) => +[...a].sort((x, y) => x - y)[Math.floor((a.length - 1) * q)].toFixed(1), off = g.map((x, i) => Math.abs(x - d[i])); return { pictures: at.length, late: +Math.abs(s.at(-1) - s[0] - (at.at(-1) - at[0]) / 1000).toFixed(3), between: { median: mid(d, .5), p95: mid(d, .95), worst: mid(d, 1) }, back: g.filter((x) => x < 0).length, way: { median: mid(g, .5), worst: mid(g, 1) }, uneven: mid(off, .95) }; }""")
+                print("PLAYED in real time, ms:", json.dumps(real), flush=True)
+                check("played in real time the ship never goes back, and it moves with the clock", real["back"] == 0 and real["late"] < .1 and real["pictures"] > 40, json.dumps(real))
+                p.evaluate("() => guild.hold(true)")
+                p.wait_for_timeout(300)
+            if "leave" in part:
+                p.evaluate("() => { guild.k.call('over'); guild.L.force(true, 1); guild.L.rest(); }")
+                p.evaluate("() => { guild.pass(22.6); guild.k.draw(); }")
+                for s in LEAVE:
+                    p.evaluate("(s) => { guild.V.G.t = 22.5 + s; guild.k.draw(); guild.sail(); }", s)
+                    settle()
+                    see(f"leave-{s:05.2f}")
+                check("the ship that leaves is only on the canvas", p.locator('.ff .cut.here[data-cut="aunt-sela"]').count() == 0 and p.locator(".ff canvas.live.on").count() == 1)
+            if "dock" in part:
+                p.evaluate("() => { guild.L.force(true, 1); guild.L.rest(); }")
+                p.evaluate("() => { guild.k.call('over'); guild.k.call('skip'); guild.pass(41); guild.k.draw(); guild.k.call('dock'); }")
+                for s in DOCK:
+                    p.evaluate("(s) => { guild.V.comes = Object.assign(guild.V.comes || {}, { s }); guild.sail(); }", s)
+                    settle()
+                    if s < 17:
+                        check(f"{s}: no door is open", p.locator('.ff [data-do="go|market"]').count() == 0)
+                    see(f"dock-{s:05.2f}")
+                p.evaluate("() => { guild.V.comes = null; guild.sail(); }")
+                p.wait_for_timeout(1500)
+                p.evaluate("() => guild.sail()")
+                check("then the stored ship lies there and nothing is drawn", p.locator(".ff canvas.live").count() == 0 and p.locator('.ff .cut.here[data-cut="own"]').count() == 1 and p.locator('.ff [data-do="go|market"]').count() > 0)
+                see("docked")
+            if "work" in part and "dock" not in part:  # she lies at the pier
+                p.evaluate("() => { guild.k.call('over'); guild.k.call('skip'); guild.pass(41); guild.k.draw(); guild.k.call('dock'); guild.V.comes = null; guild.k.draw(); guild.sail(); }")
+            jobs = "work" in part and p.evaluate("() => guild.V.G.places.filter((q) => q.hurt && guild.k.shots[`work.${q.id}`]).map((q) => q.id)")
             if jobs:
+                p.evaluate("() => guild.L.force(true, 1)")
                 p.evaluate("() => { guild.V.G.credits = 60000; guild.k.call('go', 'yard'); }")
                 p.wait_for_timeout(900)
                 ok = p.evaluate("async (l) => (await Promise.all(l.map((id) => guild.L.job(id, guild.k.shots[`work.${id}`])))).every(Boolean)", jobs)

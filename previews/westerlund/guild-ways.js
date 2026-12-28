@@ -9,13 +9,13 @@ export const R = 8600, on = (a, r, y = 0) => [Math.sin(a) * (R + r), y, -Math.co
 export const pier = (t, s, y = 0) => [0, 1, 2].map((i) => FROM[i] + OUT[i] * LONG * t + SIDE[i] * s + (i === 1 ? y : 0)), BERTH = { 1: .86, 2: .70, 3: .54, 4: .38 }, OFF = 222;
 export const EYE = pier(1.10, 560, 90); // the camera of the pier (VIEWS in guild-scenes.js)
 // the dark between the pier and the words at the lower right: a direction from the camera, so each ship that leaves ends at the same place of the picture
-const AWAY = (() => { const d = [0, 1, 2].map((i) => -OUT[i] - SIDE[i] * .07 + (i === 1 ? -.15 : 0)), l = Math.hypot(...d); return d.map((x) => x / l); })();
+const AWAY = (() => { const d = [0, 1, 2].map((i) => -OUT[i] - SIDE[i] * .19 + (i === 1 ? -.125 : 0)), l = Math.hypot(...d); return d.map((x) => x / l); })();
 const clip = (x) => Math.max(0, Math.min(1, x)), mix = (a, b, k) => a.map((x, i) => x + (b[i] - x) * k), sub = (a, b) => a.map((x, i) => x - b[i]), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], unit = (a) => { const l = Math.hypot(...a); return a.map((x) => x / l); };
 export const soft = (x) => { x = clip(x); return x * x * x * (x * (x * 6 - 15) + 10); }; // no speed and no push at both ends
 const part = (s, [a, b]) => (s - a) / (b - a), flat = (d) => Math.atan2(dot(d, SIDE), dot(d, OUT)); // the heading: 0 out from the street, a quarter turn is away from the pier
 const nose = (a, up) => { const c = Math.sqrt(1 - up * up); return [0, 1, 2].map((i) => (OUT[i] * Math.cos(a) + SIDE[i] * Math.sin(a)) * c + (i === 1 ? up : 0)); };
 // the curve of an arrival: out of the dark at the right, wide of the other berths, and along the pier at its end. Four points of a Bezier curve
-const curve = (n) => { const b = BERTH[n], end = pier(b, OFF + STAND, 6); return [pier(b - 2.6, OFF + 1130, -900), pier(b - 1.35, OFF + 930, -430), pier(b - .30, OFF + STAND + 120, -28), end]; };
+const curve = (n) => { const b = BERTH[n], end = pier(b, OFF + STAND, 6); return [pier(b - 1.55, OFF + 700, -250), pier(b - .92, OFF + 640, -120), pier(b - .28, OFF + STAND + 125, -10), end]; };
 const bez = (c, t) => { const u = 1 - t; return [0, 1, 2].map((i) => u * u * u * c[0][i] + 3 * u * u * t * c[1][i] + 3 * u * t * t * c[2][i] + t * t * t * c[3][i]); }, run = (c, t) => { const u = 1 - t; return unit([0, 1, 2].map((i) => u * u * (c[1][i] - c[0][i]) + 2 * u * t * (c[2][i] - c[1][i]) + t * t * (c[3][i] - c[2][i]))); };
 const pose = { come(n, s) {
   const c = curve(n), t = 1 - (1 - clip(s / FLY)) ** 2.2 /* it only gets slower */, d = run(c, Math.min(t, .999)), k = soft((t - .55) / .45), home = pier(BERTH[n], OFF, 14), at = bez(c, t), z = soft(part(s, SLIDE));
