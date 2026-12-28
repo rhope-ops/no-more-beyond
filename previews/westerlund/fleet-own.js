@@ -1,0 +1,9 @@
+// The shelf "Our own new ships" of the shipyard (docs/reviews/2026-12-28-own-ships/GAPS.md). NOTHING here is a ship of the game yet: it waits for the Yes of the Maintainer, beside Antigravity's proposals (fleet-agf.js).
+// models.A: [name, what it is, builder]. from: whose colors, skin and paint a model takes. unit: metres for one unit of the model, 1 if not given
+import { uic } from './own-uic.js';
+import { jsn } from './own-jsn.js';
+import { mothers } from './mother-mma.js';
+export const models = { A: { o1: mothers.mother1, ...uic, ...jsn } };
+export const from = { o1: { fleet: 'mma', set: 'P' }, o2: { fleet: 'uic', set: 'A' }, o3: { fleet: 'jsn', set: 'P' } };
+export const unit = { o1: 10 };
+export const langs = {}, pal = {}, look = {}; // each model brings its own by from
