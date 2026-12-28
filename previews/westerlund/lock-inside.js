@@ -37,7 +37,7 @@ vec3 inShip(vec3 P,vec3 D,float far,float pw,float hot,out vec3 alb){
   float pipe=n.y>.5?0.:smoothstep(.055,.03,abs(uf.y-.80-.05*floor(h*3.)))+.7*smoothstep(.03,.015,abs(uf.y-.68));float lamp=n.y>.5?smoothstep(.05,.03,abs(uf.x-.5))*step(abs(uf.y-.5),.32):smoothstep(.022,.012,abs(uf.y-.92))*step(abs(uf.x-.5),.28);
   vec3 col=(skin?vec3(.05):wall*pan*(1.-.55*seam)+vec3(.10)*pipe);o=col*lc*lvl*(.45+.55*uf.y)*deep*.50+lc*lamp*lit*1.6*deep*(skin?0.:1.);
   float fl=burn*(.55+.45*sin(uTime*(17.+h*9.)+h*40.))*(.5+fbm(vec3(q/uP*1.6)+vec3(0.,-uTime*2.1,0.)));o+=(col+.10)*vec3(2.6,.78,.16)*fl*1.5+vec3(2.2,.8,.2)*pow(max(0.,fl-.45),2.)*3.;
-  if(body<t){float side=pow(1.-abs(dot(bn,D)),2.);o=(vec3(.06)+vec3(.12)*side)*(lvl+.1)+(kind==1?vec3(.5,.9,1.5):kind==2?vec3(1.4,.95,.45):kind==4?vec3(.8,.4,1.4):vec3(.5,.6,.7))*(.10+.9*side*step(.8,abs(sin(atan(bn.z,bn.y)*6.))))*mix(.05,.8,live);}
+  if(body<t){float side=pow(max(0.,1.-abs(dot(bn,D))),2.);o=(vec3(.06)+vec3(.12)*side)*(lvl+.1)+(kind==1?vec3(.5,.9,1.5):kind==2?vec3(1.4,.95,.45):kind==4?vec3(.8,.4,1.4):vec3(.5,.6,.7))*(.10+.9*side*step(.8,abs(sin(atan(bn.z,bn.y)*6.))))*mix(.05,.8,live);}
   alb=vec3(.035);}
  // rooms smaller than two points of the screen: their mean, so that nothing flickers
  vec3 mean=vec3(.055,.050,.046)*(.3+.7*live)*(.6+.8*fbm(P/uP*1.3))+vec3(1.1,.32,.06)*hot*smoothstep(.45,.85,fbm(P/uP*.55+4.))*.30;alb=mix(vec3(.09),alb,fine);return mix(mean,o,fine);}

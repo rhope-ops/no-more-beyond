@@ -48,3 +48,8 @@ The rules told a wreck to fly away over 14 s, and the blast hangs on the ship. N
 - Length of the fights and wins for four hands in four fights, before and after.
 - Unit tests for each way to end, for adrift, for the size of a hole. The text of the new shader against the text of the hole in the hull, so that both end at the same edge.
 - Real pictures: a cut close up, a hole close up, the dying ship, before and after. Milliseconds with the inside on and off, 20 draws each.
+
+## As built (2026-12-28)
+- `unchain()` judges big ships too: what broke before the chain and in it count together, so that no ship lives on with such damage. One chain still takes at most 30 % of a big hull and one part.
+- A perfect strike into a full shield still breaks a part. The lever for the length of a fight is more hull.
+- Repairs after the review of the code: the scene stays at a ship that breaks up at the end of a chain. A ship that only goes dark has no blast to hear. A shot that was dodged is heard when it passes. The strip shines when all guns that reach come together. Nothing says "Chain" in a pause. A ship that the lesson mends flies back to its place.

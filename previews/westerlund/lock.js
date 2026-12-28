@@ -79,12 +79,14 @@ export class Fight {
   // the perfect band in the gate: { c, h }, seconds of the fight from the middle of the gate, and whether the lock is good enough for it. null: this pass does not bring all guns together
   // It is always there, at one place for the whole pass. fill: how much of it counts already, (solution / what it needs) × (guns that come together / guns that reach, at least two). on: a click there is a perfect strike
   thin(H) { return Math.min(H, Math.max(SWEET.part * (this.easy || 1) * H, SWEET.least / 2 * this.dip)); }
-  get band() { const H = this.half, h = this.thin(H), full = this.filled; return { c: clamp(this.pass.strip ?? 0, h - H, H - h), h, fill: this.fill ?? full, on: this.pass.all && !this.pass.waits && this.line.length > 1 && this.s[this.cur].L >= SWEET.lock }; }
+  get band() { const H = this.half, h = this.thin(H), full = this.filled; return { c: clamp(this.pass.strip ?? 0, h - H, H - h), h, fill: this.fill ?? full, on: !this.pass.waits && this.level && full > .999 }; }
+  // all lines come at the same moment. A gun that cannot reach this ship does not count, so this is wider than pass.all
+  get level() { return this.line.length > 1 && (this.pass.all || this.line.every((l) => Math.abs(l.c - this.pass.mid) < 1e-6)); }
   get filled() { const p = this.pass, s = this.s[this.cur]; if (this.locked || !s || s.gone) return 0; const can = this.guns.filter((g) => this.bears(g, s.k) && (p.waits || g.ready <= p.mid + .05)), come = can.filter((g) => g.ready <= p.mid + .05 && !p.off[g.id]); return clamp(s.L / SWEET.lock) * come.length / Math.max(2, can.length); }
   // what a click at this moment is: { full: all guns, perfect: in the strip while it counts }
   get click() { const l = this.line, w = this.shares(), full = this.whole(w), now = this.on?.k === this.cur ? this.on.err : 2, on = Math.min(now, this.hand - this.held.t < SWEET.grace && this.held.k === this.cur ? this.held.err : 2), B = this.band; return { w, full, on, perfect: !!(full && B.on && on < 1.15 && Math.abs(this.u - l[0].c - B.c) <= B.h) }; }
   // true while a click starts a chain, and at no other time. The picture says "Chain" with the same answer
-  get opens() { return !this.over && !this.painting && !this.locked && this.ready(this.cur) && this.click.perfect; }
+  get opens() { return !this.over && !this.paused && !this.painting && !this.locked && this.ready(this.cur) && this.click.perfect; }
   get locked() { return this.hotLock || this.empty > this.t; }
   // what a click now would do: the share of each line
   shares(u = this.u) { const h = this.half; return this.line.map((l) => { const x = Math.abs(u - l.c) / h; return x <= 1 ? 1 - .24 * x * x : x < 1.7 ? .3 : 0; }); }
@@ -120,7 +122,7 @@ export class Fight {
   // the end: what it did, and what it costs. The guns load from now on, and the others had time to aim
   unchain() {
     const q = this.painting, c = q.chain, s = this.s[c.k]; q.chain = null; q.opens = false; q.age = 0; s.chained = this.t; const dies = !!q.doomed || !!c.falls; if (!this.practice) { for (const g of this.guns) if (q.guns.some((o) => o.id === g.id)) g.ready = this.u + g.load / this.me.x.load; for (const e of this.foes) if (e !== s && e.phase !== 'off' && !e.flare) e.T = Math.min(.92, e.T + CHAIN.creep * c.hits); }
-    if (dies) this.hurt(s.k, s.hull + s.sh + 1, 'chain'); else { this.judge(s); /* what broke before and what broke now count together. One chain alone never ends a big ship */ if (!s.gone) this.leaves(s, 'struck'); } this.say('chained', { k: s.k, hits: c.hits, why: c.why, dies }); }
+    if (dies) this.hurt(s.k, s.hull + s.sh + 1, 'chain'); else { this.judge(s); /* what broke before and what broke now count together. One chain alone never ends a big ship */ if (!s.gone) this.leaves(s, 'struck'); } this.say('chained', { k: s.k, hits: c.hits, why: c.why, dies: !!s.gone && !s.adrift /* it can also break up from what broke before */ }); }
   // ---------- time that drags. The one place that decides it
   drags(kind, k) { const p = this.pass, n = this.hand, last = !this.foes.length; if (!(kind === 'death' ? this.how.deaths : this.how.drags) || this.painting || this.paused || this.practice || this.threat || !last && n - this.dragged < (kind === 'death' ? DEATH.rest : DRAG.rest)) return false; if (kind === 'hit' && (this.over || this.line.length && Math.abs(p.mid - this.u) < DRAG.clear)) return false; this.dragged = n; if (kind === 'hit') { this.drag = n + DRAG.secs; this.say('heavy', { k }); } else { this.painting = { k, death: true, age: 0 }; this.rate = .001; this.say('dying', { k, last }); } return true; }
   // the fight stands still, and the page moves the scene
@@ -129,7 +131,7 @@ export class Fight {
   resume() { const q = this.painting; if (!this.frozen) return; if (q.aim) this.land(); if (q.chain) this.unchain(); this.painting = null; this.dragged = this.hand; this.rate = Math.min(1, DIP); for (const s of this.foes) if (s.flare) s.flare.hit = Math.max(s.flare.hit, this.t + .7); else s.rest = Math.max(s.rest, .7); this.lines(); }
   // a perfect strike breaks the shield, or a part when the shield is down, and shakes the lock of that ship
   // the lesson begins a step with a whole ship
-  mend(k) { const s = this.s[k]; s.hurt = []; s.x = factors({ ...s.has, hurt: s.hurt }); s.hull = s.full; s.sh = s.top; s.down = 0; s.flare = null; s.T = 0; s.phase = 'line'; s.until = 0; s.behind = false; s.middle = 0; s.adrift = false; if (s.lame) { s.lame = false; s.way = new Way(this.slot(s, this.t), this.t); } }
+  mend(k) { const s = this.s[k]; s.hurt = []; s.x = factors({ ...s.has, hurt: s.hurt }); s.hull = s.full; s.sh = s.top; s.down = 0; s.flare = null; s.T = 0; s.phase = 'line'; s.until = 0; s.behind = false; s.middle = 0; s.adrift = false; if (s.lame) { s.lame = false; s.way.go(this.slot(s, this.t), this.t, 1.6); } }
   breaks(k) { const s = this.s[k]; if (s.gone || this.over) return; if (s.sh > 1) { s.sh = 0; s.down = this.t + 8; this.say('broke', { k }); } else this.wreck(s, PARTS.filter((p) => !s.hurt.includes(p))[0]); if (!s.gone) this.leaves(s, 'struck'); }
   wreck(s, part) { if (!part || s.gone || s.hurt.includes(part)) return; s.hurt.push(part); s.since[part] = this.t; s.x = factors({ ...s.has, hurt: s.hurt }); this.say('part', { k: s.k, part }); if (part === 'engines' && s.k && !s.mate) this.stalls(s); this.judge(s); }
   // without engines it swings, rushes and dodges no more. It drifts at the place where it is
@@ -188,7 +190,7 @@ export class Fight {
   // ---------- time
   step(dt, { on = null, weave = false } = {}) { this.on = on; this.weaving = weave; this.left += dt; while (this.left >= STEP - 1e-9) { this.left -= STEP; this.tick(STEP); if (this.over && this.t > this.over.t + 10) { this.left = 0; break; } } return this; }
   // near a moment that counts the fight runs slower, so that the hand has time
-  get calm() { return this.how.dips && this.pass.all && this.line.length > 1; }
+  get calm() { return this.how.dips && this.level; }
   slow() { if (!this.how.dips) return 1; const f = this.threat, p = this.pass, near = (x, a, b) => x > -b && x < a, big = this.calm && near(p.mid - this.u, ...SLOW); return f && near(f.flare.hit - this.t, .34, Math.max(.08, this.snap(f))) || big ? DIP : 1; }
   tick(h) {
     const Q = this.painting; if (this.frozen) { if (this.paused) return; const c = Q.chain; if (c) { c.clock += h; if (c.done == null && c.clock > c.at + c.h) this.slips(c.clock - c.at); if (c.done != null && c.clock >= c.done) this.unchain(); } else if ((Q.age += h) > 9) this.resume(); /* the page lost it: the fight must go on */ return; }
