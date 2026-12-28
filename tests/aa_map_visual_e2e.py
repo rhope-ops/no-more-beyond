@@ -104,9 +104,9 @@ def main():
                 run(3, "hull-fly")
                 act("(voyage.V.turn(1.6, .1), 1)")
                 run(3, "hull-star")
-                for k in ("w5", "w6", "w4", "w8", "w10", "w11", "w9", "w7"):
+                for k in ("w5", "w6", "w4", "w8", "w11", "w9"):
                     act(f"(voyage.v.rest(), voyage.v.me.p = voyage.v.get('{k}').p.map((x, i) => x + [-900, 250, 500][i]), voyage.F.jump(true), voyage.v.tick(), voyage.choose('{k}'), 1)")
-                    run(7, k)
+                    run(9, k)
                     act(f"(voyage.V.near('{k}', 1), 1)")
                     run(2.5, k + "-near")
         except Exception as e:
