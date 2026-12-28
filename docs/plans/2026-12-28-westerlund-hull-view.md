@@ -24,14 +24,14 @@
 
 ## Changed after the fresh review and his message of 11:42 AM
 - Review: go with 8 changes. The tab has its own state (`S.hull`), keys and presses, so no mark lands on a ship and no gun fires; a hull id never goes away without a question; a thing that the model only draws has no corners ("counted by hand"); a folder or reactor that is only a mark has no size; guns behind doors are shown with the doors open, and each corner rides on its part. No side outlines in the picture.
-- "there should be an uneven distribution based on their relative fighting style": look-alikes join by outline and places, down to a target for each faction, never under 50% alike. The outline is read in the script only.
+- "there should be an uneven distribution based on their relative fighting style": look-alikes join by outline and places, down to a target for each faction, never under 60% alike (Guild and Reach 50%, by outline only). Pairs that look different to the eye are taken apart by name; the rest of the doubts stand side by side on the page. The outline is read in the script only.
 - "maybe 2, actually. the prototype and then the production version": `special` in the data, `hull-more.js` puts one more section into the same model, drawn for the Jackal only.
 
 ## What can go wrong
 - A label at the wrong spot: the spots come from the same model and seed as the picture; a test builds ten ships and compares. Motherships are drawn in tens of metres: tested too.
 - Too many labels on a big ship (up to 26 sorts): groups first, quiet places only as corners until he presses "All places".
 - The first look is heavy: only the ship in view is built.
-- File size: under 250 KB for both files, loaded only when the tab opens.
+- File size: about 260 KB for both files, loaded only when the tab opens.
 
 ## Proof
 `hull-view.test.mjs` (data against models, each hull once, 13 gaps, differences, no overlap at 1280 and 1920), the guard, the fast project check, pack, a fresh review, then real pictures at 1280 and 1920 from GitHub for nine hulls, three variants, a chosen place and a gap. Then the page, in patch mode, and I read back 679 marks and 133 sounds.

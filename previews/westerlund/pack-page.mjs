@@ -89,7 +89,7 @@ function group(id, { getModuleInfo, getModuleIds }) {
       else if (/^(battle-ships|intel-hulls)\./.test(name(x))) key = 'data-hulls';
       else if (/^fleet-mi\d\./.test(name(x))) key = 'f-newcomers';
       else if (low(x) && [...set].some((d) => later.has(d))) key = 'later';
-      else if (one) key = one.startsWith('b-') ? 'bodies' : /^(f-|show-|data-|human-body-|plans$)/.test(one) ? one : 'extra';
+      else if (one) key = one.startsWith('b-') ? 'bodies' : /^(f-|show-|data-|human-body-|plans$|hulls-tab$)/.test(one) ? one : 'extra';
       else if (fans.length) key = fans.length >= MANY || light(x) ? 'shared-many' : `shared-${fans.join('-')}`;
       else key = [...set].every((d) => d.startsWith('show-')) ? 'shared-show' : 'shared';
       // a page of its own: a start file over the size limit goes in parts. A part holds only modules whose imports are all in it or in a deeper part, so no two files import each other

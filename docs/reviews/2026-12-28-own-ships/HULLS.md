@@ -1,8 +1,8 @@
 # Hulls with fixed places: what each faction has, and what is missing
 
-December 28, 2026, 12:20 PM Central (first version 9:05 AM). No ship and no fight is changed. A script (`hulls.mjs`, in this folder) reads the 3D models and writes `previews/westerlund/hull-data.js` (ships of today) and `hull-ideas.js` (the 35 proposals). The tab **Hulls** of the shipyard shows both, and the yard of the game can use the first file later.
+December 28, 2026, 12:50 PM Central (first version 9:05 AM). No ship and no fight is changed. A script (`hulls.mjs`, in this folder) reads the 3D models and writes `previews/westerlund/hull-data.js` (ships of today) and `hull-ideas.js` (the 35 proposals). The tab **Hulls** of the shipyard shows both, and the yard of the game can use the first file later.
 
-**The answer:** 225 ships of today stand on 135 hulls. With the 35 proposals it is 159. No ship goes away: look-alikes are variants of one hull. Three of the nine targets do not fit, because the ships really differ.
+**The answer:** 225 ships of today stand on 146 hulls. With the 35 proposals it is 170. No ship goes away: look-alikes are variants of one hull.
 
 ## What a place is
 
@@ -10,35 +10,37 @@ Each place has a kind, a size, a way that it looks, a number, and its spots on t
 
 ## How many hulls
 
-The Maintainer, 11:42 AM: "there should be an uneven distribution based on their relative fighting style and general squadron/fleet compositions." The targets were told to him and he has not confirmed them. In brackets: hulls that only a proposal has. Craft is under 60 m, Small under 300, Large under 1,000, Capital under 2,500, and a Sovereign is longer. This goes by real length, so 45 ships stand on another shelf in the tab Ships.
+The Maintainer, 11:42 AM: "there should be an uneven distribution based on their relative fighting style and general squadron/fleet compositions." In brackets: hulls that only a proposal has. Craft is under 60 m, Small under 300, Large under 1,000, Capital under 2,500, and a Sovereign is longer. This goes by real length, so 45 ships stand on another shelf in the tab Ships.
 
-| Faction | Before | Now | Target | Does the target fit? |
-|---|---|---|---|---|
-| Spacers Guild | 32 | 12 (+2) | 8 | No. Five sizes with two or three frames each need about 12 |
-| Union | 18 | 17 (+7) | 25 | Yes, with the 7 new hulls |
-| Navy | 27 | 19 (+3) | 22 | Yes |
-| No More Beyond | 20 | 18 (+1) | 12 | No. They are 18 real shapes, and under 50% alike |
-| UIC | 18 | 15 (+3) | 18 | Yes |
-| Federation | 21 | 15 (+3) | 18 | Yes |
-| Reach | 21 | 8 (+3) | 8 | Yes for today. The mothers and the biters add 3 |
-| Congress | 15 | 14 (+1) | 15 | Yes |
-| ASI | 18 | 17 (+1) | 10 | No. Each shard is its own shape |
-| **All** | 190 | 135 (+24) | 136 | |
+| Faction | Before | Now | Why this many |
+|---|---|---|---|
+| Spacers Guild | 32 | 15 (+2) | Few frames, and anything welded on |
+| Union | 18 | 18 (+7) | The deepest line, heavy on large ships |
+| Navy | 27 | 22 (+3) | Many, small and fast, each with its own trick |
+| No More Beyond | 20 | 18 (+1) | Few ships, but each one is its own shape |
+| UIC | 18 | 15 (+3) | Shields and science |
+| Federation | 21 | 17 (+3) | Built in rows for missiles and boarding |
+| Reach | 21 | 8 (+3) | Body plans, each grown to order |
+| Congress | 15 | 14 (+1) | One shape for each task |
+| ASI | 18 | 19 (+1) | Each shard is its own shape |
+| **All** | 190 | 146 (+24) | |
 
 ## The rule
 
 Ships share a hull when they have one faction and one size, the shorter one is at least 60% as long as the longer, and their main use is the same. Then half of the score is the outline from the side and from above, and half is the places.
 
-- **70% alike or more:** always one hull.
-- **50 to 70%:** one hull only while the faction has more hulls than its target.
-- **Under 50%:** never. Such ships really are different.
-- **Guild and Reach:** only the outline counts. The Guild welds on what it finds, and the Reach grows a ship to order, so their places are free.
+- **70% alike or more:** one hull.
+- **60 to 70%:** one hull only while the faction has many more hulls than it needs.
+- **Under 60%:** never. Such ships really are different.
+- **Guild and Reach:** only the outline counts, from 50% on. The Guild welds on what it finds, and the Reach grows a ship to order, so their places are free.
 
-I looked at every group. The rule puts 13 ships together with others that look different to my eye: Sliver, Praxidike, Cronus, Callirrhoe (Navy); Thousand Swords, Grand Levee (Federation); Tranquility, Pax Solaris (Union); Paid in Full, Everybody Home, The Co-op, Three Sisters (Guild); Acquisition Function (ASI). The tab shows them in orange with the reason, and the Maintainer decides.
+Then I looked at every group side by side. 18 ships looked different although the numbers agreed, so they do not share that hull (`APART` in the script): Tranquility, Pax Solaris, Jackal and Common Watch (Union); Sliver, Praxidike, Cronus, Callirrhoe, Eukelade, Callisto, Pasithee (Navy); Thousand Swords, Grand Levee (Federation); Paid in Full, The Co-op, Three Sisters, Everybody Owns It (Guild); Acquisition Function (ASI).
+
+Eight pairs stay in doubt. The tab shows each of them beside the first ship of its hull, in orange and with the reason, and the Maintainer decides: Everybody Home, Final Notice (Guild); Baikonur (Union); Small Samples, Null Result, Counterexample, Proof by Force (UIC); Divine Right (Federation).
 
 ## The special class
 
-The Maintainer, 11:42 AM: "slightly bigger with more room for modules ... maybe 2, actually. the prototype and then the production version." Each hull has a place for both in the data. Only the Jackal has them drawn, out of the same model (`hull-more.js`): the hull is cut behind the bridge and gets one more section. The prototype is 18 m longer with 4 more places, the production version 10 m longer with 2. These numbers are samples.
+The Maintainer, 11:42 AM: "slightly bigger with more room for modules ... maybe 2, actually. the prototype and then the production version." Each hull has a place for both in the data. Only the Jackal has them drawn, out of the same model (`hull-more.js`): the hull is cut behind the bridge and gets one more section. The prototype is 18 m longer with 4 more places, and its new section wears test paint (green primer between black and white rings), so a person knows a test ship from afar. The production version is 10 m longer with 2 more places, in the normal colours. These numbers are samples.
 
 ## Gaps to close: 13 hulls
 

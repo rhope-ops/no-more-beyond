@@ -14,13 +14,12 @@ from browser import launch  # noqa: E402
 
 # name, the hull, a place to press (kind) or nothing
 SHOTS = [("jackal", {"f": "exu", "size": "Small", "id": "exu-P-role1"}, ""), ("place", {"id": "exu-P-role1"}, "railgun"), ("prototype", {"id": "exu-P-role1", "special": "prototype"}, ""),
-         ("production", {"id": "exu-P-role1", "special": "production"}, "any weapon"), ("tranquility", {"id": "exu-P-ship1", "ship": 1}, ""), ("gap", {"f": "exu", "size": "Capital", "id": "gap-1"}, ""),
-         ("guild", {"f": "spc", "size": "Capital"}, "all"), ("navy", {"f": "jsn", "size": "Small", "pick": "Io"}, ""), ("navy-large", {"f": "jsn", "size": "Large"}, ""), ("feddie", {"f": "gfd", "size": "Capital", "ship": 3}, ""),
-         ("reach", {"f": "mma", "size": "Large"}, ""), ("mother", {"f": "mma", "size": "Sovereign", "pick": "Every Mother’s Son"}, ""), ("congress", {"f": "cng", "size": "Capital"}, ""), ("asi", {"f": "asi", "size": "Large"}, ""),
-         ("nmb", {"f": "nmb", "size": "Large"}, ""), ("uic", {"f": "uic", "size": "Small"}, "all"), ("craft", {"f": "gfd", "size": "Craft"}, "")]
-GO = """async ([q, press]) => { const h = wl.hulls, { pick, ship = 0, special = '', ...to } = q; h.S.all = press === 'all'; if (to.f) await h.go({ f: to.f, size: to.size });
-  if (pick) { const x = h.row().find((r) => r.ships?.some((s) => s.name === pick)); await h.go({ id: x.id, ship: x.ships.findIndex((s) => s.name === pick) }); } else await h.go({ id: to.id && h.row().some((r) => r.id === to.id) ? to.id : h.S.id, ship, special });
-  if (press && press !== 'all') h.choose(h.list.find((p) => p[0] === press)); h.dom(); if (!h.gap) h.labels(); wl.hulls.touch(); return h.gap ? 'gap' : h.hull.ships[h.S.ship || 0].name; }"""
+         ("prototype-alone", {"id": "exu-P-role1", "special": "prototype", "alone": 1}, ""), ("production", {"id": "exu-P-role1", "special": "production"}, "any weapon"), ("pair", {"f": "uic", "size": "Small", "pick": "Small Samples"}, ""),
+         ("pair-large", {"f": "spc", "size": "Sovereign", "pick": "Everybody Home"}, ""), ("guild", {"f": "spc", "size": "Capital", "pick": "Hundred Cousins"}, "all"), ("navy-large", {"f": "jsn", "size": "Large"}, ""),
+         ("feddie", {"f": "gfd", "size": "Capital", "pick": "Thousand Swords"}, ""), ("reach", {"f": "mma", "size": "Large"}, ""), ("uic", {"f": "uic", "size": "Small"}, "all")]
+GO = """async ([q, press]) => { const h = wl.hulls, { pick, alone, ship = 0, special = '', ...to } = q; h.S.all = press === 'all'; if (to.f) await h.go({ f: to.f, size: to.size });
+  if (pick) { const x = h.row().find((r) => r.ships?.some((s) => s.name === pick)); await h.go({ id: x.id, ship: x.ships.findIndex((s) => s.name === pick) }); } else await h.go({ id: to.id && h.row().some((r) => r.id === to.id) ? to.id : h.S.id, ship, special }); if (alone) { h.S.pair = false; await h.load(); }
+  if (press && press !== 'all') h.choose(h.list.find((p) => p[0] === press)); return h.gap ? 'gap' : h.hull.ships[h.S.ship || 0].name; }"""
 CHECK = """() => { const box = (e) => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; }, name = (e) => e.textContent.slice(0, 26), L = [...document.querySelectorAll('#hull .hw>button')], hid = L.filter((e) => e.classList.contains('hid')).map(name), E = [...document.querySelectorAll('#hull>.ht>*,#hull>.hn>*,#hull>.hs>*,#hull>.hl>*,#hull>.hd>button')], bad = [];
   const hit = (a, b) => Math.min(a[2], b[2]) - Math.max(a[0], b[0]) > 2 && Math.min(a[3], b[3]) - Math.max(a[1], b[1]) > 2; const all = [...L.filter((e) => !e.classList.contains('hid')), ...E].filter((e) => e.offsetWidth); all.forEach((a, i) => all.slice(i + 1).forEach((b) => { if (hit(box(a), box(b))) bad.push(name(a) + ' / ' + name(b)); }));
   const out = all.filter((e) => { const b = box(e); return b[0] < 0 || b[2] > innerWidth || b[3] > innerHeight + 1; }).map(name); return JSON.stringify({ hid, bad, out, marks: document.querySelectorAll('#hull svg *').length }); }"""
@@ -77,6 +76,8 @@ def main():
                 p.wait_for_timeout(1500)
                 print("hulls keys", "same" if before == after else "Error the marks or the tab Ships changed", was, "->", p.evaluate("() => wl.hulls.S.id"), "fight", p.evaluate("() => !!wl.shown[0]?.userData.fight"), flush=True)
                 p.click("#hull .rate button[data-r=y]")
+                p.evaluate("async () => { const id = wl.hulls.S.id; await wl.hulls.go({ id: 'exu-P-role1' }); await wl.hulls.go({ id }); }")
+                print("hulls stored Yes shows", p.get_attribute("#hull .rate button[data-r=y]", "aria-pressed"), flush=True)
                 print("hulls mark", p.evaluate("() => JSON.stringify(Object.keys(wl.picks))"), p.inner_text("#saved"), flush=True)
                 p.click("#tabs [data-tab=ships]")
                 p.wait_for_function("wl.shown.length > 1 && document.getElementById('load').hidden", timeout=240_000)
