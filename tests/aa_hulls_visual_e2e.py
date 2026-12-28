@@ -10,6 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
+import westerlund_hulls_visual_e2e  # noqa: E402
 from browser import launch  # noqa: E402
 
 # name, the hull, a place to press (kind) or nothing
@@ -46,11 +47,16 @@ def main():
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(ROOT)))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     with sync_playwright() as pw:
+        faults = westerlund_hulls_visual_e2e.walk(pw, srv.server_address[1])
+        print("hulls", "Error " + "; ".join(faults) if faults else "walk PASS", flush=True)
+        if any(f.startswith("page:") for f in faults):
+            return 1  # no pictures of a page in error
         b = launch(pw.chromium, headless=True)
         for w, h in ((1280, 720), (1920, 1080)):
             p = b.new_page(viewport={"width": w, "height": h})
             p.set_default_timeout(120_000)
-            p.on("pageerror", lambda e: print("hulls Error page", str(e)[:900], flush=True))
+            errors = set()
+            p.on("pageerror", lambda e, seen=errors: (str(e) in seen) or seen.add(str(e)) or print("hulls Error page", str(e)[:900], flush=True))
             p.on("console", lambda e: print("hulls console", e.text[:900], flush=True) if e.type == "error" else None)
             p.goto(f"http://127.0.0.1:{srv.server_address[1]}/previews/westerlund/index.html#hulls")
             p.wait_for_function("window.wl?.hulls?.g")
