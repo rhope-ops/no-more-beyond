@@ -63,7 +63,7 @@ def main(argv=None):
 
     def visit(browser, w, h):
         p = browser.new_page(viewport={"width": w, "height": h})
-        p.set_default_timeout(12_000)
+        p.set_default_timeout(60_000)  # without a graphics chip a step can take long to come
         p.on("pageerror", lambda e: errors.append(str(e)))
         p.on("response", lambda r: errors.append(f"{r.status} {r.url}") if r.status >= 400 and "favicon" not in r.url else None)
 
@@ -74,7 +74,7 @@ def main(argv=None):
             if args.out_dir:
                 t = time.monotonic()
                 p.screenshot(path=str(Path(args.out_dir) / f"{name}-{w}.png"), timeout=60_000)  # without a graphics chip the hall takes long to draw
-                print(f"picture {w} {name}: {time.monotonic() - t:.1f} s", flush=True)
+                check(f"{w}: {name}: the picture comes in time", time.monotonic() - t < 40, f"{time.monotonic() - t:.1f} s")
 
         now = ".step:not(.off) "
         captain = lambda k: p.evaluate(f"() => newGame.c.{k}")  # noqa: E731
@@ -87,14 +87,23 @@ def main(argv=None):
         p.mouse.move(w * .4, h * .7)
         look("self")
         check(f"{w}: one trait, and the line waits for the second", captain("person") == ["curious"] and p.evaluate("() => newGame.step") == "self")
+        if w == 1280:  # the graphics driver starts again in the middle of a step: the page goes on
+            p.evaluate("() => { globalThis.gl = [...document.querySelectorAll('.berth canvas')].map((e) => e.getContext('webgl2')?.getExtension('WEBGL_lose_context')); for (const e of gl) e?.loseContext(); }")
+            p.wait_for_timeout(500)
+            p.evaluate("() => { for (const e of gl) e?.restoreContext(); }")
+            p.wait_for_timeout(1500)
+            where = "() => [globalThis.gl.filter(Boolean).length, document.querySelector('.step:not(.off) .word').style.transform]"
+            was = p.evaluate(where)
+            p.wait_for_timeout(1500)
+            check(f"{w}: the words still move after the graphics driver started again", was[0] == 2 and p.evaluate(where)[1] != was[1], str(was))
         p.click(now + '[data-id="kind"]', force=True)
-        p.wait_for_function("() => newGame.step === 'job'")
+        p.wait_for_function("() => newGame.step === 'job'", polling=200)
         p.wait_for_timeout(1200)  # a new step takes no press while it comes
         look("job")
         check(f"{w}: no ship before the job", not p.is_visible(".berths"))
         for life in LIVES:
             p.click(now + f'[data-do="life|{life}"]')
-            p.wait_for_function(f"() => document.querySelector('.pic.here img')?.currentSrc.includes('{life}')")
+            p.wait_for_function(f"() => document.querySelector('.pic.here img')?.currentSrc.includes('{life}')", polling=200)
             look(life)
             drawn = p.evaluate(DRAWN)
             check(f"{w}: {life}: both ships are there", len(drawn) == 2 and min(drawn) > 30, str(drawn))
@@ -110,10 +119,10 @@ def main(argv=None):
         p.click(now + '[data-id="intel"]', force=True)
         look("good")
         p.click(now + '[data-id="assembly"]', force=True)
-        p.wait_for_function("() => newGame.step === 'bad'")
+        p.wait_for_function("() => newGame.step === 'bad'", polling=200)
         look("bad")
         p.click(now + '[data-id="enemy"]', force=True)
-        p.wait_for_function("() => newGame.step === 'skills'")
+        p.wait_for_function("() => newGame.step === 'skills'", polling=200)
         look("skills")
         grip, rim = p.locator('.grip[data-k="gunnery"] .ball').bounding_box(), p.locator(".web.rim").last.bounding_box()
         p.mouse.move(grip["x"] + grip["width"] / 2, grip["y"] + grip["height"] / 2)
@@ -168,7 +177,7 @@ def main(argv=None):
                 f.wait_for_selector(".step.job:not(.off)")  # the hall comes a moment after the second trait
             p.wait_for_timeout(1300)  # a new step takes no press while it comes
             f.locator(f".step:not(.off) {sel}, .berths {sel}").click(timeout=12_000, force=True)
-        p.wait_for_function("() => globalThis.got")
+        p.wait_for_function("() => globalThis.got", polling=200)
         check("the page around it gets the captain", p.evaluate("() => got.start.ok && got.start.captain + ', ' + got.start.ship.name") == "Mara Voss, Jackal")
         p.close()
 

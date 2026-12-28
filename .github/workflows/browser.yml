@@ -12,8 +12,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
+      fail-fast: false  # each part says what it found, also when the other one fails
       matrix:
-        part: [1, 2]  # all tests together need more than the 20 minutes (2026-12-28). When one part fails, the other one stops
+        part: [1, 2]  # all tests together need more than the 20 minutes (2026-12-28)
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
