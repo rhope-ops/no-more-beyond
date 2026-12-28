@@ -16,8 +16,9 @@ from browser import launch  # noqa: E402
 LONG = {"Communion of Equals": 2822, "Second Wind": 432, "Lamplighter": 18, "Zero Hours": 19, "Eukelade": 406, "Monitor 31": 159, "Jackal": 160,
         "First Mother (Antigravity)": 2758, "Peer Guard (Antigravity)": 19, "Blind Eye (Antigravity)": 479, "Monitor 31 (Antigravity)": 165}
 # one ship in each row: the new one, and the new one with its side engines turned (more3: both engines push to one side)
-ROWS = [f"{k}{i}" for i in (8, 9, 10) for k in ("new", "turn")]
-VIEWS = ("near", "beam", "back", "under", "top")
+ROWS = [f"{k}{i}" for i in (2, 3, 4, 5, 6, 7, 8, 9, 10) for k in ("new", "turn", "old")]
+VIEWS = {"new": ("near", "beam", "back", "top"), "turn": ("near", "back", "top"), "old": ("near",)}
+MORE = {"turn4": ("under",), "turn9": ("under",), "turn10": ("under",)}
 DRAW = """async ([r, v, n]) => { window.row ??= {}; const o = row[r] ??= await own.open(r); o.size(1600, 900); o.place(v, n); await o.sharp(n); o.draw(); o.draw();
   return [document.getElementById('gl').toDataURL('image/jpeg', .88).split(',')[1], JSON.stringify(o.tags(1600, 900))]; }"""
 
@@ -44,7 +45,7 @@ def main():
             try:
                 p.goto(f"http://127.0.0.1:{srv.server_address[1]}/previews/westerlund/own-ships.html?hold")
                 p.wait_for_function("window.own")
-                for v, n in [(v, 0) for v in VIEWS]:
+                for v, n in [(v, 0) for v in VIEWS[r.rstrip("0123456789")] + MORE.get(r, ())]:
                     data, tags = p.evaluate(DRAW, [r, v, n])
                     for t in json.loads(tags):
                         if v == "near" and abs(t["len"] - LONG.get(t["name"], t["len"])) > max(1, t["len"] * .01):
