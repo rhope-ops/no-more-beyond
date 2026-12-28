@@ -26,14 +26,14 @@ const jammer = (k) => {
   // two shutters lie over the winding at rest: a black ship with a hole in it. At work they slide apart
   for (const e of [-1, 1]) for (const s of [-1, 1]) k.open({ slide: [s * 52, 0, 0], from: 0, to: .7 }, (g) => { const y = e > 0 ? 3.5 : -3.5, c = HOLE + 7, w = 4.6; for (const t of [-1, 1]) { bar(g, X + s * (c + w / 2) / 2, t * c + y, e * 19.2, c + w / 2, w, 1.8, 'hull', B); bar(g, X + s * c / 2, t * (c - w / 2 + .1) + y, e * 20.1, c - w / 2, .3, .14, 'fold', COLD); } bar(g, X + s * c, y, e * 19.2, w, c * 2 - w, 1.8, 'hull', B); });
   // the stern: four square engines in a row, in a step of the slab, and between them the heat goes out
-  for (const y of [-42, -14, 14, 42]) { bar(k, -166, y, 0, 14, 22, 20, 'dark', M.dark); for (const e of [-1, 1]) { bar(k, -170, y + e * 10.4, 0, 16, 1.6, 22, 'hull2', B); bar(k, -170, y, e * 10.4, 16, 20, 1.6, 'hull2', B); } k.bell(-168, y, 0, 8, { len: 13 }); k.mod('drive', 'Drive', -168, y, 0, 9); }
+  for (const y of [-42, -14, 14, 42]) { bar(k, -166, y, 0, 14, 22, 20, 'dark', M.dark); for (const e of [-1, 1]) { bar(k, -170, y + e * 10.4, 0, 16, 1.6, 22, 'hull2', B); bar(k, -170, y, e * 10.4, 16, 20, 1.6, 'hull2', B); } k.bell(-168, y, 0, 8, { len: 13 }); }
   // engines on arms for the turn of the broad side: two at the stern, two at the bow. They lie flush in the edge of the slab
   for (const [x, s] of [[-128, 1], [-128, -1], [132, 1], [132, -1]]) k.at(x, s * 61, 0, (q) => { bar(q, 0, 0, 0, 26, 5, 15, 'dark', M.dark); q.track(0, s * 4, 0, (g) => { bar(g, 1, 0, 0, 15, 6.4, 8.4, 'hull', B); for (const e of [-1, 1]) bar(g, 1, 0, e * 4.4, 9, 3, .8, 'hull2'); g.bell(-6, 0, 0, 2.7, { len: 5 }); }, { amp: .35, slow: true }); });
   // black radiators lie in the trenches of the back edge; the windows of the bridge are cameras, so there is only one cold line at the bow
   for (const s of [-1, 1]) for (let i = 0; i < 9; i++) bar(k, -112 + i * 11, s * 57, 0, 8, 9, .5, 'rad', M.plain); k.mod('radiator', 'Radiator', -70, 57, 0, 20);
   bar(k, 158.5, 16, 0, 1, .5, 12, 'fold', COLD); bar(k, 158.6, 20, 0, 1, 5, 9, 'dark', M.dark); for (const z of [-3, 0, 3]) bar(k, 159.2, 20, z, .2, 1.6, 1.8, 'lens', [.1, .3, .5, 0]);
   k.guard(112, 66, 0, 3.4); k.guard(-60, -66, 0, 3.4, { rx: U / 2 }); k.sensor?.(70, 63, 0, 5);
-  k.mod('reactor', 'Reactor', -96, 0, 0, 22); k.mod('bridge', 'Bridge', 128, 8, 0, 12); k.marks.reactor = [-96, 0, 0]; k.marks.bridge = [128, 8, 0];
+  k.mod('reactor', 'Reactor', -96, 0, 0, 22); k.marks.reactor = [-96, 0, 0]; k.marks.bridge = [128, 8, 0]; k.marks.folder = [-40, 0, 0]; // as on the Navy ships of today, nobody sees the folder engine
 };
 // ---- 9. the supply tender, 42 m. A warship that hides needs somebody who hides better. Two cold black slabs hold the boxes between them, and the engines are small and slow. It drops the load in the dark, and the ship that needs it picks it up
 const tender = (k) => {
@@ -45,9 +45,9 @@ const tender = (k) => {
   bar(k, 11.6, -.3, 0, 5.6, 5.4, 6.2, 'hull', B); bar(k, 14.8, -.6, 0, 1.6, 3.6, 5, 'hull2', B); for (const z of [-1.4, 0, 1.4]) bar(k, 15.64, .2, z, .08, .5, .8, 'lens', [.1, .3, .5, 0]); bar(k, 15.62, -.9, 0, .06, .08, 4, 'fold', COLD); for (const e of [-1, 1]) bar(k, 11.6, 2.45, e * .9, 1.8, .03, .05, 'fold', COLD); for (const x of [10.7, 12.5]) bar(k, x, 2.45, 0, .05, .03, 1.8, 'fold', COLD);
   k.at(7.6, 2.4, 0, (q) => q.track(0, 0, 0, (g) => { g.cyl(-.4, .4, .8, .8, 0, 0, 'dark', M.bare, 'oct'); bar(g, -3.4, 1.3, 0, 7.4, .6, .8, 'hull2', B); bar(g, -.4, .7, 0, 1.2, 1.4, 1.2, 'hull2', B); bar(g, -8.2, 1.3, 0, 3.4, .4, .5, 'gun'); for (const z of [-.9, .9]) g.strut([-9.6, 1.2, 0], [-10, .1, z], .12, 'gun', M.bare, 5); }, { amp: .12, slow: true })); k.mod('gun', 'Crane', 4, 3.6, 0, 2);
   // the cold store: a block of ice takes the heat of the engines as long as the ship must not be seen
-  bar(k, -17.6, -.2, 0, 3.4, 6.4, 6.6, 'hull', B); for (let i = 0; i < 6; i++) bar(k, -17.6, -2.8 + i * 1.05, 0, 3.6, .14, 6.8, 'rad', M.plain); for (const y of [-1.8, 1.5]) for (const z of [-1.8, 1.8]) { bar(k, -20, y, z, 1.8, 2.4, 2.4, 'dark', M.dark); for (const e of [-1, 1]) { bar(k, -20.4, y + e * 1.25, z, 2, .18, 2.7, 'hull2', B); bar(k, -20.4, y, z + e * 1.25, 2, 2.4, .18, 'hull2', B); } k.bell(-20, y, z, .85, { len: 1.6 }); k.mod('drive', 'Drive', -20, y, z, 1); }
+  bar(k, -17.6, -.2, 0, 3.4, 6.4, 6.6, 'hull', B); for (let i = 0; i < 6; i++) bar(k, -17.6, -2.8 + i * 1.05, 0, 3.6, .14, 6.8, 'rad', M.plain); for (const y of [-1.8, 1.5]) for (const z of [-1.8, 1.8]) { bar(k, -20, y, z, 1.8, 2.4, 2.4, 'dark', M.dark); for (const e of [-1, 1]) { bar(k, -20.4, y + e * 1.25, z, 2, .18, 2.7, 'hull2', B); bar(k, -20.4, y, z + e * 1.25, 2, 2.4, .18, 'hull2', B); } k.bell(-20, y, z, .85, { len: 1.6 }); }
   for (const [x, e] of [[-14, 1], [-14, -1], [13, 1], [13, -1]]) k.at(x, e > 0 ? -.4 : .4, e * 5.05, (q) => { bar(q, 0, 0, e * .1, 2.6, 2, .3, 'dark', M.dark); q.track(0, 0, e * .5, (g) => { bar(g, .1, 0, 0, 1.8, 1.1, .9, 'hull', B); g.bell(-.6, 0, 0, .42, { len: .8 }); }, { amp: .5, slow: true }); }); // it turns on four small engines, flush in the slabs
-  k.sensor?.(9, 2.5, -1.8, .6); k.mod('reactor', 'Reactor', -17, 0, 0, 2.4); k.mod('bridge', 'Bridge', 12, 0, 0, 2.4); k.mod('radiator', 'Cold store', -17.6, 2, 0, 2); k.marks.reactor = [-17, 0, 0]; k.marks.bridge = [12, 0, 0];
+  k.sensor?.(9, 2.5, -1.8, .6); k.mod('reactor', 'Reactor', -17, 0, 0, 2.4); k.mod('radiator', 'Radiator', -17.6, 2, 0, 2); k.marks.reactor = [-17, 0, 0]; k.marks.bridge = [12, 0, 0];
 };
 const B0 = { bevel: 0 };
 export const jsn = { o3: ['Pasithee', 'Jammer: a black slab with a hole in it. Turn your back, or lose your eyes, your lock and your missiles', jammer] };

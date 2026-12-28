@@ -69,6 +69,6 @@ const mother = (k) => { fineness(1, k);
   k.sec('Arms', [500, -160, 0], [1, -.6, 0], (q) => { const r = rng(63); for (let i = 0; i < 18; i++) { const s = i % 2 ? 1 : -1, x = mix(JAW[0] + 130, JAW[1] - 40, (i + .8 * r()) / 18), [y, z] = hinge(x), l = 260 + 520 * r() ** 1.4, o = 40 + 130 * r(), P = [[x, y + 14, s * z * .86], [x - 40 + 120 * r(), y - l * .45, s * (z + o)], [x - 60 - 200 * r(), y - l * .8, s * (z * .7 + o * .5)], [x + 160 * (r() - .4), y - l * 1.1, s * z * (.1 + .7 * r())]]; arm(q, P, 12 + l * .021, i); } }, { dist: 500 });
   k.sec('Stern', [-980, 0, 0], [-1, 0, 0], stern, { dist: 400 }); fin(k, -770, 210, 6.4, 430, { y: 90 });
   const r = rng(5); k.sec('Lamps', [0, 0, 0], [0, 1, 0], (q) => { for (let i = 0; i < 700; i++) { const x = mix(-880, 960, r()), s = r() < .5 ? -1 : 1, a = s * (rho(x, s) + .2 + 1.4 * r()); if (bare(x, a)) continue; q.box(...H(x, a, 10.5), 1 + 2.4 * r() ** 3, .9, .9, r() > .3 ? '#ffb27a' : '#ff8a52', LAMP, { bevel: 0 }); } });
-  k.mod('reactor', 'Reactors', -860, 0, 0, 70); k.mod('bridge', 'The mother’s mind', 780, 40, 0, 40); k.marks.reactor = [-860, 0, 0]; k.marks.bridge = [780, 40, 0]; };
+  k.mod('reactor', 'Reactor', -860, 0, 0, 70); k.mod('core', 'Core', 780, 40, 0, 40); k.marks.reactor = [-860, 0, 0]; k.marks.bridge = [780, 40, 0]; };
 export const mothers = { mother1: ['Every Mother’s Son', 'Mothership: she comes last, when her sons hold the place. Then she eats, and she never leaves again', mother] };
 export { arm, tooth, son }; // for the smaller ships of the own list (own-mma.js)

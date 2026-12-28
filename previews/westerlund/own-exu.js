@@ -20,7 +20,7 @@ const welcome = (k) => {
   bar(k, -16, 47, -4.4, 0, 1.2, gap * 2, 'hull2'); for (let i = 0; i < 8; i++) { const x = -8 + i * 6.6; bar(k, x, x + 1.1, 7.6, 0, 1.3, gap * 2 + 3, 'hull'); bar(k, x + .2, x + .9, -3.7, 0, .16, 17, 'trim', M.haz); k.mir((q) => { q.box(x + 3, 4.6, gap - .55, 2.4, .2, .2, 'window', M.glow, B0); for (let j = 0; j < 3; j++) { q.box(x + 1.9 + j * 1.3, -3, gap - .9, .8, .5, 1, 'dark', M.hull, B0); q.box(x + 1.9 + j * 1.3, -1.9, gap - .5, .8, 1.8, .2, 'dark', M.hull, B0); } }); }
   for (const [x, z, a] of [[41, 2, 0], [42.5, -2.4, .3], [38, -5, 0], [37.4, 4.6, -.3], [33, 0, 0], [30, 5.4, .1], [29.6, -4.6, 0], [25, 1.6, 0]]) k.suit(x, -3.75, z, a);
   k.open({ ang: -1.25, axis: [0, 0, 1], at: [47, -4.4, 0], from: .2, to: .9 }, (q) => { q.at(47, -4.4, 0, (p) => { bar(p, 0, 11, 0, 0, .8, gap * 1.86, 'hull', M.hull); for (let i = 0; i < 9; i++) bar(p, .8 + i * 1.15, 1.1 + i * 1.15, .5, 0, .3, 15, 'trim', M.haz); for (const e of [-1, 1]) p.strut([1, .2, e * 8.6], [10, .2, e * 8.6], .4, 'dark', M.bare, 5); }, 0, 0, 1.1); });
-  k.marks.bridge = [-28, 8, 0];
+  k.marks.bridge = [-28, 8, 0]; k.folder(-15, 1.6, 0, 6.2);
 };
 
 // ---- 12. the destroyer, 330 m. It runs ahead of the line and kills what is small: gunboats, torpedoes, fighters. Three slim hulls: the drives stand far out on the floats, so the ship turns faster than anything of its length
@@ -45,7 +45,7 @@ const works = (k) => {
   const A = [[-196, 27, 13], [-186, 32, 17], [-140, 34, 18], [-126, 29, 14]], RAIL = 21;
   k.sec('Stern', [-124, 0, 0], [-1, 0, 0], (q) => { chisel(q, A, { t: .9, n: [4, 3, 3], band: 'earth', at: [0, 1] }); drives(q, -198, 27, 11, 3, 15); q.marks.reactor = [-174, 0, 0]; q.mod('reactor', 'Reactor', -174, 12, 0, 16); citadel(q, -146, top(A, -146) - .1, 0, 7, { band: 'white' }); q.at(0, 0, 0, (p) => eye(p, -150, 17.6, 5), U / 2); q.mir((p) => { vane(p, -158, 0, 30, [-22, 24], [-30, 10], 30); seat(p, A, CH, 0, -176, .5, (w) => w.guard(0, 0, 0, 2.8)); jets(p, -190, 10, 18, 2); ports(p, A, CH, 0, -160, -132, .4, 12); ports(p, A, CH, 0, -156, -132, .6, 10); }); });
   // home of two hundred and forty workers: two drums that turn against each other
-  k.cyl(-128, -58, 7, 7, 0, 0, 'dark', M.bare, 'oct'); gyro(k, -108, 26, 27, .35, 1, 'earth'); gyro(k, -78, 26, 27, .35, -1, 'white'); k.mir((q) => cheek(q, [[-128, 38, 1], [-56, 38, 1]], 31, 12, { t: .8, n: 4 }));
+  k.cyl(-128, -58, 7, 7, 0, 0, 'dark', M.bare, 'oct'); k.mod('folder', 'Folder engine', -120, 0, 0, 14); /* between the stern and the drums, behind the side plates */ gyro(k, -108, 26, 27, .35, 1, 'earth'); gyro(k, -78, 26, 27, .35, -1, 'white'); k.mir((q) => cheek(q, [[-128, 38, 1], [-56, 38, 1]], 31, 12, { t: .8, n: 4 }));
   // the keel: two rails on a frame. The portals run on it
   k.mir((q) => { bar(q, -58, 122, -14, RAIL + 11, 3, 3, 'hull', M.bare); warren(q, [[-56, -14, RAIL + 11], [122, -14, RAIL + 11]], [[-56, -28, 12], [122, -28, 12]], 11, 1.1); bar(q, -58, 122, -28, 12, 3, 3, 'hull2', M.bare); }); for (let i = 0; i <= 11; i++) { const x = -56 + i * 16.2; k.strut([x, -14, -RAIL - 11], [x, -14, RAIL + 11], 1, 'hull2', M.bare, 6); k.strut([x, -28, -12], [x, -28, 12], .9, 'dark', M.bare, 5); } bar(k, -58, 118, -19, 0, 5, 9, 'hull2'); k.capsule(-26, -24, 0, 6.4, 44); k.capsule(34, -24, 0, 6.4, 44);
   bar(k, -58, -46, 0, 0, 30, 52, 'hull2'); bar(k, 112, 126, -2, 0, 26, 52, 'hull', M.hull); // two bulkheads

@@ -6,7 +6,7 @@ const WET = [.24, .02, .04, 4], VEIN = [.3, .02, .05, 4], MEAT = ['#5a2521', '#6
 const range = (n, a, b) => Array.from({ length: n }, (_, i) => mix(a, b, i / (n - 1)));
 
 // a nozzle on a stump of muscle, under a hood of bone. It turns to all sides
-const swing = (k, H, x, a, s) => on(k, H, x, a, .6, (q) => { for (const [u, z] of [[-1, 0], [.7, .8], [.7, -.8]]) sinew(q, [u * s * .9, -s * .6, z * s * .9], [u * s * .3, s * 1.3, z * s * .3], s * .3, 1.6); q.track(0, s * 1.6, 0, (g) => { g.ball(0, 0, 0, s * .62, '#2b2e31', M.bare, 1, 6); g.bell(-s * .3, 0, 0, s * .62, { len: s * 1.5 }); patch(g, (u, v) => { const b = (v - .5) * 3.4, r = s * (.72 + .24 * Math.sin(Math.PI * (.2 + .6 * u))); return [s * (1.15 - 2.1 * u) - s * .3 * (2 * v - 1) ** 2, Math.cos(b) * r, Math.sin(b) * r]; }, 4, 5, s * .14, THICK[0], BONE, [0, 1, 0]); }, { amp: .3, slow: true }); k.mod('drive', 'Side drive', ...H(x, a, s * 1.6), s); });
+const swing = (k, H, x, a, s) => on(k, H, x, a, .6, (q) => { for (const [u, z] of [[-1, 0], [.7, .8], [.7, -.8]]) sinew(q, [u * s * .9, -s * .6, z * s * .9], [u * s * .3, s * 1.3, z * s * .3], s * .3, 1.6); q.track(0, s * 1.6, 0, (g) => { g.ball(0, 0, 0, s * .62, '#2b2e31', M.bare, 1, 6); g.bell(-s * .3, 0, 0, s * .62, { len: s * 1.5 }); patch(g, (u, v) => { const b = (v - .5) * 3.4, r = s * (.72 + .24 * Math.sin(Math.PI * (.2 + .6 * u))); return [s * (1.15 - 2.1 * u) - s * .3 * (2 * v - 1) ** 2, Math.cos(b) * r, Math.sin(b) * r]; }, 4, 5, s * .14, THICK[0], BONE, [0, 1, 0]); }, { amp: .3, slow: true }); });
 
 // ---- 2. the hand, 180 m. It comes in fast with the arms folded back along the bow, opens them, and holds on. The mouth in the middle eats a way in. It hunts the crew, not the ship
 const hand = (k) => { fineness(.5, k);
@@ -17,9 +17,9 @@ const hand = (k) => { fineness(.5, k);
   for (let i = 0; i < 10; i++) { const a = i / 10 * U, b = (i + 1) / 10 * U; patch(k, (u, v) => { const t = mix(a, b, v), r = 13.4 + 2.6 * Math.sin(Math.PI * u) + .7 * Math.sin(Math.PI * v); return [16 + 14 * u, Math.cos(t) * r * .96, Math.sin(t) * r]; }, 4, 3, 1, MEAT[i % 4], WET); }
   gullet(k, (a) => 34 - a * 5.6, 8.4, 2.6); for (let i = 0; i < 18; i++) { const a = i / 18 * U, r = 9.6; tooth(k, [31, Math.cos(a) * r, Math.sin(a) * r], [39 + (i % 3) * 1.6, Math.cos(a) * r * .5, Math.sin(a) * r * .5], 1.15, i); }
   const r = rng(808), L = [[92, 30, 5], [84, 36, 10], [96, 26, 2], [78, 40, 14], [94, 30, 4], [86, 24, 0], [90, 37, 9], [74, 32, 12]]; // each arm has its own reach. They are half open: this is how it comes at you
-  L.forEach(([l, o, h], i) => { const a = (i + .5) / 8 * U + .12 * (r() - .5), c = Math.cos(a), s = Math.sin(a), tw = .35 * (r() - .5), P = (x, q, t = 0) => [x, Math.cos(a + t) * q, Math.sin(a + t) * q]; k.sec('Arm', P(20, 14), [.3, c, s], (q) => arm(q, [P(18, 12.6), P(34, o * 1.12, tw * .4), P(34 + l * .5, o * 1.25, tw), P(18 + l, h, tw * 1.6)], 4.3, i), { tear: 1, dist: 30, ang: 1 }); k.mod('gun', 'Arm', ...P(40, 24), 7); sinew(k, P(0, 14.4), P(26, 18), 1.5, 1.7); });
+  L.forEach(([l, o, h], i) => { const a = (i + .5) / 8 * U + .12 * (r() - .5), c = Math.cos(a), s = Math.sin(a), tw = .35 * (r() - .5), P = (x, q, t = 0) => [x, Math.cos(a + t) * q, Math.sin(a + t) * q]; k.sec('Arm', P(20, 14), [.3, c, s], (q) => arm(q, [P(18, 12.6), P(34, o * 1.12, tw * .4), P(34 + l * .5, o * 1.25, tw), P(18 + l, h, tw * 1.6)], 4.3, i), { tear: 1, dist: 30, ang: 1 }); k.mod('gun', 'Grip', ...P(40, 24), 7); sinew(k, P(0, 14.4), P(26, 18), 1.5, 1.7); });
   for (const [x, a] of [[2, 1.75], [-52, 1.2]]) for (const e of [1, -1]) swing(k, H, x, e * a, 2.6); // four nozzles that muscle turns: it slides to the side and keeps its arms toward the prey
-  k.mod('core', 'Core', -30, 2, 0, 7); k.mod('bridge', 'The mind', -30, 4, 0, 7); k.mod('reactor', 'Reactor', -66, 0, 0, 9); k.marks.reactor = [-66, 0, 0]; k.marks.bridge = [-30, 4, 0]; };
+  k.mod('core', 'Core', -30, 2, 0, 7); k.mod('reactor', 'Reactor', -66, 0, 0, 9); k.marks.reactor = [-66, 0, 0]; k.marks.bridge = [-30, 4, 0]; };
 
 // ---- 3. the belly, 430 m. Above it is a closed ship of the Reach. Below, it is a mouth: twelve ribs on each side close round a ship and break its back
 const belly = (k) => { fineness(1, k);
@@ -32,13 +32,13 @@ const belly = (k) => { fineness(1, k);
   for (let i = 0; i < 26; i++) { const a = mix(J[0] - 4, J[1] + 3, i / 26), b = mix(J[0] - 4, J[1] + 3, (i + 1) / 26); patch(k, (u, v) => roof(mix(a, b, u), v, 2.6 * Math.sin(Math.PI * u) + Math.sin(v * 29 + i)), 2, 12, .4, MEAT[(i * 7) % 4], WET, [0, -1, 0]); }
   const r = rng(52); for (let j = 0; j < 7; j++) for (let i = 0; i < 15; i++) { const x = mix(J[0] + 16, J[1] - 14, (i + .5 * (j % 2) + .3 * r()) / 15), v = .12 + .76 * j / 6, s = 3 + 3.4 * r(); tooth(k, roof(x, v, -.4), roof(x - s, v, s * 2.6), s * .42, i + j); }
   const Q = range(12, 0, 1).map(() => [r() * 2 - 1, r() * 2 - 1]), B = (x, u, q = 0) => { const [y, z] = hinge(x), l = (W(x) * .95 + 22) * (1 + .14 * q); return [x - (15 + 6 * q) * u ** 1.5, y - l * Math.sin(u * 1.42) * .95, z * (1 + .22 * Math.sin(Math.PI * Math.min(1, u * 1.25))) - z * (.62 + .1 * q) * u ** 2.3]; };
-  [1, -1].forEach((s, side) => k.at(0, 0, 0, (q) => { for (let i = 0; i < 12; i++) { const x = X(i), e0 = Q[i][side], w = 13 * (.55 + .5 * W(x) / 52), th = 2.6 + W(x) * .03; k.mod('gun', 'Rib', ...B(x, .4, e0), 9);
+  [1, -1].forEach((s, side) => k.at(0, 0, 0, (q) => { for (let i = 0; i < 12; i++) { const x = X(i), e0 = Q[i][side], w = 13 * (.55 + .5 * W(x) / 52), th = 2.6 + W(x) * .03; k.mod('gun', 'Grip', ...B(x, .4, e0), 9);
       patch(q, (u, v) => { const p = B(x, u, e0), e = (1 - .86 * u ** 1.6) * (.78 + .22 * Math.sin(Math.PI * Math.min(1, u * 2))), b = th * (1.6 - u) * (1 - (2 * v - 1) ** 2); return [p[0] + (v - .5) * w * e, p[1] - b * .25, p[2] + b]; }, 9, 3, th * 1.05, BONES[(i * 3 + side) % 4], BONE, [0, 0, 1]);
       for (let j = 0; j < 5; j++) { const u = .36 + .58 * j / 5, p = B(x, u, e0), c = B(x, u + .02, e0), l = w * (.7 - .3 * u), d = Math.hypot(c[1] - p[1], c[2] - p[2]) || 1, N = [(c[2] - p[2]) / d, -(c[1] - p[1]) / d], f = N[1] > 0 ? -1 : 1; tooth(q, p, [p[0] - l * .2, p[1] + N[0] * f * l, p[2] + N[1] * f * l], l * .2, i + j); }
       if (i < 11) patch(q, (u, v) => { const p = B(mix(x, X(i + 1), v), u * (.42 - .14 * Math.sin(Math.PI * v)), mix(e0, Q[i + 1][side], v)); return [p[0], p[1] + .6, p[2] - 2 - 3.4 * Math.sin(Math.PI * v)]; }, 5, 4, .7, MEAT[i % 4], WET, [0, 0, 1]); sinew(q, [x, hinge(x)[0] + 9, hinge(x)[1] * .84], B(x, .32, e0).map((v, j) => (j === 2 ? v - 3.4 : v)), 2, 1.6); } }, 0, 0, 0, [1, 1, s]));
   // the tongue holds the prey still and feels for the way in. The throat lies behind it
   arm(k, [[J[0] + 8, 4, 0], [-50, -10, 5], [18, -44, -9], [92, -30, 6]], 8.5, 3); gullet(k, (a) => J[0] + 10 - a * 13, 17, 2.4);
-  k.mod('core', 'Core', 40, 26, 0, 10); k.mod('bridge', 'The mind', 40, 26, 0, 10); k.mod('reactor', 'Reactor', -170, 0, 0, 20); k.marks.reactor = [-170, 0, 0]; k.marks.bridge = [40, 26, 0]; };
+  k.mod('core', 'Core', 40, 26, 0, 10); k.mod('reactor', 'Reactor', -170, 0, 0, 20); k.marks.reactor = [-170, 0, 0]; k.marks.bridge = [40, 26, 0]; };
 
 // ---- 4. the feeder, 90 m. A mother eats, and somebody must bring the food to her. Most of the ship is one sack. A small body flies it, eleven ribs hold it, and under the chin hangs the hose that empties it into her
 const feeder = (k) => { fineness(.5, k);
@@ -53,7 +53,7 @@ const feeder = (k) => { fineness(.5, k);
   // the hose, rolled up under the chin, with a ring of hooks at its end
   duct(k, [[21, -6, 0], [30, -9, 1.6], [38, -7, 2.6], [41, 0, 1.4], [37, 3.4, -1.4], [31.6, 1.2, -3], [32.6, -4.6, -3.4], [40, -6.6, -2.6], [45, -5, -2]], 1.5, 16); k.at(45.4, -4.9, -2, (q) => { gullet(q, (a) => -a * 1.1, 1.5, 2.2); for (let i = 0; i < 8; i++) { const a = i / 8 * U; tooth(q, [-.4, Math.cos(a) * 1.7, Math.sin(a) * 1.7], [1.7, Math.cos(a) * 1.5, Math.sin(a) * 1.5], .3, i); } });
   k.mir((q) => { for (const [x, l] of [[24, 13], [18, 15]]) arm(q, [[x, 3, 4.4], [x + 6, -6, 13], [x + 2, -l, 13], [x + 6, -l - 5, 6]], .95, x); }); // four small arms fold round the wreck that it takes apart
-  k.mod('tank', 'Sack', -4, -6, 0, 14); k.mod('core', 'Core', 4, lift, 0, 4); k.mod('bridge', 'The mind', 4, lift, 0, 4); k.mod('reactor', 'Reactor', -34, lift, 0, 4); k.marks.reactor = [-34, lift, 0]; k.marks.bridge = [4, lift, 0]; };
+  k.mod('tank', 'Tank', -4, -6, 0, 14); k.mod('core', 'Core', 4, lift, 0, 4); k.mod('reactor', 'Reactor', -34, lift, 0, 4); k.marks.reactor = [-34, lift, 0]; k.marks.bridge = [4, lift, 0]; };
 
 const sized = (fn, s) => (k) => { k.at(0, 0, 0, fn, 0, 0, 0, s); for (const m of ['reactor', 'bridge']) k.marks[m] = k.marks[m].map((v) => v * s); for (const m of k.mods) m.r *= s; }; // the studies are about 180 m and 430 m long, with the arms and the drive
 export const mma = {
