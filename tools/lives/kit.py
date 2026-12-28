@@ -189,7 +189,7 @@ class Scene:
             n = f"{ident}{q}{size}{glow}{tint}{lit}{rough}{skin}"
             if n not in self.names:
                 kind = 'cloth' if made[0] == 'suit' and q[3] == 3 else 'rooms' if q[3] == 7 else 'plain' if q[2] > .5 else skin if q[3] in (1, 6, 5) else 'paint'
-                self.mat(n, np.full(3, tint), kind, max(.2, q[0] + rough), min(q[1], .55), scale=(rooms if q[3] == 7 else plate) * size, bump=1. if kind == 'hull' else .5 if kind == 'cloth' else 0, wear=1 - lit if q[3] == 7 else .35)
+                self.mat(n, np.full(3, tint), kind, max(.2, q[0] + rough), min(q[1], .55), scale=(rooms if q[3] == 7 else plate) * size, bump=1. if kind == 'hull' else .10 if kind == 'cloth' else 0, wear=1 - lit if q[3] == 7 else .35)
                 if q[2] > 0:
                     self.mats[-1][7:10] = [1, 1, 1]
             i = self.names[n]

@@ -418,7 +418,7 @@ def custom(S):
     steel = S.mat('steel', (.10, .105, .112), 'paint', .5, .4, scale=1.3, bump=.5, wear=.7)
     dark = S.mat('dark', (.034, .037, .042), 'paint', .5, .3, scale=.9, bump=.4, wear=.8)
     S.mat('floor', (.055, .057, .062), 'floor', .30, .2, scale=1.1)
-    S.mat('bag', (.055, .050, .036), 'cloth', .9, scale=.5, bump=.9)
+    S.mat('bag', (.085, .076, .052), 'cloth', .9, scale=.5, bump=.3)
     S.quad((-8, 0, 9), (3, 0, 9), (3, 0, -9), (-8, 0, -9), 'floor')
     S.box((-2, 3.55, 0), (12, .2, 18), dark, .01)
     S.box((2.55, 1.7, 0), (.2, 3.6, 18), dark, .02)
@@ -457,7 +457,7 @@ def custom(S):
     S.lamp((-2.2, 2.7, 2.8), np.array([1., .62, .34]) * 1.6, .2, haze=False)
     S.env = (.004, .005, .0065, .004, .005, .007)
     S.mist(.022, (.95, .96, 1), .35, reach=14)
-    return (lambda W, H: np.zeros((H, W, 3))), dict(ex=1.4, glow=.14, sat=1.05, dark=.55)
+    return (lambda W, H: np.zeros((H, W, 3))), dict(ex=1.6, glow=.14, sat=1.05, dark=.55)
 
 
 SCENES = dict(officer=officer, volunteer=volunteer, surveyor=surveyor, tow=tow, delegate=delegate, custom=custom)
