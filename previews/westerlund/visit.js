@@ -9,7 +9,7 @@ export class Visit {
   }
   act(id) {
     const q = this.choices().find((c) => c.id === id); if (!q || q.why || this.min <= 0 && id !== 'jump') return null; const say = (n, text) => ({ min: this.spend(n), text }); switch (id) {
-      case 'jump': this.jump = 0; return { min: 0, text: `The folder’s charging. Give it ${FOLDS} minutes and you can fold out of here.` };
+      case 'jump': this.jump = 0; return { min: 0, text: `The Folder Engine’s charging. Give it ${FOLDS} minutes and you can fold out of here.` };
       case 'listen': this.listened = true; return say(1, 'You listen in. No reactor, no radio, no voices. Something inside it ticks, exactly every nine seconds.');
       case 'scan': this.scanned = true; return say(1, 'The scan comes back clean, like you’d pinged a mirror. A second later something scans you back, on the exact same signal.');
       case 'hail': this.hailed = true; return say(1, 'You try every channel. Nobody picks up.');
