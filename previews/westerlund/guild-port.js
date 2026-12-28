@@ -47,7 +47,9 @@ export class Visit {
 
   // ---- the berth
   queue() { const now = VISITS.filter((v) => v.once && this.there(v) != null), next = VISITS.filter((v) => v.once && v.in > this.t && !(this.first && v.in > this.cut)), last = [...now, ...next].sort((a, b) => a.out - b.out).at(-1); return { ahead: [...now, ...next], wait: last ? Math.max(0, Math.ceil(last.out - this.t)) : 0 }; }
-  skip() { if (this.first || !this.queue().ahead.length) return no('You’re next already.'); const r = this.owe('Halloran'); if (!r.ok) return r; this.cut = this.t; this.first = true; return yes('You’re next. You owe the Hallorans one.'); }
+  // is anybody left whom you could pass? Who lies in the berth already stays there
+  passes() { return !this.first && VISITS.some((v) => v.once && v.in > this.t); }
+  skip() { if (!this.passes()) return no('You’re next already.'); const r = this.owe('Halloran'); if (!r.ok) return r; this.cut = this.t; this.first = true; return yes('You’re next. You owe the Hallorans one.'); }
   dock() { if (this.state === 'docked') return no('You’re docked already.'); if (this.queue().wait) return no('Somebody is still in your berth.'); if (this.credits < FEE) return no('You can’t pay for the berth.'); this.credits -= FEE; this.state = 'docked'; return yes('Docked.'); }
 
   // ---- prices. rate(): cr for 1 kg, now. trend: how it moved in the last hour
@@ -57,6 +59,10 @@ export class Visit {
   room() { let n = 0; for (const g in this.hold) if (g !== 'nevenite') n += this.hold[g]; return START.room - n; }
   // the most that you can give, and take, of one good beside the rest of the plan. A family sells at most half of what it has
   most(g) { let free = this.room(); for (const q in this.plan) if (q !== g && q !== 'nevenite') free += this.plan[q]; const all = g === 'nevenite' ? START.tank - this.hold[g] : Math.max(0, free); return { give: Math.floor(this.hold[g]), take: Math.floor(Math.max(0, Math.min(this.stock[g] / 2, all))) }; }
+  // why a plan is too much, in a few words. m: most(g)
+  over(g, kg, m) { return kg > m.give ? `You don’t have that much ${GOODS[g].name.toLowerCase()}.` : -kg > m.take ? (-kg > this.stock[g] / 2 ? `There isn’t that much ${GOODS[g].name.toLowerCase()} left.` : `You don’t have room for that much ${GOODS[g].name.toLowerCase()}.`) : ''; }
+  // the station goes on while you think: a plan never holds more than there is
+  trim() { for (const g in this.plan) this.put(g, this.plan[g]); }
   put(g, kg) { const m = this.most(g), n = Math.round(clamp(kg, -m.take, m.give)); if (n) this.plan[g] = n; else delete this.plan[g]; return n; }
   // cr for this many kg. What you bought here on this visit comes back for what you paid at the most: so nobody lives from standing at a table
   worth(g, kg) {
@@ -67,8 +73,8 @@ export class Visit {
   sum(tab = false) {
     const by = {}, lines = []; let all = 0, share = 0; for (const g in this.plan) { const kg = this.plan[g], v = this.worth(g, kg), f = family(g), cut = tab ? 0 : v * SHARE; share += cut; (by[f] ??= { net: 0 }).net += kg > 0 ? v - cut : -v - cut; lines.push({ good: g, kg, cr: v, family: f }); }
     for (const f in by) { by[f].net = Math.round(by[f].net); by[f].after = this.tab[f] + (tab ? by[f].net : 0); all += by[f].net; }
-    const deep = tab && Object.keys(by).find((f) => by[f].after < -FAVOR * TRUST), rich = tab && Object.keys(by).find((f) => by[f].after > FAVOR * TRUST); // nobody wants to owe a stranger more than TRUST favors
-    return { by, lines, net: all, share: Math.round(share), why: !lines.length ? 'Nothing is on the table.' : deep ? `The ${plural(deep)} won’t let you owe them that much.` : rich ? `The ${plural(rich)} won’t owe a stranger that much.` : !tab && this.credits + all < 0 ? 'You don’t have that much money.' : '' };
+    const much = lines.map((l) => this.over(l.good, l.kg, this.most(l.good))).find(Boolean); const deep = tab && Object.keys(by).find((f) => by[f].after < -FAVOR * TRUST), rich = tab && Object.keys(by).find((f) => by[f].after > FAVOR * TRUST); // nobody wants to owe a stranger more than TRUST favors
+    return { by, lines, net: all, share: Math.round(share), why: !lines.length ? 'Nothing is on the table.' : much ? much : deep ? `The ${plural(deep)} won’t let you owe them that much.` : rich ? `The ${plural(rich)} won’t owe a stranger that much.` : !tab && this.credits + all < 0 ? 'You don’t have that much money.' : '' };
   }
   // the goods change hands. cr: what they were worth in this deal
   move(g, kg, cr) { const h = this.here[g] ??= [0, 0]; if (kg < 0) { h[0] -= kg; h[1] += cr; } else { const back = Math.min(kg, h[0]); if (back) { h[1] *= 1 - back / h[0]; h[0] -= back; } } this.hold[g] -= kg; this.stock[g] += kg; }

@@ -146,7 +146,15 @@ def main(argv=None):
         there = "() => document.querySelectorAll('.ff .lay.here').length"
         n = p.evaluate(there)
         check(f"{w}x{h} the goods of the ship stand in the hold", n > 8, str(n))
+        lost = p.evaluate("async () => (await Promise.all(Object.values(guild.k.shots).flatMap((s) => s.layers || []).map(({ src }) => fetch(src).then((r) => (r.ok ? '' : src))))).filter(Boolean)")
+        check(f"{w}x{h} every layer of containers is there", lost == [], str(lost))
         do("good|parts")
+        b = p.locator('[data-bead="parts"] .ball').bounding_box()
+        p.mouse.move(b["x"] + b["width"] / 2, b["y"] + b["height"] / 2)
+        p.mouse.down()
+        p.mouse.move(b["x"] + b["width"] / 2, b["y"] + 30 * h / 1080, steps=3)
+        p.mouse.up()
+        check(f"{w}x{h} the bead in the hold follows the pointer", p.evaluate("() => guild.V.G.plan.parts || 0") < 0)
         p.focus('[data-bead="parts"]')
         for _ in range(6):
             p.keyboard.press("ArrowDown")

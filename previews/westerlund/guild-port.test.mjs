@@ -38,3 +38,7 @@ test('the yard: all, what the money covers, one part, or a favor. The hours pass
   const p = docked(); p.credits = 4200; const c = p.covers(); assert.ok(c.length && c.length < 4 && p.repair(c).ok); assert.ok(p.credits >= 0); const n = docked(); assert.ok(n.night('sensor').ok); assert.equal(n.favors('Castellane'), -1); assert.equal(n.night('guns').ok, false); assert.ok(n.swap('decoy').ok); assert.equal(n.swap('decoy').ok, false);
 });
 test('the crew hall and the office', () => { const g = docked(); assert.ok(g.hire('lioly').ok); assert.equal(g.hire('lioly').ok, false); assert.equal(g.hire('pimly', true).ok, false); assert.ok(g.hire('ozzly', true).ok); assert.equal(g.favors('Castellane'), -1); assert.equal(g.rank().sure < 1, true); assert.ok(g.ask().ok); assert.ok(g.rank().rank > 1 && g.rank().sure === 1); assert.ok(g.take().ok); assert.equal(g.take().ok, false); });
+test('a plan that is too much closes no deal, and a favor is only taken when somebody can be passed', () => {
+  const g = docked(); g.put('plate', 40000); g.put('ore', -1e9); g.put('plate', 0); assert.match(g.sum(true).why, /room/); assert.equal(g.shake(true).ok, false); g.trim(); assert.ok(g.shake(true).ok || g.sum(true).why); assert.ok(g.room() >= 0);
+  const v = new Visit(); v.run(25); assert.equal(v.passes(), false); assert.equal(v.skip().ok, false); assert.equal(v.tab.Halloran, 0); const w = new Visit(); assert.ok(w.passes() && w.skip().ok);
+});

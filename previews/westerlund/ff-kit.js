@@ -23,7 +23,7 @@ export class Kit {
     Object.assign(this, { root, shots, call, make, seen: {}, words: [], balls: [], marks: '', cutsOn: [] }); root.classList.add('ff'); root.innerHTML = `<div class="pics"></div><svg class="marks" aria-hidden="true"></svg><svg class="hands"></svg><div class="on"></div>${CORNERS.map((c) => `<section class="corner ${c}"></section>`).join('')}`;
     [this.pics, this.lines, this.hands, this.on] = root.children; this.corner = Object.fromEntries(CORNERS.map((c) => [c, root.querySelector(`.${c}`)]));
     root.addEventListener('click', (q) => { const b = q.target.closest('[data-do]'); if (b && !b.disabled) this.call(...b.dataset.do.split('|')); });
-    addEventListener('keydown', this.key = (q) => { const what = q.key === 'Escape' ? 'back' : !q.ctrlKey && !q.metaKey && !q.altKey && keys[q.key.toLowerCase()]; if (what) { q.preventDefault(); this.call(what); } });
+    addEventListener('keydown', this.key = (q) => { const what = q.key === 'Escape' ? 'back' : !q.ctrlKey && !q.metaKey && !q.altKey && keys[q.key.toLowerCase()]; if (what) { q.preventDefault(); if (!q.repeat) this.call(what); } });
     this.see = new ResizeObserver(() => this.draw()); this.see.observe(root); document.fonts.ready.then(() => this.draw()); document.fonts.addEventListener('loadingdone', () => this.draw()); /* words are measured again with their real letters */
   }
   close() { this.see.disconnect(); removeEventListener('keydown', this.key); this.root.innerHTML = ''; }
@@ -45,7 +45,7 @@ export class Kit {
   px([x, y, z]) { const m = this.shot.m; return Math.hypot(m[1], m[5], m[9]) * 4.5 * this.z / Math.abs(m[3] * x + m[7] * y + m[11] * z + m[15]); }
 
   // ---- the frame and the words. An element is only written again when its text is new, so nothing blinks and the keys stay where they are
-  put(e, id, html) { if (this.seen[id] === html) return; this.seen[id] = html; const f = document.activeElement, key = e.contains(f) && f.dataset.do; e.innerHTML = html; if (key) (e.querySelector(`[data-do="${CSS.escape(key)}"]:not(:disabled)`) || e.querySelector('button:not(:disabled)'))?.focus({ preventScroll: true }); }
+  put(e, id, html) { if (this.seen[id] === html) return; this.seen[id] = html; const f = document.activeElement, key = e.contains(f) && f.dataset.do; e.innerHTML = html; if (key) (e.querySelector(`button[data-do="${CSS.escape(key)}"]:not(:disabled)`) || e.querySelector('button:not(:disabled)'))?.focus({ preventScroll: true }); }
   frame(o) { for (const c of CORNERS) { const t = o[c] || ''; this.corner[c].classList.toggle('void', !t); this.put(this.corner[c], c, t); } }
   live(o) { for (const id in o) for (const e of this.root.querySelectorAll(`[data-live="${id}"]`)) if (e.textContent !== o[id]) e.textContent = o[id]; }
   label(o) { this.words.push(o); }
