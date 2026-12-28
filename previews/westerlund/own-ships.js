@@ -30,7 +30,7 @@ export const ROWS = {
   gun2: { name: 'Again: gunship and miner', ships: pair(4, 9) },
   tall2: { name: 'Again: relay and trap', ships: pair(8, 6) },
   small2: { name: 'Again: small craft', ships: pair(10, 11, 12) },
-  ...Object.fromEntries(Object.entries({ 2: 'fighter', 3: 'jammer', 4: 'boarding ship' }).flatMap(([i, n]) => [[`old${i}`, `Old ${n}`, 'own', `o${i}`], [`new${i}`, `New ${n}`, 'turn', `n${i}`], [`turn${i}`, `New ${n}, engines turned`, 'turn', `t${i}`]]).map(([k, name, f, key]) => [k, { name, ships: [[f, 'A', key]] }])), // one ship alone, so that old and new stand at the same angles
+  ...Object.fromEntries(Object.entries({ 2: 'fighter', 3: 'jammer', 4: 'boarding ship' }).flatMap(([i, n]) => [[`old${i}`, `Old ${n}`, 'own', `o${i}`], [`new${i}`, `New ${n}`, 'turn', `n${i}`], [`turn${i}`, `New ${n}, engines turned`, 'turn', `t${i}`], ...(i === '3' ? [['more3', 'New jammer, open, all engines turned', 'turn', 'u3']] : [])]).map(([k, name, f, key]) => [k, { name, ships: [[f, 'A', key]] }])), // one ship alone, so that old and new stand at the same angles
   small3: { name: 'Again: tenders', ships: pair(13, 14, 15) },
 };
 export const VIEWS = { side: 'Side', front: 'Front', near: 'Close', back: 'From behind', under: 'From below', top: 'From above', beam: 'Broad side', fight: 'As in a fight' };
@@ -41,7 +41,7 @@ const made = new Map();
 async function model([f, set, key]) {
   const id = `${f}-${set}-${key}`; if (made.has(id)) return made.get(id);
   const own = f === 'turn' ? await import('./turn-fleet.js') : await fleet(f, set), from = own.from?.[key] ?? { fleet: f, set }, m = f === from.fleet ? own : await fleet(from.fleet, from.set) /* a proposal takes the colors, the skin and the paint of its faction */, n = 'ABRKYD'.indexOf(set), t = +key.slice(-1) || 0, k = new Yard(m.pal, n * 31 + key.length * 7 + t + 3), [name, , build] = own.models[set][key];
-  build(k); const G = assemble(k, m.look, n * 3 + t + 1, from.fleet, false); G.userData.name = f === 'agf' ? `${name} (Antigravity)` : key[0] === 'r' ? `${name} (refined)` : name; G.userData.unit = own.unit?.[key] ?? 1; if (m.dress) { G.userData.arm?.(); m.dress(THREE, G); } if (k.info.finish) await k.info.finish(THREE, G, true); /* the skin of the faction: without it a ship of the Congress looks like paper */ G.userData.sharp = () => paintShip(G, { fleet: from.fleet, set: from.set, key: from.key ?? key, name, seed: 1, big: true }); await G.userData.sharp(); made.set(id, G); return G;
+  build(k); const G = assemble(k, m.look, n * 3 + t + 1, from.fleet, false); G.userData.name = f === 'agf' ? `${name} (Antigravity)` : key[0] === 'r' ? `${name} (refined)` : name; G.userData.unit = own.unit?.[key] ?? 1; if (m.dress) { G.userData.arm?.(); m.dress(THREE, G); } if (k.info.finish) await k.info.finish(THREE, G, true); /* the skin of the faction: without it a ship of the Congress looks like paper */ G.userData.sharp = () => from.bare ? null : paintShip(G, { fleet: from.fleet, set: from.set, key: from.key ?? key, name, seed: from.seed ?? 1, big: true }); await G.userData.sharp(); made.set(id, G); return G;
 }
 
 export async function open(row) {

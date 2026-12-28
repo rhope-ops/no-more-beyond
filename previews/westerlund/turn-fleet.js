@@ -1,8 +1,8 @@
 // Ships that are drawn round their side engines (docs/plans/2026-12-28-westerlund-side-engines.md). Test ships: only the picture frame of the new ships loads them. They stand on no shelf and carry no mark.
-// n2, n3, n4: the ship at rest. t2, t3, t4: the same ship with its side engines turned, so that a picture can show both
+// n2, n3, n4: the ship at rest. t2, t3, t4: the same ship with its side engines turned, so that a picture can show both. The Navy ship opens: t3 is open, u3 is open with all engines turned
 import { jammer } from './turn-jsn.js';
 import { welcome } from './turn-exu.js';
 import { fighter } from './turn-uic.js';
 const S = { 2: ['Standard Deviation', 'shield fighter', fighter, { fleet: 'uic', set: 'A' }], 3: ['Pasithee', 'jammer', jammer, { fleet: 'jsn', set: 'P' }], 4: ['Warm Welcome', 'boarding ship', welcome, { fleet: 'exu', set: 'P' }] };
 export const models = { A: {} }, from = {};
-for (const [i, [name, role, make, f]] of Object.entries(S)) for (const [c, pose] of [['n', 0], ['t', 1]]) { models.A[c + i] = [`${name}, new${pose ? ', engines turned' : ''}`, role, make(pose)]; from[c + i] = { ...f, key: `o${i}` }; } // key: the same paint as the old one
+for (const [i, [name, role, make, f]] of Object.entries(S)) for (const [c, pose] of [['n', 0], ['t', 1], ...(i === '3' ? [['u', 2]] : [])]) { models.A[c + i] = [`${name}, new${pose ? i === '3' ? pose > 1 ? ', open, all engines turned' : ', open' : ', engines turned' : ''}`, role, make(pose)]; from[c + i] = { ...f, key: `o${i}`, bare: i === '3', seed: i === '4' ? 7 : 1 }; } // key: the same paint as the old one. bare: no paint, because the Navy signs lie across the cuts
