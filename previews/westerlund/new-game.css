@@ -1,8 +1,8 @@
 /* The new game on one screen (new-game.js), in the look of the FF screens: the picture is the screen, words lie on it, no boxes. --u: 1 at 1920 x 1080, set by new-game.js. No text is under 15 px */
 @font-face{font-family:"ffs";font-weight:500;font-display:swap;src:url(../../fonts/BarlowSemiCondensed-Medium.ttf)}
 @font-face{font-family:"ffs";font-weight:600;font-display:swap;src:url(../../fonts/BarlowSemiCondensed-SemiBold.ttf)}
-html,body{margin:0;height:100%;background:#04080b;overflow:hidden}
-.ng{--ink:#eef5f4;--grey:#b9cacb;--own:#9ff0e2;--foe:#ff9f63;--dark:#04090d;--s:calc(22.5px*var(--u));--m:calc(25.5px*var(--u));--l:calc(33px*var(--u));--xl:calc(58px*var(--u));--edge:calc(44px*var(--u));position:absolute;inset:0;overflow:clip;color:var(--ink);font:500 var(--m)/1.28 "ffs","Barlow Semi Condensed",sans-serif;font-variant-numeric:tabular-nums lining-nums;user-select:none;text-shadow:0 0 3px var(--dark),0 0 9px var(--dark),0 0 20px var(--dark)}
+html,body{margin:0;height:100%;background:#04080b}/* in a window under 1280 x 720 the screen keeps that size, and the page scrolls */
+.ng{--ink:#eef5f4;--grey:#b9cacb;--own:#9ff0e2;--foe:#ff9f63;--dark:#04090d;--s:calc(22.5px*var(--u));--m:calc(25.5px*var(--u));--l:calc(33px*var(--u));--xl:calc(58px*var(--u));--edge:calc(44px*var(--u));position:absolute;inset:0;min-width:1280px;min-height:720px;overflow:clip;color:var(--ink);font:500 var(--m)/1.28 "ffs","Barlow Semi Condensed",sans-serif;font-variant-numeric:tabular-nums lining-nums;user-select:none;text-shadow:0 0 3px var(--dark),0 0 9px var(--dark),0 0 20px var(--dark)}
 .ng button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:inherit;text-shadow:inherit}.ng button:disabled{cursor:default}
 .ng :focus{outline:none}.ng :focus-visible{outline:2px solid var(--own);outline-offset:4px}
 .ng :is(h1,h2,p){margin:0;font-weight:500}.ng b{font-weight:600}.ng .grey{color:var(--grey)}.ng .own{color:var(--own)}.ng .foe{color:var(--foe)}
