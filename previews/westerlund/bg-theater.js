@@ -3,6 +3,10 @@
 // with zero-copy TypedArray snapshots, faction combat signatures, macro-battle tide coupling, and reinforcement/retreat hooks.
 // No drawing, no three.js, no Math.random, no Date.
 
+import { planPath } from './nav-path.js';
+import { createTimeState, stepTime } from './nav-time.js';
+import { createScaleBattle, addShip, CLASS_NAMES as SB_CLASS_NAMES } from './scale-battle.js';
+
 const TAU = Math.PI * 2;
 const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
 const EPS = 1e-6;
@@ -835,6 +839,490 @@ export function absorbRetreat(th, shipSpec) {
   );
   th.stats.retreatsAbsorbed++;
   return { ok: true, sectorId: bestSec.id };
+}
+
+export function listAdvanceTargets(th, opts = {}) {
+  const includeCleared = !!opts.includeCleared;
+  const ax = th.anchorPos[0], ay = th.anchorPos[1], az = th.anchorPos[2];
+  const out = [];
+  for (let i = 0; i < th.sectors.length; i++) {
+    const sec = th.sectors[i];
+    if (sec.state === 'wreck-field') continue;
+    if (!includeCleared && sec.strength[1] <= 0 && sec.state !== 'closing' && sec.state !== 'engaged' && sec.state !== 'breaking0') continue;
+    const dx = sec.p[0] - ax, dy = sec.p[1] - ay, dz = sec.p[2] - az;
+    const rawDist = Math.hypot(dx, dy, dz);
+    const dist = rawDist;
+    const bearing = rawDist > EPS ? [dx / rawDist, dy / rawDist, dz / rawDist] : [0, 0, 0];
+    let urgency = 0.25;
+    if (sec.state === 'breaking0') urgency = 1.0 + (1 - sec.morale[0]) * 0.5;
+    else if (sec.kind === 'capital-duel') urgency = 0.72 + (1 - sec.morale[0]) * 0.35;
+    else if (sec.state === 'engaged') urgency = 0.5 + (1 - sec.morale[0]) * 0.25;
+    else if (sec.state === 'breaking1') urgency = 0.35;
+    urgency += Math.max(0, 1 - dist / Math.max(1, th.cfg.outerRadius)) * 0.15;
+    out.push({
+      sectorId: sec.id,
+      kind: sec.kind,
+      state: sec.state,
+      distance: dist,
+      bearing,
+      strength: [sec.strength[0], sec.strength[1]],
+      capitals: [sec.capitals[0], sec.capitals[1]],
+      morale: [sec.morale[0], sec.morale[1]],
+      urgency,
+    });
+  }
+  out.sort((a, b) => b.urgency - a.urgency || a.distance - b.distance || a.sectorId - b.sectorId);
+  return out;
+}
+
+export function recenterTheater(th, shift) {
+  if (!isFinV3(shift)) return { ok: false, reason: 'Invalid shift vector.' };
+  const sx = shift[0], sy = shift[1], sz = shift[2];
+  th.anchorPos[0] -= sx; th.anchorPos[1] -= sy; th.anchorPos[2] -= sz;
+  for (let i = 0; i < th.sectors.length; i++) {
+    const p = th.sectors[i].p;
+    p[0] -= sx; p[1] -= sy; p[2] -= sz;
+  }
+  for (let i = 0; i < th.maxCraft; i++) {
+    if (!th.cAlive[i]) continue;
+    th.cX[i] -= sx; th.cY[i] -= sy; th.cZ[i] -= sz;
+  }
+  for (let i = 0; i < th.maxStreaks; i++) {
+    if (!th.sAlive[i]) continue;
+    th.sX0[i] -= sx; th.sY0[i] -= sy; th.sZ0[i] -= sz;
+    th.sX1[i] -= sx; th.sY1[i] -= sy; th.sZ1[i] -= sz;
+  }
+  for (let i = 0; i < th.maxFlashes; i++) {
+    if (!th.fAlive[i]) continue;
+    th.fX[i] -= sx; th.fY[i] -= sy; th.fZ[i] -= sz;
+  }
+  for (let i = 0; i < th.maxHulks; i++) {
+    if (!th.hAlive[i]) continue;
+    th.hX[i] -= sx; th.hY[i] -= sy; th.hZ[i] -= sz;
+  }
+  for (let i = 0; i < th.reinforcements.length; i++) {
+    const sp = th.reinforcements[i].spawnPos;
+    sp[0] -= sx; sp[1] -= sy; sp[2] -= sz;
+  }
+  return { ok: true, shift: [sx, sy, sz] };
+}
+
+export function demotePocketToTheater(th, macroSim, opts = {}) {
+  if (!macroSim || typeof macroSim !== 'object' || !macroSim.alive) {
+    return { ok: false, reason: 'Invalid macroSim.' };
+  }
+  const playerTeam = opts.playerTeam === 1 ? 1 : 0;
+  const maxHulksToCarry = isIntIn(opts.maxHulksToCarry, 0, 64) ? opts.maxHulksToCarry : 16;
+  const at = isFinV3(opts.at) ? [opts.at[0], opts.at[1], opts.at[2]] : [th.anchorPos[0], th.anchorPos[1], th.anchorPos[2]];
+
+  const survivingPlayerShips = [];
+  let foeAlive = 0, foeCaps = 0;
+  for (let i = 0; i < macroSim.shipCount; i++) {
+    if (!macroSim.alive[i]) continue;
+    const team = macroSim.team[i];
+    const clsIdx = macroSim.clsId[i];
+    const clsName = SB_CLASS_NAMES[clsIdx] || 'corvette';
+    if (team === playerTeam) {
+      const sBase = i * 6;
+      survivingPlayerShips.push({
+        id: macroSim.shipIds[i],
+        cls: clsName,
+        crewKind: ['human', 'bio', 'digital', 'drone'][macroSim.crewKind[i]] || 'human',
+        isFlagship: !!macroSim.isFlagship[i],
+        hull: macroSim.hull[i],
+        maxHull: macroSim.maxHull[i],
+        hullFrac: clamp(macroSim.hull[i] / Math.max(1, macroSim.maxHull[i]), 0.01, 1),
+        shields: [
+          macroSim.shield[sBase], macroSim.shield[sBase + 1], macroSim.shield[sBase + 2],
+          macroSim.shield[sBase + 3], macroSim.shield[sBase + 4], macroSim.shield[sBase + 5],
+        ],
+        ammo: macroSim.ammo[i],
+        missiles: macroSim.missiles[i],
+        chaff: macroSim.chaff[i],
+        structuralStrain: macroSim.structuralStrain[i],
+        crewGLoad: macroSim.crewGLoad[i],
+        tonnes: macroSim.tonnes[i],
+      });
+    } else {
+      foeAlive++;
+      if (clsIdx >= 4) foeCaps++;
+    }
+  }
+
+  let sec = null;
+  if (th.sectors.length < 96) {
+    sec = {
+      id: th.sectors.length,
+      kind: foeAlive > 0 ? 'flank-clash' : 'wreck-field',
+      state: foeAlive > 0 ? 'engaged' : 'wreck-field',
+      p: at,
+      v: [0, 0, 0],
+      radius: 3600,
+      strength: [0, foeAlive],
+      initStrength: [1, Math.max(1, foeAlive)],
+      capitals: [0, foeCaps],
+      morale: [0.6, 0.5],
+      phaseTimer: 0,
+      salvoTimer: 0.6,
+      lossAccum: [0, 0],
+      lastReinforceAt: th.t,
+      reinforceSent: true,
+    };
+    th.sectors.push(sec);
+  } else {
+    sec = th.sectors.find((s) => s.state === 'wreck-field') || null;
+    if (!sec) return { ok: false, reason: 'Sector limit reached with no wreck-field to reuse.' };
+    sec.kind = foeAlive > 0 ? 'flank-clash' : 'wreck-field';
+    sec.state = foeAlive > 0 ? 'engaged' : 'wreck-field';
+    sec.p = at;
+    sec.v = [0, 0, 0];
+    sec.strength = [0, foeAlive];
+    sec.initStrength = [1, Math.max(1, foeAlive)];
+    sec.capitals = [0, foeCaps];
+    sec.reinforceSent = true;
+  }
+
+  let hulksCreated = 0;
+  if (maxHulksToCarry > 0 && macroSim.maxDebris > 0) {
+    const cands = [];
+    for (let d = 0; d < macroSim.maxDebris; d++) {
+      if (!macroSim.dAlive[d]) continue;
+      cands.push({ d, m: macroSim.dMass[d] });
+    }
+    cands.sort((a, b) => b.m - a.m || a.d - b.d);
+    const lim = Math.min(maxHulksToCarry, cands.length);
+    for (let k = 0; k < lim; k++) {
+      const d = cands[k].d;
+      spawnHulk(
+        th, 1 - playerTeam, 2,
+        at[0] + macroSim.dX[d], at[1] + macroSim.dY[d], at[2] + macroSim.dZ[d],
+        macroSim.dVX[d], macroSim.dVY[d], macroSim.dVZ[d],
+        Math.max(12, macroSim.dRadius[d] * 1.6),
+        clamp(macroSim.dHeat[d], 0.1, 1.0),
+      );
+      hulksCreated++;
+    }
+  }
+
+  return { ok: true, sectorId: sec.id, kind: sec.kind, hulksCreated, survivingPlayerShips };
+}
+
+export function promoteSectorToMacro(th, sectorId, carryingFleet = [], opts = {}) {
+  if (!isIntIn(sectorId, 0, th.sectors.length - 1)) {
+    return { ok: false, reason: 'Invalid sectorId.' };
+  }
+  const sec = th.sectors[sectorId];
+  const origStrength = [sec.strength[0], sec.strength[1]];
+  const origCapitals = [sec.capitals[0], sec.capitals[1]];
+  const origMorale = [sec.morale[0], sec.morale[1]];
+  const origRadius = sec.radius;
+
+  const relX = sec.p[0] - th.anchorPos[0];
+  const relY = sec.p[1] - th.anchorPos[1];
+  const relZ = sec.p[2] - th.anchorPos[2];
+  const rLen0 = Math.hypot(relX, relY, relZ);
+  const approachDir = rLen0 > EPS ? [relX / rLen0, relY / rLen0, relZ / rLen0] : [1, 0, 0];
+  const shift = [sec.p[0], sec.p[1], sec.p[2]];
+
+  // Remove sector craft dots and mark sector drained so it is never double-simulated in Tier 2 + Tier 3.
+  for (let i = 0; i < th.maxCraft; i++) {
+    if (th.cAlive[i] && th.cSector[i] === sectorId) {
+      th.cAlive[i] = 0;
+      th.cSector[i] = -1;
+      th.activeCraft = Math.max(0, th.activeCraft - 1);
+    }
+  }
+  sec.state = 'wreck-field';
+  sec.kind = 'wreck-field';
+  sec.strength = [0, 0];
+  sec.capitals = [0, 0];
+
+  recenterTheater(th, shift);
+  // recenterTheater shifted the promoted sector to [0, 0, 0] (the new macroSim origin); anchorPos always tracks the active macro pocket center.
+  th.anchorPos[0] = 0; th.anchorPos[1] = 0; th.anchorPos[2] = 0;
+
+  const battleSeed = ((th.seed ^ Math.imul(sectorId + 1, 2654435761) ^ th.steps) >>> 0) || 1;
+  const macroSim = createScaleBattle({ seed: battleSeed, ...(opts.battleOpts || {}) });
+  const maxS = macroSim.maxShips;
+  const right = Math.abs(approachDir[1]) < 0.9
+    ? [approachDir[2], 0, -approachDir[0]]
+    : [1, 0, 0];
+  const rLen = Math.hypot(right[0], right[1], right[2]) || 1;
+  const rx = right[0] / rLen, ry = right[1] / rLen, rz = right[2] / rLen;
+
+  let carrying = 0;
+  if (Array.isArray(carryingFleet)) {
+    for (let k = 0; k < carryingFleet.length && macroSim.shipCount < maxS; k++) {
+      const sh = carryingFleet[k];
+      if (!sh || typeof sh !== 'object') continue;
+      const spread = (k - (carryingFleet.length - 1) * 0.5) * 160;
+      const px = -approachDir[0] * 1400 + rx * spread;
+      const py = -approachDir[1] * 1400 + ry * spread + ((k & 1) ? 45 : -45);
+      const pz = -approachDir[2] * 1400 + rz * spread;
+      const idx = addShip(macroSim, {
+        id: typeof sh.id === 'string' ? sh.id : `carry-${k}`,
+        team: 0,
+        cls: CLASS_ID[sh.cls] != null ? sh.cls : 'cruiser',
+        crewKind: ['human', 'bio', 'digital', 'drone'].includes(sh.crewKind) ? sh.crewKind : 'human',
+        isFlagship: !!sh.isFlagship,
+        p: [px, py, pz],
+        v: [approachDir[0] * 80, approachDir[1] * 80, approachDir[2] * 80],
+        h: approachDir,
+      });
+      if (Number.isFinite(sh.hull) && sh.hull > 0) macroSim.hull[idx] = clamp(sh.hull, 1, macroSim.maxHull[idx]);
+      else if (Number.isFinite(sh.hullFrac)) macroSim.hull[idx] = clamp(macroSim.maxHull[idx] * sh.hullFrac, 1, macroSim.maxHull[idx]);
+      if (Array.isArray(sh.shields) && sh.shields.length === 6) {
+        const sBase = idx * 6;
+        for (let f = 0; f < 6; f++) {
+          if (Number.isFinite(sh.shields[f])) macroSim.shield[sBase + f] = clamp(sh.shields[f], 0, macroSim.shieldMax[sBase + f]);
+        }
+      }
+      if (Number.isFinite(sh.ammo) && sh.ammo >= 0) macroSim.ammo[idx] = Math.floor(sh.ammo);
+      if (Number.isFinite(sh.missiles) && sh.missiles >= 0) macroSim.missiles[idx] = Math.floor(sh.missiles);
+      if (Number.isFinite(sh.chaff) && sh.chaff >= 0) macroSim.chaff[idx] = Math.floor(sh.chaff);
+      if (Number.isFinite(sh.structuralStrain)) {
+        macroSim.structuralStrain[idx] = clamp(sh.structuralStrain, 0, 3);
+        if (macroSim.structuralStrain[idx] >= macroSim.fsCfg.driveFailStrain) macroSim.driveOk[idx] = 0;
+      }
+      if (Number.isFinite(sh.crewGLoad)) macroSim.crewGLoad[idx] = Math.max(0, sh.crewGLoad);
+      if (Number.isFinite(sh.tonnes) && sh.tonnes > 0) macroSim.tonnes[idx] = Math.min(macroSim.initTonnes[idx], sh.tonnes);
+      carrying++;
+    }
+  }
+
+  const spawnWing = (team, count, caps, morale, offsetSign) => {
+    let added = 0;
+    const dmgFrac = clamp(0.45 + morale * 0.55, 0.35, 1.0);
+    for (let k = 0; k < count && macroSim.shipCount < maxS; k++) {
+      const cls = k < caps ? 'capital' : (k % 3 === 0 ? 'cruiser' : k % 2 === 0 ? 'destroyer' : 'corvette');
+      const ang = (k / Math.max(1, count)) * TAU;
+      const dist = 300 + (k % 4) * 260;
+      const idx = addShip(macroSim, {
+        team,
+        cls,
+        isFlagship: team === 1 && k === 0 && macroSim.flagshipIdx[1] < 0,
+        p: [
+          approachDir[0] * offsetSign * 900 + rx * Math.cos(ang) * dist,
+          ((k % 5) - 2) * 85,
+          approachDir[2] * offsetSign * 900 + rz * Math.sin(ang) * dist,
+        ],
+        h: [-approachDir[0] * offsetSign, 0, -approachDir[2] * offsetSign],
+      });
+      macroSim.hull[idx] = Math.max(1, macroSim.maxHull[idx] * dmgFrac);
+      added++;
+    }
+    return added;
+  };
+
+  const allies = spawnWing(0, origStrength[0], origCapitals[0], origMorale[0], -1);
+  const foes = spawnWing(1, origStrength[1], origCapitals[1], origMorale[1], 1);
+
+  // Transfer nearby background hulks into macroSim debris pool and retire them from Tier 3.
+  const hRad = Math.max(2500, origRadius);
+  const hRad2 = hRad * hRad;
+  let hulksTransferred = 0;
+  for (let i = 0; i < th.maxHulks && hulksTransferred < 32 && macroSim.activeDebris < macroSim.maxDebris; i++) {
+    if (!th.hAlive[i]) continue;
+    const dx = th.hX[i], dy = th.hY[i], dz = th.hZ[i];
+    if (dx * dx + dy * dy + dz * dz > hRad2) continue;
+    let dSlot = -1;
+    for (let probe = 0; probe < macroSim.maxDebris; probe++) {
+      const cand = (macroSim.debrisCursor + probe) % macroSim.maxDebris;
+      if (!macroSim.dAlive[cand]) { dSlot = cand; break; }
+    }
+    if (dSlot < 0) break;
+    macroSim.debrisCursor = (dSlot + 1) % macroSim.maxDebris;
+    macroSim.activeDebris++;
+    macroSim.dAlive[dSlot] = 1;
+    macroSim.dMat[dSlot] = 1;
+    macroSim.dOrigin[dSlot] = -1;
+    macroSim.dX[dSlot] = dx; macroSim.dY[dSlot] = dy; macroSim.dZ[dSlot] = dz;
+    macroSim.dVX[dSlot] = th.hVX[i]; macroSim.dVY[dSlot] = th.hVY[i]; macroSim.dVZ[dSlot] = th.hVZ[i];
+    macroSim.dWX[dSlot] = 0.08; macroSim.dWY[dSlot] = 0.05; macroSim.dWZ[dSlot] = -0.04;
+    macroSim.dAngle[dSlot] = 0;
+    const dr = clamp(th.hRadius[i] * 0.5, 4, 120);
+    macroSim.dMass[dSlot] = Math.max(20, dr * dr * 0.4);
+    macroSim.dRadius[dSlot] = dr;
+    macroSim.dLife[dSlot] = macroSim.cfg.debrisLife;
+    macroSim.dHeat[dSlot] = th.hHeat[i];
+    if (dr > macroSim.maxDebrisRadius) macroSim.maxDebrisRadius = macroSim.dRadius[dSlot];
+    th.hAlive[i] = 0;
+    th.activeHulks = Math.max(0, th.activeHulks - 1);
+    hulksTransferred++;
+  }
+
+  return { ok: true, macroSim, shift, approachDir, spawned: { carrying, allies, foes, hulksTransferred } };
+}
+
+// Physical wreck fields are navigation hazards to route around; distant active combat sectors are abstract regions.
+function transitObstacles(th, targetSectorId, pFrom, pTo) {
+  const bodies = [];
+  for (let i = 0; i < th.sectors.length; i++) {
+    const s = th.sectors[i];
+    if (i === targetSectorId || s.state !== 'wreck-field') continue;
+    const br = Math.min(1200, s.radius * 0.35);
+    if (Math.hypot(s.p[0] - pFrom[0], s.p[1] - pFrom[1], s.p[2] - pFrom[2]) < br + 400) continue;
+    if (Math.hypot(s.p[0] - pTo[0], s.p[1] - pTo[1], s.p[2] - pTo[2]) < br + 400) continue;
+    bodies.push({ p: [s.p[0], s.p[1], s.p[2]], r: br });
+  }
+  return bodies;
+}
+
+export function beginSectorTransit(th, macroSim, targetSectorId, opts = {}) {
+  if (!isIntIn(targetSectorId, 0, th.sectors.length - 1)) {
+    return { ok: false, reason: 'Invalid targetSectorId.' };
+  }
+  const sec = th.sectors[targetSectorId];
+  let p = [th.anchorPos[0], th.anchorPos[1], th.anchorPos[2]];
+  let v = [0, 0, 0];
+  let n = [1, 0, 0];
+  let up = [0, 1, 0];
+  if (macroSim && typeof macroSim === 'object' && Array.isArray(macroSim.flagshipIdx)) {
+    const f0 = macroSim.flagshipIdx[0];
+    if (Number.isInteger(f0) && f0 >= 0 && macroSim.alive?.[f0]) {
+      p = [
+        th.anchorPos[0] + macroSim.px[f0],
+        th.anchorPos[1] + macroSim.py[f0],
+        th.anchorPos[2] + macroSim.pz[f0],
+      ];
+      v = [macroSim.vx[f0], macroSim.vy[f0], macroSim.vz[f0]];
+      n = [macroSim.hx[f0], macroSim.hy[f0], macroSim.hz[f0]];
+      up = [macroSim.ux[f0], macroSim.uy[f0], macroSim.uz[f0]];
+    }
+  }
+  const arrivalRange = Number.isFinite(opts.arrivalRange) && opts.arrivalRange >= 0 ? opts.arrivalRange : 3500;
+  let dx = sec.p[0] - p[0], dy = sec.p[1] - p[1], dz = sec.p[2] - p[2];
+  const dist = Math.hypot(dx, dy, dz) || 1;
+  dx /= dist; dy /= dist; dz /= dist;
+  const standoff = Math.min(arrivalRange, Math.max(0, dist - 500));
+  const arrivalPoint = [sec.p[0] - dx * standoff, sec.p[1] - dy * standoff, sec.p[2] - dz * standoff];
+
+  const bodies = transitObstacles(th, targetSectorId, p, arrivalPoint);
+
+  const path = planPath({
+    p, v, n, up,
+    maxAccel: Number.isFinite(opts.maxAccel) && opts.maxAccel > 0 ? opts.maxAccel : 28,
+    maxTurn: Number.isFinite(opts.maxTurn) && opts.maxTurn > 0 ? opts.maxTurn : 0.45,
+    maxSpeed: Number.isFinite(opts.maxSpeed) && opts.maxSpeed > 0 ? opts.maxSpeed : 2400,
+    radius: 150,
+    margin: 300,
+    to: arrivalPoint,
+    endSpeed: Number.isFinite(opts.endSpeed) && opts.endSpeed >= 0 ? opts.endSpeed : 80,
+    bodies,
+    t0: 0,
+    seed: th.seed + targetSectorId + th.steps,
+  });
+  if (!path.ok) return { ok: false, reason: path.reason };
+
+  const timeState = createTimeState({
+    cruiseScale: Number.isFinite(opts.cruiseScale) && opts.cruiseScale >= 1 ? opts.cruiseScale : 30,
+    minScale: 1,
+    maxScale: 120,
+    maxHoldRealSec: 60,
+  });
+  const endT = path.t0 + path.duration;
+
+  return {
+    ok: true,
+    targetSectorId,
+    path,
+    // Total elapsed transit time from t = 0 to arrival (updated with endT on replans so t / duration stays in [0, 1]).
+    duration: path.duration,
+    endT,
+    arrivalRange,
+    targetAnchor: [sec.p[0], sec.p[1], sec.p[2]],
+    replanCount: 0,
+    maxReplans: 6,
+    t: 0,
+    timeState,
+    arrived: false,
+  };
+}
+
+export function stepSectorTransit(th, transit, realDt = 0.016) {
+  if (!transit || !transit.ok || !transit.path) return { ok: false, reason: 'Invalid transit.' };
+  const sec = th.sectors[transit.targetSectorId];
+  if (!sec) return { ok: false, reason: 'Target sector missing.' };
+  const endT = Number.isFinite(transit.endT) ? transit.endT : (transit.path.t0 + transit.path.duration);
+  if (transit.arrived) {
+    const pose = transit.path.at(endT);
+    const dRem = Math.hypot(sec.p[0] - pose.p[0], sec.p[1] - pose.p[1], sec.p[2] - pose.p[2]);
+    return { ok: true, arrived: true, pose, simDt: 0, scale: transit.timeState.scale, distRemaining: dRem, targetState: sec.state, replanCount: transit.replanCount || 0 };
+  }
+
+  const dtR = Number.isFinite(realDt) && realDt > 0 ? realDt : 0;
+  const curPose = transit.path.at(transit.t);
+  const dLive = Math.hypot(sec.p[0] - curPose.p[0], sec.p[1] - curPose.p[1], sec.p[2] - curPose.p[2]);
+  const approachContacts = [];
+  if (dLive < 14000) {
+    approachContacts.push({
+      id: `sector-${transit.targetSectorId}`,
+      kind: 'sector-approach',
+      rank: dLive < 5500 ? 6 : (dLive < 9500 ? 4 : 2),
+      inRange: true,
+      severity: clamp(1 + (dLive / 14000) * 14, 1, 15),
+    });
+  }
+  const timeRes = stepTime(transit.timeState, dtR, approachContacts);
+  transit.timeState = timeRes.state;
+
+  const rem = Math.max(0, endT - transit.t);
+  const simDt = Math.min(rem, timeRes.simDt);
+  transit.t += simDt;
+
+  // Step background theater in bounded substeps so distant sectors remain dynamic during the burn.
+  let left = simDt;
+  const maxSub = th.cfg.maxStepDt;
+  while (left > EPS) {
+    const h = Math.min(left, maxSub);
+    stepBackgroundTheater(th, h);
+    left -= h;
+  }
+
+  const pose = transit.path.at(transit.t);
+  let curEndT = endT;
+  const anchor = Array.isArray(transit.targetAnchor) ? transit.targetAnchor : [sec.p[0], sec.p[1], sec.p[2]];
+  const drift = Math.hypot(sec.p[0] - anchor[0], sec.p[1] - anchor[1], sec.p[2] - anchor[2]);
+  const maxReplans = Number.isFinite(transit.maxReplans) ? transit.maxReplans : 6;
+  const replanCount = Number.isFinite(transit.replanCount) ? transit.replanCount : 0;
+
+  if (replanCount < maxReplans && (drift > 1200 || (transit.t >= curEndT - 1e-4 && drift > 250))) {
+    let rx = sec.p[0] - pose.p[0], ry = sec.p[1] - pose.p[1], rz = sec.p[2] - pose.p[2];
+    const dLiveAfter = Math.hypot(rx, ry, rz) || 1;
+    const arrR = Number.isFinite(transit.arrivalRange) ? transit.arrivalRange : 3500;
+    if (dLiveAfter > arrR + 500) {
+      rx /= dLiveAfter; ry /= dLiveAfter; rz /= dLiveAfter;
+      const standoff = Math.min(arrR, Math.max(0, dLiveAfter - 500));
+      const arrivalPoint = [sec.p[0] - rx * standoff, sec.p[1] - ry * standoff, sec.p[2] - rz * standoff];
+      const replanned = transit.path.replan(
+        transit.t,
+        transitObstacles(th, transit.targetSectorId, pose.p, arrivalPoint),
+        { to: arrivalPoint, seed: th.seed + transit.targetSectorId + th.steps },
+      );
+      if (replanned.ok) {
+        transit.path = replanned;
+        curEndT = replanned.t0 + replanned.duration;
+        transit.endT = curEndT;
+        transit.duration = curEndT;
+        transit.targetAnchor = [sec.p[0], sec.p[1], sec.p[2]];
+        transit.replanCount = replanCount + 1;
+      }
+    }
+  }
+
+  const distRemaining = Math.hypot(sec.p[0] - pose.p[0], sec.p[1] - pose.p[1], sec.p[2] - pose.p[2]);
+  transit.arrived = transit.t >= curEndT - 1e-4;
+
+  return {
+    ok: true,
+    arrived: transit.arrived,
+    pose,
+    simDt,
+    scale: transit.timeState.scale,
+    distRemaining,
+    targetState: sec.state,
+    replanCount: transit.replanCount || 0,
+  };
 }
 
 export function exportTheaterSnapshot(th) {

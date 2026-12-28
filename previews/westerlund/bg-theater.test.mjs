@@ -15,6 +15,12 @@ import {
   exportTheaterSnapshot,
   saveBackgroundTheater,
   loadBackgroundTheater,
+  listAdvanceTargets,
+  recenterTheater,
+  demotePocketToTheater,
+  promoteSectorToMacro,
+  beginSectorTransit,
+  stepSectorTransit,
 } from './bg-theater.js';
 import { createScaleBattle, addShip, stepScaleBattle } from './scale-battle.js';
 
@@ -197,3 +203,163 @@ test('bg-theater: 48-sector armada 1,800-step CPU benchmark and heap stability (
   assert.ok(heapDeltaMB < 10.0, `unexpected heap growth: ${heapDeltaMB.toFixed(2)}MB`);
   assert.ok(STREAK_KIND.fold === 5);
 });
+
+test('bg-theater: listAdvanceTargets urgency ranking and nav-path + nav-time sector transit burn', () => {
+  const th = createBackgroundTheater({
+    seed: 707, scale: 'fleet', team0Faction: 'exu', team1Faction: 'gfd',
+    innerRadius: 18000, outerRadius: 90000, anchorPos: [0, 0, 0],
+  });
+  // Force one sector into breaking0 so it ranks first.
+  const urgentSec = th.sectors.find((s) => s.state !== 'wreck-field');
+  urgentSec.state = 'breaking0';
+  urgentSec.morale[0] = 0.1;
+  urgentSec.strength = [4, 9];
+
+  const targets = listAdvanceTargets(th);
+  assert.ok(targets.length > 0);
+  assert.equal(targets[0].sectorId, urgentSec.id, 'breaking0 allied flank must rank highest');
+  assert.ok(targets[0].bearing.every(Number.isFinite));
+
+  const startSecPos = [...urgentSec.p];
+  const sim = createScaleBattle({ seed: 708, maxShips: 16 });
+  addShip(sim, { id: 'flag-0', team: 0, cls: 'flagship', isFlagship: true, p: [0, 0, 0], v: [20, 0, 0], h: [1, 0, 0] });
+
+  const transit = beginSectorTransit(th, sim, urgentSec.id, { cruiseScale: 40, arrivalRange: 3500 });
+  assert.equal(transit.ok, true, transit.reason || 'transit must plan cleanly');
+  assert.ok(transit.duration > 0);
+
+  const thTimeStart = th.t;
+  let maxScale = 0;
+  let endScale = 0;
+  let steps = 0;
+  let res = null;
+  let prevReplan = 0;
+  while (steps < 4000) {
+    res = stepSectorTransit(th, transit, 0.05);
+    assert.equal(res.ok, true);
+    assert.ok(res.pose.p.every(Number.isFinite) && res.pose.v.every(Number.isFinite) && res.pose.a.every(Number.isFinite));
+    if (res.replanCount > prevReplan) {
+      const post = transit.path.at(transit.t);
+      const dp = Math.hypot(post.p[0] - res.pose.p[0], post.p[1] - res.pose.p[1], post.p[2] - res.pose.p[2]);
+      const dv = Math.hypot(post.v[0] - res.pose.v[0], post.v[1] - res.pose.v[1], post.v[2] - res.pose.v[2]);
+      const dn = Math.hypot(post.n[0] - res.pose.n[0], post.n[1] - res.pose.n[1], post.n[2] - res.pose.n[2]);
+      assert.ok(dp < 1e-3, `replan position jump too large: ${dp}`);
+      assert.ok(dv < 1e-3, `replan velocity jump too large: ${dv}`);
+      assert.ok(dn < 1e-3, `replan heading jump too large: ${dn}`);
+      prevReplan = res.replanCount;
+    }
+    if (res.scale > maxScale) maxScale = res.scale;
+    endScale = res.scale;
+    steps++;
+    if (res.arrived) break;
+  }
+  const driftedDist = Math.hypot(
+    urgentSec.p[0] - startSecPos[0],
+    urgentSec.p[1] - startSecPos[1],
+    urgentSec.p[2] - startSecPos[2],
+  );
+  assert.equal(res.arrived, true, `transit must arrive within step budget (t=${transit.t}/${transit.endT})`);
+  assert.ok(th.t > thTimeStart, 'background theater must advance in lockstep during transit burn');
+  assert.ok(maxScale > 5, `time dilation should speed up in open cruise (maxScale=${maxScale})`);
+  assert.ok(endScale < maxScale, `time dilation should slow down on approach (${endScale} < ${maxScale})`);
+  assert.ok(driftedDist > 1200, `expected breaking0 sector to drift during transit (drifted ${driftedDist.toFixed(1)}m)`);
+  assert.ok(transit.replanCount >= 1, `expected smooth replan on drifting sector (got ${transit.replanCount})`);
+  assert.ok(Math.abs(res.distRemaining - 3500) < 1000, `live standoff should converge near 3500m (got ${res.distRemaining})`);
+});
+
+test('bg-theater: full pocket-to-pocket handoff (demotePocketToTheater -> promoteSectorToMacro + recenterTheater)', () => {
+  const th = createBackgroundTheater({
+    seed: 808, scale: 'fleet', team0Faction: 'exu', team1Faction: 'nmb',
+    innerRadius: 18000, outerRadius: 120000, anchorPos: [0, 0, 0],
+  });
+  // Build a cleared pocket with a flagship, escort, and heavy debris chunks.
+  const oldSim = createScaleBattle({ seed: 809, maxShips: 16 });
+  const f0 = addShip(oldSim, { id: 'player-flag', team: 0, cls: 'flagship', isFlagship: true, p: [0, 0, 0] });
+  addShip(oldSim, { id: 'escort-1', team: 0, cls: 'cruiser', p: [200, 0, 0] });
+  oldSim.hull[f0] = 2400;
+  oldSim.ammo[f0] = 420;
+  oldSim.missiles[f0] = 31;
+  oldSim.structuralStrain[f0] = 0.45;
+  oldSim.dAlive[0] = 1; oldSim.dX[0] = 100; oldSim.dY[0] = 0; oldSim.dZ[0] = 0;
+  oldSim.dMass[0] = 500; oldSim.dRadius[0] = 32; oldSim.dHeat[0] = 0.8; oldSim.dLife[0] = 40;
+  oldSim.activeDebris = 1;
+
+  const initHulks = th.activeHulks;
+  const demoted = demotePocketToTheater(th, oldSim, { playerTeam: 0 });
+  assert.equal(demoted.ok, true);
+  assert.equal(demoted.kind, 'wreck-field');
+  assert.equal(demoted.hulksCreated, 1);
+  assert.equal(th.activeHulks, initHulks + 1);
+  assert.equal(demoted.survivingPlayerShips.length, 2);
+
+  // Pick a live engaged background sector and seed a hulk right at its center in a free slot.
+  const tgt = th.sectors.find((s) => s.id !== demoted.sectorId && s.state === 'engaged' && s.strength[1] > 0);
+  assert.ok(tgt, 'expected engaged background sector');
+  const expectedShift = [...tgt.p];
+  let hIdx = -1;
+  for (let i = 0; i < th.maxHulks; i++) {
+    if (!th.hAlive[i]) { hIdx = i; break; }
+  }
+  assert.ok(hIdx >= 0, 'expected free hulk slot');
+  th.hAlive[hIdx] = 1; th.hTeam[hIdx] = 1; th.hCls[hIdx] = 4;
+  th.hX[hIdx] = tgt.p[0]; th.hY[hIdx] = tgt.p[1]; th.hZ[hIdx] = tgt.p[2];
+  th.hVX[hIdx] = 0; th.hVY[hIdx] = 0; th.hVZ[hIdx] = 0; th.hRadius[hIdx] = 60; th.hHeat[hIdx] = 0.7;
+  th.activeHulks++;
+  const hulksBefore = th.activeHulks;
+
+  const promo = promoteSectorToMacro(th, tgt.id, demoted.survivingPlayerShips);
+  assert.equal(promo.ok, true);
+  assert.equal(promo.spawned.carrying, 2);
+  assert.ok(promo.spawned.foes >= 1);
+  assert.ok(promo.spawned.hulksTransferred >= 1);
+  assert.equal(th.activeHulks, hulksBefore - promo.spawned.hulksTransferred);
+  assert.equal(promo.macroSim.activeDebris, promo.spawned.hulksTransferred);
+  // Theater re-centered around [0, 0, 0] and cleared pocket sits behind at [-shift].
+  assert.ok(Math.hypot(...th.anchorPos) < 1e-3);
+  assert.ok(Math.hypot(
+    th.sectors[demoted.sectorId].p[0] + expectedShift[0],
+    th.sectors[demoted.sectorId].p[1] + expectedShift[1],
+    th.sectors[demoted.sectorId].p[2] + expectedShift[2],
+  ) < 1e-2);
+  // Promoted sector drained in Tier 3 to prevent double-simulation.
+  assert.equal(th.sectors[tgt.id].state, 'wreck-field');
+  assert.deepEqual(th.sectors[tgt.id].strength, [0, 0]);
+  // Player flagship state preserved faithfully inside the new macroSim.
+  const newSim = promo.macroSim;
+  const nf0 = newSim.shipIds.indexOf('player-flag');
+  assert.ok(nf0 >= 0);
+  assert.equal(newSim.hull[nf0], 2400);
+  assert.equal(newSim.ammo[nf0], 420);
+  assert.equal(newSim.missiles[nf0], 31);
+  assert.ok(Math.abs(newSim.structuralStrain[nf0] - 0.45) < 1e-5);
+  // Step new macro battle cleanly.
+  for (let i = 0; i < 30; i++) stepScaleBattle(newSim, 0.1);
+  for (let i = 0; i < newSim.shipCount; i++) {
+    assert.ok(Number.isFinite(newSim.px[i]) && Number.isFinite(newSim.hull[i]));
+  }
+  // Positive recenterTheater check: anchorPos, sector, and live hulk shift by exact -shift.
+  const shiftVec = [150, -250, 400];
+  const prevAnchor = [...th.anchorPos];
+  const prevSec = [...th.sectors[0].p];
+  const liveHulk = th.hAlive.findIndex((a) => a === 1);
+  assert.ok(liveHulk >= 0, 'expected a live hulk for recenterTheater shift check');
+  const prevHulk = [th.hX[liveHulk], th.hY[liveHulk], th.hZ[liveHulk]];
+  assert.equal(recenterTheater(th, shiftVec).ok, true);
+  assert.ok(Math.hypot(
+    th.anchorPos[0] - (prevAnchor[0] - shiftVec[0]),
+    th.anchorPos[1] - (prevAnchor[1] - shiftVec[1]),
+    th.anchorPos[2] - (prevAnchor[2] - shiftVec[2]),
+  ) < 1e-3);
+  assert.ok(Math.hypot(
+    th.sectors[0].p[0] - (prevSec[0] - shiftVec[0]),
+    th.sectors[0].p[1] - (prevSec[1] - shiftVec[1]),
+    th.sectors[0].p[2] - (prevSec[2] - shiftVec[2]),
+  ) < 1e-2);
+  assert.ok(Math.hypot(
+    th.hX[liveHulk] - (prevHulk[0] - shiftVec[0]),
+    th.hY[liveHulk] - (prevHulk[1] - shiftVec[1]),
+    th.hZ[liveHulk] - (prevHulk[2] - shiftVec[2]),
+  ) < 1e-1);
+  assert.equal(recenterTheater(th, [NaN, 0, 0]).ok, false);
+});
+
