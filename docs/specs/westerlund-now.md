@@ -1,5 +1,5 @@
 # Westerlund: the rules that hold today
-Short view of `westerlund-decisions.md`, 2026-12-28, 11 AM Central. That record wins. Numbers are its lines. (reading) = how others read him, not his words.
+Short view of `westerlund-decisions.md`, 2026-12-28, noon Central. That record wins. Numbers are its lines. (reading) = how others read him, not his words.
 
 ## Combat
 - Weigh each fight: it is violent and permanent. The fight is an elegant dance, fast and frenetic; it rewards timing and smoothness (1089).
@@ -20,7 +20,7 @@ Short view of `westerlund-decisions.md`, 2026-12-28, 11 AM Central. That record 
 - Escape: stay out of sight for long (1116).
 - A ship without guns, engines or bridge surrenders; it can be a prize (1170).
 - Engines and thrusters visibly fire; hard thrust leaves strong trails (1797). Camera: smooth, balanced between both ships (1213, 1795).
-- Minimal: at most a small HUD of the own ship, at the bottom or sides (2006).
+- Minimal (2006): the HUD is C, a small outline of your ship. It must be an exact 1:1 picture, with its real damage (2014).
 - Auto battle: always open (804), as good as the crew (798), wins much less often (405).
 
 ## Firing solution (he likes the test; tuning it comes first, 1976; not in the live fight yet)
@@ -71,6 +71,7 @@ Short view of `westerlund-decisions.md`, 2026-12-28, 11 AM Central. That record 
 - A dead rival's place stays empty; fame draws more (1937).
 - Elite pilots: exceptional; rivals tend to become them (1931).
 - Elite ships: rare testbeds that hunt you or push into enemy space (1927). An elite pilot sometimes has one, a rival rarely (1931).
+- Several test ships fight out there and collect data; to destroy, steal or recover one delays them, no more (2036).
 
 ## Factions
 - Union: lawful neutral (1446); humans only, no robots or AI (346).
@@ -93,7 +94,7 @@ Short view of `westerlund-decisions.md`, 2026-12-28, 11 AM Central. That record 
 - Named crew can die for good (1906). In dire fights some flee early, some stay. If you eject, the sim goes on: the winner or another faction may pick you up (1905).
 
 ## Stations and trade
-- Docking is real: berth, queue, live stock (1018). Drydock repairs all or a section (1043).
+- Docking is real: berth, queue, live stock (1018). Trade varies by station: a deck among ships in space, in person when docked (2018, 2020). You can open the ship's whole inventory to buy and sell (2014). Drydock repairs all or a section (1043).
 
 ## Economy and salvage
 - War drives the economy (107). The prize is Nevenite, for folders (1767).
@@ -104,6 +105,7 @@ Short view of `westerlund-decisions.md`, 2026-12-28, 11 AM Central. That record 
 ## Diplomacy and intelligence
 - You talk to named people (1012). Lies: no dice, can come out later (1015).
 - A faction knows only reports; withholding can pay (704).
+- At a dock your faction may report on the war and on new weapons, modules and ships. Some missions let you command a test ship or fit a test module (2042).
 - Before a fight you see the enemy's strength, with errors; sensors help (804).
 - The war is known from day one; the Kilos (they find the Demiurge home world, 642) stay secret until you are trusted (1296).
 - War leaders can be killed, recruited or neutralized (1304). You never rule alone (1318).
@@ -114,7 +116,7 @@ Short view of `westerlund-decisions.md`, 2026-12-28, 11 AM Central. That record 
 - The player discovers the folder tether (1783). The gates are Demiurge Gates (842).
 
 ## Ships and look
-- Modules go in fixed places that the hull sets, and there are many hulls (1970).
+- Modules go in fixed places that the hull sets, and there are many hulls (1970), unevenly many per faction, by fighting style and fleet. Each has a slightly bigger special class with more room: prototype, then production version, to be earned. The Guild cobbles any fit together, up to the folder's mass; the Reach grows ships to order (2026).
 - Photoreal, with thin tactical lines (11). Nothing toy-like; function before form (248, 448).
 - Side thrusters: ASI, Congress, Reach many; Federation, Navy some; others only small ships. Nose and attitude thrusters stay the main type, plus aimable engines, most at the rear (1873). Every ship dodges; fewer humans, more mobility (1893).
 - Sizes need examination; a mothership is colony size (1874).
@@ -136,7 +138,7 @@ Short view of `westerlund-decisions.md`, 2026-12-28, 11 AM Central. That record 
 - Test, improve, test (1952). One thing at a time (1396).
 
 ## Still open
-- May a ship dodge while its beam cuts? Which HUD for the own ship (2008)?
+- May a ship dodge while its beam cuts (1978)? How many hulls per faction (2028, proposals only)?
 - Cradles against manned guns (1241). Who gets a folder; is the captain the navigator (1727)?
 - Assassinated: play on as successor? "In sandbox, yes" has two readings (1314).
 - What replaces the Navy's painless capture (1538).

@@ -2006,3 +2006,41 @@ What follows, not his words (reading): the circle that fills is the **Solution**
 > the battle camera is improved but I want dilation on especially damaging hits, on both the player and enemy, and when some ships explode they should get their cinematic death. not every time, especially in multiple ships combat. I don't like the bars under the ships indicating shield and hull. shields need to turn angrier red until they are overwhelmed, no bar, and hull is indicated by literal damage. better sensors can put a crescent bar on the side of a ship indicating both. same for the player. but they can't be obtrusive--i personally like the minimalism now; perhaps only for the player ship lets put a core HUD at the bottom of the screen or its sides. show me a few pictures of proposals. emphasize and consider minimalism
 
 What follows, not his words: no bars under the ships; a better sensor adds the crescent. The HUD of the own ship is not chosen: he gets pictures first.
+
+## The HUD of the own ship, and the inventory screen (the Maintainer, 2026-12-28, 11:31 AM Central, word for word)
+
+He had four HUD pictures to choose from. C shows the outline of the own ship with the place of each hit, the shield as an arc at the bow, and the heat as a line inside. "Preview" is the first Guild station in the FF look.
+
+> yes, i like that preview feel. there needs to be an option to bring up the overall inventory screen of your ship for buying/selling--not sure where that would be on the current screen. i like C for the firing solution preview, but the ship preview needs to be a 1:1 exact representation and damage is accurately shown. is the firing solution test updated and ready?
+
+## Trade in open space and when docked (the Maintainer, 2026-12-28, 11:33 and 11:35 AM Central, word for word)
+
+> there was a FF preview screen showing like a platform with other ships floating around it asking the player to dump more cargo. i really, really like that implementation as well. something less formal out in space and then informal when docked and in person.
+
+> is this shipyard updated with the "standardized" hulls and their variants? it was like the picture above; but the one you had open a moment ago with the "market" where you could skip the line for a favor is actually a good idea too. it should vary based on the station.
+
+What follows, not his words (reading): a trading deck with ships round it out in open space, and a table with people when docked. Which one you meet varies by station.
+
+## Hulls per faction, and the special class (the Maintainer, 2026-12-28, 11:42 AM Central, word for word)
+
+> how many hulls per faction currently? there should be an uneven distribution based on their relative fighting style and general squadron/fleet compositions. there needs to be a "special" class of each hull that's slightly bigger with more room for modules--the "elite" ships we talked about before. maybe 2, actually. the prototype and then the production version. they can be rewards/earned. spacers might uniquely have "unlimited" configurations as they cobble together what they can at times (still limited by folder max mass). the Reach grows ships to spec. the berth proposals are interesting and ok for now.
+
+Proposals of the coordinator, **not his words and not agreed**: Union 25 hulls, Navy 22, Federation 18, UIC 18, Congress 15, No More Beyond 12, ASI 10, Guild 8 frames, Reach 8 body plans. A prototype has one flaw and one weapon that nobody else has.
+
+The berth proposals are ten lines for the berth and the deal at the Guild station; their text is on the branch `claude/nmb-ff-screens`.
+
+## Test ships in a living world (the Maintainer, 2026-12-28, 11:44 AM Central, word for word)
+
+On what happens when a test ship is lost:
+
+> no, it's a simulation--there'd be other ones out there in the wild fighting and collecting test data. destroying one/stealing it/recovering it would delay them but not prevent it fully.
+
+Proposals of the coordinator, **not his words and not agreed**: with a lost test ship, the data that it had not reported is gone. A stolen one teaches your faction.
+
+## News at the dock, and test missions (the Maintainer, 2026-12-28, 11:45 AM Central, word for word)
+
+> there needs to be news, then. when the player docks they may get a report from their faction with updates on the overall conflict as well as critical updates regarding weapons, modules, ships. quests also may have the player being given command of a test ship or deploying a test module into their own ship, like "report to x dock for test-fit and operational checks"
+
+Proposals of the coordinator, **not his words and not agreed**: the report opens with the one critical thing for the player and shows its age, and its form varies by station. A test mission runs in four steps: fit, checks, a real fight, the data home.
+
+Nothing of these five parts is built, apart from the first pictures of the station and the hold on `claude/nmb-ff-screens`.
