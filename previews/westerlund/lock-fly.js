@@ -14,7 +14,7 @@ export class Way {
   // the way flows from one slot into the next one. bump: degrees that it climbs over on the way
   polar(t) {
     let q = null; for (const { s, t0, secs, bump } of this.slots) {
-      const a = t - t0, w = 2 * Math.PI / s.beat, me = [s.az + s.wide * Math.sin(w * t + s.ph), s.el + s.tall * Math.sin(w * .73 * t + s.ph * 2), s.R + (s.near - s.R) * ease(a / s.in)];
+      const a = t - t0, w = 2 * Math.PI / s.beat, me = [s.az + s.wide * Math.sin(w * t + s.ph), s.el + s.tall * Math.sin(w * .73 * t + s.ph * 2), s.R + (s.near - s.R) * (s.dart ? Math.max(0, Math.sin(2 * Math.PI * a / s.dart - 1.2)) ** 2 : ease(a / s.in))] /* dart: every so many seconds it comes close for a moment, and goes out again */;
       if (!q) { q = me; continue; } const x = secs ? a / secs : 1, k = ease(x); q = q.map((v, i) => v + (me[i] - v) * k); q[1] += bump * Math.sin(Math.PI * Math.max(0, Math.min(1, x))) ** 2;
     } return q;
   }

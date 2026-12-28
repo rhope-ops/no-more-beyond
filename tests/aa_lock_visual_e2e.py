@@ -20,7 +20,7 @@ PLAY = """(want) => { const S = window.lock, st = S.stage, draw = st.C.render, f
   for (let i = 0; i < 2600 && !name; i++) { __go(33); if (S.over || f.over) { name = 'end'; break; } const near = f.pass.mid - f.u, th = f.threat, L = f.s[f.cur].L;
     if (S.brush) { const p = st.see(f.at(f.painting.k)), a = (performance.now() - S.brush.from) / 1000; S.cur = { x: p.x - 150 + Math.min(300, Math.max(0, a - .7) * 190), y: p.y + 30 - Math.min(60, Math.max(0, a - .7) * 40) }; if (a > .7 && !S.brush.down && !S.brush.done) S.strokeOn(); if (want.includes('paint') && a > 1.3) name = 'paint'; else if (want.includes('trail') && a > 2) name = 'trail'; continue; }
     const m = st.see(f.mark(f.s[f.cur].gone ? f.foes[0].k : f.cur)); S.cur = { x: S.cur.x + (m.x - S.cur.x) * .3, y: S.cur.y + (m.y - S.cur.y) * .3 };
-    if (want.includes('flare') && th && th.flare.hit - f.t < .2 && th.flare.hit - f.t > .08) name = 'flare'; else if (want.includes('full') && f.pass.all && f.line.length > 1 && near < .16 && near > .05 && L > .6) name = 'full'; else if (want.includes('early') && f.t > 2.2) name = 'early'; else if (want.includes('shots') && window.__fired && f.t - window.__fired > .22) name = 'shots'; else if (want.includes('hits') && window.__fired && f.t - window.__fired > 1.15) name = 'hits'; else if (want.includes('roll') && window.__rolled && f.t - window.__rolled > .45) name = 'roll'; else if (want.includes('beaten') && f.s.some((s) => s.gone) && (window.__dead ??= f.t) < f.t - .5) name = 'beaten';
+    if (want.includes('flare') && th && th.flare.hit - f.t < .2 && th.flare.hit - f.t > .08) name = 'flare'; else if (want.includes('full') && f.pass.all && f.line.length > 1 && near < .16 && near > .05 && L > .6) name = 'full'; else if (want.includes('early') && f.t > 2.2) name = 'early'; else if (want.includes('shots') && window.__fired && f.t - window.__fired > .22) name = 'shots'; else if (want.includes('hits') && window.__fired && f.t - window.__fired > 1.15) name = 'hits'; else if (want.includes('kick') && window.__rolled && f.t - window.__rolled > .1) name = 'kick'; else if (want.includes('roll') && window.__rolled && f.t - window.__rolled > .45) name = 'roll'; else if (want.includes('beaten') && f.s.some((s) => s.gone) && (window.__dead ??= f.t) < f.t - .5) name = 'beaten';
     if (name) break; if (th && !th.missed && th.flare.hit - f.t < .02) { if (window.__miss) { window.__miss = false; th.missed = true; } else { S.press('dodge'); window.__rolled = f.t; } } else if (f.pass.all && f.line.length && Math.abs(near) < .02 && L > .5) { S.press('fire'); window.__fired = f.t; }
     if (window.__face) { S.press(window.__face); window.__face = null; } }
   st.C.render = draw; __go(16); return [name || 'none', f.t]; }"""
@@ -46,10 +46,12 @@ def main():
     from playwright.sync_api import sync_playwright
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(ROOT)))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
-    runs = [(0, 3, "", ["early", "full", "shots", "hits", "flare", "roll"]), (1, 5, "port", ["flare", "full", "shots", "hits", "paint", "trail", "beaten"]), (2, 8, "star", ["flare", "full", "shots", "roll"]), (3, 4, "port", ["early", "flare", "full", "shots", "roll"])]
+    runs = [("a", 0, 3, "own", "", "guns", ["early", "kick", "full", "shots", "hits", "flare"]), ("b", 1, 5, "own", "port", "guns", ["flare", "full", "shots", "paint", "trail", "beaten"]),
+            ("c", 1, 6, "own", "", "behind", ["kick", "roll", "full"]), ("d", 1, 7, "own", "port", "hide", ["kick", "roll"]), ("e", 1, 8, "own", "", "far", ["kick", "roll"]),
+            ("f", 2, 8, "own", "star", "guns", ["flare", "kick", "full"]), ("g", 3, 4, "capital", "port", "guns", ["early", "flare", "kick", "roll", "full", "shots"]), ("h", 2, 9, "small", "", "behind", ["flare", "kick"])]
     with sync_playwright() as pw:
         b = launch(pw.chromium, headless=True)
-        for fight, seed, face, want in runs:
+        for run, fight, seed, ship, face, order, want in runs:
             p = b.new_page(viewport={"width": 1366, "height": 768})
             p.set_default_timeout(240_000)
             p.add_init_script(CLOCK)
@@ -58,24 +60,24 @@ def main():
             p.route(re.compile("^never"), lambda r: r.abort())
             t0 = time.time()
             try:
-                if not fight:
+                if run == "a":
                     p.goto(f"http://127.0.0.1:{srv.server_address[1]}/previews/westerlund/lock.html")
                     p.wait_for_selector("#start h1")
-                    show(p, "0-start")
-                p.goto(f"http://127.0.0.1:{srv.server_address[1]}/previews/westerlund/lock.html?go&fine&fight={fight}&seed={seed}&ship={'capital' if fight == 3 else 'own'}")
+                    show(p, "a-start")
+                p.goto(f"http://127.0.0.1:{srv.server_address[1]}/previews/westerlund/lock.html?go&fine&fight={fight}&seed={seed}&ship={ship}")
                 p.wait_for_function("() => window.lock?.f && window.lock.stage && !window.lock.over", polling=300)
-                p.evaluate("(f) => { window.__face = f || null; window.__miss = false; }", face)
+                p.evaluate("([f, o]) => { window.__face = f || null; window.__miss = false; window.lock.f.prefer = o; }", [face, order])
                 left = list(want)
                 while left:
                     name, t = p.evaluate(PLAY, left)
-                    print(f"lock fight {fight} {name} at {t:.1f} s, real {time.time() - t0:.0f} s", flush=True)
-                    show(p, f"{fight}-{name}")
+                    print(f"lock run {run} {name} at {t:.1f} s, real {time.time() - t0:.0f} s", flush=True)
+                    show(p, f"{run}-{name}")
                     if name not in left:
                         break
                     left.remove(name)
-                if fight != 2:
+                if run in "abg":
                     p.evaluate("() => { document.hasFocus(); window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', key: 'Escape' })); for (let i = 0; i < 3; i++) __go(33); }")
-                    show(p, f"{fight}-pause")
+                    show(p, f"{run}-pause")
             except Exception as e:  # the other fights still count
                 print("lock Error", str(e)[:900], flush=True)
             p.close()

@@ -14,8 +14,8 @@ h1{font-size:46px;font-weight:500;line-height:1}h2{font-size:21px;font-weight:50
 button{font:500 20px/1.15 "Saira Condensed","Barlow Semi Condensed",sans-serif;color:var(--ink);background:none;border:0;border-bottom:2px solid #ffffff40;padding:6px 3px;min-height:36px;cursor:pointer;text-align:left}
 button:hover{background:#ffffff1c}button:focus-visible,summary:focus-visible{outline:2px solid #fff;outline-offset:3px}button[aria-pressed=true]{border-color:var(--gold);color:#fff}button small{display:block;font-size:16px;font-weight:400;color:var(--soft)}
 button.main{font-size:30px;border-color:#fff;border-bottom-width:3px;margin:26px 28px 0 0;padding:6px 4px 7px}button.main:hover{background:#fff;color:#0a0d10}
-.row{display:flex;flex-wrap:wrap;gap:8px 22px}.fights{display:grid;gap:4px}.fights button{border-color:#ffffff24}.fights button[aria-pressed=true]{border-color:var(--gold)}
+.row{display:flex;flex-wrap:wrap;gap:8px 22px}.pick{color:var(--soft);font-size:17px;margin-top:6px;min-height:1.35em}
 .how{display:grid;grid-template-columns:auto 1fr;gap:3px 18px;font-size:18px;color:var(--soft)}.how b{font-weight:500;color:#fff;white-space:nowrap}
-summary{cursor:pointer;font-size:21px;font-weight:500;margin-top:24px;color:#fff}.tog{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 20px;align-items:baseline;margin-top:8px;color:var(--soft)}.tog button{font-size:18px;min-height:32px}
+.rest .how{margin-top:8px}.rest summary{margin-top:14px;font-size:19px}summary{cursor:pointer;font-size:21px;font-weight:500;margin-top:24px;color:#fff}.tog{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 20px;align-items:baseline;margin-top:8px;color:var(--soft)}.tog button{font-size:18px;min-height:32px}
 #end .big{font-size:48px;line-height:1;font-weight:500}#end p{max-width:560px;font-size:21px;color:var(--soft)}
 @media (max-height:720px){h1{font-size:36px}h2{margin-top:14px}.how{font-size:17px}}

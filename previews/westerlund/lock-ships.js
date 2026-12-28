@@ -50,7 +50,7 @@ export const KIND = {
   capital: { model: 'exuPship3', len: 1519, hull: 330, shield: 120, rolls: true, turn: .55, guns: HEAVY, has: { crew: 'steady', sensors: 'fair', counter: 'some', ship: 'capital', jets: 'none' } },
   small: { model: 'exuPship1', len: 209, hull: 62, shield: 24, turn: 1.35, guns: SMALL, has: { crew: 'steady', sensors: 'fair', counter: 'some', ship: 'escort', jets: 'heavy' } },
   watch: { model: 'exuPship1', len: 209, hull: 60, shield: 20, quick: 1, has: { crew: 'steady', sensors: 'fair', counter: 'some', ship: 'escort', jets: 'heavy' } }, // an own escort: it fires at your target and jams whoever has the best lock on you
-  escort: { model: 'cngAship1', len: 320, hull: 60, shield: 18, harm: 23, speed: .21, R: [2700, 1650], swing: [4.5, 3], quick: 1, has: { crew: 'steady', sensors: 'fair', counter: 'some', ship: 'escort', jets: 'heavy' } },
+  escort: { model: 'cngAship1', len: 320, hull: 60, shield: 18, harm: 23, speed: .21, R: [3300, 1700], dart: 13 /* s between two rushes at the player */, swing: [4, 2.2], quick: 1, has: { crew: 'steady', sensors: 'fair', counter: 'some', ship: 'escort', jets: 'heavy' } },
   cruiser: { model: 'cngAship2', len: 600, hull: 150, shield: 40, harm: 38, speed: .16, R: [5200, 4300], swing: [3.5, 2], quick: .62, has: { crew: 'steady', sensors: 'sharp', counter: 'some', ship: 'cruiser', jets: 'some' } },
 };
 // what you fly. A capital ship brings escorts and fights from farther away
