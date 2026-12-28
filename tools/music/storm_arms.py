@@ -43,8 +43,8 @@ FACTIONS = {
 
 class Arm(Mix):
     """A Mix that knows its builder and its size. on(layer, level): the level of a layer that this builder has, or None."""
-    def __init__(self, cat, who, size, dur):
-        super().__init__(f'arms.{cat}.{who}.{size}', dur); self.cat, self.who, self.f, self.size, self.k = cat, who, FACTIONS[who], size, BIG[size]
+    def __init__(self, cat, who, size, dur, take=0, **cut):  # cut: long, count, beam or room, when a game needs it shorter than the board (storm_game.py)
+        super().__init__(f'arms.{cat}.{who}.{size}', dur, take); self.cut = cut; self.cat, self.who, self.f, self.size, self.k = cat, who, FACTIONS[who] | {k: v for k, v in cut.items() if k == 'room'}, size, BIG[size]
 
     def on(self, layer, level=0.0): return None if layer not in self.f['use'] else self.f['use'][layer] + level
 
@@ -102,7 +102,7 @@ def close(m, end):
 
 # ================================================================ the four categories
 def gun(m):
-    r, k, f = m.r, m.k, m.f; rate, long = {'S': (98, .80), 'M': (66, 1.45), 'L': (27, 2.1)}[m.size]; a0 = m.first = {'jsn': .32, 'nmb': .42, 'xft': .5}.get(m.who, 0.0)
+    r, k, f = m.r, m.k, m.f; rate, long = {'S': (98, .80), 'M': (66, 1.45), 'L': (27, 2.1)}[m.size]; long = m.cut.get('long', long); a0 = m.first = {'jsn': .32, 'nmb': .42, 'xft': .5}.get(m.who, 0.0)
     if m.who == 'exu': t = np.sort(np.concatenate([when(long, rate / 4, .05, rate / 5, .02, r=r) + i * .0062 * k ** .6 for i in range(4)]))  # four barrels, one after the other, then a breath
     elif m.who == 'gfd': b = when(long, rate / 2, .06, rate / 3, f['even'], r=r); t = np.sort(np.concatenate([b, b + .30 / rate]))
     elif m.who == 'asi':  # it tries a rate, reads the result, takes another
@@ -157,7 +157,7 @@ def rail(m):
 
 
 def missiles(m):
-    r, k, f = m.r, m.k, m.f; count, gap = {'S': (18, .072), 'M': (10, .165), 'L': (3, .56)}[m.size]; count = int(count * {'gfd': 1.6 if m.size == 'S' else 1.4, 'exu': 1.34, 'nmb': .6, 'jsn': .8, 'xft': 1.2}.get(m.who, 1) + .5); gap *= {'gfd': .72, 'cng': .8, 'nmb': 1.3}.get(m.who, 1); a0 = m.first = {'jsn': .32, 'nmb': .5, 'xft': .5}.get(m.who, .01)
+    r, k, f = m.r, m.k, m.f; count, gap = {'S': (18, .072), 'M': (10, .165), 'L': (3, .56)}[m.size]; count = int(count * {'gfd': 1.6 if m.size == 'S' else 1.4, 'exu': 1.34, 'nmb': .6, 'jsn': .8, 'xft': 1.2}.get(m.who, 1) + .5); count = m.cut.get('count', count); gap *= {'gfd': .72, 'cng': .8, 'nmb': 1.3}.get(m.who, 1); a0 = m.first = {'jsn': .32, 'nmb': .5, 'xft': .5}.get(m.who, .01)
     steps = np.maximum(.2, 1 + (f['even'] * 3 + .06 * (m.who not in ('uic', 'cng', 'asi'))) * r.standard_normal(count - 1)) * gap if count > 1 else np.array([])
     if m.who == 'asi': steps = np.array([(1.6, .45, .45, 1.1, .3, .3, .3)[i % 7] for i in range(count - 1)]) * gap
     if m.who == 'exu': steps = np.array([.021 * k ** .5 if i % 4 != 3 else gap * 4 for i in range(count - 1)])  # four at once
@@ -185,7 +185,7 @@ def missiles(m):
 
 
 def beam(m):
-    r, k, f = m.r, m.k, m.f; d, cut = {'S': (.75, .34), 'M': (2.3, 1.1), 'L': (3.9, 1.9)}[m.size]; t0 = m.first = {'jsn': .32, 'nmb': .45, 'xft': .5}.get(m.who, .03); n = N(d); t = T(n); end = m.end = t0 + d; after = t > cut; shut = np.minimum(1, (d - t) / .012); sc = 1 / k ** .30
+    r, k, f = m.r, m.k, m.f; d, cut = {'S': (.75, .34), 'M': (2.3, 1.1), 'L': (3.9, 1.9)}[m.size]; d, cut = m.cut.get('beam', (d, cut)); t0 = m.first = {'jsn': .32, 'nmb': .45, 'xft': .5}.get(m.who, .03); n = N(d); t = T(n); end = m.end = t0 + d; after = t > cut; shut = np.minimum(1, (d - t) / .012); sc = 1 / k ** .30
     push = curve(n, (0, .75), (cut * .8, 1.0), (cut, 1.35), (cut + .02, .42), (cut + .3, .58), (d, .65)) * np.exp((.12 if m.who in ('uic', 'cng', 'asi') else .34 if m.who == 'spc' else .2) * slow(r, n, 4.5 / k ** .3))
     if m.who == 'asi': push = push * (.12 + .88 * (np.sin(2 * np.pi * np.cumsum(np.repeat(np.array([14, 31, 9, 47, 22, 63, 12, 38]), n // 8 + 1)[:n]) / SR) > -.2)); push = np.convolve(push, np.ones(90) / 90, 'same')
     if m.who == 'gfd': push = push * (1 + .30 * np.sign(np.sin(2 * np.pi * 11 / k ** .3 * t)))  # shutter blades: a lamp grown into a weapon
