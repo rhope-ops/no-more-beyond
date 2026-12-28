@@ -907,6 +907,76 @@ test('scale-battle: HERO_TIERS, true-scale Sovereign Two-Tier Broadphase, and pu
   gBuf[flag] = 1.5;
   badGimbal.arrays.vtolGimbal = Buffer.from(gBuf.buffer).toString('base64');
   assert.throws(() => loadScaleBattle(badGimbal), 'vtolGimbal > 1 must fail');
+
+  // 5. Consecutive flagship Firing Solution windows regenerate at distinct random bearings (>= 1.1 rad apart) and round-trip cleanly.
+  const simW = createScaleBattle({ seed: 904, maxShips: 16 });
+  const wf = addShip(simW, { team: 0, cls: 'cruiser', isFlagship: true, p: [0, 0, 0] });
+  const wt = addShip(simW, { team: 1, cls: 'cruiser', p: [2400, 0, 0] });
+  simW.lockedTarget[0] = wt; simW.targetIdx[wf] = wt;
+  const zones = [];
+  for (let k = 0; k < 6; k++) {
+    const o = openFlagshipSolution(simW, 0);
+    assert.equal(o.ok, true);
+    assert.ok(Number.isFinite(o.window.zone) && o.window.zone >= 0 && o.window.zone < Math.PI * 2);
+    if (zones.length > 0) {
+      const prev = zones[zones.length - 1];
+      let d = o.window.zone - prev;
+      d -= Math.PI * 2 * Math.round(d / (Math.PI * 2));
+      assert.ok(Math.abs(d) >= 1.1 - 1e-6, `consecutive flagship gate bearings too close: ${Math.abs(d)}`);
+    }
+    zones.push(o.window.zone);
+    assert.equal(clickFlagshipSolution(simW, 0, o.window.idealT).ok, true);
+  }
+  const openForSave = openFlagshipSolution(simW, 0);
+  assert.equal(openForSave.ok, true);
+  assert.equal(openForSave.window.windowAngle, openForSave.window.zone);
+  const savedW = saveScaleBattle(simW);
+  const reloadedW = loadScaleBattle(savedW);
+  assert.deepEqual(reloadedW.windowSeq, simW.windowSeq);
+  assert.deepEqual(reloadedW.lastWindowAngle, simW.lastWindowAngle);
+  assert.equal(reloadedW.activeWindow[0].zone, openForSave.window.zone);
+  assert.equal(reloadedW.activeWindow[0].windowAngle, openForSave.window.windowAngle);
+  // Continuation parity after reload: next regenerated gate matches uninterrupted run identically.
+  const nextOrigW = openFlagshipSolution(simW, 0);
+  const nextReloadW = openFlagshipSolution(reloadedW, 0);
+  assert.equal(nextReloadW.window.zone, nextOrigW.window.zone);
+  assert.equal(nextReloadW.window.windowSeq, nextOrigW.window.windowSeq);
+
+  // Strict activeWindow / windowSeq / lastWindowAngle corruption rejections (checking specific error messages).
+  const badAng = JSON.parse(savedW); badAng.lastWindowAngle = [9.9, null];
+  assert.throws(() => loadScaleBattle(badAng), /invalid lastWindowAngle/);
+  const badSeq = JSON.parse(savedW); badSeq.windowSeq = [2147483648, 0];
+  assert.throws(() => loadScaleBattle(badSeq), /invalid windowSeq/);
+  const badWinAngRange = JSON.parse(savedW); badWinAngRange.activeWindow[0].windowAngle = 99;
+  assert.throws(() => loadScaleBattle(badWinAngRange), /invalid activeWindow\[0\]/);
+  const badWinAngType = JSON.parse(savedW); badWinAngType.activeWindow[0].windowAngle = 'x';
+  assert.throws(() => loadScaleBattle(badWinAngType), /invalid activeWindow\[0\]/);
+  const badWinAngMismatch = JSON.parse(savedW);
+  badWinAngMismatch.activeWindow[0].windowAngle = (badWinAngMismatch.activeWindow[0].zone + 0.5) % (Math.PI * 2);
+  assert.throws(() => loadScaleBattle(badWinAngMismatch), /invalid activeWindow\[0\]/);
+  const badWinAngMissing = JSON.parse(savedW); delete badWinAngMissing.activeWindow[0].windowAngle;
+  assert.throws(() => loadScaleBattle(badWinAngMissing), /invalid activeWindow\[0\]/);
+  const badCrossZone = JSON.parse(savedW);
+  badCrossZone.lastWindowAngle[0] = (badCrossZone.activeWindow[0].zone + 1.2) % (Math.PI * 2);
+  assert.throws(() => loadScaleBattle(badCrossZone), /disagrees with lastWindowAngle/);
+  const badCrossSeq = JSON.parse(savedW); badCrossSeq.windowSeq[0] = badCrossSeq.activeWindow[0].windowSeq + 1;
+  assert.throws(() => loadScaleBattle(badCrossSeq), /disagrees with windowSeq/);
+
+  // Legacy active window without zone/windowAngle/windowSeq/lastWindowAngle migrates cleanly and separates next gate >= 1.1 rad.
+  const legacyW = JSON.parse(savedW);
+  delete legacyW.windowSeq;
+  delete legacyW.lastWindowAngle;
+  delete legacyW.activeWindow[0].zone;
+  delete legacyW.activeWindow[0].windowAngle;
+  delete legacyW.activeWindow[0].windowSeq;
+  const loadedLegacy = loadScaleBattle(legacyW);
+  assert.equal(loadedLegacy.activeWindow[0].zone, 0);
+  assert.equal(loadedLegacy.activeWindow[0].windowAngle, 0);
+  assert.equal(loadedLegacy.lastWindowAngle[0], 0);
+  const nextLegacy = openFlagshipSolution(loadedLegacy, 0);
+  let legDiff = nextLegacy.window.zone - 0;
+  legDiff -= Math.PI * 2 * Math.round(legDiff / (Math.PI * 2));
+  assert.ok(Math.abs(legDiff) >= 1.1 - 1e-6, `legacy next gate must separate >= 1.1 rad from 0 (got ${Math.abs(legDiff)})`);
 });
 
 

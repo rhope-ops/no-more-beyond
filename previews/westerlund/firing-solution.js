@@ -323,6 +323,8 @@ function normShip(s, cfg = DEFAULTS) {
     lastEvasiveDir: s.lastEvasiveDir ? unit3(copyV3(s.lastEvasiveDir)) : null,
     hasVtol: !!s.hasVtol,
     vtolCooldown: Number.isFinite(s.vtolCooldown) && s.vtolCooldown > 0 ? s.vtolCooldown : 0,
+    lastWindowAngle: Number.isFinite(s.lastWindowAngle) && s.lastWindowAngle >= 0 && s.lastWindowAngle < TAU
+      ? s.lastWindowAngle : null,
   };
 }
 
@@ -413,6 +415,7 @@ export function createTracker(ships, opts = {}) {
     seed,
     t: 0,
     evadeCount: 0,
+    windowSeq: 0,
     cfg,
     ships: byId,
     order: list.map((s) => s.id),
@@ -1445,9 +1448,20 @@ export function openFiringSolution(state, shooterId, targetId, weapons = undefin
   }
   const lead = weaponLeads[primaryIdx];
 
+  const curSeq = Number.isSafeInteger(state.windowSeq) && state.windowSeq >= 0 && state.windowSeq <= 1e9
+    ? state.windowSeq : 0;
+  const hasOptSeq = Number.isSafeInteger(opts.windowSeq) && opts.windowSeq >= 0 && opts.windowSeq <= 1e9;
+  const seq = hasOptSeq ? opts.windowSeq : (curSeq + 1);
+  if (!hasOptSeq && (Number.isSafeInteger(state.windowSeq) || state.windowSeq === undefined)) {
+    state.windowSeq = seq;
+  } else if (hasOptSeq && (Number.isSafeInteger(state.windowSeq) || state.windowSeq === undefined)) {
+    state.windowSeq = Math.max(curSeq, seq);
+  }
+
   const winSeed = (
     Math.floor(opts.seed ?? state.seed)
     ^ Math.round(state.t * 1000)
+    ^ Math.imul(seq, 2654435761)
     ^ fnv1a(String(shooterId))
     ^ Math.imul(fnv1a(String(targetId)), 37)
   ) >>> 0;
@@ -1460,6 +1474,17 @@ export function openFiringSolution(state, shooterId, targetId, weapons = undefin
     * (1 + lock * cfg.windowTrackWiden)
     * (1 + shooter.captainSkill * cfg.captainWindowBonus)
     * shooter.stationEfficiency;
+  // Deterministic random window bearing on the Optical Glass ring on every regeneration (>= 1.1 rad from prior gate).
+  const prevZone = Number.isFinite(opts.prevZone) && opts.prevZone >= 0 && opts.prevZone < TAU
+    ? opts.prevZone
+    : (Number.isFinite(shooter.lastWindowAngle) ? shooter.lastWindowAngle : null);
+  const MIN_ZONE_SEP = 1.1;
+  let zone = rng() * TAU;
+  if (prevZone !== null && Math.abs(wrapAngle(zone - prevZone)) < MIN_ZONE_SEP) {
+    zone = ((prevZone + MIN_ZONE_SEP + rng() * (TAU - 2 * MIN_ZONE_SEP)) % TAU + TAU) % TAU;
+  }
+  shooter.lastWindowAngle = zone;
+
   const n = list.length;
   const spread = Math.max(0.2, (2 * wide + 0.4) / TAU);
   const offsets = Array.from({ length: n }, (_, i) => (
@@ -1500,6 +1525,9 @@ export function openFiringSolution(state, shooterId, targetId, weapons = undefin
     weaponLeads,
     primaryWeaponIdx: primaryIdx,
     n,
+    zone,
+    windowAngle: zone,
+    windowSeq: seq,
     wide,
     speed,
     bestPass,
@@ -1524,6 +1552,23 @@ export function windowWidthAt(win, T) {
   const i = clamp(Math.floor(x), 0, c.windowPasses - 1);
   const k = clamp((x - i) / 0.2, 0, 1);
   return win.wide * (1 - c.windowNarrowPerPass * (i ? i - 1 + k : 0));
+}
+
+// Instantaneous Optical Glass needle bearing for weapon i at second T (converges inside [zone - w, zone + w] at T = idealT).
+export function needleAngleAt(win, weaponIdx, T) {
+  if (!win?.ok || !Number.isInteger(weaponIdx) || weaponIdx < 0 || weaponIdx >= win.n || !Number.isFinite(T)) {
+    return null;
+  }
+  const zone = Number.isFinite(win.zone) ? win.zone : 0;
+  const offset = wrapAngle(win.speed[weaponIdx] * (T - win.idealT));
+  const width = Math.max(1e-6, windowWidthAt(win, T));
+  const angle = ((zone + offset) % TAU + TAU) % TAU;
+  return {
+    angle,
+    offset,
+    width,
+    inside: Math.abs(offset) <= width,
+  };
 }
 
 // Evaluate a click at second T inside an open Firing Solution window.
@@ -1633,6 +1678,10 @@ export function loadState(json) {
     || !Number.isInteger(data.evadeCount) || data.evadeCount < 0) {
     return { ok: false, reason: 'Invalid firing-solution save numeric metadata.' };
   }
+  if (data.windowSeq === undefined) data.windowSeq = 0;
+  if (!Number.isSafeInteger(data.windowSeq) || data.windowSeq < 0 || data.windowSeq > 1e9) {
+    return { ok: false, reason: 'Invalid firing-solution save windowSeq.' };
+  }
   if (typeof data.cfg.leadInheritVelocity !== 'boolean') {
     return { ok: false, reason: 'Invalid firing-solution cfg field: leadInheritVelocity.' };
   }
@@ -1689,8 +1738,12 @@ export function loadState(json) {
     }
     if (s.hasVtol === undefined) s.hasVtol = false;
     if (s.vtolCooldown === undefined) s.vtolCooldown = 0;
+    if (s.lastWindowAngle === undefined) s.lastWindowAngle = null;
     if (typeof s.hasVtol !== 'boolean' || !Number.isFinite(s.vtolCooldown) || s.vtolCooldown < 0) {
       return { ok: false, reason: `Invalid VTOL state for ship ${id}.` };
+    }
+    if (s.lastWindowAngle !== null && (!Number.isFinite(s.lastWindowAngle) || s.lastWindowAngle < 0 || s.lastWindowAngle >= TAU)) {
+      return { ok: false, reason: `Invalid lastWindowAngle for ship ${id}.` };
     }
     if (s.id !== id || typeof s.tactic !== 'string' || !s.tactic
       || typeof s.role !== 'string' || !s.role

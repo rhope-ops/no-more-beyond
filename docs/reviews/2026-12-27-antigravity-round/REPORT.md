@@ -2,7 +2,7 @@
 
 - Base commit: `2c5319aa` (`origin/claude/loving-turing-ahimfn`)
 - Branch: `ag/westerlund-f`
-- Updated: `2026-12-27 18:04 CST`
+- Updated: `2026-12-27 21:12 CST`
 - Scope: pure code, rules, tests, and speed work in `previews/westerlund/`. No visuals, no audio, no edits to Claude-owned files or guard files.
 
 ## Task 1: Flight Paths (`nav-path.js`, `nav-path.test.mjs`)
@@ -368,10 +368,64 @@ Grounded directly in `previews/westerlund/sim.js`, `previews/westerlund/collide.
   - `missing_ships_design_language.html` (politics-first 10-faction audit separating deliberate doctrinal absences from 14 missing 3D hulls rendered in each faction's existing 3D design language beside an existing hull).
   - `westerlund_ship_roster_and_vtol_plan.md` (complete 10-faction roster, `MMA` = Perdition's Reach origin, politics-first archetype table, VTOL/true-scale rules spec).
 
-## Not Built / Branch Status
+## Task 11: Random Firing Solution Gate Regeneration, Differential Vernier Needles & Ship Architecture Notes (2026-12-27 21:12 CST)
+
+- Status: **done** (branch `ag/westerlund-f`; verified, externally reviewed `VERDICT: NO MAJOR FINDINGS`).
+- What is built:
+  - `previews/westerlund/firing-solution.js` (+ `firing-solution.test.mjs`): added deterministic per-shot random window bearing regeneration (`windowSeq`, per-ship `lastWindowAngle`, `zone` / `windowAngle` separated by `>= 1.1 rad` from prior gate on every `openFiringSolution()` call), exported `needleAngleAt(win, weaponIdx, T)` returning instantaneous differential-speed needle bearing/offset/width/inside status (returning `null` on invalid index or non-finite `T`), monotonic `windowSeq` handling with safe-integer bounds (`<= 1e9`), and strict `loadState()` validation.
+  - `previews/westerlund/scale-battle.js` (+ `scale-battle.test.mjs`): added per-team `windowSeq: [0, 0]` and `lastWindowAngle: [null, null]`, wired into `openFlagshipSolution()`, `saveScaleBattle()`, `validateActiveWindow()` (strict `zone === windowAngle` in `[0, TAU)` and bounded safe-integer `windowSeq`), cross-field consistency checks between `activeWindow` and per-team `windowSeq`/`lastWindowAngle`, explicit legacy save migration, and post-reload continuation parity tests.
+  - `docs/reviews/2026-12-27-antigravity-round/SHIP-NOTES.md`: full politics-first 10-faction audit (297 live ships, `MMA` = Perdition's Reach origin, deliberate doctrinal absences), complete serious naval architecture specifications & measured 3D Yard dimensions for all **14 redesigned missing ships** (`15` builders; Congress *Quorum* Star + Diamond), all **7 VTOL small/medium retrofits**, and true-scale `18 m -> 3,406 m` alignment.
+- Verification run (2026-12-27 21:02 CST):
+  - Full sequential Westerlund subset (`firing-solution`, `scale-battle`, `bg-theater`, `nav-path`, `nav-time`, `nav-gates`, `blast`, `sim`, `collide`): **103/103 pass** (`duration_ms 33074.58 ms`); hardened post-review re-run (`firing-solution.test.mjs`, `scale-battle.test.mjs`): **16/16 pass** (`duration_ms 3790.39 ms`, `FIXED 300-alive med=0.577ms p99=1.939ms worst=3.014ms`, `300 ships x 1800 steps med=0.505ms heapDelta=0.19MB`).
+  - Independent fresh-context external API review: R1 flagged 1 MAJOR (`windowAngle` omitted in `validateActiveWindow`) plus 6 minors (all fixed); R2 returned **`VERDICT: NO MAJOR FINDINGS`** (4 minor boundary/edge notes recorded for future hardening: partial-deletion save edge case, `1e9` sequence wrap, out-of-bounds `needleAngleAt` `inside` flag, and fresh-seed duplicate sequence assertion).
+  - `python3 tools/check.py --lint`: `CHECK PASS: lint ok`.
+  - Interactive 3D preview artifacts (outside repo, rebuilt with zero-CDN inline Three.js IIFE + automatic 3D software rasterizer fallback so they never black-screen under strict CSP; all verified `CRAFT CHECK PASS` 0 fail/0 note, `CONTENT CHECK PASS` 0 findings, and strict-CSP sandboxed-iframe Playwright checked at `1440x900` and `375x812` dark/light):
+    - `vernier_firing_solution.html` (promoted **Optical Glass** baseline with multi-revolution differential weapon needles, open caliper gate, random `>= 65 deg` gate bearing jump on every volley, crimson enemy counter-shot needle, and outer contracting Enemy Firing Solution arc).
+    - `firing_solution_proposals.html` (Proposals A/B/C synced to zero-CDN inline 3D + real differential Vernier on Proposal A).
+    - `vtol_thruster_showcase.html` (7 existing small/medium 3D hulls with animated 3D VTOL pods + 1:1 metre 3D True-Scale Lineup).
+    - `missing_ships_design_language.html` (all 14 redesigned missing ships / 15 Yard-validated 3D builders rendered side by side with existing faction hulls).
+
+## Everything Unbuilt & Pending Decisions (Handoff Checklist for Claude & Maintainer)
+
+### 1. Standalone Pure-Code Modules Built Here, NOT Yet Wired Into Live Game UI/Renderers (Claude-owned files)
+- **`nav-path.js`:** not yet wired into `flight.js` / `show*` click-to-fly 3D arcs, engine plumes, or trails.
+- **`nav-time.js`:** not yet wired into cruise clock / sensor anomaly slowdown or player stop/scan/acknowledge UI.
+- **`nav-gates.js`:** standalone rules complete; NOT wired into `game-gates.js` or `game-systems.js` (awaiting Maintainer decisions on undecided settings below).
+- **`sandbox-world.js`:** bridge complete; NOT wired into Union sandbox (`union-*`, `far-*`, `pass*`, `duel*`) or `game.html` loop.
+- **`firing-solution.js`:** NOT wired into `gate.js`, `pass-dial.js`, `pass*`, `duel*`, or `fx-*` — live game still shows `"Read"` instead of `"Firing Solution"` / `"SOLUTION FOUND"`, has fixed reticle geometry instead of Optical Glass + random `zone` regeneration + differential `needleAngleAt()`, and does not surface deterministic Cradle / Emergency Evasive or VTOL lateral snaps.
+- **`scale-battle.js`:** NOT wired into instanced Three.js rendering (`exportRenderSnapshot()`), hardware-tier UI picker (`HERO_TIERS`: `12/16/36/48`), 6-arc shield ripple shaders (`drainShieldEvents()`), macro crew-spill visual bridge (`drainSpillEvents()` -> `SpillDraw` / `adrift.js`), flagship HUD/orders (`exportFlagshipHud()`, `issueFlagshipOrder()`), or live Hero Tier `sim.js`/`collide.js`/`blast.js` promotion/demotion loop.
+- **`bg-theater.js`:** NOT wired into distant horizon backdrop renderer (`exportTheaterSnapshot()`), macro tide coupling (`extractMacroSignal()`), reinforcement/retreat ring edges, or pocket-to-pocket advance transit UI (`listAdvanceTargets()`, `beginSectorTransit()`, `stepSectorTransit()`, `demotePocketToTheater()`, `promoteSectorToMacro()`).
+- **`sim.js` & `blast.js` fidelity telemetry:** `sim.drainTelemetry()` (`joint-strain` pre-snap sparks/seam cracks, `vent-plume` breaches) and `sim.activePlumes()` are ready in pure code but NOT yet rendered in `fx-*`.
+
+### 2. Visual, 3D Hull & Audio Assets NOT Built in Repo (Awaiting Maintainer Sign-Off / Claude Implementation)
+- **14 Missing Faction Ships (15 builders, detailed in `SHIP-NOTES.md`):** none are yet ported into repo `fleet-*.js`, `new-*.js`, `roles-*.js`, or `data.js`/`content.js`. Includes the explicitly canon-ordered **Perdition's Reach Living Mothership** (*First Mother*, `P/mothership1`, DEC 2026-12-26 L1336), UIC's missing fighter (*Peer Guard*, `A/fighter1`, DEC L340), EXU *Monitor 31* & *Signal Mast*, SPC *Paydirt*, JSN *Silent Watch* & *Blind Eye*, NMB *Bonded Courier*, UIC *Sample Return*, GFD *Privy Purse*, Reach *Wet Nurse*, Congress *Quorum* (Star + Diamond) & *Heat Ledger*, and ASI *Sunk Trap* (Folder Anchor, DEC L408).
+- **7 VTOL Variable-Thruster Small/Medium 3D Pod Retrofits (`SHIP-NOTES.md` §4):** pure-code VTOL physics/snap rules exist in `firing-solution.js`/`scale-battle.js`, but animated 3D gimbal pods/shutters/bio-vents are not yet built into repo hull meshes (`fleet-*.js`/`new-*.js`).
+- **Optical Glass Firing Solution HUD in live game:** approved as baseline; still needs live canvas/WebGL integration into `pass-dial.js` / `gate.js` / `pass.js` (with random gate bearing jump on fire, differential weapon needles, crimson enemy counter-shot needle, and outer contracting Enemy Firing Solution ring).
+- **Audio & SFX:** no audio files created or updated (out of scope for this round; VTOL snap bursts, Optical Glass lock chime, pre-snap hull groans, and venting hiss remain unbuilt).
+
+### 3. World-System Conflicts & Out-of-Scope Faults Still Open in Repo
+- **`game-systems.js` conflicts with 2026-12-26/27 decisions (see Task 1B 25-row audit table above):**
+  - `map`: `nmb` capital `p3` and `mma` capital `p6` are still static planet places instead of moving ring world + Reach living colony/shipyard capital ship.
+  - `me`: still performs hex-by-hex jumps instead of click-to-fly 3D arcs (`nav-path.js`) + time dilation (`nav-time.js`).
+  - `gates`: still static 1-to-1 links with no `view()`, navigator sight, nevenite fuel, or mass/recharge rules (`nav-gates.js`).
+  - `leaders`: Reach (`mma`) still uses 5 `tissue` leaders instead of `Mouth of Heaven`, and docking stays `false` at `+100`.
+  - `crew`: skill names differ from `start-union.js`, no `navigator` dept/apprentice/gate-sight, no GFD own-station / MMA no-recruit rules, and Reach ships still carry numeric `crew: 181` instead of living crewless ships.
+  - `yard`, `hub`, `supply`, `quests`: need fitted `mods` support, `join-supply.js:99` double-charge fix, and navigator-sight/relic quest rewards.
+- **5 Claude-owned sandbox bugs (Task 4):** `union-mission.js` lines 42/54, 56, 61, 72 and `visit.js` line 11 (detailed under "Needed from Claude" above).
+- **Pre-existing test failure:** `previews/westerlund/tags.test.mjs` Test 1 (`content.js` out of sync with present models).
+
+### 4. Undecided Game Settings & Real-Hardware Verification Still Open
+- **Undecided decisions (kept configurable in `nav-gates.js` `DEFAULT_SETTINGS`):**
+  - `captainIsNavigator` (`'none' | 'some' | 'all'`, DEC 2026-12-27 09:04).
+  - `hexSizeKm` (`1000000`, DEC 2026-12-27 10:28).
+  - Open tuning & proposals: `allowLegacyEdgeArrival`, `glimpseBaseSuccess`, `glimpseMaxLevelBonus`, `apprenticeGatesToGraduate`, `relicSingleUse`, `regularShipsHaveFolders`, `firstShipFolderByBackground`, `startingKnownGatesMode`, `fleetRequiresAllNavigators`, `mixedCrewDiscoveryMode`, and all `tether` proposal rules.
+- **Real-GPU FPS & draw-call profiling:** unrun on this CPU-only VM (all timing figures reported are CPU step milliseconds only; 60 FPS GPU budget with instanced 300-ship fleet + 16–48 Hero Tier ships + Tier-3 theater must be measured on real desktop/laptop GPUs before locking default `HERO_TIERS`).
+
+## Branch Status
 
 - `origin/main` (`61ff3088`, PR #160 removing the Archimedes kit install) was merged cleanly into `ag/westerlund-f` (`a871d713`) with zero conflicts.
-- Push status: Tasks 1–10 committed and pushed to `origin/ag/westerlund-f`. No merge to `main` or `claude/*`.
+- Push status: Tasks 1–11 + `SHIP-NOTES.md` + `REPORT.md` committed and pushed to `origin/ag/westerlund-f`. No merge to `main` or `claude/*`.
+
 
 
 

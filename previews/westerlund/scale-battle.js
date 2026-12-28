@@ -469,6 +469,8 @@ export function createScaleBattle(opts = {}) {
     manualHeading: [null, null],
     manualThrust: [0, 0],
     activeWindow: [null, null],
+    windowSeq: [0, 0],
+    lastWindowAngle: [null, null],
     lastSolutionEval: [null, null],
     nextFireBonus: [
       { hitBonus: 0, subsystemPrecisionBonus: 0, perfect: false, expiresAt: -1, targetIdx: -1 },
@@ -905,8 +907,15 @@ export function openFlagshipSolution(sim, team = 0, weapons = null) {
     trackLock: { [fSnap.id]: { [tSnap.id]: lock }, [tSnap.id]: { [fSnap.id]: threatLock } },
     engaged: { [fSnap.id]: [tSnap.id], [tSnap.id]: [fSnap.id] },
   };
-  const win = openFiringSolution(miniState, fSnap.id, tSnap.id, wList, { seed: sim.seed });
+  const seq = (Number.isSafeInteger(sim.windowSeq[t]) && sim.windowSeq[t] >= 0 ? sim.windowSeq[t] : 0) + 1;
+  const win = openFiringSolution(miniState, fSnap.id, tSnap.id, wList, {
+    seed: sim.seed,
+    windowSeq: seq,
+    prevZone: sim.lastWindowAngle[t],
+  });
   if (!win.ok) return win;
+  sim.windowSeq[t] = seq;
+  sim.lastWindowAngle[t] = win.zone;
   win.openedAt = sim.t;
   win.targetIdx = tgtIdx;
   win.consumed = false;
@@ -2758,7 +2767,8 @@ export function saveScaleBattle(sim) {
     spillEvents: sim.spillEvents,
     teamAlive: sim.teamAlive, flagshipIdx: sim.flagshipIdx, commanderSkill: sim.commanderSkill,
     lockedTarget: sim.lockedTarget, manualHeading: sim.manualHeading, manualThrust: sim.manualThrust,
-    activeWindow: sim.activeWindow, lastSolutionEval: sim.lastSolutionEval, nextFireBonus: sim.nextFireBonus,
+    activeWindow: sim.activeWindow, windowSeq: sim.windowSeq, lastWindowAngle: sim.lastWindowAngle,
+    lastSolutionEval: sim.lastSolutionEval, nextFireBonus: sim.nextFireBonus,
     divisions: sim.divisions, shipIds: sim.shipIds, stats: sim.stats, arrays,
   });
 }
@@ -2777,6 +2787,19 @@ function validateActiveWindow(win, shipCount) {
     || !Array.isArray(win.speed) || win.speed.length !== win.n
     || !win.speed.every((v) => Number.isFinite(v) && v >= 0)
     || !win.weapons.every((w) => w && typeof w === 'object' && Number.isFinite(w.harm) && w.harm >= 0 && Number.isFinite(w.speed) && w.speed > 0)) {
+    return false;
+  }
+  const hasZone = win.zone !== undefined;
+  const hasAngle = win.windowAngle !== undefined;
+  if (hasZone || hasAngle) {
+    if (!hasZone || !hasAngle
+      || !Number.isFinite(win.zone) || win.zone < 0 || win.zone >= Math.PI * 2
+      || !Number.isFinite(win.windowAngle) || win.windowAngle < 0 || win.windowAngle >= Math.PI * 2
+      || win.zone !== win.windowAngle) {
+      return false;
+    }
+  }
+  if (win.windowSeq !== undefined && (!Number.isSafeInteger(win.windowSeq) || win.windowSeq < 0 || win.windowSeq > 1e9)) {
     return false;
   }
   const c = win.cfg;
@@ -2906,6 +2929,28 @@ export function loadScaleBattle(json) {
     const ev = data.lastSolutionEval[t];
     if (ev !== null && ev !== undefined && (typeof ev !== 'object' || typeof ev.ok !== 'boolean')) {
       throw new Error(`scale-battle: invalid lastSolutionEval[${t}].`);
+    }
+  }
+  if (data.windowSeq !== undefined) {
+    if (!Array.isArray(data.windowSeq) || data.windowSeq.length !== 2
+      || !data.windowSeq.every((v) => Number.isSafeInteger(v) && v >= 0 && v <= 1e9)) {
+      throw new Error('scale-battle: invalid windowSeq.');
+    }
+  }
+  if (data.lastWindowAngle !== undefined) {
+    if (!Array.isArray(data.lastWindowAngle) || data.lastWindowAngle.length !== 2
+      || !data.lastWindowAngle.every((v) => v === null || (Number.isFinite(v) && v >= 0 && v < Math.PI * 2))) {
+      throw new Error('scale-battle: invalid lastWindowAngle.');
+    }
+  }
+  for (let t = 0; t < 2; t++) {
+    const win = data.activeWindow[t];
+    if (!win) continue;
+    if (win.zone !== undefined && data.lastWindowAngle !== undefined && data.lastWindowAngle[t] !== win.zone) {
+      throw new Error(`scale-battle: activeWindow[${t}].zone disagrees with lastWindowAngle[${t}].`);
+    }
+    if (win.windowSeq !== undefined && data.windowSeq !== undefined && data.windowSeq[t] !== win.windowSeq) {
+      throw new Error(`scale-battle: activeWindow[${t}].windowSeq disagrees with windowSeq[${t}].`);
     }
   }
   if (data.heroIncomingHits !== undefined) {
@@ -3118,6 +3163,18 @@ export function loadScaleBattle(json) {
   sim.manualHeading = data.manualHeading.map((h) => (isFiniteV3(h) ? h.slice() : null));
   sim.manualThrust = data.manualThrust.slice();
   sim.activeWindow = data.activeWindow.map((w) => (w ? JSON.parse(JSON.stringify(w)) : null));
+  sim.windowSeq = Array.isArray(data.windowSeq) ? data.windowSeq.slice() : [0, 0];
+  sim.lastWindowAngle = Array.isArray(data.lastWindowAngle) ? data.lastWindowAngle.slice() : [null, null];
+  for (let t = 0; t < 2; t++) {
+    const w = sim.activeWindow[t];
+    if (!w) continue;
+    if (w.zone === undefined && w.windowAngle === undefined) {
+      w.zone = 0;
+      w.windowAngle = 0;
+    }
+    if (sim.lastWindowAngle[t] === null) sim.lastWindowAngle[t] = w.zone;
+    if (w.windowSeq !== undefined && sim.windowSeq[t] < w.windowSeq) sim.windowSeq[t] = w.windowSeq;
+  }
   sim.lastSolutionEval = data.lastSolutionEval.map((e) => (e ? JSON.parse(JSON.stringify(e)) : null));
   sim.nextFireBonus = data.nextFireBonus.map((b) => ({
     hitBonus: b.hitBonus, subsystemPrecisionBonus: b.subsystemPrecisionBonus,

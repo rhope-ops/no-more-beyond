@@ -19,6 +19,7 @@ import {
   projectTarget,
   openFiringSolution,
   windowWidthAt,
+  needleAngleAt,
   evaluateSolution,
   canEmergencyEvade,
   triggerEmergencyEvade,
@@ -1111,4 +1112,74 @@ test('firing-solution: Firing Solution / SOLUTION FOUND labels and VTOL lateral 
   assert.equal(st.ships.vtol.vtolCooldown, 0);
   assert.equal(canVtolSnap(st, 'vtol').ok, true);
   assert.equal(saveState(st), saveState(loaded.state));
+
+  // Random window bearing regeneration: consecutive windows jump >= 1.1 rad around the circle and needles converge only at idealT.
+  const weapons = [
+    { id: 'rail', harm: 1.35, speed: 9000 },
+    { id: 'lance', harm: 1.25, speed: 12000 },
+    { id: 'beam', harm: 1.0, speed: 14000 },
+    { id: 'missiles', harm: 1.15, speed: 3500 },
+  ];
+  let prevZ = null;
+  for (let k = 0; k < 8; k++) {
+    const win = openFiringSolution(st, 'vtol', 'foe', weapons);
+    assert.equal(win.ok, true);
+    assert.equal(win.windowAngle, win.zone);
+    assert.ok(win.zone >= 0 && win.zone < Math.PI * 2);
+    if (prevZ !== null) {
+      let d = win.zone - prevZ;
+      d -= Math.PI * 2 * Math.round(d / (Math.PI * 2));
+      assert.ok(Math.abs(d) >= 1.1 - 1e-6, `window bearing jump too small: ${Math.abs(d)}`);
+    }
+    prevZ = win.zone;
+    // All 4 weapons have distinct angular speeds (differential Vernier, never equidistant locked ticks).
+    assert.equal(new Set(win.speed.map((s) => s.toFixed(6))).size, 4);
+    // At idealT, every needle sits at win.zone and is inside the caliper gate.
+    for (let i = 0; i < 4; i++) {
+      const atBest = needleAngleAt(win, i, win.idealT);
+      assert.equal(atBest.inside, true);
+      assert.ok(Math.abs(atBest.offset) < 1e-9);
+    }
+    // Full sweep over [0, win.end]: all 4 needles sit inside together ONLY near idealT.
+    for (let t = 0; t <= win.end + 1e-9; t += 0.1) {
+      const allIn = weapons.every((_, i) => needleAngleAt(win, i, t).inside);
+      if (Math.abs(t - win.idealT) > 0.45) {
+        assert.equal(allIn, false, `all needles converged away from idealT at t=${t.toFixed(2)} vs idealT=${win.idealT.toFixed(2)}`);
+      }
+    }
+    assert.equal(needleAngleAt(win, 0, NaN), null, 'non-finite T must return null');
+    assert.equal(needleAngleAt(win, 0, undefined), null, 'undefined T must return null');
+  }
+  // Explicit lower opts.windowSeq must not rewind state.windowSeq.
+  const seqBefore = st.windowSeq;
+  openFiringSolution(st, 'vtol', 'foe', weapons, { windowSeq: 1 });
+  assert.equal(st.windowSeq, seqBefore, 'explicit lower opts.windowSeq must not rewind state.windowSeq');
+
+  // Post-open save/load round-trip preserves windowSeq & lastWindowAngle and matches uninterrupted continuation.
+  const savedAfter = saveState(st);
+  const reloadedAfter = loadState(savedAfter);
+  assert.equal(reloadedAfter.ok, true, reloadedAfter.reason);
+  assert.equal(reloadedAfter.state.windowSeq, st.windowSeq);
+  assert.equal(reloadedAfter.state.ships.vtol.lastWindowAngle, st.ships.vtol.lastWindowAngle);
+  const nextOrig = openFiringSolution(st, 'vtol', 'foe', weapons);
+  const nextReload = openFiringSolution(reloadedAfter.state, 'vtol', 'foe', weapons);
+  assert.equal(nextReload.zone, nextOrig.zone);
+  assert.equal(nextReload.windowSeq, nextOrig.windowSeq);
+  assert.deepEqual(nextReload.speed, nextOrig.speed);
+
+  const badZ = JSON.parse(savedAfter);
+  badZ.ships.vtol.lastWindowAngle = 9.5;
+  const badZRes = loadState(badZ);
+  assert.equal(badZRes.ok, false);
+  assert.match(badZRes.reason, /lastWindowAngle/);
+  const badSeq = JSON.parse(savedAfter);
+  badSeq.windowSeq = -1;
+  const badSeqRes = loadState(badSeq);
+  assert.equal(badSeqRes.ok, false);
+  assert.match(badSeqRes.reason, /windowSeq/);
+  const hugeSeq = JSON.parse(savedAfter);
+  hugeSeq.windowSeq = 2147483648;
+  const hugeSeqRes = loadState(hugeSeq);
+  assert.equal(hugeSeqRes.ok, false);
+  assert.match(hugeSeqRes.reason, /windowSeq/);
 });
