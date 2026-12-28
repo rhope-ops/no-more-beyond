@@ -11,7 +11,7 @@
 
 **Choice: B, in two steps that he can judge one by one.** 1 unit = 1,000 km, D = distance of the eye, d = distance to the nearest thing that he knows.
 
-**Step 1, the flight** (rules in one pure file `flight.js`, used by the page and by the tests).
+**Step 1, the flight** (rules in one pure file `map-flight.js`, used by the page and by the tests).
 1. **Time.** Units per second on the screen = the least of 0.8 + 0.17 D, 0.28 x max(d, D / 2) + 0.3, and 22. The clock is that speed divided by the top speed of the ship at that moment, so start and stop look like start and stop. It changes softly in about 1 s. At rest, "Wait" runs 3 minutes in a second. d counts the goal, places, known ships, moons and the relay; never the small rocks and never what he has not found.
 2. **Eye.** After a click it glides behind the ship, D from 9 to 60 by d. A hand on the wheel takes over: all the way in the ship flies slowly and he watches, far out time runs fast.
 3. **A surprise slows time at every zoom.** The first cold dot of a hidden ship: to a tenth for 5 s. When a ship comes for him: at most 0.1 minute in a second until he gives an order. Nothing else slows or stops.
@@ -28,5 +28,5 @@
 
 **What stays.** Sensors, hunters, hiding, the wreck, the fight, the visitor, "Skip ahead". Not touched: the page and rules of the new game, the firing solution.
 **What can go wrong.** The first way takes about 70 s in place of 18; "Skip ahead" and the zoom are the way out. The laptop: at most 3 draws for a place. The browser test on GitHub uses 19.5 of 20 minutes; it flies with "Skip ahead". Old tests change only where the number is the map itself, and the commit names them.
-**Test** (on `flight.js` itself, 60 pictures a second, 40 seeds and 200 ways between any two hexes): first way 55 to 90 s; something worth a look every 8 to 15 s; longest empty stretch 20 s; a hop at the wreck at most 15 s; no thing is drawn faster than it flies, no opacity changes faster than 1.5 s; no line before the last could be read; after "it comes for you" at least 60 s before a fight without an order. On GitHub: the longest picture when a place first shows, and films, looked at against his words.
+**Test** (on `map-flight.js` itself, 60 pictures a second, 40 seeds and 200 ways between any two hexes): first way 55 to 90 s; something worth a look every 8 to 15 s; longest empty stretch 20 s; a hop at the wreck at most 15 s; no thing is drawn faster than it flies, no opacity changes faster than 1.5 s; no line before the last could be read; after "it comes for you" at least 60 s before a fight without an order. On GitHub: the longest picture when a place first shows, and films, looked at against his words.
 **Review:** a fresh reviewer (2026-12-28) found 11 MAJOR gaps and 1 MINOR in the first text. All are worked in; the number of hexes is a middle way (they said 47, the first text 64).

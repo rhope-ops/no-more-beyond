@@ -1,5 +1,5 @@
-// How the flight looks and sounds (flight.js) on the real voyage (voyage.js), at 60 pictures a second: node --test flight.test.mjs
-import test from 'node:test'; import assert from 'node:assert/strict'; import { Voyage, SHOW } from './voyage.js'; import { HEX } from './hex-scene.js'; import { away } from './hex-sense.js'; import { Flight, Clock, Voice, Between, speed, gaze, trail, fade, reading, TIME, GAZE, FADE, VOICE } from './flight.js';
+// How the flight looks and sounds (map-flight.js) on the real voyage (voyage.js), at 60 pictures a second: node --test map-flight.test.mjs
+import test from 'node:test'; import assert from 'node:assert/strict'; import { Voyage, SHOW } from './voyage.js'; import { HEX } from './hex-scene.js'; import { away } from './hex-sense.js'; import { Flight, Clock, Voice, Between, speed, gaze, trail, fade, reading, TIME, GAZE, FADE, VOICE } from './map-flight.js';
 const DT = 1 / 60;
 // flies as the page does. eye: a fixed distance, or none for the eye that follows. each(F, t, what the minute gave)
 export function film(v, { eye = null, most = 400, stop = () => false, each = () => {}, D = GAZE.near } = {}) { const F = new Flight(v), moving = () => !v.over && (!!v.way || v.me.v > .002 && v.me.drive); let t = 0, last = null; for (; t < most && moving() && !stop(F, t); t += DT) { D = eye ?? trail(D, v.nearest(F.at('me').p), DT); last = null; F.step(DT, { D, moving, minute: () => { last = F.tick(); return !!v.over; } }); each(F, t, last, D); } return { t, F, D }; }

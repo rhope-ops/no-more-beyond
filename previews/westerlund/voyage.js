@@ -27,7 +27,7 @@ export class Voyage extends Scene {
   // ships that go their own way
   others(dt) { for (const q of this.places) if (q.course) { const u = this.wide(q.p), R = Math.hypot(u[0], u[2]) || 1, a = q.turn * q.pace * .06 * dt / R, c = Math.cos(a), s = Math.sin(a), n = [u[0] * c - u[2] * s, u[1], u[0] * s + u[2] * c]; q.p = this.flat(n); q.course = this.round([-n[2] / R * q.turn * q.pace, 0, n[0] / R * q.turn * q.pace]); } }
   think(q) { const was = q.mind; super.think(q); if (was === 'works' && q.mind === 'comes') q.holds = this.t + CREEP.wait; }
-  // a line for a thing that the player reads for the first time. w: how much it matters, see Voice in flight.js. A new place is only for the log
+  // a line for a thing that the player reads for the first time. w: how much it matters, see Voice in map-flight.js. A new place is only for the log
   word(n) { const q = this.get(n.id); if (q.kind !== 'place') return super.word(n); return n.was < 2 ? { text: `${q.rough[0].toUpperCase()}${q.rough.slice(1)} on the chart.`, w: 0 } : ''; }
   // a place shows where it is as soon as it is near enough for the chart
   knows(q, scan) { const n = super.knows(q, scan); return q.kind === 'place' && n < 2 && away(this.me.p, q.p) < SHOW * 1000 ? 2 : n; }
@@ -54,7 +54,7 @@ export class Voyage extends Scene {
   spot(W, s) { const S = W.sum; let k = W.k; while (k < S.length - 2 && S[k + 1] < s) k++; while (k > 0 && S[k] > s) k--; W.k = k; const f = Math.max(0, Math.min(1, (s - S[k]) / (S[k + 1] - S[k] || 1))); return { p: add(W.P[k], sub(W.P[k + 1], W.P[k]), f), d: unit(sub(W.P[k + 1], W.P[k])) }; }
   // near a goal that nobody has seen yet the pilot feels his way
   creeps() { const W = this.way, o = W?.goal.id && this.best.get(W.goal.id); return !!o && o.step < 3 && this.get(W.goal.id)?.kind !== 'place' && W.end - W.s < CREEP.km; }
-  // how far the nearest thing is that the player knows, in units of the map: what the time of flight.js goes by. The small rocks do not count, and what he has not found does not either
+  // how far the nearest thing is that the player knows, in units of the map: what the time of map-flight.js goes by. The small rocks do not count, and what he has not found does not either
   nearest(p = this.me.p) { const u = this.wide(p), W = this.way; let d = len(u) - BODY.r; for (const m of MOONS) d = Math.min(d, away(u, m.p) - m.r); d = Math.min(d, away(u, AT.relay)); if (W) d = Math.min(d, away(p, this.spot({ ...W }, W.end).p) / 1000); for (const q of this.things) { const o = this.best.get(q.id); if (q.r || !o || o.step < 2 && !o.mark) continue; d = Math.min(d, away(p, o.now >= 2 ? q.p : o.p || q.p) / 1000); } return Math.max(0, d); }
   // the engines for dt minutes: they push with 1 g, never above the cruise, and brake in time. Without the drive the ship goes on as it goes
   move(dt) {
