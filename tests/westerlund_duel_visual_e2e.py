@@ -42,7 +42,8 @@ def swing(way):
     """The largest turn of the eye in degrees a second, and the largest change of that from one picture to the next."""
     import math
     turn = [math.degrees(math.acos(max(-1, min(1, sum(x * y for x, y in zip(a["f"], b["f"], strict=True)))))) * 20 for a, b in zip(way, way[1:], strict=False)]
-    return max(turn), max(abs(b - a) for a, b in zip(turn, turn[1:], strict=False))
+    jump, i = max((abs(b - a), i) for i, (a, b) in enumerate(zip(turn, turn[1:], strict=False)))
+    return max(turn), jump, f"at second {way[i + 1]['t']:.1f} of a turn"
 
 
 def main(argv=None):
@@ -109,7 +110,7 @@ def main(argv=None):
                 p.click("[data-face=port]")
                 p.click("[data-range=close]")
                 check(f"{name}: three clicks give the ship to match and both orders", p.locator("#orders .set [aria-pressed=true]").evaluate_all("(l) => l.map((x) => x.dataset.face || x.dataset.range).join()") == "port,close" and p.locator("#foe [aria-pressed=true]").get_attribute("data-match") == "2")
-                whole, made = [], p.evaluate("() => pass.stage.R.info.programs.length")
+                whole, made = [[]], p.evaluate("() => pass.stage.R.info.programs.length")
                 for turn, (off, word) in enumerate((("early", " of "), ("best", "Perfect strike"), (None, "Too slow"))):
                     check(f"{name}: turn {turn + 1}, the fight still runs", p.evaluate("() => !pass.b.over"), p.evaluate("() => JSON.stringify(pass.b.over)"))
                     p.evaluate("() => { for (const s of pass.b.s) s.hull = s.spec.hull * 3; }")  # nobody loses while the test looks at three turns
@@ -121,9 +122,13 @@ def main(argv=None):
                     if turn == 1:
                         way = p.evaluate(RUN, ["win", None])
                         p.evaluate("() => __go(1)")
+                        whole[-1] += way
+                        whole.append([])  # one picture is not written down here, so the measure starts again
                         check(f"{name}: the lines of the weapons are on the picture", p.evaluate("() => { const c = document.getElementById('marks'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 90) n++; return n; }") > 1500)
                         shot(p, f"{name}-window")
-                    way += p.evaluate(RUN, ["end", off])
+                    later = p.evaluate(RUN, ["end", off])
+                    whole[-1] += later
+                    way += later
                     mine = p.evaluate("() => pass.film.mine")
                     check(f"{name}: turn {turn + 1}, {word.strip()}", word in f" {mine['word']} ", f"{mine['word']}, {mine['got']:.2f} at {mine['d']:.0f} km")
                     check(f"{name}: turn {turn + 1}, three windows between the orders", p.evaluate("() => pass.film.w.filter((w) => w.gate).length") == 3)
@@ -133,9 +138,9 @@ def main(argv=None):
                     calm = [q["t"] for q in first if q["red"] is None or q["win"] < q["red"] - .1]
                     check(f"{name}: turn {turn + 1}, no enemy fires before the red line is in the gate", not any(k and calm[0] < t < calm[-1] for k, t in way[-1]["shots"]))
                     check(f"{name}: turn {turn + 1}, both ships are in the picture at the window", all(abs(q[w][0]) < 1 and abs(q[w][1]) < 1 and q[w][2] for q in open_[8:] for w in ("me", "foe")), str([[round(x, 2) for x in open_[-1][w][:2]] for w in ("me", "foe")]))
-                    whole += way
-                fast, jump = swing(whole)
-                check(f"{name}: the eye never cuts and never swings", fast < 60 and jump < 14, f"{fast:.1f} degrees a second, change {jump:.1f}")
+                fast, jump, where = max((swing(q) for q in whole if len(q) > 3), key=lambda q: q[1])
+                fast = max(swing(q)[0] for q in whole if len(q) > 3)
+                check(f"{name}: the eye never cuts and never swings", fast < 60 and jump < 14, f"{fast:.1f} degrees a second, change {jump:.1f} {where}")
                 now = p.evaluate("() => pass.stage.R.info.programs.length")
                 check(f"{name}: no effect is made in the middle of the fight", now - made <= 1, f"{made}, then {now}")  # one: the edges of the picture
                 check(f"{name}: after three turns the page asks for new orders or shows the end", p.evaluate("() => pass.b.turns === 3 && (!document.getElementById('orders').hidden || !document.getElementById('end').hidden)"))
