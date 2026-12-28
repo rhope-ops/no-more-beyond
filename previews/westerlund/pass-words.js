@@ -8,7 +8,7 @@ const PART = { slug1: 'great railgun', slug2: 'port battery', slug3: 'starboard 
 // { text, good, rank } or null. rank: 2 a loss or a warning, 1 a real hit, 0 the rest
 export function news(b, e) {
   const me = e.k === 0, s = b.s[e.k], T = (text, good, rank = 0) => ({ text, good, rank }), it = s.name; switch (e.kind) {
-    case 'hit': if (e.held > e.bite * .7) return me ? null /* the word of the defence says it */ : s.sh > 3 ? T(`${it}'s shield eats it`, null) : T(`That was the last of ${it}'s shield`, true); return e.what === 'light' ? null : me ? T(`We're hit, ${SIDE[e.wall]}`, false, 1) : T(`Hit on ${it}`, true, 1);
+    case 'hit': if (e.held > e.bite * .7) return me ? null /* the word of the defence says it */ : s.sh > 3 ? T(`${it}'s shield eats it`, null) : T(`That was the last of ${it}'s shield`, true); return e.what === 'light' ? null : me ? T(`${b.s[e.by]?.name || 'Something'} hit us, ${SIDE[e.wall]}`, false, 1) : T(`Hit on ${it}`, true, 1);
     case 'broke': return me ? T('Our shield is gone', false, 2) : T(`${it}'s shield is gone`, true, 2);
     case 'lost': return /^rad/.test(e.id) ? me ? T('We lost a radiator', false, 2) : T(`${it} lost a radiator`, true, 2) : me ? T(`We lost the ${PART[e.id]}`, false, 2) : s.spec.tips && /^(beam|slug|light)/.test(e.id) ? T(`One of ${it}'s points just went dark`, true, 2) : T(`${it} lost its ${PART[e.id]}`, true, 2);
     case 'chaff': return T('Chaff took some of them', true, 1); case 'spoiled': return T(`${it} lost its shot`, true, 2); case 'spool': return T('Folder is charging', true, 1); case 'nofold': return T("Folder's hit. We're not going anywhere.", false, 2); case 'locked': return T('Too hot. Guns are locked for a round.', false, 2);
@@ -45,11 +45,11 @@ export const LESSONS = [
   ['aims', (b) => b.turns > 1, 'Open Weapons to pick what each gun shoots at: engines, guns, shield.'],
 ];
 export const lesson = (b, q, told, o = {}, cold = false) => (cold ? COLD : LESSONS).find(([id, when]) => !told.has(id) && when(b, q, o));
-export const DURING = { strike: 'Click when the lines are in the gate. More lines, more guns.', save: 'Their turn. Click when the green lines are in the gate, before the red one is.', chaff: 'Missiles. Click when the green lines are in the gate, before the red one is.', brace: 'Red line is close. Shoot now, or right-click to brace.' };
+export const DURING = { strike: "Click when the lines are in the gate. More lines, more guns. If a red line comes in, that's them, about to shoot.", save: 'Their turn. Click when the green lines are in the gate, before the red one is.', chaff: 'Missiles. Click when the green lines are in the gate, before the red one is.', brace: 'Red line is close. Shoot now, or right-click to brace.' };
 // the word in the ring after a trigger. r: what the strike came to (pass.js)
 const N = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'];
 export const hitWord = (r, n) => (!r ? ['Too slow', 'Your gunners fired what they could'] : r.full ? ['Perfect strike', ''] : n === 1 ? [r.share > .9 ? 'Dead on' : 'On target', ''] : [`${N[r.n]} of ${N[n].toLowerCase()}`, r.n === 1 ? 'Quick shot' : 'on target']);
-export const saveWord = (q, n, rocket) => (!q ? ['Too slow', 'Your crew did what they could'] : !q.n ? ['Caught flat', ''] : q.full ? [rocket ? 'Clean break' : 'Perfect block', ''] : [`${N[q.n]} of ${N[n].toLowerCase()}`, 'The rest got through']);
+export const saveWord = (q, n, rocket) => (!q ? ['Too slow', 'Your crew did what they could'] : !q.n ? ['Caught flat', ''] : q.full ? [rocket ? 'Clean break' : 'Perfect block', 'Most of it never got through'] : [`${N[q.n]} of ${N[n].toLowerCase()}`, 'The rest got through']);
 const killer = (b) => { const h = b.log.findLast((e) => e.kind === 'hit' && e.k === 0 && e.bite > e.held); return (h && b.s[h.by]?.name) || 'That last hit'; };
 export function ending(b, set = {}) {
   const o = b.over, me = b.s[0], left = Math.round(100 * Math.max(0, me.hull) / me.spec.hull), names = b.s.slice(1).map((s) => s.name), all = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0]; if (o.how === 'away') return { won: null, title: 'You got away', text: "One fold and they're a long way behind you." }; if (o.how === 'went') return { won: null, title: "It's gone", text: "It looked at you long enough, apparently. Now there's nothing there." };
