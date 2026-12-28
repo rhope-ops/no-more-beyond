@@ -61,14 +61,14 @@ title_lines() {
   echo "SESSIONS:    where the session tools exist, list the sessions tagged $tag that wait on the Maintainer"
 }
 
-# kit_line: in package mode a fresh clone lacks the kit scripts that .check.lock lists (scripts/check.sh --kit-install
-# writes them); without them the check-in lines below skip with no word. Prints one KIT line with the count, or nothing.
+# kit_line: a script that .check.lock lists is missing on disk: the checks and the check-in lines below that need it
+# would be left out with no word. Prints one KIT line with the count, or nothing.
 kit_line() {
   [ -f .check.lock ] || return 0
   python3 -c 'import json, os, sys
 f = [p for p in json.load(open(".check.lock")).get("files", {}) if p.startswith("scripts/") and not os.path.exists(p)]
-f and print("KIT:         %d kit scripts that .check.lock lists are missing (a fresh clone in package mode): run "
-            "scripts/check.sh --kit-install, then this check-in again" % len(f))' 2>/dev/null || echo "KIT:         .check.lock cannot be read"
+f and print("KIT:         %d kit scripts that .check.lock lists are missing: get them back from git "
+            "(git checkout origin/main -- FILE), then run this check-in again: %s" % (len(f), " ".join(f)))' 2>/dev/null || echo "KIT:         .check.lock cannot be read"
 }
 
 # token_log_line HOOKS_DIR: the TOKEN LOG lines of the installed token log hook (scripts/token_log.py) in HOOKS_DIR:

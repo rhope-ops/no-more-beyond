@@ -2,7 +2,7 @@
 //   const b = new Pass([own, foe, …], { seed, at })   b.look() → what each enemy may do   b.engage({ face, range, match, aims }) → the moments of the turn   while (b.tick());
 //   b.volley(k, got, t): the weapons of ship k fire, → shots for the film. got: one share for all weapons, or { id: share }   b.hasty(k, t): the shot of an enemy that was quicker   b.shown(k, t): what a ship shows while shots are still on their way
 // Hull, armor, shields and parts are those of duel.js. Where the ships are: flight.js. What a weapon can do and when: volley.js. What the enemies want: foes.js
-import { Duel } from './duel.js'; import { ARMS, HEAT, SECS, SHIELD, WEAR, add, angle, cross, dot, len, sub, through, unit } from './duel-law.js'; import { fly } from './flight.js'; import { CREW, GUNNERS, SAVES, WEAPON, guard, might, moment, place } from './volley.js'; import { MOVES, choose } from './foes.js'; import { PERFECT, SHAKEN, SNAP, SURE, gate, passOf, sum } from './gate.js';
+import { Duel } from './duel.js'; import { ARMS, HEAT, SECS, SHIELD, WEAR, add, angle, cross, dot, len, sub, through, unit } from './duel-law.js'; import { beats, fly } from './flight.js'; import { CREW, GUNNERS, SAVES, WEAPON, guard, might, moment, place } from './volley.js'; import { MOVES, choose } from './foes.js'; import { PERFECT, SHAKEN, SNAP, SURE, gate, passOf, sum } from './gate.js';
 const RATE = 4.6; // seconds of the rules in one second of film (duel-reel.js)
 export const HARM = 34 /* what a volley of 1 does before shield and armor */, FAST = 1.5 * RATE /* no slug flies longer than 1.5 s of film */, GAP = .17 * RATE, REST = 15 /* seconds from one window to the next */, LAST = 49 /* no window opens later, so that its shots land in the same turn */, SWIM = 2.4 * RATE /* missiles on their way */;
 export const WARM = { fly: 5, shield: .5, cool: 27, rest: 1.7 /* a ship that holds all fire cools so much faster */, hot: 72, limit: 100 };
@@ -33,7 +33,7 @@ export class Pass extends Duel {
   // the ways of all ships. guess: with what the captain expects, as a player sees it before the turn. Else with what the enemies do
   plan(o, guess = true) { const m = o.match ?? this.match; return fly(this.s.map((_, k) => this.state(k)), this.s.map((_, k) => (k ? (this.will[k] ? (guess ? this.will[k].guess : this.will[k]) : { range: 'off', by: 100 }) : { face: o.face, range: o.range })), { seed: this.seed * 31 + this.flown, pair: m }); }
   // the three windows of a turn. The first strike waits until the ship lies as ordered; when that takes long, the enemy comes first. The enemy that hits hardest has a window of its own
-  when(f) { const lie = Math.max(18, Math.min(34, Math.ceil(f.turn[0] * .9))); return lie <= 22 ? { mine: [lie, LAST], foe: Math.round((lie + LAST) / 2) } : { mine: [lie, LAST], foe: 12 }; }
+  when(f) { const l = beats(f.turn[0]); return l[0] > 12 ? { mine: [l[0], l[2]], foe: l[1] } : { mine: [l[1], l[2]], foe: l[0] }; }
   mine(f) { return this.when(f).mine[0]; }
   aimOf(id) { const a = this.aims[id] || {}, k = a.ship && !this.s[a.ship]?.end ? a.ship : this.match; return { ship: k, part: a.part || 'hull', hold: !!a.hold }; }
   set(id, a) { this.aims = { ...this.aims, [id]: { ...this.aims[id], ...a } }; }

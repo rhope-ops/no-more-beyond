@@ -1,16 +1,16 @@
 // Names and words for the comparison page.
 // The factions, with two design languages each. The models live in fleet-*.js. The last value: this fleet has no port and no module guide
 export const FLEETS = [
-  ['f2-spc', 'Spacers Guild', 'Nomads who never set foot on a world. They trade, salvage and sell information. Peaceful, until somebody provokes them.', 'spc'],
-  ['f2-exu', 'Extrasolar Union', '“The Union”. In their own eyes, the rightful rulers of Sol and of all that is beyond it. Everybody else is a pretender.', 'exu'],
-  ['f2-jsn', 'Jovian Systems Navy', '“Jupes” to their enemies. Diplomats who build alliances. Their weapons stay behind doors until talk has failed.', 'jsn'],
-  ['f2-nmb', 'No More Beyond Corp.', 'Xenohumans without a world, with a trace of Xenoform DNA. They sell what others dare not collect. Few ships, small ships, terrible power.', 'nmb'],
-  ['f2-uic', 'Ultramarine Interstellar Combine', '“The UIC”. A research corporation that wants the secrets of the Xenoforms and gives all that it learns to every human being. It takes people of every kind, but no robots and no AI. Peaceful, until somebody provokes them.', 'uic'],
-  ['f2-gfd', 'Golden Federation', '“Feddies” to their enemies. An empire on Saturn, rich from its rings and moons. You are a friend or an enemy, and nothing else.', 'gfd'],
-  ['f2-mma', 'Perdition’s Reach', '“Reachers”. Metahumans who believe that only submission to the Xenoforms can save mankind, so they destroy human fleets and colonies.', 'mma'],
-  ['f2-cng', 'The Congress', 'Digital humans. One mind lives in many machine bodies, and makes no copies of itself. Polite, but they convert. Their ships stand upright and have no human crew.', 'cng'],
-  ['f2-asi', 'Aggregated Synthetic Intelligence', '“The ASI”. A machine that wants the knowledge of the Xenoforms, and wants nobody else to have it. It pays absurd prices for it. It is your friend while you have something that it wants, or while you are stronger. No crew, no mercy, no regret.', 'asi', true],
-  ['f2-xft', 'Xenoform Threats', 'Crews say that they guard the nevenite. Nobody knows what they are, or what they want.', 'xft', true],
+  ['f2-spc', 'Spacers Guild', 'Nomads who live their whole lives aboard ship. They trade, they salvage and they sell what they know. They won’t start a fight, but they’ll finish one.', 'spc'],
+  ['f2-exu', 'Extrasolar Union', '“The Union”. They say Sol is theirs by right, and so is everything beyond it. Anybody who disagrees is a pretender.', 'exu'],
+  ['f2-jsn', 'Jovian Systems Navy', '“Jupes” to their enemies. They’d rather build an alliance than fight, and they keep their guns behind closed doors until the talking’s over.', 'jsn'],
+  ['f2-nmb', 'No More Beyond Corp.', 'Humans with a trace of Xenoform DNA and no planet of their own. They sell things nobody else dares to go and get. They don’t have many ships, and you don’t want to fight any of them.', 'nmb'],
+  ['f2-uic', 'Ultramarine Interstellar Combine', '“The UIC”. Researchers who want to understand the Xenoforms, and who share everything they learn with everybody. Anyone can join, as long as you’re not a robot or an AI. They’re peaceful if you leave them alone.', 'uic'],
+  ['f2-gfd', 'Golden Federation', '“Feddies” to their enemies. An empire that got rich on Saturn’s rings and moons. You’re with them or you’re against them.', 'gfd'],
+  ['f2-mma', 'Perdition’s Reach', '“Reachers”. They worship the Xenoforms, and they think you should too. If you don’t, they’ll wreck your fleet and your colony.', 'mma'],
+  ['f2-cng', 'The Congress', 'Digital humans, each one a single mind that lives in many machine bodies. They’re very polite, and they’d love for you to join. There’s nobody human aboard their ships.', 'cng'],
+  ['f2-asi', 'Aggregated Synthetic Intelligence', '“The ASI”. A machine that wants to know everything about the Xenoforms, and doesn’t want anyone else to. It’ll pay absurd prices. It’s your friend as long as you’ve got something it wants, or more guns than it has.', 'asi', true],
+  ['f2-xft', 'Xenoform Threats', 'Crews say they guard the nevenite. Nobody knows what they are or what they want.', 'xft', true],
 ];
 export const KINDS = [['ship', 'Ships'], ['struct', 'Structures'], ['port', 'Port'], ['mod', 'Module guide']];
 // The class above capital. most: how many a faction can have at one time. war: it only fights, so it never hauls, trades or docks

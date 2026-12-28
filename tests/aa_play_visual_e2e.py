@@ -16,8 +16,8 @@ from browser import launch  # noqa: E402
 CLOCK = """(() => { window.__real = performance.now.bind(performance); let T = 1000, list = []; performance.now = () => T; window.requestAnimationFrame = (f) => list.push(f); window.cancelAnimationFrame = () => {};
   window.__go = (n = 1, dt = 50) => { for (let i = 0; i < n; i++) { T += dt; const l = list; list = []; for (const f of l) f(T); } }; })();"""
 # some pictures without drawing, then one that is drawn. how: what the hand does in a window
-STEP = """([n, how]) => { const s = pass.stage, C = s.C, r = C.render; let worst = 0; for (let i = 0; i < n; i++) { if (i < n - 1) C.render = () => {}; else delete C.render, C.render = r; const w = pass.win; if (w && how !== 'none') { const T = (performance.now() - w.from) / 1000, aim = how === 'early' ? 1.3 : w.g.best; if (T >= aim - .026) pass.press(w.from + aim * 1000); } const t0 = __real(); __go(1); if (i < n - 1) worst = Math.max(worst, __real() - t0); } C.render = r;
-  const w = pass.win; return { t: +s.t.toFixed(1), k: +s.k.toFixed(2), busy: pass.busy, over: !!pass.b.over, win: w ? (w.save ? 'save' : 'strike') : '', T: w ? +((performance.now() - w.from) / 1000).toFixed(2) : 0, hit: pass.hit?.word || '', how: s.scene(), where: document.getElementById('where').innerText.replace(/\\n/g, ' '), programs: s.R.info.programs.length, ms: +worst.toFixed(1), calls: s.R.info.render.calls, tris: s.R.info.render.triangles }; }"""
+STEP = """([n, how]) => { const s = pass.stage, C = s.C, r = C.render; let worst = 0; for (let i = 0; i < n; i++) { if (i < n - 1) C.render = () => {}; else delete C.render, C.render = r; const w = pass.win; if (w && how !== 'none') { const T = (performance.now() - w.from) / 1000, aim = how === 'early' ? (window.__sum && T > .4 && __sum(w.g, T + .02).n ? T + .02 : 99) : w.g.best; if (T >= aim - .026) pass.press(w.from + aim * 1000); } const t0 = __real(); __go(1); if (i < n - 1) worst = Math.max(worst, __real() - t0); } C.render = r;
+  const w = pass.win; return { t: +s.t.toFixed(1), k: +s.k.toFixed(2), busy: pass.busy, over: !!pass.b.over, win: w ? (w.save ? 'save' : 'strike') : '', T: w ? +((performance.now() - w.from) / 1000).toFixed(2) : 0, hit: pass.hit?.word || '', how: s.scene(), where: document.getElementById('where').innerText.replace(/\\n/g, ' '), eye: s.reel.ships.map((q, k) => { const v = q.g.position.clone().project(s.cam); return [k, +(v.x * .5 + .5).toFixed(2), +(.5 - v.y * .5).toFixed(2), v.z < 1 ? Math.round(2 * s.wide(k)) : -1, k && pass.busy ? Math.round(pass.b.flight.d(s.t, k)) : 0]; }), programs: s.R.info.programs.length, ms: +worst.toFixed(1), calls: s.R.info.render.calls, tris: s.R.info.render.triangles }; }"""
 
 
 class QuietHandler(http.server.SimpleHTTPRequestHandler):
@@ -58,7 +58,7 @@ def main():
             if odd:
                 p.evaluate("() => { pass.nth = 1; pass.start(4); }")
                 p.wait_for_function("() => pass.ready && pass.b.s.length === 3", polling=300)
-            p.evaluate("() => __go(3)")
+            p.evaluate("async () => { window.__sum = (await import('./gate.js')).sum; __go(3); }")
             shot("start")
             p.evaluate("() => document.querySelector('[data-act=go]').click()")
             p.evaluate("() => __go(30)")

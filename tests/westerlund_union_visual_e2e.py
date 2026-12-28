@@ -90,7 +90,7 @@ def main(argv=None):
         f.locator("[data-act=ready]").click()
         f.locator("[data-act=leave]").click()
         p.wait_for_selector("[data-id=crew]")
-        check(f"{name}: Harrow gives the order", "The Congress" in p.inner_text("#text"), p.inner_text("#text")[:120])
+        check(f"{name}: Harrow gives the order", "Congress" in p.inner_text("#text"), p.inner_text("#text")[:120])
         shot(p, f"{name}-order")
         p.click("[data-id=crew]")
         check(f"{name}: four of the crew speak", p.locator("#crew div").count() == 4)
