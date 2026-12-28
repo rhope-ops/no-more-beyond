@@ -6,18 +6,20 @@ The old new game offered 12 strengths and 8 burdens. This list says for each one
 
 | Rule | What it does today | When the player sees it | Checked by |
 |---|---|---|---|
-| Naval intelligence | Captain Harrow's order names the weapons of the Congress ship; the hex says the same about it; sensors listen 5 % farther | at the dock | `union-mission.test.mjs` |
+| Naval intelligence | at the dock you hear what the Congress ship carries, in the hex one line about its manner; sensors listen 5 % farther | at the dock | `union-mission.test.mjs` |
 | Freight family | 15 % more stipend, 5 % more room for wreck goods | at the start, at the wreck | `start-union.test.mjs` |
-| Surveyor | 2,500 credits for each rock field that was scanned, scans reach 5 % farther | at the end of the order | `union-mission.test.mjs` |
+| Surveyor | 2,500 credits for each scan more than 30,000 km from the last ones, up to 8, also where no rock is; scans reach 5 % farther | at the end of the order | `union-mission.test.mjs` |
 | Prize officer | one whole module of a ship that you beat, 5 % more for wreck goods | at the end of the order, after a won fight | `union-mission.test.mjs` |
 | Friends in the assembly | swap the next order one time, 10 % more stipend | at the end of the order | `union-mission.test.mjs` |
 | Open beacon | every ship in the hex knows where you are, sensors listen 5 % less far | in the hex | `start-self.test.mjs` |
 | In debt | 30 % less stipend and a loan of a tenth of it | at the start | `start-self.test.mjs` |
 | Enemy in the assembly | each order pays 5 % less. The rule "you can't turn down two orders in a row" does nothing | at the end of the order | `union-mission.test.mjs` |
-| Old wound | the ship dodges 20 % slower (2.4 in place of 3) | in the fight | `start-self.test.mjs` |
+| Old wound | thrust 2.4 in place of 3. The fight uses it only for one thing: who gets the distance that they want. It does not make the ship easier to hit | in the fight | `start-self.test.mjs` |
 | Pressed crew | at the payday each one decides to stay or to go, work goes 5 % slower | at the end of the order | `union-mission.test.mjs` |
 
 ## Not on the new screen
+
+Kind has a second effect that shows only with a pressed crew: fewer people quit at the payday. The screen does not promise it.
 
 | Rule | Today | It needs |
 |---|---|---|

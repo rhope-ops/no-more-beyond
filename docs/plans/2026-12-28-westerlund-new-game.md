@@ -28,9 +28,9 @@
 **What can go wrong**
 - Too much on one screen at 1280x720: text stays 15 px or more, so details show only for what is chosen or touched.
 - Six pictures are the largest risk, and they can look like toys: prove one first, judge each at three sizes before it goes in; change or drop the scene.
-- Two sets of rules: a test compares every number on the screen with the function that the game uses.
+- Two sets of rules: a test compares each number of a skill, a trait and a rule with the scene that uses it.
 - The sandbox thread changes the same files: `pass-set.js` (one number) and `union-mission.js` (one line) are shared, each in a commit of its own.
 
 **Test.** `start-self.test.mjs`; `tests/westerlund_new_game_visual_e2e.py` (mouse and keyboard, three sizes); fresh code review; fresh reader.
 **After it:** the sandbox opens this page in place of `far-start.html` (it sends the same message), when the Maintainer has seen it.
-**Review:** one fresh review on 2026-12-28, six major findings, all worked in here.
+**Review:** one fresh review of this plan on 2026-12-28, six major findings, all worked in here; one fresh review of the code, six major and nine minor findings, all repaired.

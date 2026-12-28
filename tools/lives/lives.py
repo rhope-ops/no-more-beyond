@@ -409,7 +409,7 @@ def delegate(S):
     S.spot((12, 16, 0), (17, 2, 0), np.array([.40, .55, .80]) * 900, 150, .8, .4, haze=False)
     S.env = (.004, .004, .005, .005, .006, .009)
     S.mist(.013, (.95, .95, 1), .30, reach=40)
-    return (lambda W, H: np.zeros((H, W, 3))), dict(ex=1.35, glow=.15, sat=1.05, dark=.5)
+    return (lambda W, H: np.zeros((H, W, 3))), dict(ex=2.2, glow=.15, sat=1.05, dark=.5)
 
 
 def custom(S):
