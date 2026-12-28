@@ -1910,3 +1910,7 @@ Then on 24, after three examples (a setting, one level for all, adapting to the 
 > I like none of these. the firing solution window should be a dynamic comparison between the sum of each ships relevant modules and captains/pilot. dodging is the same
 
 What follows, not his words: 25 repeats what stands in this file (death and pods, rescue, loyalty of the crew) and adds that crew may abandon early or stay till death, and that the simulation goes on after an eject.
+
+On the coordinator's question whether a hopeless matchup still leaves the player a sliver of a window, about 0.15 seconds (7:05 AM Central):
+
+> yes, the sliver is a good idea. skill can reign supreme for the player. I want the dodging element to be refined now.
