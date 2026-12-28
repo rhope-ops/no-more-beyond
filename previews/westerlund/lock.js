@@ -64,8 +64,8 @@ export class Fight {
   stock(g) { const m = this.mags[g.mag || g.id]; return m ? m.left : Infinity; }
   // so many guns have to meet for a full strike: two, or the last one that still has something to fire
   get least() { return Math.min(2, this.guns.filter((g) => this.stock(g) > 0).length); }
-  // the weapons for the line of the distance, close to far: { tag, reach, left, full, bears, good: more than half of it does its work here }. The two batteries are one
-  get arms() { const s = this.s[this.cur], l = []; for (const g of this.guns) { const q = l.find((x) => x.tag === g.tag), b = this.turns(g, this.cur), m = this.mags[g.mag || g.id]; if (q) q.bears ||= b; else l.push({ tag: g.tag, reach: g.reach, left: m?.left ?? null, full: m?.full ?? null, bears: b, good: s.far <= g.reach }); } l.push({ tag: TUBES.tag, reach: TUBES.reach, left: this.wave.left, full: TUBES.left, bears: true, good: s.far <= TUBES.reach }); return l.sort((a, b) => a.reach - b.reach); }
+  // the weapons for the line of the distance, close to far: { tag, reach, left, full, bears, key: what turns it to them, good: more than half of it does its work here }. The two batteries are one
+  get arms() { const s = this.s[this.cur], l = []; for (const g of this.guns) { const q = l.find((x) => x.tag === g.tag), b = this.turns(g, this.cur), m = this.mags[g.mag || g.id]; if (q) q.bears ||= b; else l.push({ tag: g.tag, reach: g.reach, left: m?.left ?? null, full: m?.full ?? null, bears: b, good: s.far <= g.reach }); } l.push({ tag: TUBES.tag, reach: TUBES.reach, left: this.wave.left, full: TUBES.left, bears: true, good: s.far <= TUBES.reach }); for (const q of l) q.key = q.good && !q.bears && q.left !== 0 ? (this.guns.find((g) => g.tag === q.tag).yaw ? 'A or D' : 'W') : null; return l.sort((a, b) => a.reach - b.reach); }
   // where this ship is going: km to the target when it arrives, or null
   get bound() { const to = RANGE[this.range] / this.reach; return Math.abs(to - 1) > .06 ? this.s[this.cur].far * to : null; }
   // does gun g bear on ship k, and is there anything left in it?
