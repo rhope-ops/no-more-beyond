@@ -32,7 +32,7 @@ export class Lesson {
   did(kind, ok) { return this.seen.some((e) => e.kind === kind && (!ok || ok(e))); } count(kind) { return this.seen.filter((e) => e.kind === kind).length; }
   // true some seconds after it was true for the first time, so that he can see what it did
   after(secs) { this.since ??= this.t; return this.t - this.since >= secs; }
-  next() { const f = this.f; if (f.painting) return false; this.i++; this.t = 0; this.since = null; this.seen = []; this.wove = 0; this.wait = null; const s = this.now; if (!s) { this.over = true; return true; } for (const e of f.s) if (e.k && !e.mate && !e.gone) f.mend(e.k); f.me.heat = 12; f.me.hurt = []; f.me.x = factors({ ...f.me.has, hurt: [] }); f.me.hull = f.me.full; f.me.sh = f.me.top; f.flow = 0; f.easy = 1; f.empty = 0; f.steady = 1; for (const a of s.adds) this.show.add(a); s.set?.(f, this); return true; }
+  next() { const f = this.f; if (f.painting) return false; f.range = 'mid'; /* each step begins at the same distance */ this.i++; this.t = 0; this.since = null; this.seen = []; this.wove = 0; this.wait = null; const s = this.now; if (!s) { this.over = true; return true; } for (const e of f.s) if (e.k && !e.mate && !e.gone) f.mend(e.k); f.me.heat = 12; f.me.hurt = []; f.me.x = factors({ ...f.me.has, hurt: [] }); f.me.hull = f.me.full; f.me.sh = f.me.top; f.flow = 0; f.easy = 1; f.empty = 0; f.steady = 1; for (const a of s.adds) this.show.add(a); s.set?.(f, this); return true; }
   // the player wants the next one. In a scene it waits until the eye is home
   ask() { this.wants = true; }
   // a click that the rules do not take: some steps wait for it

@@ -7,15 +7,15 @@
 All of it hangs on the true distance D of that one ship (smoothed, in the measure of the fight, `R / big`), never on the Q and E setting, so that the mark and the rule cannot differ.
 | Weapon | shot | reach (half is left) | what distance costs |
 |---|---|---|---|
-| Batteries, broadsides | 3.4 km/s | 3.2 km | aim |
-| Light guns | 5.2 km/s | 4.0 km | aim |
-| Beam | at once | 4.5 km | harm |
-| Missiles | steer | 6.0 km | more time for their chaff (default of the session) |
-| Great railgun, siege gun | 9 km/s | 8.0 km | aim |
+| Batteries, broadsides | 3.4 km/s | 3.8 km | aim |
+| Light guns | 5.2 km/s | 4.6 km | aim |
+| Beam | at once | 5.0 km | harm |
+| Missiles | steer | 6.5 km | more time for their chaff (default of the session) |
+| Great railgun, siege gun | 9 km/s | 8.5 km | aim |
 1. **Slugs** do full harm at each distance. The spread grows with the flight time: at its reach, half of the slugs hit a solved ship. A perfect lock puts every slug on its place.
 2. **Beams** never go wide and lose harm evenly.
 3. **Your lock** is wider close by and narrower far away: ×1.35 at 2 km, ×1 at 3.5, ×.72 at 6. No sway: it would change nothing but the reading.
-4. **They have the same,** ship by ship: your moment to dodge is ×.74, ×1, ×1.35, and their beams do ×1.3, ×1, ×.7. They solve you faster close by already today; that is not added again.
+4. **They have the same,** ship by ship: your moment to dodge is ×.6, ×1, ×1.6, and their beams do ×1.3, ×1, ×.7. They solve you faster close by already today; that is not added again.
 5. **Munitions:** each slug gun counts volleys. The stock is the mean need of a fair hand at middle distance in the longest fight, plus a fifth, so that far away and wild clicks run dry. A chain costs one volley of each gun that opens it. An empty gun leaves the lock and the count of guns that must meet. The beam has no stock. With one gun left a perfect lock is still possible.
 
 ## The mark

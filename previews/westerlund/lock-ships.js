@@ -48,7 +48,7 @@ export const HEAVY = [
 export const SMALL = GUNS.map((g) => ({ ...g, harm: g.harm * .53, load: g.load * .72, heat: g.heat * .6, n: Math.min(2, g.n), ...(g.left && { left: Math.round(g.left * 1.3) }) }));
 export const TUBES = { tag: 'Missiles', reach: 6.5, left: 2 };
 // what distance does. d: km, in the measure of the fight. A shot needs time to arrive: the farther, the more the other one has moved. So a lock is wide close by and narrow far away, for both sides alike. The answer is in points of the comparison (match)
-export const NEAR = { strike: 2.75, dodge: 6 }, near = (d, kind = 'strike') => Math.max(-4, Math.min(4, NEAR[kind] * Math.log2(3.5 / Math.max(.3, d))));
+export const NEAR = { strike: 2.75, dodge: 4.5 }, near = (d, kind = 'strike') => Math.max(-4, Math.min(4, NEAR[kind] * Math.log2(3.5 / Math.max(.3, d))));
 // how far a slug strays: 1 close by. At its reach, half of the slugs miss a ship that is solved. A beam: how much of it arrives
 export const strays = (d, reach) => 1 + 2.83 * (d / reach) ** 1.5, arrives = (d, reach) => Math.max(.1, 1 - .5 * d / reach);
 export const PARTS = ['engines', 'sensors', 'guns', 'radiators'];
