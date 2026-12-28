@@ -50,7 +50,7 @@ Short view of `westerlund-decisions.md`, 2026-12-28, 12:35 PM Central. That reco
 
 ## Sandbox and first orders
 - Sandbox before campaign (958). New game: faction, then a premade or custom background (961).
-- The new game is one screen: traits, skills, a background out of 5 with its own picture, or a custom one (2067). The Congress ship in the first order needs a reason to be hostile (2067).
+- The new game is one screen: traits, skills, a background out of 5 with its own picture, or a custom one (2067). The Congress ship in the first order needs a reason to be hostile (2067). Draft in the sandbox, not yet confirmed: it found Long Patience first and saved seven dying people by making them digital, and Harrow says only that it took them.
 - The first order teaches the faction's style and ends with a Xenoform (963), not to be won; you can't die in it (978). Later an order is always open; refusing has a price (999).
 - Missions follow your fleet's ratings: easy = you are capable, medium 75%, hard 50%, very hard 25%, legendary about 10%. Some need ships bought or fitted. One fair way judges success (1960, not built). Bad intelligence can make the label wrong; it shows how sure they are (1964).
 - Six skills: Captain, Gunnery, Engineering, Trade, Science, Diplomacy (990).
