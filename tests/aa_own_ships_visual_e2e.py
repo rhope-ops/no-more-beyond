@@ -16,7 +16,8 @@ from browser import launch  # noqa: E402
 LONG = {"Communion of Equals": 2822, "Second Wind": 432, "Lamplighter": 18, "Zero Hours": 19, "Eukelade": 406, "Monitor 31": 159, "Jackal": 160,
         "First Mother (Antigravity)": 2758, "Peer Guard (Antigravity)": 19, "Blind Eye (Antigravity)": 479, "Monitor 31 (Antigravity)": 165}
 # the rows of the frame, and how many new ships stand at the top of each: every one of them gets a picture from near
-ROWS = {"mother": 1, "fighter": 1, "jammer": 1, "union": 2, "works": 2, "heavy": 3, "reach": 2, "small": 5, "feeder": 1, "middle": 3}
+ROWS = {"mother": 1, "fighter": 1, "jammer": 1, "union": 2, "works": 2, "heavy": 3, "reach": 2, "small": 5, "feeder": 1, "middle": 3,
+        "mother2": 1, "fighter2": 1, "jammer2": 2, "gun2": 2, "tall2": 2, "small2": 3, "small3": 3}
 DRAW = """async ([r, v, n]) => { window.row ??= {}; const o = row[r] ??= await own.open(r); o.size(1440, 810); o.place(v, n); o.draw(); o.draw();
   return [document.getElementById('gl').toDataURL('image/jpeg', .88).split(',')[1], JSON.stringify(o.tags(1440, 810))]; }"""
 

@@ -79,3 +79,26 @@ Engines that swivel (the Maintainer, 2026-12-28, 6:47 AM Central: how many ships
 | Xenoforms | Nothing: nobody orders them |
 
 Not on this list, but in the refined versions of Antigravity's ships: *Signal Mast*, *Paydirt*, *Quorum* (needs another name), *Heat Ledger*, *Sunk Trap*.
+
+## Antigravity's proposals, refined (first form of all 14, 2026-12-28)
+
+"a, then refine its too" (the Maintainer). Files: `refined.js`, `refined2.js`. The idea and the outline stay Antigravity's. Not seen in the real renderer yet.
+
+| Ship | What stays | What changed |
+|---|---|---|
+| *First Mother* | Calm body, sons in valleys along the flanks | 16 km in place of 2.8 km; bow opens; great frames between the valleys |
+| *Peer Guard* | Needle, glass, two shield emitters, two stunners | No wings and no intakes: emitters on arms that turn |
+| *Blind Eye* | Four slabs that part | Three great slots in place of 33 equal horns |
+| *Monitor 44* | Flat hull, two prongs, one railgun | New number, because *Monitor 31* is an approved ship |
+| *Signal Mast* | Six bays along the back | Six masts of different height rise out of them |
+| *Sunk Trap* | A black sliver that holds a ship in place | No jaws: two blades part. The rule for such a trap is still NOT approved |
+| *Second Motion* | A relay, 240 m tall | One form (two crystals) in place of a star and a diamond; new name, because *Quorum* is their listening world |
+| *Paydirt* | Two long arms, round belly | Lasers in place of saws; a cage for the catch. The Guild still has two miners already |
+| *Silent Watch* | Two slabs | No lit windows; the belly slides open |
+| *Bonded Courier* | Arrow with a heavy band | The band is a sealed vault; three engines at the tail |
+| *Sample Return* | Four vaults on a frame | Each vault is made for another kind of find; a shield closes the bow |
+| *Privy Purse* | The Emperor's money ship, 44 m | No brow, no crates at the sides: four strongrooms in a row |
+| *Wet Nurse* | Four sacs in one body | Bone closes over them; you see them through bars |
+| *Heat Ledger* | A diamond that brings cold mass | The cold mass is there, behind leaves that slide away |
+
+New swivel engines here: *Peer Guard*, *Sample Return*, *Blind Eye*, *Silent Watch*, *Monitor 44*, *Paydirt*, *Bonded Courier*, *Privy Purse*, and front muscles on the Reach ships.

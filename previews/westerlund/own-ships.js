@@ -11,7 +11,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
-const o = (n) => ['own', 'A', `o${n}`];
+const o = (n) => ['own', 'A', `o${n}`], pair = (...n) => [...n.map((i) => ['own', 'A', `r${i}`]), ...n.map((i) => ['agf', 'A', `p${i}`])]; // pair: the refined version first, then the proposal that it comes from
 export const ROWS = {
   mother: { name: 'Motherships', ships: [o(1), ['agf', 'A', 'p1'], ['mma', 'P', 'ship4']] },
   fighter: { name: 'Fighters', ships: [o(2), ['agf', 'A', 'p2'], ['nmb', 'P', 'fighter1']] },
@@ -23,6 +23,13 @@ export const ROWS = {
   small: { name: 'Small craft', ships: [o(15), o(19), o(16), o(14), o(11)] },
   feeder: { name: 'Feeder', ships: [o(10), ['mma', 'P', 'taker1']] },
   middle: { name: 'Middle ships', ships: [o(13), o(18), o(17)] },
+  mother2: { name: 'Again: mothership', ships: pair(1) },
+  fighter2: { name: 'Again: fighter', ships: pair(2) },
+  jammer2: { name: 'Again: jammers', ships: pair(3, 5) },
+  gun2: { name: 'Again: gunship and miner', ships: pair(4, 9) },
+  tall2: { name: 'Again: relay and trap', ships: pair(8, 6) },
+  small2: { name: 'Again: small craft', ships: pair(10, 11, 12) },
+  small3: { name: 'Again: tenders', ships: pair(13, 14, 15) },
 };
 export const VIEWS = { side: 'Side', front: 'Front', near: 'Close', fight: 'As in a fight' };
 const FROM = [-.50, .36, .79]; // the way to the sun: low and from the side of the eye, so that a ship does not lie in the shadow of the one above it
@@ -32,7 +39,7 @@ const made = new Map();
 async function model([f, set, key]) {
   const id = `${f}-${set}-${key}`; if (made.has(id)) return made.get(id);
   const own = await fleet(f, set), from = own.from?.[key] ?? { fleet: f, set }, m = f === from.fleet ? own : await fleet(from.fleet, from.set) /* a proposal takes the colors, the skin and the paint of its faction */, n = 'ABRKYD'.indexOf(set), t = +key.slice(-1) || 0, k = new Yard(m.pal, n * 31 + key.length * 7 + t + 3), [name, , build] = own.models[set][key];
-  build(k); const G = assemble(k, m.look, n * 3 + t + 1, from.fleet, false); G.userData.name = f === 'agf' ? `${name} (Antigravity)` : name; G.userData.unit = own.unit?.[key] ?? 1; await paintShip(G, { fleet: from.fleet, set: from.set, key, name, seed: 1, big: true }); made.set(id, G); return G;
+  build(k); const G = assemble(k, m.look, n * 3 + t + 1, from.fleet, false); G.userData.name = f === 'agf' ? `${name} (Antigravity)` : key[0] === 'r' ? `${name} (refined)` : name; G.userData.unit = own.unit?.[key] ?? 1; await paintShip(G, { fleet: from.fleet, set: from.set, key, name, seed: 1, big: true }); made.set(id, G); return G;
 }
 
 export async function open(row) {
