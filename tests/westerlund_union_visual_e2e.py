@@ -172,7 +172,9 @@ def main(argv=None):
         for _ in range(12):
             if f.locator("#fight iframe").count():
                 break
-            f.locator("[data-act=meet]").click()
+            if f.locator("[data-act=meet]").count():
+                f.locator("[data-act=meet]").dispatch_event("click", timeout=5_000)
+            p.wait_for_timeout(800)
         g = f.frame_locator("#fight iframe")
         fight(g, lambda: shot(p, f"{name}-it"))
         p.wait_for_selector("[data-id=a],[data-id=home]")
@@ -195,7 +197,7 @@ def main(argv=None):
             for name, size in (("phone", (390, 844)), ("laptop", (1366, 768))):
                 p = browser.new_page(viewport={"width": size[0], "height": size[1]}, reduced_motion="reduce" if name == "laptop" else None)  # both ways are seen, and the job stays under its 20 minutes
                 p.set_default_timeout(100_000)
-                p.on("pageerror", lambda e: errors.append(str(e)))
+                p.on("pageerror", lambda e: errors.append((getattr(e, "stack", None) or str(e))[:400]))
                 p.on("console", lambda m: errors.append(m.text) if m.type == "error" and "fonts" not in m.text and "ERR_FAILED" not in m.text else None)
                 if three:
                     p.route("https://cdn.jsdelivr.net/npm/three@*/**", lambda r: r.fulfill(
