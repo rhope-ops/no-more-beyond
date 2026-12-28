@@ -22,11 +22,11 @@ Each line comes from the model itself (`k.mods` of its builder, and the engines 
 | *Family Business* | Guild | 4 | - | 1 | Processing cage 2, Mining laser 2, Radiator 4, Processing bay, Crane, Greenhouse 5, Sensor, Reactor, Point defence 2 |
 | *House Call* | UIC | 12 | - | 1 | Shield emitter 2, Ward 4 (new), Reactor, Radiator 2, Point defence 3, Sensor |
 | *Sample Size* | UIC | 2 | 4 | - | Shield emitter, Sealed vault, Radiator, Reactor, Sensor |
-| *Helike* | Navy | 4 | 4 | - | Crane, Sensor, Reactor, Radiator |
+| *Helike* | Navy | 4 | 4 | - | Cargo hold, Crane, Sensor, Reactor, Radiator |
 | *Signed For* | No More Beyond | 1 | 2 | - | Sealed vault, Reactor, Radiator 2, Point defence, Sensor |
-| *Voice Vote* | Congress | slits in the back | - | inside | Mind core, Reactor |
+| *Voice Vote* | Congress | slits in the back | - | inside | Mind core, Relay, Reactor |
 | *Long Live* | Federation | 3 | 4 | 1 | Spine railgun, Railgun 4, Sensor, Shield emitter, Boarding ram 10 (new), Point defence 7, Radiator 2, Reactor, Missile cells |
-| *Silver Service* | Federation | 3 | 2 | - | Crane 2, Radiator 2, Sensor, Point defence, Reactor |
+| *Silver Service* | Federation | 3 | 2 | - | Cargo hold, Crane 2, Radiator 2, Sensor, Point defence, Reactor |
 | *Royal Warrant* | Federation | 4 | - | 1 | Reactor, Missile cells 2, Point defence 12, Sensor, Radiator 2, Broadside gun 22, Railgun 12, Shield emitter 2, Spine beam |
 | *Monitor 31* | Union | 3 | - | 1 | Railgun 3, Point defence 5, Laser 2, Missile cells, Sensor, Reactor, Nose laser 2, Radiator 2 |
 | *First Mother*, refined | Reach | 49 | - | 3 | Reactor 4, Tank 9, Radiator 2, Sensor 6, Core |
@@ -34,11 +34,11 @@ Each line comes from the model itself (`k.mods` of its builder, and the engines 
 | *Blind Eye*, refined | Navy | 6 | 8 | inside | Jammer 3 (new), Reactor, Sensor |
 | *Monitor 44*, refined | Union | 4 | 4 | 1 | Reactor, Radiator 2, Railgun 2, Point defence 4, Missile cells, Sensor, Spine railgun |
 | *Signal Mast*, refined | Union | 4 | - | 1 | Reactor, Jammer 6 (new), Radiator 2, Point defence 4, Laser 2, Missile cells, Railgun |
-| *Silent Watch*, refined | Navy | 3 | 4 | - | Reactor |
+| *Silent Watch*, refined | Navy | 3 | 4 | - | Cargo hold, Reactor |
 | *Sample Return*, refined | UIC | 2 | 4 | - | Shield emitter, Sealed vault 4, Radiator, Reactor, Sensor |
 | *Wet Nurse*, refined | Reach | 3 | 4 | 1 | Reactor, Tank 4, Radiator 2, Sensor 2, Core |
 | *Sunk Trap*, refined | ASI | 2 | - | - | Mind, Reactor, Drive, Fold anchor (new) |
-| *Second Motion*, refined | Congress | slits in the back | - | inside | Mind core, Reactor |
+| *Second Motion*, refined | Congress | slits in the back | - | inside | Mind core, Relay, Reactor |
 | *Paydirt*, refined | Guild | 3 | 2 | 1 | Point defence, Processing bay, Mining laser 2, Greenhouse, Radiator, Reactor |
 | *Bonded Courier*, refined | No More Beyond | 3 | 2 | - | Sealed vault, Reactor, Radiator 2, Point defence |
 | *Privy Purse*, refined | Federation | 3 | 2 | - | Sealed vault 4, Radiator 2, Sensor, Point defence 2, Reactor |

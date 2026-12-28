@@ -27,7 +27,7 @@ export const ORDERS = [
     ['A base of the Demiurges on a comet that goes round its star', 'next', 'You said Yes on December 25. The model is here, in World. It still has to go into the game.'],
     ['Colonies for No More Beyond: Market Depth', 'next', 'You said Yes on December 25. It still has to go into the game. The asteroid, the ice rock and the moon are out.'],
     ['New stations for No More Beyond, in three sizes', 'live', 'Structures: the ribbon (small), “Comparative Advantage” (middle) and “Invisible Hand” (large). The old ones are gone.'],
-    ['Perdition’s Reach more gruesome: teeth, mouths, a squid that eats through a hull', 'next', 'You said Yes to both studies, the hand and the belly. They still have to become real ships.'],
+    ['Perdition’s Reach more gruesome: teeth, mouths, a squid that eats through a hull', 'you', 'You said Yes to both studies. Now they are ships: Laying On (the hand) and Daily Bread (the belly), on the shelf New ships, side by side.'],
     ['Your notes on the films, 5:19 to 5:28 PM', 'you', 'All made again. You said Yes to Open bow, the Navy gun and The light that stays. The others are in Pending Approval. A few of them already have your mark in Combat, and that one counts.'],
     ['The inside of a Reach ship: the pilot is the ship, and there is no crew', 'work', 'It gets the picture Nerves of the ship hub in place of a bridge.'],
     ['Plain names: Xenoforms by their weapon, Demiurge ships by what people think they are for', 'live', 'Such as Heavy Lance, Quad Laser Base, Presumed Observatory.'],
