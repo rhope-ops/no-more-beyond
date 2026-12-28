@@ -8,7 +8,7 @@ export const TRAITS = {
   crew: { green: { grow: .82, keep: .8, crew: .65, steady: .8, load: .9, weave: .85 }, steady: {}, veteran: { grow: 1.2, keep: 1.3, crew: 1.4, steady: 1.3, load: 1.12, weave: 1.2 } },
   sensors: { poor: { grow: .8, keep: .85, mark: .8 }, fair: {}, sharp: { grow: 1.25, keep: 1.2, mark: 1.25 } },
   counter: { none: { hide: .82, again: .8 }, some: {}, strong: { hide: 1.28, throw: 1.3, again: 1.3 } },
-  ship: { fighter: { hide: 1.45, throw: 1.3, steady: 1.3, grow: .8 }, escort: { hide: 1.18, throw: 1.1 }, cruiser: {}, capital: { hide: .75, throw: .6, steady: .7, grow: 1.2, weave: .6, again: .75 } }, // it cannot jump aside. It rolls, so that they lose the place they aimed at
+  ship: { fighter: { hide: 1.45, throw: 1.3, steady: 1.3, grow: .8 }, escort: { hide: 1.18, throw: 1.1 }, cruiser: {}, capital: { hide: .75, throw: .6, steady: .7, grow: 1.2, weave: .6, again: .75 } }, // it cannot jump aside. It heaves itself out of the line of fire
   jets: { none: { weave: .7, throw: .75 }, some: {}, heavy: { weave: 1.4, throw: 1.35 } }, // engines that swivel. How many ships carry them differs from faction to faction
   // what is broken on a ship
   hurt: { engines: { hide: .8, weave: .6, throw: .5, steady: .7 }, sensors: { grow: .55, keep: .7, mark: .8 }, guns: { load: .6 }, radiators: { cool: .5 }, crew: { grow: .85, crew: .7, load: .85 } },
@@ -49,17 +49,17 @@ export const PARTS = ['engines', 'sensors', 'guns', 'radiators'];
 // len: metres. harm: of one strike. slot: how far off it lines up
 export const KIND = {
   own: { model: 'exuPship2', len: 602, hull: 110, shield: 46, has: { crew: 'steady', sensors: 'fair', counter: 'some', ship: 'cruiser', jets: 'some' } },
-  capital: { model: 'exuPship3', len: 1519, hull: 330, shield: 120, rolls: true, turn: .55, guns: HEAVY, has: { crew: 'steady', sensors: 'fair', counter: 'some', ship: 'capital', jets: 'none' } },
+  capital: { model: 'exuPship3', len: 1519, hull: 330, shield: 120, broad: true /* its pilot turns a loaded side to them after a dodge */, turn: .55, guns: HEAVY, has: { crew: 'steady', sensors: 'fair', counter: 'some', ship: 'capital', jets: 'none' } },
   small: { model: 'exuPship1', len: 209, hull: 62, shield: 24, turn: 1.35, guns: SMALL, has: { crew: 'steady', sensors: 'fair', counter: 'some', ship: 'escort', jets: 'heavy' } },
   watch: { model: 'exuPship1', len: 209, hull: 60, shield: 20, quick: 1, has: { crew: 'steady', sensors: 'fair', counter: 'some', ship: 'escort', jets: 'heavy' } }, // an own escort: it fires at your target and jams whoever has the best lock on you
-  escort: { model: 'cngAship1', len: 320, hull: 60, shield: 18, harm: 23, speed: .21, R: [3300, 1700], dart: 13 /* s between two rushes at the player */, swing: [4, 2.2], quick: 1, has: { crew: 'steady', sensors: 'fair', counter: 'some', ship: 'escort', jets: 'heavy' } },
-  cruiser: { model: 'cngAship2', len: 600, hull: 150, shield: 40, harm: 38, speed: .16, R: [5200, 4300], swing: [3.5, 2], quick: .62, has: { crew: 'steady', sensors: 'sharp', counter: 'some', ship: 'cruiser', jets: 'some' } },
+  escort: { model: 'cngAship1', len: 320, hull: 68, shield: 18, harm: 23, speed: .21, R: [3300, 1700], dart: 13 /* s between two rushes at the player */, swing: [4, 2.2], quick: 1, has: { crew: 'steady', sensors: 'fair', counter: 'some', ship: 'escort', jets: 'heavy' } },
+  cruiser: { model: 'cngAship2', len: 600, hull: 175, shield: 40, harm: 38, speed: .16, R: [5200, 4300], swing: [3.5, 2], quick: .62, has: { crew: 'steady', sensors: 'sharp', counter: 'some', ship: 'cruiser', jets: 'some' } },
 };
 // what you fly. A capital ship brings escorts and fights from farther away
-export const SHIPS = { small: { name: 'Escort', says: '209 m. Dances. Has to come close.' }, own: { name: 'Cruiser', says: '602 m. A bit of everything.' }, capital: { name: 'Capital ship', says: "1,519 m. Can't dance, so she rolls. When her guns speak, ships die.", wide: 1.75, mates: [['watch', 'Common Watch', -38], ['watch', 'Long Shift', 34]] } };
+export const SHIPS = { small: { name: 'Escort', says: '209 m. Dances. Has to come close.' }, own: { name: 'Cruiser', says: '602 m. A bit of everything.' }, capital: { name: 'Capital ship', says: "1,519 m. Can't dance. When her guns speak, ships die.", wide: 1.75, mates: [['watch', 'Common Watch', -38], ['watch', 'Long Shift', 34]] } };
 export const FIGHTS = [
-  { id: 'one', name: 'One on one', says: 'A single Congress escort. Learn the rhythm.', foes: [['escort', 'Point of Order', { hull: 165, shield: 28, speed: .27, harm: 24 }]] },
+  { id: 'one', name: 'One on one', says: 'A single Congress escort. Learn the rhythm.', foes: [['escort', 'Point of Order', { hull: 230, shield: 45, speed: .27, harm: 24 }]] },
   { id: 'three', name: 'Three at once', says: 'A cruiser and two escorts. While you shake one, the next lines up.', foes: [['cruiser', 'Casting Vote'], ['escort', 'Point of Order'], ['escort', 'Roll Call']] },
-  { id: 'five', name: 'Five on you', says: 'A cruiser and four escorts. You can work on three at a time. They all aim at you.', foes: [['cruiser', 'Casting Vote', { hull: 110 }], ['escort', 'Point of Order', { hull: 44 }], ['escort', 'Roll Call', { hull: 44 }], ['escort', 'Show of Hands', { hull: 44 }], ['escort', 'Quorum Call', { hull: 44 }]] },
-  { id: 'line', name: 'A battle line', says: 'Two heavy cruisers and an escort. Best met with a capital ship and her two escorts.', brings: 'capital', foes: [['cruiser', 'Casting Vote', { hull: 260, shield: 70, speed: .2, harm: 62 }], ['cruiser', 'Second Reading', { hull: 260, shield: 70, speed: .18, harm: 62 }], ['escort', 'Roll Call', { hull: 110, speed: .24, harm: 40 }]] },
+  { id: 'five', name: 'Five on you', says: 'A cruiser and four escorts. You can work on three at a time. They all aim at you.', foes: [['cruiser', 'Casting Vote', { hull: 130 }], ['escort', 'Point of Order', { hull: 52 }], ['escort', 'Roll Call', { hull: 52 }], ['escort', 'Show of Hands', { hull: 52 }], ['escort', 'Quorum Call', { hull: 52 }]] },
+  { id: 'line', name: 'A battle line', says: 'Two heavy cruisers and an escort. Best met with a capital ship and her two escorts.', brings: 'capital', foes: [['cruiser', 'Casting Vote', { hull: 290, shield: 70, speed: .2, harm: 62 }], ['cruiser', 'Second Reading', { hull: 290, shield: 70, speed: .18, harm: 62 }], ['escort', 'Roll Call', { hull: 125, speed: .24, harm: 40 }]] },
 ];
