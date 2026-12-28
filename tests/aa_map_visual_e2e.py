@@ -26,6 +26,7 @@ def main():
     from playwright.sync_api import sync_playwright
     if int(os.environ.get("GITHUB_RUN_NUMBER", "1")) % 3 == 0:  # the whole sandbox as its own test plays it
         import subprocess
+        subprocess.run([sys.executable, str(ROOT / "tests/westerlund_shields_visual_e2e.py"), "--out-dir", "/tmp/union"], check=False)
         subprocess.run([sys.executable, str(ROOT / "tests/westerlund_union_visual_e2e.py"), "--out-dir", "/tmp/union"], check=False)
         for f in sorted(Path("/tmp/union").glob("*.jpg"), key=lambda f: f.stat().st_mtime):
             data = base64.b64encode(f.read_bytes()).decode()
