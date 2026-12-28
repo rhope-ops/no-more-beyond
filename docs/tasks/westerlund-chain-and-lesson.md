@@ -9,12 +9,25 @@ His words, 10:46 AM: 'it's about find solving the Firing Solution. "Pattern Reco
 This is how it was built, after a review of the first plan (15 findings, all taken). The numbers stand in `lock.js`.
 
 ## The chain (`CHAIN`)
-**Designs.** (A) A mode of the rules with its own clock after the scene of the perfect shot, eye close to the hull. Chosen. (B) Quick passes in the normal view: nothing spectacular. (C) A film without clicks: he wants to click.
-1. *When.* A perfect lock on a ship that was solved for .8 s and is crippled: engines out, two parts out, or hull under 40 %. Four gold arrows at its circle say so before the click (`ready()`, the same answer for the picture and the rule). A perfect lock that breaks the engines of such a ship opens one too.
-2. *How.* He picks the part first. Then the fight stands still; 4 to 6 locks follow, .62 s apart and each 6 % sooner, half as wide as the normal one. A click inside sends a volley that lands .13 s later.
-3. *End.* A miss loses only that lock; two in a row, heat at its limit or the last lock end it. Each hit costs 8 heat and gives every other enemy .06 of a solution; the guns load afterwards. The same ship: 20 s later.
-4. *Kill.* A shot that alone would have killed kills in any case, at the end of the chain.
-**Measured**, 24 fights each, robots with a fair hand, against the version before: one on one 25 to 23 s, three ships 75 to 67 s, five ships 84 to 74 s, capital ship 62 to 56 s. Chains .7 to 1.7 a fight, 28 to 58 % of the kills (58 % only one on one, where the one kill is the end of the fight).
+
+- Designs: (A) a mode of the rules with its own clock, the eye close to the hull. Chosen. (B) Quick passes in the normal view: nothing spectacular. (C) A film without clicks: he wants to click.
+- Four gold arrows at its circle say before the click that a chain is ready (`ready()`, the same answer for the picture and the rule). The same ship can be chained again after 20 s. A shot that alone would have killed kills in any case, at the end of the chain.
+- It opens with one perfect lock on a ship that has been solved for .8 s and is crippled: its engines are out, or two of its parts, or its hull is under 40 %.
+- Then the fight stands still, and one lock comes after another. There is no last one. It ends when the ship falls, when two in a row slip, or when the guns are too hot (6 heat for each hit).
+- Each lock is harder than the one before (the Maintainer, December 28: "each successive attack should be harder to time with a curve so the player can get a few but many requires sublime timing"):
+
+| Lock | 1 | 2 | 3 | 4 | 5 | 6 | 8 | 10 |
+|---|---|---|---|---|---|---|---|---|
+| Window (s) | .39 | .36 | .27 | .20 | .18 | .16 | .16 | .15 |
+| Time to the next one (s) | .74 | .67 | .44 | .28 | .21 | .18 | .15 | .15 |
+
+- The window never gets under .15 s. Two windows never come closer than .10 s. The time to the next one varies by 14 %, so nobody can click a beat.
+- Test players against a ship that never falls: a weak hand 2.3 hits, a fair one 4, a good one 5.6, a nearly perfect one 8 to 9.
+- A hit is worth half a volley, and each next one a tenth less. An escort falls after 5 hits at the earliest, a cruiser after 7.
+- One chain does not decide a fight against a big ship: it takes at most a fifth of its whole hull. After that, each second hit takes a part of it. Measured in the battle line: 8 to 11 % of its hull for each chain.
+- Measured, 24 fights each, a fair and a good hand: 1 to 2.4 chains in a fight, 13 to 42 % of the kills end in one.
+- In the lesson a chain ends after 6 hits.
+- What it costs is paid at the end: the heat, the guns that load again, and .06 of a lock for every other enemy for each hit.
 
 ## Slow time (`DRAG`, `DEATH`): one rule, `drags()`
 - Heavy hit: the own ship loses 20 % of its whole hull in one hit, or an enemy 30 % in one volley. Time runs at a tenth for .55 s.
@@ -39,12 +52,18 @@ Not taken: the real damage simulation of the damage films (a hull of its own for
 - When a fight starts, the hull is taken once from above and once from below: for each point its place on the hull and the direction of its skin. After that each picture costs one small rectangle. The other way, the whole model a second time, is 17,000 to 37,000 triangles for each picture. The picture run measures both.
 - The rectangle asks the same data as the large hull: the holes with their size and age, the cuts, the soot. There is no second estimate. A test holds the text of the torn edge in both files together.
 - A module that breaks is the real module of that kind which is nearest to the shot that broke it. Its hole does not close.
+- Red is only where the hull is torn or burns. Soot makes a plate dark, never red. The places that burn come from the same list as the fires on the large ship.
+- Its plates are the real ones: the hull is taken once more as the fight shows it, with its paint and its light. The other look, only lines, is kept for a comparison (`uPlates`).
 - A hit on the lower side shows through, half as strong and without a hole edge.
 - A second hit in the same place makes that hole wider. So 15 places are enough for a whole fight, and old holes stay.
-- The shield is an arc at the bow, the heat is a thin line below. The name of a part that broke stands beside its place. While nothing is wrong, all of it fades to a third.
+- The shield is an arc at the bow, the heat is a thin line below. The name of a part that broke stands beside its place. It is small (235 of 1,920 points wide) and faint while nothing is wrong, and comes one step nearer when something is.
 - The arcs of the ring around the own ship that said the same are gone.
 
 ## Smoke and blasts
 
 - `lock-smoke.js`: each hole of a hurt ship drags one torn stream behind it: one strip for each hole, all of them in one draw call. Before, seven round puffs for each hole looked like a string of balls.
 - The middle of a ship that breaks is a volume of torn fire with dark gas (`fx-blast.js`) with a small flash, and no longer one large round glow. The small blasts use the same.
+
+## The end
+
+- The last enemy always gets its scene. The words at the end wait until it has burnt out (4.2 s after it was beaten, in the time of the picture). A click brings them at once.

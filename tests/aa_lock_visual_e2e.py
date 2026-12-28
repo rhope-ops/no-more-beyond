@@ -28,8 +28,10 @@ const RUNS = {
   h: ['fight=1&seed=5&ship=own&nolesson', [['states', (f) => foes([.95, .5, .12], [1, .5, .12])(f), () => { aim(S.f); calm(S.f); foes([.95, .5, .12], [1, .5, .12])(S.f); return S.f.t > 4; }], ['bare', null, (() => { const w = wait(2.5); return () => { aim(S.f); calm(S.f); foes([.95, .5, .12], [0])(S.f); return w(); }; })()], ['charge', null, () => { aim(S.f); lit(S.f); const s = S.f.foes[0]; return S.f.t - s.flare.from > .5; }], ['own-hurt', null, (() => { const w = wait(2.5); return () => { aim(S.f); calm(S.f); foes([.15], [.3])(S.f); S.f.me.sh = S.f.me.top * .2; return w(); }; })()], ['broken', (f) => { f.strikes(f.foes[1]); f.wreck(f.me, 'guns'); f.wreck(f.me, 'engines'); f.me.heat = 80; }, wait(1)]]],
   c: ['fight=1&seed=5&ship=own&nolesson', [['pick', (f) => { const s = f.s[1]; s.hurt = ['engines']; s.hull = s.full * .39; s.sh = 0; s.down = 99; st.lose(1, 'engines'); }, () => { const f = S.f; if (S.take?.phase === 'pick' && S.take.t > .4) return true; aim(f); calm(f); perfect(f); return false; }], ['link', null, () => { pickAt(0, -120); const c = S.f.painting?.chain; return !!c && c.clock > c.at - .12; }], ['strike', null, () => { chain(S.f); const c = S.f.painting?.chain; return !!c && c.hits > 1 && c.clock - c.last > .2; }], ['dies1', null, () => { chain(S.f); return S.take?.phase === 'hit' && S.take.t > .45; }], ['dies2', null, () => S.take?.phase === 'hit' && S.take.t > 1.35], ['dies3', null, () => S.take?.phase === 'home' && S.take.t > .1], ['after', null, wait(1.6)]]],
   d: ['fight=2&seed=8&ship=own&nolesson', [['part', (f) => { f.wreck(f.s[1], 'guns'); f.wreck(f.s[2], 'engines'); }, () => { aim(S.f); calm(S.f); return S.f.t > 1.6; }], ['far1', (f) => { f.dragged = f.hand; f.hurt(3, 999, 'slug'); }, wait(1.1)], ['far2', null, wait(2.4)], ['watch1', (f) => { f.dragged = -99; f.painting = null; const s = f.foes.find((x) => !f.s[x.k].gone); f.threat || f.hurt(s.k, 999, 'slug'); if (!f.painting) { f.painting = { k: s.k, death: true, age: 0 }; f.say('dying', { k: s.k }); } }, () => S.take?.phase === 'watch' && S.take.t > .6], ['watch2', null, () => S.take?.phase === 'watch' && S.take.t > 1.9]]],
+  m: ['fight=1&seed=5&ship=own&nolesson', [['calm', null, () => { aim(S.f); calm(S.f); return S.f.t > 2; }], ['hits', (f) => { f.me.sh = 0; f.me.down = 99; }, (() => { let n = 0, w = 0; return () => { const f = S.f; aim(f); const s = f.foes[n % 2]; f.me.hull = f.me.full * .55; f.me.sh = 0; if (!f.threat && n < 4 && (w += .016) > .5) { w = 0; n++; f.strikes(s); } return n > 3 && (w += .016) > 2; }; })()]]],
+  e: ['fight=0&seed=3&ship=own&nolesson', [['last', (f) => { const s = f.foes[0]; s.hull = 1; s.sh = 0; f.hurt(s.k, 999, 'slug'); }, () => S.take?.phase === 'watch' && S.take.t > 1.2], ['burns', null, wait(1.6)], ['end', null, () => S.over]]],
   x: ['fight=3&seed=4&ship=capital&nolesson&sharp', [['sharp', (f) => { f.me.has.sensors = 'sharp'; }, () => { aim(S.f); calm(S.f); foes([.8, .4, .15], [1, .5, 0])(S.f); return S.f.t > 4; }]]] };
-const go = (run, i) => { const [name, set, when] = RUNS[run][1][i]; if (!window.__left) { S.f.prefer = 'guns'; window.__left = 1; } blind(); set?.(S.f); let n = 0; while (n++ < 5000 && !(S.f && !S.over && when())) { if (S.over) break; __go(16); } if (S.lesson) S.hud.at && S.f; sight(); if (run === 's') { __go(1); } else __go(8); return [name, S.f?.t || 0, n]; };
+const go = (run, i) => { const [name, set, when] = RUNS[run][1][i]; if (!window.__left) { S.f.prefer = 'guns'; window.__left = 1; } blind(); set?.(S.f); let n = 0, came = false; while (n++ < 5000) { if (S.f && !S.over && when()) { came = true; break; } if (S.over && run !== 'e') break; if (S.over) { came = when(); if (came) break; } __go(16); } if (S.lesson) S.hud.at && S.f; sight(); if (run === 's') { __go(1); } else __go(8); return [name, S.f?.t || 0, n, came, JSON.stringify({ over: S.over, cur: [S.cur.x | 0, S.cur.y | 0].join(), L: S.f?.s[1]?.L, chain: S.f?.painting?.chain?.hits, tally: S.tally })]; };
 """
 # loose points: a point of the screen that is much brighter than all eight around it, on and round the ships. The same number for the picture before and after
 LOOSE = """async ([a, b, boxes]) => { const get = async (d) => { const i = new Image(); i.src = 'data:image/png;base64,' + d; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const g = c.getContext('2d'); g.drawImage(i, 0, 0); return g.getImageData(0, 0, c.width, c.height); };
@@ -57,7 +59,8 @@ def main():
     from playwright.sync_api import sync_playwright
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(ROOT)))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
-    want = [("s", False, (1920, 1080)), ("l", False, (1366, 768)), ("h", False, (1920, 1080)), ("c", False, (1366, 768)), ("d", False, (1366, 768)), ("x", False, (1366, 768)), ("s", True, (1920, 1080))]
+    faults = []
+    want = [("s", False, (1920, 1080)), ("l", False, (1366, 768)), ("h", False, (1920, 1080)), ("c", False, (1366, 768)), ("d", False, (1366, 768)), ("x", False, (1366, 768)), ("m", False, (1920, 1080)), ("e", False, (1366, 768)), ("s", True, (1920, 1080))]
     here = ROOT / "previews" / "westerlund"
     old = {"lock-clear.js": "export const clear = (g, n) => n;", "lock-stage.js": (here / "lock-stage.js").read_text(encoding="utf-8").replace("userData.pane.both = true", "userData.pane.both = false")}
     with sync_playwright() as pw:
@@ -81,22 +84,28 @@ def main():
                 p.goto(f"http://127.0.0.1:{srv.server_address[1]}/previews/westerlund/lock.html?go&fine&{query}")
                 p.wait_for_function("() => window.lock?.f && window.lock.stage && !window.lock.over", polling=300)
                 p.evaluate("() => { const st = window.lock.stage; if (!st.pace) st.tune(16); st.pace.hold = true; st.pace.step = 0; st.apply(); }")
+                if run == "m":  # the two looks of the small ship side by side: left its lines, right its real plates
+                    p.evaluate("() => { const st = window.lock.stage, m = st.mini; st.over = () => { const show = m.draw.bind(m); st.small1(); const q = { ...m.rect }, o = { show: 1, fires: st.burns[0], dead: Object.values(st.parts0).flat().map((d) => [d.p.x, d.p.y, d.p.z, d.r]), time: 1 }; for (const [k, y, big] of [[0, 0, 1], [1, 0, 1], [0, 1, 2.6], [1, 1, 2.6]]) { m.u.uPlates.value = k; show({ x: st.W / 2 + (k ? 24 : -24 - q.w * big), y: st.H - (y ? 330 : 110), w: q.w * big, h: q.h * big }, st.H, o); } m.u.uPlates.value = 1; m.rect = q; }; }")
                 shots = []
                 for i, name in enumerate(names):
-                    _, t, n = p.evaluate(f"([run, i]) => {{ {HAND} return go(run, i); }}", [run, i])
+                    _, t, n, came, how = p.evaluate(f"([run, i]) => {{ {HAND} return go(run, i); }}", [run, i])
+                    if not came:  # a scene that did not come is a fault, and the pictures after it would lie
+                        print(f"lock FAULT {tag} {name}: this scene did not come. {how}", flush=True)
+                        faults.append(f"{tag} {name}")
+                        break
                     print(f"lock run {tag} {name} at {t:.1f} s after {n} steps, real {time.time() - t0:.0f} s", flush=True)
                     if run == "s":
                         shots.append(base64.b64encode(p.screenshot(type="png")).decode())
                     show(p, f"{tag}-{name}")
                     if name in ("own-hurt", "broken", "own"):
-                        at = p.evaluate("() => { const w = innerWidth, h = innerHeight; return { x: w / 2 - 260, y: h - 190, width: 520, height: 190 }; }")
+                        at = p.evaluate("() => { const w = innerWidth, h = innerHeight; return { x: w / 2 - 200, y: h - 170, width: 400, height: 160 }; }")
                         show(p, f"{tag}-{name}-ship", at)
                 if run == "s":
                     boxes = p.evaluate("() => { const { f, stage: st } = window.lock; return f.s.map((s) => { const m = st.see(f.at(s.k)), r = Math.max(30, st.px(s.len * .6, f.at(s.k))); return [m.x - r, m.y - r, r * 2, r * 2]; }); }")
                     print("lock loose", tag, p.evaluate(LOOSE, [*shots, boxes]), flush=True)
                     print("lock cost", tag, p.evaluate("() => { const st = window.lock.stage, gl = st.R.getContext(), px = new Uint8Array(4), l = []; for (let i = 0; i < 7; i++) { const t = Date.now(); st.C.render(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); l.push(Date.now() - t); } return l; }"), "ms for each picture (no graphics chip here)", flush=True)
                 if run == "s" and not was:  # what the small ship costs: the way that is used, and the whole model drawn a second time
-                    print("lock small", p.evaluate("() => { const st = window.lock.stage, R = st.R, gl = R.getContext(), px = new Uint8Array(4), A = st.reel.ships[0], ms = (go) => { const l = []; for (let i = 0; i < 6; i++) { gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); const t = performance.now(); go(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); l.push(+(performance.now() - t).toFixed(1)); } return l; }; const strip = ms(() => st.small1()), n0 = R.info.render.triangles, cam = st.cam.clone(), auto = R.autoClear, at = A.g.position; cam.position.set(at.x, at.y + A.len * 1.2, at.z); cam.up.set(0, 0, -1); cam.lookAt(at); cam.updateMatrixWorld(); R.autoClear = false; const model = ms(() => { R.setViewport(0, 0, 330, 92); R.render(A.g, cam); }); const n1 = R.info.render.triangles; R.autoClear = auto; return { strip, model, tris: [n0, n1] }; }"), "ms", flush=True)
+                    print("lock small", p.evaluate("() => { const st = window.lock.stage, R = st.R, gl = R.getContext(), px = new Uint8Array(4), A = st.reel.ships[0], ms = (go) => { const l = []; for (let i = 0; i < 6; i++) { gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); const t = Date.now(); for (let j = 0; j < 20; j++) go(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); l.push((Date.now() - t) / 20); } return l; }; const strip = ms(() => st.small1()), n0 = R.info.render.triangles, cam = st.cam.clone(), auto = R.autoClear, at = A.g.position; cam.position.set(at.x, at.y + A.len * 1.2, at.z); cam.up.set(0, 0, -1); cam.lookAt(at); cam.updateMatrixWorld(); R.autoClear = false; const model = ms(() => { R.setViewport(0, 0, 330, 92); R.render(A.g, cam); }); const n1 = R.info.render.triangles; R.autoClear = auto; return { strip, model, tris: [n0, n1] }; }"), "ms, mean of 20 each", flush=True)
             except Exception as e:  # the other runs still count
                 print("lock Error", tag, str(e)[:900], flush=True)
             try:
@@ -105,6 +114,7 @@ def main():
                 print("lock Error close", tag, str(e)[:300], flush=True)
         b.close()
     srv.shutdown()
+    print("lock FAULTS", faults or "none", flush=True)
     print("the job stops here on purpose")
     return 1
 
