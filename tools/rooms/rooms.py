@@ -10,6 +10,8 @@
       under 2 % and over 95 % of full light). These numbers describe light only; they do not say that a picture is good.
   python rooms.py grade RAW.png OUT.jpg [--grain 1]
       The film step alone: glow of bright parts, darker corners, grain, true black.
+  python rooms.py patch RAW.png PART.png OUT.jpg --crop x0,y0,x1,y1
+      A part that was rendered alone (the same --crop) goes into the whole raw picture, then the film step for all of it.
 
 Needs bpy 5.3.1 (PyPI, Python 3.13), numpy and Pillow. DIR stays outside the repo (about 60 MB for each person). DIR of
 --makehuman is the folder makehuman/data. Sources and licences: previews/westerlund/SOURCES.md
@@ -24,7 +26,7 @@ HERE = Path(__file__).resolve().parent
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument('do', choices=['person', 'shot', 'grade'])
+    p.add_argument('do', choices=['person', 'shot', 'grade', 'patch'])
     p.add_argument('names', nargs='+')
     p.add_argument('--work', default='.', help='folder for people, pictures and caches, outside the repo')
     p.add_argument('--makehuman', default=os.environ.get('PEOPLE_MAKEHUMAN'))
@@ -43,6 +45,10 @@ def main():
     if a.do == 'grade':
         import film
         return film.grade(a.names[0], a.names[1], a.grain)
+    if a.do == 'patch':
+        import film
+        film.patch(a.names[0], a.names[1], [float(v) for v in a.crop.split(',')], 'patch.npy')
+        return film.grade('patch.npy', a.names[2], a.grain)
     if a.makehuman:
         os.environ['PEOPLE_MAKEHUMAN'] = str(Path(a.makehuman).resolve())
     work = Path(a.work).resolve()

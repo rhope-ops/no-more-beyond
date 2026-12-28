@@ -10,6 +10,7 @@ import { FAVOUR } from './leaders-data.js';
 import { PARTS } from './parts.js';
 import { GOODS, HANDS, JOB, PEOPLE, PLACES, ROUND, START, STOCK, VISITS } from './guild-data.js';
 
+export const HELP = .75; // share of the price of a repair that is left when your own people do half of the work
 export const MOVE = 9 /* min: SECS in guild-ways.js, a second is a minute */, FAVOR = 2500, TRUST = 3, FEE = 40;                      // cr in one favor. Favors that a family lets you owe. The cheap berth of the Guild (decision 11 of the ports), cr
 const { k: K, least: LO, most: HI, fee: SHARE } = MARKET, X0 = HI ** (-1 / K), X1 = LO ** (-1 / K);
 export { SHARE };                                                     // 3 %: the share of the Guild in each trade that is paid in money
@@ -28,6 +29,7 @@ export class Visit {
     this.stock = Object.fromEntries(Object.keys(GOODS).map((g) => [g, STOCK[g] * GOODS[g].want])); this.was = [{ ...this.stock }];
     this.tab = Object.fromEntries(Object.keys(PEOPLE).map((f) => [f, 0])); this.plan = {}; this.here = {};    // here: what you bought on this visit, [kg, cr]
     this.state = 'asks'; this.first = false; this.places = flat(PLACES); this.crew = START.people; this.hired = []; this.job = null; this.told = false; this.log = [];
+    this.bar = { feel: { tamune: 0, brenwyn: 0 }, truth: null, team: null, raein: null, koa: null }; // what you said in the bar, and what came of it (guild-bar.js)
     this.t = -60; this.run(60); this.t = 0; // the hour before you came, so that a price has a way behind it
   }
   get clock() { return this.when(this.t); }
@@ -97,7 +99,7 @@ export class Visit {
 
   // ---- the yard. Money and hours for what is broken: half of the price of the part, times the broken share
   place(id) { return this.places.find((p) => p.id === id); }
-  bill(id) { const p = this.place(id); return p.hurt ? { cr: Math.round(PARTS[p.part].cost * p.n * p.hurt * .5 / 10) * 10, h: Math.max(1, Math.round(p.hurt * 12)) } : { cr: 0, h: 0 }; }
+  bill(id) { const p = this.place(id); return p.hurt ? { cr: Math.round(PARTS[p.part].cost * p.n * p.hurt * .5 * (this.bar.team === id ? HELP : 1) / 10) * 10, h: Math.max(1, Math.round(p.hurt * 12)) } : { cr: 0, h: 0 }; }
   // what the money covers: the cheapest first, so that most parts work again
   covers(money = this.credits, only = null) { const l = []; for (const p of this.places.filter((q) => q.hurt && (!only || only.includes(q.id))).sort((a, b) => this.bill(a.id).cr - this.bill(b.id).cr)) { const c = this.bill(p.id).cr; if (c <= money) { money -= c; l.push(p.id); } } return l; }
   // the crews work side by side, so the longest job counts. The hours pass
@@ -105,11 +107,13 @@ export class Visit {
   night(id) { if (!this.place(id).hurt) return no('Nothing there is broken.'); if (this.bill(id).cr > FAVOR * 1.2) return no('That’s more than one night of work.'); const r = this.owe('Castellane'); if (!r.ok) return r; const { h } = this.bill(id); this.place(id).hurt = 0; this.run(h * 60); return yes('Repaired by morning.'); }
 
   // ---- the crew hall. A family can vouch: then no fee is paid, and you owe them one
-  hire(id, favor = false) { const p = HANDS.find((q) => q.id === id); if (this.hired.includes(id)) return no('They’re aboard already.'); if (this.crew >= START.beds) return no('You have no free bed.'); if (favor) { if (p.fee > FAVOR * 1.2) return no(`Nobody vouches for ${p.name.split(' ')[0]} at that price.`); const r = this.owe(p.by); if (!r.ok) return r; } else { if (p.fee > this.credits) return no('You don’t have that much money.'); this.credits -= p.fee; } this.hired.push(id); this.crew++; return yes(`${p.name} comes aboard.`); }
+  beds() { return START.beds - this.crew; }
+  hire(id, favor = false, fee = null) { const p = HANDS.find((q) => q.id === id), cost = fee ?? p.fee; if (this.hired.includes(id)) return no('They’re aboard already.'); if (this.crew >= START.beds) return no('You have no free bed.'); if (favor) { if (p.fee > FAVOR * 1.2) return no(`Nobody vouches for ${p.name.split(' ')[0]} at that price.`); const r = this.owe(p.by); if (!r.ok) return r; } else { if (cost > this.credits) return no('You don’t have that much money.'); this.credits -= cost; } this.hired.push(id); this.crew++; return yes(`${p.name} comes aboard.`); }
 
   // ---- the office: one mission, and what the Vargas know about it
   take() { if (this.job) return no('You took it already.'); this.job = 'open'; return yes('It’s yours.'); }
   ask() { if (this.told) return no('They told you.'); const r = this.owe('Varga'); if (!r.ok) return r; this.told = true; return yes(JOB.known); }
-  rank() { return this.told ? { rank: JOB.true, sure: 1 } : { rank: JOB.rank, sure: JOB.sure }; }
+  // the one who ran away from there knows the way in, so with them the job is as hard as the Hallorans think
+  rank() { return this.bar.koa === 'aboard' ? { rank: JOB.rank, sure: 1, guide: true } : this.told ? { rank: JOB.true, sure: 1 } : { rank: JOB.rank, sure: JOB.sure }; }
 }
 const yes = (say = '', more = {}) => ({ ok: true, say, ...more }), no = (say) => ({ ok: false, say });

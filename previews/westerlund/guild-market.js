@@ -1,6 +1,6 @@
 // The market of Market Street: the table of the four families, and a deal that is made by pulling. Each good is a line from the hand of the person to you, with a bead on it.
 // The bead up, toward them: you give. Down, toward you: you take. The arrow keys do the same
-import { BAYS, GOODS, HANDS, PEOPLE, START, TALK } from './guild-data.js'; import { family, FAVOR, SHARE } from './guild-port.js'; import { act, clip, esc, num } from './ff-kit.js'; import { FULL, inside, spot } from './ff-hold.js'; import { amount, cr, nameOf, owed, pct, short, The, the, unit } from './guild-words.js';
+import { BAYS, GOODS, HANDS, PEOPLE, START, TALK } from './guild-data.js'; import { family, FAVOR, SHARE } from './guild-port.js'; import { act, clip, esc, num } from './ff-kit.js'; import { FULL, inside, spot } from './ff-hold.js'; import { OPEN } from './bar-shots.js'; import { amount, cr, nameOf, owed, pct, short, The, the, unit } from './guild-words.js';
 const f1 = (x) => x.toFixed(1), goods = (f) => Object.keys(GOODS).filter((g) => family(g) === f);
 const each = (g) => `a ${GOODS[g].unit === 't' ? 'ton' : 'kilo'}`, step = (g) => (g === 'money' ? 10 : GOODS[g].unit === 'kg' ? 1 : 500), price = (G, g) => { const n = G.rate(g) * unit(g); return `${n < 200 ? n.toFixed(1) : num(n)} credits ${each(g)}`; };
 const trend = (G, g) => { const t = G.trend(g); return Math.abs(t) < .004 ? 'steady' : t > 0 ? '▲ going up' : '▼ going down'; };
@@ -69,8 +69,9 @@ export function ticks(V) { const { G } = V, o = {}; if (V.place === 'hold') { fo
 
 // ---- the crew hall is the same table: each family brings one person that it stands up for, on a line of their own
 export function hall(k, V) {
-  const { G } = V, u = k.u, l = Object.keys(PEOPLE).map((f) => HANDS.find((h) => h.by === f)), p = l.find((q) => q.id === V.pick), free = START.beds - G.crew, top = k.h - 262 * u, L = 220 * u, R = k.w - 620 * u, wide = Math.min(320 * u, (R - L) / l.length), near = [];
+  const { G } = V, u = k.u, l = Object.keys(PEOPLE).map((f) => HANDS.find((h) => h.by === f && !(h.at && OPEN))).filter(Boolean), p = l.find((q) => q.id === V.pick), free = START.beds - G.crew, top = k.h - 262 * u, L = 220 * u, R = k.w - 620 * u, wide = Math.min(320 * u, (R - L) / l.length), near = [];
   for (const h of l) person(k, h.by, { act: `pick|${h.id}`, on: p === h, html: `<b>${esc(PEOPLE[h.by].name)}</b><small>speaks for ${esc(h.name.split(' ')[0])}</small>` });
+  for (const h of HANDS.filter((q) => q.at && OPEN)) person(k, h.by, { act: `go|${h.at}`, on: false, html: `<b>${esc(PEOPLE[h.by].name)}</b><small>“Mine’s in the bar.”</small>` });
   l.forEach((h, i) => { const x = L + wide * i, P = [...rope(k.f(PEOPLE[h.by].hand), x, top), [x, k.h - 74 * u]], d = P.map((q, j) => `${j ? 'L' : 'M'}${f1(q[0])} ${f1(q[1])}`).join(''), mine = G.hired.includes(h.id), on = p === h; k.svg(`<path class="rope back" d="${d}"/><path class="rope${on || mine ? ' full' : ''}" d="${d}"/><circle class="spot" cx="${f1(x)}" cy="${f1(k.h - 74 * u)}" r="${f1(6 * u)}"/>`); k.balls.push([x + wide * .4, top + 90 * u, 90 * u]);
     near.push(`<button class="col wall" data-do="pick|${h.id}" aria-pressed="${on}" style="left:${f1(x + 6 * u)}px;top:${f1(top + 22 * u)}px;width:${f1(wide - 30 * u)}px"><b>${esc(h.name)}</b><small>${esc(h.job)}, level ${h.level}</small><small${mine ? ' class="own"' : ''}>${mine ? 'comes with you' : `asks ${cr(h.fee)}`}</small></button>`); });
   k.more = near.join(''); if (p) speech(k, p.name, p.says);

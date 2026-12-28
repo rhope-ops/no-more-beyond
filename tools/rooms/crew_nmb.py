@@ -75,4 +75,35 @@ CREW['r-sleeve'] = (as_('slate', 1.66), D(SLEEVE, hips=(1, 0, 0), back=(3, 0, 0)
 CREW['r-bow'] = (as_('walk', 1.74), D(DOWN(.84, .07), hips=(3, 0, 0), back=(13, 0, 0), head=(34, 0, 0), **FEET), D(ROBE))
 CREW['r-turn'] = (as_('lead', 1.72), D(DOWN(.85), shift=(0, -.012, -.04), hips=(0, 6, -3), back=(4, 20, 3), head=(6, 38, 5), **FEET), D(ROBE, long=.78))
 CREW['r-lean'] = (as_('court', 1.88), D(shift=(-.13, -.03, 0), hips=(13, 0, 0), back=(20, -4, 0), head=(-12, -8, 0), handL=((.33, 1.02, -.30), (.9, -.1, -.35), (.05, -1, 0), (-.5, .1, -1)), handR=((.34, 1.02, .30), (.9, -.1, .35), (.05, -1, 0), (-.5, .1, 1)), footL=(-.14, -.13, -12, 0, 0), footR=(-.06, .13, 12, 0, 0)), D(ROBE))
-HOLD = {'hand': 'probe', 'slate': 'slate'}
+# ---- the bar of the Guild (fac_spc_bar.py): other people than at the family table. The counter is BAR high, its edge at EDGE_B
+BAR, EDGE_B = 1.05, .13
+IRIS = (.045, .030, .018)
+# an elbow on the counter and a cup under the hand; the back is long, one hip carries the weight
+CREW['b-gun'] = (D(seed=41, tall=1.70, deep=.6, shape=D(sex=0, age=36, muscle=.62, weight=.44, race=(.55, .10, .35), extra=face(rect=.25, hump=.2, square=.2)),
+                   look=D(skin=(.235, .135, .085), hair=(.012, .010, .009), lip=.35, tired=.5, style='crop', len=.014, side=.5, strand=.018, wild=.8, n=52000, iris=IRIS)),
+                 D(shift=(-.10, -.030, .06), hips=(12, 0, 5), back=(20, -8, -6), head=(12, -14, -4), gaze=(10, -6), lids=11, shoulderL=(12, 2), shoulderR=(8, 0),
+                   handL=((EDGE_B + .27, BAR + .045, .02), (.35, -.05, .94), (0, -1, .05), (-.35, -1, -.55)), handR=((EDGE_B + .24, BAR + .060, .20), (.86, .02, -.50), (-.45, 0, -.88), (-.35, -1, .60)),
+                   curlL=[(8, 14, 10), (8, 16, 9), (7, 15, 9), (9, 17, 10), (11, 20, 12)], curlR=[(16, 26, 20), (30, 40, 24), (32, 42, 26), (34, 44, 28), (36, 46, 30)],
+                   footL=(-.16, -.10, -8, 0, 0), footR=(.05, .15, 16, 0, 0)), D(COAT, long=.16, slack=.014))
+# a cup at the belt, the other hand on the counter behind: somebody who has told this story before
+CREW['b-raein'] = (D(seed=43, tall=1.78, deep=.8, shape=D(sex=1, age=47, muscle=.5, weight=.5, race=(.10, .55, .35), extra=face(oval=.2, bag=.25, nosebig=.1)),
+                     look=D(skin=(.34, .21, .135), hair=(.022, .018, .015), grey=.35, stubble=.6, tired=.5, back=.12, style='back', len=.022, side=.6, strand=.050, wild=.9, n=56000, iris=IRIS)),
+                   D(shift=(-.03, -.018, -.055), hips=(-2, 4, -5), back=(3, 8, 4), head=(7, 6, 5), gaze=(4, 2), lids=8, shoulderR=(4, 3),
+                     handR=((.30, 1.16, .10), (.72, .04, -.69), (-.68, 0, -.72), (-.45, -1, .55)), handL=((.12, .93, -.27), (.25, -.96, .06), (0, 0, 1), (-1, -.1, -.35)),
+                     curlR=[(16, 26, 20), (30, 40, 24), (32, 42, 26), (34, 44, 28), (36, 46, 30)], footL=(.09, -.13, -20, 0, 0), footR=(-.05, .11, 10, 0, 0)), D(COAT, long=.24, slack=.016))
+CREW['b-dam'] = (D(seed=47, tall=1.68, deep=.7, shape=D(sex=0, age=51, muscle=.55, weight=.56, race=(.05, .10, .85), extra=face(square=.25, bag=.2, lean=.1)),
+                   look=D(skin=(.43, .28, .21), hair=(.10, .070, .045), grey=.4, lip=.3, tired=.5, style='tied', len=.012, side=.55, knot=.028, strand=.085, wild=1.1, clump=.7, soft=.02, n=60000, iris=(.06, .08, .07))),
+                 D(CREW['wait'][1], shift=(-.02, -.02, -.06), hips=(-3, 0, -5), back=(4, 8, 4), head=(6, 10, 3), footL=(-.05, -.13, -14, 0, 0), footR=(.10, .16, 20, 0, 0)), D(COAT, slack=.016))
+# the keeper dries a cup and looks at that, not at us
+CREW['b-keep'] = (D(seed=53, tall=1.74, deep=1., shape=D(sex=1, age=66, muscle=.42, weight=.62, race=(.75, .05, .20), extra=face(oval=.15, bag=.35)),
+                    look=D(skin=(.115, .062, .040), hair=(.05, .05, .05), grey=.9, stubble=.8, tired=.6, style='crop', len=.006, strand=.014, n=30000, iris=(.03, .018, .010))),
+                  D(shift=(-.02, -.010, .03), hips=(2, 0, 2), back=(9, 3, 0), head=(24, 4, -3), gaze=(14, 0), lids=16,
+                    handL=((.29, 1.13, -.085), (.62, .10, .78), (.72, 0, .62), (-.4, -1, -.6)), handR=((.33, 1.17, .085), (.45, -.25, -.86), (-.75, -.2, -.40), (-.4, -1, .6)),
+                    curlL=[(16, 26, 20), (30, 40, 24), (32, 42, 26), (34, 44, 28), (36, 46, 30)], curlR=[(18, 22, 16), (34, 38, 20), (40, 42, 22), (44, 46, 24), (48, 48, 26)], **FEET), D(COAT, long=.55, slack=.020))
+# the stranger: the back against the wall, the arms close, the collar high, the face to the door
+CREW['b-koa'] = (D(seed=59, tall=1.73, deep=.4, shape=D(sex=1, age=27, muscle=.45, weight=.36, race=(.30, .45, .25), extra=face(lean=.35, oval=.2)),
+                   look=D(skin=(.27, .16, .105), hair=(.014, .011, .010), stubble=.15, tired=.7, style='back', len=.026, side=.6, strand=.045, wild=1.2, n=60000, iris=IRIS)),
+                 D(shift=(-.07, -.030, .03), hips=(-7, 0, 3), back=(9, 0, -3), head=(17, 22, 4), gaze=(-4, 12), lids=6, shoulderL=(12, 6), shoulderR=(12, 6),
+                   handL=((.235, 1.12, .075), (.10, .22, .97), (-.85, .1, .1), (-.2, -1, -.6)), handR=((.285, 1.06, -.065), (.12, .16, -.98), (-.85, .1, -.1), (-.2, -1, .6)),
+                   footL=(.12, -.10, -10, 0, 0), footR=(.22, .09, 8, 0, 0)), D(COAT, long=.34, collar=.085, slack=.022))
+HOLD = {'hand': 'probe', 'slate': 'slate', 'b-gun': 'cup', 'b-raein': 'cup', 'b-keep': 'cup'}

@@ -87,3 +87,4 @@ Order: (1) ships that move and repairs that you watch (docs/plans/2026-12-28-wes
 - On good terms with a faction the player sees what a port offers without flying there. Without good terms there are only rumors (a reading, told to him, not confirmed).
 - Ideas told to him, not confirmed: small ports have two or three places and capitals all of them; a place only matters when somebody in it wants something; the leaders choose where they go; the black market is the back room of the bar; a clinic.
 - The crew hall of Market Street will split into bar, mess hall and dormitory, so it gets no more polish. The office later opens with the report of the faction and with test quests.
+- State of the bar (2026-12-28): plan `docs/plans/2026-12-28-westerlund-bar.md`; rules, talks and page are written and tested (`guild-bar.js`, `guild-bar-view.js`), a fresh reader checked the words. The door stays shut until `tools/rooms/fac_spc_bar.py` has drawn its picture (`bar-shots.js`).

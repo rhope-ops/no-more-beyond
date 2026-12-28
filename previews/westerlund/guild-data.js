@@ -39,10 +39,10 @@ export const PLACES = [
   { id: 'guard', pin: 'Point defence', name: 'Point defence', size: 'S', looks: 'turns, belly and sides', n: 5, part: 'guard', hurt: 0 }, { id: 'sensor', pin: 'Sensor', name: 'Sensor', size: 'M', looks: 'all round', n: 1, part: 'sensor', hurt: .34 },
   { id: 'rads', pin: 'Radiator', name: 'Radiators', size: 'L', looks: 'both sides', n: 2, part: 'rad2', hurt: .62 }, { id: 'drive', pin: 'Drive', name: 'Engines', size: 'M', looks: 'astern', n: 3, part: 'drive2', hurt: 0 },
 ];
-// who looks for a ship. Names, levels, pay and fee come from candidates('spc') in hire.js. by: the family that speaks for them
+// who looks for a ship. Names, levels, pay and fee come from candidates('spc') in hire.js. by: the family that speaks for them. at: they wait somewhere else than in the crew hall
 export const HANDS = [
   { id: 'ozzly', name: 'Ozzly Cableer', job: 'Engineer', level: 9, traits: ['honest', 'keeps to themselves'], pay: 8645, fee: 2594, says: 'I fix it once. If it breaks again, somebody lied to me about what broke.', by: 'Castellane' },
-  { id: 'raein', name: 'Raein Tacklock', job: 'Damage control', level: 7, traits: ['careful', 'greedy'], pay: 7827, fee: 2348, says: 'Two ships burned under me. I got everybody out of both. I charge for that.', by: 'Varga' },
+  { id: 'raein', name: 'Raein Tacklock', job: 'Damage control', level: 7, traits: ['careful', 'greedy'], pay: 7827, fee: 2348, says: 'Two ships burned under me. I got everybody out of both. I charge for that.', by: 'Varga', at: 'bar' },
   { id: 'lioly', name: 'Lioly Tacker', job: 'Gunner', level: 1, traits: ['steady', 'curious'], pay: 2375, fee: 356, says: 'I’ve never hit anything. I’ve never been given anything to hit.', by: 'Adeyemi' },
   { id: 'pimly', name: 'Pimly Salvagelock', job: 'Medic', level: 11, traits: ['gentle hands', 'greedy'], pay: 25009, fee: 11254, says: 'You can’t afford me. Everybody finds that out at the worst moment.', by: 'Halloran' },
 ];

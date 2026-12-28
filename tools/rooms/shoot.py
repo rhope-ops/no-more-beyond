@@ -16,7 +16,7 @@ import mat
 import nmb
 import view
 
-ROOMS = ('nmb', 'fac_gfd', 'fac_mma', 'fac_cng', 'fac_spc', 'fac_exu', 'fac_jsn', 'fac_uic', 'fac_asi')  # files with SHOTS and build(shot, opt)
+ROOMS = ('nmb', 'fac_gfd', 'fac_mma', 'fac_cng', 'fac_spc', 'fac_exu', 'fac_jsn', 'fac_uic', 'fac_asi', 'fac_spc_bar')  # files with SHOTS and build(shot, opt)
 
 
 def heights(work, name):
@@ -66,6 +66,14 @@ def held(work, name, root, M):
     d = np.load(work / 'cast' / f'{name}.npz')
     ix = {b: i for i, b in enumerate(d['bones'])}
     N = view.tob(d['N'])
+    if kind == 'cup':  # it stands straight in the ring of thumb and fingers, on the side where the left or the right hand closes
+        s = 'L' if name == 'b-keep' else 'R'
+        mid = sum(N[ix[f'f{a}{q}{s}']] for a in (2, 3, 4) for q in (2, 3)) / 6
+        c = (mid + N[ix[f'f13{s}']]) / 2
+        b = kit.Bag()
+        b.lathe(c - [0, 0, .045], (0, 0, 1), [(0, .030), (.004, .033), (.085, .038), (.086, .036), (.008, .030), (.008, .001)], 36)
+        b.make(f'{name}-cup', M.get('cup', M['steel']), smooth=True).parent = root
+        return
     tip = lambda b, a: N[ix[b]] + (N[ix[b]] - N[ix[a]]) * .75
     new = []
     grip = (tip('f13R', 'f12R') + tip('f23R', 'f22R')) / 2

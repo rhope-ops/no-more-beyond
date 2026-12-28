@@ -4,6 +4,17 @@ from PIL import Image
 from scipy.ndimage import gaussian_filter, zoom
 
 
+def patch(raw, part, at, out):
+    """puts a part (rendered with --crop x0,y0,x1,y1) into the raw picture, with a soft edge, so that both get one glow and one grain"""
+    a, b = (np.asarray(Image.open(p).convert('RGB')).astype(np.float32) / 255 for p in (raw, part))
+    x, y = round(at[0] * a.shape[1]), round(at[1] * a.shape[0])
+    h, w = min(b.shape[0], a.shape[0] - y), min(b.shape[1], a.shape[1] - x)
+    e = lambda n: np.clip(np.minimum(np.arange(n), np.arange(n)[::-1]) / (.06 * n), 0, 1)
+    k = (e(h)[:, None] * e(w)[None])[..., None]
+    a[y:y + h, x:x + w] = a[y:y + h, x:x + w] * (1 - k) + b[:h, :w] * k
+    np.save(out, a)
+
+
 def grade(raw, out, grain=1., seed=3, toe=.040, curve=.45, vig=.28, glow=.10):
     im = np.asarray(Image.open(raw).convert('RGB')).astype(np.float32) / 255 if not str(raw).endswith('.npy') else np.load(raw)
     h, w, _ = im.shape
