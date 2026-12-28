@@ -28,7 +28,7 @@ MOVES = "// Made by tests/aa_guild_visual_e2e.py: the way of each ship at the pi
 DOCK = "// Made by tests/aa_guild_visual_e2e.py from guild-scenes.js: the drydock (guild-dock.js). near: the picture near each place, with every fit that has a look of its own. wide: the same fits over the picture of the yard. shelf: each module of the stock alone. Do not change it by hand\nexport const DOCK = "
 PLACES = ["top", "lasers", "beam", "guns", "cells", "guard", "sensor"]
 STEPS = {"own": 80}  # pictures of the way of a ship: more for your own, which everybody watches
-LAST, FILM = 780, 600  # s: no new part starts later than this, and no film, which takes up to 8 minutes
+LAST, FILM = 780, 90  # s: no new part starts later than this, and no film, which takes up to 11 minutes: a run draws one film
 
 
 class QuietHandler(http.server.SimpleHTTPRequestHandler):
@@ -126,7 +126,7 @@ def move(kind, who):
             s = p.evaluate("([id, o]) => B.way(id, o)", [who, {"N": STEPS.get(who, 44), "hurt": HURT if who == "own" else []}])
             file = f"way-{who}.webp"
         else:
-            s = p.evaluate("([id, o]) => B.film(id, o)", [who, {"W": 1440, "H": 810, "least": 12, "most": 24, "secs": 12, "rate": 2_000_000, "end": 300}])
+            s = p.evaluate("([id, o]) => B.film(id, o)", [who, {"W": 1440, "H": 810, "least": 12, "most": 24, "secs": 12, "rate": 2_000_000, "end": 620}])
             file = f"work-{who}.webm"
             for i, img in enumerate(s.pop("still")):
                 send(f"see-{who}-{i}.jpg", raw(img))
@@ -177,7 +177,7 @@ def near(who):
 
 
 def parts():
-    """What is still missing, in six groups. Each run begins with another group."""
+    """What is still missing, in groups that fit into one run. Each run begins with another group."""
     shots, moves = stored("guild-shots.js"), {"ways": {}, "films": {}, **stored("guild-moves.js")}
     way = [(f"way {w}", move("ways", w)) for w in SHIPS if len(moves["ways"].get(w, {}).get("steps", [])) < STEPS.get(w, 44)]
     film = {w: (f"film {w}", move("films", w)) for w in HURT if w not in moves["films"]}
@@ -186,8 +186,8 @@ def parts():
     have = stored("dock-shots.js")
     dock = [(f"dock {w}", near(w)) for w in PLACES if w not in have.get("near", {})]
     shelf = [] if have.get("shelf") else [("dock shelf", near("shelf"))]
-    groups = [[film[w] for w in ("guns", "cells") if w in film], first + way[:3], [film[w] for w in ("sensor", "rads") if w in film], deck + way[3:], shelf + dock[:3], dock[3:]]
-    n = int(os.environ.get("GITHUB_RUN_NUMBER", "0")) % len(groups)
+    groups = [g for g in [*([film[w]] for w in HURT if w in film), first + way[:3], deck + way[3:], shelf + dock[:3], dock[3:]] if g]
+    n = int(os.environ.get("GITHUB_RUN_NUMBER", "0")) % max(1, len(groups))
     return [q for g in groups[n:] + groups[:n] for q in g]
 
 
