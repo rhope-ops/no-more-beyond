@@ -4,7 +4,6 @@ Numbers in brackets are its lines that day. (reading) = how others read him, not
 
 ## Combat
 - Above all: weigh each fight, it is violent and permanent. The fight itself is an elegant, fluid dance, fast and frenetic; it rewards timing and smoothness (1089).
-- Fun combat first (1388).
 - The ship flies itself, with rolls, dives and spins; you pick a ship to match and a lasting target for each weapon (1218).
 - Few orders, with naval names: facing (forward, left, right), range (far, medium, close) (1215).
 - Facing and distance set the width of the window and the most damage; timing decides how much of it you get (1222, 1224).
@@ -46,7 +45,7 @@ Numbers in brackets are its lines that day. (reading) = how others read him, not
 ## Sandbox and first orders
 - Sandbox before campaign (958). New game: faction, then a premade or custom background (961).
 - The first order teaches the faction's style and ends with a Xenoform (963), not meant to be won; you cannot die in it (978). After it there is always an open order; refusing has a price (999).
-- Missions follow the ratings of your fleet: easy = you are capable, medium 75%, hard 50%, very hard 25%, legendary about 10%. Some need ships bought or fitted. One fair way judges success (1960).
+- Missions follow the ratings of your fleet: easy = you are capable, medium 75%, hard 50%, very hard 25%, legendary about 10%. Some need ships bought or fitted. One fair way judges success (1960, not built).
 - Six skills: Captain, Gunnery, Engineering, Trade, Science, Diplomacy (990).
 - Before a fight: manual, auto or flee (965). The world goes on without you (1296).
 - The real ending: the gate of the Demiurge home world (544).

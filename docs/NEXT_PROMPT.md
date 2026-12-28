@@ -4,7 +4,7 @@
 
 **Read next, only these:** `docs/specs/westerlund-now.md` (rules that hold) and `docs/reviews/westerlund-fight-handoff.md` (files, page addresses, how to push and publish, what is not proven, what not to do).
 
-**State.** Branch `claude/loving-turing-ahimfn`, pull request 157; it and 158 wait for the Maintainer's yes. The private sandbox page has the new map and flying since 8 AM Central; the fight page is of 7:26 AM.
+**State.** Branch `claude/loving-turing-ahimfn` (check it out first, `main` is far behind), pull request 157. It and 158 (faster battle drawing, `claude/nmb-ship-count-test`) wait for the Maintainer's yes. The private sandbox page has the new map and flying since 8 AM Central; the fight page is of 7:26 AM.
 
 **Next steps**
 1. His verdict on the map and flying, then repairs.

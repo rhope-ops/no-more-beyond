@@ -36,7 +36,7 @@ Branch `claude/loving-turing-ahimfn`, PR 157 (open, not merged; the merge waits 
 
 - Private pages, only he can open them: sandbox https://claude.ai/artifact/VaEWxECZNXGLxKDecdK584 (slug `e763c1b5-a279-44f1-a3e6-059346108959`, `far-union.html` as `index.html`), fight https://claude.ai/artifact/9yha9j3egBg8RuMM2b2pgY (slug `48b3c375-7ef9-4038-8eef-2a6f3bece579`, `duel.html` as `index.html`), shipyard https://claude.ai/artifact/YQ7gRfi49n4fMDaLiV5sGo. In both `index.html` the body has `data-sound`.
 - The fight page lacks one small repair in `pass-page.js` (an error in the log when no window is left): send that file with its next update.
-- Branches of other threads, never merged by us: `claude/nmb-firing-solution` (playable test of the lock), `claude/nmb-my-ships`, `claude/nmb-big-battle`, `claude/nmb-shipyard-pictures`, `claude/nmb-hex-map-views-d0afwi`.
+- Branches of other threads, never merged by us: `claude/nmb-firing-solution` (playable test of the lock; its bundle 5 has no `PUSH` note yet, so nobody asked for its push), `claude/nmb-my-ships`, `claude/nmb-big-battle` (nothing handed over yet), `claude/nmb-shipyard-pictures`, `claude/nmb-hex-map-views-d0afwi`.
 - In game text: nothing on a human ship is "automatic", the UIC's secret is never told as a fact, people use contractions. No new pictures of crew or rooms without an order. No interviews.
 - Old tests of this branch that follow the new product, so that he knows: `union-mission.test.mjs`, `union-robot.test.mjs`, `union-map.test.mjs` (the clicks of the flat map are gone), `rooms.test.mjs`, the tests on words, `tests/westerlund_union_visual_e2e.py`.
 
