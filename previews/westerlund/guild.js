@@ -112,6 +112,6 @@ export function pass(min) { V.G.run(min); if (!V.held) { V.G.trim(); V.deck.trim
 let waits = 0; const EDGE = .002, hop = () => { const d = V.G.next() + EDGE; if (d > 4) { waits = 0; return 1; } const m = V.G.moves(V.G.t + d)[0]; return m && late(idOf(m.v)) && ++waits < 110 ? 0 : Math.min(1, d); };
 let timer = 0; const beat = () => { const t = performance.now(), dt = Math.min(2, (t - last) / 1000); last = t; if (V.still) soon(); else if (!document.hidden) pass(V.fast ? Math.min(V.fast, flying().length ? dt : hop()) : dt); timer = setTimeout(beat, V.fast ? 90 : Math.max(20, Math.min(1, V.G.next() + EDGE) * 1000)); };
 k.go('berth'); k.draw(); live(); timer = setTimeout(beat, 1000);
-for (const s of Object.values(SHOTS)) if (s !== SHOTS.deck || s.layers) for (const { src } of [s, ...(s.layers || [])]) { const i = new Image(); i.src = src; } // the next picture is there when you go
+for (const [n, s] of Object.entries(SHOTS)) if (n.startsWith('work.') ? WORK : n === 'bar' ? OPEN : n !== 'deck' || s.layers) for (const { src } of [s, ...(s.layers || [])]) { const i = new Image(); i.src = src; } // the next picture is there when you go
 setTimeout(start, 700);
 window.guild = { V, k, L, sail, cut, next, pass, live, DO, get quiet() { return !begun && !load; }, hold: (on) => { V.still = on; }, get timer() { return timer; } };

@@ -110,24 +110,122 @@ def still(copper, steel, frame, g):
     f.data.volume_factor = l.volume_factor = .12  # or the smoke right before the door is brighter than the fire in it
 
 
-def rack(at, steel, glass, rng):
-    """the rack of a gun, five by three. Bottles stand in it where rounds stood, and three places are empty"""
-    b, c = kit.Bag(), [kit.Bag() for _ in glass]
-    for i in range(7):
-        for j in range(3):
-            q = np.asarray(at) + [i * .155, 0, j * .36]
-            b.lathe(q - [0, 0, .01], (0, 0, 1), [(0, .062), (.10, .062), (.10, .056), (.012, .056)], 26)
-            if rng.random() < .82:
-                r, h = rng.uniform(.034, .047), rng.uniform(.19, .28)
-                c[rng.integers(len(glass))].lathe(q + [0, 0, .008], (0, 0, 1), [(0, r * .9), (.01, r), (h * .62, r), (h * .74, r * .42), (h * .95, r * .34), (h * .96, r * .45), (h, r * .45), (h, .002)], 26)
+def shelves(at, wood, steel, glass, rng):
+    """three boards between two struts, each with a rail that keeps the bottles there when the tank is moved. No two bottles are alike, and some lean"""
+    at = np.asarray(at, float)
+    b, r, c = kit.Bag(), kit.Bag(), [kit.Bag() for _ in glass]
     for j in range(3):
-        b.box(np.asarray(at) + [.465, .08, j * .36 + .03], (1.12, .03, .05))
-    for e in (-.09, 1.02):
-        b.rod(np.asarray(at) + [e, .08, -.4], np.asarray(at) + [e, .08, 1.1], .018, n=12)
-    b.make('rack', steel, smooth=True)
+        b.box(at + [.60, .0, j * .37 - .015], (1.42, .20, .028), (0, .006 * rng.normal(), 0))
+        for y, z in ((-.105, .055), (-.105, .10)):
+            r.rod(at + [-.10, y, j * .37 + z], at + [1.30, y, j * .37 + z], .0055, n=8)
+        for x in (-.10, .37, .84, 1.30):
+            r.rod(at + [x, -.105, j * .37 - .02], at + [x, -.105, j * .37 + .105], .006, n=8)
+        x = -.04
+        while x < 1.22:
+            w, h = rng.uniform(.030, .050), rng.uniform(.17, .29)
+            if rng.random() < .86:
+                k, neck, y = rng.integers(len(glass)), rng.uniform(.28, .42), rng.uniform(-.045, .05)
+                lean = np.array([rng.normal() * .035, rng.normal() * .02, 1.])
+                sh = rng.uniform(.50, .74)
+                c[k].lathe(at + [x, y, j * .37], lean / np.linalg.norm(lean), [(0, w * .9), (.008, w), (h * sh, w), (h * (sh + .12), w * neck), (h * .95, w * neck * .8), (h * .96, w * neck * 1.1), (h, w * neck * 1.1), (h, .002)], 26)
+            x += w * 2 + rng.uniform(.004, .05)
+    for e in (-.115, 1.315):
+        r.rod(at + [e, .09, -.45], at + [e, .09, 1.15], .018, n=12)
+    b.make('shelves', wood, .003)
+    r.make('rails', steel, smooth=True)
     for k, m in zip(c, glass):
         if k.n:
             k.make('bottles', m, smooth=True)
+
+
+def drum(at, h, wood, steel, cup, glass, rng, load=3):
+    """a cable drum on its side: the table of whoever finds no place at the counter. What was eaten and drunk still stands on it"""
+    at = np.asarray(at, float)
+    b = kit.Bag()
+    for z in (.02, h - .045):
+        for k in range(7):  # boards, sawn round
+            y = -.33 + k * .11
+            half = np.sqrt(max(.01, .385 ** 2 - max(abs(y) - .02, 0) ** 2))
+            b.box(at + [0, y, z + .02 + .002 * rng.normal()], (2 * half, .104, .040))
+    b.make('drum', wood, .005)
+    b = kit.Bag()
+    b.lathe(at + [0, 0, .06], (0, 0, 1), [(0, .16), (h - .1, .16)], 40)
+    b.lathe(at + [0, 0, h - .006], (0, 0, 1), [(0, .05), (.008, .05), (.008, .025), (0, .022)], 24)
+    b.make('drum core', steel, smooth=True)
+    c, p, g = kit.Bag(), kit.Bag(), kit.Bag()
+    for k in range(load):
+        a = rng.uniform(0, 6.28)
+        q = at + [np.cos(a) * .20, np.sin(a) * .20, h]
+        c.lathe(q, (0, 0, 1), [(0, .030), (.004, .033), (.085, .038), (.086, .036), (.008, .030), (.008, .001)], 28)
+    for k in range(2):
+        a = rng.uniform(0, 6.28)
+        p.lathe(at + [np.cos(a) * .16, np.sin(a) * .16, h + k * .012], (rng.normal() * .03, 0, 1), [(0, .05), (.004, .07), (.014, .105), (.017, .105), (.007, .068), (.006, .001)], 40)
+    g.lathe(at + [.02, .05, h], (0, 0, 1), [(0, .036), (.01, .040), (.15, .040), (.19, .016), (.25, .014), (.255, .018), (.265, .018), (.265, .001)], 28)
+    c.make('drum cups', cup, smooth=True)
+    p.make('plates', steel, smooth=True)
+    g.make('drum bottle', glass, smooth=True)
+
+
+def stool(at, h, steel, wood):
+    at = np.asarray(at, float)
+    b, w = kit.Bag(), kit.Bag()
+    for a in np.radians([45, 135, 225, 315]):
+        b.rod(at + [np.cos(a) * .20, np.sin(a) * .20, 0], at + [np.cos(a) * .12, np.sin(a) * .12, h - .03], .013, n=12)
+    b.rod(at, at + [0, 0, .01], .01, n=8)
+    for k in np.linspace(0, 2 * np.pi, 25)[:-1]:
+        r = .20 - .08 * .27 / h
+        b.rod(at + [np.cos(k) * r, np.sin(k) * r, .27], at + [np.cos(k + .27) * r, np.sin(k + .27) * r, .27], .010, n=8)
+    w.lathe(at + [0, 0, h - .035], (0, 0, 1), [(0, .150), (.005, .165), (.028, .165), (.036, .150), (.034, .001)], 40)
+    b.make('stool', steel, smooth=True)
+    w.make('seat', wood, smooth=True)
+
+
+def coat(at, turn, m, rng):
+    """a coat that somebody threw over the back of a chair: cloth that falls over a bar and hangs"""
+    import bpy
+    at = np.asarray(at, float)
+    c, s = np.cos(turn), np.sin(turn)
+    T = lambda P: at + np.stack([P[..., 0] * c - P[..., 1] * s, P[..., 0] * s + P[..., 1] * c, P[..., 2]], -1)
+    U, W = np.meshgrid(np.linspace(-.27, .27, 60), np.linspace(-.50, .42, 96), indexing='ij')
+    P = T(np.stack([U * (1 + .22 * np.abs(W)) + .015 * np.sin(W * 9), W, .99 + .012 * np.sin(U * 21) + .010 * np.sin(W * 13 + U * 6)], -1))
+    o = kit.grid('coat', P[..., 0], P[..., 1], P[..., 2], m)
+    a = o.data.attributes.new('rest', 'FLOAT_VECTOR', 'POINT')
+    a.data.foreach_set('vector', np.stack([U, W * 0 + .1, W], -1).reshape(-1, 3).astype(np.float32).ravel())
+    walls = [kit.tube('chair back', [T(np.array([x, .02 * np.cos(x * 6), .96 - .02 * np.cos(x * 6)])) for x in np.linspace(-.21, .21, 7)], .020, m)]
+    bpy.context.view_layer.update()
+    b = kit.Bag()
+    for x, y in ((-.21, 0), (.21, 0), (-.19, -.40), (.19, -.40)):
+        b.rod(T(np.array([x, y, 0.])), T(np.array([x, y * .98, .96 if y == 0 else .46])), .013, n=12)
+    b.box(T(np.array([0, -.20, .465])), (.44, .44, .03), (0, 0, turn))
+    seat = b.make('chair', m, .004)
+    bar = kit.Bag()
+    bar.rod(T(np.array([-.25, 0, .955])), T(np.array([.25, 0, .955])), .024, n=16)
+    solid = bar.make('bar', m)
+    for w in (solid, seat):
+        w.modifiers.new('c', 'COLLISION')
+        w.collision.thickness_outer, w.collision.cloth_friction = .006, 30
+    k = o.modifiers.new('cloth', 'CLOTH')
+    q = k.settings
+    q.quality, q.mass, q.tension_stiffness, q.bending_stiffness, q.air_damping = 8, .5, 25, 2.2, 2.
+    k.collision_settings.use_self_collision = True
+    k.collision_settings.distance_min = .005
+    k.point_cache.frame_end = 70
+    sc = bpy.context.scene
+    for f in range(1, 71):
+        sc.frame_set(f)
+    dg = bpy.context.evaluated_depsgraph_get()
+    n = np.empty(len(o.data.vertices) * 3, np.float32)
+    o.evaluated_get(dg).data.vertices.foreach_get('co', n)
+    o.modifiers.clear()
+    o.data.vertices.foreach_set('co', n)
+    for w in (solid, seat):
+        w.modifiers.clear()
+    sc.frame_set(1)
+    k = o.modifiers.new('thick', 'SOLIDIFY')
+    k.thickness = .006
+    k = o.modifiers.new('fine', 'SUBSURF')
+    k.levels = k.render_levels = 1
+    del walls
 
 
 def bottle(name, c, rough=.06):
@@ -162,7 +260,13 @@ def build(shot, opt):
     b.make('boards', wood, .004)
     counter(wing, steel, rng)
     still(copper, steel, frame, g)
-    rack((.62, 2.18, 1.22), steel, glass, rng)
+    shelves((.42, 2.22, 1.24), wood, steel, glass, rng)
+    drum((-2.44, -1.28, 0), .74, wood, frame, cup, glass[1], rng, 1)
+    drum((-3.22, -.02, 0), .74, wood, frame, cup, glass[0], rng, 4)
+    stool((-3.02, -1.02, 0), .45, steel, wood)
+    stool((-2.72, -.36, 0), .45, steel, wood)
+    stool((1.27, .30, 0), .74, steel, wood)
+    coat((2.02, .28, 0), 2.75, mat.knit('thrown', (.050, .040, .028), .4), rng)
     b = kit.Bag()  # the low bench behind the counter with what a keeper needs
     b.box((.95, 2.12, .84), (1.75, .42, .05))
     b.box((.95, 2.20, .42), (1.70, .30, .78))
@@ -179,7 +283,7 @@ def build(shot, opt):
         z = MID + np.sqrt(R * R - y * y) - .10
         kit.tube(f'line{i}', [(x, y + .03 * np.sin(x * 1.1 + i), z - .03 * rng.random()) for x in np.linspace(-3.9, 5, 12)], rng.choice([.014, .022, .040]), paint[rng.integers(len(paint))])
     # lamps of sheet metal, low over the counter: one for the two who talk, a weaker one for the one who stands alone. The first is weaker than the fire
-    for k, (x, y, z, w) in enumerate([(.25, .92, 2.10, 120), (-2.02, .74, 2.02, 62)]):
+    for k, (x, y, z, w) in enumerate([(.10, 1.34, 2.08, 120), (-2.12, 1.02, 2.00, 70)]):  # behind the heads: they get a rim of light, the faces stay in half shadow
         b = kit.Bag()
         b.lathe((x, y, z), (0, 0, 1), [(0, .17), (.015, .165), (.10, .05), (.17, .04), (.17, .028), (.09, .036), (.004, .160)], 48)
         b.make(f'shade{k}', paint[2 - k], smooth=True)
@@ -209,10 +313,14 @@ def build(shot, opt):
 
 
 EYE = ((3.05, -2.25, 1.60), (-.62, .72, 1.20), 29, 2.4, (-.2, .6, 1.35))
-FOLK = [('b-gun', -2.05, .60, 118, 0, dict(jacket=(.030, .040, .034), trousers=(.030, .030, .028))),   # Tamune, alone, an elbow on the counter
-        ('b-raein', -.28, .40, 66, 0, dict(jacket=(.085, .050, .026), trousers=(.034, .034, .036))),   # Raein, a cup in the hand
-        ('b-dam', 1.08, .40, -12, 0, dict(jacket=(.028, .036, .046), trousers=(.030, .030, .034))),     # Brenwyn, arms folded, the counter at the back
-        ('b-keep', -.42, 1.76, 10, 0, dict(jacket=(.075, .066, .050), trousers=(.03, .03, .03)))]     # the keeper, behind the counter
-KOA = ('b-koa', -3.02, -1.02, 66, 0, dict(jacket=(.022, .023, .026), trousers=(.020, .020, .022)))
+FOLK = [('b-gun', -2.62, .54, 98, 0, dict(jacket=(.034, .046, .036), trousers=(.030, .030, .028), dust=.16, rub=.25)),   # Tamune, over the counter to
+        ('b-mate', -1.78, .50, 262, 0, dict(jacket=(.060, .034, .020), trousers=(.022, .022, .026), dust=.20, rub=.30)),     # one of her gunners, his back to us
+        ('b-raein', -.34, .42, 66, 0, dict(jacket=(.052, .036, .022), trousers=(.026, .026, .030), dust=.15, rub=.30)),     # Raein, who tells it
+        ('b-dam', 1.27, .34, 196, 0, dict(jacket=(.020, .030, .044), trousers=(.024, .022, .022), dust=.14, rub=.30)),      # Brenwyn on her stool
+        ('b-keep', -.30, 1.82, 18, 0, dict(jacket=(.090, .080, .062), trousers=(.03, .03, .03), dust=.10, rub=.2)),
+        ('b-laugh', -3.52, .30, 40, 0, dict(jacket=(.040, .024, .020), trousers=(.02, .02, .02))),
+        ('b-lean', -3.60, -.30, 112, 0, dict(jacket=(.026, .030, .026), trousers=(.02, .02, .02))),
+        ('b-low', -2.72, -.36, 236, 0, dict(jacket=(.030, .030, .036), trousers=(.02, .02, .02)))]
+KOA = ('b-koa', -3.02, -1.02, 66, 0, dict(jacket=(.024, .025, .028), trousers=(.020, .020, .022), dust=.12))
 # bar-empty: the same without the stranger. Only the corner of it is needed: --crop, then `rooms.py patch`
 SHOTS = {'bar': dict(cam=EYE, people=[*FOLK, KOA], expo=1.05), 'bar-empty': dict(cam=EYE, people=FOLK, expo=1.05)}

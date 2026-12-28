@@ -231,6 +231,21 @@ def cloth(kind, W, at):
     return t.end(t.bsdf(Base_Color=col, Roughness=rough, Specular_IOR_Level=.35, Sheen_Weight=W.get('sheen', .25), Sheen_Roughness=.45, Sheen_Tint=(.8, .8, .85, 1), Normal=t.bump(h, 1., .9)))
 
 
+def knit(name, c, fine=1.):
+    """wool: ribs that run up, loops, fuzz, and pale dust in the hollows"""
+    t = Tree(name)
+    p = t.attr('rest', 1)
+    x, y, z = t.xyz(p)
+    turn = t.math('ARCTAN2', x, y)
+    rib = t.math('SINE', t.math('MULTIPLY', turn, 74 * fine))
+    loop = t.math('SINE', t.math('ADD', t.math('MULTIPLY', z, 1500 * fine), t.math('MULTIPLY', t.math('ABSOLUTE', rib), 2.4)))
+    fuzz, big = t.noise(p, 1100, 4), t.noise(p, 30, 5)
+    h = t.math('ADD', t.math('ADD', rib, t.math('MULTIPLY', loop, .35)), t.math('MULTIPLY', fuzz, .9))
+    col = t.mix(t.step(-.9, .6, rib), [v * .45 for v in c], c)
+    col = t.mix(t.math('MULTIPLY', t.step(.45, .75, big), .35), col, (.15, .135, .12))
+    return t.end(t.bsdf(Base_Color=col, Roughness=.96, Specular_IOR_Level=.2, Sheen_Weight=.45, Sheen_Roughness=.5, Normal=t.bump(h, .0011, .9)))
+
+
 def leather(c=(.02, .017, .015)):
     t = Tree('leather')
     p = t.attr('rest', 1)

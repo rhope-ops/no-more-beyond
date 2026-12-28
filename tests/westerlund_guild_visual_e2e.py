@@ -59,7 +59,7 @@ def main(argv=None):
         p.set_default_timeout(12_000)
         p.on("pageerror", lambda e: errors.append(str(e)))
         p.on("console", lambda m: errors.append(m.text) if m.type == "error" and "favicon" not in m.text else None)
-        p.goto(f"http://127.0.0.1:{srv.server_address[1]}/previews/westerlund/guild.html")
+        p.goto(f"http://127.0.0.1:{srv.server_address[1]}/previews/westerlund/guild.html?bar")
         p.wait_for_function("() => window.guild && document.fonts.status === 'loaded'", timeout=60_000)
         p.evaluate("() => guild.hold(true)")
         p.wait_for_function("() => !guild.k.shots.berth.depth || guild.L?.pace.known && guild.quiet", timeout=240_000)  # a computer without a graphics card is too slow for live ships, so here the pictures only change

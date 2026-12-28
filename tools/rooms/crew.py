@@ -300,7 +300,14 @@ def make(name, spec, pose, out, wear, div=2, quick=False):
     n, look = spec['look'].get('n', 30000) // (3 if quick else 1), spec['look']
     if look.get('style'):
         path, r = strands(K, near, rng, n)
+        if wear.get('cap'):  # what the wool covers isn't there
+            on = brim(K, path[:, 0]) < -.002
+            path, r = path[on], r[on]
         objs['hair'] = curves('hair', onhead(path).reshape(path.shape), r, mat.hair(look), rng.random(len(path)))
+    if wear.get('cap'):
+        objs['cap'] = cap(K, skin, W, put, wear['cap'])
+    if wear.get('scarf'):
+        objs['scarf'] = scarf(H, put, wear['scarf'], rng)
     path, r = brows(K, near, rng)
     objs['brow'] = curves('brow', onhead(path).reshape(path.shape), r, mat.hair({**look, 'grey': look.get('grey', 0) * .5}), rng.random(len(path)))
     path, r = lashes(K, rng)
@@ -415,6 +422,93 @@ def make(name, spec, pose, out, wear, div=2, quick=False):
     bpy.context.preferences.filepaths.save_version = 0
     bpy.ops.wm.save_as_mainfile(filepath=out, compress=True)
     log('saved', out, 'triangles', tris)
+
+
+def brim(K, P):
+    """height over the edge of a cap: low at the back, over the ears, free of the brow"""
+    q = P - K.c
+    return q[:, 1] - .020 - .34 * q[:, 0] - .004 * np.sin(q[:, 2] * 40 + 1)
+
+
+def cap(K, skin, W, put, c):
+    """a knitted cap that has sat on this head for years: loose at the crown, a rolled edge"""
+    F = [tuple(p.vertices) for p in skin.data.polygons]
+    up = brim(K, K.P)
+    on = up > 0
+    F = [f for f in F if all(on[i] for i in f)]
+    ids = np.unique([i for f in F for i in f])
+    m = {int(i): k for k, i in enumerate(ids)}
+    F = [[m[i] for i in f] for f in F]
+    P = cloth.relax(K.P[ids] + K.N[ids] * .007, F, 30, .5)
+    N = cloth.normals(P, F)
+    h = up[ids]
+    P = P + N * (.007 + .006 * sm(.03, .09, h) + .0035 * noise3(P, 38, 3) + .0016 * noise3(P, 90, 4))[:, None] + np.array([-.030, .010, .004]) * sm(.055, .125, h)[:, None]
+    o, _ = view.mesh('cap', P, F)
+    for v in o.data.polygons:
+        v.use_smooth = True
+    keep_rest(o, P)
+    ring = max(boundary(o), key=len)
+    w = np.zeros((len(P), len(BONES)))
+    w[:, B['head']] = 1
+    R = P[ring]
+    for _ in range(12):
+        R = R * .5 + (np.roll(R, 1, 0) + np.roll(R, -1, 0)) * .25
+    out = hair.unit((R - R.mean(0)) * [1, 0, 1])
+    t = np.linspace(0, 2 * np.pi, 13)[:-1]
+    roll = np.stack([R + out * (.0045 + .0075 * np.cos(a)) + [0, .010 + .019 * np.sin(a), 0] for a in t], 1)
+    n, k = roll.shape[:2]
+    G = [[i * k + j, i * k + (j + 1) % k, ((i + 1) % n) * k + (j + 1) % k, ((i + 1) % n) * k + j] for i in range(n) for j in range(k)]
+    e, _ = view.mesh('cap-edge', roll.reshape(-1, 3), G)
+    keep_rest(e, roll.reshape(-1, 3))
+    wool = mat.knit('wool', c)
+    we = np.zeros((n * k, len(BONES)))
+    we[:, B['head']] = 1
+    import kit
+    for ob, X, ww in ((o, P, w), (e, roll.reshape(-1, 3), we)):
+        cloth.put(ob, put(X, ww))
+        ob.data.materials.clear()
+        ob.data.materials.append(wool)
+        kit.recalc(ob)
+    sel(o)
+    e.select_set(True)
+    import bpy as b_
+    b_.ops.object.join()
+    s = o.modifiers.new('fine', 'SUBSURF')
+    s.levels = s.render_levels = 1
+    return o
+
+
+def scarf(H, put, c, rng):
+    """a long scarf wound round the neck two times, in folds"""
+    import kit
+    nk = H[B['neck']]
+    X, F, base = [], [], 0
+    for r, (dy, wide, thick) in enumerate(((.022, .036, .020), (.052, .030, .017), (.038, .034, .022))):
+        a = np.linspace(0, 2 * np.pi, 97)[:-1]
+        b = np.linspace(0, 2 * np.pi, 33)[:-1]
+        A, C = np.meshgrid(a, b, indexing='ij')
+        slope = .016 * np.sin(A + r * 2.1)
+        fold = 1 + .30 * np.sin(C * 4 + 2.2 * np.sin(A * 2 + r) + r) * (.6 + .4 * np.sin(A * 3 + r * 1.7)) + .10 * np.sin(C * 9 + A * 5)
+        rx, rz = .070 + .010 * r, .072 + .010 * r
+        q = thick * np.cos(C) * fold
+        P = np.stack([nk[0] + .012 + (rx + q) * np.cos(A), nk[1] + dy + slope + wide * .62 * np.sin(C) * fold - .020 * np.cos(A), (rz + q) * np.sin(A)], -1)
+        n, k = A.shape
+        F += [[base + i * k + j, base + i * k + (j + 1) % k, base + ((i + 1) % n) * k + (j + 1) % k, base + ((i + 1) % n) * k + j] for i in range(n) for j in range(k)]
+        X.append(P.reshape(-1, 3))
+        base += n * k
+    P = np.concatenate(X)
+    o, _ = view.mesh('scarf', P, F)
+    keep_rest(o, P)
+    w = np.zeros((len(P), len(BONES)))
+    t = sm(nk[1] - .01, nk[1] + .09, P[:, 1])
+    w[:, B['neck']], w[:, B['chest']] = .25 + .55 * t, .75 - .55 * t
+    cloth.put(o, put(P, w))
+    o.data.materials.clear()
+    o.data.materials.append(mat.knit('scarf', c, .7))
+    kit.recalc(o)
+    s = o.modifiers.new('fine', 'SUBSURF')
+    s.levels = s.render_levels = 1
+    return o
 
 
 def harness(o, R, W, H, wear, rng):
