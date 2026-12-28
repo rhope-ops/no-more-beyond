@@ -16,7 +16,7 @@ from browser import launch  # noqa: E402
 LONG = {"Communion of Equals": 2822, "Second Wind": 432, "Lamplighter": 18, "Zero Hours": 19, "Eukelade": 406, "Monitor 31": 159, "Jackal": 160,
         "First Mother (Antigravity)": 2758, "Peer Guard (Antigravity)": 19, "Blind Eye (Antigravity)": 479, "Monitor 31 (Antigravity)": 165}
 # one ship in each row: the new one, and the new one with its side engines turned (more3: the Navy ship is open and pushes itself round)
-ROWS = ["new3", "turn3", "more3", "new4", "turn4", "new2", "turn2"]
+ROWS = ["new3", "turn3", "more3", *(f"{k}{i}" for i in (4, 2, 5, 6, 7) for k in ("new", "turn"))]
 VIEWS = ("near", "beam", "back", "under", "top")
 DRAW = """async ([r, v, n]) => { window.row ??= {}; const o = row[r] ??= await own.open(r); o.size(1600, 900); o.place(v, n); await o.sharp(n); o.draw(); o.draw();
   return [document.getElementById('gl').toDataURL('image/jpeg', .88).split(',')[1], JSON.stringify(o.tags(1600, 900))]; }"""

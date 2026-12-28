@@ -23,6 +23,6 @@ export function sheet(ctx, s) {
   // scale marks at the bow and the stern: a row of ticks in metres up the plate, long at each fifth
   for (const x of [.93, .06]) { const X = W * x, t = Math.max(3, px * .5), st = px * Math.max(1, Math.ceil(6 / px)); let i = 0; for (let y = H - st; y > 0; y -= st, i++) if (s.plate.at(X, y)) ctx.fillRect(X, y, (i % 5 ? 1 : 2.2) * t, Math.max(1, st * .14)); }
   // small marks near doors and guns: a corner frame, or a row of bars. No text
-  const u = Math.max(7, px * .55); for (let i = 0, n = 0; i < 26 && n < 5; i++) { const q = s.place(4.6, { x: s.rnd(), y: s.rnd(), pull: .97, max: u * 2.6, min: u * 2.6, clear: true }); if (!q || q.x < bx + bw * 1.6 && q.x + q.w > bx - bw) continue; ctx.fillStyle = n % 2 ? DARK : WHITE;
+  const u = Math.max(7, px * .55); for (let i = 0, n = 0; i < (s.key === 'P-o4' ? 0 : 26) && n < 5; i++) { const q = s.place(4.6, { x: s.rnd(), y: s.rnd(), pull: .97, max: u * 2.6, min: u * 2.6, clear: true }); if (!q || q.x < bx + bw * 1.6 && q.x + q.w > bx - bw) continue; ctx.fillStyle = n % 2 ? DARK : WHITE;
     if (n++ % 2) for (let e = 0; e < 4; e++) ctx.fillRect(q.x + e * u * .5, q.y, u * .22, u * 1.3); else { const l = Math.max(1, u * .16), m = u * .8; for (const [x, y, e, f] of [[0, 0, 1, 1], [q.h, 0, -1, 1], [0, q.h, 1, -1], [q.h, q.h, -1, -1]]) { ctx.fillRect(q.x + x, q.y + y, m * e, l * f); ctx.fillRect(q.x + x, q.y + y, l * e, m * f); } } }
 }

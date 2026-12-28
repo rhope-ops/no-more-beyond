@@ -30,7 +30,7 @@ export const ROWS = {
   gun2: { name: 'Again: gunship and miner', ships: pair(4, 9) },
   tall2: { name: 'Again: relay and trap', ships: pair(8, 6) },
   small2: { name: 'Again: small craft', ships: pair(10, 11, 12) },
-  ...Object.fromEntries(Object.entries({ 2: 'fighter', 3: 'jammer', 4: 'boarding ship' }).flatMap(([i, n]) => [[`old${i}`, `Old ${n}`, 'own', `o${i}`], [`new${i}`, `New ${n}`, 'turn', `n${i}`], [`turn${i}`, `New ${n}, engines turned`, 'turn', `t${i}`], ...(i === '3' ? [['more3', 'New jammer, open, all engines turned', 'turn', 'u3']] : [])]).map(([k, name, f, key]) => [k, { name, ships: [[f, 'A', key]] }])), // one ship alone, so that old and new stand at the same angles
+  ...Object.fromEntries(Object.entries({ 2: 'fighter', 3: 'jammer', 4: 'boarding ship', 5: 'gunship', 6: 'guard', 7: 'assault ship' }).flatMap(([i, n]) => [[`old${i}`, `Old ${n}`, 'own', { 5: 'r4', 6: 'r2', 7: 'o18' }[i] ?? `o${i}`], [`new${i}`, `New ${n}`, 'turn', `n${i}`], [`turn${i}`, `New ${n}, engines turned`, 'turn', `t${i}`], ...(i === '3' ? [['more3', 'New jammer, open, all engines turned', 'turn', 'u3']] : [])]).map(([k, name, f, key]) => [k, { name, ships: [[f, 'A', key]] }])), // one ship alone, so that old and new stand at the same angles
   small3: { name: 'Again: tenders', ships: pair(13, 14, 15) },
 };
 export const VIEWS = { side: 'Side', front: 'Front', near: 'Close', back: 'From behind', under: 'From below', top: 'From above', beam: 'Broad side', fight: 'As in a fight' };
