@@ -72,25 +72,21 @@ def main(argv=None):
     def play(p, name):
         p.goto(f"http://127.0.0.1:{srv.server_address[1]}/previews/westerlund/far-union.html")
         f = p.frame_locator("#place iframe")
-        new = f.locator("#steps")
-        go = f.locator("[data-act=next]")
+        now = ".step:not(.off) "
+        f.locator(now + "input").fill("Mara Voss")
+        f.locator(now + "input").press("Enter")
+        p.wait_for_timeout(1300)  # a new step takes no press while it comes
+        for v in ("curious", "kind"):
+            f.locator(now + f'[data-id="{v}"]').dispatch_event("click")
+            p.wait_for_timeout(1300)
+        f.locator(now + '[data-do="life|officer"]').click()
+        f.locator('.berth[data-side="1"] .ship').click()
+        go = f.locator(now + '[data-do="start"]')
+        check(f"{name}: a captain is made", go.is_enabled())
+        shot(p, f"{name}-captain")
         go.click()
-        go.click()
-        for v in ("kind", "curious"):
-            f.locator(f"[data-act=person][data-v={v}]").click()
-        go.click()
-        for act, v in (("good", "engineer"), ("good", "spine"), ("bad", "enemy")):
-            f.locator(f"[data-act={act}][data-v={v}]").click()
-        go.click()
-        for skill, n in (("captain", 3), ("gunnery", 3), ("diplomacy", 2)):
-            for _ in range(n):
-                f.locator(f"[data-act=more][data-v={skill}]").click()
-        go.click()
-        check(f"{name}: a captain is made", new.is_visible())
-        f.locator("[data-act=ready]").click()
-        f.locator("[data-act=leave]").click()
         p.wait_for_selector("[data-id=crew]")
-        check(f"{name}: Harrow gives the order", "Congress" in p.inner_text("#text"), p.inner_text("#text")[:120])
+        check(f"{name}: Harrow gives the order, and knows the name", "Captain Voss" in p.inner_text("#text") and "Congress" in p.inner_text("#text"), p.inner_text("#text")[:120])
         shot(p, f"{name}-order")
         p.click("[data-id=crew]")
         check(f"{name}: four of the crew speak", p.locator("#crew div").count() == 4)
