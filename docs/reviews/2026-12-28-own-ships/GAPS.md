@@ -33,6 +33,36 @@ So most new ships stand in these two holes.
 | 20 | No More Beyond | Courier for rare goods | 40 m | They sell what fits in one box and send it in a freighter of 690 m |
 | 21 | The Congress | Escort that keeps the link of a group | 240 m | Its weak side is the electric pulse, and nothing guards against it |
 
+## Where they are
+
+All 21 have a first form (2026-12-28). Source: `previews/westerlund/fleet-own.js`. Each one waits for the Yes of the Maintainer; none of them is in the game.
+
+| # | Name | Length as built | File |
+|---|---|---|---|
+| 1 | Every Mother's Son | 21 km | mother-mma.js |
+| 2 | Laying On | 181 m | own-mma.js |
+| 3 | Daily Bread | 430 m | own-mma.js |
+| 4 | Grace Before | 102 m | own-mma.js |
+| 5 | Standard Deviation | 18 m | own-uic.js |
+| 6 | House Call | 326 m | own-uic.js |
+| 7 | Sample Size | 35 m | own-uic.js |
+| 8 | Pasithee | 340 m | own-jsn.js |
+| 9 | Helike | 41 m | own-jsn.js |
+| 10 | Monitor 31 | 159 m | roles-exu.js, unchanged: all points are the same as in the approved model |
+| 11 | Warm Welcome | 126 m | own-exu.js |
+| 12 | Due Process | 342 m | own-exu.js |
+| 13 | Public Works | 409 m | own-exu.js |
+| 14 | By Force of Law | 950 m | own-exu.js |
+| 15 | Just Borrowing | 42 m | own-spc.js |
+| 16 | Family Business | 955 m | own-spc.js |
+| 17 | Long Live | 319 m | own-gfd.js |
+| 18 | Silver Service | 45 m | own-gfd.js |
+| 19 | Royal Warrant | 949 m | own-gfd.js |
+| 20 | Signed For | 41 m | own-nmb.js |
+| 21 | Voice Vote | 240 m tall | own-nmb.js |
+
+Engines that swivel (the Maintainer, 2026-12-28, 6:47 AM Central: how many ships of a faction have them, not how strong they are). On this list: the Reach hand; the UIC fighter and tender; the Navy jammer and tender; the Union anchor ship; the thief; the courier; the Federation's assault ship and tender. No ship of 900 m or more has them: a capital ship does not dance. Open: the Congress escort, because its hull is one closed star.
+
 ## What stays out on purpose
 
 | Faction | Not made, and why |

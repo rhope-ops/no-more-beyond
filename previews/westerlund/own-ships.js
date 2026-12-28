@@ -1,6 +1,6 @@
 // The frame for the review of new ships: each one beside ships that are in the fleet today. One sun, one sky, one camera and one scale in metres for all of them, so that only the ships differ. A test page: nothing links to it.
 //   own-ships.html?r=<row>&v=side|front|near|fight   The runner (tests/aa_own_ships_visual_e2e.py) opens it with &hold and calls window.own
-//   A row: { name, ships: [[faction, set, key], …] }. The new ones come first; 'agf' is a proposal of Antigravity (fleet-agf.js). A ship that is not built yet is left out of the row
+//   A row: { name, ships: [[faction, set, key], …] }. The new ones come first; 'agf' is a proposal of Antigravity (fleet-agf.js), 'own' one of our own list (fleet-own.js). A ship that is not built yet is left out of the row
 import { THREE, makeSky, addLights, fitSun, starlight, lens } from './stage.js';
 import { fleet } from './game-models.js';
 import { Yard, assemble } from './yard.js';
@@ -11,11 +11,18 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
+const o = (n) => ['own', 'A', `o${n}`];
 export const ROWS = {
-  reach: { name: 'Reach', ships: [['agf', 'A', 'p1'], ['mma', 'P', 'ship4'], ['mma', 'P', 'ship2']] },
-  uic: { name: 'UIC', ships: [['agf', 'A', 'p2'], ['exu', 'P', 'fighter1'], ['nmb', 'P', 'fighter1']] },
-  navy: { name: 'Navy', ships: [['agf', 'A', 'p3'], ['jsn', 'P', 'ship2']] },
-  union: { name: 'Union', ships: [['agf', 'A', 'p4'], ['exu', 'R', 'role2'], ['exu', 'P', 'role1']] },
+  mother: { name: 'Motherships', ships: [o(1), ['agf', 'A', 'p1'], ['mma', 'P', 'ship4']] },
+  fighter: { name: 'Fighters', ships: [o(2), ['agf', 'A', 'p2'], ['nmb', 'P', 'fighter1']] },
+  jammer: { name: 'Jammers', ships: [o(3), ['agf', 'A', 'p3'], ['jsn', 'P', 'ship2']] },
+  union: { name: 'Union, small', ships: [o(21), o(4), ['agf', 'A', 'p4']] },
+  works: { name: 'Union, middle', ships: [o(5), o(6), ['exu', 'P', 'ship2']] },
+  heavy: { name: 'Heavy ships', ships: [o(7), o(20), o(12)] },
+  reach: { name: 'Reach', ships: [o(8), o(9), ['mma', 'P', 'ship2']] },
+  small: { name: 'Small craft', ships: [o(15), o(19), o(16), o(14), o(11)] },
+  feeder: { name: 'Feeder', ships: [o(10), ['mma', 'P', 'taker1']] },
+  middle: { name: 'Middle ships', ships: [o(13), o(18), o(17)] },
 };
 export const VIEWS = { side: 'Side', front: 'Front', near: 'Close', fight: 'As in a fight' };
 const FROM = [-.50, .36, .79]; // the way to the sun: low and from the side of the eye, so that a ship does not lie in the shadow of the one above it
@@ -25,18 +32,18 @@ const made = new Map();
 async function model([f, set, key]) {
   const id = `${f}-${set}-${key}`; if (made.has(id)) return made.get(id);
   const own = await fleet(f, set), from = own.from?.[key] ?? { fleet: f, set }, m = f === from.fleet ? own : await fleet(from.fleet, from.set) /* a proposal takes the colors, the skin and the paint of its faction */, n = 'ABRKYD'.indexOf(set), t = +key.slice(-1) || 0, k = new Yard(m.pal, n * 31 + key.length * 7 + t + 3), [name, , build] = own.models[set][key];
-  build(k); const G = assemble(k, m.look, n * 3 + t + 1, from.fleet, false); G.userData.name = f === 'agf' ? `${name} (Antigravity)` : name; await paintShip(G, { fleet: from.fleet, set: from.set, key, name, seed: 1, big: true }); made.set(id, G); return G;
+  build(k); const G = assemble(k, m.look, n * 3 + t + 1, from.fleet, false); G.userData.name = f === 'agf' ? `${name} (Antigravity)` : name; G.userData.unit = own.unit?.[key] ?? 1; await paintShip(G, { fleet: from.fleet, set: from.set, key, name, seed: 1, big: true }); made.set(id, G); return G;
 }
 
 export async function open(row) {
   const scene = new THREE.Scene(), sky = makeSky(R, scene, { a: '#03050a', b: '#0a1018', c: '#0a1422', dust: .05, stars: 1200, cluster: false }), lights = addLights(scene, 2048), cam = new THREE.PerspectiveCamera(24, 1, 1, 4e5), C = new EffectComposer(R, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 })), bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), .32, .55, .82);
   C.addPass(new RenderPass(scene, cam)); C.addPass(bloom); C.addPass(new OutputPass());
   // the ships lie one below the other, all bows to the right, the middle of each on one line
-  const ships = []; let y = 0; for (const s of ROWS[row].ships) { const G = await model(s), i = G.userData.instance(), box = G.userData.box /* the hull at rest, without the flames of the engines */, size = box.getSize(V()), mid = box.getCenter(V()); ships.push({ i, size, mid, name: G.userData.name, len: G.userData.len }); scene.add(i.g); }
+  const ships = []; let y = 0; for (const s of ROWS[row].ships) { const G = await model(s), i = G.userData.instance(), u = G.userData.unit, box = G.userData.box.clone() /* the hull at rest, without the flames of the engines */; box.min.multiplyScalar(u); box.max.multiplyScalar(u); i.g.scale.multiplyScalar(u); const size = box.getSize(V()), mid = box.getCenter(V()); ships.push({ i, size, mid, name: G.userData.name, len: G.userData.len * u }); scene.add(i.g); }
   const long = Math.max(...ships.map((s) => Math.max(s.size.x, s.size.y))), gap = long * .10; ships.forEach((s, n) => { if (n) y -= ships[n - 1].size.y / 2 + gap + s.size.y / 2; s.at = V(0, y, 0); }); const high = ships[0].size.y / 2 - y + ships.at(-1).size.y / 2, off = (ships[0].size.y / 2 + y - ships.at(-1).size.y / 2) / 2;
   for (const s of ships) { s.at.y -= off; s.i.g.position.copy(s.at).sub(s.mid); s.i.burn?.(.6, 1); s.i.g.updateMatrixWorld(true); }
   const S = Math.max(long, high) / 2; fitSun(lights.sun, S * 1.3); const world = horizon(R, scene, { at: V(0, -6.15e6, 0), r: 6e6, sun: V(...FROM), cloud: .42, seed: 4, sea: '#0d2236', lum: .5 }), undo = [starlight(scene, lights, { star: '#fffaf2', power: 7.8, from: V(...FROM), fill: { to: V(0, -1, 0), colour: '#3a5c8c', power: .7 }, air: '#04070c', mirror: .16 }), lens(R, bloom, { exposure: 1.3, glow: .34 })]; sky.stars.material.uniforms.uS.value = .8;
-  const place = (v) => { const wide = Math.max(long / 2 * 1.16, high / 2 * 1.35 * cam.aspect), tan = Math.tan(cam.fov * Math.PI / 360) * cam.aspect, d = wide / tan, [dir, to, far] = { side: [V(.0, .12, 1), V(), d], front: [V(.78, .24, .60), V(), d * 1.25], near: [V(.62, .20, .72), V(ships[0].size.x * .22, ships[0].at.y, 0), Math.max(ships[0].size.x, ships[0].size.y) * .42 / tan], fight: [V(.55, .22, .80), V(), d * 3.5] }[v]; cam.position.copy(dir.normalize()).multiplyScalar(far).add(to); cam.near = far / 400; cam.far = far * 20 + S * 20; cam.updateProjectionMatrix(); cam.lookAt(to); cam.updateMatrixWorld(); };
+  const place = (v, n = 0) => { const wide = Math.max(long / 2 * 1.16, high / 2 * 1.35 * cam.aspect), tan = Math.tan(cam.fov * Math.PI / 360) * cam.aspect, d = wide / tan, [dir, to, far] = { side: [V(.0, .12, 1), V(), d], front: [V(.78, .24, .60), V(), d * 1.25], near: [V(.62, .20, .72), V(0, ships[n].at.y, 0), Math.max(ships[n].size.x * .52, ships[n].size.y * .6 * cam.aspect) / tan], fight: [V(.55, .22, .80), V(), d * 3.5] }[v]; cam.position.copy(dir.normalize()).multiplyScalar(far).add(to); cam.near = far / 400; cam.far = far * 20 + S * 20; cam.updateProjectionMatrix(); cam.lookAt(to); cam.updateMatrixWorld(); };
   return { ships, long, place, size(w, h, dpr = 1) { R.setPixelRatio(dpr); R.setSize(w, h, false); C.setPixelRatio(dpr); C.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); }, draw() { C.render(); },
     // where the name of each ship stands in the picture: below its middle
     tags: (w, h) => ships.map((s) => { const p = s.at.clone().add(V(0, -s.size.y / 2, 0)).project(cam); return { x: (p.x + 1) / 2 * w, y: (1 - p.y) / 2 * h + 6, name: s.name, len: Math.round(s.len), box: s.size.toArray().map(Math.round) }; }),

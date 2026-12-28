@@ -15,8 +15,10 @@ from browser import launch  # noqa: E402
 # the length of each ship of today in metres (lean() in new-*.js and roles-exu.js): the frame must show the same
 LONG = {"Communion of Equals": 2822, "Second Wind": 432, "Lamplighter": 18, "Zero Hours": 19, "Eukelade": 406, "Monitor 31": 159, "Jackal": 160,
         "First Mother (Antigravity)": 2758, "Peer Guard (Antigravity)": 19, "Blind Eye (Antigravity)": 479, "Monitor 31 (Antigravity)": 165}
-DRAW = """async ([r, v]) => { window.row ??= {}; const o = row[r] ??= await own.open(r); o.size(1600, 900); o.place(v); o.draw(); o.draw();
-  return [document.getElementById('gl').toDataURL('image/jpeg', .9).split(',')[1], JSON.stringify(o.tags(1600, 900))]; }"""
+# the rows of the frame, and how many new ships stand at the top of each: every one of them gets a picture from near
+ROWS = {"mother": 1, "fighter": 1, "jammer": 1, "union": 2, "works": 2, "heavy": 3, "reach": 2, "small": 5, "feeder": 1, "middle": 3}
+DRAW = """async ([r, v, n]) => { window.row ??= {}; const o = row[r] ??= await own.open(r); o.size(1440, 810); o.place(v, n); o.draw(); o.draw();
+  return [document.getElementById('gl').toDataURL('image/jpeg', .88).split(',')[1], JSON.stringify(o.tags(1440, 810))]; }"""
 
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -33,7 +35,7 @@ def main():
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     with sync_playwright() as pw:
         b = launch(pw.chromium, headless=True)
-        for r in ("reach", "uic", "navy", "union"):
+        for r, new in ROWS.items():
             p = b.new_page(viewport={"width": 640, "height": 360})
             p.set_default_timeout(240_000)
             p.on("pageerror", lambda e: print("own Error page", str(e)[:900], flush=True))
@@ -41,12 +43,12 @@ def main():
             try:
                 p.goto(f"http://127.0.0.1:{srv.server_address[1]}/previews/westerlund/own-ships.html?hold")
                 p.wait_for_function("window.own")
-                for v in ("side", "front", "near", "fight"):
-                    data, tags = p.evaluate(DRAW, [r, v])
+                for v, n in [("side", 0), ("front", 0)] + [("near", i) for i in range(new)]:
+                    data, tags = p.evaluate(DRAW, [r, v, n])
                     for t in json.loads(tags):
                         if v == "side" and abs(t["len"] - LONG.get(t["name"], t["len"])) > max(1, t["len"] * .01):
                             print("own Error length", t["name"], t["len"], flush=True)
-                    print(f"@@{r}-{v}.jpg {tags}")
+                    print(f"@@{r}-{v}{n}.jpg {tags}")
                     for j in range(0, len(data), 3000):
                         print(data[j:j + 3000])
                     print("@@END", flush=True)

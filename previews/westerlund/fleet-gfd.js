@@ -374,3 +374,4 @@ export { EDGE, G1, G2, G3, HEXA, KEEN, PLAN, RIDGE, TOPA, V, annulus, array, ato
 // the length of each model in metres: details too small to see at that size cost no triangles (lean.js)
 lean(models, { Aship1: 180, Aship2: 599, Aship3: 1487, Aship4: 3107, Acraft1: 19, Acraft2: 196, Acraft3: 19, Astation1: 274, Astation2: 1356, Astation3: 3364,
   Bship1: 180, Bship2: 604, Bship3: 1478, Bship4: 3321, Bfighter1: 17, Bfighter2: 12, Bcarrier1: 1288, Bcraft1: 15, Bcraft2: 193, Bcraft3: 19, Bstation1: 294, Bstation2: 1272, Bstation3: 3295 });
+export { plane, lead, onto, maw, gilt as gildLine }; // for the ships of the own list (own-gfd.js)
