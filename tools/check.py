@@ -45,6 +45,7 @@ Exit code 0 only if every check that ran passed. Browser checks run one at a tim
 --base or origin/main that does not exist) stops the run with exit 1: an empty diff must never pass as "no change".
 """
 import ast
+import importlib.util
 import os
 import tempfile
 import argparse, re, subprocess, sys
@@ -349,6 +350,12 @@ def selftest():
     names_in = [getattr(n, "name", "") for n in ast.walk(ast.parse((ROOT / "tests/hardening/run.py").read_text(encoding="utf-8")))]
     case("run.py takes page_of from page_header.py and has no copy of its own", names_in.count("page_of") == 1
          and "from page_header import page_of" in (ROOT / "tests/hardening/run.py").read_text(encoding="utf-8"))
+    # run.py loads (each name it imports exists) and uses that function: always in CI, else where Playwright is installed.
+    if importlib.util.find_spec("playwright") or os.environ.get("GITHUB_ACTIONS") == "true":
+        import run as hrun
+        case("run.py loads and uses page_of of page_header.py", hrun.page_of is page_of)
+    else:
+        print("skip  run.py loads (no Playwright here; the pull-request checks run it)")
     keep = os.environ.pop("NMB_ACCEPTANCE_CHANGE", None)
     try:
         case("lock: v2.html, src/, run.py and shared test support count as game files",
