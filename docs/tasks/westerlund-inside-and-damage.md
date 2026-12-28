@@ -61,3 +61,5 @@ The rules told a wreck to fly away over 14 s, and the blast hangs on the ship. N
 - Each plate that the open sky does not reach is drawn as the inside. Which places those are comes from the volume that the hull already has for its shade, filled once from the border (`filled`, 15 to 30 ms for each kind of ship).
 - A cut is less ragged (4 plates, not 9), so that its decks are straight lines, and cut metal is dark. The glow of a cut goes by the size of the ship: a small ship glowed all over.
 - The inside is drawn only on a ship that is open somewhere. When pictures take too long, the search for the edge of a hole stops first (`deep` in lock-pace.js), and the rooms are painted on the plate behind the hole.
+- Version 17: a whole ship has a skin without the inside, and the one with it comes with the first hole (`Wear.show`). In the test browser the inside had cost a fifth of the picture on ships that nothing had hit. Both skins are drawn once while the stage gets ready.
+- Version 17: a hit leaves one clear opening, not a lace of embers. Its edge is half as ragged, the metal glows in a narrow band and cools, and what lies deep in the hole is dark, with its lamps.
