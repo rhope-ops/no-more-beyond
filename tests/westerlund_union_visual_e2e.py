@@ -121,7 +121,7 @@ def main(argv=None):
         for _ in range(24):
             press("[data-pick=wreck]")
             if f.locator("[data-act=manual]").count():
-                f.locator("[data-act=auto]").click()
+                f.locator("[data-act=auto]").dispatch_event("click")
                 fight(f.frame_locator("#fight iframe"), lambda: shot(p, f"{name}-fight"))
                 continue
             if f.locator("[data-do=board]:not(:disabled)").count():
