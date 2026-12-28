@@ -88,7 +88,8 @@ def still(copper, steel, frame, g):
     kit.tube('coil', [(at[0] + 1.02 + .17 * np.cos(k), at[1] + .17 * np.sin(k), 1.93 - .105 * k / (2 * np.pi)) for k in t], .017, copper, 2)
     kit.tube('drip', [(at[0] + 1.19, at[1], 1.19), (at[0] + 1.24, at[1] - .10, 1.12), (at[0] + 1.24, at[1] - .16, 1.02)], .013, copper)
     b = kit.Bag()
-    b.box(at + [0, .06, .30], (.86, .66, .60))
+    for q, size in [((0, .35, .30), (.86, .08, .60)), ((-.37, .06, .30), (.12, .66, .60)), ((.37, .06, .30), (.12, .66, .60)), ((0, .06, .57), (.86, .66, .06)), ((0, .06, .05), (.86, .66, .10))]:
+        b.box(at + q, size)  # a real opening, so that the fire lies in the dark
     for e in (-.36, .36):  # the frame of the door
         b.box(at + [e, -.30, .33], (.10, .08, .42))
     b.box(at + [0, -.30, .57], (.82, .08, .08))
@@ -98,13 +99,15 @@ def still(copper, steel, frame, g):
     b.make('door', steel, .008)
     b = kit.Bag()
     rng = np.random.default_rng(5)
-    for i in range(26):  # what burns: a bed of glowing ends
-        q = at + [rng.uniform(-.27, .27), -.282 + rng.uniform(-.01, .03), .16 + rng.random() ** 2 * .22]
-        b.box(q, (.09, .05, .045), rng.normal(size=3) * .5)
-    b.make('embers', mat.light('embers', (1., .24, .045), 1.1), .006)
-    kit.area('fire', at + [0, -.36, .36], at + [.5, -2.4, 1.25], (.58, .34), 92 * g('fire'), (1., .50, .20), 165)
+    for i in range(170):  # what burns: a heap of coal, higher in the middle
+        x = rng.uniform(-.29, .29)
+        y = rng.uniform(-.24, .24)
+        b.box(at + [x, y, .12 + rng.random() * (.17 - .8 * x * x) * (.6 + y)], rng.uniform(.035, .075, 3), rng.normal(size=3) * 1.5)
+    b.make('embers', mat.embers(1.8), .009)
+    f = kit.area('fire', at + [0, -.36, .36], at + [.5, -2.4, 1.25], (.58, .34), 92 * g('fire'), (1., .50, .20), 165)
     o, l = hall.lamp('POINT', 'on the copper', 26 * g('fire'), (1., .56, .26))
     o.location, l.shadow_soft_size = tuple(at + [.25, -.55, .75]), .10
+    f.data.volume_factor = l.volume_factor = .12  # or the smoke right before the door is brighter than the fire in it
 
 
 def rack(at, steel, glass, rng):

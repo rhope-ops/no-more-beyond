@@ -338,6 +338,18 @@ def light(name, c, power):
     return t.m
 
 
+def embers(power=.55):
+    """coal that burns: black where it is cold, deep red in the cracks, orange in the few hottest spots"""
+    t = Tree('embers')
+    at = t.n('TexCoord', 3)
+    a = t.noise(at, 11., 5., .62)
+    hot = t.math('POWER', t.step(.42, .74, a), 1.6)
+    c = t.n('MixRGB', Fac=hot, Color1=(.9, .035, .004), Color2=(1., .30, .045))
+    glow = t.n('Emission', Color=c, Strength=t.math('MULTIPLY_ADD', hot, power, .012))
+    t.put(t.out.inputs[0], t.n('AddShader', i0=glow, i1=t.n('BsdfPrincipled', Base_Color=(.012, .010, .009), Roughness=.9)))
+    return t.m
+
+
 def planet(power=3.4, mid=(22., -33.5), size=45., across='y'):
     """the near planet behind the glass, on a plane 70 m away: a tilted horizon, a thin bright band of air, clouds with shadows"""
     t = Tree('planet')

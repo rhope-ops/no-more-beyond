@@ -51,6 +51,8 @@ export class Visit {
 
   // who comes and who goes right now: a visitor needs the first COME minutes of its stay to come in and the last LEAVE ones to go, so its berth is empty when it is `out`. s: minutes since it came into sight, or since it let go. left: minutes until it is done
   moves(t = this.t) { return VISITS.flatMap((v) => { const k = this.there(v, t); if (k == null) return []; const e = k * (v.out - v.in), left = v.out - v.in - e; return e < COME ? [{ v, comes: true, s: e, left: COME - e }] : left < LEAVE ? [{ v, comes: false, s: LEAVE - left, left }] : []; }); }
+  // minutes until the next ship begins to come or to go
+  next(t = this.t) { let n = 1e9; for (const v of VISITS) if (!(this.first && v.once && v.in > this.cut)) for (const a of [v.in, v.out - LEAVE]) { const d = v.once ? a - t : ((a - t) % ROUND + ROUND) % ROUND; if (d > 1e-6 && d < n) n = d; } return n; }
   // the ships that come or go in the next minutes
   soon(min) { return VISITS.filter((v) => [0, .25, .5, .75, 1].some((q) => this.moves(this.t + min * q).some((m) => m.v === v))); }
 

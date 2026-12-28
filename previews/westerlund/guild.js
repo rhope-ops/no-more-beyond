@@ -69,7 +69,7 @@ const k = new Kit(document.querySelector('#guild'), { shots: SHOTS, keys: { i: '
 hold(k, V); Object.assign(DO, deeds(k, V, { tell, words }));
 
 // ---- what moves is drawn live over the picture (guild-live.js). Where a visitor is follows from the clock of the rules alone; only your own docking has a clock of the page. A ship that isn't built yet when its way begins, less motion wanted, or a browser that can't: then the picture changes softly
-let L = null, frame = 0, landed = true, load = false, begun = false /* guild-live.js is on its way */; const air = new Map() /* a ship on its way -> { at: ms of its first live picture }, or null: it is not drawn live */, never = new Set() /* hulls that failed */, SOON = 420 /* ms: so long the stored ship and gear stay under the canvas that comes */;
+let L = null, frame = 0, landed = true, load = false, begun = false /* guild-live.js is on its way */, idle = 0 /* ms: since then nothing moves */; const air = new Map() /* a ship on its way -> { at: ms of its first live picture }, or null: it is not drawn live */, never = new Set() /* hulls that failed */, SOON = 420 /* ms: so long the stored ship and gear stay under the canvas that comes */;
 const since = (now = performance.now()) => (V.still ? 0 : Math.min(2, (now - last) / 1000)), can = () => !!L && !L.dead && !L.slow, fresh = (q, now) => !q?.at || now - q.at < SOON;
 function calm() { return matchMedia('(prefers-reduced-motion: reduce)').matches; }
 function flying(t = V.G.t) { const l = V.G.moves(t), on = new Set(l.map((m) => m.v.name + m.comes)); for (const q of air.keys()) if (!on.has(q)) air.delete(q); if (!can()) return []; return l.filter((m) => { const q = m.v.name + m.comes; if (!air.has(q)) air.set(q, m.s < 2.5 && L.has(idOf(m.v)) ? { at: 0 } : null); return air.get(q); }); }
@@ -81,13 +81,14 @@ function stand() {
   const { G } = V, now = performance.now(), way = new Map(flying(G.t + since()).map((m) => [idOf(m.v), fresh(air.get(m.v.name + m.comes), now) ? (m.comes ? [`gear.${m.v.berth}`] : [idOf(m.v)]) : []])), own = coming() != null; return G.berths().flatMap((b) => (b.mine ? (own ? (!V.comes.on || V.comes.at && fresh(V.comes, now) ? ['gear.1'] : []) : ['own', ...G.places.filter((p) => p.hurt).map((p) => `own.${p.id}`)]) : !b.ship ? [`gear.${b.n}`] : way.get(idOf(b.ship)) || [idOf(b.ship)]));
 }
 function sail(now = performance.now()) {
-  frame = 0; if (V.film) { reel(now); return; } if (V.place !== 'berth') { L?.rest(); return; } const own = coming(now), l = flying(V.G.t + since(now)).map((m) => ({ id: idOf(m.v), n: m.v.berth, s: m.s, comes: m.comes })); if (own != null && L.has('own')) l.push({ id: 'own', n: 1, s: own, comes: true });
-  if (l.length) k.pics.lastElementChild.classList.add('now'); k.shows(stand()); if (landed !== !lands()) { landed = !landed; k.draw(); live(); } if (l.length) { L.draw(l, now / 1000); for (const m of flying()) air.get(m.v.name + m.comes).at ||= now; if (own != null && V.comes) V.comes.on = true; } else if (L?.busy) { const p = k.pics.lastElementChild; L.rest(); setTimeout(() => { if (!L.busy) p.classList.remove('now'); }, 500); } if (l.length || V.comes) wake();
+  frame = 0; if (V.film) { reel(now); return; } const dt = since(now); if (dt > 0 && V.G.moves().length !== V.G.moves(V.G.t + dt).length) { last = now; pass(dt); } // the clock of the rules beats once a second: a way that begins or ends in between counts at once
+  if (V.place !== 'berth') { L?.rest(); return; } const own = coming(now), l = flying(V.G.t + since(now)).map((m) => ({ id: idOf(m.v), n: m.v.berth, s: m.s, comes: m.comes })); if (own != null && L.has('own')) l.push({ id: 'own', n: 1, s: own, comes: true });
+  if (l.length) k.pics.lastElementChild.classList.add('now'); k.shows(stand()); if (landed !== !lands()) { landed = !landed; k.draw(); live(); } if (l.length) { idle = now; L.draw(l, now / 1000); for (const m of flying()) air.get(m.v.name + m.comes).at ||= now; if (own != null && V.comes) V.comes.on = true; } else if (L?.busy) { const p = k.pics.lastElementChild; L.rest(); setTimeout(() => { if (!L.busy) p.classList.remove('now'); }, 500); } if (l.length || V.comes) wake();
 }
 const wake = () => { if (!frame) frame = requestAnimationFrame(sail); };
 // hulls are built one after the other, and only while nothing moves: it stops the page for a moment
 const want = new Set(['own', 'aunt-sela']); async function feed() {
-  if (load || !can() || L.making || V.comes || V.film || V.place === 'yard' || V.G.moves().length) return; const next = V.G.moves(V.G.t + 4)[0], id = [...want].find((q) => !L.has(q) && !L.jobs[q] && (!next || q === 'own' || q === idOf(next.v))); load = true;
+  if (load || !can() || L.making || V.comes || V.film || V.place === 'yard' || V.G.moves().length || performance.now() - idle < 1200) return; const next = V.G.moves(V.G.t + 4)[0], id = [...want].find((q) => !L.has(q) && !L.jobs[q] && (!next || q === 'own' || q === idOf(next.v))); load = true;
   if (id) { if (!(await L.need(id))) never.add(id); } else if (!next && L.has('own') && !L.pace.known) await L.measure(); load = false;
 }
 const soon = () => { if (!L) return; for (const v of V.G.soon(60)) want.add(idOf(v)); feed(); };
@@ -108,8 +109,8 @@ const now = () => V.G.berths().map((b) => b.ship?.name || (b.mine ? '-' : '')).j
 function live() { const { G } = V, o = { time: G.when(V.film ? V.film.t : G.t).text, money: cr(G.credits), nev: num(G.hold.nevenite), wait: time(G.queue().wait) }; for (const b of G.berths()) if (b.ship) o[`out.${idOf(b.ship)}`] = leaves(b.ship); if (V.place === 'market' || V.place === 'hold') Object.assign(o, ticks(V)); k.live(o); }
 export function pass(min) { V.G.run(min); if (!V.held) { V.G.trim(); V.deck.trim(); } if (V.fast) V.fast = Math.max(0, V.fast - min); const n = now(); if (n !== who) { who = n; if (!V.held && V.place === 'berth') k.draw(); } if (V.place === 'deck' && !V.held) k.draw(); live(); soon(); if (V.place === 'berth' && (flying().length || L?.busy)) wake(); }
 // waiting goes fast, but never into the middle of a flight, and it stands still for a moment when the ship that moves next is still being built
-let waits = 0; const hop = () => { for (const d of [.25, .5, .75, 1, 2, 3, 4]) { const m = V.G.moves(V.G.t + d)[0]; if (m) return late(idOf(m.v)) && ++waits < 110 ? 0 : Math.min(1, d); } waits = 0; return 1; };
-let timer = 0; const beat = () => { const t = performance.now(), dt = Math.min(2, (t - last) / 1000); last = t; if (!document.hidden && !V.still) pass(V.fast ? Math.min(V.fast, flying().length ? dt : hop()) : dt); timer = setTimeout(beat, V.fast ? 90 : 1000); };
+let waits = 0; const EDGE = .002, hop = () => { const d = V.G.next() + EDGE; if (d > 4) { waits = 0; return 1; } const m = V.G.moves(V.G.t + d)[0]; return m && late(idOf(m.v)) && ++waits < 110 ? 0 : Math.min(1, d); };
+let timer = 0; const beat = () => { const t = performance.now(), dt = Math.min(2, (t - last) / 1000); last = t; if (!document.hidden && !V.still) pass(V.fast ? Math.min(V.fast, flying().length ? dt : hop()) : dt); timer = setTimeout(beat, V.fast ? 90 : Math.max(20, Math.min(1, V.G.next() + EDGE) * 1000)); };
 k.go('berth'); k.draw(); live(); timer = setTimeout(beat, 1000);
 for (const s of Object.values(SHOTS)) if (s !== SHOTS.deck || s.layers) for (const { src } of [s, ...(s.layers || [])]) { const i = new Image(); i.src = src; } // the next picture is there when you go
 setTimeout(start, 700);
