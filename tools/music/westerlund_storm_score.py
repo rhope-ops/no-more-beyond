@@ -9,10 +9,16 @@ Why they differ from the older music (the Maintainer, 2026-12-28: the music does
 the energy under 200 Hz, and a hole at 1 to 5 kHz, because that is where the guns and the beams speak. The fight piece has a gap of four bars at
 28.6 s, where storm_fight.py holds its breath. The ten later ones follow his word that this is the direction ("plus more battle music and flight music").
 """
+import sys
+
 import westerlund_score as W
 from westerlund_score import V, Piece, bass, dnb, drum_kit, run, tune, voices
 
 QUIET = [('peak', 2300, -7, .5), ('hs', 5200, -5)]  # the place of the guns
+
+# --game: the pieces as the fight plays them. No high struck note: "a very high pitched piano like chord ... is the only part sounding not thematically aligned" (the Maintainer, 2026-12-28). The sound board keeps the first form
+GAME = '--game' in sys.argv
+if GAME: sys.argv.remove('--game')
 
 
 def nothing_between_us():
@@ -52,7 +58,7 @@ def through_the_dust():
     p.track('light', -21, V.pad, 0, 'void', -5, cut=900, voices=9, cents=11, spread=1.0, swing=.5, rate=.07, bend=dict(attack=2.2, release=3.5, glide=.4, dip=.05, swell=.3), sweep=[(0, 260), (4, 700), (7, 2600), (10, 1100), (12, 3400), (16, 260)]); p.parts('light', voices(H, 47, 67, 3, L))
     p.track('cello', -14.5, V.solo, -.06, 'nave', -6, melody=True, low=True, wood=8, bright=.5, vib=13, eq=[('hs', 4200, -4)], bend=dict(attack=.32, release=1.5, glide=.14, dip=.3, swell=.5, vib_wait=.5)); p.play('cello', L)
     p.track('voices', -23, V.choir, .1, 'void', -3, vowel='oo', to='ah', players=12, size=1.1, vib=9, air=.05, eq=[('hs', 3000, -5)], bend=dict(attack=2.5, release=4, glide=.3, dip=.1, swell=.5), auto=[(0, -12), (4, -4), (8, 0), (13, 0), (16, -12)]); p.parts('voices', voices(H[1:7], 55, 71, 3, L))
-    p.track('far', -29, V.ping, .3, 'void', -2, tail=6, metal=.1, loose=.05); p.play('far', [(b, 3, m, v) for b, m, v in ((13.5, 83, .6), (29, 78, .5), (30.5, 83, .4), (47, 86, .5), (61.5, 78, .4))])
+    if not GAME: p.track('far', -29, V.ping, .3, 'void', -2, tail=6, metal=.1, loose=.05); p.play('far', [(b, 3, m, v) for b, m, v in ((13.5, 83, .6), (29, 78, .5), (30.5, 83, .4), (47, 86, .5), (61.5, 78, .4))])
     return p
 
 
@@ -161,7 +167,9 @@ def long_way_down():
     p = Piece('the-long-way-down', 'The Long Way Down', 48, 16, 'C# minor', FREE, 'Voices in a space without walls, and a piano that drops one note at a time.', target=-19.0)
     H = p.harmony('C#m9:8 | Amaj7:8 | F#m9:8 | G#m7:8 | Amaj7:8 | B6:8 | C#m9:8 | C#m:8', 0); L = tune('G#4:4 | r:2 E4:2 | C#5:4 | r:2 G#4:2 | A4:4 | r:1 G#4:1 C#4:2 | B4:4 | r:4 | E5:4 | C#5:2 G#4:2 | F#4:4 | r:2 D#4:2 | E4:4', 1, .7); under(p, H, -15, 25)
     p.track('women', -18.5, V.choir, .1, 'void', -2, vowel='oo', to='ah', players=14, size=1.0, vib=10, air=.07, eq=[('hs', 3200, -5)], bend=dict(attack=2.5, release=4, glide=.4, dip=.1, swell=.6), auto=[(0, -8), (4, 0), (10, 2), (16, -8)]); p.parts('women', voices(H, 56, 74, 3, L)); p.track('men', -21, V.choir, -.1, 'void', -3, vowel='oo', to='oh', players=9, size=1.3, vib=6, air=.04, eq=[('hs', 2600, -6)], bend=SLOW, auto=[(0, -12), (6, 0), (14, 0), (16, -12)]); p.parts('men', voices(H, 40, 57, 3))
-    p.track('drops', -16.5, V.piano, 0, 'void', -1, (1.5, -10), melody=True, felt=.75, loose=.015); p.play('drops', L); return p
+    if GAME: p.track('drops', -16.5, V.solo, .06, 'void', -2, melody=True, wood=12, bright=.32, vib=14, eq=[('hs', 2800, -6)], bend=dict(attack=.6, release=2.2, glide=.3, dip=.15, swell=.6, vib_wait=.6))  # a dark string has the tune
+    else: p.track('drops', -16.5, V.piano, 0, 'void', -1, (1.5, -10), melody=True, felt=.75, loose=.015)
+    p.play('drops', L); return p
 
 
 def hull_song():
@@ -177,7 +185,8 @@ def gold_and_dust():
     p = Piece('gold-and-dust', 'Gold and Dust', 58, 18, 'D, bright and open', FREE, 'The star comes up through the dust. Far horns, wide and calm, over slow strings.', target=-19.0)
     H = p.harmony('Dsus2:8 | Dmaj7:8 | Bm7:8 | Gmaj9:8 | Em9:8 | A7sus4:8 | Bm7:8 | Gmaj9:8 | Dsus2:8', 0); L = tune('D3:2 A3:2 | E4:4 | r:2 D4:2 | F#3:4 | G3:2 D4:2 | B3:4 | r:1 E4:3 | D4:2 A3:2 | F#4:4 | r:2 E4:1 D4:1 | B3:4 | A3:4', 3, .9); under(p, H, -16, 26)
     p.track('horns', -14.5, V.horns, -.05, 'void', -3, melody=True, players=6, bright=.42, formant=330, edge=.7, eq=[('hs', 2400, -5)], bend=dict(attack=.4, release=1.6, glide=.12, dip=.2, swell=.5)); p.play('horns', L)
-    p.track('strings', -19.5, V.strings, 0, 'void', -5, players=14, bright=.55, vib=9, bend=dict(attack=1.6, release=3, glide=.2, dip=.1, swell=.5), auto=[(0, -10), (6, 0), (10, 3), (14, 1), (18, -10)]); p.parts('strings', voices(H, 52, 74, 4, L)); p.track('dust', -28, V.ping, .3, 'void', -1, (.75, -6), tail=5, metal=.1, loose=.05); p.play('dust', [(b, 3, m, v) for b, m, v in ((4, 81, .5), (9.5, 78, .4), (19, 86, .5), (30.5, 81, .4), (43, 88, .4), (51.5, 81, .5), (66, 78, .4))])
+    p.track('strings', -19.5, V.strings, 0, 'void', -5, players=14, bright=.55, vib=9, bend=dict(attack=1.6, release=3, glide=.2, dip=.1, swell=.5), auto=[(0, -10), (6, 0), (10, 3), (14, 1), (18, -10)]); p.parts('strings', voices(H, 52, 74, 4, L))
+    if not GAME: p.track('dust', -28, V.ping, .3, 'void', -1, (.75, -6), tail=5, metal=.1, loose=.05); p.play('dust', [(b, 3, m, v) for b, m, v in ((4, 81, .5), (9.5, 78, .4), (19, 86, .5), (30.5, 81, .4), (43, 88, .4), (51.5, 81, .5), (66, 78, .4))])
     p.track('light', -23, V.pad, 0, 'void', -5, cut=1200, voices=9, cents=9, bend=SLOW, sweep=[(0, 260), (8, 1500), (11, 4200), (15, 1200), (18, 260)]); p.parts('light', voices(H, 57, 76, 3, L)); return p
 
 
