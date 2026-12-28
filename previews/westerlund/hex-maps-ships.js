@@ -22,13 +22,13 @@ async function make(id) {
 const DUST = 7000;
 class Dust {
   constructor(scene, small) {
-    const n = small ? 900 : 2100, haze = small ? 14 : 34, r = rnd(71), P = [], S = []; for (let i = 0; i < n; i++) { P.push(r(), r(), r()); S.push(i < haze ? 700 + 900 * r() : .7 + 5 * r() ** 6, i < haze ? 1 : 0, r()); }
+    const n = small ? 1500 : 3600, haze = small ? 16 : 44, r = rnd(71), P = [], S = []; for (let i = 0; i < n; i++) { P.push(r(), r(), r()); S.push(i < haze ? 700 + 1100 * r() : 1 + 9 * r() ** 5, i < haze ? 1 : 0, r()); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('sz', new THREE.Float32BufferAttribute(S, 3));
     const u = this.u = { uO: { value: V() }, uF: { value: 900 }, uL: { value: 160 }, uM: { value: 1 }, uA: { value: 0 }, uD: { value: .5 }, uSun: { value: STAR }, uC: { value: new THREE.Color('#fff0dc') } };
     this.points = new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: u, vertexShader: `attribute vec3 sz;uniform vec3 uO,uSun;uniform float uF,uL,uM,uA,uD;varying float vA,vH;
 void main(){vec3 q=fract(position-uO)-.5;float e=max(abs(q.x),max(abs(q.y),abs(q.z)));vec3 m=q*vec3(${DUST}.,${DUST * .6 | 0}.,${DUST}.);vec4 w=modelMatrix*vec4(m,1.),v=viewMatrix*w;float d=max(1e-6,-v.z),s=sz.x*uM/d*uF,px=clamp(s,1.1,sz.y>.5?900.:16.);
  float on=smoothstep(sz.z-.12,sz.z+.12,uD),ahead=max(0.,dot(normalize(w.xyz-cameraPosition),uSun));vH=sz.y;
- vA=uA*on*smoothstep(.5,.24,e)*(sz.y>.5?.030:min(1.,s/1.1+.12)*.62)*(.30+.5*ahead+3.4*pow(ahead,9.))*(sz.y>.5?smoothstep(900.,300.,s):smoothstep(uL*.35,uL*.75,length(m))*smoothstep(16.,7.,s));
+ vA=uA*on*smoothstep(.5,.24,e)*(sz.y>.5?.050:min(1.,s/1.1+.2)*.85)*(.30+.5*ahead+3.4*pow(ahead,9.))*(sz.y>.5?smoothstep(900.,300.,s):smoothstep(uL*.35,uL*.75,length(m))*smoothstep(16.,7.,s));
  gl_Position=projectionMatrix*v;gl_PointSize=px;}`, fragmentShader: 'uniform vec3 uC;varying float vA,vH;void main(){float d=length(gl_PointCoord-.5)*2.;if(d>1.)discard;float a=vH>.5?(1.-d*d)*(1.-d*d):smoothstep(1.,.1,d);gl_FragColor=vec4(uC*vA*a,1.);}' }));
     this.points.frustumCulled = false; this.points.renderOrder = 3; this.points.visible = false; scene.add(this.points);
   }

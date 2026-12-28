@@ -82,23 +82,33 @@ def main():
                     if r["over"]:
                         break
             else:
-                act("voyage.choose('buoy')")
-                run(16, "way")
+                print("RECTS", p.evaluate("""() => JSON.stringify([innerHeight, visualViewport.height, ...['#sky', '#gl', '#say', '#bar', 'footer', 'main'].map((k) => { const e = document.querySelector(k), r = e.getBoundingClientRect(), c = getComputedStyle(e); return [k, r.y, r.height, c.position, c.inset, c.backgroundColor, c.backgroundImage.slice(0, 60)]; })])"""), flush=True)
+                act("(voyage.look('me', 1), voyage.V.zoom(1, 640, 360), 1)")
+                run(1.5, "start")
+                act("(voyage.V.move({ f: [0, 0, 0], D: 1150, pit: 1.0, yaw: .7 }, 1), 1)")
+                run(2, "whole")
+                act("(voyage.V.move({ f: [120, 0, 120], D: 330, pit: .8, yaw: .7 }, 1), 1)")
+                run(2, "half")
+                act("voyage.choose('w0')")
+                for i in range(9):
+                    r = run(1.0 if i < 2 else 3.0, "stop")
+                    if r["left"] == 0 and i > 3:
+                        break
+                run(5, "stop-there")
+                act("voyage.act('w0', 'ask')")
+                run(2, "stop-asked")
                 p.evaluate(eye, "me")
-                run(4, "hull")
-                for i in range(4):
-                    run(1.5, "hull-fly")
+                act("voyage.choose('buoy')")
+                p.evaluate(eye, "me")
+                run(6, "hull")
+                run(3, "hull-fly")
                 act("(voyage.V.turn(1.6, .1), 1)")
-                run(1, "hull-star")
-                run(1.5, "hull-star2")
-                act("(voyage.V.zoom(420, 640, 360), 1)")
-                run(1, "hull-back")
-                for k, q in (("ring", [118, .5, 30]), ("edge", [-71, .4, -97]), ("dark", [-37, .4, -114])):
-                    act(f"(voyage.v.stop(), voyage.v.rest(), voyage.v.me.p = voyage.v.flat({q}), voyage.F.jump(true), voyage.go({{ p: voyage.v.flat([{q[0]} + 60, 1, {q[2]} + 40]) }}), 1)")
-                    p.evaluate(eye, "me")
-                    run(9, k)
-                    act("(voyage.V.turn(2.4, 0), 1)")
-                    run(1.5, k + "-turned")
+                run(3, "hull-star")
+                for k in ("w5", "w6", "w4", "w8", "w10", "w11", "w9", "w7"):
+                    act(f"(voyage.v.rest(), voyage.v.me.p = voyage.v.get('{k}').p.map((x, i) => x + [-900, 250, 500][i]), voyage.F.jump(true), voyage.v.tick(), voyage.choose('{k}'), 1)")
+                    run(7, k)
+                    act(f"(voyage.V.near('{k}', 1), 1)")
+                    run(2.5, k + "-near")
         except Exception as e:
             print("westerlund Error test", str(e)[:1500], flush=True)
         print("INFO", p.evaluate("() => JSON.stringify(window.voyage?.V?.info())"), flush=True)
