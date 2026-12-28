@@ -194,10 +194,10 @@ def main(argv=None):
     with sync_playwright() as pw:
         browser = launch(pw.chromium, headless=True)
         try:
-            for name, size in (("phone", (390, 844)), ("laptop", (1180, 660))):
+            for name, size in (("phone", (390, 844)), ("laptop", (900, 550))):
                 p = browser.new_page(viewport={"width": size[0], "height": size[1]}, reduced_motion="reduce" if name == "laptop" else None)  # both ways are seen, and the job stays under its 20 minutes
                 p.set_default_timeout(100_000)
-                if name == "laptop":  # a slow laptop that comes back: the map starts with the picture that it kept last time
+                if name == "laptop":  # a slow laptop: a window under 500,000 points gets the small sky, and the map starts with the light picture
                     p.add_init_script("localStorage.getItem('nmb-hex-level') ?? localStorage.setItem('nmb-hex-level', 4)")
                 p.on("pageerror", lambda e: errors.append((getattr(e, "stack", None) or str(e))[:400]))
                 p.on("console", lambda m: errors.append(m.text) if m.type == "error" and "fonts" not in m.text and "ERR_FAILED" not in m.text else None)
