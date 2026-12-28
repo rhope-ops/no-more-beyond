@@ -70,9 +70,11 @@ export class Visit {
     const deep = tab && Object.keys(by).find((f) => by[f].after < -FAVOR * TRUST), rich = tab && Object.keys(by).find((f) => by[f].after > FAVOR * TRUST); // nobody wants to owe a stranger more than TRUST favors
     return { by, lines, net: all, share: Math.round(share), why: !lines.length ? 'Nothing is on the table.' : deep ? `The ${plural(deep)} won’t let you owe them that much.` : rich ? `The ${plural(rich)} won’t owe a stranger that much.` : !tab && this.credits + all < 0 ? 'You don’t have that much money.' : '' };
   }
+  // the goods change hands. cr: what they were worth in this deal
+  move(g, kg, cr) { const h = this.here[g] ??= [0, 0]; if (kg < 0) { h[0] -= kg; h[1] += cr; } else { const back = Math.min(kg, h[0]); if (back) { h[1] *= 1 - back / h[0]; h[0] -= back; } } this.hold[g] -= kg; this.stock[g] += kg; }
   shake(tab = false) {
     const s = this.sum(tab); if (s.why) return no(s.why);
-    for (const { good: g, kg, cr } of s.lines) { const h = this.here[g] ??= [0, 0]; if (kg < 0) { h[0] -= kg; h[1] += cr; } else { const back = Math.min(kg, h[0]); if (back) { h[1] *= 1 - back / h[0]; h[0] -= back; } } this.hold[g] -= kg; this.stock[g] += kg; }
+    for (const { good: g, kg, cr } of s.lines) this.move(g, kg, cr);
     if (tab) for (const f in s.by) this.tab[f] += s.by[f].net; else this.credits += s.net; this.plan = {}; this.log.push(s); return yes('Done.', { sum: s });
   }
 

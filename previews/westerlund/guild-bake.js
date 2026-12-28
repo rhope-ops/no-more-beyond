@@ -1,12 +1,12 @@
 // Draws the stored pictures of the Guild station in a browser: only the tool tests/aa_guild_visual_e2e.py opens this file, on a page with the import map of duel.html
 //   const B = await begin(); await B.shot('berth', { n: 0, W: 2560, H: 1440 })  -> { src, m, at, cuts }   pictures as data URLs. hurt: places of the ship in the yard, each broken alone. cuts: each ship alone, cut out of the picture by the difference that it makes
-import { Show } from './show.js'; import { ship } from './game-models.js'; import { make } from './guild-scenes.js'; import { makeHold } from './hold-scene.js'; import { FULL } from './hold-plan.js'; import { BAYS } from './guild-data.js';
+import { Show } from './show.js'; import { ship } from './game-models.js'; import { make } from './guild-scenes.js'; import { makeHold } from './hold-scene.js'; import { makeDeck } from './deck-scene.js'; import { FULL } from './hold-plan.js'; import { BAYS, PADS } from './guild-data.js';
 const el = (tag, o = {}, ...kids) => { const { attr, ...q } = o, e = Object.assign(document.createElement(tag), q); e.append(...kids.filter((k) => k != null)); return e; };
 const face = document.body.appendChild(el('main', { id: 'face' }));
 class Bake extends Show { constructor() { super({ root: face, el, rate: () => null, note: () => null, ship, calm: true, state: {}, keep: () => 0 }); Object.assign(this, { on: true, play: true, group: 'one', wide: true, e: { id: 'one' }, face }); } build() {} fail(k, x) { throw x; } }
 const url = (c, type, q) => c.toDataURL(type, q);
 
-// const H = await beginHold();  H.hold({ light, W, H, bare }) -> { src, m, at, layers: [{ src, box }] }   the hold of hold-scene.js. bare: one picture with all goods in it, to choose the light
+// const H = await beginLayers('hold' or 'deck');  H.layers({ light, W, H, bare }) -> { src, m, at, layers: [{ src, box }] }   the hold of hold-scene.js, the deck of deck-scene.js. bare: one picture with all goods in it, to choose the light
 const tools = (S) => {
   const R = S.gl(), draw = (v, W, H) => { R.shadowMap.autoUpdate = true; S.draw(v, W, H, 1); S.draw(v, W, H, 1); const c = el('canvas', { width: W, height: H }), x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(R.domElement, 0, 0, W, H); return [c, x]; };
   // what one ship adds to the empty picture. a: how much of a point belongs to it. Its soft edge and its light on the pier come along
@@ -31,11 +31,11 @@ export async function begin() {
   };
 }
 
-export async function beginHold() {
-  const S = new Bake(), M = await makeHold(S.ctx(false, []), BAYS), { R, draw, cut } = tools(S);
+export async function beginLayers(name) {
+  const S = new Bake(), M = await (name === 'hold' ? makeHold(S.ctx(false, []), BAYS) : makeDeck(S.ctx(false, []), PADS)), { R, draw, cut } = tools(S);
   return {
     info: () => ({ calls: R.info.render.calls, triangles: R.info.render.triangles }),
-    async hold({ light = 0, W, H, bare = false, q = .84 }) {
+    async layers({ light = 0, W, H, bare = false, q = .84 }) {
       const v = M.view(light); M.fill(bare ? FULL : 0); let [c, x] = draw(v, W, H); const cam = v.cam, m = cam.projectionMatrix.clone().multiply(cam.matrixWorldInverse), src = url(c, 'image/jpeg', q), layers = [];
       for (let j = 1; j <= FULL && !bare; j++) { M.fill(j); const [, y] = draw(v, W, H), o = cut(x, y, W, H); layers.push(o); x = y; } // each layer over the one before it
       return { src, m: m.elements.map((e) => +e.toPrecision(8)), at: M.at, layers };

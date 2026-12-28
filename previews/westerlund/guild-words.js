@@ -1,7 +1,8 @@
 // How the pages of the Guild station say numbers, debts and time. Text only
 import { FAVOR, plural } from './guild-port.js'; import { GOODS } from './guild-data.js'; import { num } from './ff-kit.js';
 export const PER = { t: 1000, kg: 1 }, unit = (g) => PER[GOODS[g].unit];
-export const amount = (g, kg) => { const n = Math.abs(kg) / unit(g); return `${n < 100 && GOODS[g].unit === 't' && n % 1 > .04 ? n.toFixed(1) : num(n)} ${GOODS[g].unit}`; };
+export const nameOf = (g) => (g === 'money' ? 'Money' : GOODS[g].name);
+export const amount = (g, kg) => { if (g === 'money') return cr(Math.abs(kg)); const n = Math.abs(kg) / unit(g); return `${n < 100 && GOODS[g].unit === 't' && n % 1 > .04 ? n.toFixed(1) : num(n)} ${GOODS[g].unit}`; };
 export const cr = (n) => `${num(n)} ${Math.round(n) === 1 ? 'credit' : 'credits'}`, the = (f) => `the ${plural(f)}`, The = (f) => `The ${plural(f)}`;
 const COUNT = ['no favor', 'one favor', 'two favors', 'three favors'];
 // n: credits on the tab. Below one favor it is only the number, so that nobody has to guess

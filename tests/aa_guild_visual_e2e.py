@@ -42,31 +42,34 @@ def raw(url):
     return base64.b64decode(url.split(",", 1)[1])
 
 
-def open_bake(p, base, begin):
+def open_bake(p, base, begin, *what):
     page = f"{base}guild-bake-page.html"
     where = re.search(r'<script type="importmap">.*?</script>', (HERE / "duel.html").read_text(encoding="utf-8"), re.S).group(0)
     p.route(page, lambda r: r.fulfill(body=f"<!doctype html><link rel=icon href=data:,>{where}<body>", content_type="text/html"))
     p.goto(page)
-    p.evaluate("async (f) => { const m = await import('./guild-bake.js'); window.B = await m[f](); }", begin)
+    p.evaluate("async ([f, ...a]) => { const m = await import('./guild-bake.js'); window.B = await m[f](...a); }", [begin, *what])
 
 
-def bake_hold(p, base, begun):
-    """The hold of the ship: the empty picture, one layer after the other, and two other lights as small pictures."""
-    open_bake(p, base, "beginHold")
-    print("READY hold", round(time.time() - begun), "s", flush=True)
-    s = p.evaluate("(o) => B.hold(o)", {"W": 2560, "H": 1440})
-    for name, data in [("hold.jpg", s["src"]), *((f"hold-{j + 1}.webp", c["src"]) for j, c in enumerate(s["layers"]))]:
-        (HERE / "stills/guild" / name).write_bytes(raw(data))
-        send(name, raw(data))
-    s["src"] = "stills/guild/hold.jpg"
-    for j, c in enumerate(s["layers"]):
-        c["src"] = f"stills/guild/hold-{j + 1}.webp"
-    text = "".join((HERE / "hold-shots.js").read_text(encoding="utf-8").splitlines(True)[:1])
-    (HERE / "hold-shots.js").write_text(f"{text}export const HOLD = {json.dumps(s, separators=(',', ':'))};\n", encoding="utf-8")
-    send("hold-shots.js", (HERE / "hold-shots.js").read_bytes())
-    print("DREW hold", round(time.time() - begun), "s", p.evaluate("() => JSON.stringify(B.info())"), flush=True)
-    for n in (0, 1, 2):
-        send(f"other-hold-{n}.jpg", raw(p.evaluate("(o) => B.hold(o)", {"light": n, "bare": True, "W": 1600, "H": 900, "q": .8})["src"]))
+def bake_layers(name, lights):
+    """The hold of the ship, or the deck in open space: the empty picture, one layer of containers after the other, and small pictures with all goods."""
+    def job(p, base, begun):
+        open_bake(p, base, "beginLayers", name)
+        print("READY", name, round(time.time() - begun), "s", flush=True)
+        s = p.evaluate("(o) => B.layers(o)", {"W": 2560, "H": 1440})
+        for file, data in [(f"{name}.jpg", s["src"]), *((f"{name}-{j + 1}.webp", c["src"]) for j, c in enumerate(s["layers"]))]:
+            (HERE / "stills/guild" / file).write_bytes(raw(data))
+            send(file, raw(data))
+        s["src"] = f"stills/guild/{name}.jpg"
+        for j, c in enumerate(s["layers"]):
+            c["src"] = f"stills/guild/{name}-{j + 1}.webp"
+        out = HERE / f"{name}-shots.js"
+        text = out.read_text(encoding="utf-8").splitlines(True)[0]
+        out.write_text(f"{text}export const {name.upper()} = {json.dumps(s, separators=(',', ':'))};\n", encoding="utf-8")
+        send(out.name, out.read_bytes())
+        print("DREW", name, round(time.time() - begun), "s", p.evaluate("() => JSON.stringify(B.info())"), flush=True)
+        for n in range(lights):
+            send(f"other-{name}-{n}.jpg", raw(p.evaluate("(o) => B.layers(o)", {"light": n, "bare": True, "W": 1600, "H": 900, "q": .8})["src"]))
+    return job
 
 
 def bake(p, base, begun):
@@ -109,8 +112,9 @@ def main():
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     begun = time.time()
     jobs = [bake] if not (HERE / "guild-shots.js").exists() or os.environ.get("GUILD_BAKE") else []
-    if '"layers"' not in (HERE / "hold-shots.js").read_text(encoding="utf-8"):
-        jobs.append(bake_hold)
+    for name, lights in (("hold", 3), ("deck", 1)):
+        if '"layers"' not in (HERE / f"{name}-shots.js").read_text(encoding="utf-8"):
+            jobs.append(bake_layers(name, lights))
     for job in jobs:
         with sync_playwright() as pw:
             b = launch(pw.chromium, headless=True)

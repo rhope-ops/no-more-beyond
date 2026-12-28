@@ -9,6 +9,8 @@ export const GOODS = {
 };
 // where each good lies in the hold: the goods of one family stand side by side
 export const BAYS = ['food', 'supplies', 'gas', 'fuel', 'ore', 'nevenite', 'electronics', 'rare', 'salvage', 'plate', 'parts'];
+// where each good stands on the deck in open space (deck-plan.js): one column for each family, from the back to the front
+export const PADS = ['ore', 'fuel', 'nevenite', 'plate', 'parts', 'money', 'salvage', 'rare', 'electronics', 'food', 'supplies', 'gas'], COLUMNS = ['Halloran', 'Castellane', 'Varga', 'Adeyemi'];
 // the four at the table. at: the face in the picture of the room, 0 to 1. name_at: where the name stands. does: one of them, do: all of them. hand: where their lines end. like: what the family thinks of you, -100 to 100 (FAVOUR in leaders-data.js makes the price of it)
 export const PEOPLE = {
   Halloran: { name: 'Maud Halloran', does: 'hauls freight', do: 'haul freight', color: '#d98a62', at: [.262, .475], name_at: [.297, .44], hand: [.335, .688], like: 14, gives: 'You go to the front of the queue' },

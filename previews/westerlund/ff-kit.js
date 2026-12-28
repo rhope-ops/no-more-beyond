@@ -37,8 +37,8 @@ export class Kit {
     if (!old) return; const [x, y] = from || [this.w / 2, this.h / 2]; old.style.transformOrigin = `${x - this.dx}px ${y - this.dy}px`; old.classList.add('gone'); e.classList.add('new'); const img = e.firstElementChild, on = () => { e.classList.remove('new'); setTimeout(() => old.remove(), FILM); }; img.decode().then(on, on);
   }
   shows(ids) { const key = ids.join(); if (key === this.cutsOn.join() && this.cutsOn.length) return; this.cutsOn = ids; for (const e of this.pics.lastElementChild?.querySelectorAll('.cut') || []) e.classList.toggle('here', ids.includes(e.dataset.cut)); }
-  // how many of its layers each bay shows, { bay: n } (ff-hold.js)
-  fill(o) { const p = this.pics.lastElementChild; for (const b in o) if (this.full[b] !== o[b]) { this.full[b] = o[b]; for (const e of p.querySelectorAll(`[data-lay^="${b}."]`)) e.classList.toggle('here', +e.dataset.lay.split('.')[1] < o[b]); } }
+  // how many of its layers each bay shows, { bay: n } (ff-hold.js). from: { bay: [dx, dy] } px, where its containers come from and go to. last: they leave now, so the way is new
+  fill(o, from, last) { const p = this.pics.lastElementChild; for (const b in o) if (this.full[b] !== o[b]) { const l = [...p.querySelectorAll(`[data-lay^="${b}."]`)]; if (from?.[b] && (!this.full[b] || last)) { for (const e of l) { e.style.setProperty('--fx', `${from[b][0].toFixed(0)}px`); e.style.setProperty('--fy', `${from[b][1].toFixed(0)}px`); } void p.offsetWidth; } this.full[b] = o[b]; for (const e of l) e.classList.toggle('here', +e.dataset.lay.split('.')[1] < o[b]); } }
   f([x, y]) { return [this.dx + x * 16 * this.z, this.dy + y * 9 * this.z, true]; }
   p([x, y, z]) { const m = this.shot.m, w = m[3] * x + m[7] * y + m[11] * z + m[15]; return [...this.f([((m[0] * x + m[4] * y + m[8] * z + m[12]) / w + 1) / 2, (1 - (m[1] * x + m[5] * y + m[9] * z + m[13]) / w) / 2]).slice(0, 2), w > 0]; }
   at(n) { const q = this.shot.at?.[n]; return q ? this.p(q) : null; }

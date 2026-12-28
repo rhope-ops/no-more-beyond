@@ -28,7 +28,7 @@ Bare numbers in brackets are lines of `docs/specs/westerlund-decisions.md`. (ide
 | 21 | Wrecks and salvage | changes | The work takes hours and draws visitors, so a clock and the scanner stay in view (966) |
 | 22 | Structures | changes | Secret until you are trusted (1296) |
 | 23 | Pod, rescue and tow | changes | After you eject the fight goes on, and the winner or another faction picks you up (1905) |
-| 24 | A deal | joins Trade (screen 11) | One table for goods, money, promises, prisoners and threats (1014) |
+| 24 | A deal | stays: the deck in open space | The Maintainer, 2026-12-28: "i really, really like that implementation as well. something less formal out in space and then informal when docked and in person." In space: the deck, by radio, only goods and money. Docked: the table, with favors and tabs (a proposal) |
 | 25 | A Xenoform | stays | He likes the moving tether; it is the model for a deal without buttons |
 | 26 | Your ship | changes | The real hull with its fixed places and its crew at work; fleet ships beside it |
 | 27 | One room | waits | FF too, but old rooms are refused (915). It needs new pictures; eight rooms have a Yes (1076) |
@@ -58,3 +58,22 @@ Bare numbers in brackets are lines of `docs/specs/westerlund-decisions.md`. (ide
 2. Missions, fleet and before the fight: 34, 35, 28, 32. They stand next to the two fights that are in work.
 3. Hulls: 36, 26. It waits for his view of the hull list.
 4. New game, hail, diplomacy, gates: 2, 33, 37, 38, 39, 4. Then the rest.
+
+## How you get a berth and make a deal, faction by faction
+
+Working rules. The Maintainer, 2026-12-28, 11:42 AM Central: "the berth proposals are interesting and ok for now." They can still change. Fees and inspections come from the port list of 2026-12-25 (decisions, answer 11 of the ports); the queues, the bidding and the way of each deal are proposals of the session.
+
+| Faction | A berth | A deal |
+|---|---|---|
+| Spacers Guild | You wait in line, or go first for a favor. "actually a good idea" (the Maintainer, about the favor) | Four families at one table, in goods, favors or money |
+| Extrasolar Union | Its own captains first; everybody else pays a small fee | Prices hang on the wall, the same for all; a port that is short of something pays extra |
+| Golden Federation | The higher rank docks first, and tribute raises yours | One official names the terms; only a bigger gift improves them |
+| Jovian Systems Navy | Warships first, then an inspection | A fair and fixed contract; a dangerous cargo may not leave again |
+| No More Beyond | The highest bid gets the next berth | Everything has a price, and nobody asks what you want it for |
+| UIC | Booked by contract; coming late costs a fine | What you learned out there counts as payment, like goods |
+| ASI | A scan, then an exact minute that nobody can change | One offer; it changes only when your cargo does |
+| The Congress | A gift first, then no waiting | A small group votes on your offer; you win them over one by one |
+| Perdition's Reach | No line: it closes around your ship when it wants to | No money. It takes salvage or a favor |
+| Xenoforms | No port | You leave something in the space between you and see how near they come |
+
+Built so far: the Guild.
