@@ -11,7 +11,7 @@ A fresh reviewer saw only the real pictures of nine ships and tried to fail each
 | Peer Guard | FAIL | the shields read as a white tub; the nose is shut in | eight separate plates on a dark frame, a lower upper edge, a slit at the bow, two cameras |
 | Long Live | PASS | | |
 | Laying On | FAIL | bone too even and too light | stained bone, dark rims, long uneven teeth, one more wreck part |
-| Daily Bread | FAIL | ribs like table legs; back spikes; clay | ribs grow out of ridges with muscle; no spikes; stained bone |
+| Daily Bread | FAIL | ribs like table legs; back spikes; clay | ribs grow out of ridges with muscle; no spikes; a broken ram at the snout (495 m long now); stained bone |
 | Grace Before | FAIL | round belly; a cartoon face; cardboard plates | two tied-off sacks with a waist; no eyes at the mouth, unequal tusks; thin stained plates, four wreck parts |
 
 Jets: all clear in both states. Pasithee: both side jets leave at about 90 degrees and miss the rear half.
