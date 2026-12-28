@@ -23,7 +23,7 @@ export function yard(k, V, back) {
   k.more = ''; const { G, dock: D } = V, hurtAt = (id) => G.places.find((p) => p.id === id)?.hurt || 0, id = V.pick, near = id && !V.film && k.shots[`near.${id}`], want = near ? `near.${id}` : 'yard';
   if (k.name !== want && !(k.name === 'yard' && !near)) k.go(want, near && k.name === 'yard' ? k.f(WORDS[id][0]).slice(0, 2) : null);
   const looks = Object.fromEntries(FIT.map((p) => [p.id, lookOf(p.id, D.at(p.id))])), broken = G.places.filter((p) => p.hurt && !(p.id in D.plan && D.changed(p.id) === 'fit')), fits = NEAR.filter((x) => looks[x] && k.shots.yard.cuts[`fit.${x}.${looks[x]}`]).map((x) => `fit.${x}.${looks[x]}`);
-  if (V.film) { const F = V.film, at = F.ids[F.i]; k.shows([...G.places.filter((p) => p.hurt).map((p) => p.id), ...F.ids.slice(F.i + 1), ...fits]); k.frame({ tl: `<h1>${esc(place(at).name)}</h1><p class="grey">The Castellanes at work</p>`, tr: V.top(), br: `<p>${F.i < F.ids.length - 1 ? 'Click to see the next part, or press Esc to skip the rest.' : 'Click or press Esc to skip.'}</p>` }); return; }
+  if (V.film) { const F = V.film, at = F.ids[F.i]; k.shows([...G.places.filter((p) => p.hurt).map((p) => p.id), ...F.ids.slice(F.i + 1), ...fits]); k.frame({ tl: `<h1>${esc(place(at).name)}</h1><p class="grey">The Castellanes at work</p>`, tr: V.top(), br: `<p>${!F.at ? 'The crew gets ready.' : F.i < F.ids.length - 1 ? 'Click to see the next part, or press Esc to skip the rest.' : 'Click or press Esc to skip.'}</p>` }); return; }
   k.shows(near ? [looks[id] || (broken.some((p) => p.id === id) ? 'hurt' : '')].filter((x) => k.shot.cuts[x]) : [...broken.map((p) => p.id), ...fits]);
   if (id) one(k, V, id, near, back, hurtAt(id)); else all(k, V, back, broken);
 }

@@ -59,13 +59,13 @@ class Bag:
         c = np.cos(t)[:, None] * u + np.sin(t)[:, None] * v
         s.add(np.concatenate([a + c * r, b + c * (r if r2 is None else r2)]), [[i, (i + 1) % n, n + (i + 1) % n, n + i] for i in range(n)] + ([list(range(n))[::-1], list(range(n, 2 * n))] if cap else []))
 
-    def lathe(s, at, axis, prof, n=16):
-        """prof: (distance along the axis, radius) rows"""
+    def lathe(s, at, axis, prof, n=16, lids=True):
+        """prof: (distance along the axis, radius) rows. lids: both ends are closed"""
         q = np.array(mathutils.Vector((0, 0, 1)).rotation_difference(mathutils.Vector(axis)).to_matrix())
         t = np.arange(n) * 2 * np.pi / n
         P = np.concatenate([np.stack([np.cos(t) * r, np.sin(t) * r, np.full(n, h)], 1) for h, r in prof])
         k = len(prof)
-        s.add(P @ q.T + np.asarray(at, float), [[j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i] for j in range(k - 1) for i in range(n)] + [list(range(n))[::-1], [(k - 1) * n + i for i in range(n)]])
+        s.add(P @ q.T + np.asarray(at, float), [[j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i] for j in range(k - 1) for i in range(n)] + ([list(range(n))[::-1], [(k - 1) * n + i for i in range(n)]] if lids else []))
 
     def make(s, name, m, w=None, n=2, smooth=False):
         o = mesh(name, np.concatenate(s.P), s.F, m, smooth)

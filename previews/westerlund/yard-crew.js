@@ -2,7 +2,7 @@
 //   const W = await work(S, ship, { balls, n, up, wide, high })   S: { scene }. ship: wreck() of guild-hurt.js, whole, in its place. balls: of one hole. n: from the hole to the camera, up: the upper edge of the picture (both unit, world). wide, high: half of what the camera sees at the hole, m
 //   W.at(x, t)   the state at the share x of the work; t: seconds of the film, for the flicker.  W.free()
 import { THREE } from './stage.js'; import { Gang } from './body.js'; import { Glints } from './build-view.js'; import { glare } from './show-charts-kit.js'; import { CREW, plan } from './yard-work.js';
-const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), hash = (n) => { const t = Math.sin(n * 127.1 + 11.7) * 43758.5453; return t - Math.floor(t); }, clip = (x) => Math.max(0, Math.min(1, x)), STEPS = 5 /* so often each ball loses cells of the hull */;
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), hash = (n) => { const t = Math.sin(n * 127.1 + 11.7) * 43758.5453; return t - Math.floor(t); }, clip = (x) => Math.max(0, Math.min(1, x)), STEPS = 2 /* so often each ball loses cells of the hull: that takes some ms, and the marks of the skin get smaller smoothly in between */;
 const X = V(1, 0, 0), basis = (x, y) => new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, V().crossVectors(x, y)));
 export async function work(S, ship, { balls, n, up, wide, high }) {
   const all = new THREE.Group(), side = V().crossVectors(up, n).normalize(), G = ship.G, world = balls.map((b) => G.localToWorld(V(...b.p))), mid = world.at(-1), w = plan(balls.length); S.scene.add(all); G.updateMatrixWorld(true);

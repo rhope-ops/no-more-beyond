@@ -1,6 +1,6 @@
 // Draws the stored pictures of the Guild station in a browser: only the tool tests/aa_guild_visual_e2e.py opens this file, on a page with the import map of duel.html
 //   const B = await begin(); await B.shot('berth', { n: 0, W: 2560, H: 1440 })  -> { src, m, at, cuts }   pictures as data URLs. hurt: places of the ship in the yard, each broken alone. cuts: each ship alone, cut out of the picture by the difference that it makes
-import { Show } from './show.js'; import { ship } from './game-models.js'; import { make } from './guild-scenes.js'; import { makeHold } from './hold-scene.js'; import { makeDeck } from './deck-scene.js'; import { FULL } from './hold-plan.js'; import { seen, steps } from './guild-ways.js'; import { webm } from './webm.js'; import { BAYS, PADS } from './guild-data.js'; import { STOCK, looks } from './guild-dock.js';
+import { THREE } from './stage.js'; import { Show } from './show.js'; import { ship } from './game-models.js'; import { make } from './guild-scenes.js'; import { makeHold } from './hold-scene.js'; import { makeDeck } from './deck-scene.js'; import { FULL } from './hold-plan.js'; import { seen } from './guild-ways.js'; import { BAYS, PADS } from './guild-data.js'; import { STOCK, looks } from './guild-dock.js';
 const el = (tag, o = {}, ...kids) => { const { attr, ...q } = o, e = Object.assign(document.createElement(tag), q); e.append(...kids.filter((k) => k != null)); return e; };
 const face = document.body.appendChild(el('main', { id: 'face' }));
 class Bake extends Show { constructor() { super({ root: face, el, rate: () => null, note: () => null, ship, calm: true, state: {}, keep: () => 0 }); Object.assign(this, { on: true, play: true, group: 'one', wide: true, e: { id: 'one' }, face }); } build() {} fail(k, x) { throw x; } }
@@ -17,17 +17,24 @@ const tools = (S) => {
   }, cut = (base, withIt, W, H, mask) => { const o = piece(base, withIt, W, H, mask); return o && { src: url(o.c, 'image/webp', .88), box: o.box.map((n, i) => +(n / (i % 2 ? H : W)).toFixed(5)) }; };
   return { R, draw, piece, cut };
 };
+// how far each point of the picture is, for the ships that are drawn live over it: 16 bits in the red and the green of a PNG, by the logarithm between the near and the far plane of the camera (guild-live.js). -> { depth: data URL, deep: [the nearest, the share of sky] }
+function deep(R, scene, cam, W, H) {
+  const near = cam.near, far = cam.far, T = new THREE.WebGLRenderTarget(W, H, { samples: 0 }), out = new THREE.WebGLRenderTarget(W, H, { samples: 0, depthBuffer: false, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }); T.depthTexture = new THREE.DepthTexture(W, H, THREE.FloatType); const was = R.getRenderTarget(), auto = R.autoClear; R.autoClear = true; cam.aspect = W / H; cam.updateProjectionMatrix(); R.setRenderTarget(T); R.render(scene, cam);
+  const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, toneMapped: false, uniforms: { t: { value: T.depthTexture }, n: { value: near }, f: { value: far } }, vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: 'precision highp float;varying vec2 v;uniform highp sampler2D t;uniform float n,f;void main(){float z=texture2D(t,v).r,d=n*f/(f-z*(f-n)),e=floor(clamp(log(d/n)/log(f/n),0.,1.)*65535.+.5);if(d>9000.)e=65535.;float a=floor(e/256.);gl_FragColor=vec4(a/255.,(e-a*256.)/255.,0.,1.);}' })), S2 = new THREE.Scene(); q.frustumCulled = false; S2.add(q); R.setRenderTarget(out); R.render(S2, cam);
+  const px = new Uint8Array(W * H * 4); R.readRenderTargetPixels(out, 0, 0, W, H, px); R.setRenderTarget(was); R.autoClear = auto; const c = el('canvas', { width: W, height: H }), I = new ImageData(W, H); let low = 65535, sky = 0; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const a = ((H - 1 - y) * W + x) * 4, b = (y * W + x) * 4, e = px[a] * 256 + px[a + 1]; low = Math.min(low, e); if (e === 65535) sky++; I.data.set([px[a], px[a + 1], 0, 255], b); }
+  c.getContext('2d').putImageData(I, 0, 0); T.depthTexture.dispose(); T.dispose(); out.dispose(); return { depth: url(c, 'image/png'), deep: [Math.round(near * (far / near) ** (low / 65535)), +(sky / W / H).toFixed(3)] };
+}
 export async function begin() {
   const S = new Bake(), M = await make(S.ctx(false, [])), { R, draw, cut } = tools(S);
   return {
-    parts: M.parts, ids: M.ids, info: () => ({ calls: R.info.render.calls, triangles: R.info.render.triangles }),
+    parts: M.parts, ids: [...M.ids, ...M.empty], info: () => ({ calls: R.info.render.calls, triangles: R.info.render.triangles }),
     // ids: the ships that are part of the picture itself. cuts: those that come and go on it
-    async shot(name, { n = 0, W, H, ids = [], cuts = [], hurt = [], own = false, q = .84 }) {
-      const v = M.view(name, n); M.show(ids); const [c, x] = draw(v, W, H), cam = v.cam, m = cam.projectionMatrix.clone().multiply(cam.matrixWorldInverse), at = M.at(name), out = {};
+    async shot(name, { n = 0, W, H, ids = [], cuts = [], hurt = [], own = false, depth = false, q = .84 }) {
+      const v = M.view(name, n); M.show(ids); const [c, x] = draw(v, W, H), far = depth ? deep(R, v.scene, v.cam, 1920, 1080) : null, cam = v.cam, m = cam.projectionMatrix.clone().multiply(cam.matrixWorldInverse), at = M.at(name), out = {};
       // the holes of your ship, each alone, over your ship. own: it is not part of the picture itself, so its holes lie on its cut
       if (hurt.length) { if (own) M.show(['own']); const [, w] = own ? draw(v, W, H) : [0, x]; for (const id of hurt) { const n = M.hurt([id]), [, y] = draw(v, W, H), [a, b, c, r] = M.hole(id), z = seen(m.elements, [a, b, c]), o = cut(w, y, W, H, [[z[0] * W, z[1] * H, r * Math.hypot(m.elements[1], m.elements[5], m.elements[9]) * H / 2 / z[2]]]); if (o) { o.far = own ? 0 : 1; o.n = n; o.still = true; out[own ? `own.${id}` : id] = o; } } M.hurt(); }
       for (const id of cuts) { M.show([...ids, id]); const [, y] = draw(v, W, H), o = cut(x, y, W, H); if (o) { const p = at[`${id}.mid`]; o.far = Math.round(Math.hypot(...cam.position.toArray().map((a, i) => a - p[i]))); out[id] = o; } }
-      return { src: url(c, 'image/jpeg', q), m: m.elements.map((e) => +e.toPrecision(8)), at: Object.fromEntries(Object.entries(at).map(([k, p]) => [k, p.map((e) => +e.toFixed(2))])), cuts: out };
+      return { src: url(c, 'image/jpeg', q), m: m.elements.map((e) => +e.toPrecision(8)), at: Object.fromEntries(Object.entries(at).map(([k, p]) => [k, p.map((e) => +e.toFixed(2))])), cuts: out, ...(far || {}), ...M.eye(name) };
     },
   };
 }
@@ -67,40 +74,4 @@ export async function beginLayers(name) {
       return { src, m: m.elements.map((e) => +e.toPrecision(8)), at: M.at, layers };
     },
   };
-}
-
-// const B = await beginMoves();  B.way(id, { N, hurt }) -> { src, steps }   the way of a ship from its berth, as one sheet of N cut-outs: ff-ways.js plays it. Everything in px of a picture of 1920 x 1080
-// B.film(id, { W, H, least, most, secs, rate, end }) -> { src, W, H, fps, n, still: [...] }   the work at one broken place as a WebM film. least, most: steps a second. end: when all pictures would take longer than so many s, it stops and says so
-const WIDE = 1920, HIGH = 1080, SIZES = [256, 384, 512, 640, 768, 896, 1024, 1216], SHEET = 2048;
-export async function beginMoves() {
-  const S = new Bake(), M = await make(S.ctx(false, [])), { R, draw, piece } = tools(S), once = (v, W, H) => { S.draw(v, W, H, 1); const c = el('canvas', { width: W, height: H }), x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(R.domElement, 0, 0, W, H); return [c, x]; };
-  return {
-    async way(id, { N = 44, hurt = [], q = .84 }) {
-      M.show([id]); if (hurt.length) M.hurt(hurt, 0); const v = M.view('berth'), cam = v.cam; cam.aspect = 16 / 9; cam.updateProjectionMatrix(); const m = cam.projectionMatrix.clone().multiply(cam.matrixWorldInverse).elements, { n, len } = M.ship(id), up = Math.hypot(m[1], m[5], m[9]) * HIGH / 2, list = [];
-      for (const s of steps(n, m, N)) {
-        M.show([id]); const w = M.sail(id, s), [a, b, far] = seen(m, w.p), cx = a * WIDE, cy = b * HIGH, k = up / far, need = 2 * k * (len * (.56 + .5 * w.burn) + (s < 1.5 ? 60 : 0)) + 24, W = SIZES.find((x) => x >= need) || SIZES.at(-1), H = W * 9 / 16, x0 = Math.round(cx - W / 2), y0 = Math.round(cy - H / 2);
-        cam.setViewOffset(WIDE, HIGH, x0, y0, W, H); const [, y] = (list.length ? once : draw)(v, W, H); M.show([]); const [, x] = once(v, W, H), o = piece(x, y, W, H); if (o) list.push({ s, c: o.c, at: [cx, cy, 1 / far], off: [o.box[0] + x0 - cx, o.box[1] + y0 - cy] });
-      }
-      cam.clearViewOffset(); if (hurt.length) M.hurt(); let X = 0, Y = 0, row = 0; const spots = list.map(({ c }) => { if (X + c.width > SHEET) { X = 0; Y += row + 2; row = 0; } const p = [X, Y]; X += c.width + 2; row = Math.max(row, c.height); return p; }), sheet = el('canvas', { width: SHEET, height: Y + row }), g = sheet.getContext('2d'); list.forEach(({ c }, i) => g.drawImage(c, ...spots[i]));
-      return { src: url(sheet, 'image/webp', q), steps: list.map(({ s, c, at, off }, i) => [s, +at[0].toFixed(1), +at[1].toFixed(1), +(at[2] * 1e4).toFixed(4), ...spots[i], c.width, c.height, +off[0].toFixed(1), +off[1].toFixed(1)]) };
-    },
-    // the encoder shares the processor with the drawing, so the speed is measured with both. Too slow for `least` steps a second: a smaller picture
-    async film(id, { W, H, least, most, secs, rate, end }) {
-      const v = M.view(`film.${id}`), F = await M.film(id), still = []; let fps = 0, each = 0; for (const k of [1, .8, .8]) { W = Math.round(W * k / 16) * 16; H = W * 9 / 16; const T = await tape(W, H, least, rate); F.at(0, 0); draw(v, W, H); const t0 = performance.now(); for (let i = 0; i < 8; i++) { F.at(i / 7, i); T.add(once(v, W, H)[0]); await T.calm(); } await plays(await T.end()); each = (performance.now() - t0) / 8000; fps = Math.min(most, Math.floor(end / each / secs)); if (fps >= least) break; }
-      fps = Math.max(least, fps); const n = Math.round(fps * secs), T = await tape(W, H, fps, rate), t0 = performance.now(); console.info(`film ${id}: ${W} x ${H}, ${each.toFixed(2)} s for a picture, ${fps} a second`);
-      for (let i = 0; i < n; i++) { const x = i / (n - 1); F.at(x, x * secs); const [c] = once(v, W, H); if (i % Math.round(n / 10) === 0 || i === n - 1) still.push(url(c, 'image/jpeg', .8)); T.add(c); await T.calm(); each = (performance.now() - t0) / (i + 1) / 1000; if (i > 10 && each * n > end * 1.5) throw Error(`too slow: ${each.toFixed(1)} s for a picture, ${n} pictures`); }
-      const file = await T.end(); F.free(); M.hurt(); const src = await data(file), long = await plays(file).then((q) => q.long, (e) => `${e}`); return { src, W, H, fps, n, long, each: +each.toFixed(2), still };
-    },
-  };
-}
-// a film out of canvases. add(canvas), end() -> bytes of a WebM file
-async function tape(W, H, fps, rate) {
-  const o = { codec: 'vp09.00.40.08', width: W, height: H, bitrate: rate, framerate: fps, latencyMode: 'realtime' /* the other mode takes seconds for each picture on the computer that draws */ }, frames = []; if (!(await VideoEncoder.isConfigSupported(o)).supported) throw Error('no VP9 encoder'); let bad = null, n = 0;
-  const E = new VideoEncoder({ output: (c) => { const data = new Uint8Array(c.byteLength); c.copyTo(data); frames.push({ t: Math.round(c.timestamp / 1000), key: c.type === 'key', data }); }, error: (e) => { bad = e; } }); E.configure(o);
-  return { async calm() { while (E.encodeQueueSize > 1) await new Promise((r) => setTimeout(r, 5)); await new Promise((r) => setTimeout(r)); }, add(c) { if (bad) throw bad; const f = new VideoFrame(c, { timestamp: Math.round(n * 1e6 / fps), duration: Math.round(1e6 / fps) }); E.encode(f, { keyFrame: n++ % (fps * 4) === 0 }); f.close(); }, async end() { await E.flush(); if (bad) throw bad; E.close(); return webm({ w: W, h: H, ms: Math.round(n * 1000 / fps), frames }); } };
-}
-const data = (file) => new Promise((r) => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(new Blob([file], { type: 'video/webm' })); });
-async function plays(file) {
-  const src = await data(file), film = el('video', { muted: true, src });
-  await new Promise((ok, no) => { setTimeout(() => no(Error('the film does not start in 20 s')), 2e4); film.onerror = () => no(Error(`the film does not play: ${film.error?.message}`)); film.onended = ok; film.ontimeupdate = () => { if (film.currentTime > .1) ok(); }; film.play().catch(no); }); const long = film.duration; film.pause(); return { src, long };
 }

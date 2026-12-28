@@ -62,6 +62,7 @@ def main(argv=None):
         p.goto(f"http://127.0.0.1:{srv.server_address[1]}/previews/westerlund/guild.html")
         p.wait_for_function("() => window.guild && document.fonts.status === 'loaded'", timeout=60_000)
         p.evaluate("() => guild.hold(true)")
+        p.wait_for_function("() => !guild.k.shots.berth.depth || guild.L?.pace.known && guild.quiet", timeout=240_000)  # a computer without a graphics card is too slow for live ships, so here the pictures only change
         step = 0
 
         def see(name):
@@ -82,14 +83,6 @@ def main(argv=None):
                 p.evaluate("(a) => guild.k.call(...a.split('|'))", what)
 
         see("queue")
-        p.evaluate("async () => { await Promise.all(Object.keys(guild.W.sheets).map((id) => guild.W.load(id))); }")
-        sheets = p.evaluate("() => Object.keys(guild.W.sheets)")
-        check(f"{w}x{h} every sheet of a ship loads", p.evaluate("() => Object.keys(guild.W.sheets).every((id) => guild.W.ready(id))"), str(sheets))
-        if "aunt-sela" in sheets:
-            p.evaluate("() => { guild.pass(Math.max(0, 9 - guild.V.G.t)); guild.k.draw(); }")
-            see("leaving")
-            check(f"{w}x{h} a ship that leaves is not on the pier too", p.locator('.ff .cut.here[data-cut="aunt-sela"]').count() == 0 and p.locator(".ff canvas.ways").count() == 1)
-            do("over")
         do("go|deck")
         see("deck")
         do("pad|nevenite")
@@ -120,21 +113,18 @@ def main(argv=None):
         do("over")
         do("skip")
         check(f"{w}x{h} a favor puts you first", "Pay Dirt" not in p.inner_text(".ff .br"))
-        p.evaluate("() => { guild.pass(16); guild.k.draw(); }")
+        p.evaluate("() => { guild.pass(41); guild.k.draw(); }")
         do("dock")
-        if "own" in sheets:
+        if p.evaluate("() => !!guild.V.comes"):  # how it moves: westerlund_guild_live_visual_e2e.py. Here a click skips it
             check(f"{w}x{h} no door is open before the ship lies still", p.locator('.ff [data-do="go|market"]').count() == 0)
-            print("ms for a picture of the way:", p.evaluate("() => { const t = performance.now(); for (let i = 0; i < 120; i++) { guild.V.comes.s = 9 - i / 14; guild.sail(); } return ((performance.now() - t) / 120).toFixed(2); }"), flush=True)
-            for s in (8.4, 6, 5, 4.3, 3.6, 2.8, 1):
-                p.evaluate("(s) => { guild.V.comes.s = s; guild.sail(); }", s)
-                see(f"dock-{s}")
+            see("docking")
             p.mouse.click(w * .5, h * .85)
         p.wait_for_function("() => !guild.V.comes")
         p.wait_for_timeout(500)
         own = "() => Object.keys(guild.k.shot.cuts).filter((id) => id.startsWith('own')).length"
         check(f"{w}x{h} your ship lies at the pier with its holes", p.locator('.ff .cut.here[data-cut^="own"]').count() == p.evaluate(own), str(p.evaluate(own)))
         see("pier")
-        p.evaluate("() => guild.pass(70)")
+        p.evaluate("() => guild.pass(85)")
         do("pick|rust-bucket")
         see("later")
         p.keyboard.press("Escape")
@@ -205,16 +195,11 @@ def main(argv=None):
         see("radiators")
         do("fix|rads")
         if p.evaluate("() => !!guild.V.film"):
-            p.wait_for_selector(".ff .film.on")
-            p.evaluate("async () => { const v = document.querySelector('.ff .film'), b = await (await fetch(v.src)).blob(); v.pause(); v.onended = null; v.src = URL.createObjectURL(b); await new Promise((r) => { v.onloadeddata = r; }); }")  # the small server of this test knows no ranges, so a film of it can't be wound
-            for t in (1, 3.5, 6, 8, 10.5):
-                p.evaluate("(t) => new Promise((r) => { const v = document.querySelector('.ff .film'); v.pause(); v.onseeked = () => r(); v.currentTime = t; setTimeout(r, 4000); })", t)
-                see(f"work-{t}")
-            check(f"{w}x{h} nothing but the film while they work", p.locator(".ff .corner button:visible, .ff .lb:visible").count() == 0)
+            check(f"{w}x{h} nothing but the work while they work", p.locator(".ff .corner button:visible, .ff .lb:visible").count() == 0)
             p.keyboard.press("Escape")
         p.wait_for_function("() => !guild.V.film")
         p.wait_for_timeout(1000)
-        check(f"{w}x{h} the film is gone", p.locator(".ff .film").count() == 0)
+        check(f"{w}x{h} the work is over", p.locator(".ff .film").count() == 0)
         check(f"{w}x{h} a repaired part is whole again", p.locator(".ff .cut.here[data-cut=rads]").count() == 0)
         p.evaluate("() => { guild.V.G.credits -= 9000; guild.k.draw(); }")
         see("short")

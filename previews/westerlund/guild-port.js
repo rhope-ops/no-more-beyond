@@ -9,9 +9,10 @@ import { BASE, MARKET } from './eco-data.js';
 import { FAVOUR } from './leaders-data.js';
 import { PARTS } from './parts.js';
 import { GOODS, HANDS, JOB, PEOPLE, PLACES, ROUND, START, STOCK, VISITS } from './guild-data.js';
+import { COME, LEAVE } from './guild-ways.js'; // a second of the page is a minute here
 
 export const HELP = .75; // share of the price of a repair that is left when your own people do half of the work
-export const MOVE = 9 /* min: SECS in guild-ways.js, a second is a minute */, FAVOR = 2500, TRUST = 3, FEE = 40;                      // cr in one favor. Favors that a family lets you owe. The cheap berth of the Guild (decision 11 of the ports), cr
+export const FAVOR = 2500, TRUST = 3, FEE = 40;                      // cr in one favor. Favors that a family lets you owe. The cheap berth of the Guild (decision 11 of the ports), cr
 const { k: K, least: LO, most: HI, fee: SHARE } = MARKET, X0 = HI ** (-1 / K), X1 = LO ** (-1 / K);
 export { SHARE };                                                     // 3 %: the share of the Guild in each trade that is paid in money
 // what a good costs when the station has x of what it wants: the same curve as phi() in eco.js. area(): the sum under it, so one big deal costs the same as many small ones
@@ -48,8 +49,8 @@ export class Visit {
       const five = Math.floor(this.t / 5); this.t += dt; if (Math.floor(this.t / 5) !== five) { this.was.push({ ...this.stock }); if (this.was.length > 13) this.was.shift(); } }
   }
 
-  // who comes and who goes right now: a visitor needs the first MOVE minutes of its stay to come in and the last ones to leave, so its berth is empty when it is `out`. s: minutes since it cast off, or until it lies still when it comes (guild-ways.js)
-  moves(t = this.t) { return VISITS.flatMap((v) => { const k = this.there(v, t); if (k == null) return []; const e = k * (v.out - v.in), left = v.out - v.in - e; return e < MOVE ? [{ v, comes: true, s: MOVE - e, left: MOVE - e }] : left < MOVE ? [{ v, comes: false, s: MOVE - left, left }] : []; }); }
+  // who comes and who goes right now: a visitor needs the first COME minutes of its stay to come in and the last LEAVE ones to go, so its berth is empty when it is `out`. s: minutes since it came into sight, or since it let go. left: minutes until it is done
+  moves(t = this.t) { return VISITS.flatMap((v) => { const k = this.there(v, t); if (k == null) return []; const e = k * (v.out - v.in), left = v.out - v.in - e; return e < COME ? [{ v, comes: true, s: e, left: COME - e }] : left < LEAVE ? [{ v, comes: false, s: LEAVE - left, left }] : []; }); }
   // the ships that come or go in the next minutes
   soon(min) { return VISITS.filter((v) => [0, .25, .5, .75, 1].some((q) => this.moves(this.t + min * q).some((m) => m.v === v))); }
 

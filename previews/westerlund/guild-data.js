@@ -22,13 +22,13 @@ export const START = { credits: 18400, room: 2.5e5, tank: 120, hold: { rare: 400
 // who comes and goes. Each berth has its own ships, because the pictures are made of these hulls. Minutes of the day's round: in, out. brings and takes: kg. The names: NAMES in port-data.js. Berth 1 is the one that you get
 export const ROUND = 480;
 export const VISITS = [
-  { name: 'Aunt Sela', hull: ['spc', 'B', 'ship1'], kind: 'trader', own: 'spc', berth: 1, in: -200, out: 14, brings: { food: 3e4 }, takes: { parts: 3e4 }, once: true },
-  { name: 'Pay Dirt', hull: ['spc', 'A', 'craft2'], kind: 'miner', own: 'spc', berth: 1, in: 20, out: 52, brings: { ore: 9e4 }, takes: { fuel: 2e4 }, once: true },
-  { name: 'Late Again', hull: ['spc', 'P', 'ship1'], kind: 'trader', own: 'spc', berth: 2, in: 30, out: 190, brings: { fuel: 9e4, nevenite: 130 }, takes: { electronics: 1e4, rare: 5000 } },
-  { name: 'Clear Method', hull: ['uic', 'A', 'ship1'], kind: 'survey ship', own: 'uic', berth: 2, in: 230, out: 430, brings: { electronics: 1.4e4, gas: 60 }, takes: { food: 3e4, salvage: 20 } },
-  { name: 'Warm Kettle', hull: ['spc', 'A', 'ship1'], kind: 'salvage ship', own: 'spc', berth: 3, in: -60, out: 110, brings: { salvage: 26, plate: 1.1e5 }, takes: { fuel: 4e4, supplies: 4e4 } },
-  { name: 'Caloris', hull: ['exu', 'P', 'role3'], kind: 'frigate', own: 'exu', berth: 3, in: 160, out: 360, brings: { parts: 6e4 }, takes: { nevenite: 90, food: 2e4 } },
-  { name: 'Rust Bucket', hull: ['spc', 'B', 'craft2'], kind: 'miner', own: 'spc', berth: 4, in: 70, out: 260, brings: { ore: 1.8e5, rare: 9000 }, takes: { supplies: 3e4, parts: 2e4 } },
+  { name: 'Aunt Sela', hull: ['spc', 'B', 'ship1'], kind: 'trader', own: 'spc', berth: 1, in: -200, out: 40, brings: { food: 3e4 }, takes: { parts: 3e4 }, once: true },
+  { name: 'Pay Dirt', hull: ['spc', 'A', 'craft2'], kind: 'miner', own: 'spc', berth: 1, in: 44, out: 96, brings: { ore: 9e4 }, takes: { fuel: 2e4 }, once: true },
+  { name: 'Late Again', hull: ['spc', 'P', 'ship1'], kind: 'trader', own: 'spc', berth: 2, in: 124, out: 192, brings: { fuel: 9e4, nevenite: 130 }, takes: { electronics: 1e4, rare: 5000 } },
+  { name: 'Clear Method', hull: ['uic', 'A', 'ship1'], kind: 'survey ship', own: 'uic', berth: 2, in: 230, out: 414, brings: { electronics: 1.4e4, gas: 60 }, takes: { food: 3e4, salvage: 20 } },
+  { name: 'Warm Kettle', hull: ['spc', 'A', 'ship1'], kind: 'salvage ship', own: 'spc', berth: 3, in: -60, out: 165, brings: { salvage: 26, plate: 1.1e5 }, takes: { fuel: 4e4, supplies: 4e4 } },
+  { name: 'Caloris', hull: ['exu', 'P', 'role3'], kind: 'frigate', own: 'exu', berth: 3, in: 196, out: 360, brings: { parts: 6e4 }, takes: { nevenite: 90, food: 2e4 } },
+  { name: 'Rust Bucket', hull: ['spc', 'B', 'craft2'], kind: 'miner', own: 'spc', berth: 4, in: 98, out: 270, brings: { ore: 1.8e5, rare: 9000 }, takes: { supplies: 3e4, parts: 2e4 } },
 ];
 // how full the stores are when you come, as a share of what the station wants
 export const STOCK = { ore: .8, fuel: .72, nevenite: .62, food: 1.15, supplies: 1.05, gas: .9, rare: .58, electronics: 1.2, salvage: 1.1, plate: 1.25, parts: .95 };

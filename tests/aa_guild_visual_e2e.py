@@ -1,7 +1,7 @@
 """The pictures of the Guild station, and its page with them. TEMPORARY, not a check: only a manual run draws, and it stops the job on purpose.
 
 It draws previews/westerlund/guild-scenes.js in a browser, stores the files in the working copy, plays the page and prints all of them into the log as base64.
-Only what is still missing is drawn: the pictures, the deck, a sheet for each ship that comes and goes, a film for each repair. All of it takes longer than one job may, so each run starts at another part (by its number) and stops in time.
+Only what is still missing is drawn. All of it takes longer than one job may, so each run starts at another part (by its number) and stops in time.
 """
 import base64
 import functools
@@ -21,14 +21,12 @@ from browser import launch  # noqa: E402
 
 HERE = ROOT / "previews/westerlund"
 HEAD = "// Made by tests/aa_guild_visual_e2e.py from guild-scenes.js: each stored picture, its camera, the points of its marks and the ships that come and go on it. Do not change it by hand\nexport const SHOTS = "
-SHOTS = [("berth", [], True), ("yard", ["own"], False), ("office", ["own"], False)]
 HURT = ["guns", "cells", "sensor", "rads"]
-SHIPS = ["own", "aunt-sela", "pay-dirt", "late-again", "clear-method", "warm-kettle", "caloris", "rust-bucket"]
-MOVES = "// Made by tests/aa_guild_visual_e2e.py: the way of each ship at the pier (guild-ways.js), as cut-outs on one sheet, and the film of each repair (yard-crew.js). Do not change it by hand\n// steps: [s after it cast off, x, y of its middle and its size (px of 1920 x 1080, 10,000 / m), place and size on the sheet, its corner beside the middle]\nexport const MOVES = "
+# name, the ships in the picture itself, is each ship cut out too, are its points stored with their depth. work: what lies behind the repair of one place, without your ship
+SHOTS = [("berth", [], True, True), ("yard", ["own"], False, False), ("office", ["own"], False, False), *((f"work.{w}", [], False, True) for w in HURT)]
 DOCK = "// Made by tests/aa_guild_visual_e2e.py from guild-scenes.js: the drydock (guild-dock.js). near: the picture near each place, with every fit that has a look of its own. wide: the same fits over the picture of the yard. shelf: each module of the stock alone. Do not change it by hand\nexport const DOCK = "
 PLACES = ["top", "lasers", "beam", "guns", "cells", "guard", "sensor"]
-STEPS = {"own": 80}  # pictures of the way of a ship: more for your own, which everybody watches
-LAST, FILM = 780, 90  # s: no new part starts later than this, and no film, which takes up to 11 minutes: a run draws one film
+LAST = 780  # s: no new part starts later than this
 
 
 class QuietHandler(http.server.SimpleHTTPRequestHandler):
@@ -89,56 +87,40 @@ def store(name, head, data):
     (HERE / name).write_text(head + json.dumps(data, separators=(",", ":")).replace('},"', '},\n"') + ";\n", encoding="utf-8")
 
 
-def bake(names):
-    """Draws and stores these pictures of the station."""
+def bake(names, bare=False):
+    """Draws and stores these pictures of the station. bare: without the ships and only for this run, because the page needs the pier"""
     def job(p, base, begun):
         open_bake(p, base, "begin")
         ids = p.evaluate("() => B.ids")
         folder, out = HERE / "stills/guild", stored("guild-shots.js")
         folder.mkdir(parents=True, exist_ok=True)
-        for name, own, cuts in SHOTS:
+        for name, own, cuts, deep in SHOTS:
             if name not in names:
                 continue
-            s = p.evaluate("([name, o]) => B.shot(name, o)", [name, {"W": 2560, "H": 1440, "ids": own, "cuts": ids if cuts else [], "hurt": HURT if name != "office" else [], "own": name == "berth"}])
-            (folder / f"{name}.jpg").write_bytes(raw(s["src"]))
-            send(f"{name}.jpg", raw(s["src"]))
-            for who, c in s["cuts"].items():
-                file = f"{name}-{who.replace('.', '-')}.webp"
-                (folder / file).write_bytes(raw(c["src"]))
-                send(file, raw(c["src"]))
-                c["src"] = f"stills/guild/{file}"
-            s["src"] = f"stills/guild/{name}.jpg"
-            s["at"] = {k: v for k, v in s["at"].items() if ".box" not in k or name == "yard"}
+            s = p.evaluate("([name, o]) => B.shot(name, o)", [name, {"W": 2560, "H": 1440, "ids": own, "cuts": ids if cuts and not bare else [], "hurt": HURT if name in ("berth", "yard") and not bare else [], "own": name == "berth", "depth": deep}])
+            file = name.replace(".", "-")
+            for kind, end in [("src", ".jpg"), ("depth", "-depth.png")]:
+                if kind not in s:
+                    continue
+                data = raw(s[kind])
+                (folder / f"{file}{end}").write_bytes(data)
+                s[kind] = f"stills/guild/{file}{end}"
+                if not bare:
+                    send(f"{file}{end}", data)
+            if bare:
+                s["cuts"] = out.get(name, {}).get("cuts", {})
+            for who, c in [] if bare else s["cuts"].items():
+                one = f"{file}-{who.replace('.', '-')}.webp"
+                (folder / one).write_bytes(raw(c["src"]))
+                send(one, raw(c["src"]))
+                c["src"] = f"stills/guild/{one}"
+            s["at"] = {k: v for k, v in (s.get("at") or {}).items() if ".box" not in k or name == "yard"}
+            print("DEEP", name, s.pop("deep", None), flush=True)
             out[name] = s
             store("guild-shots.js", HEAD, out)
             print("DREW", name, round(time.time() - begun), "s", flush=True)
-        send("guild-shots.js", (HERE / "guild-shots.js").read_bytes())
-    return job
-
-
-def move(kind, who):
-    """The way of one ship, or the film of one repair."""
-    def job(p, base, begun):
-        open_bake(p, base, "beginMoves")
-        print("READY", kind, who, round(time.time() - begun), "s", flush=True)
-        folder, start = HERE / "stills/guild", time.time()
-        if kind == "ways":
-            s = p.evaluate("([id, o]) => B.way(id, o)", [who, {"N": STEPS.get(who, 44), "hurt": HURT if who == "own" else []}])
-            file = f"way-{who}.webp"
-        else:
-            s = p.evaluate("([id, o]) => B.film(id, o)", [who, {"W": 1440, "H": 810, "least": 12, "most": 24, "secs": 12, "rate": 2_000_000, "end": 620}])
-            file = f"work-{who}.webm"
-            for i, img in enumerate(s.pop("still")):
-                send(f"see-{who}-{i}.jpg", raw(img))
-        data = raw(s["src"])
-        (folder / file).write_bytes(data)
-        send(file, data)
-        s["src"] = f"stills/guild/{file}"
-        out = {"ways": {}, "films": {}, **stored("guild-moves.js")}
-        out[kind][who] = s
-        store("guild-moves.js", MOVES, out)
-        send(f"part-{kind}-{who}.json", json.dumps(s, separators=(",", ":")).encode())
-        print("DREW", kind, who, f"{len(data)} bytes in {round(time.time() - start)} s,", round(time.time() - begun), "s", {k: v for k, v in s.items() if k != "steps"}, flush=True)
+        if not bare:
+            send(f"part-{names[0].replace('.', '-')}.json", json.dumps({n: out[n] for n in names}, separators=(",", ":")).encode())
     return job
 
 
@@ -178,17 +160,14 @@ def near(who):
 
 def parts():
     """What is still missing, in groups that fit into one run. Each run begins with another group."""
-    shots, moves = stored("guild-shots.js"), {"ways": {}, "films": {}, **stored("guild-moves.js")}
-    way = [(f"way {w}", move("ways", w)) for w in SHIPS if len(moves["ways"].get(w, {}).get("steps", [])) < STEPS.get(w, 44)]
-    film = {w: (f"film {w}", move("films", w)) for w in HURT if w not in moves["films"]}
-    first = [("berth and yard", bake(["berth", "yard"]))] if "own.guns" not in shots.get("berth", {}).get("cuts", {}) else []
-    deck = [("deck", bake_layers("deck", 1))] if '"layers"' not in (HERE / "deck-shots.js").read_text(encoding="utf-8") else []
-    have = stored("dock-shots.js")
+    shots, have = stored("guild-shots.js"), stored("dock-shots.js")
+    pier = [("berth", bake(["berth"]))] if "gear.1" not in shots.get("berth", {}).get("cuts", {}) else []
+    work = [(f"work {w}", bake([f"work.{w}"])) for w in HURT if f"work.{w}" not in shots]
+    yard = [("pier for the page", bake(["berth"], True)), *work, ("yard", bake(["yard"]))] if work else []
     dock = [(f"dock {w}", near(w)) for w in PLACES if w not in have.get("near", {})]
-    shelf = [] if have.get("shelf") else [("dock shelf", near("shelf"))]
-    groups = [g for g in [*([film[w]] for w in HURT if w in film), first + way[:3], deck + way[3:], shelf + dock[:3], dock[3:]] if g]
+    groups = [g for g in [pier, yard, dock] if g]
     n = int(os.environ.get("GITHUB_RUN_NUMBER", "0")) % max(1, len(groups))
-    return [q for g in groups[n:] + groups[:n] for q in g]
+    return groups[n] if groups else []
 
 
 def main():
@@ -203,7 +182,7 @@ def main():
     jobs = parts()
     print("missing:", [name for name, _ in jobs], flush=True)
     for name, job in jobs:
-        if time.time() - begun > (FILM if name.startswith("film") else LAST):
+        if time.time() - begun > LAST:
             print("LEFT for another run:", name, flush=True)
             continue
         with sync_playwright() as pw:
@@ -218,8 +197,16 @@ def main():
                 print("Error bake", name, str(e)[:1500], flush=True)
             b.close()
     srv.shutdown()
-    if time.time() - begun < 840:
-        subprocess.run([sys.executable, str(ROOT / "tests/westerlund_guild_visual_e2e.py"), "--out-dir", "/tmp/guild"], check=False)
+    if time.time() - begun < 840 and not any(name.startswith("dock") for name, _ in jobs):
+        for test, more in [("westerlund_guild_live_visual_e2e.py", ["--size", "1920x1080"]), *([] if len(jobs) > 1 else [("westerlund_guild_visual_e2e.py", [])])]:
+            if time.time() - begun > 840:
+                print("LEFT:", test)
+                continue
+            try:
+                subprocess.run([sys.executable, str(ROOT / "tests" / test), "--out-dir", "/tmp/guild", *more], check=False, timeout=1080 - (time.time() - begun))
+            except subprocess.TimeoutExpired:
+                print("Error: no time left for", test, flush=True)
+            print("PLAYED", test, round(time.time() - begun), "s", flush=True)
         for f in sorted(Path("/tmp/guild").glob("*.jpg"), key=lambda f: f.stat().st_mtime):
             send(f.name, f.read_bytes())
     print(f"all: {round(time.time() - begun)} s")

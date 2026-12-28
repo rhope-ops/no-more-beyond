@@ -1,6 +1,6 @@
 // The kit of the new FF screens, by the rules of December 2026: one frame for every place, and everything else lies on the picture itself. No three.js here
 //   const k = new Kit(root, { shots, act, make })
-//     shots: name -> { src, m?, at?, cuts? }   a stored picture of 16:9. m: its camera (projection x inverse world, 16 numbers). at: points of the scene. cuts: things that come and go on it: { src, box: [x, y, w, h] as shares, far, lazy: it is loaded when it is shown for the first time, still: it only fades, way: ff-ways.js moves it, so it changes at once }. lays: HTML of the layers in it (ff-hold.js)
+//     shots: name -> { src, m?, at?, cuts? }   a stored picture of 16:9. m: its camera (projection x inverse world, 16 numbers). at: points of the scene. cuts: things that come and go on it: { src, box: [x, y, w, h] as shares, far, lazy: it is loaded when it is shown for the first time, still: it only fades, way: guild-live.js can move it, so it changes at once while that draws }. lays: HTML of the layers in it (ff-hold.js)
 //     act(name, ...args)                       somebody pressed [data-do="name|arg"], or Esc ('back'), or a click on the bare picture ('bare')
 //     keys: { i: 'hold' }                      more keys and what they press
 //     make(k)                                  fills the frame and puts the labels and marks. It runs at each k.draw()
@@ -11,7 +11,7 @@
 //   k.label({ id, at: [x, y, r], html, act, must, rank, cls, on })   words at a thing. Each finds its own free place and a thin line to its thing
 //     home: [x, y] px, with fast: true words that always stand there, dot: true, a dot at the thing. loose: true, no line
 //   k.eye(x, y, r, cls), k.svg(text)           corners round a chosen thing; any other mark. k.ball(x, y, r): words keep off this
-//   k.film(video, done)                        a film over the picture. done('playing') once it runs, done('end') when it is over or can't play. k.film(null): it goes softly
+//   k.over(element)                            something that lies over the whole picture for a while (class film). It comes softly over the one before. k.over(null): it goes softly
 //   k.shows([ids])                             which of the cuts stand in the picture now
 // Text is never under 15 px. The whole frame grows with the window: k.u is 1 at 1920 x 1080
 import { spread } from './one-place.js';
@@ -44,10 +44,7 @@ export class Kit {
     for (const id of ids) if (cuts[id]?.lazy && !pic.querySelector(`[data-cut="${id}"]`)) { [...pic.querySelectorAll('.cut'), pic.querySelector('img')].find((e, i, l) => i === l.length - 2 || l.length === 1).insertAdjacentHTML('afterend', CUT([id, cuts[id]])); const e = pic.querySelector(`[data-cut="${id}"]`), on = () => { if (this.cutsOn.includes(id)) e.classList.add('here'); }; e.dataset.late = 1; e.decode().then(on, on).finally(() => delete e.dataset.late); }
     for (const e of pic?.querySelectorAll('.cut') || []) { const id = e.dataset.cut, yes = ids.includes(id); if (yes && e.dataset.late) continue; if (!yes && cuts[id]?.lazy && e.classList.contains('here')) setTimeout(() => { if (!this.cutsOn.includes(id)) e.classList.remove('here'); }, 550); /* it stays under the one that comes, so nothing shines through */ else e.classList.toggle('here', yes); }
   }
-  film(v, done) {
-    const pic = this.pics.lastElementChild, old = [...this.root.querySelectorAll('video.film')], end = (what) => { if (this.reel !== me) return; if (what === 'end') this.reel = null; done(what); }, me = this.reel = v && {}; for (const o of old) if (o !== v) { if (!v) o.classList.remove('on'); setTimeout(() => { if (o !== this.reel?.v) { o.pause(); o.remove(); } }, 900); } if (!v) return;
-    me.v = v; v.className = 'film'; v.muted = true; v.playsInline = true; v.onplaying = () => { clearTimeout(late); v.classList.add('on'); end('playing'); }; v.onended = v.onerror = () => end('end'); const late = setTimeout(() => end('end'), 5000); if (v.error) { setTimeout(() => end('end')); return; } v.currentTime = 0; pic.append(v); v.play().catch(() => end('end'));
-  }
+  over(e) { const pic = this.pics.lastElementChild; for (const o of this.root.querySelectorAll('.pic>.film')) { if (!e) o.classList.remove('on'); setTimeout(() => o.remove(), 900); } if (!e) return; pic.append(e); void e.offsetWidth; e.classList.add('on'); }
   // how many of its layers each bay shows, { bay: n } (ff-hold.js). from: { bay: [dx, dy] } px, where its containers come from and go to. last: they leave now, so the way is new
   fill(o, from, last) { const p = this.pics.lastElementChild; for (const b in o) if (this.full[b] !== o[b]) { const l = [...p.querySelectorAll(`[data-lay^="${b}."]`)]; if (from?.[b] && (!this.full[b] || last)) { for (const e of l) { e.style.setProperty('--fx', `${from[b][0].toFixed(0)}px`); e.style.setProperty('--fy', `${from[b][1].toFixed(0)}px`); } void p.offsetWidth; } this.full[b] = o[b]; for (const e of l) e.classList.toggle('here', +e.dataset.lay.split('.')[1] < o[b]); } }
   f([x, y]) { return [this.dx + x * 16 * this.z, this.dy + y * 9 * this.z, true]; }

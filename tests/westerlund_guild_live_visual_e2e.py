@@ -1,0 +1,149 @@
+"""What moves at the station of the Spacers Guild (previews/westerlund/guild.html), drawn live over its pictures.
+
+Usage: python3 tests/westerlund_guild_live_visual_e2e.py [--target server|bundle] [--out-dir DIR] [--size WxH]
+
+In a headless browser: your ship comes in, docks and is held; a ship leaves its berth; the ship at rest looks like the stored one; the repairs run at the real holes.
+It prints how long one picture takes. That is a software renderer: the numbers compare changes of the code and say nothing about a real graphics card.
+Exit 0 only when every check passes. With --out-dir it writes the pictures there.
+"""
+import argparse
+import base64
+import functools
+import http.server
+import json
+import sys
+import threading
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+from browser import launch  # noqa: E402
+
+DOCK = [1.5, 4, 6, 7.5, 9, 10.5, 12.5, 14.5, 16.4, 17.2, 18.6, 19.6, 20.6, 21.45]
+LEAVE = [1, 2.4, 5, 7.5, 9.5, 11.5, 14, 15.6]
+WORK = [.04, .2, .36, .5, .64, .78, .92]
+# the ship at rest: live over the picture of the station, and the stored one. How far apart they are where the ship is, 0 to 255
+SAME = """async () => {
+  const { k, L } = guild, s = k.shot, W = L.W, H = L.H, load = (src) => new Promise((r) => { const i = new Image(); i.onload = () => r(i); i.src = src; }), page = (f) => { const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(base, 0, 0, W, H); f(x); return [c, x.getImageData(0, 0, W, H).data]; }, base = await load(s.src);
+  const cuts = await Promise.all(Object.entries(s.cuts).filter(([id]) => id === 'own' || id.startsWith('own.')).sort((a, b) => b[1].far - a[1].far).map(async ([, c]) => [await load(c.src), c.box]));
+  const [, o] = page(() => {}), [b, B] = page((x) => { for (const [i, q] of cuts) x.drawImage(i, q[0] * W, q[1] * H, q[2] * W, q[3] * H); }), [a, A] = page((x) => { L.draw([{ id: 'own', n: 1, s: 21.499, comes: true }], 3.7); x.drawImage(L.canvas, 0, 0); }), d = [], sum = [0, 0]; let x0 = W, x1 = 0, y0 = H, y1 = 0;
+  for (let i = 0; i < A.length; i += 4) { const m = Math.max(...[0, 1, 2].map((j) => Math.abs(B[i + j] - o[i + j]))); if (m < 12) continue; const x = i / 4 % W, y = Math.floor(i / 4 / W); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); d.push((Math.abs(A[i] - B[i]) + Math.abs(A[i + 1] - B[i + 1]) + Math.abs(A[i + 2] - B[i + 2])) / 3); sum[0] += A[i] + A[i + 1] + A[i + 2]; sum[1] += B[i] + B[i + 1] + B[i + 2]; }
+  d.sort((p, q) => p - q); const w = x1 - x0 + 40, h = y1 - y0 + 40, z = Math.max(1, Math.min(4, 1800 / w)), c = document.createElement('canvas'); c.width = w * z; c.height = h * z * 2 + 8; const x = c.getContext('2d'); x.drawImage(a, x0 - 20, y0 - 20, w, h, 0, 0, w * z, h * z); x.drawImage(b, x0 - 20, y0 - 20, w, h, 0, h * z + 8, w * z, h * z);
+  return { mean: d.reduce((p, q) => p + q, 0) / d.length, high: d[Math.floor(d.length * .95)], light: sum[0] / sum[1], n: d.length, img: c.toDataURL('image/jpeg', .88) }; }"""
+
+
+class QuietHandler(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--target", choices=["server", "bundle"], default="server")
+    ap.add_argument("--out-dir", default="")
+    ap.add_argument("--size", default="1280x720")
+    args = ap.parse_args(argv)
+    if args.target != "server":
+        print("[SKIP] westerlund guild live: runs on the server target")
+        return 0
+    from playwright.sync_api import sync_playwright
+
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(QuietHandler, directory=str(ROOT)))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    w, h = map(int, args.size.split("x"))
+    out = Path(args.out_dir) if args.out_dir else None
+    if out:
+        out.mkdir(parents=True, exist_ok=True)
+    fails, errors = [], []
+
+    def check(name, ok, detail=""):
+        print(f"[{'PASS' if ok else 'FAIL'}] {name}" + (f" ({detail})" if detail else ""), flush=True)
+        if not ok:
+            fails.append(name)
+
+    with sync_playwright() as pw:
+        b = launch(pw.chromium, headless=True)
+        p = b.new_page(viewport={"width": w, "height": h})
+        p.set_default_timeout(240_000)
+        p.on("pageerror", lambda e: errors.append(str(e)))
+        p.on("console", lambda m: (errors.append(m.text) if m.type == "error" and "favicon" not in m.text else print("note", m.text[:900], flush=True) if m.type in ("info", "warning") and "GL Driver" not in m.text else None))
+
+        def see(name):
+            if out:
+                p.screenshot(path=str(out / f"live-{name}.jpg"), type="jpeg", quality=80, timeout=240_000)
+
+        try:
+            p.goto(f"http://127.0.0.1:{srv.server_address[1]}/previews/westerlund/guild.html")
+            p.wait_for_function("() => window.guild && document.fonts.status === 'loaded'")
+            if not p.evaluate("() => !!guild.k.shots.berth.depth"):
+                print("[SKIP] westerlund guild live: the pictures have no depth yet")
+                return 0
+            p.evaluate("() => guild.hold(true)")
+            p.wait_for_function("() => guild.L")
+            took = p.evaluate("async () => { const a = await guild.L.need('own'), b = await guild.L.need('aunt-sela'); return { ok: a && b, took: guild.L.took, pace: guild.L.pace, info: guild.L.R.info.render }; }")
+            print("BUILT", json.dumps(took), flush=True)
+            check("both hulls are built", took["ok"])
+            for fine in (True, False):
+                ms = p.evaluate("""(fine) => { const { L } = guild, gl = L.R.getContext(), px = new Uint8Array(4), l = [], js = []; L.force(fine, 1); for (let i = 0; i < 7; i++) { const t = performance.now(); L.draw([{ id: 'own', n: 1, s: 6 + i, comes: true }], i); js.push(performance.now() - t); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); l.push(performance.now() - t); } const mid = (a) => Math.round(a.slice(1).sort((x, y) => x - y)[3] * 10) / 10; return { whole: mid(l), script: mid(js), calls: L.R.info.render.calls, triangles: L.R.info.render.triangles }; }""", fine)
+                print(f"TIME for a picture, {'full' if fine else 'simple'} hull, ms:", json.dumps(ms), flush=True)
+                if not p.evaluate("() => !!guild.k.shots.berth.cuts['gear.1']"):
+                    print("the stored ships have their old gear: not compared")
+                    continue
+                r = p.evaluate(SAME)
+                img = r.pop("img")
+                if out:
+                    (out / f"live-same-{'full' if fine else 'simple'}.jpg").write_bytes(base64.b64decode(img.split(",", 1)[1]))
+                check(f"the {'full' if fine else 'simple'} ship at rest looks like the stored one", r["mean"] < 16 and .8 < r["light"] < 1.25, json.dumps(r))
+            p.evaluate("() => { guild.L.force(true, 1); guild.L.rest(); }")
+            # a ship leaves
+            p.evaluate("() => { guild.pass(22.6); guild.k.draw(); }")
+            for s in LEAVE:
+                p.evaluate("(s) => { guild.V.G.t = 22.5 + s; guild.k.draw(); guild.sail(); }", s)
+                p.wait_for_timeout(700)
+                see(f"leave-{s:05.2f}")
+            check("the ship that leaves is only on the canvas", p.locator('.ff .cut.here[data-cut="aunt-sela"]').count() == 0 and p.locator(".ff canvas.live.on").count() == 1)
+            # yours comes in
+            p.evaluate("() => { guild.k.call('over'); guild.k.call('skip'); guild.pass(41); guild.k.draw(); guild.k.call('dock'); }")
+            for s in DOCK:
+                p.evaluate("(s) => { guild.V.comes = { s }; guild.sail(); }", s)
+                p.wait_for_timeout(600)
+                if s < 17:
+                    check(f"{s}: no door is open", p.locator('.ff [data-do="go|market"]').count() == 0)
+                see(f"dock-{s:05.2f}")
+            p.evaluate("() => { guild.V.comes = null; guild.sail(); }")
+            p.wait_for_timeout(1500)
+            check("then the stored ship lies there and nothing is drawn", p.locator(".ff canvas.live").count() == 0 and p.locator('.ff .cut.here[data-cut="own"]').count() == 1 and p.locator('.ff [data-do="go|market"]').count() > 0)
+            see("docked")
+            jobs = p.evaluate("() => guild.V.G.places.filter((q) => q.hurt && guild.k.shots[`work.${q.id}`]).map((q) => q.id)")
+            if jobs:
+                p.evaluate("() => { guild.V.G.credits = 60000; guild.k.call('go', 'yard'); }")
+                p.wait_for_timeout(900)
+                ok = p.evaluate("async (l) => (await Promise.all(l.map((id) => guild.L.job(id, guild.k.shots[`work.${id}`])))).every(Boolean)", jobs)
+                check("the work at each place is ready", ok, json.dumps(p.evaluate("() => guild.L.took")))
+                p.evaluate("() => guild.k.call('fix', 'all')")
+                for i in range(len(jobs)):
+                    p.wait_for_function("(i) => guild.V.film && guild.V.film.i === i && guild.V.film.at", arg=i)
+                    who = p.evaluate("() => guild.V.film.ids[guild.V.film.i]")
+                    for x in WORK:
+                        ms = p.evaluate("(x) => { guild.V.film.x = x; const t = performance.now(); guild.sail(); return Math.round(performance.now() - t); }", x)
+                        p.wait_for_timeout(1000)
+                        see(f"work-{who}-{x:.2f}")
+                    print("work", who, "script ms", ms, "the longest step of the work, ms", p.evaluate("() => { const m = guild.L.most; guild.L.most = 0; return Math.round(m); }"), flush=True)
+                    p.evaluate("() => { guild.V.film.x = null; guild.next(); }")
+                p.wait_for_function("() => !guild.V.film")
+                p.wait_for_timeout(1500)
+                check("after the last one all is whole", p.locator(".ff .cut.here:not(.fit)").count() == 0 and p.locator(".ff .film").count() == 0)
+                see("whole")
+        except Exception as e:
+            check("the visit goes to its end", False, str(e).splitlines()[0][:400])
+            see("stopped")
+        finally:
+            b.close()
+            srv.shutdown()
+    check("no error on the page", errors == [], "; ".join(errors)[:1500])
+    print(f"{'FAIL' if fails else 'PASS'}: westerlund guild live, {len(fails)} failed")
+    return 1 if fails else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

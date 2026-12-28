@@ -47,7 +47,8 @@ def baffle(x, m, rng):
                 F += [q, [k + n * n for k in q[::-1]]]
     kit.mesh('baffle', P, F, m, True)
     for hy, hz, hr in holes:  # the turned edge hides the raster
-        b.lathe((x - .03, hy, hz), (1, 0, 0), [(0, hr + .05), (.02, hr + .055), (.055, hr + .045), (.075, hr), (.07, hr - .012), (.03, hr - .004), (0, hr + .03)], 64)
+        b.lathe((x - .03, hy, hz), (1, 0, 0), [(0, hr + .05), (.02, hr + .055), (.055, hr + .045), (.075, hr), (.07, hr - .012), (.03, hr - .004), (0, hr + .03)], 64, lids=False)
+    b.lathe((x - .05, 0, MID), (1, 0, 0), [(0, R - .075), (.03, R - .10), (.075, R - .10), (.105, R - .075), (.11, R + .02), (0, R + .02)], 160, lids=False)  # the ring that holds the plate, over its raster
     b.make('edges', m, smooth=True)
 
 
@@ -100,8 +101,8 @@ def still(copper, steel, frame, g):
     for i in range(26):  # what burns: a bed of glowing ends
         q = at + [rng.uniform(-.27, .27), -.282 + rng.uniform(-.01, .03), .16 + rng.random() ** 2 * .22]
         b.box(q, (.09, .05, .045), rng.normal(size=3) * .5)
-    b.make('embers', mat.light('embers', (1., .36, .10), 30.), .006)
-    kit.area('fire', at + [0, -.36, .36], at + [.5, -2.4, 1.25], (.58, .34), 150 * g('fire'), (1., .50, .20), 165)
+    b.make('embers', mat.light('embers', (1., .24, .045), 1.1), .006)
+    kit.area('fire', at + [0, -.36, .36], at + [.5, -2.4, 1.25], (.58, .34), 92 * g('fire'), (1., .50, .20), 165)
     o, l = hall.lamp('POINT', 'on the copper', 26 * g('fire'), (1., .56, .26))
     o.location, l.shadow_soft_size = tuple(at + [.25, -.55, .75]), .10
 
@@ -174,30 +175,41 @@ def build(shot, opt):
         y = rng.uniform(-1.6, 1.7)
         z = MID + np.sqrt(R * R - y * y) - .10
         kit.tube(f'line{i}', [(x, y + .03 * np.sin(x * 1.1 + i), z - .03 * rng.random()) for x in np.linspace(-3.9, 5, 12)], rng.choice([.014, .022, .040]), paint[rng.integers(len(paint))])
-    # one lamp of sheet metal, low over the two who talk; it is weaker than the fire
-    b = kit.Bag()
-    b.lathe((.25, .92, 2.10), (0, 0, 1), [(0, .17), (.015, .165), (.10, .05), (.17, .04), (.17, .028), (.09, .036), (.004, .160)], 48)
-    b.make('shade', paint[2], smooth=True)
-    kit.hang('wire', (.25, .92, 2.26), (.6, 1.2, 3.72), .0, .007, frame, rng)
-    b = kit.Bag()
-    b.lathe((.25, .92, 2.075), (0, 0, 1), [(0, .016), (.010, .034), (.035, .045)], 20)
-    b.make('bulb', mat.light('bulb', (1., .68, .38), 26.), smooth=True)
-    hall.shaft((.25, .92, 2.065), (.15, .75, 0), 105 * g('lamp'), (1., .70, .42), 150, .5, .03)
+    # lamps of sheet metal, low over the counter: one for the two who talk, a weaker one for the one who stands alone. The first is weaker than the fire
+    for k, (x, y, z, w) in enumerate([(.25, .92, 2.10, 120), (-2.02, .74, 2.02, 62)]):
+        b = kit.Bag()
+        b.lathe((x, y, z), (0, 0, 1), [(0, .17), (.015, .165), (.10, .05), (.17, .04), (.17, .028), (.09, .036), (.004, .160)], 48)
+        b.make(f'shade{k}', paint[2 - k], smooth=True)
+        kit.hang(f'wire{k}', (x, y, z + .16), (x + .35, y + .28, 3.60), .0, .007, frame, rng)
+        b = kit.Bag()
+        b.lathe((x, y, z - .025), (0, 0, 1), [(0, .016), (.010, .034), (.035, .045)], 20)
+        b.make(f'bulb{k}', mat.light(f'bulb{k}', (1., .68, .38), 20.), smooth=True)
+        hall.shaft((x, y, z - .035), (x - .10, y - .20, 0), w * g('lamp'), (1., .70, .42), 150, .5, .03)
     # the next room of the tank is cold and empty: its light falls through the holes and past the one who stands there
-    kit.area('cold', (-5.6, -1.2, 2.5), (-3.2, -.4, 1.1), (1.8, 1.8), 95 * g('cold'), (.40, .66, .80), 120)
+    kit.area('cold', (-5.6, -1.2, 2.5), (-3.2, -.4, 1.1), (1.8, 1.8), 130 * g('cold'), (.34, .66, .78), 120)
     b = kit.Bag()
     b.box((-6.4, 0, 1.6), (.05, 7, 5))
-    b.make('far wall', paint[1])
-    kit.area('door', (4.6, -1.7, 2.3), (.2, .4, 1.2), (.7, 1.5), 15 * g('fill'), (.46, .66, .78), 110)  # behind the eye, so that a back is not a hole
-    hall.haze((-6.3, -2.9, -.1), (5., 2.9, 3.9), g('haze', .014), g=.35)
+    b.make('far wall', mat.light('next room', (.16, .46, .56), .045))
+    b = kit.Bag()  # its pipes and a ladder stand black before that light
+    for y, w in [(-1.9, .07), (-1.55, .03), (-1.42, .03), (.10, .05), (.95, .11), (1.7, .04), (2.2, .08)]:
+        b.rod((-5.7, y, -1), (-5.7, y + .05, 5), w, n=12)
+    for z in np.arange(.2, 4, .34):
+        b.rod((-5.7, -1.55, z), (-5.7, -1.42, z), .015, n=8)
+        b.rod((-5.9, -2.6, z * 2.1), (-5.9, 2.6, z * 2.1 + .2), .035, n=8)
+    b.make('next pipes', frame, smooth=True)
+    for k, q in enumerate([(-5.1, .9, 2.7), (-5.0, -1.5, 1.2)]):  # the next room has its own lamps: the holes are not black
+        o, l = hall.lamp('POINT', f'beyond{k}', 34 * g('cold'), (.30, .64, .74))
+        o.location, l.shadow_soft_size = q, .25
+    kit.area('door', (4.6, -1.7, 2.3), (-.8, .2, 1.3), (.7, 1.5), 30 * g('fill'), (.46, .66, .78), 110)  # behind the eye, so that a back is not a hole
+    hall.haze((-6.3, -2.9, -.1), (5., 2.9, 3.9), g('haze', .010), g=.35)
     return M
 
 
 EYE = ((3.05, -2.25, 1.60), (-.62, .72, 1.20), 29, 2.4, (-.2, .6, 1.35))
 FOLK = [('b-gun', -2.05, .60, 118, 0, dict(jacket=(.030, .040, .034), trousers=(.030, .030, .028))),   # Tamune, alone, an elbow on the counter
-        ('b-raein', -.10, .42, 62, 0, dict(jacket=(.085, .050, .026), trousers=(.034, .034, .036))),   # Raein, a cup in the hand
-        ('b-dam', .82, .30, -72, 0, dict(jacket=(.028, .036, .046), trousers=(.030, .030, .034))),     # Brenwyn, arms folded
-        ('b-keep', -.30, 1.72, -14, 0, dict(jacket=(.075, .066, .050), trousers=(.03, .03, .03)))]     # the keeper, behind the counter
+        ('b-raein', -.28, .40, 66, 0, dict(jacket=(.085, .050, .026), trousers=(.034, .034, .036))),   # Raein, a cup in the hand
+        ('b-dam', 1.08, .40, -12, 0, dict(jacket=(.028, .036, .046), trousers=(.030, .030, .034))),     # Brenwyn, arms folded, the counter at the back
+        ('b-keep', -.42, 1.76, 10, 0, dict(jacket=(.075, .066, .050), trousers=(.03, .03, .03)))]     # the keeper, behind the counter
 KOA = ('b-koa', -3.02, -1.02, 66, 0, dict(jacket=(.022, .023, .026), trousers=(.020, .020, .022)))
 # bar-empty: the same without the stranger. Only the corner of it is needed: --crop, then `rooms.py patch`
-SHOTS = {'bar': dict(cam=EYE, people=[*FOLK, KOA], expo=.75), 'bar-empty': dict(cam=EYE, people=FOLK, expo=.75)}
+SHOTS = {'bar': dict(cam=EYE, people=[*FOLK, KOA], expo=1.05), 'bar-empty': dict(cam=EYE, people=FOLK, expo=1.05)}

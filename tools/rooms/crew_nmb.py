@@ -81,15 +81,15 @@ IRIS = (.045, .030, .018)
 # an elbow on the counter and a cup under the hand; the back is long, one hip carries the weight
 CREW['b-gun'] = (D(seed=41, tall=1.70, deep=.6, shape=D(sex=0, age=36, muscle=.62, weight=.44, race=(.55, .10, .35), extra=face(rect=.25, hump=.2, square=.2)),
                    look=D(skin=(.235, .135, .085), hair=(.012, .010, .009), lip=.35, tired=.5, style='crop', len=.014, side=.5, strand=.018, wild=.8, n=52000, iris=IRIS)),
-                 D(shift=(-.10, -.030, .06), hips=(12, 0, 5), back=(20, -8, -6), head=(12, -14, -4), gaze=(10, -6), lids=11, shoulderL=(12, 2), shoulderR=(8, 0),
+                 D(shift=(-.10, -.030, .06), hips=(12, 0, 5), back=(16, -8, -6), head=(-2, -22, -4), gaze=(3, -8), lids=9, shoulderL=(12, 2), shoulderR=(8, 0),
                    handL=((EDGE_B + .27, BAR + .045, .02), (.35, -.05, .94), (0, -1, .05), (-.35, -1, -.55)), handR=((EDGE_B + .24, BAR + .060, .20), (.86, .02, -.50), (-.45, 0, -.88), (-.35, -1, .60)),
                    curlL=[(8, 14, 10), (8, 16, 9), (7, 15, 9), (9, 17, 10), (11, 20, 12)], curlR=[(16, 26, 20), (30, 40, 24), (32, 42, 26), (34, 44, 28), (36, 46, 30)],
                    footL=(-.16, -.10, -8, 0, 0), footR=(.05, .15, 16, 0, 0)), D(COAT, long=.16, slack=.014))
-# a cup at the belt, the other hand on the counter behind: somebody who has told this story before
+# a cup at the belt, the weight on the other hand, which lies on the counter beside him: somebody who has told this story before
 CREW['b-raein'] = (D(seed=43, tall=1.78, deep=.8, shape=D(sex=1, age=47, muscle=.5, weight=.5, race=(.10, .55, .35), extra=face(oval=.2, bag=.25, nosebig=.1)),
                      look=D(skin=(.34, .21, .135), hair=(.022, .018, .015), grey=.35, stubble=.6, tired=.5, back=.12, style='back', len=.022, side=.6, strand=.050, wild=.9, n=56000, iris=IRIS)),
-                   D(shift=(-.03, -.018, -.055), hips=(-2, 4, -5), back=(3, 8, 4), head=(7, 6, 5), gaze=(4, 2), lids=8, shoulderR=(4, 3),
-                     handR=((.30, 1.16, .10), (.72, .04, -.69), (-.68, 0, -.72), (-.45, -1, .55)), handL=((.12, .93, -.27), (.25, -.96, .06), (0, 0, 1), (-1, -.1, -.35)),
+                   D(shift=(-.02, -.030, -.095), hips=(-2, 4, -6), back=(5, 2, -5), head=(5, -20, -4), gaze=(2, -6), lids=7, shoulderR=(4, 3), shoulderL=(10, 0),
+                     handR=((.30, 1.16, .10), (.72, .04, -.69), (-.68, 0, -.72), (-.45, -1, .55)), handL=((.06, BAR + .045, -.46), (.60, -.05, -.80), (0, -1, 0), (-.6, -.6, -.3)),
                      curlR=[(16, 26, 20), (30, 40, 24), (32, 42, 26), (34, 44, 28), (36, 46, 30)], footL=(.09, -.13, -20, 0, 0), footR=(-.05, .11, 10, 0, 0)), D(COAT, long=.24, slack=.016))
 CREW['b-dam'] = (D(seed=47, tall=1.68, deep=.7, shape=D(sex=0, age=51, muscle=.55, weight=.56, race=(.05, .10, .85), extra=face(square=.25, bag=.2, lean=.1)),
                    look=D(skin=(.43, .28, .21), hair=(.10, .070, .045), grey=.4, lip=.3, tired=.5, style='tied', len=.012, side=.55, knot=.028, strand=.085, wild=1.1, clump=.7, soft=.02, n=60000, iris=(.06, .08, .07))),
