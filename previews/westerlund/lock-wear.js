@@ -3,7 +3,7 @@
 // Ships of one kind share one skin (yard.js). Here each gets its own numbers for hits and cuts and keeps the shared program, so it costs no new shader and the picture stays as fast.
 import { THREE } from './fx-core.js';
 export const CUTS = 4, FAR = 1e9; // 0 … 2: points that were shot off, 3: the break
-const HEAD = `float rag(vec3 v){return texture(uN,v/uP*.046+.42).r*1.25+(texture(uN,v/uP*.225).r-.5)*.4;}uniform vec4 uCut[${CUTS}];uniform float uJag[${CUTS}],uCold[${CUTS}],uCuts,uSoot;float gCut,gCold;void cuts(vec3 v,float n){gCut=-1e9;gCold=9.;for(int i=0;i<${CUTS};i++){if(uCut[i].w>1e8)continue;float x=dot(v,uCut[i].xyz)-uCut[i].w+(n-.5)*uP*uJag[i];if(x>gCut){gCut=x;gCold=uCold[i];}}}\n`;
+export const HEAD = `float rag(vec3 v){return texture(uN,v/uP*.046+.42).r*1.25+(texture(uN,v/uP*.225).r-.5)*.4;}uniform vec4 uCut[${CUTS}];uniform float uJag[${CUTS}],uCold[${CUTS}],uCuts,uSoot;float gCut,gCold;void cuts(vec3 v,float n){gCut=-1e9;gCold=9.;for(int i=0;i<${CUTS};i++){if(uCut[i].w>1e8)continue;float x=dot(v,uCut[i].xyz)-uCut[i].w+(n-.5)*uP*uJag[i];if(x>gCut){gCut=x;gCold=uCold[i];}}}\n`;
 const RAG = 'rag(vO)' /* one text for both shaders: else the depth and the hull would end at different places */, GONE = `if(uCuts>0.){cuts(vO,${RAG});if(gCut>0.)discard;}`;
 // the edge of a cut glows and cools, and soot lies behind it. Soot over the whole hull: in patches, so that the form stays
 const BURNT = `if(uCuts>0.){float e=-gCut/uP;gA*=mix(.16,1.,smoothstep(.2,5.,e));gE*=smoothstep(.5,4.,e);gR=mix(.8,gR,smoothstep(.5,4.,e));gH+=(vec3(3.4,1.15,.28)*exp(-e*2.6)+vec3(1.5,.22,.04)*exp(-e*.75))*(exp(-gCold*.32)*1.1+.10)*(.5+fbm(vO/uP*3.1));}
