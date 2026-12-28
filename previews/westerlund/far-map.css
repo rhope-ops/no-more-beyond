@@ -9,3 +9,5 @@
 @media(max-width:760px){.map #card{width:calc(100vw - 24px)}.map #bar{flex-wrap:wrap}.map #bar button{flex:1 1 30%}}
 @media(prefers-reduced-motion:reduce){#load,.map::after{transition:none}}
 .map #bar{max-width:920px}.map #bar button{white-space:nowrap}
+.map #card .main small{color:#3a4148}.map #say{margin-bottom:26px;padding:4px 14px;background:radial-gradient(closest-side,#05070ac0,#05070a00)}
+.map header::before{content:"";position:absolute;inset:-20px -90px -40px -20px;background:radial-gradient(farthest-side at 0 0,#05070ad0,#05070a00);z-index:-1}
