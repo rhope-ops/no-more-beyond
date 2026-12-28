@@ -25,7 +25,7 @@ const foes = (hull, sh) => (f) => { f.foes.forEach((s, i) => { s.hull = s.full *
 const RUNS = {
   s: ['fight=1&seed=5&ship=own&nolesson', [['still', null, () => { aim(S.f); calm(S.f); return S.f.t > 3; }], ['move', null, wait(.09)]]],
   l: ['fight=1&seed=5&ship=own', [['solve', null, step('solve', (l) => l.t > 1.6)], ['lock', null, step('lock', (l, f) => Math.abs(f.u - f.pass.mid + .12) < .03)], ['reach', null, step('reach', (l, f) => f.idle.length && Math.abs(f.u - f.pass.mid + .1) < .03)], ['perfect', null, step('perfect', (l, f) => f.band?.on && Math.abs(f.u - f.pass.mid + .15) < .03)], ['own', null, step('own', (l) => l.t > .6)], ['theirs', null, step('theirs', (l, f) => f.s[1].T > .6)], ['dodge', null, step('dodge', (l, f) => f.threat && f.threat.flare.hit - f.t < .25)], ['others', null, step('others', (l) => l.t > .5)], ['chain', null, step('chain', (l) => l.t > .5)]]],
-  h: ['fight=1&seed=5&ship=own&nolesson', [['states', (f) => foes([.95, .5, .12], [1, .5, .12])(f), () => { aim(S.f); calm(S.f); foes([.95, .5, .12], [1, .5, .12])(S.f); return S.f.t > 4; }], ['bare', null, (() => { const w = wait(2.5); return () => { aim(S.f); calm(S.f); foes([.95, .5, .12], [0])(S.f); return w(); }; })()], ['charge', null, () => { aim(S.f); lit(S.f); const s = S.f.foes[0]; return S.f.t - s.flare.from > .5; }], ['own-hurt', null, (() => { const w = wait(2.5); return () => { aim(S.f); calm(S.f); foes([.15], [.3])(S.f); S.f.me.sh = S.f.me.top * .2; return w(); }; })()]]],
+  h: ['fight=1&seed=5&ship=own&nolesson', [['states', (f) => foes([.95, .5, .12], [1, .5, .12])(f), () => { aim(S.f); calm(S.f); foes([.95, .5, .12], [1, .5, .12])(S.f); return S.f.t > 4; }], ['bare', null, (() => { const w = wait(2.5); return () => { aim(S.f); calm(S.f); foes([.95, .5, .12], [0])(S.f); return w(); }; })()], ['charge', null, () => { aim(S.f); lit(S.f); const s = S.f.foes[0]; return S.f.t - s.flare.from > .5; }], ['own-hurt', null, (() => { const w = wait(2.5); return () => { aim(S.f); calm(S.f); foes([.15], [.3])(S.f); S.f.me.sh = S.f.me.top * .2; return w(); }; })()], ['broken', (f) => { f.strikes(f.foes[1]); f.wreck(f.me, 'guns'); f.wreck(f.me, 'engines'); f.me.heat = 80; }, wait(1)]]],
   c: ['fight=1&seed=5&ship=own&nolesson', [['pick', (f) => { const s = f.s[1]; s.hurt = ['engines']; s.hull = s.full * .39; s.sh = 0; s.down = 99; st.lose(1, 'engines'); }, () => { const f = S.f; if (S.take?.phase === 'pick' && S.take.t > .4) return true; aim(f); calm(f); perfect(f); return false; }], ['link', null, () => { pickAt(0, -120); const c = S.f.painting?.chain; return !!c && c.clock > c.at - .12; }], ['strike', null, () => { chain(S.f); const c = S.f.painting?.chain; return !!c && c.hits > 1 && c.clock - c.last > .2; }], ['dies1', null, () => { chain(S.f); return S.take?.phase === 'hit' && S.take.t > .45; }], ['dies2', null, () => S.take?.phase === 'hit' && S.take.t > 1.35], ['dies3', null, () => S.take?.phase === 'home' && S.take.t > .1], ['after', null, wait(1.6)]]],
   d: ['fight=2&seed=8&ship=own&nolesson', [['part', (f) => { f.wreck(f.s[1], 'guns'); f.wreck(f.s[2], 'engines'); }, () => { aim(S.f); calm(S.f); return S.f.t > 1.6; }], ['far1', (f) => { f.dragged = f.hand; f.hurt(3, 999, 'slug'); }, wait(1.1)], ['far2', null, wait(2.4)], ['watch1', (f) => { f.dragged = -99; f.painting = null; const s = f.foes.find((x) => !f.s[x.k].gone); f.threat || f.hurt(s.k, 999, 'slug'); if (!f.painting) { f.painting = { k: s.k, death: true, age: 0 }; f.say('dying', { k: s.k }); } }, () => S.take?.phase === 'watch' && S.take.t > .6], ['watch2', null, () => S.take?.phase === 'watch' && S.take.t > 1.9]]],
   x: ['fight=3&seed=4&ship=capital&nolesson&sharp', [['sharp', (f) => { f.me.has.sensors = 'sharp'; }, () => { aim(S.f); calm(S.f); foes([.8, .4, .15], [1, .5, 0])(S.f); return S.f.t > 4; }]]] };
@@ -42,8 +42,8 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
         pass
 
 
-def show(p, name):
-    data = base64.b64encode(p.screenshot(type="jpeg", quality=86)).decode()
+def show(p, name, cut=None):
+    data = base64.b64encode(p.screenshot(type="jpeg", quality=86, **({"clip": cut} if cut else {}))).decode()
     print(f"@@{name}.jpg")
     for j in range(0, len(data), 3000):
         print(data[j:j + 3000])
@@ -88,6 +88,9 @@ def main():
                     if run == "s":
                         shots.append(base64.b64encode(p.screenshot(type="png")).decode())
                     show(p, f"{tag}-{name}")
+                    if name in ("own-hurt", "broken", "own"):
+                        at = p.evaluate("() => { const w = innerWidth, h = innerHeight; return { x: w / 2 - 260, y: h - 190, width: 520, height: 190 }; }")
+                        show(p, f"{tag}-{name}-ship", at)
                 if run == "s":
                     boxes = p.evaluate("() => { const { f, stage: st } = window.lock; return f.s.map((s) => { const m = st.see(f.at(s.k)), r = Math.max(30, st.px(s.len * .6, f.at(s.k))); return [m.x - r, m.y - r, r * 2, r * 2]; }); }")
                     print("lock loose", tag, p.evaluate(LOOSE, [*shots, boxes]), flush=True)
