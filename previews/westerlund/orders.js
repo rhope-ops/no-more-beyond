@@ -22,7 +22,7 @@ export const ORDERS = [
   ]],
   ['Ships and structures', [
     ['My own ships for the gaps in each faction', 'you', 'Ships, New ships, side by side: 21 of mine, and 14 of Antigravity’s ideas the way I would build them. None of them is in the game.'],
-    ['Fixed places on each hull, and many hulls to choose from', 'work', 'The list of places, twins and gaps comes first. You see it before anybody builds a hull.'],
+    ['Fixed places on each hull, and many hulls to choose from', 'you', 'The new tab Hulls shows each hull with its places and its variants, and the 13 that are missing. Say Yes, Maybe or No there.'],
     ['No More Beyond stations again, as a small ringworld', 'live', 'Structures, No More Beyond: the tower city “Invisible Hand” with its ring. It is in the game model too.'],
     ['A base of the Demiurges on a comet that goes round its star', 'next', 'You said Yes on December 25. The model is here, in World. It still has to go into the game.'],
     ['Colonies for No More Beyond: Market Depth', 'next', 'You said Yes on December 25. It still has to go into the game. The asteroid, the ice rock and the moon are out.'],
