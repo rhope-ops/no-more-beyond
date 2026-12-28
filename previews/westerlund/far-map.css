@@ -1,0 +1,13 @@
+/* The map of the first order. It adds to far-hex.css: words lie at their things, the card floats beside its thing. */
+.map #gl{outline:0;touch-action:none}.map #names{position:absolute;inset:0;overflow:hidden;pointer-events:none;font:500 15px/1.2 "Barlow Semi Condensed",Barlow,sans-serif;text-shadow:0 0 3px #000,0 1px 6px #000}
+.map #names p{position:absolute;left:0;top:0;margin:0;white-space:nowrap;will-change:transform}.map #names span{position:static;display:block;transform:translate(-50%,0);text-align:center;font-size:15px;color:var(--ink)}.map #names small{display:block;color:var(--soft);font-size:14px;font-weight:400}
+.map #names .me span{color:#c4ecc9}.map #names .foe span{color:#ffb3a6}.map #names .old{opacity:.6}.map #names .pick span{font-weight:600;color:#fff}.map #names .foe.pick span{color:#ffb3a6}.map #names .step span{font-size:16px}.map #names .me,.map #names .foe{color:inherit}
+.map #names i{display:block;width:9px;height:9px;margin:0 auto 5px;border-radius:50%;background:#e9f1f6;box-shadow:0 0 10px 3px #bcd8f288}.map #names .foe i{background:#ffb3a6;box-shadow:0 0 10px 3px #ff8d7d88}
+.map #card{will-change:transform;width:min(280px,calc(100vw - 24px))}.map footer{pointer-events:none;background:linear-gradient(#05070a00,#05070ab0 55%)}.map #say{font:500 19px/1.35 "Barlow Semi Condensed",sans-serif;color:var(--ink);text-shadow:0 0 5px #000,0 0 9px #000}.map #say.foe{color:#ffb3a6}.map #bar button{background:#0a0f13e0}.map #bar .main{background:#e9ecee}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:#05070a;color:var(--soft);font:500 19px "Barlow Semi Condensed",sans-serif;z-index:4;transition:opacity .9s;pointer-events:none}.ready #load{opacity:0}#load:empty{display:none}.flat #load{display:none}
+.map::after{content:"";position:fixed;inset:0;background:#05070a;opacity:0;pointer-events:none;z-index:4;transition:opacity .4s}.map.cut::after{opacity:1}.map:not(.ready):not(.flat) #names{visibility:hidden}
+@media(max-width:760px){.map #card{width:calc(100vw - 24px)}.map #bar{flex-wrap:wrap}.map #bar button{flex:1 1 30%}}
+@media(prefers-reduced-motion:reduce){#load,.map::after{transition:none}}
+.map #bar{max-width:920px}.map #bar button{white-space:nowrap}
+.map #card .main small{color:#3a4148}.map #say{margin-bottom:26px;padding:4px 14px;background:radial-gradient(closest-side,#05070ac0,#05070a00)}
+.map header::before{content:"";position:absolute;inset:-20px -90px -40px -20px;background:radial-gradient(farthest-side at 0 0,#05070ad0,#05070a00);z-index:-1}

@@ -1,6 +1,6 @@
 # Decisions: Westerlund visuals and audio
 
-Date: 2026-12-21 · By: the Maintainer (interview, 27 questions, one session) · Scope: the Westerlund experiment only; the live game does not change.
+**Short view of what holds today: `westerlund-now.md`.** This file is the full record in the order of time, and later words win. Date: 2026-12-21 · By: the Maintainer (interview, 27 questions, one session) · Scope: the Westerlund experiment only; the live game does not change.
 
 Source material: Antigravity's `westerlund_impeccable.html`, `westerlund_combat_previewer.html` and `westerlund-handoff-2026-12-21.md` (the Maintainer's Drive, not in this repo). In the tables, "AG" is Antigravity.
 
@@ -1084,6 +1084,10 @@ These answers were marks in "Pending Approval" and on the effects of the shipyar
 
 A reading of the session, not his words: the Yes for the rooms does not take back "All pictures of crew and all interiors are refused" of 2026-12-24 for the older pictures: it is for these eight rooms.
 
+## The rule for combat (the Maintainer, 2026-12-28, 6:56 AM Central, word for word). It stands above all other rules of the fight
+
+> the player should always carefully consider combat knowing how violent and permanent it can be. especially against brutal and ruthless enemies. when combat happens it should be an elegant fluid dance that's fast and frenetic rewarding timing and smoothness
+
 ## Movement (the Maintainer, 2026-12-25)
 
 Order and interview of 18 questions, complete. The order stands here word for word. The interview on weapons comes next and shares the heat and the cradles, so no code of a fight changes before it (moves, dodge, jump, flee, thrust, heat).
@@ -1279,7 +1283,7 @@ Defaults for step 2 of the plan, told to the Maintainer and open to change (REC)
 
 > I mean I imagined there being hundreds of ships in eventual endgame fleet battles. a civilization able to build a kilostructure can field that many. the player will have all kinds of natural incentives, rewards, and gameplay steps to leading larger and larger fleets. let's try getting the player up to 12 ships under their command, with the 13th being their flagship. they can't have more than that in sandbox and some campaigns they can temporarily command massive fleets. for sandbox when major conflict/war happens the player is ordered to join their faction at a specific location for an engagement where there's gigantic battling
 
-Decided by it: in the sandbox at most 12 ships under the command of the player, plus the flagship as the 13th, reached step by step. In some campaigns the player commands massive fleets for a time. In a major war the faction orders the player to a place where a giant battle is fought, with hundreds of ships in the end. Nothing of this is built now.
+Decided by it: in the sandbox at most 12 ships under the command of the player, plus the flagship as the 13th, reached step by step. (Changed on 2026-12-28: up to 12 in phase 2, up to 24 in phase 3, see "Four phases, the size of the fleet, and fleet combat".) In some campaigns the player commands massive fleets for a time. In a major war the faction orders the player to a place where a giant battle is fought, with hundreds of ships in the end. Nothing of this is built now.
 
 7:07 AM Central, on the device, on refusing the call to war, and on how the sandbox grows:
 
@@ -1848,3 +1852,111 @@ So one hex is a huge volume of space and not the place of one ship. Two previews
 So the map is the hybrid of 2, 3, 7 and 9 (`hex-maps.html`, map 1: one hex is 8,000 km across, about 3,500 round a giant), and the ships, the Xenoform and the moons in it are drawn a bit smaller. The plan for the map and for flying (points 7 and 8) starts from it.
 
 He saw them a quarter smaller (map branch, de1af400) and said at 6:20 AM: "Right size".
+
+## Firing solution, side thrusters and new ships (the Maintainer, 2026-12-28, 6:26 AM Central, word for word)
+
+The questions (short; the coordinator asked them at 5:20 AM): 1 who gets a firing solution (A both sides, a race); 2 what builds it (A flying steady and matched); 3 what a full one gives (A a wider window, and you pick the part); 4 is "Optical Glass" approved (A yes, and the new one should try to beat it); 5 how much on screen (A thin lines on the ships themselves); 6 an emergency burn that shakes off their lock (A yes, it costs your window, and a second one hurts crew and hull); 7 side thrusters (A two or three factions, as their signature); 8 how many of the 14 ships first; 9 how close to Antigravity's design (A same role and rough size, designed from scratch; B its design, refined); 10 where to judge them (A in the shipyard, side by side). His words:
+
+> \> Side thrusters: if seven factions can hop sideways, facing matters less, and you called facing the core of the fight.
+>
+> it's not every ship in every faction, but the smaller ones should be particularly maneuverable. you can tell me what factions you think SHOULDNT be like that.
+>
+> "Firing solution: most of it is already in our new fight. What's new and good is a lock you earn by tracking the target, and a line that shows where to aim."
+> this was the basic implementation and it got a lot wrong. i do like the idea that the player has to continuously do something for the Firing Solution to lock and stay locked and then time their weapon activations in a shifting window for maximum damage. i also want to cleanly represent the enemy's lock on them. this is the CORE element of ship combat and it needs to support up to 3 ships being targeted by your guns and as many ships targeting you. think of how you can do this... a lock begins forming the player shakes it somehow? then that ship which lost the lock has to reposition to try again while its wingmen are already lining up. it should feel fast, frenetic, and smooth. great and perfect timing not only delay relock but enable you to just glide and dance through space while firing on your enemies
+>
+> 1. a, as above
+> 2. a, as above, but crew and sensors affect it by making it easier/harder, with almost every element of the FS being affectable positively/negatively
+> 3. a, but you don't like "lock" on to a part unless it's a missile. if there's a way to "paint the ship" with a beam weapon or a general circle where slugs go. maybe like the player lines up the shots, then the camera warps up close to the enemy ship at 99.9% time dilation (just enough to still show some movement) and then left clicks to begin the paint and again to end. idk, this might be clunky. show me whats possible
+> 4. a
+> 5. a
+> 6. a, but that's more of a last resort. there needs to be a steady way to delay the lock. passive crew skills, ship type, sensors/counter sensors, active gameplay. left-clicking is to time your window and right-clicking is to delay theirs, somehow.
+> 7. a, ASI/Congress/Reach (heavily), Federation/JSN (moderately), everyone else (small/fighter ships). but clarify what you mean by side thrusters--there are supposed to be aimable VTOL style engines in the rear and a few closer to the front that give them good movement. attitude/nose thrusters/rockets are still the main type
+> 8. go through the whole list and a. create your own gapfillers b. show me your list. its mothership wasn't big enough at all, no, it's like a colony size. size as a whole across all ships was in need of examination
+> 9. a, then refine its too
+> 10. a
+
+What follows, not his words: a test of its own shows the firing solution first; the fight of the sandbox stays as it is until he has played that test. The flying on the map keeps room for ships that turn and slide by aimed rear engines.
+
+### The second ten answers (the Maintainer, 2026-12-28, 6:47 AM Central, word for word)
+
+The questions (short): 11 who flies (A it flies its own arc, you aim and time); 12 orders between windows (A no more stops: one key changes distance or facing any time); 13 several ships aim at you (A they finish one after another, B they can all finish at once, C difficulty decides); 14 a perfect dodge gives you (A your own next window); 15 when the slow paint shot happens (A only after a perfect window); 16 fidelity in a huge battle (A full detail near you, simpler far away, full again when you get close); 17 one fight or two (A the same rules for 3 ships or 300); 18 what you command in a huge battle (A your ship by hand, your squadrons by short orders); 19 what gives first when the laptop slows down (A sharpness); 20 does the Federation dodge (A no, they're the wall; B moderately, as you said). His words:
+
+> 11. a
+> 12. a, but there's a pause which is massive time dilation, the 99%
+> 13. b
+> 14. a
+> 15 a
+> 16 a
+> 17 a, but I mean a capital class ship isn't dancing
+> 18 a
+> 19a
+> 20 you're misunderstanding. of course every ship tries to dodge. I said heavy moderate and light to indicate number of ships with those kinds of thrusters. the factions with the least humans or human like crews favor mobility
+
+What follows, not his words: nothing changes in the live fight yet; the test of the firing solution comes first.
+
+### The third set of answers, 21 to 26 (the Maintainer, 2026-12-28, 6:55 AM and 7:03 AM Central, word for word)
+
+The questions (short): 21 how a big ship beats a lock (A it turns a fresh side, jams and throws up flak; B it soaks the hit with shields; C its escorts do it); 22 several locks finish at once, what one perfect dodge does (A breaks every lock in that instant); 23 what the 99% pause costs (A nothing, but their lines keep creeping); 24 how hard the timing is (A a choice of window width with the same enemies, B one level for all, C it adapts to how well you play); 25 your ship is destroyed, then what (A you get out if the crew can manage it, and go on poorer; B load the last save; C your successor takes over); 26 can named crew die for good (A yes). His words:
+
+> 21, rolling makes more sense than turning to me. capital class ships would rely on their fleets and trade mobility for massive firepower. that's the trade off as ships get bigger.
+> 22 a but it's not without diminishing returns. the longer a fight goes on the better all ships involved get at calculating their Firing Solutions.
+> 23 a
+> 24 what does these three look like in game?
+> 25 going back to loyalty. some crew may abandon early if the situation is dire and others may stay till death if the captain does. if you eject then it's sim. you can be picked up by the winning ship or rescued by another faction. this has all been discussed before
+> 26 a
+
+Then on 24, after three examples (a setting, one level for all, adapting to the player):
+
+> I like none of these. the firing solution window should be a dynamic comparison between the sum of each ships relevant modules and captains/pilot. dodging is the same
+
+What follows, not his words: 25 repeats what stands in this file (death and pods, rescue, loyalty of the crew) and adds that crew may abandon early or stay till death, and that the simulation goes on after an eject.
+
+On the coordinator's question whether a hopeless matchup still leaves the player a sliver of a window, about 0.15 seconds (7:05 AM Central):
+
+> yes, the sliver is a good idea. skill can reign supreme for the player. I want the dodging element to be refined now.
+
+On who picks the side of a dodge (7:07 AM Central; **to be revisited**, as he says). The coordinator proposed one button with three depths (hold to weave, tap on the flare to break, double tap for the emergency burn) and asked whether the cursor picks the side or the pilot chooses:
+
+> I want it to be automatic based on combat preferences set when the fight begins or revisited mid fight with the pause. we can revisit later.
+
+## Rivals and elite ships (the Maintainer, 2026-12-28, 7:28 AM Central, word for word)
+
+The coordinator listed what is still to review. Point 6 was "Rivals: built, but not in your sandbox. Up to 12 real captains remember what you did and come back for it." Point 7 was "Elites: I found only crew ranks, up to legendary, and no elite ships." His answer:
+
+> 6. 3 per faction.
+> 7. no, elite ships are specially fitted combat vessels intended for testing new weapons or demonstrating capability. they're rare and typically given to a rival to hunt you or push into enemy territory
+
+The newer answer (7:33 AM Central) wins over "3 per faction". The coordinator had asked: "Should the three rivals exist from day one, or does a captain only become one after you've crossed paths?" His answer:
+
+> crossed paths. they also exist between other factions. skilled pilots and captains are promoted. I've adjusted my idea. let's have 1-2 rivals across factions and then elite pilots who are just generally exceptional pilots, then elite ships which are the testbeds. sometimes the elite pilot/captain commands the elite ship, and rarely the rival is given the elite ship. rivals tend to become elite pilots
+
+What follows, not his words: this is read as one or two rivals in all for the player, from any faction, and only after their paths crossed; factions have rivals among themselves too. It replaces "3 per faction" and the "up to 12" in `docs/tasks/westerlund-rivals.md`, which is to be reworked. The code (`RIVAL.max` in `rivals.js`) still says 12: nothing of this is built now.
+
+On the question whether a dead rival's place stays empty until someone earns it (7:40 AM Central; the rest of the same message is the next section):
+
+> leace it empty. should be organic. if you become famous you tend to attract further attention.
+
+## Four phases, the size of the fleet, and fleet combat (the Maintainer, 2026-12-28, 7:40 AM Central, word for word)
+
+> I want to discuss fleet size and combat now.
+>
+> 1. the game should be in 4 general phases. initial combats are only ever a few ships, with more and more showing up as tensions escalate. the player can expect 1-3 or more ships during routine missions and exploration as factions are scouting and war isn't violent and hungry yet. cold war. this is when lying and deception are important. prevent enemy intelligence from growing.
+> 2. as the player accumulates reputation with their faction and is awarded/afforded the right to command larger ships (medium to large) they begin commanding up to 12 vessels in their squadron
+> 3. the player can command a capital ship, and has up to 24 in their squadron along with a designation as a fleet
+> 4. fleet combat. during massive scale conflict across a system the player is told to reinforce and join battles. this is what I talked with AG about; since hundreds of ships can't be fighting simultaneously I need to see simulation of this in the near distance and background. as the player cuts through or retreats/regroups they press elsewhere. I would like to see flanking and ambushing. one thing hexes need to show is the general direction a ship/squadron/fleet is aimed so if a player approaches from a flank or behind they have a chance at a free attack at the most vulnerable rear of the enemy. but in other hexes I want to see fights happening that have real outcomes and if the player takes too long or does poorly they can legitimately lose.
+
+What follows, not his words: this replaces "at most 12 ships plus the flagship as the 13th" (2026-12-26, 7:02 AM): up to 12 in phase 2, and up to 24 in phase 3. The map shows now where a ship points, as surely as the sensors know it (`facing` in `voyage.js`). The free attack from behind, the phases and the big battle are not built.
+
+His next message (7:44 AM Central), on a test of the big battle, on squadrons and on an early taste of command:
+
+> yes, build the test and use AGs work. the goal is to iterate. test, improve, test. I'm sure we can have a lot more ships with the quality of debris and damage I'm seeing in the 1v1 test fight. you're correct for squadrons, it's 1+3 for 3 groups and then a fleet is 6 of them for 24 total. the player has to build these fleets up and can be awarded ships, crew, modules, full or partial combinations. all performance based. early one I want the player to have a mission commanding another squadron after some kind of assassination (find a reason thematically appropriate for every faction) and then later commanding a fleet just to experience what endgame is like
+
+What follows, not his words: a group is one leader and three ships; three groups are a squadron of 12, six groups are a fleet of 24. The test of the big battle is work of its own on the branch `claude/nmb-big-battle`.
+
+## Missions: ratings, difficulty and how success is judged (the Maintainer, 2026-12-28, 8:01 AM Central, word for word)
+
+He answers the coordinator's nine reasons, one for each faction, why the player commands a squadron after an assassination:
+
+> good enough for now. can be refined later. quests and missions should feel like natural smooth progressions. I want the game to be smart, so your factions assign missions based on the combat and capabilities ratings of your fleet. there need to be difficult ones that require to buy or fit ships for a specific purpose. easy should always mean you're capable of doing it, not that it's literally easy. medium means 75% capable. hard means 50%. very hard means 25%. then a 10% legendary one or something. there needs to be a fair and consistent way to evaluate how successful a player is at a mission. time taken, amount recovered, damage taken, damage done, etc. brutality, mercy, ruthlessness, extrapolation, bonus objectives
+
+Nothing of it is built.

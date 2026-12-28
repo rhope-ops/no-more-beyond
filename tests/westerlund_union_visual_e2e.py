@@ -2,7 +2,7 @@
 
 Usage: python3 tests/westerlund_union_visual_e2e.py [--target server|bundle] [--out-dir DIR]
 
-Checks, in a headless browser on a local server: a captain and a ship, the order at Relay Nine, four hexes, the hex with
+Checks, in a headless browser on a local server: a captain and a ship, the order at Relay Nine, the flight on the map to the hex with
 its wreck and its ship of The Congress, the work, what comes, the way home, the rating and the reward; a reload in the middle keeps
 the game; nothing is wider than a phone. The same way without pages, in 21 worlds: union-robot.test.mjs.
 The page takes three from its public address; with THREE_DIR=.../node_modules/three it comes from that folder.
@@ -95,38 +95,40 @@ def main(argv=None):
         p.click("[data-id=crew]")
         check(f"{name}: four of the crew speak", p.locator("#crew div").count() == 4)
         p.click("[data-id=undock]")
-        shot(p, f"{name}-map")
-        p.locator("#map g.can.next").click()
-        check(f"{name}: a click on a hex chooses it", "Fly there" in p.inner_text("#choices"), p.inner_text("#choices").replace("\n", " "))
-        p.click("[data-id=listen]")
-        p.reload()
-        check(f"{name}: a reload keeps the game", "3 hexes" in p.inner_text("h1"), p.inner_text("h1"))
-        for _ in range(3):
-            p.click("[data-id=listen]")
-        shot(p, f"{name}-way")
-        p.locator("#map g.goal.me").click()
-        f.locator("[data-do=go]").wait_for()
 
-        def press(sel):  # one press in the hex, and the film of the flight is skipped
+        def press(sel):  # one press on the map; a flight goes ahead to the next thing that matters
             f.locator(sel).first.dispatch_event("click")
             p.wait_for_timeout(60)
-            for _ in range(80):
+            for _ in range(40):
                 if f.locator("[data-act=skip]").count() == 0:
                     return
                 f.locator("[data-act=skip]").first.dispatch_event("click", timeout=5_000)
                 p.wait_for_timeout(120)
 
-        press("[data-do=go]")
+        f.locator("[data-do=go]").wait_for()
+        p.wait_for_timeout(1500)
+        shot(p, f"{name}-map")
+        check(f"{name}: the map says what to do first", "Relay Twelve" in f.locator("#next").inner_text(), f.locator("#next").inner_text())
+        f.locator("[data-do=go]").dispatch_event("click")
+        p.wait_for_timeout(2500)
+        check(f"{name}: the ship flies and the time goes on", f.locator("[data-act=stop]").count() == 1, f.locator("#where").inner_text())
+        shot(p, f"{name}-way")
+        press("[data-act=skip]")
+        f.locator("[data-do=log]").wait_for()
+        was = f.locator("#where").inner_text()
+        p.reload()
+        f.locator("[data-do=log]").wait_for()
+        check(f"{name}: a reload keeps the ship where it was", f.locator("#where").inner_text() == was, was)
         press("[data-do=log]")
         for _ in range(24):
-            press("[data-pick=wreck]")
             if f.locator("[data-act=manual]").count():
-                f.locator("[data-act=auto]").click()
+                f.locator("[data-act=auto]").dispatch_event("click")
                 fight(f.frame_locator("#fight iframe"), lambda: shot(p, f"{name}-fight"))
+                f.locator("#fight").wait_for(state="hidden")  # the map is back
                 continue
+            press("[data-pick=wreck]")
             if f.locator("[data-do=board]:not(:disabled)").count():
                 break
-            press("[data-do=go]")
         press("[data-do=look]")
         press("[data-do=call]")
         p.wait_for_timeout(1500)
@@ -170,7 +172,9 @@ def main(argv=None):
         for _ in range(12):
             if f.locator("#fight iframe").count():
                 break
-            f.locator("[data-act=meet]").click()
+            if f.locator("[data-act=meet]").count():
+                f.locator("[data-act=meet]").dispatch_event("click", timeout=5_000)
+            p.wait_for_timeout(800)
         g = f.frame_locator("#fight iframe")
         fight(g, lambda: shot(p, f"{name}-it"))
         p.wait_for_selector("[data-id=a],[data-id=home]")
@@ -190,10 +194,12 @@ def main(argv=None):
     with sync_playwright() as pw:
         browser = launch(pw.chromium, headless=True)
         try:
-            for name, size in (("phone", (390, 844)), ("laptop", (1366, 768))):
+            for name, size in (("phone", (390, 844)), ("laptop", (900, 550))):
                 p = browser.new_page(viewport={"width": size[0], "height": size[1]}, reduced_motion="reduce" if name == "laptop" else None)  # both ways are seen, and the job stays under its 20 minutes
                 p.set_default_timeout(100_000)
-                p.on("pageerror", lambda e: errors.append(str(e)))
+                if name == "laptop":  # a slow laptop: a window under 500,000 points gets the small sky, and the map starts with the light picture
+                    p.add_init_script("localStorage.getItem('nmb-hex-level') ?? localStorage.setItem('nmb-hex-level', 4)")
+                p.on("pageerror", lambda e: errors.append((getattr(e, "stack", None) or str(e))[:400]))
                 p.on("console", lambda m: errors.append(m.text) if m.type == "error" and "fonts" not in m.text and "ERR_FAILED" not in m.text else None)
                 if three:
                     p.route("https://cdn.jsdelivr.net/npm/three@*/**", lambda r: r.fulfill(
