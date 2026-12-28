@@ -24,7 +24,7 @@ def main():
         print("[SKIP] the map as a film: only a manual run")
         return 0
     from playwright.sync_api import sync_playwright
-    if int(os.environ.get("GITHUB_RUN_NUMBER", "1")) % 2:  # the whole sandbox as its own test plays it
+    if int(os.environ.get("GITHUB_RUN_NUMBER", "1")) % 3 == 0:  # the whole sandbox as its own test plays it
         import subprocess
         subprocess.run([sys.executable, str(ROOT / "tests/westerlund_union_visual_e2e.py"), "--out-dir", "/tmp/union"], check=False)
         for f in sorted(Path("/tmp/union").glob("*.jpg"), key=lambda f: f.stat().st_mtime):
@@ -34,7 +34,7 @@ def main():
                 print(data[i:i + 3000])
             print("@@END", flush=True)
         return 1
-    odd = int(os.environ.get("GITHUB_RUN_NUMBER", "1")) % 2
+    odd = int(os.environ.get("GITHUB_RUN_NUMBER", "1")) % 3 == 1
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(QuietHandler, directory=str(ROOT)))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     begun = time.time()

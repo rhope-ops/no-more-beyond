@@ -124,6 +124,7 @@ def main(argv=None):
             if f.locator("[data-act=manual]").count():
                 f.locator("[data-act=auto]").dispatch_event("click")
                 fight(f.frame_locator("#fight iframe"), lambda: shot(p, f"{name}-fight"))
+                f.locator("#fight").wait_for(state="hidden")  # the map is back
                 continue
             press("[data-pick=wreck]")
             if f.locator("[data-do=board]:not(:disabled)").count():
