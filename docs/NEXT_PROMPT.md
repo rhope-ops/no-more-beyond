@@ -1,13 +1,16 @@
-# Handoff: No More Beyond
+# Handoff: No More Beyond (2026-12-28)
 
-Status lives in `docs/status/`, one file per open workstream; read them as `.claude/skills/handoff/PROJECT.md` says. Queue: `docs/tasks/master-plan.md`. Branches not on main: `python3 tools/branches.py`.
+**Goal.** A sandbox to play as the Extrasolar Union, from new game to first reward, with a fight that is fun first.
 
-**Westerlund (2026-12-26): read `docs/reviews/2026-12-25-westerlund-handoff.md` first** (goal, state, next steps, what not to do). PR #157 is open. The fight and its measured table: `docs/tasks/westerlund-movement.md`.
+**Read next, only these:** `docs/specs/westerlund-now.md` (rules that hold) and `docs/reviews/westerlund-fight-handoff.md` (files, page addresses, how to push and publish, what is not proven, what not to do).
 
-**Older hand-off (2026-12-12 09:00 CST, to Antigravity): read `docs/reviews/2026-12-12-antigravity-handoff/README.md` and its `LESSONS.md` first.** They hold the state at the stop, open PRs (#119 first), the work order, the rebuild and publish steps, the rules and the lessons. The older hand-off `docs/reviews/2026-12-12-handoff.md` is background only.
+**State.** Branch `claude/loving-turing-ahimfn`, pull request 157; it and 158 wait for the Maintainer's yes. The private sandbox page has the new map and flying since 8 AM Central; the fight page is of 7:26 AM.
 
-Update 2026-12-12 08:00 CST: merged #102, #106/#107, #108 (Esc menu), #104 (Blend recolor), #111 (M2.5 off in the live game; old M2.5 saves are backed up). Game artifact 1797083432-9456. Order and visual gate: `docs/DECISIONS.md` 2026-12-12 "Work order after M2.5". The coordinator "NMB · Lag fix and probe look · 2026-12-12" runs the Sim lane (S2 #105, #98, S5, S6) and the Visual lane (replay #109, then the probe rebuild to match the preview; it waits for the Maintainer's yes). Status: `docs/status/m25-expansion.md`.
+**Next steps**
+1. His verdict on the map and flying, then repairs.
+2. When he has played the firing solution test and says so: it goes into the fight. Then aimed rear engines, then the phases of the fleet.
+3. The 23 old plans of `/mnt/project-files/nmb-handoff/cleanup-list.md`, part D: unbuilt parts into one list, delete nothing before.
 
-Open workstreams: m25-expansion (`docs/status/m25-expansion.md`, plan `docs/tasks/cc-m25-wire-stubs.md`), code-size-debt, menus, music, node-field, owner-name, weapon-picks.
+**Don't** merge into main, force a push, skip a check, or change a test to make it green without his yes. Don't ask him about visuals, sounds or installs.
 
-Check scripts (2026-12-27): all of them are in this repo. A fresh checkout needs no install from Archimedes (`docs/DECISIONS.md` 2026-12-27); an older note that says to run `scripts/check.sh --kit-install` is out of date.
+Main game, before Westerlund: `docs/status/`, `docs/tasks/master-plan.md`, `docs/reviews/2026-12-12-antigravity-handoff/README.md`.

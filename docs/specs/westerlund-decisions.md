@@ -1952,3 +1952,11 @@ His next message (7:44 AM Central), on a test of the big battle, on squadrons an
 > yes, build the test and use AGs work. the goal is to iterate. test, improve, test. I'm sure we can have a lot more ships with the quality of debris and damage I'm seeing in the 1v1 test fight. you're correct for squadrons, it's 1+3 for 3 groups and then a fleet is 6 of them for 24 total. the player has to build these fleets up and can be awarded ships, crew, modules, full or partial combinations. all performance based. early one I want the player to have a mission commanding another squadron after some kind of assassination (find a reason thematically appropriate for every faction) and then later commanding a fleet just to experience what endgame is like
 
 What follows, not his words: a group is one leader and three ships; three groups are a squadron of 12, six groups are a fleet of 24. The test of the big battle is work of its own on the branch `claude/nmb-big-battle`.
+
+## Missions: ratings, difficulty and how success is judged (the Maintainer, 2026-12-28, 8:01 AM Central, word for word)
+
+He answers the coordinator's nine reasons, one for each faction, why the player commands a squadron after an assassination:
+
+> good enough for now. can be refined later. quests and missions should feel like natural smooth progressions. I want the game to be smart, so your factions assign missions based on the combat and capabilities ratings of your fleet. there need to be difficult ones that require to buy or fit ships for a specific purpose. easy should always mean you're capable of doing it, not that it's literally easy. medium means 75% capable. hard means 50%. very hard means 25%. then a 10% legendary one or something. there needs to be a fair and consistent way to evaluate how successful a player is at a mission. time taken, amount recovered, damage taken, damage done, etc. brutality, mercy, ruthlessness, extrapolation, bonus objectives
+
+Nothing of it is built.

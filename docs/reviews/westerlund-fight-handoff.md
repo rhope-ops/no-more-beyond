@@ -32,9 +32,21 @@ Branch `claude/loving-turing-ahimfn`, PR 157 (open, not merged; the merge waits 
 3. The firing solution (`docs/specs/westerlund-decisions.md`, 2026-12-28) is a test of its own on another branch. The fight here changes only after the Maintainer has played it.
 4. Rivals, elite pilots and elite ships: his words are in the decisions file, and `docs/tasks/westerlund-rivals.md` is to be reworked.
 
-## How to update the two private pages
+## Pages, branches and what not to do
 
-Both pages are private artifacts of the Maintainer: the sandbox (entry `far-union.html`) and the fight alone (entry `duel.html`, served as `index.html`). Collect the entry pages with every file that they load, compare with the files on the page (`list_files`), and send the changed and new files with `publish_files`, mode `patch`, with the live version as `base_version`. The pages stay private.
+- Private pages, only he can open them: sandbox https://claude.ai/artifact/VaEWxECZNXGLxKDecdK584 (slug `e763c1b5-a279-44f1-a3e6-059346108959`, `far-union.html` as `index.html`), fight https://claude.ai/artifact/9yha9j3egBg8RuMM2b2pgY (slug `48b3c375-7ef9-4038-8eef-2a6f3bece579`, `duel.html` as `index.html`), shipyard https://claude.ai/artifact/YQ7gRfi49n4fMDaLiV5sGo. In both `index.html` the body has `data-sound`.
+- The fight page lacks one small repair in `pass-page.js` (an error in the log when no window is left): send that file with its next update.
+- Branches of other threads, never merged by us: `claude/nmb-firing-solution` (playable test of the lock), `claude/nmb-my-ships`, `claude/nmb-big-battle`, `claude/nmb-shipyard-pictures`, `claude/nmb-hex-map-views-d0afwi`.
+- In game text: nothing on a human ship is "automatic", the UIC's secret is never told as a fact, people use contractions. No new pictures of crew or rooms without an order. No interviews.
+- Old tests of this branch that follow the new product, so that he knows: `union-mission.test.mjs`, `union-robot.test.mjs`, `union-map.test.mjs` (the clicks of the flat map are gone), `rooms.test.mjs`, the tests on words, `tests/westerlund_union_visual_e2e.py`.
+
+## How to push, look at pictures and publish a page
+
+- The content check needs the private name list. The Maintainer keeps it in his Google Drive (`pii-guard-denylist.txt`). Put it at a temporary path outside the repo and outside the project files, `export PII_GUARD_DENYLIST_FILE=<path>`, never open, print or quote it, and delete it when the work ends. Nothing needs an install.
+- Other threads can't push. They leave a git bundle and a `PUSH*.md` in `/mnt/project-files/<their folder>/` (`nmb-firing-solution`, `nmb-my-ships`, `nmb-big-battle`, `nmb-map-view`). Check that it goes only forward and holds only their files, push it, start its browser run if they ask, put the job log and pictures into the folder that their note names, and tell the coordinator the run number. A thread can't message another thread.
+- Copies of the small tools (push, film, fetch pictures, collect a page) with a README: `/mnt/project-files/nmb-handoff/tools/`.
+- No browser runs on this computer. Pictures come from GitHub: a manual run of the `browser` workflow (`tests/aa_*_visual_e2e.py` draws and ends red on purpose; take such a file off the branch at the end). `tests/westerlund_union_visual_e2e.py` plays the whole sandbox, `tests/westerlund_shields_visual_e2e.py` draws every shield.
+- A page is an artifact with many files: collect the entry with all it loads, compare with `list_files`, send only changed files with `publish_files`, mode `patch`, with the live version as `base_version`. The pages stay private. He may be playing: replace a page only when there is a reason, and say so.
 
 ## What waits for the Maintainer
 

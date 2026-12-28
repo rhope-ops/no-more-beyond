@@ -1,6 +1,6 @@
 # Westerlund: the rules that hold today
-Short view of `westerlund-decisions.md`, made 2026-12-28. The full file is the record; his words win where the two differ.
-Numbers in brackets are its lines on that day. (reading) = how others read him, not his words.
+Short view of `westerlund-decisions.md`, 2026-12-28. That file is the record; his words win where they differ.
+Numbers in brackets are its lines that day. (reading) = how others read him, not his words.
 
 ## Combat
 - Above all: weigh each fight, it is violent and permanent. The fight itself is an elegant, fluid dance, fast and frenetic; it rewards timing and smoothness (1089).
@@ -12,13 +12,13 @@ Numbers in brackets are its lines on that day. (reading) = how others read him, 
 - Waiting has a risk: a smaller next window, and the enemy predicts you better (1815). Thin closing arcs show that read (1837, reading).
 - Fights are at medium distance; small ships dart in close (1797). They start near 300 km and are fought at 50 to 150 km (1151).
 - Facing is key (1137). Congress stars have a weapon in each tip and face forward so that all fire (1214). Fixed guns reach farther and are tougher than angled ones; the dock sets it (1139).
-- Nose toughest, sides weaker, stern exposed (1157).
+- Nose toughest, stern exposed (1157).
 - Bubble shield: more cover, weaker. Arc shield: takes more, makes more heat (1140). They stop what comes in, not what goes out (1174).
 - Shields ripple under hits, in each faction's own style (1799), and turn fiery red before they break; the hull never does (1216).
 - Slugs can be dodged only at great distance (1174). Missiles and mines ignore facing, are few and slow, and chase heat (1158); heat chaff draws them off (1144).
 - One heat bar for engines, folder and weapons; past the limit parts burn out (1111).
 - A fold needs line of sight (1097) and a spool of about 2 turns (1108, first guess); after it the ship is very hot and its shield is down for a moment (1110).
-- Escape: stay out of sight for a long time (1116). Cold and coasting hides (1115).
+- Escape: stay out of sight for a long time (1116).
 - A ship without guns, engines or bridge surrenders and can be a prize (1170).
 - Engines and thrusters visibly fire; hard acceleration leaves strong trails (1797). Camera: smooth, balanced between both ships (1213, 1795).
 - Auto battle is always open (804), is as good as the crew (798), and wins much less often (405).
@@ -40,12 +40,13 @@ Numbers in brackets are its lines on that day. (reading) = how others read him, 
 - The map is the hybrid (1850): one hex is 8,000 km across, 3,500 round a giant (1852, reading), objects a quarter smaller: "Right size" (1854). Xenoforms bend the grid (1841).
 - Click a destination; the ship flies there in 3D arcs, round surprises. Time slows for anomalies. Zoomed in: 3D; zoomed out: silhouettes on the grid (1802).
 - Hexes show which way a ship or fleet points (1946); built, as sure as the sensors are.
-- Hex, sky and fight of a place match (651). Systems are random (1310) and enormous (717).
+- Hex, sky and fight of a place match (651).
 - Listening is silent; an active scan shows you to all in range (986).
 
 ## Sandbox and first orders
 - Sandbox before campaign (958). New game: faction, then a premade or custom background (961).
 - The first order teaches the faction's style and ends with a Xenoform (963), not meant to be won; you cannot die in it (978). After it there is always an open order; refusing has a price (999).
+- Missions follow the ratings of your fleet: easy = you are capable, medium 75%, hard 50%, very hard 25%, legendary about 10%. Some need ships bought or fitted. One fair way judges success (1960).
 - Six skills: Captain, Gunnery, Engineering, Trade, Science, Diplomacy (990).
 - Before a fight: manual, auto or flee (965). The world goes on without you (1296).
 - The real ending: the gate of the Demiurge home world (544).
@@ -80,7 +81,6 @@ Numbers in brackets are its lines on that day. (reading) = how others read him, 
 - Xenoforms: unknowable (96), whimsical (1346).
 - Demiurges: godlike makers (611); what Xenoforms are to them is never solved (539).
 - Innumerable Vanguard: aliens with little "I", no hivemind (1626); instant contact, not playable (1060).
-- Pirates: deserters, a few ships, no firm faction (604).
 
 ## Crew and captains
 - One order straps the whole crew in (1103). Hard thrust hurts people at stations (1105); robots, cyborgs and xenohumans cope better (1097).
@@ -135,6 +135,6 @@ Numbers in brackets are its lines on that day. (reading) = how others read him, 
 - Assassinated: play on as successor? "In sandbox, yes" has two readings (1314).
 - What replaces the Navy's painless capture (1538).
 - Each faction's signature technology (1508).
-- Are paired gates one-way (1643)? Where do ships arrive (1674)? Is the Mouth of Heaven the Reach capital (1644)?
+- Are paired gates one-way (1643)? Where do ships arrive (1674)?
 - Pay: one yearly payday (523) or at each dock (799, reading)?
 - Do 12 and 24 include your own ship (1952)? Not said.
