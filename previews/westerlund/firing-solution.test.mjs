@@ -7,6 +7,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  SOLUTION_LABELS,
   DEFAULTS,
   trackingDifficulty,
   createTracker,
@@ -22,6 +23,8 @@ import {
   canEmergencyEvade,
   triggerEmergencyEvade,
   applyCare,
+  canVtolSnap,
+  triggerVtolSnap,
   saveState,
   loadState,
 } from './firing-solution.js';
@@ -1022,5 +1025,90 @@ test('firing-solution: 1,000-seed determinism with cradle burns, firing windows,
   assert.equal(loadState(badDriveStrain).ok, false);
   const badGIncap = JSON.parse(saveState(base)); badGIncap.ships.a.crewGLoad = 2.0; badGIncap.ships.a.crewIncapacitated = false;
   assert.equal(loadState(badGIncap).ok, false);
+  const badVtolFlag = JSON.parse(saveState(base)); badVtolFlag.ships.a.hasVtol = 'yes';
+  assert.equal(loadState(badVtolFlag).ok, false);
+  const badVtolCd = JSON.parse(saveState(base)); badVtolCd.ships.a.vtolCooldown = -1;
+  assert.equal(loadState(badVtolCd).ok, false);
   assert.equal(loadState('bad').ok, false);
+});
+
+test('firing-solution: Firing Solution / SOLUTION FOUND labels and VTOL lateral vector-snap rules', () => {
+  assert.equal(SOLUTION_LABELS.meterName, 'Firing Solution');
+  assert.equal(SOLUTION_LABELS.lockedText, 'SOLUTION FOUND');
+
+  const mLow = trackArcMetrics(0.4, 0.2, false);
+  assert.equal(mLow.label, 'Firing Solution');
+  assert.equal(mLow.solutionFound, false);
+  assert.equal(mLow.statusText, 'Firing Solution');
+  assert.equal(mLow.enemySolutionFound, false);
+
+  const mHigh = trackArcMetrics(0.9, 0.88, true);
+  assert.equal(mHigh.solutionFound, true);
+  assert.equal(mHigh.statusText, 'SOLUTION FOUND');
+  assert.equal(mHigh.enemySolutionFound, true);
+
+  const st = createTracker([
+    { id: 'foe', side: 1, cls: 2, tonnes: 22000, p: [6000, 0, 0], n: [-1, 0, 0] },
+    { id: 'vtol', side: 0, cls: 1, tonnes: 1400, radius: 75, maxAccel: 38, hasVtol: true, p: [0, 0, 0], v: [100, 0, 0], n: [1, 0, 0], up: [0, 1, 0] },
+    { id: 'fixed', side: 0, cls: 1, tonnes: 1400, radius: 75, maxAccel: 38, hasVtol: false, p: [0, 200, 0], v: [100, 0, 0], n: [1, 0, 0], up: [0, 1, 0] },
+    { id: 'digVtol', side: 0, cls: 2, tonnes: 5500, crewKind: 'digital', hasVtol: true, p: [0, -200, 0], n: [1, 0, 0], up: [0, 1, 0] },
+  ], { seed: 77 });
+
+  // openFiringSolution / evaluateSolution report SOLUTION FOUND once trackLock >= threshold.
+  st.trackLock.vtol.foe = 0.5;
+  const wAcq = openFiringSolution(st, 'vtol', 'foe');
+  assert.equal(wAcq.ok, true);
+  assert.equal(wAcq.label, 'Firing Solution');
+  assert.equal(wAcq.solutionFound, false);
+  assert.equal(wAcq.statusText, 'Firing Solution');
+  assert.equal(evaluateSolution(wAcq, wAcq.idealT).statusText, 'Firing Solution');
+
+  st.trackLock.vtol.foe = 0.92;
+  const wLock = openFiringSolution(st, 'vtol', 'foe');
+  assert.equal(wLock.solutionFound, true);
+  assert.equal(wLock.statusText, 'SOLUTION FOUND');
+  assert.equal(evaluateSolution(wLock, wLock.idealT).solutionFound, true);
+  assert.equal(evaluateSolution(wLock, wLock.idealT).statusText, 'SOLUTION FOUND');
+
+  // Non-VTOL ship must be rejected.
+  assert.equal(canVtolSnap(st, 'fixed').ok, false);
+  assert.equal(triggerVtolSnap(st, 'fixed', 'port').ok, false);
+
+  // VTOL port snap preserves bow heading exactly while applying perpendicular velocity impulse
+  // and bleeding hostile Track Lock at 1.6x normal maneuver bleed.
+  st.trackLock.foe.vtol = 0.80;
+  const bowBefore = st.ships.vtol.n.slice();
+  const snap = triggerVtolSnap(st, 'vtol', 'port');
+  assert.equal(snap.ok, true);
+  assert.equal(snap.bowLocked, true);
+  assert.deepEqual(st.ships.vtol.n, bowBefore, 'bow heading must stay strictly locked on target');
+  // Port of bow=[1,0,0], up=[0,1,0] is up x bow = [0,0,-1].
+  assert.ok(Math.abs(snap.snapDir[0]) < 1e-6 && Math.abs(Math.abs(snap.snapDir[2]) - 1) < 1e-6);
+  assert.ok(Math.abs(st.ships.vtol.v[2]) > 20, 'lateral deltaV must be applied');
+  assert.equal(st.ships.vtol.v[0], 100, 'forward velocity must remain intact on port snap');
+  const expectedBleed = DEFAULTS.maneuverBleedFrac * DEFAULTS.vtolSnapBleedMul;
+  assert.ok(Math.abs(snap.bleedFrac - expectedBleed) < 1e-9);
+  assert.ok(st.trackLock.foe.vtol < 0.80 * (1 - DEFAULTS.maneuverBleedFrac), 'VTOL snap must bleed enemy lock faster than normal jink');
+  assert.ok(st.ships.vtol.driveHeat > 0 && st.ships.vtol.structuralStrain > 0 && st.ships.vtol.crewGLoad > 0);
+  // Cooldown blocks immediate second snap.
+  assert.equal(canVtolSnap(st, 'vtol').ok, false);
+
+  // Digital Congress VTOL ship takes zero crewGLoad (heat & gimbal strain still apply).
+  const digSnap = triggerVtolSnap(st, 'digVtol', 'brake');
+  assert.equal(digSnap.ok, true);
+  assert.equal(digSnap.crewGLoad, 0);
+  assert.ok(digSnap.driveHeat > 0 && digSnap.structuralStrain > 0);
+  assert.deepEqual(digSnap.snapDir, [-1, 0, 0], 'reverse vector brake fires along -bow while keeping bow locked');
+  assert.deepEqual(st.ships.digVtol.n, [1, 0, 0]);
+
+  // Save/load round-trip preserves hasVtol & vtolCooldown and advances cooldown deterministically.
+  const loaded = loadState(saveState(st));
+  assert.equal(loaded.ok, true, loaded.reason);
+  assert.equal(loaded.state.ships.vtol.hasVtol, true);
+  assert.equal(loaded.state.ships.vtol.vtolCooldown, st.ships.vtol.vtolCooldown);
+  stepTracking(st, DEFAULTS.vtolSnapCooldownSec, {});
+  stepTracking(loaded.state, DEFAULTS.vtolSnapCooldownSec, {});
+  assert.equal(st.ships.vtol.vtolCooldown, 0);
+  assert.equal(canVtolSnap(st, 'vtol').ok, true);
+  assert.equal(saveState(st), saveState(loaded.state));
 });

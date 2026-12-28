@@ -9,6 +9,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  HERO_TIERS,
+  SHIP_CLASSES,
+  CLASS_NAMES,
   createScaleBattle,
   addShip,
   populateFleet,
@@ -16,6 +19,7 @@ import {
   openFlagshipSolution,
   clickFlagshipSolution,
   triggerShipEmergencyEvade,
+  triggerShipVtolSnap,
   selectHeroTier,
   promoteToDetailSim,
   releaseFromDetailSim,
@@ -744,4 +748,165 @@ test('shieldEvents and spillEvents rings: 6-arc ripples, crew breaches/kills, ex
   assert.equal(simC.spillEvents.length, 1);
   assert.equal(simC.spillEvents[0].fatal, true);
 });
+
+test('scale-battle: HERO_TIERS, true-scale Sovereign Two-Tier Broadphase, and pure-code VTOL lateral vector snaps', () => {
+  // 1. True-scale ship ratios & Sovereign class (id 6).
+  assert.equal(CLASS_NAMES[6], 'sovereign');
+  assert.ok(SHIP_CLASSES.sovereign.lengthM / SHIP_CLASSES.fighter.lengthM > 150, 'Sovereign must dwarf fighters (>150x length)');
+  assert.ok(SHIP_CLASSES.capital.lengthM / SHIP_CLASSES.fighter.lengthM > 80, 'Capital must dwarf fighters (>80x length)');
+  assert.ok(SHIP_CLASSES.sovereign.radius > 400, 'Sovereign radius must engage Two-Tier Broadphase');
+  assert.equal(SHIP_CLASSES.corvette.hasVtol, true);
+  assert.equal(SHIP_CLASSES.destroyer.hasVtol, true);
+  assert.equal(SHIP_CLASSES.capital.hasVtol, false);
+  assert.equal(SHIP_CLASSES.sovereign.hasVtol, false);
+
+  // 2. HERO_TIERS defaults, overrides, selectHeroTier tier caps, and corrupt tier rejection.
+  assert.deepEqual(HERO_TIERS, { laptop: 12, balanced: 16, desktop: 36, ultra: 48 });
+  const simTier = createScaleBattle({ seed: 901, hardwareTier: 'ultra', maxShips: 64 });
+  assert.equal(simTier.cfg.maxHeroShips, 48);
+  const simOverride = createScaleBattle({ seed: 901, hardwareTier: 'ultra', settings: { maxHeroShips: 20 }, maxShips: 64 });
+  assert.equal(simOverride.cfg.maxHeroShips, 20);
+  for (let k = 0; k < 44; k++) {
+    addShip(simTier, { team: k & 1, cls: 'fighter', p: [(k - 22) * 40, (k % 5) * 40, 0] });
+  }
+  assert.equal(selectHeroTier(simTier, [0, 0, 0], { hardwareTier: 'laptop', heroTierRadius: 1e6 }).length, 12);
+  assert.equal(selectHeroTier(simTier, [0, 0, 0], { hardwareTier: 'balanced', heroTierRadius: 1e6 }).length, 16);
+  assert.equal(selectHeroTier(simTier, [0, 0, 0], { hardwareTier: 'desktop', heroTierRadius: 1e6 }).length, 36);
+  const badTierSave = JSON.parse(saveScaleBattle(simTier));
+  badTierSave.cfg.hardwareTier = 'quantum_toaster';
+  assert.throws(() => loadScaleBattle(badTierSave), 'unknown hardwareTier must fail loadScaleBattle');
+
+  // 3. Sovereign (radius 980 > gridCellSize 400) placed in Two-Tier Broadphase bigShipIdx & hit off-center by slug, missile, and debris.
+  const simSov = createScaleBattle({ seed: 902, maxShips: 16 });
+  const sov = addShip(simSov, { id: 'pax-solaris', team: 1, cls: 'sovereign', p: [2000, 0, 0], v: [0, 0, 0], shieldFace: 0 });
+  const attacker = addShip(simSov, { team: 0, cls: 'destroyer', p: [0, 700, 0], v: [0, 0, 0] });
+  simSov.driveOk[sov] = 0;
+  stepScaleBattle(simSov, 0.1);
+  assert.ok(simSov.bigShipCount >= 1 && Array.from(simSov.bigShipIdx.subarray(0, simSov.bigShipCount)).includes(sov),
+    'Sovereign must be registered in bigShipIdx');
+
+  // Fire projectile at y=700 (> gridCellSize=400 from sovereign center y=0, well inside radius=980).
+  const h0 = simSov.hull[sov];
+  simSov.pAlive.fill(0);
+  simSov.pAlive[0] = 1; simSov.pTeam[0] = 0; simSov.pKind[0] = 0; simSov.pOwner[0] = attacker;
+  simSov.pX[0] = 1200; simSov.pY[0] = 700; simSov.pZ[0] = 0;
+  simSov.pVX[0] = 4000; simSov.pVY[0] = 0; simSov.pVZ[0] = 0;
+  simSov.pDmg[0] = 220; simSov.pRadius[0] = 8; simSov.pLife[0] = 1; simSov.activeProj = 1;
+  stepScaleBattle(simSov, 0.1);
+  assert.ok(simSov.hull[sov] < h0, 'swept projectile at y=700 must hit Sovereign via Two-Tier Broadphase');
+
+  // Fire missile at y=-700 into Sovereign outer envelope.
+  const h1 = simSov.hull[sov];
+  simSov.mAlive.fill(0);
+  simSov.mAlive[0] = 1; simSov.mTeam[0] = 0; simSov.mPhase[0] = 1; simSov.mOwner[0] = attacker; simSov.mTarget[0] = sov; simSov.mDecoy[0] = -1;
+  simSov.mX[0] = 1200; simSov.mY[0] = -700; simSov.mZ[0] = 0;
+  simSov.mVX[0] = 4000; simSov.mVY[0] = 0; simSov.mVZ[0] = 0;
+  simSov.mDmg[0] = 260; simSov.mBlastR[0] = 30; simSov.mLife[0] = 2; simSov.mFuel[0] = 0; simSov.activeMissiles = 1;
+  stepScaleBattle(simSov, 0.1);
+  assert.ok(simSov.hull[sov] < h1, 'swept missile at y=-700 must hit Sovereign via Two-Tier Broadphase');
+
+  // Throw tumbling debris chunk at z=700 into Sovereign outer envelope.
+  const h2 = simSov.hull[sov];
+  simSov.dAlive.fill(0);
+  simSov.dAlive[0] = 1; simSov.dOrigin[0] = -1;
+  simSov.dX[0] = 1250; simSov.dY[0] = 0; simSov.dZ[0] = 700;
+  simSov.dVX[0] = 3500; simSov.dVY[0] = 0; simSov.dVZ[0] = 0;
+  simSov.dMass[0] = 400; simSov.dRadius[0] = 25; simSov.dLife[0] = 20; simSov.activeDebris = 1;
+  simSov.maxDebrisRadius = Math.max(simSov.maxDebrisRadius, 25);
+  stepScaleBattle(simSov, 0.1);
+  assert.ok(simSov.hull[sov] < h2, 'tumbling debris at z=700 must hit Sovereign via Two-Tier Broadphase');
+
+  // Sovereign save/load restores bigShipIdx immediately via rebuildShipGrid.
+  const reloadedSov = loadScaleBattle(saveScaleBattle(simSov));
+  assert.ok(reloadedSov.bigShipCount >= 1 && reloadedSov.clsId[sov] === 6);
+
+  // 4. Pure-code VTOL lateral vector snaps: bow lock, 1.6x bleed, heat/strain/G-load, digital/drone exempt, HUD/snapshot, hero queue, corrupt save.
+  const simV = createScaleBattle({ seed: 903, maxShips: 16 });
+  const flag = addShip(simV, { team: 0, cls: 'destroyer', isFlagship: true, hasVtol: true, crewKind: 'human', p: [0, 0, 0], v: [0, 0, 0], h: [1, 0, 0], u: [0, 1, 0] });
+  const digV = addShip(simV, { team: 0, cls: 'corvette', hasVtol: true, crewKind: 'digital', p: [0, 300, 0], v: [0, 0, 0], h: [1, 0, 0], u: [0, 1, 0] });
+  const capNoVtol = addShip(simV, { team: 0, cls: 'capital', p: [-600, 0, 0] });
+  const foe = addShip(simV, { team: 1, cls: 'cruiser', p: [2200, 0, 0] });
+
+  assert.equal(triggerShipVtolSnap(simV, capNoVtol, 'port').ok, false, 'non-VTOL capital must reject VTOL snap');
+  assert.equal(triggerShipVtolSnap(simV, flag, 'sideways_invalid').ok, false, 'invalid direction must be rejected');
+
+  simV.trackLock[foe * simV.maxShips + flag] = 0.80;
+  simV.trackLock[flag * simV.maxShips + foe] = 0.90;
+  simV.lockedTarget[0] = foe;
+  simV.targetIdx[flag] = foe;
+  const bowBefore = [simV.hx[flag], simV.hy[flag], simV.hz[flag]];
+  const vRes = issueFlagshipOrder(simV, 0, { type: 'vtol', dir: 'port' });
+  assert.equal(vRes.ok, true);
+  assert.equal(vRes.bowLocked, true);
+  assert.deepEqual([simV.hx[flag], simV.hy[flag], simV.hz[flag]], bowBefore, 'bow heading must stay strictly locked on VTOL snap');
+  const dvDotBow = simV.vx[flag] * bowBefore[0] + simV.vy[flag] * bowBefore[1] + simV.vz[flag] * bowBefore[2];
+  assert.ok(Math.abs(dvDotBow) < 1e-4, 'port snap impulse must be perpendicular to bow');
+  assert.ok(Math.hypot(simV.vx[flag], simV.vy[flag], simV.vz[flag]) > 1, 'port snap must impart lateral velocity');
+  const expKeep = 1 - simV.fsCfg.maneuverBleedFrac * simV.fsCfg.vtolSnapBleedMul;
+  assert.ok(Math.abs(simV.trackLock[foe * simV.maxShips + flag] - 0.80 * expKeep) < 1e-4, 'enemy lock must bleed at 1.6x rate');
+  assert.ok(simV.driveHeat[flag] > 0 && simV.structuralStrain[flag] > 0 && simV.crewGLoad[flag] > 0);
+  assert.equal(simV.stats.vtolSnaps, 1);
+
+  // Digital VTOL crew incurs zero crewGLoad.
+  const dRes = triggerShipVtolSnap(simV, digV, 'starboard');
+  assert.equal(dRes.ok, true);
+  assert.equal(simV.crewGLoad[digV], 0, 'digital crew must incur zero lateral G-load');
+
+  // Render snapshot and Flagship HUD expose Firing Solution + SOLUTION FOUND + VTOL telemetry.
+  const snap = exportRenderSnapshot(simV);
+  assert.ok(snap.ships.radius instanceof Float32Array && snap.ships.hasVtol instanceof Uint8Array);
+  assert.equal(snap.ships.hasVtol[flag], 1);
+  assert.equal(snap.ships.vtolGimbal[flag], 1);
+  const hud = exportFlagshipHud(simV, 0);
+  assert.equal(hud.label, 'Firing Solution');
+  assert.equal(hud.solutionFound, true);
+  assert.equal(hud.statusText, 'SOLUTION FOUND');
+  assert.equal(hud.hasVtol, true);
+  assert.ok(hud.vtolCooldown > 0);
+
+  // Hero-tier VTOL queuing: no macro mutation while heroFlag === 1; replays on releaseFromDetailSim.
+  simV.vtolCooldown[flag] = 0;
+  simV.heroFlag[flag] = 1;
+  const vxBeforeHero = simV.vx[flag], heatBeforeHero = simV.driveHeat[flag], snapsBeforeHero = simV.stats.vtolSnaps;
+  const qv = issueFlagshipOrder(simV, 0, { type: 'vtol', dir: 'brake' });
+  assert.equal(qv.ok, true);
+  assert.equal(qv.queued, true);
+  assert.equal(qv.hero, true);
+  assert.equal(simV.vx[flag], vxBeforeHero, 'hero VTOL queue must not mutate macro velocity');
+  assert.equal(simV.driveHeat[flag], heatBeforeHero, 'hero VTOL queue must not mutate macro driveHeat');
+  assert.equal(simV.stats.vtolSnaps, snapsBeforeHero);
+  const pkgV = promoteToDetailSim(simV, flag);
+  assert.equal(pkgV.hasVtol, true);
+  assert.equal(pkgV.pendingVtol.dir, 'brake');
+  const savedV = saveScaleBattle(simV);
+  const reloadedV = loadScaleBattle(savedV);
+  assert.equal(reloadedV.heroPendingVtol[flag], 3);
+  const relV = releaseFromDetailSim(reloadedV, flag, { applyPendingHits: true });
+  assert.equal(relV.ok, true);
+  assert.equal(relV.vtolTriggered, true);
+  assert.ok(reloadedV.vx[flag] < vxBeforeHero, 'replayed brake snap must decelerate along -bow');
+  // Consumed by detail sim clears queue cleanly.
+  assert.equal(syncFromDetailSim(simV, flag, { vtolConsumed: true, vtolCooldown: 2.5 }).ok, true);
+  assert.equal(simV.heroPendingVtol[flag], 0);
+  assert.equal(simV.vtolCooldown[flag], 2.5);
+
+  // Corrupt VTOL fields in save payload rejected.
+  const corruptByte = (key, idx, val) => {
+    const bad = JSON.parse(savedV);
+    const buf = new Uint8Array(simV.maxShips);
+    buf.set(simV[key]);
+    buf[idx] = val;
+    bad.arrays[key] = Buffer.from(buf.buffer).toString('base64');
+    return bad;
+  };
+  assert.throws(() => loadScaleBattle(corruptByte('hasVtol', flag, 2)), 'hasVtol > 1 must fail');
+  assert.throws(() => loadScaleBattle(corruptByte('heroPendingVtol', flag, 5)), 'heroPendingVtol > 4 must fail');
+  const badGimbal = JSON.parse(savedV);
+  const gBuf = new Float32Array(simV.maxShips);
+  gBuf.set(simV.vtolGimbal);
+  gBuf[flag] = 1.5;
+  badGimbal.arrays.vtolGimbal = Buffer.from(gBuf.buffer).toString('base64');
+  assert.throws(() => loadScaleBattle(badGimbal), 'vtolGimbal > 1 must fail');
+});
+
 

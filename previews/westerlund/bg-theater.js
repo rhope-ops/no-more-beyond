@@ -5,7 +5,7 @@
 
 import { planPath } from './nav-path.js';
 import { createTimeState, stepTime } from './nav-time.js';
-import { createScaleBattle, addShip, CLASS_NAMES as SB_CLASS_NAMES } from './scale-battle.js';
+import { createScaleBattle, addShip, CLASS_NAMES as SB_CLASS_NAMES, SHIP_CLASSES as SB_SHIP_CLASSES } from './scale-battle.js';
 
 const TAU = Math.PI * 2;
 const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
@@ -36,8 +36,8 @@ export const SECTOR_KINDS = Object.freeze([
   'wreck-field',
 ]);
 
-export const CLASS_NAMES = Object.freeze(['fighter', 'corvette', 'destroyer', 'cruiser', 'capital', 'flagship']);
-const CLASS_ID = Object.freeze({ fighter: 0, corvette: 1, destroyer: 2, cruiser: 3, capital: 4, flagship: 5 });
+export const CLASS_NAMES = Object.freeze(['fighter', 'corvette', 'destroyer', 'cruiser', 'capital', 'flagship', 'sovereign']);
+const CLASS_ID = Object.freeze({ fighter: 0, corvette: 1, destroyer: 2, cruiser: 3, capital: 4, flagship: 5, sovereign: 6 });
 
 export const THEATER_SCALES = Object.freeze({
   skirmish: 12,
@@ -792,7 +792,7 @@ export function absorbRetreat(th, shipSpec) {
   if (!isFinV3(shipSpec.p) || !isFinV3(shipSpec.v)) return { ok: false, reason: 'Invalid p or v vector.' };
   const cls = typeof shipSpec.cls === 'string' && CLASS_ID[shipSpec.cls] != null
     ? CLASS_ID[shipSpec.cls]
-    : (isIntIn(shipSpec.cls, 0, 5) ? shipSpec.cls : -1);
+    : (isIntIn(shipSpec.cls, 0, 6) ? shipSpec.cls : -1);
   if (cls < 0) return { ok: false, reason: 'Invalid ship class.' };
   const hullFrac = Number.isFinite(shipSpec.hullFrac) ? clamp(shipSpec.hullFrac, 0, 1) : 0.5;
   if (hullFrac <= 0) return { ok: false, reason: 'Destroyed ship cannot retreat.' };
@@ -929,6 +929,7 @@ export function demotePocketToTheater(th, macroSim, opts = {}) {
         cls: clsName,
         crewKind: ['human', 'bio', 'digital', 'drone'][macroSim.crewKind[i]] || 'human',
         isFlagship: !!macroSim.isFlagship[i],
+        hasVtol: macroSim.hasVtol ? !!macroSim.hasVtol[i] : undefined,
         hull: macroSim.hull[i],
         maxHull: macroSim.maxHull[i],
         hullFrac: clamp(macroSim.hull[i] / Math.max(1, macroSim.maxHull[i]), 0.01, 1),
@@ -1052,19 +1053,29 @@ export function promoteSectorToMacro(th, sectorId, carryingFleet = [], opts = {}
 
   let carrying = 0;
   if (Array.isArray(carryingFleet)) {
-    for (let k = 0; k < carryingFleet.length && macroSim.shipCount < maxS; k++) {
-      const sh = carryingFleet[k];
-      if (!sh || typeof sh !== 'object') continue;
-      const spread = (k - (carryingFleet.length - 1) * 0.5) * 160;
-      const px = -approachDir[0] * 1400 + rx * spread;
-      const py = -approachDir[1] * 1400 + ry * spread + ((k & 1) ? 45 : -45);
-      const pz = -approachDir[2] * 1400 + rz * spread;
+    const validCarry = carryingFleet.filter((sh) => sh && typeof sh === 'object');
+    let maxCarryR = 165;
+    for (const sh of validCarry) {
+      const cName = CLASS_ID[sh.cls] != null ? sh.cls : 'cruiser';
+      const r = SB_SHIP_CLASSES[cName]?.radius || 165;
+      if (r > maxCarryR) maxCarryR = r;
+    }
+    const carryStep = Math.max(240, maxCarryR * 2.4);
+    const carryBack = Math.max(1800, maxCarryR * 2.2 + 1200);
+    for (let k = 0; k < validCarry.length && macroSim.shipCount < maxS; k++) {
+      const sh = validCarry[k];
+      const clsName = CLASS_ID[sh.cls] != null ? sh.cls : 'cruiser';
+      const spread = (k - (validCarry.length - 1) * 0.5) * carryStep;
+      const px = -approachDir[0] * carryBack + rx * spread;
+      const py = -approachDir[1] * carryBack + ry * spread + ((k & 1) ? 85 : -85);
+      const pz = -approachDir[2] * carryBack + rz * spread;
       const idx = addShip(macroSim, {
         id: typeof sh.id === 'string' ? sh.id : `carry-${k}`,
         team: 0,
-        cls: CLASS_ID[sh.cls] != null ? sh.cls : 'cruiser',
+        cls: clsName,
         crewKind: ['human', 'bio', 'digital', 'drone'].includes(sh.crewKind) ? sh.crewKind : 'human',
         isFlagship: !!sh.isFlagship,
+        hasVtol: sh.hasVtol,
         p: [px, py, pz],
         v: [approachDir[0] * 80, approachDir[1] * 80, approachDir[2] * 80],
         h: approachDir,
@@ -1096,15 +1107,15 @@ export function promoteSectorToMacro(th, sectorId, carryingFleet = [], opts = {}
     for (let k = 0; k < count && macroSim.shipCount < maxS; k++) {
       const cls = k < caps ? 'capital' : (k % 3 === 0 ? 'cruiser' : k % 2 === 0 ? 'destroyer' : 'corvette');
       const ang = (k / Math.max(1, count)) * TAU;
-      const dist = 300 + (k % 4) * 260;
+      const dist = 650 + (k % 4) * 520;
       const idx = addShip(macroSim, {
         team,
         cls,
         isFlagship: team === 1 && k === 0 && macroSim.flagshipIdx[1] < 0,
         p: [
-          approachDir[0] * offsetSign * 900 + rx * Math.cos(ang) * dist,
-          ((k % 5) - 2) * 85,
-          approachDir[2] * offsetSign * 900 + rz * Math.sin(ang) * dist,
+          approachDir[0] * offsetSign * 1600 + rx * Math.cos(ang) * dist,
+          ((k % 5) - 2) * 160,
+          approachDir[2] * offsetSign * 1600 + rz * Math.sin(ang) * dist,
         ],
         h: [-approachDir[0] * offsetSign, 0, -approachDir[2] * offsetSign],
       });

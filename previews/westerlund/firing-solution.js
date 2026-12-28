@@ -6,6 +6,13 @@
 const TAU = Math.PI * 2;
 const EPS = 1e-9;
 
+export const SOLUTION_LABELS = Object.freeze({
+  meterName: 'Firing Solution',
+  lockedText: 'SOLUTION FOUND',
+  acquiringText: 'Firing Solution',
+  evadeText: 'EVADE ADVISED',
+});
+
 export const DEFAULTS = {
   // Track Lock dynamics (maps 0..1 -> gate.js read 0..3)
   trackBaseRate: 0.11,          // base Track Lock gained per second under ideal tracking conditions
@@ -51,6 +58,7 @@ export const DEFAULTS = {
   screenThreatCutMax: 0.45,     // cap on incoming Track Lock reduction
 
   // Firing Solution timing window (compatible with gate.js)
+  solutionFoundThreshold: 0.85, // Track Lock fraction at which status switches to "SOLUTION FOUND"
   windowPassSec: 2.5,           // seconds for one sweep around the Firing Solution ring
   windowPasses: 3,              // number of passes per firing window
   windowLeadSec: 1.3,           // lead time before first ideal alignment (matches gate.js LEAD)
@@ -65,6 +73,16 @@ export const DEFAULTS = {
   leadInheritVelocity: true,    // projectiles inherit shooter velocity by default
   readArcOuterRadius: 1.55,     // normalized closing enemy read arc radius at read = 0
   readArcInnerRadius: 1.0,      // normalized closing enemy read arc radius at read = 3
+
+  // VTOL variable-thruster lateral vector-snap rules (small/medium retrofits)
+  vtolSnapBleedMul: 1.6,        // lateral jerk spike bleeds Enemy Firing Solution 1.6x faster
+  vtolLateralRatio: 0.80,       // fraction of main drive thrust available laterally without flipping bow
+  vtolSnapDurationSec: 0.85,    // lateral snap burst duration (s)
+  vtolSnapCooldownSec: 1.8,     // cooldown between VTOL lateral vector snaps (s)
+  vtolSnapHoldSec: 1.0,         // post-snap enemy tracking disruption hold (s)
+  vtolSnapHeatAdd: 0.14,        // +0.14 drive heat pulse during vectored burn (14% of maxHeat)
+  vtolSnapGLoadAdd: 0.12,       // lateral Cradle G-load added on human/bio crews (exempt digital/drone)
+  vtolSnapGimbalStrain: 0.08,   // exposed gimbal trunnion structural strain per snap
 
   // Deterministic Cradle / Emergency Evasive maneuvers (2026-12-26 Cradles rule)
   evasiveThreshold: 0.67,       // incoming Track Lock (~read >= 2) required to permit emergency burn
@@ -96,8 +114,12 @@ const POSITIVE_CFG_KEYS = new Set([
   'sensorRef', 'omegaRef', 'latAccelRef', 'radiusRef', 'flightTimeRef',
   'difficultyMax', 'windowPassSec', 'windowPasses', 'windowBaseHalf',
   'leadMaxTimeSec', 'evasiveDurationSec', 'driveFailStrain', 'gIncapThreshold',
+  'vtolSnapDurationSec', 'vtolSnapBleedMul',
 ]);
 const CFG_RANGES = {
+  solutionFoundThreshold: [0.1, 1],
+  vtolLateralRatio: [0.1, 1],
+  vtolSnapBleedMul: [0.5, 4],
   tacticGraceRepeatDecay: [0, 1],
   maneuverSubstepMaxSec: [0.02, 0.1],
   evasiveLockSlash: [0, 1],
@@ -299,6 +321,8 @@ function normShip(s, cfg = DEFAULTS) {
     crewIncapacitated: isUncrewedHighG ? false : (!!s.crewIncapacitated || crewGLoad >= cfg.gIncapThreshold),
     lastEvasiveAccel: Number.isFinite(s.lastEvasiveAccel) && s.lastEvasiveAccel >= 0 ? s.lastEvasiveAccel : 0,
     lastEvasiveDir: s.lastEvasiveDir ? unit3(copyV3(s.lastEvasiveDir)) : null,
+    hasVtol: !!s.hasVtol,
+    vtolCooldown: Number.isFinite(s.vtolCooldown) && s.vtolCooldown > 0 ? s.vtolCooldown : 0,
   };
 }
 
@@ -440,7 +464,13 @@ export function trackArcMetrics(trackLock, threatTrack, evasiveReady, cfg = DEFA
   const lock = clamp(Number.isFinite(trackLock) ? trackLock : 0, 0, 1);
   const tLock = clamp(Number.isFinite(threatTrack) ? threatTrack : 0, 0, 1);
   const span = cfg.readArcOuterRadius - cfg.readArcInnerRadius;
+  const thresh = Number.isFinite(cfg.solutionFoundThreshold) ? cfg.solutionFoundThreshold : DEFAULTS.solutionFoundThreshold;
+  const solutionFound = lock >= thresh;
   return {
+    label: SOLUTION_LABELS.meterName,
+    statusText: solutionFound ? SOLUTION_LABELS.lockedText : SOLUTION_LABELS.acquiringText,
+    solutionFound,
+    enemySolutionFound: tLock >= thresh,
     trackLock: lock,
     readLevel: lock * 3,
     gateRead: Math.round(lock * 3),
@@ -974,6 +1004,7 @@ function stepOnce(state, stepDt, energyRates = null, ctx = null) {
       if (s.tacticSwitchHeat < 1e-4) s.tacticSwitchHeat = 0;
     }
     if (s.evasiveCooldown > 0) s.evasiveCooldown = tickTimer(s.evasiveCooldown);
+    if (s.vtolCooldown > 0) s.vtolCooldown = tickTimer(s.vtolCooldown);
     if (s.evasiveGrace > 0) s.evasiveGrace = tickTimer(s.evasiveGrace);
     if (s.cradleLintedTimer > 0) s.cradleLintedTimer = tickTimer(s.cradleLintedTimer);
     if (s.maneuverHoldTimer > 0) s.maneuverHoldTimer = tickTimer(s.maneuverHoldTimer);
@@ -1055,6 +1086,7 @@ export function stepTracking(state, dt, updates = {}) {
       if (s.maneuverHoldTimer > EPS && s.maneuverHoldTimer < sub) sub = s.maneuverHoldTimer;
       if (s.cradleLintedTimer > EPS && s.cradleLintedTimer < sub) sub = s.cradleLintedTimer;
       if (s.evasiveCooldown > EPS && s.evasiveCooldown < sub) sub = s.evasiveCooldown;
+      if (s.vtolCooldown > EPS && s.vtolCooldown < sub) sub = s.vtolCooldown;
     }
     stepOnce(state, sub, energyRates, stepCtx);
     rem -= sub;
@@ -1247,6 +1279,125 @@ export function applyCare(state, shipId, { repaired = false, medical = false } =
   };
 }
 
+export function canVtolSnap(state, shipId) {
+  const s = state?.ships && Object.hasOwn(state.ships, shipId) ? state.ships[shipId] : null;
+  if (!s) return { ok: false, reason: 'Unknown ship.' };
+  if (!s.alive) return { ok: false, reason: 'Ship is destroyed.' };
+  if (!s.hasVtol) return { ok: false, reason: 'Ship is not fitted with VTOL variable thrusters.' };
+  if (isCrewIncap(s)) return { ok: false, reason: 'Crew is incapacitated.' };
+  if (!s.isDrone && s.crewKind !== 'digital' && s.crewCount <= 0) {
+    return { ok: false, reason: 'No crew aboard.' };
+  }
+  if (!s.driveOk) return { ok: false, reason: 'Drive is offline.' };
+  if (s.driveHeat >= 1.8) return { ok: false, reason: 'Drive is overheated.' };
+  if (s.cradleLintedTimer > 0) return { ok: false, reason: 'Crew strapped in cradles during emergency burn.' };
+  if (s.vtolCooldown > 0) return { ok: false, reason: 'VTOL vector pods are resetting.' };
+  const lateralAccel = s.maxAccel * state.cfg.vtolLateralRatio;
+  return { ok: true, lateralAccel, vtolCooldown: s.vtolCooldown };
+}
+
+// Pure VTOL variable-thruster lateral vector snap (small/medium retrofits).
+// Pivots drive vector without rotating bow heading s.n, keeping bow weapons locked on target
+// while bleeding hostile Track Lock at 1.6x normal maneuver bleed at the cost of drive heat,
+// exposed gimbal trunnion strain, and lateral Cradle G-load.
+export function triggerVtolSnap(state, shipId, dir = 'port', opts = {}) {
+  const check = canVtolSnap(state, shipId);
+  if (!check.ok) return { ok: false, reason: check.reason };
+  const cfg = state.cfg;
+  const s = state.ships[shipId];
+  const bow = unit3(s.n, [1, 0, 0]);
+  const up = unit3(s.up, [0, 1, 0]);
+  let port = cross3(up, bow);
+  if (Math.hypot(port[0], port[1], port[2]) < 1e-4) port = cross3([0, 0, 1], bow);
+  port = unit3(port, [0, 0, 1]);
+
+  let snapDir;
+  if (dir === 'port') {
+    snapDir = port;
+  } else if (dir === 'starboard' || dir === 'stbd') {
+    snapDir = [-port[0] + 0, -port[1] + 0, -port[2] + 0];
+  } else if (dir === 'brake' || dir === 'reverse') {
+    snapDir = [-bow[0] + 0, -bow[1] + 0, -bow[2] + 0];
+  } else if (isV3(dir)) {
+    if (opts.allowReverse) {
+      snapDir = unit3(dir, port);
+    } else {
+      // Project perpendicular to bow so weapons stay aligned while snapping laterally.
+      const along = dot3(dir, bow);
+      const lat = [dir[0] - bow[0] * along, dir[1] - bow[1] * along, dir[2] - bow[2] * along];
+      snapDir = Math.hypot(lat[0], lat[1], lat[2]) > 1e-4 ? unit3(lat) : port;
+    }
+  } else {
+    return { ok: false, reason: 'Invalid VTOL snap direction.' };
+  }
+  snapDir = [snapDir[0] + 0, snapDir[1] + 0, snapDir[2] + 0];
+
+  const lateralAccel = s.maxAccel * cfg.vtolLateralRatio;
+  const deltaV = lateralAccel * cfg.vtolSnapDurationSec;
+  // Clean lateral deltaV impulse — bow heading s.n and up s.up stay strictly locked on target!
+  s.v = [s.v[0] + snapDir[0] * deltaV, s.v[1] + snapDir[1] * deltaV, s.v[2] + snapDir[2] * deltaV];
+  s.a = [0, 0, 0];
+  s.aFiltered = [0, 0, 0];
+  s.vtolCooldown = cfg.vtolSnapCooldownSec;
+  s.maneuverHoldTimer = Math.max(s.maneuverHoldTimer, cfg.vtolSnapHoldSec);
+  s.predictability = Math.min(s.predictability, 0.22);
+
+  // Bleed hostile Track Lock 1.6x faster than a standard maneuver threshold crossing.
+  const bleedFrac = clamp(cfg.maneuverBleedFrac * cfg.vtolSnapBleedMul, 0, 0.9);
+  applyTrackBleed(state, shipId, bleedFrac);
+
+  // Real engineering trade-offs: drive heat spike, exposed gimbal trunnion strain, and lateral G-load.
+  s.driveHeat = clamp(s.driveHeat + cfg.vtolSnapHeatAdd, 0, 2);
+  s.structuralStrain = clamp(s.structuralStrain + cfg.vtolSnapGimbalStrain, 0, 3);
+  let driveFailed = false;
+  let crewInjured = false;
+  let incapacitated = false;
+  if (s.structuralStrain >= cfg.driveFailStrain) {
+    s.driveOk = false;
+    s.needsRepair = true;
+    driveFailed = true;
+  } else if (s.structuralStrain + cfg.evasiveStrainPerUse >= cfg.driveFailStrain) {
+    s.needsRepair = true;
+  }
+
+  const isUncrewedHighG = s.isDrone || s.crewKind === 'digital';
+  if (!isUncrewedHighG) {
+    const tolMul = s.crewKind === 'bio'
+      ? cfg.evasiveBioGLimitMul
+      : (s.isFighter ? cfg.evasiveFighterGLimitMul : 1.0);
+    const gAdd = cfg.vtolSnapGLoadAdd / tolMul;
+    s.crewGLoad = clamp(s.crewGLoad + gAdd, 0, 3);
+    if (s.crewGLoad > cfg.gEfficiencyLossStart) {
+      crewInjured = true;
+      const effFromG = clamp(1 - (s.crewGLoad - cfg.gEfficiencyLossStart) * cfg.gEfficiencyLossSlope, 0.25, 1);
+      s.stationEfficiency = Math.min(s.stationEfficiency, effFromG);
+    }
+    if (s.crewGLoad >= cfg.gIncapThreshold) {
+      s.crewIncapacitated = true;
+      s.needsMedical = true;
+      incapacitated = true;
+    }
+  }
+
+  return {
+    ok: true,
+    snapDir,
+    bowLocked: true,
+    bowHeading: s.n.slice(),
+    lateralAccel,
+    deltaV,
+    bleedFrac,
+    vtolCooldown: s.vtolCooldown,
+    driveHeat: s.driveHeat,
+    structuralStrain: s.structuralStrain,
+    crewGLoad: s.crewGLoad,
+    stationEfficiency: s.stationEfficiency,
+    driveFailed,
+    crewInjured,
+    incapacitated,
+  };
+}
+
 // Open a Firing Solution timing window aligned with gate.js (read 0..3).
 export function openFiringSolution(state, shooterId, targetId, weapons = undefined, opts = {}) {
   const shooter = state?.ships && Object.hasOwn(state.ships, shooterId) ? state.ships[shooterId] : null;
@@ -1336,6 +1487,9 @@ export function openFiringSolution(state, shooterId, targetId, weapons = undefin
 
   return {
     ok: true,
+    label: SOLUTION_LABELS.meterName,
+    solutionFound: readArcs.solutionFound,
+    statusText: readArcs.statusText,
     shooterId,
     targetId,
     trackLock: lock,
@@ -1377,9 +1531,18 @@ export function windowWidthAt(win, T) {
 export function evaluateSolution(win, T) {
   if (!win?.ok) return { ok: false, reason: 'Invalid Firing Solution window.' };
   const t = Number.isFinite(T) ? T : win.end + 1;
+  const solutionFound = win.solutionFound !== undefined
+    ? !!win.solutionFound
+    : win.trackLock >= DEFAULTS.solutionFoundThreshold;
+  const statusText = typeof win.statusText === 'string' && win.statusText
+    ? win.statusText
+    : (solutionFound ? SOLUTION_LABELS.lockedText : SOLUTION_LABELS.acquiringText);
   if (t < 0 || t > win.end) {
     return {
       ok: true,
+      label: SOLUTION_LABELS.meterName,
+      solutionFound,
+      statusText,
       T: t,
       outOfBounds: true,
       reachable: !!win.lead?.reachable,
@@ -1431,6 +1594,9 @@ export function evaluateSolution(win, T) {
     : 0;
   return {
     ok: true,
+    label: SOLUTION_LABELS.meterName,
+    solutionFound,
+    statusText,
     T: t,
     outOfBounds: false,
     reachable,
@@ -1520,6 +1686,11 @@ export function loadState(json) {
       if (!Number.isFinite(s[fk])) {
         return { ok: false, reason: `Invalid ship scalar ${id}.${fk}.` };
       }
+    }
+    if (s.hasVtol === undefined) s.hasVtol = false;
+    if (s.vtolCooldown === undefined) s.vtolCooldown = 0;
+    if (typeof s.hasVtol !== 'boolean' || !Number.isFinite(s.vtolCooldown) || s.vtolCooldown < 0) {
+      return { ok: false, reason: `Invalid VTOL state for ship ${id}.` };
     }
     if (s.id !== id || typeof s.tactic !== 'string' || !s.tactic
       || typeof s.role !== 'string' || !s.role

@@ -3,6 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  CLASS_NAMES,
   FACTION_STYLES,
   THEATER_SCALES,
   STREAK_KIND,
@@ -362,4 +363,62 @@ test('bg-theater: full pocket-to-pocket handoff (demotePocketToTheater -> promot
   ) < 1e-1);
   assert.equal(recenterTheater(th, [NaN, 0, 0]).ok, false);
 });
+
+test('bg-theater: sovereign class (id 6) and VTOL preservation across retreat, demote, promote, and save/load', () => {
+  assert.equal(CLASS_NAMES[6], 'sovereign');
+  const th = createBackgroundTheater({
+    seed: 910, scale: 'fleet', team0Faction: 'gfd', team1Faction: 'exu',
+    innerRadius: 18000, outerRadius: 120000, anchorPos: [0, 0, 0],
+  });
+
+  // absorbRetreat accepts sovereign by name and by numeric class id 6.
+  const rName = absorbRetreat(th, { team: 0, cls: 'sovereign', hullFrac: 0.72, p: [24000, 0, 0], v: [60, 0, 0] });
+  const rId = absorbRetreat(th, { team: 1, cls: 6, hullFrac: 0.65, p: [-24000, 0, 0], v: [-50, 0, 0] });
+  assert.equal(rName.ok, true);
+  assert.equal(rId.ok, true);
+  assert.equal(absorbRetreat(th, { team: 0, cls: 7, hullFrac: 0.5, p: [20000, 0, 0], v: [0, 0, 0] }).ok, false);
+
+  // Build pocket with a Sovereign flagship, a VTOL corvette, and a non-VTOL destroyer, then demote & promote.
+  const pocket = createScaleBattle({ seed: 911, maxShips: 16 });
+  addShip(pocket, { id: 'pax-flag', team: 0, cls: 'sovereign', isFlagship: true, p: [0, 0, 0] });
+  addShip(pocket, { id: 'jackal-vtol', team: 0, cls: 'corvette', hasVtol: true, p: [1800, 0, 0] });
+  addShip(pocket, { id: 'plain-dd', team: 0, cls: 'destroyer', hasVtol: false, p: [-1800, 0, 0] });
+
+  const dem = demotePocketToTheater(th, pocket, { playerTeam: 0 });
+  assert.equal(dem.ok, true);
+  assert.equal(dem.survivingPlayerShips.length, 3);
+  const tgt = th.sectors.find((s) => s.id !== dem.sectorId && s.state === 'engaged' && s.strength[1] > 0);
+  assert.ok(tgt, 'expected engaged sector to promote');
+
+  const promo = promoteSectorToMacro(th, tgt.id, dem.survivingPlayerShips);
+  assert.equal(promo.ok, true);
+  const sim = promo.macroSim;
+  const iSov = sim.shipIds.indexOf('pax-flag');
+  const iVtol = sim.shipIds.indexOf('jackal-vtol');
+  const iPlain = sim.shipIds.indexOf('plain-dd');
+  assert.ok(iSov >= 0 && iVtol >= 0 && iPlain >= 0);
+  assert.equal(sim.clsId[iSov], 6, 'Sovereign class id must survive demote->promote');
+  assert.equal(sim.hasVtol[iSov], 0);
+  assert.equal(sim.hasVtol[iVtol], 1, 'VTOL retrofit must survive demote->promote');
+  assert.equal(sim.hasVtol[iPlain], 0, 'explicit hasVtol:false must survive demote->promote');
+
+  // Verify carried Sovereign + escorts spawned without overlapping hull spheres.
+  const carried = [iSov, iVtol, iPlain];
+  for (let a = 0; a < carried.length; a++) {
+    for (let b = a + 1; b < carried.length; b++) {
+      const ia = carried[a], ib = carried[b];
+      const d = Math.hypot(sim.px[ia] - sim.px[ib], sim.py[ia] - sim.py[ib], sim.pz[ia] - sim.pz[ib]);
+      assert.ok(d > sim.radius[ia] + sim.radius[ib], `carried ships ${ia}/${ib} overlapped (d=${d.toFixed(1)}, rSum=${sim.radius[ia] + sim.radius[ib]})`);
+    }
+  }
+
+  for (let k = 0; k < 20; k++) stepScaleBattle(sim, 0.1);
+  assert.ok(sim.bigShipCount >= 1, 'promoted Sovereign must populate bigShipIdx');
+
+  // Save/load round-trip after sovereign retreat + demote + promote.
+  const saved = saveBackgroundTheater(th);
+  const loaded = loadBackgroundTheater(saved);
+  assert.equal(saveBackgroundTheater(loaded), saved);
+});
+
 
