@@ -19,13 +19,13 @@ export class Take {
   get reach() { if (this.still) return this.first; const { q } = this; if (this.brief) return mix(this.near, this.far, 1 - S((q - .3) / .7)); return q < .4 ? mix(this.first, this.far, S(q / .4)) : mix(this.near, this.far, 1 - S((q - .4) / .6)); }
   to(phase, t = 0) { this.phase = phase; this.t = t; }
   choose() { if (!this.picks || this.age < TAKE.hand) return false; this.wants = true; return true; }
-  skip() { if (this.phase !== 'ride' || this.t < TAKE.hand) return false; this.t = this.rides; return true; }
+  skip() { if (this.phase !== 'ride' || this.t < TAKE.hand) return false; this.fast = true; return true; } // the rest of the ride goes by in an instant, without a cut
   // the target breaks up
   dies() { this.hitFor = TAKE.dies; }
   // the fight went on without it: home
   leave() { if (this.phase !== 'home') { this.to('home'); this.back = true; } }
   step(dt) {
-    const out = this.said; this.said = []; this.t += dt; this.age += dt; for (let i = 0; i < 6; i++) {
+    const out = this.said; this.said = []; this.t += this.fast && this.phase === 'ride' ? dt * Math.max(1, this.rides / .22) : dt; this.age += dt; for (let i = 0; i < 6; i++) {
       if (this.phase === 'come' && this.t >= TAKE.come) this.to('pick', this.t - TAKE.come); else if (this.phase === 'pick' && (this.wants || this.t >= TAKE.pick)) { this.to('ride', this.wants ? 0 : this.t - TAKE.pick); out.push('ride'); } else if (this.phase === 'ride' && this.t >= this.rides) { this.to('hit', this.t - this.rides); out.push('land'); break; /* the page tells the rules first: the ship may break up */ } else if (this.phase === 'hit' && this.t >= this.hitFor) this.to('home', this.t - this.hitFor); else break; }
     if (this.phase === 'home') { if (!this.back && this.zoom < .3) { this.back = true; out.push('resume'); } if (this.t >= TAKE.home) out.push('done'); } return out;
   }
