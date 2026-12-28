@@ -111,6 +111,8 @@ def main(argv=None):
                 check(f"{name}: three clicks give the ship to match and both orders", p.locator("#orders .set [aria-pressed=true]").evaluate_all("(l) => l.map((x) => x.dataset.face || x.dataset.range).join()") == "port,close" and p.locator("#foe [aria-pressed=true]").get_attribute("data-match") == "2")
                 whole, made = [], p.evaluate("() => pass.stage.R.info.programs.length")
                 for turn, (off, word) in enumerate((("early", " of "), ("best", "Perfect strike"), (None, "Too slow"))):
+                    check(f"{name}: turn {turn + 1}, the fight still runs", p.evaluate("() => !pass.b.over"), p.evaluate("() => JSON.stringify(pass.b.over)"))
+                    p.evaluate("() => { for (const s of pass.b.s) s.hull = s.spec.hull * 3; }")  # nobody loses while the test looks at three turns
                     if turn:
                         p.click("[data-face=bow]")
                         p.click("[data-match='1']")
