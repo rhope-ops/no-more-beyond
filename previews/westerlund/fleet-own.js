@@ -2,8 +2,10 @@
 // models.A: [name, what it is, builder]. from: whose colors, skin and paint a model takes. unit: metres for one unit of the model, 1 if not given
 import { uic } from './own-uic.js';
 import { jsn } from './own-jsn.js';
+import { exu } from './own-exu.js';
 import { mothers } from './mother-mma.js';
-export const models = { A: { o1: mothers.mother1, ...uic, ...jsn } };
-export const from = { o1: { fleet: 'mma', set: 'P' }, o2: { fleet: 'uic', set: 'A' }, o3: { fleet: 'jsn', set: 'P' } };
+export const models = { A: { o1: mothers.mother1, ...uic, ...jsn, ...exu } };
+const of = (fleet, a, b) => Object.fromEntries(Array.from({ length: b - a + 1 }, (_, i) => ['o' + (a + i), { fleet, set: 'P' }]));
+export const from = { o1: { fleet: 'mma', set: 'P' }, o2: { fleet: 'uic', set: 'A' }, o3: { fleet: 'jsn', set: 'P' }, ...of('exu', 4, 7) };
 export const unit = { o1: 10 };
 export const langs = {}, pal = {}, look = {}; // each model brings its own by from
