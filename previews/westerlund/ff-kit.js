@@ -1,7 +1,8 @@
 // The kit of the new FF screens, by the rules of December 2026: one frame for every place, and everything else lies on the picture itself. No three.js here
 //   const k = new Kit(root, { shots, act, make })
-//     shots: name -> { src, m?, at?, cuts? }   a stored picture of 16:9. m: its camera (projection x inverse world, 16 numbers). at: points of the scene. cuts: things that come and go on it: { src, box: [x, y, w, h] as shares, far, still: it only fades }
+//     shots: name -> { src, m?, at?, cuts? }   a stored picture of 16:9. m: its camera (projection x inverse world, 16 numbers). at: points of the scene. cuts: things that come and go on it: { src, box: [x, y, w, h] as shares, far, still: it only fades }. lays: HTML of the layers in it (ff-hold.js)
 //     act(name, ...args)                       somebody pressed [data-do="name|arg"], or Esc ('back')
+//     keys: { i: 'hold' }                      more keys and what they press
 //     make(k)                                  fills the frame and puts the labels and marks. It runs at each k.draw()
 //   k.go(shot, [x, y])                         the next picture. The old one comes closer round the point x, y (px) while the new one appears
 //   k.frame({ tl, tr, bl, br })                the four corners, HTML. tl: where you are and the way back. tr: day, money, fuel. bl: your ship. br: what you touched, and the one main act
@@ -18,11 +19,11 @@ export const act = (what, text, o = {}) => `<button class="${o.link ? 'link' : '
 const f1 = (x) => x.toFixed(1), CORNERS = ['tl', 'tr', 'bl', 'br'], FILM = 620;
 
 export class Kit {
-  constructor(root, { shots, act: call, make }) {
+  constructor(root, { shots, act: call, make, keys = {} }) {
     Object.assign(this, { root, shots, call, make, seen: {}, words: [], balls: [], marks: '', cutsOn: [] }); root.classList.add('ff'); root.innerHTML = `<div class="pics"></div><svg class="marks" aria-hidden="true"></svg><svg class="hands"></svg><div class="on"></div>${CORNERS.map((c) => `<section class="corner ${c}"></section>`).join('')}`;
     [this.pics, this.lines, this.hands, this.on] = root.children; this.corner = Object.fromEntries(CORNERS.map((c) => [c, root.querySelector(`.${c}`)]));
     root.addEventListener('click', (q) => { const b = q.target.closest('[data-do]'); if (b && !b.disabled) this.call(...b.dataset.do.split('|')); });
-    addEventListener('keydown', this.key = (q) => { if (q.key === 'Escape') { q.preventDefault(); this.call('back'); } });
+    addEventListener('keydown', this.key = (q) => { const what = q.key === 'Escape' ? 'back' : !q.ctrlKey && !q.metaKey && !q.altKey && keys[q.key.toLowerCase()]; if (what) { q.preventDefault(); this.call(what); } });
     this.see = new ResizeObserver(() => this.draw()); this.see.observe(root); document.fonts.ready.then(() => this.draw()); document.fonts.addEventListener('loadingdone', () => this.draw()); /* words are measured again with their real letters */
   }
   close() { this.see.disconnect(); removeEventListener('keydown', this.key); this.root.innerHTML = ''; }
@@ -32,10 +33,12 @@ export class Kit {
   // ---- the picture
   go(name, from) {
     if (name === this.name) return; const old = this.pics.lastElementChild, s = this.shots[name], e = document.createElement('div'); this.name = name; e.className = 'pic'; this.cutsOn = [];
-    e.innerHTML = `<img alt="" src="${s.src}">${Object.entries(s.cuts || {}).sort((a, b) => b[1].far - a[1].far).map(([id, c]) => `<img alt="" class="cut${c.still ? ' still' : ''}" data-cut="${id}" src="${c.src}" style="left:${c.box[0] * 100}%;top:${c.box[1] * 100}%;width:${c.box[2] * 100}%;height:${c.box[3] * 100}%">`).join('')}`; this.pics.append(e); this.size();
+    e.innerHTML = `<img alt="" src="${s.src}">${Object.entries(s.cuts || {}).sort((a, b) => b[1].far - a[1].far).map(([id, c]) => `<img alt="" class="cut${c.still ? ' still' : ''}" data-cut="${id}" src="${c.src}" style="left:${c.box[0] * 100}%;top:${c.box[1] * 100}%;width:${c.box[2] * 100}%;height:${c.box[3] * 100}%">`).join('')}${s.lays || ''}`; this.full = {}; this.pics.append(e); this.size();
     if (!old) return; const [x, y] = from || [this.w / 2, this.h / 2]; old.style.transformOrigin = `${x - this.dx}px ${y - this.dy}px`; old.classList.add('gone'); e.classList.add('new'); const img = e.firstElementChild, on = () => { e.classList.remove('new'); setTimeout(() => old.remove(), FILM); }; img.decode().then(on, on);
   }
   shows(ids) { const key = ids.join(); if (key === this.cutsOn.join() && this.cutsOn.length) return; this.cutsOn = ids; for (const e of this.pics.lastElementChild?.querySelectorAll('.cut') || []) e.classList.toggle('here', ids.includes(e.dataset.cut)); }
+  // how many of its layers each bay shows, { bay: n } (ff-hold.js)
+  fill(o) { const p = this.pics.lastElementChild; for (const b in o) if (this.full[b] !== o[b]) { this.full[b] = o[b]; for (const e of p.querySelectorAll(`[data-lay^="${b}."]`)) e.classList.toggle('here', +e.dataset.lay.split('.')[1] < o[b]); } }
   f([x, y]) { return [this.dx + x * 16 * this.z, this.dy + y * 9 * this.z, true]; }
   p([x, y, z]) { const m = this.shot.m, w = m[3] * x + m[7] * y + m[11] * z + m[15]; return [...this.f([((m[0] * x + m[4] * y + m[8] * z + m[12]) / w + 1) / 2, (1 - (m[1] * x + m[5] * y + m[9] * z + m[13]) / w) / 2]).slice(0, 2), w > 0]; }
   at(n) { const q = this.shot.at?.[n]; return q ? this.p(q) : null; }

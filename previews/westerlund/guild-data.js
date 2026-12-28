@@ -1,11 +1,14 @@
 // Market Street, the station of the Spacers Guild: words and numbers, no rules. Every number is a sample, if the line names no other file.
 // Goods: t or kg by what people count. Units inside are always kg and credits (cr). Who cares for which good: FAVOUR.care in leaders-data.js
+// box: kg in one of the containers that you see in the hold
 export const GOODS = {
-  ore: { name: 'Ore', unit: 't', want: 9e5 }, fuel: { name: 'Fuel', unit: 't', want: 4e5 }, nevenite: { name: 'Nevenite', unit: 'kg', want: 700 },
-  food: { name: 'Food', unit: 't', want: 1.6e5 }, supplies: { name: 'Water and air', unit: 't', want: 3e5 }, gas: { name: 'Reactor gas', unit: 'kg', want: 260 },
-  rare: { name: 'Rare metals', unit: 't', want: 4e4 }, electronics: { name: 'Electronics', unit: 't', want: 5e4 }, salvage: { name: 'Old ship tech', unit: 'kg', want: 90 },
-  plate: { name: 'Hull plate', unit: 't', want: 5e5 }, parts: { name: 'Machine parts', unit: 't', want: 2.4e5 },
+  ore: { name: 'Ore', box: 1e4, unit: 't', want: 9e5 }, fuel: { name: 'Fuel', box: 1.2e4, unit: 't', want: 4e5 }, nevenite: { name: 'Nevenite', box: 20, unit: 'kg', want: 700 },
+  food: { name: 'Food', box: 3000, unit: 't', want: 1.6e5 }, supplies: { name: 'Water and air', box: 6000, unit: 't', want: 3e5 }, gas: { name: 'Reactor gas', box: 40, unit: 'kg', want: 260 },
+  rare: { name: 'Rare metals', box: 2000, unit: 't', want: 4e4 }, electronics: { name: 'Electronics', box: 2000, unit: 't', want: 5e4 }, salvage: { name: 'Old ship tech', box: 15, unit: 'kg', want: 90 },
+  plate: { name: 'Hull plate', box: 1e4, unit: 't', want: 5e5 }, parts: { name: 'Machine parts', box: 5000, unit: 't', want: 2.4e5 },
 };
+// where each good lies in the hold: the goods of one family stand side by side
+export const BAYS = ['food', 'supplies', 'gas', 'fuel', 'ore', 'nevenite', 'electronics', 'rare', 'salvage', 'plate', 'parts'];
 // the four at the table. at: the face in the picture of the room, 0 to 1. name_at: where the name stands. does: one of them, do: all of them. hand: where their lines end. like: what the family thinks of you, -100 to 100 (FAVOUR in leaders-data.js makes the price of it)
 export const PEOPLE = {
   Halloran: { name: 'Maud Halloran', does: 'hauls freight', do: 'haul freight', color: '#d98a62', at: [.262, .475], name_at: [.297, .44], hand: [.335, .688], like: 14, gives: 'You go to the front of the queue' },

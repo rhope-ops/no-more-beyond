@@ -1,8 +1,8 @@
 // The market of Market Street: the table of the four families, and a deal that is made by pulling. Each good is a line from the hand of the person to you, with a bead on it.
 // The bead up, toward them: you give. Down, toward you: you take. The arrow keys do the same
-import { GOODS, HANDS, PEOPLE, START, TALK } from './guild-data.js'; import { family, FAVOR, SHARE } from './guild-port.js'; import { act, clip, esc, num } from './ff-kit.js'; import { amount, cr, owed, pct, short, The, the, unit } from './guild-words.js';
+import { BAYS, GOODS, HANDS, PEOPLE, START, TALK } from './guild-data.js'; import { family, FAVOR, SHARE } from './guild-port.js'; import { act, clip, esc, num } from './ff-kit.js'; import { FULL, inside, spot } from './ff-hold.js'; import { amount, cr, owed, pct, short, The, the, unit } from './guild-words.js';
 const f1 = (x) => x.toFixed(1), goods = (f) => Object.keys(GOODS).filter((g) => family(g) === f);
-const step = (g) => (GOODS[g].unit === 'kg' ? 1 : 500), price = (G, g) => { const n = G.rate(g) * unit(g); return `${n < 200 ? n.toFixed(1) : num(n)} credits a ${GOODS[g].unit === 't' ? 'ton' : 'kilo'}`; };
+const each = (g) => `a ${GOODS[g].unit === 't' ? 'ton' : 'kilo'}`, step = (g) => (GOODS[g].unit === 'kg' ? 1 : 500), price = (G, g) => { const n = G.rate(g) * unit(g); return `${n < 200 ? n.toFixed(1) : num(n)} credits ${each(g)}`; };
 const trend = (G, g) => { const t = G.trend(g); return Math.abs(t) < .004 ? 'steady' : t > 0 ? '▲ going up' : '▼ going down'; };
 const have = (G, g) => (G.hold[g] ? `You have ${amount(g, G.hold[g])}` : 'You have none'), theirs = (G, g) => `They can sell ${amount(g, Math.floor(G.stock[g] / 2))}`;
 const doing = (G, g) => { const n = G.plan[g] || 0; return n ? `You ${n > 0 ? 'give' : 'take'} ${amount(g, n)}` : ''; };
@@ -20,12 +20,15 @@ const rope = (H, x, top) => Array.from({ length: 21 }, (_, j) => { const t = j /
 // where the lines run, px. t: 0 at their hand, 1 at your end; rest: where a bead lies that moves nothing
 function ropes(k, f, L, R) {
   const l = goods(f), u = k.u, top = k.h - 262 * u, end = k.h - 44 * u, rest = top + 92 * u, wide = Math.min(300 * u, (R - L) / l.length), x0 = L + ((R - L) - wide * l.length) / 2, H = k.f(PEOPLE[f].hand);
-  return l.map((g, i) => { const x = x0 + wide * i + 16 * u, P = [...rope(H, x, top), [x, end]];
-    const D = [0]; for (let j = 1; j < P.length; j++) D.push(D[j - 1] + Math.hypot(P[j][0] - P[j - 1][0], P[j][1] - P[j - 1][1])); const all = D.at(-1), r = all - (end - rest);
+  return l.map((g, i) => { const x = x0 + wide * i + 16 * u; return { g, x, wide, top, ...thread([...rope(H, x, top), [x, end]], end - rest, g, u) }; });
+}
+// one line through the points P with its bead. below: px from its end to the rest
+function thread(P, below, g, u) {
+    const D = [0]; for (let j = 1; j < P.length; j++) D.push(D[j - 1] + Math.hypot(P[j][0] - P[j - 1][0], P[j][1] - P[j - 1][1])); const all = D.at(-1), r = all - below;
     const at = (s) => { let j = 1; while (j < D.length - 1 && D[j] < s) j++; const q = clip((s - D[j - 1]) / (D[j] - D[j - 1])); return [P[j - 1][0] + (P[j][0] - P[j - 1][0]) * q, P[j - 1][1] + (P[j][1] - P[j - 1][1]) * q]; };
     const up = Math.max(0, r - 26 * u), down = all - r, cut = (a, b) => [at(a), ...P.filter((_, j) => D[j] > a && D[j] < b), at(b)].map((q, j) => `${j ? 'L' : 'M'}${f1(q[0])} ${f1(q[1])}`).join('');
     // the place of an amount on its line, and the amount for a place of the pointer
-    return { g, x, wide, top, r, all, at, cut, of: (kg, m) => (kg >= 0 ? r - up * (m.give ? kg / m.give : 0) : r + down * (m.take ? -kg / m.take : 0)), near: (px, py, m) => { let best = r, low = Infinity; for (let s = r - up; s <= all; s += 1.5) { const q = at(s), d = Math.hypot(q[0] - px, q[1] - py); if (d < low) { low = d; best = s; } } const v = Math.abs(best - r) < 7 * u ? 0 : best < r ? (r - best) / up * m.give : -(best - r) / down * m.take; return Math.round(v / step(g)) * step(g); } }; });
+    return { r, all, at, cut, of: (kg, m) => (kg >= 0 ? r - up * (m.give ? kg / m.give : 0) : r + down * (m.take ? -kg / m.take : 0)), near: (px, py, m) => { let best = r, low = Infinity; for (let s = r - up; s <= all; s += 1.5) { const q = at(s), d = Math.hypot(q[0] - px, q[1] - py); if (d < low) { low = d; best = s; } } const v = Math.abs(best - r) < 7 * u ? 0 : best < r ? (r - best) / up * m.give : -(best - r) / down * m.take; return Math.round(v / step(g)) * step(g); } };
 }
 
 // the name of somebody at the table, always beside the same head
@@ -55,12 +58,12 @@ function beads(k, V, f, l) {
 export function pull(k, V, g, kg) { V.G.put(g, kg); V.line = mood(V.G, V.pick, V.tab); k.draw(); }
 // the pointer and the keys on a bead
 export function hold(k, V) {
-  const el = k.hands, on = (q) => V.place === 'market' && q.target.closest?.('[data-bead]'), put = (q) => { const B = k.root.getBoundingClientRect(), r = V.ropes.find((x) => x.g === V.held); if (r) pull(k, V, r.g, r.near(q.clientX - B.left, q.clientY - B.top, V.G.most(r.g))); };
+  const el = k.hands, on = (q) => q.target.closest?.('[data-bead]'), put = (q) => { const B = k.root.getBoundingClientRect(), r = V.ropes.find((x) => x.g === V.held); if (r) pull(k, V, r.g, r.near(q.clientX - B.left, q.clientY - B.top, V.G.most(r.g))); };
   el.addEventListener('pointerdown', (q) => { const b = on(q); if (!b) return; V.held = b.dataset.bead; el.setPointerCapture(q.pointerId); b.focus({ preventScroll: true }); q.preventDefault(); });
   el.addEventListener('pointermove', (q) => { if (V.held) put(q); }); for (const t of ['pointerup', 'pointercancel']) el.addEventListener(t, () => { if (V.held) { V.held = null; k.draw(); } });
   el.addEventListener('keydown', (q) => { const b = on(q); if (!b) return; const g = b.dataset.bead, m = V.G.most(g), n = V.G.plan[g] || 0, big = (x) => Math.max(step(g), Math.round((x ? m.give : m.take) / 20 / step(g)) * step(g)), to = { ArrowUp: n + big(n >= 0), ArrowDown: n - big(n > 0), PageUp: n + 5 * big(1), PageDown: n - 5 * big(0), Home: m.give, End: -m.take, 0: 0, Delete: 0 }[q.key]; if (to == null) return; q.preventDefault(); pull(k, V, g, to); });
 }
-export function ticks(V) { const { G } = V, o = {}; for (const g of goods(V.pick)) Object.assign(o, { [`rate.${g}`]: price(G, g), [`trend.${g}`]: trend(G, g), [`have.${g}`]: G.plan[g] < 0 || !G.hold[g] ? theirs(G, g) : have(G, g) }); const s = G.sum(V.tab); Object.entries(s.by).forEach((q, i) => { o[`pay${i}`] = pay(q, V.tab); }); s.lines.forEach((l, i) => { o[`line${i}`] = cr(l.cr); }); return o; }
+export function ticks(V) { const { G } = V, o = {}; if (V.place === 'hold') { for (const b of bays(V)) { o[`much.${b.id}`] = b.much; o[`tell.${b.id}`] = b.tell; } if (V.good) o.rate = asks(G, V.good); else o.all = cr(whole(G)); return o; } for (const g of goods(V.pick)) Object.assign(o, { [`rate.${g}`]: price(G, g), [`trend.${g}`]: trend(G, g), [`have.${g}`]: G.plan[g] < 0 || !G.hold[g] ? theirs(G, g) : have(G, g) }); const s = G.sum(V.tab); Object.entries(s.by).forEach((q, i) => { o[`pay${i}`] = pay(q, V.tab); }); s.lines.forEach((l, i) => { o[`line${i}`] = cr(l.cr); }); return o; }
 
 // ---- the crew hall is the same table: each family brings one person that it stands up for, on a line of their own
 export function hall(k, V) {
@@ -70,4 +73,16 @@ export function hall(k, V) {
     near.push(`<button class="col wall" data-do="pick|${h.id}" aria-pressed="${on}" style="left:${f1(x + 6 * u)}px;top:${f1(top + 22 * u)}px;width:${f1(wide - 30 * u)}px"><b>${esc(h.name)}</b><small>${esc(h.job)}, level ${h.level}</small><small${mine ? ' class="own"' : ''}>${mine ? 'comes with you' : `asks ${cr(h.fee)}`}</small></button>`); });
   k.more = near.join(''); if (p) speech(k, p.name, p.says);
   return { p, free };
+}
+
+// ---- the inventory: the open hold of your ship. It shows what will be on board after the deal, and the bead of a chosen good does the same as at the table
+const left = (G, g) => G.hold[g] - (G.plan[g] || 0), whole = (G) => BAYS.reduce((n, g) => n + (G.hold[g] ? G.worth(g, G.hold[g]) : 0), 0), asks = (G, g) => `${price(G, g)}, ${trend(G, g)}`, arrow = (G, g) => { const t = trend(G, g)[0]; return t === 's' ? '' : ` ${t}`; };
+const bays = ({ G }) => BAYS.map((g) => { const n = left(G, g), p = G.plan[g] || 0; return { id: g, name: GOODS[g].name, much: n ? amount(g, n) : 'none', tell: p ? doing(G, g) : G.hold[g] ? `${cr(G.worth(g, G.hold[g]))}${arrow(G, g)}` : `${price(G, g).replace(' credits', '')}${arrow(G, g)}`, cls: p > 0 ? 'own' : p < 0 ? 'foe' : '', level: Math.min(FULL, Math.ceil(n / GOODS[g].box)) }; });
+export function cargo(k, V, back) {
+  const { G, good: g } = V, u = k.u, docked = G.state === 'docked', taken = START.room - G.room() - Object.entries(G.plan).reduce((n, [q, kg]) => n + (q === 'nevenite' ? 0 : kg), 0), p = g && (G.plan[g] || 0); inside(k, { bays: bays(V), pick: g });
+  k.frame({ tl: `<h1>The hold</h1><p class="grey">What’s on board, and what all of it brings here</p>${back}`, tr: V.top(), bl: `<h2>${num((START.room - taken) / 1000)} t of room left</h2><p class="grey">${num(taken / 1000)} of ${num(START.room / 1000)} t are taken. Nevenite has a tank of its own.</p>`,
+    br: !g ? `<h2 data-live="all">${cr(whole(G))}</h2><p>That’s what everything on board brings here today. ${docked ? 'Touch a good to sell it, or to buy more.' : 'You can sell it once you’re docked.'}</p>`
+      : `<h2>${GOODS[g].name}</h2><p data-live="rate">${asks(G, g)}</p>${!docked ? '<p class="grey">You can trade once you’re docked.</p>' : p ? act('table', 'Back to the table', { sub: doing(G, g) }) : G.hold[g] ? act('table|all', 'Put it on the table', { sub: `${amount(g, G.hold[g])}, ${the(family(g))} buy it` }) : act('table', 'Buy it at the table', { sub: `${the(family(g))} sell it` })}` });
+  if (!g || !docked) { k.hands.innerHTML = ''; V.beadKey = ''; V.ropes = []; return; }
+  const s = spot(k, BAYS.indexOf(g)), x = s.x + s.w - 13 * u, l = [{ g, x, ...thread([[x, s.y - s.h + 6 * u], [x, s.y + 100 * u]], 100 * u, g, u) }]; V.ropes = l; beads(k, V, 'hold', l);
 }
