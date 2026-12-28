@@ -6,12 +6,12 @@ export const GOODS = {
   rare: { name: 'Rare metals', unit: 't', want: 4e4 }, electronics: { name: 'Electronics', unit: 't', want: 5e4 }, salvage: { name: 'Old ship tech', unit: 'kg', want: 90 },
   plate: { name: 'Hull plate', unit: 't', want: 5e5 }, parts: { name: 'Machine parts', unit: 't', want: 2.4e5 },
 };
-// the four at the table. x, y: the face in the picture of the room, 0 to 1. hand: where their lines end. like: what the family thinks of you, -100 to 100 (FAVOUR in leaders-data.js makes the price of it)
+// the four at the table. at: the face in the picture of the room, 0 to 1. name_at: where the name stands. hand: where their lines end. like: what the family thinks of you, -100 to 100 (FAVOUR in leaders-data.js makes the price of it)
 export const PEOPLE = {
-  Halloran: { name: 'Maud Halloran', does: 'hauls freight', color: '#d98a62', at: [.262, .475], hand: [.335, .688], like: 14, gives: 'You go to the front of the queue' },
-  Castellane: { name: 'Luis Castellane', does: 'builds and repairs', color: '#6fb3bb', at: [.482, .425], hand: [.505, .590], like: 0, gives: 'A night crew repairs one part' },
-  Varga: { name: 'Irena Varga', does: 'works wrecks', color: '#d9bd6a', at: [.588, .405], hand: [.592, .578], like: -6, gives: 'What the Vargas know about a job' },
-  Adeyemi: { name: 'Tunde Adeyemi', does: 'grows the food', color: '#9dbb7c', at: [.674, .390], hand: [.655, .585], like: 22, gives: 'They vouch for somebody new' },
+  Halloran: { name: 'Maud Halloran', does: 'hauls freight', color: '#d98a62', at: [.262, .475], name_at: [.297, .44], hand: [.335, .688], like: 14, gives: 'You go to the front of the queue' },
+  Castellane: { name: 'Luis Castellane', does: 'builds and repairs', color: '#6fb3bb', at: [.482, .425], name_at: [.385, .33], hand: [.505, .590], like: 0, gives: 'A night crew repairs one part' },
+  Varga: { name: 'Irena Varga', does: 'works wrecks', color: '#d9bd6a', at: [.588, .405], name_at: [.557, .315], hand: [.592, .578], like: -6, gives: 'What the Vargas know about a job' },
+  Adeyemi: { name: 'Tunde Adeyemi', does: 'grows the food', color: '#9dbb7c', at: [.674, .390], name_at: [.712, .315], hand: [.655, .585], like: 22, gives: 'They vouch for somebody new' },
 };
 export const START = { credits: 18400, room: 2.5e5, tank: 120, hold: { rare: 4000, electronics: 4000, plate: 40000, supplies: 22000, food: 5000, nevenite: 38, fuel: 60000 }, people: 20, beds: 24, time: 9 * 60 + 10, day: 12 };
 // who comes and goes. Each berth has its own ships, because the pictures are made of these hulls. Minutes of the day's round: in, out. brings and takes: kg. The names: NAMES in port-data.js. Berth 1 is the one that you get
@@ -36,16 +36,16 @@ export const PLACES = [
 ];
 // second-hand parts of the Guild for a small place. price: share of the new price. An engineer of the Union does not know them yet (decision 15 of the ports)
 export const USED = { place: 'guard', price: .4, works: .8, list: [{ part: 'flak', why: 'Fills a cone with steel. Good against missiles, useless far out.' }, { part: 'decoy', why: 'Throws hot chaff. Missiles chase it, not you.' }] };
-// who looks for a ship. Names, levels, pay and fee come from candidates('spc') in hire.js. home: which of the lit homes in the picture
+// who looks for a ship. Names, levels, pay and fee come from candidates('spc') in hire.js. by: the family that speaks for them
 export const HANDS = [
-  { id: 'ozzly', name: 'Ozzly Cableer', job: 'Engineer', level: 9, traits: ['honest', 'keeps to themselves'], pay: 8645, fee: 2594, home: 'h1', says: 'I fix it once. If it breaks again, somebody lied to me about what broke.', by: 'Castellane' },
-  { id: 'raein', name: 'Raein Tacklock', job: 'Damage control', level: 7, traits: ['careful', 'greedy'], pay: 7827, fee: 2348, home: 'h2', says: 'Two ships burned under me. I got everybody out of both. I charge for that.', by: 'Varga' },
-  { id: 'lioly', name: 'Lioly Tacker', job: 'Gunner', level: 1, traits: ['steady', 'curious'], pay: 2375, fee: 356, home: 'h3', says: 'I’ve never hit anything. I’ve never been given anything to hit.', by: 'Adeyemi' },
-  { id: 'pimly', name: 'Pimly Salvagelock', job: 'Medic', level: 11, traits: ['gentle hands', 'greedy'], pay: 25009, fee: 11254, home: 'h4', says: 'You can’t afford me. Everybody finds that out at the worst moment.', by: 'Halloran' },
+  { id: 'ozzly', name: 'Ozzly Cableer', job: 'Engineer', level: 9, traits: ['honest', 'keeps to themselves'], pay: 8645, fee: 2594, says: 'I fix it once. If it breaks again, somebody lied to me about what broke.', by: 'Castellane' },
+  { id: 'raein', name: 'Raein Tacklock', job: 'Damage control', level: 7, traits: ['careful', 'greedy'], pay: 7827, fee: 2348, says: 'Two ships burned under me. I got everybody out of both. I charge for that.', by: 'Varga' },
+  { id: 'lioly', name: 'Lioly Tacker', job: 'Gunner', level: 1, traits: ['steady', 'curious'], pay: 2375, fee: 356, says: 'I’ve never hit anything. I’ve never been given anything to hit.', by: 'Adeyemi' },
+  { id: 'pimly', name: 'Pimly Salvagelock', job: 'Medic', level: 11, traits: ['gentle hands', 'greedy'], pay: 25009, fee: 11254, says: 'You can’t afford me. Everybody finds that out at the worst moment.', by: 'Halloran' },
 ];
 // one mission. rank: what the family believes. true: what it is. sure: 0 to 1. The five steps: westerlund-now.md
-export const RANKS = [['Easy', 'you can do this'], ['Medium', 'three captains in four come back with it done'], ['Hard', 'half of them come back with it done'], ['Very hard', 'one in four comes back with it done'], ['Legendary', 'one in ten comes back with it done']];
-export const JOB = { by: 'Halloran', name: 'One tank, two ships', text: 'Half Share is adrift past the ring, and she has air for two more days. There are fourteen people on her. Nobody gets left out there. That’s the one rule we’ve got.', does: 'Bring air to Half Share, or bring her people home', pay: 16000, days: 2, rank: 1, true: 2, sure: .6, why: 'Two haulers saw her. That was three days ago.', known: 'A wreck crew passed her yesterday. She isn’t alone out there, and whoever it is keeps their engines cold.' };
+export const RANKS = [['Easy', 'any captain can do it'], ['Medium', 'three captains in four come back from a job like that'], ['Hard', 'only one captain in two comes back from a job like that'], ['Very hard', 'one captain in four comes back from a job like that'], ['Legendary', 'one captain in ten comes back from a job like that']];
+export const JOB = { by: 'Halloran', name: 'One tank, two ships', text: 'Half Share is adrift past the ring, and she has air for two more days. There are fourteen people on her. Nobody gets left out there. That’s the one rule we’ve got.', does: 'Bring air to Half Share, or bring her people home', pay: 16000, days: 2, rank: 1, true: 2, sure: .6, why: 'Two of my haulers saw her, but that was three days ago.', known: 'One of our crews passed her yesterday. She isn’t alone out there, and whoever it is keeps their engines cold.' };
 export const TALK = { // what somebody at the table says. up, down: the price of a good moved. even, ahead, behind: where the deal stands for them
   Halloran: { hello: 'Sit. You want to go home, so you want nevenite. I’ve got some.', up: 'It’s going up while you think.', down: 'There’s more of it coming in. Take your time.', even: 'That’s fair. I don’t say that often.', ahead: 'You’re giving me too much. I’d remember that.', behind: 'You’re light on your side, captain.', owes: 'We owe you one. Hallorans pay.', done: 'Good. Eat something before you go.' },
   Castellane: { hello: 'Don’t mind the pump. I can fix it and listen.', up: 'Everybody’s building. You see what that does.', down: 'We’ve got plate lying about. Help yourself.', even: 'Square. I like square.', ahead: 'That’s generous. What did you break?', behind: 'A bit more, or I’ll start counting out loud.', owes: 'I owe you a night’s work. Ask for it.', done: 'Done. Pass me that ring, would you?' },

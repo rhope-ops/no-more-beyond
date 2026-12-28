@@ -2,16 +2,15 @@
 //   const M = await make(ctx)    ctx: Show.ctx() of show.js
 //   M.view(name, n)  -> { scene, cam, step }   one of VIEWS, n: which of its cameras.  M.show(ids)  the ships that stand at the berths.  M.at(name) -> { point: [x, y, z] }
 import { THREE } from './stage.js'; import { Yard, assemble } from './yard.js'; import { four } from './works-four.js';
-import { V, space, glare } from './show-charts-kit.js'; import { air, stars } from './screens-scenes.js'; import { PLACES, VISITS } from './guild-data.js';
+import { V, space, glare } from './show-charts-kit.js'; import { air, stars } from './screens-scenes.js'; import { PLACES, VISITS } from './guild-data.js'; import { wreck } from './guild-hurt.js';
 // ---- where things are. The street is an arc: the same numbers as in spcMarket() of works-four.js. The pier is the only one of its nine that has no ship
 const R = 8600, on = (a, r, y = 0) => [Math.sin(a) * (R + r), y, -Math.cos(a) * (R + r) + R], A = .16, LONG = 2050, FROM = on(A, -330, -430), OUT = [-Math.sin(A), 0, Math.cos(A)], SIDE = [Math.cos(A), 0, Math.sin(A)];
 const pier = (t, s, y = 0) => [0, 1, 2].map((i) => FROM[i] + OUT[i] * LONG * t + SIDE[i] * s + (i === 1 ? y : 0));
-const BERTH = { 1: .86, 2: .70, 3: .54, 4: .38 }, OFF = 222, FAMILY = { Halloran: -.51, Adeyemi: -.17, Varga: .17, Castellane: .51 }, SAIL = { Halloran: [-.51, 1250], Adeyemi: [-.306, 1500], Varga: [-.102, 1750], Castellane: [.102, 1680] } /* of its six sails the first four, by their colours */, HOMES = { h1: [.065, -270], h2: [.105, -70], h3: [.150, -285], h4: [.185, 40] };
+const BERTH = { 1: .86, 2: .70, 3: .54, 4: .38 }, OFF = 222, FAMILY = { Halloran: -.51, Adeyemi: -.17, Varga: .17, Castellane: .51 }, SAIL = { Halloran: [-.51, 1250], Adeyemi: [-.306, 1500], Varga: [-.102, 1750], Castellane: [.102, 1680] } /* of its six sails the first four, by their colours */;
 // eye, what it looks at, angle. The first one of each is the one that the page uses
 export const VIEWS = {
   berth: [[pier(1.10, 560, 90), pier(.62, 150, 60), 40], [pier(1.10, 540, 60), pier(.60, 150, 300), 46], [pier(1.12, 420, 150), pier(.60, 120, 90), 42]],
-  yard: [[pier(.93, 545, 66), pier(.862, OFF, 12), 31], [pier(.80, 520, 110), pier(.862, OFF, 6), 32]],
-  hall: [[on(.02, -640, 330), on(.15, -60, 50), 36], [on(.0, -480, 210), on(.13, -90, 70), 38]],
+  yard: [[pier(.93, 552, 284), pier(.862, OFF + 15, 0), 17], [pier(.935, 560, 60), pier(.862, OFF, 2), 20.5], [pier(.80, 540, 210), pier(.862, OFF + 12, 2), 18.5]],
   office: [[[600, 2700, 12600], [0, 260, 900], 35], [[5200, 1500, 9800], [-300, 400, 700], 40]],
 };
 const basis = (x) => { const a = V(...x), z = V().crossVectors(a, Math.abs(a.y) > .99 ? V(1, 0, 0) : V(0, 1, 0)).normalize(), y = V().crossVectors(z, a); return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(a, y, z)); };
@@ -31,21 +30,25 @@ export async function make(ctx) {
     ships[id] = { s, g, n }; const C = (x, y, z) => s.node.localToWorld(V(x, y, z)).toArray(); at[id] = { mid: [...C(mid, 0, 0), s.len / 2], nose: C(box.max.x, 0, 0), tail: C(box.min.x, 0, 0), top: C(mid, box.max.y, 0), box: [0, 1].flatMap((i) => [0, 1].flatMap((j) => [0, 1].map((l) => C([box.min.x, box.max.x][i], [box.min.y, box.max.y][j], [box.min.z, box.max.z][l])))) }; return s;
   }
   const me = await moor('own', ['exu', 'P', 'role1'], 1); for (const v of VISITS) await moor(idOf(v), v.hull, v.berth);
-  const parts = {}; for (const m of me.u.mods || []) (parts[m.name] ??= []).push([...me.node.localToWorld(m.p.clone()).toArray(), m.r]);
+  const parts = {}, rest = {}; for (const m of me.u.mods || []) { (parts[m.name] ??= []).push([...me.node.localToWorld(m.p.clone()).toArray(), m.r]); (rest[m.name] ??= []).push(m.p.toArray()); }
   // light at the pier: warm on the deck, colder on the hulls
   for (const n of [1, 2, 3, 4]) { lamp(pier(BERTH[n] + .02, 175, 95), '#ffc98c', 7000, 420); lamp(pier(BERTH[n] - .03, OFF + 130, 60), '#a8cdf2', 4200, 380); star(pier(BERTH[n] + .055, 150, 60), '#ffcf9a', 26); }
-  const slip = new THREE.Group(); scene.add(slip); for (const t of [-.042, -.014, .014, .042]) { for (const q of [[pier(BERTH[1] + t, 150, -30), pier(BERTH[1] + t, 150, 78), 5], [pier(BERTH[1] + t, 150, 76), pier(BERTH[1] + t, OFF + 34, 76), 4]]) { const b = bar(q[0], q[1], q[2], q[2], steel); slip.attach(b); } slip.attach(star(pier(BERTH[1] + t, OFF + 20, 71), '#ffe2ba', 16)); }
+  // the slip of the yard: three light frames of lattice over the ship, and a copy of your ship that can break
+  const slip = new THREE.Group(); scene.add(slip); const lattice = (a, b, w, up) => { const n = Math.round(Math.hypot(...b.map((x, i) => x - a[i])) / (w * 1.5)), at = (t, i, j) => a.map((x, q) => x + (b[q] - x) * t + OUT[q] * (i - .5) * w + up[q] * (j - .5) * w); for (const [i, j] of [[0, 0], [0, 1], [1, 0], [1, 1]]) slip.attach(bar(at(0, i, j), at(1, i, j), .9, .9, steel)); for (let q = 0; q < n; q++) for (const [i, j, k, l] of [[0, 0, 1, 0], [1, 0, 1, 1], [1, 1, 0, 1], [0, 1, 0, 0]]) { const o = q % 2; slip.attach(bar(at(q / n, o ? k : i, o ? l : j), at((q + 1) / n, o ? i : k, o ? j : l), .5, .5, rust)); } };
+  for (const t of [-.036, 0, .036]) { const x = BERTH[1] + t; lattice(pier(x, 150, 10), pier(x, 150, 62), 7, SIDE); lattice(pier(x, 147, 62), pier(x, OFF - 6, 62), 7, [0, 1, 0]); slip.attach(star(pier(x, OFF - 6, 57), '#ffe2ba', 9)); }
+  const own = await wreck('exu', 'role1'), broke = new THREE.Group(); broke.add(own.G); broke.quaternion.copy(basis(OUT)); broke.position.copy(ships.own.s.node.position); scene.add(broke); broke.updateMatrixWorld(true);
   const yardLight = [new THREE.PointLight('#ffe6c4', 9000, 300, 1.6), new THREE.PointLight('#bfe0ff', 5000, 300, 1.6)]; yardLight[0].position.set(...pier(.90, OFF + 120, 90)); yardLight[1].position.set(...pier(.81, OFF + 110, 20)); scene.add(...yardLight);
   const eye = VIEWS.yard[0][0], near = (l = []) => [...l].sort((a, b) => Math.hypot(...eye.map((x, i) => x - a[i])) - Math.hypot(...eye.map((x, i) => x - b[i])))[0]; // of two that are the same: the one on the side that you see
   const points = {
     berth: { slot: pier(BERTH[1], OFF, 14), market: on(A - .01, -260, 90), hall: pier(.60, 0, 70), office: on(A + .035, -120, 230), yard: pier(.86, 150, 60), end: pier(1, 0, 40), far1: pier(1.5, 900, 260), far2: pier(1.15, 430, 60) },
-    yard: Object.fromEntries(PLACES.map((q) => [q.id, near(parts[q.pin])]).filter((q) => q[1])),
-    hall: Object.fromEntries(Object.entries(HOMES).map(([id, [a, r]]) => [id, on(a, r, 96)])),
+    yard: { ...Object.fromEntries(PLACES.map((q) => [q.id, near(parts[q.pin])]).filter((q) => q[1])), ...Object.fromEntries(at.own.box.map((p, i) => [`own.box${i}`, p])) },
     office: Object.fromEntries(Object.entries(FAMILY).flatMap(([f, a]) => [[f, on(a, 0, 70)], [`${f}.sail`, on(SAIL[f][0], -75, SAIL[f][1] - 200)]]).concat([['pier', pier(.9, 0, 0)]])),
   };
   return {
-    ids: Object.keys(ships), show(ids) { for (const id in ships) ships[id].s.node.visible = ships[id].g.visible = ids.includes(id); },
+    ids: Object.keys(ships), show(ids) { for (const id in ships) ships[id].s.node.visible = ships[id].g.visible = ids.includes(id); broke.visible = ids.includes('slip'); if (broke.visible) ships.own.g.visible = true; },
+    // breaks one place of the ship in the yard and nothing else; no place: all whole. Gives how much of the hull went
+    hurt(id) { own.whole(); const q = PLACES.find((p) => p.id === id); if (!q) return 0; const l = parts[q.pin], i = l.indexOf(points.yard[id]); return own.hurt(rest[q.pin][i], 4.5 + 9 * q.hurt, PLACES.indexOf(q) + 3); },
     view(name, n = 0) { const [p, look, fov] = VIEWS[name][n]; cam.fov = fov; cam.near = name === 'office' ? 200 : 8; cam.far = 3e5; cam.position.set(...p); cam.lookAt(...look); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); airs.berth.visible = name !== 'office'; airs.office.visible = name === 'office'; slip.visible = name === 'yard'; for (const l of yardLight) l.visible = name === 'yard'; return { scene, cam, step() {} }; },
-    at: (name) => ({ ...points[name], ...(name === 'office' || name === 'hall' ? {} : Object.fromEntries(Object.entries(at).flatMap(([id, o]) => Object.entries(o).flatMap(([q, p]) => (q === 'box' ? p.map((x, i) => [`${id}.box${i}`, x]) : [[`${id}.${q}`, p]]))))) }), parts: Object.keys(parts), dispose: () => S.free(),
+    at: (name) => ({ ...points[name], ...(name !== 'berth' ? {} : Object.fromEntries(Object.entries(at).flatMap(([id, o]) => Object.entries(o).flatMap(([q, p]) => (q === 'box' ? p.map((x, i) => [`${id}.box${i}`, x]) : [[`${id}.${q}`, p]]))))) }), parts: Object.keys(parts), dispose: () => S.free(),
   };
 }

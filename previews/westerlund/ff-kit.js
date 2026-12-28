@@ -1,6 +1,6 @@
 // The kit of the new FF screens, by the rules of December 2026: one frame for every place, and everything else lies on the picture itself. No three.js here
 //   const k = new Kit(root, { shots, act, make })
-//     shots: name -> { src, m?, at?, cuts? }   a stored picture of 16:9. m: its camera (projection x inverse world, 16 numbers). at: points of the scene. cuts: things that come and go on it: { src, box: [x, y, w, h] as shares, far }
+//     shots: name -> { src, m?, at?, cuts? }   a stored picture of 16:9. m: its camera (projection x inverse world, 16 numbers). at: points of the scene. cuts: things that come and go on it: { src, box: [x, y, w, h] as shares, far, still: it only fades }
 //     act(name, ...args)                       somebody pressed [data-do="name|arg"], or Esc ('back')
 //     make(k)                                  fills the frame and puts the labels and marks. It runs at each k.draw()
 //   k.go(shot, [x, y])                         the next picture. The old one comes closer round the point x, y (px) while the new one appears
@@ -8,10 +8,11 @@
 //   k.live({ id: text })                       new text for the elements [data-live=id]. Nothing else is touched, so prices can move each second and no focus is lost
 //   k.p([x, y, z]), k.f([x, y])                px of a point of the scene [x, y, seen], and of a point of the picture (0 to 1). k.at(name): p() of a stored point
 //   k.label({ id, at: [x, y, r], html, act, must, rank, cls, on })   words at a thing. Each finds its own free place and a thin line to its thing
+//     home: [x, y] px, with fast: true words that always stand there, dot: true, a dot at the thing. row: true, words of one hull: they stand over and under the box k.hull = [left, top, right, bottom], never on it
 //   k.eye(x, y, r, cls), k.svg(text)           corners round a chosen thing; any other mark. k.ball(x, y, r): words keep off this
 //   k.shows([ids])                             which of the cuts stand in the picture now
 // Text is never under 15 px. The whole frame grows with the window: k.u is 1 at 1920 x 1080
-import { spread } from './one-place.js';
+import { rows, spread } from './one-place.js';
 export const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`), num = (n) => Math.round(n).toLocaleString('en-US'), clip = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 export const act = (what, text, o = {}) => `<button class="${o.link ? 'link' : 'act'}" data-do="${esc(what)}"${o.off ? ' disabled' : ''}>${esc(text)}${o.sub ? `<small${o.live ? ` data-live="${o.live}"` : ''}>${esc(o.sub)}</small>` : ''}</button>`;
 const f1 = (x) => x.toFixed(1), CORNERS = ['tl', 'tr', 'bl', 'br'], FILM = 620;
@@ -31,7 +32,7 @@ export class Kit {
   // ---- the picture
   go(name, from) {
     if (name === this.name) return; const old = this.pics.lastElementChild, s = this.shots[name], e = document.createElement('div'); this.name = name; e.className = 'pic'; this.cutsOn = [];
-    e.innerHTML = `<img alt="" src="${s.src}">${Object.entries(s.cuts || {}).sort((a, b) => b[1].far - a[1].far).map(([id, c]) => `<img alt="" class="cut" data-cut="${id}" src="${c.src}" style="left:${c.box[0] * 100}%;top:${c.box[1] * 100}%;width:${c.box[2] * 100}%;height:${c.box[3] * 100}%">`).join('')}`; this.pics.append(e); this.size();
+    e.innerHTML = `<img alt="" src="${s.src}">${Object.entries(s.cuts || {}).sort((a, b) => b[1].far - a[1].far).map(([id, c]) => `<img alt="" class="cut${c.still ? ' still' : ''}" data-cut="${id}" src="${c.src}" style="left:${c.box[0] * 100}%;top:${c.box[1] * 100}%;width:${c.box[2] * 100}%;height:${c.box[3] * 100}%">`).join('')}`; this.pics.append(e); this.size();
     if (!old) return; const [x, y] = from || [this.w / 2, this.h / 2]; old.style.transformOrigin = `${x - this.dx}px ${y - this.dy}px`; old.classList.add('gone'); e.classList.add('new'); const img = e.firstElementChild, on = () => { e.classList.remove('new'); setTimeout(() => old.remove(), FILM); }; img.decode().then(on, on);
   }
   shows(ids) { const key = ids.join(); if (key === this.cutsOn.join() && this.cutsOn.length) return; this.cutsOn = ids; for (const e of this.pics.lastElementChild?.querySelectorAll('.cut') || []) e.classList.toggle('here', ids.includes(e.dataset.cut)); }
@@ -54,10 +55,11 @@ export class Kit {
     this.place(); this.put(this.lines, 'marks', this.marks); this.busy = false;
   }
   place() {
-    const B = this.root.getBoundingClientRect(), box = (e, a = 6) => { const b = e.getBoundingClientRect(); return [b.left - B.left - a, b.top - B.top - a, b.right - B.left + a, b.bottom - B.top + a]; }, walls = [...this.root.querySelectorAll('.corner:not(.void)>*,.wall')].map((e) => box(e)), el = Object.fromEntries([...this.on.querySelectorAll('.lb')].map((e) => [e.dataset.id, e])), m = 14 * this.u, words = this.words.map((q) => ({ id: q.id, x: q.at[0], y: q.at[1], r: (q.at[2] || 4) + 2, box: [0, 0, el[q.id].offsetWidth + 2, el[q.id].offsetHeight + 2], must: !!q.must, rank: q.rank || 0, home: q.home }));
-    const spots = spread(words, { free: [m, m, this.w - m, this.h - m], walls, balls: this.balls, air: 8 * this.u });
-    for (const q of words) { const s = spots.get(q.id), e = el[q.id]; const off = !s || s.hide || (s.edge && !q.must); e.classList.toggle('hid', !!off); if (off) continue; const R = s.rect; e.style.transform = `translate(${f1(R[0])}px,${f1(R[1])}px)`; this.tie(q, R); }
+    const B = this.root.getBoundingClientRect(), box = (e, a = 6) => { const b = e.getBoundingClientRect(); return [b.left - B.left - a, b.top - B.top - a, b.right - B.left + a, b.bottom - B.top + a]; }, walls = [...this.root.querySelectorAll('.corner:not(.void)>*,.wall')].map((e) => box(e)), el = Object.fromEntries([...this.on.querySelectorAll('.lb')].map((e) => [e.dataset.id, e])), m = 14 * this.u, words = this.words.map((q) => ({ id: q.id, x: q.at[0], y: q.at[1], r: (q.at[2] || 4) + 2, box: [0, 0, el[q.id].offsetWidth + 2, el[q.id].offsetHeight + 2], must: !!q.must, rank: q.rank || 0, home: q.home, fast: !!q.fast }));
+    const inRow = new Set(this.words.filter((q) => q.row).map((q) => q.id)), line = words.filter((q) => inRow.has(q.id)); let done = new Map(); if (line.length) { const [, top, , bottom] = this.hull, off = 34 * this.u, high = Math.max(...line.map((q) => q.box[3])), br = walls.filter((b) => b[1] < bottom + off + high && b[3] > bottom && b[0] > this.w / 2), right = Math.min(this.w * .97, ...br.map((b) => b[0] - m)); done = rows(line, { left: this.w * .03, right, top, bottom, gap: 34 * this.u, off }); walls.push(...[...done.values()].filter((q) => q.rect).map((q) => q.rect)); }
+    const free = words.filter((q) => !inRow.has(q.id)), spots = spread(free, { free: [m, m, this.w - m, this.h - m], walls, balls: this.balls, air: 8 * this.u });
+    for (const q of words) { const s = done.get(q.id) || spots.get(q.id), e = el[q.id]; const off = !s || s.hide || (s.edge && !q.must); e.classList.toggle('hid', !!off); if (off) continue; const R = s.rect; e.style.transform = `translate(${f1(R[0])}px,${f1(R[1])}px)`; this.tie(q, R); }
   }
   // a thin line from the words to their thing, when they do not stand right beside it
-  tie(q, R) { const u = this.u, left = R[0] > q.x, right = R[2] < q.x, X = left ? R[0] - 6 * u : right ? R[2] + 6 * u : clip(q.x, R[0] + 8, R[2] - 8), Y = left || right ? R[1] + Math.min(19 * u, (R[3] - R[1]) / 2) : R[1] > q.y ? R[1] - 3 * u : R[3] + 3 * u, t = Math.atan2(Y - q.y, X - q.x), d = Math.hypot(X - q.x, Y - q.y); if (d < q.r + 16 * u) return; const a = [q.x + Math.cos(t) * q.r, q.y + Math.sin(t) * q.r], bend = left ? X - Math.min(14 * u, (X - a[0]) / 2) : right ? X + Math.min(14 * u, (a[0] - X) / 2) : X; this.svg(`<path class="tie" d="M${f1(a[0])} ${f1(a[1])}L${f1(bend)} ${f1(Y)}H${f1(X)}"/>`); }
+  tie(q, R) { if (q.dot) this.svg(`<circle class="spot" cx="${f1(q.x)}" cy="${f1(q.y)}" r="${f1(5 * this.u)}"/>`); const u = this.u, left = R[0] > q.x, right = R[2] < q.x, X = left ? R[0] - 6 * u : right ? R[2] + 6 * u : clip(q.x, R[0] + 8, R[2] - 8), Y = left || right ? R[1] + Math.min(19 * u, (R[3] - R[1]) / 2) : R[1] > q.y ? R[1] - 3 * u : R[3] + 3 * u, t = Math.atan2(Y - q.y, X - q.x), d = Math.hypot(X - q.x, Y - q.y); if (d < q.r + 16 * u) return; const a = [q.x + Math.cos(t) * q.r, q.y + Math.sin(t) * q.r], bend = left ? X - Math.min(14 * u, (X - a[0]) / 2) : right ? X + Math.min(14 * u, (a[0] - X) / 2) : X; this.svg(`<path class="tie" d="M${f1(a[0])} ${f1(a[1])}L${f1(bend)} ${f1(Y)}H${f1(X)}"/>`); }
 }

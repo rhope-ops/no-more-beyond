@@ -1,6 +1,6 @@
 // The market of Market Street: the table of the four families, and a deal that is made by pulling. Each good is a line from the hand of the person to you, with a bead on it.
 // The bead up, toward them: you give. Down, toward you: you take. The arrow keys do the same
-import { GOODS, PEOPLE, TALK } from './guild-data.js'; import { family, SHARE } from './guild-port.js'; import { act, clip, esc, num } from './ff-kit.js'; import { amount, cr, owed, The, the, unit } from './guild-words.js';
+import { GOODS, HANDS, PEOPLE, START, TALK } from './guild-data.js'; import { family, SHARE } from './guild-port.js'; import { act, clip, esc, num } from './ff-kit.js'; import { amount, cr, owed, pct, short, The, the, unit } from './guild-words.js';
 const f1 = (x) => x.toFixed(1), goods = (f) => Object.keys(GOODS).filter((g) => family(g) === f);
 const step = (g) => (GOODS[g].unit === 'kg' ? 1 : 500), price = (G, g) => { const n = G.rate(g) * unit(g); return `${n < 200 ? n.toFixed(1) : num(n)} credits a ${GOODS[g].unit === 't' ? 'ton' : 'kilo'}`; };
 const trend = (G, g) => { const t = G.trend(g); return Math.abs(t) < .004 ? 'steady' : t > 0 ? '▲ going up' : '▼ going down'; };
@@ -15,10 +15,12 @@ export function mood(G, f, tab) { const s = G.sum(tab), q = s.by[f]; if (!q) ret
 // what somebody says when you turn to them: first hello, later what their prices did in the last hour
 export function hears(V) { const { G, pick: f } = V, T = TALK[f], m = mood(G, f, V.tab); if (m) return m; if (!V.met[f]) { V.met[f] = true; return T.hello; } const t = goods(f).map((g) => G.trend(g)).sort((a, b) => Math.abs(b) - Math.abs(a))[0]; return Math.abs(t) < .02 ? T.hello : t > 0 ? T.up : T.down; }
 
+// a line that leaves a hand and falls over the edge of the table
+const rope = (H, x, top) => Array.from({ length: 21 }, (_, j) => { const t = j / 20, a = (1 - t) ** 2, b = 2 * t * (1 - t), c = t * t; return [a * H[0] + b * x + c * x, a * H[1] + b * (H[1] + (top - H[1]) * .35) + c * top]; });
 // where the lines run, px. t: 0 at their hand, 1 at your end; rest: where a bead lies that moves nothing
 function ropes(k, f, L, R) {
   const l = goods(f), u = k.u, top = k.h - 262 * u, end = k.h - 44 * u, rest = top + 92 * u, wide = Math.min(300 * u, (R - L) / l.length), x0 = L + ((R - L) - wide * l.length) / 2, H = k.f(PEOPLE[f].hand);
-  return l.map((g, i) => { const x = x0 + wide * i + 16 * u, P = []; for (let j = 0; j <= 20; j++) { const t = j / 20, a = (1 - t) ** 2, b = 2 * t * (1 - t), c = t * t; P.push([a * H[0] + b * x + c * x, a * H[1] + b * (H[1] + (top - H[1]) * .35) + c * top]); } P.push([x, end]);
+  return l.map((g, i) => { const x = x0 + wide * i + 16 * u, P = [...rope(H, x, top), [x, end]];
     const D = [0]; for (let j = 1; j < P.length; j++) D.push(D[j - 1] + Math.hypot(P[j][0] - P[j - 1][0], P[j][1] - P[j - 1][1])); const all = D.at(-1), r = all - (end - rest);
     const at = (s) => { let j = 1; while (j < D.length - 1 && D[j] < s) j++; const q = clip((s - D[j - 1]) / (D[j] - D[j - 1])); return [P[j - 1][0] + (P[j][0] - P[j - 1][0]) * q, P[j - 1][1] + (P[j][1] - P[j - 1][1]) * q]; };
     const up = Math.max(0, r - 26 * u), down = all - r, cut = (a, b) => [at(a), ...P.filter((_, j) => D[j] > a && D[j] < b), at(b)].map((q, j) => `${j ? 'L' : 'M'}${f1(q[0])} ${f1(q[1])}`).join('');
@@ -26,14 +28,16 @@ function ropes(k, f, L, R) {
     return { g, x, wide, top, r, all, at, cut, of: (kg, m) => (kg >= 0 ? r - up * (m.give ? kg / m.give : 0) : r + down * (m.take ? -kg / m.take : 0)), near: (px, py, m) => { let best = r, low = Infinity; for (let s = r - up; s <= all; s += 1.5) { const q = at(s), d = Math.hypot(q[0] - px, q[1] - py); if (d < low) { low = d; best = s; } } const v = Math.abs(best - r) < 7 * u ? 0 : best < r ? (r - best) / up * m.give : -(best - r) / down * m.take; return Math.round(v / step(g)) * step(g); } }; });
 }
 
+// the name of somebody at the table, always beside the same head
+function person(k, q, o) { const [x, y] = k.f(PEOPLE[q].at); k.ball(x, y, 62 * k.u); k.label({ id: q, at: [x, y, 46 * k.u], must: true, rank: 1, home: k.f(PEOPLE[q].name_at).slice(0, 2), fast: true, ...o }); }
 export function market(k, V) {
   const { G } = V, f = V.pick || (V.pick = 'Halloran'), s = G.sum(V.tab), u = k.u, some = s.lines.length > 0;
-  for (const q in PEOPLE) { const [x, y] = k.f(PEOPLE[q].at), me = q === f, t = G.tab[q]; k.ball(x, y, 62 * u); k.label({ id: q, at: [x, y, 46 * u], act: `pick|${q}`, must: true, on: me, rank: me ? 2 : 1, html: `<b>${esc(PEOPLE[q].name)}</b><small>${esc(PEOPLE[q].does)}</small>${Math.abs(t) >= 1 ? `<small class="${t > 0 ? 'own' : ''}">${esc(owed(q, t))}</small>` : ''}` }); }
-  k.ball(...k.f([.845, .36]).slice(0, 2), 90 * u); const say = V.line || TALK[f].hello; k.label({ id: 'says', at: [k.w * .36, 210 * u, 2], cls: 'big says', must: true, rank: 3, html: `“${esc(say)}”`, home: [k.w * .24, 165 * u] });
+  for (const q in PEOPLE) { const me = q === f, t = G.tab[q]; person(k, q, { act: `pick|${q}`, on: me, html: `<b>${esc(PEOPLE[q].name)}</b><small>${esc(PEOPLE[q].does)}</small>${Math.abs(t) >= 1 ? `<small class="${t > 0 ? 'own' : ''}">${esc(short(t))}</small>` : ''}` }); }
+  k.ball(...k.f([.845, .36]).slice(0, 2), 90 * u); const say = V.line || TALK[f].hello; k.label({ id: 'says', at: [k.w * .36, 210 * u, 2], cls: 'big says', must: true, rank: 3, html: `“${esc(say)}”`, home: [k.w * .19, 165 * u], fast: true });
   const lines = s.lines.map((l) => `<span>${l.kg > 0 ? 'You give' : 'You take'}</span><b>${amount(l.good, l.kg)} of ${GOODS[l.good].name.toLowerCase()}</b>`).join(''), pays = Object.entries(s.by).map((q) => pay(q, V.tab));
   k.frame({
     tl: `<h1>The market</h1>${act('back', 'Back to the pier', { link: true })}`, tr: V.top(), bl: V.ship(),
-    br: some ? `${V.said()}<h2>The deal</h2><div class="deal">${lines}</div><div class="way2" role="radiogroup" aria-label="How you settle the difference"><button role="radio" aria-checked="${!V.tab}" data-do="tab|0">Pay in credits</button><button role="radio" aria-checked="${!!V.tab}" data-do="tab|1">Keep a tab</button></div>${pays.map((t, i) => `<p data-live="pay${i}">${esc(t)}</p>`).join('')}<p class="grey">${V.tab ? 'No money moves. A tab is paid with a favor, yours or theirs.' : `The Guild keeps ${SHARE * 100} % of what’s paid in money.`}</p>${s.why ? `<p class="bad">${esc(s.why)}</p>` : ''}${act('shake', 'Shake on it', { off: !!s.why })}`
+    br: some ? `${V.said()}<h2>The deal</h2><div class="deal">${lines}</div><div class="way2" role="radiogroup" aria-label="How you settle the difference"><button role="radio" aria-checked="${!V.tab}" data-do="tab|0">Pay in credits</button><button role="radio" aria-checked="${!!V.tab}" data-do="tab|1">Keep a tab</button></div>${pays.map((t, i) => `<p data-live="pay${i}">${esc(t)}</p>`).join('')}<p class="grey">${V.tab ? 'No money moves. A tab is paid with a favor, yours or theirs.' : `The Guild keeps ${pct(SHARE)} of what’s paid in money.`}</p>${s.why ? `<p class="bad">${esc(s.why)}</p>` : ''}${act('shake', 'Shake on it', { off: !!s.why })}`
       : `${V.said()}<h2>${esc(PEOPLE[f].name)}</h2><p>${esc(owed(f, G.tab[f]))}. A favor from ${the(f)}: ${esc(PEOPLE[f].gives.replace(/^(You|A|They|What) /, (w) => w.toLowerCase()))}.</p><p class="grey">Pull a bead up to give, down to take.</p>`,
   });
   const B = k.root.getBoundingClientRect(), L = k.corner.bl.getBoundingClientRect().right - B.left + 26 * u, R = k.corner.br.getBoundingClientRect().left - B.left - 20 * u, l = ropes(k, f, L, R); V.ropes = l; k.balls.push(...l.map((q) => [q.x + q.wide * .4, q.top + 110 * u, 90 * u]));
@@ -55,3 +59,13 @@ export function hold(k, V) {
   el.addEventListener('keydown', (q) => { const b = on(q); if (!b) return; const g = b.dataset.bead, m = V.G.most(g), n = V.G.plan[g] || 0, big = (x) => Math.max(step(g), Math.round((x ? m.give : m.take) / 20 / step(g)) * step(g)), to = { ArrowUp: n + big(n >= 0), ArrowDown: n - big(n > 0), PageUp: n + 5 * big(1), PageDown: n - 5 * big(0), Home: m.give, End: -m.take, 0: 0, Delete: 0 }[q.key]; if (to == null) return; q.preventDefault(); pull(k, V, g, to); });
 }
 export function ticks(V) { const { G } = V, o = {}; for (const g of goods(V.pick)) Object.assign(o, { [`rate.${g}`]: price(G, g), [`trend.${g}`]: trend(G, g), [`have.${g}`]: G.plan[g] < 0 || !G.hold[g] ? theirs(G, g) : have(G, g) }); const s = G.sum(V.tab); Object.entries(s.by).forEach((q, i) => { o[`pay${i}`] = pay(q, V.tab); }); return o; }
+
+// ---- the crew hall is the same table: each family brings one person that it stands up for, on a line of their own
+export function hall(k, V) {
+  const { G } = V, u = k.u, l = Object.keys(PEOPLE).map((f) => HANDS.find((h) => h.by === f)), p = l.find((q) => q.id === V.pick), free = START.beds - G.crew, top = k.h - 262 * u, L = 60 * u, R = k.w - 620 * u, wide = Math.min(320 * u, (R - L) / l.length), near = [];
+  for (const h of l) person(k, h.by, { act: `pick|${h.id}`, on: p === h, html: `<b>${esc(PEOPLE[h.by].name)}</b><small>speaks for ${esc(h.name.split(' ')[0])}</small>` });
+  l.forEach((h, i) => { const x = L + wide * i, P = [...rope(k.f(PEOPLE[h.by].hand), x, top), [x, k.h - 74 * u]], d = P.map((q, j) => `${j ? 'L' : 'M'}${f1(q[0])} ${f1(q[1])}`).join(''), mine = G.hired.includes(h.id), on = p === h; k.svg(`<path class="rope back" d="${d}"/><path class="rope${on || mine ? ' full' : ''}" d="${d}"/><circle class="spot" cx="${f1(x)}" cy="${f1(k.h - 74 * u)}" r="${f1(6 * u)}"/>`); k.balls.push([x + wide * .4, top + 90 * u, 90 * u]);
+    near.push(`<button class="col wall" data-do="pick|${h.id}" aria-pressed="${on}" style="left:${f1(x + 6 * u)}px;top:${f1(top + 22 * u)}px;width:${f1(wide - 30 * u)}px"><b>${esc(h.name)}</b><small>${esc(h.job)}, level ${h.level}</small><small${mine ? ' class="own"' : ''}>${mine ? 'comes with you' : `asks ${cr(h.fee)}`}</small></button>`); });
+  k.more = near.join(''); if (p) k.label({ id: 'says', at: [k.w * .36, 210 * u, 2], cls: 'big says', must: true, rank: 3, html: `“${esc(p.says)}”`, home: [k.w * .19, 165 * u], fast: true });
+  return { p, free };
+}

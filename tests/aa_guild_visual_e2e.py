@@ -20,7 +20,8 @@ from browser import launch  # noqa: E402
 
 HERE = ROOT / "previews/westerlund"
 HEAD = "// Made by tests/aa_guild_visual_e2e.py from guild-scenes.js: each stored picture, its camera, the points of its marks and the ships that come and go on it. Do not change it by hand\nexport const SHOTS = "
-SHOTS = [("berth", [], True), ("yard", ["own"], False), ("hall", [], False), ("office", ["own"], False)]
+SHOTS = [("berth", [], True), ("yard", ["slip"], False), ("office", ["own"], False)]
+HURT = ["guns", "cells", "sensor", "rads"]
 
 
 class QuietHandler(http.server.SimpleHTTPRequestHandler):
@@ -50,7 +51,7 @@ def bake(p, base, begun):
     folder, out = HERE / "stills/guild", {}
     folder.mkdir(parents=True, exist_ok=True)
     for name, own, cuts in SHOTS:
-        s = p.evaluate("([name, o]) => B.shot(name, o)", [name, {"W": 2560, "H": 1440, "ids": own, "cuts": ids if cuts else []}])
+        s = p.evaluate("([name, o]) => B.shot(name, o)", [name, {"W": 2560, "H": 1440, "ids": own, "cuts": ids if cuts else [], "hurt": HURT if name == "yard" else []}])
         (folder / f"{name}.jpg").write_bytes(raw(s["src"]))
         send(f"{name}.jpg", raw(s["src"]))
         for who, c in s["cuts"].items():
@@ -58,17 +59,17 @@ def bake(p, base, begun):
             send(f"{name}-{who}.webp", raw(c["src"]))
             c["src"] = f"stills/guild/{name}-{who}.webp"
         s["src"] = f"stills/guild/{name}.jpg"
-        s["at"] = {k: v for k, v in s["at"].items() if ".box" not in k}
+        s["at"] = {k: v for k, v in s["at"].items() if ".box" not in k or name == "yard"}
         out[name] = s
         (HERE / "guild-shots.js").write_text(HEAD + json.dumps(out, separators=(",", ":")).replace('},"', '},\n"') + ";\n", encoding="utf-8")
         print("DREW", name, round(time.time() - begun), "s", p.evaluate("() => JSON.stringify(B.info())"), flush=True)
     send("guild-shots.js", (HERE / "guild-shots.js").read_bytes())
-    others = [("berth", 1), ("berth", 2), ("yard", 1), ("hall", 1), ("office", 1)]
+    others = [("yard", 1), ("yard", 2)]
     for name, n in others:
         if time.time() - begun > 660:
             print("SKIP the other cameras: the job has 20 minutes")
             break
-        s = p.evaluate("([name, o]) => B.shot(name, o)", [name, {"n": n, "W": 1280, "H": 720, "q": .7, "ids": ["own", "warm-kettle", "late-again"] if name != "yard" else ["own"]}])
+        s = p.evaluate("([name, o]) => B.shot(name, o)", [name, {"n": n, "W": 1280, "H": 720, "q": .7, "ids": ["slip"]}])
         send(f"other-{name}-{n}.jpg", raw(s["src"]))
 
 

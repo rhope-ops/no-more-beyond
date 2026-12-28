@@ -26,3 +26,4 @@
 - The yard shows the fixed places of the Jackal, but the hull list waits for his view: only parts of one hull are used.
 
 **Test.** `guild-port.test.mjs`; `tests/westerlund_guild_visual_e2e.py` plays one visit; fresh code review; fresh reader.
+**After the first pictures (same day):** the crew hall is the same table as the market, because names on blocks of houses show nobody and the Maintainer refused the old crew pictures; each family speaks for one person. The yard looks from near and above, words stand over and under the hull, and each broken part is a real hole made with the damage model of the fight (guild-hurt.js); a repair takes it away.

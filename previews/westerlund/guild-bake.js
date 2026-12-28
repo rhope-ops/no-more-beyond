@@ -1,5 +1,5 @@
 // Draws the stored pictures of the Guild station in a browser: only the tool tests/aa_guild_visual_e2e.py opens this file, on a page with the import map of duel.html
-//   const B = await begin(); await B.shot('berth', { n: 0, W: 2560, H: 1440 })  -> { src, m, at, cuts }   pictures as data URLs. cuts: each ship alone, cut out of the picture by the difference that it makes
+//   const B = await begin(); await B.shot('berth', { n: 0, W: 2560, H: 1440 })  -> { src, m, at, cuts }   pictures as data URLs. hurt: places of the ship in the yard, each broken alone. cuts: each ship alone, cut out of the picture by the difference that it makes
 import { Show } from './show.js'; import { ship } from './game-models.js'; import { make } from './guild-scenes.js';
 const el = (tag, o = {}, ...kids) => { const { attr, ...q } = o, e = Object.assign(document.createElement(tag), q); e.append(...kids.filter((k) => k != null)); return e; };
 const face = document.body.appendChild(el('main', { id: 'face' }));
@@ -18,8 +18,9 @@ export async function begin() {
   return {
     parts: M.parts, ids: M.ids, info: () => ({ calls: R.info.render.calls, triangles: R.info.render.triangles }),
     // ids: the ships that are part of the picture itself. cuts: those that come and go on it
-    async shot(name, { n = 0, W, H, ids = [], cuts = [], q = .84 }) {
+    async shot(name, { n = 0, W, H, ids = [], cuts = [], hurt = [], q = .84 }) {
       const v = M.view(name, n); M.show(ids); const [c, x] = draw(v, W, H), cam = v.cam, m = cam.projectionMatrix.clone().multiply(cam.matrixWorldInverse), at = M.at(name), out = {};
+      for (const id of hurt) { const n = M.hurt(id), [, y] = draw(v, W, H), o = cut(x, y, W, H); if (o) { o.far = 1; o.n = n; o.still = true; out[id] = o; } } if (hurt.length) M.hurt(null);
       for (const id of cuts) { M.show([...ids, id]); const [, y] = draw(v, W, H), o = cut(x, y, W, H); if (o) { const p = at[`${id}.mid`]; o.far = Math.round(Math.hypot(...cam.position.toArray().map((a, i) => a - p[i]))); out[id] = o; } }
       return { src: url(c, 'image/jpeg', q), m: m.elements.map((e) => +e.toPrecision(8)), at: Object.fromEntries(Object.entries(at).map(([k, p]) => [k, p.map((e) => +e.toFixed(2))])), cuts: out };
     },
