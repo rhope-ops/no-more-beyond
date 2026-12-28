@@ -57,20 +57,21 @@ def main():
     from playwright.sync_api import sync_playwright
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(ROOT)))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
-    want = [("s", False, (1920, 1080)), ("s", True, (1920, 1080)), ("l", False, (1366, 768)), ("h", False, (1920, 1080)), ("c", False, (1366, 768)), ("d", False, (1366, 768)), ("x", False, (1366, 768))]
+    want = [("s", False, (1920, 1080)), ("l", False, (1366, 768)), ("h", False, (1920, 1080)), ("c", False, (1366, 768)), ("d", False, (1366, 768)), ("x", False, (1366, 768)), ("s", True, (1920, 1080))]
     here = ROOT / "previews" / "westerlund"
     old = {"lock-clear.js": "export const clear = (g, n) => n;", "lock-stage.js": (here / "lock-stage.js").read_text(encoding="utf-8").replace("userData.pane.both = true", "userData.pane.both = false")}
     with sync_playwright() as pw:
         b = launch(pw.chromium, headless=True)
         for run, was, (wide, high) in want:
             p = b.new_page(viewport={"width": wide, "height": high})
-            p.set_default_timeout(900_000)
+            p.set_default_timeout(300_000)
+            p.set_default_navigation_timeout(120_000)
             p.add_init_script(CLOCK)
             p.on("pageerror", lambda e: print("lock Error page", str(e)[:900], (getattr(e, "stack", "") or "")[:900], flush=True))
             p.on("console", lambda e: print("lock console", e.text[:900], flush=True) if e.type == "error" else None)
             if was:
                 for name, text in old.items():
-                    p.route(re.compile(re.escape(name)), lambda r, text=text: r.fulfill(body=text, content_type="text/javascript"))
+                    p.route(re.compile(re.escape(name)), lambda r, _request, text=text: r.fulfill(body=text, content_type="text/javascript"))
             t0, tag = time.time(), f"{run}{'-old' if was else ''}"
             try:
                 p.goto(f"http://127.0.0.1:{srv.server_address[1]}/previews/westerlund/lock.html")
@@ -93,7 +94,10 @@ def main():
                     print("lock cost", tag, p.evaluate("() => { const st = window.lock.stage, gl = st.R.getContext(), px = new Uint8Array(4), l = []; for (let i = 0; i < 7; i++) { const t = Date.now(); st.C.render(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); l.push(Date.now() - t); } return l; }"), "ms for each picture (no graphics chip here)", flush=True)
             except Exception as e:  # the other runs still count
                 print("lock Error", tag, str(e)[:900], flush=True)
-            p.close()
+            try:
+                p.close()
+            except Exception as e:  # a page that cannot close does not end the other runs
+                print("lock Error close", tag, str(e)[:300], flush=True)
         b.close()
     srv.shutdown()
     print("the job stops here on purpose")
