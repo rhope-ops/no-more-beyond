@@ -1,0 +1,34 @@
+// The shelf "Antigravity's proposals" of the shipyard. NOTHING here is a ship of the game: no fleet, no fight and no tag list may import it (proposals.test.mjs). It goes when the Maintainer has answered.
+// models.A: [name, what it is, builder]. from: whose colors, skin and paint a model takes: { fleet, set } and, for a ship of today with side thrusters on it, its key and pods.
+import { MISSING_SHIP_BUILDERS as B } from './agf-ships.js';
+import { VTOL_POD_SPECS as PODS } from './agf-pods.js';
+// id, fleet, set of the colors, name, what it would do, what speaks against it or has to be known
+const SHIPS = [
+  ['mma-firstmother', 'mma', 'P', 'First Mother', 'Reach mothership, 2.8 km. It grows six ships in its flanks', 'It’s smaller than the Reach’s biggest warship, which is 3 km'],
+  ['uic-peerguard', 'uic', 'A', 'Peer Guard', 'UIC fighter with a pilot, 19 m. It shields others and stuns, and carries no missiles', 'The UIC has no fighter today'],
+  ['jsn-blindeye', 'jsn', 'P', 'Blind Eye', 'Navy jammer, 480 m. Its slabs part and show 30 emitters', 'The Navy has no jammer today'],
+  ['exu-monitor31', 'exu', 'P', 'Monitor 31', 'Union gunship, 165 m. Two prongs with one railgun between them', 'You approved another Monitor 31 on December 22. This is a new design with the same name'],
+  ['exu-signalmast', 'exu', 'P', 'Signal Mast', 'Union jammer, 540 m. Six bays that open along its back', 'The Union has no jammer today'],
+  ['asi-sunktrap', 'asi', 'R', 'Sunk Trap', 'ASI ship that keeps others from folding away, 390 m', 'Nothing in the rules can stop a fold yet'],
+  ['cng-quorum-star', 'cng', 'A', 'Quorum, star', 'Congress ship that keeps its group in touch, 240 m tall', 'One of two forms of the same ship. Quorum is also the name of the Congress’s kilo structure'],
+  ['cng-quorum-diamond', 'cng', 'O', 'Quorum, diamond', 'The same Congress ship as a diamond, 240 m tall', 'One of two forms of the same ship. Quorum is also the name of the Congress’s kilo structure'],
+  ['spc-paydirt', 'spc', 'P', 'Paydirt', 'Guild mining ship, 150 m, with two cutter arms', 'The Guild already has two mining ships'],
+  ['jsn-silentwatch', 'jsn', 'P', 'Silent Watch', 'Navy supply tender that shows nothing, 42 m', 'Small and only for supply'],
+  ['nmb-bondedcourier', 'nmb', 'P', 'Bonded Courier', 'No More Beyond courier without a crew, 40 m', 'Small and only for supply'],
+  ['uic-samplereturn', 'uic', 'A', 'Sample Return', 'UIC tender for finds, 36 m, with four sealed vaults', 'Small and only for supply'],
+  ['gfd-privypurse', 'gfd', 'B', 'Privy Purse', 'Federation supply tender, 44 m', 'Small and only for supply'],
+  ['mma-wetnurse', 'mma', 'P', 'Wet Nurse', 'Reach tender that carries biomass, 58 m', 'Small and only for supply'],
+  ['cng-heatledger', 'cng', 'O', 'Heat Ledger', 'Congress courier that brings cold mass, 34 m tall', 'Small and only for supply'],
+];
+// the order here is the number of the key: data.js lists the same keys, p1 to p15 and v1 to v7
+export const models = { A: {
+  ...Object.fromEntries(SHIPS.map(([id, , , name, what, but], i) => [`p${i + 1}`, [name, `Antigravity’s proposal: ${what}. ${but}`, B[id]]])),
+  ...Object.fromEntries(PODS.map((s, i) => [`v${i + 1}`, [`${s.name} with side thrusters`, `Antigravity’s proposal: the ship of today with four engines that turn, so that it can hop sideways and keep its nose on you. Facing would count for less`, null]])),
+} };
+const FLEET = { Reach: 'mma' };
+export const from = {
+  ...Object.fromEntries(SHIPS.map(([, fleet, set], i) => [`p${i + 1}`, { fleet, set }])),
+  ...Object.fromEntries(PODS.map((s, i) => [`v${i + 1}`, { fleet: FLEET[s.faction] || s.faction.toLowerCase(), set: s.set, key: s.key, pods: s }])),
+};
+export const langs = {};
+export const pal = {}, look = {}; // each model brings its own by from
