@@ -1,7 +1,7 @@
 // The lesson before each fight: a practice fight with the real ships, one mark after another. Nothing is on the screen before its name was said, and each thing is learned by doing it (the Maintainer, 2026-12-28: "build a tutorial into the firing solution that plays EVERY time (can be skipped) so each change is integrated with an explanation"). Pure: no page, no drawing.
 //   const l = new Lesson(f)   f: new Fight({ …, practice: true })   l.step(dt, events of f) before the next picture   l.show: names that lock-hud.js may draw   l.says: [line, line]   l.tags   l.fresh: 'New' or null (new with this version)   l.next()   l.over
 // NEW: when a mark changes its look or its meaning, or a new one comes, its step gets since: VERSION, and VERSION goes up with the next one that the player gets. The test knows how each mark looks and fails when that changes and nobody touched `since`
-import { TERMS as T } from './lock-ships.js'; import { FLARE } from './lock.js';
+import { TERMS as T, factors } from './lock-ships.js'; import { FLARE } from './lock.js';
 export const VERSION = 6;
 // what needs no lesson: it answers what the player just did, in words or at the place where it happened
 export const PICTURE = { mini: 'the ship itself is a picture (lock-mini.js), no line' };
@@ -31,7 +31,7 @@ export class Lesson {
   did(kind, ok) { return this.seen.some((e) => e.kind === kind && (!ok || ok(e))); } count(kind) { return this.seen.filter((e) => e.kind === kind).length; }
   // true some seconds after it was true for the first time, so that he can see what it did
   after(secs) { this.since ??= this.t; return this.t - this.since >= secs; }
-  next() { const f = this.f; if (f.painting) return false; this.i++; this.t = 0; this.since = null; this.seen = []; this.wove = 0; this.wait = null; const s = this.now; if (!s) { this.over = true; return true; } for (const e of f.s) if (e.k && !e.mate && !e.gone) f.mend(e.k); f.me.heat = 12; f.me.hull = f.me.full; f.me.sh = f.me.top; f.flow = 0; f.easy = 1; f.empty = 0; f.steady = 1; for (const a of s.adds) this.show.add(a); s.set?.(f, this); return true; }
+  next() { const f = this.f; if (f.painting) return false; this.i++; this.t = 0; this.since = null; this.seen = []; this.wove = 0; this.wait = null; const s = this.now; if (!s) { this.over = true; return true; } for (const e of f.s) if (e.k && !e.mate && !e.gone) f.mend(e.k); f.me.heat = 12; f.me.hurt = []; f.me.x = factors({ ...f.me.has, hurt: [] }); f.me.hull = f.me.full; f.me.sh = f.me.top; f.flow = 0; f.easy = 1; f.empty = 0; f.steady = 1; for (const a of s.adds) this.show.add(a); s.set?.(f, this); return true; }
   // the player wants the next one. In a scene it waits until the eye is home
   ask() { this.wants = true; }
   // a click that the rules do not take: some steps wait for it

@@ -32,3 +32,19 @@ Not taken: the real damage simulation of the damage films (a hull of its own for
 - A new version for the player: raise `VERSION`, and `since` of each step that changed.
 
 **Not proved here:** speed on a laptop, sound, and how it feels.
+
+## The core display (`lock-mini.js`, picked by the Maintainer on December 28: "the ship preview needs to be a 1:1 exact representation and damage is accurately shown")
+
+- The own ship stands small at the bottom of the screen. It is drawn from the real hull of the ship that he flies, so an escort, a cruiser and a capital ship each have their own shape.
+- When a fight starts, the hull is taken once from above and once from below: for each point its place on the hull and the direction of its skin. After that each picture costs one small rectangle. The other way, the whole model a second time, is 17,000 to 37,000 triangles for each picture. The picture run measures both.
+- The rectangle asks the same data as the large hull: the holes with their size and age, the cuts, the soot. There is no second estimate. A test holds the text of the torn edge in both files together.
+- A module that breaks is the real module of that kind which is nearest to the shot that broke it. Its hole does not close.
+- A hit on the lower side shows through, half as strong and without a hole edge.
+- A second hit in the same place makes that hole wider. So 15 places are enough for a whole fight, and old holes stay.
+- The shield is an arc at the bow, the heat is a thin line below. The name of a part that broke stands beside its place. While nothing is wrong, all of it fades to a third.
+- The arcs of the ring around the own ship that said the same are gone.
+
+## Smoke and blasts
+
+- `lock-smoke.js`: each hole of a hurt ship drags one torn stream behind it: one strip for each hole, all of them in one draw call. Before, seven round puffs for each hole looked like a string of balls.
+- The middle of a ship that breaks is a volume of torn fire with dark gas (`fx-blast.js`) with a small flash, and no longer one large round glow. The small blasts use the same.

@@ -12,11 +12,11 @@ ${HEAD.replaceAll('texture(uN,', 'textureLod(uN,').replace('v/uP*.046+.42)', 'v/
 // one side of the hull at this point. x: line, y: skin, z: wound, w: there is hull
 vec4 side(sampler2D P,sampler2D N,vec2 u,vec2 e){vec4 p=texture2D(P,u);if(p.a<.5){float n=0.;return vec4(0.,0.,0.,0.);}vec3 n=texture2D(N,u).xyz;float l=0.;for(int i=0;i<4;i++){vec2 d=i==0?vec2(e.x,0.):i==1?vec2(-e.x,0.):i==2?vec2(0.,e.y):vec2(0.,-e.y);vec4 q=texture2D(P,u+d);vec3 m=texture2D(N,u+d).xyz;l=max(l,q.a<.5?1.:max(smoothstep(.35,1.1,1.-dot(n,m))*.55,smoothstep(3.,10.,abs(q.y-p.y)/uP)*.6));}
  float t=9.;vec3 v=p.xyz;if(uHit[0].w>0.)t=torn(v,fbm(v/uP*2.1+3.));float gone=step(t,${HOLE});if(uCuts>0.){cuts(v,rag(v));gone=max(gone,step(0.,gCut));}
- float burn=smoothstep(2.1,${HOLE},t);float soot=uSoot>0.?smoothstep(.92-uSoot*.62,1.12-uSoot*.5,fbm(v/uP*.23+9.)+.35*(fbm(v/uP*1.3)-.5)):0.;float dead=0.;for(int i=0;i<${MOST};i++)if(uDead[i].w>0.)dead=max(dead,1.-smoothstep(.75,1.,length((v-uDead[i].xyz)*vec3(1.,.6,1.))/uDead[i].w));
+ float burn=smoothstep(2.1,${HOLE},t);if(burn>0.){float m=99.,a=0.;for(int i=0;i<16;i++){float R=uHit[i].w;if(R<=0.)break;float d=length(v-uHit[i].xyz)/R;if(d<m){m=d;a=uAge[i];}}burn*=.42+.58*exp(-a*.12);}/* an old wound glows less */float soot=uSoot>0.?smoothstep(.92-uSoot*.62,1.12-uSoot*.5,fbm(v/uP*.23+9.)+.35*(fbm(v/uP*1.3)-.5)):0.;float dead=0.;for(int i=0;i<${MOST};i++)if(uDead[i].w>0.)dead=max(dead,1.-smoothstep(.75,1.,length((v-uDead[i].xyz)*vec3(1.,.6,1.))/uDead[i].w));
  return vec4(l*(1.-gone),(1.-gone)*(.10+.10*max(0.,n.y))*(1.-.6*soot),max(burn,max(.75*soot*step(.4,uSoot),dead*(.55+.25*sin(uTime*5.)))),1.-gone);}
 vec4 one(vec2 u,vec2 e){vec4 a=side(uTop,uTopN,u,e),b=side(uLow,uLowN,vec2(1.-u.x,u.y),e);if(texture2D(uTop,u).a<.5)return vec4(0.);
  // the under side shows through, half as strong. So a hit from below is there too
- vec3 cool=vec3(.78,.88,1.),hot=mix(vec3(1.,.30,.16),vec3(1.,.72,.45),.25+.25*sin(uTime*3.));float w=max(a.z,b.z*.5),l=max(a.x,b.x*.18);
+ vec3 cool=vec3(.78,.88,1.),hot=mix(vec3(1.,.30,.16),vec3(1.,.72,.45),.25+.12*sin(uTime*3.));float w=max(a.z,b.z*.5),l=max(a.x,b.x*.18);
  vec3 c=mix(cool,hot,clamp(w*1.3,0.,1.))*(l*.95+a.y+.32*w);float k=clamp(l*.95+a.y*1.6+.45*w,0.,1.);if(a.w<.5){c=hot*(.12+.3*b.x);k=b.w>.5?.22:.05;}return vec4(c,k);}
 // four looks for each point, so that the lines are smooth
 void main(){vec2 e=uPx,q=uPx;vec4 s=one(vUv+q*vec2(-.25,-.75),e)+one(vUv+q*vec2(.75,-.25),e)+one(vUv+q*vec2(.25,.75),e)+one(vUv+q*vec2(-.75,.25),e);gl_FragColor=s*.25*uShow;}`;
