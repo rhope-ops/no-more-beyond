@@ -79,6 +79,8 @@ def main(argv=None):
         for v in ("curious", "kind"):
             f.locator(now + f'[data-id="{v}"]').dispatch_event("click")
             p.wait_for_timeout(1300)
+        f.locator(".step.job:not(.off)").wait_for()
+        p.wait_for_timeout(1300)  # the hall comes a moment after the second trait, and it takes no press for its first second
         f.locator(now + '[data-do="life|officer"]').click()
         f.locator('.berth[data-side="1"] .ship').click()
         go = f.locator(now + '[data-do="start"]')
@@ -207,7 +209,7 @@ def main(argv=None):
                     play(p, name)
                 except Exception as e:  # what the player saw is worth more than the line of the test
                     shot(p, f"{name}-stopped")
-                    check(f"{name}: the way goes on", False, f"{str(e)[:300]} | {'; '.join(errors)[:600]}")
+                    check(f"{name}: the way goes on", False, f"{str(e)[:900]} | {'; '.join(errors)[:600]}")
                 p.close()
             check("no page error", errors == [], "; ".join(errors)[:500])
         finally:
