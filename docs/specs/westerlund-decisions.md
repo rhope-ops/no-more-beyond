@@ -1926,4 +1926,8 @@ The coordinator listed what is still to review. Point 6 was "Rivals: built, but 
 > 6. 3 per faction.
 > 7. no, elite ships are specially fitted combat vessels intended for testing new weapons or demonstrating capability. they're rare and typically given to a rival to hunt you or push into enemy territory
 
-What follows, not his words: "3 per faction" is read as a limit of three rivals for each faction. It replaces "up to 12" in `docs/tasks/westerlund-rivals.md`; the code (`RIVAL.max` in `rivals.js`) still says 12, because nothing of this is to be built now.
+The newer answer (7:33 AM Central) wins over "3 per faction". The coordinator had asked: "Should the three rivals exist from day one, or does a captain only become one after you've crossed paths?" His answer:
+
+> crossed paths. they also exist between other factions. skilled pilots and captains are promoted. I've adjusted my idea. let's have 1-2 rivals across factions and then elite pilots who are just generally exceptional pilots, then elite ships which are the testbeds. sometimes the elite pilot/captain commands the elite ship, and rarely the rival is given the elite ship. rivals tend to become elite pilots
+
+What follows, not his words: this is read as one or two rivals in all for the player, from any faction, and only after their paths crossed; factions have rivals among themselves too. It replaces "3 per faction" and the "up to 12" in `docs/tasks/westerlund-rivals.md`, which is to be reworked. The code (`RIVAL.max` in `rivals.js`) still says 12: nothing of this is built now.
