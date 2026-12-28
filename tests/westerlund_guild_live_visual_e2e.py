@@ -22,7 +22,7 @@ from browser import launch  # noqa: E402
 
 DOCK = [1.5, 4, 6, 7.5, 9, 10.5, 12.5, 14.5, 16.4, 17.2, 18.6, 19.6, 20.6, 21.45]
 LEAVE = [1, 2.4, 5, 7.5, 9.5, 11.5, 14, 15.6]
-WORK = [0, .09, .2, .33, .5, .66, .84, .94, 1]
+WORK = [0, .09, .2, .33, .5, .66, .84, .94, .99]
 # the ship at rest: live over the picture of the station, and the stored one. How far apart they are where the ship is, 0 to 255
 SAME = """async () => {
   const { k, L } = guild, s = k.shot, W = L.W, H = L.H, load = (src) => new Promise((r) => { const i = new Image(); i.onload = () => r(i); i.src = src; }), page = (f) => { const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(base, 0, 0, W, H); f(x); return [c, x.getImageData(0, 0, W, H).data]; }, base = await load(s.src);
