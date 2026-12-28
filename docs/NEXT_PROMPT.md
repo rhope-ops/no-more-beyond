@@ -9,7 +9,7 @@
 **Next steps**
 1. His verdict on the map and flying, then repairs.
 2. When he has played the firing solution test and says so: it goes into the fight. Then aimed rear engines, then the phases of the fleet.
-3. The 23 old plans of `/mnt/project-files/nmb-handoff/cleanup-list.md`, part D: unbuilt parts into one list, delete nothing before.
+3. The 23 old plans are checked: `docs/tasks/westerlund-unbuilt.md` holds what was never built. It is a list of ideas, not an order. 20 plans can go and 3 stay; delete none before the Maintainer says so.
 
 **Don't** merge into main, force a push, skip a check, or change a test to make it green without his yes. Don't ask him about visuals, sounds or installs.
 
