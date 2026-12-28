@@ -42,3 +42,15 @@ test('a plan that is too much closes no deal, and a favor is only taken when som
   const g = docked(); g.put('plate', 40000); g.put('ore', -1e9); g.put('plate', 0); assert.match(g.sum(true).why, /room/); assert.equal(g.shake(true).ok, false); g.trim(); assert.ok(g.shake(true).ok || g.sum(true).why); assert.ok(g.room() >= 0);
   const v = new Visit(); v.run(25); assert.equal(v.passes(), false); assert.equal(v.skip().ok, false); assert.equal(v.tab.Halloran, 0); const w = new Visit(); assert.ok(w.passes() && w.skip().ok);
 });
+
+// ---- who comes and goes (moves), for the ships that you see on their way
+import { MOVE } from './guild-port.js'; import { SECS } from './guild-ways.js';
+test('a visitor comes in at the start of its stay and is gone when its berth is free', () => {
+  assert.equal(MOVE, SECS); const g = new Visit(), seen = {}; let was = [];
+  for (let i = 0; i < 480 * 4; i++) { const l = g.moves(); assert.ok(new Set(l.map((m) => m.v.berth)).size === l.length, 'two ships at one berth'); for (const m of l) { assert.ok(m.s >= 0 && m.s <= MOVE); assert.ok(g.berths()[m.v.berth - 1].ship === m.v); (seen[m.v.name] ??= new Set()).add(m.comes); } was = l; g.run(.25); }
+  assert.deepEqual([...seen['Aunt Sela']], [false]); for (const n of ['Pay Dirt', 'Late Again', 'Clear Method', 'Warm Kettle', 'Caloris', 'Rust Bucket']) assert.equal(seen[n]?.size, 2, n);
+});
+test('when you go first, the ship behind you does not come, and nobody is on the way at your berth when you may dock', () => {
+  const g = new Visit(); g.skip(); g.run(g.queue().wait); assert.equal(g.queue().wait, 0); assert.ok(!g.moves().some((m) => m.v.berth === 1)); assert.equal(g.dock().ok, true); g.run(60); assert.ok(!g.moves().some((m) => m.v.berth === 1));
+  const h = new Visit(); h.run(h.queue().wait); assert.ok(!h.moves().some((m) => m.v.berth === 1)); assert.equal(h.when(0).text, new Visit().clock.text);
+});

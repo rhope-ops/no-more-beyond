@@ -1,18 +1,19 @@
 // The pictures of the Guild station (guild.html): Market Street of works-four.js with your ship and its visitors at one pier. Only the tool that stores the pictures opens this file; the page shows stored pictures and loads no three.js
 //   const M = await make(ctx)    ctx: Show.ctx() of show.js
+//   M.sail(id, s)  the ship s seconds after it cast off (guild-ways.js).  await M.film(id)  -> { at(x, t), free() }  the work at one broken place of your ship (yard-crew.js), for the view `film.${id}`
 //   M.view(name, n)  -> { scene, cam, step }   one of VIEWS, n: which of its cameras.  M.show(ids)  the ships that stand at the berths.  M.at(name) -> { point: [x, y, z] }
 import { THREE } from './stage.js'; import { Yard, assemble } from './yard.js'; import { four } from './works-four.js';
-import { V, space, glare } from './show-charts-kit.js'; import { air, stars } from './screens-scenes.js'; import { PLACES, VISITS } from './guild-data.js'; import { wreck } from './guild-hurt.js';
-// ---- where things are. The street is an arc: the same numbers as in spcMarket() of works-four.js. The pier is the only one of its nine that has no ship
-const R = 8600, on = (a, r, y = 0) => [Math.sin(a) * (R + r), y, -Math.cos(a) * (R + r) + R], A = .16, LONG = 2050, FROM = on(A, -330, -430), OUT = [-Math.sin(A), 0, Math.cos(A)], SIDE = [Math.cos(A), 0, Math.sin(A)];
-const pier = (t, s, y = 0) => [0, 1, 2].map((i) => FROM[i] + OUT[i] * LONG * t + SIDE[i] * s + (i === 1 ? y : 0));
-const BERTH = { 1: .86, 2: .70, 3: .54, 4: .38 }, OFF = 222, FAMILY = { Halloran: -.51, Adeyemi: -.17, Varga: .17, Castellane: .51 }, SAIL = { Halloran: [-.51, 1250], Adeyemi: [-.306, 1500], Varga: [-.102, 1750], Castellane: [.102, 1680] } /* of its six sails the first four, by their colours */;
+import { V, space, glare } from './show-charts-kit.js'; import { air, stars } from './screens-scenes.js'; import { PLACES, VISITS } from './guild-data.js'; import { wreck } from './guild-hurt.js'; import { work } from './yard-crew.js'; import { A, BERTH, EYE, LONG, OFF, OUT, SIDE, on, pier, way } from './guild-ways.js';
+// ---- where things are: guild-ways.js. Here only the sails of the families, and the cameras
+const FAMILY = { Halloran: -.51, Adeyemi: -.17, Varga: .17, Castellane: .51 }, SAIL = { Halloran: [-.51, 1250], Adeyemi: [-.306, 1500], Varga: [-.102, 1750], Castellane: [.102, 1680] } /* of its six sails the first four, by their colours */;
 // eye, what it looks at, angle. The first one of each is the one that the page uses
 export const VIEWS = {
-  berth: [[pier(1.10, 560, 90), pier(.62, 150, 60), 40], [pier(1.10, 540, 60), pier(.60, 150, 300), 46], [pier(1.12, 420, 150), pier(.60, 120, 90), 42]],
+  berth: [[EYE, pier(.62, 150, 60), 40], [pier(1.10, 540, 60), pier(.60, 150, 300), 46], [pier(1.12, 420, 150), pier(.60, 120, 90), 42]],
   yard: [[pier(.93, 552, 284), pier(.862, OFF + 15, 0), 17], [pier(.935, 560, 60), pier(.862, OFF, 2), 20.5], [pier(.80, 540, 210), pier(.862, OFF + 12, 2), 18.5]],
   office: [[[600, 2700, 12600], [0, 260, 900], 35], [[5200, 1500, 9800], [-300, 400, 700], 40]],
 };
+// the camera of the film of one broken place: the way from the hole to the camera [side, up, out], and how far. None of them sees another hole
+const FILMS = { guns: [[.62, .55, .45], 43], cells: [[.673, .599, .434], 43], sensor: [[-.25, .85, -.45], 43], rads: [[.70, .75, .30], 56] }, LENS = 28;
 const basis = (x) => { const a = V(...x), z = V().crossVectors(a, Math.abs(a.y) > .99 ? V(1, 0, 0) : V(0, 1, 0)).normalize(), y = V().crossVectors(z, a); return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(a, y, z)); };
 export const idOf = (v) => v.name.toLowerCase().replace(/ /g, '-');
 
@@ -24,19 +25,19 @@ export async function make(ctx) {
   const lamp = (p, c, n, d) => { const l = new THREE.PointLight(c, n, d, 1.6); l.position.set(...p); scene.add(l); }, star = (p, c, s) => { const g = glare(c, s); g.position.set(...p); scene.add(g); return g; }, steel = new THREE.MeshStandardMaterial({ color: '#4a4843', metalness: .5, roughness: .62 }), rust = new THREE.MeshStandardMaterial({ color: '#7a4a2e', metalness: .3, roughness: .7 });
   const bar = (a, b, w, h, m) => { const x = V(...b).sub(V(...a)), l = x.length(), o = new THREE.Mesh(new THREE.BoxGeometry(l, h, w), m); o.quaternion.copy(basis(x.normalize().toArray())); o.position.set(...a.map((q, i) => (q + b[i]) / 2)); scene.add(o); return o; };
   // one ship at a berth: its nose looks away from the street, a gangway and two arms hold it. All of it comes and goes together
-  async function moor(id, hull, n) {
-    const s = await S.ship(...hull), g = new THREE.Group(), box = s.box, wide = Math.max(Math.abs(box.min.z), Math.abs(box.max.z)), mid = (box.min.x + box.max.x) / 2, p = pier(BERTH[n], OFF, 14); scene.add(g); s.burn(0, 0); s.node.quaternion.copy(basis(OUT)); s.node.position.set(...p).addScaledVector(V(...OUT), -mid); s.node.updateMatrixWorld(true); s.u.step?.(0, true);
+  async function moor(id, s, n) {
+    const g = new THREE.Group(), box = s.box, wide = Math.max(Math.abs(box.min.z), Math.abs(box.max.z)), mid = (box.min.x + box.max.x) / 2, p = pier(BERTH[n], OFF, 14); scene.add(g); s.burn(0, 0); s.node.quaternion.copy(basis(OUT)); s.node.position.set(...p).addScaledVector(V(...OUT), -mid); s.node.updateMatrixWorld(true); s.u.step?.(0, true);
     for (const [t, w, m] of [[0, 7, steel], [-.28, 3, rust], [.28, 3, rust]]) g.attach(bar(pier(BERTH[n] + t * s.len / LONG, 148, 22), pier(BERTH[n] + t * s.len / LONG, OFF - wide * .5, 16), w, w * .7, m)); for (const t of [-.28, .28]) g.attach(star(pier(BERTH[n] + t * s.len / LONG, OFF - wide - 6, 24), '#ffd2a0', 12));
-    ships[id] = { s, g, n }; const C = (x, y, z) => s.node.localToWorld(V(x, y, z)).toArray(); at[id] = { mid: [...C(mid, 0, 0), s.len / 2], nose: C(box.max.x, 0, 0), tail: C(box.min.x, 0, 0), top: C(mid, box.max.y, 0), box: [0, 1].flatMap((i) => [0, 1].flatMap((j) => [0, 1].map((l) => C([box.min.x, box.max.x][i], [box.min.y, box.max.y][j], [box.min.z, box.max.z][l])))) }; return s;
+    ships[id] = { s, g, n, mid }; const C = (x, y, z) => s.node.localToWorld(V(x, y, z)).toArray(); at[id] = { mid: [...C(mid, 0, 0), s.len / 2], nose: C(box.max.x, 0, 0), tail: C(box.min.x, 0, 0), top: C(mid, box.max.y, 0), box: [0, 1].flatMap((i) => [0, 1].flatMap((j) => [0, 1].map((l) => C([box.min.x, box.max.x][i], [box.min.y, box.max.y][j], [box.min.z, box.max.z][l])))) }; return s;
   }
-  const me = await moor('own', ['exu', 'P', 'role1'], 1); for (const v of VISITS) await moor(idOf(v), v.hull, v.berth);
+  const own = await wreck('exu', 'role1'), node = new THREE.Group(); node.add(own.G); scene.add(node); // your ship is one that can break, in every picture
+  const me = await moor('own', { node, u: own.u, box: own.u.box, len: own.u.len, burn: own.burn }, 1); for (const v of VISITS) await moor(idOf(v), await S.ship(...v.hull), v.berth);
   const parts = {}, rest = {}; for (const m of me.u.mods || []) { (parts[m.name] ??= []).push([...me.node.localToWorld(m.p.clone()).toArray(), m.r]); (rest[m.name] ??= []).push(m.p.toArray()); }
   // light at the pier: warm on the deck, colder on the hulls
   for (const n of [1, 2, 3, 4]) { lamp(pier(BERTH[n] + .02, 175, 95), '#ffc98c', 7000, 420); lamp(pier(BERTH[n] - .03, OFF + 130, 60), '#a8cdf2', 4200, 380); star(pier(BERTH[n] + .055, 150, 60), '#ffcf9a', 26); }
-  // the slip of the yard: three light frames of lattice over the ship, and a copy of your ship that can break
+  // the slip of the yard: three light frames of lattice over the ship
   const slip = new THREE.Group(); scene.add(slip); const lattice = (a, b, w, up) => { const n = Math.round(Math.hypot(...b.map((x, i) => x - a[i])) / (w * 1.5)), at = (t, i, j) => a.map((x, q) => x + (b[q] - x) * t + OUT[q] * (i - .5) * w + up[q] * (j - .5) * w); for (const [i, j] of [[0, 0], [0, 1], [1, 0], [1, 1]]) slip.attach(bar(at(0, i, j), at(1, i, j), .9, .9, steel)); for (let q = 0; q < n; q++) for (const [i, j, k, l] of [[0, 0, 1, 0], [1, 0, 1, 1], [1, 1, 0, 1], [0, 1, 0, 0]]) { const o = q % 2; slip.attach(bar(at(q / n, o ? k : i, o ? l : j), at((q + 1) / n, o ? i : k, o ? j : l), .5, .5, rust)); } };
   for (const t of [-.036, 0, .036]) { const x = BERTH[1] + t; lattice(pier(x, 150, 10), pier(x, 150, 62), 7, SIDE); lattice(pier(x, 147, 62), pier(x, OFF - 6, 62), 7, [0, 1, 0]); slip.attach(star(pier(x, OFF - 6, 57), '#ffe2ba', 9)); }
-  const own = await wreck('exu', 'role1'), broke = new THREE.Group(); broke.add(own.G); broke.quaternion.copy(basis(OUT)); broke.position.copy(ships.own.s.node.position); scene.add(broke); broke.updateMatrixWorld(true);
   const yardLight = [new THREE.PointLight('#ffe6c4', 9000, 300, 1.6), new THREE.PointLight('#bfe0ff', 5000, 300, 1.6)]; yardLight[0].position.set(...pier(.90, OFF + 120, 90)); yardLight[1].position.set(...pier(.81, OFF + 110, 20)); scene.add(...yardLight);
   const eye = VIEWS.yard[0][0], near = (l = []) => [...l].sort((a, b) => Math.hypot(...eye.map((x, i) => x - a[i])) - Math.hypot(...eye.map((x, i) => x - b[i])))[0]; // of two that are the same: the one on the side that you see
   const points = {
@@ -44,11 +45,19 @@ export async function make(ctx) {
     yard: { ...Object.fromEntries(PLACES.map((q) => [q.id, near(parts[q.pin])]).filter((q) => q[1])), ...Object.fromEntries(at.own.box.map((p, i) => [`own.box${i}`, p])) },
     office: Object.fromEntries(Object.entries(FAMILY).flatMap(([f, a]) => [[f, on(a, 0, 70)], [`${f}.sail`, on(SAIL[f][0], -75, SAIL[f][1] - 200)]]).concat([['pier', pier(.9, 0, 0)]])),
   };
+  const holes = Object.fromEntries(PLACES.filter((q) => q.hurt).map((q) => { const l = parts[q.pin]; return [q.id, own.balls(rest[q.pin][l.indexOf(points.yard[q.id])], 4.5 + 9 * q.hurt, PLACES.indexOf(q) + 3)]; }));
+  const SOOT = .55, dir = (d) => { const l = Math.hypot(...d); return [0, 1, 2].map((i) => (SIDE[i] * d[0] + OUT[i] * d[2] + (i === 1 ? d[1] : 0)) / l); };
+  for (const id in holes) { const p = points.yard[id].slice(0, 3), [d, far] = FILMS[id], q = dir(d); VIEWS[`film.${id}`] = [[p.map((x, i) => x + q[i] * far), p, LENS]]; }
   return {
-    ids: Object.keys(ships), show(ids) { for (const id in ships) ships[id].s.node.visible = ships[id].g.visible = ids.includes(id); broke.visible = ids.includes('slip'); if (broke.visible) ships.own.g.visible = true; },
-    // breaks one place of the ship in the yard and nothing else; no place: all whole. Gives how much of the hull went
-    hurt(id) { own.whole(); const q = PLACES.find((p) => p.id === id); if (!q) return 0; const l = parts[q.pin], i = l.indexOf(points.yard[id]); return own.hurt(rest[q.pin][i], 4.5 + 9 * q.hurt, PLACES.indexOf(q) + 3); },
-    view(name, n = 0) { const [p, look, fov] = VIEWS[name][n]; cam.fov = fov; cam.near = name === 'office' ? 200 : 8; cam.far = 3e5; cam.position.set(...p); cam.lookAt(...look); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); airs.berth.visible = name !== 'office'; airs.office.visible = name === 'office'; slip.visible = name === 'yard'; for (const l of yardLight) l.visible = name === 'yard'; return { scene, cam, step() {} }; },
+    ids: Object.keys(ships), show(ids) { for (const id in ships) { ships[id].s.node.visible = ships[id].g.visible = ids.includes(id); if (ids.includes(id)) this.sail(id, 0); } },
+    sail(id, x) { const { s, g, n, mid } = ships[id], w = way(n, x); s.node.quaternion.copy(basis(w.nose)); s.node.position.set(...w.p).addScaledVector(V(...w.nose), -mid); g.position.set(...SIDE).multiplyScalar(-w.slide); g.visible = x < 1.5; s.burn(w.burn, x * 3); s.node.updateMatrixWorld(true); g.updateMatrixWorld(true); return w; },
+    ship: (id) => ({ n: ships[id].n, len: ships[id].s.len }),
+    // breaks these places of your ship and no others; none: all whole. Gives how much of the hull went
+    hurt(ids = [], soot = SOOT) { if (!ids.length) { own.whole(); own.soot = 0; return 0; } own.soot = soot; return own.hurt(ids.map((id) => [holes[id]])); },
+    // a hole in the world: its middle, and how far the soot round it may reach
+    hole: (id) => { const l = holes[id], b = l.at(-1); return [...own.G.localToWorld(V(...b.p)).toArray(), b.r * 2.6]; },
+    async film(id) { own.whole(); own.soot = 0; this.show(['own']); const [d, far] = FILMS[id], n = V(...dir(d)), z = V(0, 1, 0).addScaledVector(n, -n.y).normalize(), high = far * Math.tan(LENS * Math.PI / 360); return work({ scene, cam }, own, { balls: holes[id], n, up: z, wide: high * 16 / 9, high }); },
+    view(name, n = 0) { const [p, look, fov] = VIEWS[name][n]; cam.fov = fov; cam.near = name === 'office' ? 200 : 8; cam.far = 3e5; cam.position.set(...p); cam.lookAt(...look); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); airs.berth.visible = name !== 'office'; airs.office.visible = name === 'office'; const yard = name !== 'berth' && name !== 'office'; slip.visible = yard; for (const l of yardLight) l.visible = yard; return { scene, cam, step() {} }; },
     at: (name) => ({ ...points[name], ...(name !== 'berth' ? {} : Object.fromEntries(Object.entries(at).flatMap(([id, o]) => Object.entries(o).flatMap(([q, p]) => (q === 'box' ? p.map((x, i) => [`${id}.box${i}`, x]) : [[`${id}.${q}`, p]]))))) }), parts: Object.keys(parts), dispose: () => S.free(),
   };
 }

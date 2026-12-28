@@ -1,7 +1,7 @@
 // The kit of the new FF screens, by the rules of December 2026: one frame for every place, and everything else lies on the picture itself. No three.js here
 //   const k = new Kit(root, { shots, act, make })
-//     shots: name -> { src, m?, at?, cuts? }   a stored picture of 16:9. m: its camera (projection x inverse world, 16 numbers). at: points of the scene. cuts: things that come and go on it: { src, box: [x, y, w, h] as shares, far, still: it only fades }. lays: HTML of the layers in it (ff-hold.js)
-//     act(name, ...args)                       somebody pressed [data-do="name|arg"], or Esc ('back')
+//     shots: name -> { src, m?, at?, cuts? }   a stored picture of 16:9. m: its camera (projection x inverse world, 16 numbers). at: points of the scene. cuts: things that come and go on it: { src, box: [x, y, w, h] as shares, far, still: it only fades, way: ff-ways.js moves it, so it changes at once }. lays: HTML of the layers in it (ff-hold.js)
+//     act(name, ...args)                       somebody pressed [data-do="name|arg"], or Esc ('back'), or a click on the bare picture ('bare')
 //     keys: { i: 'hold' }                      more keys and what they press
 //     make(k)                                  fills the frame and puts the labels and marks. It runs at each k.draw()
 //   k.go(shot, [x, y])                         the next picture. The old one comes closer round the point x, y (px) while the new one appears
@@ -11,6 +11,7 @@
 //   k.label({ id, at: [x, y, r], html, act, must, rank, cls, on })   words at a thing. Each finds its own free place and a thin line to its thing
 //     home: [x, y] px, with fast: true words that always stand there, dot: true, a dot at the thing. loose: true, no line
 //   k.eye(x, y, r, cls), k.svg(text)           corners round a chosen thing; any other mark. k.ball(x, y, r): words keep off this
+//   k.film(video, done)                        a film over the picture. done('playing') once it runs, done('end') when it is over or can't play. k.film(null): it goes softly
 //   k.shows([ids])                             which of the cuts stand in the picture now
 // Text is never under 15 px. The whole frame grows with the window: k.u is 1 at 1920 x 1080
 import { spread } from './one-place.js';
@@ -22,7 +23,7 @@ export class Kit {
   constructor(root, { shots, act: call, make, keys = {} }) {
     Object.assign(this, { root, shots, call, make, seen: {}, words: [], balls: [], marks: '', cutsOn: [] }); root.classList.add('ff'); root.innerHTML = `<div class="pics"></div><svg class="marks" aria-hidden="true"></svg><svg class="hands"></svg><div class="on"></div>${CORNERS.map((c) => `<section class="corner ${c}"></section>`).join('')}`;
     [this.pics, this.lines, this.hands, this.on] = root.children; this.corner = Object.fromEntries(CORNERS.map((c) => [c, root.querySelector(`.${c}`)]));
-    root.addEventListener('click', (q) => { const b = q.target.closest('[data-do]'); if (b && !b.disabled) this.call(...b.dataset.do.split('|')); });
+    root.addEventListener('click', (q) => { const b = q.target.closest('[data-do]'); if (b) { if (!b.disabled) this.call(...b.dataset.do.split('|')); } else if (!q.target.closest('.corner')) this.call('bare'); });
     addEventListener('keydown', this.key = (q) => { const what = q.key === 'Escape' ? 'back' : !q.ctrlKey && !q.metaKey && !q.altKey && keys[q.key.toLowerCase()]; if (what) { q.preventDefault(); if (!q.repeat) this.call(what); } });
     this.see = new ResizeObserver(() => this.draw()); this.see.observe(root); document.fonts.ready.then(() => this.draw()); document.fonts.addEventListener('loadingdone', () => this.draw()); /* words are measured again with their real letters */
   }
@@ -33,10 +34,14 @@ export class Kit {
   // ---- the picture
   go(name, from) {
     if (name === this.name) return; const old = this.pics.lastElementChild, s = this.shots[name], e = document.createElement('div'); this.name = name; e.className = 'pic'; this.cutsOn = [];
-    e.innerHTML = `<img alt="" src="${s.src}">${Object.entries(s.cuts || {}).sort((a, b) => b[1].far - a[1].far).map(([id, c]) => `<img alt="" class="cut${c.still ? ' still' : ''}" data-cut="${id}" src="${c.src}" style="left:${c.box[0] * 100}%;top:${c.box[1] * 100}%;width:${c.box[2] * 100}%;height:${c.box[3] * 100}%">`).join('')}${s.lays || ''}`; this.full = {}; this.pics.append(e); this.size();
+    e.innerHTML = `<img alt="" src="${s.src}">${Object.entries(s.cuts || {}).sort((a, b) => b[1].far - a[1].far).map(([id, c]) => `<img alt="" class="cut${c.still ? ' still' : ''}${c.way ? ' way' : ''}" data-cut="${id}" src="${c.src}" style="left:${c.box[0] * 100}%;top:${c.box[1] * 100}%;width:${c.box[2] * 100}%;height:${c.box[3] * 100}%">`).join('')}${s.lays || ''}`; this.full = {}; this.pics.append(e); this.size();
     if (!old) return; const [x, y] = from || [this.w / 2, this.h / 2]; old.style.transformOrigin = `${x - this.dx}px ${y - this.dy}px`; old.classList.add('gone'); e.classList.add('new'); const img = e.firstElementChild, on = () => { e.classList.remove('new'); setTimeout(() => old.remove(), FILM); }; img.decode().then(on, on);
   }
   shows(ids) { const key = ids.join(); if (key === this.cutsOn.join() && this.cutsOn.length) return; this.cutsOn = ids; for (const e of this.pics.lastElementChild?.querySelectorAll('.cut') || []) e.classList.toggle('here', ids.includes(e.dataset.cut)); }
+  film(v, done) {
+    const pic = this.pics.lastElementChild, old = [...this.root.querySelectorAll('video.film')], end = (what) => { if (this.reel !== me) return; if (what === 'end') this.reel = null; done(what); }, me = this.reel = v && {}; for (const o of old) if (o !== v) { if (!v) o.classList.remove('on'); setTimeout(() => { if (o !== this.reel?.v) { o.pause(); o.remove(); } }, 900); } if (!v) return;
+    me.v = v; v.className = 'film'; v.muted = true; v.playsInline = true; v.onplaying = () => { clearTimeout(late); v.classList.add('on'); end('playing'); }; v.onended = v.onerror = () => end('end'); const late = setTimeout(() => end('end'), 5000); if (v.error) { setTimeout(() => end('end')); return; } v.currentTime = 0; pic.append(v); v.play().catch(() => end('end'));
+  }
   // how many of its layers each bay shows, { bay: n } (ff-hold.js). from: { bay: [dx, dy] } px, where its containers come from and go to. last: they leave now, so the way is new
   fill(o, from, last) { const p = this.pics.lastElementChild; for (const b in o) if (this.full[b] !== o[b]) { const l = [...p.querySelectorAll(`[data-lay^="${b}."]`)]; if (from?.[b] && (!this.full[b] || last)) { for (const e of l) { e.style.setProperty('--fx', `${from[b][0].toFixed(0)}px`); e.style.setProperty('--fy', `${from[b][1].toFixed(0)}px`); } void p.offsetWidth; } this.full[b] = o[b]; for (const e of l) e.classList.toggle('here', +e.dataset.lay.split('.')[1] < o[b]); } }
   f([x, y]) { return [this.dx + x * 16 * this.z, this.dy + y * 9 * this.z, true]; }

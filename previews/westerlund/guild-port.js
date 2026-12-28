@@ -10,7 +10,7 @@ import { FAVOUR } from './leaders-data.js';
 import { PARTS } from './parts.js';
 import { GOODS, HANDS, JOB, PEOPLE, PLACES, ROUND, START, STOCK, USED, VISITS } from './guild-data.js';
 
-export const FAVOR = 2500, TRUST = 3, FEE = 40;                      // cr in one favor. Favors that a family lets you owe. The cheap berth of the Guild (decision 11 of the ports), cr
+export const MOVE = 9 /* min: SECS in guild-ways.js, a second is a minute */, FAVOR = 2500, TRUST = 3, FEE = 40;                      // cr in one favor. Favors that a family lets you owe. The cheap berth of the Guild (decision 11 of the ports), cr
 const { k: K, least: LO, most: HI, fee: SHARE } = MARKET, X0 = HI ** (-1 / K), X1 = LO ** (-1 / K);
 export { SHARE };                                                     // 3 %: the share of the Guild in each trade that is paid in money
 // what a good costs when the station has x of what it wants: the same curve as phi() in eco.js. area(): the sum under it, so one big deal costs the same as many small ones
@@ -30,7 +30,8 @@ export class Visit {
     this.state = 'asks'; this.first = false; this.places = flat(PLACES); this.guard = 'guard'; this.crew = START.people; this.hired = []; this.job = null; this.told = false; this.log = [];
     this.t = -60; this.run(60); this.t = 0; // the hour before you came, so that a price has a way behind it
   }
-  get clock() { const m = START.time + Math.floor(this.t); return { day: START.day + Math.floor(m / 1440), text: `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}` }; }
+  get clock() { return this.when(this.t); }
+  when(t) { const m = START.time + Math.floor(t); return { day: START.day + Math.floor(m / 1440), text: `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}` }; }
 
   // ---- the ships at the four berths. A ship is there from `in` to `out` of its round
   phase(v, t = this.t) { if (v.once) return t < v.in ? null : t < v.out ? (t - v.in) / (v.out - v.in) : null; const x = ((t - v.in) % ROUND + ROUND) % ROUND; return x < v.out - v.in ? x / (v.out - v.in) : null; }
@@ -44,6 +45,11 @@ export class Visit {
       for (const g in this.stock) { const goal = STOCK[g] * GOODS[g].want; this.stock[g] += (goal - this.stock[g]) * dt / 900; }
       const five = Math.floor(this.t / 5); this.t += dt; if (Math.floor(this.t / 5) !== five) { this.was.push({ ...this.stock }); if (this.was.length > 13) this.was.shift(); } }
   }
+
+  // who comes and who goes right now: a visitor needs the first MOVE minutes of its stay to come in and the last ones to leave, so its berth is empty when it is `out`. s: minutes since it cast off, or until it lies still when it comes (guild-ways.js)
+  moves(t = this.t) { return VISITS.flatMap((v) => { const k = this.there(v, t); if (k == null) return []; const e = k * (v.out - v.in), left = v.out - v.in - e; return e < MOVE ? [{ v, comes: true, s: MOVE - e, left: MOVE - e }] : left < MOVE ? [{ v, comes: false, s: MOVE - left, left }] : []; }); }
+  // the ships that come or go in the next minutes
+  soon(min) { return VISITS.filter((v) => [0, .25, .5, .75, 1].some((q) => this.moves(this.t + min * q).some((m) => m.v === v))); }
 
   // ---- the berth
   queue() { const now = VISITS.filter((v) => v.once && this.there(v) != null), next = VISITS.filter((v) => v.once && v.in > this.t && !(this.first && v.in > this.cut)), last = [...now, ...next].sort((a, b) => a.out - b.out).at(-1); return { ahead: [...now, ...next], wait: last ? Math.max(0, Math.ceil(last.out - this.t)) : 0 }; }
