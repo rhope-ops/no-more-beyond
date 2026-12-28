@@ -1060,6 +1060,30 @@ Pirate test (the Maintainer, 2026-12-25: "pirates yes"): the test of 5 years jud
 - The alien faction, later the same day: "the alien faction is not playable, even in sandbox. they make for amazing allies and terrifying enemies because of their instanteous communication"
 - Their name (replaced on 2026-12-26 by the Innumerable Vanguard, see "Where the factions come from"): "no, let's keep their origin ambiguous. call them Pathos, which is both singular and plural, as a race, and the Pathos Vanguard as a faction". So the race is Pathos (one Pathos, many Pathos), the faction is the Pathos Vanguard, and no text says where they come from. It replaces the name from a star (the builder's proposal, refused) and "name will be derived from visuals" (2026-12-24). Their form stays open.
 
+## Marks on the shipyard (the Maintainer, 2026-12-25, 9:52 to 10:01 AM Central)
+
+These answers were marks in "Pending Approval" and on the effects of the shipyard page, and this file did not have them. Each one was compared with the saved marks of the page on 2026-12-28. The times are the times of the marks.
+
+| Mark | Key on the page | Time |
+|---|---|---|
+| Yes | the new containers (`works-containers`) | 9:52 AM |
+| Yes | First Nerve, second version (`kilo-mma-2`) | 9:52 AM |
+| Maybe | the second Meridian (`kilo-exu-2`) | 9:52 AM |
+| Yes | Market Depth (`nmb-colony-a2`) | 9:52 AM |
+| Yes | the comet base of the Demiurges (`dem-comet-l1`) | 9:52 AM |
+| Yes | the new light (`new-light`) and the dark ship hub (`hub-dark`) | 9:53 AM |
+| Yes | the guns of The Congress (`guns-cng`) and of the ASI (`guns-asi`), along their beam | 9:53 AM |
+| Yes | the rooms of eight factions (`room-gfd`, `-mma`, `-cng`, `-spc`, `-exu`, `-jsn`, `-uic`, `-asi`) | 9:53 to 9:54 AM |
+| Yes | both studies of the Reach (`reach-hand`, `reach-belly`) | 9:54 AM |
+| A | the siege ship of the Xenoforms (`xft-siege`), against the recommendation | 9:55 AM |
+| Yes, 2 of 3 | `gravity-c1`: "there's some visual pop where the barrel has some metal clips appear around it. this one can also eat a lot more mass than the other factions" | 9:56 AM |
+| Maybe, 2 of 3 | `gravity-l2`: "angrier missile effects and visual. it doesnt look fearsome when fired nor does the black cylinder seem dangerous" | 9:58 AM |
+| Yes, 2 of 3 | `gravity-l1` | 9:58 AM |
+| Yes, 2 of 3 | `scales-c3`: "bro why did you make so many films showing ships blocking a rock? wtf. the scales work the way they should, though" | words 9:59 AM, Yes earlier |
+| Yes, 3 of 3 | `guns-c3`, `neven-a1`, `surge-c1`, `surge-c2` | 9:59 to 10:01 AM |
+
+A reading of the session, not his words: the Yes for the rooms does not take back "All pictures of crew and all interiors are refused" of 2026-12-24 for the older pictures: it is for these eight rooms.
+
 ## Movement (the Maintainer, 2026-12-25)
 
 Order and interview of 18 questions, complete. The order stands here word for word. The interview on weapons comes next and shares the heat and the cradles, so no code of a fight changes before it (moves, dodge, jump, flee, thrust, heat).
