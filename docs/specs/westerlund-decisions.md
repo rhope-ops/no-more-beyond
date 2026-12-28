@@ -1848,3 +1848,27 @@ So one hex is a huge volume of space and not the place of one ship. Two previews
 So the map is the hybrid of 2, 3, 7 and 9 (`hex-maps.html`, map 1: one hex is 8,000 km across, about 3,500 round a giant), and the ships, the Xenoform and the moons in it are drawn a bit smaller. The plan for the map and for flying (points 7 and 8) starts from it.
 
 He saw them a quarter smaller (map branch, de1af400) and said at 6:20 AM: "Right size".
+
+## Firing solution, side thrusters and new ships (the Maintainer, 2026-12-28, 6:26 AM Central, word for word)
+
+The questions (short; the coordinator asked them at 5:20 AM): 1 who gets a firing solution (A both sides, a race); 2 what builds it (A flying steady and matched); 3 what a full one gives (A a wider window, and you pick the part); 4 is "Optical Glass" approved (A yes, and the new one should try to beat it); 5 how much on screen (A thin lines on the ships themselves); 6 an emergency burn that shakes off their lock (A yes, it costs your window, and a second one hurts crew and hull); 7 side thrusters (A two or three factions, as their signature); 8 how many of the 14 ships first; 9 how close to Antigravity's design (A same role and rough size, designed from scratch; B its design, refined); 10 where to judge them (A in the shipyard, side by side). His words:
+
+> \> Side thrusters: if seven factions can hop sideways, facing matters less, and you called facing the core of the fight.
+>
+> it's not every ship in every faction, but the smaller ones should be particularly maneuverable. you can tell me what factions you think SHOULDNT be like that.
+>
+> "Firing solution: most of it is already in our new fight. What's new and good is a lock you earn by tracking the target, and a line that shows where to aim."
+> this was the basic implementation and it got a lot wrong. i do like the idea that the player has to continuously do something for the Firing Solution to lock and stay locked and then time their weapon activations in a shifting window for maximum damage. i also want to cleanly represent the enemy's lock on them. this is the CORE element of ship combat and it needs to support up to 3 ships being targeted by your guns and as many ships targeting you. think of how you can do this... a lock begins forming the player shakes it somehow? then that ship which lost the lock has to reposition to try again while its wingmen are already lining up. it should feel fast, frenetic, and smooth. great and perfect timing not only delay relock but enable you to just glide and dance through space while firing on your enemies
+>
+> 1. a, as above
+> 2. a, as above, but crew and sensors affect it by making it easier/harder, with almost every element of the FS being affectable positively/negatively
+> 3. a, but you don't like "lock" on to a part unless it's a missile. if there's a way to "paint the ship" with a beam weapon or a general circle where slugs go. maybe like the player lines up the shots, then the camera warps up close to the enemy ship at 99.9% time dilation (just enough to still show some movement) and then left clicks to begin the paint and again to end. idk, this might be clunky. show me whats possible
+> 4. a
+> 5. a
+> 6. a, but that's more of a last resort. there needs to be a steady way to delay the lock. passive crew skills, ship type, sensors/counter sensors, active gameplay. left-clicking is to time your window and right-clicking is to delay theirs, somehow.
+> 7. a, ASI/Congress/Reach (heavily), Federation/JSN (moderately), everyone else (small/fighter ships). but clarify what you mean by side thrusters--there are supposed to be aimable VTOL style engines in the rear and a few closer to the front that give them good movement. attitude/nose thrusters/rockets are still the main type
+> 8. go through the whole list and a. create your own gapfillers b. show me your list. its mothership wasn't big enough at all, no, it's like a colony size. size as a whole across all ships was in need of examination
+> 9. a, then refine its too
+> 10. a
+
+What follows, not his words: a test of its own shows the firing solution first; the fight of the sandbox stays as it is until he has played that test. The flying on the map keeps room for ships that turn and slide by aimed rear engines.
