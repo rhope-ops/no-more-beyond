@@ -52,13 +52,13 @@ export class Voice {
 
 // ---------- all of it together, for one voyage. The page gives the distance of its eye, draws what at() says and shows line(). minute(): what the page does with each minute, it gives true when the time stands
 export class Flight {
-  constructor(v) { this.v = v; this.clock = new Clock(); this.draw = new Between(); this.voice = new Voice(); this.grip = false; this.known = 0; this.met = new Set(); this.read = v.log.length; this.draw.snap(this.places()); }
+  constructor(v) { this.v = v; this.clock = new Clock(); this.draw = new Between(); this.voice = new Voice(); this.grip = false; this.known = v.known(true); this.met = new Set(v.things.filter((q) => q.foe && q.mind === 'comes').map((q) => q.id)); /* a voyage that goes on after a reload tells nothing twice */ this.read = v.log.length; this.draw.snap(this.places()); }
   places() { const m = new Map([['me', { p: [...this.v.me.p], d: [...this.v.me.dir], v: this.v.me.v }]]); for (const q of this.v.things) if (!q.r) m.set(q.id, { p: [...q.p] }); return m; }
   at(id) { return this.draw.at(id); }
   // the rules moved things without a flight: an order that takes minutes, a rest, a fight. cut: the picture was dark meanwhile
   jump(cut) { if (cut) this.draw.snap(this.places()); else this.draw.jump(this.places()); }
   // the new lines of the log go to the one voice. asked: they answer the player
-  lines(asked) { for (const l of this.v.log.slice(this.v.log.length < this.read ? -1 : this.read)) this.voice.say(l.text, { foe: l.foe, w: l.w, asked }); this.read = this.v.log.length; }
+  lines(asked) { const l = this.v.log.slice(this.v.log.length < this.read ? -1 : this.read); this.read = this.v.log.length; if (!asked) { for (const q of l) this.voice.say(q.text, { foe: q.foe, w: q.w }); return; } const end = l.at(-1), foe = l.slice(0, -1).filter((q) => q.foe).at(-1); if (end) this.voice.say(end.text, { foe: end.foe, w: end.w, asked }); if (foe) this.voice.next = { text: foe.text, foe: true, w: 3 }; /* a danger that came with the order stands right after the answer */ }
   // an order of the player: he has answered
   order() { this.grip = false; this.clock.quiet = 0; }
   tick() {
