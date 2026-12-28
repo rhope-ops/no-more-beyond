@@ -37,6 +37,7 @@ def walk(pw, port):
     p.set_default_timeout(200_000)
     faults = set()
     p.on("pageerror", lambda e: faults.add(f"page: {str(e)[:300]}"))
+    p.on("console", lambda m: faults.add(f"page: {m.text[:300]}") if m.type == "error" and "Failed to load resource" not in m.text else None)
     p.route(re.compile(r"fonts\.(googleapis|gstatic)"), lambda r: r.abort())
     if three := os.environ.get("THREE_DIR"):
         p.route("https://cdn.jsdelivr.net/npm/three@*/**", lambda r: r.fulfill(
@@ -52,8 +53,8 @@ def walk(pw, port):
                     faults.add(f"{who} {q.get('special', '')}: one ship hides the other, or a ship is out of the picture")
             except Exception as e:
                 faults.add(f"{who} {q.get('special', '')}: not drawn with its marks and words ({type(e).__name__})")
-            if any(f.startswith("page:") for f in faults):
-                break  # one page error is enough, and a page in error can draw without end
+            if faults:
+                break  # one fault is enough, and a page in error can draw without end
     except Exception as e:
         faults.add(f"stopped: {str(e)[:300]}")
     b.close()

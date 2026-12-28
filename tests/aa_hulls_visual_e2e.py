@@ -50,7 +50,7 @@ def main():
     with sync_playwright() as pw:
         faults = westerlund_hulls_visual_e2e.walk(pw, srv.server_address[1])
         print("hulls", "Error " + "; ".join(faults) if faults else "walk PASS", flush=True)
-        if any(f.startswith("page:") for f in faults):
+        if faults:
             return 1  # no pictures of a page in error
         b = launch(pw.chromium, headless=True)
         for w, h in ((1280, 720), (1920, 1080)):

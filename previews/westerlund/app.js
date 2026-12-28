@@ -356,7 +356,7 @@ async function hullShip(q, longer = null, beside = null) {
   if (dead) return null; const me = ++job, L = $('#load'); clear(); dirty = true; if (!q) { L.hidden = true; return null; }
   L.hidden = false; L.textContent = 'Building the ship'; await breathe(); if (me !== job) return null;
   try { const get = (x, l) => ship(x.idea ? 'f2-agf' : `f2-${q.f}`, x.set, x.key, true, false, l), g = await get(q, longer), b = beside && await get(beside, null); if (me !== job) return null; clear(); backlight(scene, lights, sky, q.f === 'asi'); shown = b ? [g, b] : [g]; allBox.makeEmpty();
-    for (const x of shown) { const u = x.userData; scene.add(x); if (u.hides) { u.show(true); u.step(9, false, true); } /* the guns stand behind doors: open them */ if (x === b) x.position.set(...hullPage.spot(g.userData.box, u.box, SUN)); x.updateMatrixWorld(true); allBox.union(u.box.clone().translate(x.position)); }
+    for (const x of shown) { const u = x.userData; scene.add(x); if (u.hides) { u.show(true); u.step(9, false, true); } /* the guns stand behind doors: open them */ if (x === b) x.position.set(...hullPage.stand(g.userData.box, u.box, SUN)); x.updateMatrixWorld(true); allBox.union(u.box.clone().translate(x.position)); }
     light(allBox); Object.assign(orbit, { yaw: .5, pit: .34, zoom: 1 }); L.hidden = true; settle(); dirty = true; rested = false; return b ? [g, b] : [g]; } catch (e) { console.error(e); if (me === job) L.textContent = 'This ship did not load. Choose it again, or reload the page.'; return null; }
 }
 async function openHulls() {
