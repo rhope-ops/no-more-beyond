@@ -9,10 +9,10 @@ export { SKILLS, PERSON, POINTS, STIPEND, PARTS, opposite, design, priceOf, shop
 // ---------- the lives. good, bad: ids of start-union.js. ships: the first one is the ship of this life. says: who you were. now: why you fly today
 export const LIVES = {
   officer: { name: 'Officer of the watch', says: 'Four years on the night watch, looking at other people’s ships. This morning they gave you one.', good: 'intel', bad: 'beacon', ships: ['jackal', 'watch'], person: ['bold', 'disciplined'], points: [2, 3, 1, 0, 1, 1] },
-  volunteer: { name: 'The volunteer', says: 'You hauled freight until raiders burned your home port. You walked back in while everyone else was running out.', good: 'freight', bad: 'papers', ships: ['tranquility', 'ilmenite'], person: ['careful', 'kind'], points: [1, 1, 3, 2, 0, 1] },
+  volunteer: { name: 'The volunteer', says: 'You hauled freight until raiders burned your home port. That night you packed one bag and signed up.', good: 'freight', bad: 'papers', ships: ['tranquility', 'ilmenite'], person: ['careful', 'kind'], points: [1, 1, 3, 2, 0, 1] },
   surveyor: { name: 'The surveyor', says: 'You’ve put 31 moons on the map, mostly alone. You named the last one after somebody, and the assembly hated it.', good: 'surveyor', bad: 'enemy', ships: ['explore', 'ilmenite'], person: ['curious', 'careful'], points: [2, 1, 2, 0, 3, 0] },
   tow: { name: 'The tow captain', says: 'When a Union ship breaks, somebody has to go and get it. For nine years that was you.', good: 'prize', bad: 'wound', ships: ['haul', 'tranquility'], person: ['disciplined', 'kind'], points: [2, 1, 4, 1, 0, 0] },
-  delegate: { name: 'The delegate', says: 'You stood up in the assembly and voted against the war. You lost, so you asked them for a ship.', good: 'assembly', bad: 'pressed', ships: ['watch', 'explore'], person: ['ruthless', 'curious'], points: [2, 1, 0, 1, 1, 3] },
+  delegate: { name: 'The delegate', says: 'You stood up in the assembly and voted against the war. You lost. So now you’re going out there yourself.', good: 'assembly', bad: 'pressed', ships: ['watch', 'explore'], person: ['ruthless', 'curious'], points: [2, 1, 0, 1, 1, 3] },
   custom: { name: 'Someone else', says: 'The suit’s been hanging here for a month. Nobody’s come to ask for it. Who are you?', good: null, bad: null, ships: ['fight', 'haul', 'explore', 'blank'], person: ['bold', 'curious'], points: [2, 2, 1, 1, 1, 1] },
 };
 export const LIFE = Object.keys(LIVES);
@@ -20,9 +20,9 @@ export const LIFE = Object.keys(LIVES);
 // ---------- the past: what works in the game today, and when you notice it. Each word here is about something that a scene really does
 export const RULE = {
   intel: { name: 'Naval intelligence', does: 'You know what a Congress ship carries before you leave the dock.' },
-  freight: { name: 'Freight family', does: 'Your family put in some money, and they taught you how to pack a hold.' },
-  surveyor: { name: 'Licensed surveyor', does: 'The Union buys a chart of each new stretch of space you scan. 2,500 credits apiece, up to eight.' },
-  prize: { name: 'Prize rights', does: 'Beat a ship and you keep one of its modules. Everyone else hands them over.' },
+  freight: { name: 'Freight family', does: 'Your family put in 32,100 credits, and they taught you how to pack a hold.' },
+  surveyor: { name: 'Licensed surveyor', does: 'The Union buys a chart of each new stretch of space you scan. 2,500 credits each, for up to eight charts.' },
+  prize: { name: 'Prize rights', does: 'Beat a ship and you keep one of its modules. Everyone else has to hand them in.' },
   assembly: { name: 'Friends in the assembly', does: 'Don’t like your next order? You can swap it once.' },
   beacon: { name: 'Open beacon', does: 'The Navy won’t let you switch your beacon off. Everyone out there sees you coming.' },
   papers: { name: 'In debt', does: 'You owe the Union money before you’ve even left the dock.' },
@@ -36,14 +36,14 @@ export const partOf = (id) => ALL[id];
 
 // ---------- the traits. they: who on your first crew likes it. does: what only this captain can do on the first order (a function takes the skill in Diplomacy)
 export const LIKE = {
-  bold: { does: 'You can leave six hours early, before anyone out there expects you.', they: 'Brandt, your gunner' }, curious: { does: 'You can stay on a strange signal and learn how it moves.', they: 'Lindqvist, on sensors' }, ruthless: { does: (n) => `You can give a ship one minute to clear out. It works ${40 + n * 8}% of the time.`, they: 'Ruiz, your marine' },
-  careful: { does: 'When an offer smells wrong, you can say yes with the guns loaded.', they: 'Osei, your pilot' }, disciplined: { does: 'You get your people back on board in 40% less time.', they: 'Castellan, your mate' }, kind: { does: 'People you pull out of a wreck trust you sooner.', they: 'Mwangi, your medic' },
+  bold: { does: 'You can leave six hours early, before anyone out there is ready for you.', they: 'Brandt, your gunner' }, curious: { does: 'You can stay on a strange signal and learn how it moves.', they: 'Lindqvist, on sensors' }, ruthless: { does: (n) => `You can give a ship one minute to clear out. It works ${40 + n * 8}% of the time.`, they: 'Ruiz, your marine' },
+  careful: { does: 'When an offer looks like a trap, you can say yes and load the guns first.', they: 'Osei, your pilot' }, disciplined: { does: 'You get your people back on board in 40% less time.', they: 'Castellan, your mate' }, kind: { does: 'People you pull out of a wreck trust you sooner.', they: 'Mwangi, your medic' },
 };
 
 // ---------- the skills: what n points do today
 export const SAY = {
   captain: (n) => (n ? `When your crew plans a fight, it’s ${n * 15}% less of a guess.` : 'Your crew guesses a lot when it plans a fight.'),
-  gunnery: (n) => (n ? `You get ${n * 6}% longer to pull the trigger.` : 'You get no extra time to pull the trigger.'),
+  gunnery: (n) => (n ? `You get ${n * 6}% more time to line up a shot.` : 'You get no extra time to line up a shot.'),
   engineering: (n) => (n ? `Your ship cools ${n * 4}% faster, and you take wrecks apart ${n * 4}% faster.` : 'Your ship cools like any other.'),
   trade: (n) => (n ? `What you pull out of a wreck sells for ${n * 5}% more.` : 'You sell for whatever they offer.'),
   science: (n) => (n ? `Your sensors reach ${n * 4}% farther.` : 'Your sensors reach as far as anyone’s.'),
