@@ -1084,6 +1084,10 @@ These answers were marks in "Pending Approval" and on the effects of the shipyar
 
 A reading of the session, not his words: the Yes for the rooms does not take back "All pictures of crew and all interiors are refused" of 2026-12-24 for the older pictures: it is for these eight rooms.
 
+## The rule for combat (the Maintainer, 2026-12-28, 6:56 AM Central, word for word). It stands above all other rules of the fight
+
+> the player should always carefully consider combat knowing how violent and permanent it can be. especially against brutal and ruthless enemies. when combat happens it should be an elegant fluid dance that's fast and frenetic rewarding timing and smoothness
+
 ## Movement (the Maintainer, 2026-12-25)
 
 Order and interview of 18 questions, complete. The order stands here word for word. The interview on weapons comes next and shares the heat and the cradles, so no code of a fight changes before it (moves, dodge, jump, flee, thrust, heat).
@@ -1889,3 +1893,20 @@ The questions (short): 11 who flies (A it flies its own arc, you aim and time); 
 > 20 you're misunderstanding. of course every ship tries to dodge. I said heavy moderate and light to indicate number of ships with those kinds of thrusters. the factions with the least humans or human like crews favor mobility
 
 What follows, not his words: nothing changes in the live fight yet; the test of the firing solution comes first.
+
+### The third set of answers, 21 to 26 (the Maintainer, 2026-12-28, 6:55 AM and 7:03 AM Central, word for word)
+
+The questions (short): 21 how a big ship beats a lock (A it turns a fresh side, jams and throws up flak; B it soaks the hit with shields; C its escorts do it); 22 several locks finish at once, what one perfect dodge does (A breaks every lock in that instant); 23 what the 99% pause costs (A nothing, but their lines keep creeping); 24 how hard the timing is (A a choice of window width with the same enemies, B one level for all, C it adapts to how well you play); 25 your ship is destroyed, then what (A you get out if the crew can manage it, and go on poorer; B load the last save; C your successor takes over); 26 can named crew die for good (A yes). His words:
+
+> 21, rolling makes more sense than turning to me. capital class ships would rely on their fleets and trade mobility for massive firepower. that's the trade off as ships get bigger.
+> 22 a but it's not without diminishing returns. the longer a fight goes on the better all ships involved get at calculating their Firing Solutions.
+> 23 a
+> 24 what does these three look like in game?
+> 25 going back to loyalty. some crew may abandon early if the situation is dire and others may stay till death if the captain does. if you eject then it's sim. you can be picked up by the winning ship or rescued by another faction. this has all been discussed before
+> 26 a
+
+Then on 24, after three examples (a setting, one level for all, adapting to the player):
+
+> I like none of these. the firing solution window should be a dynamic comparison between the sum of each ships relevant modules and captains/pilot. dodging is the same
+
+What follows, not his words: 25 repeats what stands in this file (death and pods, rescue, loyalty of the crew) and adds that crew may abandon early or stay till death, and that the simulation goes on after an eject.
