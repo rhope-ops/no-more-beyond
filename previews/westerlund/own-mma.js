@@ -1,6 +1,6 @@
 // Perdition's Reach, new ships of the own list (docs/reviews/2026-12-28-own-ships/GAPS.md). The pilot is the ship. The hand and the belly follow the two studies that the Maintainer marked Yes on 2026-12-25.
 import { patch, gullet } from './arms-mma.js';
-import { fineness, rng, line, body, on, coat, under, keel, nose, plate, sinew, duct, wound, drive, hood, fin, eye, turn, THICK, BONE, BONES, FLESH, M, U } from './reach-kit.js';
+import { fineness, rng, line, body, on, coat, under, keel, nose, plate, sinew, duct, wound, drive, hood, fin, eye, turn, THICK, BONE, BONES, M, U } from './reach-kit.js';
 import { arm, tooth } from './mother-mma.js';
 const WET = [.24, .02, .04, 4], VEIN = [.3, .02, .05, 4], MEAT = ['#5a2521', '#662c26', '#52211f', '#6d332b'], mix = (a, b, t) => a + (b - a) * t;
 const range = (n, a, b) => Array.from({ length: n }, (_, i) => mix(a, b, i / (n - 1)));
@@ -25,7 +25,7 @@ const hand = (k) => { fineness(.5, k);
   const r = rng(808), L = [[92, 30, 5], [84, 36, 10], [96, 26, 2], [78, 40, 14], [94, 30, 4], [86, 24, 0], [90, 37, 9], [74, 32, 12]]; // each arm has its own reach. They are half open: this is how it comes at you
   L.forEach(([l, o, h], i) => { const a = (i + .5) / 8 * U + .12 * (r() - .5), c = Math.cos(a), s = Math.sin(a), tw = .35 * (r() - .5), P = (x, q, t = 0) => [x, Math.cos(a + t) * q, Math.sin(a + t) * q]; k.sec('Arm', P(20, 14), [.3, c, s], (q) => arm(q, [P(18, 12.6), P(34, o * 1.12, tw * .4), P(34 + l * .5, o * 1.25, tw), P(18 + l, h, tw * 1.6)], 4.3, i), { tear: 1, dist: 30, ang: 1 }); k.mod('gun', 'Grip', ...P(40, 24), 7); sinew(k, P(0, 14.4), P(26, 18), 1.5, 1.7); });
   for (const [x, a] of [[2, 1.75], [-52, 1.2]]) for (const e of [1, -1]) swing(k, H, x, e * a, 2.6); // four nozzles that muscle turns: it slides to the side and keeps its arms toward the prey
-  k.mod('core', 'Core', -30, 2, 0, 7); k.mod('reactor', 'Reactor', -66, 0, 0, 9); k.marks.reactor = [-66, 0, 0]; k.marks.bridge = [-30, 4, 0]; };
+  k.mod('core', 'Core', -30, 2, 0, 7); k.marks.reactor = [-66, 0, 0]; k.marks.bridge = [-30, 4, 0]; };
 
 // ---- 3. the belly, 430 m. Above it is a closed ship of the Reach. Below, it is a mouth: twelve ribs on each side close round a ship and break its back
 const belly = (k) => { fineness(1, k);
@@ -44,9 +44,9 @@ const belly = (k) => { fineness(1, k);
       if (i < 11) patch(q, (u, v) => { const p = B(mix(x, X(i + 1), v), u * (.42 - .14 * Math.sin(Math.PI * v)), mix(e0, Q[i + 1][side], v)); return [p[0], p[1] + .6, p[2] - 2 - 3.4 * Math.sin(Math.PI * v)]; }, 5, 4, .7, MEAT[i % 4], WET, [0, 0, 1]); sinew(q, [x, hinge(x)[0] + 9, hinge(x)[1] * .84], B(x, .32, e0).map((v, j) => (j === 2 ? v - 3.4 : v)), 2, 1.6); } }, 0, 0, 0, [1, 1, s]));
   // the tongue holds the prey still and feels for the way in. The throat lies behind it
   arm(k, [[J[0] + 8, 4, 0], [-50, -10, 5], [18, -44, -9], [92, -30, 6]], 8.5, 3); gullet(k, (a) => J[0] + 10 - a * 13, 17, 2.4);
-  k.mod('core', 'Core', 40, 26, 0, 10); k.mod('reactor', 'Reactor', -170, 0, 0, 20); k.marks.reactor = [-170, 0, 0]; k.marks.bridge = [40, 26, 0]; };
+  k.mod('core', 'Core', 40, 26, 0, 10); k.marks.reactor = [-170, 0, 0]; k.marks.bridge = [40, 26, 0]; };
 
-// ---- 4. the feeder, 90 m. A mother eats, and somebody must bring the food to her. Most of the ship is one sack. A small body flies it, eleven ribs hold it, and under the chin hangs the hose that empties it into her
+// ---- 4. the feeder, 90 m. A mother eats, and somebody must bring the food to her. Most of the ship is one sack. A small body flies it, plates of bone close round it, and under the chin hangs the hose that empties it into her
 const feeder = (k) => { fineness(.5, k);
   const W = line([[-44, 3.6], [-31, 7.6], [-8, 9.6], [14, 8.8], [30, 6], [43, 2.6]]), Y = line([[-44, 3.2], [-30, 5.4], [-6, 6], [16, 4.4], [32, 2], [43, .7]]), D = line([[-44, 3.2], [-30, 3.8], [8, 3.8], [32, 1.8], [43, .6]]), h0 = body(W, Y, D, 1.9, [[-14, .9, 7, .4, 1], [6, -.9, 7, .4, 1]]), lift = 8, H = (x, a, d) => { const p = h0(x, a, d); return [p[0], p[1] + lift, p[2]]; };
   k.at(0, lift, 0, (g) => { under(g, h0, range(12, -42, 42), 16); coat(g, h0, -38, 38, { r: rng(90), S: 6, th: .7, gap: .14, pitch: () => 3.6, top: () => .24, end: 3.02, slots: [] }); keel(g, h0, -38, 34, 8, 1.4, .34); nose(g, h0, 35, 42.6, .5, 2); drive(g, h0, -42, .14, { n: 3, wy: 14, wz: 20 }); hood(g, h0, -40, .16); turn(g, h0, 24, .62, [1.0]); fin(g, -34, 6, .22, 15, { y: 1 }); for (const s of [1, -1]) { for (const [x, a, z] of [[19, .5, .2], [13, .8, .16]]) eye(g, h0, x, s * a, z); for (const x of [27, -27]) swing(g, h0, x, s * 1.3, 1.15); } });
@@ -55,15 +55,16 @@ const feeder = (k) => { fineness(.5, k);
   const S = (x, a, d = 0) => { const w = sw(x), h = w * .86; let e = d; for (const [bx, ba, l, t] of lump) { let g = a - ba; g -= U * Math.round(g / U); const m = ((x - bx) / l) ** 2 + (g * w / l) ** 2; if (m < 5) e += t * Math.exp(-m) * Math.min(1, w / 9); } return [x, C + Math.cos(a) * (h + e), Math.sin(a) * (w + e)]; };
   for (let i = 0; i < 30; i++) { const t = (j) => -5 - 28.9 * Math.cos(Math.PI * j / 30); patch(k, (u, v) => S(mix(t(i), t(i + 1), u), v * U), 2, 44, .1, '#54231f', [.2, .02, .07, 4]); }
   for (let i = 0; i < 15; i++) { const a = .8 + i / 15 * (U - 1.6), f = r() * 9; k.tube(range(20, -30, 21).map((x) => S(x, a + .13 * Math.sin(x * .22 + f), .12)), (t) => .34 * (1.15 - t * .7), i % 3 ? '#7a3a31' : '#8a4438', VEIN, { n: 40, k: 6 }); }
-  for (let i = 0; i < 8; i++) { const x = -26.4 + i * 6.1 + .9 * (r() - .5), w = .8 + .5 * Math.sin(Math.PI * i / 7); for (const s of [1, -1]) { k.tube(range(15, .28, Math.PI).map((a) => { const p = S(x, s * a), m = Math.hypot(p[1] - C, p[2]) || 1, e = 1 + (.75 + w * .8 + .5 * Math.max(0, Math.cos(a)) * 4) / m; return [x - 2.2 * Math.sin(a), C + (p[1] - C) * e, p[2] * e]; }), (u) => w * (1.15 - .45 * u), BONES[(i * 3 + (s > 0)) % 4], BONE, { n: 30, k: 7, flat: 1.4 }); } }
+  // the bone closes over it from above: ten bands on each side, one over the other as on a tail. They part a little, because the sack is full, and through the gaps and along the belly you see what is in it
+  for (let i = 0; i < 10; i++) for (const s of [1, -1]) { const x0 = -30 + i * 5.1, w = 5.6 + .7 * r(), low = 2.02 + .34 * r() + .22 * Math.sin(Math.PI * i / 9); patch(k, (u, v) => { const a = .12 + (low - .12) * v, x = Math.min(23, x0 + w * u - 2.4 * Math.sin(a)), lift2 = .75 + 1.15 * u * (1 - .35 * v) + .35 * Math.sin(Math.PI * v), p = S(Math.max(-33, x), s * a), m = Math.hypot(p[1] - C, p[2]) || 1, e = 1 + lift2 / m; return [p[0], C + (p[1] - C) * e, p[2] * e]; }, 4, 14, .5, BONES[(i * 3 + (s > 0)) % 4], BONE); if (i % 2) for (const u of [.4, .75]) { const a = low - .06, p = S(x0 + w * u - 2.4 * Math.sin(a), s * a), m = Math.hypot(p[1] - C, p[2]) || 1, e = 1 + 1.5 / m; tooth(k, [p[0], C + (p[1] - C) * e, p[2] * e], [p[0] - 1.2, C + (p[1] - C) * (e + .02) - 2.1, p[2] * e * .93], .42, i); } }
   k.tube(range(14, -27, 18).map((x) => [x, C - sw(x) * .86 - 1.7, 0]), (u) => 1 + .4 * Math.sin(Math.PI * u), THICK[0], BONE, { n: 28, k: 7, flat: 1.5 }); // the keel, where all the hoops meet
   // the hose hangs under the chin, straight ahead, and ends in a round mouth
   duct(k, [[20, -5, 0], [28, -8.4, .4], [37, -9, .8], [46, -6.6, .6], [51, -3.6, .2]], 1.7, 22); k.at(51.6, -3.2, .2, (q) => { gullet(q, (a) => .3 - a * 1.6, 2.2, 2.6); for (let i = 0; i < 16; i++) { const a = i / 16 * U, o = i % 2; tooth(q, [-.15 - 1.1 * o, Math.cos(a) * (1.75 - .2 * o), Math.sin(a) * (1.75 - .2 * o)], [-.2 - 1.2 * o, Math.cos(a) * (.8 - .2 * o), Math.sin(a) * (.8 - .2 * o)], .26, i); } }, 0, 0, .55);
-  k.mod('tank', 'Tank', -4, -6, 0, 14); k.mod('core', 'Core', 4, lift, 0, 4); k.mod('reactor', 'Reactor', -34, lift, 0, 4); k.marks.reactor = [-34, lift, 0]; k.marks.bridge = [4, lift, 0]; };
+  k.mod('tank', 'Tank', -4, -6, 0, 14); k.mod('core', 'Core', 4, lift, 0, 4); k.marks.reactor = [-34, lift, 0]; k.marks.bridge = [4, lift, 0]; };
 
 const sized = (fn, s) => (k) => { k.at(0, 0, 0, fn, 0, 0, 0, s); for (const m of ['reactor', 'bridge']) k.marks[m] = k.marks[m].map((v) => v * s); for (const m of k.mods) m.r *= s; }; // the studies are about 180 m and 430 m long, with the arms and the drive
 export const mma = {
   o8: ['Laying On', 'The hand: eight arms and a mouth. It holds on to your ship, and it eats a way in to you', sized(hand, .81)],
   o9: ['Daily Bread', 'The belly: its ribs are the jaw. It closes round a ship and breaks its back', sized(belly, .88)],
-  o10: ['Grace Before', 'Feeder: one great sack, held by hoops of bone. A mother eats, and this one brings it', feeder],
+  o10: ['Grace Before', 'Feeder: one great sack under plates of bone. A mother eats, and this one brings it', feeder],
 };

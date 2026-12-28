@@ -41,27 +41,27 @@ All 21 have a first form (2026-12-28). Source: `previews/westerlund/fleet-own.js
 |---|---|---|---|
 | 1 | Every Mother's Son | 21 km | mother-mma.js |
 | 2 | Laying On | 181 m | own-mma.js |
-| 3 | Daily Bread | 430 m | own-mma.js |
-| 4 | Grace Before | 102 m | own-mma.js |
-| 5 | Standard Deviation | 18 m | own-uic.js |
-| 6 | House Call | 326 m | own-uic.js |
-| 7 | Sample Size | 35 m | own-uic.js |
+| 3 | Daily Bread | 432 m | own-mma.js |
+| 4 | Grace Before | 110 m | own-mma.js |
+| 5 | Standard Deviation | 19 m | own-uic.js |
+| 6 | House Call | 327 m | own-uic.js |
+| 7 | Sample Size | 36 m | own-uic.js |
 | 8 | Pasithee | 340 m | own-jsn.js |
 | 9 | Helike | 41 m | own-jsn.js |
 | 10 | Monitor 31 | 159 m | roles-exu.js, unchanged: all points are the same as in the approved model |
-| 11 | Warm Welcome | 126 m | own-exu.js |
+| 11 | Warm Welcome | 127 m | own-exu.js |
 | 12 | Due Process | 342 m | own-exu.js |
 | 13 | Public Works | 409 m | own-exu.js |
 | 14 | By Force of Law | 950 m | own-exu.js |
-| 15 | Just Borrowing | 42 m | own-spc.js |
-| 16 | Family Business | 955 m | own-spc.js |
-| 17 | Long Live | 319 m | own-gfd.js |
+| 15 | Just Borrowing | 41 m | own-spc.js |
+| 16 | Family Business | 961 m | own-spc.js |
+| 17 | Long Live | 329 m | own-gfd.js |
 | 18 | Silver Service | 45 m | own-gfd.js |
 | 19 | Royal Warrant | 949 m | own-gfd.js |
 | 20 | Signed For | 41 m | own-nmb.js |
 | 21 | Voice Vote | 240 m tall | own-nmb.js |
 
-Engines that swivel (the Maintainer, 2026-12-28, 6:47 AM Central: how many ships of a faction have them, not how strong they are). On this list: the Reach hand; the UIC fighter and tender; the Navy jammer and tender; the Union anchor ship; the thief; the courier; the Federation's assault ship and tender. No ship of 900 m or more has them: a capital ship does not dance. Open: the Congress escort, because its hull is one closed star.
+Engines that swivel (the Maintainer, 2026-12-28, 6:47 AM Central: how many ships of a faction have them, not how strong they are). On this list: the Reach hand, belly and feeder; the UIC fighter and tender; the Navy jammer and tender; the Union anchor ship; the thief; the courier; the Federation's assault ship and tender. No ship of 900 m or more has them: a capital ship does not dance. The three Congress ships have none that you can see: "no separate parts at the sides" (398). They turn with the slits in their closed hull.
 
 ## What stays out on purpose
 
@@ -82,23 +82,23 @@ Not on this list, but in the refined versions of Antigravity's ships: *Signal Ma
 
 ## Antigravity's proposals, refined (first form of all 14, 2026-12-28)
 
-"a, then refine its too" (the Maintainer). Files: `refined.js`, `refined2.js`. The idea and the outline stay Antigravity's. Not seen in the real renderer yet.
+"a, then refine its too" (the Maintainer). Files: `refined.js`, `refined2.js`. The idea and the outline stay Antigravity's. Seen in the real renderer, and compared with the words of the Maintainer by two fresh critics (2026-12-28).
 
 | Ship | What stays | What changed |
 |---|---|---|
 | *First Mother* | Calm body, sons in valleys along the flanks | 18 km in place of 2.8 km; bow opens; great frames between the valleys |
-| *Peer Guard* | Needle, glass, two shield emitters, two stunners | No wings and no intakes: emitters on arms that turn |
+| *Peer Guard* | Needle, glass, two shield emitters, two stunners | No wings and no intakes: two slim blades with the coils, on arms that turn |
 | *Blind Eye* | Four slabs that part | Three great slots in place of 33 equal horns |
-| *Monitor 44* | Flat hull, two prongs, one railgun | New number, because *Monitor 31* is an approved ship |
-| *Signal Mast* | Six bays along the back | Six flat panels full of emitters rise out of them, and go back down when a shot comes |
+| *Monitor 44* | Flat hull, two prongs, one railgun | 192 m with the barrel, which stands ahead of the prongs. New number, because *Monitor 31* is an approved ship |
+| *Signal Mast* | Six bays along the back | One flat panel full of emitters stands in each bay |
 | *Sunk Trap* | A black sliver that holds a ship in place | No jaws: two blades part. The rule for such a trap is still NOT approved |
 | *Second Motion* | A relay, 240 m tall | One tall sharp diamond in place of a star and a diamond; new name, because *Quorum* is their listening world |
 | *Paydirt* | Two long arms, round belly | Lasers in place of saws; a cage for the catch. The Guild still has two miners already |
 | *Silent Watch* | Two slabs | No lit windows; the belly slides open |
 | *Bonded Courier* | Arrow with a heavy band | The band is a sealed vault; three engines at the tail |
-| *Sample Return* | Four vaults on a frame | Each vault is made for another kind of find; a shield closes the bow |
+| *Sample Return* | Four vaults on a frame | One thick hull closes over them. You see four hatches, each for another kind of find; a shield closes the bow |
 | *Privy Purse* | The Emperor's money ship, 44 m | No brow, no crates at the sides: four strongrooms in a row |
-| *Wet Nurse* | Four sacs in one body | Bone closes over them; you see them through bars |
+| *Wet Nurse* | Four sacs in one body | Bone closes over them; you see them through bars. The hose hangs from the middle of the belly |
 | *Heat Ledger* | A diamond that brings cold mass | The diamond is as sharp, and you see the cold mass in four open slits |
 
 New swivel engines here: *Peer Guard*, *Sample Return*, *Blind Eye*, *Silent Watch*, *Monitor 44*, *Paydirt*, *Bonded Courier*, *Privy Purse*, and front muscles on the Reach ships.
