@@ -7,6 +7,8 @@ export const MAPS = {
   fine: { wide: 8, n: 35, well: { deep: 28, r: 25, twist: 1.5, pinch: .6 }, reach: 10, side: 4 },
   huge: { wide: 60, n: 5, well: { deep: 46, r: 46, twist: 1.0, pinch: .45 } },
 };
+// how much of the star a place sees past the body: 1 all of it, 0 none. sun: the direction to the star. The edge of the shadow gets wider behind the body
+export function shade(p, sun) { const t = p[0] * sun[0] + p[1] * sun[1] + p[2] * sun[2]; if (t >= 0) return 1; const off = Math.hypot(p[0] - sun[0] * t, p[1] - sun[1] * t, p[2] - sun[2] * t), w = 1.5 - t * .035; return ease((off - BODY.r + w) / (2 * w)); }
 export const S3 = Math.sqrt(3), DIRS = [[1, 0], [0, 1], [-1, 1], [-1, 0], [0, -1], [1, -1]];
 export const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), mix = (a, b, t) => a + (b - a) * t, ease = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
 export const dist = (a, b) => (Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[0] + a[1] - b[0] - b[1])) / 2;

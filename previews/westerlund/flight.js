@@ -1,58 +1,74 @@
-// The helm: from the orders of both ships it makes one smooth way for each of them for a turn of 60 s. Pure. Places in km, seconds of the rules.
-//   const f = fly([a, b, …], [{ face, range }, …], { seed, pair })   f.at(k, t) → { p, v, n, up }   f.burn(k, t) → { a: km/s² , w: how fast it turns, radians/s, about [x, y, z] of the space }: for the engines, the thrusters and the trails   f.d(t, k): km from the own ship to ship k   f.end: the distance that both orders come to
-// Ship 0 and the ship that it matches (pair) fly about each other. Every other ship keeps a place beside that line: its order has `by`, the degrees between the two as the own ship sees them
-// a ship: { p, v, n, up, hard: how quick it is, tips: true for a star that fires from every point and may spin about its nose, darts: true for a small ship that shoots in close and out again }
-// Both ways are found together, because the distance belongs to both: the quicker ship gets more of what it wants. Damage changes a way only in the next turn.
-import { SECS, add, sub, mul, dot, cross, len, unit } from './duel-law.js';
-export const RANGES = { off: 150, gun: 80, close: 35 }, SIDES = { bow: 0, port: -1, star: 1 };
-const MOST = 95, DRIFT = 45, ease = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * x * (x * (x * 6 - 15) + 10); }, rad = Math.PI / 180;
-// the distance at the end of the turn. d: now
-export const meets = (ships, orders, d) => { const w = ships.map((s) => s.hard), k = Math.min(.8, 1.5 * w[0] / (w[0] + w[1])) /* who matches the other has more of the say, as long as the engines work */, mine = RANGES[orders[0].range], want = ships[1].keeps && mine < d && orders[1].range === 'off' ? d + (mine - d) * w[0] / (w[0] + ships[1].keeps * w[1]) /* it runs before you: each turn brings you a part of the way, and a bigger part when its engines are hit */ : mine * k + RANGES[orders[1].range] * (1 - k); return d + Math.max(-MOST, Math.min(MOST, want - d)); };
-// v turned by an angle about the unit way u
-const about = (v, u, w) => { const c = Math.cos(w), s = Math.sin(w), x = cross(u, v), q = dot(u, v) * (1 - c); return [0, 1, 2].map((i) => v[i] * c + x[i] * s + u[i] * q); };
-const square = (v, u) => unit(sub(v, mul(u, dot(v, u))), Math.abs(u[1]) < .9 ? [0, 1, 0] : [1, 0, 0]); // the part of v across u
-// ---- how a ship lies: a nose and an up, as a turn in four numbers, so that one can flow into the other
-const quatOf = (n, up) => { const y = square(up, n), z = cross(n, y), m = [n[0], y[0], z[0], n[1], y[1], z[1], n[2], y[2], z[2]], t = m[0] + m[4] + m[8]; if (t > 0) { const s = Math.sqrt(t + 1) * 2; return [s / 4, (m[7] - m[5]) / s, (m[2] - m[6]) / s, (m[3] - m[1]) / s]; } if (m[0] > m[4] && m[0] > m[8]) { const s = Math.sqrt(1 + m[0] - m[4] - m[8]) * 2; return [(m[7] - m[5]) / s, s / 4, (m[1] + m[3]) / s, (m[2] + m[6]) / s]; } if (m[4] > m[8]) { const s = Math.sqrt(1 + m[4] - m[0] - m[8]) * 2; return [(m[2] - m[6]) / s, (m[1] + m[3]) / s, s / 4, (m[5] + m[7]) / s]; } const s = Math.sqrt(1 + m[8] - m[0] - m[4]) * 2; return [(m[3] - m[1]) / s, (m[2] + m[6]) / s, (m[5] + m[7]) / s, s / 4]; };
-const axes = ([w, x, y, z]) => ({ n: [1 - 2 * (y * y + z * z), 2 * (x * y + w * z), 2 * (x * z - w * y)], up: [2 * (x * y - w * z), 1 - 2 * (x * x + z * z), 2 * (y * z + w * x)] });
-// from a to z. A turn has two sets of numbers, z and -z: the one is the short way, the other the long way. Who calls it picks one and keeps to it, or the ship would jump
-const dot4 = (a, b) => a.reduce((n, x, i) => n + x * b[i], 0), like = (q, r) => (dot4(q, r) < 0 ? q.map((x) => -x) : q), flow = (a, z, k) => { const c = dot4(a, z); if (c > .9995) { const q = a.map((x, i) => x + (z[i] - x) * k), l = Math.hypot(...q); return q.map((x) => x / l); } const w = Math.acos(c), s = Math.sin(w), p = Math.sin((1 - k) * w) / s, q = Math.sin(k * w) / s; return a.map((x, i) => x * p + z[i] * q); };
-// where the nose and the up are when the ship holds this side to the other. u: the way to it, U: up across u
-const lies = (face, u, U) => { const s = SIDES[face]; return s ? { n: s < 0 ? cross(u, U) : cross(U, u), up: U } : { n: u, up: U }; };
+// How a flight on the map looks and sounds: how fast time runs, where the eye hangs, where each thing is drawn between two minutes, how it fades, and which line stands on the screen. Pure: no drawing, no page. Rules of the flight itself: voyage.js. The page: far-map.js. Plan: docs/plans/2026-12-28-westerlund-slower-flight-larger-space.md
+//   Units: 1 = 1,000 km. D: how far the eye is from the ship. d: how far the nearest thing is that the player knows
+import { HEX } from './hex-scene.js'; import { CREEP } from './voyage.js';
+// sample: all numbers. hull: units per second on the screen with the eye at the hull. eye: how much each unit of distance of the eye adds. near: how much of the way to the nearest thing goes by in a second
+export const TIME = { hull: .8, eye: .17, top: 22, near: .28, least: .3, soft: .9, rest: 3, hush: .1, back: 1.6, grip: .1 }, GAZE = { near: 9, far: 60, k: 1.5, soft: 2.2 }, FADE = 1.5, GLIDE = .8;
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), mix = (a, b, t) => a + (b - a) * t, toward = (dt, s) => 1 - Math.exp(-dt / s);
+// law: the farther the eye, the faster; the nearer a thing, the slower. One curve without steps. From far out a near thing slows it less, because the eye has more time for it
+export const speed = (D, d) => Math.min(TIME.hull + TIME.eye * D, TIME.near * Math.max(d, D / 2) + TIME.least, TIME.top);
 
-// the seconds of the windows of a turn: turn = how long the own ship needs until its side faces the enemy
-export const beats = (turn) => { const lie = Math.max(18, Math.min(34, Math.ceil(turn * .9))); return lie <= 22 ? [lie, Math.round((lie + 49) / 2), 49] : [12, lie, 49]; };
-export function fly(all, wants, { seed = 1, pair = 1 } = {}) {
-  const list = [0, pair, ...all.map((_, i) => i).filter((i) => i && i !== pair)], ships = list.map((i) => all[i]), orders = list.map((i) => wants[i] || {}), slot = list.reduce((m, i, j) => ((m[i] = j), m), []); // inside, the own ship is 0 and the ship that it matches is 1
-  const rnd = (i) => { const x = Math.sin(seed * 127.1 + i * 311.7) * 43758.5453; return x - Math.floor(x); }, D0 = len(sub(ships[1].p, ships[0].p)), end = meets(ships.slice(0, 2), orders, D0), e = unit(sub(ships[1].p, ships[0].p)), C = mul(add(ships[0].p, ships[1].p), .5);
-  // the pair turns about its middle in a tilted plane, so that both climb and dive. A side to the enemy means a wide curve ahead, a bow a narrow one
-  const N = about(square([0, 1, 0], e), e, (rnd(1) < .5 ? -1 : 1) * (18 + 26 * rnd(2)) * rad), side = SIDES[orders[0].face], sweep = side ? -side * (78 + 24 * rnd(3)) * rad : (rnd(4) < .5 ? -1 : 1) * (30 + 14 * rnd(5)) * rad, dir = (x) => about(e, N, sweep * x), gone = (x) => D0 + (end - D0) * ease(x * 2.6) /* there before the first strike */;
-  const nose = lies(orders[0].face, dir(.5), N).n, drift = mul(unit([nose[0], nose[1] * .4, nose[2]]), DRIFT), weave = [7 * (rnd(6) < .5 ? -1 : 1), 0], spin = [(rnd(7) < .5 ? -1 : 1) * (40 + 25 * rnd(11)) * rad, (rnd(8) < .5 ? -1 : 1) * (2 + (rnd(9) < .5 ? 0 : 1)) * 2 * Math.PI];
-  // the others: how far each goes from the line in this turn, and to which distance
-  const beside = ships.map((s, k) => { if (k < 2) return null; const w = sub(s.p, ships[0].p), d = len(w), u = unit(w), side = dot(u, cross(N, e)) < 0 ? -1 : 1, now = Math.acos(Math.max(-1, Math.min(1, dot(u, e)))) / rad, to = now + Math.max(-70, Math.min(70, (orders[k].by ?? 60) - now)), h = s.hard / (s.hard + ships[0].hard); return { by: side * to * rad, up: (rnd(20 + k) - .5) * 30 * rad, from: d, end: d + Math.max(-MOST, Math.min(MOST, (RANGES[orders[k].range] ?? 80) * (.4 + .6 * h) + d * .6 * (1 - h) - d)) }; });
-  // hard burns to the side, each there and back. A crew stands two slow ones, a star of machines four that would kill any crew, and it snaps round its nose with each
-  const burns = ships.map((s, k) => { const many = s.tips ? 4 : 2, q = s.tips ? (s.darts ? 7 : 9) : 4.5, n = 50 + k * 17; return Array.from({ length: many }, (_, i) => { const a = 6.283 * rnd(n + i * 5), dur = s.tips ? 3 + 1.4 * rnd(n + i * 5 + 1) : 5.5 + 2 * rnd(n + i * 5 + 1), t0 = 3 + (52 - dur * 2) * (i + .15 + .6 * rnd(n + i * 5 + 2)) / many; return { a, dur, t0, back: t0 + dur * (1.05 + .5 * rnd(n + i * 5 + 3)), far: q * (.65 + .35 * rnd(n + i * 5 + 4)) * Math.min(1, D0 / 60), roll: (rnd(n + i * 5 + 3) < .5 ? -1 : 1) * (s.tips ? Math.PI * (rnd(n + i * 5 + 2) < .4 ? 2 : 1) : .5) }; }); });
-  const aside = (k, t) => burns[k].reduce((n, b) => { const q = b.far * (ease((t - b.t0) / b.dur) - ease((t - b.back) / b.dur)); n[0] += q * Math.cos(b.a); n[1] += q * Math.sin(b.a); return n; }, [0, 0]), snaps = (k, t) => burns[k].reduce((n, b) => n + (ships[k].tips ? b.roll * ease((t - b.t0) / (b.dur * (Math.abs(b.roll) > 4 ? 2.6 : 1.7))) : b.roll * (ease((t - b.t0) / (b.dur * .7)) - ease((t - b.t0 - b.dur * .75) / b.dur))), 0);
-  // how far (0 to 1) a small ship is in one of its runs at the enemy, from far to near and out again
-  const dart = (k, t) => (ships[k].darts ? [9 + 5 * rnd(80 + k), 40 + 7 * rnd(90 + k)].reduce((m, c) => Math.max(m, Math.exp(-(((t - c) / 5.5) ** 2))), 0) * ease(t / 6) * ease((SECS - t) / 7) : 0);
-  const turn = ships.map((s, k) => { const u = k ? unit(sub(ships[0].p, s.p)) : e, want = lies(s.tips ? 'bow' : orders[k].face, u, square(N, u)).n, w = Math.acos(Math.max(-1, Math.min(1, dot(unit(s.n), want)))) / rad; return (s.tips ? 14 : 9) + w / (s.tips ? 9 : 6.8); });
-  // between two windows they swing in close, then far out, and are back at the ordered distance when the guns speak. The ship of machines does the larger part of it
-  const beat = beats(turn[0]), swing = (t) => { for (let i = 0; i < 2; i++) { const a = beat[i], l = beat[i + 1] - a; if (t > a && t < beat[i + 1]) return (4 * (t - a) * (beat[i + 1] - t) / (l * l)) ** 3 * (i ? Math.min(20, end * .26) : -Math.min(24, end * .36) * Math.max(0, Math.min(1, (end - 40) / 28)) /* already close: the nose of a heavy ship could not follow */) * Math.min(1, (l / 13) ** 2); } return 0; }, own = ships[1].tips && !ships[0].tips ? .36 : .5;
-  const raw = (k, t) => {
-    if (k > 1) { const x = t / SECS, q = beside[k], u = dir(x), z = about(about(u, N, q.by), unit(cross(N, u)), q.up), R = (q.from + (q.end - q.from) * ease(x * 1.5)) * (1 - .6 * dart(k, t)), [i0, i1] = aside(k, t), w = 2 * Math.PI * (1.2 + .5 * rnd(30 + k)) * x + 6 * rnd(40 + k), a = Math.min(9, R * .13) * Math.sin(Math.PI * Math.max(0, Math.min(1, x))) ** 2; return add(add(add(raw(0, t), z, R), N, a * Math.cos(w) + i0), cross(z, N), a * Math.sin(w) + i1); }
-    const x = t / SECS, u = dir(x), R = gone(x) * (1 - .55 * dart(1, t)), s = k ? .5 : -.5, sw = swing(t) * (k ? 1 - own : -own), [i0, i1] = aside(k, t), hump = Math.sin(Math.PI * Math.max(0, Math.min(1, x))) ** 2; let p = add(add(C, drift, x), u, R * s + sw);
-    if (ships[k].tips) { const w = 2 * Math.PI * 1.8 * x + 6 * rnd(10), r = Math.min(10, R * .14) * hump; p = add(add(p, N, r * Math.cos(w)), cross(u, N), r * Math.sin(w)); } else p = add(p, N, Math.min(Math.abs(weave[0]), R * .1) * Math.sign(weave[0]) * hump); // the ship of machines flies a corkscrew that no crew could stand
-    return add(add(p, N, i0), cross(u, N), i1);
-  };
-  // the way begins where the ship is and as fast as it is, and flows into the new one within T seconds
-  const T = 19, H = .02, off = ships.map((s, k) => sub(s.p, raw(k, 0))), offV = ships.map((s, k) => sub(s.v, mul(sub(raw(k, H), raw(k, -H)), 1 / (2 * H)))), place = (k, t) => { const x = Math.max(0, Math.min(1, t / T)), a = 1 - ease(x), b = t * (1 - x) ** 3 * (1 + 3 * x) * (t < T ? 1 : 0); return add(add(raw(k, t), off[k], a), offV[k], b); };
-  const start = ships.map((s) => quatOf(unit(s.n), s.up || [0, 1, 0]));
-  const lie = (k, t) => { const u = unit(sub(place(k ? 0 : 1, t), place(k, t))), x = t / SECS, U = about(square(N, u), u, snaps(k, t) + (ships[k].tips ? spin[1] * ease(x * 1.1 - .05) : spin[0] * Math.sin(2 * Math.PI * x) * Math.min(1, Math.max(0, x) * 4))), L = lies(ships[k].tips ? 'bow' : orders[k].face, u, U); return quatOf(L.n, L.up); };
-  // the sign of each second, one after the other, begun so that the ship takes the short way
-  const signs = ships.map((s, k) => { const l = [lie(k, 0)]; for (let t = 1; t <= SECS; t++) l.push(like(lie(k, t), l[t - 1])); const m = Math.round(Math.min(SECS, turn[k] * .55)); return dot4(start[k], l[m]) < 0 ? l.map((q) => q.map((x) => -x)) : l; });
-  const at = (i, t) => {
-    const k = slot[i], p = place(k, t), h = .25, v = mul(sub(place(k, t + h), place(k, t - h)), 1 / (2 * h)), q = axes(flow(start[k], like(lie(k, t), signs[k][Math.round(Math.max(0, Math.min(SECS, t)))]), ease(t / turn[k])));
-    return { p, v, ...q };
-  };
-  const burn = (i, t) => { const k = slot[i], h = .5, o = place(k, t), a = mul(add(sub(place(k, t + h), o), sub(place(k, t - h), o)), 1 / (h * h)), q0 = at(i, t - h), q1 = at(i, t + h), r0 = cross(q0.n, q0.up), r1 = cross(q1.n, q1.up); return { a, w: mul(add(add(cross(q0.n, q1.n), cross(q0.up, q1.up)), cross(r0, r1)), .5 / (2 * h)) }; };
-  return { at, burn, end, d: (t, k = pair) => len(sub(place(slot[k], t), place(0, t))), turn: all.map((_, i) => turn[slot[i]]) };
+// ---------- the clock: minutes of the voyage for each second in front of the page
+export class Clock {
+  constructor() { this.rate = 0; this.quiet = 0; this.k = 1; }
+  // a surprise: time drops for s seconds and comes back by itself
+  hush(s) { this.quiet = Math.max(this.quiet, s); }
+  // o: { D, d, creep: the pilot feels his way, way: the ship flies or coasts, grip: something comes for the player, and he has not answered }
+  want({ D, d, creep, way, grip }) { const n = way ? speed(D, d) / ((creep ? CREEP.v : HEX.cruise) * .06) : TIME.rest; return grip ? Math.min(TIME.grip, n) : n; }
+  step(dt, o) { this.quiet = Math.max(0, this.quiet - dt); this.k = mix(this.k, this.quiet > 0 ? TIME.hush : 1, toward(dt, this.quiet > 0 ? .25 : TIME.back)); const w = this.want(o) * (o.grip ? 1 : this.k); this.rate = this.rate > .01 ? Math.exp(mix(Math.log(this.rate), Math.log(w), toward(dt, w < this.rate && (this.quiet > 0 || o.grip) ? .25 : TIME.soft))) : Math.max(.02, w * .15); return this.rate * dt; }
+  rest() { this.rate = 0; }
+}
+
+// ---------- where a thing is drawn between two minutes. A stop finishes its minute, and a jump of the rules is a short glide
+export class Between {
+  constructor() { this.a = new Map(); this.b = new Map(); this.h = 1; this.fly = true; }
+  // now: a Map of id -> { p, d?, v? }. d and v only for a thing that flies a curve
+  minute(now) { this.a = this.b.size ? this.b : now; this.b = now; this.h -= 1; this.fly = true; }
+  jump(now) { const l = new Map(); for (const [id, q] of now) l.set(id, this.b.has(id) ? { ...q, p: this.at(id).p } : q); this.a = l; this.b = now; this.h = 0; this.fly = false; }
+  snap(now) { this.a = this.b = now; this.h = 1; this.fly = true; }
+  // more: minutes that may go by. still: no new minute will come
+  step(dt, more, still) { this.h += this.fly ? more : dt / GLIDE; if (still || !this.fly) this.h = Math.min(1, this.h); }
+  at(id) {
+    const b = this.b.get(id), a = this.a.get(id) || b, x = clamp(this.h), y = x * x, z = y * x; if (!b) return null; if (!this.fly) { const k = 3 * y - 2 * z; return { p: a.p.map((q, i) => mix(q, b.p[i], k)), d: b.d, v: b.v }; }
+    if (!b.d || !a.d) return { p: a.p.map((q, i) => mix(q, b.p[i], x)), d: b.d, v: b.v }; return { p: a.p.map((q, i) => (2 * z - 3 * y + 1) * q + (z - 2 * y + x) * a.d[i] * a.v * 60 + (3 * y - 2 * z) * b.p[i] + (z - y) * b.d[i] * b.v * 60), d: a.d.map((q, i) => mix(q, b.d[i], x)), v: mix(a.v, b.v, x) };
+  }
+}
+
+// ---------- the eye behind the ship: far from it in empty space, closer near a thing
+export const gaze = (d) => clamp(d * GAZE.k, GAZE.near, GAZE.far);
+export const trail = (D, d, dt) => Math.exp(mix(Math.log(D), Math.log(gaze(d)), toward(dt, GAZE.soft)));
+export const fade = (now, want, dt) => (now < want ? Math.min(want, now + dt / FADE) : Math.max(want, now - dt / FADE));
+
+// ---------- one voice. w: 3 danger, 2 an answer or the goal, 1 small talk, 0 only for the log
+export const VOICE = { least: 3.5, letters: 17, stay: 3, quiet: 25 }, reading = (t) => Math.max(VOICE.least, t.length / VOICE.letters);
+export class Voice {
+  constructor() { this.t = 0; this.now = null; this.next = null; this.last = 0; }
+  put(l) { this.now = { ...l, from: this.t }; this.last = this.t; }
+  // asked: the player just did something, and this is the answer
+  say(text, { foe = false, w = 2, asked = false } = {}) { if (!text || !w) return; const l = { text, foe, w }; if (w === 3 || asked || !this.line() && w > 1) { this.next = asked || w === 3 ? null : this.next; return this.put(l); } if (w === 1) { if (!this.line() && !this.next && this.t - this.last >= VOICE.quiet) this.put(l); return; } if (!this.next || w >= this.next.w) this.next = l; }
+  line() { const q = this.now; if (q && this.t >= q.from + reading(q.text) + (this.next ? 0 : VOICE.stay)) { this.last = this.t; this.now = null; } if (!this.now && this.next) { const l = this.next; this.next = null; this.put(l); } return this.now; }
+  step(dt) { this.t += dt; return this.line(); }
+  hush() { this.now = this.next = null; }
+}
+
+// ---------- all of it together, for one voyage. The page gives the distance of its eye, draws what at() says and shows line(). minute(): what the page does with each minute, it gives true when the time stands
+export class Flight {
+  constructor(v) { this.v = v; this.clock = new Clock(); this.draw = new Between(); this.voice = new Voice(); this.grip = false; this.known = 0; this.met = new Set(); this.read = v.log.length; this.draw.snap(this.places()); }
+  places() { const m = new Map([['me', { p: [...this.v.me.p], d: [...this.v.me.dir], v: this.v.me.v }]]); for (const q of this.v.things) if (!q.r) m.set(q.id, { p: [...q.p] }); return m; }
+  at(id) { return this.draw.at(id); }
+  // the rules moved things without a flight: an order that takes minutes, a rest, a fight. cut: the picture was dark meanwhile
+  jump(cut) { if (cut) this.draw.snap(this.places()); else this.draw.jump(this.places()); }
+  // the new lines of the log go to the one voice. asked: they answer the player
+  lines(asked) { for (const l of this.v.log.slice(this.v.log.length < this.read ? -1 : this.read)) this.voice.say(l.text, { foe: l.foe, w: l.w, asked }); this.read = this.v.log.length; }
+  // an order of the player: he has answered
+  order() { this.grip = false; this.clock.quiet = 0; }
+  tick() {
+    const v = this.v, f = v.tick(); this.draw.minute(this.places()); if (!f) return { over: true, news: [] }; let dot = false, foe = null; for (const n of f.news) { const q = v.get(n.id); if (!q || q.r || q.kind === 'place' || q.call) continue; if (n.foe) foe = q; if (!n.was && !v.best.get(n.id)?.mark) dot = true; }
+    if (dot || foe) this.clock.hush(5); const k = v.known(true), seen = k > this.known && k >= 3; if (seen) this.clock.hush(5); this.known = k;
+    const c = v.things.find((q) => q.foe && q.mind === 'comes' && (v.best.get(q.id)?.now || 0) >= 1); if (!c) this.grip = false; else if (!this.met.has(c.id)) { this.met.add(c.id); this.grip = true; } if (seen && this.v.log.length === this.read) v.say('They’ve seen us. They know what we are.', true); this.lines(); return { ...f, foe, seen };
+  }
+  // o: { D, moving() , minute() }. moving: the ship flies, coasts or waits. Gives true when a minute went by
+  step(dt, { D, moving, minute }) {
+    const v = this.v, on = moving(), way = !!v.way || v.me.v > .002, u = this.at('me').p; const more = on ? this.clock.step(dt, { D, d: v.nearest(u), creep: v.creeps(), way, grip: this.grip }) : Math.max(this.clock.rate, 1) * dt; this.draw.step(dt, more, !on); this.voice.step(dt); let n = 0;
+    while (this.draw.h >= 1 && moving() && n < 60) { n++; if (minute()) break; } if (!moving() && this.draw.h >= 1) this.clock.rest(); return n > 0;
+  }
 }
