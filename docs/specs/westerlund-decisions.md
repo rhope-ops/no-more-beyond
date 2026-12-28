@@ -1846,3 +1846,5 @@ So one hex is a huge volume of space and not the place of one ship. Two previews
 > it's hybrid but the objects inside get a bit smaller.
 
 So the map is the hybrid of 2, 3, 7 and 9 (`hex-maps.html`, map 1: one hex is 8,000 km across, about 3,500 round a giant), and the ships, the Xenoform and the moons in it are drawn a bit smaller. The plan for the map and for flying (points 7 and 8) starts from it.
+
+He saw them a quarter smaller (map branch, de1af400) and said at 6:20 AM: "Right size".
