@@ -5,6 +5,9 @@ import { arm, tooth } from './mother-mma.js';
 const WET = [.24, .02, .04, 4], VEIN = [.3, .02, .05, 4], MEAT = ['#5a2521', '#662c26', '#52211f', '#6d332b'], mix = (a, b, t) => a + (b - a) * t;
 const range = (n, a, b) => Array.from({ length: n }, (_, i) => mix(a, b, i / (n - 1)));
 
+// a nozzle on a stump of muscle, under a hood of bone. It turns to all sides
+const swing = (k, H, x, a, s) => on(k, H, x, a, .6, (q) => { for (const [u, z] of [[-1, 0], [.7, .8], [.7, -.8]]) sinew(q, [u * s * .9, -s * .6, z * s * .9], [u * s * .3, s * 1.3, z * s * .3], s * .3, 1.6); q.track(0, s * 1.6, 0, (g) => { g.ball(0, 0, 0, s * .62, '#2b2e31', M.bare, 1, 6); g.bell(-s * .3, 0, 0, s * .62, { len: s * 1.5 }); patch(g, (u, v) => { const b = (v - .5) * 3.4, r = s * (.72 + .24 * Math.sin(Math.PI * (.2 + .6 * u))); return [s * (1.15 - 2.1 * u) - s * .3 * (2 * v - 1) ** 2, Math.cos(b) * r, Math.sin(b) * r]; }, 4, 5, s * .14, THICK[0], BONE, [0, 1, 0]); }, { amp: .3, slow: true }); k.mod('drive', 'Side drive', ...H(x, a, s * 1.6), s); });
+
 // ---- 2. the hand, 180 m. It comes in fast with the arms folded back along the bow, opens them, and holds on. The mouth in the middle eats a way in. It hunts the crew, not the ship
 const hand = (k) => { fineness(.5, k);
   const W = line([[-86, 8], [-66, 14.5], [-34, 18.5], [-6, 16], [14, 13.5], [24, 13]]), Y = line([[-86, 7], [-66, 13], [-36, 18], [-8, 15.5], [14, 13], [24, 12.6]]), D = line([[-86, 6.5], [-60, 11], [-30, 13], [0, 13], [24, 12.4]]), H = body(W, Y, D, 1.9, [[-44, .9, 9, .4, 2.4], [-26, -1.1, 10, .4, 2.8], [-8, 2.2, 9, .5, 1.8], [-58, -.5, 8, .4, 1.8]]);
@@ -15,6 +18,7 @@ const hand = (k) => { fineness(.5, k);
   gullet(k, (a) => 34 - a * 5.6, 8.4, 2.6); for (let i = 0; i < 18; i++) { const a = i / 18 * U, r = 9.6; tooth(k, [31, Math.cos(a) * r, Math.sin(a) * r], [39 + (i % 3) * 1.6, Math.cos(a) * r * .5, Math.sin(a) * r * .5], 1.15, i); }
   const r = rng(808), L = [[92, 30, 5], [84, 36, 10], [96, 26, 2], [78, 40, 14], [94, 30, 4], [86, 24, 0], [90, 37, 9], [74, 32, 12]]; // each arm has its own reach. They are half open: this is how it comes at you
   L.forEach(([l, o, h], i) => { const a = (i + .5) / 8 * U + .12 * (r() - .5), c = Math.cos(a), s = Math.sin(a), tw = .35 * (r() - .5), P = (x, q, t = 0) => [x, Math.cos(a + t) * q, Math.sin(a + t) * q]; k.sec('Arm', P(20, 14), [.3, c, s], (q) => arm(q, [P(18, 12.6), P(34, o * 1.12, tw * .4), P(34 + l * .5, o * 1.25, tw), P(18 + l, h, tw * 1.6)], 4.3, i), { tear: 1, dist: 30, ang: 1 }); k.mod('gun', 'Arm', ...P(40, 24), 7); sinew(k, P(0, 14.4), P(26, 18), 1.5, 1.7); });
+  for (const [x, a] of [[2, 1.75], [-52, 1.2]]) for (const e of [1, -1]) swing(k, H, x, e * a, 2.6); // four nozzles that muscle turns: it slides to the side and keeps its arms toward the prey
   k.mod('core', 'Core', -30, 2, 0, 7); k.mod('bridge', 'The mind', -30, 4, 0, 7); k.mod('reactor', 'Reactor', -66, 0, 0, 9); k.marks.reactor = [-66, 0, 0]; k.marks.bridge = [-30, 4, 0]; };
 
 // ---- 3. the belly, 430 m. Above it is a closed ship of the Reach. Below, it is a mouth: twelve ribs on each side close round a ship and break its back
