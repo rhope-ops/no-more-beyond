@@ -53,3 +53,11 @@ The rules told a wreck to fly away over 14 s, and the blast hangs on the ship. N
 - `unchain()` judges big ships too: what broke before the chain and in it count together, so that no ship lives on with such damage. One chain still takes at most 30 % of a big hull and one part.
 - A perfect strike into a full shield still breaks a part. The lever for the length of a fight is more hull.
 - Repairs after the review of the code: the scene stays at a ship that breaks up at the end of a chain. A ship that only goes dark has no blast to hear. A shot that was dodged is heard when it passes. The strip shines when all guns that reach come together. Nothing says "Chain" in a pause. A ship that the lesson mends flies back to its place.
+
+## After the first real pictures (2026-12-28)
+
+- The holes of the own ship looked empty. Two causes, both measured with the real triangles of the ship: the ball of a hit was larger than the ship is thick, so it tore both sides and stars shone through; and the hull is built of shells, one in the other, so behind the first plate came the plain front of the next one.
+- A wound now has a floor (`dent`, lock-solid.js): it is flat on the side that points into the ship. The hull, its depth and the small ship at the bottom use the same text.
+- Each plate that the open sky does not reach is drawn as the inside. Which places those are comes from the volume that the hull already has for its shade, filled once from the border (`filled`, 15 to 30 ms for each kind of ship).
+- A cut is less ragged (4 plates, not 9), so that its decks are straight lines, and cut metal is dark. The glow of a cut goes by the size of the ship: a small ship glowed all over.
+- The inside is drawn only on a ship that is open somewhere. When pictures take too long, the search for the edge of a hole stops first (`deep` in lock-pace.js), and the rooms are painted on the plate behind the hole.

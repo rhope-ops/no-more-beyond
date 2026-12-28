@@ -1,9 +1,10 @@
 // What a hole or a cut shows: the inside of the ship. No triangles: the hull itself draws it. A part of the hull that is seen through a hole asks where the solid ship begins on the line from the eye to it (inHole), and there it paints what is cut open: decks, frames, bulkheads, the rooms behind them, and the real modules of this ship at their real places (inShip). Plan and reasons: docs/tasks/westerlund-inside-and-damage.md
 //   INSIDE: the text for the hull shader (lock-wear.js). It uses torn() and cutAt(), the same sums that cut the hole, so that both end at the same edge   insideOf(A) → its numbers for one ship: uMod, uKind, uRoom
-import { THREE } from './fx-core.js';
+import { THREE } from './fx-core.js'; import { filled } from './lock-solid.js';
 export const MODS = 8, KINDS = { reactor: 1, bridge: 2, missiles: 3, folder: 4, tank: 5, gun: 6 }, STEPS = 12 /* looks along the line, in each of at most three holes */, HALVES = 3;
-export const INSIDE = `uniform vec4 uMod[${MODS}];uniform float uKind[${MODS}],uPix,uDead;uniform vec3 uEye,uRoom;
-float gLod;bool isOpen(vec3 v){if(uHit[0].w>0.&&torn(v,textureLod(uN,(v/uP*2.1+3.)/12.,gLod).r+.055)<TEAR)return true;return uCuts>0.&&cutAt(v,gLod)>0.;} // the noise is read at the size of a point there: inside a branch the graphics chip cannot find that by itself
+export const INSIDE = `uniform vec4 uMod[${MODS}];uniform float uKind[${MODS}],uPix,uDead,uDeep;uniform vec3 uEye,uRoom,uBl,uBs;uniform float uBc;uniform sampler3D uBox;
+bool buried(vec3 v,vec3 n){return textureLod(uBox,(v+n*uBc*2.5-uBl)/uBs,0.).r>.5;} // this side of the plate has never seen the open sky
+float gLod;bool isOpen(vec3 v){bool o=uHit[0].w>0.&&torn(v,textureLod(uN,(v/uP*2.1+3.)/12.,gLod).r+.055)<TEAR||uCuts>0.&&cutAt(v,gLod)>0.;return o&&textureLod(uBox,(v-uBl)/uBs,0.).r>.35;} // only where the ship was solid: the empty space in front of a wound is no hole // the noise is read at the size of a point there: inside a branch the graphics chip cannot find that by itself
 // where the solid ship begins behind the last hole before E. at: metres from the eye. false: no hole in between
 bool inHole(vec3 E,out float at){vec3 D=E-uEye;float L=length(D),lim=L;D/=L;gLod=max(0.,log2(L*uPix/(uP*.06)));
  for(int k=0;k<3;k++){float b=-1.,a=0.;for(int i=0;i<16;i++){float R=uHit[i].w;if(R<=0.)break;vec3 o=uEye-uHit[i].xyz;float B=dot(o,D),h=B*B-dot(o,o)+R*R*1.21;if(h<0.)continue;h=sqrt(h);float t1=min(h-B,lim),t0=-B-h;if(t1>0.&&t0<lim&&t1>b){b=t1;a=max(t0,0.);}}
@@ -29,11 +30,11 @@ vec3 inShip(vec3 P,vec3 D,float far,float pw,float hot,out vec3 alb){
    o+=vec3(1.9,.52,.09)*hot*(ring*.45+.05)*(.3+fbm(P/uP*3.));return o;}
   float B=dot(q,D),H=B*B-dot(q,q)+r*r;if(H>0.){float t=-B-sqrt(H);if(t>0.&&t<body){body=t;kind=K;bn=(q+D*t)/r;}}}
  float burn=hot*step(.74,hIn(c+7.));vec3 wall=vec3(.30,.31,.33);
- if(cut>.5){alb=mix(vec3(.16),wall*1.15,.5+.5*fbm(P/uP*4.));o=vec3(2.1,.62,.11)*hot*smoothstep(.50,.80,fbm(P/uP*2.3)+hot*.10)*1.2+vec3(.022,.024,.028);}
+ if(cut>.5){alb=mix(vec3(.05),vec3(.15,.155,.165),.5+.5*fbm(P/uP*4.));o=vec3(2.1,.62,.11)*hot*smoothstep(.50,.80,fbm(P/uP*2.3)+hot*.10)*1.2+vec3(.022,.024,.028);}
  else{ // into the room, through up to three walls that are not there
   float t=0.;vec3 q=P,n=vec3(0.);vec3 k=c;vec3 s=sign(D),inv=1./max(abs(D),vec3(1e-4));vec3 d=(mix(f,1.-f,step(0.,D)))*C*inv;for(int i=0;i<3;i++){n=step(d,d.yzx)*step(d,d.zxy);t=dot(n,d);d+=n*C*inv;vec3 kk=k+max(n*s,0.);bool there=n.y>.5||hIn(kk*vec3(1.3,1.7,1.1)+n*5.)>.42;if(there||t>far)break;k+=n*s;}
   bool skin=t>far;if(skin)t=far;q=P+D*t;float h=hIn(k+3.),deep=exp(-t/(C.x*2.6));vec2 u=n.x>.5?q.zy/C.zy:n.y>.5?q.xz/C.xz:q.xy/C.xy,uf=fract(u);
-  float lit=step(h,.62)*live,lvl=.10*live+lit*.62;vec3 lc=lampOf(hIn(k+11.));float seam=1.-smoothstep(.02,.03+pw/C.y,min(min(uf.x,1.-uf.x),min(uf.y,1.-uf.y))),pan=.6+.4*hIn(floor(vec3(u*vec2(3.,2.),h*9.)));
+  float lit=step(h,.62)*live,lvl=.20*live+lit*.80+.05;vec3 lc=lampOf(hIn(k+11.));float seam=1.-smoothstep(.02,.03+pw/C.y,min(min(uf.x,1.-uf.x),min(uf.y,1.-uf.y))),pan=.6+.4*hIn(floor(vec3(u*vec2(3.,2.),h*9.)));
   float pipe=n.y>.5?0.:smoothstep(.055,.03,abs(uf.y-.80-.05*floor(h*3.)))+.7*smoothstep(.03,.015,abs(uf.y-.68));float lamp=n.y>.5?smoothstep(.05,.03,abs(uf.x-.5))*step(abs(uf.y-.5),.32):smoothstep(.022,.012,abs(uf.y-.92))*step(abs(uf.x-.5),.28);
   vec3 col=(skin?vec3(.05):wall*pan*(1.-.55*seam)+vec3(.10)*pipe);o=col*lc*lvl*(.45+.55*uf.y)*deep*.50+lc*lamp*lit*1.6*deep*(skin?0.:1.);
   float fl=burn*(.55+.45*sin(uTime*(17.+h*9.)+h*40.))*(.5+fbm(vec3(q/uP*1.6)+vec3(0.,-uTime*2.1,0.)));o+=(col+.10)*vec3(2.6,.78,.16)*fl*1.5+vec3(2.2,.8,.2)*pow(max(0.,fl-.45),2.)*3.;
@@ -42,11 +43,16 @@ vec3 inShip(vec3 P,vec3 D,float far,float pw,float hot,out vec3 alb){
  // rooms smaller than two points of the screen: their mean, so that nothing flickers
  vec3 mean=vec3(.055,.050,.046)*(.3+.7*live)*(.6+.8*fbm(P/uP*1.3))+vec3(1.1,.32,.06)*hot*smoothstep(.45,.85,fbm(P/uP*.55+4.))*.30;alb=mix(vec3(.09),alb,fine);return mix(mean,o,fine);}
 `;
-// what paints it, after hull(): only where the inside of the skin is seen, and only on a ship that is open somewhere
-export const PAINTED = `if(!gl_FrontFacing&&(uHit[0].w>0.||uCuts>0.)){float at;if(inHole(vO,at)){vec3 D=normalize(vO-uEye),P=uEye+D*at,al;float hot=uCuts>0.&&gCut>-uP*9.?exp(-gCold*.30):0.;for(int i=0;i<16;i++){float R=uHit[i].w;if(R<=0.)break;float d=length(P-uHit[i].xyz)/R;if(d<1.8)hot=max(hot,exp(-uAge[i]*.26)*smoothstep(1.8,.7,d));}gH=inShip(P,D,max(0.,length(vO-uEye)-at),at*uPix,hot,al);gA=al;gE=vec3(0.);gR=.75;gM=.2;gB=vec3(0.);}}gE*=1.-uDead;`;
+// what paints it, after hull(): on the inside of the skin, and on every plate that lies under the skin (a hull is built of shells, one in the other), and only on a ship that is open somewhere
+export const PAINTED = `if(uHit[0].w>0.||uCuts>0.){bool in1=buried(vO,normalize(vON));float at;at=length(vO-uEye);if(uDeep>.5?(in1||!gl_FrontFacing)&&inHole(vO,at):!gl_FrontFacing||in1&&(uCuts>0.&&gCut>-uP*25.||torn(vO,.5)<1.4)){vec3 D=normalize(vO-uEye),P=uEye+D*at,al;float hot=uCuts>0.&&gCut>-uP*9.?exp(-gCold*.30):0.;for(int i=0;i<16;i++){float R=uHit[i].w;if(R<=0.)break;float d=length(P-uHit[i].xyz)/R;if(d<1.8)hot=max(hot,exp(-uAge[i]*.26)*smoothstep(1.8,.7,d));}gH=inShip(P,D,in1||uDeep<.5?1e4:max(0.,length(vO-uEye)-at),at*uPix,hot,al);gA=al;gE=vec3(0.);gR=.75;gM=.2;gB=vec3(0.);}}gE*=1.-uDead;`;
+const SOLID = new WeakMap();
+// where this ship is solid, as a volume for the shader. The hull already has one for its shade (plating.js: how much plate is in each cell); the sky fills it from the border (lock-solid.js)
+export function solidOf(mat) {
+  const t = mat?.uAO?.value, im = t?.image; if (!im?.data) return null; if (SOLID.has(t)) return SOLID.get(t); const { width: X, height: Y, depth: Z } = im, lo = mat.uLo.value, sz = mat.uSz.value, T = new THREE.Data3DTexture(filled(im.data, X, Y, Z), X, Y, Z); T.format = THREE.RedFormat; T.minFilter = T.magFilter = THREE.LinearFilter; T.unpackAlignment = 1; T.needsUpdate = true; const q = { t: T, lo, sz, cell: Math.max(sz.x / X, sz.y / Y, sz.z / Z) }; SOLID.set(t, q); return q;
+}
 // the numbers of one ship: rooms that fit its size, thinner where the ship is thin. Its modules: reactor and mind first, none twice
 export function insideOf(A) {
   const b = A.box, l = [], own = Object.values(A.u.mods || {}).filter((m) => m?.p && KINDS[m.kind]).sort((x, y) => KINDS[x.kind] - KINDS[y.kind] || y.r - x.r); for (const m of own) if (l.length < MODS && !l.some((q) => q.p.distanceTo(m.p) < Math.max(q.r, m.r) * .8)) l.push(m);
   const S = Math.max(b.max.x - b.min.x, b.max.y - b.min.y, b.max.z - b.min.z), high = S / (52 * (S / 600) ** .35), slim = (d) => .55 + .45 * Math.min(1, d / (high * 9)); // a deck has a height that can be seen from where the eye stands: about 50 of them on the longest side
-  return { uMod: { value: Array.from({ length: MODS }, (_, i) => (l[i] ? new THREE.Vector4(l[i].p.x, l[i].p.y, l[i].p.z, l[i].r) : new THREE.Vector4(0, 0, 0, 0))) }, uKind: { value: Array.from({ length: MODS }, (_, i) => (l[i] ? KINDS[l[i].kind] : 0)) }, uRoom: { value: new THREE.Vector3(high * 2.3 * slim(b.max.x - b.min.x), high, high * 1.8 * slim(b.max.z - b.min.z)) }, uEye: { value: new THREE.Vector3(1e5, 0, 0) }, uPix: { value: .001 }, uDead: { value: 0 } };
+  const B = solidOf(A.mat), none = new THREE.Vector3(1, 1, 1); return { uBox: { value: B?.t || null }, uBl: { value: B?.lo || none }, uBs: { value: B?.sz || none }, uBc: { value: B?.cell || 1 }, uGlow: { value: Math.min(A.mat?.uP?.value || 9, S * .016) }, uMod: { value: Array.from({ length: MODS }, (_, i) => (l[i] ? new THREE.Vector4(l[i].p.x, l[i].p.y, l[i].p.z, l[i].r) : new THREE.Vector4(0, 0, 0, 0))) }, uKind: { value: Array.from({ length: MODS }, (_, i) => (l[i] ? KINDS[l[i].kind] : 0)) }, uRoom: { value: new THREE.Vector3(high * 2.3 * slim(b.max.x - b.min.x), high, high * 1.8 * slim(b.max.z - b.min.z)) }, uEye: { value: new THREE.Vector3(1e5, 0, 0) }, uPix: { value: .001 }, uDeep: { value: 1 }, uDead: { value: 0 } };
 }
