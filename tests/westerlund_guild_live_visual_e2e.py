@@ -1,6 +1,6 @@
 """What moves at the station of the Spacers Guild (previews/westerlund/guild.html), drawn live over its pictures.
 
-Usage: python3 tests/westerlund_guild_live_visual_e2e.py [--target server|bundle] [--out-dir DIR] [--size WxH] [--part rest,smooth,leave,dock,work]
+Usage: python3 tests/westerlund_guild_live_visual_e2e.py [--target server|bundle] [--out-dir DIR] [--size WxH] [--part rest,smooth,leave,dock,work,guest]
 
 In a headless browser: your ship comes in, docks and is held; a ship leaves its berth; the ship at rest looks like the stored one; the repairs run at the real holes.
 It prints how long one picture takes. That is a software renderer: the numbers compare changes of the code and say nothing about a real graphics card.
@@ -13,6 +13,7 @@ import http.server
 import json
 import sys
 import threading
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -79,8 +80,71 @@ def main(argv=None):
             if out:
                 p.screenshot(path=str(out / f"live-{name}.jpg"), type="jpeg", quality=80, timeout=240_000)
 
+        def guest(esc):
+            """A visitor who only clicks and presses keys, while the clock of the page runs: nothing is held and nothing is set by the test but the size of the canvas."""
+            who = "a guest who skips with Esc" if esc else "a guest who watches"
+            g = b.new_page(viewport={"width": 1280, "height": 720})
+            g.set_default_timeout(150_000)
+            g.on("pageerror", lambda e: errors.append(str(e)))
+            begun, at = time.time(), "start"
+            press = lambda what: g.click(f'.ff [data-do="{what}"]:visible')  # noqa: E731
+            try:
+                g.goto(f"http://127.0.0.1:{srv.server_address[1]}/previews/westerlund/guild.html{'?work' if 'work' in part else ''}")
+                g.wait_for_function("() => window.guild?.L?.pace.known && guild.L.ships.own && guild.quiet")
+                g.evaluate("() => guild.L.force(false, .16)")  # else a computer without a graphics card only sees the pictures change
+                saw = {}
+                at = "queue"
+                press("over")
+                press("skip")
+                press("wait")
+                g.wait_for_function("() => guild.L.busy")
+                saw["a ship leaves live"] = round(time.time() - begun)
+                if esc:
+                    g.keyboard.press("Escape")
+                at = "berth"
+                g.wait_for_selector('.ff [data-do="dock"]:visible')
+                press("dock")
+                at = "docking"
+                g.wait_for_function("() => guild.V.comes?.on && guild.L.busy")
+                saw["the docking plays live"] = round(time.time() - begun)
+                if esc:
+                    g.wait_for_timeout(2500)
+                    g.keyboard.press("Escape")
+                start = time.time()
+                g.wait_for_selector('.ff [data-do="go|market"]:visible')
+                saw["the doors open"] = round(time.time() - begun)
+                check(f"{who}: the docking takes its time", (time.time() - start < 6) if esc else 10 < time.time() - start < 40, f"{time.time() - start:.1f} s")
+                g.wait_for_function("() => !guild.V.comes && !guild.L.busy")
+                for door in ("market", "hall", "yard", "office", "yard"):
+                    at = door
+                    press(f"go|{door}")
+                    g.wait_for_function("(d) => guild.V.place === d", arg=door)
+                    if door == "yard" and g.locator('.ff [data-do="fix|all"]:visible').count():
+                        press("fix|all")
+                        if esc:
+                            g.wait_for_timeout(1500)
+                            g.keyboard.press("Escape")
+                        g.wait_for_function("() => !guild.V.film")
+                        saw["the repairs are over"] = round(time.time() - begun)
+                    g.wait_for_timeout(700)
+                    while g.evaluate("() => guild.V.place") != "berth":
+                        g.keyboard.press("Escape")
+                        g.wait_for_timeout(700)
+                check(f"{who} comes to the end", g.evaluate("() => guild.V.place") == "berth", json.dumps(saw))
+            except Exception as e:
+                state = g.evaluate("() => { const { V, L } = guild; return { place: V.place, t: V.G.t, fast: V.fast, comes: V.comes, film: V.film, busy: L?.busy, slow: L?.slow, dead: L?.dead, quiet: guild.quiet }; }")
+                check(f"{who} comes to the end", False, f"{at}: {str(e).splitlines()[0][:200]} {json.dumps(state)}")
+                if out:
+                    g.screenshot(path=str(out / f"live-guest-{'esc' if esc else 'watch'}.jpg"), type="jpeg", quality=80)
+            g.close()
+
         try:
-            p.goto(f"http://127.0.0.1:{srv.server_address[1]}/previews/westerlund/guild.html")
+            if "guest" in part:
+                guest(True)
+                guest(False)
+            if part in (["guest"], ["guest", "work"]):
+                raise StopIteration
+            p.goto(f"http://127.0.0.1:{srv.server_address[1]}/previews/westerlund/guild.html?work")
             p.wait_for_function("() => window.guild && document.fonts.status === 'loaded'")
             if not p.evaluate("() => !!guild.k.shots.berth.depth"):
                 print("[SKIP] westerlund guild live: the pictures have no depth yet")
@@ -163,6 +227,8 @@ def main(argv=None):
                 p.wait_for_timeout(1500)
                 check("after the last one all is whole", p.locator(".ff .cut.here:not(.fit)").count() == 0 and p.locator(".ff .film").count() == 0)
                 see("whole")
+        except StopIteration:
+            pass
         except Exception as e:
             check("the visit goes to its end", False, str(e).splitlines()[0][:400])
             see("stopped")

@@ -96,7 +96,7 @@ async function start() { if (!SHOTS.berth.depth || calm()) return; begun = true;
 const late = (id) => begun || load || can() && (!L.pace.known && !never.has('own') || !L.has(id) && !never.has(id)); // its hull may still come
 
 // ---- the work of the yard, one broken place after the other. The rules are done at once; this shows how
-const SECS = 16, job = (id) => (can() && SHOTS[`work.${id}`] ? L.job(id, SHOTS[`work.${id}`]) : null);
+const WORK = new URLSearchParams(globalThis.location?.search).has('work') /* until its plates and wreckage look right, the work shows only with guild.html?work, and the picture just changes */, SECS = 16, job = (id) => (WORK && can() && SHOTS[`work.${id}`] ? L.job(id, SHOTS[`work.${id}`]) : null);
 function show(ids, t) { const l = calm() ? [] : ids.filter((id) => job(id)); if (!l.length) return; V.film = { ids: l, i: -1, from: t, to: V.G.t, t }; next(); }
 // all of them are made ready before the first one plays, because that takes the hull and stops the page for moments
 async function next() { const F = V.film, i = ++F.i; F.at = 0; if (i >= F.ids.length) { cut(); return; } k.draw(); live(); const ok = await Promise.race([L.line, new Promise((r) => { setTimeout(r, 12000, 'late'); })]) !== 'late' && await job(F.ids[i]); if (V.film !== F || F.i !== i) return; if (!ok) { next(); return; } k.over(L.stage(F.ids[i])); F.at = performance.now(); k.draw(); wake(); }
@@ -110,7 +110,7 @@ function live() { const { G } = V, o = { time: G.when(V.film ? V.film.t : G.t).t
 export function pass(min) { V.G.run(min); if (!V.held) { V.G.trim(); V.deck.trim(); } if (V.fast) V.fast = Math.max(0, V.fast - min); const n = now(); if (n !== who) { who = n; if (!V.held && V.place === 'berth') k.draw(); } if (V.place === 'deck' && !V.held) k.draw(); live(); soon(); if (V.place === 'berth' && (flying().length || L?.busy)) wake(); }
 // waiting goes fast, but never into the middle of a flight, and it stands still for a moment when the ship that moves next is still being built
 let waits = 0; const EDGE = .002, hop = () => { const d = V.G.next() + EDGE; if (d > 4) { waits = 0; return 1; } const m = V.G.moves(V.G.t + d)[0]; return m && late(idOf(m.v)) && ++waits < 110 ? 0 : Math.min(1, d); };
-let timer = 0; const beat = () => { const t = performance.now(), dt = Math.min(2, (t - last) / 1000); last = t; if (!document.hidden && !V.still) pass(V.fast ? Math.min(V.fast, flying().length ? dt : hop()) : dt); timer = setTimeout(beat, V.fast ? 90 : Math.max(20, Math.min(1, V.G.next() + EDGE) * 1000)); };
+let timer = 0; const beat = () => { const t = performance.now(), dt = Math.min(2, (t - last) / 1000); last = t; if (V.still) soon(); else if (!document.hidden) pass(V.fast ? Math.min(V.fast, flying().length ? dt : hop()) : dt); timer = setTimeout(beat, V.fast ? 90 : Math.max(20, Math.min(1, V.G.next() + EDGE) * 1000)); };
 k.go('berth'); k.draw(); live(); timer = setTimeout(beat, 1000);
 for (const s of Object.values(SHOTS)) if (s !== SHOTS.deck || s.layers) for (const { src } of [s, ...(s.layers || [])]) { const i = new Image(); i.src = src; } // the next picture is there when you go
 setTimeout(start, 700);
