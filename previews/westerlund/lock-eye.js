@@ -2,7 +2,7 @@
 //   const e = new Eye()   e.step(dt, { me: [m], foes: [{ p, w }] }, L)   e.see(p, W, H) → { x, y, front, z }   e.px(r, p, H): how many px a length r is at the place p
 // The own ship stands low on the left. The eye turns to the middle of the enemies, never faster than TURN
 import { add, cross, dot, len, sub, unit } from './duel-law.js';
-export const TURN = 11 /* degrees in a second at most */, FOV = 46, BACK = 2.75, SIDE = .80, UP = .60, ASIDE = [-10, -6] /* degrees: the middle of the enemies stands to the right of the middle of the picture, and above it */; export const ROOM = [5, 29]; /* degrees that the enemies may stand to the left and to the right of the middle */ const rad = Math.PI / 180, soft = (dt, k) => 1 - Math.exp(-dt * k);
+export const TURN = 11 /* degrees in a second at most */, FOV = 46, BACK = 2.75, SIDE = .80, UP = .60, ASIDE = [-14, -6] /* degrees: the middle of the enemies stands to the right of the middle of the picture, and above it */; export const ROOM = [4, 24]; /* degrees that the enemies may stand to the left and to the right of the middle */ const rad = Math.PI / 180, soft = (dt, k) => 1 - Math.exp(-dt * k);
 export class Eye {
   constructor() { this.az = null; this.el = 0; this.va = this.ve = 0; this.lag = [0, 0, 0]; this.fov = FOV; }
   // one angle goes to another one with weight
