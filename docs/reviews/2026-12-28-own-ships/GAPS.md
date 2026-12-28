@@ -102,3 +102,5 @@ Not on this list, but in the refined versions of Antigravity's ships: *Signal Ma
 | *Heat Ledger* | A diamond that brings cold mass | The cold mass is there, behind leaves that slide away |
 
 New swivel engines here: *Peer Guard*, *Sample Return*, *Blind Eye*, *Silent Watch*, *Monitor 44*, *Paydirt*, *Bonded Courier*, *Privy Purse*, and front muscles on the Reach ships.
+
+The shipyard shows all of them on one shelf, "New ships, side by side" (`fleet-agf.js`, `data.js`, `app.js`): the ships for the same job stand in one group, mine first, then the refined one, then Antigravity's. The keys of Antigravity's ships did not change, so each Yes and No that is already there stays. The page is not published.
