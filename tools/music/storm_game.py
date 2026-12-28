@@ -13,7 +13,8 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 import numpy as np
 from scipy.signal import fftconvolve
-from storm_kit import C, N, SR, T, Panel, blast, bounce, bp, bump, contact, curve, disperse, flutter, groan, haystack, hi, hits, lo, noise, nwave, place, rocket, skew, slow, spit, st, steepen, thunder, tint
+from storm_kit import C, N, SR, T, Panel, blast, bounce, bp, bump, contact, curve, db, disperse, flutter, groan, haystack, hi, hits, lo, noise, nwave, place, rocket, skew, slow, spit, st, steepen, thunder, tint
+import storm_hull as H
 from storm_arms import CATS, FACTIONS, MAKE, Arm
 from westerlund_storm import BANDS, Mix, burst, cabin, chop, edge, fire, ignite, kweight, load as decode, loud, scream, shell, shower, slab, stop, struck, tame, when, whine, write
 
@@ -99,7 +100,7 @@ def creep(m):
     """Lightning feels its way."""
     r = m.r; p = np.zeros((2, N(1.5)))
     for i in np.sort((r.random(420) ** .30 * (N(1.5) - 200)).astype(int)): place(p, nwave(r.uniform(.06, .3), .00002), i, (.12 + (i / N(1.5)) ** 2) * np.exp(.6 * r.standard_normal()), r.uniform(-.8, .8))
-    n = N(1.5); u = T(n) / 1.5; m.hit('snap', p, -2); m.bed('fry', flutter(r, noise(r, n, .8), BANDS[1:6], (30, 200), .5) * u ** 3, -8); m.bed('air', lo(noise(r, n, .5), 90, 3) * u ** 2.5, -5); return m
+    n = N(1.5); u = T(n) / 1.5; m.hit('snap', p, -2); m.bed('fry', flutter(r, noise(r, n, .8), BANDS[1:6], (30, 200), .5) * u ** 3, -8); m.bed('air', lo(noise(r, n, .5), 90, 3) * u ** 2.5, -5); m.stems = {k: lo(v, 1900, 2) for k, v in m.stems.items()}; return m
 
 
 @sound(1, 1.5, -20, .004)
@@ -389,17 +390,50 @@ def snap(m):
     r = m.r; n = N(.16); u = T(n) / .16; m.bed('in', tint(noise(r, n, .9), lambda q, s: haystack(q, 260 * 22 ** (s / .16), 1.1, .9)) * u ** 2.2, -2); m.hit('crack', bounce(r, blast(.6, .02), (.0014, .004), 9000), 0, .16); m.hit('weight', lo(blast(18, .25, 1.1, .002), 170, 1), 0, .16); return m.deep('weight')
 
 
-def make(name, take):
+# ---------------------------------------------------------------- no rifle: what cracks like one is heard through the ship (storm_hull.py). name: (maker of the metal, size of the gun, how)
+BEAM = dict(crack=-20, blow=-2, ring=-5, back=-16, least=.50)  # a beam has one blow, at its start
+SHIELD = dict(ring=-7, back=-60)  # a field, with the ship under it
+HULL = {
+    'slug-exu': ('exu', 1.0, {}), 'gun-exu': ('exu', .6, dict(crack=-8)), 'gun-a': ('exu', .6, dict(crack=-6)), 'gun-b': ('exu', .6, dict(crack=-9)), 'lance-a': ('exu', 2.1, dict(crack=-9, blow=-5, ring=-6)), 'beam-exu': ('exu', 1.0, BEAM), 'great-exu': ('exu', 2.1, BEAM), 'beam-a': ('exu', 1.0, BEAM), 'beam-b': ('exu', 1.0, BEAM), 'beam-c': ('exu', 1.4, BEAM),
+    'missiles-cng-S': ('cng', 1.0, dict(crack=-24, blow=6, ring=3, least=.12)), 'missile-a': ('exu', .8, dict(crack=-10, blow=-3, ring=-6)), 'missile-b': ('exu', .8, dict(crack=-10, blow=-3, ring=-6)), 'missile-c': ('exu', .8, dict(crack=-8, blow=-3, ring=-6)),
+    'bite': ('std', 1.4, dict(back=-60)), 'patter': ('std', .5, dict(back=-60)), 'wall': ('std', 1.4, SHIELD), 'ice': ('std', 1.2, SHIELD | dict(crack=-10)), 'field': ('std', 1.2, SHIELD | dict(crack=-12)), 'tear': ('std', 2.0, SHIELD | dict(crack=-9)), 'ice-breaks': ('std', 2.0, SHIELD | dict(crack=-8, least=.5)), 'field-breaks': ('std', 2.0, SHIELD | dict(crack=-9)),
+    'roof': ('exu', 1.4, dict(crack=-12, back=-60)), 'pierced': ('exu', 1.4, dict(crack=-13, back=-60)), 'snap': ('exu', .8, dict(back=-60, ring=-6)), 'tock': ('exu', .5, dict(back=-60, ring=-8, blow=-4)), 'tick': ('exu', .5, dict(back=-60, ring=-10, blow=-6)), 'dry': ('exu', .8, dict(back=-60, ring=-6, blow=-4)),
+}
+SMALL, LIMIT = {'S': .55, 'M': 1.0, 'L': 2.1}, (.30, .50)
+RAIL = {'S': .07, 'M': .10, 'L': .20}  # s: the rails fill before the shot
+
+
+def raw(name, take):
     fn, _, dur, goal, fade = SOUNDS[name]; more = 1.0 if name == 'strain' else .3; m = Mix(f'game.{name}', dur + more, take); m.dur, m.take, m.ready = dur, take, None; fn(m); x = (m.out() if m.ready is None else m.ready)[:, :N(dur)]
     if name == 'strain': w = m.out(); k = N(.6); a = np.sqrt(np.linspace(0, 1, k)); x = w[:, :N(dur)].copy(); x[:, :k] = x[:, :k] * a + w[:, N(dur):N(dur) + k] * a[::-1]  # its end runs into its beginning
+    return x
+
+
+def ship(name, take, x):
+    """The hull, and for a railgun the current: the rails fill, and what is left in them goes to ground. A weapon that is no rifle stays as it is; its first take decides for all."""
+    r = np.random.default_rng([ord(c) for c in name] + [take, 77]); how = HULL.get(name)
+    if name in LEAD and not how:
+        cat, who, size = name.split('-'); a = H.both(tame(raw(name, 0), SOUNDS[name][3], -1.5)[0])
+        if a[0] <= LIMIT[0] and a[1] <= LIMIT[1]: return x, LEAD[name]
+        how = (who, SMALL[size], BEAM if cat == 'beam' else dict(crack=-14, blow=-1, ring=-3, least=.12) if cat == 'missiles' else dict(crack=-9, blow=-7, ring=-1) if cat == 'gun' else dict(crack=-13, blow=-6, ring=-2))
+        if who in ('cng', 'uic', 'nmb', 'asi', 'xft'): o = how[2]; how = (who, how[1], o | {'crack': o['crack'] - 6, 'blow': o['blow'] + 3, 'least': min(.25, o.get('least', .3))} | ({'ring': o['ring'] + 6, 'blow': o['blow'] + 6 + 4 * (cat == 'missiles')} if who == 'cng' else {'crack': -26} if who == 'asi' else {}))  # they are the bright ones
+    if not how: return x, 0
+    who, k, o = how; x = H.through(x, r, who, k, **o); first = LEAD.get(name, 0)
+    if name == 'slug-exu' or name.startswith('rail-'):
+        c = N(RAIL['M' if name == 'slug-exu' else name[-1]]); at = N(first) if name in LEAD else 0; y = np.pad(x, ((0, 0), (c, 0))); top = np.abs(x).max(); q = H.charge(r, (c + at) / SR, k); y[:, :c + at] += db(-13) * top * q; z = H.discharge(r, k); m = min(z.shape[1], y.shape[1] - c - at); y[:, c + at:c + at + m] += db(-9) * top * z[:, :m]; x = y; first += c / SR
+    return x, first
+
+
+def make(name, take):
+    _, _, dur, goal, fade = SOUNDS[name]; x, lead = ship(name, take, raw(name, take))
     if fade: q = min(N(fade), x.shape[1]); x[:, -q:] *= np.cos(np.linspace(0, np.pi / 2, q)) ** 2
     x = x / np.abs(x).max(); y, down = tame(x, goal, -1.5)
     while down > 6 and goal > -26: goal -= 1.5; y, down = tame(x, goal, -1.5)  # a blow keeps its punch
-    return y, down
+    return y, down, round(lead, 2)
 
 
 def job(a):
-    name, take, out = a; x, down = make(name, take); write(x, Path(out) / f'{name}-{take + 1}.mp3', 128 if name in LEAD else 160); return name, take, x.shape[1] / SR, down, loud(x)
+    name, take, out = a; x, down, lead = make(name, take); write(x, Path(out) / f'{name}-{take + 1}.mp3', 128 if name in LEAD else 160); return name, take, x.shape[1] / SR, down, loud(x), lead
 
 
 def whole(x):
@@ -410,11 +444,11 @@ def whole(x):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0]); ap.add_argument('--out', required=True); ap.add_argument('--only', default=''); ap.add_argument('--music', default='', help='folder with music-<id>.mp3: write how loud each piece is into sounds.json, make no sound'); ap.add_argument('--jobs', type=int, default=4); a = ap.parse_args(); Path(a.out).mkdir(parents=True, exist_ok=True); only = [o for o in a.only.split(',') if o]
     if set(only) - set(SOUNDS): ap.error(f'no such sound: {set(only) - set(SOUNDS)}')
-    new = {}
+    new, leads = {}, {}
     if a.music: new = {p.stem: [round(float(whole(decode(p))), 1)] for p in sorted(Path(a.music).glob('music-*.mp3'))}; SOUNDS.clear()
     with ProcessPoolExecutor(a.jobs) as ex:
-        for name, take, sec, down, lufs in ex.map(job, [(n, k, a.out) for n in SOUNDS if not only or n in only for k in range(SOUNDS[n][1])]): new[name] = [*new.get(name, []), round(float(lufs), 1)]; print(f'{name}-{take + 1:<3}{sec:5.2f} s, highest peak {down:4.1f} dB down, {lufs:5.1f} LUFS')
-    book = Path(a.out) / 'sounds.json'; old = json.loads(book.read_text()) if book.exists() else {}; both = {k: v for k, v in (old | new).items() if k != 'lead'}; book.write_text(json.dumps(dict(sorted(both.items())) | {'lead': {k: v for k, v in LEAD.items() if v > .03}}, indent=1) + '\n')
+        for name, take, sec, down, lufs, lead in ex.map(job, [(n, k, a.out) for n in SOUNDS if not only or n in only for k in range(SOUNDS[n][1])]): new[name] = [*new.get(name, []), round(float(lufs), 1)]; leads[name] = lead; print(f'{name}-{take + 1:<3}{sec:5.2f} s, highest peak {down:4.1f} dB down, {lufs:5.1f} LUFS')
+    book = Path(a.out) / 'sounds.json'; old = json.loads(book.read_text()) if book.exists() else {}; lead = old.get('lead', {}) | leads; both = {k: v for k, v in (old | new).items() if k != 'lead'}; book.write_text(json.dumps(dict(sorted(both.items())) | {'lead': {k: v for k, v in lead.items() if v > .03}}, indent=1) + '\n')
 
 
 if __name__ == '__main__':
