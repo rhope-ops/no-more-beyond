@@ -96,7 +96,7 @@ async function start() { if (!SHOTS.berth.depth || calm()) return; begun = true;
 const late = (id) => begun || load || can() && (!L.pace.known && !never.has('own') || !L.has(id) && !never.has(id)); // its hull may still come
 
 // ---- the work of the yard, one broken place after the other. The rules are done at once; this shows how
-const WORK = new URLSearchParams(globalThis.location?.search).has('work') /* until its plates and wreckage look right, the work shows only with guild.html?work, and the picture just changes */, SECS = 16, job = (id) => (WORK && can() && SHOTS[`work.${id}`] ? L.job(id, SHOTS[`work.${id}`]) : null);
+const WORK = new URLSearchParams(globalThis.location?.search).has('work') /* until its plates and wreckage look right, the work shows only with guild.html?work, and the picture just changes */, SECS = 20 /* as in yard-work.js */, job = (id) => (WORK && can() && SHOTS[`work.${id}`] ? L.job(id, SHOTS[`work.${id}`]) : null);
 function show(ids, t) { const l = calm() ? [] : ids.filter((id) => job(id)); if (!l.length) return; V.film = { ids: l, i: -1, from: t, to: V.G.t, t }; next(); }
 // all of them are made ready before the first one plays, because that takes the hull and stops the page for moments
 async function next() { const F = V.film, i = ++F.i; F.at = 0; if (i >= F.ids.length) { cut(); return; } k.draw(); live(); const ok = await Promise.race([L.line, new Promise((r) => { setTimeout(r, 12000, 'late'); })]) !== 'late' && await job(F.ids[i]); if (V.film !== F || F.i !== i) return; if (!ok) { next(); return; } k.over(L.stage(F.ids[i])); F.at = performance.now(); k.draw(); wake(); }

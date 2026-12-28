@@ -1,25 +1,27 @@
-// The work on one hole of a hull, from burnt plates to a whole ship: who does what, when. Pure: no three.js, no picture. It takes any hole, so it does not matter which ship it is or where the hole sits
-//   const w = plan(4)      4: balls of the hole (balls() of guild-hurt.js), the large one last
+// The work on one hole of a hull, from torn metal to a whole skin: who does what, when. Pure: no three.js, no picture. It takes any hole, so it does not matter which ship it is or where the hole sits
+//   const w = plan(14, 4)  14: new plates, in the order in which they come. 4: torn pieces that go first
 //   w.at(x)                the state at the share x of the work, 0 to 1:
-//     k      how large each ball still is, 1 to 0. The large one gets smaller with each plate, the others with their own         soot   0 to 1
-//     off    [{ j, s }]  burnt plates: j the ball that it comes from, s the way, 0 in the hole, 1 gone            on    the same for new plates: 0 far, 1 in the hull. sinks: at the end the whole hull stands where they lay
-//     arms   [{ j, s, holds }]  two cranes: the ball it works at, how far it has come, 0 away, 1 at the ball, and if something hangs on it. The first takes away, the second brings
-//     crew   [{ from, to, f, does }]  where each one is: on the way f from ball `from` to ball `to`. does: 'weld', 'cut', 'wait', 'go' (1 on the way out of the picture: out)
-//     hot    [0 to 1] for each ball: just welded
-export const SECS = 12, CREW = 5;
+//     off    [0 to 1]  for each torn piece how far it is on its way, 0 in the hole, 1 gone
+//     on     [0 to 1]  the same for each new plate: 0 in the rack, 1 flush in the hull          hot   [0 to 1]  its rim: just welded
+//     arms   [{ i, s, holds }, { s }]   the first crane takes piece i away: s 0 away, 1 at the piece. The second holds the rack with the plates: 0 out of the picture, 1 beside the hole
+//     crew   [{ role: 'carry', e, i, was, does, y }]   two (e: -1, 1) on each plate, in LANES pairs. i: their plate. does: 'wait' before the first, 'fetch' on the way to the rack from plate `was` (null: from their first place), 'bring' with the plate, 'set' while the welder pins it, 'out'. y: the share of that
+//            [{ role: 'weld', i, was, does, y }]       two with a torch. does: 'cut' at the torn piece i, 'go' to plate i, 'weld' along its rim, 'wait' beside it, 'out'
+//     marks  1 to 0  the burnt metal round the hole        soot   1 to 0       whole   true: the hull itself stands where the plates lay
+export const SECS = 20, LANES = 4, WELD = 2, CREW = LANES * 2 + WELD, FLY = .075, SET = .018, COOL = .08;
 const clip = (x) => Math.max(0, Math.min(1, x)), ease = (x) => { x = clip(x); return x * x * (3 - 2 * x); };
-const OFF = [.06, .40], ON = [.42, .93]; // the shares of the time in which plates go and come
-export function plan(n) {
-  const a = (OFF[1] - OFF[0]) / (n + .5), b = (ON[1] - ON[0]) / n, off = Array.from({ length: n }, (_, j) => OFF[0] + a * j), on = Array.from({ length: n }, (_, j) => ON[0] + b * j);
-  const jobs = [...off.map((t, j) => ({ t, end: t + a * 1.5, j, way: 'off' })), ...on.map((t, j) => ({ t, end: t + b, j, way: 'on' }))], LAND = .42; // of its time a new plate needs so much to come, the rest is welding
-  const arm = (list, len, land) => (x) => { // one crane: it comes, holds, goes
-    let best = { j: list[0].j, s: 0, holds: false }; for (const q of list) { const y = (x - q.t) / len; if (y < 0 || y > 1) continue; best = land ? { j: q.j, s: y < land ? ease(y / land) : y < land + .2 ? 1 : 1 - ease((y - land - .2) / (.8 - land)), holds: y < land + .06 } : { j: q.j, s: y < .3 ? ease(y / .3) : y < .42 ? 1 : 1 - ease((y - .42) / .58), holds: y > .36 }; } return best; };
-  const first = arm(jobs.slice(0, n), a, 0), second = arm(jobs.slice(n), b, LAND);
-  return { n, jobs, at(x) {
-    const done = on.map((t) => ease((x - t - b * LAND) / (b * (1 - LAND) * .92))), k = done.map((y, j) => (j < n - 1 ? 1 - y : 1 - done.reduce((s, z, i) => s + z * (i < n - 1 ? .62 / (n - 1) : n > 1 ? .38 : 1), 0))), now = jobs.findLastIndex((q) => q.t <= x), late = x > ON[1];
-    return { k, soot: 1 - ease((x - .45) / .47), hot: on.map((t) => { const y = (x - t - b * LAND) / b; return y < 0 ? 0 : clip(1 - (y - .5) / .45); }),
-      off: off.map((t, j) => ({ j, s: ease((x - t - a * .4) / (a * .6)) })).filter((q) => q.s < 1), on: on.map((t, j) => ({ j, s: ease((x - t) / (b * LAND)), sinks: ease((x - ON[1] + .015) / .045) })).filter((q) => q.s > 0 && q.sinks < 1), arms: [first(x), second(x)],
-      crew: Array.from({ length: CREW }, (_, i) => { const lead = i < 3 ? 0 : 1 /* two are always one job ahead */, q = Math.max(0, Math.min(jobs.length - 1, now + lead)), to = jobs[q], from = jobs[Math.max(0, q - 1)], f = now < 0 ? 1 : ease((x - jobs[now].t) / .035), y = now < 0 ? 0 : (x - jobs[now].t) / (jobs[now].way === 'on' ? b : a), busy = f > .95 && !late && now >= 0;
-        return { from: from.j, to: to.j, f, out: late ? ease((x - ON[1]) / .06) : 0, does: !busy ? (now < 0 ? 'wait' : 'go') : lead ? (i % 2 ? 'cut' : 'wait') : jobs[now].way === 'on' ? (y > LAND ? 'weld' : 'wait') : y < .42 ? 'cut' : 'wait' }; }) };
+const OFF = [.03, .28], ON = [.30, .785], RACK = [.17, .285, .865, .95], GO = .87, GAP = .022 /* from one plate to the next */, END = .955;
+export function plan(n, m) {
+  const a = m ? (OFF[1] - OFF[0]) / m : 0, d = n > 1 ? Math.min(.06, (ON[1] - ON[0]) / (n - 1)) : 0, off = Array.from({ length: m }, (_, i) => OFF[0] + a * i), on = Array.from({ length: n }, (_, i) => ON[0] + d * i), cut = .42 /* of its time a torn piece needs so much to come loose */;
+  const last = (l, x) => l.findLastIndex((t) => t <= x);
+  return { n, m, off, on, at(x) {
+    const j = last(off, x), y = j < 0 ? 0 : (x - off[j]) / a;
+    const carry = (lane, e) => { const mine = on.map((_, i) => i).filter((i) => i % LANES === lane); if (!mine.length) return { role: 'carry', e, i: 0, was: null, does: 'out', y: ease((x - OFF[1]) / .06) }; const q = last(mine.map((i) => on[i]), x); if (q < 0) { const t = on[mine[0]], from = OFF[1] - .05; return { role: 'carry', e, i: mine[0], was: null, does: x < from ? 'wait' : 'fetch', y: ease((x - from) / (t - from)) }; }
+      const i = mine[q], z = x - on[i], next = mine[q + 1]; if (z < FLY) return { role: 'carry', e, i, was: null, does: 'bring', y: z / FLY }; if (z < FLY + SET) return { role: 'carry', e, i, was: null, does: 'set', y: (z - FLY) / SET }; const free = on[i] + FLY + SET; return next == null ? { role: 'carry', e, i, was: i, does: 'out', y: ease((x - free) / .07) } : { role: 'carry', e, i: next, was: i, does: 'fetch', y: ease((x - free) / (on[next] - free)) }; };
+    const weld = (k) => { const mine = on.map((_, i) => i).filter((i) => i % WELD === k); if (x < OFF[1] && m) { const ends = off.map((t) => t + a * cut), i = Math.min(m - 1, last(ends, x) + 1), from = i ? ends[i - 1] : 0, f = clip((x - from) / (a * .5)); return x > ends[m - 1] ? { role: 'weld', i, was: i, does: 'go', y: 1, torn: true } : { role: 'weld', i, was: Math.max(0, i - 1), does: f < 1 && i ? 'go' : 'cut', y: i ? ease(f) : 1, torn: true }; } /* they cut at the next piece while the crane still carries the one before */
+      if (!mine.length) return { role: 'weld', i: 0, was: 0, does: 'out', y: ease((x - OFF[1]) / .06), torn: !!m };
+      const seat = mine.map((i) => on[i] + FLY), q = Math.max(0, last(seat, x + GAP)), i = mine[q], from = q ? seat[q] - GAP : OFF[1], z = x - seat[q], long = d ? Math.min(.075, d * WELD - GAP - .003) : .075; if (z < 0) return { role: 'weld', i, was: q ? mine[q - 1] : null, does: 'go', y: ease((x - from) / (seat[q] - from)), torn: !q && !!m }; if (z < long) return { role: 'weld', i, was: null, does: 'weld', y: z / long }; return q === mine.length - 1 && x > GO ? { role: 'weld', i, was: i, does: 'out', y: ease((x - Math.max(GO, seat[q] + long)) / .08) } : { role: 'weld', i, was: null, does: 'wait', y: 1 }; };
+    return { off: off.map((t) => ease((x - t - a * cut) / (a * (1 - cut)))), on: on.map((t) => clip((x - t) / FLY + (x > t ? 1e-9 : 0))), hot: on.map((t) => { const z = x - t - FLY; return z < 0 ? 0 : z < .012 ? z / .012 : clip(1 - (z - .012) / COOL) ** 1.5; }),
+      arms: [j < 0 || y > 1 ? { i: Math.max(0, j), s: 0, holds: false } : { i: j, s: y < cut - .08 ? ease(y / (cut - .08)) : y < cut ? 1 : 1 - ease((y - cut) / (1 - cut)), holds: y >= cut - .06 }, { s: ease((x - RACK[0]) / (RACK[1] - RACK[0])) - ease((x - RACK[2]) / (RACK[3] - RACK[2])) }],
+      crew: [...Array.from({ length: LANES * 2 }, (_, i) => carry(i >> 1, i & 1 ? 1 : -1)), ...Array.from({ length: WELD }, (_, k) => weld(k))], marks: 1 - ease((x - .34) / .56), soot: 1 - ease((x - .34) / .56), whole: x >= END };
   } };
 }

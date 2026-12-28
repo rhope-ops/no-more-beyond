@@ -19,7 +19,7 @@
 
 **The gear** (`moor-gear.js`): one size at each berth. A gangway of three boxes with a soft collar; two arms with shoulder, elbow, wrist and a clamp of three fingers; two hanging hoses each; lamps from amber to green; a little vapor. The same code draws the live page and the stored pictures, so all pictures of berths and yard are drawn again. Empty berths show it folded.
 
-**Repairs** in the same way: stored picture of the place without your ship, its depth, the live ship with its real holes, `yard-crew.js`. 16 s for each place, a click shows the next. The films and their tool are gone.
+**Repairs** in the same way: stored picture of the place without your ship, its depth, the live ship with its real holes, `yard-crew.js`. 20 s for each place, a click shows the next. The new plates are the triangles of the hull that the hole took away (`yard-plates.js`): a crane pulls the torn metal out, a rack brings the plates, two people carry each one, and at the end the hull itself takes over. The films and their tool are gone.
 
 **What can go wrong.** The live ship looks pasted on: compared with the stored one at rest, full and simple hull apart, mean and 95th percentile. Building a hull stops the page for about a second: measured in the run. Thin railings: up to one point of edge.
 

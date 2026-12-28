@@ -167,7 +167,7 @@ def parts():
     yard = [*[(f"work {w}", bake([f"work.{w}"])) for w in HURT if f"work.{w}" not in shots], *([("yard", bake(["yard"]))] if shots.get("yard", {}).get("gear") != GEAR else [])]
     dock = [(f"dock {w}", near(w)) for w in PLACES if w not in have.get("near", {})]
     # what is drawn, and what is played after it
-    groups = [(g, t) for g, t in [(pier, "rest,dock"), (yard, "leave,work"), (dock, "")] if g] or [([], "guest"), ([], "visit")]
+    groups = [(g, t) for g, t in [(pier, "rest,dock"), (yard, "leave,work"), (dock, "")] if g] or [([], "guest"), ([], "visit"), ([], "work")]
     # one more start, or one more try of the same start, takes the next one
     n = int(os.environ.get("GITHUB_RUN_NUMBER", "0")) + int(os.environ.get("GITHUB_RUN_ATTEMPT", "1"))
     return groups[n % len(groups)]
