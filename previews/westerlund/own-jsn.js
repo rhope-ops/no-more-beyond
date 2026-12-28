@@ -47,7 +47,7 @@ const tender = (k) => {
   // the cold store: a block of ice takes the heat of the engines as long as the ship must not be seen
   bar(k, -17.6, -.2, 0, 3.4, 6.4, 6.6, 'hull', B); for (let i = 0; i < 6; i++) bar(k, -17.6, -2.8 + i * 1.05, 0, 3.6, .14, 6.8, 'rad', M.plain); for (const y of [-1.8, 1.5]) for (const z of [-1.8, 1.8]) { bar(k, -20, y, z, 1.8, 2.4, 2.4, 'dark', M.dark); for (const e of [-1, 1]) { bar(k, -20.4, y + e * 1.25, z, 2, .18, 2.7, 'hull2', B); bar(k, -20.4, y, z + e * 1.25, 2, 2.4, .18, 'hull2', B); } k.bell(-20, y, z, .85, { len: 1.6 }); }
   for (const [x, e] of [[-14, 1], [-14, -1], [13, 1], [13, -1]]) k.at(x, e > 0 ? -.4 : .4, e * 5.05, (q) => { bar(q, 0, 0, e * .1, 2.6, 2, .3, 'dark', M.dark); q.track(0, 0, e * .5, (g) => { g.loft([[-.7, .30, .62, 0, -e * .22], [.2, .30, .62, 0, -e * .22], [2.3, .03, .56, 0, -e * .44]], SQ2, 'hull', B, { smooth: false }); g.bell(-.55, 0, -e * .2, .27, { len: .7 }); }, { amp: .5, slow: true }); }); // it turns on four small engines, flush in the slabs
-  k.sensor?.(9, 2.5, -1.8, .6); k.mod('reactor', 'Reactor', -17, 0, 0, 2.4); k.mod('radiator', 'Radiator', -17.6, 2, 0, 2); k.marks.reactor = [-17, 0, 0]; k.marks.bridge = [12, 0, 0];
+  k.sensor?.(9, 2.5, -1.8, .6); k.mod('store', 'Cargo hold', -5, 0, 0, 7); k.mod('reactor', 'Reactor', -17, 0, 0, 2.4); k.mod('radiator', 'Radiator', -17.6, 2, 0, 2); k.marks.reactor = [-17, 0, 0]; k.marks.bridge = [12, 0, 0];
 };
 const B0 = { bevel: 0 }, SQ2 = [[1, 1], [-1, 1], [-1, -1], [1, -1]];
 export const jsn = { o3: ['Pasithee', 'Jammer: a black slab with a hole in it. Turn your back, or lose your eyes, your lock and your missiles', jammer] };
