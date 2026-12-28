@@ -7,7 +7,7 @@
 // How it groups: the file names stay the same from one build to the next, so a publish names only what changed.
 //   core: what the start needs (core-sim: the part that a worker needs too, with no three). sim: more for a worker.
 //   f-<faction>, show-<part>, plans, bodies, data-*: what only that one "door" needs, so a faction loads when it is opened.
-//   data-hulls: two large tables (1.4 MB) that only some films need. f-newcomers: the six directions for the new alien faction.
+//   data-hulls: two large tables (1.4 MB) that only some films need. hulls-tab: the tab Hulls and its data. f-newcomers: the six directions for the new alien faction.
 //   shared-<factions>: what those factions need together (shared-many: MANY or more, and a small module that imports nothing which only they need). shared-show, shared: of no
 //   faction. A module in a shared file imports only modules that
 //   the same factions or more need, so no two files can import each other in a ring.
@@ -48,7 +48,7 @@ const plain = {
 
 // the group that a file belongs to, by its name alone: a faction, a part of the show room, or a kind of plain data
 const owner = (file) => {
-  const own = [[/^plan-/, 'plans'], [/^(battle-ships|intel-hulls)\./, 'data-hulls']].find(([r]) => r.test(file));
+  const own = [[/^plan-/, 'plans'], [/^(battle-ships|intel-hulls)\./, 'data-hulls'], [/^hull-(view|data|ideas|more)\./, 'hulls-tab']].find(([r]) => r.test(file));
   if (own) return own[1];
   let m = file.match(/^body-(\w+)\.js$/);
   if (m) return `b-${m[1]}`;
