@@ -147,7 +147,7 @@ class Live {
   leave() { const c = this.canvas, was = c.closest('.film'); if (was) { const e = document.createElement('canvas'); e.width = c.width; e.height = c.height; if (this.last) this.work(...this.last); e.getContext('2d').drawImage(c, 0, 0); c.replaceWith(e); } this.last = null; this.busy = false; }
   stage(id) { this.leave(); const e = document.createElement('div'), img = new Image(); e.className = 'film'; img.alt = ''; img.src = this.views[`work.${id}`].src; e.append(img, this.canvas); this.canvas.classList.add('on'); return e; }
   work(id, x, t) {
-    if (this.dead || !this.works[id]) return; this.busy = true; this.last = [id, x, t]; const o = this.ships.own; if (this.mode !== 'work') { this.mode = 'work'; this.times.length = 0; this.stuck = false; } this.look(`work.${id}`); this.beat(); this.size(); this.only('own', `work.${id}`); this.put(o, way(1, COME, true)); o.burn(0, t); o.gear.set(1, t); o.broken = false; this.u.uWide.value = 0; for (const l of this.u.uC.value) l.set(0, 0, 0); this.clouds.start(); this.clouds.end();
+    if (this.dead || !this.works[id]) return; this.busy = true; this.last = [id, x, t]; const o = this.ships.own; if (this.mode !== 'work') { this.mode = 'work'; this.times.length = 0; this.stuck = false; } this.look(`work.${id}`); this.beat(); this.size(); this.only('own', `work.${id}`); this.put(o, way(1, COME, true)); o.burn(0, t); o.gear.set(1, t); if (o.broken) plain(o.node, false); o.broken = false; this.u.uWide.value = 0; for (const l of this.u.uC.value) l.set(0, 0, 0); this.clouds.start(); this.clouds.end();
     const from = performance.now(); this.fire.intensity = this.own.intensity = 0; this.works[id].W.at(x, t); this.most = Math.max(this.most || 0, performance.now() - from); this.shot(null);
   }
 }
