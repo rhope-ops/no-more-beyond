@@ -72,7 +72,7 @@ def main(argv=None):
             bad = p.evaluate(LOOK)
             check(f"{w}x{h} {name}: every word has its place", bad == [], "; ".join(bad)[:900])
             if args.out_dir:
-                p.screenshot(path=str(Path(args.out_dir) / f"{w}-{step:02d}-{name}.jpg"), type="jpeg", quality=74 if w == 1920 else 60)
+                p.screenshot(path=str(Path(args.out_dir) / f"{w}-{step:02d}-{name}.jpg"), type="jpeg", quality=74 if w == 1920 else 60, timeout=60_000)
 
         def do(what):
             try:

@@ -8,7 +8,7 @@
 //   k.live({ id: text })                       new text for the elements [data-live=id]. Nothing else is touched, so prices can move each second and no focus is lost
 //   k.p([x, y, z]), k.f([x, y])                px of a point of the scene [x, y, seen], and of a point of the picture (0 to 1). k.at(name): p() of a stored point
 //   k.label({ id, at: [x, y, r], html, act, must, rank, cls, on })   words at a thing. Each finds its own free place and a thin line to its thing
-//     home: [x, y] px, with fast: true words that always stand there, dot: true, a dot at the thing
+//     home: [x, y] px, with fast: true words that always stand there, dot: true, a dot at the thing. loose: true, no line
 //   k.eye(x, y, r, cls), k.svg(text)           corners round a chosen thing; any other mark. k.ball(x, y, r): words keep off this
 //   k.shows([ids])                             which of the cuts stand in the picture now
 // Text is never under 15 px. The whole frame grows with the window: k.u is 1 at 1920 x 1080
@@ -23,7 +23,7 @@ export class Kit {
     [this.pics, this.lines, this.hands, this.on] = root.children; this.corner = Object.fromEntries(CORNERS.map((c) => [c, root.querySelector(`.${c}`)]));
     root.addEventListener('click', (q) => { const b = q.target.closest('[data-do]'); if (b && !b.disabled) this.call(...b.dataset.do.split('|')); });
     addEventListener('keydown', this.key = (q) => { if (q.key === 'Escape') { q.preventDefault(); this.call('back'); } });
-    this.see = new ResizeObserver(() => this.draw()); this.see.observe(root); document.fonts.ready.then(() => this.draw());
+    this.see = new ResizeObserver(() => this.draw()); this.see.observe(root); document.fonts.ready.then(() => this.draw()); document.fonts.addEventListener('loadingdone', () => this.draw()); /* words are measured again with their real letters */
   }
   close() { this.see.disconnect(); removeEventListener('keydown', this.key); this.root.innerHTML = ''; }
   size() { const w = this.root.clientWidth, h = this.root.clientHeight; Object.assign(this, { w, h, u: clip(Math.min(w / 1920, h / 1080), 2 / 3, 2), z: Math.max(w / 16, h / 9) }); this.dx = (w - 16 * this.z) / 2; this.dy = (h - 9 * this.z) / 2; this.root.style.setProperty('--u', this.u.toFixed(4)); for (const e of this.pics.children) Object.assign(e.style, { left: `${this.dx}px`, top: `${this.dy}px`, width: `${16 * this.z}px`, height: `${9 * this.z}px` }); }
@@ -57,7 +57,7 @@ export class Kit {
   place() {
     const B = this.root.getBoundingClientRect(), box = (e, a = 6) => { const b = e.getBoundingClientRect(); return [b.left - B.left - a, b.top - B.top - a, b.right - B.left + a, b.bottom - B.top + a]; }, walls = [...this.root.querySelectorAll('.corner:not(.void)>*,.wall')].map((e) => box(e)), el = Object.fromEntries([...this.on.querySelectorAll('.lb')].map((e) => [e.dataset.id, e])), m = 14 * this.u, words = this.words.map((q) => ({ id: q.id, x: q.at[0], y: q.at[1], r: (q.at[2] || 4) + 2, box: [0, 0, el[q.id].offsetWidth + 2, el[q.id].offsetHeight + 2], must: !!q.must, rank: q.rank || 0, home: q.home, fast: !!q.fast }));
     const spots = spread(words, { free: [m, m, this.w - m, this.h - m], walls, balls: this.balls, air: 8 * this.u });
-    for (const q of words) { const s = spots.get(q.id), e = el[q.id]; const off = !s || s.hide || (s.edge && !q.must); e.classList.toggle('hid', !!off); if (off) continue; const R = s.rect; e.style.transform = `translate(${f1(R[0])}px,${f1(R[1])}px)`; this.tie(q, R); }
+    for (const q of words) { const s = spots.get(q.id), e = el[q.id]; const off = !s || s.hide || (s.edge && !q.must); e.classList.toggle('hid', !!off); if (off) continue; const R = s.rect; e.style.transform = `translate(${f1(R[0])}px,${f1(R[1])}px)`; if (!q.loose) this.tie(q, R); }
   }
   // a thin line from the words to their thing, when they do not stand right beside it
   tie(q, R) { if (q.dot) this.svg(`<circle class="spot" cx="${f1(q.x)}" cy="${f1(q.y)}" r="${f1(5 * this.u)}"/>`); const u = this.u, left = R[0] > q.x, right = R[2] < q.x, X = left ? R[0] - 6 * u : right ? R[2] + 6 * u : clip(q.x, R[0] + 8, R[2] - 8), Y = left || right ? R[1] + Math.min(19 * u, (R[3] - R[1]) / 2) : R[1] > q.y ? R[1] - 3 * u : R[3] + 3 * u, t = Math.atan2(Y - q.y, X - q.x), d = Math.hypot(X - q.x, Y - q.y); if (d < q.r + 16 * u) return; const a = [q.x + Math.cos(t) * q.r, q.y + Math.sin(t) * q.r], bend = left ? X - Math.min(14 * u, (X - a[0]) / 2) : right ? X + Math.min(14 * u, (a[0] - X) / 2) : X; this.svg(`<path class="tie" d="M${f1(a[0])} ${f1(a[1])}L${f1(bend)} ${f1(Y)}H${f1(X)}"/>`); }
