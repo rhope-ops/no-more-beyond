@@ -79,6 +79,7 @@ function group(id, { getModuleInfo, getModuleIds }) {
     // a small module of two or three factions needs no file of its own when all that it imports is in the start, the worker part, shared-many, or as small as it is
     const wide = (x) => { const d = [...doors.get(x) ?? []]; return d.includes(MAIN) || d.some((q) => WORKERS.includes(q)) || d.filter((q) => /^[fb]-/.test(q)).length >= MANY; };
     const light = (x, seen = new Set()) => { if (seen.has(x)) return true; seen.add(x); return getModuleInfo(x).code.length < 4000 && getModuleInfo(x).importedIds.every((i) => getModuleInfo(i).isExternal || wide(i) || light(i, seen)); };
+    for (const set of doors.values()) if (set.size > 1) set.delete('f-agf'); // the shelf of new ships borrows from every faction: what it shares stays in the file of that faction, so the shelf makes no more files
     for (const [x, set] of doors) {
       if (getModuleInfo(x).isEntry) continue;
       const worker = WORKERS.some((q) => set.has(q)), one = set.size === 1 && [...set][0], fans = [...set].filter((d) => /^[fb]-/.test(d)).map((d) => (d[0] === 'b' ? `${d.slice(2)}.body` : d.slice(2))).sort();

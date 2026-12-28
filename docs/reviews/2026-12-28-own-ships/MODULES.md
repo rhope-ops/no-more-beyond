@@ -20,7 +20,7 @@ Each line comes from the model itself (`k.mods` of its builder, and the engines 
 | *Grace Before* | Reach | 3 | - | 1 | Reactor 2, Tank 4, Sensor 6, Core |
 | *Just Borrowing* | Guild | 3 | 2 | - | Sensor, Mining laser 2, Crane, Radiator, Point defence, Reactor |
 | *Family Business* | Guild | 4 | - | 1 | Mining laser 2, Processing cage, Radiator 4, Processing bay, Crane, Greenhouse 5, Sensor, Reactor, Point defence 2 |
-| *House Call* | UIC | 12 | - | 1 | Shield emitter 3, Reactor, Radiator 2, Point defence 3, Sensor |
+| *House Call* | UIC | 12 | - | 1 | Shield emitter 2, Reactor, Radiator 2, Point defence 3, Sensor |
 | *Sample Size* | UIC | 2 | 4 | - | Shield emitter, Sealed vault 4, Radiator, Reactor, Sensor |
 | *Helike* | Navy | 4 | 4 | - | Crane, Sensor, Reactor, Radiator |
 | *Signed For* | No More Beyond | 1 | 2 | - | Sealed vault, Reactor, Radiator 2, Point defence, Sensor |

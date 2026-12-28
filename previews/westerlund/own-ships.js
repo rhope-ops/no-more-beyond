@@ -39,7 +39,7 @@ const made = new Map();
 async function model([f, set, key]) {
   const id = `${f}-${set}-${key}`; if (made.has(id)) return made.get(id);
   const own = await fleet(f, set), from = own.from?.[key] ?? { fleet: f, set }, m = f === from.fleet ? own : await fleet(from.fleet, from.set) /* a proposal takes the colors, the skin and the paint of its faction */, n = 'ABRKYD'.indexOf(set), t = +key.slice(-1) || 0, k = new Yard(m.pal, n * 31 + key.length * 7 + t + 3), [name, , build] = own.models[set][key];
-  build(k); const G = assemble(k, m.look, n * 3 + t + 1, from.fleet, false); G.userData.name = f === 'agf' ? `${name} (Antigravity)` : key[0] === 'r' ? `${name} (refined)` : name; G.userData.unit = own.unit?.[key] ?? 1; await paintShip(G, { fleet: from.fleet, set: from.set, key, name, seed: 1, big: true }); made.set(id, G); return G;
+  build(k); const G = assemble(k, m.look, n * 3 + t + 1, from.fleet, false); G.userData.name = f === 'agf' ? `${name} (Antigravity)` : key[0] === 'r' ? `${name} (refined)` : name; G.userData.unit = own.unit?.[key] ?? 1; await paintShip(G, { fleet: from.fleet, set: from.set, key: from.key ?? key, name, seed: 1, big: true }); made.set(id, G); return G;
 }
 
 export async function open(row) {
