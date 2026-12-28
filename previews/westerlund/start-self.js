@@ -15,11 +15,11 @@ export const ASK = {
 
 // ---------- the jobs. good, bad: ids of start-union.js. gives, takes: the same two in the words of this job. points: its skills, eight points before what the past adds
 export const LIVES = {
-  officer: { name: 'Watch officer', gives: 'You did four years on the night watch. You’ll hear what a Congress ship carries before you leave the dock.', takes: 'The Navy won’t let you switch your beacon off. Everyone sees you coming.', good: 'intel', bad: 'beacon', ships: ['jackal', 'watch'], points: [2, 3, 1, 0, 1, 1] },
-  volunteer: { name: 'Volunteer', gives: 'You grew up hauling freight, and your family put in 32,100 credits.', takes: 'Raiders burned your home port. You owe the Union money before you’ve even left the dock.', good: 'freight', bad: 'papers', ships: ['tranquility', 'ilmenite'], points: [1, 1, 3, 2, 0, 1] },
-  surveyor: { name: 'Surveyor', gives: 'You’ve put 31 moons on the map. The Union pays you 2,500 credits for each new chart, up to eight.', takes: 'Somebody on the pay committee can’t stand you. Every order pays 5% less.', good: 'surveyor', bad: 'enemy', ships: ['explore', 'ilmenite'], points: [2, 1, 2, 0, 3, 0] },
-  tow: { name: 'Tow captain', gives: 'You’ve brought broken ships home for nine years. Beat a ship and you keep one of its modules.', takes: 'Your back can’t take a hard burn anymore, so it’s harder to keep your distance in a fight.', good: 'prize', bad: 'wound', ships: ['haul', 'tranquility'], points: [2, 1, 4, 1, 0, 0] },
-  delegate: { name: 'Delegate', gives: 'You voted against the war and lost, but you’ve still got friends. You can swap one order you don’t like.', takes: 'Your crew didn’t volunteer. On payday, each of them decides if they stay.', good: 'assembly', bad: 'pressed', ships: ['watch', 'explore'], points: [2, 1, 0, 1, 1, 3] },
+  officer: { name: 'Watch officer', gives: 'You’ll hear what a Congress ship carries before you leave the dock.', takes: 'The Navy keeps your beacon on. Everyone sees you coming.', good: 'intel', bad: 'beacon', ships: ['jackal', 'watch'], points: [2, 3, 1, 0, 1, 1] },
+  volunteer: { name: 'Volunteer', gives: 'Your family sold what they could and gave you 32,100 credits.', takes: 'You owe the Union money before you’ve even left the dock.', good: 'freight', bad: 'papers', ships: ['tranquility', 'ilmenite'], points: [1, 1, 3, 2, 0, 1] },
+  surveyor: { name: 'Surveyor', gives: 'The Union pays you 2,500 credits for each new chart, up to eight.', takes: 'Somebody on the pay committee can’t stand you. Every order pays 5% less.', good: 'surveyor', bad: 'enemy', ships: ['explore', 'ilmenite'], points: [2, 1, 2, 0, 3, 0] },
+  tow: { name: 'Tow captain', gives: 'Beat a ship and you keep one of its modules.', takes: 'Your back can’t take a hard burn, so it’s harder to keep your distance in a fight.', good: 'prize', bad: 'wound', ships: ['haul', 'tranquility'], points: [2, 1, 4, 1, 0, 0] },
+  delegate: { name: 'Delegate', gives: 'You’ve still got friends in the assembly. You can swap one order you don’t like.', takes: 'Your crew didn’t volunteer. On payday, each of them decides if they stay.', good: 'assembly', bad: 'pressed', ships: ['watch', 'explore'], points: [2, 1, 0, 1, 1, 3] },
   custom: { name: 'Someone else', good: null, bad: null, ships: ['fight', 'haul', 'explore', 'blank'], points: [2, 2, 1, 1, 1, 1] },
 };
 export const LIFE = Object.keys(LIVES);
@@ -49,7 +49,7 @@ export const LIKE = {
 
 // ---------- the skills: what n points do today
 export const SAY = {
-  captain: (n) => (n ? `When your crew plans a fight, it’s ${n * 15}% less of a guess.` : 'Your crew guesses a lot when it plans a fight.'),
+  captain: (n) => (n ? `Your crew’s advice in a fight is ${n * 15}% surer.` : 'Your crew’s advice in a fight is mostly a guess.'),
   gunnery: (n) => (n ? `You get ${n * 6}% more time to line up a shot.` : 'You get no extra time to line up a shot.'),
   engineering: (n) => (n ? `Your ship cools ${n * 4}% faster, and you take wrecks apart ${n * 4}% faster.` : 'Your ship cools like any other.'),
   trade: (n) => (n ? `What you pull out of a wreck sells for ${n * 5}% more.` : 'You sell for whatever they offer.'),

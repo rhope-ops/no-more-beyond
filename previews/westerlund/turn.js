@@ -6,7 +6,7 @@ async function model(id) {
   const [n, m, s] = (await FILES[id]()).default, z = new Uint8Array(await new Response(new Blob([Uint8Array.from(atob(s), (c) => c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
   const v = new Uint8Array(n * 16), i = new Uint8Array(m * 4); for (let k = 0; k < 16; k++) for (let j = 0, o = k * n; j < n; j++) v[j * 16 + k] = z[o + j]; for (let k = 0; k < 4; k++) for (let j = 0, o = n * 16 + k * m; j < m; j++) i[j * 4 + k] = z[o + j]; return { v, i: new Uint32Array(i.buffer), lines: 0 };
 }
-export const ready = (id) => (kept[id] ??= model(id));
+export const ready = (id) => (kept[id] ??= model(id).catch((e) => { delete kept[id]; throw e; }));
 
 const VS = `#version 300 es
 layout(location=0) in vec3 p; layout(location=1) in vec2 m; layout(location=2) in vec4 n; layout(location=3) in vec4 c; uniform mat4 V, L; uniform mat3 R; out vec3 P, N, O, C; out vec4 S; out vec3 M;
@@ -42,15 +42,22 @@ function yardHull(d) {
 
 export class Turn {
   constructor(canvas) {
-    this.canvas = canvas; this.tint = [.5, .7, .9]; this.hot = 0; this.angle = 0; const g = this.g = canvas.getContext('webgl2', { alpha: true, antialias: true, premultipliedAlpha: true }); if (!g) return; const make = (v, f) => { const p = g.createProgram(); for (const [t, s] of [[g.VERTEX_SHADER, v], [g.FRAGMENT_SHADER, f]]) { const q = g.createShader(t); g.shaderSource(q, s); g.compileShader(q); if (!g.getShaderParameter(q, g.COMPILE_STATUS)) throw new Error(g.getShaderInfoLog(q)); g.attachShader(p, q); } g.linkProgram(p); return { p, u: (n) => g.getUniformLocation(p, n) }; };
+    this.canvas = canvas; this.tint = [.5, .7, .9]; this.hot = 0; this.angle = 0;
+    canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.g = null; }); canvas.addEventListener('webglcontextrestored', () => { this.vao = null; this.start(); if (this.m) this.set(this.m, this.id); }); this.start();
+  }
+  start() { try { this.setup(); } catch { this.g = null; /* no 3D here: the name and the words of the ship stay */ } }
+  setup() {
+    const g = this.g = this.canvas.getContext('webgl2', { alpha: true, antialias: true, premultipliedAlpha: true }); if (!g) return; const make = (v, f) => { const p = g.createProgram(); for (const [t, s] of [[g.VERTEX_SHADER, v], [g.FRAGMENT_SHADER, f]]) { const q = g.createShader(t); g.shaderSource(q, s); g.compileShader(q); if (!g.getShaderParameter(q, g.COMPILE_STATUS)) throw new Error(g.getShaderInfoLog(q)); g.attachShader(p, q); } g.linkProgram(p); return { p, u: (n) => g.getUniformLocation(p, n) }; };
     this.main = make(VS, FS); this.dark = make(SHADE, '#version 300 es\nprecision mediump float; void main(){}'); this.map = g.createTexture(); g.bindTexture(g.TEXTURE_2D, this.map); g.texStorage2D(g.TEXTURE_2D, 1, g.DEPTH_COMPONENT24, 1024, 1024); for (const [k, v] of [[g.TEXTURE_COMPARE_MODE, g.COMPARE_REF_TO_TEXTURE], [g.TEXTURE_COMPARE_FUNC, g.LEQUAL], [g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR], [g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE]]) g.texParameteri(g.TEXTURE_2D, k, v);
     this.fb = g.createFramebuffer(); g.bindFramebuffer(g.FRAMEBUFFER, this.fb); g.framebufferTexture2D(g.FRAMEBUFFER, g.DEPTH_ATTACHMENT, g.TEXTURE_2D, this.map, 0); g.drawBuffers([g.NONE]); g.enable(g.DEPTH_TEST);
   }
-  set(m, id) { const g = this.g; this.id = id; if (!g) return; if (!this.vao) { this.vao = g.createVertexArray(); this.vb = g.createBuffer(); this.ib = g.createBuffer(); } g.bindVertexArray(this.vao); g.bindBuffer(g.ARRAY_BUFFER, this.vb); g.bufferData(g.ARRAY_BUFFER, m.v, g.STATIC_DRAW); g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, this.ib); g.bufferData(g.ELEMENT_ARRAY_BUFFER, m.i, g.STATIC_DRAW); [[3, g.SHORT, 0], [2, g.UNSIGNED_BYTE, 6], [4, g.BYTE, 8], [4, g.UNSIGNED_BYTE, 12]].forEach(([n, t, o], i) => { g.enableVertexAttribArray(i); g.vertexAttribPointer(i, n, t, true, 16, o); }); this.lines = m.lines; this.n = m.i.length - m.lines; }
-  async show(id) { this.want = id; const m = await ready(id); if (this.want === id && this.id !== id) this.set(m, id); }
+  set(m, id) { const g = this.g; this.id = id; this.m = m; this.new = true; if (!g) return; if (!this.vao) { this.vao = g.createVertexArray(); this.vb = g.createBuffer(); this.ib = g.createBuffer(); } g.bindVertexArray(this.vao); g.bindBuffer(g.ARRAY_BUFFER, this.vb); g.bufferData(g.ARRAY_BUFFER, m.v, g.STATIC_DRAW); g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, this.ib); g.bufferData(g.ELEMENT_ARRAY_BUFFER, m.i, g.STATIC_DRAW); [[3, g.SHORT, 0], [2, g.UNSIGNED_BYTE, 6], [4, g.BYTE, 8], [4, g.UNSIGNED_BYTE, 12]].forEach(([n, t, o], i) => { g.enableVertexAttribArray(i); g.vertexAttribPointer(i, n, t, true, 16, o); }); this.lines = m.lines; this.n = m.i.length - m.lines; }
+  async show(id) { if (this.want !== id) this.clear(); this.want = id; const m = await ready(id); if (this.want === id && this.id !== id) this.set(m, id); }
+  clear() { const g = this.g; this.id = null; if (g) { g.bindFramebuffer(g.FRAMEBUFFER, null); g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT); } }
   hull(d) { const id = JSON.stringify(d.parts); this.want = 'own'; if (this.id !== id) this.set(yardHull(d), id); }
-  draw() {
-    const g = this.g, c = this.canvas; if (!g || !this.id) return; const k = Math.min(2, devicePixelRatio || 1), w = Math.round(c.clientWidth * k), h = Math.round(c.clientHeight * k); if (!w || !h) return; if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+  // calm: nothing turns, so it is drawn again only when something else is new
+  draw(calm = false) {
+    const g = this.g, c = this.canvas; if (!g || !this.id) return; const now = `${this.tint}${this.hot.toFixed(2)}${c.clientWidth}`; if (calm && !this.new && now === this.was) return; this.was = now; this.new = false; const k = Math.min(2, devicePixelRatio || 1), w = Math.round(c.clientWidth * k), h = Math.round(c.clientHeight * k); if (!w || !h) return; if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
     const a = this.angle, R = new Float32Array([Math.cos(a), 0, -Math.sin(a), 0, 1, 0, Math.sin(a), 0, Math.cos(a)]), K = unit([-.35, .82, .55]), L = mul(box(1.06, 1.06, 0), look(K.map((x) => x * 3))), eye = [0, 2.1, 6.05], V = mul(lens(.1735 * h / w * Math.max(1, .42 * w / h), w / h), look(eye)); g.bindVertexArray(this.vao);
     if (this.n) { g.bindFramebuffer(g.FRAMEBUFFER, this.fb); g.viewport(0, 0, 1024, 1024); g.clear(g.DEPTH_BUFFER_BIT); g.useProgram(this.dark.p); g.uniformMatrix4fv(this.dark.u('L'), false, L); g.uniformMatrix3fv(this.dark.u('R'), false, R); g.drawElements(g.TRIANGLES, this.n, g.UNSIGNED_INT, 0); }
     g.bindFramebuffer(g.FRAMEBUFFER, null); g.viewport(0, 0, w, h); g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT | g.DEPTH_BUFFER_BIT); const { p, u } = this.main; g.useProgram(p); g.uniformMatrix4fv(u('V'), false, V); g.uniformMatrix4fv(u('L'), false, L); g.uniformMatrix3fv(u('R'), false, R); g.uniform3fv(u('E'), eye); g.uniform3fv(u('T'), this.tint); g.uniform3fv(u('K'), K); g.uniform1f(u('hot'), this.hot); g.uniform1f(u('side'), this.side || 1); g.uniform1f(u('flat_'), 0); g.bindTexture(g.TEXTURE_2D, this.map); if (this.n) g.drawElements(g.TRIANGLES, this.n, g.UNSIGNED_INT, 0);

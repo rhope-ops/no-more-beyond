@@ -491,7 +491,7 @@ def room(S):
     S.quad((-12, 0, 24), (6.5, 0, 24), (6.5, 0, -24), (-12, 0, -24), 'floor')
     for z in (-13.4, -10.6, -7.7, 7.7, 10.6, 13.4):
         S.box((6.1, 4.5, z), (.7, 9, .42), wall, .06)
-    S.man('m2', 'standA', .6, at=(0, 0, 0), yaw=0, tint=(.05, .05, .055), look=[3, 4.6, 0], tall=1)
+    S.man('m2', 'standA', .6, at=(0, 0, 0), yaw=-34, tint=(.05, .05, .055), tall=1, flex=dict(neck=.35, head=.5))  # the chin goes up
     S.pane((9.5, 3.9, 0), (-1, 0, 0), (7.4, 3.6), np.array([1, 1, 1.]) * 2.6, haze=False)
     S.spot((.9, 8.5, 0), (.05, 1.6, 0), np.array([1, 1, 1.]) * 130, 9, .8, .25, haze=False)  # an edge of light on head and shoulders
     S.env = (.003, .003, .0035, .004, .0045, .005)
