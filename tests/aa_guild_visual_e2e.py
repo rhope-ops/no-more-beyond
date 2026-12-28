@@ -27,7 +27,8 @@ SHIPS = ["own", "aunt-sela", "pay-dirt", "late-again", "clear-method", "warm-ket
 MOVES = "// Made by tests/aa_guild_visual_e2e.py: the way of each ship at the pier (guild-ways.js), as cut-outs on one sheet, and the film of each repair (yard-crew.js). Do not change it by hand\n// steps: [s after it cast off, x, y of its middle and its size (px of 1920 x 1080, 10,000 / m), place and size on the sheet, its corner beside the middle]\nexport const MOVES = "
 DOCK = "// Made by tests/aa_guild_visual_e2e.py from guild-scenes.js: the drydock (guild-dock.js). near: the picture near each place, with every fit that has a look of its own. wide: the same fits over the picture of the yard. shelf: each module of the stock alone. Do not change it by hand\nexport const DOCK = "
 PLACES = ["top", "lasers", "beam", "guns", "cells", "guard", "sensor"]
-LAST, FILM = 780, 480  # s: no new part starts later than this, and no film, which takes up to 9 minutes
+STEPS = {"own": 80}  # pictures of the way of a ship: more for your own, which everybody watches
+LAST, FILM = 780, 600  # s: no new part starts later than this, and no film, which takes up to 8 minutes
 
 
 class QuietHandler(http.server.SimpleHTTPRequestHandler):
@@ -122,10 +123,10 @@ def move(kind, who):
         print("READY", kind, who, round(time.time() - begun), "s", flush=True)
         folder, start = HERE / "stills/guild", time.time()
         if kind == "ways":
-            s = p.evaluate("([id, o]) => B.way(id, o)", [who, {"hurt": HURT if who == "own" else []}])
+            s = p.evaluate("([id, o]) => B.way(id, o)", [who, {"N": STEPS.get(who, 44), "hurt": HURT if who == "own" else []}])
             file = f"way-{who}.webp"
         else:
-            s = p.evaluate("([id, o]) => B.film(id, o)", [who, {"W": 1440, "H": 810, "least": 12, "most": 24, "secs": 12, "rate": 1_250_000, "end": 440}])
+            s = p.evaluate("([id, o]) => B.film(id, o)", [who, {"W": 1440, "H": 810, "least": 12, "most": 24, "secs": 12, "rate": 2_000_000, "end": 300}])
             file = f"work-{who}.webm"
             for i, img in enumerate(s.pop("still")):
                 send(f"see-{who}-{i}.jpg", raw(img))
@@ -178,7 +179,7 @@ def near(who):
 def parts():
     """What is still missing, in six groups. Each run begins with another group."""
     shots, moves = stored("guild-shots.js"), {"ways": {}, "films": {}, **stored("guild-moves.js")}
-    way = [(f"way {w}", move("ways", w)) for w in SHIPS if w not in moves["ways"]]
+    way = [(f"way {w}", move("ways", w)) for w in SHIPS if len(moves["ways"].get(w, {}).get("steps", [])) < STEPS.get(w, 44)]
     film = {w: (f"film {w}", move("films", w)) for w in HURT if w not in moves["films"]}
     first = [("berth and yard", bake(["berth", "yard"]))] if "own.guns" not in shots.get("berth", {}).get("cuts", {}) else []
     deck = [("deck", bake_layers("deck", 1))] if '"layers"' not in (HERE / "deck-shots.js").read_text(encoding="utf-8") else []
@@ -210,7 +211,7 @@ def main():
             p = b.new_page(viewport={"width": 1280, "height": 720})
             p.set_default_timeout(600_000)
             p.on("pageerror", lambda e: print("Error page", str(e)[:900], flush=True))
-            p.on("console", lambda m: print("Error console", m.text[:900], flush=True) if m.type == "error" else None)
+            p.on("console", lambda m: print("Error console" if m.type == "error" else "note", m.text[:900], flush=True) if m.type in ("error", "info") else None)
             try:
                 job(p, f"http://127.0.0.1:{srv.server_address[1]}/previews/westerlund/", begun)
             except Exception as e:

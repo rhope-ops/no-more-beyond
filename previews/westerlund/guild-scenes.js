@@ -4,7 +4,7 @@
 //   await M.near(id)  -> { p, r, plain(), fit(q), bed() }  the drydock: your ship as she came, or with another module at one place (guild-refit.js), for the views `near.${id}` and yard. bed(): nothing but the module of the stock, far from the station, for the view `shelf`
 //   M.view(name, n)  -> { scene, cam, step }   one of VIEWS, n: which of its cameras.  M.show(ids)  the ships that stand at the berths.  M.at(name) -> { point: [x, y, z] }
 import { THREE } from './stage.js'; import { Yard, assemble } from './yard.js'; import { four } from './works-four.js';
-import { V, space, glare } from './show-charts-kit.js'; import { air, stars } from './screens-scenes.js'; import { PLACES, VISITS } from './guild-data.js'; import { wreck } from './guild-hurt.js'; import { work } from './yard-crew.js'; import { dispose, module, ship as bare } from './guild-refit.js'; import { A, BERTH, EYE, LONG, OFF, OUT, SIDE, on, pier, way } from './guild-ways.js';
+import { V, space, glare } from './show-charts-kit.js'; import { air, stars } from './screens-scenes.js'; import { PLACES, VISITS } from './guild-data.js'; import { WIDE, wreck } from './guild-hurt.js'; import { work } from './yard-crew.js'; import { dispose, module, ship as bare } from './guild-refit.js'; import { A, BERTH, EYE, LONG, OFF, OUT, SIDE, on, pier, way } from './guild-ways.js';
 // ---- where things are: guild-ways.js. Here only the sails of the families, and the cameras
 const FAMILY = { Halloran: -.51, Adeyemi: -.17, Varga: .17, Castellane: .51 }, SAIL = { Halloran: [-.51, 1250], Adeyemi: [-.306, 1500], Varga: [-.102, 1750], Castellane: [.102, 1680] } /* of its six sails the first four, by their colours */;
 // eye, what it looks at, angle. The first one of each is the one that the page uses
@@ -14,7 +14,7 @@ export const VIEWS = {
   office: [[[600, 2700, 12600], [0, 260, 900], 35], [[5200, 1500, 9800], [-300, 400, 700], 40]],
 };
 // the camera of the film of one broken place: the way from the hole to the camera [side, up, out], and how far. None of them sees another hole
-const FILMS = { guns: [[.62, .55, .45], 43], cells: [[.62, -.62, .35], 43] /* they sit on the belly */, sensor: [[-.25, .85, -.45], 43], rads: [[.70, .75, .30], 56] }, LENS = 28, WIDE = { guns: 6.6, cells: 6 } /* m: a hole of 4.5 m would only burn these two */;
+const FILMS = { guns: [[.62, .55, .45], 43], cells: [[.62, -.62, .35], 43] /* they sit on the belly */, sensor: [[-.25, .85, -.45], 43], rads: [[.70, .75, .30], 56] }, LENS = 28;
 // the camera near one place of the drydock, the same way as FILMS. The place stands at the upper left, because the words are at the right and the modules below
 const NEAR = { guns: [[.62, .60, .50], 30], top: [[.60, .58, .55], 33], lasers: [[.42, .78, .46], 27], beam: [[.66, .55, .52], 27], cells: [[.62, -.62, .42], 33], guard: [[.70, .40, .58], 17], sensor: [[.55, .62, -.52], 26] }, PUT = [.40, .40], SHELF = [0, 6e4, 0];
 const basis = (x) => { const a = V(...x), z = V().crossVectors(a, Math.abs(a.y) > .99 ? V(1, 0, 0) : V(0, 1, 0)).normalize(), y = V().crossVectors(z, a); return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(a, y, z)); };

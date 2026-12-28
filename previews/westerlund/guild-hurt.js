@@ -5,7 +5,7 @@
 //   w.grow([[balls, k], …])   the same places a little larger or smaller, without new cells: for the pictures between two calls of hurt()
 //   w.whole(), w.soot = 0 … 1, w.glow(i, x)   mark i (balls in their order) glows: 0 cold, 1 just welded.  w.burn(gain, t)   the engines
 import { THREE } from './stage.js'; import { Yard, assemble } from './yard.js'; import { Wear } from './lock-wear.js';
-export const MARKS = 16 /* the skin keeps so many (yard.js) */, BALLS = 4; const SCORCH = 1.15;
+export const MARKS = 16 /* the skin keeps so many (yard.js) */, BALLS = 4, WIDE = { guns: 6.6, cells: 6 } /* m: a hole of 4.5 m would only burn these two places of the Jackal */; const SCORCH = 1.15;
 const rnd = (n) => () => { n = (n + 0x6d2b79f5) | 0; let t = Math.imul(n ^ (n >>> 15), 1 | n); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 export function balls(at, r, seed = 1) {
   const R = rnd(seed), l = []; for (let i = 0; i < BALLS - 1; i++) { const p = at.map((x, j) => x + (R() - .5) * r * [2.6, 1.2, 1.6][j]); l.push({ p, r: r * (.5 + R() * .4), eat: .3 / .7 + R() * .3 }); }
