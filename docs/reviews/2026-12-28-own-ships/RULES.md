@@ -1,6 +1,6 @@
 # Own ships and own firing solution: the rules before the build (2026-12-28)
 
-The order of the Maintainer (2026-12-28, 5:17 AM Central): "you must put your versions of the ships and firing solution up for review." This sheet holds what each version must respect. Nothing is built from it before the answers of the Maintainer. Source of every rule: `docs/specs/westerlund-decisions.md` ("line N" below). Antigravity's texts: `SHIP-NOTES.md` and `REPORT.md` on `ag/westerlund-f` (f98a579e). Its four preview pages and its 15 ship builders are not in the repository, so its ships are judged here **from its text, not from pictures**.
+The order of the Maintainer (2026-12-28, 5:17 AM Central): "you must put your versions of the ships and firing solution up for review." This sheet holds what each version must respect. Nothing is built from it before the answers of the Maintainer. Source of every rule: `docs/specs/westerlund-decisions.md` ("line N" below). Antigravity's texts: `SHIP-NOTES.md` and `REPORT.md` on `ag/westerlund-f` (f98a579e). The table below judges its ships **from its text**. Its 15 ship builders came later (f2305064; in the shipyard as `agf-ships.js`); "What the builders add" holds what their code changes. Its four preview pages, with the pictures of its firing screen, are still not in the repository.
 
 Lengths: `lean()` in `new-*.js` and `fleet-*.js`, and `plan-*.js`. A star marks a length that only Antigravity's table gives.
 
@@ -44,6 +44,15 @@ Its 2,758 m is shorter than all three Sovereigns of the Reach. That goes against
 
 REC, to ask: two states of one body, about 6.5 km on arrival and about 10 km when rooted. The capital of the Reach stays the largest of all. The limit of a gate is a mass (1300), so these lengths are a reading and not a rule.
 
+## What the builders add (read as code, 2026-12-28, 6:20 AM Central)
+
+- *First Mother* grows six ships in three valleys along its flanks, from 158 to 292 m, each at another age: the bone closes from the drive to the bow. **This is the best idea of the 14 ships, and the own version keeps it.** But no Sovereign of 3,008 m fits there, and it has no mouth and no teeth. Its table says 2,400 m, its hull measures 2,758 m.
+- *Blind Eye* has 33 equal horns, not 30: six side doors with five each, and three behind the bow door. The dark plates in the trenches are 24 more equal parts.
+- *Monitor 31* lies flat, 165 by 22 by 80 m: two prongs, one railgun between them, a citadel that is sunk in the top. It is near to the Jackal, which has two prongs too. The approved Monitor 31 has another outline.
+- *Peer Guard* has a real canopy, two shield projectors in the wings and two stun emitters under the chin. Wings with the section of an airplane and air intakes at the roots have no job in space (rule: each visible part has a job).
+
+**The Reach studies.** The review of Antigravity's branch found a Yes of the Maintainer on the shipyard for both studies of 2026-12-25, the hand and the belly (marks of 9:52 to 10:00 AM Central). The decisions file does not hold them yet. If that is right, a jaw of ribs is approved for the Reach. Then the refused "yard like a ribcage" speaks only against ribs without a job, and the own mothership should eat with them.
+
 ## Side thrusters on seven factions
 
 - What the Maintainer did order for all ships: visible attitude jets, plumes and wingtip trails (1769). That is a look and not a new move. The fight session builds it.
@@ -80,11 +89,11 @@ Direction for the own version, open until the answers: the solution is drawn bet
 
 ## The frame for the review
 
-`own-ships.html` (to build): each new ship beside an existing ship of the same faction; one sun, one sky, one camera, true scale in metres, and three views (from the side, from the front quarter, near). A second row shows both as small as they are in a fight. Antigravity's ship stands in the same frame when its builders are in the repository.
+`previews/westerlund/own-ships.html`: each new ship beside Antigravity's and beside ships of today; one sun, one sky, one camera, true scale in metres. Four views: from the side, from the front quarter, near, and as small as in a fight. Seen in real pictures on 2026-12-28 with the ships of today (run 52292255477: all lengths right). Not seen yet: the rows with Antigravity's four ships.
 
-| New ship | Beside it |
+| Row | Ships, the own one on top when it is built |
 |---|---|
-| Reach mothership | Communion of Equals (2,822 m), and Second Wind for scale |
-| UIC fighter | Lamplighter of the Union, and a door of Shared Findings for scale |
-| Navy jammer | Eukelade |
-| Union gunship | Jackal, and the archived Monitor 31 |
+| Reach | First Mother (Antigravity), Communion of Equals (2,822 m), Second Wind (432 m) |
+| UIC | Peer Guard (Antigravity), Lamplighter of the Union, Zero Hours of No More Beyond |
+| Navy | Blind Eye (Antigravity), Eukelade |
+| Union | Monitor 31 (Antigravity), the approved Monitor 31, Jackal |

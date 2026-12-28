@@ -13,7 +13,8 @@ sys.path.insert(0, str(ROOT / "tools"))
 from browser import launch  # noqa: E402
 
 # the length of each ship of today in metres (lean() in new-*.js and roles-exu.js): the frame must show the same
-LONG = {"Communion of Equals": 2822, "Second Wind": 432, "Lamplighter": 18, "Zero Hours": 19, "Isonoe": 17, "Eukelade": 406, "Kallichore": 567, "Monitor 31": 159, "Jackal": 160}
+LONG = {"Communion of Equals": 2822, "Second Wind": 432, "Lamplighter": 18, "Zero Hours": 19, "Eukelade": 406, "Monitor 31": 159, "Jackal": 160,
+        "First Mother (Antigravity)": 2758, "Peer Guard (Antigravity)": 19, "Blind Eye (Antigravity)": 479, "Monitor 31 (Antigravity)": 165}
 DRAW = """async ([r, v]) => { window.row ??= {}; const o = row[r] ??= await own.open(r); o.size(1600, 900); o.place(v); o.draw(); o.draw();
   return [document.getElementById('gl').toDataURL('image/jpeg', .9).split(',')[1], JSON.stringify(o.tags(1600, 900))]; }"""
 
