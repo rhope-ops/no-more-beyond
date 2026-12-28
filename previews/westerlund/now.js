@@ -3,9 +3,12 @@
 // Each page is a private artifact of its own. Only the chosen page runs, and it stops when the tab closes. Where the page cannot show another one (a local copy, an old browser), a link stays
 import { AS_OF, ORDERS, STATES } from './orders.js';
 export const PAGES = [
+  ['guided', 'Guided play', 'Your first order for the Union: new game, the map, the hex, the wreck and the fight.', 'https://claude.ai/artifact/VaEWxECZNXGLxKDecdK584'],
+  ['fight', 'The fight', 'The fight alone, without the way to it.', 'https://claude.ai/artifact/9yha9j3egBg8RuMM2b2pgY'],
+  ['hexmaps', 'Two hex maps', 'The angled map in two versions: huge hexes, or many small ones. It waits for your pick.', 'https://claude.ai/artifact/KNjqKF2s7S6zAp46gNuU62'],
   ['hub', 'Ship hub', 'Your ship, cut open. Each room, with the cargo hold, and the crew at work.', 'https://claude.ai/artifact/7u7DV4a96mHCmChjsx6Byd'],
   ['talks', 'Talks, trade, map and fight', 'The chosen interface, In the place. Trade and talks with each faction.', 'https://claude.ai/artifact/DLL7CDzKPYhbZXZUzNiykW'],
-  ['game', 'Play the game', 'The game as it runs now.', 'https://claude.ai/artifact/AXnMxaaCugbPHxWQK6x8s7'],
+  ['game', 'Play the game', 'The older game with the living world: trade, war, crew. The new fight and the guided play are not in it yet.', 'https://claude.ai/artifact/AXnMxaaCugbPHxWQK6x8s7'],
   ['list', 'Your requests', `Everything that you asked for, and where it stands. ${AS_OF}.`],
 ];
 export class NowPage {

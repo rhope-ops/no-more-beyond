@@ -1,4 +1,4 @@
-"""The switch "Light: now / new" on the real shipyard page (previews/westerlund/index.html).
+"""The switch "Light: old / new" on the real shipyard page (previews/westerlund/index.html).
 
 Usage: python3 tests/westerlund_light_visual_e2e.py [--target server|bundle] [--out-dir DIR]
 
