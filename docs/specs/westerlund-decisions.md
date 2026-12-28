@@ -1283,7 +1283,7 @@ Defaults for step 2 of the plan, told to the Maintainer and open to change (REC)
 
 > I mean I imagined there being hundreds of ships in eventual endgame fleet battles. a civilization able to build a kilostructure can field that many. the player will have all kinds of natural incentives, rewards, and gameplay steps to leading larger and larger fleets. let's try getting the player up to 12 ships under their command, with the 13th being their flagship. they can't have more than that in sandbox and some campaigns they can temporarily command massive fleets. for sandbox when major conflict/war happens the player is ordered to join their faction at a specific location for an engagement where there's gigantic battling
 
-Decided by it: in the sandbox at most 12 ships under the command of the player, plus the flagship as the 13th, reached step by step. In some campaigns the player commands massive fleets for a time. In a major war the faction orders the player to a place where a giant battle is fought, with hundreds of ships in the end. Nothing of this is built now.
+Decided by it: in the sandbox at most 12 ships under the command of the player, plus the flagship as the 13th, reached step by step. (Changed on 2026-12-28: up to 12 in phase 2, up to 24 in phase 3, see "Four phases, the size of the fleet, and fleet combat".) In some campaigns the player commands massive fleets for a time. In a major war the faction orders the player to a place where a giant battle is fought, with hundreds of ships in the end. Nothing of this is built now.
 
 7:07 AM Central, on the device, on refusing the call to war, and on how the sandbox grows:
 
@@ -1931,3 +1931,18 @@ The newer answer (7:33 AM Central) wins over "3 per faction". The coordinator ha
 > crossed paths. they also exist between other factions. skilled pilots and captains are promoted. I've adjusted my idea. let's have 1-2 rivals across factions and then elite pilots who are just generally exceptional pilots, then elite ships which are the testbeds. sometimes the elite pilot/captain commands the elite ship, and rarely the rival is given the elite ship. rivals tend to become elite pilots
 
 What follows, not his words: this is read as one or two rivals in all for the player, from any faction, and only after their paths crossed; factions have rivals among themselves too. It replaces "3 per faction" and the "up to 12" in `docs/tasks/westerlund-rivals.md`, which is to be reworked. The code (`RIVAL.max` in `rivals.js`) still says 12: nothing of this is built now.
+
+On the question whether a dead rival's place stays empty until someone earns it (7:40 AM Central; the rest of the same message is the next section):
+
+> leace it empty. should be organic. if you become famous you tend to attract further attention.
+
+## Four phases, the size of the fleet, and fleet combat (the Maintainer, 2026-12-28, 7:40 AM Central, word for word)
+
+> I want to discuss fleet size and combat now.
+>
+> 1. the game should be in 4 general phases. initial combats are only ever a few ships, with more and more showing up as tensions escalate. the player can expect 1-3 or more ships during routine missions and exploration as factions are scouting and war isn't violent and hungry yet. cold war. this is when lying and deception are important. prevent enemy intelligence from growing.
+> 2. as the player accumulates reputation with their faction and is awarded/afforded the right to command larger ships (medium to large) they begin commanding up to 12 vessels in their squadron
+> 3. the player can command a capital ship, and has up to 24 in their squadron along with a designation as a fleet
+> 4. fleet combat. during massive scale conflict across a system the player is told to reinforce and join battles. this is what I talked with AG about; since hundreds of ships can't be fighting simultaneously I need to see simulation of this in the near distance and background. as the player cuts through or retreats/regroups they press elsewhere. I would like to see flanking and ambushing. one thing hexes need to show is the general direction a ship/squadron/fleet is aimed so if a player approaches from a flank or behind they have a chance at a free attack at the most vulnerable rear of the enemy. but in other hexes I want to see fights happening that have real outcomes and if the player takes too long or does poorly they can legitimately lose.
+
+What follows, not his words: this replaces "at most 12 ships plus the flagship as the 13th" (2026-12-26, 7:02 AM): up to 12 in phase 2, and up to 24 in phase 3. The map shows now where a ship points, as surely as the sensors know it (`facing` in `voyage.js`). The free attack from behind, the phases and the big battle are not built.

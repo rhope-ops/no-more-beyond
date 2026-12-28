@@ -6,6 +6,7 @@ import { Scene, HEX, trip } from './hex-scene.js'; import { away, know, reach } 
 export const MOONS = [{ p: [137, 0, 12], r: 6.3 }, { p: [212, 0, -128], r: 3.9 }, { p: [-176, 0, 96], r: 2.6 }];
 // sample: all numbers. km, minutes, km/s
 export const AT = { relay: [188, 1.5, 26], site: [-50, 1.9, 163] }, CREEP = { km: 4500, v: 2, wait: 12 } /* near a place that nobody has seen yet the pilot flies slowly, and a ship that finds you takes some minutes to come */, NEAR = 1500, KEEP = 2600, FAR = 8000, FIELD = 30000, FIELDS = 8;
+const SURE = [9, 9, 1, .5, .16, .05], clamp = (x, a, b) => Math.max(a, Math.min(b, x)); // sample. radians to each side, for what the sensors know: nothing, a dot, the size, the kind, all of it, hidden threats
 const rnd = (seed) => () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], sub = (a, b) => add(a, b, -1), len = (a) => Math.hypot(...a), unit = (a) => { const n = len(a) || 1; return a.map((x) => x / n); }, dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 // what stands along the way. off: how far beside it, in units of the map. size: m
@@ -71,6 +72,13 @@ export class Voyage extends Scene {
     const last = this.log.at(-1)?.t ?? 0; if (this.way && !this.near && this.t - last > 140 && this.hush[0] < THINGS.quiet.here.length) this.say(THINGS.quiet.here[(this.o.seed + this.hush[0]++) % THINGS.quiet.here.length]);
     return { t: this.t, p: [...this.me.p], dir: [...this.me.dir], v: this.me.v, news: f?.news || [], here: here?.id || null, came: this.came };
   }
+  // where a ship points: the own ship and one under way along the course, one that comes at the player, one that waits at what it watches. A wreck, a rock and a station have no such side
+  aim(q) { if (q.course) return unit(q.course); if (q.kind !== 'ship' || q.hulk) return null; return unit(sub(q.mind === 'comes' ? this.me.p : this.get('wreck').p, q.p)); }
+  // what the player knows of it, as sure as the sensors are: the direction, and how many radians it may be off to each side. An old look gets wider with the minutes until nothing is left of it
+  note(...a) { const n = super.note(...a); this.faces ??= new Map(); for (const q of this.things) { const now = this.best.get(q.id)?.now || 0, d = now >= 2 && this.aim(q); if (!d) continue; const sure = SURE[Math.min(5, now)], x = ((Math.sin(q.id.charCodeAt(0) * 12.9 + q.id.length * 78.2 + (this.o?.seed ?? 7) * 3.7) * 43758.5) % 1) * sure * .7, c = Math.cos(x), s = Math.sin(x); this.faces.set(q.id, { dir: [d[0] * c - d[2] * s, d[1], d[0] * s + d[2] * c], sure, t: this.t }); } return n; }
+  facing(id) { const f = this.faces?.get(id), sure = f ? f.sure + (this.t - f.t) * .02 : 9, q = this.get(id); return !f || sure > 1.5 || !q || !this.aim(q) ? null : { dir: f.dir, sure }; }
+  // which side of it the player looks at: 'front', 'side' or 'back', and null when that is not clear yet
+  side(id) { const f = this.facing(id), p = this.best.get(id)?.p; if (!f || !p) return null; const a = Math.acos(clamp(dot(f.dir, unit(sub(this.me.p, this.best.get(id).now >= 2 ? this.get(id).p : p))), -1, 1)); return a + f.sure < 1.05 ? 'front' : a - f.sure > 2.09 ? 'back' : a - f.sure > .7 && a + f.sure < 2.45 ? 'side' : null; }
   stop() { const W = this.way; if (W) { W.end = Math.min(W.end, W.s + this.me.v ** 2 / 2 / HEX.push + .05); W.goal = { p: this.spot(W, W.end).p }; W.k = 0; } }
   dark(on) { if (on) this.way = null; return super.dark(on); }
   // a scan covers a round field, and a chart of it is worth money once
@@ -81,9 +89,9 @@ export class Voyage extends Scene {
   // the page asks for "go" as any other act: then the ship gets a way and no frames
   act(id, what) { if (what !== 'go') { if (['hide', 'accept', 'trap', 'board'].includes(what)) this.rest(); return super.act(id, what); } const a = this.go({ id }, this.asked === id); this.asked = a.ask ? id : null; if (a.text) this.say(a.text); return a; }
 
-  save() { const { t, me, things, best, log, over, loud, tally, drawn, fields, scans, way: W, places, hush, near } = this; return { v: 1, hush, near, o: this.o, t, me, things: things.map((q) => ({ ...q })), best: [...best], log: log.slice(-40), over, loud: loud === Infinity ? 'ever' : loud, tally, drawn, fields, scans, goal: W ? { ...W.goal, sure: W.sure } : null, told: places.filter((q) => q.told).map((q) => q.id) }; }
+  save() { const { t, me, things, best, log, over, loud, tally, drawn, fields, scans, way: W, places, hush, near, faces } = this; return { faces: [...(faces || [])], v: 1, hush, near, o: this.o, t, me, things: things.map((q) => ({ ...q })), best: [...best], log: log.slice(-40), over, loud: loud === Infinity ? 'ever' : loud, tally, drawn, fields, scans, goal: W ? { ...W.goal, sure: W.sure } : null, told: places.filter((q) => q.told).map((q) => q.id) }; }
   static load(d) {
-    if (d?.v !== 1) return null; d = JSON.parse(JSON.stringify(d)); const v = new Voyage(d.o); while (v.drawn < d.drawn) v.r(); Object.assign(v, { t: d.t, me: d.me, things: d.things, best: new Map(d.best), log: d.log, over: d.over, loud: d.loud === 'ever' ? Infinity : d.loud, tally: d.tally, fields: d.fields, scans: d.scans, hush: d.hush, near: d.near });
+    if (d?.v !== 1) return null; d = JSON.parse(JSON.stringify(d)); const v = new Voyage(d.o); while (v.drawn < d.drawn) v.r(); Object.assign(v, { t: d.t, me: d.me, things: d.things, best: new Map(d.best), log: d.log, over: d.over, loud: d.loud === 'ever' ? Infinity : d.loud, tally: d.tally, fields: d.fields, scans: d.scans, hush: d.hush, near: d.near, faces: new Map(d.faces || []) });
     v.rocks = v.things.filter((q) => q.kind === 'rock'); v.places = v.things.filter((q) => q.kind === 'place'); if (d.goal && v.me.drive) v.go(d.goal.id ? { id: d.goal.id } : d.goal, d.goal.sure); return v;
   }
 }
