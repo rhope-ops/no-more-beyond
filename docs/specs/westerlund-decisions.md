@@ -1914,3 +1914,7 @@ What follows, not his words: 25 repeats what stands in this file (death and pods
 On the coordinator's question whether a hopeless matchup still leaves the player a sliver of a window, about 0.15 seconds (7:05 AM Central):
 
 > yes, the sliver is a good idea. skill can reign supreme for the player. I want the dodging element to be refined now.
+
+On who picks the side of a dodge (7:07 AM Central; **to be revisited**, as he says). The coordinator proposed one button with three depths (hold to weave, tap on the flare to break, double tap for the emergency burn) and asked whether the cursor picks the side or the pilot chooses:
+
+> I want it to be automatic based on combat preferences set when the fight begins or revisited mid fight with the pause. we can revisit later.
