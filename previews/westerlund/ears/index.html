@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Westerlund sound board</title>
+<meta name="claude:search" content="A sound board for the space game Westerlund. Eight moments of a fight, such as an autocannon, a beam and a dying ship, each with today's sound and three new versions, plus two pieces of music. A person plays them with buttons or keys, picks one for each moment and writes a note. Dark page with large pads and a volume slider.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Barlow:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="ears.css">
+</head>
+<body>
+<header>
+  <h1>Pick by ear</h1>
+  <p>Each row of keys is one version: <kbd>1</kbd> to <kbd>8</kbd> is today, <kbd>Q</kbd> to <kbd>I</kbd>, <kbd>A</kbd> to <kbd>K</kbd> and <kbd>Z</kbd> to <kbd>,</kbd> are new.</p>
+</header>
+<div id="bar">
+  <button id="stop" type="button"><kbd>Space</kbd> Stop</button>
+  <label for="volume">Volume <input id="volume" type="range" min="0" max="100" value="50"></label>
+  <span id="count">0 of 8 picked</span><span id="say" role="status"></span>
+</div>
+<main>
+  <div id="board"></div>
+  <div id="music"></div>
+  <p class="end">All versions of one moment have the same loudness. Bass needs headphones or real speakers. Everything here is made by computation, without recordings.</p>
+</main>
+<script type="module" src="ears.js"></script>
+</body>
+</html>
