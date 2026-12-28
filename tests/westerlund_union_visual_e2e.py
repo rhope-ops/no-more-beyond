@@ -122,7 +122,7 @@ def main(argv=None):
         press("[data-do=log]")
         for _ in range(24):
             if f.locator("[data-act=manual]").count():
-                f.locator("[data-act=auto]").click()
+                f.locator("[data-act=auto]").dispatch_event("click")
                 fight(f.frame_locator("#fight iframe"), lambda: shot(p, f"{name}-fight"))
                 continue
             press("[data-pick=wreck]")
