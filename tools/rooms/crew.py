@@ -374,13 +374,19 @@ def make(name, spec, pose, out, wear, div=2, quick=False):
     F = [tuple(p.vertices) for p in o.data.polygons]
     M = cloth.normals(P, F)
     flat = M * [1, 0, 1]
-    for e in (-1, 1):  # the toe is low and round, not a block
+    for e in (-1, 1):  # the toe is a low round cap: each point goes out to a smooth dome around the ball of the foot
         s = P[:, 2] * e > 0
-        tip, mid = P[s][:, 0].max(), np.median(P[s & (Y < .05)][:, 2])
-        k = sm(tip - .085, tip, P[:, 0]) * sm(.13, .08, Y) * s
-        P[:, 2] = P[:, 2] + (mid - P[:, 2]) * .42 * k ** 1.6
-        P[:, 1] = P[:, 1] - np.maximum(0, Y - .012) * .30 * k
-        P[:, 0] = P[:, 0] - np.minimum(.05, .040 * ((P[:, 2] - mid) / .030) ** 2 + .034 * np.clip((P[:, 1] - .018) / .028, 0, 1.3) ** 2) * k
+        c = np.array([P[s][:, 0].max() - .088, SOLE + .010, 0])
+        ball = s & (abs(P[:, 0] - c[0]) < .012) & (Y < .10)
+        lo, hi = P[ball][:, 2].min(), P[ball][:, 2].max()
+        c[2] = (lo + hi) / 2
+        ax = np.array([.088, min(.050, P[ball][:, 1].max() - c[1]), (hi - lo) / 2 * .97])
+        d = P - c
+        up = d * [1, 0, 1] + np.maximum(d[:, 1:2], 0) * [0, 1, 0]  # what lies under the edge of the sole only gets its outline
+        r = (np.abs(up / ax) ** 2.35).sum(1) ** (1 / 2.35)
+        far = np.where(d[:, 1] > 0, 1 / np.maximum(r, .25), np.minimum(1, 1 / np.maximum(r, 1e-3)))
+        k = (sm(0, .035, d[:, 0]) * s)[:, None]
+        P = P + (c + up * far[:, None] + np.minimum(d[:, 1:2], 0) * [0, 1, 0] - P) * k
     Y = P[:, 1] - SOLE
     # a sole with an edge, two straps, a cuff, and creases where the ankle bends
     P = P + flat * (.0035 * sm(.032, .024, Y) * sm(-.004, .004, Y))[:, None]
