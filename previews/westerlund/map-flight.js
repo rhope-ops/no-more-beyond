@@ -51,8 +51,10 @@ export class Voice {
 }
 
 // ---------- all of it together, for one voyage. The page gives the distance of its eye, draws what at() says and shows line(). minute(): what the page does with each minute, it gives true when the time stands
+// a ship that asks for an answer: it hunts, or it guards its place and has said so
+const near = (v, q) => q.foe && q.mind === 'comes' && (q.hailed || !(q.holds > v.t + 1e6));
 export class Flight {
-  constructor(v) { this.v = v; this.clock = new Clock(); this.draw = new Between(); this.voice = new Voice(); this.grip = false; this.known = v.known(true); this.met = new Set(v.things.filter((q) => q.foe && q.mind === 'comes').map((q) => q.id)); /* a voyage that goes on after a reload tells nothing twice */ this.read = v.log.length; this.draw.snap(this.places()); }
+  constructor(v) { this.v = v; this.clock = new Clock(); this.draw = new Between(); this.voice = new Voice(); this.grip = false; this.known = v.known(true); this.met = new Set(v.things.filter((q) => near(v, q)).map((q) => q.id)); /* a voyage that goes on after a reload tells nothing twice */ this.read = v.log.length; this.draw.snap(this.places()); }
   places() { const m = new Map([['me', { p: [...this.v.me.p], d: [...this.v.me.dir], v: this.v.me.v }]]); for (const q of this.v.things) if (!q.r) m.set(q.id, { p: [...q.p] }); return m; }
   at(id) { return this.draw.at(id); }
   // the rules moved things without a flight: an order that takes minutes, a rest, a fight. cut: the picture was dark meanwhile
@@ -64,7 +66,7 @@ export class Flight {
   tick() {
     const v = this.v, f = v.tick(); this.draw.minute(this.places()); if (!f) return { over: true, news: [] }; let dot = false, foe = null; for (const n of f.news) { const q = v.get(n.id); if (!q || q.r || q.kind === 'place' || q.call) continue; if (n.foe) foe = q; if (!n.was && !v.best.get(n.id)?.mark) dot = true; }
     if (dot || foe) this.clock.hush(5); const k = v.known(true), seen = k > this.known && k >= 3; if (seen) this.clock.hush(5); this.known = k;
-    const c = v.things.find((q) => q.foe && q.mind === 'comes' && (v.best.get(q.id)?.now || 0) >= 1); if (!c) this.grip = false; else if (!this.met.has(c.id)) { this.met.add(c.id); this.grip = true; } if (seen && this.v.log.length === this.read) v.say('They’ve seen us. They know what we are.', true); this.lines(); return { ...f, foe, seen };
+    const c = v.things.find((q) => near(v, q) && (v.best.get(q.id)?.now || 0) >= 1); if (!c) this.grip = false; else if (!this.met.has(c.id)) { this.met.add(c.id); this.grip = true; } if (seen && this.v.log.length === this.read) v.say('They’ve seen us. They know what we are.', true); this.lines(); return { ...f, foe, seen };
   }
   // o: { D, moving() , minute() }. moving: the ship flies, coasts or waits. Gives true when a minute went by
   step(dt, { D, moving, minute }) {
