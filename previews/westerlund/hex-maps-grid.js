@@ -2,7 +2,7 @@
 // All of it lives in the space of hex-maps-world.js: the point that the eye turns round is the origin, so nothing loses its precision near a ship.
 import { THREE } from './stage.js';
 import { S3, dist } from './hex-maps-law.js';
-const N = 96, HALF = N / 2;
+const N = 128 /* as many hexes as the widest map has */, HALF = N / 2;
 // the same bend as sag() and flat() in hex-maps-law.js. uW: x, z, depth, radius. uT2: twist, pinch
 const BEND = `uniform vec4 uW;uniform vec2 uT2;
 float sagY(vec2 p){float k=length(p-uW.xy)/uW.w;return -uW.z/(1.+k*k);}

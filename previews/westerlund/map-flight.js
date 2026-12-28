@@ -2,7 +2,7 @@
 //   Units: 1 = 1,000 km. D: how far the eye is from the ship. d: how far the nearest thing is that the player knows
 import { HEX } from './hex-scene.js'; import { CREEP } from './voyage.js';
 // sample: all numbers. hull: units per second on the screen with the eye at the hull. eye: how much each unit of distance of the eye adds. near: how much of the way to the nearest thing goes by in a second
-export const TIME = { hull: .8, eye: .17, top: 22, near: .28, least: .3, soft: .9, rest: 3, hush: .1, back: 1.6, grip: .1 }, GAZE = { near: 9, far: 60, k: 1.5, soft: 2.2 }, FADE = 1.5, GLIDE = .8;
+export const TIME = { hull: .8, eye: .17, top: 22, near: .28, least: .3, soft: .9, rest: 3, hush: .1, back: 1.6, grip: .1 }, GAZE = { near: 9, far: 95, k: 1.6, soft: 2 }, FADE = 1.5, GLIDE = .8;
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), mix = (a, b, t) => a + (b - a) * t, toward = (dt, s) => 1 - Math.exp(-dt / s);
 // law: the farther the eye, the faster; the nearer a thing, the slower. One curve without steps. From far out a near thing slows it less, because the eye has more time for it
 export const speed = (D, d) => Math.min(TIME.hull + TIME.eye * D, TIME.near * Math.max(d, D / 2) + TIME.least, TIME.top);

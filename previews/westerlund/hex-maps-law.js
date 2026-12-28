@@ -1,10 +1,12 @@
 // The two hex maps, without any drawing: how large a hex is, how a Xenoform bends the grid, how a ship finds its way, and what the map says about it.
 // One unit = 1,000 km. The world of both maps is the same; only the hexes differ. Every number is a sample.
 // The body stands at [0, 0]. Its ring and all hexes lie in the plane y = 0.
+import { SPACE } from './union-space.js';
 export const BODY = { r: 60, ring: [90, 150], keep: 74 };          // radius, ring from and to, and how near a way may come to the middle
 export const MAPS = {
   // wide: from one flat side to the other. n: hexes from the middle to the edge. well: how deep, how wide and how twisted the grid is at a Xenoform. pinch: how much more space there is than an eye sees
   fine: { wide: 8, n: 35, well: { deep: 28, r: 25, twist: 1.5, pinch: .6 }, reach: 10, side: 4 },
+  union: { wide: 8, n: SPACE.n, well: { deep: 28, r: 25, twist: 1.5, pinch: .6 }, reach: 10, side: 4 }, // the first order of the Union: the same hexes, much more space
   huge: { wide: 60, n: 5, well: { deep: 46, r: 46, twist: 1.0, pinch: .45 } },
 };
 // how much of the star a place sees past the body: 1 all of it, 0 none. sun: the direction to the star. The edge of the shadow gets wider behind the body
