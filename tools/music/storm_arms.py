@@ -30,9 +30,9 @@ FACTIONS = {
     'std': dict(name='Standard', even=.035, top=19000, room=(3.6, -7), glide=.85, steel=(1, 1.0, 0), bass=0, voice=(), use=dict(scream=0, tear=0), words='The plain weapon, as any yard would sell it.'),
     'exu': dict(name='Extrasolar Union', even=.02, top=16000, room=(5.2, -4), glide=.75, steel=(1.4, 1.5, -.1), bass=2, voice=((90, 2), (220, 5), (420, 2), (1200, -5), (3000, -2), (9000, -7)), use=dict(scream=-2, tear=0, thunder=3), words='Four barrels fire as a bundle, and the echo is as large as a state.'),
     'jsn': dict(name='Jovian Systems Navy', even=.012, top=3400, room=(.9, -15), glide=.8, steel=(.8, .35, -.3), bass=0, voice=((60, 4), (130, 3), (300, 1), (520, -7), (900, 2), (1600, -3), (2600, -6)), use=dict(howl=-5, tear=-7, door=0), words='A door opens, a dark dry blow, the door shuts.'),
-    'spc': dict(name='Spacers Guild', even=.10, top=17000, room=(2.8, -8), glide=.9, steel=(1.1, 1.4, .1), bass=-4, voice=((110, -6), (260, -1), (560, 6), (800, -3), (1250, 7), (1900, -4), (2900, 4), (6000, -4), (12000, -6)), use=dict(scream=0, tear=2, arcs=-3, groan=-6), words='Made from what there was: uneven, torn, and the frame groans.'),
+    'spc': dict(name='Spacers Guild', even=.17, top=17000, room=(2.8, -8), glide=.9, steel=(1.1, 1.4, .1), bass=-4, voice=((110, -6), (260, -1), (560, 6), (800, -3), (1250, 7), (1900, -4), (2900, 4), (6000, -4), (12000, -6)), use=dict(scream=0, tear=2, arcs=-3, groan=-6), words='Made from what there was: uneven, torn, and the frame groans.'),
     'nmb': dict(name='No More Beyond', even=.015, top=19000, room=(3.4, -8), glide=1.75, steel=(.9, .9, .1), bass=-3, voice=((110, -8), (350, -5), (900, 0), (2200, 5), (4200, 6), (9000, 2)), use=dict(scream=1, tear=1, breath=-4, answer=-7), words='Air is sucked in, the scream climbs, and something answers.'),
-    'uic': dict(name='UIC', even=.003, top=19000, room=(2.4, -11), glide=1.0, steel=(.7, .8, .25), bass=-6, voice=((120, -7), (400, -8), (1100, -5), (3200, 0), (7000, 5), (13000, 5)), use=dict(tear=-4, ice=0, jet=-3), words='Exact as an instrument. Cracks run away like through clear ice.'),
+    'uic': dict(name='UIC', even=.003, top=19000, room=(2.4, -11), glide=1.0, steel=(.7, .8, .25), bass=-6, voice=((120, -7), (400, -8), (1100, -5), (3200, 0), (7000, 5), (13000, 5)), use=dict(tear=-4, ice=3, jet=0), words='Exact as an instrument. Cracks run away like through clear ice.'),
     'gfd': dict(name='Golden Federation', even=.02, top=15000, room=(4.6, -6), glide=.8, steel=(1.0, 2.6, .05), bass=-2, voice=((100, -2), (240, 2), (330, 7), (480, 0), (690, 6), (1000, -2), (1500, 4), (4000, -3), (10000, -4)), use=dict(scream=-3, tear=0, bronze=-3, thunder=0), words='Everything twice, like an order and its echo. Bronze rings on.'),
     'mma': dict(name="Perdition's Reach", even=.06, top=9000, room=(3.2, -7), glide=.6, steel=(1.2, .5, -.2), bass=-3, voice=((100, 1), (300, 5), (700, 6), (1100, 3), (1700, -4), (3500, -5), (9000, -5)), use=dict(howl=3, tear=-2, throat=0, bone=-4), words='A throat opens. It roars, wet and close, and bones crack.'),
     'cng': dict(name='The Congress', even=.004, top=19000, room=(.5, -22), glide=1.0, steel=(.6, .3, .2), bass=-5, voice=((110, -9), (350, -6), (800, 1), (1600, 6), (3200, 5), (6400, 1), (12000, -3)), use=dict(scream=-2, tear=2, tips=-2), words='Five tips, one thought. It stops as if cut with a knife.'),
@@ -131,7 +131,7 @@ def gun(m):
 
 def rail(m):
     r, k, f = m.r, m.k, m.f; t0 = m.first = {'jsn': .34, 'spc': .55, 'nmb': .55 + .3 * k, 'xft': .6, 'uic': .18, 'asi': .02, 'gfd': .15}.get(m.who, .11) if m.who in ('jsn', 'spc', 'nmb', 'xft', 'uic', 'asi', 'gfd') else .11
-    shots = {'gfd': (0, .085 * k ** .5 + .03), 'cng': (0, .0), 'exu': (0, .021 * k ** .5, .042 * k ** .5, .063 * k ** .5)}.get(m.who, (0,)); end = m.end = t0 + shots[-1] + .05 * k + .03
+    shots = {'gfd': (0, .085 * k ** .5 + .03), 'cng': (0, .0), 'exu': (0, .021 * k ** .5, .042 * k ** .5, .063 * k ** .5), 'asi': (0, .13 * k ** .5, .19 * k ** .5)}.get(m.who, (0,)); end = m.end = t0 + shots[-1] + .05 * k + .03
     if m.who in ('std', 'exu', 'gfd', 'uic', 'spc'):  # leaders creep down the bars before it goes
         lead = np.zeros((2, N(min(t0, .16))))
         for i in np.sort((r.random(int(30 + 14 * k)) ** .45 * (lead.shape[1] - 80)).astype(int)): place(lead, nwave(r.uniform(.05, .25) * k ** .3, .00002), i, (i / lead.shape[1]) ** 2 * np.exp(.6 * r.standard_normal()), r.uniform(-.7, .7))
@@ -157,9 +157,11 @@ def rail(m):
 
 
 def missiles(m):
-    r, k, f = m.r, m.k, m.f; count, gap = {'S': (18, .072), 'M': (10, .165), 'L': (3, .56)}[m.size]; count = int(count * {'gfd': 1.6, 'nmb': .6, 'jsn': .8, 'xft': 1.2}.get(m.who, 1) + .5); gap *= {'gfd': .72, 'cng': .8, 'nmb': 1.3}.get(m.who, 1); a0 = m.first = {'jsn': .32, 'nmb': .5, 'xft': .5}.get(m.who, .01)
+    r, k, f = m.r, m.k, m.f; count, gap = {'S': (18, .072), 'M': (10, .165), 'L': (3, .56)}[m.size]; count = int(count * {'gfd': 1.6 if m.size == 'S' else 1.4, 'exu': 1.34, 'nmb': .6, 'jsn': .8, 'xft': 1.2}.get(m.who, 1) + .5); gap *= {'gfd': .72, 'cng': .8, 'nmb': 1.3}.get(m.who, 1); a0 = m.first = {'jsn': .32, 'nmb': .5, 'xft': .5}.get(m.who, .01)
     steps = np.maximum(.2, 1 + (f['even'] * 3 + .06 * (m.who not in ('uic', 'cng', 'asi'))) * r.standard_normal(count - 1)) * gap if count > 1 else np.array([])
     if m.who == 'asi': steps = np.array([(1.6, .45, .45, 1.1, .3, .3, .3)[i % 7] for i in range(count - 1)]) * gap
+    if m.who == 'exu': steps = np.array([.021 * k ** .5 if i % 4 != 3 else gap * 4 for i in range(count - 1)])  # four at once
+    if m.who == 'gfd': steps = np.array([.05 * k ** .5 if i % 2 == 0 else gap * 2 for i in range(count - 1)])  # each one has its twin
     if m.who == 'cng': steps = np.array([.012 if i % 5 != 4 else gap * 4.6 for i in range(count - 1)])  # one from each tip in the same moment
     if m.who == 'cng' and m.size == 'L': count, steps = 5, np.full(4, .012)
     out = a0 + np.cumsum(np.concatenate([[0], steps])); cold = {'jsn': .30, 'uic': .34, 'nmb': .42, 'asi': .22}.get(m.who, 0) * k ** .35; lit = out + cold; end = m.end = lit[-1] + .25 * k ** .5; motor = np.zeros((2, m.n)); cry = np.zeros((2, m.n)); dur = min(2.6, 1.2 + .7 * k)
@@ -187,11 +189,13 @@ def beam(m):
     push = curve(n, (0, .75), (cut * .8, 1.0), (cut, 1.35), (cut + .02, .42), (cut + .3, .58), (d, .65)) * np.exp((.12 if m.who in ('uic', 'cng', 'asi') else .34 if m.who == 'spc' else .2) * slow(r, n, 4.5 / k ** .3))
     if m.who == 'asi': push = push * (.12 + .88 * (np.sin(2 * np.pi * np.cumsum(np.repeat(np.array([14, 31, 9, 47, 22, 63, 12, 38]), n // 8 + 1)[:n]) / SR) > -.2)); push = np.convolve(push, np.ones(90) / 90, 'same')
     if m.who == 'gfd': push = push * (1 + .30 * np.sign(np.sin(2 * np.pi * 11 / k ** .3 * t)))  # shutter blades: a lamp grown into a weapon
-    bands = [(a * sc if a * sc > 700 else a, min(20000, b * sc), g) for a, b, g in BANDS]; hiss = {'uic': 2, 'cng': 2, 'asi': 1, 'jsn': -1, 'mma': -7, 'xft': -4}.get(m.who, 0); x = flutter(r, noise(r, n, .6), bands, {'uic': (70, 420), 'spc': (9, 80), 'xft': (3, 24)}.get(m.who, (22, 170)), {'uic': .2, 'spc': .5, 'xft': .7, 'cng': .15}.get(m.who, .3))
+    bands = [(a * sc if a * sc > 700 else a, min(20000, b * sc), g) for a, b, g in BANDS]; hiss = {'uic': 2, 'cng': 2, 'asi': 1, 'jsn': -1, 'mma': -7, 'xft': -4}.get(m.who, 0); x = flutter(r, noise(r, n, .6), bands, {'uic': (120, 700), 'spc': (9, 80), 'xft': (3, 24)}.get(m.who, (22, 170)), {'uic': .2, 'spc': .5, 'xft': .7, 'cng': .15}.get(m.who, .3))
     if m.who in ('std', 'spc', 'exu', 'gfd'): x = x * (1 + .28 * np.sign(np.sin(2 * np.pi * 300 * sc * t + .6 * slow(r, n, 9))) * np.convolve(r.random(n) + .5, np.ones(96) / 96, 'same'))
     x = np.where(after, x + 1.1 * hi(x, 7000 * sc, 2), x); g = f['glide']
     if g > 1.1 or g < .7: q0 = g; x = tint(x, lambda q, s: .35 + 1.3 * bump(q, 3000 * sc * q0 ** (2 * s / d - .6), .55), 1024)
     if m.who == 'xft': x = tint(x, lambda q, s: .15 + np.abs(np.sin(np.pi * np.log2(q / 200) * 1.3 + 3.1 * np.sin(s * 2.3))), 1024)  # the air itself is combed
+    again = {'exu': (.045, .09, .135), 'gfd': (.13,)}.get(m.who, ())  # the Union strikes with four, the Federation twice
+    for j, a in enumerate(again): m.hit('strike', bounce(r, blast(.3 * k ** .5, .012), (.0008, .002), 9000, -3), -2 - j, t0 + a * k ** .4); m.hit('give', bounce(r, blast(5 * k ** .7, .07 * k ** .5, 1.3), (.002, .005), 5000), -2 - j, t0 + cut + a * k ** .5)
     m.bed('hiss', x * push * shut, hiss, t0); m.hit('strike', bounce(r, blast(.3 * k ** .5, .012), tuple(z * k ** .4 for z in (.0008, .002, .0045)), min(12000, f['top']), -3), -1 if f['top'] > 5000 else -8, t0); m.bed('strike', edge(r, 12 * k ** .5, 1200 * sc, 15000, 12), 1 if f['top'] > 5000 else -6, t0); m.hit('weight', lo(blast(15 * k ** .7, .25 * k ** .5, 1.2, .002), 170 * sc, 1), {'S': -6, 'M': -2, 'L': 3}[m.size], t0)
     rate = {'spc': 150, 'uic': 8, 'cng': 4, 'asi': 10, 'jsn': 12, 'mma': 40, 'xft': 6}.get(m.who, 80); m.bed('spit', spit(r, d, lambda s: rate if s < cut else rate * .3, (.5 * k ** .3, 6 * k ** .3), (1500 * sc, 14000), 1.0), 1 if rate > 20 else -8, t0)
     m.bed('floor', lo(noise(r, n, .6), 85 * sc, 3) * push * shut, {'S': -9, 'M': -4, 'L': 0}[m.size], t0); back = steepen(tint(noise(r, n, .6), lambda q, s: haystack(q, np.where(s < cut, 650, 300) * sc, 1.3, 1.1)) * np.exp(.5 * slow(r, n, 22)), 14); m.bed('back', back * np.where(after, .5, 1) * shut, -8, t0)
@@ -215,8 +219,13 @@ IDS = [f'{c}-{w}-{s}' for c in CATS for w in FACTIONS for s in 'SML']
 
 
 def make(name):
-    c, w, s = name.split('-'); m = Arm(c, w, s, LONG[c]['SML'.index(s)] + (.8 if w in ('exu', 'xft', 'gfd') else 0)); MAKE[c](m); y = m.out(); e = np.sqrt(np.maximum(0, np.convolve((y ** 2).mean(axis=0), np.ones(2400) / 2400, 'same'))); y = y[:, :np.flatnonzero(e > e.max() * db(-50))[-1] + 1]; q = min(N(.35), y.shape[1] // 3)
+    c, w, s = name.split('-'); m = Arm(c, w, s, LONG[c]['SML'.index(s)] + (.8 if w in ('exu', 'xft', 'gfd') else 0)); MAKE[c](m); y = level_sides(m.out()); e = np.sqrt(np.maximum(0, np.convolve((y ** 2).mean(axis=0), np.ones(2400) / 2400, 'same'))); y = y[:, :np.flatnonzero(e > e.max() * db(-50))[-1] + 1]; q = min(N(.35), y.shape[1] // 3)
     y[:, -q:] *= np.cos(np.linspace(0, np.pi / 2, q)) ** 2; return tame(y / np.abs(y).max(), GOAL[s])
+
+
+def level_sides(x, most=6.0):
+    """An echo may lean to one side, but not fall into one ear: the sides stay within `most` dB of each other over a third of a second."""
+    w = np.ones(N(.3)) / N(.3); e = np.sqrt(np.maximum(0, np.stack([fftconvolve(c ** 2, w, 'same') for c in x])) + 1e-10); d = 20 * np.log10(e[0] / e[1]); over = np.clip(d, -most, most) - d; return x * np.stack([db(over / 2), db(-over / 2)])
 
 
 def job(a):

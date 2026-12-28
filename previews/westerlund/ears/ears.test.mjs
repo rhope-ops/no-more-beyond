@@ -10,7 +10,7 @@ test('keys: not in a note, not held down, not with Ctrl', () => {
   const e = (code, o = {}) => ({ code, target: { tagName: 'BODY' }, ...o });
   assert.equal(asks(e('KeyQ')), 'gun.A'); assert.equal(asks(e('Digit8')), 'fight.today'); assert.equal(asks(e('Comma')), 'fight.C'); assert.equal(asks(e('Space')), 'stop'); assert.equal(asks(e('KeyP')), null);
   for (const o of [{ repeat: true }, { ctrlKey: true }, { metaKey: true }, { target: { tagName: 'TEXTAREA' } }]) assert.equal(asks(e('KeyQ', o)), null);
-  assert.equal(asks(e('KeyQ', { target: { tagName: 'INPUT', type: 'radio' } })), 'gun.A'); assert.equal(asks(e('Space', { target: { tagName: 'INPUT', type: 'radio' } })), null);
+  assert.equal(asks(e('KeyQ', { target: { tagName: 'INPUT', type: 'radio' } })), 'gun.A'); assert.equal(asks(e('Space', { target: { tagName: 'INPUT', type: 'radio' } })), null); assert.equal(asks(e('Space', { target: { tagName: 'BUTTON', id: 'tab-rail', dataset: {} } })), null); assert.equal(asks(e('Space', { target: { tagName: 'BUTTON', dataset: { id: 'gun.A' } } })), 'stop');
 });
 test('the full set: 4 kinds, 3 sizes, 11 makers; the arrow keys stay in the grid', () => {
   assert.equal(ARMS.length * MAKERS.length * 3, 132); assert.equal(IDS.length, 34 + 132 + 10); assert.equal(MUSIC.filter((m) => m[3] === 'battle').length, 6); assert.equal(MUSIC.filter((m) => m[3] === 'flight').length, 6);
@@ -33,5 +33,6 @@ test('the page: play, change, stop, pick, note, saved', async () => {
   const near = armsOf('gun').map(fileOf); assert.ok(near.every((f) => p.loaded.has(f))); assert.ok(!p.loaded.has(fileOf('beam-std-S'))); p.id('tab-beam').fire('click'); await p.rest(200); assert.equal(p.id('rack-gun').hidden, true); assert.ok(p.loaded.has(fileOf('beam-xft-L')));
   p.started.length = 0; p.id('all-beam-L').fire('click'); await p.rest(); p.end(); await p.rest(); assert.deepEqual(p.started, ['beam-std-L', 'beam-exu-L'].map(fileOf)); p.key('KeyQ'); await p.rest(); p.end(); await p.rest(); assert.equal(p.started.length, 3); assert.equal(p.started[2], fileOf('gun.A'));
   p.id('pick-beam-asi-redo').checked = true; p.press('pick-beam-asi-redo'); await p.rest(); assert.equal(p.saved.get('picks/storm-1-beam-asi').pick, 'redo'); assert.equal(p.id('count').textContent, '1 to redo'); p.id('pick-beam-asi-redo').checked = false; p.press('pick-beam-asi-redo'); await p.rest(); assert.equal(p.saved.get('picks/storm-1-beam-asi').pick, '');
+  p.id('pick-music-teeth-none').checked = true; p.press('pick-music-teeth-none'); await p.rest(); assert.equal(p.id('count').textContent, '1 to redo');
   p.id('rack-beam').fire('keydown', { code: 'ArrowDown', target: p.pad('beam-std-S'), preventDefault() {} }); await p.rest(); assert.equal(p.started.at(-1), fileOf('beam-exu-S'));
 });

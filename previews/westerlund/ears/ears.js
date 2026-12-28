@@ -29,20 +29,20 @@ const ears = {
 
 // ---------------------------------------------------------------- the picks, saved on the page (or in this browser, when the page can't)
 const keep = {
-  db: null, rows: {}, busy: new Map(), fresh: {}, // fresh: what changed here before the store answered; the rest of a saved row stays
+  db: null, rows: {}, busy: new Map(), // a row's `late` holds what changed here and is not saved yet; the rest of a saved row stays
   async open() {
-    try { this.rows = JSON.parse(mine.get(`nmb-ears-${ROUND}`) || '{}') || {}; } catch { this.rows = {}; } for (const [k, r] of Object.entries(this.rows)) { showPick(k); if (r.late) this.fresh[k] = { ...(r.pick && { pick: r.pick }), ...(r.note && { note: r.note }), at: r.at }; }
+    try { this.rows = JSON.parse(mine.get(`nmb-ears-${ROUND}`) || '{}') || {}; } catch { this.rows = {}; } for (const [k, r] of Object.entries(this.rows)) { if (r.late === true) r.late = { pick: r.pick, note: r.note }; showPick(k); }
     const limit = new Promise((r) => { setTimeout(() => r(null), 12000); }), db = await Promise.race([globalThis.claude?.use?.('db') ?? null, limit]).catch(() => null);
     if (!db) return void say('Your picks stay in this browser only.', true);
-    try { const all = await db.collection('picks').get(); for (const d of all.docs) { const v = d.data(); const here = this.rows[v.moment]; if (v.round === ROUND) { this.rows[v.moment] = here?.late ? { ...v, ...this.fresh[v.moment], late: true } : { ...v }; showPick(v.moment); } } this.db = db; for (const k of Object.keys(this.rows)) if (this.rows[k].late) this.send(k); }
+    try { const all = await db.collection('picks').get(); for (const d of all.docs) { const v = d.data(); const here = this.rows[v.moment]; if (v.round === ROUND) { this.rows[v.moment] = here?.late ? { ...v, ...here.late, at: here.at, late: here.late } : { ...v }; showPick(v.moment); } } this.db = db; for (const k of Object.keys(this.rows)) if (this.rows[k].late) this.send(k); }
     catch { say('Your picks stay in this browser for now. Load the page again to save them.', true); }
   },
-  put(moment, change) { if (!this.db) this.fresh[moment] = { ...this.fresh[moment], ...change, at: new Date().toISOString() }; this.rows[moment] = { pick: '', note: '', ...this.rows[moment], ...change, moment, round: ROUND, at: new Date().toISOString(), late: true }; this.local(); showPick(moment); this.send(moment); },
+  put(moment, change) { const late = { ...this.rows[moment]?.late, ...change }; this.rows[moment] = { pick: '', note: '', ...this.rows[moment], ...change, moment, round: ROUND, at: new Date().toISOString(), late }; this.local(); showPick(moment); this.send(moment); },
   local() { mine.set(`nmb-ears-${ROUND}`, JSON.stringify(this.rows)); },
   async send(moment) { // one write at a time for each moment; a change during it goes out after it
     if (!this.db) return; if (this.busy.get(moment)) { this.busy.set(moment, 2); return; } this.busy.set(moment, 1); const { late, ...row } = this.rows[moment]; let ok = true;
     try { await this.db.doc(`picks/${ROUND}-${moment}`).set(row); } catch { ok = false; }
-    const again = this.busy.get(moment) === 2; this.busy.delete(moment); if (again) return void this.send(moment); if (ok) { delete this.rows[moment].late; this.local(); } say(ok ? 'Saved.' : 'Not saved yet. It stays in this browser. Pick again to try once more.');
+    const again = this.busy.get(moment) === 2; this.busy.delete(moment); if (again) return void this.send(moment); if (ok) { delete this.rows[moment].late; this.local(); } else setTimeout(() => { if (this.rows[moment].late) this.send(moment); }, 8000); say(ok ? 'Saved.' : 'Not saved yet. It stays in this browser, and the page tries again.');
   },
 };
 
@@ -52,7 +52,7 @@ function mark(id, how) { for (const n of document.querySelectorAll('.pad.on, .pa
 function run(n) { if (!n || ears.now !== n) return; const p = $(`[data-id="${n.id}"] .head`); if (p) p.style.transform = `scaleX(${((ears.c.currentTime - n.t) / n.long) % 1})`; requestAnimationFrame(() => run(n)); }
 function drawShape(id, b) { const n = $(`[data-id="${id}"] .wave`); if (n) n.setAttribute('d', shape(b.getChannelData(0)).map((v, i) => `M${i * 2 + 1} ${(20 - v * 19).toFixed(1)}V${(20 + v * 19).toFixed(1)}`).join('')); }
 function pad(id, name, line) {
-  const b = make('button', 'pad'); b.type = 'button'; b.dataset.id = id; b.innerHTML = '<svg viewBox="0 0 120 40" preserveAspectRatio="none" aria-hidden="true"><path class="wave" d=""/></svg><i class="head"></i>'; if (cap(id)) b.append(make('kbd', '', cap(id))); b.append(make('b', '', name), make('span', '', line)); b.addEventListener('click', () => ears.play(id)); return b;
+  const b = make('button', 'pad'); b.type = 'button'; b.dataset.id = id; b.innerHTML = '<svg viewBox="0 0 120 40" preserveAspectRatio="none" aria-hidden="true"><path class="wave" d=""/></svg><i class="head"></i>'; if (cap(id)) b.append(make('kbd', '', cap(id))); b.append(make('b', '', name), make('span', '', line)); b.addEventListener('click', () => { b.focus({ preventScroll: true }); ears.play(id); }); return b;
 }
 function choose(m, v, text, name) { const l = make('label', 'pick'), i = make('input'); i.type = 'radio'; i.name = `pick-${m}`; i.value = v; i.id = `pick-${m}-${v}`; i.setAttribute('aria-label', `${text}: ${name}`); i.addEventListener('change', () => keep.put(m, { pick: v })); l.append(i, make('em', '', text)); return l; }
 function note(m, title) { const t = make('textarea'); t.id = `note-${m}`; t.rows = 2; t.placeholder = 'What is wrong or right?'; t.setAttribute('aria-label', `Your note: ${title}`); let timer; const save = () => { clearTimeout(timer); timer = 0; keep.put(m, { note: t.value.slice(0, 2000) }); }; t.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(save, 900); }); for (const [n, k] of [[t, 'blur'], [globalThis, 'pagehide']]) n.addEventListener(k, () => { if (timer) save(); }); return t; }
@@ -60,7 +60,7 @@ function redo(m, title) { const l = make('label', 'pick redo'), i = make('input'
 function showPick(m) {
   const r = keep.rows[m]; if (!r) return; const again = document.getElementById(`pick-${m}-redo`), i = document.getElementById(`pick-${m}-${r.pick}`); if (again) again.checked = r.pick === 'redo'; else if (i) i.checked = true;
   const t = document.getElementById(`note-${m}`); if (t && t !== document.activeElement) t.value = r.note ?? ''; document.getElementById(`card-${m}`)?.classList.toggle('done', !!r.pick);
-  const n = Object.values(keep.rows).filter((x) => x.pick === 'redo').length; $('#count').textContent = n ? `${n} to redo` : 'Nothing to redo';
+  const n = Object.values(keep.rows).filter((x) => x.pick === 'redo' || x.pick === 'none').length; $('#count').textContent = n ? `${n} to redo` : 'Nothing to redo';
 }
 
 // one kind of weapon: a row for each maker, a place for each size
@@ -81,7 +81,7 @@ let warming = 0;
 async function warm(ids) { const turn = ++warming, list = [...ids], next = async () => { while (list.length && turn === warming) { try { await ears.load(list.shift()); } catch { /* the press on it tries again */ } } }; await Promise.all([next(), next()]); }
 
 function build() {
-  for (const a of ARMS) { const b = make('button', 'tab', a[1]); b.type = 'button'; b.id = `tab-${a[0]}`; b.addEventListener('click', () => open(a[0])); $('#tabs').append(b); $('#arms').append(rack(a)); }
+  for (const a of ARMS) { const b = make('button', 'tab', a[1]); b.type = 'button'; b.id = `tab-${a[0]}`; b.addEventListener('click', () => { ears.stop(); open(a[0]); }); $('#tabs').append(b); $('#arms').append(rack(a)); }
   const board = $('#board');
   for (const [m, title, v] of MOMENTS) {
     const c = make('section', 'card'); c.id = `card-${m}`; c.append(make('h3', '', title));
@@ -90,6 +90,7 @@ function build() {
   }
   for (const [m, title, line, place] of MUSIC) { const c = make('section', 'card'); c.id = `card-${m}`; c.append(pad(m, title, line)); const foot = make('div', 'foot'); foot.append(choose(m, 'fits', 'It fits', title), choose(m, 'none', 'It does not fit', title), note(m, title)); c.append(foot); $(`#${place}`).append(c); }
   const vol = $('#volume'); vol.value = String(Math.round(ears.level * 100)); vol.addEventListener('input', () => ears.volume(vol.value / 100)); $('#stop').addEventListener('click', () => ears.stop());
+  addEventListener('click', (e) => { const n = e.target; if (e.detail && (n?.type === 'radio' || n?.type === 'checkbox' || (n?.closest?.('button') && !n.closest('.pad')))) document.activeElement?.blur?.(); }); // after a mouse click Space means stop again
   addEventListener('keydown', (e) => { const a = asks(e); if (!a) return; e.preventDefault(); if (a === 'stop') ears.stop(); else { ears.play(a); document.querySelector(`[data-id="${a}"]`)?.scrollIntoView({ block: 'nearest' }); } });
   addEventListener('keyup', (e) => { if (e.code === 'Space' && asks(e) === 'stop') e.preventDefault(); }); // no second press of the button that has the focus
 }

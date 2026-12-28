@@ -62,7 +62,7 @@ export const fileOf = (id) => `sounds/${id}.mp3`;
 export function asks(e) {
   if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return null;
   const t = e.target, tag = t?.tagName; if (tag === 'TEXTAREA' || (tag === 'INPUT' && t.type !== 'range' && t.type !== 'radio')) return null;
-  if (e.code === 'Space' && t?.type === 'radio') return null; // there it means: pick this one
+  if (e.code === 'Space' && (t?.type === 'radio' || (tag === 'BUTTON' && !t.dataset?.id && t.id !== 'stop'))) return null; // there it means: press this one (on a sound it means stop, and Enter plays)
   return e.code === 'Space' ? 'stop' : KEYS.get(e.code) ?? null;
 }
 // sixty bars that show the shape of a sound
