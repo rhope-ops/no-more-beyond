@@ -92,7 +92,7 @@ function flying(t = V.G.t) { return calm() ? [] : V.G.moves(t).filter((m) => W.r
 function coming() { if (!V.comes) return 0; const s = V.comes.s ?? SECS - (performance.now() - V.comes.at) / 1000; if (s <= 0) { V.comes = null; still.push({ id: 'own', s: 0, till: performance.now() + 350 }); return 0; } return s; }
 function sail() {
   frame = 0; if (V.place !== 'berth') { still = []; return; } const t = performance.now(), was = !!V.comes, own = coming(), l = flying(V.G.t + since()).map((m) => ({ id: idOf(m.v), s: m.s, a: solid(m.s) })); if (own) l.push({ id: 'own', s: own, a: solid(own) }); if (was && !own) { k.draw(); live(); }
-  for (const q of W.now || []) if (q.s < .5 && !l.some((o) => o.id === q.id) && !still.some((o) => o.id === q.id)) still.push({ id: q.id, s: 0, till: t + 350 }); /* the last moment stays until the ship of the picture stands there */ W.now = l; still = still.filter((q) => q.till > t && !l.some((o) => o.id === q.id)); W.draw([...l, ...still]); if (l.length || still.length) frame = requestAnimationFrame(sail);
+  for (const q of W.now || []) if (q.s < .5 && !l.some((o) => o.id === q.id) && !still.some((o) => o.id === q.id)) still.push({ id: q.id, s: 0, till: t + 1500 }); /* the last moment stays until the next beat of the clock puts the ship of the picture there */ W.now = l; still = still.filter((q) => q.till > t && !l.some((o) => o.id === q.id)); W.draw([...l, ...still]); if (l.length || still.length) frame = requestAnimationFrame(sail);
 }
 const wake = () => { if (!frame) frame = requestAnimationFrame(sail); }, soon = () => { if (!calm()) for (const v of V.G.soon(40)) W.load(idOf(v)); };
 

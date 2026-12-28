@@ -13,7 +13,7 @@ export const VIEWS = {
   office: [[[600, 2700, 12600], [0, 260, 900], 35], [[5200, 1500, 9800], [-300, 400, 700], 40]],
 };
 // the camera of the film of one broken place: the way from the hole to the camera [side, up, out], and how far. None of them sees another hole
-const FILMS = { guns: [[.62, .55, .45], 43], cells: [[.673, .599, .434], 43], sensor: [[-.25, .85, -.45], 43], rads: [[.70, .75, .30], 56] }, LENS = 28;
+const FILMS = { guns: [[.62, .55, .45], 43], cells: [[.62, -.62, .35], 43] /* they sit on the belly */, sensor: [[-.25, .85, -.45], 43], rads: [[.70, .75, .30], 56] }, LENS = 28, WIDE = { guns: 6.6, cells: 6 } /* m: a hole of 4.5 m would only burn these two */;
 const basis = (x) => { const a = V(...x), z = V().crossVectors(a, Math.abs(a.y) > .99 ? V(1, 0, 0) : V(0, 1, 0)).normalize(), y = V().crossVectors(z, a); return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(a, y, z)); };
 export const idOf = (v) => v.name.toLowerCase().replace(/ /g, '-');
 
@@ -45,7 +45,7 @@ export async function make(ctx) {
     yard: { ...Object.fromEntries(PLACES.map((q) => [q.id, near(parts[q.pin])]).filter((q) => q[1])), ...Object.fromEntries(at.own.box.map((p, i) => [`own.box${i}`, p])) },
     office: Object.fromEntries(Object.entries(FAMILY).flatMap(([f, a]) => [[f, on(a, 0, 70)], [`${f}.sail`, on(SAIL[f][0], -75, SAIL[f][1] - 200)]]).concat([['pier', pier(.9, 0, 0)]])),
   };
-  const holes = Object.fromEntries(PLACES.filter((q) => q.hurt).map((q) => { const l = parts[q.pin]; return [q.id, own.balls(rest[q.pin][l.indexOf(points.yard[q.id])], 4.5 + 9 * q.hurt, PLACES.indexOf(q) + 3)]; }));
+  const holes = Object.fromEntries(PLACES.filter((q) => q.hurt).map((q) => { const l = parts[q.pin]; return [q.id, own.balls(rest[q.pin][l.indexOf(points.yard[q.id])], (WIDE[q.id] || 4.5) + 9 * q.hurt, PLACES.indexOf(q) + 3)]; }));
   const SOOT = .55, dir = (d) => { const l = Math.hypot(...d); return [0, 1, 2].map((i) => (SIDE[i] * d[0] + OUT[i] * d[2] + (i === 1 ? d[1] : 0)) / l); };
   for (const id in holes) { const p = points.yard[id].slice(0, 3), [d, far] = FILMS[id], q = dir(d); VIEWS[`film.${id}`] = [[p.map((x, i) => x + q[i] * far), p, LENS]]; }
   return {

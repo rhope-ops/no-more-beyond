@@ -27,4 +27,4 @@
 
 **Review.** One fresh review (7 MAJOR, 3 MINOR); all are in this text.
 
-**Test.** `yard-work.test.mjs`, `guild-ways.test.mjs` (path stays in the picture, away from the camera, no jump over a set size), the picture run, a fresh code review.
+**Test.** `yard-work.test.mjs` (also the ships' way: it stays in the picture, away from the camera, no jump over a set size), the picture run, a fresh code review.

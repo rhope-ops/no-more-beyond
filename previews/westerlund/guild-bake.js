@@ -63,7 +63,7 @@ export async function beginMoves() {
       const v = M.view(`film.${id}`), F = await M.film(id), still = []; F.at(.5, 6); const [first] = draw(v, W, H), test = await tape(W, H, least, rate); for (let i = 0; i < 3; i++) test.add(first); await plays(await test.end()); // the way to the file works, before minutes of drawing
       let t0 = performance.now(), each = 0; for (let i = 0; i < 6; i++) { F.at(i / 5, i); once(v, W, H); } each = (performance.now() - t0) / 6000; const fps = Math.max(least, Math.min(most, Math.floor(end / each / secs))), n = Math.round(fps * secs), T = await tape(W, H, fps, rate); t0 = performance.now(); // as many steps a second as the time allows
       for (let i = 0; i < n; i++) { const x = i / (n - 1); F.at(x, x * secs); const [c] = once(v, W, H); if (i % Math.round(n / 10) === 0 || i === n - 1) still.push(url(c, 'image/jpeg', .8)); T.add(c); await new Promise((r) => setTimeout(r)); each = (performance.now() - t0) / (i + 1) / 1000; if (i > 10 && each * n > end * 1.2) throw Error(`too slow: ${each.toFixed(1)} s for a picture, ${n} pictures`); }
-      const file = await T.end(); F.free(); M.hurt(); const { src, long } = await plays(file); return { src, W, H, fps, n, long, each: +each.toFixed(2), still };
+      const file = await T.end(); F.free(); M.hurt(); const src = await data(file), long = await plays(file).then((q) => q.long, (e) => `${e}`); return { src, W, H, fps, n, long, each: +each.toFixed(2), still };
     },
   };
 }
@@ -73,7 +73,8 @@ async function tape(W, H, fps, rate) {
   const E = new VideoEncoder({ output: (c) => { const data = new Uint8Array(c.byteLength); c.copyTo(data); frames.push({ t: Math.round(c.timestamp / 1000), key: c.type === 'key', data }); }, error: (e) => { bad = e; } }); E.configure(o);
   return { add(c) { if (bad) throw bad; const f = new VideoFrame(c, { timestamp: Math.round(n * 1e6 / fps), duration: Math.round(1e6 / fps) }); E.encode(f, { keyFrame: n++ % (fps * 4) === 0 }); f.close(); }, async end() { await E.flush(); if (bad) throw bad; E.close(); return webm({ w: W, h: H, ms: Math.round(n * 1000 / fps), frames }); } };
 }
+const data = (file) => new Promise((r) => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(new Blob([file], { type: 'video/webm' })); });
 async function plays(file) {
-  const src = await new Promise((r) => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(new Blob([file], { type: 'video/webm' })); }), film = el('video', { muted: true, src });
-  await new Promise((ok, no) => { film.onerror = () => no(Error(`the film does not play: ${film.error?.message}`)); film.onended = ok; film.ontimeupdate = () => { if (film.currentTime > .1) ok(); }; film.play().catch(no); }); const long = film.duration; film.pause(); return { src, long };
+  const src = await data(file), film = el('video', { muted: true, src });
+  await new Promise((ok, no) => { setTimeout(() => no(Error('the film does not start in 20 s')), 2e4); film.onerror = () => no(Error(`the film does not play: ${film.error?.message}`)); film.onended = ok; film.ontimeupdate = () => { if (film.currentTime > .1) ok(); }; film.play().catch(no); }); const long = film.duration; film.pause(); return { src, long };
 }

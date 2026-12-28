@@ -77,3 +77,13 @@ Working rules. The Maintainer, 2026-12-28, 11:42 AM Central: "the berth proposal
 | Xenoforms | No port | You leave something in the space between you and see how near they come |
 
 Built so far: the Guild.
+
+## The places of a port (the Maintainer, 2026-12-28, 12:17 and 12:25 PM Central)
+His words: "the spacer dock doesn't have a shipyard / drydock. I should be able to browse all available modules and install them as desired plus change the configurations of my current guns. I also need to be able to interact more deeply with my own crew at port, particularly the section leaders. ports should have several sections where I can find potential crew or relax and rest, like a bar. my leaders would be there and want to talk with me. this is getting into the campaign a bit but the bones can be there. quests can come from many places at a port. so maybe a few archetypes: a mess hall, a dormitory, a bar, and an oasis, each faction flavored, with another if you think there's a gap, plus the port office, shipyard, and market."
+And: "avoid a checklist. give variety to stations but have a core theme for each faction so a player knows what they'll likely find and if they're on terms with a faction they can know without going there first to help plan routes."
+
+Order: (1) ships that move and repairs that you watch (docs/plans/2026-12-28-westerlund-ships-move.md), (2) the yard as a real drydock, (3) the bar with the section leaders, (4) the deck in open space, (5) the other places. A plan and one fresh review each for 2 and 3.
+- No checklist of rooms. Stations differ, but each faction has a core theme. Before the other places are built: one line for each faction, with what its ports always have, what they never have, and what is a rare find.
+- On good terms with a faction the player sees what a port offers without flying there. Without good terms there are only rumors (a reading, told to him, not confirmed).
+- Ideas told to him, not confirmed: small ports have two or three places and capitals all of them; a place only matters when somebody in it wants something; the leaders choose where they go; the black market is the back room of the bar; a clinic.
+- The crew hall of Market Street will split into bar, mess hall and dormitory, so it gets no more polish. The office later opens with the report of the faction and with test quests.

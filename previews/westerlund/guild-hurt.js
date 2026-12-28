@@ -23,5 +23,5 @@ export async function wreck(f, k) {
       u.reset(); u.fight = true; const S = u.sim; S.hits ||= 1; let n = 0; for (const [l, k] of list) l.forEach((b, j) => { const s = k ? k[j] : 1; if (s > .04) n += bite(S, b.p, b.r * b.eat * s); });
       // what hangs on nothing any more goes far away. The ship itself stays where it is
       if (n) S.split(S.place([...S.main.chunks][0], list[0][0].at(-1).p), { e: .05, r: 4 }); for (const b of S.bodies) if (b !== S.main) b.p = b.p.map((x) => x + 1e5); for (const b of S.bodies) { b.v = [0, 0, 0]; b.o = [0, 0, 0]; } S.fx.length = 0; S.queue.length = 0; S.fires.clear();
-      for (let i = 0; i < 12; i++) u.step(0, false, true); skin.uAge.value.fill(26); grow(list); flames(); dress(); return n; } };
+      for (let i = 0; i < 12; i++) u.step(0, false, true); u.st.alert = 0; u.step(0, false); /* the guns stay as they were */ skin.uAge.value.fill(26); grow(list); flames(); dress(); return n; } };
 }

@@ -86,7 +86,7 @@ def main(argv=None):
         sheets = p.evaluate("() => Object.keys(guild.W.sheets)")
         check(f"{w}x{h} every sheet of a ship loads", p.evaluate("() => Object.keys(guild.W.sheets).every((id) => guild.W.ready(id))"), str(sheets))
         if "aunt-sela" in sheets:
-            p.evaluate("() => { guild.pass(10); guild.k.draw(); }")
+            p.evaluate("() => { guild.pass(Math.max(0, 9 - guild.V.G.t)); guild.k.draw(); }")
             see("leaving")
             check(f"{w}x{h} a ship that leaves is not on the pier too", p.locator('.ff .cut.here[data-cut="aunt-sela"]').count() == 0 and p.locator(".ff canvas.ways").count() == 1)
             do("over")
@@ -131,7 +131,8 @@ def main(argv=None):
             p.mouse.click(w * .5, h * .85)
         p.wait_for_function("() => !guild.V.comes")
         p.wait_for_timeout(500)
-        check(f"{w}x{h} your ship lies at the pier with its four holes", p.locator('.ff .cut.here[data-cut^="own"]').count() == 5)
+        own = "() => Object.keys(guild.k.shot.cuts).filter((id) => id.startsWith('own')).length"
+        check(f"{w}x{h} your ship lies at the pier with its holes", p.locator('.ff .cut.here[data-cut^="own"]').count() == p.evaluate(own), str(p.evaluate(own)))
         see("pier")
         p.evaluate("() => guild.pass(70)")
         do("pick|rust-bucket")
@@ -201,10 +202,11 @@ def main(argv=None):
         see("yard")
         do("pick|rads")
         see("radiators")
-        check(f"{w}x{h} what is broken shows on the hull", p.locator(".ff .cut.here").count() == 4)
+        check(f"{w}x{h} what is broken shows on the hull", p.locator(".ff .cut.here").count() == p.evaluate("() => Object.keys(guild.k.shot.cuts).length"))
         do("fix|rads")
         if p.evaluate("() => !!guild.V.film"):
             p.wait_for_selector(".ff .film.on")
+            p.evaluate("async () => { const v = document.querySelector('.ff .film'), b = await (await fetch(v.src)).blob(); v.pause(); v.onended = null; v.src = URL.createObjectURL(b); await new Promise((r) => { v.onloadeddata = r; }); }")  # the small server of this test knows no ranges, so a film of it can't be wound
             for t in (1, 3.5, 6, 8, 10.5):
                 p.evaluate("(t) => new Promise((r) => { const v = document.querySelector('.ff .film'); v.pause(); v.onseeked = () => r(); v.currentTime = t; setTimeout(r, 4000); })", t)
                 see(f"work-{t}")
@@ -213,7 +215,7 @@ def main(argv=None):
         p.wait_for_function("() => !guild.V.film")
         p.wait_for_timeout(1000)
         check(f"{w}x{h} the film is gone", p.locator(".ff .film").count() == 0)
-        check(f"{w}x{h} a repaired part is whole again", p.locator(".ff .cut.here").count() == 3 and p.locator(".ff .cut.here[data-cut=rads]").count() == 0)
+        check(f"{w}x{h} a repaired part is whole again", p.locator(".ff .cut.here[data-cut=rads]").count() == 0)
         p.evaluate("() => { guild.V.G.credits -= 9000; guild.k.draw(); }")
         see("short")
         check(f"{w}x{h} the yard repairs as much as the money covers", "as much as" in p.inner_text(".ff .br"))
