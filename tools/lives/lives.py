@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Pictures of the lives that a new captain can have (previews/westerlund/stills/lives/), drawn with the ships and people of the game.
 
-  python lives.py officer|volunteer|surveyor|tow|delegate|custom|ship-role1|… --work DIR --three FILE [--size 2560x1440] [--spp 96] [--again]
+  python lives.py officer|volunteer|surveyor|tow|delegate|custom|room|sky --work DIR --three FILE [--size 2560x1440] [--spp 96] [--again]
 
 Steps: the scene (this file, kit.py), models of the game (export.mjs), light (trace.c), noise out (quiet.c), film (kit.py). --again: only the film step of the last render.
 Needs numpy, Pillow, gcc, node. --three: a module with the maths of three 0.187 (its own three.module.js will do). DIR stays outside this repo. Output: DIR/<name>.jpg
@@ -466,35 +466,53 @@ def custom(S):
 SCENES = dict(officer=officer, volunteer=volunteer, surveyor=surveyor, tow=tow, delegate=delegate, custom=custom)
 
 
-def side_view(ident):
-    """one ship alone, for the choice of the first ship: no sky, so that it can lie on any picture"""
-    def scene(S):
-        a = S.ship(ident, R=turn(-32, 0, 4), plate=3, tint=1.75, glow=1.5, lit=.6)
-        p = a[:, :, :3].reshape(-1, 3)
-        q = (p - (p.max(0) + p.min(0)) / 2) @ turn(-32, 0, 4).T
-        S.tris = [shift(t, -((p.max(0) + p.min(0)) / 2) @ turn(-32, 0, 4).T) for t in S.tris]
-        w = np.abs(q[:, 0]).max()
-        S.look((0, w * 1.9, w * 9.2), (0, 0, 0), 5.6)
-        S.sun((.55, -.62, .42), np.array([1., .94, .86]) * 6.5, .01, haze=False)
-        S.sun((-.5, -.12, -.85), np.array([.42, .66, 1.]) * .85, .2, haze=False)
-        S.sun((-.1, 1, -.3), np.array([.30, .42, .55]) * .30, .5, haze=False)
-        S.env = (.02, .024, .03, .02, .025, .03)
-        return None, dict(ex=1.0, glow=.05, sat=1.05, dark=0, grain=0)
-    return scene
+def room(S):
+    """The dark hall where a job is chosen: a great window (a hole, the page shows the job in it), one person who looks up at it. The page lets a ship float on each side.
+    Its light is white: the page gives it the colour of the picture. 2560 x 1080; the middle 1920 are the page"""
+    S.look((-8, 2.35, 0), (0, 2.35, 0), 44.2)
+    wall = S.mat('wall', (.10, .105, .115), 'plain', .5, .3)
+    trim = S.mat('trim', (.24, .25, .27), 'plain', .34, .5)
+    S.mat('floor', (.05, .052, .058), 'floor', .27, .2, scale=2.4)
+    y0, y1, z1, c = .78, 6.42, 5.79, .95  # the window, with cut corners
+    hole = [(y0, -z1 + c), (y0, z1 - c), (y0 + c, z1), (y1 - c, z1), (y1, z1 - c), (y1, -z1 + c), (y1 - c, -z1), (y0 + c, -z1)]
+
+    def ring(x0, k0, x1, k1, m, square=False):  # from one outline to a larger one
+        m0 = np.array(hole)
+        mid = m0.mean(0)
+        a, b = mid + (m0 - mid) * (1 + np.array(k0) / (m0.max(0) - mid)), mid + (m0 - mid) * (1 + np.array(k1) / (m0.max(0) - mid))
+        for i in range(8):
+            j = (i + 1) % 8
+            S.quad((x0, *a[i]), (x0, *a[j]), (x1, *b[j]), (x1, *b[i]), m)
+    ring(7.0, (0, 0), 6.86, (.05, .05), trim)
+    ring(6.86, (.05, .05), 6.30, (.30, .30), wall)
+    ring(6.30, (.30, .30), 6.30, (.38, .38), trim)
+    ring(6.30, (.38, .38), 6.42, (.50, .50), wall)
+    ring(6.42, (.50, .50), 6.42, (30, 30), wall)
+    S.quad((-12, 0, 24), (6.5, 0, 24), (6.5, 0, -24), (-12, 0, -24), 'floor')
+    for z in (-13.4, -10.6, -7.7, 7.7, 10.6, 13.4):
+        S.box((6.1, 4.5, z), (.7, 9, .42), wall, .06)
+    S.man('m2', 'standA', .6, at=(0, 0, 0), yaw=0, tint=(.05, .05, .055), look=[3, 4.6, 0], tall=1)
+    S.pane((9.5, 3.9, 0), (-1, 0, 0), (7.4, 3.6), np.array([1, 1, 1.]) * 2.6, haze=False)
+    S.spot((.9, 8.5, 0), (.05, 1.6, 0), np.array([1, 1, 1.]) * 130, 9, .8, .25, haze=False)  # an edge of light on head and shoulders
+    S.env = (.003, .003, .0035, .004, .0045, .005)
+    return None, dict(ex=1.0, glow=.05, sat=1., dark=0, grain=0)
 
 
-def shift(t, d):
-    t = t.copy()
-    t[:, :9] = (t[:, :9].reshape(-1, 3, 3) + d).reshape(-1, 9)
-    return t
+SCENES['room'] = room
 
 
-SCENES |= {f'ship-{n}': side_view(f'exu/P/{n}') for n in ('role1', 'ship1', 'role3', 'craft2')}
+def sky(work, W=2560, H=1440):
+    """space alone, with the edge of a world below: what the window shows before there is a job. No light to compute"""
+    D = rays([0, 0, 0, 1, 0, 0, 0, 1, 0, 40], W, H)
+    n, m = kit.fbm((H, W), 900, 4), kit.fbm((H, W), 520, 9)
+    cloud = np.clip((n - .47) * 3.2, 0, 1)[..., None] * np.array([.030, .013, .010]) + np.clip((m - .5) * 3, 0, 1)[..., None] * np.array([.006, .015, .028])
+    p, c = planet(D, (9, -10.05, 0), 7.35, (.93, .52, -.12), ((.010, .013, .018), (.03, .035, .042)), air=(.20, .42, .78), seed=6, night=0)
+    kit.film((stars(W, H, 11, 1.9, 1.5) + cloud) * (1 - c[..., None]) + p, work / 'sky.png', ex=1.25, glow=.22, sat=1.05, dark=.25, grain=.008)
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument('names', nargs='+', choices=[*SCENES, 'all'])
+    p.add_argument('names', nargs='+', choices=[*SCENES, 'sky', 'all'])
     p.add_argument('--work', type=Path, required=True)
     p.add_argument('--three', type=Path, required=True)
     p.add_argument('--size', default='2560x1440')
@@ -508,9 +526,11 @@ def main():
     for c, n in (('trace', '-lm -lpthread'), ('quiet', '-lm -lpthread')):
         if not (w / c).exists() or (w / c).stat().st_mtime < (HERE / f'{c}.c').stat().st_mtime:
             subprocess.run(['gcc', '-O3', '-march=native', '-ffast-math', '-w', '-o', w / c, HERE / f'{c}.c', *n.split()], check=True)
-    for n in SCENES if 'all' in o.names else o.names:
+    if {'sky', 'all'} & set(o.names):
+        sky(w)
+    for n in SCENES if 'all' in o.names else [n for n in o.names if n != 'sky']:
         S = Scene(w, o.three.resolve())
-        sky, look = SCENES[n](S)
+        back, look = SCENES[n](S)
         raw, still = w / f'{n}-{W}.raw', w / f'{n}-{W}.f32'
         if not o.again:
             S.write(w / n)
@@ -518,8 +538,8 @@ def main():
             subprocess.run([w / 'quiet', raw, str(W), str(H), still], check=True)
             raw.unlink()
         a = np.fromfile(still, 'f4').reshape(H, W, 4)
-        if sky:
-            kit.film(a[..., :3] + a[..., 3:] * sky(W, H), o.out or w / f'{n}.jpg', **look)
+        if back:
+            kit.film(a[..., :3] + a[..., 3:] * back(W, H), o.out or w / f'{n}.jpg', **look)
         else:
             k = 1 - a[..., 3:].clip(0, 1)
             p = kit.film(a[..., :3] / np.maximum(k, .02), w / f'{n}.jpg', **look)

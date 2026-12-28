@@ -1,36 +1,27 @@
-# Plan: the new game of the Union on one screen (2026-12-28)
+# Plan: the new game of the Union, one thing at a time (2026-12-28, second version)
 
-**Problem.** The Maintainer on the sandbox: "hideous and uninspired. character creation needs to be on screen instead of 3 with the player choosing their dominant traits, skills, and background. the background should have 5 options plus a custom, with each option showing the defining imagery of its background". Today: 6 steps, two ready lives with fixed skills, and 11 of 20 special rules that do nothing.
+**Problem.** The first version put everything on one screen. The Maintainer on it: "this screen is just wildly busy and needs to be more simple. i couldn't even tell those were ships in the bottom to select between". His design, in his words (comment on the page, 2:36 PM Central):
 
-**Outcome.** One screen in the FF look on a private page. The picture of the chosen life fills it. Traits, skills, life and ship can be changed at any time, and the screen says at once what each does. The result is what `person()` gives today, so the sandbox can take it later. Done = rules tested in node against the real functions of the game; a mission starts and is played with each life; 0 page errors, 0 overlaps or cut words at 1280x720, 1920x1080 and 2560x1440 (at GitHub); a fresh reader says what each life is from its picture.
+1. "Identify yourself to the {faction leader name(s)}". The player types a name, with or without a surname.
+2. "Define yourself, {name}.", "I'm..." and the traits "floating loosely near each other in their hex below; if you pick one, a line of energy tethers to it and follows the cursor until the player picks another. then it fades away".
+3. "How do you serve/work/obey/follow (faction dependent) the {FactionName}?" and "the 6 jobs on a single screen, and as the player clicks through them they cycle in and out like peering through a window into space".
+4. "remove the skill selection, as the job gives it to the player, unless they pick someone else, and then they customize it".
+5. "a silhouette of a human at the bottom of the screen staring up and at the jobs with the ships on either side slowly rotating in 3d so it's clear they pick the job then pick the ship with a \"take command\" below and centered. align, minimize, elegance."
 
-**Designs**
-- A. The old page with new colors and all sections under each other. Cheapest, but it stays a form that you scroll.
-- B (chosen). One picture as the screen, the six lives as a strip of small pictures along the lower edge, words on the left, two hexagons on the right: traits (a ring, two of six) and skills (a radar chart whose corners you pull). No 3D runs. Reuses `ff-kit.js` rules and `ff.css`.
-- C. Live 3D scenes behind the choices. Best motion, but slow to open on a laptop that nobody has measured.
+**Designs for the ships in 3D**
+- A. The pages with three.js. Same models, but the page then needs the packing step and opens slower.
+- B (chosen). A small own WebGL 2 view (`turn.js`, no library): the four models are packed once with the open sky of each corner (`tools/lives/models.py`, 250 to 520 KB each), one shadow map, one lamp, the light of the window. They load while the player types a name.
+- C. A film of each ship. Looks best, but it steps when it turns slowly, and it cannot take the light of the picture.
 
-**Rules (`start-self.js`, pure).** Own `person()` with the same result as that of `start-union.js`; prices, ships and tables come from there. When the page joins the sandbox, `person()`, `mend()` and `LIVES` of the old file go. Each of the five lives has one strength, one burden, two ships and 8 points that the player places (new: ready lives had about 5, placed already); traits and points are filled in at the start, so the game can begin with one press. Custom: two strengths, one burden, 8 points, three ready ships or an empty hull with the stipend.
+**Rules (`start-self.js`).** `fresh()` is empty: no name, trait, job or ship. A job brings strength, burden and eight points; only `custom` ("Someone else") takes `past()` and `point()`: two strengths, one burden, then the skill chart, each on a screen of its own. A new job asks for a ship again. `person()` gives what it gave before, and `captain`, the name. Only strengths and burdens that work today are offered; the rest: `docs/tasks/westerlund-new-game-rules.md`. The two repairs in the sandbox (Naval intelligence, Gunnery) stay.
 
-| Life | Strength | Burden | Ships (the first is its own) |
-|---|---|---|---|
-| Officer of the watch | Naval intelligence | Open beacon | Jackal, Common Watch |
-| The volunteer | Freight family: money and room | In debt | Tranquility, Ilmenite |
-| The surveyor | Surveyor: sells charts | Enemy in the assembly: pay 5 % smaller | Far Look, Ilmenite |
-| The tow captain | Prize officer: keeps a module | Old wound | Long Haul, Tranquility |
-| The delegate | Friends in the assembly: swaps an order | Pressed crew | Common Watch, Far Look |
-
-- Against the approved table of backgrounds (decisions, 2026-12-23): the first two are the approved ones. A rescue pilot is already the Navy's, and a famous child is the Federation's, so the tow captain (brings broken Union ships home) and the delegate (lost the vote against the war, then took a ship) stand in their place. Long Haul and Far Look are the small ships, not one step larger.
-- Shown are only these 5 strengths and 5 burdens, in words that say what happens today and when: charts, module, swap and payday come at the end of the first order. The other 10 are in `docs/tasks/westerlund-new-game-rules.md` with what each needs (Court-martialed bites only on an own hull). No new fight rules.
-- Two small repairs in the sandbox: Naval intelligence names the enemy's weapons at the briefing (its rule, today one line about its manner); Gunnery is divided by 5 twice, so a point widens the window by 1.2 % and not by 6 %. In time that is 11 ms a point at 60 km: small. The firing solution will replace that window.
-
-**Pictures.** Six, 2560x1440, dark and large, people from behind or in suits, no faces. Ships and people are the game's own models; light is computed by an own path tracer in C (`tools/lives/`, the way of `tools/market/`), because no browser and no Blender is here. Officer: a dark bridge, warships outside. Volunteer: a burning port. Surveyor: a lone lamp on a dark moon under a ringed giant. Tow captain: a small tug and half a warship on lines. Delegate: the empty hall after the vote. Custom: an empty suit under one lamp.
+**Pictures.** The six pictures stay and are now seen through the window. New: the hall (`lives.py room`), drawn in white light with a hole for the window; the page colours it with the light of the picture. `lives.py sky`: space before there is a job.
 
 **What can go wrong**
-- Too much on one screen at 1280x720: text stays 15 px or more, so details show only for what is chosen or touched.
-- Six pictures are the largest risk, and they can look like toys: prove one first, judge each at three sizes before it goes in; change or drop the scene.
-- Two sets of rules: a test compares each number of a skill, a trait and a rule with the scene that uses it.
-- The sandbox thread changes the same files: `pass-set.js` (one number) and `union-mission.js` (one line) are shared, each in a commit of its own.
+- No WebGL: the names and words of the ships stay, and the game can start.
+- A slow laptop: 17 to 30 thousand triangles a ship and one shadow of 1024 x 1024; not measured on one yet.
+- The keys: the traits, jobs and ships take the arrow keys, Escape goes back; the line then goes to the word that has the focus.
+- The sandbox reads `{ start }` as before; it does not use `captain` yet.
 
-**Test.** `start-self.test.mjs`; `tests/westerlund_new_game_visual_e2e.py` (mouse and keyboard, three sizes); fresh code review; fresh reader.
-**After it:** the sandbox opens this page in place of `far-start.html` (it sends the same message), when the Maintainer has seen it.
-**Review:** one fresh review of this plan on 2026-12-28, six major findings, all worked in here; one fresh review of the code, six major and nine minor findings, all repaired.
+**Test.** `start-self.test.mjs`; `tests/westerlund_new_game_visual_e2e.py` at three sizes; fresh code review; fresh player.
+**Review:** the design is the Maintainer's own; one fresh review of the code and one fresh player before it goes to the page.
