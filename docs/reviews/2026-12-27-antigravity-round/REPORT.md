@@ -2,7 +2,7 @@
 
 - Base commit: `2c5319aa` (`origin/claude/loving-turing-ahimfn`)
 - Branch: `ag/westerlund-f`
-- Updated: `2026-12-27 17:42 CST`
+- Updated: `2026-12-27 18:04 CST`
 - Scope: pure code, rules, tests, and speed work in `previews/westerlund/`. No visuals, no audio, no edits to Claude-owned files or guard files.
 
 ## Task 1: Flight Paths (`nav-path.js`, `nav-path.test.mjs`)
@@ -316,10 +316,11 @@ Grounded directly in `previews/westerlund/sim.js`, `previews/westerlund/collide.
 5. **`firing-solution.js`:** integrate `trackLock` (`read` `0..3`), `projectTarget()` lead arc, `openFiringSolution()` / `evaluateSolution()` click window, and deterministic `cradleLinted` / emergency evasive HUD arcs into `gate.js` / `pass*` / `duel*` / `fx-*`.
 6. **`scale-battle.js`:** drive instanced ship, projectile, missile, chaff, and tumbling-debris meshes from live `exportRenderSnapshot()` typed arrays; drain `drainShieldEvents()` (6-arc ripples) and `drainSpillEvents()` (macro crew-spill events into `SpillDraw` / `adrift.js`) each frame; bind flagship HUD/order panels to `exportFlagshipHud()`, `issueFlagshipOrder()`, `openFlagshipSolution()`, and `clickFlagshipSolution()`; connect `selectHeroTier()` / `promoteToDetailSim()` / `syncFromDetailSim()` / `releaseFromDetailSim()` / `drainHeroHits()` to `sim.js`/`collide.js`/`blast.js`.
 7. **`sim.js` & `blast.js` fidelity hooks:** drain `sim.drainTelemetry()` for pre-snap `joint-strain` seam glow/sparks and `vent-plume` gas breaches; poll `sim.activePlumes()` for live moving breach origins and decaying pressure; `blast.js` automatically enables the `N = 24` cube-map shadow tier whenever `r > FRONT.hero` (`60`).
+8. **`bg-theater.js`:** render distant horizon dots, faction streaks (`rail`/`lance`/`missile`/`beam`/`flak`/`fold`), flashes (including capital `reactorBloom`), and drifting hulks from `exportTheaterSnapshot()`; pass `extractMacroSignal(scaleBattleSim)` each step for live tide and flagship-death shock coupling; feed `drainReinforcements()` onto the `innerRadius` spawn ring and call `absorbRetreat()` when a ship flees the macro battle.
 
 ## Task 8: Pure-Code Fidelity Upgrades (`blast.js`, `sim.js`, `scale-battle.js`)
 
-- Status: **done** (branch `ag/westerlund-f`; verified, externally reviewed `VERDICT: NO MAJOR FINDINGS`).
+- Status: **done** (branch `ag/westerlund-f`, commit `517a5fa5`; verified, externally reviewed `VERDICT: NO MAJOR FINDINGS`).
 - What is built:
   - `previews/westerlund/blast.js` (+ `blast.test.mjs`): added `FRONT.hero = 60`, zero-GC static `N = 24` scratch buffers (`BINS24 = 3,456` vs `BINS16 = 1,536`), parameterized `bin(x, y, z, n)` and `lump(b, n)` with exact `N = 16` parity when `r <= 60`, `Front.res`/`this.near` tier tracking, and safe `lit()` returning `1` before the first burst.
   - `previews/westerlund/sim.js` (+ `sim.test.mjs`): added bounded `telemetry` buffer (`maxTelemetry = 256`), `emitTelemetry()`, `drainTelemetry()`, `activePlumes()`, and `body.ventMax` / `body.cutLocal`. Emits pre-snap `joint-strain` in `hit()` and `wrench()` when a joint survives with `q > 0.3`, and `vent-plume` in `split()` and tank-vent `modules()`. Leaves `s.fx` and the RNG stream untouched.
@@ -332,9 +333,23 @@ Grounded directly in `previews/westerlund/sim.js`, `previews/westerlund/collide.
   - Fresh external API review (`diff-fidelity.patch`, 596 lines): **`VERDICT: NO MAJOR FINDINGS`** (5 minor notes recorded).
 - Interactive UI prototype artifact (outside repo): `vernier_firing_solution.html` (optical coincidence Vernier reticle prototype mirroring `gate.js` and `firing-solution.js` rules; `CRAFT CHECK PASS` 0 fail / 0 note; `CONTENT CHECK PASS` 0 findings; Playwright checked at `1440x900` and `375x812` dark/light with `0px` overflow and `0` console errors).
 
+## Task 9: Tier-3 Procgen Dynamic Background Battle Theater (`bg-theater.js`, `bg-theater.test.mjs`)
+
+- Status: **done** (branch `ag/westerlund-f`; registered in `CODEMAP.md`; verified, externally reviewed `VERDICT: NO MAJOR FINDINGS`).
+- What is built:
+  - `previews/westerlund/bg-theater.js`: pure, deterministic, zero-GC-per-step Tier-3 procgen background theater wrapping around `scale-battle.js` (`20–200+ km` spherical shell, strictly outside `innerRadius`). Includes `FACTION_STYLES` (`exu`, `gfd`, `nmb`, `cng`, `mma`, `asi`, `uic`, `spc`, `jsn`, `xft`), `THEATER_SCALES` (`skirmish: 12`, `fleet: 24`, `siege: 36`, `armada: 48`), flat SoA TypedArray pools (`craft`, `streaks`, `flashes`, `hulks`), sector lifecycle (`closing -> engaged -> breaking0/1 -> cleared0/1 -> wreck-field`), capital `reactorBloom` flashes, `extractMacroSignal()` tide & one-time flagship death morale shock coupling, `drainReinforcements()` inward-facing wings on `innerRadius`, `absorbRetreat()` validation & intake, `exportTheaterSnapshot()`, and direct-construct strictly validated `saveBackgroundTheater()` / `loadBackgroundTheater()`.
+  - `previews/westerlund/bg-theater.test.mjs`: 6 tests covering shell geometry & faction signatures (`gfd` lances, `xft` folds, `cng` agility), 600-step battle arc, live `scale-battle.js` tide/shock coupling, reinforcement/retreat bridge, determinism + strict save/load validation, and 48-sector 1,800-step CPU & heap benchmark.
+- Verification run:
+  - `node --expose-gc --test previews/westerlund/bg-theater.test.mjs`: **6/6 pass** (`duration_ms 420.12 ms`).
+    - `bg-theater armada (48 sectors) x 1800 steps`: `med=0.030ms`, `p99=0.171ms`, `worst=2.107ms`, `heapDelta=0.13MB` (`streaksSpawned=5825`, `lancesFired=1851`, `foldsFired=1868`, `flashesSpawned=3812`, `kills=559`, `hulksSpawned=599`, `reactorBlooms=64`, `sectorsCleared=30`, `reinforcementsQueued=30`).
+  - `node --expose-gc --test previews/westerlund/bg-theater.test.mjs previews/westerlund/scale-battle.test.mjs`: **15/15 pass** (pre-R2 edits).
+  - `python3 tools/check.py --lint`: `CHECK PASS: lint ok`.
+  - `python3 scripts/check_content.py previews/westerlund/bg-theater.js previews/westerlund/bg-theater.test.mjs CODEMAP.md`: `CONTENT CHECK PASS: 0 finding(s)`.
+  - Fresh external API review: R1 flagged `loadBackgroundTheater()` validation gaps (`sourceSectorId`, `cfg.max*`, `stats`, `initStrength`, wasted `createBackgroundTheater`) -> fixed and re-tested; R2 **`VERDICT: NO MAJOR FINDINGS`**.
+
 ## Not Built / Branch Status
 
 - `origin/main` (`61ff3088`, PR #160 removing the Archimedes kit install) was merged cleanly into `ag/westerlund-f` (`a871d713`) with zero conflicts.
-- Push status: Task 8 fidelity upgrades committed and pushed to `origin/ag/westerlund-f`. No merge to `main` or `claude/*`.
+- Push status: Tasks 8 and 9 committed and pushed to `origin/ag/westerlund-f`. No merge to `main` or `claude/*`.
 
 
