@@ -164,6 +164,8 @@ def main(argv=None):
         f.fill("input", "Mara Voss")
         f.press("input", "Enter")
         for sel in ('[data-id="curious"]', '[data-id="kind"]', '[data-do="life|officer"]', '[data-do="ship|jackal"]', '[data-do="start"]'):
+            if "life" in sel:
+                f.wait_for_selector(".step.job:not(.off)")  # the hall comes a moment after the second trait
             p.wait_for_timeout(1300)  # a new step takes no press while it comes
             f.locator(f".step:not(.off) {sel}, .berths {sel}").click(timeout=12_000, force=True)
         p.wait_for_function("() => globalThis.got")
