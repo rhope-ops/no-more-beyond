@@ -1,4 +1,4 @@
-"""The sound of the firing solution test (previews/westerlund/lock.html) in a real browser. TEMPORARY, not a check: only a manual run, and then it stops the job on purpose. The sound files are not in git, so a short tone stands in for each of them."""
+"""The sound of the firing solution test (previews/westerlund/lock.html) in a real browser. TEMPORARY, not a check: only a manual run. The pictures of aa_lock_visual_e2e.py come after it and stop the job on purpose. The sound files are not in git, so a short tone stands in for each of them."""
 import base64
 import functools
 import http.server
@@ -22,7 +22,7 @@ from browser import launch  # noqa: E402
 HAND = """
 window.__hand ??= (n) => { const S = window.lock, f = S.f, st = S.stage, draw = st.C.render; st.C.render = () => {}; let i = 0; for (; i < n && !S.over; i++) { const m = st.see(f.mark(f.cur)); S.cur = { x: m.x, y: m.y }; const c = f.painting?.chain, B = f.band, K = S.take, th = f.threat; if (c) { if (c.done == null && c.clock >= c.at - .01) S.tapped(); } else if (K?.picks) { if (K.phase === 'pick' && K.t > .4) S.tapped(); } else if (!f.painting) { if (th && th.flare.hit - f.t < .04) S.press('dodge'); else if (f.line.length && Math.abs(f.u - f.pass.mid - (B?.on ? B.c : 0)) < .012 && (f.pass.all || f.s[f.cur].L > .5)) S.press('fire'); } __go(16); } st.C.render = draw; return i; };
 """
-STATE = """() => { const S = window.lock, e = S.ears; return { state: e.c?.state, wall: !!e.wall, voices: e.voices.length, names: e.voices.map((v) => v.name).join(), files: e.bufs.size, mood: e.mood, tune: e.playing?.id, over: !!S.over, won: S.f?.over?.won, t: S.f && +S.f.t.toFixed(1), chains: S.tally?.chains, peak: window.__peak ? window.__peak() : null }; }"""
+STATE = """() => { const S = window.lock, e = S.ears; return { state: e.c?.state, wall: !!e.wall, voices: e.voices.length, names: e.voices.map((v) => v.name).join(), files: e.bufs.size, mood: e.mood, tune: e.playing?.id, over: !!S.over, won: S.f?.over?.won, t: S.f && +S.f.t.toFixed(1), chains: S.tally?.chains, steel: !!e.steel, peak: window.__peak ? window.__peak() : null }; }"""
 
 
 def tone(secs):
@@ -61,7 +61,7 @@ def main():
         p.on("console", lambda e: fail(f"console {e.text[:600]}") if e.type == "error" else None)
         p.route(re.compile(r"/sounds/[^/]*\.mp3$"), give)
         p.route(re.compile(r"/sounds/sounds\.json$"), lambda r, _q: r.fulfill(body="{}", content_type="application/json"))
-        p.goto(f"http://127.0.0.1:{srv.server_address[1]}/previews/westerlund/lock.html?fine&fight=0&seed=3&ship=own&nolesson")
+        p.goto(f"http://127.0.0.1:{srv.server_address[1]}/previews/westerlund/lock.html?fine&fight=1&seed=3&ship=own&nolesson")
         p.wait_for_selector("#start .sound button")
         if p.evaluate("() => !!window.lock.ears.c"):
             fail("sound before the first click")
@@ -100,12 +100,13 @@ def main():
         end = p.evaluate(STATE)
         if end["voices"]:
             fail(f"{end['voices']} voices are left after the fight: {end['names']}")
+        if end["steel"]:
+            fail("the steel of a chain still sounds")
         print("ears end", end, "most voices at once", most, "loudest", loud, "files asked for", len(asked), flush=True)
         b.close()
     srv.shutdown()
     print("ears FAULTS", wrong or "none", flush=True)
-    print("the job stops here on purpose")
-    return 1
+    return 0  # the pictures come next, and they stop the job
 
 
 if __name__ == "__main__":
