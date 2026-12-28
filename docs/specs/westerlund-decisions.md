@@ -1960,3 +1960,49 @@ He answers the coordinator's nine reasons, one for each faction, why the player 
 > good enough for now. can be refined later. quests and missions should feel like natural smooth progressions. I want the game to be smart, so your factions assign missions based on the combat and capabilities ratings of your fleet. there need to be difficult ones that require to buy or fit ships for a specific purpose. easy should always mean you're capable of doing it, not that it's literally easy. medium means 75% capable. hard means 50%. very hard means 25%. then a 10% legendary one or something. there needs to be a fair and consistent way to evaluate how successful a player is at a mission. time taken, amount recovered, damage taken, damage done, etc. brutality, mercy, ruthlessness, extrapolation, bonus objectives
 
 Nothing of it is built.
+
+On the label of a mission (8:03 AM Central) he said "yes" to this proposal of the coordinator (given here in short, not his words): the difficulty label can be wrong when the intelligence of the faction is wrong, and it always shows how sure they are.
+
+## Hulls: fixed places, and many of them (the Maintainer, 2026-12-28, 8:32 AM Central, word for word)
+
+On where the modules of a ship go:
+
+> fixed places based on hull. let's give a lot of options for hulls. this circles back to the conversation where you were implementing gaps in each faction's ships.
+
+## The firing solution after he played it (the Maintainer, 2026-12-28, 8:58 AM Central, word for word)
+
+He answers "play all four fights. Does dodging feel like a dance or a chore? A perfect strike opens the painted shot.":
+
+> this is amazing. current implementation is actually fantastic. there's some quirks, where i'm locked on one ship and my shots go to another, or it says i missed when i didnt, and perfect strikes need a second tighter band somewhere randomly within the window itself. when getting the perfect shot, the player can target part of the ship where the projectiles go, and i want to see them all flying in and impacting on the spot. the beam painting is cool but i'm unsure how you'd integrate both--perhaps the beam weapon would focus on the targeted spot, too. let's have beam painting be a specific weapon attack that tries to sever ship parts.  discuss implementation. i don't want to do anything else until we tune the firing solution further. also, it's pretty muddy--is that on purpose? clean up the visuals to be crisp
+
+What follows, not his words: the test is liked, and tuning it goes before everything else. To paint with a beam is now an attack of its own, by one weapon, that tries to cut parts off. It is no longer what a perfect strike opens: that is the choice of a place, where all shots land. Not answered yet: may a ship dodge while its beam cuts?
+
+## The FF look for the screens (the Maintainer, 2026-12-28, 8:31 to 10:37 AM Central, word for word)
+
+At 8:31 AM he chose "FF" for the design of the screens. At 10:26 AM:
+
+> i like the FF design overwhelmingly for almost every single screen. obviously many of them need to change--please begin that work. break down the new lines/visuals in the firing test
+
+At 10:37 AM, on which screens should not be FF:
+
+> they all should be, but some of them were built with your wrong understanding of the game--you didn't realize how hexes and combat were supposed to be.
+
+What follows, not his words (reading): every screen gets the FF look. It replaces "3 In the place" (2026-12-23). The old FF screens count for their look only: what they say about hexes, travel and combat can be wrong, and the newer rules win. The work is on the branch `claude/nmb-ff-screens`.
+
+## Tutorial, chain of windows and names in the firing solution (the Maintainer, 2026-12-28, 10:43 AM Central, word for word)
+
+"#2" is the sweeping lines of the guns in the coordinator's explanation of the picture:
+
+> #2 from the solution explanation wasn't explained beforehand and it was a change from last version to new. i don't like called the window a gate, either. it needs to be a short, unique name identifying it what it means. build a tutorial into the firing solution that plays EVERY time (can be skipped) so each change is integrated with an explanation. I want to see another kind of feature: when the player maintains full lock and when the enemy ship is vulnerable/crippled you can get rapid successive windows. something like only 1 left click has to be perfect and then you get a chance to click on all subsequent ones in a time dilation effect. this can be triggered as a spectacular killing blow to an enemy ship or when their engines are crippled or otherwise disabled. I also like how you made it so incoming attacks are shown both on the ship and the lock. polish pass
+
+On the name of the window, 10:46 AM Central:
+
+> it's about find solving the Firing Solution. "Pattern Recognition" "Pattern Locked" "Target Lock". Maybe "Lock" is the best
+
+What follows, not his words (reading): the circle that fills is the **Solution**, the window you fire in is the **Lock**, and a click in the bright strip is a **perfect lock**. "Gate" is out as a name for the window. In the older parts of this file, "lock" mostly means what is now the Solution. A miss or too much heat ends the chain of windows.
+
+## Slow motion, deaths, no bars and a small HUD (the Maintainer, 2026-12-28, 10:52 AM Central, word for word)
+
+> the battle camera is improved but I want dilation on especially damaging hits, on both the player and enemy, and when some ships explode they should get their cinematic death. not every time, especially in multiple ships combat. I don't like the bars under the ships indicating shield and hull. shields need to turn angrier red until they are overwhelmed, no bar, and hull is indicated by literal damage. better sensors can put a crescent bar on the side of a ship indicating both. same for the player. but they can't be obtrusive--i personally like the minimalism now; perhaps only for the player ship lets put a core HUD at the bottom of the screen or its sides. show me a few pictures of proposals. emphasize and consider minimalism
+
+What follows, not his words: no bars under the ships; a better sensor adds the crescent. The HUD of the own ship is not chosen: he gets pictures first.
