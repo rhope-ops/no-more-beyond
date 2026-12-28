@@ -7,6 +7,6 @@ import { THREE } from './fx-core.js';
 export const TOP = 1.15, FROM = .12, TO = .7 /* metres of the hull in one point of the screen: from here on the light is held down, from there on fully */, CAP = 'gl_FragColor.rgb=clamp(gl_FragColor.rgb,0.,60.);';
 export const HELD = `{float pt=length(fwidth(vO)),mb=max(gl_FragColor.r,max(gl_FragColor.g,gl_FragColor.b)),tp=mix(60.,${TOP.toFixed(2)},pow(smoothstep(${FROM.toFixed(2)},${TO.toFixed(2)},pt),.35));gl_FragColor.rgb=max(gl_FragColor.rgb,0.);if(mb>tp)gl_FragColor.rgb*=tp/mb;}`;
 export function clear(group, noise = null) {
-  group.traverse((o) => { const m = o.material, u = m?.userData?.u; if (!u?.uN || m.userData.clear) return; m.userData.clear = 1; if (!noise) { noise = u.uN.value.clone(); noise.generateMipmaps = true; noise.minFilter = THREE.LinearMipmapLinearFilter; noise.needsUpdate = true; } u.uN.value = noise;
+  group.traverse((o) => { const m = o.material, u = m?.userData?.u; if (!u?.uN) return; if (m.userData.clear) { noise ??= u.uN.value; return; } m.userData.clear = 1; if (!noise) { noise = u.uN.value.clone(); noise.generateMipmaps = true; noise.minFilter = THREE.LinearMipmapLinearFilter; noise.needsUpdate = true; } u.uN.value = noise;
     const was = m.onBeforeCompile, key = m.customProgramCacheKey?.() || ''; m.onBeforeCompile = (s, r) => { was.call(m, s, r); if (!s.fragmentShader.includes(CAP)) throw Error('lock-clear: stage.js has changed'); s.fragmentShader = s.fragmentShader.replace(CAP, HELD); }; m.customProgramCacheKey = () => `${key}-clear`; m.needsUpdate = true; }); return noise;
 }
