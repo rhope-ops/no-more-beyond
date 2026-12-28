@@ -3,24 +3,26 @@
 
   python3 tools/music/storm_game.py --out DIR [--only rip,slug] [--jobs 4]      DIR/<name>-<take>.mp3 (48 kHz, 160 kbps)
 
-The weapons are those of their makers (storm_arms.py): exu for the Extrasolar Union, cng for The Congress, each in the size of the gun. The rest is the sound board (westerlund_storm.py): the held breath,
-the storm wall, the tin roof and the storm. A burst is not one sound: `gun-…` runs as long as the trigger is held, and `roll-…` is the echo after it. DIR/sounds.json says how loud each file is (loudest 400 ms,
-LUFS); how loud a thing is in the fight stands in the page.
+The weapons are those of their makers (storm_arms.py): exu for the Extrasolar Union, cng for The Congress, each in the size of the gun. The other makers have a sound for each kind of
+weapon and each size, `<weapon>-<maker>-<S|M|L>`. The rest is the sound board (westerlund_storm.py), all three versions of each moment ("use all of it", the Maintainer, 2026-12-28). A burst is not one sound: `gun-…` runs as long as the trigger is held, and `roll-…` is the echo after it. DIR/sounds.json says how loud each file is (loudest 400 ms,
+LUFS) and, under `lead`, how many seconds a maker needs before the shot; how loud a thing is in the fight stands in the page.
 """
 import argparse
 import json
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 import numpy as np
-from storm_kit import N, SR, T, Panel, blast, bounce, curve, flutter, groan, haystack, hi, lo, noise, slow, spit, st, steepen, thunder, tint
-from storm_arms import MAKE, Arm
-from westerlund_storm import BANDS, Mix, cabin, edge, fire, ignite, loud, shower, slab, struck, tame, write
+from scipy.signal import fftconvolve
+from storm_kit import C, N, SR, T, Panel, blast, bounce, bp, bump, contact, curve, disperse, flutter, groan, haystack, hi, hits, lo, noise, nwave, place, rocket, skew, slow, spit, st, steepen, thunder, tint
+from storm_arms import CATS, FACTIONS, MAKE, Arm
+from westerlund_storm import BANDS, Mix, burst, cabin, chop, edge, fire, ignite, kweight, load as decode, loud, scream, shell, shower, slab, stop, struck, tame, when, whine, write
 
 SOUNDS = {}
+LEAD = {}
 
 
 def sound(takes, dur, goal=-15.0, fade=.12):
-    def keep(fn): SOUNDS[fn.__name__.strip('_')] = (fn, takes, dur, goal, fade); return fn
+    def keep(fn): SOUNDS[fn.__name__.replace('_', '-')] = (fn, takes, dur, goal, fade); return fn
     return keep
 
 
@@ -49,9 +51,78 @@ arm('beam-exu', 4, 1.5, -15, .4, 'beam', 'exu', 'M', beam=(.66, .58))
 arm('great-exu', 3, 2.6, -14, .7, 'beam', 'exu', 'L', beam=(.74, .62), room=(3.4, -8))
 arm('beam-cng', 4, .75, -15, .02, 'beam', 'cng', 'S', beam=(.56, .46))
 arm('heavy-cng', 4, .85, -14.5, .02, 'beam', 'cng', 'M', beam=(.62, .50))
+# all other makers, all sizes: one shot, or one short burst, as an event of the fight asks for it. They wait until such a ship is in a fight
+CUTS = {'gun': dict(S=(1.5, dict(long=.55)), M=(2.0, dict(long=.8)), L=(2.8, dict(long=1.1))), 'rail': dict(S=(1.4, {}), M=(2.0, {}), L=(3.4, {})), 'missiles': dict(S=(1.4, dict(count=1)), M=(2.0, dict(count=1)), L=(2.8, dict(count=1))), 'beam': dict(S=(1.0, dict(beam=(.52, .40))), M=(1.4, dict(beam=(.66, .54))), L=(2.4, dict(beam=(.90, .72))))}
+DONE = {('beam', 'exu', 'M'), ('beam', 'exu', 'L'), ('beam', 'cng', 'S'), ('beam', 'cng', 'M'), ('rail', 'exu', 'M'), ('rail', 'exu', 'L'), ('missiles', 'exu', 'M')}  # they have their own names above
+FIRST = {'gun': {'jsn': .32, 'nmb': .42, 'xft': .5}, 'rail': {'jsn': .34, 'spc': .55, 'nmb': .55, 'xft': .6, 'uic': .18, 'gfd': .15, 'asi': .02}, 'missiles': {'jsn': .32, 'nmb': .5, 'xft': .5}, 'beam': {'jsn': .32, 'nmb': .45, 'xft': .5}}
+for _c in CATS:
+    for _w in FACTIONS:
+        for _s, (_d, _cut) in CUTS[_c].items():
+            if (_c, _w, _s) in DONE: continue
+            lead = FIRST[_c].get(_w, .11 if _c == 'rail' else 0) + (.3 * {'S': .5, 'M': 1, 'L': 2.1}[_s] if (_c, _w) == ('rail', 'nmb') else 0); arm(f'{_c}-{_w}-{_s}', 2, round(_d + lead, 2), {'S': -15.5, 'M': -14.5, 'L': -13.5}[_s], min(.6, _d * .3), _c, _w, _s, **_cut); LEAD[f'{_c}-{_w}-{_s}'] = round(lead, 2)
 
 
-# ---------------------------------------------------------------- the great railgun, the held breath
+# ---------------------------------------------------------------- the light guns: beside the barrels (A), down range (B: the rip, and the growl that comes later), the hull that howls (C). As long as the trigger is held
+LONG = 2.9
+PITCH = ((0, .66), (.30, 1.08), (1.1, 1.24), (LONG, 1.12))
+
+
+@sound(2, 2.6, -14, .02)
+def gun_a(m):
+    r = m.r; t = when(LONG, r=r); n = m.n; m.hit('rounds', burst(r, LONG, t, [shell(r) for _ in range(16)]), 2); m.hit('weight', lo(burst(r, LONG, t, [blast(13 * r.uniform(.9, 1.1), .05, 1.6, .002) for _ in range(8)], .38), 160, 1), -8)
+    m.bed('scream', scream(r, n, t, PITCH, 22, .0055, .2) * curve(n, (0, .45), (.4, 1), (1.0, 1.25), (n / SR, 1.1)), 1.5); m.bed('whine', whine(r, n, t, ((412, .5), (618, .8), (927, 1), (1390, .6), (2310, .25))), -17); m.bed('floor', lo(noise(r, n, .6), 58, 3) * curve(n, (0, .4), (.3, 1), (n / SR, 1)), -5); return m.deep('weight', 'floor')
+
+
+@sound(2, 2.6, -15, .02)
+def gun_b(m):
+    """Down range: the sky rips."""
+    r = m.r; t = when(LONG, r=r); cracks = []
+    for _ in range(16): y = np.zeros(N(.05)); w = nwave(r.uniform(.8, 1.15), .00005); y[:len(w)] = w; cracks.append(stop(bounce(r, y + .22 * bp(r.standard_normal(len(y)), 1200, 13000, 1) * np.exp(-T(len(y)) / .006), (.0016, .0041, .0083, .015), 8500, -4)[:, :N(.05)], .02))
+    m.hit('cracks', burst(r, LONG, t, cracks, .3), 0); m.bed('rip', scream(r, m.n, t, ((0, 1.7), (LONG, 1.3)), 30, .005, .3, .6), 0); return m
+
+
+@sound(2, 2.6, -15, .02)
+def growl(m):
+    """And the growl. The page starts it later, and ends it later."""
+    r = m.r; t = when(LONG, r=r); g = burst(r, LONG + .1, t, [shell(r, 3.2, 10, 5, (.004, .009, .017), 1.0, .5, 5200) for _ in range(16)], .3); air = np.exp(.3 * slow(r, g.shape[1], 5) + .18 * slow(r, g.shape[1], 14)); g = tint(g, lambda q, s: (1 + .7 * bump(q, 210, .7) + bump(q, 620, .6)) / np.sqrt(1 + (q / 2600) ** 3)); m.hit('growl', g * air, 1); m.bed('weight', lo(noise(r, m.n, .6), 62, 3) * curve(m.n, (0, .3), (.2, 1), (3, 1)), -2); return m.deep('weight', 'growl')
+
+
+@sound(2, 2.6, -14, .02)
+def gun_c(m):
+    r = m.r; t = when(LONG, r=r); x = burst(r, LONG, t, [shell(r, 1.6, 7.5, 2.6, (.0006, .0015, .003), 1.0, .7, 7000) for _ in range(16)], .22); k = x.shape[1]; g = np.array(PITCH); howl = tint(x + .10 * noise(r, k, .5) * chop(k, t, .012, .5), lambda q, s: sum(a * bump(q, f * np.interp(s, g[:, 0], g[:, 1]), w) for f, a, w in ((190, 1.0, .28), (430, 1.5, .17), (980, 1.9, .15), (2150, 1.7, .15), (3500, .8, .2))), 1024); m.bed('howl', steepen(howl, 16) * np.exp(.22 * slow(r, k, 6)), 4); m.hit('rounds', x, -4)
+    y = np.zeros(k); y[(t * SR).astype(int).clip(0, k - 1)] = np.exp(.2 * r.standard_normal(len(t))); frame = Panel(r, 6, 3.4, .024, .55, 300, 3800, -.2, 30); m.bed('frame', np.stack([fftconvolve(np.convolve(y, contact(1.4)), frame.struck()) for _ in range(2)]), -5); m.hit('weight', lo(burst(r, LONG, t[::2], [blast(17, .07, 1.4, .002)], .2), 130, 2), -2); return m.deep('weight', 'frame')
+
+
+# ---------------------------------------------------------------- the great railgun. Each version has its own way to load (creep, load, breath); the page cuts that off when the gun speaks
+@sound(1, 1.5, -21, .004)
+def creep(m):
+    """Lightning feels its way."""
+    r = m.r; p = np.zeros((2, N(1.5)))
+    for i in np.sort((r.random(420) ** .30 * (N(1.5) - 200)).astype(int)): place(p, nwave(r.uniform(.06, .3), .00002), i, (.12 + (i / N(1.5)) ** 2) * np.exp(.6 * r.standard_normal()), r.uniform(-.8, .8))
+    n = N(1.5); u = T(n) / 1.5; m.hit('snap', p, -2); m.bed('fry', flutter(r, noise(r, n, .8), BANDS[1:6], (30, 200), .5) * u ** 3, -8); m.bed('air', lo(noise(r, n, .5), 90, 3) * u ** 2.5, -5); return m
+
+
+@sound(1, 1.5, -20, .004)
+def load(m):
+    """The keel takes the load."""
+    r = m.r; n = N(1.5); u = T(n) / 1.5; ph = 2 * np.pi * np.cumsum(38 + 44 * u ** 2) / SR; x = sum(np.sin(k * ph + k) / k ** .7 for k in range(1, 9)) * (1 + .12 * slow(r, n, 30)); m.bed('load', st(x) * (.08 + .92 * u ** 2.6), 0); m.bed('load', groan(r, 1.5, ((0, 24), (1.5, 74)), .04) * (.1 + .9 * u ** 2), -1); m.bed('load', tint(noise(r, n, .8), lambda q, s: bump(q, 300 * 6 ** (s / 1.5), .5)) * u ** 3, -4); return m.deep('load')
+
+
+@sound(2, 4.0, -13, 1.0)
+def lance_a(m):
+    """Lightning: a snap, a sheet, thunder down the barrel."""
+    r = m.r; m.hit('snap', bounce(r, blast(.35, .01), (.0013, .003, .0062, .011), 9000, -3), 0); m.hit('blast', blast(11, .12, 1.3), 0); m.hit('weight', lo(blast(30, .4, 1.0, .003), 120, 1), 1)
+    for d, g in ((0, 0), (.041, -4), (.094, -5.5), (.17, -9)): m.bed('sheet', edge(r, 34, 500, 14000, 14), g + 1, d); m.hit('blast', bounce(r, blast(5, .05), (.002, .006)), g - 5, d)
+    m.bed('thunder', thunder(r, 3.9, 90, 1500, 2400, .8, (2.5, 24)), 5, .03); m.bed('fire', fire(r, 1.8, .32, 2200, 160), -2); m.far(-15, 3, wait=.1, top=1500, end=160, swell=.7); return m.deep('weight', 'thunder')
+
+
+@sound(2, 4.0, -13, 1.0)
+def lance_b(m):
+    """The keel: it slams, and the whole ship rings."""
+    r = m.r; m.hit('blast', blast(8, .1, 1.5), 0); m.hit('blast', bounce(r, blast(1.2, .02), (.0009, .0023, .005), 7000), -2); m.hit('weight', lo(blast(38, .5, .9, .004), 100, 1), 2); k = slab(r, 1, 1.7); m.hit('ship', struck(r, k, .8), 0, .002); m.hit('ship', struck(r, slab(r, 1.5, 2.3), 5), -3, .004); m.hit('ship', hi(struck(r, Panel(r, 3.4, 1.7, .016, .9, 320, 8000, 0, 180), .4), 180, 1), -5, .001)
+    d = N(.5); m.bed('barrel', steepen(tint(noise(r, d, .5), lambda q, s: bump(q, 700 + 3600 * np.exp(-s / .06), .5)), 18) * np.exp(-T(d) / .11), 4); m.hit('recoil', lo(blast(26, .4, 1.1, .006), 140, 1), -5, .21); m.hit('recoil', struck(r, k, 7), -7, .21); m.bed('settle', groan(r, 2.6, ((0, 58), (.6, 37), (2.6, 21)), .04) * np.exp(-T(N(2.6)) / 1.0), -11, .4); m.far(-15, 2.4, wait=.05, top=1300, end=150); return m.deep('weight', 'recoil', 'ship')
+
+
 @sound(3, 4.0, -13, 1.0)
 def lance(m):
     r = m.r; m.hit('shock', blast(.5, .02), -1); m.hit('shock', blast(7, .1, 1.2), 0); m.hit('weight', lo(blast(55, .7, .8, .003), 95, 1), 2); m.hit('weight', lo(blast(42, .6, .9, .01), 90, 1), -5, .16); m.bed('sheet', edge(r, 26, 700, 15000, 20), 1); m.bed('sheet', edge(r, 34, 500, 9000, 16), -5, .06)
@@ -63,6 +134,47 @@ def lance(m):
 def breath(m):
     """All sound is sucked out. The page cuts it off when the guns speak."""
     r = m.r; n = N(1.5); u = T(n) / 1.5; m.bed('breath', tint(noise(r, n, .8), lambda q, s: haystack(q, 110 * 14 ** (s / 1.5) ** 1.3, 1.2, 1.0)) * (.05 + .95 * u ** 2.2), 0); m.bed('hull', groan(r, 1.5, ((0, 30), (1.5, 90)), .02) * u ** 2.4, -8); return m.deep('hull')
+
+
+# ---------------------------------------------------------------- one missile: hot (A), cold (B: gas throws it out, it hangs, then it lights), a howler (C)
+def missile(m, t=0.0, cry=False):
+    r = m.r; side = r.uniform(.3, .7) * r.choice((-1, 1)); m.hit('light', ignite(r, r.uniform(.9, 1.25)), 3, t, side * .5); m.bed('light', edge(r, 13, 700, 12000, 14), 1, t, side * .5); m.hit('weight', lo(blast(24, .3, 1.0, .003), 120, 1), 1, t); x = rocket(r, 2.2, r.uniform(28, 42), r.uniform(3, 6), side, r.uniform(120, 210), 20 if cry else 30); m.bed('motor', x, 4 if not cry else -2, t + .012)
+    if cry:
+        n = x.shape[1]; te = T(n + N(.4)); way = np.sqrt(25 + (.5 * 28 * 9.81 * te ** 2) ** 2) - 5; f = r.choice((500, 560, 610, 690)) * r.uniform(.96, 1.04) * (1 + .22 * np.minimum(1, te / .25)) * (1 + .035 * slow(r, len(te), 60) + .03 * slow(r, len(te), 9)); ph = np.cumsum(f) / SR; c = (2 * (ph % 1) - 1) + .6 * (2 * ((ph * 1.51) % 1) - 1); c = steepen(bp(c * (1 + .4 * slow(r, len(te), 130)) + .7 * r.standard_normal(len(te)), 380, 5200, 1), 9)
+        at = te + way / C; y = lo(np.interp(T(n), at, c) * (5 / (np.interp(T(n), at, way) + 5)) ** .7, 4800, 1) * np.minimum(1, T(n) / .05) * np.minimum(1, (n / SR - T(n)) / .9); m.bed('cry', np.stack([y * np.sqrt(1 - side * .8), y * np.sqrt(1 + side * .8)]), 4, t + .02)
+    m.far(-14, 1.4, wait=.06, top=2100, end=220); return m.deep('weight')
+
+
+@sound(2, 2.4, -15, .6)
+def missile_a(m): return missile(m)
+
+
+@sound(2, 2.7, -15, .6)
+def missile_b(m):
+    r = m.r; m.hit('thump', lo(blast(15 * r.uniform(.9, 1.1), .2, 1.1, .002), 900, 1), 0); g = N(.32); m.bed('gas', tint(noise(r, g, .6), lambda q, s: haystack(q, 420 + 900 * np.exp(-s / .05), 1, .7)) * np.exp(-T(g) / .07) * np.minimum(1, T(g) / .004), -4); return missile(m, .30)
+
+
+@sound(2, 2.4, -15, .6)
+def missile_c(m): return missile(m, cry=True)
+
+
+# ---------------------------------------------------------------- one shot of a beam: plasma cutter (A), waterjet (B), lance (C)
+@sound(2, 1.5, -15, .4)
+def beam_a(m):
+    r = m.r; d, k = .70, .56; n = N(d); t = T(n); shut = np.minimum(1, (d - t) / .012); after = t > k; m.hit('strike', bounce(r, blast(.3, .01), (.0008, .002, .0045), 12000, -3), 0); m.bed('strike', edge(r, 14, 1500, 16000, 12), 2); m.hit('weight', lo(blast(16, .25, 1.2, .002), 160, 1), -2); x = hiss(r, n); x = np.where(after, .5 * (x + 1.2 * hi(x, 7000, 2)), x); m.bed('hiss', x * shut, 1); m.bed('spit', spit(r, d, lambda s: 95, (.5, 6), (1800, 14000), 1.0), 2)
+    m.bed('back', steepen(tint(noise(r, n, .6), lambda q, s: haystack(q, 700, 1.3, 1.1)) * np.exp(.55 * slow(r, n, 24)), 14) * shut, -6); m.bed('floor', lo(noise(r, n, .6), 85, 3) * shut, -4); m.hit('pop', bounce(r, blast(4, .06), (.002, .005)), 0, k); m.hit('weight', lo(blast(22, .3, 1.1, .003), 130, 1), 0, k); m.far(-14, 1.3, wait=.03, top=3000, end=400); return m.deep('floor', 'weight')
+
+
+@sound(2, 1.7, -15, .4)
+def beam_b(m):
+    r = m.r; d, k = .70, .56; n = N(d); t = T(n); shut = np.minimum(1, (d - t) / .012); after = t > k; x = steepen(tint(noise(r, n, .75), lambda q, s: haystack(q, np.where(s < k, 3600, 5200), .75, .45)), 12); m.bed('jet', x * np.minimum(1, .35 + t / .03) * shut, 1); p = [Panel(r, 1.6, 1.1, .004, 1.1, 60, 5200, .1, 500) for _ in range(2)]; w = lo(noise(r, n, .6), 6000, 1) * (1 + .7 * slow(r, n, 28)); m.bed('plate', np.stack([fftconvolve(w[i], p[i].struck())[:n] for i in range(2)]) * np.where(after, np.exp(-(t - k) / .08), .25 + .75 * (t / k) ** 1.5), -4)
+    m.bed('water', tint(noise(r, n, .7), lambda q, s: haystack(q, 230, 1.6, 1.2)) * np.exp(.8 * slow(r, n, 13)) * shut, -3); m.bed('floor', lo(noise(r, n, .5), 80, 3) * shut, -3); m.hit('weight', lo(blast(20, .3, 1.1, .004), 150, 1), -2); m.hit('weight', lo(blast(26, .4, 1.0, .003), 120, 1), 1, k); m.hit('give', bounce(r, blast(6, .08), (.003, .007)), 0, k); m.hit('give', struck(r, Panel(r, 2, 1.3, .008, .8, 220, 4500, -.1, 60), 1), -5, k); m.far(-14, 1.5, wait=.04, top=2600, end=300); return m.deep('floor', 'weight')
+
+
+@sound(2, 2.4, -14.5, .7)
+def beam_c(m):
+    r = m.r; d, k = .74, .60; n = N(d); t = T(n); shut = np.minimum(1, (d - t) / .012); m.bed('furnace', steepen(skew(tint(noise(r, n, .6), lambda q, s: haystack(q, 85, 1.5, .85)) * np.exp(.35 * slow(r, n, 5) + .3 * slow(r, n, 17)), .4), 26) * np.minimum(1, .4 + t / .15) * shut, 2); m.bed('hiss', flutter(r, noise(r, n, .8), BANDS[2:7], (15, 90), .35) * shut, 1); m.bed('weight', lo(noise(r, n, .5), 60, 3) * shut, 0); m.hit('strike', bounce(r, blast(9, .1, 1.3), (.003, .008, .02)), 0); m.hit('blow', lo(blast(34, .5, .9, .003), 110, 1), 1); m.bed('strike', edge(r, 30, 800, 14000, 14), -1)
+    m.hit('part', bounce(r, blast(12, .15, 1.2), (.004, .011, .026)), 1, k); m.hit('blow', lo(blast(44, .6, .9, .003), 100, 1), 2, k); m.hit('part', struck(r, slab(r, .8, 1.2), 1.8), -3, k + .005); m.bed('steel', groan(r, 1.4, ((0, 88), (.4, 44), (1.4, 24)), .08), -5, k + .1); m.far(-14, 1.8, wait=.08, top=1700, end=180, swell=.6); return m.deep('weight', 'blow', 'furnace')
 
 
 # ---------------------------------------------------------------- the beam in the hand of the player
@@ -104,6 +216,53 @@ def tear(m):
     m.bed('wind', steepen(tint(noise(r, d, .95), lambda q, s: haystack(q, 220 + 900 * np.exp(-((s - .4) / .5) ** 2), 1.1, .6)) * np.exp(.5 * slow(r, d, 2.6) + .3 * slow(r, d, 8)), 14) * np.minimum(1, t / .05) * np.exp(-np.maximum(0, t - .4) / .6), 3, b + .02); return m.deep('weight')
 
 
+@sound(3, 1.4, -16, .4)
+def ice(m):
+    """The lake of ice: a hit runs through the shield as cracks."""
+    r = m.r; u = r.uniform(.3, .7); m.hit('hits', bounce(r, lo(blast(5 + 5 * u, .1, 1.2), 2600 + 2500 * u, 1), (.003, .009, .021)), -1); m.hit('weight', lo(blast(20 + 14 * u, .35, 1.0, .003), 110, 1), 0)
+    for j in range(5): c = disperse(np.pad(edge(r, 1.2, 300, 14000, 4)[0], (0, 200)), np.exp(r.uniform(np.log(5), np.log(26))), 1500); m.hit('ice', hi(c, 260, 1), -1.4 * j, j * r.uniform(.004, .05), r.uniform(-.6, .6))
+    m.bed('creak', groan(r, .5, ((0, 45), (.5, 90)), .2, Panel(r, 9, 6, .06, .7, 240, 5000, 0, 40), 2), -8, .03); return m.deep('weight')
+
+
+@sound(2, 3.4, -13.5, .9)
+def ice_breaks(m):
+    r = m.r; b = .12; m.bed('ice', spit(r, b, lambda s: 200 + 9000 * s, (.3, 2.5), (900, 12000), .8, .9, 20), -4); m.hit('break', bounce(r, blast(.6, .02), (.001, .0024, .005, .009), 10000), 5, b); m.hit('break', blast(11, .12, 1.3), 5, b); m.bed('break', edge(r, 40, 500, 15000, 18), 6, b); m.hit('weight', lo(blast(44, .6, .9, .003), 100, 1), 7, b)
+    for j in range(24): m.hit('shards', hi(disperse(edge(r, 1.4, 300, 15000, 4), np.exp(r.uniform(np.log(3), np.log(40))), 1500), 240, 1), -2 - .35 * j + r.normal(0, 2), b + .9 * (j / 24) ** 1.6, r.uniform(-1, 1))
+    m.bed('fall', thunder(r, 3.0, 160, 1300, 2000, .5, (2, 18)), 5, b + .04); m.bed('fall', fire(r, 1.4, .35, 3000, 200), 2, b); return m.deep('weight')
+
+
+@sound(3, 1.2, -16, .3)
+def field(m):
+    """The overloaded field: the hum jumps, arcs. The page plays it higher when less of the shield is left."""
+    r = m.r; a = .30; p = np.zeros((2, N(a))); s = 0.0; n = N(1.1); t = T(n)
+    while s < a - .004: place(p, edge(r, .8, 700, 15000, 5), N(s), np.exp(.5 * r.standard_normal()) * (1 - s / a) ** .5, r.uniform(-.6, .6)); s += r.uniform(.0035, .010)
+    m.bed('arcs', p, 2, .004); m.hit('hits', bounce(r, lo(blast(8, .1, 1.2), 4000, 1), (.003, .009, .021)), 0); m.hit('weight', lo(blast(28, .35, 1.0, .003), 110, 1), 0); f = 64 * (1 + .30 * np.exp(-t / .09)) * (1 + .003 * slow(r, n, 13)); ph = 2 * np.pi * np.cumsum(f) / SR; m.bed('hum', st(sum(np.sin(q * ph + q * q) / q ** .8 for q in range(1, 25))) * (1 + .3 * slow(r, n, 50)) * np.exp(-t / .30) * np.minimum(1, t / .004), -2); return m.deep('weight')
+
+
+@sound(2, 3.0, -13.5, .7)
+def field_breaks(m):
+    r = m.r; b = .12; n = N(b); u = T(n) / b; ph = 2 * np.pi * np.cumsum(96 + 60 * u) / SR; m.bed('hum', st(sum(np.sin(q * ph + q * q) / q ** .5 for q in range(1, 25))) * u, -2); m.hit('break', bounce(r, blast(.4, .015), (.0007, .0017, .004), 13000), 4, b); m.hit('break', blast(13, .14, 1.2), 6, b); m.hit('weight', lo(blast(50, .6, .9, .003), 95, 1), 7, b); m.bed('break', edge(r, 60, 500, 15000, 22), 7, b)
+    d = N(2.3); t = T(d); ph = 2 * np.pi * np.cumsum(96 * np.exp(-t / .75) + 9) / SR; m.bed('hum', st(sum(np.sin(q * ph) / q for q in range(1, 14))) * np.exp(-t / .7), -7, b + .1); m.bed('arcs', spit(r, 1.2, lambda s: 70 * np.exp(-s / .25), (.4, 3), (1500, 14000), .8, .9), -5, b + .1); m.far(-14, 2, wait=.08, top=1900, end=190); return m.deep('weight')
+
+
+@sound(3, 2.0, -14.5, .5)
+def armour(m):
+    """The own hull holds: heavy hail on a tank."""
+    r = m.r; m.hit('blows', cabin(r, bounce(r, blast(9, .12, 1.3), (.003, .008, .017), 4200), .5), 2); m.hit('weight', lo(blast(34, .5, .9, .002), 130, 1), 3); make = lambda: Panel(r, r.uniform(1.8, 3.4), r.uniform(1.2, 2.2), r.uniform(.012, .022), r.uniform(.22, .42), 260, 7500, -.1, 45); x, log = hits(r, 1.1, lambda t: float(np.interp(t, (0, .1, .5, 1.1), (30, 34, 14, 2))), 9, 5, (.2, .55), (.35, 1.9), make); m.bed('plates', cabin(r, x, .5, -8), 2)
+    for i, g, pan in log: q = min(1.7, g ** .6); m.hit('blows', lo(blast(4.2 * q, .06, 1.3), 4200, 1), -8 + 5 * np.log2(q + .3), i / SR, pan * .7); m.hit('weight', lo(blast(21 * q ** .5, .28, 1.0, .0015), 170, 1), -7 + 5 * np.log2(q + .3), i / SR, pan * .3)
+    m.hit('steel', cabin(r, struck(r, slab(r, 1.0, 1.0), 4), .5), -3, .003); m.far(-14, 1.2, wait=.015, top=1100, end=170, lumps=3); return m.deep('weight')
+
+
+@sound(3, 2.8, -14.5, .8)
+def pierced(m):
+    """It goes through the own hull, and the air screams out."""
+    r = m.r; m.hit('blow', cabin(r, bounce(r, blast(6, .09, 1.3), (.003, .008, .017), 5200), .3), 0); m.hit('weight', lo(blast(28, .45, .9, .002), 140, 1), 2)
+    for s, g in ((0, 0), (r.uniform(.07, .11), -3), (r.uniform(.17, .25), -5)):
+        pan = r.uniform(-.8, .8); p = Panel(r, 1.2, .9, .003, .2, 260, 9000, .05, 90); m.hit('punch', cabin(r, struck(r, p, .3), .3), g - 4, s, pan); m.hit('punch', bounce(r, blast(1.8, .03, 1.4), (.002, .005, .009), 7000), g + 1, s, pan * .8); k = N(2.4); u = T(k); f = np.exp(r.uniform(np.log(1900), np.log(5000)))
+        air = tint(r.standard_normal(k), lambda q, z, f=f: bump(q, f * (1 - .16 * np.minimum(1, z / 2)), .10) * 1.4 + .55 * haystack(q, f * 1.6, 1.3, .8), 1024) * np.exp(.22 * slow(r, k, 9)) * (.35 + 1.4 * np.exp(-u / .10)) * np.minimum(1, u / .003) * np.exp(-np.maximum(0, u - .5) / .7); m.bed('air', st(air), g - 9, s + .004, pan)
+    shower(m, 1.0, lambda t: float(np.interp(t, (0, .1, .5, 1.0), (60, 110, 40, 2))), .02, 0, 1.0, 'roof', 9, -7); return m.deep('weight')
+
+
 @sound(4, 2.2, -14.5, .5)
 def roof(m):
     """A beam bites the own hull: a blow, then what it tears off rains on the metal roof."""
@@ -129,6 +288,24 @@ def death(m):
     m.bed('thunder', thunder(r, 6.4, 420, 3600, 3400, .5, (4, 42), .6, 1.4), 7, b + .22); m.far(-12, 3.6, wait=.2, top=900, end=120, swell=.8); return m.deep('weight', 'thunder')
 
 
+@sound(2, 8.0, -12, 1.6)
+def keel(m):
+    """Blasts walk along a large ship. Then the reactor. The same times as the picture: the break after .62 s."""
+    r = m.r; b = .62; k = 8
+    for i in range(k): u = i / (k - 1); g = -13 + 8 * u; pan = -.95 + 1.9 * u; t = .52 * (1 - (1 - i / k) ** 1.5); m.hit('blasts', bounce(r, blast(6 + 5 * u, .12, 1.2), (.003, .008, .019), 5600), g, t, pan); m.hit('blasts', blast(.7, .02), g - 4, t, pan); m.hit('weight', lo(blast(24 + 18 * u, .4, 1.0, .003), 120, 1), g, t, pan * .4); m.bed('fire', fire(r, .9, .13 + .1 * u, 1900, 160, 18), g, t, pan); m.hit('steel', struck(r, slab(r, r.uniform(.5, .9), .8), 2), g - 5, t + .004, pan)
+    m.duck(list(m.stems), b - .05, 16, .4, .02, .05); m.hit('reactor', bounce(r, blast(1, .03), (.0012, .003, .007), 11000), 1, b); m.hit('reactor', blast(18, .25, 1.0), 2, b); m.hit('weight', lo(blast(75, 1.1, .8, .004), 85, 1), 4, b); m.bed('fire', edge(r, 90, 400, 15000, 26), 5, b); m.bed('fire', fire(r, 3.6, .8, 2400, 80, 28), 7, b); m.bed('steel', groan(r, 3.4, ((0, 44), (1.2, 27), (3.4, 18)), .05, slab(r, 1.4, 1.8)) * np.exp(-T(N(3.4)) / 1.5), -6, b + .7)
+    m.bed('roll', thunder(r, 6.3, 260, 2600, 3300, .3, (6, 48), .5, 1.6), 6, b + .15); m.far(-12, 3.6, wait=.15, top=1100, end=130, swell=.7); return m.deep('weight', 'roll', 'steel')
+
+
+@sound(2, 8.0, -12, 1.6)
+def silence(m):
+    """Its power dies. Nothing. Then one blow at .62 s, and its pieces rain on your hull."""
+    r = m.r; b = .62; n = N(.42); ph = 2 * np.pi * np.cumsum(118 * np.exp(-T(n) / .2) + 12) / SR; m.bed('power', st(sum(np.sin(q * ph + q) / q for q in range(1, 12))) * np.exp(-T(n) / .16) * np.minimum(1, T(n) / .01) * np.minimum(1, (T(n)[-1] - T(n)) / .05), -11); m.hit('blow', blast(24, .35, 1.0), 2, b); m.hit('blow', bounce(r, blast(2, .04), (.004, .010, .022, .041), 7000, -3), 0, b); m.hit('weight', lo(blast(90, 1.3, .8, .004), 80, 1), 4, b); m.bed('fire', edge(r, 50, 400, 12000, 24), 2, b)
+    w = N(3.4); m.bed('wave', steepen(tint(noise(r, w, .8), lambda q, s: haystack(q, 70, 1.5, 1)) * np.exp(.55 * slow(r, w, 3)), 14) * np.minimum(1, T(w) / .04) * np.exp(-T(w) / .8), 6, b + .04); shower(m, 4.4, lambda t: float(np.interp(t, (0, .3, 1.2, 2.4, 3.6, 4.4), (1, 10, 75, 90, 22, 1))), b + 1.25, 0, 1.5, 'pieces', 1.6, -5)
+    for s, q in ((1.9, 1.2), (2.75, 1.0), (3.3, 1.5)): m.hit('wreck', struck(r, slab(r, .7, 1.1), 3), -8 + 2 * q, b + s, r.uniform(-.7, .7)); m.hit('weight', lo(blast(30 * q, .5, 1, .003), 110, 1), -6 + 2 * q, b + s)
+    m.bed('thunder', thunder(r, 6.0, 900, 3300, 2600, .5, (8, 55), .6, 1.7), 3, b + .5); m.far(-15, 3.4, wait=.2, top=900, end=130, swell=.7); return m.deep('weight', 'wave')
+
+
 # ---------------------------------------------------------------- the own ship moves
 @sound(3, 1.3, -16, .5)
 def boost(m):
@@ -142,23 +319,26 @@ def burn(m):
     r = m.r; n = N(3.4); t = T(n); m.hit('light', ignite(r, 2), 2); m.hit('weight', lo(blast(48, .7, .9, .004), 95, 1), 3); m.bed('jet', steepen(tint(noise(r, n, .7), lambda q, s: haystack(q, 90 + 420 * np.exp(-s / .5), 1.2, .8)) * np.exp(.35 * slow(r, n, 9) + .2 * slow(r, n, 23)), 24) * np.minimum(1, t / .03) * np.exp(-np.maximum(0, t - 1.0) / .55), 6); m.bed('frame', groan(r, 2.6, ((0, 32), (.8, 74), (2.6, 24)), .08), -2, .1); return m.deep('weight', 'jet', 'frame')
 
 
-# ---------------------------------------------------------------- signs. Few tones, all of steel and air, so that they belong to the ship
-def plate(m, tones, ring, g=0.0, at=0.0, soft=.25):
-    n = N(ring * 1.6); t = T(n); x = sum(a * np.sin(2 * np.pi * f * (1 + .0006 * slow(m.r, n, 5)) * t + i) * np.exp(-t / (ring * .22 * (tones[0][0] / f) ** .5)) for i, (f, a) in enumerate(tones)); m.hit('plate', x * np.minimum(1, t / .0008), g, at); k = N(.01); m.hit('click', hi(m.r.standard_normal(k), 1800, 1) * np.exp(-T(k) / .0016), g - 20 * np.log10(1 / soft), at); return m
+# ---------------------------------------------------------------- signs. No notes: bolts, breeches and steel under load, so that they belong to the ship (the Maintainer, 2026-12-28: a high chord like a piano "is the only part sounding not thematically aligned")
+def bolt(r, big=1.0, t60=.10, top=1300, ms=2.6):
+    """One heavy part comes to its stop: thick steel, damped at once, dark. The middle carries it, so that a small speaker has it too."""
+    x = struck(r, Panel(r, 1.1 * big, .6 * big, .05, t60, 90, 2 * top, -.2, 120), .6 * ms); n = x.shape[1]; g = np.exp(-T(n) / (.020 * big ** .5)); y = steepen(tint(noise(r, n, .4), lambda q, s: haystack(q, top * .55, 1.0, .7)), 10) * g; y = y / np.abs(y).max() * np.abs(x).max(); return hi(lo(x + .8 * y, 1.7 * top, 2), 110, 1)
 
 
-@sound(1, .12, -22, .03)
-def tick(m): return plate(m, ((1650, 1), (2710, .5)), .09, soft=.8)
+@sound(3, .14, -23, .04)
+def tick(m): m.hit('bolt', bolt(m.r, .55, .035, 1500, 1.4), 0); m.hit('weight', lo(blast(5, .05, 1.3), 500, 1), -9); return m
 
 
-@sound(1, .16, -20, .04)
-def tock(m): plate(m, ((1240, 1), (2050, .5)), .1, soft=.9); return plate(m, ((1860, 1), (3090, .4)), .1, 0, .035, .6)
+@sound(2, .22, -20, .06)
+def tock(m):
+    for a, g in ((0, 0), (.055, 2)): m.hit('bolt', bolt(m.r, .8, .05, 1300, 2), g, a); m.hit('weight', lo(blast(9, .08, 1.2), 320, 1), g - 8, a)
+    return m
 
 
-@sound(1, .9, -18, .3)
+@sound(2, .8, -17, .25)
 def solved(m):
-    """The guns went at the perfect moment: two notes of a steel bar."""
-    plate(m, ((523.3, 1), (523.3 * 2.756, .35), (523.3 * 5.4, .12)), .8); return plate(m, ((784, 1), (784 * 2.756, .3), (784 * 5.4, .1)), .8, 0, .075)
+    """The guns went at the perfect moment: a breech falls shut, and its weight sits."""
+    r = m.r; m.hit('bolt', bolt(r, 1.0, .07), -2); m.hit('bolt', bolt(r, 1.7, .14, 1000, 4), 4, .075); m.hit('weight', lo(blast(24, .35, 1.0, .002), 150, 1), -2, .075); m.hit('blow', lo(blast(6, .08, 1.3), 1500, 1), 0, .075); return m.deep('weight')
 
 
 @sound(1, .5, -18, .1)
@@ -173,16 +353,24 @@ def flare(m):
     r = m.r; n = N(1.0); t = T(n); u = np.minimum(1, t / .85); f = 170 * 5.2 ** u ** 1.3 * (1 + .006 * slow(r, n, 30)); ph = 2 * np.pi * np.cumsum(f) / SR; m.bed('charge', st(sum(np.sin(q * ph + q * q) / q ** 1.1 for q in range(1, 9))) * (.1 + .9 * u ** 1.6) * (1 + .35 * u * np.sign(np.sin(2 * np.pi * np.cumsum(14 + 46 * u ** 2) / SR))), 0); m.bed('fry', flutter(r, noise(r, n, .8), BANDS[1:6], (30, 200), .5) * u ** 3, -5); return m
 
 
-@sound(1, 1.1, -17, .3)
+@sound(1, 1.2, -16, .3)
 def opens(m):
-    """A chain opens: the air is drawn in, and a bar of steel answers."""
-    r = m.r; n = N(.42); u = T(n) / .42; m.bed('in', tint(noise(r, n, .8), lambda q, s: haystack(q, 200 * 14 ** (s / .42), 1.2, 1)) * u ** 2.4, -2); plate(m, ((392, 1), (392 * 2.756, .4), (587.3, .6)), .9, 0, .42); m.hit('weight', lo(blast(30, .4, 1.0, .003), 120, 1), 0, .42); return m.deep('weight')
+    """A chain opens: the air is drawn in, two locking rings let go, and something heavy moves."""
+    r = m.r; n = N(.42); u = T(n) / .42; m.bed('in', tint(noise(r, n, .8), lambda q, s: haystack(q, 200 * 9 ** (s / .42), 1.2, 1)) * u ** 2.4, -4); m.hit('bolt', bolt(r, 1.2, .09, 1200), 1, .34); m.hit('bolt', bolt(r, 2.0, .2, 900, 5), 5, .42); m.hit('weight', lo(blast(34, .5, .9, .003), 120, 1), 0, .42); m.bed('strain', groan(r, .7, ((0, 27), (.7, 46)), .05, slab(r, .8, .6)), -7, .46); return m.deep('weight', 'strain')
 
 
-@sound(1, .62, -17, .15)
+@sound(6, .85, -15, .2)
 def lock(m):
-    """One lock of a chain. The page plays it higher and shorter each time."""
-    plate(m, ((587.3, 1), (587.3 * 2.0, .3), (587.3 * 2.756, .4), (587.3 * 5.4, .15)), .55, 0, 0, .7); m.hit('bolt', struck(m.r, Panel(m.r, .6, .3, .014, .1, 160, 7000, .05, 190), .7), -4); return m
+    """One lock of a chain. Six takes, and each is a step: the breech slams with more mass, the pawl goes one tooth further and faster, and the frame under it is under more load. No take is higher."""
+    r = m.r; k = m.take; u = k / 5; m.hit('slam', lo(bounce(r, blast(4 + 6 * u, .10 + .05 * u, 1.3), (.002, .005, .011), 3600), 3000, 1), 0); m.hit('slam', bolt(r, 1.2 + 1.1 * u, .16 + .10 * u, 1200 - 250 * u, 3 + 2 * u), 4); m.hit('weight', lo(blast(20 + 28 * u, .3 + .3 * u, 1.0, .002), 150 - 45 * u, 1), -6 + 6 * u)
+    for i in range(1, k + 1): t = .10 + (i - 1) * (.085 - .009 * k); m.hit('pawl', bolt(r, .9 + .12 * i, .06, 1200, 2), -3 + .8 * i, t); m.hit('pawl', lo(blast(9, .07, 1.2), 420, 1), -9 + .8 * i, t)
+    m.bed('strain', groan(r, .7, ((0, 26 + 3 * k), (.7, 34 + 5 * k)), .06, slab(r, .7, .5)) * np.minimum(1, T(N(.7)) / .03), -13 + 7 * u, .04); return m.deep('weight', 'strain')
+
+
+@sound(1, 3.0, -21, 0)
+def strain(m):
+    """Steel under load, as long as a chain lasts. No beginning and no end: the page repeats it and leans on it with each lock."""
+    r = m.r; n = m.n; m.bed('strain', steepen(tint(noise(r, n, .7), lambda q, s: haystack(q, 62, 1.3, .8) + .6 * bump(q, 118, .22) + .35 * bump(q, 214, .18)) * np.exp(.45 * slow(r, n, 7) + .25 * slow(r, n, 21)), 12)); return m.deep('strain')
 
 
 @sound(1, .5, -19, .12)
@@ -202,7 +390,8 @@ def snap(m):
 
 
 def make(name, take):
-    fn, _, dur, goal, fade = SOUNDS[name]; m = Mix(f'game.{name}', dur + .3, take); m.dur, m.take, m.ready = dur, take, None; fn(m); x = (m.out() if m.ready is None else m.ready)[:, :N(dur)]
+    fn, _, dur, goal, fade = SOUNDS[name]; more = 1.0 if name == 'strain' else .3; m = Mix(f'game.{name}', dur + more, take); m.dur, m.take, m.ready = dur, take, None; fn(m); x = (m.out() if m.ready is None else m.ready)[:, :N(dur)]
+    if name == 'strain': w = m.out(); k = N(.6); a = np.sqrt(np.linspace(0, 1, k)); x = w[:, :N(dur)].copy(); x[:, :k] = x[:, :k] * a + w[:, N(dur):N(dur) + k] * a[::-1]  # its end runs into its beginning
     if fade: q = min(N(fade), x.shape[1]); x[:, -q:] *= np.cos(np.linspace(0, np.pi / 2, q)) ** 2
     x = x / np.abs(x).max(); y, down = tame(x, goal, -1.5)
     while down > 6 and goal > -26: goal -= 1.5; y, down = tame(x, goal, -1.5)  # a blow keeps its punch
@@ -210,16 +399,22 @@ def make(name, take):
 
 
 def job(a):
-    name, take, out = a; x, down = make(name, take); write(x, Path(out) / f'{name}-{take + 1}.mp3', 160); return name, take, x.shape[1] / SR, down, loud(x)
+    name, take, out = a; x, down = make(name, take); write(x, Path(out) / f'{name}-{take + 1}.mp3', 128 if name in LEAD else 160); return name, take, x.shape[1] / SR, down, loud(x)
+
+
+def whole(x):
+    """Loudness of a whole piece (LUFS, blocks of 400 ms, the quiet ones left out as in BS.1770)."""
+    p = (kweight(x) ** 2).sum(axis=0); w = N(.4); b = np.add.reduceat(p, np.arange(0, len(p) - w, w))[:-1] / w; b = b[b > 1e-7]; return -.691 + 10 * np.log10(b[b > .1 * b.mean()].mean())
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__.split('\n')[0]); ap.add_argument('--out', required=True); ap.add_argument('--only', default=''); ap.add_argument('--jobs', type=int, default=4); a = ap.parse_args(); Path(a.out).mkdir(parents=True, exist_ok=True); only = [o for o in a.only.split(',') if o]
+    ap = argparse.ArgumentParser(description=__doc__.split('\n')[0]); ap.add_argument('--out', required=True); ap.add_argument('--only', default=''); ap.add_argument('--music', default='', help='folder with music-<id>.mp3: write how loud each piece is into sounds.json, make no sound'); ap.add_argument('--jobs', type=int, default=4); a = ap.parse_args(); Path(a.out).mkdir(parents=True, exist_ok=True); only = [o for o in a.only.split(',') if o]
     if set(only) - set(SOUNDS): ap.error(f'no such sound: {set(only) - set(SOUNDS)}')
     new = {}
+    if a.music: new = {p.stem: [round(float(whole(decode(p))), 1)] for p in sorted(Path(a.music).glob('music-*.mp3'))}; SOUNDS.clear()
     with ProcessPoolExecutor(a.jobs) as ex:
         for name, take, sec, down, lufs in ex.map(job, [(n, k, a.out) for n in SOUNDS if not only or n in only for k in range(SOUNDS[n][1])]): new[name] = [*new.get(name, []), round(float(lufs), 1)]; print(f'{name}-{take + 1:<3}{sec:5.2f} s, highest peak {down:4.1f} dB down, {lufs:5.1f} LUFS')
-    book = Path(a.out) / 'sounds.json'; old = json.loads(book.read_text()) if book.exists() else {}; book.write_text(json.dumps(dict(sorted((old | new).items())), indent=1) + '\n')
+    book = Path(a.out) / 'sounds.json'; old = json.loads(book.read_text()) if book.exists() else {}; both = {k: v for k, v in (old | new).items() if k != 'lead'}; book.write_text(json.dumps(dict(sorted(both.items())) | {'lead': {k: v for k, v in LEAD.items() if v > .03}}, indent=1) + '\n')
 
 
 if __name__ == '__main__':
