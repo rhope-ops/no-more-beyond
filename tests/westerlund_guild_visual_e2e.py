@@ -1,0 +1,159 @@
+"""One visit to the station of the Spacers Guild (previews/westerlund/guild.html), at three sizes of the window.
+
+Usage: python3 tests/westerlund_guild_visual_e2e.py [--target server|bundle] [--out-dir DIR]
+
+Plays the whole visit in a headless browser on a local server: the queue, the berth, a deal, the yard, the crew hall and the office. On each place, at 1280 x 720,
+1920 x 1080 and 2560 x 1440: no words on other words, none outside the window, none that hides, no text under 15 px, no picture that is missing. Then the bead with
+the pointer and with the keys, prices that move, Esc for the way back, and no error on the page. The rules alone: previews/westerlund/guild-port.test.mjs.
+Exit 0 only when every check passes. With --out-dir it writes the pictures there.
+"""
+import argparse
+import functools
+import http.server
+import sys
+import threading
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+from browser import launch  # noqa: E402
+
+SIZES = [(1280, 720), (1920, 1080), (2560, 1440)]
+# words that lie on others, leave the window, hide or are too small. Each block of words is one rectangle
+LOOK = """() => {
+  const W = innerWidth, H = innerHeight, bad = [], all = [...document.querySelectorAll('.ff .corner:not(.void)>*, .ff .lb, .ff .col')].filter((e) => e.offsetWidth), rect = (e) => { const r = document.createRange(); r.selectNodeContents(e); const a = e.matches('.act') ? e.getBoundingClientRect() : r.getBoundingClientRect(); return [a.left, a.top, a.right, a.bottom]; }, name = (e) => e.innerText.replace(/\\s+/g, ' ').slice(0, 40);
+  const R = all.map((e) => [e, rect(e)]); for (const [e, a] of R) { if (getComputedStyle(e).visibility === 'hidden') { bad.push(`hides: ${name(e)}`); continue; } if (a[0] < 0 || a[1] < 0 || a[2] > W || a[3] > H) bad.push(`outside: ${name(e)} ${a.map(Math.round)}`); }
+  for (let i = 0; i < R.length; i++) for (let j = i + 1; j < R.length; j++) { const [e, a] = R[i], [f, b] = R[j]; if (e.contains(f) || f.contains(e)) continue; const x = Math.min(a[2], b[2]) - Math.max(a[0], b[0]), y = Math.min(a[3], b[3]) - Math.max(a[1], b[1]); if (x > 1 && y > 1) bad.push(`on each other: ${name(e)} / ${name(f)}`); }
+  for (const e of document.querySelectorAll('.ff .corner *, .ff .lb, .ff .lb *, .ff .col *')) if (e.offsetWidth && [...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim()) && parseFloat(getComputedStyle(e).fontSize) < 14.99) bad.push(`small: ${name(e)}`);
+  for (const i of document.querySelectorAll('.ff .pic img')) if (!i.complete || !i.naturalWidth) bad.push(`no picture: ${i.getAttribute('src')}`); return bad; }"""
+
+
+class QuietHandler(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--target", choices=["server", "bundle"], default="server")
+    ap.add_argument("--out-dir", default="")
+    args = ap.parse_args(argv)
+    if args.target != "server":
+        print("[SKIP] westerlund guild: runs on the server target")
+        return 0
+    from playwright.sync_api import sync_playwright
+
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(QuietHandler, directory=str(ROOT)))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    fails, errors = [], []
+    if args.out_dir:
+        Path(args.out_dir).mkdir(parents=True, exist_ok=True)
+
+    def check(name, ok, detail=""):
+        print(f"[{'PASS' if ok else 'FAIL'}] {name}" + (f" ({detail})" if detail else ""), flush=True)
+        if not ok:
+            fails.append(name)
+
+    with sync_playwright() as pw:
+        browser = launch(pw.chromium, headless=True)
+        try:
+            for w, h in SIZES:
+                p = browser.new_page(viewport={"width": w, "height": h})
+                p.set_default_timeout(60_000)
+                p.on("pageerror", lambda e: errors.append(str(e)))
+                p.on("console", lambda m: errors.append(m.text) if m.type == "error" and "favicon" not in m.text else None)
+                p.goto(f"http://127.0.0.1:{srv.server_address[1]}/previews/westerlund/guild.html")
+                p.wait_for_function("() => window.guild && document.fonts.status === 'loaded'")
+                p.evaluate("() => guild.hold(true)")
+                step = 0
+
+                def see(name):
+                    nonlocal step
+                    step += 1
+                    p.wait_for_function("() => document.querySelectorAll('.ff .pic').length === 1 && !document.querySelector('.ff .pic.new')")
+                    p.wait_for_timeout(1700 if name in ("queue", "pier", "later") else 250)
+                    bad = p.evaluate(LOOK)
+                    check(f"{w}x{h} {name}: every word has its place", bad == [], "; ".join(bad)[:900])
+                    if args.out_dir:
+                        p.screenshot(path=str(Path(args.out_dir) / f"{w}-{step:02d}-{name}.jpg"), type="jpeg", quality=74 if w == 1920 else 60)
+
+                def do(what):
+                    p.click(f'.ff [data-do="{what}"]:visible')
+
+                see("queue")
+                do("skip")
+                check(f"{w}x{h} a favor puts you first", "Pay Dirt" not in p.inner_text(".ff .br"))
+                p.evaluate("() => { guild.pass(16); guild.k.draw(); }")
+                do("dock")
+                see("pier")
+                p.evaluate("() => guild.pass(70)")
+                do("pick|rust-bucket")
+                see("later")
+                p.keyboard.press("Escape")
+                do("go|market")
+                see("market")
+                before = p.inner_text('[data-live="rate.nevenite"]')
+                p.evaluate("() => guild.pass(20)")
+                check(f"{w}x{h} prices move", p.inner_text('[data-live="rate.nevenite"]') != before, before)
+                b = p.locator('[data-bead="nevenite"] .ball').bounding_box()
+                p.mouse.move(b["x"] + b["width"] / 2, b["y"] + b["height"] / 2)
+                p.mouse.down()
+                p.mouse.move(b["x"] + b["width"] / 2, b["y"] + 60 * h / 1080, steps=4)
+                p.mouse.up()
+                got = p.evaluate("() => guild.V.G.plan.nevenite || 0")
+                check(f"{w}x{h} a bead pulled down takes", got < 0, str(got))
+                do("pick|Varga")
+                p.focus('[data-bead="electronics"]')
+                for _ in range(12):
+                    p.keyboard.press("ArrowUp")
+                got = p.evaluate("() => guild.V.G.plan.electronics || 0")
+                check(f"{w}x{h} the keys give", got > 0, str(got))
+                see("deal")
+                do("tab|1")
+                see("tab")
+                do("tab|0")
+                have = p.evaluate("() => guild.V.G.hold.nevenite")
+                do("shake")
+                check(f"{w}x{h} the deal is done", p.evaluate("() => guild.V.G.hold.nevenite") > have)
+                see("done")
+                p.keyboard.press("Escape")
+                check(f"{w}x{h} Esc goes back to the pier", p.evaluate("() => guild.V.place") == "berth")
+                p.wait_for_timeout(800)
+                do("go|yard")
+                see("yard")
+                do("pick|rads")
+                see("radiators")
+                do("fix|rads")
+                do("pick|guard")
+                see("guard")
+                do("back")
+                do("back")
+                p.wait_for_timeout(800)
+                do("go|hall")
+                see("hall")
+                do("pick|lioly")
+                see("lioly")
+                do("vouch|lioly")
+                do("back")
+                do("back")
+                p.wait_for_timeout(800)
+                do("go|office")
+                see("office")
+                do("ask")
+                see("asked")
+                do("take")
+                do("pick|Varga")
+                see("family")
+                do("pick|rule")
+                see("rule")
+                p.close()
+            check("no error on the page", errors == [], "; ".join(errors)[:900])
+        finally:
+            browser.close()
+            srv.shutdown()
+    print(f"{'FAIL' if fails else 'PASS'}: westerlund guild, {len(fails)} failed")
+    return 1 if fails else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

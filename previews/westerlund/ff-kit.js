@@ -1,0 +1,63 @@
+// The kit of the new FF screens, by the rules of December 2026: one frame for every place, and everything else lies on the picture itself. No three.js here
+//   const k = new Kit(root, { shots, act, make })
+//     shots: name -> { src, m?, at?, cuts? }   a stored picture of 16:9. m: its camera (projection x inverse world, 16 numbers). at: points of the scene. cuts: things that come and go on it: { src, box: [x, y, w, h] as shares, far }
+//     act(name, ...args)                       somebody pressed [data-do="name|arg"], or Esc ('back')
+//     make(k)                                  fills the frame and puts the labels and marks. It runs at each k.draw()
+//   k.go(shot, [x, y])                         the next picture. The old one comes closer round the point x, y (px) while the new one appears
+//   k.frame({ tl, tr, bl, br })                the four corners, HTML. tl: where you are and the way back. tr: day, money, fuel. bl: your ship. br: what you touched, and the one main act
+//   k.live({ id: text })                       new text for the elements [data-live=id]. Nothing else is touched, so prices can move each second and no focus is lost
+//   k.p([x, y, z]), k.f([x, y])                px of a point of the scene [x, y, seen], and of a point of the picture (0 to 1). k.at(name): p() of a stored point
+//   k.label({ id, at: [x, y, r], html, act, must, rank, cls, on })   words at a thing. Each finds its own free place and a thin line to its thing
+//   k.eye(x, y, r, cls), k.svg(text)           corners round a chosen thing; any other mark. k.ball(x, y, r): words keep off this
+//   k.shows([ids])                             which of the cuts stand in the picture now
+// Text is never under 15 px. The whole frame grows with the window: k.u is 1 at 1920 x 1080
+import { spread } from './one-place.js';
+export const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`), num = (n) => Math.round(n).toLocaleString('en-US'), clip = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+export const act = (what, text, o = {}) => `<button class="${o.link ? 'link' : 'act'}" data-do="${esc(what)}"${o.off ? ' disabled' : ''}>${esc(text)}${o.sub ? `<small${o.live ? ` data-live="${o.live}"` : ''}>${esc(o.sub)}</small>` : ''}</button>`;
+const f1 = (x) => x.toFixed(1), CORNERS = ['tl', 'tr', 'bl', 'br'], FILM = 620;
+
+export class Kit {
+  constructor(root, { shots, act: call, make }) {
+    Object.assign(this, { root, shots, call, make, seen: {}, words: [], balls: [], marks: '', cutsOn: [] }); root.classList.add('ff'); root.innerHTML = `<div class="pics"></div><svg class="marks" aria-hidden="true"></svg><svg class="hands"></svg><div class="on"></div>${CORNERS.map((c) => `<section class="corner ${c}"></section>`).join('')}`;
+    [this.pics, this.lines, this.hands, this.on] = root.children; this.corner = Object.fromEntries(CORNERS.map((c) => [c, root.querySelector(`.${c}`)]));
+    root.addEventListener('click', (q) => { const b = q.target.closest('[data-do]'); if (b && !b.disabled) this.call(...b.dataset.do.split('|')); });
+    addEventListener('keydown', this.key = (q) => { if (q.key === 'Escape') { q.preventDefault(); this.call('back'); } });
+    this.see = new ResizeObserver(() => this.draw()); this.see.observe(root); document.fonts.ready.then(() => this.draw());
+  }
+  close() { this.see.disconnect(); removeEventListener('keydown', this.key); this.root.innerHTML = ''; }
+  size() { const w = this.root.clientWidth, h = this.root.clientHeight; Object.assign(this, { w, h, u: clip(Math.min(w / 1920, h / 1080), 2 / 3, 2), z: Math.max(w / 16, h / 9) }); this.dx = (w - 16 * this.z) / 2; this.dy = (h - 9 * this.z) / 2; this.root.style.setProperty('--u', this.u.toFixed(4)); for (const e of this.pics.children) Object.assign(e.style, { left: `${this.dx}px`, top: `${this.dy}px`, width: `${16 * this.z}px`, height: `${9 * this.z}px` }); }
+  get shot() { return this.shots[this.name]; }
+
+  // ---- the picture
+  go(name, from) {
+    if (name === this.name) return; const old = this.pics.lastElementChild, s = this.shots[name], e = document.createElement('div'); this.name = name; e.className = 'pic'; this.cutsOn = [];
+    e.innerHTML = `<img alt="" src="${s.src}">${Object.entries(s.cuts || {}).sort((a, b) => b[1].far - a[1].far).map(([id, c]) => `<img alt="" class="cut" data-cut="${id}" src="${c.src}" style="left:${c.box[0] * 100}%;top:${c.box[1] * 100}%;width:${c.box[2] * 100}%;height:${c.box[3] * 100}%">`).join('')}`; this.pics.append(e); this.size();
+    if (!old) return; const [x, y] = from || [this.w / 2, this.h / 2]; old.style.transformOrigin = `${x - this.dx}px ${y - this.dy}px`; old.classList.add('gone'); e.classList.add('new'); const img = e.firstElementChild, on = () => { e.classList.remove('new'); setTimeout(() => old.remove(), FILM); }; img.decode().then(on, on);
+  }
+  shows(ids) { const key = ids.join(); if (key === this.cutsOn.join() && this.cutsOn.length) return; this.cutsOn = ids; for (const e of this.pics.lastElementChild?.querySelectorAll('.cut') || []) e.classList.toggle('here', ids.includes(e.dataset.cut)); }
+  f([x, y]) { return [this.dx + x * 16 * this.z, this.dy + y * 9 * this.z, true]; }
+  p([x, y, z]) { const m = this.shot.m, w = m[3] * x + m[7] * y + m[11] * z + m[15]; return [...this.f([((m[0] * x + m[4] * y + m[8] * z + m[12]) / w + 1) / 2, (1 - (m[1] * x + m[5] * y + m[9] * z + m[13]) / w) / 2]).slice(0, 2), w > 0]; }
+  at(n) { const q = this.shot.at?.[n]; return q ? this.p(q) : null; }
+  px([x, y, z]) { const m = this.shot.m; return Math.hypot(m[1], m[5], m[9]) * 4.5 * this.z / Math.abs(m[3] * x + m[7] * y + m[11] * z + m[15]); }
+
+  // ---- the frame and the words. An element is only written again when its text is new, so nothing blinks and the keys stay where they are
+  put(e, id, html) { if (this.seen[id] === html) return; this.seen[id] = html; const f = document.activeElement, key = e.contains(f) && f.dataset.do; e.innerHTML = html; if (key) (e.querySelector(`[data-do="${CSS.escape(key)}"]:not(:disabled)`) || e.querySelector('button:not(:disabled)'))?.focus({ preventScroll: true }); }
+  frame(o) { for (const c of CORNERS) { const t = o[c] || ''; this.corner[c].classList.toggle('void', !t); this.put(this.corner[c], c, t); } }
+  live(o) { for (const id in o) for (const e of this.root.querySelectorAll(`[data-live="${id}"]`)) if (e.textContent !== o[id]) e.textContent = o[id]; }
+  label(o) { this.words.push(o); }
+  svg(t) { this.marks += t; }
+  ball(x, y, r) { this.balls.push([x, y, r]); }
+  eye(x, y, r, cls = '') { const g = Math.max(5, r * .45); this.svg(`<path class="eye ${cls}" d="${[[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => `M${f1(x + a * r)} ${f1(y + b * (r - g))}V${f1(y + b * r)}H${f1(x + a * (r - g))}`).join('')}"/>`); }
+  draw() {
+    if (this.busy || !this.root.clientWidth || !this.name) return; this.busy = true; this.size(); this.words = []; this.balls = []; this.marks = ''; this.make(this);
+    this.put(this.on, 'on', this.words.map((q) => { const cls = `lb ${q.cls || ''}`, id = `data-id="${esc(q.id)}"`; return q.act ? `<button class="${cls}" ${id} data-do="${esc(q.act)}"${q.on == null ? '' : ` aria-pressed="${!!q.on}"`}>${q.html}</button>` : `<div class="${cls}" ${id}>${q.html}</div>`; }).join('') + (this.more || ''));
+    this.place(); this.put(this.lines, 'marks', this.marks); this.busy = false;
+  }
+  place() {
+    const B = this.root.getBoundingClientRect(), box = (e, a = 6) => { const b = e.getBoundingClientRect(); return [b.left - B.left - a, b.top - B.top - a, b.right - B.left + a, b.bottom - B.top + a]; }, walls = [...this.root.querySelectorAll('.corner:not(.void)>*,.wall')].map((e) => box(e)), el = Object.fromEntries([...this.on.querySelectorAll('.lb')].map((e) => [e.dataset.id, e])), m = 14 * this.u, words = this.words.map((q) => ({ id: q.id, x: q.at[0], y: q.at[1], r: (q.at[2] || 4) + 2, box: [0, 0, el[q.id].offsetWidth + 2, el[q.id].offsetHeight + 2], must: !!q.must, rank: q.rank || 0, home: q.home }));
+    const spots = spread(words, { free: [m, m, this.w - m, this.h - m], walls, balls: this.balls, air: 8 * this.u });
+    for (const q of words) { const s = spots.get(q.id), e = el[q.id]; const off = !s || s.hide || (s.edge && !q.must); e.classList.toggle('hid', !!off); if (off) continue; const R = s.rect; e.style.transform = `translate(${f1(R[0])}px,${f1(R[1])}px)`; this.tie(q, R); }
+  }
+  // a thin line from the words to their thing, when they do not stand right beside it
+  tie(q, R) { const u = this.u, left = R[0] > q.x, right = R[2] < q.x, X = left ? R[0] - 6 * u : right ? R[2] + 6 * u : clip(q.x, R[0] + 8, R[2] - 8), Y = left || right ? R[1] + Math.min(19 * u, (R[3] - R[1]) / 2) : R[1] > q.y ? R[1] - 3 * u : R[3] + 3 * u, t = Math.atan2(Y - q.y, X - q.x), d = Math.hypot(X - q.x, Y - q.y); if (d < q.r + 16 * u) return; const a = [q.x + Math.cos(t) * q.r, q.y + Math.sin(t) * q.r], bend = left ? X - Math.min(14 * u, (X - a[0]) / 2) : right ? X + Math.min(14 * u, (a[0] - X) / 2) : X; this.svg(`<path class="tie" d="M${f1(a[0])} ${f1(a[1])}L${f1(bend)} ${f1(Y)}H${f1(X)}"/>`); }
+}

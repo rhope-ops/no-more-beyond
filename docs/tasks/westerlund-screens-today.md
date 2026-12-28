@@ -1,0 +1,60 @@
+# Westerlund: the 32 FF screens, checked against today's rules (2026-12-28)
+
+Order of the Maintainer, 2026-12-28, 10:26 AM Central: "i like the FF design overwhelmingly for almost every single screen. obviously many of them need to change--please begin that work." FF = the middle version of the page in `westerlund-screens-ff.md`. His answer at 10:37 AM to which screens it is for: "they all should be, but some of them were built with your wrong understanding of the game--you didn't realize how hexes and combat were supposed to be." So FF is the look of every screen. **Wrong idea** marks a screen that is built new from today's rules, not painted again.
+Bare numbers in brackets are lines of `docs/specs/westerlund-decisions.md`. (idea) = not his words, so he can refuse it. "Stays" still gets today's kit: larger text, fewer panels, one place for each control.
+
+| # | Screen | Now | What changes, and why |
+|---|---|---|---|
+| 1 | Title | stays | Only new pictures: The Congress is darker silver now (1520) |
+| 2 | New game | changes | Faction first, then a premade or your own background (961); you see your hull and its places. The starter ships and the empty hull you fill from a stipend stay (984) |
+| 3 | Saved games and settings | stays | One new switch: what gives first when it lags. Sharpness does (1892) |
+| 4 | All star systems | changes | **Wrong idea:** lines between gates as roads. You reach a gate only when your navigator has seen one near it (1655), and a gate limits mass (1324) |
+| 5 | One star system | joins the map | **Wrong idea:** a flat chart of orbits with a leaf and Go. It is the same place as 6, seen from far: silhouettes on the angled grid under the sky of the system (1801, 1802) |
+| 6 | A world and its hexes | joins the map | **Wrong idea:** a globe with small hexes to pick from. A hex is a huge volume of space round a body: 8,000 km across (1839, 1850). The hybrid map in the sandbox is this screen |
+| 7 | A field of rocks | joins the map | **Wrong idea:** a page about one rock with Mine on it. You fly to the rock in 3D; mining is marks on it, takes hours and is heard (966) |
+| 8 | Plan of a trip | joins the map | **Wrong idea:** a list of stops with days, planned before you go. You click a destination and the ship flies (1802). Fuel, time and danger lie on the line to it |
+| 9 | On the way | goes | **Wrong idea:** a story told in steps. You fly it yourself, and time slows for something strange (1802) |
+| 10 | A stop on the way | joins Hail (screen 33) | **Wrong idea:** a box with three ways past a ship. It is a talk with a named person, there in space, while both ships move (1012, 1013) |
+| 11 | Trade | changes | One deal table (1014), live prices (1018), and each faction bargains in its own way, like the tether of the Xenoforms (644) |
+| 12 | Ship and stores | joins the berth | Your ship lies in its berth (1018); you fill the stores there |
+| 13 | Crew | splits | New people: the crew hall of the station (1019). Your own people: screen 26 |
+| 14 | Law | splits | The office of a station: what is forbidden and what you owe there. All bounties and pardons: screen 37 |
+| 15 | Yard and ship builder | splits | Drydock: repair all, as much as possible, or by section (1043). Building: screen 36 |
+| 16 | Laboratory | changes | Opened at a station or on a ship that has one, not from a row of buttons |
+| 17 | Work | joins Missions (screen 34) | Orders follow the rating of your fleet (1960); private jobs, passengers and secret loads stand beside them (1047) |
+| 18 | Factions and leaders | joins Diplomacy (screen 37) | You deal with people, and leaders see you only when you matter (1012) |
+| 19 | Holdings | stays | Opened from the place on the map |
+| 20 | Search | changes | The search stays; what the Kilos are for stays hidden until a faction trusts you (1296) |
+| 21 | Wrecks and salvage | changes | The work takes hours and draws visitors, so a clock and the scanner stay in view (966) |
+| 22 | Structures | changes | Secret until you are trusted (1296) |
+| 23 | Pod, rescue and tow | changes | After you eject the fight goes on, and the winner or another faction picks you up (1905) |
+| 24 | A deal | joins Trade (screen 11) | One table for goods, money, promises, prisoners and threats (1014) |
+| 25 | A Xenoform | stays | He likes the moving tether; it is the model for a deal without buttons |
+| 26 | Your ship | changes | The real hull with its fixed places and its crew at work; fleet ships beside it |
+| 27 | One room | waits | FF too, but old rooms are refused (915). It needs new pictures; eight rooms have a Yes (1076) |
+| 28 | Before the fight | changes | **Wrong idea:** odds of planned turns. Now: what you know of their strength, with errors (804); manual, auto or flee (965); how your pilot dodges (1920) |
+| 29 | Fight plan | changes: the fight | **Wrong idea:** aims, seconds and heat set in advance. The firing solution is the fight: real time, hold the lock, time the window (1865, 1885). Its own thread builds it. FF would change only: our letters, pale teal for yours and orange for theirs, the frame of the other screens in the pause |
+| 30 | A large battle | joins the fight | **Wrong idea:** ten seconds at a time with a list of who shoots whom. Same rules for 3 ships or 300 (1890); squadrons get short orders (1891). Its own test is in work |
+| 31 | Ten seconds run | goes | **Wrong idea:** a film of a turn worked out before. There are no turns (1885) |
+| 32 | After the fight | changes | **Wrong idea:** the fight again, turn by turn. Now: what broke, who died, the prize, who saw it, one fair way to judge it (1960), and what the winner takes when somebody gives up (934) |
+
+## Missing today
+
+| # | Screen | What it is for |
+|---|---|---|
+| 33 | Hail | Far away you only guess who it is; near, a named person answers. Six things to say (1013) |
+| 34 | Missions and quests | What a faction asks: difficulty for your fleet, how sure they are of it, pay, and what a refusal costs (999, 1960). Contracts, passengers and secret loads too (1047) |
+| 35 | Fleet | Groups of 1+3, up to 12 and then 24 ships (1952): who leads what, what each is fit for, routes of your other ships (1049) |
+| 36 | Ship construction | Pick one of many hulls, then fill its fixed places ("fixed places based on hull. let's give a lot of options for hulls", 2026-12-28, 8:32 AM; not in the decisions file yet) |
+| 37 | Diplomacy | The leaders, how each faction decides and your vote (1318), what you promised, all bounties and pardons, leaving a faction (1017) |
+| 38 | Navigators and gates | Which gates each navigator has seen, and what a jump costs (1655) |
+| 39 | What you tell them | Each kill, find or module: report it, keep it, or sell it to somebody else (706) |
+
+**Sum.** Of 32: 4 stay, 12 change, 10 join another screen, 3 split, 2 go, 1 waits. 12 rest on a wrong idea of hexes, travel or combat. 7 are missing.
+
+## Order of the rounds (idea)
+
+1. A whole station of the Spacers Guild: 11, 12, 13, 14, 15 (drydock) and a first part of 34. It proves the kit.
+2. Missions, fleet and before the fight: 34, 35, 28, 32. They stand next to the two fights that are in work.
+3. Hulls: 36, 26. It waits for his view of the hull list.
+4. New game, hail, diplomacy, gates: 2, 33, 37, 38, 39, 4. Then the rest.
