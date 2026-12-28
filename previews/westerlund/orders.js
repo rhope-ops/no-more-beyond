@@ -1,14 +1,14 @@
 // Your requests: one list of what the Maintainer asked for, and where each thing stands now. The tab Game now shows it. This file is the only home of the list: change a line here when its state changes.
 // [what you asked for, state, where it is or what is missing]. States: live, you (waits for your answer), work, next, later
 export const STATES = { you: 'Waits for your answer', work: 'In work now', next: 'Not started', live: 'You can see it now', later: 'Your list for later' };
-export const AS_OF = 'December 28, 6 AM Central';
+export const AS_OF = 'December 28, 6:20 AM Central';
 export const ORDERS = [
   ['The guided play and the new fight', [
-    ['Your eight points of December 27, 1 to 6: camera, three windows, one line for each weapon, engines and trails, a shield for each faction, no lag', 'work', 'Built. The last checks are running. Game now, Guided play and The fight show it when they pass.'],
+    ['Your eight points of December 27, 1 to 6: camera, three windows, one line for each weapon, engines and trails, a shield for each faction, no lag', 'live', 'Game now, Guided play and The fight. How smoothly it runs on your laptop is not proven yet.'],
     ['Points 7 and 8: the angled hex map, and flying that never stops', 'you', 'Game now, Two hex maps. Which one should the flying use?'],
-    ['All text of the sandbox written like people talk', 'work', 'Written. It comes with the same update.'],
+    ['All text of the sandbox written like people talk', 'live', 'Game now, Guided play.'],
     ['Congress ships in the darker silver', 'live', 'Ships, The Congress. The stations keep their black glass.'],
-    ['Waiting for a better strike has a price, and the enemy learns to read you', 'work', 'Built. It comes with the same update.'],
+    ['Waiting for a better strike has a price, and the enemy learns to read you', 'live', 'Game now, The fight.'],
   ]],
   ['Antigravity’s round of December 27', [
     ['Its speed work', 'live', 'Checked: the same results to the last digit, and damage takes about a fifth less time. This page runs on it.'],
