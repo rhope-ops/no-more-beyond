@@ -31,20 +31,26 @@ export function points(s, what, t) { const h = s.has, P = POINTS, left = (part, 
 export function match(kind, me, it, t, more = {}) { const M = MATCH[kind], list = (s, l, x = {}) => [...l.map((w) => [w, points(s, w, t)]), ...Object.entries(x)], mine = list(me, M.mine, more.mine), theirs = list(it, M.theirs, more.theirs), sum = (l) => l.reduce((n, x) => n + x[1], 0); return { mine, theirs, secs: Math.max(MATCH.least, Math.min(MATCH.most, MATCH.secs * 2 ** ((sum(mine) - sum(theirs) + M.even) / MATCH.twice))) }; }
 // all factors of a ship. has: { crew: 'green', sensors: 'fair', …, hurt: ['engines'] }
 export function factors(has) { const f = Object.fromEntries(Object.keys(ELEMENTS).map((k) => [k, 1])), put = (t) => { for (const [k, x] of Object.entries(t || {})) f[k] *= x; }; for (const k of ['crew', 'sensors', 'counter', 'ship', 'jets']) put(TRAITS[k][has[k]]); for (const h of has.hurt || []) put(TRAITS.hurt[h]); return f; }
-// the guns of the own ship. yaw: degrees to the right of the nose, arc: how far beside that they reach, near and far: harm close by and far away, load: seconds, n: slugs, heat
+// the guns of the own ship. yaw: degrees to the right of the nose, arc: how far beside that they reach, harm: of one volley, reach: km at which half of it is left, load: seconds, n: slugs, heat
+// left: volleys on board. mag: guns that take from one magazine. tag: its short name on the line of the distance. A beam has no stock, only heat limits it
 export const GUNS = [
-  { id: 'lance', name: 'Great railgun', what: 'slug', yaw: 0, arc: 17, near: 12, far: 15, load: 4, n: 1, heat: 9 }, { id: 'beam', name: 'Beam', what: 'beam', yaw: 0, arc: 115, near: 8, far: 5, load: 3, n: 1, heat: 6 },
-  { id: 'port', name: 'Port battery', what: 'slug', yaw: -90, arc: 52, near: 30, far: 11, load: 3.8, n: 3, heat: 9 }, { id: 'star', name: 'Starboard battery', what: 'slug', yaw: 90, arc: 52, near: 30, far: 11, load: 3.8, n: 3, heat: 9 },
-  { id: 'light', name: 'Light guns', what: 'light', yaw: 0, arc: 180, near: 4.5, far: 2, load: 2.4, n: 1, heat: 2 },
+  { id: 'lance', name: 'Great railgun', tag: 'Railgun', what: 'slug', yaw: 0, arc: 17, harm: 14, reach: 8.5, left: 10, load: 4, n: 1, heat: 9 }, { id: 'beam', name: 'Beam', tag: 'Beam', what: 'beam', yaw: 0, arc: 115, harm: 10, reach: 5, load: 3, n: 1, heat: 6 },
+  { id: 'port', name: 'Port battery', tag: 'Batteries', mag: 'side', what: 'slug', yaw: -90, arc: 52, harm: 24, reach: 3.8, left: 18, load: 3.8, n: 3, heat: 9 }, { id: 'star', name: 'Starboard battery', tag: 'Batteries', mag: 'side', what: 'slug', yaw: 90, arc: 52, harm: 24, reach: 3.8, left: 18, load: 3.8, n: 3, heat: 9 },
+  { id: 'light', name: 'Light guns', tag: 'Light guns', what: 'light', yaw: 0, arc: 180, harm: 3.6, reach: 4.6, left: 24, load: 2.4, n: 1, heat: 2 },
 ];
 // the guns of a capital class ship: few moments, and each of them is terrible
 export const HEAVY = [
-  { id: 'lance', name: 'Siege gun', what: 'slug', yaw: 0, arc: 14, near: 62, far: 78, load: 9, n: 1, heat: 20 }, { id: 'beam', name: 'Great beam', what: 'beam', yaw: 0, arc: 115, near: 17, far: 12, load: 5, n: 1, heat: 9 },
-  { id: 'port', name: 'Port broadside', what: 'slug', yaw: -90, arc: 52, near: 105, far: 55, load: 8, n: 5, heat: 20 }, { id: 'star', name: 'Starboard broadside', what: 'slug', yaw: 90, arc: 52, near: 105, far: 55, load: 8, n: 5, heat: 20 },
-  { id: 'light', name: 'Light guns', what: 'light', yaw: 0, arc: 180, near: 9, far: 5, load: 3, n: 1, heat: 3 },
+  { id: 'lance', name: 'Siege gun', tag: 'Siege gun', what: 'slug', yaw: 0, arc: 14, harm: 72, reach: 8.5, left: 6, load: 9, n: 1, heat: 20 }, { id: 'beam', name: 'Great beam', tag: 'Beam', what: 'beam', yaw: 0, arc: 115, harm: 21, reach: 5, load: 5, n: 1, heat: 9 },
+  { id: 'port', name: 'Port broadside', tag: 'Broadside', mag: 'side', what: 'slug', yaw: -90, arc: 52, harm: 90, reach: 3.8, left: 9, load: 8, n: 5, heat: 20 }, { id: 'star', name: 'Starboard broadside', tag: 'Broadside', mag: 'side', what: 'slug', yaw: 90, arc: 52, harm: 90, reach: 3.8, left: 9, load: 8, n: 5, heat: 20 },
+  { id: 'light', name: 'Light guns', tag: 'Light guns', what: 'light', yaw: 0, arc: 180, harm: 7.5, reach: 4.6, left: 16, load: 3, n: 1, heat: 3 },
 ];
 // the guns of an escort: small, quick, and it has to come close
-export const SMALL = GUNS.map((g) => ({ ...g, near: g.near * .55, far: g.far * .5, load: g.load * .72, heat: g.heat * .6, n: Math.min(2, g.n) }));
+export const SMALL = GUNS.map((g) => ({ ...g, harm: g.harm * .53, load: g.load * .72, heat: g.heat * .6, n: Math.min(2, g.n), ...(g.left && { left: Math.round(g.left * 1.3) }) }));
+export const TUBES = { tag: 'Missiles', reach: 6.5, left: 2 };
+// what distance does. d: km, in the measure of the fight. A shot needs time to arrive: the farther, the more the other one has moved. So a lock is wide close by and narrow far away, for both sides alike. The answer is in points of the comparison (match)
+export const NEAR = { strike: 2.75, dodge: 6 }, near = (d, kind = 'strike') => Math.max(-4, Math.min(4, NEAR[kind] * Math.log2(3.5 / Math.max(.3, d))));
+// how far a slug strays: 1 close by. At its reach, half of the slugs miss a ship that is solved. A beam: how much of it arrives
+export const strays = (d, reach) => 1 + 2.83 * (d / reach) ** 1.5, arrives = (d, reach) => Math.max(.1, 1 - .5 * d / reach);
 export const PARTS = ['engines', 'sensors', 'guns', 'radiators'];
 // len: metres. harm: of one strike. slot: how far off it lines up
 export const KIND = {
