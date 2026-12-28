@@ -86,7 +86,7 @@ Not on this list, but in the refined versions of Antigravity's ships: *Signal Ma
 
 | Ship | What stays | What changed |
 |---|---|---|
-| *First Mother* | Calm body, sons in valleys along the flanks | 20 km in place of 2.8 km; bow opens; great frames between the valleys |
+| *First Mother* | Calm body, sons in valleys along the flanks | 18 km in place of 2.8 km; bow opens; great frames between the valleys |
 | *Peer Guard* | Needle, glass, two shield emitters, two stunners | No wings and no intakes: emitters on arms that turn |
 | *Blind Eye* | Four slabs that part | Three great slots in place of 33 equal horns |
 | *Monitor 44* | Flat hull, two prongs, one railgun | New number, because *Monitor 31* is an approved ship |
