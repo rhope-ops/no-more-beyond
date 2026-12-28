@@ -1918,3 +1918,12 @@ On the coordinator's question whether a hopeless matchup still leaves the player
 On who picks the side of a dodge (7:07 AM Central; **to be revisited**, as he says). The coordinator proposed one button with three depths (hold to weave, tap on the flare to break, double tap for the emergency burn) and asked whether the cursor picks the side or the pilot chooses:
 
 > I want it to be automatic based on combat preferences set when the fight begins or revisited mid fight with the pause. we can revisit later.
+
+## Rivals and elite ships (the Maintainer, 2026-12-28, 7:28 AM Central, word for word)
+
+The coordinator listed what is still to review. Point 6 was "Rivals: built, but not in your sandbox. Up to 12 real captains remember what you did and come back for it." Point 7 was "Elites: I found only crew ranks, up to legendary, and no elite ships." His answer:
+
+> 6. 3 per faction.
+> 7. no, elite ships are specially fitted combat vessels intended for testing new weapons or demonstrating capability. they're rare and typically given to a rival to hunt you or push into enemy territory
+
+What follows, not his words: "3 per faction" is read as a limit of three rivals for each faction. It replaces "up to 12" in `docs/tasks/westerlund-rivals.md`; the code (`RIVAL.max` in `rivals.js`) still says 12, because nothing of this is to be built now.

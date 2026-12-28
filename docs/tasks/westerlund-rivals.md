@@ -2,7 +2,9 @@
 
 Status: reviewed on 2026-12-23 (5 MAJOR, 6 MINOR, all accepted, worked into this text). It needs step 0 of `westerlund-piracy.md` first. Words of the Maintainer: "rivals who remember you, and a clear 'this happened because…'."
 
-**Outcome.** Up to 12 named captains and officers live in the world at a time, taken from its real ships. They keep what the player did, grow, change ships, carry scars, and come back at a fitting time to help, hunt or make an offer. Each time the player can see why: "You left me at Tar Heel." Done = the tests below pass in the whole game.
+**Changed on 2026-12-28 by the Maintainer ("3 per faction"):** at most three rivals for each faction, not 12 in all. Not built yet: the code and the test numbers below still say 12.
+
+**Outcome.** Named captains and officers live in the world, at most three for each faction, taken from its real ships. They keep what the player did, grow, change ships, carry scars, and come back at a fitting time to help, hunt or make an offer. Each time the player can see why: "You left me at Tar Heel." Done = the tests below pass in the whole game.
 
 **Problem.** Factions remember (leaders), groups remember a number (pirates), but a captain that the player spared is nobody the next day.
 
