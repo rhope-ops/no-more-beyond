@@ -23,6 +23,7 @@ export const XENO = { gapMin: 14, gapMax: 72, signLeadMin: 2, signLeadMax: 10, s
 export const FIRM = { all: 30, asi: 15, minds: 30 }; // samples: days that a war or a peace holds at least, unless somebody attacks. minds: days from one changed mind of the ASI to the next one, so it never turns to all others on one day
 export const LOOK = 5; // sample: days between two reports of the own ships that lie somewhere else
 const xenoStat = new WeakMap();
+const ROAD_CACHE = new WeakMap();
 const addXenoMs = (my, ms, step = false) => { const st = xenoStat.get(my) || { ms: 0, steps: 0 }; st.ms += ms; if (step) st.steps++; xenoStat.set(my, st); };
 const XENO_SIGN = {
   dropout: (name) => `Sensors went dark for a minute near ${name}, then returned with no contact.`,
@@ -71,7 +72,7 @@ class Staff { // what one step needs. It lives for one day and is never saved
   done() { for (const f in this.K) this.my.K[f] = sleep(this.K[f], this.w.day); }
   foes(f) { return this.fs.filter((g) => g !== f && rel(this.w, f, g) === 'war'); }
   enemy(a, b) { return a !== b && (a === 'xft' || b === 'xft' || rel(this.w, a, b) === 'war'); }
-  of(f) { return Object.values(this.my.fleets).filter((m) => m.f === f); }
+  of(f) { const out = [], F = this.my.fleets; for (const id in F) if (F[id].f === f) out.push(F[id]); return out; }
   // the Sovereigns of the world, looked up one time for a day of the staffs
   sovs() { if (!this.big) { this.big = []; for (const s in this.w.ships) if (isSov(this.w, s)) this.big.push(s); } return this.big; }
   sovLive(f) { return this.sovs().filter((s) => this.w.ships[s]?.own === f && this.w.ships[s].state !== 'wreck'); }
@@ -97,12 +98,25 @@ class Staff { // what one step needs. It lives for one day and is never saved
 
   // ---- the roads of the fleets: from place to place, never through a gate (a fleet does not trust them)
   // places at one body are neighbours, and so are those of two bodies that one hop joins. A body that is too far from all others is joined to the next one: there the fleet makes more hops. From one star to another only through a gate. A fleet can force a gate that is held against it: then it fights at the far end
-  near(p) { return (this.net ??= this.roads())[p]; }
+  roadCache() {
+    const P = this.w.places;
+    let sig = '';
+    for (const p in P) { const Q = P[p]; if (Q.site != null || linked(Q)) sig += `${p}|${Q.system}|${Q.pos[0]}|${Q.pos[2]}|${Q.link || ''};`; }
+    let c = ROAD_CACHE.get(this.w);
+    if (!c || c.sig !== sig) {
+      const net = this.roads();
+      c = { sig, net, ways: new Map() };
+      ROAD_CACHE.set(this.w, c);
+    }
+    this.net = c.net; this.ways = c.ways;
+    return c;
+  }
+  near(p) { return (this.net ?? this.roadCache().net)[p]; }
   roads() { const L = this.sites(), N = Object.fromEntries(L.map((a) => [a, []])), on = (a, b) => this.w.places[a].system === this.w.places[b].system, join = (a, b) => { N[a].push(b); N[b].push(a); }; L.forEach((a, i) => { for (const b of L.slice(i + 1)) if (on(a, b) && this.gap(a, b) < .72 * EDGE) join(a, b); }); for (const y of new Set(L.map((p) => this.w.places[p].system))) for (;;) { const all = L.filter((p) => this.w.places[p].system === y), seen = new Set([all[0]]); for (const a of seen) for (const b of N[a]) seen.add(b); const rest = all.filter((p) => !seen.has(p)); if (!rest.length) break; let best = null; for (const a of seen) for (const b of rest) if (!best || this.gap(a, b) < best[0]) best = [this.gap(a, b), a, b]; join(best[1], best[2]); } for (const p of L) { const q = this.w.places[p].link; if (q && N[q] && p < q) join(p, q); /* the other end can be gone */ } return N; }
   sites() { return Object.keys(this.w.places).filter((p) => this.w.places[p].site != null || linked(this.w.places[p])); } // a gate is a stop too: there a fleet can hold the way between two stars
   gap(a, b) { if (this.w.places[a].system !== this.w.places[b].system) return .5 * EDGE; const p = this.w.places[a].pos, q = this.w.places[b].pos; return Math.hypot(p[0] - q[0], p[2] - q[2]); }
-  path(a, b) { const k = `${a}|${b}`, l = (this.ways ??= new Map()).get(k) ?? this.search(a, b); this.ways.set(k, l); return l && [...l]; } // the roads stay the same for one day, as in near()
-  search(a, b) { if (a === b) return [a]; if (!this.near(a) || !this.near(b)) return null; /* a port that somebody built later is on no road */ const D = { [a]: 0 }, P = {}, open = [a]; while (open.length) { open.sort((u, v) => D[u] - D[v]); const c = open.shift(); if (c === b) break; for (const n of this.near(c)) { const d = D[c] + Math.max(1, Math.ceil(this.gap(c, n) / (.72 * EDGE))) + this.gap(c, n) / 4.5e14; if (d < (D[n] ?? Infinity)) { D[n] = d; P[n] = c; open.push(n); } } } const l = [b]; while (l[0] !== a) { if (!P[l[0]]) return null; l.unshift(P[l[0]]); } return l; } // null: no road
+  path(a, b) { const c = this.ways ? this : this.roadCache(), k = `${a}|${b}`, l = c.ways.has(k) ? c.ways.get(k) : this.search(a, b); c.ways.set(k, l); return l && [...l]; } // cached per world topology
+  search(a, b) { if (a === b) return [a]; if (!this.near(a) || !this.near(b)) return null; /* a port that somebody built later is on no road */ const D = { [a]: 0 }, P = {}, open = [a]; while (open.length) { let bi = 0, bd = D[open[0]]; for (let i = 1; i < open.length; i++) { const d = D[open[i]]; if (d < bd) { bd = d; bi = i; } } const c = open.splice(bi, 1)[0]; if (c === b) break; for (const n of this.near(c)) { const g = this.gap(c, n), d = D[c] + Math.max(1, Math.ceil(g / (.72 * EDGE))) + g / 4.5e14; if (d < (D[n] ?? Infinity)) { D[n] = d; P[n] = c; open.push(n); } } } const l = [b]; while (l[0] !== a) { if (!P[l[0]]) return null; l.unshift(P[l[0]]); } return l; } // null: no road
   hops(a, b) { const l = this.path(a, b); return l ? l.length - 1 : Infinity; }
 
   // ---- goods
@@ -112,7 +126,7 @@ class Staff { // what one step needs. It lives for one day and is never saved
       if ((s.nevenite || 0) < MINE.full.nevenite && !(my.xeno?.sealed?.[p] > w.day)) { const n = x.dig(p, 'nevenite', P.nev * MINE.nevenite * W.hp); if (n) x.make(p, 'nevenite', n, 'mine'); }
       if (W.hp < 1 && W.last + 5 < w.day && !my.sieges?.[p]) { const plate = OUTPOST * SCARS; if (x.use(p, 'plate', plate, 'repair')) W.hp = Math.min(1, W.hp + SCARS * (STYLE[P.own]?.fast || 1)); } if (W.hp >= .999) W.hp = 1; }
     // convoys bring what an outpost has to the capital, one trip for each 4 days and hop. Enemies on the road or a siege stop them
-    if (w.day % 4 === 0) for (const p in my.works) { const f = w.places[p].own, H = f && this.home(f); if (!f || !this.alive(f) || p === H || my.sieges?.[p] || my.sieges?.[H] || !this.path(p, H) || this.path(p, H).some((q, i, l) => i && w.places[q].link === l[i - 1] && w.places[q].own && rel(w, f, w.places[q].own) === 'war') /* a convoy forces no gate */ || this.path(p, H).slice(1, -1).some((q) => this.block(q, f))) continue; let room = CARRY / Math.max(1, this.hops(p, H)); /* plate would fill the convoy for years: a capital with less than one load of supplies, which its farms need, gets them first */ for (const g of (w.places[H].store.supplies || 0) < CARRY ? ['nevenite', 'supplies', 'parts', 'plate', 'fuel'] : ['nevenite', 'parts', 'plate', 'supplies', 'fuel']) { const kg = Math.min(room, (w.places[p].store[g] || 0) * .8); if (kg > 1) { x.move(p, H, g, kg); room -= kg; } } }
+    if (w.day % 4 === 0) for (const p in my.works) { const f = w.places[p].own, H = f && this.home(f); if (!f || !this.alive(f) || p === H || my.sieges?.[p] || my.sieges?.[H]) continue; const route = this.path(p, H); if (!route) continue; let shut = false; for (let i = 1; i < route.length; i++) { const q = route[i]; if (w.places[q].link === route[i - 1] && w.places[q].own && rel(w, f, w.places[q].own) === 'war') { shut = true; break; } if (i < route.length - 1 && this.block(q, f)) { shut = true; break; } } if (shut) continue; let room = CARRY / Math.max(1, route.length - 1); /* plate would fill the convoy for years: a capital with less than one load of supplies, which its farms need, gets them first */ for (const g of (w.places[H].store.supplies || 0) < CARRY ? ['nevenite', 'supplies', 'parts', 'plate', 'fuel'] : ['nevenite', 'parts', 'plate', 'supplies', 'fuel']) { const kg = Math.min(room, (w.places[p].store[g] || 0) * .8); if (kg > 1) { x.move(p, H, g, kg); room -= kg; } } }
   }
   // does the player, or somebody who tells the player, see this place now? The same field, an own place or ship there, and the stations of the own faction
   sees(p, ships = true) { // ships: also look where the own ships are, which goes through all ships of the world
@@ -125,7 +139,7 @@ class Staff { // what one step needs. It lives for one day and is never saved
   }
   findTraces() { for (const t of this.my.xeno.traces) if (t.seen == null && this.sees(t.place)) t.seen = this.w.day; }
   isPassiveXeno(m) { return m.f === 'xft' && m.intent === 'watch' && !m.provoked; }
-  block(p, f) { return Object.values(this.my.fleets).some((m) => m.at === p && this.enemy(m.f, f) && !this.isPassiveXeno(m)); }
+  block(p, f) { const F = this.my.fleets; for (const id in F) { const m = F[id]; if (m.at === p && this.enemy(m.f, f) && !this.isPassiveXeno(m)) return true; } return false; }
 
   // ---- the yards: ships, refits, miners, outposts, forts. All take days, and all cost goods on the day of the order
   yards() {
