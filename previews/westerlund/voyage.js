@@ -2,6 +2,8 @@
 //   const v = new Voyage({ seed, ...what a Scene takes }); v.go({ p } or { id }, sure) -> { ok, text }; v.tick() -> one minute: { t, p, dir, v, news, here }; v.stop(); v.dark(on); v.save() -> plain data, Voyage.load(data)
 //   v.wide(km) -> units of the map (1 = 1,000 km, the body at [0, 0, 0]); v.flat(units) -> km of the scene (the wreck lies near [0, 0, 0])
 import { Scene, HEX, trip } from './hex-scene.js'; import { away, reach } from './hex-sense.js'; import { way, BODY } from './hex-maps-law.js'; import { THINGS } from './union-map.js';
+// the three moons of hex-maps-world.js: units of the map. A way goes over or round them
+export const MOONS = [{ p: [137, 0, 12], r: 6.3 }, { p: [212, 0, -128], r: 3.9 }, { p: [-176, 0, 96], r: 2.6 }];
 // sample: all numbers. km, minutes, km/s
 export const AT = { relay: [188, 1.5, 26], site: [-38, -1, 128] }, NEAR = 1500, KEEP = 2600, FAR = 8000, FIELD = 30000, FIELDS = 8;
 const rnd = (seed) => () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -15,25 +17,26 @@ export class Voyage extends Scene {
     super(o); this.o = { ...o }; const r = rnd((o.seed ?? 7) * 613 + 5), start = this.flat(AT.relay), plan = way(AT.relay, [-.3, 0, 1], AT.site), l = LINE.map((k) => [r(), k]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
     this.places = l.map((k, i) => { const K = KINDS[k], n = Math.round((.09 + .80 * (i + .2 + .6 * r()) / l.length) * (plan.p.length - 1)), a = plan.p[n], b = plan.p[Math.min(n + 1, plan.p.length - 1)], d = unit(sub(b, a)), s = (r() < .5 ? -1 : 1) * (K.off[0] + (K.off[1] - K.off[0]) * r()); let p = [a[0] - d[2] * s, (r() - .5) * 2.4, a[2] + d[0] * s]; const R = Math.hypot(p[0], p[2]); if (R < BODY.keep + 6) p = [p[0] * (BODY.keep + 6) / R, p[1], p[2] * (BODY.keep + 6) / R]; const g = r() * 6.283;
       return { id: `w${i}`, kind: 'place', what: k, p: this.flat(p), len: K.size, drive: K.drive, stuff: k === 'rocks' ? 'rock' : k === 'dust' ? 'dust' : 'metal', rough: K.rough, name: THINGS[k].found.replace(/^(an?|the) /, '').replace(/^./, (c) => c.toUpperCase()), facts: [], course: K.drive ? [Math.cos(g) * 2.4, 0, Math.sin(g) * 2.4] : null }; });
-    this.things.push(...this.places); Object.assign(this.me, { p: start, dir: [-.3, 0, .95], v: 0 }); this.way = null; this.fields = []; this.scans = 0; this.best.clear(); this.log.length = 0; this.note();
+    this.things.push(...this.places); Object.assign(this.me, { p: start, dir: [-.3, 0, .95], v: 0 }); this.way = null; this.fields = []; this.scans = 0; this.hush = [0, 0]; this.near = false; this.best.clear(); this.note(); this.log.length = 0;
   }
   wide(km) { return add(AT.site, km, .001); }
   flat(u) { return sub(u, AT.site).map((x) => x * 1000); }
   // ships that go their own way
   others(dt) { for (const q of this.places) if (q.course) q.p = add(q.p, q.course, 60 * dt); }
   // a line for a thing that the player reads for the first time
-  word(n) { const q = this.get(n.id); return q.kind === 'place' ? `${{ 1: `Something at the edge of your sensors. ${THINGS[q.what].heard[0].toUpperCase()}${THINGS[q.what].heard.slice(1)}`, 2: `It’s ${q.rough}`, 3: `It’s ${q.rough}`, 4: q.name }[Math.min(4, n.step)]}.` : super.word(n); }
+  word(n) { const q = this.get(n.id); return q.kind === 'place' ? `${{ 1: `Something at the edge of your sensors. ${THINGS[q.what].heard[0].toUpperCase()}${THINGS[q.what].heard.slice(1)}`, 2: `It’s ${q.rough}` }[n.step] || ''}.`.replace(/^\.$/, '') : super.word(n); }
+  say(text, foe) { return text ? super.say(text, foe) : ''; }
 
   // ---- the way. sure: the player wants to go although somebody is there
   go(to, sure = false) {
-    if (this.over) return { ok: false, text: '' }; const q = to.id && this.get(to.id), o = q && this.best.get(q.id); let p = q ? (o?.now >= 2 || q.kind === 'rock' ? q.p : o?.p || q.p) : to.p, near = q ? (q.kind === 'place' ? 300 : (q.r || 0) + 10) : 0, text = null; if (!p || q && !(o?.step >= 2 || o?.mark)) return { ok: false, text: 'We don’t know where that is yet.' };
-    const u = this.wide(p), R = Math.hypot(u[0], u[2]); if (R < BODY.r * 1.2) return { ok: false, text: 'That’s inside the clouds. We’d burn up.' };
+    if (this.over) return { ok: false, text: '' }; const q = to.id && this.get(to.id), o = q && this.best.get(q.id); let p = q ? (o?.now >= 2 || q.kind === 'rock' ? q.p : o?.p || q.p) : to.p, near = q ? (q.kind === 'place' ? 300 : q.r ? q.r + 10 : 4) : 0, text = null; if (!p || q && !(o?.step >= 2 || o?.mark)) return { ok: false, text: 'We don’t know where that is yet.' };
+    const u = this.wide(p), R = Math.hypot(u[0], u[2]); if (R < BODY.r * 1.2) return { ok: false, text: 'That’s inside the clouds. We’d burn up.' }; const moon = !q && MOONS.find((m) => away(m.p, u) < m.r + 1.5); if (moon) { const d = unit(sub([u[0], u[1] + .01, u[2]], moon.p)); p = this.flat(add(moon.p, d, moon.r + 1.5)); }
     const foe = this.things.find((f) => f.foe && (this.best.get(f.id)?.step || 0) >= 3 && away(this.best.get(f.id).p || f.p, p) < HEX.fight * 1.5), stay = foe && !sure ? Math.max(KEEP, reach(foe, this.me, 3) * 1.15) : 0; if (stay > near) { if (away(this.me.p, foe.p) < stay * 1.05) return { ok: false, ask: true, text: `Any closer and ${this.best.get(foe.id).step >= 4 ? foe.name : 'that Congress ship'} knows what we are. Say it again and I’ll take us in.` }; near = stay; text = 'I’ll stop where they can’t make us out. From there it’s your call.'; }
     if (!this.me.drive) this.dark(false); const from = this.me.p, D = away(from, p); if (D - near < .5) return { ok: false, text: 'You’re there.' }; const W = this.arc(from, p, q?.id); W.end = Math.max(0, W.len - near); W.goal = q ? { id: q.id } : { p: [...p] }; W.sure = sure; this.way = W; return { ok: true, text };
   }
   // the points of a way in km: far ways go round the body, near ones are one soft curve from the present course
   arc(from, to, but) {
-    const L = away(from, to), P = []; if (L > FAR) { const W = way(this.wide(from), this.me.dir, this.wide(to), [], 160); for (const p of W.p) P.push(this.flat(p)); }
+    const L = away(from, to), P = []; if (L > FAR) { const W = way(this.wide(from), this.me.dir, this.wide(to), MOONS, 160); for (const p of W.p) P.push(this.flat(p)); }
     else { const slow = Math.min(1, this.me.v / 1.5), a = add(unit(sub(to, from)).map((x) => x * (1 - slow) * L), this.me.dir, slow * Math.min(L * 1.6, 900 + L)), b = sub(to, from).map((x) => x * .9); for (let i = 0; i <= 160; i++) { const f = i / 160, g = f * f, h = g * f; P.push([0, 1, 2].map((j) => (2 * h - 3 * g + 1) * from[j] + (h - 2 * g + f) * a[j] + (3 * g - 2 * h) * to[j] + (h - g) * b[j])); } }
     P[0] = [...from]; P[P.length - 1] = [...to];
     // round a ship that the player does not want to meet, when it is not the goal
@@ -48,25 +51,31 @@ export class Voyage extends Scene {
     const q = this.spot(W, W.s); me.p = q.p; me.dir = unit(add(me.dir.map((x) => x * .25), q.d, .75)); this.clear(); if (W.s >= W.end) { this.came = W.goal; this.way = null; }
   }
   // never inside a rock and never inside the body
-  clear() { const me = this.me; for (const q of this.rocks) if (away(me.p, q.p) < q.r + 2) me.p = add(q.p, unit(add(sub(me.p, q.p), [0, .01, 0])), q.r + 2); const u = this.wide(me.p), R = len(u), low = BODY.r * 1.06; if (R < low) { me.p = this.flat(u.map((x) => x * low / R)); if (!me.drive && !this.sunk) { this.sunk = true; this.dark(false); this.say('We’re skimming the clouds! Drive’s back on.', true); } } }
+  clear() { const me = this.me; for (const q of this.rocks) if (away(me.p, q.p) < q.r + 2) me.p = add(q.p, unit(add(sub(me.p, q.p), [0, .01, 0])), q.r + 2); const u = this.wide(me.p), R = len(u), low = BODY.r * 1.06; for (const m of MOONS) { const d = away(u, m.p); if (d < m.r + .4) me.p = this.flat(add(m.p, unit(sub(u, m.p)), m.r + .4)); } if (R < low) { me.p = this.flat(u.map((x) => x * low / R)); if (!me.drive && !this.sunk) { this.sunk = true; this.dark(false); this.say('We’re skimming the clouds! Drive’s back on.', true); } } }
+  // time that goes by for another reason (a call, a sample, the crew on the wreck) moves the ship too, when it flies
+  pass(min, move) { let was = 0; return super.pass(min, (m) => { this.move(m - was); was = m; move?.(m); }); }
+  meet(...a) { super.meet(...a); if (this.over) this.rest(); }
+  rest() { this.way = null; this.me.v = 0; }
   tick() {
-    if (this.over) return null; this.came = null; const f = this.pass(1, () => this.move(1)).at(-1), here = this.places.find((q) => !q.told && away(this.me.p, q.p) < NEAR); if (here) { here.told = true; const t = [THINGS[here.what].here].flat(); this.best.set(here.id, { ...this.best.get(here.id), step: 4, now: 4, t: this.t, p: [...here.p], way: [0, 0, 1] }); this.say(t[(here.id.charCodeAt(1)) % t.length]); }
+    if (this.over) return null; this.came = null; const f = this.pass(1).at(-1), here = this.places.find((q) => !q.told && away(this.me.p, q.p) < NEAR); if (here) { here.told = true; const t = [THINGS[here.what].here].flat(); this.best.set(here.id, { ...this.best.get(here.id), step: 4, now: 4, t: this.t, p: [...here.p], way: [0, 0, 1] }); this.say(t[(here.id.charCodeAt(1)) % t.length]); }
     if (this.way?.goal.id) { const o = this.best.get(this.way.goal.id), q = this.get(this.way.goal.id); if (!q) this.way = null; else if (o?.now >= 2 && away(q.p, this.way.P.at(-1)) > 60 + away(this.me.p, q.p) * .02) { const s = this.way.sure; this.go({ id: q.id }, s); } }
+    if (!this.near && len(this.me.p) < FAR) { this.near = true; if (this.loud > this.t) this.say('This is the place. We’ve been lighting everything up, so anybody who’s around knows we’re coming.'); else if (!this.known()) this.say('This is the place, and nobody’s noticed us so far.'); }
+    const last = this.log.at(-1)?.t ?? 0; if (this.way && !this.near && this.t - last > 140 && this.hush[0] < THINGS.quiet.here.length) this.say(THINGS.quiet.here[(this.o.seed + this.hush[0]++) % THINGS.quiet.here.length]);
     return { t: this.t, p: [...this.me.p], dir: [...this.me.dir], v: this.me.v, news: f?.news || [], here: here?.id || null, came: this.came };
   }
   stop() { const W = this.way; if (W) { W.end = Math.min(W.end, W.s + this.me.v ** 2 / 2 / HEX.push + .05); W.goal = { p: this.spot(W, W.end).p }; W.k = 0; } }
   dark(on) { if (on) this.way = null; return super.dark(on); }
   // a scan covers a round field, and a chart of it is worth money once
-  scan() { this.scans++; if (this.fields.length < FIELDS && !this.fields.some((p) => away(p, this.me.p) < FIELD)) this.fields.push([...this.me.p]); return super.scan(); }
+  scan() { this.scans++; if (this.fields.length < FIELDS && !this.fields.some((p) => away(p, this.me.p) < FIELD)) this.fields.push([...this.me.p]); const n = super.scan(), l = this.log.at(-1); if (!this.over && l) l.text = n.length ? 'That lit up everything around us. Any ship out there knows where we are now.' : 'Nothing new, and now any ship out there knows where we are.'; return n; }
   // hours to the goal, and minutes of the clock for a second in front of the page: a long way takes about 15 seconds
   left() { const W = this.way; return W ? (W.end - W.s) / HEX.cruise / 60 + this.me.v / HEX.push / 120 : 0; }
   pace() { const W = this.way, all = W ? trip(W.end) : 0; return W ? Math.max(1.5, all / Math.min(16, 4 + W.end / 1000 * .06)) : 2; }
   // the page asks for "go" as any other act: then the ship gets a way and no frames
-  act(id, what) { if (what !== 'go') return super.act(id, what); const a = this.go({ id }, this.asked === id); this.asked = a.ask ? id : null; if (a.text) this.say(a.text); return a; }
+  act(id, what) { if (what !== 'go') { if (['hide', 'accept', 'trap', 'board'].includes(what)) this.rest(); return super.act(id, what); } const a = this.go({ id }, this.asked === id); this.asked = a.ask ? id : null; if (a.text) this.say(a.text); return a; }
 
-  save() { const { t, me, things, best, log, over, loud, tally, drawn, fields, scans, way: W, places } = this; return { v: 1, o: this.o, t, me, things: things.map((q) => ({ ...q })), best: [...best], log: log.slice(-40), over, loud: loud === Infinity ? 'ever' : loud, tally, drawn, fields, scans, goal: W ? { ...W.goal, sure: W.sure } : null, told: places.filter((q) => q.told).map((q) => q.id) }; }
+  save() { const { t, me, things, best, log, over, loud, tally, drawn, fields, scans, way: W, places, hush, near } = this; return { v: 1, hush, near, o: this.o, t, me, things: things.map((q) => ({ ...q })), best: [...best], log: log.slice(-40), over, loud: loud === Infinity ? 'ever' : loud, tally, drawn, fields, scans, goal: W ? { ...W.goal, sure: W.sure } : null, told: places.filter((q) => q.told).map((q) => q.id) }; }
   static load(d) {
-    if (d?.v !== 1) return null; d = JSON.parse(JSON.stringify(d)); const v = new Voyage(d.o); while (v.drawn < d.drawn) v.r(); Object.assign(v, { t: d.t, me: d.me, things: d.things, best: new Map(d.best), log: d.log, over: d.over, loud: d.loud === 'ever' ? Infinity : d.loud, tally: d.tally, fields: d.fields, scans: d.scans });
+    if (d?.v !== 1) return null; d = JSON.parse(JSON.stringify(d)); const v = new Voyage(d.o); while (v.drawn < d.drawn) v.r(); Object.assign(v, { t: d.t, me: d.me, things: d.things, best: new Map(d.best), log: d.log, over: d.over, loud: d.loud === 'ever' ? Infinity : d.loud, tally: d.tally, fields: d.fields, scans: d.scans, hush: d.hush, near: d.near });
     v.rocks = v.things.filter((q) => q.kind === 'rock'); v.places = v.things.filter((q) => q.kind === 'place'); if (d.goal && v.me.drive) v.go(d.goal.id ? { id: d.goal.id } : d.goal, d.goal.sure); return v;
   }
 }
