@@ -72,14 +72,23 @@ def main(argv=None):
     def play(p, name):
         p.goto(f"http://127.0.0.1:{srv.server_address[1]}/previews/westerlund/far-union.html")
         f = p.frame_locator("#place iframe")
-        f.locator('[data-do="life|custom"]').click()
-        f.locator('[data-do="trait|kind"]').click()
-        for skill, key in (("trade", "ArrowDown"), ("engineering", "ArrowDown"), ("captain", "ArrowUp"), ("gunnery", "ArrowUp")):
-            f.locator(f".grip[data-k={skill}]").press(key)
-        go = f.locator('[data-do="start"]')
-        shot(p, f"{name}-captain")
-        check(f"{name}: a captain is made", go.is_enabled() and "Kind" in f.locator("[data-t=ring]").inner_text(), f.locator(".out").inner_text())
+        new = f.locator("#steps")
+        go = f.locator("[data-act=next]")
         go.click()
+        go.click()
+        for v in ("kind", "curious"):
+            f.locator(f"[data-act=person][data-v={v}]").click()
+        go.click()
+        for act, v in (("good", "engineer"), ("good", "spine"), ("bad", "enemy")):
+            f.locator(f"[data-act={act}][data-v={v}]").click()
+        go.click()
+        for skill, n in (("captain", 3), ("gunnery", 3), ("diplomacy", 2)):
+            for _ in range(n):
+                f.locator(f"[data-act=more][data-v={skill}]").click()
+        go.click()
+        check(f"{name}: a captain is made", new.is_visible())
+        f.locator("[data-act=ready]").click()
+        f.locator("[data-act=leave]").click()
         p.wait_for_selector("[data-id=crew]")
         check(f"{name}: Harrow gives the order", "Congress" in p.inner_text("#text"), p.inner_text("#text")[:120])
         shot(p, f"{name}-order")
