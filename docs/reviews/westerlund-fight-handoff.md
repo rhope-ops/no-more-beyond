@@ -10,9 +10,9 @@ Branch `claude/loving-turing-ahimfn`, PR 157 (open, not merged; the merge waits 
 | 2 Lines for each weapon, a gate at a random place, time to the next window | built and seen; the ring stands round the enemy (strike) or the own ship (defence). The name and the distance of each enemy stand below it at all times | `gate.js` (rules), `pass-hud.js` (picture), `pass-page.js` (`open2`, `press`, `head`) |
 | 3 Medium distance, darting small ships, engines, thrusters, trails | built, seen; the trails were too much like string and are wider and softer now. A large real world (`horizon()` in `fx-planet.js`) replaces the small ball behind the ships | `flight.js`, `pass-kin.js`, `fx-trail.js`, `duel-reel.js` (`KM`) |
 | 4 Three windows, clear orders | built and seen in the look "3 In the place" | `pass-page.js` (`orders`), `pass.css`, `pass.js` (`STRIKES`, `REST`) |
-| 5 Shields of each faction | built; the shield of The Congress hid the ship and is clearer now | `fx-veil.js` |
+| 5 Shields of each faction | built; the shield of The Congress hid the ship and is clearer now. The shields of the Federation, the visitors and No More Beyond never showed until 2026-12-28 (a name given twice in the program); `fx-veil.test.mjs` and `tests/westerlund_shields_visual_e2e.py` hold it now | `fx-veil.js` |
 | 6 Lag, missing strike text | programs are made behind the loading text (`stage.warm`); a run counted none in the fight after the first second; the word is timed from the first picture that shows it. The speed on a laptop is not proven | `duel-reel.js` (`warm`), `pass-stage.js`, `pass-page.js` (`paint`) |
-| 7, 8 Map and flying | he picked the hybrid map on 2026-12-28, with smaller objects in it. The plan is not written yet | |
+| 7, 8 Map and flying | built from `docs/plans/2026-12-28-westerlund-map-and-flying.md`: one place, one page, one clock, from the whole ring to the hull of the ship. Seen in films; two reviewers and one fresh reader found faults, and they are repaired | `voyage.js` (rules, `voyage.test.mjs`), `map-view.js` (picture), `far-map.js` (page), `hex-maps-*.js` (world and grid), `union-mission.js` |
 | Waiting has a price | built; computer players win with early strikes and with waiting (`pass.test.mjs`) | `gate.js`, `pass.js` |
 | The enemy's read as arcs round the ship | built; a reader without an explanation said "the enemy's aim closing on me" | `pass-hud.js` |
 | All text of the sandbox | rewritten in each file that shows words in the sandbox; a fresh reader marked 56 lines and they are repaired | `pass-words.js`, `union-mission.js`, `hex-scene.js`, `start-union.js`, `data.js` (factions) and the pages |
@@ -27,10 +27,10 @@ Branch `claude/loving-turing-ahimfn`, PR 157 (open, not merged; the merge waits 
 
 ## Left to do
 
-1. After the review of the other branch: take its safe part (speed work, two fixes, repairs of five sandbox faults) and update both pages a second time.
-2. The plan for the map and for flying (points 7 and 8), from the hybrid map that he picked, with a fresh review before the build.
-3. Not proven: how smooth the fight runs on a laptop. The pictures come from a computer without a graphics card.
-4. Not built: the second mission of the sandbox, and modules that need a person strapped in.
+1. Not proven: how smooth the map and the fight run on a laptop. The pictures come from a computer without a graphics card.
+2. Not built: the second mission of the sandbox, modules that need a person strapped in, and ships that turn by aimed rear engines. The flying keeps room for them (`voyage.js`, `slide`).
+3. The firing solution (`docs/specs/westerlund-decisions.md`, 2026-12-28) is a test of its own on another branch. The fight here changes only after the Maintainer has played it.
+4. Rivals, elite pilots and elite ships: his words are in the decisions file, and `docs/tasks/westerlund-rivals.md` is to be reworked.
 
 ## How to update the two private pages
 
