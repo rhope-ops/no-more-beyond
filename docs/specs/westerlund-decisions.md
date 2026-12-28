@@ -1840,3 +1840,9 @@ So the voice of the three samples stands. The read of the enemy shows as thin ar
 > 2. a hex system like i imagine, where they're huge and meant to indicate a large volume of space
 
 So one hex is a huge volume of space and not the place of one ship. Two previews are made on the branch `claude/nmb-hex-map-views`. The plan for points 7 and 8 waits until he has picked one.
+
+**His pick (the Maintainer, 2026-12-28, 6:15 AM Central, word for word):**
+
+> it's hybrid but the objects inside get a bit smaller.
+
+So the map is the hybrid of 2, 3, 7 and 9 (`hex-maps.html`, map 1: one hex is 8,000 km across, about 3,500 round a giant), and the ships, the Xenoform and the moons in it are drawn a bit smaller. The plan for the map and for flying (points 7 and 8) starts from it.

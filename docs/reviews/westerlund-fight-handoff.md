@@ -12,7 +12,7 @@ Branch `claude/loving-turing-ahimfn`, PR 157 (open, not merged; the merge waits 
 | 4 Three windows, clear orders | built and seen in the look "3 In the place" | `pass-page.js` (`orders`), `pass.css`, `pass.js` (`STRIKES`, `REST`) |
 | 5 Shields of each faction | built; the shield of The Congress hid the ship and is clearer now | `fx-veil.js` |
 | 6 Lag, missing strike text | programs are made behind the loading text (`stage.warm`); a run counted none in the fight after the first second; the word is timed from the first picture that shows it. The speed on a laptop is not proven | `duel-reel.js` (`warm`), `pass-stage.js`, `pass-page.js` (`paint`) |
-| 7, 8 Map and flying | not begun. The plan waits until he has picked one of the two hex pictures | |
+| 7, 8 Map and flying | he picked the hybrid map on 2026-12-28, with smaller objects in it. The plan is not written yet | |
 | Waiting has a price | built; computer players win with early strikes and with waiting (`pass.test.mjs`) | `gate.js`, `pass.js` |
 | The enemy's read as arcs round the ship | built; a reader without an explanation said "the enemy's aim closing on me" | `pass-hud.js` |
 | All text of the sandbox | rewritten in each file that shows words in the sandbox; a fresh reader marked 56 lines and they are repaired | `pass-words.js`, `union-mission.js`, `hex-scene.js`, `start-union.js`, `data.js` (factions) and the pages |
@@ -28,7 +28,7 @@ Branch `claude/loving-turing-ahimfn`, PR 157 (open, not merged; the merge waits 
 ## Left to do
 
 1. After the review of the other branch: take its safe part (speed work, two fixes, repairs of five sandbox faults) and update both pages a second time.
-2. The plan for the map and for flying (points 7 and 8), after his pick.
+2. The plan for the map and for flying (points 7 and 8), from the hybrid map that he picked, with a fresh review before the build.
 3. Not proven: how smooth the fight runs on a laptop. The pictures come from a computer without a graphics card.
 4. Not built: the second mission of the sandbox, and modules that need a person strapped in.
 
@@ -38,6 +38,5 @@ Both pages are private artifacts of the Maintainer: the sandbox (entry `far-unio
 
 ## What waits for the Maintainer
 
-- His pick of one hex picture (points 7 and 8).
 - His yes to merge PR 157 and PR 158.
 - To know: the fight's own tests follow the new rules, and `rooms.test.mjs` was adapted when the ASI got its new name.
