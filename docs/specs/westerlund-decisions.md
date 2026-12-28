@@ -1872,3 +1872,20 @@ The questions (short; the coordinator asked them at 5:20 AM): 1 who gets a firin
 > 10. a
 
 What follows, not his words: a test of its own shows the firing solution first; the fight of the sandbox stays as it is until he has played that test. The flying on the map keeps room for ships that turn and slide by aimed rear engines.
+
+### The second ten answers (the Maintainer, 2026-12-28, 6:47 AM Central, word for word)
+
+The questions (short): 11 who flies (A it flies its own arc, you aim and time); 12 orders between windows (A no more stops: one key changes distance or facing any time); 13 several ships aim at you (A they finish one after another, B they can all finish at once, C difficulty decides); 14 a perfect dodge gives you (A your own next window); 15 when the slow paint shot happens (A only after a perfect window); 16 fidelity in a huge battle (A full detail near you, simpler far away, full again when you get close); 17 one fight or two (A the same rules for 3 ships or 300); 18 what you command in a huge battle (A your ship by hand, your squadrons by short orders); 19 what gives first when the laptop slows down (A sharpness); 20 does the Federation dodge (A no, they're the wall; B moderately, as you said). His words:
+
+> 11. a
+> 12. a, but there's a pause which is massive time dilation, the 99%
+> 13. b
+> 14. a
+> 15 a
+> 16 a
+> 17 a, but I mean a capital class ship isn't dancing
+> 18 a
+> 19a
+> 20 you're misunderstanding. of course every ship tries to dodge. I said heavy moderate and light to indicate number of ships with those kinds of thrusters. the factions with the least humans or human like crews favor mobility
+
+What follows, not his words: nothing changes in the live fight yet; the test of the firing solution comes first.
