@@ -12,6 +12,7 @@ import functools
 import http.server
 import sys
 import threading
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -68,7 +69,9 @@ def main(argv=None):
             bad = p.evaluate(LOOK)
             check(f"{w}: {name}: words and pictures", not bad, "; ".join(bad[:6]))
             if args.out_dir:
-                p.screenshot(path=str(Path(args.out_dir) / f"{name}-{w}.png"))
+                t = time.monotonic()
+                p.screenshot(path=str(Path(args.out_dir) / f"{name}-{w}.png"), timeout=60_000)  # without a graphics chip the hall takes long to draw
+                print(f"picture {w} {name}: {time.monotonic() - t:.1f} s", flush=True)
 
         now = ".step:not(.off) "
         captain = lambda k: p.evaluate(f"() => newGame.c.{k}")  # noqa: E731
@@ -132,6 +135,12 @@ def main(argv=None):
         check(f"{w}: the ship from the yard can fly", p.is_enabled(now + '[data-do="start"]') and p.evaluate("() => newGame.person().ship.id") == "blank")
         # Back out of the questions of "Someone else": nothing is lost
         kept, past = captain("points"), captain("good")
+        p.click(now + '[data-do="again|good"]')
+        p.wait_for_timeout(600)
+        p.reload()
+        p.wait_for_selector(".pic.here")
+        check(f"{w}: a reload in the middle of the questions keeps the captain from before them", captain("points") == kept and captain("good") == past and captain("ship") == "blank")
+        p.wait_for_timeout(1200)
         p.click(now + '[data-do="again|good"]')
         p.wait_for_timeout(600)
         p.click('[data-do="back"]')

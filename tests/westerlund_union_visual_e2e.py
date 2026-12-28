@@ -115,6 +115,8 @@ def main(argv=None):
         p.reload()
         f.locator("[data-do=log]").wait_for()
         check(f"{name}: a reload keeps the ship where it was", f.locator("#where").inner_text() == was, was)
+        kept = p.evaluate("() => localStorage.getItem('nmb-union-voyage') || ''")
+        check(f"{name}: the people out there know the name too", '"called":"Captain Voss"' in kept, kept[:120])
         press("[data-do=log]")
         for _ in range(24):
             if f.locator("[data-act=manual]").count():
