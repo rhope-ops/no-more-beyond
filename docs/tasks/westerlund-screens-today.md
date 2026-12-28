@@ -88,3 +88,21 @@ Order: (1) ships that move and repairs that you watch (docs/plans/2026-12-28-wes
 - Ideas told to him, not confirmed: small ports have two or three places and capitals all of them; a place only matters when somebody in it wants something; the leaders choose where they go; the black market is the back room of the bar; a clinic.
 - The crew hall of Market Street will split into bar, mess hall and dormitory, so it gets no more polish. The office later opens with the report of the faction and with test quests.
 - State of the bar (2026-12-28): plan `docs/plans/2026-12-28-westerlund-bar.md`; rules, talks and page are written and tested (`guild-bar.js`, `guild-bar-view.js`), a fresh reader checked the words. The door stays shut until `tools/rooms/fac_spc_bar.py` has drawn its picture (`bar-shots.js`).
+
+## What you find at a port, faction by faction (PROPOSAL of the session, 2026-12-28; nobody has confirmed it, nothing is built from it)
+The idea: no checklist of rooms. Every port has an office and a market. Each faction has ONE place that only it does well; that is its core theme, and small ports have only this one. Capitals have more. On good terms the map shows the line before you fly there; otherwise you get a rumor, and a rumor can be wrong. The rare find is never sure, and only somebody there can lead you to it.
+
+| Faction | Its own place | Always | Never | Rare find | Rests on |
+|---|---|---|---|---|---|
+| Spacers Guild | The bar | Somebody who knows something, and a yard that welds anything into anything | A jail, or a part nobody has used before | A piece of a wreck that nobody can name, sold as scrap | cobbled ships, dealers of information, the strict code |
+| Extrasolar Union | The mess hall | A seat for everybody, one price for everybody, volunteers for your crew | A robot, or a better price because of who you are | Election day: both sides need a captain with a name | elections, marines, no robots on its docks |
+| Golden Federation | The audience hall | The biggest guns, robots that do the work, somebody above you | Crew for hire, or respect for anybody who isn't human | A noble who has to disappear tonight | robots, blood, tribute; it recruits only its own |
+| Jovian Systems Navy | The clinic | Doctors for your wounded, and an inspection | Anything that could kill a world. They keep it if you bring one | A hangar that nobody there wants to talk about | cybernetic crews, "never again", the weapon that is hidden |
+| No More Beyond | The gallery | The best of everything, with a price on it | A favor, or a question | One Xenoform piece, once, to the highest bid | "only credits", beauty that wants to be seen |
+| UIC | The oasis | Water, plants and quiet, and everything they've learned, free to read | A robot, an AI, or a weapon for sale | A researcher who was told to stop asking | shared knowledge, no robots or AI, pacifists |
+| ASI | None. There is one dock and one voice | An exact answer, and a mad price if you have what it wants | Food, beds, or anybody to talk to | A machine that asks you something for itself | absurd deals for Xenoform tech, the splinter |
+| The Congress | The chamber | A hearing, and a polite offer to become one of them | Food. Nobody there eats | Somebody who still remembers Earth | digital minds, votes, minds up to 260 years old |
+| Perdition's Reach | The throat | Your hull grows back, for salvage or flesh | Money, or a door that you open yourself | A voice that still knows its human name | living ships, no fee in money, the taken human |
+| Xenoforms | No port | | | | |
+
+Mess hall, dormitory, bar and oasis of the Maintainer are all in it but the dormitory: beds are where you hire people, so it belongs to capitals (Guild and Union first). The clinic is the Navy's own place, and capitals of others have a small one. The black market stays the back room of the Guild bar.
