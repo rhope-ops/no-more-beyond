@@ -2,6 +2,7 @@
 // Run: node --test previews/westerlund/ag-g8.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { Battle, plan, auto, look } from './battle.js';
 import { FieldBattle, after } from './field-battle.js';
 import { makeField } from './field-make.js';
@@ -22,22 +23,57 @@ const clone = (s, extra = {}) => ({ ...s, parts: s.parts.map((p) => ({ ...p })),
 // 3 against 3 equal ships that use their answers, in the range of the weapon, 200 fights for each weapon: 100 seeds, and in each seed first one side has it and then the other, so without it the share is 50 % by the design.
 // The share is wins / (wins + losses): a fight without an end says nothing. event: what proves that the weapon was used
 const AT = [-1500, 0, 1500];
+const FAIR_WEAPONS = {
+  gravity: { gravity: 2 },
+  mines: (j) => ({ mines: 2, mineAct: ['fly', 'pull', 'tendrils'][j] }),
+  tethers: { tethers: 2 },
+  jammer: { jammer: 3 },
+  fighters: { fighters: 8 },
+  plasma: { plasma: 4 },
+  rocks: { rocks: 3 },
+};
 function fight3(seed, side, weapon, x, base) {
   const ships = [0, 1, 2, 3, 4, 5].map((j) => clone(R, { ...base, owner: j < 3 ? 'exu' : 'gfd', ...((j < 3 ? 0 : 1) === side && (typeof weapon === 'function' ? weapon(j % 3) : weapon)) }));
   const m = new Melee(ships, { seed, teams: [0, 0, 0, 1, 1, 1], sims: false, record: true, at: [...AT.map((z) => [-x, z, 0]), ...AT.map((z) => [x, z, 0])] });
   while (!m.over && m.turns < 40) m.turn(m.sides.map((S, k) => (S.end ? [] : shipOrders(m, k, { style: 'full' }).orders))); return m;
 }
-function fair(name, seed, weapon, x, event, base = {}, seeds = 100) {
+function runFairPart(name, seed, x, event, base, seeds, part, parts) {
+  const weapon = FAIR_WEAPONS[name];
   let won = 0, lost = 0, used = 0; const none = [0, 0];
-  for (let i = 0; i < seeds; i++) {
+  for (let i = part; i < seeds; i += parts) {
     for (const side of [0, 1]) { const m = fight3(seed + i, side, weapon, x, base), w = m.over?.winner; if (w === side) won++; else if (w === 1 - side) lost++; if (m.log.some((e) => e.kind === event && (event !== 'order' || e.do === 'rock' && !e.failed))) used++; }
     const w = fight3(seed + i, null, null, x, base).over?.winner; if (w === 0 || w === 1) none[w]++;
   }
+  return { won, lost, used, none };
+}
+async function fair(name, seed, _weapon, x, event, base = {}, seeds = 100) {
+  const parts = Math.min(4, seeds);
+  const workers = [];
+  let res;
+  try {
+    res = await Promise.all(Array.from({ length: parts }, (_, part) => new Promise((resolve, reject) => {
+      let settled = false;
+      const w = new Worker(new URL(import.meta.url), { workerData: { fair: true, name, seed, x, event, base, seeds, part, parts } });
+      workers.push(w);
+      w.once('message', (msg) => { settled = true; resolve(msg); });
+      w.once('messageerror', (err) => { if (!settled) { settled = true; reject(err); } });
+      w.once('error', (err) => { if (!settled) { settled = true; reject(err); } });
+      w.once('exit', (code) => { if (!settled) { settled = true; reject(new Error(`fair worker exited ${code} without message`)); } });
+    })));
+  } finally {
+    await Promise.allSettled(workers.map((w) => w.terminate()));
+  }
+  let won = 0, lost = 0, used = 0; const none = [0, 0];
+  for (const r of res) { won += r.won; lost += r.lost; used += r.used; none[0] += r.none[0]; none[1] += r.none[1]; }
   const share = won / (won + lost), text = `${name}: ${(share * 100).toFixed(1)} % (${won} won, ${lost} lost, ${2 * seeds - won - lost} open), used in ${used} of ${2 * seeds} fights. Without it, side 0 ${none[0]} and side 1 ${none[1]}`; console.log(`# ${text}`);
   assert.ok(won + lost >= seeds, text); assert.ok(used >= seeds, text); assert.ok(share <= .6, text); assert.ok(share >= .52, text); return share;
 }
 
-test('AG-G8.1 Gravity (Law 1): pulls only nevenite carriers, spares shooter hull but bends its missiles (cap 40), shield & folder-off halve pull, 60s restart, 3v3 Melee 52 to 60%', () => {
+if (!isMainThread && workerData?.fair) {
+  const { name, seed, x, event, base, seeds, part, parts } = workerData;
+  parentPort.postMessage(runFairPart(name, seed, x, event, base, seeds, part, parts));
+} else {
+test('AG-G8.1 Gravity (Law 1): pulls only nevenite carriers, spares shooter hull but bends its missiles (cap 40), shield & folder-off halve pull, 60s restart, 3v3 Melee 52 to 60%', async () => {
   assert.equal(GRAVITY.maxMissiles, 40);
   assert.equal(GRAVITY.folderRestart, 60);
 
@@ -105,10 +141,10 @@ test('AG-G8.1 Gravity (Law 1): pulls only nevenite carriers, spares shooter hull
   assert.ok(bentOwn.length > 0, 'Gravity well must bend shooter own missiles too');
   assert.equal(bentSlug.length, 0, 'Gravity well must never bend plain slugs');
 
-  fair('gravity', 1000, { gravity: 2 }, 10000, 'gravity');
+  await fair('gravity', 1000, { gravity: 2 }, 10000, 'gravity');
 });
 
-test('AG-G8.2 Mines (Law 2): owner & 30-day sign, wakes on heat/burn/dist, 3 acts (pull/fly/tendrils), shield stops fly, persists on hex & save, 3v3 Melee 52 to 60%', () => {
+test('AG-G8.2 Mines (Law 2): owner & 30-day sign, wakes on heat/burn/dist, 3 acts (pull/fly/tendrils), shield stops fly, persists on hex & save, 3v3 Melee 52 to 60%', async () => {
   assert.equal(MINES.signDays, 30);
   assert.throws(() => makeMine({ c: [0, 0, 0], act: 'fly' }), /owner/i, 'Mine without owner must be refused');
 
@@ -203,10 +239,10 @@ test('AG-G8.2 Mines (Law 2): owner & 30-day sign, wakes on heat/burn/dist, 3 act
   const rebuilt = ready(setup).place;
   assert.ok(rebuilt.mines?.some((m) => m.own === 'exu' && m.act === 'pull'), 'Persisted mine must appear in next fight via ready()');
 
-  fair('mines', 2000, (j) => ({ mines: 2, mineAct: ['fly', 'pull', 'tendrils'][j] }), 2500, 'mine');
+  await fair('mines', 2000, (j) => ({ mines: 2, mineAct: ['fly', 'pull', 'tendrils'][j] }), 2500, 'mine');
 });
 
-test('AG-G8.3 Tethers (Law 4): anchored state removes 3 km floor, blocks dodge/jump, shield stops anchors, >8x mass full thrust breaks in 1 phase, cut_cables & burn+roll answers, 3v3 Melee 52 to 60%', () => {
+test('AG-G8.3 Tethers (Law 4): anchored state removes 3 km floor, blocks dodge/jump, shield stops anchors, >8x mass full thrust breaks in 1 phase, cut_cables & burn+roll answers, 3v3 Melee 52 to 60%', async () => {
   assert.equal(TETHERS.massRatio, 8);
   assert.equal(TETHERS.breakSecs, 10);
 
@@ -270,10 +306,10 @@ test('AG-G8.3 Tethers (Law 4): anchored state removes 3 km floor, blocks dodge/j
   bRoll.turn([[], [{ t: 0, do: 'burn', way: 1 }, { t: 0, do: 'roll', dur: 10 }]]);
   assert.equal(bRoll.sides[1].anchored, null, 'Burn and roll must break anchor cables');
 
-  fair('tethers', 3000, { tethers: 2 }, 3000, 'anchored');
+  await fair('tethers', 3000, { tethers: 2 }, 3000, 'anchored');
 });
 
-test('AG-G8.4 Jamming (Law 6, noise only): passes shield, jams foe spread/missiles, blinds sender sensors & missiles, shows sender place, burn-through counter, 3v3 Melee 52 to 60%', () => {
+test('AG-G8.4 Jamming (Law 6, noise only): passes shield, jams foe spread/missiles, blinds sender sensors & missiles, shows sender place, burn-through counter, 3v3 Melee 52 to 60%', async () => {
   assert.ok(JAMMING.burnThrough > 0 && JAMMING.range > JAMMING.burnThrough);
 
   // 1. Passes live shield, jams foe spread & lowers foe sensor q; blinds sender sensors & reveals sender (bright)
@@ -324,10 +360,10 @@ test('AG-G8.4 Jamming (Law 6, noise only): passes shield, jams foe spread/missil
   const spCloseAfter = bClose.spread(bClose.sides[1], gunClose);
   assert.ok(Math.abs(spCloseAfter - spCloseBefore) < 1e-6, `Burn-through inside ${JAMMING.burnThrough} m must defeat jamming (${spCloseAfter} vs ${spCloseBefore})`);
 
-  fair('jammer', 4000, { jammer: 3 }, 10000, 'jam');
+  await fair('jammer', 4000, { jammer: 3 }, 10000, 'jam');
 });
 
-test('AG-G8.5 Fighters (from carrier): light craft record, 9g F/m law, Union pilot rule, flak & shield counter, 3v3 Melee 52 to 60%', () => {
+test('AG-G8.5 Fighters (from carrier): light craft record, 9g F/m law, Union pilot rule, flak & shield counter, 3v3 Melee 52 to 60%', async () => {
   // 1. Physics law check: F / m ~ 9 g (40 t, 3.5 MN -> 87.5 m/s^2) and 4,000 m/s propellant
   const accel = FIGHTERS.driveThrust / (FIGHTERS.tonnes * 1000);
   assert.ok(Math.abs(accel - 87.5) < 1, `Fighter acceleration must follow F/m ~ 87.5 m/s^2, got ${accel}`);
@@ -371,10 +407,10 @@ test('AG-G8.5 Fighters (from carrier): light craft record, 9g F/m law, Union pil
   const shotDown = bFlak.log.filter((e) => e.kind === 'flak' && e.what === 'fighter');
   assert.ok(shotDown.length > 0, 'Flak barrage must shoot down attacking fighters');
 
-  fair('fighters', 5000, { fighters: 8 }, 12000, 'fighter_hit', { fleet: 'gfd' });
+  await fair('fighters', 5000, { fighters: 8 }, 12000, 'fighter_hit', { fleet: 'gfd' });
 });
 
-test('AG-G8.6 Plasma: 1/d^2 flux at 2/5/10 km, strips bare parts at short range, distance & sand counters, 3v3 Melee 52 to 60%', () => {
+test('AG-G8.6 Plasma: 1/d^2 flux at 2/5/10 km, strips bare parts at short range, distance & sand counters, 3v3 Melee 52 to 60%', async () => {
   // 1. Exact 1/d^2 expansion law at 2 km, 5 km, and 10 km
   const f2 = plasmaFlux(2000, false), f5 = plasmaFlux(5000, false), f10 = plasmaFlux(10000, false);
   assert.ok(Math.abs(f2 / f5 - 6.25) < 1e-6, `Flux must fall as 1/d^2 between 2 and 5 km (${f2} vs ${f5})`);
@@ -398,10 +434,10 @@ test('AG-G8.6 Plasma: 1/d^2 flux at 2/5/10 km, strips bare parts at short range,
   assert.ok(sandy.hurt < near.hurt * 0.3, `Sand cloud must cut plasma damage sharply (${sandy.hurt} vs ${near.hurt})`);
   assert.equal(far.hurt, 0, `Plasma at 10 km must do zero damage, got ${far.hurt}`);
 
-  fair('plasma', 6000, { plasma: 4 }, 2200, 'plasma');
+  await fair('plasma', 6000, { plasma: 4 }, 2200, 'plasma');
 });
 
-test('AG-G8.7 Thrown rocks: 5e11 J momentum law, thrower recoil, drive steps aside vs drive-less hit, railgun breaks rock, 3v3 Melee 52 to 60%', () => {
+test('AG-G8.7 Thrown rocks: 5e11 J momentum law, thrower recoil, drive steps aside vs drive-less hit, railgun breaks rock, 3v3 Melee 52 to 60%', async () => {
   // 1. Exact momentum & KE law: 1,000 t at 1 km/s = 5e11 J; recoil = (m_rock * v) / m_ship
   assert.equal(ROCKS.mass, 1000);
   assert.equal(ROCKS.speed, 1000);
@@ -438,7 +474,7 @@ test('AG-G8.7 Thrown rocks: 5e11 J momentum law, thrower recoil, drive steps asi
   assert.ok(bBreak.log.some((e) => e.kind === 'stopped' && e.by === 'rail' && e.what === 'rock'), 'Railguns must shatter incoming rock');
   assert.ok(!bBreak.log.some((e) => e.kind === 'rock_hit'), 'Shattered rock must not hit ship');
 
-  fair('rocks', 7000, { rocks: 3 }, 5500, 'order', { fit: { ...R.fit, dv: 0 } });
+  await fair('rocks', 7000, { rocks: 3 }, 5500, 'order', { fit: { ...R.fit, dv: 0 } });
 });
 
 test('AG-G8.8 Review regressions: gravity spares allies, advanced/xeno/hold nevenite, anchor holds max distance, Melee unarrived guards', () => {
@@ -478,5 +514,4 @@ test('AG-G8.8 Review regressions: gravity spares allies, advanced/xeno/hold neve
   assert.equal(mUn.sides[0].plasma, 2, 'Plasma ammo must stay unspent');
   assert.equal(mUn.sides[0].rocks, 2, 'Rocks ammo must stay unspent');
 });
-
-
+}

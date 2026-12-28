@@ -25,15 +25,19 @@ const MODELS = new Map(CONTENT.map(([id, , tags]) => [id.replaceAll('/', '-'), t
 const JOBS = ['captain', 'broker', 'officer', 'foreman', 'scholar', 'engineer'], NAMES = ['Adair', 'Bex', 'Corwin', 'Dema', 'Ilo', 'Kestrel', 'Maro', 'Nadir', 'Orla', 'Pim', 'Quill', 'Sefa', 'Tamsin', 'Vey'];
 // The world says what is there. The words that quests search for are added here: a ship gets the tags of its model; a place with an owner gets a station,
 // the first one of each owner also a colony, and two people with a job. The same world gives the same people
-function dress(w, list) {
+function dress(w, list, onlySys = undefined) {
   const out = [], homes = new Set();
   for (const t of list) {
-    const f = t.faction, tags = [...new Set([...t.tags, ...(t.tags.includes('kind:ship') ? MODELS.get(t.model) || [] : []), ...(f ? [`faction:${f}`] : [])])];
+    const f = t.faction, isPlace = t.tags.includes('kind:place');
+    const isFirst = f && isPlace && !homes.has(f);
+    if (f && isPlace) homes.add(f);
+    if (onlySys !== undefined && w.places[t.place] && (w.places[t.place].system ?? onlySys) !== onlySys) continue;
+    const tags = [...new Set([...t.tags, ...(t.tags.includes('kind:ship') ? MODELS.get(t.model) || [] : []), ...(f ? [`faction:${f}`] : [])])];
     out.push({ ...t, tags: tags.filter((g) => !(tags.includes('state:wreck') && /^(can|arms):/.test(g))) });
-    if (!f || !t.tags.includes('kind:place')) continue;
+    if (!f || !isPlace) continue;
     const site = (mark, name, more) => out.push({ id: `${t.id}#${mark}`, name, faction: f, place: t.id, tags: [...more, `faction:${f}`, 'can:dock', 'can:trade', 'can:repair'] });
     site('s', `${t.name} Station`, ['kind:station', 'size:base', 'role:port']);
-    if (!homes.has(f)) { homes.add(f); site('c', `${t.name} Colony`, ['kind:colony', 'size:normal', 'role:home']); }
+    if (isFirst) site('c', `${t.name} Colony`, ['kind:colony', 'size:normal', 'role:home']);
     const r = random(`${w.seed}/${t.id}/people`), pick = (l) => l[Math.floor(r() * l.length)];
     for (let i = 0; i < 2; i++) out.push({ id: `${t.id}#h${i}`, name: `${pick(NAMES)} ${pick(NAMES)}`, faction: f, place: t.id, tags: ['kind:person', `faction:${f}`, `job:${pick(JOBS)}`] });
   }
@@ -41,7 +45,7 @@ function dress(w, list) {
 }
 // the world as quests.js reads it: what is in the star system of the player. A quest is local, and a search over 24 systems takes too long
 function scene(w, x) {
-  const sys = w.places[w.me.at]?.system, things = dress(w, x.things()).filter((t) => w.places[t.place] && t.id !== w.me.ship && t.faction !== 'me' && !w.ships[t.id]?.tags?.includes('role:trader') // places only, never a hex; never the player; never a convoy of the economy, because it is always on its way
+  const sys = w.places[w.me.at]?.system, things = dress(w, x.things(), sys).filter((t) => w.places[t.place] && t.id !== w.me.ship && t.faction !== 'me' && !w.ships[t.id]?.tags?.includes('role:trader') // places only, never a hex; never the player; never a convoy of the economy, because it is always on its way
     && (sys === undefined || (w.places[t.place].system ?? sys) === sys));
   const fs = [...new Set(things.map(factionOf).filter(Boolean))].sort(), standing = {};
   for (let i = 0; i < fs.length; i++) for (let j = i + 1; j < fs.length; j++) { const r = x.rel(fs[i], fs[j]); standing[`${fs[i]}|${fs[j]}`] = r === 'ally' ? 'trade' : r === 'cold' ? 'none' : r; }
