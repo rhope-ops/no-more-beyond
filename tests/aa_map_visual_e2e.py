@@ -69,7 +69,7 @@ def main():
                     run(1, "out")
                 run(2, "map")
                 act("voyage.choose('buoy')")
-                for i in range(16):
+                for i in range(14):
                     r = run(1.5, "fly")
                     if r["left"] == 0 and i > 4:
                         break
@@ -77,7 +77,7 @@ def main():
                 act("voyage.act('buoy', 'log')")
                 run(3, "log")
             else:
-                act("(voyage.choose('buoy'), voyage.skip(), voyage.skip(), voyage.skip(), voyage.v.log.map((l) => l.text))")
+                act("(voyage.choose('buoy'), [1, 2, 3, 4, 5, 6].map(() => voyage.flying() && voyage.skip()), voyage.v.log.length)")
                 run(4, "site")
                 act("voyage.act('buoy', 'log')")
                 run(3, "log")

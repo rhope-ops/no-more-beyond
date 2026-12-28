@@ -1,11 +1,11 @@
 // The way from the relay to the wreck and everything on it, as one place with one clock: the ship flies in arcs, minute by minute, and the rules of hex-scene.js hold all the time. Pure: no drawing. Plan: docs/plans/2026-12-28-westerlund-map-and-flying.md
 //   const v = new Voyage({ seed, ...what a Scene takes }); v.go({ p } or { id }, sure) -> { ok, text }; v.tick() -> one minute: { t, p, dir, v, news, here }; v.stop(); v.dark(on); v.save() -> plain data, Voyage.load(data)
-//   v.wide(km) -> units of the map (1 = 1,000 km, the body at [0, 0, 0]); v.flat(units) -> km of the scene (the wreck lies near [0, 0, 0])
+//   v.wide(km) -> units of the map (1 = 1,000 km, the body at [0, 0, 0]); v.flat(units) -> km of the scene (the wreck lies near [0, 0, 0]); v.round(direction): from the one to the other
 import { Scene, HEX, trip } from './hex-scene.js'; import { away, reach } from './hex-sense.js'; import { way, BODY } from './hex-maps-law.js'; import { THINGS } from './union-map.js';
 // the three moons of hex-maps-world.js: units of the map. A way goes over or round them
 export const MOONS = [{ p: [137, 0, 12], r: 6.3 }, { p: [212, 0, -128], r: 3.9 }, { p: [-176, 0, 96], r: 2.6 }];
 // sample: all numbers. km, minutes, km/s
-export const AT = { relay: [188, 1.5, 26], site: [-38, -1, 128] }, NEAR = 1500, KEEP = 2600, FAR = 8000, FIELD = 30000, FIELDS = 8;
+export const AT = { relay: [188, 1.5, 26], site: [-50, -1, 163] }, NEAR = 1500, KEEP = 2600, FAR = 8000, FIELD = 30000, FIELDS = 8;
 const rnd = (seed) => () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], sub = (a, b) => add(a, b, -1), len = (a) => Math.hypot(...a), unit = (a) => { const n = len(a) || 1; return a.map((x) => x / n); }, dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 // what stands along the way. off: how far beside it, in units of the map. size: m
@@ -17,10 +17,12 @@ export class Voyage extends Scene {
     super(o); this.o = { ...o }; const r = rnd((o.seed ?? 7) * 613 + 5), start = this.flat(AT.relay), plan = way(AT.relay, [-.3, 0, 1], AT.site), l = LINE.map((k) => [r(), k]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
     this.places = l.map((k, i) => { const K = KINDS[k], n = Math.round((.09 + .80 * (i + .2 + .6 * r()) / l.length) * (plan.p.length - 1)), a = plan.p[n], b = plan.p[Math.min(n + 1, plan.p.length - 1)], d = unit(sub(b, a)), s = (r() < .5 ? -1 : 1) * (K.off[0] + (K.off[1] - K.off[0]) * r()); let p = [a[0] - d[2] * s, (r() - .5) * 2.4, a[2] + d[0] * s]; const R = Math.hypot(p[0], p[2]); if (R < BODY.keep + 6) p = [p[0] * (BODY.keep + 6) / R, p[1], p[2] * (BODY.keep + 6) / R]; const g = r() * 6.283;
       return { id: `w${i}`, kind: 'place', what: k, p: this.flat(p), len: K.size, drive: K.drive, stuff: k === 'rocks' ? 'rock' : k === 'dust' ? 'dust' : 'metal', rough: K.rough, name: THINGS[k].found.replace(/^(an?|the) /, '').replace(/^./, (c) => c.toUpperCase()), facts: [], course: K.drive ? [Math.cos(g) * 2.4, 0, Math.sin(g) * 2.4] : null }; });
-    this.things.push(...this.places); Object.assign(this.me, { p: start, dir: [-.3, 0, .95], v: 0 }); this.way = null; this.fields = []; this.scans = 0; this.hush = [0, 0]; this.near = false; this.best.clear(); this.note(); this.log.length = 0;
+    this.things.push(...this.places); Object.assign(this.me, { p: start, dir: this.round([-.3, 0, .95]), v: 0 }); this.way = null; this.fields = []; this.scans = 0; this.hush = [0, 0]; this.near = false; this.best.clear(); this.note(); this.log.length = 0;
   }
-  wide(km) { return add(AT.site, km, .001); }
-  flat(u) { return sub(u, AT.site).map((x) => x * 1000); }
+  // the scene lies in the map turned by half a round: a ship from the relay comes to the relay of the wreck first
+  round(d) { return [-d[0], d[1], -d[2]]; }
+  wide(km) { return add(AT.site, this.round(km), .001); }
+  flat(u) { return this.round(sub(u, AT.site)).map((x) => x * 1000); }
   // ships that go their own way
   others(dt) { for (const q of this.places) if (q.course) q.p = add(q.p, q.course, 60 * dt); }
   // a line for a thing that the player reads for the first time
@@ -36,7 +38,7 @@ export class Voyage extends Scene {
   }
   // the points of a way in km: far ways go round the body, near ones are one soft curve from the present course
   arc(from, to, but) {
-    const L = away(from, to), P = []; if (L > FAR) { const W = way(this.wide(from), this.me.dir, this.wide(to), MOONS, 160); for (const p of W.p) P.push(this.flat(p)); }
+    const L = away(from, to), P = []; if (L > FAR) { const W = way(this.wide(from), this.round(this.me.dir), this.wide(to), MOONS, 160), n = W.p.length - 1, U = L / 1000; /* one wide bow: a little out from the body and over the plane */ W.p.forEach((p, i) => { const s = Math.sin(Math.PI * i / n) ** 2, r = Math.hypot(p[0], p[2]) || 1, out = Math.min(26, U * .09) * s; P.push(this.flat([p[0] * (1 + out / r), p[1] + Math.min(15, U * .055) * s, p[2] * (1 + out / r)])); }); }
     else { const slow = Math.min(1, this.me.v / 1.5), a = add(unit(sub(to, from)).map((x) => x * (1 - slow) * L), this.me.dir, slow * Math.min(L * 1.6, 900 + L)), b = sub(to, from).map((x) => x * .9); for (let i = 0; i <= 160; i++) { const f = i / 160, g = f * f, h = g * f; P.push([0, 1, 2].map((j) => (2 * h - 3 * g + 1) * from[j] + (h - 2 * g + f) * a[j] + (3 * g - 2 * h) * to[j] + (h - g) * b[j])); } }
     P[0] = [...from]; P[P.length - 1] = [...to];
     // round a ship that the player does not want to meet, when it is not the goal

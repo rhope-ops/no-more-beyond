@@ -8,3 +8,4 @@
 .map::after{content:"";position:fixed;inset:0;background:#05070a;opacity:0;pointer-events:none;z-index:4;transition:opacity .4s}.map.cut::after{opacity:1}.map:not(.ready):not(.flat) #names{visibility:hidden}
 @media(max-width:760px){.map #card{width:calc(100vw - 24px)}.map #bar{flex-wrap:wrap}.map #bar button{flex:1 1 30%}}
 @media(prefers-reduced-motion:reduce){#load,.map::after{transition:none}}
+.map #bar{max-width:920px}.map #bar button{white-space:nowrap}
