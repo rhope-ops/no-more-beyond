@@ -7,7 +7,7 @@ A preview: `previews/westerlund/hex-maps.html`. The game does not use it. Every 
 | | 1 Hybrid | 2 Huge hexes |
 |---|---|---|
 | One hex | 8,000 km across (two thirds of the Earth) | 60,000 km across (five Earths side by side) |
-| Hexes round the giant | about 3,500 | about 80 |
+| Hexes round the giant | about 3,500 | about 90 |
 | A place to go to | the middle of a hex | any place in a hex |
 | What a hex says | reach of the guns with a chance (2), hexes that are left (3), height over the plane (7), where the Xenoform can be next (9) | who is in it, what space it is; it stands as a volume with walls |
 | Near a Xenoform | the grid sinks and turns, and the count of hexes stops | the few hexes round it are pulled out of shape |

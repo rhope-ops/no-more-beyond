@@ -7,12 +7,13 @@ import { BODY } from './hex-maps-law.js';
 export const STAR = V(.30, .36, .88).normalize();
 export const ROCK = { p: [137, 0, 12], r: 8.5 }, ICE = { p: [212, 0, -128], r: 5.2 }, BARE = { p: [-176, 0, 96], r: 3.4 }; // the broken moon, the moon of ice, a small bare moon
 // the other worlds of this star system, as an eye sees them from here: [direction, colour, brightness, size]
-const SISTERS = [[V(-.62, .10, -.77), '#9fc4ff', 1.5, 120], [V(.35, .16, -.92), '#ffc48a', 1.2, 96], [V(-.96, .22, .10), '#ff9d7a', .9, 84], [V(.90, .07, -.42), '#d8e4ff', .7, 70]];
+// some stand a little under the plane, where an eye that looks down at the hexes sees them
+const SISTERS = [[V(-.41, -.13, -.90), '#9fc4ff', 2.2, 210], [V(-.985, -.14, -.10), '#ffc48a', 1.8, 170], [V(-.63, -.20, -.75), '#d8e4ff', 1.1, 110], [V(.35, .06, -.93), '#ff9d7a', 1.3, 120], [V(.95, -.10, .28), '#ffe2b8', 1.2, 120], [V(.30, -.12, .95), '#9fd0ff', 1.2, 120]];
 // a young, dense cluster behind clouds of dust, warm on one side and cold on the other
 const SKY = `vec4 at(vec3 d){vec3 w=d+.45*(vec3(fbm(d*2.3),fbm(d*2.3+4.),fbm(d*2.3+9.))-.5);vec3 ax=normalize(vec3(.34,.80,-.49));float s=dot(d,ax),band=exp(-s*s*7.5),x=fbm(w*3.1),y=fbm(w*9.+2.),z=fbm(w*23.+5.);
  float gas=smoothstep(.40,.74,x*.72+y*.28)*(.12+1.05*band),dark=smoothstep(.47,.62,fbm(w*4.3+11.)*.75+z*.25)*band,side=smoothstep(-.35,.65,dot(d,normalize(vec3(-.55,.1,-.8)))+(fbm(d*1.9+7.)-.5)*1.1);
  vec3 c=vec3(.0030,.0040,.0072)+mix(vec3(.018,.050,.105),vec3(.108,.048,.024),side)*gas*(.45+1.1*y*y*1.6);c+=mix(vec3(.03,.06,.12),vec3(.30,.13,.06),side)*pow(smoothstep(.55,.86,x*.6+z*.4),2.)*band*.9;c*=1.-.86*dark;
- float cl=max(dot(d,normalize(vec3(-.52,.20,-.83))),0.);c+=vec3(.34,.40,.60)*(pow(cl,260.)*.55+pow(cl,40.)*.10)*(1.-.5*dark);return vec4(c,1.);}`;
+ float cl=max(dot(d,normalize(vec3(-.55,-.09,-.83))),0.);c+=vec3(.34,.40,.60)*(pow(cl,260.)*.75+pow(cl,40.)*.16)*(1.-.5*dark);return vec4(c,1.);}`;
 
 // like bake() of show-sky-kit.js, but in small parts, some in each picture: one large draw can stop a slow graphics card. jobs gets one entry for each part
 function parts(R, jobs, tile, size, code, uniforms = {}) {
@@ -25,7 +26,7 @@ export class World {
   constructor(R, small) {
     this.jobs = []; this.n = 0; this.each = 1; const ctx = { R, small, undo() {}, bake: (r, size, code, u) => parts(r, this.jobs, size > 500 ? 128 : 192, size, code, u) }, S = this.S = stage(ctx, { fov: 40, near: .01 }); this.scene = S.scene; this.cam = S.cam;
     { const sky = parts(R, this.jobs, 256, small ? 512 : 1024, SKY); this.jobs.push(() => { const pm = new THREE.PMREMGenerator(R); S.scene.background = sky.texture; S.scene.environment = this.light = pm.fromCubemap(sky.texture).texture; S.scene.environmentIntensity = .5; pm.dispose(); R.setRenderTarget(null); }); }
-    S.pts(stars({ n: small ? 3200 : 5200, seed: 31, cluster: [V(-.52, .20, -.83).normalize(), .30, .34], gain: 1.1 })); S.pts(suns([[STAR, '#fff1dc', 26, 760], ...SISTERS]));
+    S.pts(stars({ n: small ? 3200 : 5200, seed: 31, cluster: [V(-.55, -.09, -.83).normalize(), .30, .34], gain: 1.35 })); S.pts(suns([[STAR, '#fff1dc', 26, 760], ...SISTERS]));
     const cc = (...l) => Object.fromEntries(['uA', 'uB', 'uD', 'uE'].map((k, i) => [k, { value: new THREE.Color(l[i]) }]));
     this.body = planet(S, { at: V(), R: BODY.r, sun: STAR, lum: 2.7, size: small ? 768 : 1024, surf: CLOUDS, map: JOVE({ bands: 15, steps: small ? 10 : 14, swirl: .0095, storm: '.62,-.26,.70', tight: '54.' }), uniforms: cc('#c9ab7c', '#8f6a45', '#efe0bd', '#c07a4c'), define: ['RINGLOD'], rings: [BODY.ring[0] / BODY.r, BODY.ring[1] / BODY.r, '#d9c8a8', '#7b7266'], wrap: .08, atm: .5, air: '#e0c090', bump: .0035, dark: .55, turn: [0, .6, 0] });
     const ice = (o, seed, a, b) => planet(S, { at: V(...o.p), R: o.r, sun: STAR, lum: 1.9, size: small ? 256 : 384, map: `float cr(vec3 d,float k){vec3 p=d*k,c=floor(p),f=fract(p)-.5;float r=h1(c),q=length(f-(vec3(h1(c+7.),h1(c+13.),h1(c+19.))-.5)*.4)/(.12+.2*r);return r<.45?0.:smoothstep(1.35,1.,q)*(smoothstep(.45,1.,q)*1.35-.85);}vec4 at(vec3 d){float n=fbm(d*3.1+${seed}.),c=cr(d,5.)*.6+cr(d+3.,11.)*.4,k=smoothstep(.76,.9,rg(d*3.+${seed}.));vec3 a=mix(vec3(${a}),vec3(${b}),smoothstep(.4,.62,n+.2*k));a*=.8+.5*fbm(d*21.)+c*.35;return vec4(a,.5+n*.12+c*.05-k*.03);}`, bump: .09, wrap: .01, amb: .012, order: -.8 });

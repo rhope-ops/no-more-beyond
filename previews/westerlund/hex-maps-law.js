@@ -27,31 +27,45 @@ export const round = (q, r) => { const s = -q - r; let a = Math.round(q), b = Ma
 export const middle = (m, c, w) => bent(w, m.wide * (c[0] + c[1] / 2), m.wide / S3 * 1.5 * c[1]);
 export const hexAt = (m, x, z, w) => { const [u, v] = flat(w, x, z), r = v / (m.wide / S3 * 1.5); return round(u / m.wide - r / 2, r); };
 export const inside = (m, c) => dist(c, [0, 0]) <= m.n;
-// a hex counts when a ship can be in it: its middle is not in the body
-export const open = (m, c) => inside(m, c) && Math.hypot(...middle(m, c)) > BODY.r * .98;
+// a hex counts when a ship can be in it: its middle is well over the clouds
+export const open = (m, c) => inside(m, c) && Math.hypot(...middle(m, c)) > BODY.r * 1.2;
 export const count = (m) => near([0, 0], m.n).filter((c) => open(m, c)).length;
 // corners of a hex, with n points on each side so that the bent sides are round
 export function border(m, c, w, n = 1) { const s = m.wide / S3, x = m.wide * (c[0] + c[1] / 2), z = s * 1.5 * c[1], P = (i) => { const a = (i + .5) / 6 * Math.PI * 2; return [x + Math.cos(a) * s, z + Math.sin(a) * s]; }, l = []; for (let i = 0; i < 6; i++) { const a = P(i), b = P(i + 1); for (let j = 0; j < n; j++) l.push(bent(w, mix(a[0], b[0], j / n), mix(a[1], b[1], j / n))); } return l; }
 
 // ---------- the way of a ship: one smooth arc. head: where the bow points now. rocks: [{ p, r }] to fly over
-// gives points [x, y, z] at even steps, the length, and the highest point over the plane
+// first a round turn until the bow points at the goal, then a wide line round the body. Gives points [x, y, z] at even steps, the length, and the highest point over the plane
+const angle = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+// the turn: a part of a circle from a place with a direction, until the way points at q. Gives its points without the last
+function bow(from, head, q, R0) {
+  const l = Math.hypot(head[0], head[2]) || 1, hx = head[0] / l, hz = head[2] / l; let best = null;
+  for (const side of [1, -1]) for (let R = R0, i = 0; i < 30; i++, R *= .8) {
+    const cx = from[0] - hz * R * side, cz = from[2] + hx * R * side, d = Math.hypot(q[0] - cx, q[2] - cz); if (d < R * 1.05) continue;
+    const a = Math.atan2(from[2] - cz, from[0] - cx), b = Math.atan2(q[2] - cz, q[0] - cx) - side * Math.acos(R / d), sweep = (((b - a) * side) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2), w = sweep > 6.2 ? 0 : sweep; let low = 1e9; for (let k = 0; k <= 8; k++) low = Math.min(low, Math.hypot(cx + Math.cos(a + side * w * k / 8) * R, cz + Math.sin(a + side * w * k / 8) * R)); if (low < 76 && i < 14 && low < Math.hypot(from[0], from[2]) - 1) continue; /* not into the body: a tighter turn */ const len = w * R + Math.sqrt(d * d - R * R) + (low < 70 ? 90 : 0); if (!best || len < best.len) best = { len, R, cx, cz, a, side, sweep: w }; break;
+  }
+  if (!best) return [from]; const n = Math.ceil(best.sweep / .12), out = []; for (let i = 0; i <= n; i++) { const a = best.a + best.side * best.sweep * i / (n || 1); out.push([best.cx + Math.cos(a) * best.R, from[1], best.cz + Math.sin(a) * best.R]); } return out;
+}
 export function way(from, head, to, rocks = [], N = 96) {
-  const P = [from], a0 = Math.atan2(from[2], from[0]), a1 = Math.atan2(to[2], to[0]); let da = Math.atan2(Math.sin(a1 - a0), Math.cos(a1 - a0)); const r0 = Math.hypot(from[0], from[2]), r1 = Math.hypot(to[0], to[2]);
+  const a0 = Math.atan2(from[2], from[0]), da = angle(Math.atan2(to[2], to[0]) - a0), r0 = Math.hypot(from[0], from[2]), r1 = Math.hypot(to[0], to[2]), dx = to[0] - from[0], dz = to[2] - from[2], L = Math.hypot(dx, to[1] - from[1], dz), round_ = [];
   // round the body and not through it
-  const dx = to[0] - from[0], dz = to[2] - from[2], L2 = dx * dx + dz * dz || 1, t = clamp(-(from[0] * dx + from[2] * dz) / L2), miss = Math.hypot(from[0] + dx * t, from[2] + dz * t);
-  if (miss < BODY.keep && t > 0 && t < 1) { const n = Math.max(1, Math.ceil(Math.abs(da) / .55)); for (let i = 1; i < n + 1; i++) { const k = i / (n + 1), a = a0 + da * k, r = Math.max(BODY.keep + 16, mix(r0, r1, k) * .9); P.push([Math.cos(a) * r, mix(from[1], to[1], k), Math.sin(a) * r]); } }
-  P.push(to); const L = Math.hypot(dx, to[1] - from[1], dz);
-  // the bow points the other way: a wide turn first, and not a jump back
-  { const q = P[1], x = q[0] - from[0], z = q[2] - from[2], l = Math.hypot(x, z) || 1, c = (x * head[0] + z * head[2]) / l; if (c < .1) { const side = Math.sign(head[0] * z - head[2] * x) || 1, R = clamp(L * .13, 2, 15), n = [-head[2] * side, head[0] * side]; P.splice(1, 0, [from[0] + (head[0] * .9 + n[0]) * R, mix(from[1], q[1], .1), from[2] + (head[2] * .9 + n[1]) * R]); } }
-  const tan = P.map((p, i) => { const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)], k = i === 0 || i === P.length - 1 ? .9 : .5; return [0, 1, 2].map((j) => (b[j] - a[j]) * k); }), first = Math.hypot(...tan[0]) || 1; tan[0] = head.map((x, j) => mix(tan[0][j], x * first, .8));
-  const raw = [], M = N * 4, seg = P.length - 1; for (let i = 0; i <= M; i++) { const u = i / M * seg, k = Math.min(seg - 1, Math.floor(u)), f = u - k, f2 = f * f, f3 = f2 * f; raw.push([0, 1, 2].map((j) => (2 * f3 - 3 * f2 + 1) * P[k][j] + (f3 - 2 * f2 + f) * tan[k][j] + (3 * f2 - 2 * f3) * P[k + 1][j] + (f3 - f2) * tan[k + 1][j])); }
-  for (const p of raw) { const r = Math.hypot(p[0], p[2]); if (r < 95) { const f = (70 + 4 * Math.log(1 + Math.exp((r - 70) / 4))) / (r || 1); p[0] *= f; p[2] *= f; } } /* a wide turn can swing toward the body: it stays outside */
-  // even steps
-  const sum = [0]; for (let i = 1; i <= M; i++) sum.push(sum[i - 1] + Math.hypot(...raw[i].map((x, j) => x - raw[i - 1][j]))); const len = sum[M], out = []; let k = 0; for (let i = 0; i <= N; i++) { const d = len * i / N; while (k < M - 1 && sum[k + 1] < d) k++; const f = clamp((d - sum[k]) / (sum[k + 1] - sum[k] || 1)); out.push(raw[k].map((x, j) => mix(x, raw[k + 1][j], f))); }
+  const t = clamp(-(from[0] * dx + from[2] * dz) / (dx * dx + dz * dz || 1)), miss = Math.hypot(from[0] + dx * t, from[2] + dz * t);
+  if (miss < BODY.keep && t > 0 && t < 1) { const n = Math.max(1, Math.ceil(Math.abs(da) / .4)); for (let i = 1; i < n + 1; i++) { const k = i / (n + 1), r = Math.max(BODY.keep + 16, mix(r0, r1, k) * .9); round_.push([Math.cos(a0 + da * k) * r, 0, Math.sin(a0 + da * k) * r]); } }
+  const first = bow(from, head, round_[0] || to, clamp(L * .26, 3, 34)), P = [first.at(-1), ...round_, to], raw = first.slice(0, -1), seg = P.length - 1, M = N * 4;
+  const go = first.length > 1 ? [0, 1, 2].map((j) => first.at(-1)[j] - first.at(-2)[j]) : [head[0], 0, head[2]], gl = Math.hypot(...go) || 1, tan = P.map((p, i) => { const a = P[Math.max(0, i - 1)], b = P[Math.min(seg, i + 1)], k = i === 0 || i === seg ? .9 : .5; return [0, 1, 2].map((j) => (b[j] - a[j]) * k); }), tl = Math.hypot(...tan[0]); tan[0] = go.map((x) => x / gl * tl);
+  for (let i = 0; i <= M; i++) { const u = i / M * seg, k = Math.min(seg - 1, Math.floor(u)), f = u - k, f2 = f * f, f3 = f2 * f; raw.push([0, 1, 2].map((j) => (2 * f3 - 3 * f2 + 1) * P[k][j] + (f3 - 2 * f2 + f) * tan[k][j] + (3 * f2 - 2 * f3) * P[k + 1][j] + (f3 - f2) * tan[k + 1][j])); }
+  // a wide turn can swing toward the body: it stays outside. The two ends stay where they are
+  { const m = raw.length - 1; raw.forEach((p, i) => { const r = Math.hypot(p[0], p[2]); if (r >= 95) return; const w = ease(Math.min(i, m - i) / m * 7), f = Math.max(Math.min(r, 63), mix(r, 70 + 4 * Math.log(1 + Math.exp((r - 70) / 4)), w)) / (r || 1); p[0] *= f; p[2] *= f; }); }
+  // even steps, then every corner made soft
+  const even = (l) => { const sum = [0]; for (let i = 1; i < l.length; i++) sum.push(sum[i - 1] + Math.hypot(...l[i].map((x, j) => x - l[i - 1][j]))); const len = sum.at(-1), out = []; let k = 0; for (let i = 0; i <= N; i++) { const d = len * i / N; while (k < l.length - 2 && sum[k + 1] < d) k++; const f = clamp((d - sum[k]) / (sum[k + 1] - sum[k] || 1)); out.push(l[k].map((x, j) => mix(x, l[k + 1][j], f))); } return [out, len]; };
+  let [out] = even(raw); for (let n = 0; n < 14; n++) out = out.map((p, i) => (i && i < N ? p.map((x, j) => (out[i - 1][j] + 2 * x + out[i + 1][j]) / 4) : p)); let len; [out, len] = even(out); for (const p of out) { const r = Math.hypot(p[0], p[2]); if (r < 62 && r) { p[0] *= 62 / r; p[2] *= 62 / r; } }
+  out.forEach((p, i) => { p[1] = mix(from[1], to[1], ease(i / N)); });
   // over what stands in the way: the height rises long before it and falls long after it
   for (const q of rocks) { let best = 1e9, at = 0; out.forEach((p, i) => { const d = Math.hypot(p[0] - q.p[0], p[2] - q.p[2]); if (d < best) { best = d; at = i; } }); const need = q.r * 1.55; if (best > need || at < 2 || at > N - 2) continue; const up = q.p[1] + Math.sqrt(Math.max(0, need * need - best * best)) - out[at][1], wide = Math.max(8, N * q.r * 1.7 / (len || 1)); if (up > 0) out.forEach((p, i) => { const g = Math.exp(-(((i - at) / wide) ** 2)) * Math.min(1, i / 6) * Math.min(1, (N - i) / 6); p[1] += up * g; }); }
   return { p: out, len, straight: L, top: out.reduce((a, p) => (p[1] > a[1] ? p : a)) };
 }
+// a flight along a way: s: how far, v: how fast. It speeds up, keeps its speed, and comes to rest at the end
+export function flyOn(f, dt) { const left = Math.max(0, f.end - f.s); f.v = Math.min(f.v + f.a * dt, f.top, Math.sqrt(2 * f.a * left) + .02); f.s = Math.min(f.end, f.s + f.v * dt); return f.end - f.s < .01; }
+export const start = (W, v = 0) => { const T = clamp(4 + W.len * .035, 5, 12), top = W.len / T * 1.45; return { W, s: 0, v: Math.min(v, top * 1.5), top, a: top / (T * .3), end: W.len }; };
 // a place on a way, k from 0 to 1
 export const onWay = (W, k) => { const n = W.p.length - 1, u = clamp(k) * n, i = Math.min(n - 1, Math.floor(u)), f = u - i; return W.p[i].map((x, j) => mix(x, W.p[i + 1][j], f)); };
 // the hexes that a way goes through, in order: [{ c, k }], k: where it enters

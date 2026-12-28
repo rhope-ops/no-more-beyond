@@ -1,6 +1,6 @@
 // The rules of the two hex maps (hex-maps-law.js). Run: node --test hex-maps.test.mjs
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { MAPS, BODY, flat, bent, sag, hexAt, middle, dist, count, way, onWay, through, left, hold, guess, border, open } from './hex-maps-law.js';
+import { MAPS, BODY, flat, bent, sag, hexAt, middle, dist, count, way, onWay, through, left, hold, guess, border, open, start as begin, flyOn as fly_ } from './hex-maps-law.js';
 const well = (m) => ({ x: 138, z: -52, ...m.well });
 
 test('a huge hex is a large volume: far fewer of them hold the same space', () => {
@@ -33,3 +33,12 @@ test('the guess is a share of 1 and keeps to hexes where a thing can be', () => 
 });
 test('the border of a hex closes', () => { const l = border(MAPS.huge, [2, -1], well(MAPS.huge), 6); assert.equal(l.length, 36); for (const p of l) assert.ok(p.every(Number.isFinite)); });
 test('through: each hex one time in a row, from the start to the end', () => { const m = MAPS.huge, W = way([118, 4, 72], [0, 0, -1], [-120, 0, -100]), l = through(m, W); assert.equal(dist(l[0].c, hexAt(m, 118, 72)), 0); assert.equal(dist(l.at(-1).c, hexAt(m, -120, -100)), 0); });
+
+test('a ship turns in round arcs: no sharp corner, and both ends stay', () => {
+  let s = 5, sharp = 0; const r = () => (s = (s * 16807) % 2147483647) / 2147483647, place = () => { for (;;) { const x = (r() - .5) * 560, z = (r() - .5) * 560; if (Math.hypot(x, z) > 80) return [x, 1, z]; } }, n = 500;
+  for (let i = 0; i < n; i++) { const a = r() * 6.283, f = place(), t = place(), W = way(f, [Math.cos(a), 0, Math.sin(a)], t); assert.ok(Math.hypot(...W.p[0].map((x, j) => x - f[j])) < 1e-6 && Math.hypot(...W.p.at(-1).map((x, j) => x - t[j])) < 1e-6); let most = 0; for (let k = 1; k + 1 < W.p.length; k++) { const [p, q, u] = [W.p[k - 1], W.p[k], W.p[k + 1]], d = Math.atan2(u[2] - q[2], u[0] - q[0]) - Math.atan2(q[2] - p[2], q[0] - p[0]); most = Math.max(most, Math.abs(Math.atan2(Math.sin(d), Math.cos(d)))); assert.ok(Math.hypot(q[0], q[2]) > 60); } if (most > .6) sharp++; }
+  assert.ok(sharp < n * .03, `${sharp} of ${n}`);
+});
+test('a flight keeps its speed when it gets a new way, and comes to rest at the end', () => {
+  const W = way([200, 1, 0], [0, 0, 1], [0, 1, 200]), f = begin(W, 0); for (let i = 0; i < 60; i++) fly_(f, 1 / 30); assert.ok(f.v > 5); const g = begin(way([200, 1, 60], [0, 0, 1], [-200, 1, 0]), f.v); assert.ok(g.v > f.v * .8); let over = false; for (let i = 0; i < 1200 && !over; i++) over = fly_(g, 1 / 30); assert.ok(over && g.v < 1);
+});

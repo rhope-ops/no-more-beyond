@@ -33,7 +33,7 @@ void main(){vec2 p=flatXZ(vP),c=cell(p),l=p-vec2(1.7320508*uS*(c.x+c.y*.5),1.5*u
  float k=length(vP-uW.xy)/uW.w,near=uW.z>0.?exp(-k*k*.9):0.;vec3 lc=mix(uC,uGlow*1.6+.25,near*.75);float gain=uG*(1.+near*1.6);
  vec3 col=lc*(ln+halo+soft)*(gain+b.g*1.3);float al=clamp((ln+halo+soft)*(gain+b.g)*1.2,0.,1.);
  col+=f.rgb*f.a*uFill;al=max(al,f.a*.75*uFill);
- if(abs(b.r-b2.r)>.002&&b.r>b2.r-.001){float t=smoothstep(px*2.6,px*1.1,e),g=exp(-e/(uS*.16))*.36;col+=f.rgb*g*b.a*min(f.a*6.,1.);al=max(al,g*b.a*.4);col=mix(col,f.rgb*1.35+.05,t*b.a);al=max(al,t*b.a);}
+ if(abs(b.r-b2.r)>.002&&b.r>b2.r-.001){float t=smoothstep(px*2.6,px*1.1,e),g=exp(-e/(uS*.16))*.36*uFill;col+=f.rgb*g*b.a*min(f.a*6.,1.);al=max(al,g*b.a*.4);col=mix(col,f.rgb*1.35+.05,t*b.a);al=max(al,t*b.a);}
  col*=uShow;al*=uShow;if(al<.003)discard;gl_FragColor=vec4(col,al);}` });
     this.mesh = new THREE.Mesh(DISC ??= disc(), mat); this.mesh.frustumCulled = false; this.mesh.renderOrder = 2; scene.add(this.mesh);
   }

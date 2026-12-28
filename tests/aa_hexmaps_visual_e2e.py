@@ -91,7 +91,12 @@ def main():
             p.wait_for_timeout(2500)
             show(p, "3-hover")
             p.mouse.click(760, 560)
-            p.wait_for_timeout(6000)
+            p.wait_for_timeout(1500)
+            show(p, "3-under-way")
+            p.mouse.click(620, 330)
+            p.wait_for_timeout(900)
+            show(p, "3-new-way")
+            p.wait_for_timeout(2500)
             print("hexmaps after click", p.evaluate("JSON.stringify([maps.info(), maps.things[0].p])"), flush=True)
             show(p, "3-click")
         except Exception as e:
