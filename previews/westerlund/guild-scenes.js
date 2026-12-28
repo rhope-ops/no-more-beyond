@@ -1,9 +1,10 @@
 // The pictures of the Guild station (guild.html): Market Street of works-four.js with your ship and its visitors at one pier. Only the tool that stores the pictures opens this file; the page shows stored pictures and loads no three.js
 //   const M = await make(ctx)    ctx: Show.ctx() of show.js
 //   M.sail(id, s)  the ship s seconds after it cast off (guild-ways.js).  await M.film(id)  -> { at(x, t), free() }  the work at one broken place of your ship (yard-crew.js), for the view `film.${id}`
+//   await M.near(id)  -> { p, r, plain(), fit(q), bed() }  the drydock: your ship as she came, or with another module at one place (guild-refit.js), for the views `near.${id}` and yard. bed(): nothing but the module of the stock, far from the station, for the view `shelf`
 //   M.view(name, n)  -> { scene, cam, step }   one of VIEWS, n: which of its cameras.  M.show(ids)  the ships that stand at the berths.  M.at(name) -> { point: [x, y, z] }
 import { THREE } from './stage.js'; import { Yard, assemble } from './yard.js'; import { four } from './works-four.js';
-import { V, space, glare } from './show-charts-kit.js'; import { air, stars } from './screens-scenes.js'; import { PLACES, VISITS } from './guild-data.js'; import { wreck } from './guild-hurt.js'; import { work } from './yard-crew.js'; import { A, BERTH, EYE, LONG, OFF, OUT, SIDE, on, pier, way } from './guild-ways.js';
+import { V, space, glare } from './show-charts-kit.js'; import { air, stars } from './screens-scenes.js'; import { PLACES, VISITS } from './guild-data.js'; import { wreck } from './guild-hurt.js'; import { work } from './yard-crew.js'; import { dispose, module, ship as bare } from './guild-refit.js'; import { A, BERTH, EYE, LONG, OFF, OUT, SIDE, on, pier, way } from './guild-ways.js';
 // ---- where things are: guild-ways.js. Here only the sails of the families, and the cameras
 const FAMILY = { Halloran: -.51, Adeyemi: -.17, Varga: .17, Castellane: .51 }, SAIL = { Halloran: [-.51, 1250], Adeyemi: [-.306, 1500], Varga: [-.102, 1750], Castellane: [.102, 1680] } /* of its six sails the first four, by their colours */;
 // eye, what it looks at, angle. The first one of each is the one that the page uses
@@ -14,6 +15,8 @@ export const VIEWS = {
 };
 // the camera of the film of one broken place: the way from the hole to the camera [side, up, out], and how far. None of them sees another hole
 const FILMS = { guns: [[.62, .55, .45], 43], cells: [[.62, -.62, .35], 43] /* they sit on the belly */, sensor: [[-.25, .85, -.45], 43], rads: [[.70, .75, .30], 56] }, LENS = 28, WIDE = { guns: 6.6, cells: 6 } /* m: a hole of 4.5 m would only burn these two */;
+// the camera near one place of the drydock, the same way as FILMS. The place stands at the upper left, because the words are at the right and the modules below
+const NEAR = { guns: [[.62, .55, .50], 46], top: [[.60, .55, .55], 44], lasers: [[.66, .52, .52], 44], beam: [[.42, .78, .46], 46], cells: [[.62, -.62, .42], 44], guard: [[.68, .50, .50], 44], sensor: [[.55, .62, -.52], 44] }, PUT = [.40, .40], SHELF = [0, 6e4, 0];
 const basis = (x) => { const a = V(...x), z = V().crossVectors(a, Math.abs(a.y) > .99 ? V(1, 0, 0) : V(0, 1, 0)).normalize(), y = V().crossVectors(z, a); return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(a, y, z)); };
 export const idOf = (v) => v.name.toLowerCase().replace(/ /g, '-');
 
@@ -48,7 +51,16 @@ export async function make(ctx) {
   const holes = Object.fromEntries(PLACES.filter((q) => q.hurt).map((q) => { const l = parts[q.pin]; return [q.id, own.balls(rest[q.pin][l.indexOf(points.yard[q.id])], (WIDE[q.id] || 4.5) + 9 * q.hurt, PLACES.indexOf(q) + 3)]; }));
   const SOOT = .55, dir = (d) => { const l = Math.hypot(...d); return [0, 1, 2].map((i) => (SIDE[i] * d[0] + OUT[i] * d[2] + (i === 1 ? d[1] : 0)) / l); };
   for (const id in holes) { const p = points.yard[id].slice(0, 3), [d, far] = FILMS[id], q = dir(d); VIEWS[`film.${id}`] = [[p.map((x, i) => x + q[i] * far), p, LENS]]; }
+  // the drydock: the mounts of each place in the world, and a second ship of the same kind that can miss them
+  const mounts = {}, spots = async (id) => { if (!mounts[id]) { const b = await bare(id); mounts[id] = b.spots; b.G.visible = false; mounts[id].ship = b.G; node.add(b.G); } return mounts[id]; }, plain = await bare(); plain.G.visible = false; node.add(plain.G); const drop = (G) => { if (G) dispose(G); };
+  const inWorld = (l) => l.map(({ m, s }) => { const p = V(0, 0, 0).setFromMatrixPosition(m); return [...me.node.localToWorld(p).toArray(), s]; });
   return {
+    async near(id) {
+      const l = await spots(id), all = inWorld(l), p = near(all), [d, far] = NEAR[id], q = dir(d); VIEWS[`near.${id}`] = [[p.slice(0, 3).map((x, i) => x + q[i] * far), p.slice(0, 3), LENS]]; let G = null; const show = (which) => { own.G.visible = false; plain.G.visible = which === plain.G; l.ship.visible = which === l.ship; drop(G); G = null; };
+      return { p, all, plain: () => show(plain.G), async fit(q2) { const was = await module(q2, l, id); show(l.ship); G = was; node.add(G); G.updateMatrixWorld(true); }, free() { drop(G); l.ship.visible = plain.G.visible = false; own.G.visible = true; } };
+    },
+    // one module alone, in the dark over the station
+    async shelf() { VIEWS.shelf = [[[SHELF[0] + 9, SHELF[1] + 8.5, SHELF[2] + 13], [SHELF[0] + 1.2, SHELF[1] + 1.7, SHELF[2]], 26]]; let G = null; const at0 = [{ m: new THREE.Matrix4().makeTranslation(...SHELF), s: 3 }]; return async (q) => { drop(G); G = null; if (q) scene.add(G = await module(q, at0)); }; },
     ids: Object.keys(ships), show(ids) { for (const id in ships) { ships[id].s.node.visible = ships[id].g.visible = ids.includes(id); if (ids.includes(id)) this.sail(id, 0); } },
     sail(id, x) { const { s, g, n, mid } = ships[id], w = way(n, x); s.node.quaternion.copy(basis(w.nose)); s.node.position.set(...w.p).addScaledVector(V(...w.nose), -mid); g.position.set(...SIDE).multiplyScalar(-w.slide); g.visible = x < 1.5; s.burn(w.burn, x * 3); s.node.updateMatrixWorld(true); g.updateMatrixWorld(true); return w; },
     ship: (id) => ({ n: ships[id].n, len: ships[id].s.len }),
@@ -57,7 +69,7 @@ export async function make(ctx) {
     // a hole in the world: its middle, and how far the soot round it may reach
     hole: (id) => { const l = holes[id], b = l.at(-1); return [...own.G.localToWorld(V(...b.p)).toArray(), b.r * 2.6]; },
     async film(id) { own.whole(); own.soot = 0; this.show(['own']); const [d, far] = FILMS[id], n = V(...dir(d)), z = V(0, 1, 0).addScaledVector(n, -n.y).normalize(), high = far * Math.tan(LENS * Math.PI / 360); return work({ scene, cam }, own, { balls: holes[id], n, up: z, wide: high * 16 / 9, high }); },
-    view(name, n = 0) { const [p, look, fov] = VIEWS[name][n]; cam.fov = fov; cam.near = name === 'office' ? 200 : 8; cam.far = 3e5; cam.position.set(...p); cam.lookAt(...look); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); airs.berth.visible = name !== 'office'; airs.office.visible = name === 'office'; const yard = name !== 'berth' && name !== 'office'; slip.visible = yard; for (const l of yardLight) l.visible = yard; return { scene, cam, step() {} }; },
-    at: (name) => ({ ...points[name], ...(name !== 'berth' ? {} : Object.fromEntries(Object.entries(at).flatMap(([id, o]) => Object.entries(o).flatMap(([q, p]) => (q === 'box' ? p.map((x, i) => [`${id}.box${i}`, x]) : [[`${id}.${q}`, p]]))))) }), parts: Object.keys(parts), dispose: () => S.free(),
+    view(name, n = 0) { const [p, look, fov] = VIEWS[name][n]; cam.fov = fov; cam.near = name === 'office' ? 200 : 8; cam.far = 3e5; cam.position.set(...p); cam.lookAt(...look); cam.clearViewOffset(); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); airs.berth.visible = name !== 'office'; airs.office.visible = name === 'office'; const yard = name !== 'berth' && name !== 'office'; slip.visible = yard; for (const l of yardLight) l.visible = yard; return { scene, cam, step() {} }; },
+    at: (name) => ({ ...points[name], ...(name !== 'berth' ? {} : Object.fromEntries(Object.entries(at).flatMap(([id, o]) => Object.entries(o).flatMap(([q, p]) => (q === 'box' ? p.map((x, i) => [`${id}.box${i}`, x]) : [[`${id}.${q}`, p]]))))) }), parts: Object.keys(parts), put: PUT, dispose: () => S.free(),
   };
 }

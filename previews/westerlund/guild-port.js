@@ -3,12 +3,12 @@
 //   berth:   g.queue()  g.skip()  g.dock()
 //   deal:    g.put(good, kg)  > 0: you give, < 0: you take.  g.sum(tab) says who gives what.  g.shake(tab) closes it. tab: the difference is written down, no money moves
 //   favors:  g.tab[family] in credits: above 0 they owe you. Each FAVOR of it is one favor, and g.use(family) spends one
-//   yard:    g.bill(id)  g.repair(ids)  g.night(id)  g.swap(part)      hall: g.hire(id, favor)      office: g.take()  g.ask()  g.settle(family)
+//   yard:    g.bill(id)  g.repair(ids)  g.night(id)      (new parts: guild-dock.js)      hall: g.hire(id, favor)      office: g.take()  g.ask()  g.settle(family)
 // Prices: the base of eco-data.js, the curve of eco.js and FAVOUR of leaders-data.js. The tab and the favors are new and an idea: the Maintainer has not judged them
 import { BASE, MARKET } from './eco-data.js';
 import { FAVOUR } from './leaders-data.js';
 import { PARTS } from './parts.js';
-import { GOODS, HANDS, JOB, PEOPLE, PLACES, ROUND, START, STOCK, USED, VISITS } from './guild-data.js';
+import { GOODS, HANDS, JOB, PEOPLE, PLACES, ROUND, START, STOCK, VISITS } from './guild-data.js';
 
 export const MOVE = 9 /* min: SECS in guild-ways.js, a second is a minute */, FAVOR = 2500, TRUST = 3, FEE = 40;                      // cr in one favor. Favors that a family lets you owe. The cheap berth of the Guild (decision 11 of the ports), cr
 const { k: K, least: LO, most: HI, fee: SHARE } = MARKET, X0 = HI ** (-1 / K), X1 = LO ** (-1 / K);
@@ -27,7 +27,7 @@ export class Visit {
     this.t = 0; this.credits = START.credits; this.hold = Object.fromEntries(Object.keys(GOODS).map((g) => [g, START.hold[g] || 0]));
     this.stock = Object.fromEntries(Object.keys(GOODS).map((g) => [g, STOCK[g] * GOODS[g].want])); this.was = [{ ...this.stock }];
     this.tab = Object.fromEntries(Object.keys(PEOPLE).map((f) => [f, 0])); this.plan = {}; this.here = {};    // here: what you bought on this visit, [kg, cr]
-    this.state = 'asks'; this.first = false; this.places = flat(PLACES); this.guard = 'guard'; this.crew = START.people; this.hired = []; this.job = null; this.told = false; this.log = [];
+    this.state = 'asks'; this.first = false; this.places = flat(PLACES); this.crew = START.people; this.hired = []; this.job = null; this.told = false; this.log = [];
     this.t = -60; this.run(60); this.t = 0; // the hour before you came, so that a price has a way behind it
   }
   get clock() { return this.when(this.t); }
@@ -99,12 +99,10 @@ export class Visit {
   place(id) { return this.places.find((p) => p.id === id); }
   bill(id) { const p = this.place(id); return p.hurt ? { cr: Math.round(PARTS[p.part].cost * p.n * p.hurt * .5 / 10) * 10, h: Math.max(1, Math.round(p.hurt * 12)) } : { cr: 0, h: 0 }; }
   // what the money covers: the cheapest first, so that most parts work again
-  covers(money = this.credits) { const l = []; for (const p of this.places.filter((q) => q.hurt).sort((a, b) => this.bill(a.id).cr - this.bill(b.id).cr)) { const c = this.bill(p.id).cr; if (c <= money) { money -= c; l.push(p.id); } } return l; }
+  covers(money = this.credits, only = null) { const l = []; for (const p of this.places.filter((q) => q.hurt && (!only || only.includes(q.id))).sort((a, b) => this.bill(a.id).cr - this.bill(b.id).cr)) { const c = this.bill(p.id).cr; if (c <= money) { money -= c; l.push(p.id); } } return l; }
   // the crews work side by side, so the longest job counts. The hours pass
   repair(ids) { const l = ids.filter((id) => this.place(id).hurt), cr = l.reduce((n, id) => n + this.bill(id).cr, 0), h = Math.max(0, ...l.map((id) => this.bill(id).h)); if (!l.length) return no('Nothing there is broken.'); if (cr > this.credits) return no('You don’t have that much money.'); this.credits -= cr; for (const id of l) this.place(id).hurt = 0; this.run(h * 60); return yes(`Repaired. It took ${h} ${h === 1 ? 'hour' : 'hours'}.`, { cr, h }); }
   night(id) { if (!this.place(id).hurt) return no('Nothing there is broken.'); if (this.bill(id).cr > FAVOR * 1.2) return no('That’s more than one night of work.'); const r = this.owe('Castellane'); if (!r.ok) return r; const { h } = this.bill(id); this.place(id).hurt = 0; this.run(h * 60); return yes('Repaired by morning.'); }
-  offer(part) { return Math.round(PARTS[part].cost * USED.price / 100) * 100 - Math.round(PARTS[this.guard].cost * USED.price * .5 / 100) * 100; } // one of them, your old one goes to them
-  swap(part) { const cr = this.offer(part); if (part === this.guard) return no('You have that already.'); if (cr > this.credits) return no('You don’t have that much money.'); this.credits -= cr; this.guard = part; this.run(120); return yes('Fitted. Two hours.'); }
 
   // ---- the crew hall. A family can vouch: then no fee is paid, and you owe them one
   hire(id, favor = false) { const p = HANDS.find((q) => q.id === id); if (this.hired.includes(id)) return no('They’re aboard already.'); if (this.crew >= START.beds) return no('You have no free bed.'); if (favor) { if (p.fee > FAVOR * 1.2) return no(`Nobody vouches for ${p.name.split(' ')[0]} at that price.`); const r = this.owe(p.by); if (!r.ok) return r; } else { if (p.fee > this.credits) return no('You don’t have that much money.'); this.credits -= p.fee; } this.hired.push(id); this.crew++; return yes(`${p.name} comes aboard.`); }

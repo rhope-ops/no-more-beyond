@@ -1,6 +1,6 @@
 // The kit of the new FF screens, by the rules of December 2026: one frame for every place, and everything else lies on the picture itself. No three.js here
 //   const k = new Kit(root, { shots, act, make })
-//     shots: name -> { src, m?, at?, cuts? }   a stored picture of 16:9. m: its camera (projection x inverse world, 16 numbers). at: points of the scene. cuts: things that come and go on it: { src, box: [x, y, w, h] as shares, far, still: it only fades, way: ff-ways.js moves it, so it changes at once }. lays: HTML of the layers in it (ff-hold.js)
+//     shots: name -> { src, m?, at?, cuts? }   a stored picture of 16:9. m: its camera (projection x inverse world, 16 numbers). at: points of the scene. cuts: things that come and go on it: { src, box: [x, y, w, h] as shares, far, lazy: it is loaded when it is shown for the first time, still: it only fades, way: ff-ways.js moves it, so it changes at once }. lays: HTML of the layers in it (ff-hold.js)
 //     act(name, ...args)                       somebody pressed [data-do="name|arg"], or Esc ('back'), or a click on the bare picture ('bare')
 //     keys: { i: 'hold' }                      more keys and what they press
 //     make(k)                                  fills the frame and puts the labels and marks. It runs at each k.draw()
@@ -19,6 +19,8 @@ export const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => `&#${c.charC
 export const act = (what, text, o = {}) => `<button class="${o.link ? 'link' : 'act'}" data-do="${esc(what)}"${o.off ? ' disabled' : ''}>${esc(text)}${o.sub ? `<small${o.live ? ` data-live="${o.live}"` : ''}>${esc(o.sub)}</small>` : ''}</button>`;
 const f1 = (x) => x.toFixed(1), CORNERS = ['tl', 'tr', 'bl', 'br'], FILM = 620;
 
+const CUT = ([id, c]) => `<img alt="" class="cut${c.still ? ' still' : ''}${c.way ? ' way' : ''}${c.lazy ? ' fit' : ''}" data-cut="${id}" src="${c.src}" style="left:${c.box[0] * 100}%;top:${c.box[1] * 100}%;width:${c.box[2] * 100}%;height:${c.box[3] * 100}%">`;
+
 export class Kit {
   constructor(root, { shots, act: call, make, keys = {} }) {
     Object.assign(this, { root, shots, call, make, seen: {}, words: [], balls: [], marks: '', cutsOn: [] }); root.classList.add('ff'); root.innerHTML = `<div class="pics"></div><svg class="marks" aria-hidden="true"></svg><svg class="hands"></svg><div class="on"></div>${CORNERS.map((c) => `<section class="corner ${c}"></section>`).join('')}`;
@@ -34,10 +36,14 @@ export class Kit {
   // ---- the picture
   go(name, from) {
     if (name === this.name) return; const old = this.pics.lastElementChild, s = this.shots[name], e = document.createElement('div'); this.name = name; e.className = 'pic'; this.cutsOn = [];
-    e.innerHTML = `<img alt="" src="${s.src}">${Object.entries(s.cuts || {}).sort((a, b) => b[1].far - a[1].far).map(([id, c]) => `<img alt="" class="cut${c.still ? ' still' : ''}${c.way ? ' way' : ''}" data-cut="${id}" src="${c.src}" style="left:${c.box[0] * 100}%;top:${c.box[1] * 100}%;width:${c.box[2] * 100}%;height:${c.box[3] * 100}%">`).join('')}${s.lays || ''}`; this.full = {}; this.pics.append(e); this.size();
+    e.innerHTML = `<img alt="" src="${s.src}">${Object.entries(s.cuts || {}).filter((q) => !q[1].lazy).sort((a, b) => b[1].far - a[1].far).map(CUT).join('')}${s.lays || ''}`; this.full = {}; this.pics.append(e); this.size();
     if (!old) return; const [x, y] = from || [this.w / 2, this.h / 2]; old.style.transformOrigin = `${x - this.dx}px ${y - this.dy}px`; old.classList.add('gone'); e.classList.add('new'); const img = e.firstElementChild, on = () => { e.classList.remove('new'); setTimeout(() => old.remove(), FILM); }; img.decode().then(on, on);
   }
-  shows(ids) { const key = ids.join(); if (key === this.cutsOn.join() && this.cutsOn.length) return; this.cutsOn = ids; for (const e of this.pics.lastElementChild?.querySelectorAll('.cut') || []) e.classList.toggle('here', ids.includes(e.dataset.cut)); }
+  shows(ids) {
+    const key = ids.join(), pic = this.pics.lastElementChild, cuts = this.shot?.cuts || {}; if (key === this.cutsOn.join() && this.cutsOn.length) return; this.cutsOn = ids;
+    for (const id of ids) if (cuts[id]?.lazy && !pic.querySelector(`[data-cut="${id}"]`)) { [...pic.querySelectorAll('.cut'), pic.querySelector('img')].find((e, i, l) => i === l.length - 2 || l.length === 1).insertAdjacentHTML('afterend', CUT([id, cuts[id]])); const e = pic.querySelector(`[data-cut="${id}"]`), on = () => { if (this.cutsOn.includes(id)) e.classList.add('here'); }; e.dataset.late = 1; e.decode().then(on, on).finally(() => delete e.dataset.late); }
+    for (const e of pic?.querySelectorAll('.cut') || []) { const id = e.dataset.cut, yes = ids.includes(id); if (yes && e.dataset.late) continue; if (!yes && cuts[id]?.lazy && e.classList.contains('here')) setTimeout(() => { if (!this.cutsOn.includes(id)) e.classList.remove('here'); }, 550); /* it stays under the one that comes, so nothing shines through */ else e.classList.toggle('here', yes); }
+  }
   film(v, done) {
     const pic = this.pics.lastElementChild, old = [...this.root.querySelectorAll('video.film')], end = (what) => { if (this.reel !== me) return; if (what === 'end') this.reel = null; done(what); }, me = this.reel = v && {}; for (const o of old) if (o !== v) { if (!v) o.classList.remove('on'); setTimeout(() => { if (o !== this.reel?.v) { o.pause(); o.remove(); } }, 900); } if (!v) return;
     me.v = v; v.className = 'film'; v.muted = true; v.playsInline = true; v.onplaying = () => { clearTimeout(late); v.classList.add('on'); end('playing'); }; v.onended = v.onerror = () => end('end'); const late = setTimeout(() => end('end'), 5000); if (v.error) { setTimeout(() => end('end')); return; } v.currentTime = 0; pic.append(v); v.play().catch(() => end('end'));

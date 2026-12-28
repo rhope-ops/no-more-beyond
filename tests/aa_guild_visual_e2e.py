@@ -25,6 +25,8 @@ SHOTS = [("berth", [], True), ("yard", ["own"], False), ("office", ["own"], Fals
 HURT = ["guns", "cells", "sensor", "rads"]
 SHIPS = ["own", "aunt-sela", "pay-dirt", "late-again", "clear-method", "warm-kettle", "caloris", "rust-bucket"]
 MOVES = "// Made by tests/aa_guild_visual_e2e.py: the way of each ship at the pier (guild-ways.js), as cut-outs on one sheet, and the film of each repair (yard-crew.js). Do not change it by hand\n// steps: [s after it cast off, x, y of its middle and its size (px of 1920 x 1080, 10,000 / m), place and size on the sheet, its corner beside the middle]\nexport const MOVES = "
+DOCK = "// Made by tests/aa_guild_visual_e2e.py from guild-scenes.js: the drydock (guild-dock.js). near: the picture near each place, with every fit that has a look of its own. wide: the same fits over the picture of the yard. shelf: each module of the stock alone. Do not change it by hand\nexport const DOCK = "
+PLACES = ["top", "lasers", "beam", "guns", "cells", "guard", "sensor"]
 LAST, FILM = 780, 480  # s: no new part starts later than this, and no film, which takes up to 9 minutes
 
 
@@ -139,14 +141,51 @@ def move(kind, who):
     return job
 
 
+def near(who):
+    """One place of the drydock with all that fits there, or the modules of the stock alone."""
+    def job(p, base, begun):
+        open_bake(p, base, "beginDock")
+        print("READY dock", who, round(time.time() - begun), "s", flush=True)
+        folder, out = HERE / "stills/guild", {"near": {}, "wide": {}, "shelf": [], **stored("dock-shots.js")}
+
+        def keep(o, file):
+            data = raw(o["src"])
+            (folder / file).write_bytes(data)
+            send(file, data)
+            o["src"] = f"stills/guild/{file}"
+
+        if who == "shelf":
+            s = p.evaluate("(o) => B.shelf(o)", {"W": 640, "H": 360})
+            for i, o in enumerate(s):
+                if o:
+                    keep(o, f"part-{i}.webp")
+            out["shelf"] = s
+        else:
+            s = p.evaluate("([id, o]) => B.near(id, o)", [who, {"W": 2560, "H": 1440, "hurt": who in HURT}])
+            wide = s.pop("wide")
+            keep(s, f"near-{who}.jpg")
+            for kind, cuts in [("near", s["cuts"]), ("wide", wide)]:
+                for fit, o in cuts.items():
+                    keep(o, f"{kind}-{who}-{fit}.webp")
+            out["near"][who], out["wide"][who] = s, wide
+            s = {"near": s, "wide": wide}
+        store("dock-shots.js", DOCK, out)
+        send(f"part-dock-{who}.json", json.dumps(s, separators=(",", ":")).encode())
+        print("DREW dock", who, round(time.time() - begun), "s", p.evaluate("() => JSON.stringify(B.info())"), flush=True)
+    return job
+
+
 def parts():
-    """What is still missing, in four groups. Each run begins with another group."""
+    """What is still missing, in six groups. Each run begins with another group."""
     shots, moves = stored("guild-shots.js"), {"ways": {}, "films": {}, **stored("guild-moves.js")}
     way = [(f"way {w}", move("ways", w)) for w in SHIPS if w not in moves["ways"]]
     film = {w: (f"film {w}", move("films", w)) for w in HURT if w not in moves["films"]}
     first = [("berth and yard", bake(["berth", "yard"]))] if "own.guns" not in shots.get("berth", {}).get("cuts", {}) else []
     deck = [("deck", bake_layers("deck", 1))] if '"layers"' not in (HERE / "deck-shots.js").read_text(encoding="utf-8") else []
-    groups = [[film[w] for w in ("guns", "cells") if w in film], first + way[:3], [film[w] for w in ("sensor", "rads") if w in film], deck + way[3:]]
+    have = stored("dock-shots.js")
+    dock = [(f"dock {w}", near(w)) for w in PLACES if w not in have.get("near", {})]
+    shelf = [] if have.get("shelf") else [("dock shelf", near("shelf"))]
+    groups = [[film[w] for w in ("guns", "cells") if w in film], first + way[:3], [film[w] for w in ("sensor", "rads") if w in film], deck + way[3:], shelf + dock[:3], dock[3:]]
     n = int(os.environ.get("GITHUB_RUN_NUMBER", "0")) % len(groups)
     return [q for g in groups[n:] + groups[:n] for q in g]
 
