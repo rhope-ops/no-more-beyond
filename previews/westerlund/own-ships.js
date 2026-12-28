@@ -1,0 +1,46 @@
+// The frame for the review of new ships: each one beside ships that are in the fleet today. One sun, one sky, one camera and one scale in metres for all of them, so that only the ships differ. A test page: nothing links to it.
+//   own-ships.html?r=<row>&v=side|front|near|fight   The runner (tests/aa_own_ships_visual_e2e.py) opens it with &hold and calls window.own
+//   A row: { name, ships: [[faction, set, key], …] }. The first ship is the new one. A ship that is not built yet is left out of the row
+import { THREE, SUN, makeSky, addLights, fitSun, starlight, lens } from './stage.js';
+import { fleet } from './game-models.js';
+import { Yard, assemble } from './yard.js';
+import { paintShip } from './livery.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+export const ROWS = {
+  reach: { name: 'Reach', ships: [['mma', 'P', 'ship4'], ['mma', 'P', 'ship2']] },
+  uic: { name: 'UIC', ships: [['exu', 'P', 'fighter1'], ['nmb', 'P', 'fighter1'], ['jsn', 'P', 'fighter1']] },
+  navy: { name: 'Navy', ships: [['jsn', 'P', 'ship2'], ['jsn', 'P', 'carrier1']] },
+  union: { name: 'Union', ships: [['exu', 'R', 'role2'], ['exu', 'P', 'role1']] },
+};
+export const VIEWS = { side: 'Side', front: 'Front', near: 'Close', fight: 'As in a fight' };
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), q = new URLSearchParams(location.search), hold = q.has('hold'), R = new THREE.WebGLRenderer({ canvas: document.getElementById('gl'), antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: hold });
+R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap; R.toneMapping = THREE.ACESFilmicToneMapping;
+const made = new Map();
+async function model([f, set, key]) { const id = `${f}-${set}-${key}`; if (made.has(id)) return made.get(id); const m = await fleet(f, set), n = 'ABRKYD'.indexOf(set), t = +key.slice(-1) || 0, k = new Yard(m.pal, n * 31 + key.length * 7 + t + 3); m.models[set][key][2](k); const G = assemble(k, m.look, n * 3 + t + 1, f, false); G.userData.name = m.models[set][key][0]; await paintShip(G, { fleet: f, set, key, seed: 1 }); made.set(id, G); return G; }
+
+export async function open(row) {
+  const scene = new THREE.Scene(), sky = makeSky(R, scene, { a: '#03050a', b: '#0a1018', c: '#0a1422', dust: .05, stars: 1200, cluster: false }), lights = addLights(scene, 2048), cam = new THREE.PerspectiveCamera(24, 1, 1, 4e5), C = new EffectComposer(R, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 })), bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), .32, .55, .82);
+  C.addPass(new RenderPass(scene, cam)); C.addPass(bloom); C.addPass(new OutputPass());
+  // the ships lie one below the other, all bows to the right, the middle of each on one line
+  const ships = []; let y = 0; for (const s of ROWS[row].ships) { const G = await model(s), i = G.userData.instance(), box = new THREE.Box3().setFromObject(i.g), size = box.getSize(V()), mid = box.getCenter(V()); ships.push({ i, size, mid, name: G.userData.name, len: G.userData.len }); scene.add(i.g); }
+  const long = Math.max(...ships.map((s) => Math.max(s.size.x, s.size.y))), gap = long * .10; ships.forEach((s, n) => { if (n) y -= ships[n - 1].size.y / 2 + gap + s.size.y / 2; s.at = V(0, y, 0); }); const high = ships[0].size.y / 2 - y + ships.at(-1).size.y / 2, off = (ships[0].size.y / 2 + y - ships.at(-1).size.y / 2) / 2;
+  for (const s of ships) { s.at.y -= off; s.i.g.position.copy(s.at).sub(s.mid); s.i.burn?.(.6, 1); s.i.g.updateMatrixWorld(true); }
+  const S = Math.max(long, high) / 2; fitSun(lights.sun, S * 1.3); const undo = [starlight(scene, lights, { star: '#fffaf2', power: 7.8, fill: { to: V(.3, -1, .4), colour: '#2f4f8c', power: .5 }, air: '#04070c', mirror: .16 }), lens(R, bloom, { exposure: 1.3, glow: .34 })]; sky.stars.material.uniforms.uS.value = .8;
+  const place = (v) => { const wide = Math.max(long / 2 * 1.16, high / 2 * 1.35 * cam.aspect), tan = Math.tan(cam.fov * Math.PI / 360) * cam.aspect, d = wide / tan, [dir, to, far] = { side: [V(.0, .12, 1), V(), d], front: [V(.78, .24, .60), V(), d * 1.02], near: [V(.62, .20, .72), V(ships[0].size.x * .22, ships[0].at.y, 0), Math.max(ships[0].size.x, ships[0].size.y) * .42 / tan], fight: [V(.55, .22, .80), V(), d * 7] }[v]; cam.position.copy(dir.normalize()).multiplyScalar(far).add(to); cam.near = far / 400; cam.far = far * 20 + S * 20; cam.updateProjectionMatrix(); cam.lookAt(to); cam.updateMatrixWorld(); };
+  return { ships, long, place, size(w, h, dpr = 1) { R.setPixelRatio(dpr); R.setSize(w, h, false); C.setPixelRatio(dpr); C.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); }, draw() { C.render(); },
+    // where the name of each ship stands in the picture: below its middle
+    tags: (w, h) => ships.map((s) => { const p = s.at.clone().add(V(0, -s.size.y / 2, 0)).project(cam); return { x: (p.x + 1) / 2 * w, y: (1 - p.y) / 2 * h + 6, name: s.name, len: Math.round(Math.max(s.size.x, s.size.y)) }; }),
+    free() { undo.forEach((u) => u()); for (const s of ships) scene.remove(s.i.g); sky.free(); lights.sun.shadow.map?.dispose(); C.dispose(); bloom.dispose(); } };
+}
+window.own = { open, ROWS, VIEWS };
+if (!hold) {
+  let v = null, job = 0, r = ROWS[q.get('r')] ? q.get('r') : 'reach', w = VIEWS[q.get('v')] ? q.get('v') : 'side'; const say = document.getElementById('say'), tags = document.getElementById('tags'), bar = (id, l, name, set) => { for (const k in l) { const b = document.createElement('button'); b.textContent = name(l[k]); b.dataset.k = k; b.onclick = () => set(k); document.getElementById(id).append(b); } };
+  const mark = () => { for (const [id, k] of [['rows', r], ['views', w]]) for (const b of document.getElementById(id).children) b.setAttribute('aria-pressed', b.dataset.k === k); };
+  const show = () => { if (!v) return; v.size(innerWidth, innerHeight, Math.min(devicePixelRatio, 2)); v.place(w); v.draw(); tags.replaceChildren(...(w === 'near' ? [] : v.tags(innerWidth, innerHeight)).map((t) => { const e = document.createElement('div'), s = document.createElement('small'); e.className = 'tag'; e.style.left = `${t.x}px`; e.style.top = `${t.y}px`; e.textContent = t.name; s.textContent = `${t.len.toLocaleString('en-US')} m`; e.append(s); return e; })); };
+  const go = async () => { const me = ++job; mark(); say.textContent = 'Loading the ships.'; tags.replaceChildren(); v?.free(); v = null; const x = await open(r); if (me !== job) { x.free(); return; } v = x; say.textContent = ''; show(); };
+  bar('rows', ROWS, (x) => x.name, (k) => { r = k; go(); }); bar('views', VIEWS, (x) => x, (k) => { w = k; mark(); show(); }); addEventListener('resize', show); go();
+}

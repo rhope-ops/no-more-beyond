@@ -1,0 +1,56 @@
+"""Pictures of new ships beside the fleet (previews/westerlund/own-ships.html). TEMPORARY, not a check: only a manual run draws, and then it stops the job on purpose, so that the other tests do not run for a picture."""
+import base64
+import functools
+import http.server
+import os
+import sys
+import threading
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+from browser import launch  # noqa: E402
+
+DRAW = """async ([r, v]) => { window.row ??= {}; const o = row[r] ??= await own.open(r); o.size(1600, 900); o.place(v); o.draw(); o.draw();
+  return [document.getElementById('gl').toDataURL('image/jpeg', .9).split(',')[1], JSON.stringify(o.tags(1600, 900))]; }"""
+
+
+class Quiet(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+
+def main():
+    if os.environ.get("GITHUB_EVENT_NAME") != "workflow_dispatch":
+        print("[SKIP] pictures of new ships: only a manual run")
+        return 0
+    from playwright.sync_api import sync_playwright
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(ROOT)))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    with sync_playwright() as pw:
+        b = launch(pw.chromium, headless=True)
+        for r in ("reach", "uic", "navy", "union"):
+            p = b.new_page(viewport={"width": 640, "height": 360})
+            p.set_default_timeout(240_000)
+            p.on("pageerror", lambda e: print("own Error page", str(e)[:900], flush=True))
+            p.on("console", lambda e: print("own console", e.text[:900], flush=True) if e.type == "error" else None)
+            try:
+                p.goto(f"http://127.0.0.1:{srv.server_address[1]}/previews/westerlund/own-ships.html?hold")
+                p.wait_for_function("window.own")
+                for v in ("side", "front", "near", "fight"):
+                    data, tags = p.evaluate(DRAW, [r, v])
+                    print(f"@@{r}-{v}.jpg {tags}")
+                    for j in range(0, len(data), 3000):
+                        print(data[j:j + 3000])
+                    print("@@END", flush=True)
+            except Exception as e:  # the other rows still count
+                print("own Error", str(e)[:900], flush=True)
+            p.close()
+        b.close()
+    srv.shutdown()
+    print("the job stops here on purpose")
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
