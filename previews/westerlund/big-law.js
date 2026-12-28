@@ -1,0 +1,42 @@
+// The numbers of a battle across a system (big.js), and the law by which a captain fights when nobody holds the ship by hand. Pure. Plan: docs/tasks/westerlund-big-battle.md
+// Metres of the picture and seconds of the battle. A hex is HEX wide, so a fight in the next hex stands on the horizon where it really is.
+import { angle, dot, len, sub, unit } from './duel-law.js'; import { KIND, MATCH, factors, match } from './lock-ships.js'; import { LOCK } from './lock.js';
+export const STEP = 1 / 30, HEX = 30000, RUN = 3000 /* m/s between two hexes */, BRAKE = 620 /* m/s² */, CONTACT = 10500 /* m between two groups: the fight begins */, REACH = 8200 /* m: so far a lock grows */, LOST = 21000 /* m: a fight that began ends when they are so far apart */, ROUND = 17500 /* m: a way round a hex stays so far from its middle */;
+export const WAYS = [[1, 0], [0, 1], [-1, 1], [-1, 0], [0, -1], [1, -1]]; // the six neighbours of a hex, 60 degrees from one to the next
+export const placeOf = ([q, r]) => [HEX * (q + r / 2), 0, HEX * r * Math.sqrt(3) / 2], sameHex = (a, b) => a[0] === b[0] && a[1] === b[1], farHex = (a, b) => { const q = a[0] - b[0], r = a[1] - b[1]; return (Math.abs(q) + Math.abs(r) + Math.abs(q + r)) / 2; };
+export function hexAt([x, , z]) { const r = z / HEX * 2 / Math.sqrt(3), q = x / HEX - r / 2, s = -q - r; let a = Math.round(q), b = Math.round(r); const c = Math.round(s), da = Math.abs(a - q), db = Math.abs(b - r), dc = Math.abs(c - s); if (da > db && da > dc) a = -b - c; else if (db > dc) b = -a - c; return [a + 0, b + 0]; }
+export const hexes = (n) => { const l = []; for (let q = -n; q <= n; q++) for (let r = Math.max(-n, -q - n); r <= Math.min(n, -q + n); r++) l.push([q, r]); return l; };
+// the ships of both sides. R: how far from its target it likes to stand. nimble: how fast it turns (Helm). fly: m/s in a fight. wide: the place it needs
+const kind = (from, more) => ({ ...KIND[from], ...more });
+export const KINDS = {
+  small: kind('small', { harm: 21, speed: .21, R: 2300, quick: 1, nimble: .5, fly: 430, swing: [4, 2.2] }),
+  mid: kind('own', { hull: 130, shield: 44, harm: 36, speed: .165, R: 3600, quick: .62, nimble: .3, fly: 320, swing: [3.5, 2] }),
+  great: kind('capital', { hull: 330, shield: 120, harm: 82, speed: .12, R: 5000, quick: .3, nimble: .13, fly: 200, swing: [2, 1] }),
+  star: kind('escort', { R: 2300, nimble: .5, fly: 430, dart: 0, has: { crew: 'steady', sensors: 'fair', counter: 'some', ship: 'escort', jets: 'heavy' } }),
+  house: kind('cruiser', { hull: 135, shield: 42, harm: 37, R: 3800, nimble: .3, fly: 320, has: { crew: 'steady', sensors: 'fair', counter: 'some', ship: 'cruiser', jets: 'some' } }),
+  speaker: { model: 'cngAship3', len: 1500, hull: 340, shield: 120, harm: 84, speed: .12, R: 5000, quick: .3, nimble: .13, fly: 200, rolls: true, swing: [2, 1], has: { crew: 'steady', sensors: 'sharp', counter: 'some', ship: 'capital', jets: 'none' } },
+};
+// a captain who is not the player: how wrong the hand is (s), and how often a red line is seen at all. A line from behind is hardly ever seen
+export const CAPTAIN = { hand: { green: .13, steady: .085, veteran: .05 }, sees: { green: .42, steady: .58, veteran: .74 }, side: .75, stern: .2, bears: 38 /* degrees off the nose, where the guns still aim */ };
+export const FLARE = .85, GRAZE = .3 /* s */;
+// ---------- the side that an attacker sees. n: the nose of the ship that is hit, u: the way from it to the attacker
+export const SIDES = { bow: 55, stern: 122 /* degrees off the nose */ }, sideOf = (n, u) => { const a = angle(n, u); return a < SIDES.bow ? 'bow' : a > SIDES.stern ? 'stern' : 'side'; };
+// one hit on any ship, by anyone: before the bow the shield holds, a side has none, and a stern takes more and loses its engines first. s: { n, hull, sh, down, hurt }. → { wall, held, bite, part }
+export const STERN = 1.35, PART = { bow: .12, side: .24, stern: .55 };
+export function sideHit(s, bite, u, t, r) {
+  const wall = sideOf(s.n, u); bite *= wall === 'stern' ? STERN : 1; const held = wall === 'bow' && t >= (s.down || 0) ? Math.min(s.sh, bite) : 0, through = bite - held; s.sh -= held; s.hull -= through; let part = null;
+  if (through > 6 && r() < PART[wall] * Math.min(1.4, through / 24)) { const l = (wall === 'stern' ? ['engines', 'radiators', 'guns', 'sensors'] : ['guns', 'sensors', 'radiators', 'engines']).filter((p) => !s.hurt.includes(p)); part = wall === 'stern' ? l[0] : l[Math.floor(r() * l.length)]; } return { wall, held, bite, part: part || null };
+}
+export function wreck(s, part, t) { if (!part || s.hurt.includes(part)) return; s.hurt.push(part); s.since[part] = t; s.x = factors({ ...s.has, hurt: s.hurt }); }
+// how fast the lock of a captain grows, 1/s. It is the law of Fight.enemies() (lock.js) for two ships that are both out there
+export function grows(s, it, wise) { const u = unit(sub(s.p, it.p)), c = Math.abs(dot(it.n, u)), R = len(sub(s.p, it.p)); return s.speed * (1 + .6 * wise) * s.x.grow * (.72 + .5 * Math.sqrt(1 - c * c)) / it.x.hide * Math.max(.6, Math.min(1.25, (3400 / R) ** .5)) * .86 /* the other one weaves now and then */; }
+// a red line arrives. How does a captain take it? → 'perfect' | 'graze' | 'hit'
+export function takes(it, by, t, wise, r, gauss) { const wall = sideOf(it.n, unit(sub(by.p, it.p))); if (t < (it.wake || 0) || it.hurt.includes('engines') && wall === 'stern') return 'hit'; if (r() > CAPTAIN.sees[it.has.crew] * (wall === 'bow' ? 1 : CAPTAIN[wall])) return 'hit'; const e = Math.abs(gauss() * CAPTAIN.hand[it.has.crew]), half = match('dodge', it, by, t, { theirs: { know: wise * MATCH.know } }).secs / 2; return e <= half ? 'perfect' : e < GRAZE ? 'graze' : 'hit'; }
+export { LOCK, factors, match };
+// ---------- the battles. Hexes [q, r]; the enemy comes from the right. ships: kinds, the leader first. at: second when a group comes in. dust: it lies hidden. sly: it goes round to your back
+const four = (a, b) => [a, b, b, b];
+export const BATTLES = {
+  squadron: { name: 'Hold the yard', size: 2, yard: [-1, 0], dust: [[1, -1], [0, 1], [-1, -1]], order: 'The line at the yard is breaking. Take your squadron in, Captain. If they reach the yard, the moon is theirs.',
+    ours: [{ id: 'me', name: 'Your group', hex: [-2, 1], look: 5, ships: four('mid', 'small'), crew: 'steady' }, { id: 'a', name: 'Meridian group', hex: [0, 0], look: 0, ships: four('mid', 'small'), crew: 'steady' }, { id: 'b', name: 'Tharsis group', hex: [0, -1], look: 0, ships: four('mid', 'small'), crew: 'green' }],
+    theirs: [{ id: 'e1', name: 'First Bench', hex: [0, 0], from: 0, look: 3, ships: four('house', 'star'), crew: 'steady' }, { id: 'e2', name: 'Second Bench', hex: [0, -1], from: 0, look: 3, ships: four('house', 'star'), crew: 'steady' }, { id: 'e3', name: 'Third Bench', hex: [2, 0], look: 3, ships: four('house', 'star'), crew: 'steady', at: 45 }, { id: 'e4', name: 'The Whips', hex: [1, -1], look: 3, ships: four('house', 'star'), crew: 'steady', dust: true, at: 95, sly: true }, { id: 'e5', name: "The Speaker's group", hex: [2, -1], look: 3, ships: ['speaker', 'house', 'star', 'star'], crew: 'steady', at: 150, flag: true }] },
+};
