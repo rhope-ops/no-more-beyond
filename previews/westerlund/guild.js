@@ -88,5 +88,5 @@ function live() { const { G } = V, o = { time: G.clock.text, money: cr(G.credits
 export function pass(min) { V.G.run(min); if (!V.held) { V.G.trim(); V.deck.trim(); } if (V.fast) V.fast = Math.max(0, V.fast - min); const n = now(); if (n !== who) { who = n; if (!V.held && V.place === 'berth') k.draw(); } if (V.place === 'deck' && !V.held) k.draw(); live(); }
 let timer = 0; const beat = () => { const t = performance.now(), dt = Math.min(2, (t - last) / 1000); last = t; if (!document.hidden && !V.still) pass(V.fast ? Math.min(V.fast, 1) : dt); timer = setTimeout(beat, V.fast ? 90 : 1000); };
 k.go('berth'); k.draw(); live(); timer = setTimeout(beat, 1000);
-for (const s of Object.values(SHOTS)) for (const { src } of [s, ...(s.layers || [])]) { const i = new Image(); i.src = src; } // the next picture is there when you go
+for (const s of Object.values(SHOTS)) if (s !== SHOTS.deck || s.layers) for (const { src } of [s, ...(s.layers || [])]) { const i = new Image(); i.src = src; } // the next picture is there when you go
 window.guild = { V, k, pass, live, DO, hold: (on) => { V.still = on; }, get timer() { return timer; } };
