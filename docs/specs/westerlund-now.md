@@ -1,5 +1,5 @@
 # Westerlund: the rules that hold today
-Short view of `westerlund-decisions.md`, 2026-12-28, noon Central. That record wins. Numbers are its lines. (reading) = how others read him, not his words.
+Short view of `westerlund-decisions.md`, 2026-12-28, 12:35 PM Central. That record wins. Numbers are its lines. (reading) = how others read him, not his words.
 
 ## Combat
 - Weigh each fight: it is violent and permanent. The fight is an elegant dance, fast and frenetic; it rewards timing and smoothness (1089).
@@ -30,7 +30,7 @@ Short view of `westerlund-decisions.md`, 2026-12-28, noon Central. That record w
 - Both sides build it (1867) by steady, matched flying; crew and sensors change it (1868).
 - A full one gives a wider Lock. Missiles lock on a part (1869). The perfect strip is tight, at a random place in the Lock. After a perfect lock you pick a part, and you see all shots fly in and hit there, perhaps the beam too (1976).
 - Painting with a beam is an attack of its own that tries to cut parts off (1976).
-- Chain: with a full Solution on a crippled ship, one perfect click opens many quick Locks in slow time, also as the killing blow (1996). A miss or too much heat ends it (reading).
+- Chain: with a full Solution on a crippled ship, one perfect click opens many quick Locks in slow time, also as the killing blow (1996). Each lock is harder to time: a few for many, many only with sublime timing (2057). Two misses in a row or too much heat end it (reading).
 - A tutorial plays every time and can be skipped; it explains each change (1996). The picture is crisp (1976).
 - Left click times your Lock, right click delays theirs; crew, ship type, sensors and great timing do too (1872, 1865). Emergency burn: last resort, costs your window, a second hurts crew and hull (1858, 1872).
 - Your ship flies its own arc (1884). A pause is 99% time dilation (1885): free, but their lines keep creeping (1903).
@@ -43,12 +43,14 @@ Short view of `westerlund-decisions.md`, 2026-12-28, noon Central. That record w
 - Angled view of a major body, its hexes and the skybox; the camera spins and zooms round anything (1801).
 - The map is the hybrid (1850): a hex is 8,000 km across, 3,500 round a giant (1852, reading), objects a quarter smaller (1854). Xenoforms bend the grid (1841).
 - Click a destination; the ship flies there in 3D arcs, round surprises. Time slows for anomalies. Near: 3D; far: silhouettes on the grid (1802).
+- The zoom sets the speed: all the way in, the ship flies slowly through dust and twilight (2071). Nothing pops in, no steady stream of texts, no odd pauses, no clumsy boxes; hexes keep their size, but the giant gets much more space, filled with places to visit (2067).
 - Hexes show which way a ship or fleet points (1946), as sure as the sensors are.
 - Hex, sky and fight of a place match (651).
 - Listening is silent; an active scan shows you to all in range (986).
 
 ## Sandbox and first orders
 - Sandbox before campaign (958). New game: faction, then a premade or custom background (961).
+- The new game is one screen: traits, skills, a background out of 5 with its own picture, or a custom one (2067). The Congress ship in the first order needs a reason to be hostile (2067).
 - The first order teaches the faction's style and ends with a Xenoform (963), not to be won; you can't die in it (978). Later an order is always open; refusing has a price (999).
 - Missions follow your fleet's ratings: easy = you are capable, medium 75%, hard 50%, very hard 25%, legendary about 10%. Some need ships bought or fitted. One fair way judges success (1960, not built). Bad intelligence can make the label wrong; it shows how sure they are (1964).
 - Six skills: Captain, Gunnery, Engineering, Trade, Science, Diplomacy (990).
@@ -94,7 +96,8 @@ Short view of `westerlund-decisions.md`, 2026-12-28, noon Central. That record w
 - Named crew can die for good (1906). In dire fights some flee early, some stay. If you eject, the sim goes on: the winner or another faction may pick you up (1905).
 
 ## Stations and trade
-- Docking is real: berth, queue, live stock (1018). Trade varies by station: a deck among ships in space, in person when docked (2018, 2020). You can open the ship's whole inventory to buy and sell (2014). Drydock repairs all or a section (1043).
+- Docking is real: berth, queue, live stock (1018). Trade varies by station: a deck among ships in space, in person when docked (2018, 2020). You can open the ship's whole inventory to buy and sell (2014). Drydock repairs all or a section (1043), and you see cranes and crew at work, slowly enough to follow; ships come and go softly (2051).
+- A port has places: mess hall, dormitory, bar, oasis, port office, shipyard, market. Your section leaders are there and want to talk; quests come from many places. You can browse and fit all modules and change your guns (2059). Each faction has a theme that you can know from afar; no checklist (2063).
 
 ## Economy and salvage
 - War drives the economy (107). The prize is Nevenite, for folders (1767).
@@ -131,7 +134,7 @@ Short view of `westerlund-decisions.md`, 2026-12-28, noon Central. That record w
 - Text sounds human (1823, 1827). Only Reach ships speak as themselves; else a named person (858, 863).
 
 ## Sound
-- Guns scream and roar (459). No music or effects from the old game (339).
+- Guns scream like an A-10, missiles go in quick rows, beams hiss like a plasma cutter, explosions grow and rumble like a storm, hits sound like rain on a metal roof; bass that intimidates (2073). Guns scream and roar (459). No music or effects from the old game (339).
 - Slow dark score; synthwave and drum-and-bass in combat (34).
 
 ## How he wants to work

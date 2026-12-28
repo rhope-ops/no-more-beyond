@@ -2044,3 +2044,30 @@ Proposals of the coordinator, **not his words and not agreed**: with a lost test
 Proposals of the coordinator, **not his words and not agreed**: the report opens with the one critical thing for the player and shows its age, and its form varies by station. A test mission runs in four steps: fit, checks, a real fight, the data home.
 
 Nothing of these five parts is built, apart from the first pictures of the station and the hold on `claude/nmb-ff-screens`.
+
+## The Guild station and the work of the yard (the Maintainer, 2026-12-28, 11:50 AM Central, word for word)
+
+> 1. guild station:
+> a. a little choppy when ships come and go; show them actually doing with the fade in/out taking longer to occur. my ship should show its actual damage; when i go to the repair screen and i clicked repair i wanted to see cranes, crew, and actual work being done in time-lapse. slow down the time-lapse a bit so i can see whats happening. you can skip, obviously.
+
+## The chain gets harder, and what a port holds (the Maintainer, 2026-12-28, 12:17 PM Central, word for word)
+
+In answer to "Hit the perfect lock, time slows, and you get 4 to 6 more. Two misses in a row end it, not one as I told you.":
+
+> each successive attack should be harder to time with a curve so the player can get a few but many requires sublime timing.
+>
+> the spacer dock doesn't have a shipyard / drydock. I should be able to browse all available modules and install them as desired plus change the configurations of my current guns. I also need to be able to interact more deeply with my own crew at port, particularly the section leaders. ports should have several sections where I can find potential crew or relax and rest, like a bar. my leaders would be there and want to talk with me. this is getting into the campaign a bit but the bones can be there. quests can come from many places at a port. so maybe a few archetypes: a mess hall, a dormitory, a bar, and an oasis, each faction flavored, with another if you think there's a gap, plus the port office, shipyard, and market. is that everything?
+
+## Stations, the new game, flying and space (the Maintainer, 2026-12-28, 12:25 PM Central, word for word)
+
+> valid, avoid a checklist. give variety to stations but have a core theme for each faction so a player knows what they'll likely find and if they're on terms with a faction they can know without going there first to help plan routes.
+>
+> for the sandbox test as union:
+>
+> hideous and uninspired. character creation needs to be on screen instead of 3 with the player choosing their dominant traits, skills, and background. the background should have 5 options plus a custom, with each option showing the defining imagery of its background. flying to destinations on the hex happens too fast with lots of rock popin and text triggering constantly because of the speed the ship moves at. then it's weird pauses and clunky boxes. do the talents actually affect anything? gunnery really makes the firing solution easier? as is the hex grid is simply too small; not the hexes themselves but ringed gas giant should have much more space around it filled with places to explore and visit. there needs to be a reason why the Congress ship is hostile during the first quest
+
+## Zoom sets the speed, and the sound (the Maintainer, 2026-12-28, 12:34 PM Central, word for word)
+
+> I like the idea of zoom naturally affecting speed. I want to be able to zoom all the way in and watch ship gracefully chart across the cosmos through dust and twilight.
+>
+> sound: they're all still mostly shit. I need your biggest brain to produce your most serious work. the music and sound effects are simply not appropriate for the theme and feel of the game. I want guns to have the scream of a10 warthog and missiles to fire off in rapid sequence as they push tens of gees. beams should hiss like a plasma cutter or a waterjet slicing metal. explosions should pop louder and louder and rumble like a storm. bass and oomph should intimidate. it should sound and feel like rain pouring on a metal roof as rounds pierce metal hulls
