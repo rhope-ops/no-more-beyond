@@ -76,6 +76,7 @@ def main(argv=None):
         p.fill(now + "input", "Mara Voss")
         look("name")
         p.keyboard.press("Enter")
+        p.wait_for_timeout(1300)  # a new step takes no press while it comes
         p.click(now + '[data-id="curious"]', force=True)
         p.mouse.move(w * .4, h * .7)
         look("self")
