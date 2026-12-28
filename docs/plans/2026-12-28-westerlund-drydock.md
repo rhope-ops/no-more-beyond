@@ -16,13 +16,13 @@
 
 **What it does to the ship.** Three sentences with one number at most: how long the battery lasts with all guns firing; cool, hot but holding, or when she overheats; how much more the Folder engine can lift. At a place only the sentences that change are shown, better ones green and worse ones red. A fourth one when more guns need a hand than there are people.
 
-**Pictures.** One near picture for each of the seven places where a module can be seen (two weapon places on the blades, the top, the bow, the belly, the guard guns, the mast). Each fit is a cut-out over it: the ship is built once more without its guns, and each module of the stock is built alone and stands at the mount, with its own foot for each setting. The same cut-outs, small, lie over the picture of the whole ship. Only the part of the picture round the mount is drawn, so about 110 fits take one run. The modules on the shelf are the same models alone. What sits inside has words, no picture.
+**Pictures.** One near picture for each of the seven places where a module can be seen (two weapon places on the blades, the top, the bow, the belly, the guard guns, the mast). Each fit is a cut-out over it: the ship is built once more without its guns, and each module of the stock is built alone and stands at the mount, with its own foot for each setting. The same cut-outs, small, lie over the picture of the whole ship. Only the part of the picture round the mount is drawn, so the 144 fits take two runs. The modules on the shelf are the same models alone. What sits inside has words, no picture.
 
 **Not in it.** Whole hulls (they wait for the ships branch), research, forbidden modules, other ports, a film for a refit.
 
 **What can go wrong**
 - Dense lists: six modules at a time, and the way to the rest.
-- Two cuts that overlap (top gun and belly are 62 px apart): each has a mask round its own mount, and a test holds them apart.
+- Two cuts that overlap (top gun and belly are 62 px apart): each holds only what differs from the ship as she came, inside a mask round its own mount.
 - Pictures late: without them the page stays on the whole ship and works.
 
 **Test.** `guild-dock.test.mjs`; the visit in `tests/westerlund_guild_visual_e2e.py` (fit, set, take back, pay, by mouse and keys); a fresh code review; a fresh reader.

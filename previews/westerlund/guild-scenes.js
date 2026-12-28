@@ -16,7 +16,7 @@ export const VIEWS = {
 // the camera of the film of one broken place: the way from the hole to the camera [side, up, out], and how far. None of them sees another hole
 const FILMS = { guns: [[.62, .55, .45], 43], cells: [[.62, -.62, .35], 43] /* they sit on the belly */, sensor: [[-.25, .85, -.45], 43], rads: [[.70, .75, .30], 56] }, LENS = 28, WIDE = { guns: 6.6, cells: 6 } /* m: a hole of 4.5 m would only burn these two */;
 // the camera near one place of the drydock, the same way as FILMS. The place stands at the upper left, because the words are at the right and the modules below
-const NEAR = { guns: [[.62, .55, .50], 46], top: [[.60, .55, .55], 44], lasers: [[.66, .52, .52], 44], beam: [[.42, .78, .46], 46], cells: [[.62, -.62, .42], 44], guard: [[.68, .50, .50], 44], sensor: [[.55, .62, -.52], 44] }, PUT = [.40, .40], SHELF = [0, 6e4, 0];
+const NEAR = { guns: [[.62, .60, .50], 30], top: [[.60, .58, .55], 33], lasers: [[.42, .78, .46], 27], beam: [[.66, .55, .52], 27], cells: [[.62, -.62, .42], 33], guard: [[.70, .40, .58], 17], sensor: [[.55, .62, -.52], 26] }, PUT = [.40, .40], SHELF = [0, 6e4, 0];
 const basis = (x) => { const a = V(...x), z = V().crossVectors(a, Math.abs(a.y) > .99 ? V(1, 0, 0) : V(0, 1, 0)).normalize(), y = V().crossVectors(z, a); return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(a, y, z)); };
 export const idOf = (v) => v.name.toLowerCase().replace(/ /g, '-');
 
@@ -56,11 +56,11 @@ export async function make(ctx) {
   const inWorld = (l) => l.map(({ m, s }) => { const p = V(0, 0, 0).setFromMatrixPosition(m); return [...me.node.localToWorld(p).toArray(), s]; });
   return {
     async near(id) {
-      const l = await spots(id), all = inWorld(l), p = near(all), [d, far] = NEAR[id], q = dir(d); VIEWS[`near.${id}`] = [[p.slice(0, 3).map((x, i) => x + q[i] * far), p.slice(0, 3), LENS]]; let G = null; const show = (which) => { own.G.visible = false; plain.G.visible = which === plain.G; l.ship.visible = which === l.ship; drop(G); G = null; };
+      const l = await spots(id), all = inWorld(l), p = near(all.filter((a) => id !== 'guard' || a[1] > me.node.position.y + 2)) /* of the guard guns one on top */, [d, far] = NEAR[id], q = dir(d); VIEWS[`near.${id}`] = [[p.slice(0, 3).map((x, i) => x + q[i] * far), p.slice(0, 3), LENS]]; let G = null; const show = (which) => { own.G.visible = false; plain.G.visible = which === plain.G; l.ship.visible = which === l.ship; drop(G); G = null; };
       return { p, all, plain: () => show(plain.G), async fit(q2) { const was = await module(q2, l, id); show(l.ship); G = was; node.add(G); G.updateMatrixWorld(true); }, free() { drop(G); l.ship.visible = plain.G.visible = false; own.G.visible = true; } };
     },
     // one module alone, in the dark over the station
-    async shelf() { VIEWS.shelf = [[[SHELF[0] + 9, SHELF[1] + 8.5, SHELF[2] + 13], [SHELF[0] + 1.2, SHELF[1] + 1.7, SHELF[2]], 26]]; let G = null; const at0 = [{ m: new THREE.Matrix4().makeTranslation(...SHELF), s: 3 }]; return async (q) => { drop(G); G = null; if (q) scene.add(G = await module(q, at0)); }; },
+    async shelf() { VIEWS.shelf = [[[SHELF[0] + 9, SHELF[1] + 8.5, SHELF[2] + 13], [SHELF[0] + 1.2, SHELF[1] + 1.7, SHELF[2]], 38]]; let G = null; const at0 = [{ m: new THREE.Matrix4().makeTranslation(...SHELF), s: 3 }]; return async (q) => { drop(G); G = null; if (q) scene.add(G = await module(q, at0)); }; },
     ids: Object.keys(ships), show(ids) { for (const id in ships) { ships[id].s.node.visible = ships[id].g.visible = ids.includes(id); if (ids.includes(id)) this.sail(id, 0); } },
     sail(id, x) { const { s, g, n, mid } = ships[id], w = way(n, x); s.node.quaternion.copy(basis(w.nose)); s.node.position.set(...w.p).addScaledVector(V(...w.nose), -mid); g.position.set(...SIDE).multiplyScalar(-w.slide); g.visible = x < 1.5; s.burn(w.burn, x * 3); s.node.updateMatrixWorld(true); g.updateMatrixWorld(true); return w; },
     ship: (id) => ({ n: ships[id].n, len: ships[id].s.len }),
