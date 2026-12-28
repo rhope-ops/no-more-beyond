@@ -50,7 +50,7 @@ export class War {
     if (first) { g.ships.push(g.ships.shift()); g.ships.sort((a, b) => !!a.gone - !!b.gone); if (g.flag) { this.say('speaker', {}); this.runs(1); } } this.shake(g, (first ? .5 : .3) * { green: 1.2, steady: 1, veteran: .8 }[s.has.crew]);
   }
   // one side has had enough
-  runs(side) { if (this.ran) return; this.ran = true; for (const g of this.groups) if (g.side === side && g.state !== 'out') this.breaks(g, 'all'); this.ends(!!side, side ? 'speaker' : 'line'); }
+  runs(side, why = side ? 'speaker' : 'line') { if (this.ran) return; this.ran = true; for (const g of this.groups) if (g.side === side && g.state !== 'out') this.breaks(g, 'all'); this.ends(!!side, why); }
   ends(won, why) { if (!this.over) { this.over = { won, why, t: this.t }; this.say('over', { won, why }); } }
   // ---------- time
   run(t) { let n = 0; while (this.t + STEP <= t + 1e-9 && n++ < 90) this.tick(STEP); return this; }
@@ -89,7 +89,7 @@ export class War {
   mind(g, ships) {
     const here = hexAt(g.p), foes = this.groups.filter((q) => q.side !== g.side && q.state !== 'out' && !q.hidden), power = (q) => q.ships.reduce((n, s) => n + (s.gone ? 0 : Math.sqrt((s.hull + s.sh) * s.harm * s.speed)), 0), mine = ships.length ? power(g) : 0; if (g.told && !g.side && g.still < 25) return; if (!g.side && this.t < this.late) return;
     const l = []; for (const q of foes) { const h = hexAt(q.p), far = farHex(here, h); if (far > (g.side ? 9 : g.told ? 1 : 2)) continue; const pals = this.groups.filter((x) => x.side === g.side && x !== g && x.state === 'fight' && len(sub(x.p, q.p)) < CONTACT * 1.5), busy = q.state === 'fight', w = (busy ? 1.6 : g.side ? .9 : .35) + clamp((mine + pals.reduce((n, x) => n + power(x), 0)) / Math.max(1, power(q)) - 1, -.8, .8) - .45 * far + (g.side && q === this.mine && this.hand ? .35 : 0) + (sameHex(h, this.yard.hex) ? .8 : 0) + .3 * this.r(); l.push({ w, hex: h, q, busy }); }
-    if (g.side) l.push({ w: 1.25 - .3 * farHex(here, this.yard.hex) + (sameHex(here, this.yard.hex) ? -9 : 0) + .2 * this.r(), hex: this.yard.hex }); else if (!sameHex(here, this.yard.hex)) { const bad = foes.some((q) => sameHex(hexAt(q.p), this.yard.hex) || q.goal && sameHex(q.goal.hex, this.yard.hex)); if (bad) l.push({ w: 2.2 - .3 * farHex(here, this.yard.hex), hex: this.yard.hex }); }
+    if (g.side) l.push({ w: 1.25 + Math.min(1.5, this.t / 240) - .3 * farHex(here, this.yard.hex) + (sameHex(here, this.yard.hex) ? -9 : 0) + .2 * this.r(), hex: this.yard.hex }); else if (!sameHex(here, this.yard.hex)) { const bad = foes.some((q) => sameHex(hexAt(q.p), this.yard.hex) || q.goal && sameHex(q.goal.hex, this.yard.hex)); if (bad) l.push({ w: 2.2 - .3 * farHex(here, this.yard.hex), hex: this.yard.hex }); }
     l.sort((a, b) => b.w - a.w); const c = l[0]; if (!c || c.w < (g.side ? .1 : .9)) return; let edge = null; if (c.q && (g.sly || c.busy && this.r() < .4)) { const back = mul(flat(c.q.n), -1); edge = [0, 1, 2, 3, 4, 5].sort((a, b) => dot(wayOf(b), back) - dot(wayOf(a), back))[0]; } const to = this.inside(c.hex); if (sameHex(to, here) && len(sub(g.p, placeOf(to))) < 4000 && g.state === 'still') return; this.go(g, to, edge); g.told = false;
   }
   // ---------- a captain
@@ -114,7 +114,7 @@ export class War {
   fly(s, dt) {
     const g = s.g, t = this.t; if (s.eye || s === this.me && this.pulled) return; let to, v, w, cap, nose, up = UP; const K = s;
     if (s.tg && g.state !== 'run') {
-      const T = s.tg, rel = sub(s.p, T.p), a = unit(rel), tan = unit(cross(UP, a), [0, 0, 1]), d = unit([a[0] + tan[0] * .42 * s.spin, s.high * .8 + .12 * Math.sin(t * .3 + s.id), a[2] + tan[2] * .42 * s.spin]), c = s.curve && t < s.curve.t + s.curve.secs ? s.curve : null; to = add(T.p, d, K.R * (1 + .16 * Math.sin(t * .23 + s.id * 2))); if (c) to = add(to, c.dir, K.fly * 4.5); v = mul(T.v, .4); const at = g.spot0 || g.p, off = sub(at, to), away = len(off); if (away > 4200) to = add(to, off, Math.min(.85, (away - 4200) / away)); w = .42; cap = len(s.v) > 900 ? 900 : 150; nose = c && t < c.t + c.secs * .6 ? unit(add(mul(a, -.35), unit(s.v))) : mul(a, -1); if (s.jump && t < s.jump.t + .5) { to = add(to, s.jump.dir, 2600); cap = 700; }
+      const T = s.tg, rel = sub(s.p, T.p), a = unit(rel), tan = unit(cross(UP, a), [0, 0, 1]), d = unit([a[0] + tan[0] * .42 * s.spin, s.high * .8 + .12 * Math.sin(t * .3 + s.id), a[2] + tan[2] * .42 * s.spin]), c = s.curve && t < s.curve.t + s.curve.secs ? s.curve : null; to = add(T.p, d, K.R * (1 + .16 * Math.sin(t * .23 + s.id * 2))); if (c) to = add(to, c.dir, K.fly * 4.5); v = mul(T.v, .4); const at = g.spot0 || g.p, off = sub(at, to), away = len(off); if (away > 3000) to = add(to, off, Math.min(.85, (away - 3000) / away)); w = .42; cap = len(s.v) > 900 ? 900 : 150; nose = c && t < c.t + c.secs * .6 ? unit(add(mul(a, -.35), unit(s.v))) : mul(a, -1); if (s.jump && t < s.jump.t + .5) { to = add(to, s.jump.dir, 2600); cap = 700; }
     } else { to = this.spot(g, g.ships.indexOf(s), K); v = g.v; w = 1.1; cap = 1500; nose = g.n; if (g.state === 'fight' && g.near[0]) nose = unit(sub(g.near[0].p, s.p)); }
     let acc = add(mul(sub(to, s.p), w * w), sub(v, s.v), 2 * w); const l = len(acc); if (l > cap) acc = mul(acc, cap / l);
     for (const q of [g, ...g.near]) for (const e of q.ships) { if (e === s || e.gone) continue; const d = sub(s.p, e.p), far = len(d), room = (s.len + e.len) * .62 + 90; if (far < room) acc = add(acc, unit(d, [0, 1, 0]), 420 * (1 - far / room)); }
@@ -123,7 +123,7 @@ export class War {
   // ---------- is it lost?
   judge(dt) {
     const Y = this.yard, foes = this.groups.some((g) => g.side && !g.near.length && g.state !== 'out' && g.state !== 'flee' && len(sub(g.p, Y.p)) < HEX * .42), ours = this.groups.some((g) => !g.side && g.state !== 'out' && g.state !== 'flee' && len(sub(g.p, Y.p)) < HEX * .5); if (foes && !ours) { if (!Y.lost) this.say('yard', { on: true }); Y.lost += dt / 28; } else if (Y.lost) { Y.lost = Math.max(0, Y.lost - dt / 40); if (!Y.lost) this.say('yard', { on: false }); }
-    if (Y.lost >= 1) return this.ends(false, 'yard'); const n = [0, 1].map((side) => this.live(side).length / this.start[side]); if (n[1] <= .25) this.runs(1); else if (n[0] <= .25) this.ends(false, 'line');
+    if (Y.lost >= 1) return this.ends(false, 'yard'); const n = [0, 1].map((side) => this.live(side).length / this.start[side]); if (n[1] <= .25) this.runs(1, 'theirs'); else if (n[0] <= .25 && !(this.hand && !this.me.gone)) this.ends(false, 'line');
   }
 }
 export { match };
