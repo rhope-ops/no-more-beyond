@@ -91,3 +91,4 @@ export const uic2 = {
   o13: ['House Call', 'Hospital ship: both sides are open and the lamps are on. It asks who is hurt, and not who shot first', hospital],
   o14: ['Sample Size', 'Sample tender: four round vaults in springs. If one of them wakes up, the ship throws it off', tender],
 };
+export { plates, pod, fork, CER, SM, CARB, COIL, GLASS, HEX, oct }; // for the refined versions (refined.js)

@@ -85,3 +85,4 @@ export const exu = {
   o6: ['Public Works', 'Construction ship: girders grow out of its bow, and it leaves a station behind', works],
   o7: ['By Force of Law', 'Battlecruiser: the guns and the engines of a flagship, and none of the armour', runner],
 };
+export { swivel };
