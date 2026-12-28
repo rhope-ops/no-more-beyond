@@ -123,6 +123,20 @@ class Scene:
         n3 = np.concatenate([np.stack([A, B, C], 2).reshape(-1, 3, 3), np.stack([A, C, D], 2).reshape(-1, 3, 3)])
         self.add(n3 * r * np.asarray(squash), m, N=n3, at=c, C=np.full(3, tone))
 
+    def rock(self, c, r, m, rng, n=9):
+        """a broken stone: a ball cut by random planes, with flat sides"""
+        u, w = np.meshgrid(np.linspace(0, 2 * np.pi, n * 2 + 1), np.linspace(0, np.pi, n + 1))
+        d = np.stack([np.sin(w) * np.cos(u), np.cos(w), np.sin(w) * np.sin(u)], -1)
+        k = np.ones(d.shape[:2])
+        for _ in range(11):
+            q = rng.normal(0, 1, 3)
+            q /= np.linalg.norm(q)
+            e = np.maximum(d @ q, 1e-3)
+            k = np.minimum(k, np.where(d @ q > .1, rng.uniform(.52, .92) / e, 9))
+        p = d * k[..., None] * rng.uniform([.8, .5, .8], [1.3, .85, 1.2])
+        A, B, C, D = p[:-1, :-1], p[:-1, 1:], p[1:, 1:], p[1:, :-1]
+        self.add(np.concatenate([np.stack([A, B, C], 2).reshape(-1, 3, 3), np.stack([A, C, D], 2).reshape(-1, 3, 3)]) * r, m, R=turn(rng.uniform(0, 360), rng.uniform(-20, 20)), at=c)
+
     def land(self, x, z, y, m, tone=None):
         """ground: x and z are the lines, y[z, x] the height"""
         X, Z = np.meshgrid(x, z)
@@ -161,20 +175,21 @@ class Scene:
         self.fires.append([*foot, r, h, k, seed, smoke])
 
     # ---- things of the game
-    def ship(self, ident, R=None, at=(0, 0, 0), size=1., plate=3., tint=1., glow=1., cut=None, rooms=2.4, lit=.55, rough=0.):
+    def ship(self, ident, R=None, at=(0, 0, 0), size=1., plate=3., tint=1., glow=1., cut=None, rooms=2.4, lit=.55, rough=0., made=('ship',), skin='hull'):
+        """made: ('suit', 'a:exu:suit:stand:.2') or ('rig', 'exu:rig1') for the other things of export.mjs"""
         f = self.work / f"{ident.replace('/', '-')}.f32"
-        if not f.exists():
-            subprocess.run(['node', HERE / 'export.mjs', self.work, self.three, 'ship', ident], check=True)
+        if not f.exists() or made[0] == 'suit':
+            subprocess.run(['node', HERE / 'export.mjs', self.work, self.three, made[0], made[1] if len(made) > 1 else ident], check=True)
         a = np.fromfile(f, 'f4').reshape(-1, 3, 13).astype('f8')
         if cut is not None:
             a = a[cut(a[:, :, :3].mean(1))]
         k = np.round(a[:, 0, 9:13], 3)
         for q in np.unique(k, axis=0):
             t = a[(k == q).all(1)]
-            n = f"{ident}{q}{size}{glow}{tint}{lit}{rough}"
+            n = f"{ident}{q}{size}{glow}{tint}{lit}{rough}{skin}"
             if n not in self.names:
-                kind = 'rooms' if q[3] == 7 else 'plain' if q[2] > .5 else 'hull' if q[3] in (1, 6, 5) else 'paint'
-                self.mat(n, np.full(3, tint), kind, max(.2, q[0] + rough), min(q[1], .55), scale=(rooms if q[3] == 7 else plate) * size, bump=1. if kind == 'hull' else 0, wear=1 - lit if q[3] == 7 else .35)
+                kind = 'cloth' if made[0] == 'suit' and q[3] == 3 else 'rooms' if q[3] == 7 else 'plain' if q[2] > .5 else skin if q[3] in (1, 6, 5) else 'paint'
+                self.mat(n, np.full(3, tint), kind, max(.2, q[0] + rough), min(q[1], .55), scale=(rooms if q[3] == 7 else plate) * size, bump=1. if kind == 'hull' else .5 if kind == 'cloth' else 0, wear=1 - lit if q[3] == 7 else .35)
                 if q[2] > 0:
                     self.mats[-1][7:10] = [1, 1, 1]
             i = self.names[n]
@@ -427,3 +442,25 @@ def planet(D, c, r, sun, base, e=(0, 0, 0), air=None, bands=0., seed=1, night=.0
         out = out * cover[..., None] + np.array(air) * (halo * np.clip((p @ sun) * 1.3 + .2, 0, 1))[..., None] * .9
         return out, np.maximum(cover, 0)
     return out * cover[..., None], cover
+
+
+def rings(D, c, r, n, sun, col, r1=1.35, r2=2.4, seed=4, k=1.):
+    """rings of a world at c with radius r, seen from the eye at 0. gives colour, cover and which part lies in front of the world"""
+    c, n = np.array(c, float), np.array(n, float) / np.linalg.norm(n)
+    sun = np.array(sun, float) / np.linalg.norm(sun)
+    q = D @ n
+    t = (c @ n) / np.where(np.abs(q) < 1e-6, 1e-6, q)
+    p = D * t[..., None] - c
+    d = np.linalg.norm(p, axis=-1) / r
+    x = np.clip((d - r1) / (r2 - r1), 0, 1)
+    g = np.random.default_rng(seed)
+    line = np.zeros(4000)
+    for m in (9, 23, 61, 170, 460, 1300):
+        line += np.interp(np.linspace(0, 1, 4000), np.linspace(0, 1, m), g.random(m)) * (1 / m ** .28)
+    line = np.clip((line - line.min()) / np.ptp(line) * 1.9 - .45, 0, 1)
+    line[2350:2480] *= .06
+    a = line[(x * 3999).astype(int)] * np.clip((d - r1) * 14, 0, 1) * np.clip((r2 - d) * 9, 0, 1) * (t > 0)
+    s = p @ sun  # the shadow of the world lies over a part
+    off = np.linalg.norm(p - s[..., None] * sun, axis=-1) / r
+    dark = np.where(s < 0, np.clip((off - .985) * 40, 0, 1), 1)
+    return (np.array(col) * (a * k * (.02 + .98 * dark))[..., None]), a * .85, t < c @ c / np.maximum(D @ c, 1e-6)
