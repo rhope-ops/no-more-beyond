@@ -15,11 +15,11 @@ from browser import launch  # noqa: E402
 # the length of each ship of today in metres (lean() in new-*.js and roles-exu.js): the frame must show the same
 LONG = {"Communion of Equals": 2822, "Second Wind": 432, "Lamplighter": 18, "Zero Hours": 19, "Eukelade": 406, "Monitor 31": 159, "Jackal": 160,
         "First Mother (Antigravity)": 2758, "Peer Guard (Antigravity)": 19, "Blind Eye (Antigravity)": 479, "Monitor 31 (Antigravity)": 165}
-# the rows of the frame, and how many new ships stand at the top of each: every one of them gets a picture from near
-ROWS = {"mother": 1, "fighter": 1, "jammer": 1, "minds": 2, "union": 2, "works": 2, "heavy": 3, "reach": 2, "small": 5, "feeder": 1, "middle": 3,
-        "mother2": 1, "fighter2": 1, "jammer2": 2, "gun2": 2, "tall2": 2, "small2": 3, "small3": 3}
-DRAW = """async ([r, v, n]) => { window.row ??= {}; const o = row[r] ??= await own.open(r); o.size(1440, 810); o.place(v, n); await o.sharp(n); o.draw(); o.draw();
-  return [document.getElementById('gl').toDataURL('image/jpeg', .88).split(',')[1], JSON.stringify(o.tags(1440, 810))]; }"""
+# one ship in each row: the old one, the new one, and the new one with its side engines turned. The same views for all three
+ROWS = [f"{k}{i}" for i in (3, 4, 2) for k in ("old", "new", "turn")]
+VIEWS = ("near", "beam", "back", "under", "top")
+DRAW = """async ([r, v, n]) => { window.row ??= {}; const o = row[r] ??= await own.open(r); o.size(1600, 900); o.place(v, n); await o.sharp(n); o.draw(); o.draw();
+  return [document.getElementById('gl').toDataURL('image/jpeg', .88).split(',')[1], JSON.stringify(o.tags(1600, 900))]; }"""
 
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -36,7 +36,7 @@ def main():
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     with sync_playwright() as pw:
         b = launch(pw.chromium, headless=True)
-        for r, new in ROWS.items():
+        for r in ROWS:
             p = b.new_page(viewport={"width": 640, "height": 360})
             p.set_default_timeout(240_000)
             p.on("pageerror", lambda e: print("own Error page", str(e)[:900], flush=True))
@@ -44,10 +44,10 @@ def main():
             try:
                 p.goto(f"http://127.0.0.1:{srv.server_address[1]}/previews/westerlund/own-ships.html?hold")
                 p.wait_for_function("window.own")
-                for v, n in [("side", 0), ("front", 0)] + [("near", i) for i in range(new)]:
+                for v, n in [(v, 0) for v in VIEWS]:
                     data, tags = p.evaluate(DRAW, [r, v, n])
                     for t in json.loads(tags):
-                        if v == "side" and abs(t["len"] - LONG.get(t["name"], t["len"])) > max(1, t["len"] * .01):
+                        if v == "near" and abs(t["len"] - LONG.get(t["name"], t["len"])) > max(1, t["len"] * .01):
                             print("own Error length", t["name"], t["len"], flush=True)
                     print(f"@@{r}-{v}{n}.jpg {tags}")
                     for j in range(0, len(data), 3000):
