@@ -28,7 +28,7 @@ html,body{margin:0;height:100%;background:#000}/* in a window under 1280 x 720 t
 .ng .mid{position:absolute;left:0;right:0;top:calc(222px*var(--u));color:var(--own);font-size:var(--l);line-height:1.2;pointer-events:none}.ng .words{position:absolute;left:50%;top:50%}
 .ng .word{position:absolute;left:0;top:0;white-space:nowrap;font-size:calc(42px*var(--u));line-height:1.15;color:#d5e1e0;padding:calc(12px*var(--u)) calc(20px*var(--u));transition:color .3s,opacity .5s,text-shadow .3s}.ng :is(.good,.bad) .word{font-size:calc(36px*var(--u))}.ng .word:hover{color:#fff}
 .ng .word[aria-pressed=true]{color:var(--own);text-shadow:0 0 calc(16px*var(--u)) #9ff0e2a0,0 0 calc(44px*var(--u)) #9ff0e260}.ng .word.foe[aria-pressed=true]{color:var(--foe);text-shadow:0 0 calc(16px*var(--u)) #ff9f63a0,0 0 calc(44px*var(--u)) #ff9f6360}
-.ng .hint{position:absolute;left:0;right:0;top:calc(866px*var(--u));color:var(--grey);min-height:1.3em}.ng .spark{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.ng .hint{position:absolute;left:0;right:0;top:calc(866px*var(--u));color:var(--grey);min-height:1.3em}.ng .spark{position:absolute;left:0;top:0;pointer-events:none;z-index:1}
 
 /* your job: names over the window, what it gives and what it takes under it, a ship on each side */
 .ng .step.job{pointer-events:none}.ng .step.job :is(button,.jobs){pointer-events:auto}.ng .step.job>h1{top:calc(28px*var(--u));font-size:calc(40px*var(--u))}

@@ -21,6 +21,9 @@ from browser import launch  # noqa: E402
 
 SIZES = [(1920, 1080), (1280, 720), (2560, 1440)]  # the size that most people have goes first
 LIVES = ["officer", "volunteer", "surveyor", "tow", "delegate"]
+# a slow computer draws a ship only now and then, and its picture can be read only in the same frame: so this looks at each frame, for at most five seconds
+DRAWN = """() => Promise.all([...document.querySelectorAll('.berth canvas')].map((e) => { const o = document.createElement('canvas'); o.width = o.height = 40; const g = o.getContext('2d', { willReadFrequently: true }), end = performance.now() + 5000;
+  return new Promise((r) => { const f = () => requestAnimationFrame(() => { g.clearRect(0, 0, 40, 40); g.drawImage(e, 0, 0, 40, 40); const n = g.getImageData(0, 0, 40, 40).data.filter((x, i) => i % 4 === 3 && x > 60).length; if (n > 30 || performance.now() > end) r(n); else f(); }); f(); }); }))"""
 LOOK = """() => {
   const root = document.querySelector('#new'), bad = [], words = [], walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   while (walk.nextNode()) { const t = walk.currentNode, p = t.parentElement; if (!t.data.trim() || p.closest('title') || !p.getClientRects().length) continue; const s = getComputedStyle(p); if (s.visibility === 'hidden' || p.closest('.step.off') || (root.classList.contains('busy') && !p.closest('.yard'))) continue;
@@ -93,7 +96,7 @@ def main(argv=None):
             p.click(now + f'[data-do="life|{life}"]')
             p.wait_for_function(f"() => document.querySelector('.pic.here img')?.currentSrc.includes('{life}')")
             look(life)
-            drawn = p.evaluate("() => [...document.querySelectorAll('.berth canvas')].map((e) => { const o = document.createElement('canvas'); o.width = o.height = 40; const g = o.getContext('2d'); return new Promise((r) => requestAnimationFrame(() => { g.drawImage(e, 0, 0, 40, 40); r(g.getImageData(0, 0, 40, 40).data.filter((x, i) => i % 4 === 3 && x > 60).length); })); }).reduce(async (l, x) => [...await l, await x], [])")
+            drawn = p.evaluate(DRAWN)
             check(f"{w}: {life}: both ships are there", len(drawn) == 2 and min(drawn) > 30, str(drawn))
             check(f"{w}: {life}: a ship is still to pick", not p.query_selector(now + '[data-do="start"]'))
             p.locator('.berth[data-side="1"] .ship').click()
