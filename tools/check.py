@@ -26,7 +26,7 @@ Plan rules:
             (same server and BROWSER_ARGS). An empty folder plans nothing. Lock: a change that edits tests/acceptance/
             and a game file together fails, unless env NMB_ACCEPTANCE_CHANGE=1 (the Maintainer sets it; CI wiring
             from the PR label "acceptance-change" is pending). The lock and the acceptance step count v2.html, src/,
-            tests/scenarios/common.js and tests/hardening/{projectile_fixture.js,run.py} as game files too; only
+            tests/scenarios/common.js and tests/hardening/{projectile_fixture.js,run.py,page_header.py} as game files too; only
             tests/acceptance/*.js is locked (not its README). A test may start with `// page: v2.html` (default
             index.html). A done line may say `test: none (<reason>)` for non-feature work. Lint: a line ADDED to docs/status/*.md (git diff vs base; old lines are never
             checked) that holds done, merged, deployed, live, shipped, complete(d), finished, released, landed (whole
@@ -44,6 +44,8 @@ Plan rules:
 Exit code 0 only if every check that ran passed. Browser checks run one at a time. A git error (for example a
 --base or origin/main that does not exist) stops the run with exit 1: an empty diff must never pass as "no change".
 """
+import ast
+import importlib.util
 import os
 import tempfile
 import argparse, re, subprocess, sys
@@ -65,7 +67,7 @@ DONE_ROW = re.compile(r"(?<![\w./-])(?:done|merged|deployed|live|shipped|complet
                       r"(?![\w/-]|\.\w)|[\u2705\u2713\u2714\u2611]|\[x\]", re.I)
 ACCEPT_TEST = re.compile(r"\btest:\s*`?(tests/acceptance/[\w.-]+\.js)`?")
 # What the lock and the acceptance step treat as the game: the GAME set, the live game (v2.html, src/) and the shared test support.
-ACCEPT_GAME = re.compile(r"^(v2\.html|src/.+|tests/scenarios/common\.js|tests/hardening/(projectile_fixture\.js|run\.py)|tools/equiv_scenarios\.py)$")
+ACCEPT_GAME = re.compile(r"^(v2\.html|src/.+|tests/scenarios/common\.js|tests/hardening/(projectile_fixture\.js|run\.py|page_header\.py)|tools/equiv_scenarios\.py)$")
 ACCEPT_TEST_FILE = re.compile(r"^tests/acceptance/.+\.js$")
 ACCEPT_NONE = re.compile(r"\btest:\s*none\s*\(\s*[^)\s][^)]*\)", re.I)
 PERF = re.compile(r"^(weapon-[a-z]+|system-(world|combat|response)|[a-z-]*art|terrain|hud-ring|live-[a-z-]+|"
@@ -342,14 +344,23 @@ def selftest():
          done_rows([("s.md", "- Docs merged. test: none (docs only)")]) == []
          and len(done_rows([("s.md", "- Docs merged. test: none"), ("s.md", "- Docs merged. test: none ()")])) == 2)
     sys.path.insert(0, str(ROOT / "tests/hardening"))
-    import run as hrun
+    from page_header import page_of  # not from run.py: that imports Playwright, and this self-test runs on each push
     case("a test header picks the page, default index.html",
-         hrun.page_of("// page: v2.html\nx") == "v2.html" and hrun.page_of("x") == "index.html")
+         page_of("// page: v2.html\nx") == "v2.html" and page_of("x") == "index.html")
+    names_in = [getattr(n, "name", "") for n in ast.walk(ast.parse((ROOT / "tests/hardening/run.py").read_text(encoding="utf-8")))]
+    case("run.py takes page_of from page_header.py and has no copy of its own", names_in.count("page_of") == 1
+         and "from page_header import page_of" in (ROOT / "tests/hardening/run.py").read_text(encoding="utf-8"))
+    # run.py loads (each name it imports exists) and uses that function: always in CI, else where Playwright is installed.
+    if importlib.util.find_spec("playwright") or os.environ.get("GITHUB_ACTIONS") == "true":
+        import run as hrun
+        case("run.py loads and uses page_of of page_header.py", hrun.page_of is page_of)
+    else:
+        print("skip  run.py loads (no Playwright here; the pull-request checks run it)")
     keep = os.environ.pop("NMB_ACCEPTANCE_CHANGE", None)
     try:
         case("lock: v2.html, src/, run.py and shared test support count as game files",
              all(len(acceptance_lock(["tests/acceptance/a.js", g])) == 1 for g in
-                 ["v2.html", "src/main.js", "src/sim/x.js", "tests/hardening/run.py", "tests/scenarios/common.js",
+                 ["v2.html", "src/main.js", "src/sim/x.js", "tests/hardening/run.py", "tests/hardening/page_header.py", "tests/scenarios/common.js",
                   "tests/hardening/projectile_fixture.js", "tools/equiv_scenarios.py"]))
         case("lock: the acceptance README is not locked", acceptance_lock(["tests/acceptance/README.md", "performance.js"]) == [])
         case("lock: a test and a game file in one change fail", len(acceptance_lock(["tests/acceptance/a.js", "performance.js"])) == 1)
