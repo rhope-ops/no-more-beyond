@@ -16,8 +16,8 @@ from browser import launch  # noqa: E402
 LONG = {"Communion of Equals": 2822, "Second Wind": 432, "Lamplighter": 18, "Zero Hours": 19, "Eukelade": 406, "Monitor 31": 159, "Jackal": 160,
         "First Mother (Antigravity)": 2758, "Peer Guard (Antigravity)": 19, "Blind Eye (Antigravity)": 479, "Monitor 31 (Antigravity)": 165}
 # one ship in each row: the new one, and the new one with its side engines turned (more3: both engines push to one side)
-ROWS = [f"{k}{i}" for i in (3, 5, 6, 8, 9, 10, 11, 12, 13) for k in ("new", "turn", "old")]
-ROWS += ["new2"]  # its pilot is new
+ROWS = [f"{k}{i}" for i in (6, 9, 10, 11, 13) for k in ("new", "turn", "old")]
+ROWS += ["new2", "turn2", "new8", "turn8"]  # new glass on 2, darker bone on 8
 VIEWS = {"new": ("near", "beam", "back", "top"), "turn": ("near", "back", "top"), "old": ("near",)}
 MORE = {"turn4": ("under",), "turn9": ("under",), "turn10": ("under",), "new11": ("under",)}
 DRAW = """async ([r, v, n]) => { window.row ??= {}; const o = row[r] ??= await own.open(r); o.size(1600, 900); o.place(v, n); await o.sharp(n); o.draw(); o.draw();
