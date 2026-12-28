@@ -1,6 +1,6 @@
 # Decisions: Westerlund visuals and audio
 
-Date: 2026-12-21 · By: the Maintainer (interview, 27 questions, one session) · Scope: the Westerlund experiment only; the live game does not change.
+**Short view of what holds today: `westerlund-now.md`.** This file is the full record in the order of time, and later words win. Date: 2026-12-21 · By: the Maintainer (interview, 27 questions, one session) · Scope: the Westerlund experiment only; the live game does not change.
 
 Source material: Antigravity's `westerlund_impeccable.html`, `westerlund_combat_previewer.html` and `westerlund-handoff-2026-12-21.md` (the Maintainer's Drive, not in this repo). In the tables, "AG" is Antigravity.
 
