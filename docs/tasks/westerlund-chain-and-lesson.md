@@ -53,7 +53,7 @@ Not taken: the real damage simulation of the damage films (a hull of its own for
 - The rectangle asks the same data as the large hull: the holes with their size and age, the cuts, the soot. There is no second estimate. A test holds the text of the torn edge in both files together.
 - A module that breaks is the real module of that kind which is nearest to the shot that broke it. Its hole does not close.
 - Red is only where the hull is torn or burns. Soot makes a plate dark, never red. The places that burn come from the same list as the fires on the large ship.
-- Its plates are the real ones: the hull is taken once more as the fight shows it, with its paint and its light. The other look, only lines, is kept for a comparison (`uPlates`).
+- Its plates are the real ones: the hull is taken once more as the fight shows it, with its paint and its light.
 - A hit on the lower side shows through, half as strong and without a hole edge.
 - A second hit in the same place makes that hole wider. So 15 places are enough for a whole fight, and old holes stay.
 - The shield is an arc at the bow, the heat is a thin line below. The name of a part that broke stands beside its place. It is small (235 of 1,920 points wide) and faint while nothing is wrong, and comes one step nearer when something is.
@@ -67,3 +67,9 @@ Not taken: the real damage simulation of the damage films (a hull of its own for
 ## The end
 
 - The last enemy always gets its scene. The words at the end wait until it has burnt out (4.2 s after it was beaten, in the time of the picture). A click brings them at once.
+
+## The way of the own ship
+
+- The Maintainer, December 28, after a play test: "why does it seem like my ship is moving backwards with no thrusters from the front and my engines have backwards trails?" It did. The ship kept a course of its own, whatever its nose did: measured over 20 fights, it flew stern first 49 to 54 % of the time.
+- Now it flies where its nose points (`sails()`), and slides a little in a turn: 38 degrees at most, back under 8 within a few seconds. Only the picture changed. The rules look at places seen from the own ship, so each test fight ends as before.
+- Guns that cannot reach the target do not go round any more. They rest as grey marks under the circle, because on each side two of the five guns cannot reach, and their name never went away.
