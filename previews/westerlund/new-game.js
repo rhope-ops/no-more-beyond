@@ -12,7 +12,7 @@ try { const o = JSON.parse(localStorage.getItem(KEY)); if (o) { c = mend(o.c); i
 let before = null; /* the captain as they were before the questions of "Someone else" */ if (c.life && !whole()) c = { ...c, life: null, good: [], bad: null, ship: null, mine: null };
 
 root.innerHTML = `<div class="stage"><div class="hall"><div class="view"><div class="pics"></div></div><div class="room"></div></div><div class="berths" role="radiogroup" aria-label="Your ship">${[0, 1].map((i) => `<div class="berth" data-side="${i}"><button class="ship" role="radio"><canvas></canvas><b></b><span></span></button><div class="more"></div></div>`).join('')}</div></div><canvas class="spark" aria-hidden="true"></canvas><button class="back" data-do="back">Back</button>`;
-const spark = $('.spark'), pen = spark.getContext('2d'), berth = [...root.querySelectorAll('.berth')], turns = berth.map((e, i) => Object.assign(new Turn(e.querySelector('canvas')), { side: i ? -1 : 1, angle: i ? Math.PI + .5 : -.5 }));
+const spark = $('.spark'), pen = spark.getContext('2d', { willReadFrequently: true /* drawn by the page itself: on a slow computer the page then draws less often, and nothing waits in a line behind it */ }), berth = [...root.querySelectorAll('.berth')], turns = berth.map((e, i) => Object.assign(new Turn(e.querySelector('canvas')), { side: i ? -1 : 1, angle: i ? Math.PI + .5 : -.5 }));
 
 // ---------- the window. A picture comes from far away while the last one goes past
 let shown = null;
