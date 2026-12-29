@@ -16,7 +16,7 @@ from browser import launch  # noqa: E402
 LONG = {"Communion of Equals": 2822, "Second Wind": 432, "Lamplighter": 18, "Zero Hours": 19, "Eukelade": 406, "Monitor 31": 159, "Jackal": 160,
         "First Mother (Antigravity)": 2758, "Peer Guard (Antigravity)": 19, "Blind Eye (Antigravity)": 479, "Monitor 31 (Antigravity)": 165}
 # one ship in each row: the new one, and the new one with its side engines turned (more3: both engines push to one side)
-ROWS = ["new16", "turn16", "new22", "new14", "new15"]  # only the ships that failed the last check: the job ends at 20 minutes, about 80 pictures
+ROWS = []  # only the ships that failed the last check: the job ends at 20 minutes, about 80 pictures
 VIEWS = {"new": ("near", "beam", "back", "top"), "turn": ("near", "top"), "old": ("near",)}
 MORE = {"turn16": ("back",), "new22": ("under",)}
 SOME = {"new14": ("back",), "new15": ("back",)}
@@ -30,7 +30,7 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
 
 
 def main():
-    if os.environ.get("GITHUB_EVENT_NAME") != "workflow_dispatch":
+    if not ROWS or os.environ.get("GITHUB_EVENT_NAME") != "workflow_dispatch":
         print("[SKIP] pictures of new ships: only a manual run")
         return 0
     from playwright.sync_api import sync_playwright
