@@ -1,5 +1,5 @@
 {
- "version": 18,
+ "version": 19,
  "marks": {
   "arms": "text",
   "bound": "line 255.226.160 2",
@@ -19,6 +19,7 @@
   "cursor": "line 238.240.241 2",
   "dodge": "line 190.255.232 2; line 190.255.232 3; line 190.255.232 6; line 238.240.241 1",
   "fires": "line 255.104.84 2",
+  "fixed": "line 238.240.241 2",
   "flow": "line 190.255.232 1; line 190.255.232 3",
   "going": "text",
   "gun": "text",
