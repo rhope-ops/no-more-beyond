@@ -35,8 +35,10 @@ jobs:
           else
             set -- tests/*_visual_e2e.py
           fi
+          code=0
           for t in "$@"; do
             echo "::group::$t"
-            python3 "$t" --target server --out-dir "/tmp/visual/$(basename "$t" .py)"
+            python3 "$t" --target server --out-dir "/tmp/visual/$(basename "$t" .py)" || code=$?  # the next test still runs, and the job fails at the end
             echo "::endgroup::"
           done
+          exit $code
