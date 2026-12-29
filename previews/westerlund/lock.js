@@ -217,7 +217,7 @@ export class Fight {
   }
   arrives(s, m, part) {
     if (m.id === 'pulse') { if (s.steps) { s.steps = 0; this.say('step', { k: s.k, n: 0 }); } s.T = 0; s.flare = null; s.rest = Math.max(s.rest, m.dark); s.dark = this.t + m.dark; s.sh *= .5; this.say('dark', { k: s.k }); this.hurt(s.k, 0, 'pulse'); return; } if (m.id === 'gravity') { s.held0 = this.t + m.holds; this.say('held-still', { k: s.k }); }
-    const brk = m.id === 'torpedo' || m.id === 'salvo' && (s.bites = (s.bites || 0) + 1) % BITES === 0; this.hurt(s.k, m.harm * this.tubes.harm, 'missile', brk ? part : null);
+    const brk = m.id === 'torpedo' || m.id === 'salvo' && s.sh <= 0 && (s.bites = (s.bites || 0) + 1) % BITES === 0; this.hurt(s.k, m.harm * this.tubes.harm, 'missile', brk ? part : null);
   }
   // the painted shot: the eye goes to the target and time all but stands still, until the page says what was painted
   mayPaint(k, t) { if (this.how.paint === 'off' || this.t - this.painted < 12) return; this.later.push({ t, do: () => { if (!this.s[k].gone && !this.over && !this.threat) this.close(k); } }); }

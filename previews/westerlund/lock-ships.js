@@ -52,11 +52,11 @@ export const SMALL = GUNS.map((g) => (g.spine ? { ...g, name: 'Bow gun', tag: 'B
 export const SPINE = { marks: 3, solved: .95, idle: 2, carry: true /* a kill hands the marks on */, missed: true /* a missed dodge empties them */, flow: .25 /* so much faster is each solution after each perfect moment, three at most */, waits: 6, own: 1.05, leaves: .3, theirs: { kinds: ['cruiser'], takes: .7, warn: 1.4 } };
 // the missiles (the Maintainer, 2026-12-29: "the HUD needs to show how many missiles of each type … on the ship"). All four stand in the decisions and the films already: the salvo, the siege torpedo, the pulse heads of the Union, and the gravity missile ("they should be missiles like the Exun use"). One tube row for all: load: s until the next one can go. need: so much of the solution. harm: of one. fly: s to arrive, and s more for each km. chaff: their chaff and guns stop some of these, more of them from far away
 export const MISSILES = [
-  { id: 'salvo', name: 'Salvo', says: 'small, quick, many: four that hit break the part you aim at', left: 16, load: .13, need: .5, harm: 1.3, fly: [.7, .24], chaff: true, reach: 6.5, heat: .8, sound: 'missile-a' },
+  { id: 'salvo', name: 'Salvo', says: 'small, quick, many. Six on bare hull break the part you aim at', left: 16, load: .13, need: .5, harm: 1.3, fly: [.7, .24], chaff: true, reach: 6.5, heat: .8, sound: 'missile-a' },
   { id: 'torpedo', name: 'Torpedo', says: 'one heavy hit. Slow: a ship that can still jump gets away', left: 3, load: 1.5, need: .8, harm: 12, fly: [1.6, .42], reach: 6.5, heat: 4, sound: 'missile-exu' },
   { id: 'pulse', name: 'Pulse', says: 'no harm. Their guns go dark, and they start to solve you again', left: 4, load: .8, need: .3, harm: 0, fly: [.45, .1], reach: 6.5, heat: 2, sound: 'missile-c', dark: 4 },
   { id: 'gravity', name: 'Gravity', says: 'holds them in place, so nothing you fire goes wide', left: 3, load: 1.2, need: .5, harm: 2, fly: [.9, .26], reach: 6.5, heat: 2, sound: 'missile-b', holds: 6 },
-], BITES = 4 /* so many of a salvo break a part */, STOCK = { small: { n: .65, harm: .7 }, own: { n: 1, harm: 1 }, capital: { n: 2, harm: 2.4 } };
+], BITES = 6 /* so many of a salvo on the bare hull break a part. With four, one held row made a wreck of a whole ship */, STOCK = { small: { n: .65, harm: .7 }, own: { n: 1, harm: 1 }, capital: { n: 2, harm: 2.4 } };
 // the chance that one gets through the chaff
 export const through = (d) => Math.max(.3, Math.min(.96, 1.12 - .09 * d));
 // what distance does. d: km, in the measure of the fight. A shot needs time to arrive: the farther, the more the other one has moved. So a lock is wide close by and narrow far away, for both sides alike. The answer is in points of the comparison (match)
