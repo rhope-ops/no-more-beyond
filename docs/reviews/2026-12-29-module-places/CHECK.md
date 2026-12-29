@@ -1,11 +1,22 @@
-# Check of the verdicts by a fresh reviewer, 2026-12-29
+# Checks of the verdicts by fresh reviewers, 2026-12-29
 
-17 ships, some of each verdict, drawn before and after the repair. The reviewer judged from the pictures first. He agreed with 7 of 17 and trusted "move in the data" least: 4 of its 5 repairs were bad.
+Each reviewer saw only see-through pictures of the ships, first today, then after the repair. He did not see the verdict of the script.
 
-Taken over: a pilot stays under the canopy (ships under 60 m); reactor, folder, fuel and the breech of a long gun keep a distance; a tank stands near the engines; added weapons spread along the hull; a missing sensor gets a place; the bridge of a warship does not stand at the tip of the bow; a moved reactor stays in its own part of the ship; two reactors stay apart; one number for the push (10.5 degrees). A machine that had to become smaller says so in the plan (scale).
+| Sample | Ships | Same verdict | Repairs good / unsure / bad |
+|---|---|---|---|
+| 1, some of each verdict | 17 | 7 | 1 of 5 good |
+| 2, blind, nine factions | 30 | about 16 | 15 / 7 / 4 |
+| 3, blind, 30 other ships | 30 | 20 | 16 / 4 / 10 |
 
-Not taken over: shots from bow and stern. In a slim ship such a shot always meets everything.
+## What was wrong in the rules, and is corrected
+- After sample 1: a pilot stays under the canopy; reactor, folder, fuel and the breech of a long gun keep a distance; added weapons spread along the hull; two reactors stay apart.
+- After sample 2: a bridge needs 36% of the depth of the hull over it (before: 20%), a reactor 55% (before: 45%). A gun does not touch the bridge or the folder. The mind of a machine keeps 5% of the length away from its power. No bridge at the tip of the bow. Missiles do not stand beside a jet.
+- After sample 3: also a gun at the reactor is a fault. The bow rule counts for UIC too. Fixed nozzles that must rest more than 5 degrees to the side are a small change. The barrel of a gun and its line of fire stay empty. Added weapons keep away from the reactor. A hull with only a tight place is a small change, not a move in the data.
 
-Not checked again by someone fresh: the repairs after these changes. The maker looked at the ten worst ships and at one picture of each ship.
+## Not taken over
+- Shots from bow and stern: in a slim ship such a shot always meets everything.
+- Reactor and tanks of the Guild that nearly touch: a note, because the Guild hangs its machines outside.
+
+The pictures cannot show how far point defence and sensors see. Such verdicts come from the script alone.
 
 Changed by hand: the reactor of Baikonur stays at the stern, as a longer and thinner body between the two missile rooms.
