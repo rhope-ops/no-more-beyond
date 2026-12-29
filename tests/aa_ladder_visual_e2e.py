@@ -1,4 +1,5 @@
 """The difficulty test (previews/westerlund/ladder.html) in a real browser. TEMPORARY, not a check: only a manual run, and it stops the job on purpose so that the log can be read. It takes the page as page.cjs builds it, goes on with a kept run so that eight ships come at once, lets them lock on to the player, loses, answers, and reads the results."""
+import base64
 import functools
 import http.server
 import json
