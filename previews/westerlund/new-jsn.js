@@ -65,7 +65,7 @@ const sovereign = (k) => { const W = 700;
       deck(q, h, s + U / 2, (p, y) => { for (const z of [-200, 200]) hatch(p, 860, y, z, 130, 110, 52, G(laser(34)), { from: .45 }); }); }
     if (e === 1) deck(q, h, s + U / 2, (p, y) => { for (const z of [-260, 260]) hatch(p, 880, y, z, 72, 72, 40, G(guard(22)), { from: .45 }); }); }); };
 
-export { slit, hatch, pins }; // for the test ships in turn-jsn3.js and turn-jsn4.js
+export { slit, hatch }; // for the test ships in turn-jsn3.js
 export const langs = { P: ['Echelon', 'Square slabs, each a step from the next. Every slab has its own long gun, and the step gives it a free mouth.'] };
 export const models = { P: {
   ...wing,

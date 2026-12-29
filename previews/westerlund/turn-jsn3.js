@@ -4,8 +4,8 @@
 import { M } from './kit.js';
 import { small } from './small.js';
 import { hatch } from './new-jsn.js';
-import { throat } from './turn-jsn.js';
-const BOXY = [[1, 1], [-1, 1], [-1, -1], [1, -1]], U = Math.PI * 2, B = [.4, .45, 0, 1], EDGE = [.3, .6, 0, 0], B0 = { bevel: 0 }, COLD = [1, 0, .8, 0], STEEL = '#6d727a', SILVER = '#6a7480', LEAF = [.46, .64, 0, 1], S = 1 / 8, W = 16, IN = 2.7;
+import { bell, side as flank } from './turn-jsn4.js';
+const U = Math.PI * 2, B = [.4, .45, 0, 1], EDGE = [.3, .6, 0, 0], B0 = { bevel: 0 }, COLD = [1, 0, .8, 0], STEEL = '#6d727a', SILVER = '#6a7480', W = 16, IN = 2.7;
 const box = (k, a, b, c, d, e, f, col = 'hull', m = B) => k.box((a + b) / 2, (c + d) / 2, (e + f) / 2, b - a, d - c, f - e, col, m, B0);
 // open: { rear, front }, each [y, height, width, depth]: a recess in the end of the slab, with real walls
 // a slab from x0 to x1 and y0 to y1. hole: [x, x, y, y], the place of a side engine in both flanks: there the armour is open, and a flush cover closes it
@@ -14,11 +14,8 @@ const slab = (k, x0, x1, y0, y1, hole, open = {}) => { const w = W / 2, [a, b, c
   for (const s of [-1, 1]) { const z = [s * (w - IN), s * w].sort((p, q) => p - q); box(k, x0, a, y0, y1, ...z); box(k, b, x1, y0, y1, ...z); box(k, a, b, y0, c, ...z); box(k, a, b, d, y1, ...z); }
   // the outline that one sees against black space: a strip of polished metal on all twelve edges
   for (const y of [y0, y1]) { for (const z of [-w, w]) k.box((x0 + x1) / 2, y, z, x1 - x0 + e, e, e, SILVER, EDGE, B0); for (const x of [x0, x1]) k.box(x, y, 0, e, e, W, SILVER, EDGE, B0); } for (const x of [x0, x1]) for (const z of [-w, w]) k.box(x, (y0 + y1) / 2, z, e, y1 - y0, e, SILVER, EDGE, B0); };
-// a side engine. At rest: a cover in the plane of the armour, with a thin dark joint. For a hard turn the cover sinks in and slides aft under the skin, and a flat bell looks out of the opening
-const side = (k, [a, b, c, d], open) => { const w = W / 2, x = (a + b) / 2, y = (c + d) / 2, L = b - a, H = d - c, g = .07; box(k, a, b, c, d, w - IN, w - IN + .1, '#08090b', M.dark);
-  if (!open) { box(k, a + g, b - g, c + g, d - g, w - .5, w, '#1f2227', LEAF); /* the cover is bare metal: the painter leaves it alone, so no sign and no false window lies on a door that moves */ small(k, () => { for (const e of [-1, 1]) k.box(x + e * (L / 2 - .5), y, w + .02, .3, .9, .06, '#1b1f26', M.bare, B0); }); return; }
-  box(k, a - .02, a + .9, c + g, d - g, w - .75, w - .35, '#1f2227', LEAF); box(k, a + .9, a + 1, c + g, d - g, w - .8, w - .3, STEEL, M.bare); for (const e of [c, d]) box(k, a, b, e - .05, e + .05, w - IN, w - .3, STEEL, M.bare); // the end of the cover in its slot, and the two rails it runs on
-  k.at(x + .3, y, w - 1.75, (q) => q.at(0, 0, 0, (n) => { throat(n, L * .33 / S, H * .39 / S, 13, { f: .45, core: '#5e3220' }); n.exhaust(-5, 0, 0, H * .3, L * .27 / (H * .3)); small(n, () => { for (const e of [-1, 1]) for (const f of [-1, 1]) n.strut([-9, f * H * .3 / S, e * (L * .33 / S + 1.6)], [2, f * H * .3 / S, e * (L * .33 / S + 1.6)], .8, STEEL, M.bare, 6); }); }, 0, U / 4, 0), 0, 0, 0, S); };
+// a side engine in the flank, see turn-jsn4.js
+const side = (k, [a, b, c, d], open) => k.at((a + b) / 2, (c + d) / 2, W / 2, (q) => flank(q, b - a, d - c, IN, 1, open));
 // a frame round an opening that is shut: a dark joint, and one thin cold line at the lower side
 const gate = (k, x, y, l, h, z) => { for (const e of [-1, 1]) { k.box(x + e * l / 2, y, z, .12, h, .06, '#050506', M.dark, B0); k.box(x, y + e * h / 2, z, l, .12, .06, '#050506', M.dark, B0); } k.box(x, y, z, .1, h, .06, '#050506', M.dark, B0); k.box(x, y - h / 2 - .28, z, l * .96, .07, .06, 'fold', [1, 0, .7, 0], B0); };
 // windows, 50 by 30 cm, in small groups: [x of the first one, how many]. A deck is 3 m high
@@ -26,15 +23,17 @@ const rows = (k, y, L) => small(k, () => { for (const [x, n] of L) for (let i = 
 export const watch = (pose = 0) => (k) => { const A = [-22, 12.5, .9, 6.3], C = [-12.5, 22, -7.2, -.9], HA = [-19.6, -14.9, 2, 5.2], HC = [14.9, 19.6, -5.8, -2.4], w = W / 2;
   k.sec('Upper slab', [0, 3.6, 0], [.1, 1, .1], (q) => { slab(q, ...A, HA, { rear: [3.6, 2.7, 10.4, 2.1], front: [4.7, 1.05, 8.8, .45] }); q.mir((p, m) => { side(p, HA, pose && m > 0); rows(p, 5.1, [[-7.2, 3], [-1.6, 5], [6.4, 2], [9.6, 3]]); rows(p, 2.6, [[-5.8, 2], [4, 4]]);
       // the crew door, 2.2 m high, with its frame, two steps and a lamp. A person next to it gives the size of the ship
-      small(p, () => { p.box(-9.6, 2.3, w + .02, 1.7, 2.5, .06, SILVER, EDGE, B0); p.box(-9.6, 2.3, w + .05, 1.3, 2.15, .06, '#1b1f26', M.bare, B0); p.box(-9.6, 3.72, w + .05, .7, .1, .08, 'fold', M.glow, B0); }); });
+      small(p, () => { p.box(-13.2, 2.3, w + .02, 1.7, 2.5, .06, SILVER, EDGE, B0); p.box(-13.2, 2.3, w + .05, 1.3, 2.15, .06, '#1b1f26', M.bare, B0); p.box(-13.2, 3.72, w + .05, .7, .1, .08, 'fold', M.glow, B0); }); });
   }, { dist: 14 });
   // the drive: three flat bells stand in a recess of the stern, so that nobody sees the fire from the side. Dark walls, a thick rim on each bell, pumps and lines between them
   // Two more bells stand in the stern of the lower slab, so that the push goes through the middle of the ship
   for (const [x, y, n, wide] of [[A[0], 3.6, 3, 10.4], [C[0], -4.7, 2, 7.4]]) k.at(x, y, 0, (q) => { const Z = Array.from({ length: n }, (_, i) => (i - (n - 1) / 2) * 3.35); q.box(2.06, 0, 0, .08, 2.7, wide, '#08090b', M.dark, B0); for (const e of [-1, 1]) q.box(1.05, e * 1.32, 0, 2, .06, wide - .1, '#14171c', M.bare, B0);
-    for (const z of Z) q.at(1.85, 0, z, (n) => { throat(n, 1.28 / S, .95 / S, 13, { f: .5, core: '#d8ecff', lip: .09 }); n.loft([[-12.7, 1.3 / S, .97 / S], [-9, 1.24 / S, .93 / S], [0, .72 / S, .6 / S]], BOXY, '#1f2126', M.bare, { open: true, smooth: false }); small(n, () => { for (const t of [.3, .62, .9]) { const f = .56 + .45 * t; n.loft([[-12.7 * t - .8, (1.28 * f + .07) / S, (.95 * f + .1) / S], [-12.7 * t + .2, (1.28 * f + .07) / S, (.95 * f + .1) / S]], BOXY, '#3b3e45', M.bare, { open: true, smooth: false }); } }); n.exhaust(-8, 0, 0, .7, 1.3); }, 0, 0, 0, S);
+    for (const z of Z) q.at(1.85, 0, z, (n) => bell(n, 1.28, .95, 1.6));
     small(q, () => { for (const z of [Z[0] - 1.66, ...Z.map((v) => v + 1.66)]) { q.strut([2, -.8, z], [.5, -.8, z], .13, STEEL, M.bare, 6); q.strut([2, .1, z], [.35, .1, z], .16, '#2b2f36', M.bare, 6); q.strut([2, .85, z], [.6, .85, z], .09, '#5b4636', M.bare, 6); } }); });
   // the bridge: a slit with dark panes in the front face of the upper slab
   k.at(A[1] - .43, 4.7, 0, (q) => { q.box(.04, 0, 0, .1, 1.05, 8.8, '#050506', M.dark, B0); for (let i = 0; i < 9; i++) q.box(.1, 0, (i - 4) * .94, .06, .62, .8, '#0c1420', [.06, .55, 0, 0], B0); small(q, () => { for (const i of [1, 2, 4, 6, 7]) q.box(.14, -.16, (i - 4) * .94, .04, .1, .5, 'window', M.glow, B0); }); });
+  // under the bridge: two arrays of the sensors behind thin black panes, and the hatch of the escape boat
+  k.at(A[1], 2.5, 0, (q) => small(q, () => { for (const e of [-1, 1]) { q.box(.02, 0, e * 4.6, .08, 1.9, 3.6, '#050506', M.dark, B0); for (let i = 0; i < 4; i++) q.box(.07, 0, e * 4.6 + (i - 1.5) * .86, .05, 1.6, .74, '#15181d', M.bare, B0); } q.box(.02, 0, 0, .08, 2.1, 2.5, '#050506', M.dark, B0); q.box(.07, 0, 0, .08, 1.9, 2.3, '#22262d', B, B0); for (const e of [-1, 1]) q.box(.13, e * .5, .8, .05, .5, .12, STEEL, M.bare, B0); }));
   k.at(-8, A[3], 0, (q) => { for (const e of [-1, 1]) { q.box(0, .06, e * 3.6, 12.6, .12, 6, '#0f1216', B, { bevel: .04 }); for (let i = 0; i < 15; i++) q.box(-5.6 + i * .8, .15, e * 3.6, .14, .1, 5.4, '#2b2f36', M.bare, B0); small(q, () => { for (const f of [-1, 1]) { q.strut([-6.5, .1, e * 3.6 + f * 1.8], [-7.6, .02, e * 3.6 + f * 1.8], .12, STEEL, M.bare, 6); } }); q.mod('radiator', 'Radiator', 0, 0, e * 3.6, 4); } }); small(k, () => { for (const [x, z] of [[4.2, -4.6], [4.2, 4.6], [8.6, 0]]) { k.box(x, A[3] + .05, z, 1.5, .1, 1.5, '#1b1f26', M.bare, B0); k.box(x + 1.1, A[3] + .05, z, .16, .1, .5, 'fold', [1, 0, .7, 0], B0); } });
   k.sec('Lower slab', [0, -4, 0], [.1, -1, .1], (q) => { slab(q, ...C, HC, { front: [-4, 4.2, 4.2, .7], rear: [-4.7, 2.5, 7.4, 2.1] }); q.mir((p, m) => { side(p, HC, pose && m < 0); gate(p, 1.4, -4.2, 11.6, 4.2, w + .03); rows(p, -2.4, [[-10.6, 2], [10, 2]]); });
     // the belly: two long doors over the load, as the gun doors of the fleet
