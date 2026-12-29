@@ -101,7 +101,7 @@ def main():
         b = launch(pw.chromium, headless=True)
         for size in ((1366, 768), (2560, 1440)):
             try:
-                play(b, f"http://127.0.0.1:{srv.server_address[1]}/index.html", size, wrong)
+                play(b, f"http://127.0.0.1:{srv.server_address[1]}/index.html?fine", size, wrong)  # fine: the full picture without a graphics chip; without it there is no st.pace
             except Exception as e:  # the other size still counts
                 wrong.append(f"{size[0]} {str(e)[:900]}")
         b.close()
