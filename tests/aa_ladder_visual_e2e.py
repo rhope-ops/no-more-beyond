@@ -54,11 +54,14 @@ def play(b, home, size, wrong):
         s = p.evaluate(RUN, [9, False])
         print("ladder", s, flush=True)
         look("locks")
+        if not p.evaluate("() => document.getElementById('start').hidden"):
+            wrong.append("the start lies over the fight")
         if s["ships"] != 8 or s["drawn"] != 8 or s["most"] < 2:
             wrong.append(f"eight ships: {s}")
         p.evaluate("() => { const f = window.lock.f; for (const s of f.foes.slice(2)) { f.s[s.k].hull = 0; f.ends(s, 'hull'); } for (const s of f.foes) { s.sh = 0; s.down = f.t + 99; s.hull = s.full * .3; s.flare = null; s.T = 0; s.rest = 3; } }")
         p.evaluate(RUN, [1.2, False])
         look("beaten")
+        print("ladder why", p.evaluate("() => { const S = window.lock, f = S.f; return { over: !!f.over, painting: !!f.painting, me: f.me.hull / f.me.full, here: f.here.length, foes: f.foes.map((s) => [s.k, +(s.hull / s.full).toFixed(2), +s.sh.toFixed(1)]), all: f.s.map((s) => [s.k, !!s.absent, !!s.gone]), seen: S.stage.reel.ships.map((A) => A.g.visible), start: document.getElementById('start').hidden }; }"), flush=True)
         if not p.evaluate("() => !document.getElementById('early').hidden"):
             wrong.append("the word for the next fight did not come")
         p.evaluate("() => { for (const s of window.lock.f.foes) { s.rest = 0; s.harm = 200; } }")
