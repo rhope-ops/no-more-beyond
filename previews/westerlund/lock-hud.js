@@ -123,7 +123,7 @@ export class Hud {
   // one shot that is on its way: it closes on the ring R, and a short green place waits for it there, as deep as the moment is long. The one drawing for both rings
   shot(g, q, c, R, a, U, still, lock = false) {
     const out = NEAR * U * q.way, deep = NEAR * U * q.snap, { hot } = q, at = (b) => ({ x: c.x + Math.cos(a) * b, y: c.y + Math.sin(a) * b, r: 5 * U, dx: Math.cos(a) - .4, dy: Math.sin(a) - .5 }); this.shots.push({ lock, k: q.k, a, out, deep, hot, span: .3 });
-    this.mark(lock ? 'warning-place' : 'dodge', { ...at(R), dx: -Math.cos(a), dy: -Math.sin(a) }, () => { if (!lock) { stroke(g, WHITE, .14, 1 * U); arc(g, c.x, c.y, R, 0, TAU); } stroke(g, MINT, hot ? .7 : .3, 2 * deep); g.lineCap = 'butt'; arc(g, c.x, c.y, R, a - .3, a + .3); g.lineCap = 'round'; stroke(g, MINT, 1, (hot ? 3.4 : 2) * U); arc(g, c.x, c.y, R, a - .3, a + .3); });
+    /* a click that came too early: the green place is gone, this one hits */ if (!q.lost) this.mark(lock ? 'warning-place' : 'dodge', { ...at(R), dx: -Math.cos(a), dy: -Math.sin(a) }, () => { if (!lock) { stroke(g, WHITE, .14, 1 * U); arc(g, c.x, c.y, R, 0, TAU); } stroke(g, MINT, hot ? .7 : .3, 2 * deep); g.lineCap = 'butt'; arc(g, c.x, c.y, R, a - .3, a + .3); g.lineCap = 'round'; stroke(g, MINT, 1, (hot ? 3.4 : 2) * U); arc(g, c.x, c.y, R, a - .3, a + .3); });
     this.mark(lock ? 'warning' : 'moon', at(R + out + 4 * U), () => { g.fillStyle = rgb(hot ? WHITE : RED, 1); if (!still) { g.shadowColor = rgb(RED, 1); g.shadowBlur = 14; } crescent(g, c.x, c.y, R + out, a, q.great ? .5 : .3, (q.great ? 12 : 5) * U); g.shadowBlur = 0; });
   }
   // ---------- on the own ring: how steady it flies, and whether it is on a roll
