@@ -147,13 +147,13 @@ From his first run of the difficulty test (12 fights, limit 6 ships; the shield 
 
   | Ships | Before | Nothing held | Held with Tab |
   | --- | --- | --- | --- |
-  | 1 | 18 % | 1 % | 0 % |
-  | 3 | 22 % | 5 % | 2 % |
-  | 6 | 32 % | 8 % | 2 % |
-  | 9 | 42 % | 10 % | 3 % |
+  | 1 | 18 % | 0 % | 0 % |
+  | 3 | 22 % | 1 % | 0 % |
+  | 6 | 32 % | 1 % | 0 % |
+  | 9 | 42 % | 1 % | 0 % |
 
-  The view turns 2 degrees in a second in the middle, 8 to 10 in the fastest twentieth of the time. That is as before. The most is 32 (before: 15), when he takes hold of a ship behind his own.
-- **When a target is there all the same:** the hull of the own ship becomes a blue outline (`uGhost` in lock-wear.js, `outline()` in lock-stage.js), its engine glow and its crescents step back, and the target is drawn last, on top of everything (`clears()` in lock-hud.js).
+  The view turns 2 degrees in a second in the middle, 10 to 13 in the fastest twentieth of the time (before: 7 to 10). The most is 19 without Tab and 32 with it (before: 15).
+- **When a target is there all the same:** the hull of the own ship becomes a thin gray outline (`uGhost` in lock-wear.js, `outline()` in lock-stage.js), its shield, its engine glow and its crescents step back, no other circle stands near, and the target is drawn last, on top of everything (`clears()` in lock-hud.js).
 - **While he holds one ship** the circles of the others are gone. Only the one right under his cursor comes back, so that he can change over. The red hooks and the red crescents of all attackers stay.
 - **Tab.** It takes hold: a frame of four corners snaps shut, with a sound (`holds`). Tab again on the same ship keeps it and says so. Tab on another circle changes over. Tab held down for .45 s opens the frame and lets go, with another sound (`looses`). A press while a scene has the picture counts when he is back. Before, a second press let go. In his run that happened in none of the first three fights.
 - **Odds** with the timing of his hand, 300 fights against six ships: 49 % won, 40 % without the new places of the enemies. They are easier to keep apart. The levels wait for his next run.
