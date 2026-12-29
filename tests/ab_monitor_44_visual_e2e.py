@@ -67,7 +67,7 @@ def look(b, port, name, width, height, touch):
 
 
 NEW = {"o2": "Standard Deviation", "o3": "Pasithee", "o4": "Warm Welcome", "o8": "Laying On", "o9": "Daily Bread", "o10": "Grace Before", "o11": "Just Borrowing", "o14": "Sample Size", "o16": "Signed For", "o18": "Long Live", "o19": "Silver Service", "r2": "Peer Guard", "r11": "Bonded Courier", "r12": "Sample Return", "r13": "Privy Purse"}
-CARD = """async (key) => { const { catalog } = await import('./data.js'), l = catalog('agf'), i = l.findIndex((q) => (q.key ?? q.c) === key), q = l[i]; wl.go({ f: 'f2-agf', kind: 'ship', view: 'one', size: { ...wl.S.size, ship: q.size }, type: { ...wl.S.type, ship: '' }, n: i + 1 }); wl.orbit.turn = false; }"""
+CARD = """async (key) => { const { catalog } = await import('./data.js'), l = catalog('agf'), i = l.findIndex((q) => (q.key ?? q.c) === key), q = l[i]; wl.go({ f: 'f2-agf', kind: 'ship', view: 'one', size: { ...wl.S.size, ship: q.size }, type: { ...wl.S.type, ship: '' }, n: String(i + 1) }); wl.orbit.turn = false; }"""
 
 
 def cards(b, port):
@@ -82,7 +82,7 @@ def cards(b, port):
         for key, name in NEW.items():
             p.evaluate(CARD, key)
             p.wait_for_function("(n) => wl.shown.length === 1 && wl.shown[0].userData.name.startsWith(n) && document.getElementById('load').hidden", arg=name)
-            p.wait_for_timeout(1200)
+            p.wait_for_timeout(900)
             show(f"card-{key}", p.screenshot(type="jpeg", quality=80))
     except Exception as e:
         faults.append(f"card {key}: {str(e)[:300]} {p.evaluate('JSON.stringify([wl.S.f, wl.S.n, wl.shown.map((g) => g.userData.name)])')}")
