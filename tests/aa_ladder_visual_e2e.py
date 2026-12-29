@@ -23,10 +23,13 @@ KEPT = """async () => { const { Climb } = await import('./ladder.js'), c = new C
 RUN = """([secs, dies]) => { const S = window.lock, f = S.f, st = S.stage, draw = st.C.render; st.C.render = () => {}; let n = 0, most = 0; const end = f.t + secs; while (n++ < 4000 && !S.over && f.t < end) { window.__full ??= f.me.full; if (!dies) f.me.hull = f.me.full = 1e6; else { f.me.full = window.__full; f.me.hull = Math.min(f.me.hull, f.me.full * .2); } const m = st.see(f.mark(f.cur)); S.cur = { x: m.x, y: m.y }; window.__go(16); most = Math.max(most, f.foes.filter((s) => s.grasp).length); } st.C.render = draw; window.__go(16); return { t: f.t, over: !!S.over, most, ships: f.foes.length, drawn: st.reel.ships.filter((A) => A.g.visible).length - 1, runs: f.foes.map((s) => (s.grasp ? s.run : -1)) }; }"""
 # on until the marks are drawn again (a hard hit takes them away for its slow scene) and two ships or more have him, at most 40 s
 HELD = """() => { const S = window.lock, f = S.f, st = S.stage, draw = st.C.render; st.C.render = () => {}; let n = 0; const good = () => !f.painting && !st.paint && !st.take && f.rate > .5 && f.foes.filter((s) => s.grasp).length > 1 && (S.hud?.boxes || []).length > 3; while (n++ < 2500 && !S.over && !f.over && !good()) { f.me.hull = f.me.full = 1e6; const m = st.see(f.mark(f.cur)); S.cur = { x: m.x, y: m.y }; window.__go(16); } st.C.render = draw; window.__go(16); return { good: good(), t: +f.t.toFixed(1), held: f.foes.filter((s) => s.grasp).map((s) => [s.k, s.run]), boxes: (S.hud?.boxes || []).length, over: f.over, wrecks: { ...st.wrecks }, adrift: { ...st.adrift }, seen: st.reel.ships.map((A) => A.g.visible), at: f.s.map((s) => { if (s.gone) return null; const m = st.see(f.mark(s.k || 1)); return [s.k, Math.round(m.x), Math.round(m.y), +(s.far || 0).toFixed(1)]; }) }; }"""
+# his picks of 2026-12-29: LOCKED left of the ring, a mark over the ship that Tab holds, one red arc on the ship that has a lock on him. n ships, all alive. On until a red moon is half way in from this side of the ring. From the left hardly one ever comes, so there the angle is made
+PICKS = """([n, side]) => { const S = window.lock, f = S.f, st = S.stage, h = S.hud, draw = st.C.render, turn = (x) => Math.abs(Math.atan2(Math.sin(x), Math.cos(x))), to = { right: 0, above: -Math.PI / 2, left: Math.PI }[side], U = innerHeight / 810; f.foes.slice(n).forEach((s) => { s.absent = s.gone = true; s.flare = null; s.grasp = false; st.reel.ships[s.k].g.visible = false; }); if (side === 'left') h.way = () => Math.PI; st.C.render = () => {}; let i = 0; const good = () => i > 30 && !f.painting && !st.paint && !st.take && f.rate > .5 && f.fixed === f.cur && f.foes.some((s) => s.grasp && s.run > 1) && h.shots.some((q) => q.lock && turn(q.a - to) < .6 && q.out > 14 * U && q.out < 40 * U);
+  while (i++ < 9000 && !S.over && !f.over && !good()) { f.me.hull = f.me.full = 1e6; for (const s of f.foes) s.hull = s.full; if (f.t > 2 && !f.fixed && !f.painting && !f.s[f.cur].gone) f.fix(f.cur); const m = st.see(f.mark(f.fixed || f.cur)); S.cur = { x: m.x, y: m.y }; window.__go(16); } const ok = good(); st.C.render = draw; window.__go(1); const b = h.boxes.filter((q) => q.text === 'LOCKED' || q.name === 'over'), m = h.spots[f.cur].m, R = h.size[f.cur] + 46 * U, on = h.shots.filter((q) => q.lock).map((q) => { let hit = 0; for (let z = -.3; z <= .3; z += .03) { const x = m.x + Math.cos(q.a + z) * (R + q.out), y = m.y + Math.sin(q.a + z) * (R + q.out); if (b.some((o) => x > o.x0 && x < o.x1 && y > o.y0 && y < o.y1)) hit++; } return [+q.a.toFixed(2), Math.round(q.out), hit]; }); return { ok, ships: f.foes.length, t: +f.t.toFixed(1), locks: f.foes.filter((s) => s.grasp).map((s) => s.run), word: h.wordOn == null ? null : +h.wordOn.toFixed(2), mark: b.some((q) => q.name === 'over'), 'red moons [angle, px, points under a mark]': on }; }"""
 FITS = """() => { const l = []; for (const e of document.querySelectorAll('#start h1,#start p,#start button,#start span,#end p,#end button,#end dt,#end dd')) { if (!e.textContent || !e.checkVisibility()) continue; const q = e.getBoundingClientRect(); if (q.left < -1 || q.right > innerWidth + 1) l.push(e.textContent.slice(0, 40)); } return l; }"""
 
 
-def play(b, home, size, wrong):
+def play(b, home, size, wrong, picks=0):
     tag, t0 = f"ladder-{size[0]}", time.time()
     p = b.new_page(viewport={"width": size[0], "height": size[1]})
     p.set_default_timeout(300_000)
@@ -50,6 +53,15 @@ def play(b, home, size, wrong):
     p.click("text=Go on with your last run")
     p.wait_for_function("() => window.lock?.f && window.lock.stage && !window.lock.over", polling=300)
     p.evaluate("() => { const st = window.lock.stage; if (!st.pace) st.tune(16); st.pace.hold = true; st.pace.step = 0; st.apply(); }")
+    if picks:
+        for side in ("right", "above", "left"):
+            s = p.evaluate(PICKS, [picks, side])
+            print("ladder picks", picks, side, json.dumps(s), flush=True)
+            look(f"picks{picks}-{side}")
+            if not s["ok"] or s["ships"] != picks:
+                wrong.append(f"picks {picks} {side}: {s}")
+        p.close()
+        return
     if size[0] < 2000:
         print("ladder", p.evaluate(RUN, [1.4, False]), flush=True)
         look("begins")
@@ -106,11 +118,11 @@ def main():
     wrong = []
     with sync_playwright() as pw:
         b = launch(pw.chromium, headless=True)
-        for size in ((1366, 768), (2560, 1440)):
+        for size, picks in (((1366, 768), 6), ((2560, 1263), 8), ((1366, 768), 0), ((2560, 1440), 0)):
             try:
-                play(b, f"http://127.0.0.1:{srv.server_address[1]}/index.html?fine", size, wrong)  # fine: the full picture without a graphics chip; without it there is no st.pace
+                play(b, f"http://127.0.0.1:{srv.server_address[1]}/index.html?fine", size, wrong, picks)  # fine: the full picture without a graphics chip; without it there is no st.pace
             except Exception as e:  # the other size still counts
-                wrong.append(f"{size[0]} {str(e)[:900]}")
+                wrong.append(f"{size[0]} {picks} {str(e)[:900]}")
         b.close()
     srv.shutdown()
     print("ladder FAULTS", (wrong + [f"black: {n}" for n in BLACK]) or "none", flush=True)
