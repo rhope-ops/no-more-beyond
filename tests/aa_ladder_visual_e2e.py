@@ -29,7 +29,7 @@ PICKS = """([n, side, weak]) => { const S = window.lock, f = S.f, st = S.stage, 
 FITS = """() => { const l = []; for (const e of document.querySelectorAll('#start h1,#start p,#start button,#start span,#end p,#end button,#end dt,#end dd')) { if (!e.textContent || !e.checkVisibility()) continue; const q = e.getBoundingClientRect(); if (q.left < -1 || q.right > innerWidth + 1) l.push(e.textContent.slice(0, 40)); } return l; }"""
 
 
-ONLY = os.environ.get("LADDER_RUNS", "").split()  # a short part: windows (six ships, the two windows of a weakened one), picks, small, big. Empty: all of it
+ONLY = os.environ.get("LADDER_RUNS", "").split()  # a short part: windows (six ships, the two windows of a weakened one), picks, small, big, start (only the start screen). Empty: all of it
 
 
 def play(b, home, size, wrong, picks=0):
@@ -51,6 +51,9 @@ def play(b, home, size, wrong, picks=0):
         print(f"ladder {tag} {name}, real {time.time() - t0:.0f} s", flush=True)
 
     look("start")
+    if picks is None:
+        p.close()
+        return
     p.evaluate(KEPT)
     p.goto(home)
     p.click("text=Go on with your last run")
@@ -129,7 +132,7 @@ def main():
     wrong = []
     with sync_playwright() as pw:
         b = launch(pw.chromium, headless=True)
-        for name, size, picks in (("windows", (1366, 768), 6), ("picks", (2560, 1263), 8), ("small", (1366, 768), 0), ("big", (2560, 1440), 0)):
+        for name, size, picks in (("windows", (1366, 768), 6), ("picks", (2560, 1263), 8), ("small", (1366, 768), 0), ("big", (2560, 1440), 0), ("start", (1366, 768), None), ("start", (2560, 1440), None)):
             if ONLY and name not in ONLY:
                 continue
             try:

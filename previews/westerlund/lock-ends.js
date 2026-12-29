@@ -45,4 +45,6 @@ export const ENDS = {
 export const LOUD = ['exu', 'gfd'];
 // the Guild has no cruiser, its hull there is a small one, and so was its blast: half as wide as the Navy's
 const SMALL = { ...BASE, cores: [core({ size: 1.7 })] };
-export const endOf = (fleet) => (LOUD.includes(fleet) ? ENDS[fleet] : fleet === 'spc' ? SMALL : BASE);
+// the Navy's and UIC's hulls are broad, and their fire is no wider: a dark slab stood before it for over a second (the browser check of 27i). So the fire takes them more than three times as fast. burns: of the length in a second, DIES.burns for everybody else
+const SOON = { ...BASE, burns: 1.4 };
+export const endOf = (fleet) => fleet === 'jsn' || fleet === 'uic' ? SOON : (LOUD.includes(fleet) ? ENDS[fleet] : fleet === 'spc' ? SMALL : BASE);
