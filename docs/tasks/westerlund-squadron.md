@@ -10,7 +10,7 @@ The Maintainer (2026-12-29): "i don't like how all my union ships are pointed th
 
 **The call of the leader** (key F; the Maintainer agreed to it on 2026-12-29): each perfect shot and each perfect dodge of the player gives one point, a kill chain of three hits or more gives one more. With 4 points the gold line below the ship is full and F is ready.
 - Cursor on one of theirs: all own ships turn to it and fire about twice as fast for 5 s, with 1.2 times their usual harm. The harm is 2.3 times more when its shield broke less than 3 s before the call.
-- Cursor on one of ours, or on the player's own ship: they fire at its attackers for 6 s. The attackers lose their solutions, nobody new can choose the ship, and it takes half of the harm.
+- Cursor on one of ours, or on the player's own ship: they fire at its attackers for 6 s. The attackers lose their solutions, nobody new can choose the ship, and it takes half of the harm (the player's ship too). An order given in the pause or in slow motion waits, and is dropped without a price when that ship is gone.
 - **Its price:** whoever fought a called ship keeps it, solves it twice as fast and hits it 1.35 times as hard, from behind.
 - The word "No" comes with its reason: not full yet, nobody left, nobody attacks that ship.
 
@@ -20,11 +20,11 @@ The Maintainer (2026-12-29): "i don't like how all my union ships are pointed th
 
 | Ship, hand | Without the call | With good calls | Other calls |
 |---|---|---|---|
-| Cruiser, poor | 6 % | 15 % | |
-| Cruiser, average | 60 % | 66 % | any 69 %, at once on a whole ship 61 % |
+| Cruiser, poor | 6 % | 16 % | |
+| Cruiser, average | 60 % | 69 % | any 71 %, at once on a whole ship 61 % |
 | Cruiser, good | 99 % | | |
-| Capital ship, average | 65 % | 80 % | |
-| Escort, average | 63 % | 71 % | |
+| Capital ship, average | 65 % | 84 % | |
+| Escort, average | 63 % | 75 % | |
 
 A battle of the average player takes 55 to 70 s. He does 45 % of the harm with a cruiser, 61 % with a capital ship, 33 % with an escort. Two or more are on one of theirs for about 64 % of the time, on one of ours for 13 to 19 %. **Weak points:** a poor hand nearly always loses, a good one nearly always wins, and the test players do not show that a well-timed call beats a call at any time.
 
