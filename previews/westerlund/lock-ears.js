@@ -152,6 +152,7 @@ export class Ears {
       case 'hit': { const a = this.at(e.k), s = f?.s?.[e.k], l = (this.hits ??= {}); l[e.k] = e; if (e.held > (e.bite || 1) * .5) this.guard1(e.k, e.what, s, { ...a, db: a.db + (e.what === 'light' ? -7 : -1) }); else this.play(e.what === 'light' ? CAST.patter : this.its('hull', e.k) || CAST.hull, a); return; }
       // the own hull: it goes through (a part may break), it only grazes, or the plates hold
       case 'struck': { const n = 20 * Math.log10(clamp(e.share ?? 1, .3, 1)), a = this.at(e.by), pan = (a.pan || 0) * .4, in0 = (e.bite || 1) - (e.held || 0); if (e.held > (e.bite || 1) * .5) this.guard1(0, 'beam', f?.me, { pan, db: 2 + n }); if (in0 > (e.bite || 1) * .3) this.play(this.blow('own', 0, in0 > 14 && !(e.held > 0) ? 'pierced' : e.share < 1 ? 'roof' : 'armour'), { pan, db: n }); if (e.great) { this.play(CAST.part, { pan, db: 4, rate: .75 }); this.duck(-13, 1.6, 1.6); } else this.duck(-6, .5); return; }
+      case 'bare': this.play(this.its('broken', 0) || this.turn('broken', 'tear'), { front: true }); return;
       case 'broke': this.play(this.its('broken', e.k) || this.turn('broken', { ice: 'ice-breaks', field: 'field-breaks', wall: 'tear' }[this.skin?.[e.k]]), this.at(e.k)); return;
       case 'part': { const a = this.at(e.k); this.play(CAST.part, own ? { db: 1 } : { ...a, db: a.db + 1 }); return; }
       // one blow took half of it, or the shot that you aimed: silence first. A large ship: along the keel. Else the storm

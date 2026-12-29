@@ -4,7 +4,9 @@ import functools
 import http.server
 import os
 import re
+import subprocess
 import sys
+import tempfile
 import threading
 import time
 from pathlib import Path
@@ -43,7 +45,11 @@ const RUNS = {
   e: ['fight=0&seed=3&ship=own&nolesson', [['last', (f) => { const s = f.foes[0]; s.hull = 1; s.sh = 0; f.hurt(s.k, 999, 'slug'); }, () => S.take?.phase === 'watch' && S.take.t > 1.2], ['burns', null, wait(1.6)], ['end', null, () => S.over]]],
   // the line of the distance: at rest, on the way out, far away with one gun empty and one nearly, close with the beam at its best
   // the capital ship between her two crescents, with her escorts
-  y: ['fight=3&seed=4&ship=capital&nolesson', [['line', null, () => { aim(S.f); calm(S.f); return S.f.t > 4; }]]],
+  y: ['fight=3&seed=4&ship=capital&nolesson', [['line', null, () => { aim(S.f); calm(S.f); return S.f.t > 4; }], ['sides', (f) => { Object.assign(f.me.walls, { port: 0, star: f.me.top * .15, stern: f.me.top * .5 }); f.me.hits4 = { bow: 1e9, port: 1e9, star: 1e9, stern: 1e9 }; }, () => { aim(S.f); calm(S.f); return S.f.t > 6.2; }], ['turned', (f) => { f.face('star', f.cur); }, () => { aim(S.f); calm(S.f); return S.f.t > 9.5; }]]],
+  // their capital ship has lost the shield at its bow and turns a fresh side
+  z: ['fight=0&size=capital&seed=5&ship=own&fleet=gfd&foe=exu&nolesson', [['bow', null, () => { aim(S.f); calm(S.f); return S.f.t > 3; }], ['bare', (f) => { const s = f.s[1]; s.walls.bow = 0; s.downs.bow = 1e9; }, () => { const f = S.f; aim(f); calm(f); f.s[1].hit = f.t; return f.t > 5; }], ['fresh', null, () => { const f = S.f; aim(f); calm(f); f.s[1].hit = f.t; return f.t > 10; }]]],
+  // the page as it is served: each people once as the player's and once as theirs, its three sizes, out of the pack
+  ...Object.fromEntries(['exu', 'cng', 'gfd', 'jsn', 'mma', 'nmb', 'spc', 'uic', 'asi'].map((k, i, l) => ['ABCDEFGHI'[i], [`fight=3&seed=4&ship=capital&fleet=${k}&foe=${l[(i + 1) % 9]}&nolesson`, [['line', null, () => { aim(S.f); calm(S.f); return S.f.t > 2.5; }]]]])),
   r: ['fight=1&seed=5&ship=own&nolesson', [['rest', null, () => { aim(S.f); calm(S.f); return S.f.t > 3; }], ['out', (f) => f.stand('far'), wait(.7)], ['far', (f) => { f.mags.lance.left = 0; f.mags.light.left = 3; }, (() => { const w = wait(5); return () => { aim(S.f); calm(S.f); return w(); }; })()], ['near', (f) => f.stand('near'), (() => { const w = wait(8); return () => { aim(S.f); calm(S.f); return w(); }; })()]]],
   // the gun along the spine: two marks, three marks and the word, the ride of its shot, the hit, what is left
   g: ['fight=1&seed=5&ship=own&nolesson', [['two', null, () => { const f = S.f; aim(f); calm(f); f.spine.k = f.cur; f.spine.n = 2; f.flow = 2; return f.t > 3; }], ['ready', (f) => { f.spine.n = 2; f.marked(f.cur); }, (() => { const w = wait(1.2); return () => { const f = S.f; aim(f); calm(f); f.s[f.cur].L = 1; return w() && f.spun && f.turns(f.spine.g, f.cur); }; })()], ['aims', () => S.press('great'), () => { pickAt(0, 0); return S.take?.phase === 'pick'; }], ['rides', null, () => { pickAt(0, 0); return S.take?.phase === 'ride' && S.take.q > .6; }], ['hits', null, () => S.take?.phase === 'hit' && S.take.t > .15], ['falls', null, wait(1.3)]]],
@@ -90,10 +96,21 @@ def main():
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     faults = []
     # the end of the fight, the deaths and the inside first; what the pictures cost comes last, because the job is cut off after 20 minutes
-    want = [("g", False, (1366, 768)), ("t", False, (1366, 768)), ("k", False, (1366, 768)), ("u", False, (1366, 768)), ("r", False, (1366, 768)), ("e", False, (1366, 768)), ("d", False, (1366, 768)), ("m", False, (1366, 768)), ("h", False, (1920, 1080)), ("c", False, (1366, 768)), ("p", False, (1366, 768)), ("l", False, (1366, 768)), ("y", False, (1366, 768)), ("1", False, (1366, 768)), ("2", False, (1366, 768)), ("3", False, (1366, 768)), ("4", False, (1366, 768)), ("5", False, (1366, 768)), ("s", False, (1920, 1080)), ("s", True, (1920, 1080)), ("q", False, (1366, 768))]
+    want = [("g", False, (1366, 768)), ("t", False, (1366, 768)), ("k", False, (1366, 768)), ("u", False, (1366, 768)), ("r", False, (1366, 768)), ("e", False, (1366, 768)), ("d", False, (1366, 768)), ("m", False, (1366, 768)), ("h", False, (1920, 1080)), ("c", False, (1366, 768)), ("p", False, (1366, 768)), ("l", False, (1366, 768)), ("y", False, (1366, 768)), ("z", False, (1366, 768)), *[(k, False, (1366, 768)) for k in "ABCDEFGHI"], ("1", False, (1366, 768)), ("2", False, (1366, 768)), ("3", False, (1366, 768)), ("4", False, (1366, 768)), ("5", False, (1366, 768)), ("s", False, (1920, 1080)), ("s", True, (1920, 1080)), ("q", False, (1366, 768))]
     only = os.environ.get("LOCK_RUNS")  # the quick part of a manual run: these scenes and no other
     want = [w for w in want if not only or w[0] in only]
     here = ROOT / "previews" / "westerlund"
+    home = f"http://127.0.0.1:{srv.server_address[1]}/previews/westerlund/lock.html"
+    if os.environ.get("LOCK_PAGE"):  # the folder that is served to the player, not the one of the repository: page.cjs makes it
+        out = Path(tempfile.mkdtemp()) / "page"
+        made = subprocess.run(["node", "--expose-internals", str(here / "page.cjs"), str(out)], capture_output=True, text=True, timeout=120, check=False)
+        print("lock", (made.stdout + made.stderr).strip()[:900], flush=True)
+        if made.returncode:
+            print("lock FAULTS", ["the page folder"], flush=True)
+            return 1
+        srv2 = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(out)))
+        threading.Thread(target=srv2.serve_forever, daemon=True).start()
+        home = f"http://127.0.0.1:{srv2.server_address[1]}/index.html"
     hollow = {"lock-inside.js": re.sub(r"export const PAINTED = `[^`]*`", "export const PAINTED = ``", (here / "lock-inside.js").read_text(encoding="utf-8"))}  # the same ship without its inside: what it costs
     old = {"lock-clear.js": "export const clear = (g, n) => n;", "lock-stage.js": (here / "lock-stage.js").read_text(encoding="utf-8").replace("userData.pane.both = true", "userData.pane.both = false")}
     with sync_playwright() as pw:
@@ -110,11 +127,11 @@ def main():
                     p.route(re.compile(re.escape(name)), lambda r, _request, text=text: r.fulfill(body=text, content_type="text/javascript"))
             t0, tag = time.time(), f"{run}{'-old' if was else ''}"
             try:
-                p.goto(f"http://127.0.0.1:{srv.server_address[1]}/previews/westerlund/lock.html")
+                p.goto(home)
                 query, names = p.evaluate(f"(run) => {{ window.lock ??= {{}}; window.lock.stage ??= {{ C: {{}} }}; {HAND} return [RUNS[run][0], RUNS[run][1].map((x) => x[0])]; }}", run)
                 if run == "l":
                     show(p, "setup")
-                p.goto(f"http://127.0.0.1:{srv.server_address[1]}/previews/westerlund/lock.html?go&fine&{query}")
+                p.goto(f"{home}?go&fine&{query}")
                 p.wait_for_function("() => window.lock?.f && window.lock.stage && !window.lock.over", polling=300)
                 p.evaluate("() => { const st = window.lock.stage; if (!st.pace) st.tune(16); st.pace.hold = true; st.pace.step = 0; st.apply(); }")
                 shots = []
