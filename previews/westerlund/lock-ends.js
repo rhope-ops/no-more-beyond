@@ -41,4 +41,6 @@ export const ENDS = {
   asi: { ...BASE, quiet: true, edge: [.10, .34, .38], jag: 1, apart: .55, row: () => null, cores: [core({ size: 0, glow: [.3, .9, 1], flash: .12, lamp: [.4, .8, .9], blast: null, sparks: { n: 26, c: [.35, 1.1, 1.2], v: .22, w: .15, life: 1.6, tail: .02, gain: .9 }, plates: { n: 60, v: .12, s: 6.5, hot: false }, gas: null })],
     more({ fx, age, L, E, seed, at }) { if (age > .8) return; for (let i = 0; i < 26; i++) { const off = .06 + .62 * (i / 26) + .05 * rnd(seed + i), f = age < off ? 1 : Math.exp(-(age - off) * 30); if (f < .03) continue; const p = at(seed + i * 17); if (p) { A.copy(p.p).addScaledVector(p.d, L * .006); fx.glow(A, E * 3.4, [.5, 1.35, 1.45], 1.5 * f); } } } },
 };
-export const endOf = (fleet) => ENDS[fleet] || BASE;
+// The Maintainer, 2026-12-29: "the congress ships dont even explode now they have a pathetic little flash of blue". Every ship dies in a real explosion. What a maker has of its own comes on top of that and never in its place. So only those stand here whose blast is at least as large as the one that all had before (BASE)
+export const LOUD = ['exu', 'gfd'];
+export const endOf = (fleet) => (LOUD.includes(fleet) ? ENDS[fleet] : BASE);
