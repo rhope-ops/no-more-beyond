@@ -69,10 +69,10 @@ const RUNS = {
   // the same of theirs: two marks at the cruiser, all three, the great warning on both rings, and the hit
   k: ['fight=1&seed=5&ship=own&nolesson', [['two', null, () => { const f = S.f; aim(f); calm(f); f.s[1].steps = 2; return f.t > 2.5; }], ['warning', (f) => { calm(f); f.s[1].steps = 3; f.s[1].flare = { from: f.t, hit: f.t + 1.19, great: true }; }, () => { aim(S.f); return S.f.s[1].flare && S.f.s[1].flare.hit - S.f.t < .5; }], ['hit', null, () => { aim(S.f); return !S.f.s[1].flare; }]]],
   // the missiles, with the real key: the choice, a volley, the disruptor as it hits and the dead ship, then a type that is used up
-  t: ['fight=1&seed=5&ship=own&nolesson', [['radial', () => key('keydown', 'KeyR'), (() => { let n = 0; return () => { const f = S.f; aim(f); calm(f); return f.choosing && (n += 1) > 30; }; })()], ['picked', () => key('keydown', 'KeyD'), wait(.25)], ['closed', () => { key('keyup', 'KeyR'); S.f.pick('salvo'); }, wait(.5)], ['volley', null, (() => { let n = 0; return () => { const f = S.f; aim(f); calm(f); f.s[f.cur].L = 1; if (f.t < 2.5) return false; n++; if ([1, 12].includes(n)) key('keydown', 'KeyR'); if ([6, 18].includes(n)) key('keyup', 'KeyR'); return f.tubes.left.salvo <= 9; }; })()],
+  t: ['fight=1&seed=5&ship=own&nolesson', [['radial', () => key('keydown', 'KeyR'), (() => { let n = 0; return () => { const f = S.f; aim(f); calm(f); return f.choosing && (n += 1) > 30; }; })()], ['picked', () => key('keydown', 'KeyD'), (() => { const w = wait(.25); return () => w() && S.f.kind.id === 'disruptor' && S.f.me.side === 'bow' && S.f.tubes.left.salvo === 16; })()], ['closed', () => { key('keyup', 'KeyR'); S.f.pick('salvo'); }, wait(.5)], ['volley', null, (() => { let n = 0; return () => { const f = S.f; aim(f); calm(f); f.s[f.cur].L = 1; if (f.t < 2.5) return false; n++; if ([1, 12].includes(n)) key('keydown', 'KeyR'); if ([6, 18].includes(n)) key('keyup', 'KeyR'); return f.tubes.left.salvo <= 9; }; })()],
     ['stunned', (f) => { f.pick('disruptor'); }, (() => { let at = 0; return () => { const f = S.f, s = f.s[f.cur]; aim(f); calm(f); s.L = 1; s.sh = 0; s.down = f.t + 9; if (!at && f.t > f.tubes.ready + .8) { S.press('missiles'); at = f.t; } return s.stun > f.t && f.t > s.stun - 4.2; }; })()], ['dead', null, wait(2)], ['empty', (f) => { f.tubes.left.salvo = 0; f.tubes.left.torpedo = 1; f.pick('torpedo'); f.tubes.left.torpedo = 0; }, wait(.4)]]],
   // a point of a Congress ship is shot off: the same hit in time steps
-  V: ['fight=0&size=cruiser&seed=5&ship=own&fleet=exu&foe=cng&nolesson', [['whole', (f) => { near(1, 1.55, [.55, .2, .8]); f.s[1].sh = 0; f.s[1].down = 1e9; }, () => { aim(S.f); calm(S.f); return S.f.t > 3; }], ...[.1, .5, 1, 2, 3.5].map((x) => [`t${x * 10}`, null, () => { const f = S.f; f.s[1].hull = f.s[1].full; if (!st.bits[0]) { aim(f); calm(f); perfect(f); pickAt(0, -st.px(st.reel.ships[1].box.max.y * .82, f.at(1))); } return st.bits[0] && st.now2 - st.bits[0].t > x; }])]],
+  V: ['fight=0&size=cruiser&seed=5&ship=own&fleet=exu&foe=cng&nolesson', [['whole', (f) => { near(1, 1.55, [.55, .2, .8]); f.s[1].sh = 0; f.s[1].down = 1e9; }, () => { aim(S.f); calm(S.f); return S.f.t > 3; }], ...[.1, .3, .6, .9, 1.3, 1.7, 2.2, 2.6, 3].map((x) => [`t${Math.round(x * 10)}`, null, () => { const f = S.f; f.s[1].hull = f.s[1].full; if (!st.bits[0]) { aim(f); calm(f); perfect(f); pickAt(0, -st.px(st.reel.ships[1].box.max.y * .82, f.at(1))); } const b = st.bits[0]; if (!b || st.now2 - b.t <= x) return false; const A = st.reel.ships[1], P = b.piece.G.localToWorld(b.mid.clone()).sub(A.g.position), T = b.T.v, d = P.toArray().reduce((q, y, i) => q + y * T[i], 0) / Math.hypot(...T); (window.__leaves ??= []).push([+(st.now2 - b.t).toFixed(2), Math.round(P.length()), Math.round(d)]); return true; }])]],
   // the factions: each one once from near, on one side or the other, with a shot of theirs, a painted place and what a hit leaves
   ...Object.fromEntries([['1', 'fight=1&seed=5&ship=own&fleet=gfd&foe=jsn'], ['2', 'fight=0&size=capital&seed=5&ship=own&fleet=nmb&foe=mma'], ['3', 'fight=3&seed=4&ship=capital&fleet=uic&foe=spc'], ['4', 'fight=0&size=cruiser&seed=5&ship=own&fleet=cng&foe=asi'], ['5', 'fight=0&size=capital&seed=5&ship=small&fleet=asi&foe=exu']].map(([k, q]) => [k, [`${q}&nolesson`, [
     ['line', null, () => { aim(S.f); calm(S.f); return S.f.t > 3; }], ['fires', null, (() => { let at = 0; return () => { const f = S.f, s = f.s[1]; aim(f); if (!at) { calm(f); s.flare = { from: f.t, hit: f.t + 1.1 }; at = f.t; return false; } calm({ foes: f.foes.filter((x) => x !== s) }); return !s.flare && f.t > at + 1.17; }; })()],
@@ -123,7 +123,7 @@ DOCK = """([k, i]) => { const S = window.lock, st = S.stage, A = st.reel.ships[i
 
 # every word of the picture and of the page, and those that lie on each other. A word that goes away within a second counts as well
 OVER = """() => { const S = window.lock, l = (S.hud?.boxes || []).map((b) => ({ ...b })), W = innerWidth, H = innerHeight; for (const id of ['teach', 'acts', 'keys', 'where']) { const e = document.getElementById(id); if (!e || e.hidden || !e.textContent.trim()) continue; const w = document.createTreeWalker(e, 4); while (w.nextNode()) { const r = document.createRange(); r.selectNodeContents(w.currentNode); for (const q of r.getClientRects()) if (q.width > 2) l.push({ x0: q.left, x1: q.right, y0: q.top + q.height * .12, y1: q.bottom - q.height * .12, text: w.currentNode.data.trim(), name: id }); } }
-  const out = []; for (let i = 0; i < l.length; i++) { const a = l[i]; if (a.x0 < 0 || a.x1 > W || a.y0 < 0 || a.y1 > H) out.push(`off the screen: ${a.name} "${a.text}"`); for (let j = i + 1; j < l.length; j++) { const b = l[j]; if (a.name === b.name && ['teach', 'acts', 'keys', 'where'].includes(a.name)) continue; if (Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0) > 2 && Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0) > 2) out.push(`${a.name} "${a.text}" on ${b.name} "${b.text}"`); } } return out; }"""
+  const out = S.hud?.clash?.() || []; for (let i = 0; i < l.length; i++) { const a = l[i]; if ((a.x0 < 0 || a.x1 > W || a.y0 < 0 || a.y1 > H) && !(S.stage?.look0 /* a camera of the test: the own ship and its gauges are not in the picture */)) out.push(`off the screen: ${a.name} "${a.text}"`); for (let j = i + 1; j < l.length; j++) { const b = l[j]; if (a.name === b.name && ['teach', 'acts', 'keys', 'where'].includes(a.name)) continue; if (Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0) > 2 && Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0) > 2) out.push(`${a.name} "${a.text}" on ${b.name} "${b.text}"`); } } return out; }"""
 
 
 # the setup on one screen: what counts ends above the lower edge, for the ordinary pick and for a faction without a cruiser
@@ -194,8 +194,11 @@ def pauses(b, home, faults):
     want("Enter", False)
     p.keyboard.press("Escape")
     want("Escape", True)
+    before = f.evaluate("() => window.lock.tally.strikes")
     p.mouse.click(1200, 400)
     want("a click on the picture", False)
+    if f.evaluate("() => window.lock.tally.strikes") != before:
+        faults.append("the click that ends the pause fired")
     f.evaluate("() => { document.addEventListener('click', () => document.documentElement.requestFullscreen().catch((e) => { window.__no = String(e); }), { once: true, capture: true }); }")
     p.mouse.click(1200, 400)
     p.wait_for_timeout(1500)
@@ -212,8 +215,11 @@ def pauses(b, home, faults):
 
 
 # the ships of the setup
+READY = "() => { const st = window.lock.stage, d = st.C.render; if (!st.pace) st.tune(16); st.pace.hold = true; st.pace.step = 0; st.apply(); st.C.render = () => {}; for (let i = 0; i < 90; i++) __go(16); st.C.render = d; }"
+
+
 def dock(b, home):
-    for k in ["exu", "cng", "gfd", "jsn", "mma", "nmb", "spc", "uic", "asi"]:
+    for k in (os.environ.get("LOCK_DOCK") or "exu cng gfd jsn mma nmb spc uic asi").split():
         p, t0 = b.new_page(viewport={"width": 1280, "height": 640}), time.time()
         p.set_default_timeout(300_000)
         p.add_init_script(CLOCK)
@@ -221,9 +227,14 @@ def dock(b, home):
         try:
             p.goto(f"{home}?go&fine&fight=4&seed=5&ship=capital&fleet={k}&foe={k}&nolesson")
             p.wait_for_function("() => window.lock?.f && window.lock.stage && !window.lock.over", polling=300)
-            p.evaluate("() => { const st = window.lock.stage, d = st.C.render; if (!st.pace) st.tune(16); st.pace.hold = true; st.pace.step = 0; st.apply(); st.C.render = () => {}; for (let i = 0; i < 90; i++) __go(16); st.C.render = d; }")
+            p.evaluate(READY)
             for size, find in [("capital", "() => 0"), ("cruiser", "() => window.lock.f.mates.find((s) => s.kind === 'cruiser')?.k"), ("small", "() => window.lock.f.mates.find((s) => s.kind === 'escort')?.k")]:
                 i = p.evaluate(find)
+                if i is None and k == "nmb":  # it sends two ships only, so its escort is flown
+                    p.goto(f"{home}?go&fine&fight=0&seed=5&ship=small&fleet=nmb&foe=exu&nolesson")
+                    p.wait_for_function("() => window.lock?.f && window.lock.stage && !window.lock.over", polling=300)
+                    p.evaluate(READY)
+                    i = 0
                 if i is None:
                     print("lock dock", k, size, "none", flush=True)
                     continue
@@ -312,6 +323,11 @@ def main():
                     if name in ("own-hurt", "broken"):
                         at = p.evaluate("() => { const m = window.lock.stage.see(window.lock.f.at(0)), U = innerHeight / 810; return { x: Math.max(0, m.x - 400 * U), y: Math.max(0, m.y - 230 * U), width: 860 * U, height: 440 * U }; }")
                         show(p, f"{tag}-{name}-ship", at)
+                if run == "V":
+                    way = p.evaluate("() => window.__leaves")
+                    print("lock piece", tag, "[s, m from the ship, m along the hit]", way, flush=True)
+                    if not was and any(b[1] <= a[1] or b[2] <= a[2] for a, b in zip(way, way[1:])):
+                        faults.append("the piece comes nearer")
                 if run == "s":
                     boxes = p.evaluate("() => { const { f, stage: st } = window.lock; return f.s.map((s) => { const m = st.see(f.at(s.k)), r = Math.max(30, st.px(s.len * .6, f.at(s.k))); return [m.x - r, m.y - r, r * 2, r * 2]; }); }")
                     print("lock loose", tag, p.evaluate(LOOSE, [*shots, boxes]), flush=True)
