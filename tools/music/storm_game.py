@@ -47,7 +47,7 @@ arm('gun-exu', 3, 2.6, -14, .02, 'gun', 'exu', 'S', long=2.9)
 arm('roll-exu', 3, 3.0, -18, .6, 'gun', 'exu', 'S', skip=.80, echo=.78, room=(4.4, 0))
 arm('slug-exu', 4, 2.0, -14, .7, 'rail', 'exu', 'M', skip=.08, room=(3.0, -9))
 arm('siege-exu', 3, 4.6, -13, 1.2, 'rail', 'exu', 'L', skip=.06, room=(5.0, -6))
-arm('missile-exu', 4, 2.4, -15, .6, 'missiles', 'exu', 'M', count=1)
+arm('missile-exu', 6, 2.4, -15, .6, 'missiles', 'exu', 'M', count=1)
 arm('beam-exu', 4, 1.5, -15, .4, 'beam', 'exu', 'M', beam=(.66, .58))
 arm('great-exu', 3, 2.6, -14, .7, 'beam', 'exu', 'L', beam=(.74, .62), room=(3.4, -8))
 arm('beam-cng', 4, .75, -15, .02, 'beam', 'cng', 'S', beam=(.56, .46))
@@ -147,16 +147,16 @@ def missile(m, t=0.0, cry=False):
     m.far(-14, 1.4, wait=.06, top=2100, end=220); return m.deep('weight')
 
 
-@sound(2, 2.4, -15, .6)
+@sound(5, 2.4, -15, .6)
 def missile_a(m): return missile(m)
 
 
-@sound(2, 2.7, -15, .6)
+@sound(5, 2.7, -15, .6)
 def missile_b(m):
     r = m.r; m.hit('thump', lo(blast(15 * r.uniform(.9, 1.1), .2, 1.1, .002), 900, 1), 0); g = N(.32); m.bed('gas', tint(noise(r, g, .6), lambda q, s: haystack(q, 420 + 900 * np.exp(-s / .05), 1, .7)) * np.exp(-T(g) / .07) * np.minimum(1, T(g) / .004), -4); return missile(m, .30)
 
 
-@sound(2, 2.4, -15, .6)
+@sound(5, 2.4, -15, .6)
 def missile_c(m): return missile(m, cry=True)
 
 
