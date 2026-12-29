@@ -29,6 +29,9 @@ PICKS = """([n, side, weak]) => { const S = window.lock, f = S.f, st = S.stage, 
 FITS = """() => { const l = []; for (const e of document.querySelectorAll('#start h1,#start p,#start button,#start span,#end p,#end button,#end dt,#end dd')) { if (!e.textContent || !e.checkVisibility()) continue; const q = e.getBoundingClientRect(); if (q.left < -1 || q.right > innerWidth + 1) l.push(e.textContent.slice(0, 40)); } return l; }"""
 
 
+ONLY = os.environ.get("LADDER_RUNS", "").split()  # a short part: windows (six ships, the two windows of a weakened one), picks, small, big. Empty: all of it
+
+
 def play(b, home, size, wrong, picks=0):
     tag, t0 = f"ladder-{size[0]}", time.time()
     p = b.new_page(viewport={"width": size[0], "height": size[1]})
@@ -55,11 +58,12 @@ def play(b, home, size, wrong, picks=0):
     p.evaluate("() => { const st = window.lock.stage; if (!st.pace) st.tune(16); st.pace.hold = true; st.pace.step = 0; st.apply(); }")
     if picks:
         for side in ("right", "above", "left"):
-            s = p.evaluate(PICKS, [picks, side])
-            print("ladder picks", picks, side, json.dumps(s), flush=True)
-            look(f"picks{picks}-{side}")
-            if not s["ok"] or s["ships"] != picks:
-                wrong.append(f"picks {picks} {side}: {s}")
+            s = p.evaluate(PICKS, [picks, side]) if "windows" not in ONLY else None
+            if s:
+                print("ladder picks", picks, side, json.dumps(s), flush=True)
+                look(f"picks{picks}-{side}")
+                if not s["ok"] or s["ships"] != picks:
+                    wrong.append(f"picks {picks} {side}: {s}")
             if picks != 6:
                 continue
             s = p.evaluate(PICKS, [picks, side, True])
@@ -125,7 +129,9 @@ def main():
     wrong = []
     with sync_playwright() as pw:
         b = launch(pw.chromium, headless=True)
-        for size, picks in (((1366, 768), 6), ((2560, 1263), 8), ((1366, 768), 0), ((2560, 1440), 0)):
+        for name, size, picks in (("windows", (1366, 768), 6), ("picks", (2560, 1263), 8), ("small", (1366, 768), 0), ("big", (2560, 1440), 0)):
+            if ONLY and name not in ONLY:
+                continue
             try:
                 play(b, f"http://127.0.0.1:{srv.server_address[1]}/index.html?fine", size, wrong, picks)  # fine: the full picture without a graphics chip; without it there is no st.pace
             except Exception as e:  # the other size still counts

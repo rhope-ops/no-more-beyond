@@ -14,8 +14,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # quick: only on a manual run. The pictures of the firing solution and its sounds, so their result can be read after some minutes. full: every test
-        part: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["quick","full"]' || '["full"]') }}
+        # quick, ladder: only on a manual run. The pictures of the firing solution and of the difficulty test, each short enough for the time limit, so their result can be read after some minutes. full: every test
+        part: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["quick","ladder","full"]' || '["full"]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -30,8 +30,11 @@ jobs:
         run: |
           set -e
           if [ "$PART" = quick ]; then
-            export LOCK_RUNS='UcTH'
-            set -- tests/aa_lock_visual_e2e.py tests/aa_ladder_visual_e2e.py
+            export LOCK_RUNS='UcoPavj'
+            set -- tests/aa_lock_visual_e2e.py
+          elif [ "$PART" = ladder ]; then
+            export LADDER_RUNS='windows big'
+            set -- tests/aa_ladder_visual_e2e.py
           else
             set -- tests/*_visual_e2e.py
           fi

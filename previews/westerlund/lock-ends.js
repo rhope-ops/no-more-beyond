@@ -43,4 +43,6 @@ export const ENDS = {
 };
 // The Maintainer, 2026-12-29: "the congress ships dont even explode now they have a pathetic little flash of blue". Every ship dies in a real explosion. What a maker has of its own comes on top of that and never in its place. So only those stand here whose blast is at least as large as the one that all had before (BASE)
 export const LOUD = ['exu', 'gfd'];
-export const endOf = (fleet) => (LOUD.includes(fleet) ? ENDS[fleet] : BASE);
+// the Guild has no cruiser, its hull there is a small one, and so was its blast: half as wide as the Navy's
+const SMALL = { ...BASE, cores: [core({ size: 1.7 })] };
+export const endOf = (fleet) => (LOUD.includes(fleet) ? ENDS[fleet] : fleet === 'spc' ? SMALL : BASE);
