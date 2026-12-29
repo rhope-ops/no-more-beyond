@@ -128,3 +128,12 @@ From his first run of the difficulty test (12 fights, limit 6 ships; the shield 
 - **Normal volleys** wear down the part that faces the player: guns, then sensors at the bow, engines at the stern, guns, then engines at the side. After 30 % of the hull that part breaks.
 - **Measured** with the timing of his hand, 100 to 150 fights each. Won against five ships: 80 % before, 82 % for parts, 79 % for the core. Against six: 41 %, 39 %, 52 % (the same aim at the core under the old rules: 55 %). So the choice of the place costs nothing, and a prize is a little harder than a kill.
 - Not changed: the great gun still kills outright.
+
+## Version 27, third part: the great gun (2026-12-29)
+
+"the railgun spacebar shot doesn't look as visually impressive or sound as scary as it should."
+
+- **The scene** (`TAKE.great` in lock-shot.js, `Great` in lock-great.js), seen from the player's own seat. 1.1 s: the gun drinks the power of the ship, its lights go out, sparks run into the mouth, a thin line shows where it goes. .22 s: dark and nothing. Then the shot: one line through the target and far behind it, a flash of .1 s, the ship is thrown back and the eye with it. At .6 s the eye stands beside the target and sees it cut in two along the line, with glowing edges. The core goes .5 s later (`DIES.later`), because the cut must be seen first. Nothing cuts the scene short. The marks fade while it runs.
+- **The sound** (tools/music/storm_game.py on the sound branch: `gathers`, `cannon`, `cleaves`). Every other sound and the music sink while it gathers, then there is real silence. The shot is a deep crack that rolls away for seven seconds. `cleaves` is the hull that is opened. The death of the ship comes in with its core.
+- A Reach ship is torn and not cut, as before.
+- Rule: into the core, so it ends a ship up to the size of its own. A bigger one loses its engines.
