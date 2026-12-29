@@ -211,12 +211,12 @@ From his first run of the difficulty test (12 fights, limit 6 ships; the shield 
 - The three short marks under a cruiser or a capital ship are another thing: so far its great gun is charged. They stay as they are.
 - `RULES` in ladder-page.js is 27k. A run that began under older fight rules stays in the record, but it can no longer be continued.
 
-## Version 27l (2026-12-29): no chevrons, the red line itself shows the lock
+## Versions 27l and 27m (2026-12-29): no chevrons, the red line itself shows the lock
 
 "drop chevrons and yes make the line more intense and at max lock give it a kind of pulsating energy to represent its danger"
 
 - A ship that has a lock on him has one whole red line, from that ship to his (`grasp()` in lock-hud.js, `GRIP`). A thin dark edge keeps it clear before fire and a bright planet.
-- Each hit under this lock makes it brighter and thicker: .66 and 1.5 wide, .83 and 2.2, 1 and 2.9. The third step is the full one. In 72 counted fights on Normal the second hit under one lock came once and the third never, so more steps would not be seen.
+- Each hit under this lock makes it brighter and thicker: .82 and 1.9 wide, .91 and 2.5, 1 and 3.1 (27l began at .66 and 1.5: in the real picture the first step was nearly lost between beams). The third step is the full one. In 72 counted fights on Normal the second hit under one lock came once and the third never, so more steps would not be seen.
 - The line pulses: faint when the lock closes (.35), strong after the first hit (.8), strongest after the second (1). Long soft swells run from the enemy to him. Their beat is the way to that ship's next shot: .7 in a second right after a shot, 2.6 right before the next one and while it is on its way. It runs on the clock of the fight, so it is slow in slow motion.
 - Why so early: of 206 locks in his own fights 200 broke before a hit, 6 after one, none after two.
 - The ship that shoots next pulses most, the others with a third of that. Near his ring and near his ship each line steps back, so the red crescent and the mint place stay the brightest things there.

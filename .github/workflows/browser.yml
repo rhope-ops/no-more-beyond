@@ -33,7 +33,7 @@ jobs:
             export LOCK_RUNS='U'
             set -- tests/aa_lock_visual_e2e.py
           elif [ "$PART" = ladder ]; then
-            export LADDER_RUNS='windows start'
+            export LADDER_RUNS='storm start'
             set -- tests/aa_ladder_visual_e2e.py
           else
             set -- tests/*_visual_e2e.py
