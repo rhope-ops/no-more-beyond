@@ -29,11 +29,14 @@ jobs:
         run: |
           set -e
           export LC_ALL=C
+          bad=0
           for t in tests/*_visual_e2e.py; do
-            # part 2: from westerlund_l to the end of the alphabet. Part 1: every other test
-            part=1; [[ "$t" > "tests/westerlund_l" ]] && part=2
+            # part 2: from westerlund_h to the end of the alphabet. Part 1: every other test
+            part=1; [[ "$t" > "tests/westerlund_h" ]] && part=2
             [ "$part" = "$PART" ] || continue
             echo "::group::$t"
-            python3 "$t" --target server --out-dir "/tmp/visual/$(basename "$t" .py)"
+            # a red test does not hide the next ones: the part ends red after the last one. Only the picture tests (aa_) stop it at once, on purpose
+            python3 "$t" --target server --out-dir "/tmp/visual/$(basename "$t" .py)" || { bad=1; echo "RED $t"; if [[ "$t" == tests/aa_* ]]; then break; fi; }
             echo "::endgroup::"
           done
+          exit $bad
