@@ -54,3 +54,5 @@ His words are in the code beside each rule. This is what follows from them.
 - **What breaks off** (`lock-throw.js`). A piece keeps the speed of its ship. The hit throws it by its impulse and its direction, and it spins from the place of the hit. Nothing slows it down. Measured: the ship itself flew 770 m/s one way when the point broke and 1500 m/s the other way a second later, so it overtook its own piece. So a piece goes with its ship for 2 s and is on its own after 6 s (`Loose`), and it gets farther away in every step. The two halves of a dying ship follow the same rule. The blast stays where it was.
 
 Not proved: how fast a real graphics card draws it, and how it feels in the hand.
+
+Last repairs of version 23 after the browser check (run 1068): the picture of the NMB escort is in the setup, the two stray lights over the fin of the NMB cruiser are out, and the name of a side stands under its ship and not on it. Known rest: the description in the missile menu can still lie over a faint, far ship.
