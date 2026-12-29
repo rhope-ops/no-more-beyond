@@ -21,6 +21,8 @@ KEPT = """async () => { const { Climb } = await import('./ladder.js'), c = new C
   for (let i = 0; i < 3; i++) c.done({ ...one, word: 'right' }); localStorage.setItem('nmb-ladder', JSON.stringify({ v: 1, id: 'run-e2e', when: new Date().toISOString(), level: 'normal', seed: 7, done: false, stopped: false, limit: { n: 9, low: 6, high: 14 }, fights: c.fights })); }"""
 # steps of the fight with nothing drawn between them. The ship can't die yet, and nobody dodges
 RUN = """([secs, dies]) => { const S = window.lock, f = S.f, st = S.stage, draw = st.C.render; st.C.render = () => {}; let n = 0, most = 0; const end = f.t + secs; while (n++ < 4000 && !S.over && f.t < end) { if (!dies) f.me.hull = f.me.full * .8; else f.me.hull = Math.min(f.me.hull, f.me.full * .2); const m = st.see(f.mark(f.cur)); S.cur = { x: m.x, y: m.y }; window.__go(16); most = Math.max(most, f.foes.filter((s) => s.grasp).length); } st.C.render = draw; window.__go(16); return { t: f.t, over: !!S.over, most, ships: f.foes.length, drawn: st.reel.ships.filter((A) => A.g.visible).length - 1, runs: f.foes.map((s) => (s.grasp ? s.run : -1)) }; }"""
+# on until the marks are drawn again (a hard hit takes them away for its slow scene) and two ships or more have him, at most 40 s
+HELD = """() => { const S = window.lock, f = S.f, st = S.stage, draw = st.C.render; st.C.render = () => {}; let n = 0; const good = () => !f.painting && !st.paint && !st.take && f.rate > .5 && f.foes.filter((s) => s.grasp).length > 1 && (S.hud?.boxes || []).length > 3; while (n++ < 2500 && !S.over && !f.over && !good()) { f.me.hull = f.me.full * .8; const m = st.see(f.mark(f.cur)); S.cur = { x: m.x, y: m.y }; window.__go(16); } st.C.render = draw; window.__go(16); return { good: good(), t: +f.t.toFixed(1), held: f.foes.filter((s) => s.grasp).map((s) => [s.k, s.run]), boxes: (S.hud?.boxes || []).length, over: f.over, wrecks: { ...st.wrecks }, adrift: { ...st.adrift }, seen: st.reel.ships.map((A) => A.g.visible), at: f.s.map((s) => { if (s.gone) return null; const m = st.see(f.mark(s.k || 1)); return [s.k, Math.round(m.x), Math.round(m.y), +(s.far || 0).toFixed(1)]; }) }; }"""
 FITS = """() => { const l = []; for (const e of document.querySelectorAll('#start h1,#start p,#start button,#start span,#end p,#end button,#end dt,#end dd')) { if (!e.textContent || !e.checkVisibility()) continue; const q = e.getBoundingClientRect(); if (q.left < -1 || q.right > innerWidth + 1) l.push(e.textContent.slice(0, 40)); } return l; }"""
 
 
@@ -53,6 +55,8 @@ def play(b, home, size, wrong):
         look("begins")
         s = p.evaluate(RUN, [9, False])
         print("ladder", s, flush=True)
+        look("hit")
+        print("ladder held", p.evaluate(HELD), flush=True)
         look("locks")
         if not p.evaluate("() => document.getElementById('start').hidden"):
             wrong.append("the start lies over the fight")
@@ -61,7 +65,7 @@ def play(b, home, size, wrong):
         p.evaluate("() => { const f = window.lock.f; for (const s of f.foes.slice(2)) { f.s[s.k].hull = 0; f.ends(s, 'hull'); } for (const s of f.foes) { s.sh = 0; s.down = f.t + 99; s.hull = s.full * .3; s.flare = null; s.T = 0; s.rest = 3; } }")
         p.evaluate(RUN, [1.2, False])
         look("beaten")
-        print("ladder why", p.evaluate("() => { const S = window.lock, f = S.f; return { over: !!f.over, painting: !!f.painting, me: f.me.hull / f.me.full, here: f.here.length, foes: f.foes.map((s) => [s.k, +(s.hull / s.full).toFixed(2), +s.sh.toFixed(1)]), all: f.s.map((s) => [s.k, !!s.absent, !!s.gone]), seen: S.stage.reel.ships.map((A) => A.g.visible), start: document.getElementById('start').hidden }; }"), flush=True)
+        print("ladder why", p.evaluate("() => { const S = window.lock, f = S.f; return { over: f.over, painting: !!f.painting, me: f.me.hull / f.me.full, here: f.here.length, foes: f.foes.map((s) => [s.k, +(s.hull / s.full).toFixed(2), +s.sh.toFixed(1)]), all: f.s.map((s) => [s.k, !!s.absent, !!s.gone]), seen: S.stage.reel.ships.map((A) => A.g.visible), start: document.getElementById('start').hidden }; }"), flush=True)
         if not p.evaluate("() => !document.getElementById('early').hidden"):
             wrong.append("the word for the next fight did not come")
         p.evaluate("() => { for (const s of window.lock.f.foes) { s.rest = 0; s.harm = 200; } }")
