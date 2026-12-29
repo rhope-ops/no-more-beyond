@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Can a listener tell the makers' guns apart in the noise of a fight? A template from the first take of each maker, tested with the second take, on full speakers and on a phone.
 
-  python3 tools/music/storm_tell.py DIR FIGHT.mp3 [--noise -10]      DIR: storm_game.py; FIGHT: a recording of a whole fight; --noise: its loudness, where every gun has -16 LUFS
+  python3 tools/music/storm_tell.py DIR FIGHT.mp3 [--noise -10] [--fall]      --fall: not the guns but what is hit (storm_fall.py). DIR: storm_game.py; FIGHT: a recording of a whole fight; --noise: its loudness, where every gun has -16 LUFS
 
 between: mean distance of two makers (dB, as they stand out of the fight). closest: the two that are most alike. right: how often the maker is named right, of ten (chance: 10 %).
 It is a measure, no ear: use it to compare two versions, not to call one good.
@@ -44,15 +44,14 @@ def heard(folder, key):
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__.split('\n')[0]); ap.add_argument('dir'); ap.add_argument('fight', type=Path); ap.add_argument('--noise', type=float, default=-10); a = ap.parse_args(); r = np.random.default_rng(3); y = load(a.fight); y = y * db(a.noise - loud(y)); starts = r.uniform(2, y.shape[1] / SR - LONG - 1, 24)
-    bits = [y[:, N(s):N(s) + N(LONG)] for s in starts]; keys = [(f'{c}-{w}-{z}', k) for c in CATS for z in 'SML' for w in TEN for k in (1, 2)]
+    ap = argparse.ArgumentParser(description=__doc__.split('\n')[0]); ap.add_argument('dir'); ap.add_argument('fight', type=Path); ap.add_argument('--noise', type=float, default=-10); ap.add_argument('--fall', action='store_true'); a = ap.parse_args(); r = np.random.default_rng(3); y = load(a.fight); y = y * db(a.noise - loud(y)); starts = r.uniform(2, y.shape[1] / SR - LONG - 1, 24)
+    bits = [y[:, N(s):N(s) + N(LONG)] for s in starts]; sets = [k + '-{}' for k in ('shield', 'broken', 'hull', 'death')] if a.fall else [f'{c}-{{}}-{z}' for c in CATS for z in 'SML']; keys = [(q.format(w), k) for q in sets for w in TEN for k in (1, 2)]
     with ProcessPoolExecutor(4) as ex: P = dict(ex.map(partial(heard, a.dir), keys))
     for i, where in enumerate(('full speakers', 'phone')):
         noise = [power(phone(b) if i else b) for b in bits]; floor = np.mean([n.mean(axis=0) for n in noise], axis=0); rows = []
-        for c in CATS:
-            for z in 'SML':
-                A, B = ({w: P[f'{c}-{w}-{z}', k][i] for w in TEN} for k in (1, 2)); pa, pb = ({w: picture(q, floor) for w, q in o.items()} for o in (A, B)); D = {(u, v): (far(pa[u], pb[v]) + far(pb[u], pa[v])) / 2 for u, v in combinations(TEN, 2)}; near = min(D, key=D.get); right = np.mean([min(TEN, key=lambda u: far((10 * np.log10(1 + 10 ** (pa[u][0] / 10)), pa[u][1]), q)) == w for n in noise for w in TEN for q in [picture(B[w] + n, floor)]])
-                rows.append((np.mean(list(D.values())), D[near], right)); print(f'  {c}-{z}: between {rows[-1][0]:.1f}, closest {D[near]:.1f} {near[0]} {near[1]}, right {100 * right:.0f} %')
+        for c in sets:
+            A, B = ({w: P[c.format(w), k][i] for w in TEN} for k in (1, 2)); pa, pb = ({w: picture(q, floor) for w, q in o.items()} for o in (A, B)); D = {(u, v): (far(pa[u], pb[v]) + far(pb[u], pa[v])) / 2 for u, v in combinations(TEN, 2)}; near = min(D, key=D.get); right = np.mean([min(TEN, key=lambda u: far((10 * np.log10(1 + 10 ** (pa[u][0] / 10)), pa[u][1]), q)) == w for n in noise for w in TEN for q in [picture(B[w] + n, floor)]])
+            rows.append((np.mean(list(D.values())), D[near], right)); print(f'  {c}: between {rows[-1][0]:.1f}, closest {D[near]:.1f} {near[0]} {near[1]}, right {100 * right:.0f} %')
         m = np.mean(rows, axis=0); print(f'{where}: between {m[0]:.2f}, closest {m[1]:.2f}, right {100 * m[2]:.0f} %')
 
 

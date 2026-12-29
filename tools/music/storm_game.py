@@ -14,6 +14,7 @@ from pathlib import Path
 import numpy as np
 from scipy.signal import fftconvolve
 from storm_kit import C, N, SR, T, Panel, blast, bounce, bp, bump, contact, curve, db, disperse, flutter, groan, haystack, hi, hits, lo, noise, nwave, place, rocket, skew, slow, spit, st, steepen, thunder, tint
+import storm_fall as F
 import storm_hull as H
 from storm_arms import CATS, FACTIONS, MAKE, Arm
 from westerlund_storm import BANDS, Mix, burst, cabin, chop, edge, fire, ignite, kweight, load as decode, loud, scream, shell, shower, slab, stop, struck, tame, when, whine, write
@@ -401,6 +402,7 @@ HULL = {
     'bite': ('std', 1.4, dict(back=-60, knocks=1)), 'patter': ('std', .5, dict(back=-60)), 'wall': ('std', 1.4, SHIELD), 'ice': ('std', 1.2, SHIELD | dict(crack=-10)), 'field': ('std', 1.2, SHIELD | dict(crack=-20, knocks=0)), 'tear': ('std', 2.0, SHIELD | dict(crack=-9)), 'ice-breaks': ('std', 2.0, SHIELD | dict(crack=-8, least=.5)), 'field-breaks': ('std', 2.0, SHIELD | dict(crack=-9)),
     'roof': ('exu', 1.4, dict(crack=-12, back=-60, knocks=2)), 'pierced': ('exu', 1.4, dict(crack=-13, back=-60)), 'snap': ('exu', .8, dict(back=-60, ring=-6)), 'tock': ('exu', .5, dict(back=-60, ring=-8, blow=-4)), 'tick': ('exu', .5, dict(back=-60, ring=-10, blow=-6)), 'dry': ('exu', .8, dict(back=-60, ring=-6, blow=-4)),
 }
+F.join(sound, HULL)
 ALWAYS = ('gun-asi-M', 'missiles-exu-S')  # they crack on a phone
 SMALL, LIMIT = {'S': .55, 'M': 1.0, 'L': 2.1}, (.30, .50, .70)
 TWIST = {'gun': -1, 'rail': 0, 'missiles': 0, 'beam': -3}  # dB: how loud a maker's own load and rest is, against its shot
@@ -425,6 +427,7 @@ def ship(name, take, x):
         if cat == 'beam' and who in ('spc', 'nmb'): how = (*how[:2], how[2] | dict(crack=-30, blow=1))
         if who in ('cng', 'uic', 'nmb', 'asi', 'xft'): o = how[2]; how = (who, how[1], o | {'crack': o['crack'] - 6, 'blow': o['blow'] + 3, 'least': min(.25, o.get('least', .3))} | ({'ring': o['ring'] + 6, 'blow': o['blow'] + 6 + 4 * (cat == 'missiles')} if who == 'cng' else {'crack': -26} if who == 'asi' else {'crack': -28, 'blow': o['blow'] + 7, 'ring': o['ring'] + 3} if cat != 'beam' and who == 'uic' else {'crack': -36, 'blow': o['blow'] + 10, 'ring': o['ring'] + 7} if cat == 'rail' and who == 'nmb' else {'crack': -34, 'blow': o['blow'] + 9, 'ring': o['ring'] + 5} if who == 'nmb' and cat != 'beam' else {}))  # they are the bright ones
     if name == 'rail-cng-S': how[2].update(knocks=-4, crack=-26)
+    if name.startswith('death-'): return F.coat(name, x), 0
     if not how: return x, 0
     who, k, o = how; x = H.through(x, r, who, k, **({'twist': TWIST[name.split('-')[0]], 'once': name[:4] == 'rail' or (who == 'spc' and name[:3] != 'gun'), 'air': 0 if name[:7] == 'gun-uic' else 5, 'colour': COLOUR.get('-'.join(name.split('-')[:2]), 1.6 if name[:3] == 'gun' else 1.5 if name[:4] == 'rail' else 1.0)} if name in LEAD else {}) | o); first = LEAD.get(name, 0)
     if name == 'slug-exu' or name.startswith('rail-'):

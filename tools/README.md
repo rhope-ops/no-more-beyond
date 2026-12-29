@@ -55,6 +55,7 @@ Moved from AGENTS.md (the Administrator, 2026-11-13: start read under 6,000 toke
 | music/storm_fight.py | The 40 second fight of the storm set, from outside, through the hull and without music, and the same events with the sounds of today; needs the battle piece and a folder of heavy sounds |
 | music/storm_arms.py | The weapons of the storm set: autocannon, railgun, missiles and beam in three sizes, as a standard version and for each of ten factions (132 sounds); `--only gun,beam-cng`, `--list` |
 | music/storm_hull.py | The hull round a gun, so that no shot sounds like an infantry rifle: the crack goes, a blow, the breech and the ringing metal of each maker come; `DIR` measures every sound against a computed rifle |
+| music/storm_fall.py | What is hit, by its maker: a shield takes a blow, a shield breaks, a hull takes a blow, a ship dies, for each of the ten makers. Rendered by storm_game.py; `storm_tell.py --fall` checks that you can tell them apart |
 | music/storm_tell.py | Can the ten makers' guns be told apart in the noise of a fight, on full speakers and on a phone? `DIR FIGHT.mp3`; compare two versions with it |
 | music/storm_game.py | The storm sounds cut for the fight of the firing solution: all versions of the board, every maker in three sizes, the signs of heavy steel, and sounds.json with loudness and lead; `--only`, `--music DIR` |
 | music/westerlund_storm_score.py | Twelve short pieces for the storm set (six battles, six flights; `--game`: without high struck notes, for the fight) on the engine of westerlund_score.py; same flags |
