@@ -6,17 +6,18 @@ The Maintainer (2026-12-28): "yes, all factions". The limits are those of the we
 The times of a death are those of the picture (lock-stage.js, dies): blasts from 0, the ship breaks after .62 s. A shield breaks .12 s after its sound begins.
 """
 import numpy as np
+from scipy.ndimage import uniform_filter1d
 import storm_hull as H
 from storm_arms import FACTIONS
-from storm_kit import N, SR, T, Panel, blast, bounce, bp, bump, disperse, flutter, groan, haystack, hi, hits, lo, noise, place, slow, spit, st, steepen, thunder, tint
-from westerlund_storm import BANDS, edge, fire, struck
+from storm_kit import N, SR, T, Panel, blast, bounce, bp, bump, db, disperse, flutter, groan, haystack, hi, hits, lo, noise, place, slow, spit, st, steepen, thunder, tint
+from westerlund_storm import BANDS, edge, fire, kweight, struck
 
 WHO = [w for w in FACTIONS if w != 'std']
 BREAK, DIES = .12, .62
 IDEA = {
     'exu': 'As wide as a state: a wall of storm, and the hall behind it answers.', 'jsn': 'A door as thick as a wall. A dull blow, then nothing.', 'spc': 'Patched together: the field stutters, scrap flies, the frame groans.', 'nmb': 'The air goes in instead of out. It swells backwards, then it shuts.',
     'uic': 'Glass under strain. Cracks run away on both sides, exactly timed.', 'gfd': 'Bronze. Everything twice, the second like an order repeated.', 'mma': 'A hide, not a wall. It bellows, and what is wet lets go.', 'cng': 'Five magnets, one thought. It stops as if cut with a knife.',
-    'asi': 'It counts the blow and steps down, level by level.', 'xft': 'It runs the wrong way: the ring first, the blow after it.',
+    'asi': 'It counts the blow and steps down, level by level.', 'xft': 'It runs the wrong way: after the blow the ring comes backwards, louder and louder, and breaks off.',
 }
 
 
@@ -85,10 +86,17 @@ def loose(who, r, dur, thick=1.0):
 
 
 # ================================================================ the four sounds
+MIDDLE = {'jsn': 4, 'gfd': -2, 'asi': -1}  # dB: a dull knock at 450 to 900 Hz, or a phone has nothing of them
+
+
+def middle(m, who, at, k=1.0, g=0.0):
+    if who in MIDDLE: m.hit('middle', lo(hi(H.knock(m.r, 'spc', k), 380, 1), 1500, 1), MIDDLE[who] + g, at)
+
+
 def shield(who):
     def fn(m):
-        r = m.r; u = r.uniform(.3, .7); m.bed('field', field(who, r, N(1.15)), 3, .003); late = .26 if who == 'xft' else 0  # its blow comes after the ring
-        m.hit('hits', bounce(r, lo(blast(6 + 4 * u, .1, 1.2), 2600, 1), (.003, .008, .019), 3600), -6 if who in ('nmb', 'xft', 'cng') else -3, late); m.hit('weight', lo(blast((22 + 12 * u) * (1.5 if who in ('jsn', 'exu') else .8 if who in ('uic', 'cng') else 1), .35, 1.0, .003), 130, 1), 0, late); return m.deep('weight')
+        r = m.r; u = r.uniform(.3, .7); m.bed('field', field(who, r, N(1.15)), 0 if who in ('nmb', 'xft') else 3, .003); late = 0  # the picture shows the hit at once
+        m.hit('hits', bounce(r, lo(blast(6 + 4 * u, .1, 1.2), 2600, 1), (.003, .008, .019), 3600), {'nmb': 0, 'xft': 0, 'cng': -6}.get(who, -3), late); m.hit('weight', lo(blast((22 + 12 * u) * (1.5 if who in ('jsn', 'exu') else .8 if who in ('uic', 'cng') else 1), .35, 1.0, .003), 130, 1), 0, late); middle(m, who, 0); return m.deep('weight')
     fn.__doc__ = 'The shield takes a blow. ' + IDEA[who]; return fn
 
 
@@ -97,6 +105,7 @@ def broken(who):
         r = m.r; b = BREAK; k = N(b); u = T(k) / b; m.bed('strain', st(even(hum(r, k, 70 + 130 * u, 1.2)) + .5 * even(tint(noise(r, k), lambda q, s: haystack(q, 300 + 900 * s / b, 1.2, .8)))) * u ** 1.5 * np.minimum(1, (b - T(k)) / .003), -5); sharp = who in ('uic', 'spc', 'cng', 'asi')
         m.hit('break', bounce(r, lo(blast(13, .2, 1.1), 3800, 1), (.004, .011, .027), 4200), 4, b); m.hit('weight', lo(blast(52 * (1.25 if who in ('exu', 'jsn') else .85 if sharp else 1), .7, .8, .003), 100, 1), 6, b); m.bed('tear', lo(edge(r, 45, 300, 6000, 20), 5200 if sharp else 3200, 1), 3, b)
         m.bed('field', field(who, r, N(2.6), 2.2), 6, b + .012); m.bed('loose', loose(who, r, 1.5, .7), 0, b + (.05 if who != 'cng' else .22))
+        middle(m, who, b, 1.6, 4)
         if who == 'exu': m.bed('wind', thunder(r, 2.9, 300, 1600, 2200, .5, (4, 26)), 3, b + .05)
         if who in ('exu', 'gfd', 'spc', 'mma', 'nmb'): m.far(-13, 2, wait=.07, top=1500, end=190)
         return m.deep('weight')
@@ -105,9 +114,10 @@ def broken(who):
 
 def hull(who):
     def fn(m):
-        r = m.r; q = r.uniform(1.0, 1.5); lx, ly, h, t60, low, high, tilt, modes = H.STEEL[who]; late = .20 if who == 'xft' else 0
+        r = m.r; q = r.uniform(1.0, 1.5); lx, ly, h, t60, low, high, tilt, modes = H.STEEL[who]; late = 0
         m.hit('pops', bounce(r, lo(blast(4.5 * q, .12, 1.3), 3600, 1), (.003, .008, .016, .031), 3800), 0, late); m.hit('weight', lo(blast(19 * q * (1.4 if who in ('exu', 'jsn') else 1), .4, 1.0, .002), 150, 1), 1, late); m.hit('steel', struck(r, Panel(r, lx, ly, h, t60, low, high, tilt, modes), 3), -2, late + .003)
-        m.bed('fire', lo(flames(r, .8, .08, 1500, 200, 12), 2600, 1), -4 if who not in ('mma', 'jsn') else -12, late); m.bed('loose', loose(who, r, 1.2), 0 if who != 'xft' else -1, 0 if who == 'xft' else .035)
+        m.bed('fire', lo(flames(r, .8, .08, 1500, 200, 12), 2600, 1), -4 if who not in ('mma', 'jsn') else -12, late); m.bed('loose', loose(who, r, 1.2), 0, .035)
+        middle(m, who, 0, 1.2, 1)
         if who in ('exu', 'gfd'): m.far(-13, 1.6, wait=.05, top=1500, end=210)
         return m.deep('weight')
     fn.__doc__ = 'A blow goes into the hull. ' + IDEA[who]; return fn
@@ -129,18 +139,19 @@ def death(who):
         if who == 'asi': m.bed('before', field('asi', r, lead, 1.0) * end, -3)
         if who == 'spc': m.bed('before', even(groan(r, b - .02, ((0, 30), (b, 85)), .14)) * u * end, -6)
         if who == 'uic': m.bed('before', st(even(hum(r, lead, 98 * 1.5 ** (2 * u), .9, 0))) * u ** 2 * end, -4)
-        m.duck(list(m.stems), b - .05, 16, .3, .02, .05); twice = {'exu': (.24, -2), 'gfd': (.34, -1)}.get(who)
+        m.duck(list(m.stems), b - .05, 16, .3, .02, .05); twice = (.34, -6) if who == 'gfd' else None
         for s, g in ((0, 0), twice) if twice else ((0, 0),):
             m.hit('break', bounce(r, lo(blast(14, .22, 1.1), 4200, 1), (.004, .011, .024, .05), 4400, -3), 2 + g, b + s); m.hit('weight', lo(blast(66 * (1.2 if heavy else .8 if thin else 1), 1.0, .8, .003), 95, 1), 5 + g, b + s); m.bed('fire', lo(edge(r, 60, 350, 7000, 22), 3000 if who == 'uic' else 3600, 1), (0 if who == 'uic' else 3) + g, b + s)
-        lx, ly, h, t60, low, high, tilt, modes = H.STEEL[who]; m.hit('steel', struck(r, Panel(r, 1.5 * lx, 1.5 * ly, h, 1.6 * t60, low, high, tilt, modes), 5), -3, b + .004); m.bed('own', H.own(r, who, 3.2), -3 if who == 'nmb' else 4, b + .10); m.bed('fire', lo(flames(r, 3.0, .30 if who in ('jsn', 'cng', 'nmb') else .7, 1500, 90, 22), 4200, 1), 5, b)
+        lx, ly, h, t60, low, high, tilt, modes = H.STEEL[who]; m.hit('steel', struck(r, Panel(r, 1.5 * lx, 1.5 * ly, h, 1.6 * t60, low, high, tilt, modes), 5), -3, b + .004); m.bed('own', H.own(r, who, 3.2), {'nmb': -4, 'exu': 0, 'uic': -2, 'spc': -1, 'mma': 0, 'gfd': 0}.get(who, 3), b + .12); m.bed('fire', lo(flames(r, 3.0, .30 if who in ('jsn', 'cng', 'nmb') else .7, 1500, 90, 22), 4200, 1), 5, b)
+        middle(m, who, b, 2.0, 4); middle(m, who, b + .02, 3.0, 2)
         if who == 'cng':  # all five tips at once, then the current is off
             m.bed('loose', loose(who, r, 1.0), -2, b + .16); m.bed('roll', thunder(r, 5.6, 700, 2400, 2000, .5, (10, 50)), -6, b + .5); off = np.interp(T(n), (0, b + 1.30, b + 1.312), (1, 1, 0)); m.stems = {s: x * (1 if s == 'roll' else off) for s, x in m.stems.items()}
         elif who == 'jsn':  # the door shuts on it: everything stops, and under the floor it goes on
-            m.stems = {s: x * np.interp(T(n), (0, b + .55, b + .62), (1, 1, .03)) for s, x in m.stems.items()}; m.bed('roll', lo(thunder(r, 6.6, 500, 2600, 2600, .4, (14, 60)), 420, 2), 6, b + .10); m.hit('door', lo(blast(60, .7, .9, .006), 200, 1), 0, b + .66); m.hit('door', lo(struck(r, Panel(r, 5, 3.4, .14, .4, 36, 520, -.4, 60), 8), 520, 2), -1, b + .66)
+            m.stems = {s: x * np.interp(T(n), (0, b + .55, b + .62), (1, 1, .03)) for s, x in m.stems.items()}; m.bed('roll', lo(thunder(r, 6.6, 500, 2600, 2600, .4, (8, 60)), 700, 1), 5, b + .10); m.hit('door', lo(blast(60, .7, .9, .006), 200, 1), 0, b + .66); m.hit('door', lo(struck(r, Panel(r, 5, 3.4, .14, .4, 36, 520, -.4, 60), 8), 520, 2), -1, b + .66); middle(m, who, b + .66, 2.4, -3)
         else:
             m.bed('loose', loose(who, r, {'spc': 5.4, 'uic': 4.2, 'asi': 4.6, 'mma': 4.0, 'gfd': 3.0, 'xft': 3.4, 'nmb': 2.8}.get(who, 4.0), 2.0), {'spc': -3, 'uic': 1, 'asi': 1, 'mma': 1, 'gfd': 1, 'xft': 0, 'nmb': -3}.get(who, 0), b + .30)
             close, high0, body, g = {'exu': (300, 4200, (5, 46), 6), 'gfd': (500, 3200, (6, 40), 5), 'spc': (350, 2600, (4, 34), 4), 'uic': (900, 2200, (2, 14), 0), 'mma': (500, 2600, (9, 50), 4), 'nmb': (600, 3000, (8, 50), 4), 'asi': (700, 2600, (12, 60), 3)}.get(who, (450, 3000, (6, 44), 4)); m.bed('roll', thunder(r, 6.3, close, high0, 3000, .5, body, .6, 1.5), g, b + .18)
-            if who == 'mma': m.bed('own', field('mma', r, N(3.0), 5.0), 4, b + .12)  # the last bellow
+            if who == 'mma': m.bed('own', field('mma', r, N(3.0), 5.0), -4, b + .35)  # the last bellow
             if who == 'gfd': [m.hit('steel', lo(struck(r, Panel(r, 3.4, 3.0, .07, 4.0, 40, 900, -.2, 60), 6), 900, 2), g1, b + s) for s, g1 in ((.34, 0), (1.25, -4), (2.16, -8))]  # it tolls
             if who == 'nmb': m.bed('own', st(flutter(r, noise(r, N(2.6), .6), [(q, w, v) for q, w, v in BANDS if q < 2600] or BANDS, (6, 30), .5))[:, :N(2.6)] * np.sin(np.pi * T(N(2.6)) / 2.6) ** 2, -8, b + 2.2)
             m.far(-13, 3.2, wait=.2, top=900, end=125, swell=.7)
@@ -158,9 +169,20 @@ def join(sound, hull_of):
     for kind, (make, takes, dur, goal, fade, big, how) in KINDS.items():
         for who in WHO:
             name = f'{kind}-{who}'; fn = make(who); fn.__name__ = name.replace('-', '_'); sound(takes, dur, goal, fade)(fn)
-            if how: hull_of[name] = (who, big, how | dict(crack=how['crack'] - SOFT.get(who, 0)))
+            if how: hull_of[name] = (who, big, how | dict(crack=how['crack'] - SOFT.get(who, 0)) | (dict(colour=.6, knocks=how['knocks'] + 5) if who == 'jsn' else {}))
 
 
 def coat(name, x):
-    """A death does not go through one hull but ends it: only the maker's colour lies on it."""
-    who = name[6:]; return H.voice(x, who, 2.1, .9 if who == 'uic' else 1.3, H.SPEAKS[who])
+    """A death does not go through one hull but ends it: only the maker's colour lies on it. Its highest peaks are pressed, so that all takes come out equally loud."""
+    who = name[6:]; y = H.voice(x, who, 2.1, {'uic': .9, 'jsn': .5}.get(who, 1.3), H.SPEAKS[who]); y = y / np.abs(y).max(); return np.tanh(1.7 * y) / np.tanh(1.7)
+
+
+def ahead(name, x):
+    """The blow is the loudest moment, by 1.5 dB or more: what comes after it steps back."""
+    b = {'death': DIES, 'broken': BREAK}.get(name.split('-')[0], 0); w = N(.1); e = np.sqrt(np.maximum(0, uniform_filter1d((kweight(x) ** 2).sum(axis=0), w, mode='constant'))); a, z = max(0, N(b) - N(.02)), N(b + .17); over = e[z:].max(initial=0) / (e[a:z].max() * db(-1.5))
+    return x if over <= 1 else x * np.interp(np.arange(x.shape[1]), (z - w // 2, z), (1, 1 / over))
+
+
+def trim(x):
+    """No step at the start, and nothing after the sound is gone (-60 dB): a game keeps every second in memory."""
+    e = np.abs(x).max(axis=0); last = np.flatnonzero(e > .001 * e.max())[-1]; x = x[:, :min(x.shape[1], last + N(.03))].copy(); k = N(.0015); x[:, :k] *= np.linspace(0, 1, k); k = N(.03); x[:, -k:] *= np.linspace(1, 0, k); return x

@@ -438,6 +438,7 @@ def ship(name, take, x):
 def make(name, take):
     _, _, dur, goal, fade = SOUNDS[name]; x, lead = ship(name, take, raw(name, take))
     if fade: q = min(N(fade), x.shape[1]); x[:, -q:] *= np.cos(np.linspace(0, np.pi / 2, q)) ** 2
+    if name.split('-')[0] in F.KINDS and '-' in name: x = F.trim(F.ahead(name, x))
     x = x / np.abs(x).max(); y, down = tame(x, goal, -1.5)
     while down > 6 and goal > -26: goal -= 1.5; y, down = tame(x, goal, -1.5)  # a blow keeps its punch
     return y, down, round(lead, 2)
