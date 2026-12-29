@@ -225,3 +225,10 @@ From his first run of the difficulty test (12 fights, limit 6 ships; the shield 
 - With reduced motion only brightness and thickness change.
 - No rule of the fight changed.
 - The browser test also keeps two moments without marks, with everything the marks are drawn from. They are for the pictures of the coming clean-up of the marks.
+
+## Version 27n (2026-12-29): the great gun's cut, each maker's own end on top of the full explosion, and the Reach screams
+
+- **Great gun:** the steel between the halves sags, snaps and whips back, and one point of a star breaks off. The scar is white hot again from the ship to beyond the eye. On the other side of the ship it runs out into the distance, so it no longer ends in a hard point.
+- **Deaths:** "every ship dies in a real explosion, and a faction's form adds to it, never replaces it." Every maker has the whole blast that all had before (`CORE`, the same small blasts before and after it). On top: lightning (Navy), nevenite that falls in first and is called back at the end (NMB), light along the planes of the crystal (Congress), a field that folds in and springs back as a ring (UIC), lights that go out one by one (ASI), burning fuel and crates (Guild), molten gold and cells that go up along the keel (Federation), more smoke and a reactor that goes last (Union). The Reach is unchanged.
+- Counted in the stand-in: the fire of every maker is as large as before 27n or larger, in width and over time.
+- **The Reach scream** when they die, by the size of the ship, and cry out at a heavy wound ("they need to scream in agony as they die").
