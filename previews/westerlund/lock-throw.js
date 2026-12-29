@@ -1,0 +1,11 @@
+// What a hit does to a piece that breaks off (the Maintainer, 2026-12-29: "the separated part doesn't seem to inherit the physics of the explosion/damage; instead of being blown away at force in the proper direction it seems to just lazily detach"). Pure: no picture. All vectors are [x, y, z] in the space of the fight, metres and seconds.
+//   const T = thrown({ dir, n, what, hit, mid, L, share })   dir: the way of the shot. n: the way out of the ship, at the cut. what: a name of PUSH. hit: where it struck, or null. mid: the middle of the piece. L: length of the ship. share: the piece as a part of the ship → { v: its speed on top of the speed of the ship, axis, spin (rad/s) }
+// Nothing slows down in space: what flies keeps its speed and its spin. A push is an impulse, so a heavier piece gets less of it: a point of a small ship is gone at once, a slab of a capital ship moves off like a building
+import { add, cross, dot, len, mul, sub, unit } from './duel-law.js';
+// the speed (m/s) of a point of a ship of 260 m. along: so much of it goes the way of the shot, the rest goes straight out of the cut. blast: it burst there, so the piece goes away from that place
+export const PUSH = { great: { v: 150, along: .85 }, chain: { v: 95, along: .7 }, lance: { v: 85, along: .8 }, slug: { v: 62, along: .7 }, torpedo: { v: 90, along: .35, blast: true }, salvo: { v: 46, along: .3, blast: true }, light: { v: 20, along: .4 }, beam: { v: 11, along: .15 } }, POINT = .14 /* share of a ship that a point of a star is */, SPIN = [.05, 2.2];
+export function thrown({ dir, n, what, hit = null, mid, L, share = POINT }) {
+  const P = PUSH[what] || PUSH.slug, d = unit(dir, [1, 0, 0]), o = unit(n, [0, 1, 0]), away = P.blast && hit ? unit(sub(mid, hit), o) : o; let w = unit(add(mul(d, P.along), mul(away, 1 - P.along)), o); const out = dot(w, o); if (out < .3) w = unit(add(w, mul(o, .3 - out + .05)), o); /* never back through the ship */
+  const speed = P.v * Math.sqrt(L / 260) * Math.min(1.25, Math.sqrt(POINT / share)), v = mul(w, speed), R = L * Math.sqrt(share) * .5, arm = hit ? sub(hit, mid) : mul(o, -R * .6) /* nobody knows where: it tears at the cut */, x = cross(arm, v), k = len(x) / (R * R) * .8;
+  return { v, speed, axis: unit(x, cross(o, Math.abs(o[1]) < .9 ? [0, 1, 0] : [1, 0, 0])), spin: Math.max(SPIN[0], Math.min(SPIN[1], k)) };
+}

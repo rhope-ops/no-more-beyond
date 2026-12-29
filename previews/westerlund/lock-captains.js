@@ -12,7 +12,7 @@ export const SQUAD = { skill: 1.4 /* so much faster their captains solve ours */
 // the own ships of such a battle: the same numbers as theirs
 // taken: the names of the enemies, who can be of the same faction
 const free = (fleet, kind, taken) => { const size = { cruiser: 'cruiser', escort: 'small' }[kind]; return [...FLEETS[fleet][size].slice(1).reverse(), FLEETS[fleet].capital[1]].find((n) => !taken.includes(n)); };
-export const wing = (fleet, KIND, taken = []) => { let n = 0; return foesOf(SQUAD.mates, fleet, KIND).map(([kind, , more], i) => ({ ...KIND[kind], ...more, hull: Math.round((more.hull || KIND[kind].hull) * SQUAD.tough), shield: Math.round((more.shield || KIND[kind].shield) * SQUAD.tough), kind, mate: true, name: kind === 'escort' ? FLEETS[fleet].wing[n++] || free(fleet, kind, taken) : free(fleet, kind, taken), stands: SQUAD.side[i] })); };
+export const wing = (fleet, KIND, taken = []) => { let n = 0; return foesOf(FLEETS[fleet].ace ? SQUAD.mates.slice(0, 1) : SQUAD.mates, fleet, KIND).map(([kind, , more], i) => ({ ...KIND[kind], ...more, hull: Math.round((more.hull || KIND[kind].hull) * SQUAD.tough), shield: Math.round((more.shield || KIND[kind].shield) * SQUAD.tough), kind, mate: true, name: kind === 'escort' ? FLEETS[fleet].wing[n++] || free(fleet, kind, taken) : free(fleet, kind, taken), stands: SQUAD.side[i] })); };
 const last = (s) => s.way.slots.at(-1).s, weak = (s) => s.hull < s.full * CAPTAIN.low || s.hurt.length > 0, clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const provoked = (f, s) => f.t - (s.angry ?? -99) < CAPTAIN.calms, near = (f, s, o) => len(sub(f.at(s.k), f.at(o.k)));
 // two on the player, three when he is hurt: their captains smell it
@@ -22,12 +22,12 @@ export function spot(f, s) {
   if (s.mate) { const o = f.s[s.on] || f.foes[0], q = last(o), a = s.stands, R = o.on || o.back ? near1(f) * (a ? .76 : 1.3) : (q.R + q.near) / 2 * (a ? .66 : 1.12); return { ...f.seat(s), az: clamp(q.az + (a ? a * (s.kind === 'escort' ? 15 : 19) : 3), -34, 34), el: a ? Math.max(6, q.el - 1) + (s.kind === 'escort' ? 0 : SQUAD.high) : Math.min(21, q.el + 10), R: R * 1.12, near: R, dart: 0 }; }
   const n = f.seat(s); if (!s.on) return n; const q = f.s[s.on].way ? last(f.s[s.on]) : n, R = near1(f); return { ...n, dart: 0, az: clamp(n.az * .7 + q.az * .3, -20, 20), el: n.el + SQUAD.high * (s.kind === 'escort' ? (f.big > 1.3 ? 2 : 0) : 1), R: R * 1.1, near: R };
 }
-// a ship that a gravity missile holds goes when it is free again
+// a ship that a disruptor holds goes when it is free again
 function goes(f, s) { s.waits = s.held0 > f.t; if (!s.lame && !s.waits) s.way.go(spot(f, s), f.t, 3.2 + f.r(), 6); }
 function turns(f, s, to, why) { const was = s.on; s.on = to ? to.k : 0; s.back = !to; s.think = f.t + CAPTAIN.every * (.8 + .4 * f.r()); if (was === s.on && !why) return; s.P = (s.P || 0) * .3; s.T = 0; s.flare = null; if (s.steps) { s.steps = 0; f.say('step', { k: s.k, n: 0 }); } goes(f, s); if (why) f.say('turns', { k: s.k, to: s.on, was, why }); }
 // their leader begins with the player. All others pair off, the same size where it can be
 export function muster(f) {
-  const them = f.foes, ours = f.mates; for (const s of them) { const x = SQUAD.tough * (s.k > 1 ? SQUAD.theirs : 1); s.full = s.hull = Math.round(s.hull * x); s.top = s.sh = Math.round(s.top * x); } them.forEach((s) => { s.on = 0; s.P = .3 * f.r(); s.think = 5 + 2 * f.r(); }); const left = them.slice(1); for (const m of ours) { const o = left.sort((a, b) => (b.kind === m.kind) - (a.kind === m.kind))[0] || them[0]; left.splice(left.indexOf(o), 1); m.on = o.k; m.P = .3 * f.r(); m.think = 5 + 2 * f.r(); if (!o.on) o.on = m.k; }
+  const them = f.foes, ours = f.mates; for (const s of them) { const x = SQUAD.tough * (s.k > 1 ? SQUAD.theirs : 1); s.full = s.hull = Math.round(s.hull * x); s.top = s.sh = Math.round(s.top * x); } them.forEach((s) => { s.on = 0; s.P = .3 * f.r(); s.think = 5 + 2 * f.r(); }); const left = them.slice(1); for (const m of ours) { const o = left.sort((a, b) => (b.kind === m.kind) - (a.kind === m.kind))[0] || them[0]; left.splice(left.indexOf(o), 1); m.on = o.k; m.P = .3 * f.r(); m.think = 5 + 2 * f.r(); if (!o.on && o !== them[0]) o.on = m.k; } for (const s of them.slice(1)) if (!s.on && ours.length) s.on = ours[0].k; /* two against four */
 }
 // the points of ship o for the captain of s. null: not possible
 function worth(f, s, o, close) {
@@ -58,8 +58,8 @@ export function captains(f, dt) {
   }
 }
 export function duel(f, s, dt) {
-  const o = f.s[s.on], C = f.call, mine = C && s.mate; if (f.practice && !mine || s.back || !s.on || !o || o.gone || s.dark > f.t) return; s.P = (s.P || 0) + dt / DUEL.secs[s.kind] * s.x.grow * s.x.load * (mine ? CALL.quick : 1) * (s.mate ? 1 : SQUAD.skill) * (C && s.loose === C.n ? CALL.loose : 1) * (.9 + .2 * f.r()) / o.x.hide; if (s.P < 1) return; s.P = 0;
-  const side = o.walls ? sideOf(o.helm, unit(sub(f.at(s.k), f.at(o.k)))) : null, wall = () => (side ? (f.t < o.downs[side] ? 0 : o.walls[side]) : o.sh), t = f.t, what = s.arms?.[0] || 'slug', beam = what === 'beam', big = s.kind !== 'escort', land = t + (beam ? .05 : .55), miss = !mine && f.r() < DUEL.miss * o.x.throw, harm = DUEL.harm[s.kind] * (.8 + .4 * f.r()) * (mine ? CALL.harm * (C.bare ? CALL.bare : 1) : 1) * (C && s.loose === C.n ? CALL.stern : 1) * (C && C.saves === o.k ? CALL.takes : 1), wide = miss ? 1.8 : .5;
+  const o = f.s[s.on], C = f.call, mine = C && s.mate; if (f.practice && !mine || s.back || !s.on || !o || o.gone || s.dark > f.t) return; s.P = (s.P || 0) + dt / DUEL.secs[s.kind] * s.x.grow * s.x.load * (s.ace?.solve || 1) * (mine ? CALL.quick : 1) * (s.mate ? 1 : SQUAD.skill) * (C && s.loose === C.n ? CALL.loose : 1) * (.9 + .2 * f.r()) / o.x.hide; if (s.P < 1) return; s.P = 0;
+  const side = o.walls ? sideOf(o.helm, unit(sub(f.at(s.k), f.at(o.k)))) : null, wall = () => (side ? (f.t < o.downs[side] ? 0 : o.walls[side]) : o.sh), t = f.t, what = s.arms?.[0] || 'slug', beam = what === 'beam', big = s.kind !== 'escort', land = t + (beam ? .05 : .55), miss = !mine && f.r() < DUEL.miss * o.x.throw, harm = DUEL.harm[s.kind] * (s.ace?.duel || 1) * (.8 + .4 * f.r()) * (mine ? CALL.harm * (C.bare ? CALL.bare : 1) : 1) * (C && s.loose === C.n ? CALL.stern : 1) * (C && C.saves === o.k ? CALL.takes : 1), wide = miss ? 1.8 : .5;
   for (let j = 0; j < (beam ? 1 : big ? 3 : 2); j++) f.say('shot', { k: s.k, to: o.k, gun: big ? 'port' : 'light', what, small: true, j, go: t + j * .12, land: land + j * .12, miss, held: wall() > harm * .5, off: [(f.r() - .5) * 2 * wide, miss ? wide : (f.r() - .5) * 2 * wide] });
   if (!miss) f.later.push({ t: land + .06, do: () => { if (o.gone || f.over) return; const part = wall() <= 1 && f.r() < DUEL.part ? PARTS.filter((p) => !o.hurt.includes(p)) : []; f.from = s.k; try { f.hurt(o.k, harm, what, part[Math.floor(f.r() * part.length)] || null, side); } finally { f.from = null; } } });
 }

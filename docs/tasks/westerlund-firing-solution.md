@@ -40,3 +40,17 @@ Date: 2026-12-28 · State: built and in test; where the section "Changed by his 
 **Risks.** Two timings at once for one pair of hands: robot players with a human delay, spread and speed of hand; if a robot that only fires or only dodges does as well as one that does both, or a fair hand loses the one-on-one, the design failed and the report says so. Facing decoration: a robot that never turns must win at least 15 points less often. Waiting or clicking at random must lose to timing. The eye swings: a limit in degrees per second, tested. No browser and no three.js on this computer: lines are drawn and looked at in node; the 3D picture is proved only by a run on GitHub that another session starts.
 **Test.** `lock.test.mjs`: each trait changes its element, the gap between flares, a flare can always be answered, no jump in ways or eye, same result at 30 and 144 pictures a second. Robots over 400 seeds for each fight, with one point of attention that needs .2 s to move. A fresh player gets the real build and no explanation. Fun, and smoothness on the laptop of the Maintainer, stay unproved until he plays.
 **Order.** One against one; three and five; painted shot; private page. The first step goes out as soon as its real pictures are right.
+
+## Version 23 (2026-12-29): what he asked for after he played 22d
+
+His words are in the code beside each rule. This is what follows from them.
+
+- **Missiles on R.** The player takes the type, the game never does. Hold R: a radial opens after .19 s, time nearly stops, W, A, S or D take one of four, the ship does not turn. A tap fires one, when the key comes up, so a hold never costs a missile. A second tap within .32 s fires a volley (`volley` in `MISSILES`). Held on, they keep going.
+- **Disruptor** (in the place of Gravity). Engines and guns are dead for 5 s (NMB: 2.5 s). It works only where no shield stands. A ship is safe from the next one for 14 s, so no chain holds it for ever.
+- **NMB.** One round shield on every size, the strongest of all. UIC is second and keeps its shape. NMB sends two ships at most, and an NMB player leads two against four. `ace` in `lock-fleets.js` holds what makes it dangerous: the best crew and sensors, a faster solution, a shield that comes back after 5.5 s. Test players, 80 fights, same size: an average hand wins 20 to 30 of 100, a good one 80 to 94, the best 100. Two of them against four: an average hand wins 15 (cruiser) or 33 (capital ship), a good one 94.
+- **Lesson.** One short line to do, at most one more, two names at most. The step and its buttons stand in the corner. Every word on the picture leaves its box (`ink` in `lock-hud.js`), and the next word finds a free place. The browser test lists words that lie on each other, at 1366 x 768 and 2560 x 1440.
+- **Pause.** Esc or P, and the same key goes on. A click on the picture, Enter and the button on top do so too. The keys work also after the volume was touched.
+- **Setup.** You on the left, them on the right, with pictures of the real ships (`lock-dock.webp`, made from the browser test, part `ships`).
+- **What breaks off** (`lock-throw.js`). A piece keeps the speed of its ship. The hit throws it by its impulse and its direction, and it spins from the place of the hit. Nothing slows it down. The two halves of a dying ship follow the same rule. The blast stays where it was.
+
+Not proved: how fast a real graphics card draws it, and how it feels in the hand.

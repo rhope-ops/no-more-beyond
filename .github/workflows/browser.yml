@@ -14,8 +14,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # quick: only on a manual run. The sound, the lesson and two scenes of the firing solution, so their result can be read after some minutes. full: every test
-        part: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["quick","full"]' || '["full"]') }}
+        # quick, ships: only on a manual run. The setup, the pause, the lesson and some scenes of the firing solution, and one picture of each ship, so their result can be read after some minutes. full: every test
+        part: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["quick","ships","full"]' || '["full"]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -30,6 +30,9 @@ jobs:
         run: |
           set -e
           if [ "$PART" = quick ]; then
+            export LOCK_RUNS='!VlLtcO' LOCK_PAGE=1
+            set -- tests/aa_lock_visual_e2e.py
+          elif [ "$PART" = ships ]; then
             export LOCK_RUNS=@ LOCK_PAGE=1
             set -- tests/aa_lock_visual_e2e.py
           else

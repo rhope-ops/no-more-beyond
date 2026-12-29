@@ -30,9 +30,12 @@ const open1 = (k, l) => { const A = st.reel.ships[k], K = st.reel.kin.hull[k], V
 const heave = (x0 = .06) => [['before', (f) => { near(0, 1.5, [.15, .25, .95], true); lit(f); }, () => { const x = S.f.threat; return x && x.flare.hit - S.f.t < x0; }], ['push', () => { S.press('dodge'); }, wait(.35)], ['passes', null, wait(.3)], ['catch', null, wait(.9)], ['after', null, wait(1.6)]];
 // a battle without a hand: the player only looks, and lives. gang: so many are on ship k. settled: those have arrived. fires: a shot between two others is on its way
 const battle = () => { aim(S.f); calm(S.f); S.f.me.hull = S.f.me.full; for (const s of S.f.s) if (s.k) s.hull = Math.max(s.hull, s.full * .3); }, on = (k) => S.f.s.filter((s) => s.k && !s.gone && !s.back && s.on === k && !!s.mate !== !!S.f.s[k].mate), gang = (k) => on(k).length, settled = (k) => on(k).every((s) => { const q = s.way.slots.at(-1); return S.f.t > q.t0 + q.secs + .3; }), fires = () => st.shots.some((q) => q.k && q.to && S.f.t > q.go + .04 && S.f.t < q.land + .02);
+const key = (type, code) => dispatchEvent(new KeyboardEvent(type, { code, bubbles: true }));
 const RUNS = {
   s: ['fight=1&seed=5&ship=own&nolesson', [['still', null, () => { aim(S.f); calm(S.f); return S.f.t > 3; }], ['move', null, wait(.09)]]],
-  l: ['fight=1&seed=5&ship=own', [['solve', null, step('solve', (l) => l.t > 1.6)], ['lock', null, step('lock', (l, f) => Math.abs(f.u - f.pass.mid + .12) < .03)], ['perfect', null, step('perfect', (l, f) => f.band?.on && Math.abs(f.u - f.pass.mid + .15) < .03)], ['own', null, step('own', (l) => l.t > .6)], ['distance', null, step('distance', (l) => l.t > 1.2)], ['reach', null, step('reach', (l) => l.t > 1)], ['missiles', null, step('missiles', (l) => l.t > 1)], ['theirs', null, step('theirs', (l, f) => f.s[1].T > .6)], ['dodge', null, step('dodge', (l, f) => { if (l.t > .5 && !l.note && f.threat) S.press('fire'); /* his guns are held, and it says so */ return f.threat && f.threat.flare.hit - f.t < .25; })], ['others', null, step('others', (l) => l.t > .5)], ['chain', null, step('chain', (l, f) => l.t > 1.5 && f.opens)], ['spine', null, step('spine', (l) => l.t > .8)], ['steps', null, step('steps', (l) => l.t > .5)]]],
+  l: ['fight=1&seed=5&ship=own', [['solve', null, step('solve', (l) => l.t > 1.6)], ['lock', null, step('lock', (l, f) => Math.abs(f.u - f.pass.mid + .12) < .03)], ['perfect', null, step('perfect', (l, f) => f.band?.on && Math.abs(f.u - f.pass.mid + .15) < .03)], ['own', null, step('own', (l) => l.t > .6)], ['distance', null, step('distance', (l) => l.t > 1.2)], ['reach', null, step('reach', (l) => l.t > 1)], ['choose', null, step('choose', (l) => l.t > 1)], ['radial', () => key('keydown', 'KeyR'), (() => { const w = wait(.6); return () => w() && S.f.choosing; })()], ['missiles', () => key('keyup', 'KeyR'), step('missiles', (l) => l.t > 1)], ['theirs', null, step('theirs', (l, f) => f.s[1].T > .6)], ['dodge', null, step('dodge', (l, f) => { if (l.t > .5 && !l.note && f.threat) S.press('fire'); /* his guns are held, and it says so */ return f.threat && f.threat.flare.hit - f.t < .25; })], ['others', null, step('others', (l) => l.t > .5)], ['chain', null, step('chain', (l, f) => l.t > 1.5 && f.opens)], ['spine', null, step('spine', (l) => l.t > .8)], ['steps', null, step('steps', (l) => l.t > .5)]]],
+  // what only a leader learns
+  L: ['fight=4&seed=5&ship=own', [['own', null, step('own', (l) => l.t > .6)], ['call', null, step('call', (l, f) => l.t > 1 && f.trust >= f.need)]]],
   h: ['fight=1&seed=5&ship=own&nolesson', [['states', (f) => foes([.95, .5, .12], [1, .5, .12])(f), () => { aim(S.f); calm(S.f); foes([.95, .5, .12], [1, .5, .12])(S.f); return S.f.t > 4; }], ['bare', null, (() => { const w = wait(2.5); return () => { aim(S.f); calm(S.f); foes([.95, .5, .12], [0])(S.f); return w(); }; })()], ['charge', null, () => { aim(S.f); lit(S.f); const s = S.f.foes[0]; return S.f.t - s.flare.from > .5; }], ['own-hurt', null, (() => { const w = wait(2.5); return () => { aim(S.f); calm(S.f); foes([.15], [.3])(S.f); S.f.me.sh = S.f.me.top * .2; return w(); }; })()], ['broken', (f) => { f.strikes(f.foes[1]); f.wreck(f.me, 'guns'); f.wreck(f.me, 'engines'); f.me.heat = 80; }, wait(1)]]],
   c: ['fight=1&seed=5&ship=own&nolesson', [['ready', (f) => { const s = f.s[1]; s.hurt = ['engines']; s.hull = s.full * .39; s.sh = 0; s.down = 99; st.lose(1, 'engines'); }, () => { const f = S.f; aim(f); calm(f); f.s[f.cur].L = 1; f.s[f.cur].solid = 9; return f.opens && f.cur === 1; }], ['click', () => { S.press('fire'); }, wait(.05)], ['first', null, () => { const c = S.f.painting?.chain; return !!c && c.clock > c.at - .06; }], ['strike', null, () => { chain(S.f); const c = S.f.painting?.chain; return !!c && c.hits > 1 && c.clock - c.last > .2; }], ['rain', null, () => { chain(S.f); const c = S.f.painting?.chain; return !!c && c.hits > 4 && c.clock - c.last > .28; }], ['storm', null, () => { chain(S.f); const c = S.f.painting?.chain; return !!c && c.hits > 6 && c.clock - c.last > .16; }], ['dies1', null, () => { chain(S.f); return S.f.s[1].gone && st.wrecks[1] != null && st.now2 - st.wrecks[1] > .45; }], ['dies2', null, () => st.now2 - st.wrecks[1] > 1.2], ['dies3', null, () => st.now2 - st.wrecks[1] > 2.4]]],
   // the strip: dark, half full, bright, and full with a click that starts the chain. Then a shot on its way to both rings
@@ -65,8 +68,11 @@ const RUNS = {
   g: ['fight=1&seed=5&ship=own&nolesson', [['two', null, () => { const f = S.f; aim(f); calm(f); f.spine.k = f.cur; f.spine.n = 2; f.flow = 2; return f.t > 3; }], ['ready', (f) => { f.spine.n = 2; f.marked(f.cur); }, (() => { const w = wait(1.2); return () => { const f = S.f; aim(f); calm(f); f.s[f.cur].L = 1; return w() && f.spun && f.turns(f.spine.g, f.cur); }; })()], ['aims', () => S.press('great'), () => { pickAt(0, 0); return S.take?.phase === 'pick'; }], ['rides', null, () => { pickAt(0, 0); return S.take?.phase === 'ride' && S.take.q > .6; }], ['hits', null, () => S.take?.phase === 'hit' && S.take.t > .15], ['falls', null, wait(1.3)]]],
   // the same of theirs: two marks at the cruiser, all three, the great warning on both rings, and the hit
   k: ['fight=1&seed=5&ship=own&nolesson', [['two', null, () => { const f = S.f; aim(f); calm(f); f.s[1].steps = 2; return f.t > 2.5; }], ['warning', (f) => { calm(f); f.s[1].steps = 3; f.s[1].flare = { from: f.t, hit: f.t + 1.19, great: true }; }, () => { aim(S.f); return S.f.s[1].flare && S.f.s[1].flare.hit - S.f.t < .5; }], ['hit', null, () => { aim(S.f); return !S.f.s[1].flare; }]]],
-  // the missiles: a held row, a torpedo, a pulse and gravity as they arrive, a type that is used up
-  t: ['fight=1&seed=5&ship=own&nolesson', [['row', null, () => { const f = S.f; aim(f); calm(f); f.s[f.cur].L = 1; if (f.t > 3) S.tube = true; return f.tubes.left.salvo <= 5; }], ['torpedo', (f) => { S.tube = false; f.pick('torpedo'); }, (() => { let at = 0; return () => { const f = S.f; aim(f); calm(f); f.s[f.cur].L = 1; if (!at && f.t > f.tubes.ready + .8) { S.press('missiles'); S.tube = false; at = f.t; } return at && f.t > at + 1.2; }; })()], ...['pulse', 'gravity'].map((id) => [id, (f) => f.pick(id), (() => { let at = 0; return () => { const f = S.f; aim(f); calm(f); f.s[f.cur].L = 1; if (!at && f.t > f.tubes.ready + .8) { S.press('missiles'); S.tube = false; at = f.t; } return at && (id === 'pulse' ? f.s[f.cur].dark > f.t + 2.75 : f.s[f.cur].held0 > f.t + 5.8); }; })()]), ['empty', (f) => { f.tubes.left.salvo = 0; f.tubes.left.torpedo = 1; f.pick('salvo'); }, wait(.4)]]],
+  // the missiles, with the real key: the choice, a volley, the disruptor as it hits and the dead ship, then a type that is used up
+  t: ['fight=1&seed=5&ship=own&nolesson', [['radial', () => key('keydown', 'KeyR'), (() => { let n = 0; return () => { const f = S.f; aim(f); calm(f); return f.choosing && (n += 1) > 30; }; })()], ['picked', () => key('keydown', 'KeyD'), wait(.25)], ['closed', () => { key('keyup', 'KeyR'); S.f.pick('salvo'); }, wait(.5)], ['volley', null, (() => { let n = 0; return () => { const f = S.f; aim(f); calm(f); f.s[f.cur].L = 1; if (f.t < 2.5) return false; n++; if ([1, 12].includes(n)) key('keydown', 'KeyR'); if ([6, 18].includes(n)) key('keyup', 'KeyR'); return f.tubes.left.salvo <= 9; }; })()],
+    ['stunned', (f) => { f.pick('disruptor'); }, (() => { let at = 0; return () => { const f = S.f, s = f.s[f.cur]; aim(f); calm(f); s.L = 1; s.sh = 0; s.down = f.t + 9; if (!at && f.t > f.tubes.ready + .8) { S.press('missiles'); at = f.t; } return s.stun > f.t && f.t > s.stun - 4.2; }; })()], ['dead', null, wait(2)], ['empty', (f) => { f.tubes.left.salvo = 0; f.tubes.left.torpedo = 1; f.pick('torpedo'); f.tubes.left.torpedo = 0; }, wait(.4)]]],
+  // a point of a Congress ship is shot off: the same hit in time steps
+  V: ['fight=0&size=cruiser&seed=5&ship=own&fleet=exu&foe=cng&nolesson', [['whole', (f) => { near(1, 1.55, [.55, .2, .8]); f.s[1].sh = 0; f.s[1].down = 1e9; }, () => { aim(S.f); calm(S.f); return S.f.t > 3; }], ...[.1, .5, 1, 2, 3.5].map((x) => [`t${x * 10}`, null, () => { const f = S.f; f.s[1].hull = f.s[1].full; if (!st.bits[0]) { aim(f); calm(f); perfect(f); pickAt(0, -st.px(st.reel.ships[1].box.max.y * .82, f.at(1))); } return st.bits[0] && st.now2 - st.bits[0].t > x; }])]],
   // the factions: each one once from near, on one side or the other, with a shot of theirs, a painted place and what a hit leaves
   ...Object.fromEntries([['1', 'fight=1&seed=5&ship=own&fleet=gfd&foe=jsn'], ['2', 'fight=0&size=capital&seed=5&ship=own&fleet=nmb&foe=mma'], ['3', 'fight=3&seed=4&ship=capital&fleet=uic&foe=spc'], ['4', 'fight=0&size=cruiser&seed=5&ship=own&fleet=cng&foe=asi'], ['5', 'fight=0&size=capital&seed=5&ship=small&fleet=asi&foe=exu']].map(([k, q]) => [k, [`${q}&nolesson`, [
     ['line', null, () => { aim(S.f); calm(S.f); return S.f.t > 3; }], ['fires', null, (() => { let at = 0; return () => { const f = S.f, s = f.s[1]; aim(f); if (!at) { calm(f); s.flare = { from: f.t, hit: f.t + 1.1 }; at = f.t; return false; } calm({ foes: f.foes.filter((x) => x !== s) }); return !s.flare && f.t > at + 1.17; }; })()],
@@ -84,13 +90,25 @@ LOOSE = """async ([a, b, boxes]) => { const get = async (d) => { const i = new I
   return boxes.map(([x0, y0, w, h]) => { let n = 0, m = 0, jump = 0, all = 0; for (let y = Math.max(1, y0 | 0); y < Math.min(A.height - 1, y0 + h); y++) for (let x = Math.max(1, x0 | 0); x < Math.min(W - 1, x0 + w); x++) { if (L(A, x, y) > 12) all++; if (lone(A, x, y, 24)) n++; if (lone(B, x, y, 24)) m++; let q = 1e9; const v = L(A, x, y); for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) q = Math.min(q, Math.abs(v - L(B, x + i, y + j))); if (q > 40) jump++; } return { still: n, move: m, jump, lit: all }; }); }"""
 
 
+# how a point that broke off went away until version 22, for the pictures "before"
+DRIFT = """  drifts(b, t, dt) { const a = t - b.t, G = b.piece.G, from = V().copy(b.c).add(this.base(Z)).addScaledVector(b.v, .7 * (1 - Math.exp(-a / .7))) /* it broke off here, and here it stays. The ship flies on */; if (a > 6) { b.piece.free(); this.bits = this.bits.filter((x) => x !== b); return; } const n = X.copy(b.n).applyQuaternion(b.q0), w = Y.copy(this.reel.kin.s[b.k].wind).normalize(), turn = quat1(b.seed, a * .55), c = Z.copy(b.at).applyQuaternion(b.q0); /* it turns round the place where it broke */ G.quaternion.copy(turn).multiply(b.q0); G.position.copy(from).add(c).sub(D.copy(b.at).applyQuaternion(G.quaternion)).addScaledVector(n, b.L * (.02 + .055 * a)).addScaledVector(w, b.L * .035 * a * a); G.updateMatrixWorld(true); if (a > 3.4) b.piece.u.uCut.value[b.i].w -= dt * b.L * .16; const p = D.copy(b.at).applyMatrix4(G.matrixWorld), f = 1 - a / 6; this.api.fx.glow(p, b.L * .035, [2.4, .8, .2], .8 * f); }"""
+
+
 class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *args):
         pass
 
 
+# the brightest point of a picture: a black one is a fault, not a picture
+BRIGHT = "async (d) => { const i = new Image(); i.src = 'data:image/jpeg;base64,' + d; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const g = c.getContext('2d'); g.drawImage(i, 0, 0); let m = 0; for (const x of [g.getImageData(0, 0, c.width, c.height).data]) for (let k = 0; k < x.length; k += 4) m = Math.max(m, x[k], x[k + 1], x[k + 2]); return m; }"
+BLACK = []
+
+
 def show(p, name, cut=None):
     data = base64.b64encode(p.screenshot(type="jpeg", quality=86, **({"clip": cut} if cut else {}))).decode()
+    if p.evaluate(BRIGHT, data) < 20:
+        BLACK.append(name)
+        print("lock FAULT black", name, flush=True)
     print(f"@@{name}.jpg")
     for j in range(0, len(data), 3000):
         print(data[j:j + 3000])
@@ -98,11 +116,102 @@ def show(p, name, cut=None):
 
 
 # the ships of the setup, one picture each (lock-dock.webp is made of them): alone, from the front quarter, with no marks and no shield
-DOCK = """([k, i]) => { const S = window.lock, st = S.stage, A = st.reel.ships[i], L = Math.max(A.len, A.box.max.y - A.box.min.y, (A.box.max.z - A.box.min.z)), hold = st.look1 ??= st.look; for (const id of ['marks', 'keys', 'where', 'teach']) document.getElementById(id).style.visibility = 'hidden';
-  st.look = function (from, at) { hold.call(this, from, at); this.api.cam.fov = 30; this.reel.ships.forEach((B, j) => { B.g.visible = j === i; const v = this.reel.kin.s[j].veil; v.m.visible = false; if (v.w) v.w.visible = false; }); const mine = new Set(this.reel.kin.s[i].plumes.map((p) => p.m)), holds = (o) => { let y = o.isLight || o === A.g || mine.has(o); if (!y) o.children.forEach((c) => { y ||= holds(c); }); return y; }; for (const sc of new Set([this.view.scene, this.api.scene])) { sc.background = null; for (const o of sc.children) o.visible = holds(o); } const v = at.clone().set(...(k === 'cng' ? [.5, .3, .85] : [.62, .34, .8])).normalize().applyQuaternion(A.g.quaternion); from.copy(A.g.position).addScaledVector(v, L * (k === 'cng' ? 2.2 : 1.62)); at.copy(A.g.position); const pix = 2 * Math.tan(this.api.cam.fov * Math.PI / 360) / Math.max(1, this.H || 810); for (const w of this.wear) w.eye(from, pix); };
+DOCK = """([k, i]) => { const S = window.lock, st = S.stage, A = st.reel.ships[i], L = Math.max(A.len, A.box.max.y - A.box.min.y, (A.box.max.z - A.box.min.z)), hold = st.look1 ??= st.look; for (const id of ['marks', 'keys', 'where', 'teach', 'acts']) document.getElementById(id).style.visibility = 'hidden';
+  st.look = function (from, at) { hold.call(this, from, at); this.api.cam.fov = 30; this.reel.ships.forEach((B, j) => { B.g.visible = j === i; const v = this.reel.kin.s[j].veil; v.m.visible = false; if (v.w) v.w.visible = false; }); const mine = new Set(this.reel.kin.s[i].plumes.map((p) => p.m)), holds = (o) => { let y = o.isLight || o === A.g || mine.has(o); if (!y) o.children.forEach((c) => { y ||= holds(c); }); return y; }; this.api.scene.background = null; for (const o of this.api.scene.children) o.visible = holds(o); /* not view.scene: that is only the flat plane with the picture on it */ const v = at.clone().set(...(k === 'cng' ? [.5, .3, .85] : [.62, .34, .8])).normalize().applyQuaternion(A.g.quaternion); from.copy(A.g.position).addScaledVector(v, L * (k === 'cng' ? 2.2 : 1.62)); at.copy(A.g.position); const pix = 2 * Math.tan(this.api.cam.fov * Math.PI / 360) / Math.max(1, this.H || 810); for (const w of this.wear) w.eye(from, pix); };
   window.__go(8); return [A.len | 0, L | 0]; }"""
 
 
+# every word of the picture and of the page, and those that lie on each other. A word that goes away within a second counts as well
+OVER = """() => { const S = window.lock, l = (S.hud?.boxes || []).map((b) => ({ ...b })), W = innerWidth, H = innerHeight; for (const id of ['teach', 'acts', 'keys', 'where']) { const e = document.getElementById(id); if (!e || e.hidden || !e.textContent.trim()) continue; const w = document.createTreeWalker(e, 4); while (w.nextNode()) { const r = document.createRange(); r.selectNodeContents(w.currentNode); for (const q of r.getClientRects()) if (q.width > 2) l.push({ x0: q.left, x1: q.right, y0: q.top + q.height * .12, y1: q.bottom - q.height * .12, text: w.currentNode.data.trim(), name: id }); } }
+  const out = []; for (let i = 0; i < l.length; i++) { const a = l[i]; if (a.x0 < 0 || a.x1 > W || a.y0 < 0 || a.y1 > H) out.push(`off the screen: ${a.name} "${a.text}"`); for (let j = i + 1; j < l.length; j++) { const b = l[j]; if (a.name === b.name && ['teach', 'acts', 'keys', 'where'].includes(a.name)) continue; if (Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0) > 2 && Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0) > 2) out.push(`${a.name} "${a.text}" on ${b.name} "${b.text}"`); } } return out; }"""
+
+
+# the setup on one screen: what counts ends above the lower edge, for the ordinary pick and for a faction without a cruiser
+def setups(b, home, faults):
+    for wide, high in [(1366, 768), (2560, 1440)]:
+        p = b.new_page(viewport={"width": wide, "height": high})
+        p.on("pageerror", lambda e: print("lock Error page", str(e)[:900], flush=True))
+        for name, picks in [("first", []), ("guild", [("foe", "spc"), ("fight", "0")]), ("nmb", [("foe", "nmb"), ("fight", "4"), ("ship", "capital")])]:
+            p.goto(home)
+            p.wait_for_selector(".board")
+            p.wait_for_timeout(1200)
+            for what, to in picks:
+                p.click(f'[data-set="{what}"][data-to="{to}"]')
+            low = p.evaluate("() => Math.max(...[...document.querySelectorAll('.board *')].map((e) => e.getBoundingClientRect().bottom)) - innerHeight")
+            wide1 = p.evaluate("() => document.getElementById('start').scrollWidth - innerWidth")
+            print(f"lock setup {name} {wide}: ends {-low:.0f} px above the edge, too wide by {wide1}", flush=True)
+            if low > 0 or wide1 > 0:
+                faults.append(f"setup {name} {wide}")
+            show(p, f"setup-{name}-{wide}")
+        p.close()
+
+
+# the pause with a real keyboard and a real clock, the page in a frame as on the site that serves it
+def pauses(b, home, faults):
+    p = b.new_page(viewport={"width": 1366, "height": 768})
+    p.set_default_timeout(240_000)
+    p.on("pageerror", lambda e: print("lock Error page", str(e)[:900], flush=True))
+    p.goto(home.rsplit("/", 1)[0] + "/lock.css")  # a page of the same place, so that the frame is a real one
+    p.evaluate("(u) => { document.documentElement.innerHTML = '<body style=margin:0><iframe allow=fullscreen style=\"border:0;width:100vw;height:100vh\" src=\"' + u + '\"></iframe></body>'; }", f"{home}?go&fight=0&seed=5&ship=small&nolesson")
+    p.wait_for_selector("iframe")
+    f = p.query_selector("iframe").content_frame()
+    f.wait_for_function("() => window.lock?.f && window.lock.stage && !window.lock.over")
+    f.evaluate("() => { const S = window.lock; S.stage.smoother?.(true); setInterval(() => { const q = S.f; if (q) { q.me.hull = q.me.full; for (const s of q.foes) s.hull = s.full; } }, 50); }")
+    on = "() => { const S = window.lock, b = document.querySelector('#wait .main').getBoundingClientRect(); return { paused: !!S.paused, seen: b.height > 0 && b.top >= 0 && b.bottom <= innerHeight, focus: document.activeElement?.className || document.activeElement?.tagName }; }"
+
+    def want(name, paused):
+        try:
+            f.wait_for_function(f"() => !!window.lock.paused === {'true' if paused else 'false'}", timeout=20_000)
+        except Exception:
+            faults.append(f"pause {name}")
+            print("lock FAULT pause", name, flush=True)
+        q = f.evaluate(on)
+        if paused and not q["seen"]:
+            faults.append(f"pause {name}: no button to see")
+        print("lock pause", name, q, flush=True)
+
+    p.mouse.click(400, 700)
+    for key in ["Escape", "p"]:
+        p.keyboard.press(key)
+        want(f"{key} once", True)
+        if key == "Escape":
+            show(p, "pause")
+        p.keyboard.press(key)
+        want(f"{key} again", False)
+    p.keyboard.press("Escape")
+    want("Escape", True)
+    f.click('#why [data-set="prefer"] >> nth=1')
+    p.keyboard.press("Escape")
+    want("Escape after a button in the pause", False)
+    p.keyboard.press("Escape")
+    want("Escape", True)
+    f.click("#wait .sound input")
+    p.keyboard.press("Escape")
+    want("Escape after the volume", False)
+    p.keyboard.press("Escape")
+    want("Escape", True)
+    p.keyboard.press("Enter")
+    want("Enter", False)
+    p.keyboard.press("Escape")
+    want("Escape", True)
+    p.mouse.click(1200, 400)
+    want("a click on the picture", False)
+    f.evaluate("() => { document.addEventListener('click', () => document.documentElement.requestFullscreen().catch((e) => { window.__no = String(e); }), { once: true, capture: true }); }")
+    p.mouse.click(1200, 400)
+    p.wait_for_timeout(1500)
+    print("lock pause full screen", f.evaluate("() => [!!document.fullscreenElement, window.__no]"), flush=True)
+    p.keyboard.press("Escape")
+    p.wait_for_timeout(1500)
+    print("lock pause full screen, after Escape", f.evaluate("() => [!!document.fullscreenElement, !!window.lock.paused]"), flush=True)
+    if not f.evaluate("() => !!window.lock.paused"):
+        p.keyboard.press("p")
+    want("in full screen", True)
+    p.keyboard.press("p")
+    want("in full screen, on", False)
+    p.close()
+
+
+# the ships of the setup
 def dock(b, home):
     for k in ["exu", "cng", "gfd", "jsn", "mma", "nmb", "spc", "uic", "asi"]:
         p, t0 = b.new_page(viewport={"width": 1280, "height": 640}), time.time()
@@ -134,7 +243,7 @@ def main():
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     faults = []
     # the end of the fight, the deaths and the inside first; what the pictures cost comes last, because the job is cut off after 20 minutes
-    want = [("g", False, (1366, 768)), ("t", False, (1366, 768)), ("k", False, (1366, 768)), ("u", False, (1366, 768)), ("r", False, (1366, 768)), ("e", False, (1366, 768)), ("d", False, (1366, 768)), ("m", False, (1366, 768)), ("h", False, (1920, 1080)), ("c", False, (1366, 768)), ("p", False, (1366, 768)), ("l", False, (1366, 768)), ("y", False, (1366, 768)), ("z", False, (1366, 768)), ("J", False, (1920, 1080)), ("K", False, (1920, 1080)), ("N", False, (1366, 768)), ("O", False, (1366, 768)), ("M", False, (1366, 768)), *[(k, False, (1366, 768)) for k in "ABCDEFGHI"], ("1", False, (1366, 768)), ("2", False, (1366, 768)), ("3", False, (1366, 768)), ("4", False, (1366, 768)), ("5", False, (1366, 768)), ("s", False, (1920, 1080)), ("s", True, (1920, 1080)), ("q", False, (1366, 768))]
+    want = [("V", False, (1366, 768)), ("V", True, (1366, 768)), ("g", False, (1366, 768)), ("t", False, (1366, 768)), ("k", False, (1366, 768)), ("u", False, (1366, 768)), ("r", False, (1366, 768)), ("e", False, (1366, 768)), ("d", False, (1366, 768)), ("m", False, (1366, 768)), ("h", False, (1920, 1080)), ("c", False, (1366, 768)), ("p", False, (1366, 768)), ("l", False, (1366, 768)), ("L", False, (1366, 768)), ("l", False, (2560, 1440)), ("L", False, (2560, 1440)), ("y", False, (1366, 768)), ("z", False, (1366, 768)), ("J", False, (1920, 1080)), ("K", False, (1920, 1080)), ("N", False, (1366, 768)), ("O", False, (1366, 768)), ("M", False, (1366, 768)), *[(k, False, (1366, 768)) for k in "ABCDEFGHI"], ("1", False, (1366, 768)), ("2", False, (1366, 768)), ("3", False, (1366, 768)), ("4", False, (1366, 768)), ("5", False, (1366, 768)), ("s", False, (1920, 1080)), ("s", True, (1920, 1080)), ("q", False, (1366, 768))]
     only = os.environ.get("LOCK_RUNS")  # the quick part of a manual run: these scenes and no other
     want = [w for w in want if not only or w[0] in only]
     here = ROOT / "previews" / "westerlund"
@@ -150,9 +259,19 @@ def main():
         threading.Thread(target=srv2.serve_forever, daemon=True).start()
         home = f"http://127.0.0.1:{srv2.server_address[1]}/index.html"
     hollow = {"lock-inside.js": re.sub(r"export const PAINTED = `[^`]*`", "export const PAINTED = ``", (here / "lock-inside.js").read_text(encoding="utf-8"))}  # the same ship without its inside: what it costs
+    stage = (here / "lock-stage.js").read_text(encoding="utf-8")
+    cut = stage.index("  drifts(b, t, dt) {")
+    lazy = {"lock-stage.js": stage[:cut] + DRIFT + stage[stage.index("\n  // the hit that ship k just took"):]}
     old = {"lock-clear.js": "export const clear = (g, n) => n;", "lock-stage.js": (here / "lock-stage.js").read_text(encoding="utf-8").replace("userData.pane.both = true", "userData.pane.both = false")}
     with sync_playwright() as pw:
         b = launch(pw.chromium, headless=True)
+        if only and "!" in only:  # the setup and the pause
+            for go in (setups, pauses):
+                try:
+                    go(b, home, faults)
+                except Exception as e:  # the pictures still count
+                    faults.append(go.__name__)
+                    print("lock Error", go.__name__, str(e)[:900], flush=True)
         if only and "@" in only:
             dock(b, home)
         for run, was, (wide, high) in want:
@@ -163,14 +282,12 @@ def main():
             p.on("pageerror", lambda e: print("lock Error page", str(e)[:900], (getattr(e, "stack", "") or "")[:900], flush=True))
             p.on("console", lambda e: print("lock console", e.text[:900], flush=True) if e.type == "error" else None)
             if was:
-                for name, text in (hollow if run == "q" else old).items():
+                for name, text in (hollow if run == "q" else lazy if run == "V" else old).items():
                     p.route(re.compile(re.escape(name)), lambda r, _request, text=text: r.fulfill(body=text, content_type="text/javascript"))
-            t0, tag = time.time(), f"{run}{'-old' if was else ''}"
+            t0, tag = time.time(), f"{run}{'-old' if was else ''}{'-big' if wide > 2000 else ''}"
             try:
                 p.goto(home)
                 query, names = p.evaluate(f"(run) => {{ window.lock ??= {{}}; window.lock.stage ??= {{ C: {{}} }}; {HAND} return [RUNS[run][0], RUNS[run][1].map((x) => x[0])]; }}", run)
-                if run == "l":
-                    show(p, "setup")
                 p.goto(f"{home}?go&fine&{query}")
                 p.wait_for_function("() => window.lock?.f && window.lock.stage && (window.lock.bench || !window.lock.over)", polling=300)
                 p.evaluate("() => { const st = window.lock.stage; if (!st.pace) st.tune(16); st.pace.hold = true; st.pace.step = 0; st.apply(); }")
@@ -187,6 +304,9 @@ def main():
                     if run == "s":
                         shots.append(base64.b64encode(p.screenshot(type="png")).decode())
                     show(p, f"{tag}-{name}")
+                    for line in p.evaluate(OVER):
+                        print(f"lock FAULT words {tag} {name}: {line}", flush=True)
+                        faults.append(f"words {tag} {name}")
                     if run in ("q", "u") or name in ("ready", "rain", "calm", "fire", "torn"):  # deep: the search for the edge of a hole. It is off when the computer is too slow (lock-pace.js)
                         print("lock cost", tag, name, p.evaluate("() => { const st = window.lock.stage, R = st.R, gl = R.getContext(), px = new Uint8Array(4), out = {}; for (const deep of [true, false]) { for (const w of st.wear) w.deep = deep; const l = []; for (let i = 0; i < 4; i++) { const t = Date.now(); st.C.render(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); l.push(Date.now() - t); } out[deep ? 'deep' : 'cheap'] = l.slice(1); } for (const w of st.wear) w.deep = true; return out; }"), "ms", flush=True)
                     if name in ("own-hurt", "broken"):
@@ -204,7 +324,7 @@ def main():
                 print("lock Error close", tag, str(e)[:300], flush=True)
         b.close()
     srv.shutdown()
-    print("lock FAULTS", faults or "none", flush=True)
+    print("lock FAULTS", (faults + [f"black {n}" for n in BLACK]) or "none", flush=True)
     print("the job stops here on purpose")
     return 1
 

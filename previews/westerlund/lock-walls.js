@@ -1,7 +1,7 @@
 // A capital ship has a shield all round (the Maintainer, 2026-12-29: "a capital ship would undoubtedly have a total shield"). It has four sides, and each has its own strength: what breaks at the bow still stands at the stern. All smaller ships keep the one arc before the bow. Pure rules, no picture.
 //   walled(s, each)   from now on s.sh, s.top and s.down speak of the side that s.facing names, so all other rules stay as they are   sideOf(helm, u): which side looks along u   s.walls: { bow, port, star, stern }
 import { angle, cross, dot } from './duel-law.js';
-export const SIDES = ['bow', 'port', 'star', 'stern'], WALL = { mine: 60, theirs: 85 /* one side */, rest: 4 /* s without a hit, then it mends */, mends: 3.5 /* in a second, own */, theirs2: 1, fresh: .4 /* so much a side needs before they turn it to you */, rate: .5 /* rad/s */, again: 6 /* s between two turns */ };
+export const SIDES = ['bow', 'port', 'star', 'stern'], WALL = { mine: 60, theirs: 85 /* one side */, rest: 4 /* s without a hit, then it mends */, mends: 3.5 /* in a second, own */, theirs2: 1, fresh: .4 /* so much a side needs before they turn it to you */, rate: .5 /* rad/s */, again: 6 /* s between two turns */, round: 2.6 /* a capital ship with one shield all round has so many sides' worth in it */ };
 export const YAW = { bow: 0, port: -Math.PI / 2, star: Math.PI / 2, stern: Math.PI };
 export const sideOf = (h, u) => { const a = angle(h.n, u); return a < 52 ? 'bow' : a > 128 ? 'stern' : dot(cross(h.n, h.up), u) > 0 ? 'star' : 'port'; };
 export function walled(s, each) {
