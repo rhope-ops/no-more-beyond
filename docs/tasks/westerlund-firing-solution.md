@@ -124,7 +124,7 @@ From his first run of the difficulty test (12 fights, limit 6 ships; the shield 
 
 - **Places** (`how.place`). Guns, engines, sensors and the core. The core is the place that the rules call `radiators` (`CORE`); on a hull with a bow it lies at the reactor, on a Congress star in the middle.
 - **Perfect shot.** Into the core: full harm, and the second one there ends a small ship. Into a part: that part goes, the hull takes about a third of the harm and always keeps 15 %, so such a shot never kills. Without engines and guns a ship drifts, dark and whole.
-- **Kill chain.** The perfect click opens the same close-up as always. The click on a place starts the chain. Into the core it tears the ship up as before. Into engines, guns or sensors it takes the ship alive: after five hits (a cruiser: seven) engines and guns are gone and it drifts. Of a very big ship it breaks the picked part and no more. The windows, the speed and the heat are the same.
+- **Kill chain.** Until 27h he also picked a place before the chain, and engines or guns took the ship alive. That is out (27h below).
 - **Normal volleys** wear down the part that faces the player: guns, then sensors at the bow, engines at the stern, guns, then engines at the side. After 30 % of the hull that part breaks.
 - **Measured** with the timing of his hand, 100 to 150 fights each. Won against five ships: 80 % before, 82 % for parts, 79 % for the core. Against six: 41 %, 39 %, 52 % (the same aim at the core under the old rules: 55 %). So the choice of the place costs nothing, and a prize is a little harder than a kill.
 - Not changed: the great gun still kills outright.
@@ -135,7 +135,6 @@ From his first run of the difficulty test (12 fights, limit 6 ships; the shield 
 
 - **The scene** (`TAKE.great` in lock-shot.js, `Great` in lock-great.js), seen from the player's own seat. 1.1 s: the gun drinks the power of the ship, its lights go out, sparks run into the mouth, a thin line shows where it goes. .22 s: dark and nothing. Then the shot: one line through the target and far behind it, a flash of .1 s, the ship is thrown back and the eye with it. At .6 s the eye stands beside the target and sees it cut in two along the line, with glowing edges. The core goes .5 s later (`DIES.later`), because the cut must be seen first. Nothing cuts the scene short. The marks fade while it runs.
 - **The sound** (tools/music/storm_game.py on the sound branch: `gathers`, `cannon`, `cleaves`). Every other sound and the music sink while it gathers, then there is real silence. The shot is a deep crack that rolls away for seven seconds. `cleaves` is the hull that is opened. The death of the ship comes in with its core.
-- **After the shot, second pass.** The first one was too tidy: a thin violet tube that ended in mid-air, an edge like a net. Now a scar of white heat goes straight through the ship and out of the picture on both sides. It cools from the rim inward and breaks into embers. The cut is almost flat, so that the decks show, and its edge is liquid steel, whoever built the ship: threads hang between the halves, stretch, tear one after the other and drip (`metal()` in lock-great.js). Plates and beams are torn out along the shot. No word lies on the wreck while it is shown.
 - A Reach ship is torn and not cut, as before.
 - Rule: into the core, so it ends a ship up to the size of its own. A bigger one loses its engines.
 
@@ -155,30 +154,31 @@ From his first run of the difficulty test (12 fights, limit 6 ships; the shield 
 
   The view turns 2 degrees in a second in the middle, 10 to 13 in the fastest twentieth of the time (before: 7 to 10). The most is 19 without Tab and 32 with it (before: 15).
 - **When a target is there all the same:** the hull of the own ship becomes a thin gray outline (`uGhost` in lock-wear.js, `outline()` in lock-stage.js), its shield, its engine glow and its crescents step back, no other circle stands near, and the target is drawn last, on top of everything (`clears()` in lock-hud.js).
-- **While he holds one ship** the circles of the others are gone. Only the one right under his cursor comes back, so that he can change over. The red hooks and the red crescents of all attackers stay.
-- **Tab.** It takes hold: a frame of four corners snaps shut, with a sound (`holds`). Tab again on the same ship keeps it and says so. Tab on another circle changes over. Tab held down for .45 s opens the frame and lets go, with another sound (`looses`). A press while a scene has the picture counts when he is back. Before, a second press let go. In his run that happened in none of the first three fights.
+- **While he holds one ship** the circles of the others are dim (27h below).
+- **Tab.** See 27h below.
 - **Odds** with the timing of his hand, 300 fights against six ships: 49 % won, 40 % without the new places of the enemies. They are easier to keep apart. The levels wait for his next run.
 - **Half the pictures.** His second run said 72 pictures a second, the first 144. The keys and the marks are not the cause: the page's own work for one picture is the same in both versions (1.6 ms with six ships). The number was one sample of 24 pictures at the very end. A screen of 144 shows 72 as soon as a picture takes more than 6.9 ms, and lock-pace.js called that good. Now it remembers the best that this screen showed. When that halves, haze, dust and glow get cheaper, and when that does not help, they come back. The sharpness stays.
 - **On record** in the difficulty test: how long he held each ship and what ended it, how often he pressed again, how long the target was covered, pictures in a second for each fight and the share that took twice as long.
-
-## The filled lock: tried and refused (2026-12-29)
-
-- The lock as a filled wedge in the color of its circle, with a white strip, was on the test page for some minutes. The Maintainer, at once: "a gray wedge? what the fuck". It is out, and the lock looks as in the fourth part of version 27.
-- **Rule:** nothing on the ring, the lock, the strip, the gun lines or any other mark there changes without a picture that the Maintainer said yes to.
 
 ## Version 27, fifth part: each maker's ships end in their own way (2026-12-29)
 
 "i want death explosions to take on a color/hue/distinct visual per faction, as they all use energy a bit differently. should be flavored."
 
 - The table is `ENDS` in lock-ends.js: the color of the broken edge, how ragged it is, how the halves part, the row of smaller blasts, the pop of the core, the light in the seams.
-- **Form, not only color** (the first pictures of a real browser: "after the first second Federation and Navy are the same fireball in two colors"). Union: one dirty ball of fire and smoke, plates fly, the reactor last. Congress: silent, then white seams, clean pieces. Federation: no ball, small gold blasts run along the keel from the break to both ends, its missile cells go off in a row, molten metal hangs in the gap as threads and drops. Navy: no fire at all, bolts leap out of the break again and again, its embers are blue. NMB: violet light is drawn in, then thrown out, splinters glow. Guild: four uneven sooty puffs, its cargo spills. UIC: the shield folds in and springs back as one thin green ring. ASI: the lights go out and it falls apart in the dark. The Reach stays as it was: "exactly what i wanted to see".
-- **The Reach scream** ("they need to scream in agony as they die", the Maintainer). tools/music/storm_voice.py on the sound branch makes a throat (pulses of two folds), a mouth (four hills that move between vowels), a loudness that shakes 30 to 150 times in a second, and a tone that breaks. No recording is used. A small ship: one throat, three different cries. A large one: a deep throat with a human one inside it, three cries. A mother: a giant throat and those whom she ate, two cries. It starts .1 s after the last blow, with the tearing, before the hull breaks at .62 s. The music sinks for as long. A second death waits 1.1 s, so that each is heard. A wound of more than 16 % of the hull at once gives a short cry, 2.6 s apart at least.
-- Not proved: no human ear has judged the scream yet.
+- Union: dirty orange fire, plates fly, the reactor last. Congress: silent, then white seams, clean pieces. Federation: molten gold, its missile cells go off in a row. Navy: blue lightning over a black hull, then it bursts. NMB: violet light is drawn in, then thrown out. Guild: sooty, uneven blasts, and its cargo spills. UIC: a pale green flash as the shield folds in. ASI: the lights go out and it falls apart in the dark. The Reach stays as it was: "exactly what i wanted to see".
+- Still to do: the Reach scream.
 
-## Version 27, last round on the great gun and the deaths (2026-12-29)
+## The filled lock: tried and refused (2026-12-29)
 
-- **Words keep off the ring.** A word finds a place outside the lock, the green place and the red crescents. While a shot comes, news of another ship ("Out of the fight") waits until he has dodged. After 1.6 s it is old and is not said any more.
-- **Great gun:** the strands of steel hang through, get thin, snap at different moments and whip back. The shot snaps one point off a star ship. The scar fades away to where the own ship lies.
-- **What burns between the decks has the color of its maker** (`fire` in ENDS, `uFire` in lock-inside.js). Navy blue, NMB violet, UIC green. No fire on a dead hull of the Navy or NMB.
-- **Navy:** bolts get thin to their tips. **Federation:** the gold hangs in uneven drops. **Guild:** no long ball of fire; its fuel leaks and burns in fits, and sooty puffs come out of both halves. **NMB:** its splinters stand still, fall back into the middle, one last blink, dark.
-- Browser scene B: a cruiser goes up close behind the target, with Tab, two shots on their way and the key hint.
+- The lock as a filled wedge in the color of its circle was on the test page for some minutes. The Maintainer, at once: "a gray wedge? what the fuck". It is out.
+- **Rule:** nothing on the ring, the lock, the strip, the gun lines or any other mark there changes without a picture that the Maintainer said yes to.
+- **Rule:** every ship dies in a real explosion ("the congress ships dont even explode now"). What a maker has of its own comes on top of it. `BASE` in lock-ends.js is the blast that all share, `LOUD` names the makers whose own blast is at least as large. `boom` numbers (sum of radius² × heat): old 35, Congress and ASI in 27d 0, now 44 for all and 86 for the Union.
+
+## Version 27h (2026-12-29): his picks
+
+- **LOCKED** stands left of the ring, outside the green place, and a small mint mark stands over the ship ("1+3"). Both are drawn before anything red, so no shot that comes in lies under them. The word goes down to a third while a red crescent comes from the left. With 1 to 9 ships such a crescent never came: they come from above and from the right.
+- **Their lock** is one red arc on the side that faces him, longer with each shot, and it never turns ("enemy lock B"). The two small arcs of a ship that fires are left out while it has that arc.
+- **Tab** only cycles ("you press tab to cycle between locked ships, thats it"): the first press locks the ship nearest to the cursor, each one after it the next to the right on the screen, then round again. Nobody comes twice before all had their turn, also when they swim about. After 2.5 s without a press the round starts anew from the ship that he has. When it falls, the lock goes on by itself. No words, no sounds, no letting go (`tabs()` in lock.js).
+- **The other circles** are dim and never gone. Those that the crew is solving are brighter.
+- **Kill chain:** it begins with the click, goes for the core, and nothing in it spares a ship ("kill chain should be for inflicting massive damage, period"). Damage by place from ordinary shots stays.
+- Not in this version: the last round on the great gun and the new endings (commit 874fc5e2). Their code is in the history of this branch and comes back in a later package.

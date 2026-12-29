@@ -21,27 +21,27 @@ vec3 inShip(vec3 P,vec3 D,float far,float pw,float hot,out vec3 alb){
  // the modules: a body that is cut open, or its shell deep in a room
  float body=1e9;int kind=0;vec3 bn=vec3(0.);for(int i=0;i<${MODS};i++){float r=uMod[i].w;if(r<=0.)break;vec3 q=P-uMod[i].xyz;float d=length(q)/r;int K=int(uKind[i]);
   if(d<1.){float a=atan(q.z,q.y),wide=pw/r,ring=max(smoothstep(.90,.91+wide,d),1.-smoothstep(.030,.040+wide,abs(d-.52))),rib=smoothstep(.75,.90,abs(sin(a*7.)))*step(.55,d)*step(d,.90),coil=.5+.5*sin(d*70.);alb=mix(vec3(.05,.055,.06)+.05*coil*step(.30,d)*fine,vec3(.34,.35,.37),max(ring,rib*.55));
-   if(K==1){float p=.75+.25*sin(uTime*9.+d*20.);o=vec3(.55,.95,1.5)*(smoothstep(.40,.12,d)*3.8*p+1.0*exp(-d*2.6))*mix(.05,1.,live)+uFire*1.5*uDead*.6*smoothstep(.5,.0,d);}
+   if(K==1){float p=.75+.25*sin(uTime*9.+d*20.);o=vec3(.55,.95,1.5)*(smoothstep(.40,.12,d)*3.8*p+1.0*exp(-d*2.6))*mix(.05,1.,live)+vec3(1.5,.34,.06)*uDead*.6*smoothstep(.5,.0,d);}
    else if(K==2){vec3 z=fract(q/r*7.)-.5;float n=hIn(floor(q/r*7.));o=vec3(1.5,1.05,.5)*smoothstep(.34,.12,length(z))*(.25+.75*step(.45,n))*(.7+.3*sin(uTime*3.+n*40.))*.9*mix(.04,1.,live);}
    else if(K==3){vec2 z=fract(q.xz/r*4.)-.5;float t=length(z);alb=mix(vec3(.30,.31,.32),vec3(.04),smoothstep(.40,.34,t));o=vec3(1.4,.20,.08)*smoothstep(.20,.12,t)*.5*fine;}
    else if(K==4)o=vec3(.85,.45,1.5)*(smoothstep(.36,.05,d)*2.2+.25*exp(-d*3.))*mix(.05,1.,live);
    else if(K==5)o=vec3(.34,.62,.80)*(.20+.25*fbm(q/r*3.+uTime*.15))*step(d,.9)*mix(.3,1.,live);
    else o=vec3(.9,.55,.25)*smoothstep(.2,.05,d)*.5*live;
-   o+=uFire*1.9*hot*(ring*.45+.05)*(.3+fbm(P/uP*3.));return o;}
+   o+=vec3(1.9,.52,.09)*hot*(ring*.45+.05)*(.3+fbm(P/uP*3.));return o;}
   float B=dot(q,D),H=B*B-dot(q,q)+r*r;if(H>0.){float t=-B-sqrt(H);if(t>0.&&t<body){body=t;kind=K;bn=(q+D*t)/r;}}}
  float burn=hot*step(.74,hIn(c+7.));vec3 wall=vec3(.30,.31,.33);
- if(cut>.5){alb=mix(vec3(.04),vec3(.105,.11,.12),.5+.5*fbm(P/uP*4.));o=uFire*2.1*hot*smoothstep(.50,.80,fbm(P/uP*2.3)+hot*.10)*1.2+vec3(.022,.024,.028);}
+ if(cut>.5){alb=mix(vec3(.04),vec3(.105,.11,.12),.5+.5*fbm(P/uP*4.));o=vec3(2.1,.62,.11)*hot*smoothstep(.50,.80,fbm(P/uP*2.3)+hot*.10)*1.2+vec3(.022,.024,.028);}
  else{ // into the room, through up to three walls that are not there
   float t=0.;vec3 q=P,n=vec3(0.);vec3 k=c;vec3 s=sign(D),inv=1./max(abs(D),vec3(1e-4));vec3 d=(mix(f,1.-f,step(0.,D)))*C*inv;for(int i=0;i<3;i++){n=step(d,d.yzx)*step(d,d.zxy);t=dot(n,d);d+=n*C*inv;vec3 kk=k+max(n*s,0.);bool there=n.y>.5||hIn(kk*vec3(1.3,1.7,1.1)+n*5.)>.42;if(there||t>far)break;k+=n*s;}
   bool skin=t>far;if(skin)t=far;q=P+D*t;float h=hIn(k+3.),deep=exp(-t/(C.x*2.6));vec2 u=n.x>.5?q.zy/C.zy:n.y>.5?q.xz/C.xz:q.xy/C.xy,uf=fract(u);
   float lit=step(h,.62)*live,lvl=.11*live+lit*.70+.03;vec3 lc=lampOf(hIn(k+11.));float seam=1.-smoothstep(.02,.03+pw/C.y,min(min(uf.x,1.-uf.x),min(uf.y,1.-uf.y))),pan=.6+.4*hIn(floor(vec3(u*vec2(3.,2.),h*9.)));
   float pipe=n.y>.5?0.:smoothstep(.055,.03,abs(uf.y-.80-.05*floor(h*3.)))+.7*smoothstep(.03,.015,abs(uf.y-.68));float lamp=n.y>.5?smoothstep(.05,.03,abs(uf.x-.5))*step(abs(uf.y-.5),.32):smoothstep(.022,.012,abs(uf.y-.92))*step(abs(uf.x-.5),.28);
   vec3 col=(skin?vec3(.05):wall*pan*(1.-.55*seam)+vec3(.10)*pipe);o=col*lc*lvl*(.45+.55*uf.y)*deep*.50+lc*lamp*lit*1.6*deep*(skin?0.:1.);
-  float fl=burn*(.55+.45*sin(uTime*(17.+h*9.)+h*40.))*(.5+fbm(vec3(q/uP*1.6)+vec3(0.,-uTime*2.1,0.)));o+=(col+.10)*uFire*2.6*fl*1.5+mix(uFire,vec3(1.),.08)*2.2*pow(max(0.,fl-.45),2.)*3.;
+  float fl=burn*(.55+.45*sin(uTime*(17.+h*9.)+h*40.))*(.5+fbm(vec3(q/uP*1.6)+vec3(0.,-uTime*2.1,0.)));o+=(col+.10)*vec3(2.6,.78,.16)*fl*1.5+vec3(2.2,.8,.2)*pow(max(0.,fl-.45),2.)*3.;
   if(body<t){float side=pow(max(0.,1.-abs(dot(bn,D))),2.);o=(vec3(.06)+vec3(.12)*side)*(lvl+.1)+(kind==1?vec3(.5,.9,1.5):kind==2?vec3(1.4,.95,.45):kind==4?vec3(.8,.4,1.4):vec3(.5,.6,.7))*(.10+.9*side*step(.8,abs(sin(atan(bn.z,bn.y)*6.))))*mix(.05,.8,live);}
   alb=vec3(.018);}
  // rooms smaller than two points of the screen: their mean, so that nothing flickers
- vec3 mean=vec3(.055,.050,.046)*(.3+.7*live)*(.6+.8*fbm(P/uP*1.3))+uFire*1.1*hot*smoothstep(.45,.85,fbm(P/uP*.55+4.))*.30;alb=mix(vec3(.09),alb,fine);return mix(mean,o,fine);}
+ vec3 mean=vec3(.055,.050,.046)*(.3+.7*live)*(.6+.8*fbm(P/uP*1.3))+vec3(1.1,.32,.06)*hot*smoothstep(.45,.85,fbm(P/uP*.55+4.))*.30;alb=mix(vec3(.09),alb,fine);return mix(mean,o,fine);}
 `;
 // what paints it, after hull(): on the inside of the skin, and on every plate that lies under the skin (a hull is built of shells, one in the other), and only on a ship that is open somewhere
 export const PAINTED = `if(uHit[0].w>0.||uCuts>0.){bool in1=buried(vO,normalize(vON));float at;at=length(vO-uEye);if(uDeep>.5?(in1||!gl_FrontFacing)&&inHole(vO,at):!gl_FrontFacing||in1&&(uCuts>0.&&gCut>-uP*25.||torn(vO,.5)<1.4)){vec3 D=normalize(vO-uEye),P=uEye+D*at,al;float hot=uCuts>0.&&gCut>-uP*9.?exp(-gCold*.30):0.;for(int i=0;i<16;i++){float R=uHit[i].w;if(R<=0.)break;vec3 q=P-uHit[i].xyz,o=uOut[i].xyz;float d=length(q-o*dot(q,o))/R;hot=max(hot,exp(-uAge[i]*.30)*smoothstep(.40,.62,d)*smoothstep(1.3,1.,max(d,length(q)/R))); /* only the rim is hot, and what lies deep in the hole is dark */}gH=inShip(P,D,in1||uDeep<.5?1e4:max(0.,length(vO-uEye)-at),at*uPix,hot,al);gA=al;gE=vec3(0.);gR=.75;gM=.2;gB=vec3(0.);}}gE*=1.-uDead;`;
