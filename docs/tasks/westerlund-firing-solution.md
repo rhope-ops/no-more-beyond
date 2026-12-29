@@ -182,3 +182,17 @@ From his first run of the difficulty test (12 fights, limit 6 ships; the shield 
 - **The other circles** are dim and never gone. Those that the crew is solving are brighter.
 - **Kill chain:** it begins with the click, goes for the core, and nothing in it spares a ship ("kill chain should be for inflicting massive damage, period"). Damage by place from ordinary shots stays.
 - Not in this version: the last round on the great gun and the new endings (commit 874fc5e2). Their code is in the history of this branch and comes back in a later package.
+
+## Version 27i (2026-12-29): two windows on a weakened ship
+
+"there's another firing window that appears on the ring for disabling the ship. it's green." "then make the kill chain color into something unmistakable." "ensure that some ships naturally get disabled during combat and that manually triggering disable with a green shot still damages the ship."
+
+- **When:** in the same state that opened the kill chain before (`ready()` in lock.js). Two windows lie on the ring itself, always half a round apart, each .3 of a radius to both sides of its middle. The gun line goes round once in 3.3 s and meets one after the other. Which one comes first is a coin toss (`DUO`).
+- **Magenta (#ff2bd6)** starts the kill chain. Nothing else has this color. **Green (#3ddc6a)** takes out the engines and 15 % of the whole hull, but it leaves at least a tenth, so this shot alone finishes no ship. The ship drifts out, dark and slowly turning. Nobody shoots at it and it does not come back. Any place in a window counts.
+- **Beside both** it is an ordinary shot, and the ship fights on. While the ship is weakened there is no other strip and no other lock on the ring, and no word beside it.
+- **A capital ship, a cruiser with a hull of 200 or more, and an ace** drift from the green shot only below 40 % of its hull, the same rule as for ordinary fire. Above it, it loses its engines and 15 %, and it takes 20 s until the next windows.
+- **The windows of the chain itself stay gold.** Its times were tuned with his clicks on the gold ones, and magenta is less than half as bright before fire.
+- **Ships still drift by themselves** when ordinary fire breaks guns and engines. Fights 1 to 3, a fair and a good hand, 30 each: 108 of 577 beaten ships (21 % of the cruisers, 17 % of the escorts), before 100 of 569. A hand that always takes the green one: 200 by the green shot and 117 by themselves, of 560. A test guards it.
+- **Odds:** three ships, fair hand, 79 fights: 50 won before, 52 with the magenta window, 55 with the green one. Six ships, good hand, 49 fights: 45, 46, 45.
+- **Colors** checked against every mark, before fire, before a bright planet and as red-, green- and blue-blind people see them. The two are far apart in all of them. For red- and green-blind people the magenta is a blue, near the crew marks: its place on the ring and its width tell it apart. For blue-blind people it comes near the red of their shots, which stay outside the ring.
+- Lesson: the step of the chain shows both windows, and a new step lets him disable one ship.
