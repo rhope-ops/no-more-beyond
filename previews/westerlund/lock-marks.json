@@ -27,6 +27,8 @@
   "here": "text",
   "hint": "text",
   "hull": "line 238.240.241 3; line 255.104.84 3",
+  "key": "fill 5.7.11; fillRect 238.240.241; line 255.226.160 2; text",
+  "key-saves": "fill 5.7.11; fillRect 238.240.241; line 255.104.84 2; text",
   "lines": "fill 159.214.255; fill 255.226.160; line 159.214.255 1; line 159.214.255 3; line 255.226.160 1; line 255.226.160 3",
   "lock": "fill 159.214.255; fill 255.226.160; line 159.214.255 2; line 255.226.160 2",
   "low": "text",

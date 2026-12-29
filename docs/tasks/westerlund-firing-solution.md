@@ -106,3 +106,13 @@ The Maintainer did not believe the test players and asked for "a "difficulty" tu
 - **Times are the player's.** The fight runs slower before a hit, so its own clock says too little about a hand. Seconds, attacks a minute and dodges are told in the time of the hand.
 - After a loss the next fight never has more ships. A pulse missile breaks a lock like a burn does, and no other ship gains from it.
 - Armor, falling back and the other rules of the harder fights are not in it.
+
+## Version 27a: dodge after a mistake, Tab, the key that pays now (2026-12-29)
+
+From his first run of the difficulty test (12 fights, limit 6 ships; the shield broke in every fight that he lost and never came back).
+
+- **Dodge.** "sometimes when i dont dodge in big combat i cant followup dodge and die from 1 miss." An early click stopped his dodge for 1.2 s. Now it loses only that one shot. The test plays 1 to 9 ships at every level: after a mistake the next shot can always be dodged.
+- **Tab** holds one ship. No other circle takes the cursor, and the others are dim. He still has to follow it with the cursor. It ends with the ship or with a second Tab.
+- **The key that pays now** (`lock-now.js`, drawn by `Hud.pays`). "my eyes are on the FS lock circle and i cant look away". One key under the ring of the target, first what saves him (red), then what does harm (gold): two quick right clicks, A or D to mend the shield, W when it is back, R with the missiles left, A or D for a broadside, Q to get closer. It comes from the state of the fight, without a timer, and goes when he presses it. It never lies over a red moon that comes in: it fades and comes back on the other side. `how.level` 'hard' drops the words, 'elite' drops the key. In the difficulty test it is the same in all fights, so that each try changes one thing only.
+- **Measured** with a test player that has the timing of his hand, 100 to 150 fights for each number: six ships 42 % to 57 % won when it presses the keys, five ships 81 % to 87 %. The key for the missiles alone changes nothing that can be seen. With three or more enemies the keys for a broadside and for the distance made it worse, so they show only against one or two.
+- **Record.** `told`: how often each key showed and how often he pressed it. `fixed`: how often he used Tab.
