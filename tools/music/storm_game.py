@@ -393,16 +393,18 @@ def snap(m):
 
 # ---------------------------------------------------------------- no rifle: what cracks like one is heard through the ship (storm_hull.py). name: (maker of the metal, size of the gun, how)
 BEAM = dict(crack=-20, blow=-2, ring=-5, back=-16, least=.50)  # a beam has one blow, at its start
+HISS = BEAM | dict(crack=-10, blow=-6, ring=-9, knocks=-8, least=.25)  # and the hiss of the cutter stays on top
 SHIELD = dict(ring=-7, back=-60)  # a field, with the ship under it
 HULL = {
-    'slug-exu': ('exu', 1.0, {}), 'gun-exu': ('exu', .6, dict(crack=-8, knocks=0)), 'gun-a': ('exu', .6, dict(crack=-6, knocks=1)), 'gun-b': ('exu', .6, dict(crack=-9, knocks=2)), 'lance-a': ('exu', 2.1, dict(crack=-9, blow=-5, ring=-6)), 'beam-exu': ('exu', 1.0, BEAM), 'great-exu': ('exu', 2.1, BEAM), 'beam-a': ('exu', 1.0, BEAM), 'beam-b': ('exu', 1.0, BEAM), 'beam-c': ('exu', 1.4, BEAM),
+    'slug-exu': ('exu', 1.0, dict(knocks=0)), 'gun-exu': ('exu', .6, dict(crack=-8, knocks=0)), 'gun-a': ('exu', .6, dict(crack=-6, knocks=1)), 'gun-b': ('exu', .6, dict(crack=-9, knocks=2)), 'lance-a': ('exu', 2.1, dict(crack=-9, blow=-5, ring=-6)), 'beam-exu': ('exu', 1.0, HISS), 'heavy-cng': ('cng', 1.0, BEAM | dict(crack=-9, blow=-5, ring=-8)), 'great-exu': ('exu', 2.1, HISS), 'beam-a': ('exu', 1.0, HISS), 'beam-b': ('exu', 1.0, BEAM), 'beam-c': ('exu', 1.4, BEAM),
     'missiles-cng-S': ('cng', 1.0, dict(crack=-24, blow=6, ring=3, least=.12)), 'missile-a': ('exu', .8, dict(crack=-10, blow=-3, ring=-6)), 'missile-b': ('exu', .8, dict(crack=-10, blow=-3, ring=-6)), 'missile-c': ('exu', .8, dict(crack=-8, blow=-3, ring=-6)),
-    'bite': ('std', 1.4, dict(back=-60, knocks=1)), 'patter': ('std', .5, dict(back=-60)), 'wall': ('std', 1.4, SHIELD), 'ice': ('std', 1.2, SHIELD | dict(crack=-10)), 'field': ('std', 1.2, SHIELD | dict(crack=-12)), 'tear': ('std', 2.0, SHIELD | dict(crack=-9)), 'ice-breaks': ('std', 2.0, SHIELD | dict(crack=-8, least=.5)), 'field-breaks': ('std', 2.0, SHIELD | dict(crack=-9)),
+    'bite': ('std', 1.4, dict(back=-60, knocks=1)), 'patter': ('std', .5, dict(back=-60)), 'wall': ('std', 1.4, SHIELD), 'ice': ('std', 1.2, SHIELD | dict(crack=-10)), 'field': ('std', 1.2, SHIELD | dict(crack=-20, knocks=0)), 'tear': ('std', 2.0, SHIELD | dict(crack=-9)), 'ice-breaks': ('std', 2.0, SHIELD | dict(crack=-8, least=.5)), 'field-breaks': ('std', 2.0, SHIELD | dict(crack=-9)),
     'roof': ('exu', 1.4, dict(crack=-12, back=-60, knocks=2)), 'pierced': ('exu', 1.4, dict(crack=-13, back=-60)), 'snap': ('exu', .8, dict(back=-60, ring=-6)), 'tock': ('exu', .5, dict(back=-60, ring=-8, blow=-4)), 'tick': ('exu', .5, dict(back=-60, ring=-10, blow=-6)), 'dry': ('exu', .8, dict(back=-60, ring=-6, blow=-4)),
 }
+ALWAYS = ('gun-asi-M', 'missiles-exu-S')  # they crack on a phone
 SMALL, LIMIT = {'S': .55, 'M': 1.0, 'L': 2.1}, (.30, .50, .70)
-TWIST = {'gun': -1, 'rail': 5, 'missiles': 0, 'beam': -3}  # dB: how loud a maker's own load and rest is, against its shot
-COLOUR = {'gun-nmb': 1.2, 'gun-cng': 1.2, 'rail-nmb': 1.1, 'beam-nmb': .6}  # the bright makers, or they crack again
+TWIST = {'gun': -1, 'rail': 0, 'missiles': 0, 'beam': -3}  # dB: how loud a maker's own load and rest is, against its shot
+COLOUR = {'gun-nmb': 1.0, 'gun-cng': .8, 'gun-uic': 1.6, 'rail-nmb': 1.1, 'beam-nmb': .6}  # the bright makers, or they crack again
 RAIL = {'S': .07, 'M': .10, 'L': .20}  # s: the rails fill before the shot
 
 
@@ -413,17 +415,18 @@ def raw(name, take):
 
 
 def ship(name, take, x):
-    """The hull, and for a railgun the current: the rails fill, and what is left in them goes to ground. A weapon that is no rifle stays as it is; its first take decides for all."""
+    """The hull, and for a railgun the current: the rails fill, and what is left in them goes to ground. A weapon that is no rifle stays as it is; its worst take decides for all."""
     r = np.random.default_rng([ord(c) for c in name] + [take, 77]); how = HULL.get(name)
     if name in LEAD and not how:
-        cat, who, size = name.split('-'); a = tame(raw(name, 0), SOUNDS[name][3], -1.5)[0]; a = (*H.both(a)[:2], H.judge(H.phone(a))[0])
-        if all(u <= v for u, v in zip(a, LIMIT)): return x, LEAD[name]
-        how = (who, SMALL[size], BEAM if cat == 'beam' else dict(crack=-14, blow=-1, ring=-3, least=.12) if cat == 'missiles' else dict(crack=-9, blow=-7, ring=-1) if cat == 'gun' else dict(crack=-13, blow=-6, ring=-2))
+        cat, who, size = name.split('-'); looks = [tame(raw(name, k), SOUNDS[name][3], -1.5)[0] for k in range(SOUNDS[name][1])]; a = [(*H.both(q)[:2], H.judge(H.phone(q))[0]) for q in looks]
+        if name not in ALWAYS and all(u <= v for q in a for u, v in zip(q, LIMIT)): return x, LEAD[name]
+        how = (who, SMALL[size], BEAM if cat == 'beam' else dict(crack=-14, blow=-1, ring=-3, least=.12, knocks=-5) if cat == 'missiles' else dict(crack=-9, blow=-7, ring=-1) if cat == 'gun' else dict(crack=-13, blow=-6, ring=-2, knocks=0))
         if who == 'exu' and cat == 'gun': how = (*how[:2], how[2] | dict(knocks=0 if size == 'S' else 3, twist=4))  # or the largest guns of the Union are gone on a phone
         if cat == 'beam' and who in ('spc', 'nmb'): how = (*how[:2], how[2] | dict(crack=-30, blow=1))
         if who in ('cng', 'uic', 'nmb', 'asi', 'xft'): o = how[2]; how = (who, how[1], o | {'crack': o['crack'] - 6, 'blow': o['blow'] + 3, 'least': min(.25, o.get('least', .3))} | ({'ring': o['ring'] + 6, 'blow': o['blow'] + 6 + 4 * (cat == 'missiles')} if who == 'cng' else {'crack': -26} if who == 'asi' else {'crack': -28, 'blow': o['blow'] + 7, 'ring': o['ring'] + 3} if cat != 'beam' and who == 'uic' else {'crack': -36, 'blow': o['blow'] + 10, 'ring': o['ring'] + 7} if cat == 'rail' and who == 'nmb' else {'crack': -34, 'blow': o['blow'] + 9, 'ring': o['ring'] + 5} if who == 'nmb' and cat != 'beam' else {}))  # they are the bright ones
+    if name == 'rail-cng-S': how[2].update(knocks=-4, crack=-26)
     if not how: return x, 0
-    who, k, o = how; x = H.through(x, r, who, k, **({'twist': TWIST[name.split('-')[0]], 'air': 5, 'colour': COLOUR.get('-'.join(name.split('-')[:2]), 1.6 if name[:3] == 'gun' else 1.5 if name[:4] == 'rail' else 1.0)} if name in LEAD else {}) | o); first = LEAD.get(name, 0)
+    who, k, o = how; x = H.through(x, r, who, k, **({'twist': TWIST[name.split('-')[0]], 'once': name[:4] == 'rail' or (who == 'spc' and name[:3] != 'gun'), 'air': 0 if name[:7] == 'gun-uic' else 5, 'colour': COLOUR.get('-'.join(name.split('-')[:2]), 1.6 if name[:3] == 'gun' else 1.5 if name[:4] == 'rail' else 1.0)} if name in LEAD else {}) | o); first = LEAD.get(name, 0)
     if name == 'slug-exu' or name.startswith('rail-'):
         c = N(RAIL['M' if name == 'slug-exu' else name[-1]]); at = N(first) if name in LEAD else 0; y = np.pad(x, ((0, 0), (c, 0))); top = np.abs(x).max(); q = H.charge(r, (c + at) / SR, k); y[:, :c + at] += db(-13) * top * q; z = H.discharge(r, k); m = min(z.shape[1], y.shape[1] - c - at); y[:, c + at:c + at + m] += db(-9) * top * z[:, :m]; x = y; first += c / SR
     return x, first
