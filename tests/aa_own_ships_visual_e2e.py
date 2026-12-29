@@ -16,9 +16,9 @@ from browser import launch  # noqa: E402
 LONG = {"Communion of Equals": 2822, "Second Wind": 432, "Lamplighter": 18, "Zero Hours": 19, "Eukelade": 406, "Monitor 31": 159, "Jackal": 160,
         "First Mother (Antigravity)": 2758, "Peer Guard (Antigravity)": 19, "Blind Eye (Antigravity)": 479, "Monitor 31 (Antigravity)": 165}
 # one ship in each row: the new one, and the new one with its side engines turned (more3: both engines push to one side)
-ROWS = ["new24", "turn24", "new22", "new25", "turn25"]  # only the ships that failed the last check: the job ends at 20 minutes, about 80 pictures
+ROWS = ["new24", "turn24", "new22", "old24", "old22", "refjsn", "new25"]  # only the ships that failed the last check: the job ends at 20 minutes, about 80 pictures
 VIEWS = {"new": ("near", "beam", "back", "top"), "turn": ("near", "back"), "old": ("near",), "refjsn": ("near",)}
-MORE = {"new24": ("under", "front"), "new22": ("under",)}
+MORE = {"new24": ("under", "front"), "new22": ("under", "front")}
 SOME = {"turn25": ("near",)}
 DRAW = """async ([r, v, n]) => { window.row ??= {}; const o = row[r] ??= await own.open(r); o.size(1600, 900); o.place(v, n); await o.sharp(n); o.draw(); o.draw();
   return [document.getElementById('gl').toDataURL('image/jpeg', .88).split(',')[1], JSON.stringify(o.tags(1600, 900))]; }"""
