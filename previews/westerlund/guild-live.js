@@ -6,6 +6,7 @@
 //   L.pace                               how large and how fine it draws: measured with your ship, then it follows the pictures.  L.force(fine, scale)   for the test
 import { THREE } from './stage.js'; import { wreck } from './guild-hurt.js'; import { VISITS } from './guild-data.js'; import { COME, OUT, SIDE, TOUCH, BERTH, EYE, OFF, pier, way } from './guild-ways.js'; import { LENS, SOOT, holes, lamps, sky, slip } from './guild-light.js'; import { gear, grips } from './moor-gear.js'; import { ship } from './game-models.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clip = (x) => Math.max(0, Math.min(1, x)), idOf = (v) => v.name.toLowerCase().replace(/ /g, '-'), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], noise = (t) => { const i = Math.floor(t), f = t - i, h = (n) => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); }; return h(i) + (h(i + 1) - h(i)) * f * f * (3 - 2 * f); };
+const NEAR = { 'work.rads': .74, 'work.cells': 1.3 }; /* so near, white paint in the sun is only a white patch, and under the bow the eye needs a little more */
 const YARD = pier(.93, 552, 284) /* the camera of the yard: the holes face it */;
 
 // ---- light that is added to the page must not cover it: colour without cover, and with the tone curve that the drawing tool puts over the whole picture
@@ -58,7 +59,7 @@ class Live {
   }
   async bring(name, v) { const [far, pic] = await Promise.all([picture(v.depth), picture(v.src, true)]); this.views[name] = { ...v, far, pic }; }
   look(name) {
-    if (this.at === name) return; this.at = name; const v = this.views[name], c = this.cam, u = this.u; c.fov = v.fov; c.updateProjectionMatrix(); c.position.set(...v.eye); c.lookAt(...v.look); c.updateMatrixWorld(); for (const l of this.slip) l.visible = !!v.yard; this.tan = Math.tan(v.fov * Math.PI / 360);
+    if (this.at === name) return; this.at = name; const v = this.views[name], c = this.cam, u = this.u; c.fov = v.fov; c.updateProjectionMatrix(); c.position.set(...v.eye); c.lookAt(...v.look); c.updateMatrixWorld(); for (const l of this.slip) l.visible = !!v.yard; this.tan = Math.tan(v.fov * Math.PI / 360); this.R.toneMappingExposure = 1.05 * (NEAR[name] ?? 1);
     const e = c.matrixWorld.elements, ax = (to, i, k) => to.value.set(e[i], e[i + 1], e[i + 2]).multiplyScalar(k); u.uDepth.value = v.far; u.uPic.value = v.pic; u.uEye.value.copy(c.position); ax(u.uF, 8, -1); ax(u.uR, 0, this.tan * 16 / 9); ax(u.uU, 4, this.tan);
   }
   has(id) { return !this.dead && !!this.ships[id]; }
