@@ -18,9 +18,9 @@ sys.path.insert(0, str(ROOT / "tests"))
 from aa_lock_visual_e2e import CLOCK, Quiet, show  # noqa: E402
 from browser import launch  # noqa: E402
 
-# one simple player: he keeps the cursor on the target, fires in the strip, dodges late, and clicks each lock of a chain. The fight runs with the clock of the script, the sound with the real one
+# one simple player: he keeps the cursor on the target, fires in the strip, holds R six seconds of nine through every kind of missile, also while they fire, presses the space bar when the spinal gun is ready, dodges late, and clicks each lock of a chain. The fight runs with the clock of the script, the sound with the real one
 HAND = """
-window.__hand ??= (n) => { const S = window.lock, f = S.f, st = S.stage, draw = st.C.render; st.C.render = () => {}; let i = 0; for (; i < n && !S.over; i++) { const m = st.see(f.mark(f.cur)); S.cur = { x: m.x, y: m.y }; const c = f.painting?.chain, B = f.band, K = S.take, th = f.threat; if (c) { if (c.done == null && c.clock >= c.at - .01) S.tapped(); } else if (K?.picks) { if (K.phase === 'pick' && K.t > .4) S.tapped(); } else if (!f.painting) { if (th && th.flare.hit - f.t < .04) S.press('dodge'); else if (f.line.length && Math.abs(f.u - f.pass.mid - (B?.on ? B.c : 0)) < .012 && (f.pass.all || f.s[f.cur].L > .5)) S.press('fire'); } __go(16); } st.C.render = draw; return i; };
+window.__hand ??= (n) => { const S = window.lock, f = S.f, st = S.stage, draw = st.C.render; st.C.render = () => {}; let i = 0; for (; i < n && !S.over; i++) { const m = st.see(f.mark(f.cur)); S.cur = { x: m.x, y: m.y }; const c = f.painting?.chain, B = f.band, K = S.take, th = f.threat; if (c) { if (c.done == null && c.clock >= c.at - .01) S.tapped(); } else if (K?.picks) { if (K.phase === 'pick' && K.t > .4) S.tapped(); } else if (!f.painting) { window.__h = (window.__h || 0) + .016; const hold = window.__h % 9 > 3; if (hold && !S.tube && f.s[f.cur].L > .5) { S.press('missiles'); f.pick(['salvo', 'pulse', 'gravity', 'torpedo'][Math.floor(window.__h / 9) % 4]); } if (!hold) S.tube = false; if (f.spun) S.press('great'); if (th && th.flare.hit - f.t < .04) S.press('dodge'); else if (f.line.length && Math.abs(f.u - f.pass.mid - (B?.on ? B.c : 0)) < .012 && (f.pass.all || f.s[f.cur].L > .5)) S.press('fire'); } __go(16); } st.C.render = draw; return i; };
 """
 STATE = """() => { const S = window.lock, e = S.ears; return { state: e.c?.state, wall: !!e.wall, voices: e.voices.length, names: e.voices.map((v) => v.name).join(), files: e.bufs.size, mood: e.mood, tune: e.playing?.id, over: !!S.over, won: S.f?.over?.won, t: S.f && +S.f.t.toFixed(1), chains: S.tally?.chains, steel: !!e.steel, peak: window.__peak ? window.__peak() : null }; }"""
 
@@ -102,7 +102,7 @@ def main():
             fail(f"{end['voices']} voices are left after the fight: {end['names']}")
         if end["steel"]:
             fail("the steel of a chain still sounds")
-        print("ears end", end, "most voices at once", most, "loudest", loud, "files asked for", len(asked), flush=True)
+        print("ears end", end, "most voices at once", most, "loudest", loud, "missiles left", p.evaluate("() => window.lock.f.tubes.left"), "files asked for", len(asked), flush=True)
         b.close()
     srv.shutdown()
     print("ears FAULTS", wrong or "none", flush=True)
