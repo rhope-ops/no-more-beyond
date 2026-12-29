@@ -137,3 +137,33 @@ From his first run of the difficulty test (12 fights, limit 6 ships; the shield 
 - **The sound** (tools/music/storm_game.py on the sound branch: `gathers`, `cannon`, `cleaves`). Every other sound and the music sink while it gathers, then there is real silence. The shot is a deep crack that rolls away for seven seconds. `cleaves` is the hull that is opened. The death of the ship comes in with its core.
 - A Reach ship is torn and not cut, as before.
 - Rule: into the core, so it ends a ship up to the size of its own. A bigger one loses its engines.
+
+## Version 27, fourth part: nothing hides behind the own ship, and Tab shows that it holds (2026-12-29)
+
+"i can't see shit when a ship is flying behind my own ship. the ui overlaps and its impossible to discern anything. is the tab locking in?"
+
+- **The eye** (`FREE`, `looks()` in lock-eye.js). The ship that he holds, or else the ship under his cursor, must stand above or beside the own ship in the picture. The eye turns only as far as that needs, from where it looks now. A held ship has the strong version, the cursor the soft one. The enemies on the left of the picture also fly higher (`high()` in lock.js, `HOW.clears`).
+- **Measured** in 24 fights each at 2560 by 1263: the share of time in which the circle or the key of the target lay on the own hull, ring or crescents.
+
+  | Ships | Before | Nothing held | Held with Tab |
+  | --- | --- | --- | --- |
+  | 1 | 18 % | 1 % | 0 % |
+  | 3 | 22 % | 5 % | 2 % |
+  | 6 | 32 % | 8 % | 2 % |
+  | 9 | 42 % | 10 % | 3 % |
+
+  The view turns 2 degrees in a second in the middle, 8 to 10 in the fastest twentieth of the time. That is as before. The most is 32 (before: 15), when he takes hold of a ship behind his own.
+- **When a target is there all the same:** the hull of the own ship becomes a blue outline (`uGhost` in lock-wear.js, `outline()` in lock-stage.js), its engine glow and its crescents step back, and the target is drawn last, on top of everything (`clears()` in lock-hud.js).
+- **While he holds one ship** the circles of the others are gone. Only the one right under his cursor comes back, so that he can change over. The red hooks and the red crescents of all attackers stay.
+- **Tab.** It takes hold: a frame of four corners snaps shut, with a sound (`holds`). Tab again on the same ship keeps it and says so. Tab on another circle changes over. Tab held down for .45 s opens the frame and lets go, with another sound (`looses`). A press while a scene has the picture counts when he is back. Before, a second press let go. In his run that happened in none of the first three fights.
+- **Odds** with the timing of his hand, 300 fights against six ships: 49 % won, 40 % without the new places of the enemies. They are easier to keep apart. The levels wait for his next run.
+- **Half the pictures.** His second run said 72 pictures a second, the first 144. The keys and the marks are not the cause: the page's own work for one picture is the same in both versions (1.6 ms with six ships). The number was one sample of 24 pictures at the very end. A screen of 144 shows 72 as soon as a picture takes more than 6.9 ms, and lock-pace.js called that good. Now it remembers the best that this screen showed. When that halves, haze, dust and glow get cheaper, and when that does not help, they come back. The sharpness stays.
+- **On record** in the difficulty test: how long he held each ship and what ended it, how often he pressed again, how long the target was covered, pictures in a second for each fight and the share that took twice as long.
+
+## Version 27, fifth part: each maker's ships end in their own way (2026-12-29)
+
+"i want death explosions to take on a color/hue/distinct visual per faction, as they all use energy a bit differently. should be flavored."
+
+- The table is `ENDS` in lock-ends.js: the color of the broken edge, how ragged it is, how the halves part, the row of smaller blasts, the pop of the core, the light in the seams.
+- Union: dirty orange fire, plates fly, the reactor last. Congress: silent, then white seams, clean pieces. Federation: molten gold, its missile cells go off in a row. Navy: blue lightning over a black hull, then it bursts. NMB: violet light is drawn in, then thrown out. Guild: sooty, uneven blasts, and its cargo spills. UIC: a pale green flash as the shield folds in. ASI: the lights go out and it falls apart in the dark. The Reach stays as it was: "exactly what i wanted to see".
+- Still to do: the Reach scream.
