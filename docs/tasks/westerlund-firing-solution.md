@@ -117,3 +117,14 @@ From his first run of the difficulty test (12 fights, limit 6 ships; the shield 
 - **Measured** with a test player that has the timing of his hand, 100 to 150 fights for each number: six ships 42 % to 57 % won when it presses the keys, five ships 81 % to 87 %. The key for the missiles alone changes nothing that can be seen. With three or more enemies the keys for a broadside and for the distance made it worse, so they show only against one or two.
 - **After the first browser look (27b).** The words have the same dark ground as the key. "turn, shield mends" says what to do, W for a shield that is back is blue and no alarm, and the missiles stand there as a number.
 - **Record.** `told`: how often each key showed and how often he pressed it. `fixed`: how often he used Tab.
+
+## Version 27, second part: a ship suffers where it is hit (2026-12-29)
+
+"does the ship actually take damage based on where its hit? it feels like anywhere i shoot is the game: if i want to salvage a ship, i'd take out the engines and guns. they always blow up anywhere shot". He was right: a perfect shot did the same harm to the hull everywhere, and a chain always killed.
+
+- **Places** (`how.place`). Guns, engines, sensors and the core. The core is the place that the rules call `radiators` (`CORE`); on a hull with a bow it lies at the reactor, on a Congress star in the middle.
+- **Perfect shot.** Into the core: full harm, and the second one there ends a small ship. Into a part: that part goes, the hull takes about a third of the harm and always keeps 15 %, so such a shot never kills. Without engines and guns a ship drifts, dark and whole.
+- **Kill chain.** The perfect click opens the same close-up as always. The click on a place starts the chain. Into the core it tears the ship up as before. Into engines, guns or sensors it takes the ship alive: after five hits (a cruiser: seven) engines and guns are gone and it drifts. Of a very big ship it breaks the picked part and no more. The windows, the speed and the heat are the same.
+- **Normal volleys** wear down the part that faces the player: guns, then sensors at the bow, engines at the stern, guns, then engines at the side. After 30 % of the hull that part breaks.
+- **Measured** with the timing of his hand, 100 to 150 fights each. Won against five ships: 80 % before, 82 % for parts, 79 % for the core. Against six: 41 %, 39 %, 52 % (the same aim at the core under the old rules: 55 %). So the choice of the place costs nothing, and a prize is a little harder than a kill.
+- Not changed: the great gun still kills outright.
