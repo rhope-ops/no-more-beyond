@@ -216,8 +216,9 @@ From his first run of the difficulty test (12 fights, limit 6 ships; the shield 
 "drop chevrons and yes make the line more intense and at max lock give it a kind of pulsating energy to represent its danger"
 
 - A ship that has a lock on him has one whole red line, from that ship to his (`grasp()` in lock-hud.js, `GRIP`). A thin dark edge keeps it clear before fire and a bright planet.
-- Each hit under this lock makes it brighter and thicker: .66 and 1.5 wide, .83 and 2.2, 1 and 2.9. The third step is the full one. In 72 counted fights on Normal the second hit under one lock came once and the third never, so more steps would not be seen, and a pulse that waits for the last step would not either.
-- The line pulses: a hint after the first hit (.4), with all its strength at the full lock. Long soft swells run from the enemy to him. Their beat is the way to that ship's next shot: .7 in a second right after a shot, 2.6 right before the next one. It runs on the clock of the fight, so it is slow in slow motion. While a shot is on its way the line is still.
+- Each hit under this lock makes it brighter and thicker: .66 and 1.5 wide, .83 and 2.2, 1 and 2.9. The third step is the full one. In 72 counted fights on Normal the second hit under one lock came once and the third never, so more steps would not be seen.
+- The line pulses: faint when the lock closes (.35), strong after the first hit (.8), strongest after the second (1). Long soft swells run from the enemy to him. Their beat is the way to that ship's next shot: .7 in a second right after a shot, 2.6 right before the next one and while it is on its way. It runs on the clock of the fight, so it is slow in slow motion.
+- Why so early: of 206 locks in his own fights 200 broke before a hit, 6 after one, none after two.
 - The ship that shoots next pulses most, the others with a third of that. Near his ring and near his ship each line steps back, so the red crescent and the mint place stay the brightest things there.
 - Before the first hit the bright end still runs to the ring, as on every red line.
 - A perfect dodge takes the line away at once, and it falls to pieces. After more hits the pieces are thicker.
