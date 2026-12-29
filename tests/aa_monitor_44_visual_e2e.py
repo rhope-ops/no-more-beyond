@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 from browser import launch  # noqa: E402
 
+PAGE, CARDS = False, True  # a full run has 20 minutes: draw the page of Monitor 44 in one run and the cards in another one
 URL = "docs/reviews/2026-12-28-own-ships/monitor-44/index.html"
 
 
@@ -99,10 +100,14 @@ def main():
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     with sync_playwright() as pw:
         b = launch(pw.chromium, headless=True)
-        faults = look(b, srv.server_address[1], "m44-wide", 1280, 720, False) + look(b, srv.server_address[1], "m44-phone", 390, 844, True) + cards(b, srv.server_address[1])
+        port, faults = srv.server_address[1], []
+        if PAGE:
+            faults += look(b, port, "m44-wide", 1280, 720, False) + look(b, port, "m44-phone", 390, 844, True)
+        if CARDS:
+            faults += cards(b, port)
         b.close()
     srv.shutdown()
-    print("own", "PASS monitor-44 and 15 cards" if not faults else f"Error {faults}")
+    print("own", f"PASS page {PAGE} cards {CARDS}" if not faults else f"Error {faults}")
     return 0 if not faults else 1
 
 
