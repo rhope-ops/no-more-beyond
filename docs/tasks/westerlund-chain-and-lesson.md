@@ -10,6 +10,8 @@ This is how it was built, after a review of the first plan (15 findings, all tak
 
 ## The chain (`CHAIN`)
 
+Since version 19 the numbers and the look of the chain are in `westerlund-kill-chain.md`. What follows is how it was before.
+
 - Designs: (A) a mode of the rules with its own clock, the eye close to the hull. Chosen. (B) Quick passes in the normal view: nothing spectacular. (C) A film without clicks: he wants to click.
 - Four gold arrows at its circle say before the click that a chain is ready (`ready()`, the same answer for the picture and the rule). The same ship can be chained again after 20 s. A shot that alone would have killed kills in any case, at the end of the chain.
 - It opens with one perfect lock on a ship that has been solved for .8 s and is crippled: its engines are out, or two of its parts, or its hull is under 40 %.

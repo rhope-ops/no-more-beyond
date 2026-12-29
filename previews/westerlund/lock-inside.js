@@ -9,8 +9,8 @@ float gLod;bool isOpen(vec3 v){bool o=uHit[0].w>0.&&torn(v,textureLod(uN,(v/uP*2
 bool inHole(vec3 E,out float at){vec3 D=E-uEye;float L=length(D),lim=L;D/=L;gLod=max(0.,log2(L*uPix/(uP*.06)));
  for(int k=0;k<3;k++){float b=-1.,a=0.;for(int i=0;i<16;i++){float R=uHit[i].w;if(R<=0.)break;vec3 o=uEye-uHit[i].xyz;float B=dot(o,D),h=B*B-dot(o,o)+R*R*1.21;if(h<0.)continue;h=sqrt(h);float t1=min(h-B,lim),t0=-B-h;if(t1>0.&&t0<lim&&t1>b){b=t1;a=max(t0,0.);}}
   if(uCuts>0.)for(int i=0;i<4;i++){if(uCut[i].w>1e8)continue;float s=dot(uCut[i].xyz,D);if(s>-1e-4)continue;float t=(uCut[i].w-dot(uCut[i].xyz,uEye))/s,J=-.6*uP*abs(uJag[i])/s,t1=min(t+J,lim);if(t1>0.&&t-J<lim&&t1>b){b=t1;a=max(t-J,0.);}}
-  if(b<0.)return false;float st=(b-a)/${STEPS}.,hi=b,t=b;bool got=isOpen(uEye+D*(b-1e-3*L*.01));for(int i=0;i<${STEPS}&&!got;i++){t-=st;if(isOpen(uEye+D*t)){got=true;break;}hi=t;}
-  if(got){float lo=t;if(hi==t){at=t;return true;}for(int i=0;i<${HALVES};i++){float m=(lo+hi)*.5;if(isOpen(uEye+D*m))lo=m;else hi=m;}at=hi;return true;}lim=a;if(lim<=0.)return false;}return false;}
+  if(b<0.)return false;int n=int(clamp((b-a)/(L*uPix)*.4,3.,${STEPS}.)); /* a look for about each second point of the screen: from far away a hole is some points wide */ float st=(b-a)/float(n),hi=b,t=b;bool got=isOpen(uEye+D*(b-1e-3*L*.01));for(int i=0;i<${STEPS}&&!got;i++){if(i>=n)break;t-=st;if(isOpen(uEye+D*t)){got=true;break;}hi=t;}
+  if(got){float lo=t;if(hi==t){at=t;return true;}for(int i=0;i<${HALVES};i++){if(hi-lo<L*uPix*.5)break;float m=(lo+hi)*.5;if(isOpen(uEye+D*m))lo=m;else hi=m;}at=hi;return true;}lim=a;if(lim<=0.)return false;}return false;}
 float hIn(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
 // the light of one room: lamps while the ship lives, fire near a young hole
 vec3 lampOf(float h){return h<.5?vec3(1.,.74,.44):h<.8?vec3(.70,.86,1.):vec3(1.,.22,.12);}
