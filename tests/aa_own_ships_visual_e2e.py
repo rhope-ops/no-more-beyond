@@ -16,11 +16,10 @@ from browser import launch  # noqa: E402
 LONG = {"Communion of Equals": 2822, "Second Wind": 432, "Lamplighter": 18, "Zero Hours": 19, "Eukelade": 406, "Monitor 31": 159, "Jackal": 160,
         "First Mother (Antigravity)": 2758, "Peer Guard (Antigravity)": 19, "Blind Eye (Antigravity)": 479, "Monitor 31 (Antigravity)": 165}
 # one ship in each row: the new one, and the new one with its side engines turned (more3: both engines push to one side)
-ROWS = ["new22", "old22", "new14", "turn14", "new15", "turn15", "new16", "turn16"]  # the job ends at 20 minutes, about 80 pictures: the ones without a picture come first
-ROWS += ["new9", "turn9", "new10", "turn10", "new11", "turn11", "new13", "turn13", "new6", "new17", "new18", "new19"]
+ROWS = ["new9", "turn9", "new10", "turn10", "new11", "turn11", "new14", "turn14", "new16", "turn16", "new18", "new22", "new15", "new17"]  # only the ships that failed the last check: the job ends at 20 minutes, about 80 pictures
 VIEWS = {"new": ("near", "beam", "back", "top"), "turn": ("near", "top"), "old": ("near",)}
-MORE = {"turn14": ("back", "under"), "turn15": ("back", "under"), "turn16": ("back",)}
-SOME = {**{f"new{i}": ("near", "back") for i in range(17, 20)}, "new6": ("back",), "turn11": ("near",)}
+MORE = {"turn14": ("back", "under"), "turn16": ("back",), "new22": ("under",), "new9": ("under",)}
+SOME = {"new15": ("back",), "new17": ("near",), "turn11": ("near", "back")}
 DRAW = """async ([r, v, n]) => { window.row ??= {}; const o = row[r] ??= await own.open(r); o.size(1600, 900); o.place(v, n); await o.sharp(n); o.draw(); o.draw();
   return [document.getElementById('gl').toDataURL('image/jpeg', .88).split(',')[1], JSON.stringify(o.tags(1600, 900))]; }"""
 
