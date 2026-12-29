@@ -16,7 +16,7 @@ from browser import launch  # noqa: E402
 LONG = {"Communion of Equals": 2822, "Second Wind": 432, "Lamplighter": 18, "Zero Hours": 19, "Eukelade": 406, "Monitor 31": 159, "Jackal": 160,
         "First Mother (Antigravity)": 2758, "Peer Guard (Antigravity)": 19, "Blind Eye (Antigravity)": 479, "Monitor 31 (Antigravity)": 165}
 # one ship in each row: the new one, and the new one with its side engines turned (more3: both engines push to one side)
-ROWS = []  # only the ships that failed the last check: the job ends at 20 minutes, about 80 pictures
+ROWS = ["new23", "turn23", "new24", "turn24", "new22", "new3", "refjsn", "refjsn2", "refasi", "refasi2", "refexu", "refuic", "refgfd", "refspc", "refnmb", "refmma", "refcng"]  # only the ships that failed the last check: the job ends at 20 minutes, about 80 pictures
 VIEWS = {"new": ("near", "beam", "back", "top"), "turn": ("near", "back"), "old": ("near",), "refjsn": ("near",)}
 MORE = {"new22": ("under",), "new23": ("under",)}
 SOME = {"new3": ("near",), **{r: ("near",) for r in ROWS if r.startswith("ref")}}
