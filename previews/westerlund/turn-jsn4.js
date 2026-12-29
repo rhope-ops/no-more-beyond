@@ -4,7 +4,7 @@ import { M } from './kit.js';
 import { small } from './small.js';
 import { pins } from './new-jsn.js';
 import { throat } from './turn-jsn.js';
-const U = Math.PI * 2, B = [.4, .45, 0, 1], EDGE = [.3, .6, 0, 0], B0 = { bevel: 0 }, COLD = [1, 0, .8, 0], STEEL = '#6d727a', SILVER = '#6a7480', IRON = '#2b2f36', PIT = '#08090b', SQ = [[1, 1], [-1, 1], [-1, -1], [1, -1]];
+const U = Math.PI * 2, B = [.4, .45, 0, 1], EDGE = [.3, .6, 0, 0], B0 = { bevel: 0 }, COLD = [1, 0, .8, 0], STEEL = '#6d727a', SILVER = '#6a7480', LEAF = [.46, .64, 0, 1], IRON = '#2b2f36', PIT = '#08090b', SQ = [[1, 1], [-1, 1], [-1, -1], [1, -1]];
 const box = (k, [a, b], [c, d], [e, f], col = 'hull', m = B) => k.box((a + b) / 2, (c + d) / 2, (e + f) / 2, b - a, d - c, f - e, col, m, B0);
 // armour with real holes: what is left of the box A when the boxes in H are taken out. A box is [[x, x], [y, y], [z, z]]
 const carve = (k, A, H, col, m) => { const h = H.find((q) => q.every(([a, b], i) => a < A[i][1] - 1e-6 && b > A[i][0] + 1e-6)); if (!h) return box(k, ...A, col, m); const R = A.map((r) => [...r]); for (let i = 0; i < 3; i++) for (const [a, b] of [[R[i][0], h[i][0]], [h[i][1], R[i][1]]]) { if (b - a < 1e-6) continue; const P = R.map((r) => [...r]); P[i] = [a, b]; carve(k, P, H, col, m); R[i] = a === R[i][0] ? [b, R[i][1]] : [R[i][0], a]; } };
@@ -15,8 +15,9 @@ const bell = (k, w, h, d, o = {}) => { const s = d / 13; k.at(0, 0, 0, (n) => { 
     small(n, () => { for (const t of [.3, .62, .9]) { const f = .56 + .45 * t; n.loft([[-12.7 * t - .8, a * f + .6, b * f + .8], [-12.7 * t + .2, a * f + .6, b * f + .8]], SQ, '#3b3e45', M.bare, { open: true, smooth: false }); } }); n.exhaust(-7, 0, 0, h * .72, w / h * .95); }, 0, 0, 0, s); };
 // a side engine in a pocket of the armour. The frame looks out along +z, and z = 0 is the plane of the armour. L, H: the size of the opening, D: how deep it is, f: the size of the small parts
 const side = (k, L, H, D, f, open) => { const g = .07 * f; box(k, [-L / 2, L / 2], [-H / 2, H / 2], [-D, -D + .1 * f], PIT, M.dark);
-  if (!open) { box(k, [-L / 2 + g, L / 2 - g], [-H / 2 + g, H / 2 - g], [-.5 * f, 0]); small(k, () => { for (const e of [-1, 1]) k.box(e * (L / 2 - .5 * f), 0, .02 * f, .3 * f, .9 * f, .06 * f, '#1b1f26', M.bare, B0); }); return; }
-  box(k, [-L / 2, -L / 2 + .5 * f], [-H / 2 + g, H / 2 - g], [-.75 * f, -.35 * f], '#14171c'); for (const e of [-1, 1]) box(k, [-L / 2, L / 2], [e * H / 2 - .05 * f, e * H / 2 + .05 * f], [-D, -.3 * f], STEEL, M.bare); // the end of the cover in its slot, and the rails it runs on
+  if (!open) { box(k, [-L / 2 + g, L / 2 - g], [-H / 2 + g, H / 2 - g], [-.5 * f, 0], '#1f2227', LEAF); // bare metal: the painter leaves a door that moves alone
+    small(k, () => { for (const e of [-1, 1]) k.box(e * (L / 2 - .5 * f), 0, .02 * f, .3 * f, .9 * f, .06 * f, '#1b1f26', M.bare, B0); }); return; }
+  box(k, [-L / 2, -L / 2 + .9 * f], [-H / 2 + g, H / 2 - g], [-.75 * f, -.35 * f], '#1f2227', LEAF); box(k, [-L / 2 + .9 * f, -L / 2 + f], [-H / 2 + g, H / 2 - g], [-.8 * f, -.3 * f], STEEL, M.bare); for (const e of [-1, 1]) box(k, [-L / 2, L / 2], [e * H / 2 - .05 * f, e * H / 2 + .05 * f], [-D, -.3 * f], STEEL, M.bare); // the end of the cover in its slot, and the rails it runs on
   k.at(L * .06, 0, -D * .66, (q) => { bell(q, L * .36, H * .39, D * .6, { core: '#5e3220' }); small(q, () => { for (const e of [-1, 1]) for (const y of [-1, 1]) q.strut([-D * .4, y * H * .32, e * L * .42], [D * .2, y * H * .32, e * L * .42], .1 * f, STEEL, M.bare, 6); }); }, 0, U / 4, 0); };
 // a frame round a door that is shut, with one thin cold line at the lower side. It lies in the plane z = 0
 const gate = (k, l, h, f = 1, mid = true) => { for (const e of [-1, 1]) { k.box(e * l / 2, 0, .02 * f, .12 * f, h, .06 * f, '#050506', M.dark, B0); k.box(0, e * h / 2, .02 * f, l, .12 * f, .06 * f, '#050506', M.dark, B0); } if (mid) k.box(0, 0, .02 * f, .1 * f, h, .06 * f, '#050506', M.dark, B0); k.box(0, -h / 2 - .28 * f, .02 * f, l * .96, .07 * f, .06 * f, 'fold', [1, 0, .7, 0], B0); };
