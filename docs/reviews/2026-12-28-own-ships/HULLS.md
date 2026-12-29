@@ -2,7 +2,7 @@
 
 December 28, 2026, 12:50 PM Central (first version 9:05 AM). No ship and no fight is changed. A script (`hulls.mjs`, in this folder) reads the 3D models and writes `previews/westerlund/hull-data.js` (ships of today) and `hull-ideas.js` (the 35 proposals). The tab **Hulls** of the shipyard shows both, and the yard of the game can use the first file later.
 
-**The answer:** 225 ships of today stand on 146 hulls. With the 35 proposals it is 170. No ship goes away: look-alikes are variants of one hull.
+**The answer:** 225 ships of today stand on 146 hulls. With the 35 proposals it is 169. No ship goes away: look-alikes are variants of one hull.
 
 ## What a place is
 
@@ -20,10 +20,10 @@ The Maintainer, 11:42 AM: "there should be an uneven distribution based on their
 | No More Beyond | 20 | 18 (+1) | Few ships, but each one is its own shape |
 | UIC | 18 | 15 (+3) | Shields and science |
 | Federation | 21 | 17 (+3) | Built in rows for missiles and boarding |
-| Reach | 21 | 8 (+3) | Body plans, each grown to order |
+| Reach | 21 | 8 (+2) | Body plans, each grown to order |
 | Congress | 15 | 14 (+1) | One shape for each task |
 | ASI | 18 | 19 (+1) | Each shard is its own shape |
-| **All** | 190 | 146 (+24) | |
+| **All** | 190 | 146 (+23) | |
 
 ## The rule
 
