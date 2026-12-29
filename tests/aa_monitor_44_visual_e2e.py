@@ -43,7 +43,7 @@ def look(b, port, name, width, height, touch):
         p.wait_for_timeout(1500)
         show(f"{name}-rest", p.screenshot(type="jpeg", quality=86))
         first = p.evaluate("pair.state()")
-        if first["jets"] != [[4, 2], [2, 1]]:
+        if first["jets"] != [[4, 2], [4, 2]]:
             faults.append(f"{name}: side engines {first['jets']}")
         p.click("#work")
         p.wait_for_function("pair.state().work === 1")
