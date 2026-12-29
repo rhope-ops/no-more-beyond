@@ -87,6 +87,15 @@ def play(b, home, size, wrong, picks=0, storm=False):
             for i in range(4 if size[0] < 2000 else 1):
                 print("ladder storm", run, i, json.dumps(p.evaluate(STORM, [6, i, run])), flush=True)
                 look(f"storm{run}-{i}")
+        # a shot on its way and beams in the sky: does the line stand out between them, and does the eye still find the red moon and the mint place first?
+        s = p.evaluate(PICKS, [picks, "right"])
+        print("ladder shot 0", json.dumps(s), flush=True)
+        look("shot-0")
+        if not s["ok"]:
+            wrong.append(f"no shot on its way: {s}")
+        for i, run in enumerate((1, 1, 0, 0), 1):
+            print("ladder shot", i, json.dumps(p.evaluate(STORM, [6, i, run])), flush=True)
+            look(f"shot-{i}")
         p.close()
         return
     if picks:
