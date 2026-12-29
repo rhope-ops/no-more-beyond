@@ -177,7 +177,7 @@ From his first run of the difficulty test (12 fights, limit 6 ships; the shield 
 ## Version 27h (2026-12-29): his picks
 
 - **LOCKED** stands left of the ring, outside the green place, and a small mint mark stands over the ship ("1+3"). Both are drawn before anything red, so no shot that comes in lies under them. The word goes down to a third while a red crescent comes from the left. With 1 to 9 ships such a crescent never came: they come from above and from the right.
-- **Their lock** is one red arc on the side that faces him, longer with each shot, and it never turns ("enemy lock B"). The two small arcs of a ship that fires are left out while it has that arc.
+- **Their lock** is one red arc on the side that faces him, longer with each shot, and it never turns ("enemy lock B"). Replaced in 27k, see below. The two small arcs of a ship that fires are left out while it has that arc.
 - **Tab** only cycles ("you press tab to cycle between locked ships, thats it"): the first press locks the ship nearest to the cursor, each one after it the next to the right on the screen, then round again. Nobody comes twice before all had their turn, also when they swim about. After 2.5 s without a press the round starts anew from the ship that he has. When it falls, the lock goes on by itself. No words, no sounds, no letting go (`tabs()` in lock.js).
 - **The other circles** are dim and never gone. Those that the crew is solving are brighter.
 - **Kill chain:** it begins with the click, goes for the core, and nothing in it spares a ship ("kill chain should be for inflicting massive damage, period"). Damage by place from ordinary shots stays.
@@ -199,3 +199,14 @@ From his first run of the difficulty test (12 fights, limit 6 ships; the shield 
 - **LOCKED** ("move it closer to the ring and fade it"): 30 instead of 64 units from the ring, clear of the windows and the gun line. It fades to 35 % when a ship is behind it, as it already did for a shot from the left.
 - **Words over a ship** ("Out of the fight" and the like) keep off the ring, the green place of the dodge and the red crescents. News of another ship waits until he has dodged.
 - **Deaths:** seen from the seat, the fire takes both halves of the hull soon after the break (`DIES.burns`), so no whole dark hull stands before its own blast: about half is left 1.2 s after the kill, nothing after 2.1 s. The Navy's and UIC's broad hulls go more than three times as fast (`SOON` in lock-ends.js): a tenth is left 0.9 s after the kill, nothing after 1.1 s. Close by, after a cut of the great gun, and for the Reach nothing changed. The Guild's hull in this scene is small and its blast was half as wide as the others: its core is 1.7 times as large now.
+
+## Version 27k (2026-12-29): small chevrons instead of the red arcs
+
+"the red arcs are way too big under the enemy ships. make them small little single chevrons", "not under it, but aligned with its red firing solution line"
+
+- One chevron for each ship that has a lock on him, on that ship's red line, close to the ship, and it points along the line at his ship (`grasp()` in lock-hud.js, `CHEVRON`). 12 wide and 6 deep on a screen of 810 lines, the same on a small and a large ship.
+- Each shot that follows makes it brighter: .4, .55, .7, .85, 1. That is the only sign of how strong the lock is. The faint thread along the line stays, and it no longer gets thicker.
+- When the place close to the ship lies in his ring, on a shot that comes in or on a word, the chevron moves along the line toward him until it is free. A test plays 5 fights with 1 to 8 ships: in 3 of 100 pictures there is no free place, and it is left out.
+- The two arcs round a ship that fires without a lock are gone in the difficulty test as well.
+- The three short marks under a cruiser or a capital ship are another thing: so far its great gun is charged. They stay as they are.
+- `RULES` in ladder-page.js is 27k. A run that began under older fight rules stays in the record, but it can no longer be continued.
