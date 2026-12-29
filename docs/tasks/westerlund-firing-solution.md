@@ -73,8 +73,8 @@ The Maintainer found the chain too easy and asked for "a test artifact for me wh
 **The kill chain** (`CHAIN` and `paceOf` in `lock.js`). His words: "have the first hit always start 180 degrees away from the trigger window, and each successive window it starts closer and goes faster … a player should feel great for hitting 6, and godlike for hitting 9 … rapid-fire left-click towards the end for POW POW POW POW".
 
 - The first window lies half a round away. From the second to the ninth everything shrinks in equal shares: the way to the window .55 to .205 s, one round 1.2 to .6 s, the window 220 to 68 ms. No window is nearer than .19 s: beyond that it is a wall and no longer hard.
-- The next window is seen from the click on, and never before (his rule). A late click is one miss, not two.
-- Each chain has nine windows. Five hits finish a small ship, seven a cruiser. A big ship loses at most three tenths of its hull, after all nine. What comes after the last needed hit is data for the big gun.
+- The next window is seen from the click on, and never before (his rule). A late click is one miss, not two: a click within .15 s after a window that was written off does not count.
+- Each chain has nine windows. Five hits finish a small ship, seven a cruiser or a small ship with 240 hull or more. A big ship (a cruiser with 200 hull or more, a capital ship) loses at most three tenths of its hull, after all nine. What comes after the last needed hit is data for the big gun.
 - Hits 7, 8 and 9 fire bursts of 4, 6 and 11 rounds, one each 38 ms ("let's try the bursts"). A hand cannot click so fast, so the guns do it.
 - Simulated with his numbers: 6 hits 8 percent, 7 hits 41, 8 hits 45, 9 hits 6. An average hand gets 6, a weak one 4 to 5. The test players of `lock-robot.mjs` have hands that fit these clicks now (`tap`). 160 fights for each line: 80 percent won against a cruiser and its escorts (85 in version 23), 69 percent four against four (68), 85 with a capital ship (91).
 
