@@ -11,7 +11,7 @@ export function grabs(f, s) { if (!f.how.holds || s.grasp) return; s.grasp = tru
 export function again(f, s, share = 1) { if (!s.grasp) return false; if (share === 1) s.run++; s.T = 1 - needs(Math.max(1, s.run)); s.rest = 0; f.say('again', { k: s.k, run: s.run }); return true; }
 export function loses(f, s, why) {
   if (!s.grasp) return 0; const keep = why === 'dodged' ? HOLD.keeps[f.how.holds] || 0 : 0; s.grasp = false; s.kept = Math.round(s.run * keep); f.say('unlocks', { k: s.k, why, run: s.run, secs: f.t - s.had, keeps: s.kept }); s.run = 0;
-  if (why !== 'burn') { const next = f.foes.filter((q) => q !== s && !q.grasp && !q.flare && q.phase !== 'off').sort((a, b) => b.T - a.T)[0]; if (next) next.T = Math.min(.95, next.T + HOLD.tells); } return keep;
+  if (why !== 'burn' && why !== 'dark') /* a burn or a pulse is his own doing, nobody gains from it */ { const next = f.foes.filter((q) => q !== s && !q.grasp && !q.flare && q.phase !== 'off').sort((a, b) => b.T - a.T)[0]; if (next) next.T = Math.min(.95, next.T + HOLD.tells); } return keep;
 }
 // seen: how well it solves him now, 1 is a ship at the middle distance that sees half of his side
 export function gripping(f, s, dt, seen) { if (!s.grasp) return; s.grip = Math.min(1, s.grip + (seen - HOLD.firm) * (seen < HOLD.firm ? HOLD.slack : HOLD.gains) * dt); if (s.grip > 0) return; loses(f, s, 'slipped'); if (!s.flare) { s.T = .25; s.rest = .6; } }

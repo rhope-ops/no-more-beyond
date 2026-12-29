@@ -8,3 +8,4 @@
 .ladder dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:calc(8*var(--p)) calc(32*var(--p));margin:calc(26*var(--p)) auto;font-size:calc(23*var(--p))}.ladder dt{color:var(--gold)}.ladder dd{margin:0}
 .ladder .all{overflow-x:auto}.ladder table{border-collapse:collapse;width:100%;font-size:calc(19*var(--p));font-variant-numeric:tabular-nums}.ladder th,.ladder td{text-align:right;padding:calc(7*var(--p)) calc(12*var(--p));border-bottom:1px solid #ffffff1f;white-space:nowrap}.ladder th{color:var(--dim);font-weight:400}.ladder th:first-child,.ladder td:first-child,.ladder td.text,.ladder th.text{text-align:left}.ladder tr.lost td:nth-child(2){color:var(--red)}
 .ladder pre{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--dim);font:13px/1.45 ui-monospace,monospace;user-select:text}
+body:has(#wait:not([hidden])) #early{display:none}
