@@ -1,5 +1,5 @@
 // What the sound board holds, and what a key means. No page and no sound in here, so that a test can read it (ears.test.mjs).
-// A moment: [id, name, today's words, { version: [name, one line] }]. The files are sounds/<id>.<version>.mp3 (tools/music/westerlund_storm.py, storm_fight.py, westerlund_storm_score.py).
+// A moment: [id, name, { version: [name, one line] }]. The files are sounds/<id>.<version>.mp3 (tools/music/westerlund_storm.py, storm_fight.py, westerlund_storm_score.py).
 export const ROUND = 'storm-1';
 export const MOMENTS = [
   ['gun', 'Autocannon', { A: ['Beside the barrels', 'Each round hits your chest. The barrels scream.'], B: ['Down range', 'The sky rips first. The growl comes after.'], C: ['The hull howls', 'The burst shakes the frame until it roars.'] }],
@@ -50,9 +50,9 @@ export const MUSIC = [
   ['music-gold-and-dust', 'Gold and Dust', 'The star comes up through the dust. Far horns over slow strings.', 'flight'],
   ['music-far-from-every-star', 'Far From Every Star', 'Almost nothing: a slow heart, one low string, a tone that bends.', 'flight'],
 ];
-export const VERSIONS = ['today', 'A', 'B', 'C'];
+export const VERSIONS = ['A', 'B', 'C'];
 // the keyboard is the board: one row for each version, one place for each moment. By the place of the key, so other keyboards work too
-const ROWS = { today: ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6', 'Digit7', 'Digit8'], A: ['KeyQ', 'KeyW', 'KeyE', 'KeyR', 'KeyT', 'KeyY', 'KeyU', 'KeyI'], B: ['KeyA', 'KeyS', 'KeyD', 'KeyF', 'KeyG', 'KeyH', 'KeyJ', 'KeyK'], C: ['KeyZ', 'KeyX', 'KeyC', 'KeyV', 'KeyB', 'KeyN', 'KeyM', 'Comma'] };
+const ROWS = { A: ['KeyQ', 'KeyW', 'KeyE', 'KeyR', 'KeyT', 'KeyY', 'KeyU', 'KeyI'], B: ['KeyA', 'KeyS', 'KeyD', 'KeyF', 'KeyG', 'KeyH', 'KeyJ', 'KeyK'], C: ['KeyZ', 'KeyX', 'KeyC', 'KeyV', 'KeyB', 'KeyN', 'KeyM', 'Comma'] };
 export const KEYS = new Map([...VERSIONS.flatMap((v) => ROWS[v].map((code, i) => [code, `${MOMENTS[i][0]}.${v}`])), ['Digit9', 'music-battle'], ['Digit0', 'music-flight']]);
 const CAP = new Map([...KEYS].map(([code, id]) => [id, code === 'Comma' ? ',' : code.replace(/Key|Digit/, '')]));
 export const cap = (id) => CAP.get(id);

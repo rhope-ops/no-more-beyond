@@ -85,7 +85,7 @@ function build() {
   const board = $('#board');
   for (const [m, title, v] of MOMENTS) {
     const c = make('section', 'card'); c.id = `card-${m}`; c.append(make('h3', '', title));
-    for (const k of VERSIONS) { const row = make('div', 'row'); row.append(pad(`${m}.${k}`, k === 'today' ? 'Today' : v[k][0], k === 'today' ? 'How the game sounds now.' : v[k][1]), choose(m, k, 'Pick', `${title}, ${k === 'today' ? 'today' : v[k][0]}`)); c.append(row); }
+    for (const k of VERSIONS) { const row = make('div', 'row'); row.append(pad(`${m}.${k}`, ...v[k]), choose(m, k, 'Pick', `${title}, ${v[k][0]}`)); c.append(row); }
     const foot = make('div', 'foot'); foot.append(choose(m, 'none', 'None of these', title), note(m, title)); c.append(foot); board.append(c);
   }
   for (const [m, title, line, place] of MUSIC) { const c = make('section', 'card'); c.id = `card-${m}`; c.append(pad(m, title, line)); const foot = make('div', 'foot'); foot.append(choose(m, 'fits', 'It fits', title), choose(m, 'none', 'It does not fit', title), note(m, title)); c.append(foot); $(`#${place}`).append(c); }

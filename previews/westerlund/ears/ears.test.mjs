@@ -3,17 +3,17 @@ import test from 'node:test'; import assert from 'node:assert/strict'; import { 
 import { ARMS, MAKERS, MOMENTS, MUSIC, VERSIONS, KEYS, IDS, armsOf, asks, cap, fileOf, shape, step } from './board.js';
 
 test('one key for each sound, no key twice', () => {
-  assert.equal(MOMENTS.length, 8); assert.equal(KEYS.size, 8 * 4 + 2); assert.equal(new Set(IDS).size, IDS.length);
-  for (const [m, , v] of MOMENTS) for (const k of VERSIONS) { assert.ok(IDS.includes(`${m}.${k}`)); assert.ok(cap(`${m}.${k}`)); if (k !== 'today') assert.equal(v[k].length, 2); }
+  assert.equal(MOMENTS.length, 8); assert.equal(KEYS.size, 8 * 3 + 2); assert.equal(new Set(IDS).size, IDS.length);
+  for (const [m, , v] of MOMENTS) for (const k of VERSIONS) { assert.ok(IDS.includes(`${m}.${k}`)); assert.ok(cap(`${m}.${k}`)); assert.equal(v[k].length, 2); }
 });
 test('keys: not in a note, not held down, not with Ctrl', () => {
   const e = (code, o = {}) => ({ code, target: { tagName: 'BODY' }, ...o });
-  assert.equal(asks(e('KeyQ')), 'gun.A'); assert.equal(asks(e('Digit8')), 'fight.today'); assert.equal(asks(e('Comma')), 'fight.C'); assert.equal(asks(e('Space')), 'stop'); assert.equal(asks(e('KeyP')), null);
+  assert.equal(asks(e('KeyQ')), 'gun.A'); assert.equal(asks(e('Digit8')), null); assert.equal(asks(e('Digit9')), 'music-battle'); assert.equal(asks(e('Comma')), 'fight.C'); assert.equal(asks(e('Space')), 'stop'); assert.equal(asks(e('KeyP')), null);
   for (const o of [{ repeat: true }, { ctrlKey: true }, { metaKey: true }, { target: { tagName: 'TEXTAREA' } }]) assert.equal(asks(e('KeyQ', o)), null);
   assert.equal(asks(e('KeyQ', { target: { tagName: 'INPUT', type: 'radio' } })), 'gun.A'); assert.equal(asks(e('Space', { target: { tagName: 'INPUT', type: 'radio' } })), null); assert.equal(asks(e('Space', { target: { tagName: 'BUTTON', id: 'tab-rail', dataset: {} } })), null); assert.equal(asks(e('Space', { target: { tagName: 'BUTTON', dataset: { id: 'gun.A' } } })), 'stop');
 });
 test('the full set: 4 kinds, 3 sizes, 11 makers; the arrow keys stay in the grid', () => {
-  assert.equal(ARMS.length * MAKERS.length * 3, 132); assert.equal(IDS.length, 34 + 132 + 10); assert.equal(MUSIC.filter((m) => m[3] === 'battle').length, 6); assert.equal(MUSIC.filter((m) => m[3] === 'flight').length, 6);
+  assert.equal(ARMS.length * MAKERS.length * 3, 132); assert.equal(IDS.length, 26 + 132 + 10); assert.equal(MUSIC.filter((m) => m[3] === 'battle').length, 6); assert.equal(MUSIC.filter((m) => m[3] === 'flight').length, 6);
   assert.deepEqual([step(0, 'ArrowLeft'), step(0, 'ArrowUp'), step(2, 'ArrowRight'), step(32, 'ArrowDown'), step(4, 'KeyQ')], [null, null, null, null, null]); assert.deepEqual([step(4, 'ArrowLeft'), step(4, 'ArrowRight'), step(4, 'ArrowUp'), step(4, 'ArrowDown')], [3, 5, 1, 7]);
 });
 const tool = new URL('../../../tools/music/storm_arms.py', import.meta.url);

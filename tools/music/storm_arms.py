@@ -119,7 +119,11 @@ def gun(m):
     if tips > 1:
         for i in range(tips): x = burst(r, long + .4, t + i * .0011, [hi(b, 500, 1) for b in bank[:5]], .05); m.hit('tips', x, m.on('tips'), a0, -.95 + 1.9 * i / 4)
     path = ((0, .7), (.2 * long, 1.05), (.7 * long, 1.05 + .5 * (f['glide'] - .8)), (long, f['glide']), (long + .4, f['glide'] * .75)); s = 1 / k ** .38
-    if m.on('scream') is not None: m.bed('scream', scream(r, n, t, tuple((a, b * s) for a, b in path), 22, .0055 * k ** .7, .2) * curve(n, (0, .5), (.25 * long, 1), (.7 * long, 1.2), (long, 1), (long + .5, 1)), m.on('scream', 1), a0); m.bed('whine', whine(r, N(long + 1.0), t, tuple((q * s, g) for q, g in ((412, .5), (618, .8), (927, 1), (1390, .6), (2310, .25))), .4), -18, a0)
+    if m.on('scream') is not None:
+        m.bed('scream', scream(r, n, t, tuple((a, b * s) for a, b in path), 22, .0055 * k ** .7, .2) * curve(n, (0, .5), (.25 * long, 1), (.7 * long, 1.2), (long, 1), (long + .5, 1)), m.on('scream', 1), a0)
+        y = whine(r, N(long + 1.0), t, tuple((q * s, g) for q, g in ((412, .5), (618, .8), (927, 1), (1390, .6), (2310, .25))), .4)  # drawn for all, so that the other layers stay as they are
+        # not for the Union: the drive follows the gap between two shots, and between its four barrels the tones jumped as far as 9 kHz (the Maintainer, 2026-12-28: "what is that weird squeaking? get rid of it")
+        if m.who != 'exu': m.bed('whine', y, -18, a0)
     if m.on('howl') is not None:
         x = burst(r, long + .4, t, bank, .2); g = np.array(path); sc = 1 / k ** .3; y = tint(x + .12 * noise(r, x.shape[1], .5) * S.chop(x.shape[1], t, .012 * k, .5), lambda q, z: sum(a * bump(q, h * sc * np.interp(z, g[:, 0], g[:, 1]), w) for h, a, w in ((190, 1, .28), (430, 1.5, .17), (980, 1.9, .15), (2150, 1.6, .15)))); m.bed('howl', steepen(y, 16), m.on('howl', 2), a0)
     if m.on('jet') is not None: m.bed('jet', flutter(r, noise(r, n, .8), BANDS[2:7], (90, 400), .2) * S.chop(n, t, .004 * k, .05), m.on('jet'), a0)
