@@ -117,7 +117,11 @@ def motion_to_adjourn():
     drops(p, ((0, .9), (4, .9), (8, 1), (12, 1), (16, .8), (24, 1), (32, .9), (40, .9), (46, 1))); p.cuts = [(4 * i + .97, 4 * i + 1.48) for i in range(4)] + [(15.85, 15.98), (23.75, 23.98), (47.1, 47.99)]; return p
 
 
-def main(): W.PIECES.clear(); W.PIECES.update(PIECES); W.main()
+def main():
+    import importlib
+    import westerlund_factions as F  # the same file, but as a module: the other two add their songs to its list
+    for m in ('cold',): importlib.import_module(f'westerlund_factions_{m}')
+    W.PIECES.clear(); W.PIECES.update(F.PIECES); W.main()
 
 
 if __name__ == '__main__':
