@@ -135,3 +135,57 @@ CREW['b-low'] = (D(seed=73, tall=1.66, shape=D(sex=0, age=24, muscle=.45, weight
                    handL=((.40, .81, -.14), (.7, -.02, .7), (0, -1, 0), (-.3, -.5, -1)), handR=((.17, 1.15, .13), (-.1, .92, -.35), (-.6, .1, -.7), (.1, -.8, 1)),
                    curlL=OPEN, curlR=[(20, 30, 20), (50, 60, 40), (55, 65, 40), (60, 70, 45), (60, 70, 45)]), D(COAT, long=.08, slack=.018))
 HOLD = {'hand': 'probe', 'slate': 'slate', **dict.fromkeys(('b-gun', 'b-mate', 'b-raein', 'b-dam', 'b-keep', 'b-koa', 'b-laugh'), 'cup')}
+# ---- the bridges (bridge_*.py): people who sit or lie strapped at their work. A seat is about .47 m high; the root stands where the feet of a
+# standing person would be, so the seat is under x = 0
+UNI = D(COAT, long=.05, collar=.050, slack=.014)
+SEAT = D(footL=(.44, -.13, -8, 0, 0), footR=(.40, .14, 10, 0, 0))
+OUT = D(footL=(.72, -.12, -8, .02, -18), footR=(.68, .13, 10, .02, -18))
+GRIP = [(20, 26, 16), (52, 58, 30), (56, 60, 32), (58, 62, 34), (60, 64, 36)]
+REST = [(8, 12, 8), (10, 18, 12), (12, 20, 13), (14, 22, 14), (16, 25, 16)]
+# hands low and ahead, sunk to the wrist in something
+CREW['q-bowl'] = (as_('lead', 1.74), D(OUT, shift=(-.04, -.44, 0), hips=(-20, 0, 0), back=(6, 0, 0), head=(18, 2, 0), gaze=(2, 0),
+                  handL=((.44, .74, -.17), (.85, -.45, .10), (.0, -1, -.3), (-.3, -.6, -1)), handR=((.45, .73, .16), (.85, -.45, -.08), (.0, -1, .3), (-.3, -.6, 1)), curlL=REST, curlR=REST), D(UNI))
+# upright, both hands on a wheel or two levers
+CREW['q-lever'] = (as_('hand', 1.79), D(SEAT, shift=(0, -.44, 0), hips=(4, 0, 0), back=(14, 3, 0), head=(4, -6, 0), shoulderL=(3, 6), shoulderR=(3, 6),
+                   handL=((.46, 1.00, -.19), (.60, .30, .55), (.50, -.60, -.1), (-.2, -.8, -1)), handR=((.47, 1.04, .17), (.60, .30, -.55), (.50, -.60, .1), (-.2, -.8, 1)), curlL=GRIP, curlR=GRIP), D(UNI))
+# bent to an eyepiece, one hand on a knob, the other writes
+CREW['q-bent'] = (as_('slate', 1.68), D(SEAT, shift=(0, -.44, 0), hips=(10, 0, 0), back=(26, -4, 3), head=(6, 0, 4), shoulderR=(6, 8),
+                  handL=((.44, .86, -.22), (.80, -.10, .45), (0, -1, 0), (-.3, -.4, -1)), handR=((.46, 1.05, .16), (.70, .30, -.45), (.2, -.8, -.3), (-.2, -.8, 1)), curlL=REST, curlR=GRIP), D(UNI))
+# still: the back against the seat, the hands flat on slabs beside the thighs
+CREW['q-slab'] = (as_('wait', 1.82), D(SEAT, shift=(0, -.44, 0), hips=(-5, 0, 0), back=(2, 0, 0), head=(2, 0, 0),
+                  handL=((.26, .72, -.33), (1, -.02, .06), (0, -1, 0), (-.6, -.2, -1)), handR=((.26, .72, .33), (1, -.02, -.06), (0, -1, 0), (-.6, -.2, 1)), curlL=[(4, 6, 4)] * 5, curlR=[(4, 6, 4)] * 5), D(UNI, plain=True))
+# an officer who gives an order: one arm out to the work, the other on the rest
+CREW['q-order'] = (as_('wait', 1.80), D(SEAT, shift=(0, -.44, 0), hips=(2, 6, 0), back=(10, 10, 2), head=(4, 4, 0), shoulderR=(6, 10),
+                   handL=((.24, .74, -.32), (.95, -.1, .15), (0, -1, 0), (-.6, -.3, -1)), handR=((.47, 1.08, .15), (.95, .08, -.10), (0, -.85, -.5), (-.1, -.9, 1)), curlL=REST, curlR=[(14, 20, 14), (6, 8, 6), (30, 36, 20), (40, 44, 24), (46, 48, 26)]), D(UNI, long=.10, collar=.070))
+# lying on a couch: made as if she sat far back; the room tilts her (fetch, tilt)
+CREW['q-lie'] = (as_('slate', 1.70), D(footL=(.70, -.10, -10, .02, -10), footR=(.62, .12, 12, .10, -4), shift=(0, -.44, 0), hips=(-16, 0, 0), back=(0, 0, 0), head=(-2, 0, 0),
+                 handL=((.20, .70, -.30), (.98, -.05, .1), (0, -1, 0), (-.6, -.3, -1)), handR=((.24, .74, .12), (.75, -.1, -.6), (0, -1, 0), (-.5, -.6, 1)), curlL=REST, curlR=REST), D(UNI, long=.12))
+CREW['q-lie2'] = (as_('walk', 1.79), D(footL=(.66, -.11, -8, .06, -6), footR=(.72, .12, 10, .02, -12), shift=(0, -.44, 0), hips=(-16, 0, 0), back=(0, 3, 0), head=(-4, 10, 0),
+                  handL=((.10, .96, -.36), (.5, .3, .1), (0, -1, .2), (-.8, -.3, -1)), handR=((.22, .70, .31), (.98, -.05, -.1), (0, -1, 0), (-.6, -.3, 1)), curlL=REST, curlR=REST), D(UNI, long=.12))
+# on the feet, one hand on the bar in the roof, the weight on one leg
+CREW['q-bar'] = (as_('wait', 1.84), D(shift=(-.02, -.02, .06), hips=(2, 0, 5), back=(8, -6, -5), head=(4, -8, -2), shoulderR=(18, 0),
+                 handR=((.24, 1.78, .24), (.35, .75, -.35), (.60, -.45, -.1), (-.1, -.7, 1)), handL=((.05, .98, -.27), (.55, -.25, .65), (-.25, -.3, .9), (-1, .1, -.5)), curlR=GRIP, curlL=REST, footL=(.12, -.15, -16, 0, 0), footR=(-.06, .12, 12, 0, 0)), D(COAT, long=.12, slack=.016))
+# writes high on a wall of glass
+CREW['q-write'] = (as_('slate', 1.70), D(shift=(.03, -.01, -.03), hips=(3, 0, -3), back=(4, 4, 4), head=(-14, 6, 2), shoulderR=(14, 6),
+                   handR=((.42, 1.66, .10), (.55, .75, -.20), (.45, -.40, -.7), (-.1, -.8, 1)), handL=((.30, 1.04, -.16), (.75, .1, .45), (0, .9, .3), (-.4, -1, -.5)), curlR=[(16, 24, 20), (38, 42, 20), (48, 50, 25), (60, 62, 34), (66, 68, 36)], curlL=REST, footL=(.10, -.10, -8, 0, 0), footR=(-.12, .13, 14, 0, 0)), D(UNI, long=.10))
+CREW['q-write2'] = (as_('hand', 1.80), D(shift=(.02, -.05, .03), hips=(10, 0, 3), back=(14, -4, -3), head=(6, -6, 0), shoulderR=(4, 8),
+                    handR=((.44, 1.22, .20), (.75, .35, -.25), (.35, -.55, -.7), (-.1, -.9, 1)), handL=((.40, 1.42, -.24), (.40, .80, .10), (.85, -.2, .2), (-.3, -.7, -1)), curlR=[(16, 24, 20), (38, 42, 20), (48, 50, 25), (60, 62, 34), (66, 68, 36)], curlL=REST, footL=(.12, -.13, -10, 0, 0), footR=(-.14, .13, 14, 0, 0)), D(UNI, long=.06))
+# an instrument held to the eye with both hands
+CREW['q-sight'] = (as_('walk', 1.77), D(shift=(-.02, -.02, .03), hips=(-2, 0, 3), back=(2, 0, -3), head=(-4, 0, 0), shoulderL=(8, 6), shoulderR=(8, 6),
+                   handL=((.34, 1.56, -.05), (.45, .55, .55), (.1, .3, .95), (-.1, -1, -.6)), handR=((.22, 1.56, .07), (.45, .60, -.50), (.1, .2, -.95), (-.1, -1, .7)), curlL=GRIP, curlR=GRIP, footL=(.14, -.14, -12, 0, 0), footR=(-.12, .13, 16, 0, 0)), D(UNI, long=.16, slack=.020, scarf=(.09, .04, .022)))
+# both forearms on a rail, he looks out
+CREW['q-rail'] = (as_('hand', 1.81), D(shift=(-.14, -.05, .03), hips=(20, 0, 3), back=(20, -6, -2), head=(-26, -8, 0), shoulderL=(8, 4), shoulderR=(8, 4),
+                  handL=((.40, 1.06, .06), (.45, -.1, .88), (0, -1, 0), (-.2, -.5, -1)), handR=((.44, 1.07, -.02), (.45, -.1, -.88), (0, -1, 0), (-.2, -.5, 1)), curlL=REST, curlR=REST, footL=(-.18, -.12, -10, 0, 0), footR=(.06, .14, 14, 0, 0)), D(UNI, long=.10, slack=.018, cap=(.050, .046, .040)))
+# at a tall lever on the feet: the weight goes into the arms
+CREW['q-helm'] = (as_('hand', 1.79), D(shift=(-.06, -.03, .04), hips=(10, 4, 3), back=(12, 6, -4), head=(-8, -10, 0), shoulderL=(4, 8), shoulderR=(4, 8),
+                  handL=((.40, 1.12, -.10), (.55, .35, .60), (.45, -.55, -.1), (-.3, -.8, -1)), handR=((.38, 1.24, .12), (.55, .35, -.60), (.45, -.55, .1), (-.3, -.8, 1)), curlL=GRIP, curlR=GRIP, footL=(-.20, -.13, -10, 0, 0), footR=(.14, .13, 14, 0, 0)),
+                  D(UNI, long=.14, slack=.020, collar=.030))
+# leans out over the rail and points
+CREW['q-point'] = (as_('slate', 1.66), D(shift=(-.05, -.02, -.04), hips=(9, 0, -4), back=(12, 10, 4), head=(-10, 12, 0), shoulderR=(10, 10),
+                   handR=((.60, 1.42, .16), (.97, .12, -.05), (0, -.7, -.6), (-.1, -.9, 1)), handL=((.30, 1.05, -.24), (.8, -.1, .3), (0, -1, 0), (-.4, .1, -1)), curlR=[(14, 20, 14), (4, 6, 4), (34, 40, 24), (42, 46, 26), (48, 50, 28)], curlL=GRIP, footL=(-.10, -.11, -8, 0, 0), footR=(.06, .13, 14, 0, 0)),
+                   D(UNI, long=.18, slack=.018, scarf=(.040, .052, .050)))
+# the line of the Navy: nobody sits like the one before
+CREW['q-slab2'] = (as_('hand', 1.76), D(CREW['q-slab'][1], hips=(4, 0, -4), back=(16, -8, -8), head=(20, -14, -4),
+                   handL=((.36, .72, -.33), (.95, -.02, .25), (0, -1, 0), (-.5, .3, -1)), handR=((.22, .72, .33), (.98, -.02, -.16), (0, -1, 0), (-.6, -.1, 1))), D(UNI, plain=True))
+CREW['q-slab3'] = (as_('slate', 1.68), D(CREW['q-slab'][1], hips=(0, 0, 3), back=(8, 10, 6), head=(6, 26, 3),
+                   handL=((.20, .72, -.33), (.9, -.02, .3), (0, -1, 0), (-.6, .1, -1)), handR=((.40, .72, .33), (.98, -.02, -.1), (0, -1, 0), (-.5, .4, 1))), D(UNI, plain=True))

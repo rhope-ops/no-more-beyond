@@ -8,6 +8,7 @@ import bpy
 import mathutils
 import numpy as np
 
+import bridge_kit
 import crew_nmb
 import film
 import hall
@@ -16,7 +17,7 @@ import mat
 import nmb
 import view
 
-ROOMS = ('nmb', 'fac_gfd', 'fac_mma', 'fac_cng', 'fac_spc', 'fac_exu', 'fac_jsn', 'fac_uic', 'fac_asi', 'fac_spc_bar')  # files with SHOTS and build(shot, opt)
+ROOMS = ('nmb', 'fac_gfd', 'fac_mma', 'fac_cng', 'fac_spc', 'fac_exu', 'fac_jsn', 'fac_uic', 'fac_asi', 'fac_spc_bar', 'bridge_nmb', 'bridge_exu', 'bridge_spc', 'bridge_jsn', 'bridge_gfd', 'bridge_uic', 'bridge_cng', 'bridge_mma', 'bridge_asi')  # files with SHOTS and build(shot, opt)
 
 
 def heights(work, name):
@@ -178,7 +179,7 @@ def render(raw, a, expo=0.):
 
 
 def run(name, work, a):
-    room = next(m for m in map(importlib.import_module, ROOMS) if name in m.SHOTS)
+    room = next(m for m in map(importlib.import_module, (r for r in ROOMS if (Path(__file__).parent / f'{r}.py').exists())) if name in m.SHOTS)
     shot = room.SHOTS[name]
     opt = dict(x.split('=') for x in a.set)
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -189,6 +190,8 @@ def run(name, work, a):
         root = fetch(work, p, (x, y, z), turn, p != shot.get('near'), wear)
         if not (wear or {}).get('ghost'):
             held(work, p, root, M)
+        if p in shot.get('headset', ()):
+            bridge_kit.over(M, root, p, shot.get('worn', 'set'))
         hall.crowd(root, copies)
         if (wear or {}).get('ghost'):  # only its light copies stay
             for o in list(root.children):
