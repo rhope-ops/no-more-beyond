@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # quick: only on a manual run. The sound, the shields, and the setup, the pause, the lesson and some scenes of the firing solution, so their result can be read after some minutes. full: every test
+        # quick: only on a manual run. The click test of the kill chain, so its result can be read after some minutes. full: every test
         part: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["quick","full"]' || '["full"]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
@@ -31,7 +31,7 @@ jobs:
           set -e
           if [ "$PART" = quick ]; then
             export LOCK_RUNS='!@VlLt' LOCK_DOCK=nmb LOCK_PAGE=1
-            set -- tests/aa_ears_visual_e2e.py tests/westerlund_shields_visual_e2e.py tests/aa_lock_visual_e2e.py
+            set -- tests/aa_click_visual_e2e.py
           else
             set -- tests/*_visual_e2e.py
           fi

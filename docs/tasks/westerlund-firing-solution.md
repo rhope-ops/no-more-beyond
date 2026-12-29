@@ -56,3 +56,13 @@ His words are in the code beside each rule. This is what follows from them.
 Not proved: how fast a real graphics card draws it, and how it feels in the hand.
 
 Last repairs of version 23 after the browser check (run 1068): the picture of the NMB escort is in the setup, the two stray lights over the fin of the NMB cruiser are out, and the name of a side stands under its ship and not on it. Known rest: the description in the missile menu can still lie over a faint, far ship.
+
+## The click test of the kill chain (2026-12-29)
+
+The Maintainer found the chain too easy and asked for "a test artifact for me where it's just tuning the difficulty of the kill chain clicking". `previews/westerlund/click.html` is that page, `click-rules.js` its rules, `click.test.mjs` its test. It uses the ring and the sounds of the fight.
+
+- Three rows change one thing each: how fast the line turns, how large the window is, how far away it opens. A hit makes the next one harder, a miss makes it easier by three steps, so a row settles where 3 of 4 clicks hit. One row counts plain clicks.
+- From these clicks the page works out the hand: how much its clicks scatter, how long it needs from seeing a window to clicking it, its fastest clicking.
+- Then seven chains in mixed order: today's, his rule (first window 180 degrees away, each next one closer and faster) at two levels made for this hand, and his rule with three quick even shots at its end. After each one: too easy, right, too hard.
+- Measured with simulated hands: a steady, a middle and a slow one come out in this order in every row, and their reaction time is found to 12 percent. A blind clicker gets no limit.
+- For the fight: a late click there is one miss, and a moment later a second one for the next window. The test page counts it once. The chain gets the same rule when it is tuned.

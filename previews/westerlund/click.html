@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kill chain click test</title>
+<meta name="claude:search" content="A short click test for the kill chain of the space game No More Beyond. You click a turning line inside a gold window on a ring, and it finds how fast, how small and how close you can still hit, then plays whole chains of nine. For a computer with a mouse.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600&family=Saira+Condensed:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#eef0f1;--soft:#c3ccd2;--dim:#97a3ab;--gold:#ffe2a0;--p:max(1px,min(.1111vh,.0625vw))}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}body{margin:0;background:#04070b;color:var(--ink);font:400 calc(21*var(--p))/1.35 "Saira Condensed","Barlow Semi Condensed",sans-serif;overflow:hidden;user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}body.live canvas{cursor:none}
+p,h1,ol{margin:0;padding:0}h1{font-size:calc(52*var(--p));font-weight:500;line-height:1.05}
+#top{position:fixed;left:0;right:0;top:calc(70*var(--p));display:grid;justify-items:center;gap:calc(10*var(--p));text-align:center;pointer-events:none;padding:0 24px}#top p{color:var(--soft);font-size:calc(25*var(--p));max-width:34em}#top .far{color:var(--dim);font-size:calc(20*var(--p))}
+button{font:inherit;color:var(--ink);background:none;border:1px solid #ffffff38;padding:calc(9*var(--p)) calc(20*var(--p));min-height:44px;cursor:pointer}button:hover{border-color:#fff}button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:3px}button:disabled{opacity:.45;cursor:default}
+button.main{background:var(--gold);border-color:var(--gold);color:#0a0d10;font-size:calc(28*var(--p));padding:calc(12*var(--p)) calc(28*var(--p))}button.main:hover{background:#fff;border-color:#fff}
+#go{position:fixed;left:0;right:0;bottom:calc(96*var(--p));display:flex;justify-content:center;gap:calc(14*var(--p))}#go button{font-size:calc(25*var(--p));min-width:7.5em}#go i{font-style:normal;color:var(--dim);margin-left:.5em}
+#foot{position:fixed;left:calc(30*var(--p));right:calc(30*var(--p));bottom:calc(22*var(--p));display:flex;justify-content:space-between;align-items:center;gap:20px;color:var(--dim);font-size:calc(19*var(--p))}.sound{display:flex;align-items:center;gap:14px}.sound button{border:0;padding:0;color:var(--soft)}.sound input{width:calc(120*var(--p));accent-color:var(--gold)}
+#end{position:fixed;inset:0;overflow:auto;background:#04070b;user-select:text;padding:max(28px,calc(56*var(--p))) max(24px,7vw) calc(90*var(--p))}#end>*{max-width:calc(1000*var(--p));margin-inline:auto}#end dl{display:grid;grid-template-columns:max-content 1fr;gap:calc(9*var(--p)) calc(34*var(--p));margin:calc(28*var(--p)) auto;font-size:calc(25*var(--p))}#end dt{color:var(--gold)}#end dd{margin:0}
+#end .acts{display:flex;flex-wrap:wrap;align-items:center;gap:calc(16*var(--p))}#end pre{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--dim);font:13px/1.45 ui-monospace,monospace;margin:calc(12*var(--p)) 0 0;user-select:text}#end details{margin-top:calc(22*var(--p));color:var(--soft)}summary{cursor:pointer}
+@media(max-width:700px){#end dl{grid-template-columns:1fr;gap:2px}#end dd{margin-bottom:12px}}
+</style></head>
+<body>
+<canvas id="c" role="img" aria-label="A ring with a turning line and a gold window"></canvas>
+<div id="top" aria-live="polite"><h1 id="name">Kill chain click test</h1><p id="says">Click when the line is inside the gold window. Hits make it harder and misses make it easier, so you'll miss plenty. It takes about three minutes.</p><p id="far" class="far"></p></div>
+<div id="go"><button class="main" id="start">Start with a warm-up</button></div>
+<div id="foot"><span id="hint">Left click only. Esc stops a part, and you play that part again.</span><span id="knob"></span></div>
+<main id="end" hidden></main>
+<noscript>This page needs JavaScript.</noscript>
+<script type="module" src="./click-page.js"></script></body></html>
