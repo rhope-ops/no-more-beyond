@@ -210,3 +210,17 @@ From his first run of the difficulty test (12 fights, limit 6 ships; the shield 
 - The two arcs round a ship that fires without a lock are gone in the difficulty test as well.
 - The three short marks under a cruiser or a capital ship are another thing: so far its great gun is charged. They stay as they are.
 - `RULES` in ladder-page.js is 27k. A run that began under older fight rules stays in the record, but it can no longer be continued.
+
+## Version 27l (2026-12-29): no chevrons, the red line itself shows the lock
+
+"drop chevrons and yes make the line more intense and at max lock give it a kind of pulsating energy to represent its danger"
+
+- A ship that has a lock on him has one whole red line, from that ship to his (`grasp()` in lock-hud.js, `GRIP`). A thin dark edge keeps it clear before fire and a bright planet.
+- Each hit under this lock makes it brighter and thicker: .66 and 1.5 wide, .83 and 2.2, 1 and 2.9. The third step is the full one. In 72 counted fights on Normal the second hit under one lock came once and the third never, so more steps would not be seen, and a pulse that waits for the last step would not either.
+- From the first hit on the line pulses: long soft swells run from the enemy to him. Their beat is the way to that ship's next shot: .7 in a second right after a shot, 2.6 right before the next one. It runs on the clock of the fight, so it is slow in slow motion. While a shot is on its way the line is still.
+- Only the ship that shoots next pulses with all its strength, the others with a third of it. Near his ring and near his ship each line steps back, so the red crescent and the mint place stay the brightest things there.
+- Before the first hit the bright end still runs to the ring, as on every red line.
+- A perfect dodge takes the line away at once, and it falls to pieces. After more hits the pieces are thicker.
+- With reduced motion only brightness and thickness change.
+- No rule of the fight changed.
+- The browser test also keeps two moments without marks, with everything the marks are drawn from. They are for the pictures of the coming clean-up of the marks.

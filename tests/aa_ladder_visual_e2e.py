@@ -8,6 +8,7 @@ import sys
 import tempfile
 import threading
 import time
+import zlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -23,9 +24,17 @@ KEPT = """async () => { const { Climb } = await import('./ladder.js'), c = new C
 RUN = """([secs, dies]) => { const S = window.lock, f = S.f, st = S.stage, draw = st.C.render; st.C.render = () => {}; let n = 0, most = 0; const end = f.t + secs; while (n++ < 4000 && !S.over && f.t < end) { window.__full ??= f.me.full; if (!dies) f.me.hull = f.me.full = 1e6; else { f.me.full = window.__full; f.me.hull = Math.min(f.me.hull, f.me.full * .2); } const m = st.see(f.mark(f.cur)); S.cur = { x: m.x, y: m.y }; window.__go(16); most = Math.max(most, f.foes.filter((s) => s.grasp).length); } st.C.render = draw; window.__go(16); return { t: f.t, over: !!S.over, most, ships: f.foes.length, drawn: st.reel.ships.filter((A) => A.g.visible).length - 1, runs: f.foes.map((s) => (s.grasp ? s.run : -1)) }; }"""
 # on until the marks are drawn again (a hard hit takes them away for its slow scene) and two ships or more have him, at most 40 s
 HELD = """() => { const S = window.lock, f = S.f, st = S.stage, draw = st.C.render; st.C.render = () => {}; let n = 0; const good = () => !f.painting && !st.paint && !st.take && f.rate > .5 && f.foes.filter((s) => s.grasp).length > 1 && (S.hud?.boxes || []).length > 3; while (n++ < 2500 && !S.over && !f.over && !good()) { f.me.hull = f.me.full = 1e6; const m = st.see(f.mark(f.cur)); S.cur = { x: m.x, y: m.y }; window.__go(16); } st.C.render = draw; window.__go(16); return { good: good(), t: +f.t.toFixed(1), held: f.foes.filter((s) => s.grasp).map((s) => [s.k, s.run]), boxes: (S.hud?.boxes || []).length, over: f.over, wrecks: { ...st.wrecks }, adrift: { ...st.adrift }, seen: st.reel.ships.map((A) => A.g.visible), at: f.s.map((s) => { if (s.gone) return null; const m = st.see(f.mark(s.k || 1)); return [s.k, Math.round(m.x), Math.round(m.y), +(s.far || 0).toFixed(1)]; }) }; }"""
-# his picks of 2026-12-29: LOCKED left of the ring, a mark over the ship that Tab holds, one small red chevron on the line of each ship that has a lock on him. n ships, all alive. On until a red moon is half way in from this side of the ring. From the left hardly one ever comes, so there the angle is made
+# his picks of 2026-12-29: LOCKED left of the ring, a mark over the ship that Tab holds, the red line of each ship that has a lock on him. n ships, all alive. On until a red moon is half way in from this side of the ring. From the left hardly one ever comes, so there the angle is made
 PICKS = """([n, side, weak]) => { const S = window.lock, f = S.f, st = S.stage, h = S.hud, draw = st.C.render, turn = (x) => Math.abs(Math.atan2(Math.sin(x), Math.cos(x))), to = { right: 0, above: -Math.PI / 2, left: Math.PI }[side], U = innerHeight / 810; f.foes.slice(n).forEach((s) => { s.absent = s.gone = true; s.flare = null; s.grasp = false; st.reel.ships[s.k].g.visible = false; }); if (side === 'left') h.way = () => Math.PI; st.C.render = () => {}; let i = 0; const good = () => i > 30 && !f.painting && !st.paint && !st.take && f.rate > .5 && f.fixed === f.cur && (!weak || f.duo && f.band.on) && f.foes.some((s) => s.grasp && s.run > 1) && h.shots.some((q) => q.lock && turn(q.a - to) < .6 && q.out > 14 * U && q.out < 40 * U);
-  while (i++ < 9000 && !S.over && !f.over && !good()) { f.me.hull = f.me.full = 1e6; for (const s of f.foes) { const w = weak && f.fixed === s.k; s.hull = s.full * (w ? .3 : 1); if (w) { s.sh = 0; s.down = f.t + 9; s.L = 1; } } if (f.t > 2 && !f.fixed && !f.painting && !f.s[f.cur].gone) f.fix(f.cur); const m = st.see(f.mark(f.fixed || f.cur)); S.cur = { x: m.x, y: m.y }; window.__go(16); } const ok = good(); st.C.render = draw; window.__go(1); const b = h.boxes.filter((q) => q.text === 'LOCKED' || q.name === 'over'), m = h.spots[f.cur].m, R = h.size[f.cur] + 46 * U, on = h.shots.filter((q) => q.lock).map((q) => { let hit = 0; for (let z = -.3; z <= .3; z += .03) { const x = m.x + Math.cos(q.a + z) * (R + q.out), y = m.y + Math.sin(q.a + z) * (R + q.out); if (b.some((o) => x > o.x0 && x < o.x1 && y > o.y0 && y < o.y1)) hit++; } return [+q.a.toFixed(2), Math.round(q.out), hit]; }); return { ok, duo: h.at.kill && h.at.spare ? f.into || 'between' : null, ships: f.foes.length, t: +f.t.toFixed(1), locks: f.foes.filter((s) => s.grasp).map((s) => s.run), word: h.wordOn == null ? null : +h.wordOn.toFixed(2), mark: b.some((q) => q.name === 'over'), 'chevrons [ship, px along its line, brightness]': h.chevrons.map((c) => [c.k, Math.round(c.at), +c.bright.toFixed(2)]), 'red moons [angle, px, points under a mark]': on }; }"""
+  while (i++ < 9000 && !S.over && !f.over && !good()) { f.me.hull = f.me.full = 1e6; for (const s of f.foes) { const w = weak && f.fixed === s.k; s.hull = s.full * (w ? .3 : 1); if (w) { s.sh = 0; s.down = f.t + 9; s.L = 1; } } if (f.t > 2 && !f.fixed && !f.painting && !f.s[f.cur].gone) f.fix(f.cur); const m = st.see(f.mark(f.fixed || f.cur)); S.cur = { x: m.x, y: m.y }; window.__go(16); } const ok = good(); st.C.render = draw; window.__go(1); const b = h.boxes.filter((q) => q.text === 'LOCKED' || q.name === 'over'), m = h.spots[f.cur].m, R = h.size[f.cur] + 46 * U, on = h.shots.filter((q) => q.lock).map((q) => { let hit = 0; for (let z = -.3; z <= .3; z += .03) { const x = m.x + Math.cos(q.a + z) * (R + q.out), y = m.y + Math.sin(q.a + z) * (R + q.out); if (b.some((o) => x > o.x0 && x < o.x1 && y > o.y0 && y < o.y1)) hit++; } return [+q.a.toFixed(2), Math.round(q.out), hit]; }); return { ok, duo: h.at.kill && h.at.spare ? f.into || 'between' : null, ships: f.foes.length, t: +f.t.toFixed(1), locks: f.foes.filter((s) => s.grasp).map((s) => s.run), word: h.wordOn == null ? null : +h.wordOn.toFixed(2), mark: b.some((q) => q.name === 'over'), 'lines [ship, hits, brightness, width, pulse, way to its next shot]': h.held.map((q) => [q.k, q.run, +q.bright.toFixed(2), +q.wide.toFixed(1), +q.on.toFixed(2), +q.soon.toFixed(2)]), 'red moons [angle, px, points under a mark]': on }; }"""
+# everything the marks of this moment are drawn from, as one text: the fight, the marks, the eye. With it and the clean picture below, other marks can be drawn over the same moment without a browser. An object that comes twice stands there once: ["@", number]
+DUMP = """() => { const S = window.lock, st = S.stage, c = st.cam, ids = new Map(), out = [], put = (v) => { if (typeof v === 'number') return Number.isFinite(v) ? +v.toPrecision(9) : ['#', String(v)]; if (v === null || typeof v === 'string' || typeof v === 'boolean') return v; if (typeof v !== 'object') return ['?']; if (ids.has(v)) return ['@', ids.get(v)]; const i = out.length; ids.set(v, i); out.push(0); const kind = v.constructor?.name || 'Object'; if (v instanceof Map || v instanceof Set) out[i] = [kind, [...v].map(put)]; else if (Array.isArray(v) || ArrayBuffer.isView(v)) out[i] = ['Array', [...v].map(put)]; else { const o = {}; for (const k of Object.keys(v)) { const d = Object.getOwnPropertyDescriptor(v, k); if ('value' in d && typeof d.value !== 'function') o[k] = put(d.value); } out[i] = [kind, o]; } return ['@', i]; }; const root = put({ f: S.f, hud: S.hud, cur: S.cur, hull: st.outline(), eye: { view: c.matrixWorldInverse.elements, lens: c.projectionMatrix.elements, at: [c.position.x, c.position.y, c.position.z], fov: c.fov, W: st.W, H: st.H, zoom: st.zoom }, page: [...document.querySelectorAll('#where,#keys')].filter((e) => e.checkVisibility()).map((e) => { const q = e.getBoundingClientRect(); return { id: e.id, text: e.innerText, html: e.innerHTML, x: q.x, y: q.y, w: q.width, h: q.height }; }) }); return JSON.stringify([root, out]); }"""
+# a calm moment: two ships, no shot on its way, nobody weakened, his line on its way to the lock
+CALM = """() => { const S = window.lock, f = S.f, st = S.stage, draw = st.C.render; delete S.hud.way; f.foes.slice(2).forEach((s) => { s.absent = s.gone = true; s.flare = null; s.grasp = false; st.reel.ships[s.k].g.visible = false; }); st.C.render = () => {}; let i = 0; const good = () => i > 240 && !f.painting && !st.paint && !st.take && f.rate > .5 && !f.incoming.length && !f.duo && f.band.on && !S.hud.words.length && !f.s[f.cur].gone; while (i++ < 9000 && !S.over && !f.over && !good()) { f.me.hull = f.me.full = 1e6; for (const s of f.foes) { s.hull = s.full; s.hurt.length = 0; s.grasp = false; s.run = 0; if (s.flare) { s.flare = null; s.T = 0; } if (s.k === f.cur) s.L = Math.max(s.L, .97); } if (f.s[f.cur].gone) { f.cur = f.foes[0].k; } const m = st.see(f.mark(f.cur)); S.cur = { x: m.x, y: m.y }; window.__go(16); } const ok = good(); st.C.render = draw; window.__go(1); return { ok, t: +f.t.toFixed(1), ships: f.foes.length }; }"""
+# six ships, each with a full lock on him (run: hits under this lock), and the pulse in their red lines. The first call goes there, each one after it a tenth of a second on, so that the pictures side by side show it move
+STORM = """([n, i, run]) => { const S = window.lock, f = S.f, st = S.stage, h = S.hud, draw = st.C.render, tie = () => { f.me.hull = f.me.full = 1e6; for (const s of f.foes) { s.hull = s.full; s.hurt.length = 0; if (s.phase === 'off') { s.phase = 'line'; s.until = 0; } if (!s.grasp) { s.grasp = true; s.had = f.t; s.T = .6 + .06 * s.k; } s.run = run; s.grip = 1; } const m = st.see(f.mark(f.cur)); S.cur = { x: m.x, y: m.y }; }; st.C.render = () => {};
+  if (!i) { delete h.way; f.foes.slice(n).forEach((s) => { s.absent = s.gone = true; s.flare = null; s.grasp = false; st.reel.ships[s.k].g.visible = false; }); let j = 0; while (j++ < 400 && !S.over && (j < 60 || f.painting || st.paint || st.take || f.rate < .9 || f.incoming.length)) { tie(); if (f.fixed) f.fix(0); window.__go(16); } } else for (let j = 0; j < 6; j++) { tie(); window.__go(j === 5 ? 20 : 16); }
+  st.C.render = draw; window.__go(1); return { t: +f.t.toFixed(2), 'lines [ship, hits, brightness, width, pulse, way to its next shot]': h.held.map((q) => [q.k, q.run, +q.bright.toFixed(2), +q.wide.toFixed(1), +q.on.toFixed(2), +q.soon.toFixed(2)]), shots: f.incoming.length, painting: !!f.painting }; }"""
 FITS = """() => { const l = []; for (const e of document.querySelectorAll('#start h1,#start p,#start button,#start span,#end p,#end button,#end dt,#end dd')) { if (!e.textContent || !e.checkVisibility()) continue; const q = e.getBoundingClientRect(); if (q.left < -1 || q.right > innerWidth + 1) l.push(e.textContent.slice(0, 40)); } return l; }"""
 
 
@@ -50,6 +59,19 @@ def play(b, home, size, wrong, picks=0):
             wrong.append(f"{name} {size[0]} too wide: {bad}")
         print(f"ladder {tag} {name}, real {time.time() - t0:.0f} s", flush=True)
 
+    def bare(name):
+        """The same moment without any mark, and what the marks were drawn from."""
+        data = p.evaluate(DUMP)
+        print(f"@@{name}-{tag}.json")
+        packed = base64.b64encode(zlib.compress(data.encode(), 9)).decode()
+        for j in range(0, len(packed), 3000):
+            print(packed[j:j + 3000])
+        print("@@END", flush=True)
+        p.add_style_tag(content="body.bare > *:not(#gl) { visibility: hidden !important; }")
+        p.evaluate("() => document.body.classList.add('bare')")
+        look(name)
+        p.evaluate("() => document.body.classList.remove('bare')")
+
     look("start")
     if picks is None:
         p.close()
@@ -72,8 +94,21 @@ def play(b, home, size, wrong, picks=0):
             s = p.evaluate(PICKS, [picks, side, True])
             print("ladder windows", picks, side, json.dumps(s), flush=True)
             look(f"windows{picks}-{side}")
+            bare(f"bare{picks}-{side}")
             if not s["ok"] or not s["duo"]:
                 wrong.append(f"windows {picks} {side}: {s}")
+        if picks == 6:
+            for run in (0, 1, 2):  # the steps of the line, and at the full lock its pulse in eight pictures
+                for i in range(8 if run == 2 and size[0] < 2000 else 2 if run == 2 else 1):
+                    s = p.evaluate(STORM, [6, i, run])
+                    print("ladder storm", run, i, json.dumps(s), flush=True)
+                    look(f"storm{run}-{i}")
+            s = p.evaluate(CALM)
+            print("ladder calm", json.dumps(s), flush=True)
+            look("calm")
+            bare("calm-bare")
+            if not s["ok"]:
+                wrong.append(f"no calm moment: {s}")
         p.close()
         return
     if size[0] < 2000:
