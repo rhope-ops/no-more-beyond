@@ -15,7 +15,7 @@ const shelf = (q, S, u0, u1, hi, lo, th, n, col) => { hull(q, S, [[u1, hi(u1)], 
 // the bearing of the trunnion goes right through the shelf: one sees its cap from above and from below
 const bearing = (q, x, y, z, s, e, lean) => q.at(x, y, z, (g) => g.at(0, 0, 0, (w) => { w.cyl(-1.7, .9, 4.2, 3.9, 0, 0, 'hull', M.hull); w.cyl(.9, 1.4, 2.9, 2.9, 0, 0, 'dark', M.bare); w.cyl(1.4, 2, 1.6, 1.6, 0, 0, STEEL, M.bare); small(w, () => w.radial(12, (b) => b.cyl(.7, 1.2, .28, .28, 3.4, 0, 'hull2', M.bare, 'hex'))); }, 0, 0, e * U / 4, s), e * lean);
 // the open side of a bay is no square bite: at each end the edge of the hull runs in on a slant. s: the section at the wall [x, half width, height, middle], u: where the shelf ends, l: how long the slant is
-const slant = (q, x, l, r, h, c, u, hi, lo) => { const z1 = c + u * r, s = (t) => { const R = r * (1 - t * .86); return [x + l * t, R, h, 0, z1 - u * R]; }, P = [[1, hi(1) + .03], [u, hi(u)], [u, lo(u)], [1, lo(1) - .03]], S = [s(0), s(1)]; q.loft(l < 0 ? S.reverse() : S, P, 'hull', M.hull, { smooth: false }); };
+const slant = (q, x, l, r, h, c, u, hi, lo) => { const z1 = c + u * r, s = (t) => { const R = r * (1 - t * .86); return [x + l * t, R, h, 0, z1 - u * R]; }, P = [[1, hi(1) + .03], [u, hi(u)], [u, lo(u)], [1, lo(1) - .03]], S = [s(0), s(1)]; hull(q, l < 0 ? S.reverse() : S, P, { n: (j) => [1, 0, 1, 1][j], t: .5, g: .1, lean: .2, col: () => 'hull' }); };
 const collar = (k, x, l, r) => { k.loft([[x - l / 2, r * .93, r * .93], [x - l / 2 + .4, r, r], [x + l / 2 - .4, r, r], [x + l / 2, r * .93, r * .93]], 'oct', 'hull2', M.bare, { smooth: false }); small(k, () => k.radial(8, (q) => q.cyl(x - l / 2 - .3, x + l / 2 + .3, .32, .32, r * .84, 0, STEEL, M.bare, 'hex'), .39)); };
 // pose 0: at rest. The stern engines look back and help to push, the bow engines are cold. 1: a hard turn. 2: at rest, but the bow engines have their flame ready, for the page that turns them itself
 export const monitor44 = (pose = 0) => (k) => {
@@ -40,12 +40,12 @@ export const monitor44 = (pose = 0) => (k) => {
       hull(p, half(cutF(a, b)), [[V0, upP(V0)], [-.32, 1], [-1, 1], [-1, -1], [-.08, -1], [V0, downP(V0)]], { n: (j) => [2, 2, 1, 1, 2, 2][j], t: .7, col: tone });
       shelf(p, half(cutF(a - .2, b + .2)), V0 - .02, V1, upP, downP, .125, 2, tone);
       for (const [x, e] of [[a, -1], [b, 1]]) { const [W, H] = f(x), C = (W + gap) / 2, R = (W - gap) / 2; p.loft([[x - .3, R, H, 0, C], [x + .3, R, H, 0, C]], [[.985, .055], [V0, upP(V0) - .01], [V0, downP(V0) + .01], [.985, -.1]], BURNT, M.bare, { smooth: false }); small(p, () => { for (let i = 0; i < 2; i++) { const v = .14 + i * .18; p.box(x - e * .8, H * (upP(v) + downP(v)) / 2, C + R * v, .5, H * (upP(v) - downP(v)) * .84, .4, 'dark', M.bare, B0); } }); }
-      for (const [x, l] of [[a, 5], [b, -3.6]]) { const [W, H] = f(x); slant(p, x, l, (W - gap) / 2, H, (W + gap) / 2, V1, upP, downP); }
+      for (const [x, l] of [[a, 5], [b, -5.4]]) { const [W, H] = f(x); slant(p, x, l, (W - gap) / 2, H, (W + gap) / 2, V1, upP, downP); }
       run(p, [a + 1, h * .42, c + .9], [b - 1, h * .4, c + .6], .35, 6, 'tank'); bearing(p, XB, h * upP(u) + .1, ZB, .56, 1, .5); bearing(p, XB, h * downP(u) - .1, ZB, .56, -1, .55);
       p.at(XB, mid, ZB, (g) => mill(g, 0, 0, -U / 4 * (pose === 1 && m < 0 ? 1.14 : 1), pose === 2 || (pose === 1 && m < 0) ? SB : 0, !(pose === 1 && m < 0)), U / 4, 0, 0, SB);
       // the end of a prong: a thick bare plate with bolts
       const [We, He] = f(END); p.loft([[END - .4, (We - gap) / 2 * .97, He * .97, 0, (We + gap) / 2], [END + .9, (We - gap) / 2 * .88, He * .86, 0, (We + gap) / 2]], PRONG, IRON, M.bare, { smooth: false }); small(p, () => { for (const y of [-1.8, 0, 1.6]) for (const z of [-2.4, 0]) p.cyl(END + .8, END + 1.25, .32, .32, y, (We + gap) / 2 + z, STEEL, M.bare, 'hex'); });
-      seat(p, F0, CH, 0, 46, .5, (g) => g.guard(0, 0, 0, 1.9)); jets(p, 70, f(70)[1] * .99, 9.4, 1.2);
+      seat(p, F0, CH, 0, 7.5, .5, (g) => g.guard(0, 0, 0, 1.9)); /* the rest of the prong is free for the number of the ship */ jets(p, 70, f(70)[1] * .99, 9.4, 1.2);
       // the runway of the barrel: a rail with rollers on the inner wall of the prong
       p.loft([[41, .35, 1.1, 0, 7.1], [79, .35, .8, 0, 7.1]], [[1, 1], [-1, 1], [-1, -1], [1, -1]], STEEL, M.bare); small(p, () => { for (let i = 0; i < 9; i++) p.box(44 + i * 4, 0, 6.6, 1.1, 3.4 - i * .1, .9, 'hull2', M.bare, B0); }); });
     lid(q, F0.slice(0, 2), gap, 2.4, 4);
