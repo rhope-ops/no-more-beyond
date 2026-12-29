@@ -3,13 +3,15 @@
 //   const G = new Gore(scene, sun);  G.open(a, sim, w) after each step of the damage model (sim.changed);  each picture: G.step(w);  G.clear();  G.free()
 //   a: { G: group of the ship }. sun: the directional light of the scene
 import { THREE, V, NOISE, SAFE, volume } from './fx-core.js';
-export const MOST = { lump: 420, gut: 170, drop: 2600 }, HANG = 26, HOLES = 10; // the most pieces of each kind, torn ends on the hull, new wounds in one step
+export const SHIPS = 10, MOST = { lump: 420, gut: 170, drop: 2600 }, HANG = 26, HOLES = 10; // the most pieces of each kind, torn ends on the hull, new wounds in one step
 export const alive = (sim) => sim?.spec?.fleet === 'mma';
 const rnd = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }, A = V(), B = V(), C = V(), D = V(), E = V(), O3 = [0, 0, 0];
+// a3.w from 2 on: the piece flies with ship (a3.w − 2), and its place is told from there (uShip): in a fight in which everything moves, lock-flesh.js
 // a0: place, second of birth. a1: speed, size in metres. a2: axis of the turn, rad/s. a3: seed, kind of tissue, length or stretch, 1: it hangs on the hull with its first end
-const HEAD = `attribute vec4 a0,a1,a2,a3;uniform float uW;varying vec3 vO,vN,vP;varying vec4 vK;
+const HEAD = `attribute vec4 a0,a1,a2,a3;uniform float uW;uniform vec3 uShip[${SHIPS}];varying vec3 vO,vN,vP;varying vec4 vK;
+#define HUNG (a3.w>.5&&a3.w<1.5)
 vec3 tw(vec3 p,vec3 k,float a){return p*cos(a)+cross(k,p)*sin(a)+k*dot(k,p)*(1.-cos(a));}
-vec3 way(float a){return a0.xyz+a1.xyz*a;}
+vec3 way(float a){vec3 p=a0.xyz+a1.xyz*a;int i=int(a3.w+.5)-2;return i<0?p:p+uShip[i];}
 void done(vec3 p,vec3 n){vP=p;vN=n;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`;
 // an organ: a ball that is pushed out of shape. Kind 0 to .25 muscle, to .5 dark organ, to .75 pale lung or fat, to 1 bone
 const LUMP = `${HEAD}
@@ -21,17 +23,17 @@ void main(){float a=uW-a0.w;if(a<0.||a1.w<=0.){gl_Position=vec4(0.,0.,9.,1.);ret
  float g=a1.w*smoothstep(0.,.25,a);vec3 k=normalize(a2.xyz+vec3(.001));float r=a2.w*a+a3.x*40.;vO=o*(3.+a1.w*.35);vK=vec4(a3.x,a3.y,0.,a);done(way(a)+tw(o,k,r)*g,tw(n,k,r));}`;
 // gut and vessels: a tube along a line that winds. It comes out coiled and gets longer
 const GUT = `${HEAD}
-vec3 line(float s,float a){float q=a3.x*31.,L=a3.z*(1.-.75*exp(-a*1.1)),e=mix(1.,smoothstep(0.,.35,s),a3.w),x=s*L*.62,m=L*(a3.y<0.?.045:.20)*e;float w=uW*.55;return vec3(x+m*.5*sin(s*23.+q+w),m*(sin(s*13.+q+w)+.55*sin(s*29.+q*2.-w*.7)),m*(cos(s*11.+q*1.7-w*.8)+.5*sin(s*31.+q)));}
+vec3 line(float s,float a){float q=a3.x*31.,L=a3.z*(1.-.75*exp(-a*1.1)),e=mix(1.,smoothstep(0.,.35,s),HUNG?1.:0.),x=s*L*.62,m=L*(a3.y<0.?.045:.20)*e;float w=uW*.55;return vec3(x+m*.5*sin(s*23.+q+w),m*(sin(s*13.+q+w)+.55*sin(s*29.+q*2.-w*.7)),m*(cos(s*11.+q*1.7-w*.8)+.5*sin(s*31.+q)));}
 void main(){float a=uW-a0.w;if(a<0.||a1.w<=0.){gl_Position=vec4(0.,0.,9.,1.);return;}float s=position.x;vec3 c=line(s,a),t=normalize(line(s+.006,a)-line(s-.006,a)),u=normalize(cross(t,vec3(.21,.13,.97))),v=cross(t,u);
- float r=a1.w*(.78+.22*sin(s*a3.z*1.6+a3.x*9.)*step(.35,a3.y)+.35*smoothstep(.3,1.,sin(s*17.+a3.x*50.)))*smoothstep(1.02,.93,s)*(a3.w>.5?1.+1.4*exp(-s*22.):smoothstep(-.02,.06,s));if(a3.y<0.){float z=.5+.5*sin(s*a3.z*.55+a3.x*70.)*sin(s*a3.z*.21+a3.x*31.);r=a1.w*(.25+1.1*z*z)*smoothstep(1.02,.8,s)*smoothstep(-.02,.1,s)*smoothstep(0.,.25,z+.42-a*.085);}vec3 n=u*position.y+v*position.z,k=normalize(a2.xyz+vec3(.001));
- if(a3.w>.5){vec3 X=k,Y=normalize(cross(X,vec3(.13,.94,.31))),Z=cross(X,Y);mat3 m=mat3(X,Y,Z);c=m*c;n=m*n;}else{float z=a2.w*a+a3.x*40.;c=tw(c-vec3(a3.z*.3,0.,0.),k,z);n=tw(n,k,z);}
- vO=vec3(s*a3.z/a1.w,position.yz)*(1.5+.3*a1.w);vK=vec4(a3.x,a3.y,1.,a);done((a3.w>.5?a0.xyz:way(a))+c+n*r*smoothstep(0.,.3,a),n);}`;
+ float r=a1.w*(.78+.22*sin(s*a3.z*1.6+a3.x*9.)*step(.35,a3.y)+.35*smoothstep(.3,1.,sin(s*17.+a3.x*50.)))*smoothstep(1.02,.93,s)*(HUNG?1.+1.4*exp(-s*22.):smoothstep(-.02,.06,s));if(a3.y<0.){float z=.5+.5*sin(s*a3.z*.55+a3.x*70.)*sin(s*a3.z*.21+a3.x*31.);r=a1.w*(.25+1.1*z*z)*smoothstep(1.02,.8,s)*smoothstep(-.02,.1,s)*smoothstep(0.,.25,z+.42-a*.085);}vec3 n=u*position.y+v*position.z,k=normalize(a2.xyz+vec3(.001));
+ if(HUNG){vec3 X=k,Y=normalize(cross(X,vec3(.13,.94,.31))),Z=cross(X,Y);mat3 m=mat3(X,Y,Z);c=m*c;n=m*n;}else{float z=a2.w*a+a3.x*40.;c=tw(c-vec3(a3.z*.3,0.,0.),k,z);n=tw(n,k,z);}
+ vO=vec3(s*a3.z/a1.w,position.yz)*(1.5+.3*a1.w);vK=vec4(a3.x,a3.y,1.,a);done((HUNG?a0.xyz:way(a))+c+n*r*smoothstep(0.,.3,a),n);}`;
 // blood: it leaves the wound as a thread, breaks into beads, and the beads are round and dark
-const DROP = `${HEAD}
+const DROP = `${HEAD}uniform float uIce;
 void main(){float a=uW-a0.w;if(a<0.||a1.w<=0.){gl_Position=vec4(0.,0.,9.,1.);return;}vec3 d=a1.xyz-a2.xyz;float l=length(d);d=l>.01?d/l:vec3(1.,0.,0.);vec3 u=normalize(cross(d,vec3(.13,.94,.31))),v=cross(d,u),p=normalize(position);
- float e=exp(-a*.55),w=sin(uW*(4.+5.*a3.x)+a3.x*50.)*(.12+.2*e),k=1.+a3.z*e+w;vec3 q=vec3(p.x*k,p.y/sqrt(k)*(1.-.35*w),p.z/sqrt(k)),n=normalize(vec3(p.x/k,p.y*sqrt(k),p.z*sqrt(k)));float lump=.12*sin(p.x*4.+a3.x*60.)*sin(p.y*5.+a3.x*30.);
+ float e=exp(-a*.55),w=sin(uW*(4.+5.*a3.x)+a3.x*50.)*(.12+.2*e)*(1.-uIce*smoothstep(1.5,4.,a)),k=1.+a3.z*e+w;vec3 q=vec3(p.x*k,p.y/sqrt(k)*(1.-.35*w),p.z/sqrt(k)),n=normalize(vec3(p.x/k,p.y*sqrt(k),p.z*sqrt(k)));float lump=.12*sin(p.x*4.+a3.x*60.)*sin(p.y*5.+a3.x*30.);
  vO=q*3.;vK=vec4(a3.x,0.,2.,a);done(way(a)+(d*q.x+u*q.y+v*q.z)*(1.+lump)*a1.w*smoothstep(0.,.08,a),d*n.x+u*n.y+v*n.z);}`;
-const WET = `varying vec3 vO,vN,vP;varying vec4 vK;uniform vec3 uSunD,uSunC;uniform float uSky;${NOISE}
+const WET = `varying vec3 vO,vN,vP;varying vec4 vK;uniform vec3 uSunD,uSunC;uniform float uSky,uIce;${NOISE}
 void main(){vec3 n=normalize(gl_FrontFacing?vN:-vN),e=normalize(cameraPosition-vP);float s=vK.x*13.,a=T(vO*.09+s).r,b=T(vO*.31+s).g,c=T(vO*1.1+s).b,ro=.30;vec3 k;
  if(vK.z>1.5||vK.y<0.)k=vec3(.085,.0025,.002)*(.6+.8*b);
  else if(vK.z>.5){float g=smoothstep(.55,.7,T(vO*vec3(.35,.8,.8)+s).a);k=mix(mix(vec3(.155,.030,.024),vec3(.20,.092,.062),smoothstep(.4,.7,vK.y)),vec3(.13,.008,.008),max(g,smoothstep(.45,.75,a)*.8));}
@@ -39,7 +41,8 @@ void main(){vec3 n=normalize(gl_FrontFacing?vN:-vN),e=normalize(cameraPosition-v
  else if(vK.y<.5){k=mix(vec3(.055,.008,.012),vec3(.16,.018,.016),a);k=mix(k,vec3(.02,.002,.004),smoothstep(.52,.62,b));}
  else if(vK.y<.75){k=mix(vec3(.30,.13,.10),vec3(.33,.22,.12),smoothstep(.4,.6,a));k=mix(k,vec3(.14,.006,.006),smoothstep(.5,.62,b));}
  else{k=mix(vec3(.38,.33,.24),vec3(.16,.012,.01),smoothstep(.36,.62,a+.25*(c-.5)));ro=.55;}
- float fw=max(length(fwidth(vO)),1e-4);n=normalize(n+(vec3(a,b,c)-.5)*(vK.z>1.5?.2:.8)/(1.+fw*fw*1.4)); /* far away the small bumps would glitter */float d=dot(n,uSunD),w=max(0.,(d+.22)/1.22),fr=pow(1.-max(0.,dot(n,e)),4.);vec3 h=normalize(uSunD+e);float nh=max(0.,dot(n,h)),q=(vK.z>1.5||vK.y<0.?120.:ro>.5?18.:70.)/(1.+fw*2.);
+ float ice=vK.z>1.5||vK.y<0.?uIce*smoothstep(1.5,4.5,vK.w):0.;k=mix(k,vec3(.21,.055,.050)*(.6+.8*c),ice*.75); /* blood in space freezes: dull, with a skin of frost */
+ float fw=max(length(fwidth(vO)),1e-4);n=normalize(n+(vec3(a,b,c)-.5)*(vK.z>1.5?.2:.8)/(1.+fw*fw*1.4)); /* far away the small bumps would glitter */float d=dot(n,uSunD),w=max(0.,(d+.22)/1.22),fr=pow(1.-max(0.,dot(n,e)),4.);vec3 h=normalize(uSunD+e);float nh=max(0.,dot(n,h)),q=(vK.z>1.5||vK.y<0.?mix(120.,14.,ice):ro>.5?18.:70.)/(1.+fw*2.);
  vec3 l=uSunC*(k*(.9*max(0.,d)+vec3(.5,.10,.07)*w*w*.6)+pow(nh,q)*(ro>.5?.10:.34)*(.35+.9*b)/(1.+fw*1.5)*step(0.,d));l+=uSky*(k*.55+fr*vec3(.05,.045,.05));l*=.45+.55*smoothstep(.25,.6,b);gl_FragColor=vec4(l,1.);${SAFE}}`;
 const tube = (n, m) => { const P = [], I = []; for (let i = 0; i <= n; i++) for (let j = 0; j < m; j++) { const w = j / m * Math.PI * 2; P.push(i / n, Math.cos(w), Math.sin(w)); } for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const a = i * m + j, b = i * m + (j + 1) % m; I.push(a, b, a + m, b, b + m, a + m); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); return g; };
 // a ball in which the triangles share their corners: a sixth of the work for the vertex shader
@@ -48,13 +51,13 @@ const NAMES = ['a0', 'a1', 'a2', 'a3'];
 export class Gore {
   constructor(scene, sun, { lite = false, air = null } = {}) {
     this.air = air;
-    this.sun = sun; this.done = new WeakMap(); this.hang = []; this.ways = new Map(); this.n = 0; const u = this.u = { uW: { value: 0 }, uSunD: { value: V(0, 1, 0) }, uSunC: { value: V(1, 1, 1) }, uSky: { value: .5 }, uN: { value: volume() } }; this.scene = scene; this.part = lite ? .4 : 1;
+    this.sun = sun; this.done = new WeakMap(); this.hang = []; this.ways = new Map(); this.n = 0; const u = this.u = { uW: { value: 0 }, uSunD: { value: V(0, 1, 0) }, uSunC: { value: V(1, 1, 1) }, uSky: { value: .5 }, uIce: { value: 0 }, uShip: { value: Array.from({ length: SHIPS }, () => V()) }, uN: { value: volume() } }; this.scene = scene; this.part = lite ? .4 : 1;
     const make = (base, vert, n) => { const g = new THREE.InstancedBufferGeometry(); g.index = base.index; g.setAttribute('position', base.attributes.position); for (const k of NAMES) g.setAttribute(k, new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4).setUsage(THREE.DynamicDrawUsage)); g.instanceCount = 0; const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: u, vertexShader: vert, fragmentShader: WET })); m.frustumCulled = false; m.visible = false; scene.add(m); return { m, g, n, i: HANG * (vert === GUT), had: 0, from: 1e9, to: -1 }; };
     this.lump = make(round(lite ? 2 : 4), LUMP, MOST.lump); this.gut = make(tube(lite ? 40 : 76, lite ? 5 : 7), GUT, MOST.gut); this.drop = make(round(1), DROP, MOST.drop); this.all = [this.lump, this.gut, this.drop];
   }
   // one piece. The oldest goes when the list is full; the first HANG places of the gut list belong to the torn ends
-  put(L, p, t, v, size, axis, rate, seed, kind, long, held = -1) {
-    const at = L.g.attributes, low = L === this.gut ? HANG : 0, i = held >= 0 ? held : L.i; if (held < 0) L.i = L.i + 1 >= L.n ? low : L.i + 1; at.a0.setXYZW(i, p.x, p.y, p.z, t); at.a1.setXYZW(i, v.x, v.y, v.z, size); at.a2.setXYZW(i, axis.x, axis.y, axis.z, rate); at.a3.setXYZW(i, seed, kind, long, held >= 0 ? 1 : 0); L.had = Math.max(L.had, i + 1); L.from = Math.min(L.from, i); L.to = Math.max(L.to, i); return i;
+  put(L, p, t, v, size, axis, rate, seed, kind, long, held = -1, ship = 0 /* 1 …: the piece flies with ship − 1 */) {
+    const at = L.g.attributes, low = L === this.gut ? HANG : 0, i = held >= 0 ? held : L.i; if (held < 0) L.i = L.i + 1 >= L.n ? low : L.i + 1; at.a0.setXYZW(i, p.x, p.y, p.z, t); at.a1.setXYZW(i, v.x, v.y, v.z, size); at.a2.setXYZW(i, axis.x, axis.y, axis.z, rate); at.a3.setXYZW(i, seed, kind, long, held >= 0 ? 1 : ship ? ship + 1 : 0); L.had = Math.max(L.had, i + 1); L.from = Math.min(L.from, i); L.to = Math.max(L.to, i); return i;
   }
   // the wounds that are new in this step: a cell of the hull that lost a neighbour opens once. A few of them bleed for all
   open(a, sim, w) {

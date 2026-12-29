@@ -2,8 +2,8 @@
 // Pure rules, no picture. click-page.js shows them with the ring and the sounds of the fight.
 //   const r = new Row(spec, rnd)   r.step(dt)   r.click()   r.c is the chain that Hud.chain() of lock-hud.js draws   r.log: one entry for each window   r.over
 // Three rows change one thing at a time and follow the hits: a hit makes it harder, a miss three times as much easier, so a row settles where 3 of 4 clicks hit. One row counts plain clicks. Then come whole chains, built from what this hand did.
-import { CHAIN, lineAt } from './lock.js';
-export const TAU = Math.PI * 2, GRACE = .13 /* s after a window in which a late click still belongs to it. The fight has none yet: there a late click is one miss, and then a second one for the next window */, TWITCH = .06, LONG = 32 /* windows in a row that follows the hits */, TAPS = 14, NINE = 9;
+import { CHAIN, lineAt, paceOf } from './lock.js';
+export const TAU = Math.PI * 2, GRACE = CHAIN.grace, TWITCH = .06, LONG = 32 /* windows in a row that follows the hits */, TAPS = 14, NINE = 9;
 export const rng = (a) => () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), mid = (l) => { const s = [...l].sort((a, b) => a - b), n = s.length; return n ? (s[(n - 1) >> 1] + s[n >> 1]) / 2 : 0; }, mean = (l) => l.reduce((a, b) => a + b, 0) / (l.length || 1);
 export const gauss = (r) => Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(TAU * r());
@@ -27,7 +27,8 @@ export const warm = () => ({ id: 'warm', name: 'Warm-up', says: 'Click when the 
 export const taps = () => ({ id: 'tempo', name: 'Fastest', says: 'No window this time. Click as fast as you can until the ring is full.', of: TAPS, taps: true });
 
 // ---------- whole chains. n: hits so far. They end as in the fight: two slips in a row, and after six hits a single one
-export const today = () => ({ id: 'today', name: 'Chain', whole: true, of: NINE, next: (c, r) => { const n = Math.min(c.hits, CHAIN.turn.length - 1), turn = CHAIN.turn[n], a = CHAIN.arc[n], h = a * turn / 2; if (!c.i && !c.log) return { turn, arc: a * 360, lead: CHAIN.first }; const from = Math.max(c.was, c.clock > c.was + c.h ? c.clock : 0); return { turn, arc: a * 360, lead: Math.min(Math.max(from + CHAIN.gap[Math.max(1, c.hits)] * (1 + CHAIN.uneven * (2 * r() - 1)) - c.clock, CHAIN.sees + h), turn * (1 - a / 2 - .04)) }; } });
+// the chain of the fight, as it is now (paceOf in lock.js)
+export const today = () => ({ id: 'today', name: 'Chain', whole: true, of: NINE, next: (c, r) => { const q = paceOf(c.hits); return { turn: q.turn, arc: 2 * q.half / q.turn * 360, lead: c.log ? Math.max(CHAIN.near, q.lead * (1 + CHAIN.uneven * (2 * r() - 1))) : q.lead }; } });
 // his rule: the first window 180 degrees away, and with each hit the next one is closer, the line faster and the window a little smaller. s: 0 easy … 1 more than a hand can do
 const way = (a, b, k) => a * (b / a) ** k;
 export const steps = (s, n) => { const k = Math.min(1, n / (NINE - 1)); return { turn: way(1.2, way(1.05, .42, s), k), arc: way(72, way(66, 30, s), k), far: way(180, way(150, 55, s), k) }; };

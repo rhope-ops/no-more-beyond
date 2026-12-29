@@ -16,7 +16,7 @@ function news() {
   const q = S.row; for (const n of q.news.splice(0)) { heard(n); S.hud.pulse.push({ age: 0, hit: n.kind === 'strike', last: n.last }); } if (!q.over || S.state !== 'play') return; load(false); S.test.done(q); keep(); state('after');
 }
 const WORDS = ['Too easy', 'Right', 'Too hard'];
-function ask() { const q = S.row; tell(`${q.c.hits} of 9`, 'How was that one?'); state('ask'); $('go').replaceChildren(...WORDS.map((w, i) => { const b = document.createElement('button'), k = document.createElement('i'); b.textContent = w; k.textContent = i + 1; b.append(k); b.disabled = true; b.onclick = () => answer(i); return b; })); setTimeout(() => { for (const b of $('go').children) b.disabled = false; }, 450); /* the last quick clicks must not answer */ }
+function ask() { const q = S.row; tell(`${q.c.hits} of 9`, 'How was that one?'); state('ask'); $('go').replaceChildren(...WORDS.map((w, i) => { const b = document.createElement('button'), k = document.createElement('i'); b.className = 'same'; /* the cursor often rests on the middle one, and that must not look like a choice */ b.textContent = w; k.textContent = i + 1; b.append(k); b.disabled = true; b.onclick = () => answer(i); return b; })); setTimeout(() => { for (const b of $('go').children) b.disabled = false; }, 450); /* the last quick clicks must not answer */ }
 function answer(i) { if (S.state !== 'ask' || performance.now() - S.since < 440) return; S.test.call(WORDS[i].toLowerCase()); keep(); ready(); }
 function stop() { if (S.state !== 'play') return; load(false); S.stops++; S.test.again(); ready(); $('far').textContent = 'Stopped. Click to play this part again'; }
 // ---------- saving: one entry for each run, written again after each part. One write at a time

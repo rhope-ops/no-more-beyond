@@ -65,4 +65,26 @@ The Maintainer found the chain too easy and asked for "a test artifact for me wh
 - From these clicks the page works out the hand: how much its clicks scatter, how long it needs from seeing a window to clicking it, its fastest clicking.
 - Then seven chains in mixed order: today's, his rule (first window 180 degrees away, each next one closer and faster) at two levels made for this hand, and his rule with three quick even shots at its end. After each one: too easy, right, too hard.
 - Measured with simulated hands: a steady, a middle and a slow one come out in this order in every row, and their reaction time is found to 12 percent. A blind clicker gets no limit.
-- For the fight: a late click there is one miss, and a moment later a second one for the next window. The test page counts it once. The chain gets the same rule when it is tuned.
+- The window stands there in full from its first picture. In version 23 it fades in over a tenth of a second and is fainter, so "today's chain" on this page was a little easier to see than the one of version 23. The fight has the same change since version 24, and "today's chain" on the page is now the chain of the fight.
+- The Maintainer played it twice (305 clicks). He is off by about 25 ms. His click never comes sooner than about .25 s after the last one: a window nearer than .17 s he never hit (0 of 13), one that is .25 to .30 s away he hit 43 of 47 times. Without a window he clicks 7.6 times a second.
+
+## Version 24 (2026-12-29): chain, big gun, the Reach
+
+**The kill chain** (`CHAIN` and `paceOf` in `lock.js`). His words: "have the first hit always start 180 degrees away from the trigger window, and each successive window it starts closer and goes faster … a player should feel great for hitting 6, and godlike for hitting 9 … rapid-fire left-click towards the end for POW POW POW POW".
+
+- The first window lies half a round away. From the second to the ninth everything shrinks in equal shares: the way to the window .55 to .205 s, one round 1.2 to .6 s, the window 220 to 68 ms. No window is nearer than .19 s: beyond that it is a wall and no longer hard.
+- The next window is seen from the click on, and never before (his rule). A late click is one miss, not two.
+- Each chain has nine windows. Five hits finish a small ship, seven a cruiser. A big ship loses at most three tenths of its hull, after all nine. What comes after the last needed hit is data for the big gun.
+- Hits 7, 8 and 9 fire bursts of 4, 6 and 11 rounds, one each 38 ms ("let's try the bursts"). A hand cannot click so fast, so the guns do it.
+- Simulated with his numbers: 6 hits 8 percent, 7 hits 41, 8 hits 45, 9 hits 6. An average hand gets 6, a weak one 4 to 5. The test players of `lock-robot.mjs` have hands that fit these clicks now (`tap`). 160 fights for each line: 80 percent won against a cruiser and its escorts (85 in version 23), 69 percent four against four (68), 85 with a capital ship (91).
+
+**The big gun** (`SPINE` in `lock-ships.js`). It collects data from perfect hits, perfect dodges and good chains in the whole fight, on any enemy, and a kill takes nothing away. Then it is primed. The next perfect hit on a ship makes it ready for that ship, and Space fires. The first shot needs 8 marks, the second 6, each later one 5. A steady crew needs one less, a veteran crew two less, and never under 4. A hit on the own ship takes two away until it is primed. The big gun of an enemy keeps its older rule, three hits on the player: it fires in 1 of 5 to 1 of 20 fights. An average test player fires .6 to .8 times in a fight, a good one .8 to 1.2 times.
+
+**The Reach bleeds** (`lock-flesh.js`, `gore.js`). His words: "reach ships need to spray blood and viscera when damaged and shots that break them open are jagged with broken bone and seared flesh. it should be disgusting to fight them."
+
+- The hull of a Reach ship has a skin of its own (`-meat`). What lies open is muscle with fat, long bones with marrow, hollows full of gut, and organs at the true places of its modules. A slug leaves a jagged edge of bone splinters and blood on the plates round it. A beam leaves a smooth black edge with embers that cool, and it bleeds less.
+- Blood comes with the beat of the heart, five beats, each weaker. The first one throws bone, muscle and organs along the way of the hit. Torn ends hang out of the wound. In space the drops freeze after some seconds and drift on. When the ship breaks in two, both faces bleed.
+- The blood flies with its ship (`uShip`), because all ships in this fight move at some hundred metres a second. No human part is in it.
+- Its sounds bubbled for two reasons: small tones that rise lay over every hit and shield, and beams and shields trembled 7 to 9 times a second. Bone that cracks and flesh that tears took their place, only noise and no tone. The change to the sound maker is a patch for the sound branch (`nmb-sound/reach-no-bubbles` in the shared folder).
+- Text on the end, pause and measuring screens can be marked and copied.
+- NOT RUN: a human ear, the speed on a laptop with four Reach ships that bleed at once.
