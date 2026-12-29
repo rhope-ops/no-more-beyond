@@ -161,13 +161,10 @@ From his first run of the difficulty test (12 fights, limit 6 ships; the shield 
 - **Half the pictures.** His second run said 72 pictures a second, the first 144. The keys and the marks are not the cause: the page's own work for one picture is the same in both versions (1.6 ms with six ships). The number was one sample of 24 pictures at the very end. A screen of 144 shows 72 as soon as a picture takes more than 6.9 ms, and lock-pace.js called that good. Now it remembers the best that this screen showed. When that halves, haze, dust and glow get cheaper, and when that does not help, they come back. The sharpness stays.
 - **On record** in the difficulty test: how long he held each ship and what ended it, how often he pressed again, how long the target was covered, pictures in a second for each fight and the share that took twice as long.
 
-## Version 27, after the fourth part: the lock is filled (2026-12-29)
+## The filled lock: tried and refused (2026-12-29)
 
-- The lock is the place that the player clicks on, but it was a dull wedge beside a bright circle. Now it is filled, in the color of its circle, and never dimmer than it: blue while the solution grows, gold when it is solved.
-- While a gun line is inside, the lock glows, and the line turns white. A dark edge keeps the lines and the strip clear on the filled lock.
-- The strip for the perfect hit is gold while it fills and white when it counts. Before, both were gold.
-- Two steps of the lesson say so again (version 22 of the lesson).
-- Browser scenes: H "builds" (the lock grows behind the own ship) and H "full", besides p.
+- The lock as a filled wedge in the color of its circle, with a white strip, was on the test page for some minutes. The Maintainer, at once: "a gray wedge? what the fuck". It is out, and the lock looks as in the fourth part of version 27.
+- **Rule:** nothing on the ring, the lock, the strip, the gun lines or any other mark there changes without a picture that the Maintainer said yes to.
 
 ## Version 27, fifth part: each maker's ships end in their own way (2026-12-29)
 
@@ -180,7 +177,7 @@ From his first run of the difficulty test (12 fights, limit 6 ships; the shield 
 
 ## Version 27, last round on the great gun and the deaths (2026-12-29)
 
-- **Words keep off the ring.** A word finds a place outside the lock, the green place and the red crescents. While a shot comes, news of another ship ("Out of the fight") waits until he has dodged. After 1.6 s it is old and is not said any more. The frame of Tab gets dim while a shot comes, because its corners stand on the green place.
+- **Words keep off the ring.** A word finds a place outside the lock, the green place and the red crescents. While a shot comes, news of another ship ("Out of the fight") waits until he has dodged. After 1.6 s it is old and is not said any more.
 - **Great gun:** the strands of steel hang through, get thin, snap at different moments and whip back. The shot snaps one point off a star ship. The scar fades away to where the own ship lies.
 - **What burns between the decks has the color of its maker** (`fire` in ENDS, `uFire` in lock-inside.js). Navy blue, NMB violet, UIC green. No fire on a dead hull of the Navy or NMB.
 - **Navy:** bolts get thin to their tips. **Federation:** the gold hangs in uneven drops. **Guild:** no long ball of fire; its fuel leaks and burns in fits, and sooty puffs come out of both halves. **NMB:** its splinters stand still, fall back into the middle, one last blink, dark.
