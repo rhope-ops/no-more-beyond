@@ -85,6 +85,8 @@ def main():
     faults = []
     # the end of the fight, the deaths and the inside first; what the pictures cost comes last, because the job is cut off after 20 minutes
     want = [("g", False, (1366, 768)), ("t", False, (1366, 768)), ("k", False, (1366, 768)), ("u", False, (1366, 768)), ("r", False, (1366, 768)), ("e", False, (1366, 768)), ("d", False, (1366, 768)), ("m", False, (1366, 768)), ("h", False, (1920, 1080)), ("c", False, (1366, 768)), ("p", False, (1366, 768)), ("l", False, (1366, 768)), ("s", False, (1920, 1080)), ("s", True, (1920, 1080)), ("q", False, (1366, 768))]
+    only = os.environ.get("LOCK_RUNS")  # the quick part of a manual run: these scenes and no other
+    want = [w for w in want if not only or w[0] in only]
     here = ROOT / "previews" / "westerlund"
     hollow = {"lock-inside.js": re.sub(r"export const PAINTED = `[^`]*`", "export const PAINTED = ``", (here / "lock-inside.js").read_text(encoding="utf-8"))}  # the same ship without its inside: what it costs
     old = {"lock-clear.js": "export const clear = (g, n) => n;", "lock-stage.js": (here / "lock-stage.js").read_text(encoding="utf-8").replace("userData.pane.both = true", "userData.pane.both = false")}

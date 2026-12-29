@@ -8,9 +8,14 @@ permissions:
   contents: read
 jobs:
   visual:
-    name: browser
+    name: browser ${{ matrix.part }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        # quick: only on a manual run. The sound and three scenes of the firing solution, so their result can be read after about 4 minutes. full: every test
+        part: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["quick","full"]' || '["full"]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -20,9 +25,17 @@ jobs:
           pip install playwright==1.63.0 pillow==13.0.0
           python3 -m playwright install --with-deps chromium
       - name: Visual end-to-end tests (server target)
+        env:
+          PART: ${{ matrix.part }}
         run: |
           set -e
-          for t in tests/*_visual_e2e.py; do
+          if [ "$PART" = quick ]; then
+            export LOCK_RUNS=gtk
+            set -- tests/aa_ears_visual_e2e.py tests/aa_lock_visual_e2e.py
+          else
+            set -- tests/*_visual_e2e.py
+          fi
+          for t in "$@"; do
             echo "::group::$t"
             python3 "$t" --target server --out-dir "/tmp/visual/$(basename "$t" .py)"
             echo "::endgroup::"
