@@ -1,5 +1,5 @@
 {
- "version": 10,
+ "version": 11,
  "marks": {
   "arms": "line 238.240.241 1; line 238.240.241 2; text",
   "bound": "line 255.226.160 1; text",
@@ -23,7 +23,6 @@
   "heat": "line 238.240.241 1; line 239.238.236 2; line 240.233.224 2; line 255.178.92 2",
   "here": "fill 255.226.160; text",
   "hint": "text",
-  "idle": "line 238.240.241 2",
   "lines": "fill 159.214.255; fill 255.226.160; line 159.214.255 1; line 159.214.255 3; line 255.226.160 1; line 255.226.160 3",
   "lock": "fill 159.214.255; fill 255.226.160; line 159.214.255 2; line 255.226.160 2",
   "marks": "line 238.240.241 1; line 255.226.160 4",

@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # quick: only on a manual run. The sound and three scenes of the firing solution, so their result can be read after about 4 minutes. full: every test
+        # quick: only on a manual run. The sound, the lesson and two scenes of the firing solution, so their result can be read after some minutes. full: every test
         part: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["quick","full"]' || '["full"]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
@@ -30,7 +30,7 @@ jobs:
         run: |
           set -e
           if [ "$PART" = quick ]; then
-            export LOCK_RUNS=gtk
+            export LOCK_RUNS=lgk
             set -- tests/aa_ears_visual_e2e.py tests/aa_lock_visual_e2e.py
           else
             set -- tests/*_visual_e2e.py
