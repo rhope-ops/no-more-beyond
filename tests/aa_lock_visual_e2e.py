@@ -97,6 +97,34 @@ def show(p, name, cut=None):
     print("@@END", flush=True)
 
 
+# the ships of the setup, one picture each (lock-dock.webp is made of them): alone, from the front quarter, with no marks and no shield
+DOCK = """([k, i]) => { const S = window.lock, st = S.stage, A = st.reel.ships[i], L = Math.max(A.len, A.box.max.y - A.box.min.y, (A.box.max.z - A.box.min.z)), hold = st.look1 ??= st.look; for (const id of ['marks', 'keys', 'where', 'teach']) document.getElementById(id).style.visibility = 'hidden';
+  st.look = function (from, at) { hold.call(this, from, at); this.api.cam.fov = 30; this.reel.ships.forEach((B, j) => { B.g.visible = j === i; const v = this.reel.kin.s[j].veil; v.m.visible = false; if (v.w) v.w.visible = false; }); const v = at.clone().set(...(k === 'cng' ? [.5, .3, .85] : [.62, .34, .8])).normalize().applyQuaternion(A.g.quaternion); from.copy(A.g.position).addScaledVector(v, L * 1.62); at.copy(A.g.position); const pix = 2 * Math.tan(this.api.cam.fov * Math.PI / 360) / Math.max(1, this.H || 810); for (const w of this.wear) w.eye(from, pix); };
+  window.__go(8); return [A.len | 0, L | 0]; }"""
+
+
+def dock(b, home):
+    for k in ["exu", "cng", "gfd", "jsn", "mma", "nmb", "spc", "uic", "asi"]:
+        p, t0 = b.new_page(viewport={"width": 1280, "height": 640}), time.time()
+        p.set_default_timeout(300_000)
+        p.add_init_script(CLOCK)
+        p.on("pageerror", lambda e: print("lock Error page", str(e)[:900], flush=True))
+        try:
+            p.goto(f"{home}?go&fine&fight=4&seed=5&ship=capital&fleet={k}&foe={k}&nolesson")
+            p.wait_for_function("() => window.lock?.f && window.lock.stage && !window.lock.over", polling=300)
+            p.evaluate("() => { const st = window.lock.stage, d = st.C.render; if (!st.pace) st.tune(16); st.pace.hold = true; st.pace.step = 0; st.apply(); st.C.render = () => {}; for (let i = 0; i < 90; i++) __go(16); st.C.render = d; }")
+            for size, find in [("capital", "() => 0"), ("cruiser", "() => window.lock.f.mates.find((s) => s.kind === 'cruiser')?.k"), ("small", "() => window.lock.f.mates.find((s) => s.kind === 'escort')?.k")]:
+                i = p.evaluate(find)
+                if i is None:
+                    print("lock dock", k, size, "none", flush=True)
+                    continue
+                print("lock dock", k, size, p.evaluate(DOCK, [k, i]), p.evaluate("(i) => window.lock.f.s[i].model", i), f"{time.time() - t0:.0f} s", flush=True)
+                show(p, f"dock-{k}-{size}")
+        except Exception as e:  # the other ships still count
+            print("lock Error dock", k, str(e)[:900], flush=True)
+        p.close()
+
+
 def main():
     if os.environ.get("GITHUB_EVENT_NAME") != "workflow_dispatch":
         print("[SKIP] pictures of the firing solution: only a manual run")
@@ -125,6 +153,8 @@ def main():
     old = {"lock-clear.js": "export const clear = (g, n) => n;", "lock-stage.js": (here / "lock-stage.js").read_text(encoding="utf-8").replace("userData.pane.both = true", "userData.pane.both = false")}
     with sync_playwright() as pw:
         b = launch(pw.chromium, headless=True)
+        if only and "@" in only:
+            dock(b, home)
         for run, was, (wide, high) in want:
             p = b.new_page(viewport={"width": wide, "height": high})
             p.set_default_timeout(300_000)
