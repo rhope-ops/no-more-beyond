@@ -160,6 +160,14 @@ From his first run of the difficulty test (12 fights, limit 6 ships; the shield 
 - **Half the pictures.** His second run said 72 pictures a second, the first 144. The keys and the marks are not the cause: the page's own work for one picture is the same in both versions (1.6 ms with six ships). The number was one sample of 24 pictures at the very end. A screen of 144 shows 72 as soon as a picture takes more than 6.9 ms, and lock-pace.js called that good. Now it remembers the best that this screen showed. When that halves, haze, dust and glow get cheaper, and when that does not help, they come back. The sharpness stays.
 - **On record** in the difficulty test: how long he held each ship and what ended it, how often he pressed again, how long the target was covered, pictures in a second for each fight and the share that took twice as long.
 
+## Version 27, after the fourth part: the lock is filled (2026-12-29)
+
+- The lock is the place that the player clicks on, but it was a dull wedge beside a bright circle. Now it is filled, in the color of its circle, and never dimmer than it: blue while the solution grows, gold when it is solved.
+- While a gun line is inside, the lock glows, and the line turns white. A dark edge keeps the lines and the strip clear on the filled lock.
+- The strip for the perfect hit is gold while it fills and white when it counts. Before, both were gold.
+- Two steps of the lesson say so again (version 22 of the lesson).
+- Browser scenes: H "builds" (the lock grows behind the own ship) and H "full", besides p.
+
 ## Version 27, fifth part: each maker's ships end in their own way (2026-12-29)
 
 "i want death explosions to take on a color/hue/distinct visual per faction, as they all use energy a bit differently. should be flavored."
