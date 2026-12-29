@@ -210,3 +210,10 @@ From his first run of the difficulty test (12 fights, limit 6 ships; the shield 
 - The two arcs round a ship that fires without a lock are gone in the difficulty test as well.
 - The three short marks under a cruiser or a capital ship are another thing: so far its great gun is charged. They stay as they are.
 - `RULES` in ladder-page.js is 27k. A run that began under older fight rules stays in the record, but it can no longer be continued.
+
+## Version 27l (2026-12-29): the great gun's cut, each maker's own end on top of the full explosion, and the Reach screams
+
+- **Great gun:** the steel between the halves sags, snaps and whips back, and one point of a star breaks off. The scar is white hot again from the ship to beyond the eye. On the other side of the ship it runs out into the distance, so it no longer ends in a hard point.
+- **Deaths:** "every ship dies in a real explosion, and a faction's form adds to it, never replaces it." Every maker has the whole blast that all had before (`CORE`, the same small blasts before and after it). On top: lightning (Navy), nevenite that falls in first and is called back at the end (NMB), light along the planes of the crystal (Congress), a field that folds in and springs back as a ring (UIC), lights that go out one by one (ASI), burning fuel and crates (Guild), molten gold and cells that go up along the keel (Federation), more smoke and a reactor that goes last (Union). The Reach is unchanged.
+- Counted in the stand-in: the fire of every maker is as large as before 27l or larger, in width and over time.
+- **The Reach scream** when they die, by the size of the ship, and cry out at a heavy wound ("they need to scream in agony as they die").
