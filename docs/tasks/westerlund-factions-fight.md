@@ -23,3 +23,5 @@ The Maintainer, 2026-12-29: "yes, all factions." and "i want to test out squadro
 **Measured** (average hand, 16 fights each): duel against an escort 100 %, a cruiser 94 %, a capital ship 88 %. With a small ship against either 100 %, in 30 s. Three 75 %, five 63 %, a battle line 94 %. Against the Guild 81, 63 and 81 %.
 
 **Not proved here:** the real picture of each hull. The quick browser run draws five fights with all nine factions.
+
+**Measuring scene (step 22a).** "Measure my PC" in the setup, or `?measure`: 8 ships (a capital ship and three escorts per side) play the same 20 seconds each time (`lock-bench.js`): calm, everybody fires, two holes in each ship. The best picture is held. Each picture waits for the graphics card, so the three numbers say how many pictures it could draw in a second, also above the rate of the screen. The number of the browser run says nothing about a speed, only that the scene runs to its end.

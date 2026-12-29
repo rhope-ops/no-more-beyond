@@ -48,6 +48,8 @@ const RUNS = {
   y: ['fight=3&seed=4&ship=capital&nolesson', [['line', null, () => { aim(S.f); calm(S.f); return S.f.t > 4; }], ['sides', (f) => { Object.assign(f.me.walls, { port: 0, star: f.me.top * .15, stern: f.me.top * .5 }); f.me.hits4 = { bow: 1e9, port: 1e9, star: 1e9, stern: 1e9 }; }, () => { aim(S.f); calm(S.f); return S.f.t > 6.2; }], ['turned', (f) => { f.face('star', f.cur); }, () => { aim(S.f); calm(S.f); return S.f.t > 9.5; }]]],
   // their capital ship has lost the shield at its bow and turns a fresh side
   z: ['fight=0&size=capital&seed=5&ship=own&fleet=gfd&foe=exu&nolesson', [['bow', null, () => { aim(S.f); calm(S.f); return S.f.t > 3; }], ['bare', (f) => { const s = f.s[1]; s.walls.bow = 0; s.downs.bow = 1e9; }, () => { const f = S.f; aim(f); calm(f); f.s[1].hit = f.t; return f.t > 5; }], ['fresh', null, () => { const f = S.f; aim(f); calm(f); f.s[1].hit = f.t; return f.t > 10; }]]],
+  // 8 ships in the measuring scene (lock-bench.js), and its last picture with the three numbers
+  M: ['measure', [['calm', null, () => S.bench?.part === 'calm' && S.bench.t > 2], ['fire', null, () => S.bench?.part === 'fire' && S.bench.t > 3], ['torn', null, () => S.bench?.part === 'torn' && S.bench.t > 3], ['numbers', null, () => !S.bench]]],
   // the page as it is served: each people once as the player's and once as theirs, its three sizes, out of the pack
   ...Object.fromEntries(['exu', 'cng', 'gfd', 'jsn', 'mma', 'nmb', 'spc', 'uic', 'asi'].map((k, i, l) => ['ABCDEFGHI'[i], [`fight=3&seed=4&ship=capital&fleet=${k}&foe=${l[(i + 1) % 9]}&nolesson`, [['line', null, () => { aim(S.f); calm(S.f); return S.f.t > 2.5; }]]]])),
   r: ['fight=1&seed=5&ship=own&nolesson', [['rest', null, () => { aim(S.f); calm(S.f); return S.f.t > 3; }], ['out', (f) => f.stand('far'), wait(.7)], ['far', (f) => { f.mags.lance.left = 0; f.mags.light.left = 3; }, (() => { const w = wait(5); return () => { aim(S.f); calm(S.f); return w(); }; })()], ['near', (f) => f.stand('near'), (() => { const w = wait(8); return () => { aim(S.f); calm(S.f); return w(); }; })()]]],
@@ -66,7 +68,7 @@ const RUNS = {
   // what the inside costs: a ship that nothing hit, the same ship with holes, and the own large ship with holes
   q: ['fight=3&seed=4&ship=capital&nolesson', [['whole', () => near(1, .42, [.35, .3, .9]), wait(1.2)], ['torn', () => open1(1, [.3, .02, -.3]), wait(.2)], ['own', () => { near(0, .34, [.3, .35, .9]); open1(0, [.3, .05, -.25]); }, wait(.4)]]],
   x: ['fight=3&seed=4&ship=capital&nolesson&sharp', [['sharp', (f) => { f.me.has.sensors = 'sharp'; }, () => { aim(S.f); calm(S.f); foes([.8, .4, .15], [1, .5, 0])(S.f); return S.f.t > 4; }]]] };
-const go = (run, i) => { const [name, set, when] = RUNS[run][1][i]; if (!window.__left) { S.f.prefer = 'guns'; window.__left = 1; } blind(); set?.(S.f); let n = 0, came = false; while (n++ < 5000) { if (S.f && !S.over && when()) { came = true; break; } if (S.over && run !== 'e') break; if (S.over) { came = when(); if (came) break; } __go(16); } if (S.lesson) S.hud.at && S.f; sight(); if (run === 's') { __go(1); } else __go(8); return [name, S.f?.t || 0, n, came, JSON.stringify({ over: S.over, cur: [S.cur.x | 0, S.cur.y | 0].join(), ahead: S.f?.me.v?.reduce && +(S.f.me.v.reduce((q, x, i) => q + x * S.f.me.helm.n[i], 0) / Math.hypot(...S.f.me.v)).toFixed(2), L: S.f?.s[1]?.L, chain: S.f?.painting?.chain?.hits, tally: S.tally })]; };
+const go = (run, i) => { const [name, set, when] = RUNS[run][1][i]; if (!window.__left) { S.f.prefer = 'guns'; window.__left = 1; } blind(); set?.(S.f); let n = 0, came = false; while (n++ < 5000) { if (S.f && !S.over && when()) { came = true; break; } if (S.over && !['e', 'M'].includes(run)) break; if (S.over) { came = when(); if (came) break; } __go(16); } if (S.lesson) S.hud.at && S.f; sight(); if (run === 's') { __go(1); } else __go(8); return [name, S.f?.t || 0, n, came, JSON.stringify({ over: S.over, cur: [S.cur.x | 0, S.cur.y | 0].join(), ahead: S.f?.me.v?.reduce && +(S.f.me.v.reduce((q, x, i) => q + x * S.f.me.helm.n[i], 0) / Math.hypot(...S.f.me.v)).toFixed(2), L: S.f?.s[1]?.L, chain: S.f?.painting?.chain?.hits, tally: S.tally })]; };
 """
 # loose points: a point of the screen that is much brighter than all eight around it, on and round the ships. The same number for the picture before and after
 LOOSE = """async ([a, b, boxes]) => { const get = async (d) => { const i = new Image(); i.src = 'data:image/png;base64,' + d; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const g = c.getContext('2d'); g.drawImage(i, 0, 0); return g.getImageData(0, 0, c.width, c.height); };
@@ -96,7 +98,7 @@ def main():
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     faults = []
     # the end of the fight, the deaths and the inside first; what the pictures cost comes last, because the job is cut off after 20 minutes
-    want = [("g", False, (1366, 768)), ("t", False, (1366, 768)), ("k", False, (1366, 768)), ("u", False, (1366, 768)), ("r", False, (1366, 768)), ("e", False, (1366, 768)), ("d", False, (1366, 768)), ("m", False, (1366, 768)), ("h", False, (1920, 1080)), ("c", False, (1366, 768)), ("p", False, (1366, 768)), ("l", False, (1366, 768)), ("y", False, (1366, 768)), ("z", False, (1366, 768)), *[(k, False, (1366, 768)) for k in "ABCDEFGHI"], ("1", False, (1366, 768)), ("2", False, (1366, 768)), ("3", False, (1366, 768)), ("4", False, (1366, 768)), ("5", False, (1366, 768)), ("s", False, (1920, 1080)), ("s", True, (1920, 1080)), ("q", False, (1366, 768))]
+    want = [("g", False, (1366, 768)), ("t", False, (1366, 768)), ("k", False, (1366, 768)), ("u", False, (1366, 768)), ("r", False, (1366, 768)), ("e", False, (1366, 768)), ("d", False, (1366, 768)), ("m", False, (1366, 768)), ("h", False, (1920, 1080)), ("c", False, (1366, 768)), ("p", False, (1366, 768)), ("l", False, (1366, 768)), ("y", False, (1366, 768)), ("z", False, (1366, 768)), ("M", False, (1366, 768)), *[(k, False, (1366, 768)) for k in "ABCDEFGHI"], ("1", False, (1366, 768)), ("2", False, (1366, 768)), ("3", False, (1366, 768)), ("4", False, (1366, 768)), ("5", False, (1366, 768)), ("s", False, (1920, 1080)), ("s", True, (1920, 1080)), ("q", False, (1366, 768))]
     only = os.environ.get("LOCK_RUNS")  # the quick part of a manual run: these scenes and no other
     want = [w for w in want if not only or w[0] in only]
     here = ROOT / "previews" / "westerlund"
@@ -132,7 +134,7 @@ def main():
                 if run == "l":
                     show(p, "setup")
                 p.goto(f"{home}?go&fine&{query}")
-                p.wait_for_function("() => window.lock?.f && window.lock.stage && !window.lock.over", polling=300)
+                p.wait_for_function("() => window.lock?.f && window.lock.stage && (window.lock.bench || !window.lock.over)", polling=300)
                 p.evaluate("() => { const st = window.lock.stage; if (!st.pace) st.tune(16); st.pace.hold = true; st.pace.step = 0; st.apply(); }")
                 shots = []
                 for i, name in enumerate(names):
@@ -147,7 +149,7 @@ def main():
                     if run == "s":
                         shots.append(base64.b64encode(p.screenshot(type="png")).decode())
                     show(p, f"{tag}-{name}")
-                    if run in ("q", "u") or name in ("ready", "rain"):  # deep: the search for the edge of a hole. It is off when the computer is too slow (lock-pace.js)
+                    if run in ("q", "u") or name in ("ready", "rain", "calm", "fire", "torn"):  # deep: the search for the edge of a hole. It is off when the computer is too slow (lock-pace.js)
                         print("lock cost", tag, name, p.evaluate("() => { const st = window.lock.stage, R = st.R, gl = R.getContext(), px = new Uint8Array(4), out = {}; for (const deep of [true, false]) { for (const w of st.wear) w.deep = deep; const l = []; for (let i = 0; i < 4; i++) { const t = Date.now(); st.C.render(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); l.push(Date.now() - t); } out[deep ? 'deep' : 'cheap'] = l.slice(1); } for (const w of st.wear) w.deep = true; return out; }"), "ms", flush=True)
                     if name in ("own-hurt", "broken"):
                         at = p.evaluate("() => { const m = window.lock.stage.see(window.lock.f.at(0)), U = innerHeight / 810; return { x: Math.max(0, m.x - 400 * U), y: Math.max(0, m.y - 230 * U), width: 860 * U, height: 440 * U }; }")
