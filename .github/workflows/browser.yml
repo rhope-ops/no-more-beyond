@@ -30,7 +30,7 @@ jobs:
         run: |
           set -e
           if [ "$PART" = quick ]; then
-            export LOCK_RUNS='R'
+            export LOCK_RUNS='RQ'
             set -- tests/aa_lock_visual_e2e.py
           else
             set -- tests/*_visual_e2e.py
