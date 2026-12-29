@@ -13,10 +13,10 @@ const HEAD = `attribute vec4 a0,a1,a2,a3;uniform float uW;uniform vec3 uShip[${S
 vec3 tw(vec3 p,vec3 k,float a){return p*cos(a)+cross(k,p)*sin(a)+k*dot(k,p)*(1.-cos(a));}
 vec3 way(float a){vec3 p=a0.xyz+a1.xyz*a;int i=int(a3.w+.5)-2;return i<0?p:p+uShip[i];}
 void done(vec3 p,vec3 n){vP=p;vN=n;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`;
-// an organ: a ball that is pushed out of shape. Kind 0 to .25 muscle, to .5 dark organ, to .75 pale lung or fat, to 1 bone
+// an organ: a ball that is pushed out of shape. Kind 0 to .25 muscle, to .5 dark organ, to .75 pale lung or fat, to 1 a splinter of bone: one end broken off, the other a long point
 const LUMP = `${HEAD}
 vec3 form(vec3 p){float s=a3.x*17.;vec3 q=p*vec3(1.+a3.z,.62+.3*sin(s),.8);float l=sin(p.x*2.6+s)*sin(p.y*3.1+s*1.7)*sin(p.z*2.3+s*.6),f=sin(p.x*7.+s)*sin(p.y*6.+s*2.)*sin(p.z*8.+s*.3);
- if(a3.y>.75){q=p*vec3(2.6,.20+.12*abs(p.x),.34);q.y+=.5*p.x*p.x;q+=normalize(p)*(.10*f+.12*step(.72,abs(p.x))*sin(atan(p.z,p.y)*5.+s));return q;}
+ if(a3.y>.75){float z=smoothstep(.1,1.,p.x);q=p*vec3(3.1,.17+.10*abs(p.x),.33);q.yz*=1.-.86*z;q.y+=.4*p.x*p.x;q+=normalize(p)*(1.-z)*(.09*sign(f)*sqrt(abs(f))+.16*step(p.x,-.66)*sin(atan(p.z,p.y)*5.+s));return q;}
  if(a3.y<.25){q=p*vec3(2.1,.5,.24);q.z+=.35*sin(p.x*2.2+s);q.x+=.35*sin(p.y*9.+s)*smoothstep(.4,1.,abs(p.x))*sign(p.x);return q+normalize(p)*.05*f;}
  return q+normalize(p)*(.34*l+.07*f+.05*sin(uW*3.+s));}
 void main(){float a=uW-a0.w;if(a<0.||a1.w<=0.){gl_Position=vec4(0.,0.,9.,1.);return;}vec3 p=normalize(position),t=normalize(cross(p,vec3(.31,.9,.27))),b=cross(p,t);vec3 o=form(p),u=form(normalize(p+t*.05))-o,v=form(normalize(p+b*.05))-o,n=normalize(cross(u,v));if(dot(n,p)<0.)n=-n;
@@ -25,9 +25,9 @@ void main(){float a=uW-a0.w;if(a<0.||a1.w<=0.){gl_Position=vec4(0.,0.,9.,1.);ret
 const GUT = `${HEAD}
 vec3 line(float s,float a){float q=a3.x*31.,L=a3.z*(1.-.75*exp(-a*1.1)),e=mix(1.,smoothstep(0.,.35,s),HUNG?1.:0.),x=s*L*.62,m=L*(a3.y<0.?.045:.20)*e;float w=uW*.55;return vec3(x+m*.5*sin(s*23.+q+w),m*(sin(s*13.+q+w)+.55*sin(s*29.+q*2.-w*.7)),m*(cos(s*11.+q*1.7-w*.8)+.5*sin(s*31.+q)));}
 void main(){float a=uW-a0.w;if(a<0.||a1.w<=0.){gl_Position=vec4(0.,0.,9.,1.);return;}float s=position.x;vec3 c=line(s,a),t=normalize(line(s+.006,a)-line(s-.006,a)),u=normalize(cross(t,vec3(.21,.13,.97))),v=cross(t,u);
- float r=a1.w*(.78+.22*sin(s*a3.z*1.6+a3.x*9.)*step(.35,a3.y)+.35*smoothstep(.3,1.,sin(s*17.+a3.x*50.)))*smoothstep(1.02,.93,s)*(HUNG?1.+1.4*exp(-s*22.):smoothstep(-.02,.06,s));if(a3.y<0.){float z=.5+.5*sin(s*a3.z*.55+a3.x*70.)*sin(s*a3.z*.21+a3.x*31.);r=a1.w*(.25+1.1*z*z)*smoothstep(1.02,.8,s)*smoothstep(-.02,.1,s)*smoothstep(0.,.25,z+.42-a*.085);}vec3 n=u*position.y+v*position.z,k=normalize(a2.xyz+vec3(.001));
+ float sw=sin(s*19.+a3.x*9.)*sin(s*7.3+a3.x*23.),torn=.5+.5*sin(atan(position.z,position.y)*3.+a3.x*40.)*sin(atan(position.z,position.y)*2.+a3.x*17.);float r=a1.w*(.72+.52*sw+.34*smoothstep(.45,1.,sin(s*11.+a3.x*50.)))*mix(1.,.55+.9*torn,smoothstep(.86,.97,s))*smoothstep(1.02,.985,s)*(HUNG?1.+1.4*exp(-s*22.):smoothstep(-.02,.06,s));if(a3.y<0.){float z=.5+.5*sin(s*a3.z*.55+a3.x*70.)*sin(s*a3.z*.21+a3.x*31.);r=a1.w*(.25+1.1*z*z)*smoothstep(1.02,.8,s)*smoothstep(-.02,.1,s)*smoothstep(0.,.25,z+.42-a*.085);}vec3 n=u*position.y+v*position.z,k=normalize(a2.xyz+vec3(.001));
  if(HUNG){vec3 X=k,Y=normalize(cross(X,vec3(.13,.94,.31))),Z=cross(X,Y);mat3 m=mat3(X,Y,Z);c=m*c;n=m*n;}else{float z=a2.w*a+a3.x*40.;c=tw(c-vec3(a3.z*.3,0.,0.),k,z);n=tw(n,k,z);}
- vO=vec3(s*a3.z/a1.w,position.yz)*(1.5+.3*a1.w);vK=vec4(a3.x,a3.y,1.,a);done((HUNG?a0.xyz:way(a))+c+n*r*smoothstep(0.,.3,a),n);}`;
+ vO=vec3(s*a3.z*2.6/a1.w /* it winds: the way along it is about so much longer */,position.yz)*(.8+.2*a1.w);vK=vec4(a3.x,a3.y,1.,a);done((HUNG?a0.xyz:way(a))+c+n*r*smoothstep(0.,.3,a),n);}`;
 // blood: it leaves the wound as a thread, breaks into beads, and the beads are round and dark
 const DROP = `${HEAD}uniform float uIce;
 void main(){float a=uW-a0.w;if(a<0.||a1.w<=0.){gl_Position=vec4(0.,0.,9.,1.);return;}vec3 d=a1.xyz-a2.xyz;float l=length(d);d=l>.01?d/l:vec3(1.,0.,0.);vec3 u=normalize(cross(d,vec3(.13,.94,.31))),v=cross(d,u),p=normalize(position);
@@ -36,13 +36,13 @@ void main(){float a=uW-a0.w;if(a<0.||a1.w<=0.){gl_Position=vec4(0.,0.,9.,1.);ret
 const WET = `varying vec3 vO,vN,vP;varying vec4 vK;uniform vec3 uSunD,uSunC;uniform float uSky,uIce;${NOISE}
 void main(){vec3 n=normalize(gl_FrontFacing?vN:-vN),e=normalize(cameraPosition-vP);float s=vK.x*13.,a=T(vO*.09+s).r,b=T(vO*.31+s).g,c=T(vO*1.1+s).b,ro=.30;vec3 k;
  if(vK.z>1.5||vK.y<0.)k=vec3(.085,.0025,.002)*(.6+.8*b);
- else if(vK.z>.5){float g=smoothstep(.55,.7,T(vO*vec3(.35,.8,.8)+s).a);k=mix(mix(vec3(.155,.030,.024),vec3(.20,.092,.062),smoothstep(.4,.7,vK.y)),vec3(.13,.008,.008),max(g,smoothstep(.45,.75,a)*.8));}
+ else if(vK.z>.5){float g=smoothstep(.55,.7,T(vO*vec3(.62,.44,.44)+s).a);k=mix(mix(vec3(.155,.030,.024),vec3(.20,.092,.062),smoothstep(.4,.7,vK.y)),vec3(.13,.008,.008),max(g,smoothstep(.45,.75,a)*.8));float fold=abs(sin(vO.x*.8+a*3.+s));k*=mix(1.,.34,smoothstep(.86,.99,fold));k=mix(k,vec3(.30,.17,.12),smoothstep(.64,.76,b)*.45);k=mix(k,vec3(.045,.002,.006),smoothstep(.030,.008,abs(c-.47))*.8); /* folds, fat, dark veins */}
  else if(vK.y<.25){float f=.5+.5*sin(vO.y*9.+b*6.);k=mix(vec3(.07,.004,.004),vec3(.24,.028,.02),f*(.4+.8*a));k=mix(k,vec3(.36,.25,.16),smoothstep(.62,.72,b)*.5);}
  else if(vK.y<.5){k=mix(vec3(.055,.008,.012),vec3(.16,.018,.016),a);k=mix(k,vec3(.02,.002,.004),smoothstep(.52,.62,b));}
  else if(vK.y<.75){k=mix(vec3(.30,.13,.10),vec3(.33,.22,.12),smoothstep(.4,.6,a));k=mix(k,vec3(.14,.006,.006),smoothstep(.5,.62,b));}
  else{k=mix(vec3(.38,.33,.24),vec3(.16,.012,.01),smoothstep(.36,.62,a+.25*(c-.5)));ro=.55;}
  float ice=vK.z>1.5||vK.y<0.?uIce*smoothstep(1.5,4.5,vK.w):0.;k=mix(k,vec3(.21,.055,.050)*(.6+.8*c),ice*.75); /* blood in space freezes: dull, with a skin of frost */
- float fw=max(length(fwidth(vO)),1e-4);n=normalize(n+(vec3(a,b,c)-.5)*(vK.z>1.5?.2:.8)/(1.+fw*fw*1.4)); /* far away the small bumps would glitter */float d=dot(n,uSunD),w=max(0.,(d+.22)/1.22),fr=pow(1.-max(0.,dot(n,e)),4.);vec3 h=normalize(uSunD+e);float nh=max(0.,dot(n,h)),q=(vK.z>1.5||vK.y<0.?mix(120.,14.,ice):ro>.5?18.:70.)/(1.+fw*2.);
+ float fw=max(length(fwidth(vO)),1e-4);n=normalize(n+(vec3(a,b,c)-.5)*(vK.z>1.5?.2:.8)/(1.+fw*fw*1.4)); /* far away the small bumps would glitter */float d=dot(n,uSunD),w=max(0.,(d+.22)/1.22),fr=pow(1.-max(0.,dot(n,e)),4.);vec3 h=normalize(uSunD+e);float nh=max(0.,dot(n,h)),q=(vK.z>1.5||vK.y<0.?mix(120.,14.,ice):ro>.5?18.:mix(16.,80.,b))/(1.+fw*2.);
  vec3 l=uSunC*(k*(.9*max(0.,d)+vec3(.5,.10,.07)*w*w*.6)+pow(nh,q)*(ro>.5?.10:.34)*(.35+.9*b)/(1.+fw*1.5)*step(0.,d));l+=uSky*(k*.55+fr*vec3(.05,.045,.05));l*=.45+.55*smoothstep(.25,.6,b);gl_FragColor=vec4(l,1.);${SAFE}}`;
 const tube = (n, m) => { const P = [], I = []; for (let i = 0; i <= n; i++) for (let j = 0; j < m; j++) { const w = j / m * Math.PI * 2; P.push(i / n, Math.cos(w), Math.sin(w)); } for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const a = i * m + j, b = i * m + (j + 1) % m; I.push(a, b, a + m, b, b + m, a + m); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); return g; };
 // a ball in which the triangles share their corners: a sixth of the work for the vertex shader
