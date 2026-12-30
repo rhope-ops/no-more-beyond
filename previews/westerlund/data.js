@@ -3,7 +3,7 @@
 export const FLEETS = [
   ['f2-spc', 'Spacers Guild', 'Nomads who live their whole lives aboard ship. They trade, they salvage and they sell what they know. They won’t start a fight, but they’ll finish one.', 'spc'],
   ['f2-exu', 'Extrasolar Union', '“The Union”. They say Sol is theirs by right, and so is everything beyond it. Anybody who disagrees is a pretender.', 'exu'],
-  ['f2-jsn', 'Jovian Systems Navy', '“Jupes” to their enemies. They’d rather build an alliance than fight, and they keep their guns behind closed doors until the talking’s over.', 'jsn'],
+  ['f2-jsn', 'Jovian Systems Navy', '“Jupes” to their enemies. One of their moons was destroyed, and they’ve never forgotten what a weapon like that can do. They’re the police out here: they talk first, and their guns stay behind closed doors until the talking’s over.', 'jsn'],
   ['f2-nmb', 'No More Beyond Corp.', 'Humans with a trace of Xenoform DNA and no planet of their own. They sell things nobody else dares to go and get. They don’t have many ships, and you don’t want to fight any of them.', 'nmb'],
   ['f2-uic', 'Ultramarine Interstellar Combine', '“The UIC”. Researchers who want to understand the Xenoforms, and who share everything they learn with everybody. Anyone can join, as long as you’re not a robot or an AI. They’re peaceful if you leave them alone.', 'uic'],
   ['f2-gfd', 'Golden Federation', '“Feddies” to their enemies. An empire that got rich on Saturn’s rings and moons. You’re with them or you’re against them.', 'gfd'],
@@ -13,7 +13,7 @@ export const FLEETS = [
   ['f2-xft', 'Xenoform Threats', 'Crews say they guard the nevenite. Nobody knows what they are or what they want.', 'xft', true],
 ];
 // What somebody else proposes, on a shelf of its own at the end of the list. It is no faction: not in FLEETS, so no game page, no tag list and no fight sees it (fleet-agf.js)
-export const PROPOSED = [['f2-agf', 'New ships, side by side', 'None of this is in the game. For most jobs you see more than one ship: mine, Antigravity’s idea the way I would build it, and Antigravity’s own. Antigravity also wants side thrusters on seven ships that you know. Your Yes or No here decides what gets made.', 'agf', true]];
+export const PROPOSED = [['f2-agf', 'New ships to judge', 'None of these is in the game, and none has your Yes yet. For some jobs you see two: mine, and Antigravity’s idea the way I would build it. The 15 that you liked stand with their factions now.', 'agf', true]];
 export const KINDS = [['ship', 'Ships'], ['struct', 'Structures'], ['port', 'Port'], ['mod', 'Module guide']];
 // The class above capital. most: how many a faction can have at one time. war: it only fights, so it never hauls, trades or docks
 export const SOVEREIGN = { n: '4', most: 1, war: true, text: 'Sovereign class: each faction has only one at a time. It is built only for war and never hauls, trades or docks at a port.' };
@@ -74,29 +74,29 @@ export const DIRECTIONS = [
   ['a', 'The Aberrant', 'Alien dread'],
 ];
 export const CUES = [
-  ['last-beacon', 'Last Beacon', 'New: main menu and the edge of the map'],
-  ['knife-range', 'Knife Range', 'New: a duel'],
-  ['every-engine-lit', 'Every Engine Lit', 'New: the great fight'],
-  ['no-carrier', 'No Carrier', 'New: after a loss'],
-  ['theme-union', 'Extrasolar Union', 'New: faction theme'],
-  ['theme-federation', 'Golden Federation', 'New: faction theme'],
-  ['theme-navy', 'Jovian Systems Navy', 'New: faction theme'],
-  ['theme-corporation', 'No More Beyond Corporation', 'New: faction theme'],
-  ['theme-spacers', 'Spacers Guild', 'New: faction theme'],
-  ['theme-reach', 'Perdition’s Reach', 'New: made again after your No'],
-  ['theme-congress', 'The Congress', 'New: faction theme'],
-  ['theme-uic', 'Ultramarine Interstellar Combine', 'New: faction theme'],
-  ['theme-asi', 'Aggregated Synthetic Intelligence', 'New: faction theme'],
-  ['theme-xenoform', 'Xenoform Threats', 'New: faction theme'],
-  ['battle-two-factions', 'Battle of two factions', 'New: you hear who fights. Full tracks, then the layers that the game mixes'],
-  ['battle-uic', 'Ultramarine, Provoked', 'New: combat, the Combine'],
-  ['battle-asi', 'Optimal Strike', 'New: combat, the ASI'],
-  ['scene-gate', 'Precursor gate', 'New: scene, with three loops'],
-  ['scene-capital', 'Capital', 'New: scene'],
-  ['scene-boarding', 'Boarding', 'New: scene'],
-  ['scene-hiding', 'Hiding', 'New: scene, with three layers to add'],
-  ['exploration', 'Exploration', 'New'], ['turn-planning', 'Turn planning', 'New: time has stopped'],
-  ['fleet-battle', 'Fleet battle', 'New: combat'], ['xenoform', 'Xenoform encounter', 'New: dread'],
+  ['last-beacon', 'Last Beacon', 'Main menu, and the edge of the map'],
+  ['knife-range', 'Knife Range', 'A duel'],
+  ['every-engine-lit', 'Every Engine Lit', 'The great fight'],
+  ['no-carrier', 'No Carrier', 'After a loss'],
+  ['theme-union', 'Extrasolar Union', 'Faction theme'],
+  ['theme-federation', 'Golden Federation', 'Faction theme'],
+  ['theme-navy', 'Jovian Systems Navy', 'Faction theme'],
+  ['theme-corporation', 'No More Beyond Corporation', 'Faction theme'],
+  ['theme-spacers', 'Spacers Guild', 'Faction theme'],
+  ['theme-reach', 'Perdition’s Reach', 'Faction theme, made again after your No'],
+  ['theme-congress', 'The Congress', 'Faction theme'],
+  ['theme-uic', 'Ultramarine Interstellar Combine', 'Faction theme'],
+  ['theme-asi', 'Aggregated Synthetic Intelligence', 'Faction theme'],
+  ['theme-xenoform', 'Xenoform Threats', 'Faction theme'],
+  ['battle-two-factions', 'Battle of two factions', 'You hear who fights. Full tracks, then the layers that the game mixes'],
+  ['battle-uic', 'Ultramarine, Provoked', 'Combat, the Combine'],
+  ['battle-asi', 'Optimal Strike', 'Combat, the ASI'],
+  ['scene-gate', 'Demiurge gate', 'Scene, with three loops'],
+  ['scene-capital', 'Capital', 'Scene'],
+  ['scene-boarding', 'Boarding', 'Scene'],
+  ['scene-hiding', 'Hiding', 'Scene, with three layers to add'],
+  ['exploration', 'Exploration', 'Quiet travel'], ['turn-planning', 'Turn planning', 'Time has stopped'],
+  ['fleet-battle', 'Fleet battle', 'Combat'], ['xenoform', 'Xenoform encounter', 'Dread'],
 ];
 export const DIR_SLUG = { 'cold-frontier': 'c', 'line-of-battle': 'l', 'the-aberrant': 'a' };
 // Taken off the page: the Maintainer's No of 2026-12-22 and 24. The first part of the key, then the last parts

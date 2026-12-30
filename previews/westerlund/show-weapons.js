@@ -19,6 +19,7 @@ import { anchors } from './show-anchors.js';
 import { neven } from './show-neven.js';
 import { surge } from './show-surge.js';
 import { minds } from './show-minds.js';
+import { vanguard, vanguardOld } from './show-vanguard.js';
 export const ELEMENTS = [
   field,
   { id: 'guns', group: 'combat', name: 'Guns and lasers', brief: 'A railgun shot and a thin beam in every film. Human weapons are real: a short flash, a long wait, metal that comes off. Alien weapons are not.', versions: guns },
@@ -39,5 +40,5 @@ export const ELEMENTS = [
   anchors,
   neven,
   surge,
-  minds,
+  minds, vanguard, vanguardOld,
 ];

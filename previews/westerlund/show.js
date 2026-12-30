@@ -19,13 +19,14 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { DIRECTIONS, OUT } from './data.js';
+import { sorted } from './show-groups.js';
 import { RANKS } from './ranks.js';
 import { Governor, screenTime, LIGHT } from './fleet-govern.js';
 import { LEVEL, EASE } from './fx-core.js';
 import { full } from './lite.js';
 
 const PARTS = ['weapons', 'damage', 'sky', 'charts', 'panels'], IDS = ['c1', 'l1', 'a1', 'c2', 'l2', 'a2', 'c3', 'l3', 'a3'], W = 1920, H = 1080;
-export const GROUPS = { combat: 'Combat', world: 'World', interface: 'Interface' };
+export const GROUPS = { combat: 'Combat', world: 'World', interface: 'Interface', archive: 'Archive' };
 // what is not good enough yet, said on the page. {a1}: the name of that version
 const WEAK = {
   guns: '{a1} is too dark.', missiles: '{c2} is too dark.', shields: 'The iron in {c2} is hard to see from far away.', modules: '{c3} is too dark.', camera: 'Time in {a1} makes small jumps.',
@@ -46,7 +47,7 @@ export class Show {
 
   // at: open one film at once, for example surge-c1 (or one element, surge). back: what the button Back does then
   async open(group, at = null, back = null) {
-    this.back = at ? back : null; this.group = group; this.on = true; EASE.off = true; LEVEL.lite = !!this.lite; if (this.gov) this.apply(); if (!this.hz) { this.hz = 16.7; screenTime().then((ms) => { if (!ms) { this.hz = 0; return; } this.hz = ms; if (!this.gov.proved) this.gov.set(ms); this.gov.seen = ms; }); } const list = (await load()).filter((e) => e.group === group); if (!this.on || this.group !== group) return; this.list = list; const s = (this.S.show ??= {}), aim = at && (list.find((e) => at === e.id) || list.find((e) => at.startsWith(`${e.id}-`) && live(e, at.slice(e.id.length + 1)))); if (aim) { s[group] = aim.id; this.keep(); } this.e = aim || list.find((e) => e.id === s[group]) || list[0]; this.id = aim && at !== aim.id ? at.slice(aim.id.length + 1) : null; this.build();
+    this.back = at ? back : null; this.group = group; this.on = true; EASE.off = true; LEVEL.lite = !!this.lite; if (this.gov) this.apply(); if (!this.hz) { this.hz = 16.7; screenTime().then((ms) => { if (!ms) { this.hz = 0; return; } this.hz = ms; if (!this.gov.proved) this.gov.set(ms); this.gov.seen = ms; }); } const heads = sorted(group, await load()), list = heads.flatMap(([, l]) => l); if (!this.on || this.group !== group) return; this.list = list; this.heads = heads; const s = (this.S.show ??= {}), aim = at && (list.find((e) => at === e.id) || list.find((e) => at.startsWith(`${e.id}-`) && live(e, at.slice(e.id.length + 1)))); if (aim) { s[group] = aim.id; this.keep(); } this.e = aim || list.find((e) => e.id === s[group]) || list[0]; this.id = aim && at !== aim.id ? at.slice(aim.id.length + 1) : null; this.build();
   }
   close() { this.on = false; LEVEL.value = EASE.value = 1; LEVEL.lite = false; LEVEL.samples = 4; EASE.off = false; this.job++; this.drop(); for (const f of this.purges) f(); this.clean(); this.closed?.(); if (this.R) { this.k = null; this.C.setSize(4, 4); this.R.setSize(4, 4, false); } }
   clean() { for (const q of this.skies.values()) q.free(); this.skies.clear(); }
@@ -59,7 +60,7 @@ export class Show {
   build() {
     const { el, root, e } = this; if (!e) { root.replaceChildren(el('p', { className: 'empty', textContent: 'Nothing here yet. This part is still in work.' })); return; }
     const stage = el('div', { className: 'showstage' }); this.stage = stage; const tab = (x) => el('button', { textContent: x.name, onclick: () => { this.e = x; this.id = null; this.S.show[this.group] = x.id; this.keep(); this.build(); }, attr: { 'aria-pressed': x === e } });
-    root.replaceChildren(el('div', { className: 'showbar' }, el('div', { className: 'showtabs', attr: { role: 'group', 'aria-label': 'Elements' } }, ...this.list.map(tab)), el('p', { textContent: e.brief }), weak(e) ? el('p', { className: 'weak' }, el('b', { textContent: 'Weak points: ' }), weak(e)) : null), stage); this.id ? this.one() : this.grid();
+    root.replaceChildren(el('div', { className: 'showbar' }, el('div', { className: 'showheads' }, ...this.heads.map(([h, l]) => el('div', { className: 'showhead', attr: { role: 'group', 'aria-label': h } }, el('h2', { textContent: h }), el('div', { className: 'showtabs' }, ...l.map(tab))))), this.group === 'archive' ? el('p', { className: 'weak', textContent: 'These films are out, and nothing is deleted: your marks and notes are still on them. Old ships are at the end of the list in Ships, old battle music is at the end of Music, and replaced sounds are at the end of Sounds.' }) : null, el('p', { textContent: e.brief }), weak(e) ? el('p', { className: 'weak' }, el('b', { textContent: 'Weak points: ' }), weak(e)) : null), stage); this.id ? this.one() : this.grid();
   }
 
   // ---------- nine stills

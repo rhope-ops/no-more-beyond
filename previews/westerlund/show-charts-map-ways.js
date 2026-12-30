@@ -3,7 +3,7 @@
 import { THREE, TAU, clamp, mix, ease, V, FAC, HOP, RED, SYS, SIZE, tint, trip, bodies, chart, many, CARD, tag, PALE } from './show-charts-map-sys.js';
 import { now } from './show-charts-war.js';
 
-const SHORT = { gfd: 'Golden Federation', exu: 'Extrasolar Union', jsn: 'Jovian Systems Navy', nmb: 'NMB Corporation', spc: 'Spacers Guild', mma: 'Perdition’s Reach', uic: 'Ultramarine Combine', asi: 'Synthetic Intelligence' }, holder = (s) => (s.gate ? 'Precursor Gate' : SHORT[s.own]), risk = (s) => (s.i === 8 ? 'Xenoforms seen' : s.i === 9 ? 'Attacks all ships' : '');
+const SHORT = { gfd: 'Golden Federation', exu: 'Extrasolar Union', jsn: 'Jovian Systems Navy', nmb: 'NMB Corporation', spc: 'Spacers Guild', mma: 'Perdition’s Reach', uic: 'Ultramarine Combine', asi: 'Synthetic Intelligence' }, holder = (s) => (s.gate ? 'Demiurge Gate' : SHORT[s.own]), risk = (s) => (s.i === 8 ? 'Xenoforms seen' : s.i === 9 ? 'Attacks all ships' : '');
 const arrow = (g, x, y, a = 0, col = '#fff', rim = '#05080b') => { g.save(); g.translate(x, y); g.rotate(a); g.beginPath(); g.moveTo(0, -18); g.lineTo(13, 13); g.lineTo(0, 6); g.lineTo(-13, 13); g.closePath(); g.fillStyle = col; g.fill(); g.strokeStyle = rim; g.lineWidth = 2.5; g.stroke(); g.restore(); };
 // what each place costs from here. Worked out again only when you are at another place
 const prices = (e, f) => { if (e.for !== e.me) { e.for = e.me; e.n = SYS.map((_, i) => (i === e.me ? null : f(e.me, i))); } return e.n; };

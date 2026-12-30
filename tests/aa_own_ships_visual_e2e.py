@@ -16,7 +16,7 @@ from browser import launch  # noqa: E402
 LONG = {"Communion of Equals": 2822, "Second Wind": 432, "Lamplighter": 18, "Zero Hours": 19, "Eukelade": 406, "Monitor 31": 159, "Jackal": 160,
         "First Mother (Antigravity)": 2758, "Peer Guard (Antigravity)": 19, "Blind Eye (Antigravity)": 479, "Monitor 31 (Antigravity)": 165}
 # one ship in each row: the new one, and the new one with its side engines turned (more3: both engines push to one side)
-ROWS = ["red2", *[f"{r}{i}" for i in range(1, 10) for r in ("std", "flex")]]  # the ships that changed in this round
+ROWS = []  # nothing to draw now. The rows of December 29: red2, std1 to std9, flex1 to flex9
 VIEWS = {"new": ("near", "beam", "back", "top"), "turn": ("near", "back"), "old": ("near",), "refjsn": ("near",), "was": ("near", "back"), "red": ("near", "back", "beam", "under"), "std": ("high",), "flex": ("high",)}
 MORE = {"flex1": ("near", "beam"), "flex3": ("beam",), "flex4": ("beam",), "flex6": ("beam",), "flex8": ("front",), "std8": ("front",), "new26": ("under", "front"), "new27": ("under", "front"), "new24": ("under", "front"), "new22": ("under", "front")}
 SOME = {"turn25": ("near",)}

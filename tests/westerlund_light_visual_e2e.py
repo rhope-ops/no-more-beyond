@@ -1,9 +1,10 @@
-"""The switch "Light: old / new" on the real shipyard page (previews/westerlund/index.html).
+"""The light of the real shipyard page (previews/westerlund/index.html), against the old light. The page has no switch any more: wl.lamp(true) is only for this check.
 
 Usage: python3 tests/westerlund_light_visual_e2e.py [--target server|bundle] [--out-dir DIR]
 
-Checks, in a headless browser on a local server: both states draw a ship, "new" is another and darker picture, "now"
-comes back as it was, the switch loads nothing and leaves nothing on the graphics card, and the browser remembers it.
+Checks, in a headless browser on a local server: both lights draw a ship, "new" is another and darker picture, "now"
+comes back as it was, a change loads nothing and leaves nothing on the graphics card, and the page starts in the new light,
+also for a browser that still remembers the old one.
 The rules of the lamps without a page: previews/westerlund/light.test.mjs.
 The page takes three from its public address; with THREE_DIR=.../node_modules/three it comes from that folder.
 Exit 0 only when every check passes. --out-dir is accepted for the CI loop over tests/*_visual_e2e.py; this check
@@ -25,13 +26,12 @@ from browser import launch  # noqa: E402
 
 # One picture by hand, with all that moves held still: the mean of its pixels, and the number of programs, textures and shapes on the card.
 LOOK = """(l) => {
-  document.querySelector(`#light [data-light=${l}]`).click(); wl.composer.render();
+  if (l) wl.lamp(l === 'now'); wl.composer.render();
   const c = document.createElement('canvas'); c.width = 180; c.height = 112;
   const x = c.getContext('2d'); x.drawImage(wl.R.domElement, 0, 0, 180, 112);
   const d = x.getImageData(0, 0, 180, 112).data; let sum = 0, lit = 0;
   for (let i = 0; i < d.length; i += 4) { const v = d[i] + d[i + 1] + d[i + 2]; sum += v; if (v > 240) lit++; }
-  return { sum: sum / d.length, lit, programs: wl.R.info.programs.length, textures: wl.R.info.memory.textures, shapes: wl.R.info.memory.geometries,
-    kept: JSON.parse(localStorage.getItem('wl-state')).light, pressed: document.querySelector('#light [aria-pressed=true]').dataset.light };
+  return { sum: sum / d.length, lit, programs: wl.R.info.programs.length, textures: wl.R.info.memory.textures, shapes: wl.R.info.memory.geometries };
 }"""
 
 
@@ -77,6 +77,7 @@ def main(argv=None):
             p.wait_for_timeout(1500)
             p.evaluate("() => { wl.orbit.turn = false; }")
             p.wait_for_timeout(500)
+            start = p.evaluate(LOOK, "")
             p.evaluate(LOOK, "now")
             first, was = p.evaluate(LOOK, "new"), len(asked)
             now, new, again = p.evaluate(LOOK, "now"), p.evaluate(LOOK, "new"), p.evaluate(LOOK, "now")
@@ -87,11 +88,15 @@ def main(argv=None):
             check("the switch asks for no file", len(asked) == was, str(asked[was:])[:300])
             check("no new program after the first time", first["programs"] == new["programs"] == again["programs"], str(again["programs"]))
             check("no texture and no shape stays behind", (again["textures"], again["shapes"]) == (now["textures"], now["shapes"]))
-            check("the button and the memory follow", [now["pressed"], new["pressed"], new["kept"]] == ["now", "new", "new"])
-            p.evaluate(LOOK, "new")
+            check("the page starts in the new light", abs(start["sum"] - new["sum"]) < new["sum"] * .03, f"{start['sum']:.1f} against {new['sum']:.1f}")
+            check("the old switch is gone", p.evaluate("() => !document.getElementById('light')"))
+            p.evaluate("() => { localStorage.setItem('wl-state', JSON.stringify({ ...JSON.parse(localStorage.getItem('wl-state') || '{}'), light: 'now' })); }")
             p.reload()
-            p.wait_for_function("() => window.wl?.show")
-            check("the browser remembers it", p.evaluate("() => document.querySelector('#light [aria-pressed=true]').dataset.light") == "new")
+            p.wait_for_function("() => wl?.shown.length > 0 && document.getElementById('load').hidden")
+            p.evaluate("() => { wl.orbit.turn = false; }")
+            p.wait_for_timeout(500)
+            again = p.evaluate(LOOK, "")
+            check("an old choice in the browser changes nothing", abs(again["sum"] - p.evaluate(LOOK, "new")["sum"]) < again["sum"] * .03)
         finally:
             browser.close()
             srv.shutdown()

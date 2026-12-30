@@ -1,6 +1,6 @@
 #show{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr)}
 .showbar{padding:12px 20px;border-bottom:1px solid var(--line);display:grid;gap:4px}.showbar p{color:#c8cacc;max-width:110ch}.showbar .weak{color:var(--dim);font-size:14px}.showbar .weak b{font-weight:500}
-.showtabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px}
+.showtabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px}.showheads{display:flex;flex-wrap:wrap;gap:6px 26px}.showhead h2{font-size:14px;font-weight:500;color:var(--dim);margin:0 0 4px}
 .showstage{min-height:0;overflow:auto}
 .showstage.nine{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 14px;padding:16px 20px;align-content:start}
 .shot{border:0;container-type:inline-size}.shot .pic{display:block;width:100%;padding:0;border-radius:0;border-color:transparent;overflow:hidden}.shot .pic:hover{border-color:#6b7177}

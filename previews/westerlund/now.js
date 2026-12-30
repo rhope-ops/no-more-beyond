@@ -2,20 +2,36 @@
 // The last button shows the list of the Maintainer's requests (orders.js).
 // Each page is a private artifact of its own. Only the chosen page runs, and it stops when the tab closes. Where the page cannot show another one (a local copy, an old browser), a link stays
 import { AS_OF, ORDERS, STATES } from './orders.js';
-export const PAGES = [
-  ['guided', 'Guided play', 'Your first order for the Union: new game, the map, the hex, the wreck and the fight.', 'https://claude.ai/artifact/VaEWxECZNXGLxKDecdK584'],
-  ['fight', 'The fight', 'The fight alone, without the way to it.', 'https://claude.ai/artifact/9yha9j3egBg8RuMM2b2pgY'],
-  ['hexmaps', 'Two hex maps', 'The angled map in two versions. You picked map 1, the hybrid. It isn’t in the game yet.', 'https://claude.ai/artifact/KNjqKF2s7S6zAp46gNuU62'],
-  ['hub', 'Ship hub', 'Your ship, cut open. Each room, with the cargo hold, and the crew at work.', 'https://claude.ai/artifact/7u7DV4a96mHCmChjsx6Byd'],
-  ['talks', 'Talks, trade, map and fight', 'The chosen interface, In the place. Trade and talks with each faction.', 'https://claude.ai/artifact/DLL7CDzKPYhbZXZUzNiykW'],
-  ['game', 'Play the game', 'The older game with the living world: trade, war, crew. The new fight and the guided play are not in it yet.', 'https://claude.ai/artifact/AXnMxaaCugbPHxWQK6x8s7'],
-  ['list', 'Your requests', `Everything that you asked for, and where it stands. ${AS_OF}.`],
+// [heading, pages: [key, name, line, address]]. The newest work first
+export const SHELVES = [
+  ['The fight', [
+    ['difficulty', 'Difficulty test', 'Test 1, since December 29, 9:49 PM. One run on Normal sets the levels.', 'https://claude.ai/artifact/1S3vGTdisc9C1kBLuCPhHH'],
+    ['firing', 'Firing Solution', 'The fight that everything else gets built around. This page is public, and it shows an older version than the difficulty test.', 'https://claude.ai/artifact/XpZ3EX37UPgYLu1GPZydjH'],
+  ]],
+  ['The sandbox', [
+    ['guided', 'Guided play', 'Your first order for the Union: new game, the map, the hex, the wreck and the older fight.', 'https://claude.ai/artifact/VaEWxECZNXGLxKDecdK584'],
+    ['start', 'New game', 'The new start screen. It isn’t in the guided play yet: it waits for your word.', 'https://claude.ai/artifact/7EGJGdRAzGZEXLhH4H4WLM'],
+    ['hexmaps', 'Two hex maps', 'The angled map in two versions. You picked map 1, the hybrid. It isn’t in the game yet.', 'https://claude.ai/artifact/KNjqKF2s7S6zAp46gNuU62'],
+    ['market', 'Market Street', 'A Guild yard at work: ships dock and get repaired while you watch.', 'https://claude.ai/artifact/SR7skmnoW7t2QVKNu32Qto'],
+    ['hub', 'Ship hub', 'Your ship, cut open. Each room, with the cargo hold, and the crew at work.', 'https://claude.ai/artifact/7u7DV4a96mHCmChjsx6Byd'],
+    ['talks', 'Talks, trade, map and fight', 'The interface that you chose, In the place. Trade and talks with each faction.', 'https://claude.ai/artifact/DLL7CDzKPYhbZXZUzNiykW'],
+  ]],
+  ['Listen and look', [
+    ['board', 'Sound board', 'The sounds of the fight, each one by hand.', 'https://claude.ai/artifact/AKe1HMqPZLLaXJwnZURe9J'],
+    ['monitor', 'Monitor 44 in 3D', 'The old hull with proper engines and the new barrel. Turn it, then decide.', 'https://claude.ai/artifact/4CUS1qjaxETk8uYa1JawMC'],
+  ]],
+  ['Older', [
+    ['fight', 'The older fight', 'The fight of the guided play, alone. The Firing Solution goes further.', 'https://claude.ai/artifact/9yha9j3egBg8RuMM2b2pgY'],
+    ['game', 'The older game', 'The living world: trade, war, crew. The new fight and the guided play aren’t in it.', 'https://claude.ai/artifact/AXnMxaaCugbPHxWQK6x8s7'],
+  ]],
+  ['The list', [['list', 'Your requests', `What you asked for, and where it stands. ${AS_OF}.`]]],
 ];
+export const PAGES = SHELVES.flatMap(([, l]) => l);
 export class NowPage {
   constructor({ root, el, state, keep }) { Object.assign(this, { root, el, S: state, keep, job: 0 }); }
   open() {
     this.close(); const { el, S } = this, me = this.job, P = PAGES.find(([id]) => id === S.now) || PAGES[0], [id, name, line, href] = P, box = el('div', { className: 'nowbox', id: `now-${id}` }, !href ? this.list() : el('a', { href, target: '_blank', rel: 'noopener', textContent: `Open ${name} on its own page` }));
-    this.root.replaceChildren(el('div', { className: 'nowbar' }, el('div', { className: 'showtabs', attr: { role: 'group', 'aria-label': 'Pages of the game' } }, ...PAGES.map(([k, n]) => el('button', { textContent: n, onclick: () => { S.now = k; this.keep(); this.open(); }, attr: { 'aria-pressed': k === id } }))), el('p', { textContent: line })), box);
+    this.root.replaceChildren(el('div', { className: 'nowbar' }, el('div', { className: 'showheads' }, ...SHELVES.map(([h, l]) => el('div', { className: 'showhead', attr: { role: 'group', 'aria-label': h } }, el('h2', { textContent: h }), el('div', { className: 'showtabs' }, ...l.map(([k, n]) => el('button', { textContent: n, onclick: () => { S.now = k; this.keep(); this.open(); }, attr: { 'aria-pressed': k === id } })))))), el('p', { textContent: line })), box);
     if (href) (async () => { let q = null; try { const embed = await window.claude?.use?.('embed'); if (me !== this.job) return; q = await embed?.render?.(box, { server: 'Artifacts', tool: 'render_artifact', input: { slug: href }, theme: 'dark' }); } catch (x) { console.warn('The page did not open here. The link stays.', x); } if (me !== this.job) q?.remove?.(); else this.live = q; })();
   }
   list() {

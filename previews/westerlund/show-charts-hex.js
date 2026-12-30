@@ -92,4 +92,4 @@ const V9 = {
   // ---------- c1, c2: a choice in each turn (show-charts-hex-turns.js)
   ...TURNS,
 };
-export const HEX = { id: 'hex', group: 'world', name: 'Hex grid', brief: 'You plan a move on an angled plane of cells, under real ships and planets. Click a cell to change the target. All numbers are samples.', versions: V9 };
+export const HEX = { id: 'hex', group: 'world', name: 'Hex grid', brief: 'The old flat grid. The angled map that you picked replaces it. You plan a move on an angled plane of cells, under real ships and planets. Click a cell to change the target. All numbers are samples.', versions: V9 };
