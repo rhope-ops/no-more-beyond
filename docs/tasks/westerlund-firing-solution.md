@@ -301,3 +301,12 @@ From his first run of the difficulty test (12 fights, limit 6 ships; the shield 
 - **Magenta** (`KILL`) from 228, 6, 96 to 255, 0, 144. It is farther from the red of their shots than before.
 - **Teal** (`SPARE`) from 0, 140, 152 to 0, 214, 196. It is still told apart from the place of the dodge: that one is thin, pale and outside the ring, the window is a full block on it.
 - Judged on drawn pictures at 1366 and 2560, on black and over beams.
+
+## Version 27u (2026-12-29): the ship moves, and you see it
+
+- The Maintainer: "then you need to change the camera. i have no sense of movement in space without a point of reference".
+- **Found:** the eye turned as fast in every fight (about 4 degrees a second), but nothing on the screen showed it. The planet stood 80 degrees left of where the eye looks, and came into the picture in 1 of 25 fights. The dust got less when the computer was busy.
+- **Planet** (`WORLD`, lock-near.js): it stands low on the left, on one fixed place of the sky, never behind an enemy. In test fights it is in the picture 95 to 100 percent of the time. When the eye looks up and it leaves, a small moon is there.
+- **Dust and rocks** (`NEAR`, lock-swarm.js): dust at three depths and 46 rocks of 5 to 44 m. They stand in space and the ship flies through them. They stream by twice as fast as the ship really flies. No rock comes before the target, into the lens or into the ship. A slow computer keeps all of it.
+- **Weight** (`WEIGHT`, lock-eye.js): in a dodge the eye looks up to 9 degrees into the move, in a turn 8. It turns about the target: the sky travels, the own ship swings, the ring hardly moves. No roll, no shaking. Who asked the system for less motion gets none of it.
+- Not one rule of the fight changes. The runs of the difficulty test go on.
