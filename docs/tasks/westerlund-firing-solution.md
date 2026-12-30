@@ -252,3 +252,15 @@ From his first run of the difficulty test (12 fights, limit 6 ships; the shield 
 
 - Its core burned 3.6 s instead of 2.6 s since the other makers got their own end. In that last second only brown smoke was left, and it hid the torn pieces between the halves. Now each maker says how long its fire burns (`stays` in lock-ends.js), and the Reach is back at 2.6 s. Counted draw for draw in the stand-in, its death is the same as in 26b.
 - **The page as it is served** has 19 files less: where the page asks for a hull or a paint by its name, it asks ship-pack.js directly (page.cjs). So the 16 new sounds of the great gun and the Reach fit under the limit of 512 files.
+
+## Version 27q (2026-12-29): one tidy look for the fight screen
+
+"ui cohesion pass. it's got bloat and drift." He chose version 1 of the pictures, with changes: "remove "locked" from the side and keep only the marker above the ship. i don't want a disabling shot to be blue, i want it to be a teal, for mercy, and i do want the kill chain to be an angry cancerous color, magenta can work if the color is right. the gold on gold simply isnt right, so maybe gold should be reserved for the perfect window and the ring itself becomes another simpler color."
+
+- **Colors, one meaning each:** white = facts and a solved ring, blue = yours, gold = only the perfect moment (the perfect band, PERFECT SOLUTION, the glow when the line stands right, the gold window of the chain), red = danger, mint = dodge here, magenta = kill chain, teal = disable.
+- **Teal against mint:** the first teal was too near to the mint dodge mark for a reader who did not know the screen. It is now darker and further toward blue (`SPARE`), a filled block against a thin pale arc. The dodge mark did not change.
+- **Two line widths** (`THIN`, `THICK`; the red line keeps its three steps) and **two letter sizes** (`SMALL`, `LARGE`).
+- **Gone:** the word LOCKED, the turning mint arcs, the three red marks under large ships and their step in the lesson, the circle that shakes apart, the box round the key that helps now.
+- **The mark over the ship that Tab holds** is now the only sign for it. Where a shot passes through its place it dims and does not go away: before, with six ships, it was gone for 45 of 100 pictures, now for 1.
+- **The row of keys** at the bottom stands in the first ten seconds of a fight (`KEYS`) and in the pause.
+- No rule and no number of the fight changed, so `RULES` stays 27o.
