@@ -9,6 +9,7 @@ p,h1,h2,ul{margin:0;padding:0}
 #wait h1{padding-top:calc(26*var(--p))}#wait .acts{position:sticky;top:0;z-index:1;display:flex;flex-wrap:wrap;align-items:center;gap:calc(8*var(--p)) calc(26*var(--p));padding:calc(12*var(--p)) 0 calc(10*var(--p));background:#04070bf0}#wait i{font-style:normal;font-size:.72em;margin-left:calc(6*var(--p));opacity:.6}#why h2{margin:calc(16*var(--p)) 0 calc(2*var(--p))}#why p{color:var(--soft);font-size:calc(17*var(--p))}#why b{font-weight:500;color:#fff}
 #wait button.main{font-size:calc(26*var(--p));margin:0}
 #start,#end{position:fixed;inset:0;overflow:auto}#end{padding:min(7vh,calc(60*var(--p))) max(calc(24*var(--p)),7vw);background:linear-gradient(90deg,#030507ee 0,#030507c8 46%,#03050700 82%)}
+#end.lost{background:linear-gradient(90deg,#030507e0 0,#030507a8 26%,#03050700 47%)}/* the ruins of his ship stay clear beside the words */
 #start{background:#04070b;padding:min(3.4vh,calc(40*var(--p))) max(calc(28*var(--p)),4vw) calc(28*var(--p))}#start>*{max-width:calc(1500*var(--p));margin-inline:auto}
 #start>.more,#start>.rest{max-width:calc(1500*var(--p))}.more>*:not(summary),.rest .how{max-width:calc(720*var(--p))}#end{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:calc(14*var(--p))}
 h1{font-size:calc(46*var(--p));font-weight:500;line-height:1}h2{font-size:calc(21*var(--p));font-weight:500;margin:calc(24*var(--p)) 0 calc(6*var(--p));color:#fff}
