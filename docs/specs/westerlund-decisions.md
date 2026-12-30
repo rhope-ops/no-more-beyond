@@ -2071,3 +2071,216 @@ In answer to "Hit the perfect lock, time slows, and you get 4 to 6 more. Two mis
 > I like the idea of zoom naturally affecting speed. I want to be able to zoom all the way in and watch ship gracefully chart across the cosmos through dust and twilight.
 >
 > sound: they're all still mostly shit. I need your biggest brain to produce your most serious work. the music and sound effects are simply not appropriate for the theme and feel of the game. I want guns to have the scream of a10 warthog and missiles to fire off in rapid sequence as they push tens of gees. beams should hiss like a plasma cutter or a waterjet slicing metal. explosions should pop louder and louder and rumble like a storm. bass and oomph should intimidate. it should sound and feel like rain pouring on a metal roof as rounds pierce metal hulls
+
+
+# His words of December 29 and 30, 2026
+
+Word for word, in the order of the day, all times Central. These are orders, answers and notes after playing. Where a line starts with a letter, he picks from choices that were put to him. A later line wins over an earlier one, and `docs/westerlund/` says what holds now.
+
+## Dec 29, 7:34 to 8:32 AM: after the fight
+
+> scales based on size of ship, engineering skill, crew skill, modules, module quality, faction research, faction, etc. it should be dynamic.
+>
+> the player shouldnt want to save scum and cheat deaths, because they are rewarding. discuss this with me.
+>
+> this might look ugly on first pass. show me what you're planning before you build it
+>
+> the firing solution artifact is going to be the new "core" of the game. everything else can be built around it once it's nearly perfect
+
+## Dec 29, 9:12 AM: notes after playing version 23
+
+> kill chain: have the first hit always start 180 degrees away from the trigger window, and each successive window it starts closer and goes faster. overall i think it needs to be harder. feels too easy. to hit all 8 shots. a player should feel great for hitting 6, and godlike for hitting 9. tune it more carefully. i want it to feel like a rapid-fire left-click towards the end for POW POW POW POW.
+>
+> great railgun (space) weapon: i can carry it over to a new ship. i had 3 perfect hits on one, then killed it, and when i locked on the next i could instantly destroy it. i do like the idea of an "i win" button with enough charging up, but it needs refinement. fix this bug.
+>
+> bubbles sounds? fighting the reach and there's a bubbling noise over and over. also, reach ships need to spray blood and viscera when damaged and shots that break them open are jagged with broken bone and seared flesh. it should be disgusting to fight them.
+
+## Dec 29, 9:17 AM: the kill chain and the big gun
+
+> no, don't show the next window. i have a better idea. make a test artifact for me where it's just tuning the difficulty of the kill chain clicking. give me like 3-6 tests and see how many i can click at varying timings, window sizes, etc. be smart here.
+>
+> i think the spinal gun/big gun CAN follow if enough firing solution data is collected from the fight. let's make it so it's "primed" and then the first time the player perfectly fires at the enemy it's ready and can instantly follow up with the space bar attack
+
+## Dec 29, 9:50 AM: too easy
+
+> let's try the bursts. i also think the combat is still easy. i can fight 5 ships at once and still feel invincible. what kind of mechanics/tweaking can we implement to really put the player under pressure? enemy hulls have more hp? shields more hp? armor? i feel like once your shield is down you're done for, which isn't the worst idea, but maybe ships could swing back and try to recover while their allies take point. i dont want to force unavoidable damage but it needs to be harder
+
+## Dec 29, 10:13 AM: armor
+
+> yes, but--armor is already part of ships, is it not? the NMB/UIC plate system is so powerful because it can keep reinforcing a damaged area, whereas normal armor weakens and is destroyed.
+
+## Dec 29, 10:26 AM: the difficulty test
+
+> your average player sucks then. let's do another test: i want a "difficulty" tuner where i start off facing 1 ship and get a full reset each victory, and you keep adding more ships until i lose. track damage taken and stats so even if i "win" you can still see my overall performance.
+
+## Dec 29, 10:47 AM: locks
+
+> importantly, a real ship couldn't win against a huge swarm of enemy ships without some kind of magic plot armor. I think another element of the firing solution is enemies begin attacking much faster once they have a lock. is that how it works now? explain the current system
+
+## Dec 29, 10:53 AM: enemies that lock fire faster
+
+> yes. I didn't say remove warnings from shots. I just want enemy ships to fire faster if they lock on the player. dodging can break it, but on higher difficulties it doesn't fully reset. I keep stressing dynamism to you. having enemy ships recognize the player should be dangerous
+
+## Dec 29, 11:01 AM: a clever test
+
+> great, so design the difficulty tuner to be clever and minimize wasted tests. anything else that should go in it?
+
+## Dec 29, 11:59 AM: the rating of a captain
+
+> I need the Combat Rating system to be fully fleshed out and realized as well. players gain more experience and notoriety based not just on a literal victory but their efficiency too. there should be like two metrics. Combat Efficiency and Commander Rating. the former is a % and the latter is a letter, like F-S. Commander rating needs to also include other metrics from systems like trade, diplomacy, etc as an overall indicator of your usefulness to your faction. CE is just an indicator of your lethality in ship battles. discuss.
+>
+> once the firing solution test is complete we'll integrate into the sandbox and start hex grid movement next
+
+## Dec 29, 12:37 PM: after the first run of the difficulty test
+
+> the railgun spacebar shot doesn't look as visually impressive or sound as scary as it should.
+>
+> does the ship actually take damage based on where its hit? it feels like anywhere i shoot is the game: if i want to salvage a ship, i'd take out the engines and guns. they always blow up anywhere shot
+>
+> sometimes when i dont dodge in big combat i cant followup dodge and die from 1 miss.
+>
+> lock on--i would win more if i could lock onto a ship. i think tab works here. i obviously have to follow the ship with the cursor but when they swim around each other it can be hard or impossible to keep the cursor on them--not because they're evasive, which is good, but because my cursor goes near other circles, and begins locking there, which is bad. what's the fix?
+
+## Dec 29, 12:41 PM: deaths per faction, and the display at the ring
+
+> 1. i want death explosions to take on a color/hue/distinct visual per faction, as they all use energy a bit differently. should be flavored.
+>
+> 2. i didnt use q, e, emergency dodge, and barely any missiles, as there's just a lot going on. my eyes are on the FS lock circle and i cant look away to count my missiles or check my hud or my distance or my angle. there needs to be a "perfect" hud around the FS ring. show me your proposals here.
+>
+> the new reach death effects are exactly what i wanted to see. they need to scream in agony as they die, though.
+
+## Dec 29, 1:47 PM: the second run
+
+> i stopped playing the test. the new situational buttons are great but the new problem is: i can't see shit when a ship is flying behind my own ship. the ui overlaps and its impossible to discern anything. is the tab locking in?
+
+## Dec 29, 3:39 PM: sparing a ship
+
+> no, how about a stance, or when a ship is in a weakened state the player can trigger a shot at their engines. i actually much prefer that; there's another firing window that appears on the ring for disabling the ship. it's green. red for kill chain, green for disabling.
+>
+> then make the kill chain color into something unmistakable. proceed with the implementation
+
+## Dec 29, 3:52 PM: modules and damage
+
+> ensure that some ships naturally get disabled during combat and that manually triggering disable with a green shot still damages the ship. did the damage implementation get fixed? how is it calculated? the shipyard has the hulls with module slots; does the test use them? probably needs me to review and approve so it can be moved over and damage built properly. if that's the case, do a deep audit and ensure the location of modules on hulls is grounded and makes sense. if we have to redesign ships that don't really make sense since their layout didn't take modules into account do that too
+
+## Dec 29, 4:54 PM: the red arcs
+
+> the red arcs are way too big under the enemy ships. make them small little single chevrons
+>
+> not under it, but aligned with its red firing solution line.
+
+## Dec 29, 5:08 PM: the red line
+
+> good then drop chevrons and yes make the line more intense and at max lock give it a kind of pulsating energy to represent its danger
+
+## Dec 29, 6:54 PM: the hull decides the weapons, and the colors
+
+> yes, a hull should decide the weapons. it's the future, and it's war. mass production is key. the ASI and Reach will experiment much more due to their unique natures. NMB can be unpredictable, as their ships are so advanced, just like the XFTs. the UIC prefers to be more structured, but can experiment. the Guild cobbles together what it can for its fleets. for everyone else, standardization. they'll have several hulls within each class (speaking of, these need names, for now its single-person, small, medium, large, capital, sovereign) that are fitted for a specific role in their squadrons and fleets. they're modular with swappable parts. grill me on this.
+>
+> for the lock: i've changed my mind, remove "locked" from the side and keep only the marker above the ship. i don't want a disabling shot to be blue, i want it to be a teal, for mercy, and i do want the kill chain to be an angry cancerous color, magenta can work if the color is right. the gold on gold simply isnt right, so maybe gold should be reserved for the perfect window and the ring itself becomes another simpler color. show me. nevermind, you solved it in version 1 with the windows.jpg
+
+## Dec 29, evening: hulls and weapons
+
+> a, but I like specialized hulls, and I want there to be bonuses for having more weapons of the same category. makes sense from an efficiency perspective even though it gives the ship less offensive options and counters. every ship size needs a hull that can be fully customized with any kind of module/component, which is option B. it's just more expensive to maintain and service and less efficient overall
+>
+> b, otherwise they're too vulnerable. I actually like the idea of shields being surprisingly durable around very small craft. some kind of fantasy square cube law
+>
+> are these actual naval/aerial terms? destroyer seems too silly but I know it's one
+
+## Dec 29, 7:01 PM: a run without one shot
+
+> i just did the difficulty test; first was too easy, second was PERFECT, third was impossible, and i think i've realized why: sometimes when i'm dodging my firing solution simply never aligns with the enemy ship, meaning i can't get a hit on them. the railgun effect is now fucking amazing. in the 3rd fight, i kept dodging, and never got a single shot off. there needs to be a mechanic to ensure i can get a shot out. discuss
+
+## Dec 29, 7:43 PM: sizes
+
+> is there room for another size? 5 seems too few since sovereign is unique and just 1
+>
+> a, good idea. makes it so you need point defense and or fighters of your own
+>
+> b, but they're uncommon, and don't forget about the test hulls we discussed. did you?
+
+## Dec 29, 8:05 PM: hulls and names of the sizes
+
+> the ship names: all approved, except battleship. give me options for that one. ... a, yes, but let's jump to 3 going cruiser to battle, and 4 for battle to the new #6. these massive ships should be fearsome / b. you misunderstand--it's not a literally custom entire hull, it's a customizable hull in every size for every faction. so it has the themes/style of its faction, but flexibility with its modules. it would look a little less sleek and streamlined accordingly, but show me proposals / c. see b. / d. ok / the redrawn six ships look good. the JSN can have just a few ships that arent monoliths--but they cant be like ASI.
+
+## Dec 29, 8:25 PM: notes on the next version
+
+> also, you changed the camera somehow in the difficulty test. explain what you did. i like it, gives a better sense of movement. i actually saw the planet for the first time, which i've never seen before. i did feel like the background skybox was too bland. / colors: better for now / 1. difficulty test: my ship has taken clearly fatal damage and has a gaping hole in it but is still working. i assume this is being fixed with the hull and module redesign. / 2. camera: it was only for the very first fight. stopped working in bigger fights. identify and fix / 3. railgun: fires crooked out of my ship; ensure my ship uses rockets/thrusters to burst into position to perfectly line up the shot / 4. kill chain: dont make the ring magenta in this mode, keep it the same color as the rest and maybe make the windows mangeta / 5. it feels much, much better now. there's a few quirks, like sometimes the window gets randomly wider and other times the killchain/disable disappear, but it's hugely improved.
+
+## Dec 29, 8:38 PM: ships without missiles
+
+> what do ships do if they're out of missiles? flee? ... should all ships have a basic gun and beam weapon at the bare minimum?
+
+## Dec 29, 8:51 PM: one or two more tests
+
+> i think we need only 1-2 more combat difficulty tests before that artifact can be paused and we resume the Firing Solution artifact work where i can play as any ship vs any ship.
+
+## Dec 29, 9:30 PM: the Sovereigns
+
+> zeus, but give it a bit more character. small touches. also C for innumerable
+
+## Dec 30, 5:07 AM: the Sovereigns
+
+> make sure the sovereigns have a physical depth to them. the union one looks thin, almost. they should take up great physical space. maybe show the other ships near it for reference
+
+## Dec 30, 5:37 AM: ten points after a look at everything
+
+> 1. music sketches: recorded is better. make more, then rebuild the music you made from the "battle music page". let's hear both. i don't want to keep checking multiple artifacts--combine the battle music and the sketches into 1 music artifact
+>
+> 2. monitor 44: new one is good
+>
+> 3. zeus: looks good
+>
+> 4. NMB cruisers: head on the lower one looks swapped onto the wrong body. check it--im worried NMB ships all just look too similar across sizes. same for some JSN ships.
+>
+> 5. explosions: redraw only congress and ASI, then optimize them so they're not so heavy to draw
+>
+> 6. difficulty test: there's now toooooo much dust. and its streaks are long, moving way too fast. very distracting. keep the rocks, though, just less dust and shorter streaks.
+>
+> 7. i also want to begin hearing a combat victory short sound--something faction specific, and a version faction agnostic. brief, triumphant, exhilarating--AND i want it to sound a bit different per combat efficiency for that battle, along with the readout on screen showing my stats.
+>
+> 8. difficulty test: when firing the great railgun, my ship snaps too quickly to point and fire, and it looks cheesy. the ship i exploded with the railgun seemed to melt and disappear, which is wrong. its pieces are tangible and should remain behind (unless you made literal fire a mechanic and theyre melting, but even so--there should be debris) for me to salvage and examine. my own ship is now melting and disappearing on death instead of breaking apart via explosions with some ruins left.
+>
+> 9. fight: seems good. overall. analyze.
+>
+> 10. new HT: looks like a weird alien mouth now, and doesnt flow into the tips at the end. better, but still disliked. Both Hands: a bit too tall now. looks fat, not dangerous.
+
+## Dec 30, 6:48 AM: cruisers and Congress
+
+> cruisers: I answered this. I said the NMB ships have the same issue at times with a head bolted onto the body. then you showed me the same picture. congress: needs to start off with diamonds and symmetrical shapes, like two kunai with a shared handle, then become stars. still have diamonds and nice clean angles. not all stars, and their sovereign needs to be a a massive sword like ship pointed tip down. ... shipyard needs to have its pending approval updated so I can go through one by one. I don't want to play the sandbox. I told you, I want firing solution test to fully realize my vision of combat before we move on to hex navigation.
+
+## Dec 30, 6:57 AM: fighters, the chase, first person
+
+> fighter shields: change it from one hit to lasting a few seconds before depletion. that way it makes sense for survivability. a carrier with a swarm of fighters can be a nightmare to handle but the carrier itself is the weak point. those fights will be handled via a QTE system where fighters will be targeted by individual guns and flak and the ship will roll to avoid them. I'd like to see a "chase" element added where as ships move through space they begin leaving their mines and the player has to deftly trigger QTE to avoid damage. very cinematic stuff. I also want you to implement 1st person that's toggleable so I can play from the inside of my ship on the bridge. this will have a different HUD that compliments the retained FS lock HUD.
+
+## Dec 30, 7:01 and 7:03 AM: quick events
+
+> yes QTEs are dynamic and random with real responses to incoming attacks and events. how would you implement my vision of mines and other things that require free movement otherwise? QTE will help with boarding, mines, reach attacks. discuss
+>
+> yes, ideally these chases are cinematic but not quite a cutscene. shoot when possible
+
+## Dec 30, 7:45 AM: slow motion, and mixed battles
+
+> slow motion. 99.9%, that speeds back up to real time. NMB twinstick had this ability that caused such an effect. enemy ships with a spinal weapon like that can only be dodged by the double right click evade. when are enemy ships using missiles and spinal weapons? the difficulty test needs to add more ship types in battles in anticipation of squadron combat and fleet combat
+
+## Dec 30, 8:14 and 8:20 AM: flanking, pilots and flight
+
+> plan another diff test where enemy ships begin flanking and trying to get behind the player. there needs to start being some serious 3d movement where the player is attacking their locked ship and it's running away. this is not the "chase" I talked about, but can lead into it. all ships take evasive, fluid, fast maneuvers as they dance. the player tries to shake its flankers while keeping on its target. so, pilot AI really needs to be defined. ships have modules, crew, crew levels, and the captain/pilot has the same. let's go with 10 levels for now as a baseline. so fleets will have mixed skill levels and so can ships. elites have higher across the board and homogenous skills. be creative. discuss implementation with me
+>
+> the ship should fly by itself for now, with its flight capabilities being a reflection of its size, mass, thrusters. thats why I wanted vtol engines for some ships. concur with your assessment on levels not adding raw stats to a ship but instead skillful combat and flying and on size affecting maneuvering. bigger ships absolutely require smaller screening ships and if the player builds a squadron/fleet without sufficient ship size and role diversity they'll have a bad time
+
+## Dec 30, 8:48 to 8:56 AM: after the test of four attack styles
+
+> can't pick. they all felt fun. i think the free fire one i lost because it was like 6 ships to one, which i mean, that's insane odds anyway.
+>
+> we can have Q and E be radials perhaps. q for rapidly issuing changes to strategy (top of the radial) and tactics (bottom) E changing missiles (top) and (???) bottom
+>
+> yes. let's leave a "ghost" cursor when the player brings up a radial so when they let go they can see where the cursor will snap back to, or so they can move it there manually. when the radial is open, they just need to hover the option for it to be selected? hmm
+>
+> not always mines, just the example we're using. it's for traps, ambushes, and other chases. sometimes you only chase after them as they try to flee until their folder is ready. the player will also do the same thing--they're being chased and have to evade until the folder is ready
+>
+> i disagree. fold time is fixed by size of the engine. smaller is faster. why would dodging or flying straight affect it? that's veering into silly tier.
+
+## Dec 30, 9:31 AM: the marks at the ring
+
+> the reactor and folder engine are the most protected pieces of the ship. additionally, there's text in the diff test that always appears about crippling ships and i want it gone. i also need an explanation for why sometimes kill chain / disable are on a ship and they disappear before i can click them. make kill chain a bit narrower than the perfect shot. their colors are still wrong in the UI. i can't get my finger on it. adjust them to match the hues/tones of everything else in the diff test lock ring
