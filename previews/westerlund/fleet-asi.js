@@ -1,4 +1,4 @@
-// Aggregate Super Intelligence. No designer drew these hulls: a calculation cut each face where the load, the heat and the radar of the enemy put it. A hull holds a drive, a weapon and a mind, and nothing else.
+// Aggregated Synthetic Intelligence. No designer drew these hulls: a calculation cut each face where the load, the heat and the radar of the enemy put it. A hull holds a drive, a weapon and a mind, and nothing else.
 // It has no deck, no window, no door, no lamp and no color. It takes the light away, so you see first the stars that are missing, then one thin line on an edge. The machine shows only when the slivers open.
 import { cut, draw, hollow, prism, rect, sliver, hone, split, grow, shoal, jaw, depth, lance, graser, mind, heart, slit, trap, rod, dress, vec, flank, splinters, moved } from './shard-asi.js';
 const { PI, cos, sin } = Math, { unit } = vec, roll = (k, a, fn) => k.at(0, 0, 0, fn, a);

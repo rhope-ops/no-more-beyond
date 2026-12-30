@@ -1,17 +1,19 @@
 // Names and words for the comparison page.
 // The factions, with two design languages each. The models live in fleet-*.js. The last value: this fleet has no port and no module guide
 export const FLEETS = [
-  ['f2-spc', 'Spacers Guild', 'Nomads who never set foot on a world. They trade, salvage and sell information. Peaceful, until somebody provokes them.', 'spc'],
-  ['f2-exu', 'Extrasolar Union', '“The Union”. In their own eyes, the rightful rulers of Sol and of all that is beyond it. Everybody else is a pretender.', 'exu'],
-  ['f2-jsn', 'Jovian Systems Navy', '“Jupes” to their enemies. Diplomats who build alliances. Their weapons stay behind doors until talk has failed.', 'jsn'],
-  ['f2-nmb', 'No More Beyond Corp.', 'Xenohumans without a world, with a trace of Xenoform DNA. They sell what others dare not collect. Few ships, small ships, terrible power.', 'nmb'],
-  ['f2-uic', 'Ultramarine Interstellar Combine', '“The UIC”. A research corporation that wants the secrets of the Xenoforms and gives all that it learns to every human being. It takes people of every kind, but no robots and no AI. Peaceful, until somebody provokes them.', 'uic'],
-  ['f2-gfd', 'Golden Federation', '“Feddies” to their enemies. An empire on Saturn, rich from its rings and moons. You are a friend or an enemy, and nothing else.', 'gfd'],
-  ['f2-mma', 'Perdition’s Reach', '“Reachers”. Metahumans who believe that only submission to the Xenoforms can save mankind, so they destroy human fleets and colonies.', 'mma'],
-  ['f2-cng', 'The Congress', 'Digital humans. One mind lives in many machine bodies, and makes no copies of itself. Polite, but they convert. Their ships stand upright and have no human crew.', 'cng'],
-  ['f2-asi', 'Aggregate Super Intelligence', '“The ASI”. A machine that wants the knowledge of the Xenoforms, and wants nobody else to have it. It pays absurd prices for it. It is your friend while you have something that it wants, or while you are stronger. No crew, no mercy, no regret.', 'asi', true],
-  ['f2-xft', 'Xenoform Threats', 'Crews say that they guard the nevenite. Nobody knows what they are, or what they want.', 'xft', true],
+  ['f2-spc', 'Spacers Guild', 'Nomads who live their whole lives aboard ship. They trade, they salvage and they sell what they know. They won’t start a fight, but they’ll finish one.', 'spc'],
+  ['f2-exu', 'Extrasolar Union', '“The Union”. They say Sol is theirs by right, and so is everything beyond it. Anybody who disagrees is a pretender.', 'exu'],
+  ['f2-jsn', 'Jovian Systems Navy', '“Jupes” to their enemies. They’d rather build an alliance than fight, and they keep their guns behind closed doors until the talking’s over.', 'jsn'],
+  ['f2-nmb', 'No More Beyond Corp.', 'Humans with a trace of Xenoform DNA and no planet of their own. They sell things nobody else dares to go and get. They don’t have many ships, and you don’t want to fight any of them.', 'nmb'],
+  ['f2-uic', 'Ultramarine Interstellar Combine', '“The UIC”. Researchers who want to understand the Xenoforms, and who share everything they learn with everybody. Anyone can join, as long as you’re not a robot or an AI. They’re peaceful if you leave them alone.', 'uic'],
+  ['f2-gfd', 'Golden Federation', '“Feddies” to their enemies. An empire that got rich on Saturn’s rings and moons. You’re with them or you’re against them.', 'gfd'],
+  ['f2-mma', 'Perdition’s Reach', '“Reachers”. They worship the Xenoforms, and they think you should too. If you don’t, they’ll wreck your fleet and your colony.', 'mma'],
+  ['f2-cng', 'The Congress', 'Digital humans, each one a single mind that lives in many machine bodies. They’re very polite, and they’d love for you to join. There’s nobody human aboard their ships.', 'cng'],
+  ['f2-asi', 'Aggregated Synthetic Intelligence', '“The ASI”. A machine that wants to know everything about the Xenoforms, and doesn’t want anyone else to. It’ll pay absurd prices. It’s your friend as long as you’ve got something it wants, or more guns than it has.', 'asi', true],
+  ['f2-xft', 'Xenoform Threats', 'Crews say they guard the nevenite. Nobody knows what they are or what they want.', 'xft', true],
 ];
+// What somebody else proposes, on a shelf of its own at the end of the list. It is no faction: not in FLEETS, so no game page, no tag list and no fight sees it (fleet-agf.js)
+export const PROPOSED = [['f2-agf', 'Antigravity’s proposals', 'None of this is in the game. Antigravity drew 14 ships that it thinks are missing, and side thrusters for seven ships that you know. Your Yes or No here decides what gets made. My own versions come next to them later.', 'agf', true]];
 export const KINDS = [['ship', 'Ships'], ['struct', 'Structures'], ['port', 'Port'], ['mod', 'Module guide']];
 // The class above capital. most: how many a faction can have at one time. war: it only fights, so it never hauls, trades or docks
 export const SOVEREIGN = { n: '4', most: 1, war: true, text: 'Sovereign class: each faction has only one at a time. It is built only for war and never hauls, trades or docks at a port.' };
@@ -20,6 +22,7 @@ export const PORTS = ['Outpost', 'Base', 'City'];
 export const WORKS = { exu: { more: 1, def: 1 }, jsn: { def: 1 }, uic: { def: 1 }, gfd: { def: 2 }, spc: {}, nmb: { yard: 1, def: 1 } };
 // New designs of each faction, the newest first: [set, model, label]. Set P comes from new-<fleet>.js, set S (mining and boarding rigs) from rig-<fleet>.js; both wait for a Yes; every other set is already part of the fleet, so its pick is the pick of that model
 export const NEWS = {
+  agf: [...Array.from({ length: 15 }, (_, i) => ['A', `p${i + 1}`, 'Proposal']), ...Array.from({ length: 7 }, (_, i) => ['A', `v${i + 1}`, 'Proposal'])],
   asi: [['A', 'fighter1', 'Fighter'], ['R', 'role11', 'Drones'], ['R', 'role13', 'Probe'], ['A', 'ship1', 'Escort'], ['R', 'role1', 'Suicide ship'], ['R', 'role2', 'Gunship'], ['R', 'role3', 'Scout'], ['A', 'ship2', 'Cruiser'], ['R', 'role5', 'Cruiser'], ['R', 'role4', 'Missile ship'], ['R', 'role15', 'Electronic warfare'], ['A', 'carrier1', 'Carrier'], ['R', 'role6', 'Freighter'], ['R', 'role9', 'Salvage ship'], ['A', 'ship3', 'Capital'], ['R', 'role8', 'Siege ship'], ['A', 'ship4', 'Sovereign'], ['R', 'craft2', 'Mining ship'], ['R', 'craft3', 'Tug'], ['R', 'craft4', 'Cargo tender'], ['R', 'role12', 'Mining body'], ['R', 'role14', 'Boarding body'], ['A', 'station1', 'Outpost'], ['A', 'station2', 'Base'], ['A', 'station3', 'City']],
   uic: [['Y', 'yard3', 'Shipyard'], ['D', 'def1', 'Defense']],
   cng: [['O', 'ship1', 'Small'], ['A', 'ship1', 'Small'], ['O', 'ship2', 'Cruiser'], ['A', 'ship2', 'Cruiser'], ['O', 'ship5', 'Large'], ['C', 'ship1', 'Large'], ['O', 'ship3', 'Capital'], ['A', 'ship3', 'Capital'], ['O', 'ship4', 'Sovereign'], ['A', 'ship4', 'Sovereign'], ['O', 'carrier1', 'Carrier'], ['C', 'carrier1', 'Carrier'], ['O', 'fighter1', 'Fighter'], ['C', 'fighter1', 'Fighter'], ['O', 'role6', 'Freighter'], ['R', 'role6', 'Freighter'], ['O', 'role9', 'Salvage ship'], ['R', 'role9', 'Salvage ship'], ['O', 'role13', 'Probe'], ['R', 'role13', 'Probe'], ['O', 'craft1', 'Shuttle'], ['R', 'craft1', 'Shuttle'], ['O', 'craft3', 'Tug'], ['R', 'craft3', 'Tug'], ['O', 'role2', 'Radiation ship'], ['R', 'role2', 'Radiation ship'], ['O', 'role8', 'Siege ship'], ['R', 'role8', 'Siege ship'], ['O', 'role11', 'Drones'], ['R', 'role11', 'Drones'], ['O', 'craft2', 'Mining ship'], ['R', 'craft2', 'Mining ship'], ['K', 'colony1', 'Capital colony'], ['K', 'colony2', 'Colony'], ['K', 'colony3', 'New colony'], ['P', 'station1', 'Station'], ['P', 'station2', 'Station'], ['P', 'station3', 'Station'], ['P', 'station4', 'Outpost'], ['S', 'rig1', 'Mining rig'], ['S', 'rig2', 'Boarding rig']],
@@ -39,7 +42,9 @@ const KIND = { // key -> [size, type]. ship1..4 and the roles are the two older 
   station1: ['Small', 'Outpost'], station2: ['Medium', 'Base'], station3: ['Large', 'City'], colony1: ['Huge', 'Capital colony'], colony2: ['Huge', 'Colony'], colony3: ['Huge', 'Colony under construction'],
   yard1: ['Small', 'Shipyard'], yard2: ['Medium', 'Shipyard'], yard3: ['Large', 'Shipyard'], yard4: ['Huge', 'Shipyard'], yard5: ['Small', 'Shipyard'], yard6: ['Medium', 'Shipyard'], yard7: ['Large', 'Shipyard'], yard8: ['Huge', 'Shipyard'], def5: ['Medium', 'Defense'], def1: ['Medium', 'Defense'], def2: ['Medium', 'Defense'], def3: ['Medium', 'Defense'], def4: ['Medium', 'Defense'],
 };
+const PROPOSAL = [['Sovereign', 'Mothership'], ['Craft', 'Fighter'], ['Large', 'Electronic warfare'], ['Small', 'Gunship'], ['Large', 'Electronic warfare'], ['Large', 'Electronic warfare'], ['Small', 'Frigate'], ['Small', 'Frigate'], ['Craft', 'Mining ship'], ['Craft', 'Cargo tender'], ['Craft', 'Cargo tender'], ['Craft', 'Cargo tender'], ['Craft', 'Cargo tender'], ['Craft', 'Cargo tender'], ['Craft', 'Cargo tender']]; // p1 to p15 of fleet-agf.js
 const OTHER = {
+  ...Object.fromEntries(PROPOSAL.map((q, i) => [`agf-A-p${i + 1}`, q])), ...Object.fromEntries(Array.from({ length: 7 }, (_, i) => [`agf-A-v${i + 1}`, ['Small', 'With side thrusters']])),
   'asi-R-role1': ['Small', 'Suicide ship'], 'asi-R-role3': ['Small', 'Scout'], 'asi-R-role15': ['Large', 'Electronic warfare'], 'asi-A-carrier1': ['Capital', 'Carrier'], 'asi-R-role12': ['Craft', 'Mining body'], 'asi-R-role14': ['Craft', 'Boarding body'],
   'spc-A-ship1': ['Small', 'Salvage ship'], 'spc-B-ship1': ['Small', 'Trader'], 'spc-P-ship1': ['Small', 'Trader'], 'spc-A-ship2': ['Large', 'Freighter'], 'spc-B-ship2': ['Large', 'Freighter'], 'spc-P-ship2': ['Large', 'Freighter'], 'spc-A-ship3': ['Capital', 'Clan ship'], 'spc-B-ship3': ['Capital', 'Clan ship'], 'spc-P-ship3': ['Capital', 'Clan ship'],
   'exu-A-ship3': ['Capital', 'Carrier'], 'exu-C-ship3': ['Capital', 'Siege ship'], 'exu-P-role11': ['Craft', 'Attack boats'], 'exu-P-ship5': ['Sovereign', 'Sovereign'], 'exu-P-carrier1': ['Large', 'Carrier'],
@@ -54,7 +59,7 @@ const OTHER = {
 export const ARCHIVE = { nmb: /^([ABR](ship|craft|role)|[AB]station|Yyard[1-4]|Ddef[1-4])/, mma: /^[ABR](ship|craft|role)/, exu: /^[ABCR](ship|craft|role)/ }; // old ships, stations, yards and forts that the owner took off the page. The models stay in their files
 // Ships that went to another faction: the pick of the new key starts as the pick of the old one. The white ships of No More Beyond belong to the UIC now
 export const wasKey = (k) => (/^fleet2-uic-[ABR]-(ship|craft|role)/.test(k) ? k.replace('-uic-', '-nmb-') : '');
-export const NEW_ONLY = ['cng', 'asi', 'dem', 'mi1', 'mi2', 'mi3', 'mi4', 'mi5', 'mi6']; // a faction that has only new designs
+export const NEW_ONLY = ['agf', 'cng', 'asi', 'dem', 'mi1', 'mi2', 'mi3', 'mi4', 'mi5', 'mi6']; // a faction that has only new designs
 const seq = (set, key, n) => Array.from({ length: n }, (_, i) => [set, `${key}${i + 1}`]), shelf = {};
 // [{ set, key, sec: ship | struct, size, type, fresh, no: number of the variant in its type }], the new designs first
 export function catalog(f) { if (shelf[f]) return shelf[f]; const fresh = (NEWS[f] || []).map(([s, k]) => [s, k, 1]), have = new Set(fresh.map((q) => `${q[0]}${q[1]}`)), w = WORKS[f] || {};
@@ -79,7 +84,7 @@ export const CUES = [
   ['theme-reach', 'Perdition’s Reach', 'New: made again after your No'],
   ['theme-congress', 'The Congress', 'New: faction theme'],
   ['theme-uic', 'Ultramarine Interstellar Combine', 'New: faction theme'],
-  ['theme-asi', 'Aggregate Super Intelligence', 'New: faction theme'],
+  ['theme-asi', 'Aggregated Synthetic Intelligence', 'New: faction theme'],
   ['theme-xenoform', 'Xenoform Threats', 'New: faction theme'],
   ['battle-two-factions', 'Battle of two factions', 'New: you hear who fights. Full tracks, then the layers that the game mixes'],
   ['battle-uic', 'Ultramarine, Provoked', 'New: combat, the Combine'],

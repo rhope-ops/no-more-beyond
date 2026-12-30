@@ -1,4 +1,4 @@
-// Aggregate Super Intelligence, stations. There is no station as people know it: no deck, no hall, no lamp. A black core thinks, and beside it lie the moulds: empty forms with the exact shape of the ships that come (dock-asi.js moves them).
+// Aggregated Synthetic Intelligence, stations. There is no station as people know it: no deck, no hall, no lamp. A black core thinks, and beside it lie the moulds: empty forms with the exact shape of the ships that come (dock-asi.js moves them).
 // Units: metres. info.moulds: the places. m: frame of a mould (x: where the bow of the ship points, y: away from the core), ship: the body that fits
 import { cut, draw, hone, sliver, split, shoal, splinters, mind, heart, rod, hollow, prism, rect, crystal, moved, vec } from './shard-asi.js';
 const U = Math.PI * 2, { cos, sin } = Math, { unit } = vec;

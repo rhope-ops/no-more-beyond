@@ -1,0 +1,24 @@
+// The sound of the fight (pass-page.js): what the log of a turn says becomes a heavy sound, near for the own ship, far and dark for the enemy. The engine and the sounds are those of the shipyard (show-sound.js, sound-bus.js, sound-cues.js).
+//   const ears = new DuelSound(['exu', 'cng'], d => km); ears.hear(e) for each entry of duel.js at its moment in the film; ears.say(name, level)
+// The files are not in this repository (audio/pack.json and audio/pack/: tools/music/westerlund_heavy.py). The page that has them beside it says <body data-sound>; every other page is silent.
+import { Sound } from './show-sound.js'; import { one } from './sound-cues.js';
+const KEY = 'nmb-fight-sound', REST = { pop: .5, shield: .3, hit: .3 };
+// [name, level] for an entry of the log, or null. fleets: the factions of both ships
+export function cueOf(e, fleets) {
+  const f = fleets[e.k], cold = f === 'xft'; switch (e.kind) {
+    case 'launch': return e.what === 'slug' ? ['exu-rail', f === 'exu' && /1$/.test(e.gun || '') ? 1 : .8] : e.what === 'light' ? ['pop', .45] : e.what === 'pulse' ? ['emp', .5] : [f === 'exu' ? 'exu-cells' : 'launch', .8];
+    case 'beam': return cold ? ['heat', .9] : [`${f}-beam`, .9]; case 'flak': return ['pop', .4]; case 'chaff': return ['order-decoy', .8];
+    case 'hit': return e.what === 'pulse' ? ['emp', .9] : e.held > e.bite * .7 ? ['shield', .8] : e.held > 0 && e.what !== 'light' ? ['down', .8] : e.what === 'slug' ? ['bendhull', 1] : e.what === 'light' ? ['hit', .45] : ['slab', .85];
+    case 'lost': return ['shear', .9]; case 'nofold': return ['shear', .7]; case 'burnt': return ['warn', .5]; case 'spool': return ['foldup', .8]; case 'fold': return ['jump', 1]; case 'blind': return ['ram', .9]; case 'yields': return ['broken', 1]; default: return null;
+  }
+}
+export const NAMES = ['exu-rail', 'exu-beam', 'exu-cells', 'cng-beam', 'pop', 'emp', 'launch', 'order-decoy', 'heat', 'shield', 'down', 'bendhull', 'hit', 'slab', 'shear', 'warn', 'foldup', 'jump', 'ram', 'broken', 'time-runs', 'victory', 'defeat', 'dark'];
+// two versions of a sound are in the pack, three of a gun: the others give way to them
+export const slim = (f) => { const m = /^(heavy-([a-z0-9]+)\.B\.)(\d+)$/.exec(f), n = m && /^(exu|cng)(rail|beam|cells)$/.test(m[2]) ? 3 : 2; return m && +m[3] > n ? `${m[1]}${(m[3] - 1) % n + 1}` : f; };
+export class DuelSound extends Sound {
+  constructor(fleets, km) { const S = {}; try { S.sound = localStorage.getItem(KEY) !== '0'; } catch { /* sound is on */ } super(S, () => { try { localStorage.setItem(KEY, S.sound ? '1' : '0'); } catch { /* not kept */ } }); this.fleets = fleets; this.km = km; this.at0 = new Map(); }
+  names() { const other = this.fleets[1] === 'xft' ? /^cng/ : /^(heat|dark)$/; return NAMES.filter((n) => !other.test(n)); }
+  load() { if (this.ctx && this.on) for (const n of this.names()) this.fetchAll(one(n)[0], true); }
+  get(f) { return super.get(slim(f)); }
+  hear(e) { const q = cueOf(e, this.fleets); if (!q || !this.ctx || !this.on) return; const t = performance.now() / 1000, id = `${e.k} ${q[0]}`; if (t - (this.at0.get(id) ?? -9) < (REST[q[0]] ?? .12)) return; this.at0.set(id, t); const own = e.k === 0; this.say(q[0], q[1], own ? -.12 : .28, own ? 0 : Math.min(.85, .3 + this.km() / 400)); }
+}

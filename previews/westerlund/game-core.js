@@ -17,7 +17,7 @@ const homeOk = (h) => h == null || (typeof h === 'object' && !Array.isArray(h) &
 const countOk = (n) => n == null || (Number.isInteger(n) && n >= 0), wasOk = (v) => v == null || (typeof v === 'string' && v.length > 0 && v.length <= 60);
 export const SCARS = 80; // hexes that keep what a fight left there
 export const RANK = [[-40, 'war'], [-10, 'cold'], [15, 'none'], [60, 'trade'], [Infinity, 'ally']];
-export const rel = (w, a, b) => (!a || !b ? 'none' : a === b ? 'own' : RANK.find(([n]) => (w.standing[pair(a, b)] || 0) < n)[1]);
+export const rel = (w, a, b) => { if (!a || !b) return 'none'; if (a === b) return 'own'; const n = w.standing[a < b ? `${a}|${b}` : `${b}|${a}`] || 0; return n < -40 ? 'war' : n < -10 ? 'cold' : n < 15 ? 'none' : n < 60 ? 'trade' : 'ally'; };
 const FREE = { ship: ['crew', 'hull', 'state', 'tags', 'gone', 'cls', 't', 'home', 'kills', 'robbed', 'was', 'mineSigns'], person: ['at', 'own', 'job'], me: ['ship', 'faction'] };
 const good = (n) => Number.isFinite(n) && n >= 0, EPS = 1e-6;
 
@@ -27,7 +27,7 @@ export function finite(o, path = 'w') { if (typeof o === 'number') { if (!Number
 
 export class Game {
   constructor({ seed = 1, systems = [], w = null, options = {}, guard = false } = {}) {
-    this.systems = order([...new Map(systems.map((s) => [s.id, s])).values()]); /* two with one id: the later one counts */ this.by = new Map(this.systems.map((s) => [s.id, s])); this.queue = []; this.why = null; this.guard = guard; this.log = []; this.tools = new Map(); this.busy = false; this.cost = {}; this.keeper = systems.find((s) => s.keeps === 'standing')?.id ?? null;
+    this.systems = order([...new Map(systems.map((s) => [s.id, s])).values()]); /* two with one id: the later one counts */ this.by = new Map(this.systems.map((s) => [s.id, s])); this.listeners = new Map(); for (const s of this.systems) if (s.on) for (const k in s.on) { if (typeof s.on[k] !== 'function') continue; let l = this.listeners.get(k); if (!l) this.listeners.set(k, l = []); l.push(s); } this.queue = []; this.why = null; this.guard = guard; this.log = []; this.tools = new Map(); this.busy = false; this.cost = {}; this.keeper = systems.find((s) => s.keeps === 'standing')?.id ?? null;
     const fresh = !w; this.w = w || { v: VERSION, seed, day: 0, n: 0, me: { ship: null, at: null, faction: 'nmb' }, systems: {}, hexes: {}, places: {}, ships: {}, people: {}, money: {}, standing: {}, dice: {}, book: {}, fight: null, options, sys: {}, parts: {} };
     for (const s of this.systems) { const x = this.x(s.id), have = this.w.parts[s.id]; if (have == null) { this.w.sys[s.id] = {}; const my = s.start?.(this.see(s.id), x); if (my) this.w.sys[s.id] = my; } else for (let v = have; v < s.v; v++) { if (!s.up?.[v]) throw new Error(`${s.id}: no way from version ${v} to ${v + 1}`); this.w.sys[s.id] = s.up[v](this.w.sys[s.id], this.see(s.id)); } this.w.parts[s.id] = s.v; }
     if (fresh) this.drain();
@@ -95,7 +95,7 @@ export class Game {
 
   // ---- the clock
   run(s, f, ...more) { if (!f) return; const t = this.time?.(), v = f(this.see(s.id), this.w.sys[s.id], this.x(s.id), ...more); if (t != null) { const c = (this.cost[s.id] ??= { n: 0, sum: 0, max: 0 }), d = this.time() - t; c.n++; c.sum += d; c.max = Math.max(c.max, d); } return v; }
-  drain() { let n = 0; while (this.queue.length) { if (++n > LIMIT) throw new Error(`More than ${LIMIT} events on day ${this.w.day}: ${this.queue[0].kind}`); const e = this.queue.shift(); this.log.push(e); if (this.log.length > 400) this.log.splice(0, 200); this.hear?.(e); for (const s of this.systems) this.run(s, s.on?.[e.kind], e); } }
+  drain() { let n = 0; while (this.queue.length) { if (++n > LIMIT) throw new Error(`More than ${LIMIT} events on day ${this.w.day}: ${this.queue[0].kind}`); const e = this.queue.shift(); this.log.push(e); if (this.log.length > 400) this.log.splice(0, 200); this.hear?.(e); const list = this.listeners.get(e.kind); if (list) for (let i = 0; i < list.length; i++) { const s = list[i]; this.run(s, s.on[e.kind], e); } } }
   day() {
     const { w } = this; w.day++; w.dice = {}; for (const id in w.ships) { const S = w.ships[id]; if (S.at == null && S.due <= w.day) { S.at = S.to; delete S.to; delete S.due; delete S.from; if (w.me.ship === id) w.me.at = S.at; this.queue.push({ kind: 'arrive', day: w.day, ship: id, at: S.at }); } }
     if (w.day % 365 === 0) this.queue.push({ kind: 'year', day: w.day }); for (const s of this.systems) if (s.every && w.day % s.every === 0) this.run(s, s.step); this.drain();

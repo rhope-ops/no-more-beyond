@@ -44,7 +44,7 @@ class Form {
   cells() {
     const c = this.c, u = c.u, g = this.g = gridOf(u), P = g.P, L = c.cells, n = L.length, lo = this.lo, hi = this.hi, A = this.sum, w = u.mass, mx = P[0], my = P[1], mz = P[2]; this.ref = L; this.u = u; this.s = u.s; this.rho = u.s * BALL; this.id = c.id; this.due = u.due ??= new Uint8Array(u.n);
     if (!n) { this.m = 0; this.nb = 0; this.R = 0; return; }
-    if (this.ready && n > this.was * .7) { const { idx, own } = { idx: this.idx, own: u.own }, dead = this.dead; for (let j = 0; j < idx.length; j++) { const i = idx[j]; if (own[i] === this.id || dead[j]) continue; dead[j] = 1; const o = i * 3, a = P[o] - mx, b = P[o + 1] - my, d = P[o + 2] - mz; A[0] -= 1; A[1] -= a; A[2] -= b; A[3] -= d; A[4] -= a * a; A[5] -= b * b; A[6] -= d * d; A[7] -= a * b; A[8] -= a * d; A[9] -= b * d; } }
+    if (this.ready && n > this.was * .7) { const idx = this.idx, own = u.own, dead = this.dead; for (let j = 0; j < idx.length; j++) { const i = idx[j]; if (own[i] === this.id || dead[j]) continue; dead[j] = 1; const o = i * 3, a = P[o] - mx, b = P[o + 1] - my, d = P[o + 2] - mz; A[0] -= 1; A[1] -= a; A[2] -= b; A[3] -= d; A[4] -= a * a; A[5] -= b * b; A[6] -= d * d; A[7] -= a * b; A[8] -= a * d; A[9] -= b * d; } }
     else { this.ready = false; this.was = n; let x0 = Infinity, y0 = Infinity, z0 = Infinity, x1 = -Infinity, y1 = -Infinity, z1 = -Infinity, sx = 0, sy = 0, sz = 0, xx = 0, yy = 0, zz = 0, xy = 0, xz = 0, yz = 0; for (let j = 0; j < n; j++) { const o = L[j] * 3, x = P[o], y = P[o + 1], z = P[o + 2], a = x - mx, b = y - my, d = z - mz; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (z < z0) z0 = z; if (z > z1) z1 = z; sx += a; sy += b; sz += d; xx += a * a; yy += b * b; zz += d * d; xy += a * b; xz += a * d; yz += b * d; }
       lo[0] = x0; lo[1] = y0; lo[2] = z0; hi[0] = x1; hi[1] = y1; hi[2] = z1; A[0] = n; A[1] = sx; A[2] = sy; A[3] = sz; A[4] = xx; A[5] = yy; A[6] = zz; A[7] = xy; A[8] = xz; A[9] = yz; }
     const k = 1 / n, x = A[1] * k, y = A[2] * k, z = A[3] * k, X = A[4] - n * x * x, Y = A[5] - n * y * y, Z = A[6] - n * z * z, own = n * u.s * u.s / 6, I = this.I, d = this.mid; this.m = n * w; d[0] = x + mx; d[1] = y + my; d[2] = z + mz; I[0] = w * (Y + Z + own); I[1] = w * (X + Z + own); I[2] = w * (X + Y + own); I[3] = -w * (A[7] - n * x * y); I[4] = -w * (A[8] - n * x * z); I[5] = -w * (A[9] - n * y * z); // each cell is itself a solid cube
@@ -52,9 +52,9 @@ class Form {
   }
   // the cells in bricks, and a coarse map (5 boxes wide, so that a brick of a finer unit never reaches past the next place of a coarser one)
   bricks() {
-    const { u, lo, hi, g } = this, P = g.P, L = this.ref, n = L.length, e = 1 / (4 * u.s), [x0, y0, z0] = lo; this.ready = true; this.dead = new Uint8Array(n); const bx = floor((hi[0] - x0) * e) + 1, by = floor((hi[1] - y0) * e) + 1, bz = floor((hi[2] - z0) * e) + 1, key = new Int32Array(n), count = new Int32Array(bx * by * bz + 1); for (let j = 0; j < n; j++) { const o = L[j] * 3, k = floor((P[o] - x0) * e) + bx * (floor((P[o + 1] - y0) * e) + by * floor((P[o + 2] - z0) * e)); key[j] = k; count[k + 1]++; }
+    const { u, lo, hi, g } = this, P = g.P, L = this.ref, n = L.length, e = 1 / (4 * u.s), x0 = lo[0], y0 = lo[1], z0 = lo[2]; this.ready = true; this.dead = new Uint8Array(n); const bx = floor((hi[0] - x0) * e) + 1, by = floor((hi[1] - y0) * e) + 1, bz = floor((hi[2] - z0) * e) + 1, key = new Int32Array(n), count = new Int32Array(bx * by * bz + 1); for (let j = 0; j < n; j++) { const o = L[j] * 3, k = floor((P[o] - x0) * e) + bx * (floor((P[o + 1] - y0) * e) + by * floor((P[o + 2] - z0) * e)); key[j] = k; count[k + 1]++; }
     let nb = 0; const at = new Int32Array(count.length); this.start = new Int32Array(n + 1); for (let k = 0, sum = 0; k + 1 < count.length; k++) { at[k] = sum; if (count[k + 1]) { this.start[nb++] = sum; sum += count[k + 1]; } } this.start[nb] = n; this.nb = nb; this.idx = new Int32Array(n); for (let j = 0; j < n; j++) this.idx[at[key[j]]++] = L[j];
-    const S = this.sph = new Float64Array(nb * 4), W = this.W = u.s * 5, qx = floor((hi[0] - x0) / W) + 3, qy = floor((hi[1] - y0) / W) + 3, qz = floor((hi[2] - z0) / W) + 3, map = this.map = new Uint8Array(qx * qy * qz); this.q = [qx, qy, qz]; for (let k = 0; k < nb; k++) { let x = 0, y = 0, z = 0, r = 0; const a = this.start[k], e = this.start[k + 1], n = e - a; for (let j = a; j < e; j++) { const o = this.idx[j] * 3; x += P[o]; y += P[o + 1]; z += P[o + 2]; const m = floor((P[o] - x0) / W) + 1 + qx * (floor((P[o + 1] - y0) / W) + 1 + qy * (floor((P[o + 2] - z0) / W) + 1)); if (map[m] !== 2) { map[m] = 2; for (let c = -1; c < 2; c++) for (let b = -1; b < 2; b++) for (let a = -1; a < 2; a++) map[m + a + qx * (b + qy * c)] ||= 1; } } x /= n; y /= n; z /= n; for (let j = a; j < e; j++) { const o = this.idx[j] * 3, q = (P[o] - x) ** 2 + (P[o + 1] - y) ** 2 + (P[o + 2] - z) ** 2; if (q > r) r = q; } S[k * 4] = x; S[k * 4 + 1] = y; S[k * 4 + 2] = z; S[k * 4 + 3] = sqrt(r); }
+    const S = this.sph = new Float64Array(nb * 4), W = this.W = u.s * 5, qx = floor((hi[0] - x0) / W) + 3, qy = floor((hi[1] - y0) / W) + 3, qz = floor((hi[2] - z0) / W) + 3, map = this.map = new Uint8Array(qx * qy * qz); this.q = [qx, qy, qz]; for (let k = 0; k < nb; k++) { let x = 0, y = 0, z = 0, r = 0; const a = this.start[k], e = this.start[k + 1], n = e - a; for (let j = a; j < e; j++) { const o = this.idx[j] * 3; x += P[o]; y += P[o + 1]; z += P[o + 2]; const m = floor((P[o] - x0) / W) + 1 + qx * (floor((P[o + 1] - y0) / W) + 1 + qy * (floor((P[o + 2] - z0) / W) + 1)); if (map[m] !== 2) { map[m] = 2; for (let c = -1; c < 2; c++) for (let b = -1; b < 2; b++) for (let a = -1; a < 2; a++) map[m + a + qx * (b + qy * c)] ||= 1; } } x /= n; y /= n; z /= n; for (let j = a; j < e; j++) { const o = this.idx[j] * 3, dx = P[o] - x, dy = P[o + 1] - y, dz = P[o + 2] - z, q = dx * dx + dy * dy + dz * dz; if (q > r) r = q; } S[k * 4] = x; S[k * 4 + 1] = y; S[k * 4 + 2] = z; S[k * 4 + 3] = sqrt(r); }
   }
   // false: no cell of this chunk is nearer than one brick (5 cells) to this place
   close(x, y, z) { const W = this.W, q = this.q, X = floor((x - this.lo[0]) / W) + 1, Y = floor((y - this.lo[1]) / W) + 1, Z = floor((z - this.lo[2]) / W) + 1; return X >= 0 && Y >= 0 && Z >= 0 && X < q[0] && Y < q[1] && Z < q[2] && this.map[X + q[0] * (Y + q[1] * Z)] !== 0; }
@@ -62,15 +62,15 @@ class Form {
 
 // One rigid body. src: the thing that owns p, q, v and o as arrays: a body of a Sim, a pod, a rock
 class Rig {
-  constructor(src, sim, n) { this.src = src; this.sim = sim; this.n = n; this.com = null; this.forms = []; this.pod = false; this.solid = false; this.seen = 0; this.lost = null; this.check = false; this.power = 0.5; this.power = 0; this.pause = 6; this.room = 0; this.last = -99; this.tiny = false; this.fixed = false; this.fit = false; this.hot = false; this.minS = 0.5; this.far = 0.5; this.R = 0.5; this.w = 0.5; this.I = nums(6); this.J = nums(6); this.K = nums(6); this.r = nums(9); this.q = nums(4); this.clock = 0.5;
+  constructor(src, sim, n) { this.src = src; this.sim = sim; this.n = n; this.com = null; this.forms = []; this.pod = false; this.solid = false; this.inOrder = false; this.rotReady = false; this.seen = 0; this.lost = null; this.check = false; this.power = 0.5; this.power = 0; this.pause = 6; this.room = 0; this.last = -99; this.tiny = false; this.fixed = false; this.fit = false; this.hot = false; this.minS = 0.5; this.far = 0.5; this.R = 0.5; this.w = 0.5; this.I = nums(6); this.J = nums(6); this.K = nums(6); this.r = nums(9); this.q = nums(4); this.clock = 0.5;
     this.m = this.px = this.py = this.pz = this.vx = this.vy = this.vz = this.ox = this.oy = this.oz = this.sx = this.sy = this.sz = this.lox = this.hix = 0.5; this.sx = this.sy = this.sz = 0; }
-  load() { const { p, v, o, q } = this.src; this.clock = 0; if (q) { this.q[0] = q[0]; this.q[1] = q[1]; this.q[2] = q[2]; this.q[3] = q[3]; } else { this.q[0] = this.q[1] = this.q[2] = 0; this.q[3] = 1; } this.px = p[0]; this.py = p[1]; this.pz = p[2]; this.vx = v[0]; this.vy = v[1]; this.vz = v[2]; if (o) { this.ox = o[0]; this.oy = o[1]; this.oz = o[2]; } else this.ox = this.oy = this.oz = 0; this.sx = this.sy = this.sz = 0; this.fit = this.hot = false; }
+  load() { const { p, v, o, q } = this.src; this.clock = 0; if (q) { this.q[0] = q[0]; this.q[1] = q[1]; this.q[2] = q[2]; this.q[3] = q[3]; } else { this.q[0] = this.q[1] = this.q[2] = 0; this.q[3] = 1; } this.px = p[0]; this.py = p[1]; this.pz = p[2]; this.vx = v[0]; this.vy = v[1]; this.vz = v[2]; if (o) { this.ox = o[0]; this.oy = o[1]; this.oz = o[2]; } else this.ox = this.oy = this.oz = 0; this.sx = this.sy = this.sz = 0; this.fit = this.hot = this.rotReady = false; }
 }
-const matrix = (q, r) => { const [x, y, z, w] = q; r[0] = 1 - 2 * (y * y + z * z); r[1] = 2 * (x * y - z * w); r[2] = 2 * (x * z + y * w); r[3] = 2 * (x * y + z * w); r[4] = 1 - 2 * (x * x + z * z); r[5] = 2 * (y * z - x * w); r[6] = 2 * (x * z - y * w); r[7] = 2 * (y * z + x * w); r[8] = 1 - 2 * (x * x + y * y); return r; };
+const matrix = (q, r) => { const x = q[0], y = q[1], z = q[2], w = q[3], xx = x * x, yy = y * y, zz = z * z, xy = x * y, xz = x * z, yz = y * z, xw = x * w, yw = y * w, zw = z * w; r[0] = 1 - 2 * (yy + zz); r[1] = 2 * (xy - zw); r[2] = 2 * (xz + yw); r[3] = 2 * (xy + zw); r[4] = 1 - 2 * (xx + zz); r[5] = 2 * (yz - xw); r[6] = 2 * (xz - yw); r[7] = 2 * (yz + xw); r[8] = 1 - 2 * (xx + yy); return r; };
 // r S r^T for a symmetric S: xx yy zz xy xz yz
-const spun = (r, S, out) => { const [a, b, c, d, e, f] = S; for (let i = 0; i < 3; i++) { const x = r[i * 3], y = r[i * 3 + 1], z = r[i * 3 + 2]; TMP[i * 3] = x * a + y * d + z * e; TMP[i * 3 + 1] = x * d + y * b + z * f; TMP[i * 3 + 2] = x * e + y * f + z * c; } const g = (i, j) => TMP[i * 3] * r[j * 3] + TMP[i * 3 + 1] * r[j * 3 + 1] + TMP[i * 3 + 2] * r[j * 3 + 2]; out[0] = g(0, 0); out[1] = g(1, 1); out[2] = g(2, 2); out[3] = g(0, 1); out[4] = g(0, 2); out[5] = g(1, 2); return out; };
+const spun = (r, S, out) => { const a = S[0], b = S[1], c = S[2], d = S[3], e = S[4], f = S[5], r0 = r[0], r1 = r[1], r2 = r[2], r3 = r[3], r4 = r[4], r5 = r[5], r6 = r[6], r7 = r[7], r8 = r[8], t0 = r0 * a + r1 * d + r2 * e, t1 = r0 * d + r1 * b + r2 * f, t2 = r0 * e + r1 * f + r2 * c, t3 = r3 * a + r4 * d + r5 * e, t4 = r3 * d + r4 * b + r5 * f, t5 = r3 * e + r4 * f + r5 * c, t6 = r6 * a + r7 * d + r8 * e, t7 = r6 * d + r7 * b + r8 * f, t8 = r6 * e + r7 * f + r8 * c; out[0] = t0 * r0 + t1 * r1 + t2 * r2; out[1] = t3 * r3 + t4 * r4 + t5 * r5; out[2] = t6 * r6 + t7 * r7 + t8 * r8; out[3] = t0 * r3 + t1 * r4 + t2 * r5; out[4] = t0 * r6 + t1 * r7 + t2 * r8; out[5] = t3 * r6 + t4 * r7 + t5 * r8; return out; };
 const TMP = new Float64Array(9), RC = new Float64Array(9), IC = new Float64Array(6), ONE = [0, 0, 0, 1];
-const invert = (S, o) => { const [a, b, c, d, e, f] = S, A = b * c - f * f, B = e * f - d * c, C = d * f - b * e, D = 1 / (a * A + d * B + e * C); o[0] = A * D; o[1] = (a * c - e * e) * D; o[2] = (a * b - d * d) * D; o[3] = B * D; o[4] = C * D; o[5] = (d * e - a * f) * D; return o; };
+const invert = (S, o) => { const a = S[0], b = S[1], c = S[2], d = S[3], e = S[4], f = S[5], A = b * c - f * f, B = e * f - d * c, C = d * f - b * e, D = 1 / (a * A + d * B + e * C); o[0] = A * D; o[1] = (a * c - e * e) * D; o[2] = (a * b - d * d) * D; o[3] = B * D; o[4] = C * D; o[5] = (d * e - a * f) * D; return o; };
 const turned = (axis, a) => { const s = Math.sin(a / 2); return [axis[0] * s, axis[1] * s, axis[2] * s, Math.cos(a / 2)]; };
 
 export function body({ balls, m = 1, p = [0, 0, 0], v = [0, 0, 0], q = ONE, o = [0, 0, 0], fixed = false }) {
@@ -81,7 +81,7 @@ const FAST = 512, S1 = 24, C = new Float64Array(LIMIT.contacts * S1), CI = new I
 // C: 0-2 normal from b to a, 3-5 arm on a, 6-8 arm on b, 9 gap at the start of the step, 10 time, 11 energy, 12-14 place, 15 push so far, 16 speed at the first touch, 17 moment of the touch, 18-20 friction so far. CI: rig a, rig b, form a, form b, cell a, cell b
 
 export class World {
-  constructor(list = [], { solo = false, e = bounce, grip = GRIP } = {}) { this.solo = solo; this.e = e; this.grip = grip; this.sims = []; this.rocks = []; this.rigs = []; this.free = []; this.t = 0; this.n = 0; this.steps = 0; this.lost = this.spent = this.heat = this.thrown = 0; this.work = this.left = this.left0 = 0; this.hits = 0; this.deep = 0; this.by = new Map(); this.forms = []; this.pairs = new Pairs(); this.list = new Int32Array(2 * 8192); this.fast = new Int32Array(FAST * 4); this.when = new Float64Array(FAST); this.order = []; for (const x of list) this.add(x); }
+  constructor(list = [], { solo = false, e = bounce, grip = GRIP } = {}) { this.solo = solo; this.e = e; this.grip = grip; this.sims = []; this.rocks = []; this.rigs = []; this.free = []; this.t = 0; this.n = 0; this.steps = 0; this.hasPods = false; this.lost = this.spent = this.heat = this.thrown = 0; this.work = this.left = this.left0 = 0; this.hits = 0; this.deep = 0; this.by = new Map(); this.forms = []; this.pairs = new Pairs(); this.list = new Int32Array(2 * 8192); this.fast = new Int32Array(FAST * 4); this.when = new Float64Array(FAST); this.order = []; for (const x of list) this.add(x); }
   add(x) { if (x.step) { this.sims.push(x); x.world = this; } else this.rocks.push(x); return this; }
   remove(x) { const l = x.step ? this.sims : this.rocks, i = l.indexOf(x); if (i >= 0) l.splice(i, 1); if (x.step && x.world === this) x.world = null; }
   put(sim, { p = [0, 0, 0], q = ONE, v = [0, 0, 0], o = [0, 0, 0] }) { const r = matrix(q, new Float64Array(9)), turn = (x) => [0, 1, 2].map((i) => r[i * 3] * x[0] + r[i * 3 + 1] * x[1] + r[i * 3 + 2] * x[2]); for (const b of sim.bodies) { const d = turn(b.p), a = b.q; b.p = d.map((x, i) => x + p[i]); b.v = turn(b.v).map((x, i) => x + v[i] + o[(i + 1) % 3] * d[(i + 2) % 3] - o[(i + 2) % 3] * d[(i + 1) % 3]); b.o = turn(b.o).map((x, i) => x + o[i]); b.q = [q[3] * a[0] + q[0] * a[3] + q[1] * a[2] - q[2] * a[1], q[3] * a[1] - q[0] * a[2] + q[1] * a[3] + q[2] * a[0], q[3] * a[2] + q[0] * a[1] - q[1] * a[0] + q[2] * a[3], q[3] * a[3] - q[0] * a[0] - q[1] * a[1] - q[2] * a[2]]; }
@@ -90,36 +90,115 @@ export class World {
   // ---- which bodies exist now
   rig(src, sim) { let r = this.by.get(src); if (!r) { r = new Rig(src, sim, this.n++); this.by.set(src, r); this.rigs.push(r); } r.seen = this.steps; r.load(); return r; }
   gather() {
-    this.steps++; for (const s of this.sims) { for (const b of s.bodies) { if (!b.chunks.size) continue; const r = this.rig(b, s); r.fixed = !!s.fixed; if (r.com !== b.com) { r.com = b.com; r.solid = false; } } for (const q of s.pods) if (q.ok) { const r = this.rig(q, s); if (!r.pod) this.podRig(r, s); } }
-    for (const k of this.rocks) { const r = this.rig(k, null); r.fixed = !!k.fixed; if (r.com !== k.balls || r.m !== k.m) { r.com = k.balls; r.solid = false; } }
-    let j = 0; for (let i = 0; i < this.rigs.length; i++) { const r = this.rigs[i]; if (r.seen === this.steps) this.rigs[j++] = r; else this.by.delete(r.src); } this.rigs.length = j;
+    this.steps++; let pods = false;
+    for (let si = 0; si < this.sims.length; si++) { const s = this.sims[si], bs = s.bodies, fixed = !!s.fixed; for (let bi = 0; bi < bs.length; bi++) { const b = bs[bi]; if (!b.chunks.size) continue; const r = this.rig(b, s); r.fixed = fixed; if (r.com !== b.com) { r.com = b.com; r.solid = false; } } const ps = s.pods; for (let pi = 0; pi < ps.length; pi++) { const q = ps[pi]; if (q.ok) { const r = this.rig(q, s); if (!r.pod) this.podRig(r, s); pods = true; } } }
+    for (let ki = 0; ki < this.rocks.length; ki++) { const k = this.rocks[ki], r = this.rig(k, null); r.fixed = !!k.fixed; if (r.com !== k.balls || r.m !== k.m) { r.com = k.balls; r.solid = false; } }
+    this.hasPods = pods;
+    const rigs = this.rigs, steps = this.steps; let j = 0; for (let i = 0; i < rigs.length; i++) { const r = rigs[i]; if (r.seen === steps) rigs[j++] = r; else this.by.delete(r.src); } rigs.length = j;
   }
   podRig(r, s) { r.pod = true; r.solid = true; const f = new Form(null), R = max(1.4, s.spec.len * .0035); f.balls = [{ p: [0, 0, 0], r: R }]; f.R = R; f.m = r.m = 3 * s.whole / (s.spec.tonnes || s.whole); r.forms = [f]; r.R = R; r.minS = R * 2; r.tiny = true; const i = .4 * r.m * R * R; r.I[0] = r.I[1] = r.I[2] = i; invert(r.I, r.J); r.room = 40; }
   // mass, inertia and parts, made again only when a body has changed
-  build(r) { r.solid = true; if (r.pod) return; const I = r.I; I.fill(0); r.forms.length = 0; r.m = 0; r.R = 0; r.minS = Infinity; r.tiny = true;
+  build(r) { r.solid = true; r.rotReady = false; if (r.pod) return; const I = r.I; I.fill(0); r.forms.length = 0; r.m = 0; r.R = 0; r.minS = Infinity; r.tiny = true;
     if (r.src.balls) { const f = r.form ??= new Form(null); f.balls = r.src.balls; f.R = 0; for (const b of f.balls) { const [x, y, z] = b.p, i = .4 * b.m * b.r * b.r; I[0] += i + b.m * (y * y + z * z); I[1] += i + b.m * (x * x + z * z); I[2] += i + b.m * (x * x + y * y); I[3] -= b.m * x * y; I[4] -= b.m * x * z; I[5] -= b.m * y * z; f.R = max(f.R, hypot(x, y, z) + b.r); r.minS = min(r.minS, b.r * 2); } f.m = r.m = r.src.m; r.R = f.R; r.forms.push(f); r.tiny = false; }
-    else { for (const c of r.src.chunks) { const f = c.form ??= new Form(c); if (f.ref !== c.cells) f.cells(); if (!f.m) continue; r.forms.push(f); r.m += f.m; r.tiny &&= c.bit; r.minS = min(r.minS, f.s); this.hang(f, r); const T = f.T, d = f.mid, x = T[0] * d[0] + T[1] * d[1] + T[2] * d[2] + T[3], y = T[4] * d[0] + T[5] * d[1] + T[6] * d[2] + T[7], z = T[8] * d[0] + T[9] * d[1] + T[10] * d[2] + T[11], m = f.m; RC.set([T[0], T[1], T[2], T[4], T[5], T[6], T[8], T[9], T[10]]); spun(RC, f.I, IC); I[0] += IC[0] + m * (y * y + z * z); I[1] += IC[1] + m * (x * x + z * z); I[2] += IC[2] + m * (x * x + y * y); I[3] += IC[3] - m * x * y; I[4] += IC[4] - m * x * z; I[5] += IC[5] - m * y * z; r.R = max(r.R, hypot(x, y, z) + f.R); } }
+    else { for (const c of r.src.chunks) { const f = c.form ??= new Form(c); if (f.ref !== c.cells) f.cells(); if (!f.m) continue; r.forms.push(f); r.m += f.m; r.tiny &&= c.bit; r.minS = min(r.minS, f.s); this.hang(f, r); const T = f.T, d = f.mid, x = T[0] * d[0] + T[1] * d[1] + T[2] * d[2] + T[3], y = T[4] * d[0] + T[5] * d[1] + T[6] * d[2] + T[7], z = T[8] * d[0] + T[9] * d[1] + T[10] * d[2] + T[11], m = f.m; RC[0] = T[0]; RC[1] = T[1]; RC[2] = T[2]; RC[3] = T[4]; RC[4] = T[5]; RC[5] = T[6]; RC[6] = T[8]; RC[7] = T[9]; RC[8] = T[10]; spun(RC, f.I, IC); I[0] += IC[0] + m * (y * y + z * z); I[1] += IC[1] + m * (x * x + z * z); I[2] += IC[2] + m * (x * x + y * y); I[3] += IC[3] - m * x * y; I[4] += IC[4] - m * x * z; I[5] += IC[5] - m * y * z; r.R = max(r.R, hypot(x, y, z) + f.R); } }
     if (r.m > 0) invert(I, r.J); }
   // T: rest place of a cell -> body, about its centre of mass. A habitat turns, so its T changes in each step
-  hang(f, r) { const c = f.c, T = f.T, com = r.com; let q = ONE, x = 0, y = 0, z = 0; if (c.pre) { q = c.pre.q; [x, y, z] = c.pre.p; } else if (c.live) q = turned(c.u.axis, c.u.ang); matrix(q, RC); if (!c.pre && c.live) { const [a, b, d] = c.u.at; x = a - (RC[0] * a + RC[1] * b + RC[2] * d); y = b - (RC[3] * a + RC[4] * b + RC[5] * d); z = d - (RC[6] * a + RC[7] * b + RC[8] * d); }
+  hang(f, r) { const c = f.c, T = f.T, com = r.com; let q = ONE, x = 0, y = 0, z = 0; if (c.pre) { q = c.pre.q; x = c.pre.p[0]; y = c.pre.p[1]; z = c.pre.p[2]; } else if (c.live) q = turned(c.u.axis, c.u.ang); matrix(q, RC); if (!c.pre && c.live) { const a = c.u.at[0], b = c.u.at[1], d = c.u.at[2]; x = a - (RC[0] * a + RC[1] * b + RC[2] * d); y = b - (RC[3] * a + RC[4] * b + RC[5] * d); z = d - (RC[6] * a + RC[7] * b + RC[8] * d); }
     T[0] = RC[0]; T[1] = RC[1]; T[2] = RC[2]; T[3] = x - com[0]; T[4] = RC[3]; T[5] = RC[4]; T[6] = RC[5]; T[7] = y - com[1]; T[8] = RC[6]; T[9] = RC[7]; T[10] = RC[8]; T[11] = z - com[2]; }
   // M: the same, -> space, at the start of the step
-  pose(r) { const R = matrix(r.q, r.r); for (const f of r.forms) { const M = f.M, T = f.T; if (f.balls) { M[0] = R[0]; M[1] = R[1]; M[2] = R[2]; M[3] = r.px; M[4] = R[3]; M[5] = R[4]; M[6] = R[5]; M[7] = r.py; M[8] = R[6]; M[9] = R[7]; M[10] = R[8]; M[11] = r.pz; f.X = r.px; f.Y = r.py; f.Z = r.pz; continue; }
-    if (f.c.live && !f.c.pre) this.hang(f, r); for (let i = 0; i < 3; i++) { const a = R[i * 3], b = R[i * 3 + 1], c = R[i * 3 + 2]; for (let k = 0; k < 4; k++) M[i * 4 + k] = a * T[k] + b * T[4 + k] + c * T[8 + k]; } M[3] += r.px; M[7] += r.py; M[11] += r.pz; const d = f.mid; f.X = M[0] * d[0] + M[1] * d[1] + M[2] * d[2] + M[3]; f.Y = M[4] * d[0] + M[5] * d[1] + M[6] * d[2] + M[7]; f.Z = M[8] * d[0] + M[9] * d[1] + M[10] * d[2] + M[11]; } }
+  pose(r) {
+    const R = matrix(r.q, r.r), px = r.px, py = r.py, pz = r.pz, fs = r.forms;
+    const r0 = R[0], r1 = R[1], r2 = R[2], r3 = R[3], r4 = R[4], r5 = R[5], r6 = R[6], r7 = R[7], r8 = R[8];
+    r.rotReady = true;
+    for (let fi = 0; fi < fs.length; fi++) {
+      const f = fs[fi], M = f.M, T = f.T;
+      if (f.balls) { M[0] = r0; M[1] = r1; M[2] = r2; M[3] = px; M[4] = r3; M[5] = r4; M[6] = r5; M[7] = py; M[8] = r6; M[9] = r7; M[10] = r8; M[11] = pz; f.X = px; f.Y = py; f.Z = pz; continue; }
+      if (f.c.live && !f.c.pre) this.hang(f, r);
+      const t0 = T[0], t1 = T[1], t2 = T[2], t3 = T[3], t4 = T[4], t5 = T[5], t6 = T[6], t7 = T[7], t8 = T[8], t9 = T[9], t10 = T[10], t11 = T[11];
+      const m0 = r0 * t0 + r1 * t4 + r2 * t8, m1 = r0 * t1 + r1 * t5 + r2 * t9, m2 = r0 * t2 + r1 * t6 + r2 * t10, m3 = r0 * t3 + r1 * t7 + r2 * t11 + px;
+      const m4 = r3 * t0 + r4 * t4 + r5 * t8, m5 = r3 * t1 + r4 * t5 + r5 * t9, m6 = r3 * t2 + r4 * t6 + r5 * t10, m7 = r3 * t3 + r4 * t7 + r5 * t11 + py;
+      const m8 = r6 * t0 + r7 * t4 + r8 * t8, m9 = r6 * t1 + r7 * t5 + r8 * t9, m10 = r6 * t2 + r7 * t6 + r8 * t10, m11 = r6 * t3 + r7 * t7 + r8 * t11 + pz;
+      M[0] = m0; M[1] = m1; M[2] = m2; M[3] = m3; M[4] = m4; M[5] = m5; M[6] = m6; M[7] = m7; M[8] = m8; M[9] = m9; M[10] = m10; M[11] = m11;
+      const d = f.mid, dx = d[0], dy = d[1], dz = d[2];
+      f.X = m0 * dx + m1 * dy + m2 * dz + m3;
+      f.Y = m4 * dx + m5 * dy + m6 * dz + m7;
+      f.Z = m8 * dx + m9 * dy + m10 * dz + m11;
+    }
+  }
 
   step(h = 1 / 30) {
-    this.gather(); this.most = LIMIT.work; for (const r of this.rigs) if ((r.lost || r.check) && r.forms.length && this.steps - r.last >= r.pause && r.m * 20 > this.sims[0]?.whole) this.most = LIMIT.work * .3; this.t += h; this.left0 = this.left; this.work = this.hits = this.count = this.left = this.from = 0; const A = this.rigs; let late = LIMIT.bricks, born = 0; for (const r of A) if (!r.solid) born++; if (born > MANY) this.most = LIMIT.work * .12; if (A.length > 1) { for (const r of A) { if (!r.solid) this.build(r); if (!r.pod && !r.src.balls) for (const f of r.forms) if (!f.ready && late > 0) { late -= f.was; f.bricks(); if (late < LIMIT.bricks / 2) this.most = min(this.most, LIMIT.work * .3); } this.pose(r); r.w = hypot(r.ox, r.oy, r.oz); } this.steer(h); this.meet(h); if (this.count > this.from) this.solve(h, this.from); } else if (A.length && A[0].src.chunks) for (const c of A[0].src.chunks) { const f = c.form ??= new Form(c); if (f.ref !== c.cells) f.cells(); else if (f.ready || !f.m) continue; if (!f.ready) f.bricks(); break; } // nothing to meet: the time to put the cells of one part in order
-    for (const r of A) this.move(r, h); if (this.count) this.hurt(); if (born <= MANY && late > 0) { const turn = this.steps % 2 && this.jobs.length; if (turn || !this.tear()) this.search(LIMIT.search); } } // one heavy thing in a step: many new bodies, or a tear, or a search. The last two take turns
+    this.gather(); this.most = LIMIT.work; const A = this.rigs, aLen = A.length, whole20 = this.sims[0]?.whole, steps = this.steps;
+    for (let i = 0; i < aLen; i++) { const r = A[i]; if ((r.lost || r.check) && r.forms.length && steps - r.last >= r.pause && r.m * 20 > whole20) this.most = LIMIT.work * .3; }
+    this.t += h; this.left0 = this.left; this.work = this.hits = this.count = this.left = this.from = 0;
+    let late = LIMIT.bricks, born = 0;
+    for (let i = 0; i < aLen; i++) if (!A[i].solid) born++;
+    if (born > MANY) this.most = LIMIT.work * .12;
+    if (aLen > 1) {
+      for (let i = 0; i < aLen; i++) {
+        const r = A[i];
+        if (!r.solid) this.build(r);
+        if (!r.pod && !r.src.balls) { const fs = r.forms; for (let fi = 0; fi < fs.length; fi++) { const f = fs[fi]; if (!f.ready && late > 0) { late -= f.was; f.bricks(); if (late < LIMIT.bricks / 2) this.most = min(this.most, LIMIT.work * .3); } } }
+        this.pose(r); r.w = hypot(r.ox, r.oy, r.oz);
+      }
+      this.steer(h); this.meet(h); if (this.count > this.from) this.solve(h, this.from);
+    } else if (aLen && A[0].src.chunks) for (const c of A[0].src.chunks) { const f = c.form ??= new Form(c); if (f.ref !== c.cells) f.cells(); else if (f.ready || !f.m) continue; if (!f.ready) f.bricks(); break; } // nothing to meet: the time to put the cells of one part in order
+    for (let i = 0; i < aLen; i++) this.move(A[i], h);
+    if (this.count) this.hurt();
+    if (born <= MANY && late > 0) { const turn = steps % 2 && this.jobs.length; if (turn || !this.tear()) this.search(LIMIT.search); }
+  } // one heavy thing in a step: many new bodies, or a tear, or a search. The last two take turns
 
   // ---- broad: sweep along x, over the way that each body goes in this step
   meet(h) {
-    const A = this.order; A.length = 0; for (const r of this.rigs) if (r.m > 0) A.push(r); for (const r of A) { r.far = hypot(r.vx, r.vy, r.vz) * h + r.R; const d = abs(r.vx) * h + r.R; r.lox = r.px - d; r.hix = r.px + d; } A.sort((a, b) => a.lox - b.lox || a.n - b.n); let n = 0; const L = this.list, P = this.pairs; P.turn(this.steps);
-    for (let i = 0; i < A.length; i++) { const a = A[i]; for (let j = i + 1; j < A.length && A[j].lox <= a.hix; j++) { const b = A[j]; if (a.fixed && b.fixed || a.pod && b.pod) continue; const x = a.px - b.px, y = a.py - b.py, z = a.pz - b.pz, w = a.far + b.far; if (y > w || y < -w || z > w || z < -w) continue; const d = a.R + b.R + hypot(a.vx - b.vx, a.vy - b.vy, a.vz - b.vz) * h; if (x * x + y * y + z * z > d * d) continue; if (n + 2 > L.length) break; L[n++] = i; L[n++] = j; } }
+    const A = this.order, steps = this.steps;
+    let wIdx = 0;
+    for (let i = 0; i < A.length; i++) {
+      const r = A[i];
+      if (r.seen === steps && r.m > 0) A[wIdx++] = r;
+      else r.inOrder = false;
+    }
+    A.length = wIdx;
+    const rigs = this.rigs;
+    for (let i = 0; i < rigs.length; i++) {
+      const r = rigs[i];
+      if (r.m > 0 && !r.inOrder) { r.inOrder = true; A.push(r); }
+    }
+    for (let i = 0; i < A.length; i++) {
+      const r = A[i];
+      r.far = hypot(r.vx, r.vy, r.vz) * h + r.R;
+      const d = abs(r.vx) * h + r.R;
+      r.lox = r.px - d;
+      r.hix = r.px + d;
+    }
+    for (let i = 1; i < A.length; i++) {
+      const cur = A[i], cl = cur.lox, cn = cur.n;
+      let j = i - 1;
+      while (j >= 0 && (A[j].lox > cl || (A[j].lox === cl && A[j].n > cn))) { A[j + 1] = A[j]; j--; }
+      A[j + 1] = cur;
+    }
+    let n = 0; const L = this.list, P = this.pairs; P.turn(steps);
+    for (let i = 0; i < A.length; i++) {
+      const a = A[i], aHix = a.hix, aFixed = a.fixed, aPod = a.pod, apx = a.px, apy = a.py, apz = a.pz, aFar = a.far, aR = a.R, avx = a.vx, avy = a.vy, avz = a.vz;
+      for (let j = i + 1; j < A.length && A[j].lox <= aHix; j++) {
+        const b = A[j];
+        if ((aFixed && b.fixed) || (aPod && b.pod)) continue;
+        const x = apx - b.px, y = apy - b.py, z = apz - b.pz, w = aFar + b.far;
+        if (y > w || y < -w || z > w || z < -w) continue;
+        const d2 = x * x + y * y + z * z, wBound = w * 1.000001;
+        if (d2 > wBound * wBound) continue;
+        const rSum = aR + b.R;
+        if (d2 > rSum * rSum) {
+          const d = rSum + hypot(avx - b.vx, avy - b.vy, avz - b.vz) * h;
+          if (d2 > d * d) continue;
+        }
+        if (n + 2 > L.length) break;
+        L[n++] = i; L[n++] = j;
+      }
+    }
     // far apart, near and slow, or fast. A fast pair is followed through the step first, blow by blow
     const D = P.D, F = this.fast; let m = 0; for (let j = 0; j < n; j += 2) { const a = A[L[j]], b = A[L[j + 1]], k = this.key(a, b), way = this.way(a, b) * h, cell = (a.minS + b.minS) * BALL; if (D[k + 1] > way) { D[k + 1] -= way; L[j] = -1; } else if (way > cell && m < FAST) { F[m * 4] = L[j]; F[m * 4 + 1] = L[j + 1]; F[m * 4 + 2] = k; F[m * 4 + 3] = min(LIMIT.sub, ceil(way * 2 / cell)); m++; L[j] = -1; } }
     if (m) this.chase(A, m, h); this.from = this.count;
     // then the bodies that matter. Two loose chips are the first thing to be left out when the work is too much, and what was left out goes first the next time
-    const from = this.left0 ? (this.steps * 977 % (n / 2 || 1)) * 2 : 0; for (let turn = 0; turn < 2; turn++) for (let j = 0; j < n; j += 2) { const k = (j + from) % n; if (L[k] < 0) continue; const a = A[L[k]], b = A[L[k + 1]]; if ((a.tiny && b.tiny) === (turn === 1)) this.pair(a, b, h); }
+    const from = this.left0 ? (steps * 977 % (n / 2 || 1)) * 2 : 0; for (let turn = 0; turn < 2; turn++) for (let j = 0; j < n; j += 2) { const k = (j + from) % n; if (L[k] < 0) continue; const a = A[L[k]], b = A[L[k + 1]]; if ((a.tiny && b.tiny) === (turn === 1)) this.pair(a, b, h); }
   }
   key(a, b) { return a.n < b.n ? this.pairs.find(a.n, b.n) : this.pairs.find(b.n, a.n); }
   // the most that two bodies can come nearer in a second
@@ -149,7 +228,7 @@ export class World {
     // REL: rest space of f -> rest space of g
     const F = f.M, G = g.M; let ax = F[3], ay = F[7], az = F[11], bx = G[3], by = G[7], bz = G[11], A = F, B = G; if (t > 0) { A = ahead(F, a, t, MA); B = ahead(G, b, t, MB); ax = A[3]; ay = A[7]; az = A[11]; bx = B[3]; by = B[7]; bz = B[11]; } this.A = A; this.B = B; const dx = ax - bx, dy = ay - by, dz = az - bz;
     for (let i = 0; i < 3; i++) { const p = B[i], q = B[4 + i], r = B[8 + i]; REL[i * 4] = p * A[0] + q * A[4] + r * A[8]; REL[i * 4 + 1] = p * A[1] + q * A[5] + r * A[9]; REL[i * 4 + 2] = p * A[2] + q * A[6] + r * A[10]; REL[i * 4 + 3] = p * dx + q * dy + r * dz; }
-    const [r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11] = REL;
+    const r0 = REL[0], r1 = REL[1], r2 = REL[2], r3 = REL[3], r4 = REL[4], r5 = REL[5], r6 = REL[6], r7 = REL[7], r8 = REL[8], r9 = REL[9], r10 = REL[10], r11 = REL[11];
     if (f.balls) { for (let i = 0; i < f.balls.length; i++) { const { p, r } = f.balls[i], x = r0 * p[0] + r1 * p[1] + r2 * p[2] + r3, y = r4 * p[0] + r5 * p[1] + r6 * p[2] + r7, z = r8 * p[0] + r9 * p[1] + r10 * p[2] + r11; this.balls(x, y, z, r, i, g, reach, f, flip); } return; }
     const P = f.g.P, own = f.u.own, due = f.due, id = f.id, idx = f.idx, S = f.sph, rho = f.rho, few = f.idx.length <= FEW; let todo = 0; const N = few ? null : (f.near ??= new Uint8Array(f.idx.length)); if (!few) { for (let k = 0; k < f.nb; k++) { N[k] = 0; this.work++; const o = k * 4, X = S[o], Y = S[o + 1], Z = S[o + 2]; if (this.far(g, r0 * X + r1 * Y + r2 * Z + r3, r4 * X + r5 * Y + r6 * Z + r7, r8 * X + r9 * Y + r10 * Z + r11, S[o + 3] + rho + reach)) continue; N[k] = 1; todo += f.start[k + 1] - f.start[k]; } }
     // two very large faces: look at one cell of k, and at the others in the next steps
@@ -163,15 +242,19 @@ export class World {
   // the skin of g: the triangle through its three nearest cells that are neighbours
   skin(x, y, z, r, i, g, reach, f, flip) {
     const lo = g.lo, hi = g.hi, e = r + g.rho + reach, bx = max(lo[0] - x, 0, x - hi[0]), by = max(lo[1] - y, 0, y - hi[1]), bz = max(lo[2] - z, 0, z - hi[2]), q0 = bx * bx + by * by + bz * bz; if (q0 > e * e) { const q = sqrt(q0) - r - g.rho; if (q < this.gap) this.gap = q; return; }
-    const G = g.g, w = G.w, P = G.P, own = g.u.own, due = g.due, id = g.id, X = floor(x / w) - G.ox, Y = floor(y / w) - G.oy, Z = floor(z / w) - G.oz, nx = G.nx, ny = G.ny, x0 = max(0, X - 1), x1 = min(nx - 1, X + 1), y0 = max(0, Y - 1), y1 = min(ny - 1, Y + 1), z0 = max(0, Z - 1), z1 = min(G.nz - 1, Z + 1); let n = 0, best = Infinity, a = -1;
-    for (let c = z0; c <= z1; c++) for (let b = y0; b <= y1; b++) { let k = x0 + nx * (b + ny * c); for (let v = x0; v <= x1; v++, k++) for (let q = G.head[k]; q >= 0; q = G.next[q]) { if (own[q] !== id || due[q] || n > 63) continue; const o = q * 3, d = (P[o] - x) ** 2 + (P[o + 1] - y) ** 2 + (P[o + 2] - z) ** 2; NEAR[n] = q; NB[n * 3] = v; NB[n * 3 + 1] = b; NB[n * 3 + 2] = c; ND[n] = d; if (d < best) { best = d; a = n; } n++; } }
-    if (a < 0) { const q = w - r - g.rho; if (q < this.gap) this.gap = q; return; } let b = -1, c = -1, d1 = Infinity, d2 = Infinity; const next = (p, q) => abs(NB[p * 3] - NB[q * 3]) < 2 && abs(NB[p * 3 + 1] - NB[q * 3 + 1]) < 2 && abs(NB[p * 3 + 2] - NB[q * 3 + 2]) < 2;
-    for (let j = 0; j < n; j++) if (j !== a && ND[j] < d1 && next(a, j)) { d1 = ND[j]; b = j; } if (b >= 0) for (let j = 0; j < n; j++) if (j !== a && j !== b && ND[j] < d2 && next(a, j) && next(b, j)) { d2 = ND[j]; c = j; }
+    const G = g.g, w = G.w, P = G.P, head = G.head, next = G.next, own = g.u.own, due = g.due, id = g.id, X = floor(x / w) - G.ox, Y = floor(y / w) - G.oy, Z = floor(z / w) - G.oz, nx = G.nx, ny = G.ny, x0 = max(0, X - 1), x1 = min(nx - 1, X + 1), y0 = max(0, Y - 1), y1 = min(ny - 1, Y + 1), z0 = max(0, Z - 1), z1 = min(G.nz - 1, Z + 1); let n = 0, best = Infinity, a = -1;
+    scanCells: for (let c = z0; c <= z1; c++) for (let b = y0; b <= y1; b++) { let k = x0 + nx * (b + ny * c); for (let v = x0; v <= x1; v++, k++) for (let q = head[k]; q >= 0; q = next[q]) { if (own[q] !== id || due[q]) continue; if (n > 63) break scanCells; const o = q * 3, ex = P[o] - x, ey = P[o + 1] - y, ez = P[o + 2] - z, d = ex * ex + ey * ey + ez * ez; NEAR[n] = q; NB[n * 3] = v; NB[n * 3 + 1] = b; NB[n * 3 + 2] = c; ND[n] = d; if (d < best) { best = d; a = n; } n++; } }
+    if (a < 0) { const q = w - r - g.rho; if (q < this.gap) this.gap = q; return; } let b = -1, c = -1, d1 = Infinity, d2 = Infinity;
+    if (n > 1) {
+      const ax0 = NB[a * 3], ay0 = NB[a * 3 + 1], az0 = NB[a * 3 + 2];
+      for (let j = 0; j < n; j++) if (j !== a && ND[j] < d1) { const j3 = j * 3; if (abs(ax0 - NB[j3]) < 2 && abs(ay0 - NB[j3 + 1]) < 2 && abs(az0 - NB[j3 + 2]) < 2) { d1 = ND[j]; b = j; } }
+      if (b >= 0) { const bx0 = NB[b * 3], by0 = NB[b * 3 + 1], bz0 = NB[b * 3 + 2]; for (let j = 0; j < n; j++) if (j !== a && j !== b && ND[j] < d2) { const j3 = j * 3; if (abs(ax0 - NB[j3]) < 2 && abs(ay0 - NB[j3 + 1]) < 2 && abs(az0 - NB[j3 + 2]) < 2 && abs(bx0 - NB[j3]) < 2 && abs(by0 - NB[j3 + 1]) < 2 && abs(bz0 - NB[j3 + 2]) < 2) { d2 = ND[j]; c = j; } } }
+    }
     onSkin(P, NEAR[a] * 3, b < 0 ? -1 : NEAR[b] * 3, c < 0 ? -1 : NEAR[c] * 3, x, y, z); const dx = x - HIT[0], dy = y - HIT[1], dz = z - HIT[2], l = sqrt(dx * dx + dy * dy + dz * dz), d = l - r - g.rho; if (d < this.gap) this.gap = d; if (d < reach) this.note(dx, dy, dz, l, x, y, z, r, d, i, NEAR[a], f, g, flip); }
   // keeps the deepest contacts of a pair, and not two at the same place
   note(dx, dy, dz, l, x, y, z, r, d, i, j, f, g, flip) {
     const B = this.B; if (l < 1e-6) { dx = x - (g.mid[0] || 0); dy = y - (g.mid[1] || 0); dz = z - (g.mid[2] || 0) + 1e-3; l = sqrt(dx * dx + dy * dy + dz * dz); } dx /= l; dy /= l; dz /= l; const e = r + d / 2; x -= dx * e; y -= dy * e; z -= dz * e;
-    const X = B[0] * x + B[1] * y + B[2] * z + B[3], Y = B[4] * x + B[5] * y + B[6] * z + B[7], Z = B[8] * x + B[9] * y + B[10] * z + B[11], s = max(f.s, g.s) * .8; let at = this.kept; for (let k = 0; k < this.kept; k++) { const o = k * 8; if ((KEEP[o + 3] - X) ** 2 + (KEEP[o + 4] - Y) ** 2 + (KEEP[o + 5] - Z) ** 2 < s * s) { if (KEEP[o + 6] <= d) return; at = k; break; } }
+    const X = B[0] * x + B[1] * y + B[2] * z + B[3], Y = B[4] * x + B[5] * y + B[6] * z + B[7], Z = B[8] * x + B[9] * y + B[10] * z + B[11], s = max(f.s, g.s) * .8, ss = s * s; let at = this.kept; for (let k = 0; k < this.kept; k++) { const o = k * 8, ex = KEEP[o + 3] - X, ey = KEEP[o + 4] - Y, ez = KEEP[o + 5] - Z; if (ex * ex + ey * ey + ez * ez < ss) { if (KEEP[o + 6] <= d) return; at = k; break; } }
     if (at >= LIMIT.keep) { let w = -Infinity; for (let k = 0; k < LIMIT.keep; k++) if (KEEP[k * 8 + 6] > w) { w = KEEP[k * 8 + 6]; at = k; } if (w <= d) return; } else if (at === this.kept) this.kept++;
     const o = at * 8, n = flip ? -1 : 1; KEEP[o] = n * (B[0] * dx + B[1] * dy + B[2] * dz); KEEP[o + 1] = n * (B[4] * dx + B[5] * dy + B[6] * dz); KEEP[o + 2] = n * (B[8] * dx + B[9] * dy + B[10] * dz); KEEP[o + 3] = X; KEEP[o + 4] = Y; KEEP[o + 5] = Z; KEEP[o + 6] = d; const q = at * 4; KI[q] = flip ? j : i; KI[q + 1] = flip ? i : j; this.fa[at] = flip ? g : f; this.fb[at] = flip ? f : g; }
   fa = Array(LIMIT.keep).fill(null); fb = Array(LIMIT.keep).fill(null); ca = Array(LIMIT.contacts).fill(null); cb = Array(LIMIT.contacts).fill(null); ra = Array(LIMIT.contacts).fill(null); rb = Array(LIMIT.contacts).fill(null);
@@ -211,10 +294,10 @@ export class World {
   move(r, h) {
     const s = r.src; if (r.fixed) return; s.p[0] = r.px + r.sx + r.vx * h; s.p[1] = r.py + r.sy + r.vy * h; s.p[2] = r.pz + r.sz + r.vz * h; if (r.hot) { if (r.pod && hypot(r.vx - s.v[0], r.vy - s.v[1], r.vz - s.v[2]) > KILL && s.ok) { s.ok = false; r.sim.podsLost++; r.sim.say('pod', 'An escape pod hits the wreck'); } s.v[0] = r.vx; s.v[1] = r.vy; s.v[2] = r.vz; } if (!s.q) return; const still = hypot(r.ox, r.oy, r.oz) < 1e-9; if (still && !r.hot) return; if (!still) this.spin(r, h - r.clock); s.o[0] = r.ox; s.o[1] = r.oy; s.o[2] = r.oz; for (let i = 0; i < 4; i++) s.q[i] = r.q[i]; }
   spin(r, h) {
-    if (!r.solid) this.build(r); const q = r.q, R = matrix(q, r.r), I = r.I, J = r.J, ox = r.ox, oy = r.oy, oz = r.oz, w = hypot(ox, oy, oz), wx = R[0] * ox + R[3] * oy + R[6] * oz, wy = R[1] * ox + R[4] * oy + R[7] * oz, wz = R[2] * ox + R[5] * oy + R[8] * oz, n = max(1, ceil(w * h / .2)), k = h / n; let lx = I[0] * wx + I[3] * wy + I[4] * wz, ly = I[3] * wx + I[1] * wy + I[5] * wz, lz = I[4] * wx + I[5] * wy + I[2] * wz; const X = R[0] * lx + R[1] * ly + R[2] * lz, Y = R[3] * lx + R[4] * ly + R[5] * lz, Z = R[6] * lx + R[7] * ly + R[8] * lz, L = hypot(lx, ly, lz);
-    for (let i = 0; i < n; i++) { let ex = lx, ey = ly, ez = lz, a = 0, b = 0, c = 0; for (let j = 0; j < 30; j++) { const mx = (lx + ex) / 2, my = (ly + ey) / 2, mz = (lz + ez) / 2; a = J[0] * mx + J[3] * my + J[4] * mz; b = J[3] * mx + J[1] * my + J[5] * mz; c = J[4] * mx + J[5] * my + J[2] * mz; const fx = lx + k * (my * c - mz * b), fy = ly + k * (mz * a - mx * c), fz = lz + k * (mx * b - my * a), d = abs(fx - ex) + abs(fy - ey) + abs(fz - ez); ex = fx; ey = fy; ez = fz; if (d < 1e-15 * L) break; } lx = ex; ly = ey; lz = ez;
-      a *= k / 2; b *= k / 2; c *= k / 2; const x = q[0], y = q[1], z = q[2], u = q[3], A = x + u * a + y * c - z * b, B = y + u * b + z * a - x * c, D = z + u * c + x * b - y * a, U = u - x * a - y * b - z * c, l = 1 / sqrt(A * A + B * B + D * D + U * U); q[0] = A * l; q[1] = B * l; q[2] = D * l; q[3] = U * l; }
-    matrix(q, R); lx = R[0] * X + R[3] * Y + R[6] * Z; ly = R[1] * X + R[4] * Y + R[7] * Z; lz = R[2] * X + R[5] * Y + R[8] * Z; const a = J[0] * lx + J[3] * ly + J[4] * lz, b = J[3] * lx + J[1] * ly + J[5] * lz, c = J[4] * lx + J[5] * ly + J[2] * lz; r.ox = R[0] * a + R[1] * b + R[2] * c; r.oy = R[3] * a + R[4] * b + R[5] * c; r.oz = R[6] * a + R[7] * b + R[8] * c; r.fit = false;
+    if (!r.solid) this.build(r); const q = r.q, R = r.rotReady ? r.r : matrix(q, r.r), I = r.I, J = r.J, j0 = J[0], j1 = J[1], j2 = J[2], j3 = J[3], j4 = J[4], j5 = J[5], ox = r.ox, oy = r.oy, oz = r.oz, w = hypot(ox, oy, oz), wx = R[0] * ox + R[3] * oy + R[6] * oz, wy = R[1] * ox + R[4] * oy + R[7] * oz, wz = R[2] * ox + R[5] * oy + R[8] * oz, n = max(1, ceil(w * h / .2)), k = h / n, hk = k / 2; let lx = I[0] * wx + I[3] * wy + I[4] * wz, ly = I[3] * wx + I[1] * wy + I[5] * wz, lz = I[4] * wx + I[5] * wy + I[2] * wz; const X = R[0] * lx + R[1] * ly + R[2] * lz, Y = R[3] * lx + R[4] * ly + R[5] * lz, Z = R[6] * lx + R[7] * ly + R[8] * lz, L = hypot(lx, ly, lz);
+    for (let i = 0; i < n; i++) { let ex = lx, ey = ly, ez = lz, a = 0, b = 0, c = 0; for (let j = 0; j < 30; j++) { const mx = (lx + ex) / 2, my = (ly + ey) / 2, mz = (lz + ez) / 2; a = j0 * mx + j3 * my + j4 * mz; b = j3 * mx + j1 * my + j5 * mz; c = j4 * mx + j5 * my + j2 * mz; const fx = lx + k * (my * c - mz * b), fy = ly + k * (mz * a - mx * c), fz = lz + k * (mx * b - my * a), d = abs(fx - ex) + abs(fy - ey) + abs(fz - ez); ex = fx; ey = fy; ez = fz; if (d < 1e-15 * L) break; } lx = ex; ly = ey; lz = ez;
+      a *= hk; b *= hk; c *= hk; const x = q[0], y = q[1], z = q[2], u = q[3], A = x + u * a + y * c - z * b, B = y + u * b + z * a - x * c, D = z + u * c + x * b - y * a, U = u - x * a - y * b - z * c, l = 1 / sqrt(A * A + B * B + D * D + U * U); q[0] = A * l; q[1] = B * l; q[2] = D * l; q[3] = U * l; }
+    matrix(q, R); r.rotReady = false; lx = R[0] * X + R[3] * Y + R[6] * Z; ly = R[1] * X + R[4] * Y + R[7] * Z; lz = R[2] * X + R[5] * Y + R[8] * Z; const a = j0 * lx + j3 * ly + j4 * lz, b = j3 * lx + j1 * ly + j5 * lz, c = j4 * lx + j5 * ly + j2 * lz; r.ox = R[0] * a + R[1] * b + R[2] * c; r.oy = R[3] * a + R[4] * b + R[5] * c; r.oz = R[6] * a + R[7] * b + R[8] * c; r.fit = false;
   }
 
   // ---- the energy that a contact took out of the motion bends and breaks the cells there: the same J for each kg as strike() in sim.js. Half goes to each side
@@ -265,7 +348,7 @@ export class World {
       const u = [0, 1, 2].map((i) => x.v[i] - b.v[i] - (b.o[(i + 1) % 3] * d[(i + 2) % 3] - b.o[(i + 2) % 3] * d[(i + 1) % 3])), un = u[0] * a + u[1] * e + u[2] * f, J = min(5 * m, max(0, (sqrt(un * un + 2 * E * k) - un) / k)), g = [a, e, f]; this.thrown += J * un + J * J * k / 2; x.v = x.v.map((y, i) => y + g[i] * J / m); b.v = b.v.map((y, i) => y - g[i] * J / r.m); b.o = [b.o[0] - wx * J, b.o[1] - wy * J, b.o[2] - wz * J]; } }
 
   // ---- escape pods look ahead and steer clear while they have gas for it
-  steer(h) { for (const r of this.rigs) { if (!r.pod || (this.steps + r.n) % 3 || r.room <= 0) continue; const q = r.src; let nx = 0, ny = 0, nz = 0, near = Infinity; for (const b of this.rigs) { if (b === r || b.pod) continue; const vx = r.vx - b.vx, vy = r.vy - b.vy, vz = r.vz - b.vz, gap = hypot(r.px - b.px, r.py - b.py, r.pz - b.pz) - b.R; if (gap > hypot(vx, vy, vz) * 4 + r.R * 4) continue;
+  steer(h) { if (!this.hasPods) return; for (const r of this.rigs) { if (!r.pod || (this.steps + r.n) % 3 || r.room <= 0) continue; const q = r.src; let nx = 0, ny = 0, nz = 0, near = Infinity; for (const b of this.rigs) { if (b === r || b.pod) continue; const vx = r.vx - b.vx, vy = r.vy - b.vy, vz = r.vz - b.vz, gap = hypot(r.px - b.px, r.py - b.py, r.pz - b.pz) - b.R; if (gap > hypot(vx, vy, vz) * 4 + r.R * 4) continue;
       for (const f of b.forms) for (let k = 1; k < 5; k++) { const t = k * k * .25, x = r.px + vx * t - f.X, y = r.py + vy * t - f.Y, z = r.pz + vz * t - f.Z, l = hypot(x, y, z), wide = r.R * 4; if (l > f.R + wide || t > near) continue; this.work++; if (f.balls || f.R < 40) { near = t; nx = x / l; ny = y / l; nz = z / l; break; } const M = f.M, X = r.px + vx * t - M[3], Y = r.py + vy * t - M[7], Z = r.pz + vz * t - M[11]; this.B = M; this.kept = 0; this.gap = Infinity; this.skin(M[0] * X + M[4] * Y + M[8] * Z, M[1] * X + M[5] * Y + M[9] * Z, M[2] * X + M[6] * Y + M[10] * Z, r.R, 0, f, wide, r.forms[0], 0); if (this.kept) { near = t; nx = KEEP[0]; ny = KEEP[1]; nz = KEEP[2]; break; } } }
     if (near < Infinity) { const a = 5 * h * 3; r.room -= a; r.vx = q.v[0] += nx * a; r.vy = q.v[1] += ny * a; r.vz = q.v[2] += nz * a; const d = q.d, l = hypot(d[0] + nx, d[1] + ny, d[2] + nz) || 1; d[0] = (d[0] + nx) / l; d[1] = (d[1] + ny) / l; d[2] = (d[2] + nz) / l; } } }
 }
@@ -280,7 +363,11 @@ function onSkin(P, a, b, c, x, y, z) {
   const ax = P[a], ay = P[a + 1], az = P[a + 2]; if (b < 0) { HIT[0] = ax; HIT[1] = ay; HIT[2] = az; return; } const ux = P[b] - ax, uy = P[b + 1] - ay, uz = P[b + 2] - az, px = x - ax, py = y - ay, pz = z - az, d1 = ux * px + uy * py + uz * pz, uu = ux * ux + uy * uy + uz * uz; let s = 0, t = 0, vx = 0, vy = 0, vz = 0;
   if (c < 0) s = min(1, max(0, d1 / uu)); else { vx = P[c] - ax; vy = P[c + 1] - ay; vz = P[c + 2] - az; const d2 = vx * px + vy * py + vz * pz, vv = vx * vx + vy * vy + vz * vz, uv = ux * vx + uy * vy + uz * vz, D = uu * vv - uv * uv; s = (d1 * vv - d2 * uv); t = (d2 * uu - d1 * uv);
     if (D > 1e-9 * uu * vv && s >= 0 && t >= 0 && s + t <= D) { s /= D; t /= D; } else { // on an edge: the best of three
-      const s1 = min(1, max(0, d1 / uu)), t1 = min(1, max(0, d2 / vv)), ww = uu + vv - 2 * uv, w1 = min(1, max(0, (d2 - uv - d1 + uu) / ww)), e = (p, q) => (ux * p + vx * q - px) ** 2 + (uy * p + vy * q - py) ** 2 + (uz * p + vz * q - pz) ** 2, e1 = e(s1, 0), e2 = e(0, t1), e3 = e(1 - w1, w1); if (e1 <= e2 && e1 <= e3) { s = s1; t = 0; } else if (e2 <= e3) { s = 0; t = t1; } else { s = 1 - w1; t = w1; } } }
+      const s1 = min(1, max(0, d1 / uu)), t1 = min(1, max(0, d2 / vv)), ww = uu + vv - 2 * uv, w1 = min(1, max(0, (d2 - uv - d1 + uu) / ww));
+      const e1x = ux * s1 - px, e1y = uy * s1 - py, e1z = uz * s1 - pz, e1 = e1x * e1x + e1y * e1y + e1z * e1z;
+      const e2x = vx * t1 - px, e2y = vy * t1 - py, e2z = vz * t1 - pz, e2 = e2x * e2x + e2y * e2y + e2z * e2z;
+      const om = 1 - w1, e3x = ux * om + vx * w1 - px, e3y = uy * om + vy * w1 - py, e3z = uz * om + vz * w1 - pz, e3 = e3x * e3x + e3y * e3y + e3z * e3z;
+      if (e1 <= e2 && e1 <= e3) { s = s1; t = 0; } else if (e2 <= e3) { s = 0; t = t1; } else { s = om; t = w1; } } }
   HIT[0] = ax + ux * s + vx * t; HIT[1] = ay + uy * s + vy * t; HIT[2] = az + uz * s + vz * t; }
 
 // What is remembered about two bodies that are near: 0 overlap that they may keep, 1 way that they can still go before a new look, 2 left out last time, 3 the deepest place in this round of looks. One flat table, so a pair costs no memory
@@ -288,5 +375,5 @@ class Pairs {
   constructor() { this.size = 1 << 13; this.make(); }
   make() { this.key = new Float64Array(this.size).fill(-1); this.D = new Float64Array(this.size * 4); this.at = new Int32Array(this.size); this.used = 0; }
   turn(now) { this.now = now; if (this.used * 2 < this.size) return; const { key, D, at, size } = this; let live = 0; for (let i = 0; i < size; i++) if (key[i] >= 0 && now - at[i] < 3) live++; if (live * 4 > size) this.size *= 2; this.make(); for (let i = 0; i < size; i++) if (key[i] >= 0 && now - at[i] < 3) { const k = this.find(floor(key[i] / 1048576), key[i] % 1048576); for (let j = 0; j < 4; j++) this.D[k + j] = D[i * 4 + j]; this.at[k / 4] = at[i]; } }
-  find(a, b) { const k = a * 1048576 + b, m = this.size - 1; let i = (Math.imul(a, 73856093) ^ Math.imul(b, 19349663)) & m; while (this.key[i] !== k) { if (this.key[i] < 0) { this.key[i] = k; this.used++; this.at[i] = this.now; this.D[i * 4] = -1; this.D.fill(0, i * 4 + 1, i * 4 + 4); return i * 4; } i = (i + 1) & m; } if (this.now - this.at[i] > 2) { this.D[i * 4] = -1; this.D.fill(0, i * 4 + 1, i * 4 + 4); } this.at[i] = this.now; return i * 4; }
+  find(a, b) { const k = a * 1048576 + b, m = this.size - 1, D = this.D; let i = (Math.imul(a, 73856093) ^ Math.imul(b, 19349663)) & m; while (this.key[i] !== k) { if (this.key[i] < 0) { const o = i * 4; this.key[i] = k; this.used++; this.at[i] = this.now; D[o] = -1; D[o + 1] = 0; D[o + 2] = 0; D[o + 3] = 0; return o; } i = (i + 1) & m; } const o = i * 4; if (this.now - this.at[i] > 2) { D[o] = -1; D[o + 1] = 0; D[o + 2] = 0; D[o + 3] = 0; } this.at[i] = this.now; return o; }
 }

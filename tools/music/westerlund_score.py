@@ -1200,7 +1200,7 @@ SIDES = {
         tune='F4:3 E4:1 | A4:4 | D5:3 C5:1 | Bb4:3 r:1 | D5:2 Bb4:2 | G4:3 Bb4:1 | C#5:2 E5:2 | A4:3 r:1',
         a='F4:3 E4:1 | A4:3 r:1 | r:8 | Bb4:3 A4:1 | G4:3 r:1 | r:8', b='r:8 | D5:3 C5:1 | F5:3 r:1 | r:8 | C#5:3 B4:1 | E5:3 r:1',
         high='F5:3 E5:1 | A5:4 | D5:3 C5:1 | F5:4 | G5:2 Bb5:2 | G5:4 | A5:3 G5:1 | E5:3 r:1', low='D4:2 F4:2 | A3:4 | Bb3:2 D4:2 | F4:4 | G3:2 D4:2 | Eb4:4 | A3:2 C#4:2 | E4:3 r:1'),
-    'asi': dict(name='Aggregate Super Intelligence',
+    'asi': dict(name='Aggregated Synthetic Intelligence',
         tune='A4:.75 D4:.75 G#4:.5 A4:2 | F4:3 r:1 | F4:.75 Bb3:.75 E4:.5 F4:2 | D4:3 r:1 | D5:.75 G4:.75 C#5:.5 D5:2 | Bb4:3 r:1 | E5:.75 A4:.75 D#5:.5 E5:2 | C#5:3 r:1',
         a='A4:.75 D4:.75 G#4:.5 A4:2 | F4:3 r:1 | r:8 | D5:.75 G4:.75 C#5:.5 D5:2 | Bb4:3 r:1 | r:8', b='r:8 | F5:.75 Bb4:.75 E5:.5 F5:2 | D5:3 r:1 | r:8 | E5:.75 A4:.75 D#5:.5 E5:2 | C#5:3 r:1',
         high='A5:4 | D5:4 | F5:4 | Bb5:4 | D5:4 | G5:4 | E5:4 | A5:3 r:1', low='D3:4 | A3:4 | Bb3:4 | F3:4 | G3:4 | Eb4:4 | A3:4 | C#4:3 r:1'),
@@ -1419,10 +1419,10 @@ def exact(m, d, v, seed, cut=6.0, dec=.05):
 
 @piece
 def theme_asi():
-    """Aggregate Super Intelligence: a machine that removes. It starts with sixteen notes in each bar and takes away one after another, until only the
+    """Aggregated Synthetic Intelligence: a machine that removes. It starts with sixteen notes in each bar and takes away one after another, until only the
     necessary one is left. In the middle it makes an offer: eight bars of perfect, friendly music, cut off when it stops being useful. Then it
     strikes at 8, 4, 2, 1, a half and a quarter beat, and nothing is left. No player here is ever late, and no note has vibrato."""
-    p = Piece('theme-asi', 'Aggregate Super Intelligence', 120, 64, 'none; an octave cut in four equal parts', [(0, 'free', '')],
+    p = Piece('theme-asi', 'Aggregated Synthetic Intelligence', 120, 64, 'none; an octave cut in four equal parts', [(0, 'free', '')],
               'It plays sixteen notes and removes each one that it does not need. It makes you a friendly offer. Then it has finished with you.', kind='the-aberrant', air=2)
     gen = np.random.default_rng(16)
     order = [int(k) for k in gen.permutation(np.arange(1, 16))]  # the order in which the notes are found to be useless

@@ -1,4 +1,4 @@
-// Aggregate Super Intelligence: the tools that build its ships. A hull is one closed crystal with flat, uneven faces. It is cut by planes, so the slivers of a closed ship fit together without a gap, and an open ship shows the true cut faces.
+// Aggregated Synthetic Intelligence: the tools that build its ships. A hull is one closed crystal with flat, uneven faces. It is cut by planes, so the slivers of a closed ship fit together without a gap, and an open ship shows the true cut faces.
 // Units: metres. x = the way the ship flies. A solid is a list of flat faces { p: [[x, y, z], ...] seen from outside, k: 0 outer face, 1 cut face, 2 wall of a hollow }.
 // Surface codes, all below zero in `detail`, so a page without dress() still shows plain dark metal: -1 outer face, -2 cut face, -3 to -3.9 sharp edge (sharper: more light), -4 seam, -5 machine. The grain (the way of the layers) is packed in the first two values of `mat`
 import { layers, GRAD } from './draft-glass.js';

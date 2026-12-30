@@ -1,4 +1,4 @@
-// Aggregate Super Intelligence: the ships for one job, the craft and the machine bodies. The tools are in shard-asi.js, the colors in fleet-asi.js.
+// Aggregated Synthetic Intelligence: the ships for one job, the craft and the machine bodies. The tools are in shard-asi.js, the colors in fleet-asi.js.
 import { crystal, cut, draw, hollow, prism, rect, sliver, hone, split, grow, shoal, jaw, field, lance, graser, ear, mind, heart, slit, trap, rod, solid, middle, vec, moved, plate, lay } from './shard-asi.js';
 const { PI, cos, sin, min } = Math, { unit, add, sub, cross } = vec, roll = (k, a, fn) => k.at(0, 0, 0, fn, a), ring = (a, d, c = [0, 0]) => [c[0] + cos(a) * d, c[1] + sin(a) * d];
 const shard = (a, b, w, h, seed, at = [0, 0, 0], o = {}) => moved(hone(sliver(a, b, w * .8, w * 1.2, h, h * .75, { tip: [h * .15, w * .3 * (seed % 2 ? 1 : -1)], ...o }), min(w, h) * .3, seed), at);

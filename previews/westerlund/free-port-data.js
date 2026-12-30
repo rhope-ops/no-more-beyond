@@ -56,7 +56,7 @@ export const TOPICS = [
 ["counter:mma","counter",1,[],[],460,"How to fight against Perdition’s Reach",["foe:mma",1.7]],
 ["counter:cng","counter",1,[],[],320,"How to fight against The Congress",["foe:cng",1.7]],
 ["counter:uic","counter",1,[],[],300,"How to fight against Ultramarine Interstellar Combine",["foe:uic",1.7]],
-["counter:asi","counter",1,[],[],410,"How to fight against Aggregate Super Intelligence",["foe:asi",1.7]],
+["counter:asi","counter",1,[],[],410,"How to fight against Aggregated Synthetic Intelligence",["foe:asi",1.7]],
 ["counter:xft","counter",1,[],[],310,"How to fight against the Xenoforms",["foe:xft",1.7]],
 ["xeno:ring","xeno",2,["part:beam","part:bank2","craft:life:1"],[],1700,"The still ring: Large Folder engine, tuned",["xft:ring",1]],
 ["xeno:skin","xeno",2,["part:cold","craft:eyes:1","craft:cells:1"],[],1220,"The scales: Scale shield",["xft:skin",1]],

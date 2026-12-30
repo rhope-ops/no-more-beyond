@@ -3,14 +3,15 @@
 // SI units. law: known physics. sample: a number for the game, free to change.
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 export const FAR = {
-  secs: 60, start: 1e6, away: 2e6, long: 40, vain: 2,             // sample: s for each turn, m at the start, m at which a ship is away, turns until both break off, turns without a weapon until a ship is beaten
+  secs: 60, start: 1e6, away: 2e6, long: 30, vain: 2, hidden: 2,            // sample: s for each turn, m at the start, m at which a ship is away, turns until both break off, turns without a weapon until a ship is beaten, turns unseen until a ship that runs is away
   charge: 60,                                                    // sample: s to load a railgun: one heavy shell for each gun and turn
   g: { one: 10, large: .5, hard: 1.5, tonnes: 20000 }, dv: 12000, // sample: m/s2 of the usual thrust, share of it for a ship over so many t, hard / usual, m/s of propellant for a fight
   shell: { speed: 8000 },                                        // sample: m/s from the barrel
   missile: { push: 200, burn: 30, like: 3 },                     // sample: m/s2 and s, so 6 km/s. like: it counts at the flak and at the hull as an old missile with a third of its speed. So flak has the same 5 s, from 30 km, and the shield gets the same energy
-  hit: { e: 1.6, flight: 125, rest: .23, g: .77, sensors: .25, crew: .25, blind: 2 }, // sample (table of the plan): what sensors and crew take away from e, at most half together
-  cool: .1,                                                     // sample: share of the old cooling of a shield. A heavy shell each minute meets it, not a light one each 10 s
-  dodge: { g: 3, secs: 10, from: 5, to: 23, more: 10, settle: 20, rest: 120, cost: .04, hurt: .15, wild: [14, 9, 4, 2, 1] }, // the window comes from the flight of a shell that steers with 2 g and has 2,500 m/s for it (far-law.test.mjs flies it). more: s for each g of thrust before. settle: s after hard thrust. rest: s for the drive. hurt: chance that somebody is hurt. wild: s of error when the crew chooses the moment, for captains of 0 to 4
+  hit: { e: 1.6, flight: 125, rest: .23, g: .77, sensors: .25, crew: .25, blind: 2, part: 38 }, // sample (table of the plan): what sensors and crew take away from e, at most half together
+  duty: .8,                                                      // sample, measured in fights: share of the time that a ship pushes. In between it turns, or coasts to its place
+  cool: .25,                                                    // sample: share of the old cooling of a shield. A heavy shell each minute meets it, not a light one each 10 s
+  dodge: { g: 3, secs: 10, from: 5, to: 23, more: 10, settle: 20, rest: 120, cost: .04, hurt: .15, wild: [26, 22, 16, 7, 2] }, // the window comes from the flight of a shell that steers with 2 g and has 2,500 m/s for it (far-law.test.mjs flies it). more: s for each g of thrust before. settle: s after hard thrust. rest: s for the drive. hurt: chance that somebody is hurt. wild: s of error when the crew chooses the moment, for captains of 0 to 4
   jump: { turns: 12, back: 2 },                                  // sample: turns to load, turns that a hit, a dodge or hard thrust costs
   ambush: 40,                                                    // sample: s until the first shells land when a hidden ship begins
   beam: 100000,                                                  // sample (table of the plan): m. Up to here a beam has its old strength, at 300 km it is 9 times weaker, at 1,000 km 100 times
@@ -34,6 +35,8 @@ export const missileTime = (d, c = 0) => meet([d, 0, 0], [-c, 0, 0], 0, FAR.miss
 export const eye = ({ level = 1, skill = .5, blind = false } = {}) => (1 - FAR.hit.sensors * clamp(level - 1, 0, 1) - FAR.hit.crew * clamp((skill - .5) * 2, 0, 1)) * (blind ? FAR.hit.blind : 1);
 // sample (the plan): the chance falls with the time of flight and with the thrust of the target in g
 export const chance = (flight, g, eyes = 1) => 1 / (1 + (FAR.hit.e * flight / FAR.hit.flight * (FAR.hit.rest + FAR.hit.g * g) * eyes) ** 2);
+// sample (the plan: a single part can be aimed at when the ship is near): chance that a shell that hits finds the part that it was meant for
+export const aimed = (flight, eyes = 1) => 1 / (1 + (flight / FAR.hit.part * eyes) ** 2);
 // law: m from the expected place that a ship can reach in this time. Sensors and crew make the cone that is drawn smaller
 export const cone = (flight, a, eyes = 1) => a * flight * flight / 2 * eyes;
 // s before the impact between which a sudden dodge beats a shell. g: thrust of the ship before it

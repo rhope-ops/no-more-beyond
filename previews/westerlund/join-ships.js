@@ -32,6 +32,7 @@ const flag = (w, my, s, taken = []) => { const S = w.ships[s]; if (my.L.ships[s]
 const WORK = ['job:great', 'role:trader', 'role:salvage'];
 // what the page needs of the ship itself, written one time
 const keep = (w, R, S) => { if (R.j != null || !S) return R; R.j = WORK.find((t) => S.tags?.includes(t)) || ''; if (given(S)) R.n = given(S); if (R.f === 'me') R.p = styleOf(w, S, 'me'); return R; };
+const READ = new WeakSet();
 const enter = (w, my, s, f) => keep(w, rec(my.L, s, { f, h: w.ships[s]?.hull ?? null }), w.ships[s]);
 const mine = (w) => w.ships[w.me.ship];
 const as = (S) => ({ wear: Math.round((S?.wear || 0) * 100) / 100, crew: S?.crew || 0 }); // how it looks today, for the hexagon of a later meeting
@@ -92,7 +93,7 @@ export default {
       if (own !== 'free' && due(p, w.day, ROAD.each)) { const H = home(w, own); if (H && H !== p) freight(my.at, p, own, w.day, road(w, my, x, own, H, p)); }
       if ((own === 'free' || own === 'spc') && due(p, w.day, GUILD.each) && home(w, 'spc')) for (const f of w.sys.war.fs) { const h = f === own ? null : home(w, f); if (h && rel(w, 'spc', f) !== 'war') guild(my.at, p, f, w.day, road(w, my, x, 'spc', h, p)); }
     }
-    for (const s in my.L.ships) keep(w, my.L.ships[s], w.ships[s]); // for a register of an older save
+    if (!READ.has(my)) { READ.add(my); for (const s in my.L.ships) keep(w, my.L.ships[s], w.ships[s]); } // for a register of an older save: one time after it is read, because enter() keeps each new ship
     // what the eyes of the factions saw today and yesterday (the staffs of game-war.js)
     const W = w.sys.war; if (w.day % 2 === 0) for (const f in W?.K || {}) if (home(w, f)) for (const [id, q] of W.K[f].fleets) if (q.site != null && w.day - q.d < 2 && W.fleets[id]?.at === q.site) for (const s of W.fleets[id].ships) if (my.L.ships[s] && my.L.ships[s].d == null) note(my.L, s, f, q.d, q.site, w.day, as(w.ships[s]));
     // a load that pirates took: join-pirates.js counts it on the ship of the leader and says nothing more
