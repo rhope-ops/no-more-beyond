@@ -29,11 +29,13 @@ jobs:
           PART: ${{ matrix.part }}
         run: |
           set -e
+          guard=
           if [ "$PART" = quick ]; then
             export LOCK_RUNS='gI'
             set -- tests/aa_lock_visual_e2e.py
           elif [ "$PART" = ladder ]; then
             export LADDER_RUNS='mend'
+            guard='timeout -k 20 840'  # a job that GitHub has to kill leaves no log (run 1141)
             set -- tests/aa_ladder_visual_e2e.py
           else
             set -- tests/*_visual_e2e.py
@@ -41,7 +43,7 @@ jobs:
           code=0
           for t in "$@"; do
             echo "::group::$t"
-            python3 "$t" --target server --out-dir "/tmp/visual/$(basename "$t" .py)" || code=$?  # the next test still runs, and the job fails at the end
+            $guard python3 "$t" --target server --out-dir "/tmp/visual/$(basename "$t" .py)" || code=$?  # the next test still runs, and the job fails at the end
             echo "::endgroup::"
           done
           exit $code
