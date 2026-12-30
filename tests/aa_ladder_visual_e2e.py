@@ -155,6 +155,7 @@ def play(b, home, size, wrong, picks=0, storm=False, styles=False, mixed=False, 
         p.close()
         return
     if flight:
+        p.evaluate("() => { const h = window.lock.hand, go = h.move.bind(h); window.__moves = []; h.move = (e, W, H) => { const was = { ...h.at }; go(e, W, H); if (window.__moves.length < 40) window.__moves.push([e.isTrusted ? 'browser' : 'test', h.held ? 'held' : 'free', e.clientX | 0, e.clientY | 0, e.movementX | 0, e.movementY | 0, was.x | 0, was.y | 0, h.at.x | 0, h.at.y | 0]); }; }")
         for name, moments in ((None, ("begins", "lit", "jink")), ("tail", ("behind",)), ("elite", ("behind",)), ("captain", ("all", "behind"))):
             if name is None:
                 p.click("text=Start the flying fights")
@@ -180,6 +181,7 @@ def play(b, home, size, wrong, picks=0, storm=False, styles=False, mixed=False, 
             # the menu with the real mouse: does the browser hold it, and does the cursor come back to its place?
             h = p.evaluate(HAND)
             print("ladder hand before", json.dumps(h), flush=True)
+            print("ladder hand moved by [who, mouse, client x, y, movement x, y, cursor before, after]", json.dumps(p.evaluate("() => window.__moves")), flush=True)
             x, y = h["cur"]
 
             def hand(dx, dy):  # a held mouse gives the page only its way (movementX), and a mouse move of Playwright has none while it is held: seen in run 1138, 20 moves and the cross stood still
@@ -205,12 +207,14 @@ def play(b, home, size, wrong, picks=0, storm=False, styles=False, mixed=False, 
             p.evaluate("() => window.__go(16)")
             h = p.evaluate(HAND)
             print("ladder hand after", json.dumps(h), flush=True)
+            look("flight-repair-begins")
             if h["now"] != "shield" or max(abs(h["cur"][i] - h["ship"][i]) for i in (0, 1)) > 60:
                 wrong.append(f"after the menu: {h}")
             for _ in range(4):
                 hand(-6, -3)
             print("ladder hand moves on", json.dumps(p.evaluate(HAND)), flush=True)
             p.evaluate("() => { const f = window.lock.f; for (let i = 0; i < 60; i++) { for (const s of f.foes) { s.flare = null; s.T = Math.min(s.T, .5); } window.__go(16); } }")
+            print("ladder hand repair", json.dumps(p.evaluate("() => { const c = window.lock.f.crew; return { now: c.now, waits: c.waits, did: c.did }; }")), flush=True)
             look("flight-repair")
         p.evaluate(FLYRUN.replace("@RULES@", rules()))
         p.goto(home)
