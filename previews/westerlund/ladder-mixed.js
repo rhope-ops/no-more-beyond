@@ -13,11 +13,10 @@ export const ANSWER = {
   siege: ['Charges a spinal gun that takes most of your hull. It growls while it charges, and gets loud when it aims.', 'Right click twice when it gets loud and the double crescent comes in'],
 };
 // the types of a battle, each once: { id, name, n, ships, does, answer }
-export const typesOf = (l) => [...new Set(l)].map((id) => { const n = l.filter((x) => x === id).length; return { id, n, name: TYPES[id].name, ships: TYPES[id].names.slice(0, n), does: ANSWER[id][0], answer: ANSWER[id][1] }; });
-const WAITS = 'The first shot waits until you do';
+export const typesOf = (l) => [...new Set(l)].map((id) => { const n = l.filter((x) => x === id).length; return { id, n, model: TYPES[id].model, name: TYPES[id].name, ships: TYPES[id].names.slice(0, n), does: ANSWER[id][0], answer: ANSWER[id][1] }; });
+export const WAITS = 'The first shot waits until you do';
 export class Mixed {
-  constructor({ level = 'normal', seed = 1 } = {}) { this.level = level; this.seed = seed; this.fights = []; this.left = [...this.tour]; this.plan(); }
-  get tour() { return ROUND; }
+  constructor({ level = 'normal', seed = 1, tour = ROUND } = {}) { this.level = level; this.seed = seed; this.tour = tour; this.fights = []; this.left = [...tour]; this.plan(); }
   plan() { const id = this.left[0], l = BATTLES[id]; this.now = l ? { n: l.length, what: 'mixed', id, types: typesOf(l).map((t) => (t.id === 'siege' && !this.knows ? { ...t, answer: `${t.answer}. ${WAITS}` } : t)), list: mixOf(l), foe: FOE, seed: this.seed * 31 + 1 + ROUND.indexOf(id) * 7 + 101 * this.tries(id), how: { each: true, cross: true, falls: true, holds: this.level, learns: !this.knows /* the first spinal shot waits for him (lock-mix.js) */, ...CREWS[id] } } : null; }
   get next() { return this.now; }
   get knows() { return this.fights.some((q) => q.spinal?.some((x) => x[0] === 'evaded')); }

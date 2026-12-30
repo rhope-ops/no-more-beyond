@@ -149,7 +149,7 @@ export class Ears {
   }
   // where ship k is for the ear. In a scene the eye is close to the ship that is hit
   at(k) {
-    const { f, S } = this; if (!f?.at || !k || !f.s?.[k]) return { db: 0, pan: 0, front: !!f?.frozen }; if (f.frozen) return { db: 0, pan: 0, front: true }; let pan = 0, far = 2600; try { const [a, b] = [f.at(k), f.at(0)]; far = Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); const m = S?.stage?.see?.(a); if (m) { pan = (m.x / (globalThis.innerWidth || 1440)) * 2 - 1; pan = m.front ? clamp(pan, -1, 1) * .8 : pan > 0 ? -.8 : .8; } } catch { /* from the middle, then */ } return { pan, ...from(far / (f.big || 1)) }; // a capital ship fights from farther away, in larger measures
+    const { f, S } = this; if (!f?.at || !k || !f.s?.[k]) return { db: 0, pan: 0, front: !!f?.frozen }; if (f.frozen) return { db: 0, pan: 0, front: true }; let pan = 0, far = 2600; try { const [a, b] = [f.at(k), f.at(0)]; far = Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); const m = S?.stage?.see?.(a); if (m) { pan = (m.x / (globalThis.innerWidth || 1440)) * 2 - 1; pan = m.front ? clamp(pan, -1, 1) * .8 : pan > 0 ? .8 : -.8 /* behind the eye: see() keeps its side */; } } catch { /* from the middle, then */ } return { pan, ...from(far / (f.big || 1)) }; // a capital ship fights from farther away, in larger measures
   }
   // the light guns fire until the picture stops them. now: at once, with the growl that would come after
   stopBurst(now = false) { const h = this.held; if (!h) return; this.held = null; this.end(h.v, .03); if (h.late) this.end(h.late, .05, now ? 0 : LATE); this.play(CAST.echo, h.o); }
@@ -184,6 +184,8 @@ export class Ears {
       case 'fire': if (e.perfect) this.play('solved', { front: true }); return; case 'empty': this.play('dry', { front: true }); return;
       case 'close': this.play('opens', { front: true, db: -5 }); return; /* 'flare': step() plays it, because it knows how long the shot still takes */
       case 'perfect': this.play('boost'); this.play('solved', { front: true, rate: 1.12, db: -3 }); return; case 'good': this.play('boost', { db: -3 }); return; case 'early': this.play('boost', { db: -8, rate: .84 }); this.play('dry', { front: true }); return; case 'burn': this.play('burn'); this.duck(-6, 1.2, 1.5); return;
+      // the keys of a ship that flies (lock-wings.js): W lights the main drive, S fires the thrusters ahead, A and D throw the ship aside. And a ship that gets out of the way of his shots
+      case 'steers': if (e.what === 'push') this.play('burn', { db: -7, rate: .82 }); else if (e.what === 'away') this.play('boost', { db: -1, rate: .72 }); return; case 'breaks': this.play('boost', { db: -3, rate: .92, pan: e.side === 'port' ? -.35 : .35 }); return; case 'spent': this.play('dry', { front: true }); return; case 'evades': { const a = this.at(e.k); this.play('boost', { ...a, db: a.db - 5, rate: 1.18 }); return; }
       // a chain. No tone climbs: with each lock the breech slams with more mass, its pawl goes a tooth further, the steel is under more load (step()), and the blow is harder
       case 'chain': this.leans = 0; this.play('opens', { front: true }); this.duck(-9, 1.2, 1.2); return; /* and it stays down: floor() */
       // each hit brings in more: the light guns under it, from the third the beam, from the fifth the missiles. The last blow is the heaviest, and then it is nearly still

@@ -61,7 +61,7 @@ export class Eye {
     if (q?.aim) S.far += (len(sub(q.aim, this.at)) - S.far) * soft(dt, 2); if (Math.abs(S.x) + Math.abs(S.y) < 1e-4) return;
     const { r, u } = this, { f, r: r1, u: u1 } = this.axes(this.az + S.x, this.el + S.y); this.at = add(add(this.at, r, -Math.tan(S.x * rad) * S.far * W.holds), u, -Math.tan(S.y * rad) * S.far * W.holds); this.f = f; this.r = r1; this.u = u1;
   }
-  see(p, W, H) { const d = sub(p, this.at), z = dot(d, this.f), k = H / 2 / Math.tan(this.fov * rad / 2), q = Math.max(1, Math.abs(z)); return { x: W / 2 + dot(d, this.r) / q * k * (z < 0 ? -1 : 1), y: H / 2 - dot(d, this.u) / q * k, z, front: z > 1 }; }
+  see(p, W, H) { const d = sub(p, this.at), z = dot(d, this.f), k = H / 2 / Math.tan(this.fov * rad / 2), q = Math.max(1, Math.abs(z)); return { x: W / 2 + dot(d, this.r) / q * k /* behind the eye it keeps its side, as in the picture: LockStage.see() */, y: H / 2 - dot(d, this.u) / q * k, z, front: z > 1 }; }
   px(r, p, H) { return r * H / 2 / Math.tan(this.fov * rad / 2) / Math.max(1, len(sub(p, this.at))); }
   // the way from the eye through a place on the screen
   ray(x, y, W, H) { const k = Math.tan(this.fov * rad / 2) * 2 / H; return unit(add(add(this.f, this.r, (x - W / 2) * k), this.u, (H / 2 - y) * k)); }

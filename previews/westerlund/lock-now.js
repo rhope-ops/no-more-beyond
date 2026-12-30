@@ -5,6 +5,8 @@ const side = (f, k) => f.guns.find((g) => g.id === k), low = (f) => (f.me.walls 
 // the side that he should show them: a loaded battery first, then the side with fewer wounds
 const better = (f) => { const v = (k) => (side(f, k) && f.stock(side(f, k)) > 0 && side(f, k).ready <= f.u + .5 ? 1 : 0) - (f.wounds[k] || 0); return v('star') > v('port') ? 'star' : 'port'; }, KEY = { bow: 'W', port: 'A', star: 'D' };
 const calm = (f) => !f.foes.some((s) => s.flare || s.grasp || s.T > .6), far = (f, held) => f.arms.filter((q) => !q.good && !q.spine && q.left !== 0 && q.reach >= target(f).far * .66 / f.reach * (held ? .92 : 1)).sort((a, b) => f.hard(b) - f.hard(a))[0];
+// what broke in the last seconds and is not yet in the hands of the crew
+const torn = (f) => (f.crew && !f.crew.now ? ['engines', 'guns'].find((q) => f.crew.needs(q) && f.t - (f.me.since[q] ?? -99) < 8) : null);
 const NUMBER = ['', 'one', 'two', 'three', 'four'];
 export const TWICE = (f) => (f.how.twice ? 'Right click twice' : 'Hold X');
 export const TELLS = [
@@ -13,6 +15,12 @@ export const TELLS = [
   { id: 'spine', does: 'burn', saves: true, big: true, top: true, key: (f) => TWICE(f), why: () => 'evades the spinal gun', when: (f) => !!f.mix?.aimed },
   { id: 'decoys', does: 'weave', saves: true, big: true, top: true /* the key for all locks can stand there already, and it does not stop a missile */, key: () => 'Hold right click', why: (f) => { const n = f.mix?.air ? 4 - Math.floor(f.mix.air.pulled + 1e-6) : 0; return n && `decoys draw off ${n === 1 ? 'the last missile' : `${NUMBER[n] || n} missiles`}`; }, when: (f) => !!f.mix?.holds },
   { id: 'burn', does: 'burn', saves: true, big: true, key: (f) => TWICE(f), why: () => 'breaks all locks', when: (f, held) => !f.mix?.siege /* he needs it for the great gun */ && f.t >= f.burnRest && f.free && (grips(f) >= (held ? 2 : 3) || grips(f) === 2 && low(f) < .3) && (!f.duo || f.doomed) /* the windows of a kill chain are open: then only when their next shots would end him */ },
+  // a ship sits on his tail (lock-wings.js). Its solution is young, and it is too near to stop: S throws it past him. Only with a pilot who falls for it for certain, and while nobody else is about to fire: he stands almost still then
+  { id: 'over', does: 'slow', saves: true, key: () => 'Hold S', why: () => 'it flies past you', when: (f, held) => { const s = f.wings?.trap; return !!s && s.post.pilot <= 5 && s.T < (held ? .6 : .5) && !f.foes.some((o) => o !== s && (o.flare || o.grasp || o.T > .5)); } },
+  // it begins to solve him: the safe way out, early enough for his hand (the Administrator, 2026-12-30: "i didnt know i had to break away with a or d. i thought those turn my ship for my guns")
+  { id: 'shake', does: 'break', saves: true, key: () => 'A or D', why: () => 'breaks away', when: (f, held) => !!f.wings && f.t - f.me.broke >= 2.5 && !(f.crew?.turn < 1) && f.foes.some((s) => !s.flare && s.T > (held ? .1 : .25) && f.wings.behind(s, f.me) > (held ? .15 : .3) && f.wings.sees(s, f.me).on > .5) },
+  // a part broke that the crew can mend: once for each time that it breaks (the Administrator, 2026-12-30: "i didnt use radial E at all")
+  { id: 'repair', does: 'order', saves: true, key: () => 'Hold E', why: (f) => `repair ${torn(f)}`, when: (f) => !!torn(f) },
   // the shield of a ship with one shield in front mends only while the bow is turned away. Nobody knew: in his first difficulty test it broke in every fight that he lost, and he never turned
   { id: 'mend', does: 'turn', saves: true, key: (f) => KEY[better(f)], why: () => 'turn to restore shield', when: (f, held) => !f.me.round && !f.me.walls && f.me.side === 'bow' && low(f) < (held ? .45 : .18) },
   { id: 'back', does: 'turn', saves: true, key: () => 'W', calm: true /* good news, so not red */, why: () => 'shield restored', when: (f, held) => !f.me.round && !f.me.walls && f.me.side !== 'bow' && f.me.sh > f.me.top * (held ? .55 : .7) },
@@ -34,5 +42,5 @@ export class Now {
     const now = TELLS.find((r) => r.id === this.on?.id); if (now && !now.saves && busy) this.on = null; if (best && (!this.on || best.saves && !now?.saves || best.top && !now?.top || best.big && !now?.big /* the shield broke first, so the key that mends it stands there: the burn takes its place */)) { this.on = { id: best.id, does: best.does, key: best.key(f), why: best.why(f), saves: !!best.saves, big: !!best.big, calm: !!best.calm }; f.say('pays', { id: best.id, key: this.on.key }); } if (this.on?.id === 'decoys') this.on.why = TELLS.find((r) => r.id === 'decoys').why(f) || this.on.why; /* the number falls */
   }
   // he pressed it, or another key that does the same: it did its work
-  hear(kind, e, cur) { const does = e.self || e.by ? null : kind === 'face' ? 'turn' : kind === 'range' ? 'distance' : kind === 'burn' ? 'burn' : kind === 'volley' || kind === 'shot' && e.gun === 'tubes' && !e.k ? 'missiles' : null; if (!does) return null; for (const r of TELLS) if (r.does === does) this.done.add(r.each ? r.id + cur : r.id); if (this.on?.does !== does) return null; const { id } = this.on; this.on = null; return id; }
+  hear(kind, e, cur) { const does = e.self || e.by ? null : kind === 'face' ? 'turn' : kind === 'range' ? 'distance' : kind === 'burn' ? 'burn' : kind === 'breaks' ? 'break' : kind === 'steers' && e.what === 'away' ? 'slow' : kind === 'order' ? 'order' : kind === 'volley' || kind === 'shot' && e.gun === 'tubes' && !e.k ? 'missiles' : null; if (!does) return null; for (const r of TELLS) if (r.does === does) this.done.add(r.each ? r.id + cur : r.id); if (this.on?.does !== does) return null; const { id } = this.on; this.on = null; return id; }
 }
