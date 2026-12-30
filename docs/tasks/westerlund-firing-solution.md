@@ -315,6 +315,24 @@ Step 1 of the plan for the hulls. The Maintainer: "a hull should decide the weap
 - **Start numbers, to be tuned by play:** the shield of 64, 24 volleys for the railguns of Syrtis Major, 7 heat for each volley, all missile stocks.
 - The great beam uses the scene of the great railgun in the blue of the Union's beams, with the same sounds.
 
+## Version 29 (2026-12-29): test 1 of the last two difficulty tests
+
+- **Windows:** the line goes round at one speed in every pass (`SPIN`). Before, the dice made it 2.6 to 3.7, so the same window looked up to 40 % wider in the next pass. The two windows of a weakened ship open at a solution of .95 and stay down to .6 (`CHAIN.keeps`), so one hit or one slip of the cursor does not take them away.
+- **Kill chain:** the ring is white, as in the fight. Only the window is magenta.
+- **Great gun** (`lock-line.js`): the ship swings into the line of its barrel in the first .5 s of the charge. Thrusters at both ends push it round, then the others catch it. Barrel, shot and target are one line, and the charge takes no more time than before. Before, the bow could point 17 degrees past the target.
+- **Emergency burn:** a lesson step of its own, done by hand. In the fight a large sign, "Right click twice", under or over the circle, never on a red moon. It comes when three ships have locked the player, or two while the shield is under 30 %, and only while the burn is free. Counted, 100 fights with a hand like his against five ships: about one sign in a fight, and it stood there within the last 8 s of 38 of 52 lost fights (the old rule: 19).
+- **What the burn is worth today, counted:** in the 12 s after two locks and a low shield he loses 15 instead of 36 points of hull and shield. Over the whole fight it wins nothing: 48 of 100 with it and 48 of 100 without it. No number was changed.
+- **Difficulty:** the start page and the results call Normal, Hard and Elite the difficulty, and say what they change: how much of their lock is left after a perfect dodge.
+- **Counter-shots:** the record keeps how many were earned, fired and perfect, and how far each was beside the middle of its window (`aims`, ms, below 0 is early).
+
+| Counter-shot window | Its width, ms | Perfect, 3 / 5 ships | Wins of 100, 3 / 5 ships |
+|---|---|---|---|
+| as it is | 145 / 136 | 72 / 71 % | 83 / 38 |
+| 75 % | 104 / 96 | 63 / 59 % | 85 / 38 |
+| 60 % | 84 / 80 | 58 / 48 % | 83 / 36 |
+
+The perfect window of an ordinary pass is 80 to 87 ms wide. The test hand scatters by 70 ms, because with that it hits as many perfect ordinary shots as the Maintainer did (53 %). On a ship with two windows the counter-shot's window is 300 ms wide.
+
 ## Version 27u (2026-12-29): the ship moves, and you see it
 
 - The Maintainer: "then you need to change the camera. i have no sense of movement in space without a point of reference".
