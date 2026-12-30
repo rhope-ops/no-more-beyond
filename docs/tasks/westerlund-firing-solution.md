@@ -229,6 +229,21 @@ From his first run of the difficulty test (12 fights, limit 6 ships; the shield 
 ## Version 27n (2026-12-29): the great gun's cut, each maker's own end on top of the full explosion, and the Reach screams
 
 - **Great gun:** the steel between the halves sags, snaps and whips back, and one point of a star breaks off. The scar is white hot again from the ship to beyond the eye. On the other side of the ship it runs out into the distance, so it no longer ends in a hard point.
-- **Deaths:** "every ship dies in a real explosion, and a faction's form adds to it, never replaces it." Every maker has the whole blast that all had before (`CORE`, the same small blasts before and after it). On top: lightning (Navy), nevenite that falls in first and is called back at the end (NMB), light along the planes of the crystal (Congress), a field that folds in and springs back as a ring (UIC), lights that go out one by one (ASI), burning fuel and crates (Guild), molten gold and cells that go up along the keel (Federation), more smoke and a reactor that goes last (Union). The Reach is unchanged.
+- **Deaths:** "every ship dies in a real explosion, and a faction's form adds to it, never replaces it." Every maker has the whole blast that all had before (`CORE`, the same small blasts before and after it). On top: lightning (Navy), nevenite that falls in first and is called back at the end (NMB), light along the planes of the crystal (Congress), a green field that folds in like a cage (UIC), lights that go out one by one (ASI), burning fuel and crates (Guild), molten gold and cells that go up along the keel (Federation), more smoke and a reactor that goes last (Union). The Reach is unchanged.
 - Counted in the stand-in: the fire of every maker is as large as before 27n or larger, in width and over time.
 - **The Reach scream** when they die, by the size of the ship, and cry out at a heavy wound ("they need to scream in agony as they die").
+
+## Version 27o (2026-12-29): both windows below 60 % of the hull, on every ship
+
+"they shouldn't be available until the same relative hull strength and kill chain should be narrower than disable." and "sure, try 60%"
+
+- **When:** a ship shows both windows as soon as its hull is below 60 % (`DUO.hull`), small ship, cruiser and capital ship alike. Before, the first broken part was enough, and a large ship showed the green one only below 40 %.
+- **A broken part takes a fifth of the hull with it** (`TORN`), on enemies only. The hull now says how badly a ship is hurt. Without this rule cruisers never came below 60 %: they went at about 92 %, by the great gun or because their parts were gone. `TORN.hull = 0` takes this rule out again. It never finishes a ship alone.
+- **Widths:** the kill chain window is .30 s of the hand wide, the disable window .50 s (`DUO.half`).
+- A green hit disables every ship that shows the window, a capital ship too.
+- What follows from it: a capital ship that lost guns, engines and a third part is at 40 % at most, and drifts there. A cruiser that a full kill chain hits does not survive it.
+- The colors of the windows and everything else on the screen stay as they were. He has not chosen the new look yet.
+- Counted, 300 fights before and 300 after, one to six ships, once with a hand like his and once with an average one: he wins 294 and then 293, the average hand 162 and then 159. Kill chains in a fight: 1.4 and then .9 (average hand .7 and then .3). Small ships show the windows in 93 of 100 cases (before 97), cruisers in 53 (before 98). Most of the others go to the great gun. Ships still drift by themselves: 147 of 1033 (before 170).
+- **UIC's death** has no thin green ring any more. It looked like the mark that he dodges by.
+- **The great gun's scar** fades out on the far side while it is still broad. Its end was a needle in the open sky.
+- `RULES` in ladder-page.js is 27o: the rules of the fight changed. An unfinished older run cannot go on, it stays in the record.
