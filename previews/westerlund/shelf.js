@@ -3,17 +3,18 @@
 // Nothing is deleted: what the Maintainer took out on 2026-12-29 (9:00 PM Central) stands on the shelf Archive, and each mark stays, because no key changes.
 import { catalog, SHELVES as OLD } from './data.js';
 import { SHIP_CLASS } from './ship-class.js';
+import { SHIPS } from './names.js';
 const words = (s) => s.trim().split(/\s+/), GUEST = 'agf'; // the shelf of the proposals in data.js
 export const CLASSES = ['Craft', 'Fighter', 'Corvette', 'Frigate', 'Cruiser', 'Battlecruiser', 'Dreadnought', 'Sovereign', 'Mothership'];
-// the ships that he said Yes to on 2026-12-28 and that no game page has yet: they stand in their factions. Without Helike (o15), Silent Watch (r10) and Monitor 44 (r4)
-export const APPROVED = { jsn: 'o3', exu: 'o4', mma: 'o8 o9 o10', spc: 'o11', uic: 'o2 r2 o14 r12', nmb: 'o16 r11', gfd: 'o18 o19 r13' };
+// the ships that he said Yes to on 2026-12-28 and that no game page has yet: they stand in their factions. Monitor 44 (r4) followed on 2026-12-30. Without Helike (o15), Silent Watch (r10), Blind Eye (r3) and Wet Nurse (r14): they have cards in Pending Approval
+export const APPROVED = { jsn: 'o3', exu: 'o4 r4', mma: 'o8 o9 o10', spc: 'o11', uic: 'o2 r2 o14 r12', nmb: 'o16 r11', gfd: 'o18 o19 r13' };
 const YES = new Set(Object.values(APPROVED).flatMap(words));
-// one Sovereign for each faction, his picks of 2026-12-29. The other great ships are Dreadnoughts now, and ship-class.js says so. null: all ships of this faction were too short, a new one has to be drawn
-export const SOVEREIGNS = { spc: 'Aship4', exu: 'Pship5', jsn: 'Aship4', gfd: 'Aship4', mma: 'Prole10', cng: 'Aship4', asi: 'Aship4', nmb: null, uic: null };
+// one Sovereign for each faction, his picks of 2026-12-29. The other great ships are Dreadnoughts now, and ship-class.js says so. null: it is being redrawn
+export const SOVEREIGNS = { spc: 'Aship4', exu: 'Pship5', jsn: 'Aship4', gfd: 'Aship4', mma: 'Prole10', cng: 'Aship4', asi: 'Aship4', nmb: null, uic: 'Rrole10' };
 // The Congress had each ship twice, as a star and as a diamond. Now a warship is a star and a working ship is a diamond; the other form is in the archive
 const WORK = new Set(words('role6 role13 craft1 craft2 craft3')), otherForm = (q) => ('OACR'.includes(q.set) && !/^rig/.test(q.key) ? (q.set === 'O') !== WORK.has(q.key) : false);
-export const ARCHIVE = ['Antigravity’s drawings', 'With side thrusters', 'The Congress, the other form', 'Xenoforms'];
-export const ARCHIVE_ROW = ['f2-old', 'Archive', 'Ships that are out. Nothing here is in the running any more, and nothing is deleted: your marks and notes are still on each one.', 'old', true];
+export const ARCHIVE = ['Antigravity’s drawings', 'With side thrusters', 'Congress, second form', 'Xenoforms'];
+export const ARCHIVE_ROW = ['f2-old', 'Archive', 'Ships that are not in use. Nothing is deleted, and your marks and notes are still on each one.', 'old', true];
 // the shelf of the archive for a ship, or null
 export const archived = (f, q) => (q.sec !== 'ship' ? null : f === GUEST && q.key[0] === 'p' ? ARCHIVE[0] : f === GUEST && q.key[0] === 'v' ? ARCHIVE[1] : f === 'cng' && otherForm(q) ? ARCHIVE[2] : f === 'xft' && q.set === 'R' && q.key === 'role8' ? ARCHIVE[3] : null);
 const CLASS = new Map(Object.entries(SHIP_CLASS).flatMap(([f, o]) => Object.entries(o).flatMap(([c, l]) => words(l).map((k) => [`${f}-${k}`, c]))));
@@ -30,7 +31,8 @@ const made = {};
 export function shelf(f) {
   if (made[f]) return made[f]; const from = (g, keep = () => true) => catalog(g).filter(keep).map((q) => place(g, q));
   const list = f === 'old' ? [GUEST, 'cng', 'xft'].flatMap((g) => catalog(g).flatMap((q) => (archived(g, q) ? [{ ...place(g, q), size: archived(g, q) }] : []))) : f === GUEST ? from(f, (q) => !archived(f, q) && !YES.has(q.key)) : [...from(f, (q) => !archived(f, q)), ...from(GUEST, (q) => words(APPROVED[f] || 'none').includes(q.key))];
-  const rank = (q) => { const i = TYPES.indexOf(q.type); return i < 0 ? 99 : i; }, at = new Map(list.map((q, i) => [q, i])), n = {}; list.sort((a, b) => (a.sec > b.sec) - (a.sec < b.sec) || SHELVES[a.sec].indexOf(a.size) - SHELVES[b.sec].indexOf(b.size) || (a.sec === 'ship' && f !== 'old' ? rank(a) - rank(b) || (a.type > b.type) - (a.type < b.type) : 0) || at.get(a) - at.get(b));
+  const rank = (q) => { const i = TYPES.indexOf(q.type); return i < 0 ? 99 : i; }, at = new Map(list.map((q, i) => [q, i])), name = (q) => SHIPS[`${q.home}-${q.set}-${q.key}`]?.[0] ?? '', n = {}; // class, then role, then name
+  list.sort((a, b) => (a.sec > b.sec) - (a.sec < b.sec) || SHELVES[a.sec].indexOf(a.size) - SHELVES[b.sec].indexOf(b.size) || rank(a) - rank(b) || (a.type > b.type) - (a.type < b.type) || name(a).localeCompare(name(b), 'en') || at.get(a) - at.get(b));
   for (const q of list) { const k = q.sec + q.size + q.type; q.no = n[k] = (n[k] || 0) + 1; } return made[f] = list;
 }
 // What the card says about a ship. The models still carry older size words ("Lance frigate" on a ship of 180 m), and the game reads those lines: only the page puts the class there

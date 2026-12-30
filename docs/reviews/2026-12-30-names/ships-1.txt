@@ -1,0 +1,222 @@
+# key|new name|what it is for. A line that ends with |- carries its own numbers, |-kind leaves this kind out; every other line gets length and weapons from hull-data.js
+spc-S-rig2|Bora|Boarding machine for one pilot, 5 m across. It lands on a hull, cuts one module free, clamps it and leaves on four engines.|-
+spc-P-craft4|Etesian|Carries containers between ships. Crew of two.
+spc-A-craft2|Khamsin|Mines asteroids with three cutting lasers and stores the ore in closed drums.
+spc-B-craft2|Harmattan|Mines asteroids and crushes the ore on board, in a mill behind the bow door.
+spc-S-rig1|Solano|Mining machine for one pilot, 5 m across. Five legs hold it on loose rock; a laser cuts and a net crate carries 900 kg.|-
+spc-R-role12|Tramontane|Mining machine on three legs for one worker, 5.5 m tall. One cutter and a loading arm.|-
+spc-P-role13|Zephyr|Unarmed probe with cameras and one engine.
+spc-R-role13|Ostro|Unarmed probe with a Folder engine. It scouts a system before the fleet arrives.
+spc-P-craft1|Levanter|Carries twelve passengers. Crew of two.
+spc-A-craft1|Mistral|Carries twelve passengers. Crew of two.
+spc-B-craft1|Libeccio|Carries passengers in two pressure cabins behind one pilot.
+agf-A-o11|Shamal|Steals modules in combat. Two cutting arms free one module, a cable frame carries it away.
+spc-P-craft3|Pampero|Tows asteroids and wrecks on three cable drums. Two work boats stop the spin of the load first.
+spc-A-craft3|Zonda|Tows asteroids and wrecks on two cable drums. One work boat stops the spin of the load first.
+spc-B-craft3|Gregale|Tows asteroids and wrecks on one large cable drum. Two work boats stop the spin of the load first.
+spc-P-fighter1|Sirocco|Single-seat fighter, converted from a dock tug. One gun and four rockets.|-
+spc-R-role11|Simoom|A group of small armed drones, one gun each.|-
+spc-P-role3|Muscat|Escorts convoys. Heavy side armor covers the ship beside it.
+spc-R-role3|Aleppo|Escorts convoys and takes fire that is meant for the freighters.
+spc-P-role1|Ragusa|A trade hull rebuilt around one long naval gun.
+spc-R-role1|Visby|A small hull with one oversized gun. The cabin sits beside the barrel.
+spc-P-role2|Hormuz|Holds off several small attackers at once with guns on an open deck.
+spc-R-role2|Tyre|Holds off several small attackers at once. Guns stand on two beams, the crew sits between them.
+spc-A-ship1|Riga|Tows damaged ships and recovers wrecks with a push frame and winches.
+spc-P-ship1|Genoa|Carries cargo for one family. One greenhouse on board.
+spc-B-ship1|Cadiz|Carries cargo on short routes.
+spc-P-carrier1|Antwerp|A freighter converted to a carrier. It still carries some cargo.
+spc-P-role5|Palmyra|Line cruiser. Three older hulls on one frame, with one large gun between them.
+spc-R-role5|Bukhara|Line cruiser. Seven older hulls around one large gun.
+spc-P-role4|Smyrna|Fires missile salvos from long range. Two hundred cells on a converted mail ship.
+spc-R-role4|Trebizond|Fires missile salvos from long range. Twelve hundred missiles in container racks.
+spc-P-ship2|Malacca|Carries bulk cargo in containers. A rotating section gives the crew gravity.
+spc-A-ship2|Canton|Carries bulk cargo in containers over long routes.
+spc-B-ship2|Valparaiso|Carries cargo in convoys. The containers serve as outer armor.
+spc-P-role9|Surat|Dismantles wrecks. Four tall frames stand over the hull while cutters work.
+spc-R-role9|Kashgar|Recovers large wrecks and brings them to a yard for resale.
+spc-P-ship4|Carthage|Heavy warship around four long guns.
+spc-P-role10|Alexandria|Heavy warship and home of four clans, with greenhouses and two rotating rings.
+spc-B-ship4|Novgorod|Heavy warship. Seven older warships joined into one hull.
+spc-R-role10|Byzantium|Heavy warship. Three movable walls of armor protect the hull behind them.
+spc-P-role8|Petra|Attacks stations from long range. A mining launcher throws asteroid rock at fixed targets.|-thrower
+spc-R-role8|Nishapur|Attacks stations from long range. A launcher throws heavy rocks at fixed targets.|-thrower
+spc-R-role7|Aden|Launches and recovers armed drones.
+spc-P-ship3|Venice|Home of one clan: living quarters and greenhouses around one long gun.
+spc-A-ship3|Lisbon|Home of one clan: living quarters and greenhouses around one long gun.
+spc-B-ship3|Rotterdam|Home of several clans, and a freighter. Owned in equal shares.
+spc-P-role6|Calicut|Carries the largest container loads of the Guild. A ring of housing and two greenhouses in front.
+spc-R-role6|Hamburg|Carries container loads for many families on one hull.
+spc-P-role7|Lubeck|Home port that moves. Thirty-six crewed boats dock under two long roofs.
+spc-A-ship4|Samarkand|Sovereign of the Guild. Four long guns, paid for by the four clans.
+spc-A-station1|Muziris Post|Outpost for fuel and cargo.|-
+spc-B-station1|Berbera Dock|Outpost built from old hulls, with one repair berth.|-
+spc-A-station2|Tabriz Market|Base with a rotating town and a market.|-
+spc-B-station2|Gdansk Dock|Base with a rotating town behind stacked cargo.|-
+spc-A-station3|Isfahan Exchange|Port city with three rotating rings and a cargo field.|-
+spc-B-station3|Mombasa Exchange|Port city of connected habitats.|-
+spc-D-def2|Acre Battery|Gun tower, 6.1 km. Eight heavy guns behind a water tank that serves as armor.|-
+spc-D-def3|Famagusta Battery|Gun platform, 5.7 km, built on the engine section of an old colony ship.|-
+spc-K-colony1|Ctesiphon|Capital of the Guild. Nine greenhouse drums and hundreds of connected hulls. Two million people.|-
+spc-K-colony2|Zeugma|Colony. A rotating wheel of old hulls and greenhouses. One million people.|-
+spc-K-colony3|Antioch|Colony under construction inside an asteroid of ice. 200,000 people.|-
+exu-S-rig2|Pattern 9 Assault|Boarding vehicle, 5 m long. Four cutters open a door in the hull, and two marines go in first.|-
+exu-P-craft4|Quartermaster|Carries four bundles of containers between ships. Crew of two.
+exu-P-craft2|Ilmenite|Mines hard rock with military lasers.
+exu-S-rig1|Pattern 9 Quarry|Mining vehicle, 5 m long, for one driver. Four legs, one laser and two arms that hold the block.|-
+exu-P-role13|Surveyor 40|Unarmed probe. It fires four instrument darts into the ground of a world.
+exu-P-craft1|Cutter 7|Carries sixteen passengers. Crew of two.
+exu-P-craft3|Bosun|Tows heavy loads on four lines behind armored drives. Crew of two.
+exu-P-fighter1|Picket 14|Single-seat fighter with one railgun and six small missiles.|-
+exu-P-role11|Torpedo Group 6|Fourteen attack boats of 26 m, each with one pilot and two torpedoes.|-
+exu-P-role3|Tranquility|Protects larger ships from missiles and fighters.
+exu-P-ship1|Mare Imbrium|Patrols trade routes. Double armor shell, crew of thirty.
+exu-P-role1|Hellas Planitia|Attacks larger ships from ahead with a railgun in each of its two prongs.
+agf-A-o4|Kourou|Boards enemy ships. Two anchors hold the target while marines cross a ramp.|-boarding
+exu-P-ship2|Olympus Mons|Line cruiser. Guns on three levels, armor skirts on both sides.
+exu-P-role5|Syrtis Major|Line cruiser. One heavy beam gun between two gun hulls.
+exu-P-role4|Baikonur|Fires missile salvos from long range. Twenty-four launch tubes.
+exu-P-carrier1|Arcadia Planitia|Launches fighters from one armored deck.
+exu-P-role6|Aldrin Cycler|Carries containers on both sides of a flat keel.
+exu-P-role9|Valles Marineris|Recovers wrecks. Two long arms hold the hull while a workshop repairs or cuts it.
+exu-P-ship3|Tharsis|Fleet flagship. Two gun decks and an admiral with a staff of sixty.
+exu-P-ship4|Meridiani|Heavy warship. A broad armored bow protects everything behind it.
+exu-P-role10|Caloris|Heavy warship around one great gun, with batteries on two swept wings.
+exu-P-role8|Canaveral|Attacks stations from long range with one gun as long as the hull.
+exu-P-role7|Amazonis Planitia|Launches fighters from twelve bays on one wide deck.
+exu-P-ship5|Sol Invictus|Sovereign of the Union. Two hulls with a gun of one kilometer between them. It is being redrawn.
+exu-A-station1|Deimos Customs Post|Border outpost with its own guns.|-
+exu-B-station1|Relay Nine|Outpost for signals and fuel.|-
+exu-A-station2|Phobos Yard|Fleet base with a dry dock.|-
+exu-B-station2|Clavius Station|Base with a rotating city wheel and a shipyard.|-
+exu-D-def1|Korolev Battery|Orbital railgun, 1.3 km long, with a fort around its middle.|-
+exu-A-station3|Concord Station|City and seat of government of the inner planets.|-
+exu-B-station3|Tereshkova|City of two rotating cylinders.|-
+exu-Y-yard3|Lunar Fleet Yard|Large shipyard, 16 km. Five docks for capital ships and six slips for cruisers.|-
+exu-K-colony1|Olympia|Capital of the four worlds. Two cylinders of 32 km, twelve million people.|-
+exu-K-colony2|Noachis|Colony of four cylinders, one million people.|-
+exu-K-colony3|Sinus Medii|Colony under construction. One third of the shell is finished. 250,000 people.|-
+jsn-S-rig2|Carme|Boarding machine, 2.9 m long. Four cutters open the hull inside a pressure seal, then sleeping gas goes in.|-
+jsn-A-craft2|Sinope|Mines asteroids. Armored doors open only while the lasers work.
+jsn-B-craft2|Pasiphae|Mines asteroids with four lasers and takes the ore in through two belly doors.
+jsn-S-rig1|Leda|Mining machine, 2.9 m long, for one wired pilot. It flies closed and opens on four legs to work.|-
+jsn-R-role12|Kore|Mining suit, 5 m tall, with a cutter in one arm.|-
+jsn-R-role13|Elara|Unarmed probe with a closed hull that is hard to detect.
+jsn-A-craft1|Dia|Carries sixteen passengers.
+jsn-B-craft1|Ersa|Carries twelve passengers.
+jsn-A-craft3|Arche|Pushes asteroids with its flat bow. Eight extending posts spread the load. Crew of two.
+jsn-B-craft3|Mneme|Pushes asteroids. The hull splits into two halves that press from two sides. One pilot.
+jsn-P-fighter1|Isonoe|Single-seat fighter. The pilot is wired into a closed cockpit pod.
+jsn-R-role11|Carpo|Twelve armed drones that hold an exact formation. One gun each.|-
+jsn-R-role3|Adrastea|Protects larger ships. A movable armor ring covers the hull.
+jsn-P-ship1|Taygete|Scouts ahead of the fleet.
+jsn-A-ship1|Io|Scouts ahead of the fleet.
+jsn-B-ship1|Amalthea|Escorts larger ships.
+jsn-R-role1|Thebe|Attacks larger ships from ahead with one covered main gun.
+jsn-R-role2|Ananke|Holds off several small attackers with guns behind three doors on each side.
+jsn-P-ship2|Eukelade|Protects the battle line with guns on three armored slabs.
+agf-A-o3|Pasithee|Jams enemy sensors, target locks and missiles. The hull slides open to use the emitter.|-jammer
+jsn-A-ship2|Ganymede|Protects the battle line. Two armor plates close over the main gun.
+jsn-B-ship2|Callisto|Line cruiser.
+jsn-R-role5|Kalyke|Line cruiser. Nine armored fins make it hard to target.
+jsn-R-role4|Aitne|Fires missile salvos from 240 cells below armored decks.
+jsn-P-carrier1|Kallichore|Launches fighters from four rows of closed bays.
+jsn-R-role6|Lysithea|Carries sealed cargo in three armored vaults.
+jsn-R-role9|Autonoe|Recovers wrecks and casualties of both sides.
+jsn-P-ship3|Hegemone|Leads a battle group. A long gun in each of its four slabs.
+jsn-A-ship3|Themisto|Leads a battle group. Four armored slabs around one railgun.
+jsn-R-role8|Praxidike|Attacks stations from long range with one spinal gun.
+jsn-R-role7|Callirrhoe|Launches armed drones from the gaps between its armor plates.
+jsn-B-ship3|Iocaste|Leads a battle fleet.
+jsn-P-ship4|Pax Iovis|Heavy warship. Four armored slabs stand ahead of one beam gun.
+jsn-B-ship4|Cronus|Heavy warship. Four armored blades around one main gun.
+jsn-R-role10|Ouranos|Heavy warship. The hull opens in combat to uncover three beam guns.
+jsn-A-ship4|Zeus|Sovereign of the Navy. Six armored slabs around one beam gun.
+jsn-A-station1|Harpalyke Station|Outpost for early warning and signals.|-
+jsn-B-station1|Valetudo Station|Outpost for mooring and early warning.|-
+jsn-A-station2|Europa Station|Naval base in an armored frame.|-
+jsn-B-station2|Himalia Station|Naval base with a ring harbor.|-
+jsn-D-def1|Thelxinoe Battery|Laser fort. One beam from a shaft of 1 km, aimed by a mirror at the top.|-
+jsn-A-station3|Cyllene Station|City and seat of the allied council.|-
+jsn-B-station3|Metis Station|City and home port of the fleet.|-
+jsn-K-colony1|Eirene|Capital of the Navy. Six slabs of 43 km around one axis. Eight million people.|-
+jsn-K-colony2|Euporie|Colony. One rotating drum inside an armored slab. One million people.|-
+jsn-K-colony3|Eupheme|Colony under construction. Two of six slabs are in place. 200,000 people.|-
+nmb-S-rig2|Cobalt|Armored boarding suit, 2 m tall, with a laser and a field that stops fragments. A robot opens the doors.|-
+agf-A-o16|Gallium|Carries one sealed container at high speed, without a crew.
+agf-A-r11|Indium|Carries one sealed vault at high speed, without a crew.
+nmb-P-craft2|Beryl|Mines asteroids with four lasers that meet in one point.
+nmb-S-rig1|Corundum|Mining suit, 2 m tall, for one worker. Boots with field plates hold it on the rock; a robot carries the ore.|-
+nmb-P-role13|Cerium|Unarmed probe for one use.
+nmb-P-craft1|Bismuth|Carries fourteen passengers.
+nmb-P-craft3|Lodestone|Tows asteroids with a gravity field and never touches the load. One pilot.
+nmb-P-fighter1|Vanadium|Single-seat fighter with two railguns.|-
+nmb-P-drone1|Thallium|Unmanned escort. It flies ahead of a fighter and draws fire.
+nmb-P-role11|Selenium|Nine armed drones, one gun each.|-
+nmb-P-ship1|Zirconium|Patrols trade routes with guns of cruiser size. Crew of nine.
+nmb-P-role1|Hafnium|Attacks larger ships with one gun that is longer than its hull. Crew of six.
+nmb-P-role2|Niobium|Fires a broadside from six long guns in one armored side.
+nmb-P-carrier1|Lanthanum|Launches five fighters and ten drones.|-fighters
+nmb-P-role3|Rutile|Fires one heavy shot from ahead and withdraws. Two narrow hulls close around the gun.
+nmb-P-ship2|Ruthenium|Line warship with two main guns in a split bow. Crew of eighty.
+nmb-P-role4|Antimony|Fires 72 heavy missiles from four open racks.
+nmb-P-role9|Scandium|Recovers wrecks. The lower bow opens and takes the hull in.
+nmb-P-role5|Tantalum|Line cruiser. Rings of guns that grow larger toward the stern.
+nmb-P-ship4|Rhenium|Line cruiser with one beam gun and fighters in a belly hangar.
+nmb-P-role6|Palladium|Carries 96 containers under an armored roof.
+nmb-P-role8|Thorium|Attacks stations from long range. Three prongs around one beam gun.
+nmb-P-ship3|Iridium|Heavy warship with one beam gun inside a closed hull. Crew of two hundred.
+nmb-P-role10|Osmium|Heavy warship with two prows and four long guns. It is being redrawn.
+nmb-P-station1|Feldspar Station|Outpost, 2 km high. A split tower with an artificial sun and a ring of gardens.|-
+nmb-Y-yard5|Olivine Yard|Small shipyard, 1.9 km. It builds one frigate at a time without a crew.|-
+nmb-P-station2|Andesite Station|Base, 6 to 7 km. A strip of land with a sea and six towns below a tower.|-
+nmb-Y-yard6|Magnetite Yard|Medium shipyard, 5 km. One capital ship between three blades, two cruisers outside.|-
+nmb-D-def5|Obsidian Battery|Fort, 5.7 km. Six railguns and six missile groups behind twelve movable armor plates.|-
+nmb-Y-yard7|Hematite Yard|Large shipyard, 11 km. Five ships are built at one time, one above the other.|-
+nmb-P-station3|Peridot Station|City on the inside of a ring, 28 km wide, around a free-floating tower.|-
+nmb-K-colony1|Chalcedony|Capital of the company. A closed sphere of 20 km. Seven million people.|-
+nmb-K-colony2|Malachite|Colony. Five closed spheres, each with its own climate. One million people.|-
+nmb-K-colony3|Carnelian|Colony under construction. Half of the sphere is finished. 300,000 people.|-
+nmb-Y-yard8|Wolframite Yard|Shipyard for Sovereigns, 20 km. The ship moves up while it is built and leaves at the top.|-
+uic-A-craft2|Agricola|Takes ore samples and records the site.
+uic-B-craft2|Steno|Takes ore samples and analyzes them on board.
+uic-R-role12|Hooke|Sampling suit, 2.2 m tall, with one hand laser and eleven hours of air.|-
+uic-R-role13|Hipparchus|Unarmed probe for one trip. It sends its data to everyone.
+uic-R-role11|Messier|Nine probes, each controlled by a person on the mother ship. Small guns for defense.|-
+uic-A-craft1|Somerville|Carries fourteen passengers.
+uic-B-craft1|Banneker|Carries passengers. The cabin is at one end and the engine at the other.
+uic-A-craft3|Torricelli|Tows asteroids. Four small engine packs stop the spin first. One pilot.
+uic-B-craft3|Mitchell|Tows asteroids on one line. Four small engine packs stop the spin first. One pilot.
+agf-A-o14|Wegener|Carries one research sample in a shielded vault that can be ejected.
+agf-A-r12|Lyell|Carries research samples in four sealed vaults.
+agf-A-o2|Gauss|Single-seat fighter that protects other ships with two large shields. Its weapon stuns.|-
+agf-A-r2|Faraday|Single-seat fighter. Two shields slide forward to protect the ship beside it.|-
+uic-R-role3|Michelson|Guards research stations with one long gun.
+uic-A-ship1|Aristarchus|Protects survey ships. Crew of nine.
+uic-B-ship1|Eratosthenes|Scouts ahead of an expedition. Crew of six.
+uic-R-role1|Boyle|Guards test sites.
+uic-R-role2|Euler|Holds off several small attackers with six guns in one armored side.
+uic-A-ship2|Leavitt|Research warship with two laboratories. Crew of forty.
+uic-R-role5|Kepler|Line warship with laboratories in the middle and guns at both ends.
+uic-R-role4|Huygens|Protects laboratory ships. 432 small missiles against fighters and missiles.
+uic-B-ship2|Halley|Carries samples and data in sixteen containers.
+uic-R-role6|Pasteur|Carries medicine, tools and data in 48 containers.
+uic-R-role9|Semmelweis|Rescues crews and recovers wrecks.
+uic-R-role8|Rutherford|Attacks fortified targets and opens rock for research. Three hulls around one beam gun.
+uic-R-role7|Herschel|Launches research probes that are controlled from on board.
+uic-A-ship3|Linnaeus|Carries samples in twelve sealed vaults.
+uic-B-ship3|Humboldt|Long-range expedition ship with supplies for three years.
+uic-A-ship4|Newton|Heavy warship with one great beam gun and a crew of two hundred.
+uic-B-ship4|Chandrasekhar|Heavy warship around one gun of 540 m.
+uic-R-role10|Copernicus|Sovereign of the UIC. Two armored prows with six long guns between them, laboratories and three docks on each side.
+uic-A-station1|Ptolemy Station|Outpost with two berths and a public archive. Thirty people.|-
+uic-B-station1|Cassini Station|Research outpost far from settled worlds.|-
+uic-A-station2|Meitner Institute|Base with laboratories, a hospital and a school.|-
+uic-B-station2|Franklin Laboratory|Base that receives and studies samples.|-
+uic-A-station3|Noether University|City with a university, open to every world.|-
+uic-B-station3|Payne University|City with a university inside an armored hull.|-
+uic-Y-yard3|Brunel Yard|Large shipyard, 9 km, with twelve docks on four levels.|-
+uic-D-def1|Maxwell Battery|Shield station, 5.6 km. It covers all ships behind it.|-
+uic-K-colony1|Hypatia|Capital of the UIC. A sphere of 20 km. Seven million people.|-
+uic-K-colony2|Darwin|Colony. Five spheres with five climates. One million people.|-
+uic-K-colony3|Alhazen|Colony under construction. Half of the sphere is finished. 300,000 people.|-

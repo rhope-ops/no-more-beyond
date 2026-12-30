@@ -1,0 +1,75 @@
+# cue or file|new name|new line
+song-no-quarter|No Quarter|Fast and cold. A broken beat with a bass line between the drums.
+song-the-weight-comes-down|Bombardment|One heavy blow, near silence, then a fast and heavy rhythm.
+song-every-gun|Full Broadside|Horns and a choir over drums that never rest.
+song-blackout-run|Night Interception|Fast and dark. A synthesizer line that never stops.
+song-black-doors|Heavy Advance|Slow and heavy, with brass answers.
+song-nothing-between-us|Close Action|Large drums, a distorted bass and four low horns.
+song-teeth|Hostile Contact|For enemies that are not human. An uneven beat and a rough low voice.
+song-quorum|Quorum|One voice, then up to five. It stops completely each time.
+song-the-ayes-have-it|Majority Vote|Five short notes and a stop. A broken beat, a bass between the drums and one late melody.
+song-motion-to-adjourn|Final Session|Five blows and silence, four times, each one step higher. Then the full rhythm starts.
+song-sample-size|Countdown Sequence|Seven steps, each one shorter, then a stop. Each round changes a little.
+song-recalculating|Recalculation|The count runs through bass and drums and ends on the snare. The tempo of the count changes every few bars.
+song-residual|Residual|The count as a melody. Each note is one step shorter than the last.
+song-bulkhead|Bulkhead|Two hard blows, then silence, with a growing rhythm behind them.
+song-blast-doors|Blast Doors|The full sound comes and stops with two blows. The horns come late.
+song-no-second-warning|Final Warning|Two blows every second bar, a fast rhythm between them and horns above.
+song-four-abreast|Column of Four|Marching drums in one rank, then two, three and four.
+song-by-right|Forced March|The marching drums never stop. The bass plays in groups of four, and the horns come late.
+song-the-line-advances|The Line Advances|All drums at double speed with horns on time. The second half is one step higher.
+song-through-the-dust|Dust Lane Transit|One low note that opens slowly, and a slow cello.
+song-twilight-lane|Evening Watch|Soft plucked notes with an echo, and one gliding melody.
+song-the-long-way-down|Deep Transit|Distant voices, and a piano that plays one note at a time.
+song-hull-song|Engine Watch|Two low cellos and distant bells.
+song-gold-and-dust|Stellar Dawn|Distant horns over slow strings.
+song-far-from-every-star|Interstellar Space|A slow pulse, one low string and one bending tone.
+song-break-their-line|Break Their Line|A fleet charge. The melody climbs one step farther each time.
+last-beacon|Last Beacon|One repeated high note, and a melody that climbs toward it.
+knife-range|Close Range Duel|Two melodies answer each other in four bars, then two, then one, until both play together.
+every-engine-lit|Full Burn|The bass climbs one step in each bar, and every round adds an instrument.
+no-carrier|Signal Lost|A radio tone holds while a melody falls. The melody returns with notes missing.
+battle-uic|UIC Defense|The calm UIC theme with brass and drums under it.
+battle-asi|Optimal Strike|The pattern changes every few seconds. Three times it rises, strikes and stops.
+exploration|Exploration|
+turn-planning|Turn planning|
+fleet-battle|Fleet battle|
+music/exploration.cold-frontier.mp3||One plucked string and its echo.
+music/exploration.line-of-battle.mp3||A convoy leaves in formation: low engines, one horn call, then full brass.
+music/exploration.the-aberrant.mp3||Every phrase comes back upside down, in a metallic sound.
+music/turn-planning.cold-frontier.mp3||One held chord, a quiet clock and a piano.
+music/turn-planning.line-of-battle.mp3||A low string pulse and a dark sequencer.
+music/turn-planning.the-aberrant.mp3||Three clocks at three speeds.
+music/fleet-battle.cold-frontier.mp3||The battle through your own hull, dull and distant, then at full volume.
+music/fleet-battle.line-of-battle.mp3||Fast drums and strings, a brass call, and a choir with the heavy guns.
+music/fleet-battle.the-aberrant.mp3||Every phrase is one beat short, and once the music stops in the middle.
+music/fleet-battle.the-aberrant.2.mp3||A steady march at one speed. Each phrase adds one more voice.
+music/xenoform.cold-frontier.mp3||A call from far away, then from close behind you.
+music/xenoform.line-of-battle.mp3||A very large object turns toward you. The pulse gets faster.
+music/xenoform.the-aberrant.mp3||One voice becomes sixteen and closes to one again.
+music/xenoform.3.mp3|Xenoform Approach|Knocks get faster and faster. Voices start on one note and move apart.
+music/knife-range.2.mp3|Target Lock|A piano figure turns out to be the bass line. Late chords and no large melody.
+music/theme-xenoform.mp3||A distant choir sings one chord, and something repeats it slower and out of tune.
+music/theme-congress.mp3||The same calm line returns one octave higher each time.
+music/theme-reach.mp3||A slow pulse and one voice. The pulse doubles its speed, and more voices join.
+music/exploration.2.mp3||A call and its echo. Later the echo has one wrong note.
+music/turn-planning.2.mp3||Eight notes repeat, and every few seconds one of them changes.
+music/fleet-battle.2.mp3||The battle through your own hull, dull and distant, then at full volume.
+music/theme-union.mp3||One claim, played three times, each time from a higher step.
+music/theme-federation.mp3||One voice in a hall. Each return has twice as many voices.
+music/theme-navy.mp3||A calm signal, a few seconds of force, then calm again.
+music/theme-corporation.mp3||A quiet, cold room. Nothing gets loud.
+music/theme-spacers.mp3||A travel song for one string and one fiddle. Later the whole deck joins.
+music/theme-xenoform.2.mp3||A choir holds one chord while its notes move apart very slowly.
+music/theme-uic.mp3||A question and an answer. Each time more instruments join.
+music/theme-asi.mp3||Sixteen notes, and one is removed each time.
+music/scene-gate.mp3||Four bells at four speeds. When they strike together, the gate opens.
+music/scene-gate.idle.mp3||Idle, a loop. Four bells at four speeds.
+music/scene-gate.opening.mp3||Opening, a loop. One bell starts the next.
+music/scene-gate.passage.mp3||Passage, a loop. Every line rises.
+music/scene-capital.mp3||A lift goes up through a city of ten million people. Each stop adds instruments.
+music/scene-boarding.mp3||One running bass figure. It stops at each door.
+music/scene-hiding.mp3||Two quiet chords. Then an engine passes, stops and turns toward you.
+music/scene-hiding.safe.mp3||Safe, a layer to add. Two quiet chords.
+music/scene-hiding.near.mp3||Near, a layer to add when an enemy comes close: an engine and a pulse.
+music/scene-hiding.seen.mp3||Seen, a layer to add when an enemy turns toward you.
