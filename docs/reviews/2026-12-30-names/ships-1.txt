@@ -166,7 +166,7 @@ nmb-P-ship4|Rhenium|Line cruiser with one beam gun and fighters in a belly hanga
 nmb-P-role6|Palladium|Carries 96 containers under an armored roof.
 nmb-P-role8|Thorium|Attacks stations from long range. Three prongs around one beam gun.
 nmb-P-ship3|Iridium|Heavy warship with one beam gun inside a closed hull. Crew of two hundred.
-nmb-P-role10|Osmium|Heavy warship with two prows and four long guns. It is being redrawn.
+nmb-P-role10|Osmium|Sovereign of No More Beyond. Two prows and four long guns. It is being redrawn: this is the older, shorter form.
 nmb-P-station1|Feldspar Station|Outpost, 2 km high. A split tower with an artificial sun and a ring of gardens.|-
 nmb-Y-yard5|Olivine Yard|Small shipyard, 1.9 km. It builds one frigate at a time without a crew.|-
 nmb-P-station2|Andesite Station|Base, 6 to 7 km. A strip of land with a sea and six towns below a tower.|-

@@ -168,7 +168,7 @@ export const SHIPS = {
   "nmb-P-role6":["Palladium","Carries 96 containers under an armored roof. 2 railguns, 1 point defense gun, 2 shield generators.","Carriage Paid"],
   "nmb-P-role8":["Thorium","Attacks stations from long range. Three prongs around one beam gun. 8 railguns, 1 beam gun, 1 missile battery, 2 shield generators.","Final Offer"],
   "nmb-P-ship3":["Iridium","Heavy warship with one beam gun inside a closed hull. Crew of two hundred. 18 railguns, 1 beam gun, 5 missile batteries, 5 point defense guns, 4 shield generators.","Force Majeure"],
-  "nmb-P-role10":["Osmium","Heavy warship with two prows and four long guns. It is being redrawn. 18 railguns, 2 missile batteries, 4 point defense guns, 2 shield generators.","Hostile Takeover"],
+  "nmb-P-role10":["Osmium","Sovereign of No More Beyond. Two prows and four long guns. It is being redrawn: this is the older, shorter form. 18 railguns, 2 missile batteries, 4 point defense guns, 2 shield generators.","Hostile Takeover"],
   "nmb-P-station1":["Feldspar Station","Outpost, 2 km high. A split tower with an artificial sun and a ring of gardens.","Free Float"],
   "nmb-Y-yard5":["Olivine Yard","Small shipyard, 1.9 km. It builds one frigate at a time without a crew.","Lead Time"],
   "nmb-P-station2":["Andesite Station","Base, 6 to 7 km. A strip of land with a sea and six towns below a tower.","Comparative Advantage"],
@@ -327,7 +327,7 @@ export const SHIPS = {
   "cng-A-ship3":["Joint Session","Leads a battle fleet. Five minds in 4,000 bodies. 1 beam gun, 4 missile batteries."],
   "cng-R-role8":["Veto","Attacks stations from long range. The front opens and the whole hull is the gun. Three minds. 1 beam gun.","Last Word"],
   "cng-C-carrier1":["Legislature","Launches 84 fighters at the same time. Six minds.","Delegation"],
-  "cng-A-ship4":["Plenary","Sovereign of The Congress. Nine minds in 20,000 bodies. 2 beam guns, 4 missile batteries."],
+  "cng-A-ship4":["Plenary","Sovereign of The Congress. Nine minds in 20,000 bodies. It is being redrawn. 2 beam guns, 4 missile batteries."],
   "cng-P-station4":["Registry","Relay outpost for minds and messages. One berth.","Point of Information"],
   "cng-P-station2":["Forum","Station with berths between two halves of a split diamond.","Ayes and Noes"],
   "cng-P-station3":["Secretariat","Station in the shape of a thin diamond. Each opening fits one type of ship.","Vacant Seat"],
@@ -447,7 +447,7 @@ export const SHIPS = {
   "cng-O-ship3":["Joint Session","Leads a battle fleet. Five minds in 4,000 bodies. 1 beam gun, 4 missile batteries."],
   "cng-O-carrier1":["Legislature","Launches 84 fighters at the same time. Six minds.","Delegation"],
   "cng-O-role8":["Veto","Attacks stations from long range. Three minds. 1 beam gun.","Last Word"],
-  "cng-O-ship4":["Plenary","Sovereign of The Congress. Nine minds in 20,000 bodies. 1 beam gun, 4 missile batteries."],
+  "cng-O-ship4":["Plenary","Sovereign of The Congress. Nine minds in 20,000 bodies. It is being redrawn. 1 beam gun, 4 missile batteries."],
 };
 export const FILMS = {
   "guns":["Guns and lasers","A railgun shot and a thin beam in every film. Human weapons flash, reload and tear metal off. Xenoform weapons work in another way."],

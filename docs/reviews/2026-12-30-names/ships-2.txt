@@ -103,7 +103,7 @@ cng-O-role6|Ratification|Supplies a fleet with cooling mass, metal and new bodie
 cng-A-ship3|Joint Session|Leads a battle fleet. Five minds in 4,000 bodies.
 cng-R-role8|Veto|Attacks stations from long range. The front opens and the whole hull is the gun. Three minds.
 cng-C-carrier1|Legislature|Launches 84 fighters at the same time. Six minds.|-fighters
-cng-A-ship4|Plenary|Sovereign of The Congress. Nine minds in 20,000 bodies.
+cng-A-ship4|Plenary|Sovereign of The Congress. Nine minds in 20,000 bodies. It is being redrawn.
 cng-P-station4|Registry|Relay outpost for minds and messages. One berth.|-
 cng-P-station2|Forum|Station with berths between two halves of a split diamond.|-
 cng-P-station3|Secretariat|Station in the shape of a thin diamond. Each opening fits one type of ship.|-
@@ -223,4 +223,4 @@ cng-R-role6|Ratification|Supplies a fleet with cooling mass, metal and new bodie
 cng-O-ship3|Joint Session|Leads a battle fleet. Five minds in 4,000 bodies.
 cng-O-carrier1|Legislature|Launches 84 fighters at the same time. Six minds.|-fighters
 cng-O-role8|Veto|Attacks stations from long range. Three minds.
-cng-O-ship4|Plenary|Sovereign of The Congress. Nine minds in 20,000 bodies.
+cng-O-ship4|Plenary|Sovereign of The Congress. Nine minds in 20,000 bodies. It is being redrawn.
