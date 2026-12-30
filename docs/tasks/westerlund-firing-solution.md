@@ -338,7 +338,7 @@ The perfect window of an ordinary pass is 80 to 87 ms wide. The test hand scatte
 ## Version 36 (2026-12-30): a chase that he can feel and follow
 His words after the flying fights: "insanely fun with the new movement. needs icons on the edges of my screen to i know which way the ship is", "needs more oomph when i press W and a reason to press S; i should be able to see i'm accelerating to chase a ship as it runs from me", "i also dont know which ship is which when asked to rate the best one", "i didnt use radial E at all", "more fights. i didnt know i had to break away with a or d. i thought those turn my ship for my guns", "i also dodged 14/14 in the very first fight so i could see the enemy ship fire off and try to dodge it, but it never did".
 - **The edge of the screen** (`away` in lock-hud.js, `AWAY1`). A ship out of the picture has its own shape there, with the bow to where it is, and its kind beside it. The shapes are cut from the real models, seen from above (lock-shapes.js). Pale red: an enemy. White and larger: his target. Red: it has a lock on him. Blue: his escort. "behind you" stands under the name of a ship on his tail. They are drawn last, so each finds a place where it covers no shot, no red line of another ship and no word. Without a place it is not there for that moment. A ship behind the eye now stands on the side where the line to it leaves the screen (`edge`), and the ear hears it on that side too: before, it heard it on the other one.
-- **Which ship is which.** Every ship has one name everywhere (`kindOf`): in the text before the fight, beside his target, at the edge, and on the buttons of the question after the fight, where its shape stands too. The question comes only when no two ships are of the same kind, and "Not sure" is an answer.
+- **Which ship is which.** Every enemy has one name everywhere (`kindOf`): in the text before the fight, beside his target, at the edge, and on the buttons of the question after the fight, where its shape stands too. The question comes only when no two ships are of the same kind, and "Not sure" is an answer.
 - **W burns** (`BURNS` in lock-wings.js). Before, W was the thrust that his pilot took anyway, so nobody got nearer to a ship that ran. Now the main drive gives 1.8 times the cruising speed. It costs 17 heat a second, stops at 88 before the guns lock, and comes back at 62. The picture (`THRUST` in lock-stage.js): long flames, the ship leaps ahead of the eye, the view opens by 8 degrees, the streaks of the dust get longer only while it burns, and the closing speed stands under the distance.
 - **S brakes** (`BRAKES`). A ship close behind him can't stop, flies past his side and stands before his bow. It fails when that ship is far back, and a pilot of level 6 and more sometimes sees it coming and brakes too. He is slow then, and everybody else solves him 35 % faster. A and D stay the safe way out: they shake all of them at once.
 - **They dodge his shots** (`EVADES`). A pilot sees a volley of slugs coming and tries to get out of its way: a good one more often and sooner. The shots that arrive after the ship has left hit nothing. Often it is too late, and from close by it always is. Beams, missiles, the perfect shot and the chain hit as before. The words: "They dodged your shots", "They dodged, 2 of 4 hit", "They dodged too late". The old word "They dodged" meant that his aim was thrown back. It says "They broke your aim" now.
@@ -346,6 +346,19 @@ His words after the flying fights: "insanely fun with the new movement. needs ic
 - **Four new fights after his five** (`NEW` in ladder-flight.js), one new thing each: missiles in a chase, a spinal gun with flankers, a pack behind him, then all of it. His five fights and the one with six ships have the same ships, levels and seeds as before. A second button starts only the new ones.
 - **The record counted every click in a kill chain window as lost**, because it looked before the click was told (`windows` in lock-record.js). In his run 4 of 6 were clicked and 2 opened a chain. Now it also says which window it was.
 - **Speed.** One picture program was built in the middle of a fight, at the first smoke. Now none is: it is built while the ships load.
+- **How hard.** Test fights with a hand like his (`fair` in lock-robot.mjs), before and after. With the keys means that the hand also uses W, S, A, D and E.
+
+| Fight | Before, 120 fights | After, 120 fights | After, with the keys, 60 fights | Time with the keys |
+|---|---|---|---|---|
+| 1 runner | 100 % | 98 % | 100 % | 17 s |
+| 2 on his tail | 90 % | 90 % | 88 % | 32 s |
+| 3 screen | 59 % | 63 % | 63 % | 40 s |
+| 4 elite | 78 % | 78 % | 77 % | 31 s |
+| 5 captain | 27 % | 28 % | 35 % | 40 s |
+| 6 missiles (50 fights) | | | 94 % | 40 s |
+| 7 spinal gun (50) | | | 84 % | 52 s |
+| 8 pack (50) | | | 76 % | 34 s |
+| 9 all of it (50) | | | 68 % | 93 s |
 
 ## Version 35 (2026-12-30): he sees and hears what no dodge answers
 His words: "there needs to be good audio identifiers for nearby missiles and spinmal attacks like with the firing solutions. i can dodge firing solutions by sound alone", "i'd win if i could see them better", and on the look "should be more minimal in nature", "clean up the crescents a bit more", "it's great weapon, one point".

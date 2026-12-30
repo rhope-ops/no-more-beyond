@@ -211,7 +211,7 @@ def play(b, home, size, wrong, picks=0, storm=False, styles=False, mixed=False, 
                     p.keyboard.press(key)
                 p.wait_for_timeout(200)
                 look("flight-question")
-                if p.locator("#end .words button.ship svg").count() != 4:
+                if p.locator("#end .words button.craft svg").count() != 4:
                     wrong.append("the question does not show the four ships")
             if name != "tail":
                 continue
