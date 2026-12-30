@@ -159,7 +159,7 @@ def play(b, home, size, wrong, picks=0, storm=False, styles=False, mixed=False, 
             if name is None:
                 p.click("text=Start the flying fights")
             else:
-                p.evaluate("(id) => { const S = window.lock, T = window.ladder; S.over = true; T.climb.left = [id]; T.climb.plan(); T.read = null; }", name)
+                p.evaluate("(id) => { const S = window.lock, T = window.ladder; S.over = true; document.exitPointerLock(); /* the page lets go of the mouse at the end of a fight, and this jumps over that end */ T.climb.left = [id]; T.climb.plan(); T.read = null; }", name)
                 p.evaluate("async () => { const T = window.ladder; T.next(); }")
             p.wait_for_selector("#end .types")
             p.wait_for_timeout(300)
