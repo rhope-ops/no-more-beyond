@@ -50,7 +50,7 @@ export function differ(a, b) {
 export const placesOf = (ship, longer) => (longer ? [...longer.more, ...ship.places.map((p) => [...p.slice(0, 4), p[4]?.map((s) => [s[0] > longer.at ? s[0] + longer.by : s[0], ...s.slice(1)]) ?? null])] : ship.places);
 export const markKey = (id) => `hull-${id}`;
 
-const CLASS = { prototype: ['Prototype', 'A few test ships carry a new weapon, and one real flaw.'], production: ['Production version', 'The flaw is gone. It’s a little tamer, and you earn it.'] }, FREE = { spc: 'The Guild welds what it finds, so its places can take anything. The Folder engine has to carry the mass.', mma: 'The Reach grows a ship to order. A hull here is a body plan.' };
+const CLASS = { prototype: ['Prototype', 'A few test ships carry a new weapon, and one real flaw.'], production: ['Production version', 'The flaw is repaired and the weapon is a little weaker. You earn it.'] }, FREE = { spc: 'The Guild builds from salvaged parts, so its places take any part. The Folder engine still limits the mass.', mma: 'The Reach grows its ships. A hull here is a body plan.' };
 const SHORT = { spc: 'Guild', exu: 'Union', jsn: 'Navy', nmb: 'No More Beyond', uic: 'UIC', gfd: 'Federation', mma: 'Reach', cng: 'Congress', asi: 'ASI' }, f1 = (x) => x.toFixed(1), clip = (x, a, b) => Math.max(a, Math.min(b, x));
 
 export class HullView {

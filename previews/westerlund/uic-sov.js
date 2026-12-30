@@ -1,4 +1,4 @@
-// The Sovereign of the UIC at its real size, 3,032 m (the Maintainer, 2026-12-29: the old one was too short; 2026-12-30, 5:07 AM Central: this one stays). It stands in the place of the old drawing, with the same key, so that each mark stays (redraw-fleet.js). The helpers are those of the fleet files, which do not export them.
+// The Sovereign of the UIC at its real size, 3,032 m (the Maintainer, 2026-12-29: the old one was too short; 2026-12-30, 5:07 AM Central: this one stays). It stands in the place of the old drawing, with the same key, so that each mark stays. The helpers are those of the fleet files, which do not export them.
 import { fits as gunFits, spot } from './gun-fit.js';
 import { lean } from './lean.js';
 import { M } from './kit.js';

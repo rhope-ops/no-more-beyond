@@ -5,24 +5,25 @@ import { AS_OF, ORDERS, STATES } from './orders.js';
 // [heading, pages: [key, name, line, address]]. The newest work first
 export const SHELVES = [
   ['The fight', [
-    ['difficulty', 'Difficulty test', 'Test 1, since December 29, 9:49 PM. One run on Normal sets the levels.', 'https://claude.ai/artifact/1S3vGTdisc9C1kBLuCPhHH'],
-    ['firing', 'Firing Solution', 'The fight that everything else gets built around. This page is public, and it shows an older version than the difficulty test.', 'https://claude.ai/artifact/XpZ3EX37UPgYLu1GPZydjH'],
+    ['difficulty', 'Difficulty test', 'You played test 1 on December 30. Test 2 is in work: four ways in which the enemy attacks.', 'https://claude.ai/artifact/1S3vGTdisc9C1kBLuCPhHH'],
+    ['firing', 'Firing Solution', 'The core of the game. This page is public and shows an older version than the difficulty test.', 'https://claude.ai/artifact/XpZ3EX37UPgYLu1GPZydjH'],
   ]],
   ['The sandbox', [
-    ['guided', 'Guided play', 'Your first order for the Union: new game, the map, the hex, the wreck and the older fight.', 'https://claude.ai/artifact/VaEWxECZNXGLxKDecdK584'],
-    ['start', 'New game', 'The new start screen. It isn’t in the guided play yet: it waits for your word.', 'https://claude.ai/artifact/7EGJGdRAzGZEXLhH4H4WLM'],
-    ['hexmaps', 'Two hex maps', 'The angled map in two versions. You picked map 1, the hybrid. It isn’t in the game yet.', 'https://claude.ai/artifact/KNjqKF2s7S6zAp46gNuU62'],
-    ['market', 'Market Street', 'A Guild yard at work: ships dock and get repaired while you watch.', 'https://claude.ai/artifact/SR7skmnoW7t2QVKNu32Qto'],
-    ['hub', 'Ship hub', 'Your ship, cut open. Each room, with the cargo hold, and the crew at work.', 'https://claude.ai/artifact/7u7DV4a96mHCmChjsx6Byd'],
-    ['talks', 'Talks, trade, map and fight', 'The interface that you chose, In the place. Trade and talks with each faction.', 'https://claude.ai/artifact/DLL7CDzKPYhbZXZUzNiykW'],
+    ['guided', 'Guided play', 'The first mission for the Union, with the map, a wreck and the older fight. On hold: the Firing Solution comes first.', 'https://claude.ai/artifact/VaEWxECZNXGLxKDecdK584'],
+    ['start', 'New game', 'The new start screen. Its question is in Pending Approval.', 'https://claude.ai/artifact/7EGJGdRAzGZEXLhH4H4WLM'],
+    ['hexmaps', 'Two hex maps', 'The angled map in two versions. You chose map 1, the hybrid. It is not in the game yet.', 'https://claude.ai/artifact/KNjqKF2s7S6zAp46gNuU62'],
+    ['market', 'Guild shipyard at work', 'Sofala Yard, before: Market Street. Ships dock and are repaired while you watch.', 'https://claude.ai/artifact/SR7skmnoW7t2QVKNu32Qto'],
+    ['hub', 'Ship hub', 'A cutaway of your ship: each room, the cargo hold and the crew at work.', 'https://claude.ai/artifact/7u7DV4a96mHCmChjsx6Byd'],
+    ['talks', 'Talks, trade, map and fight', 'The interface that you chose. Trade and talks with each faction.', 'https://claude.ai/artifact/DLL7CDzKPYhbZXZUzNiykW'],
   ]],
-  ['Listen and look', [
-    ['board', 'Sound board', 'The sounds of the fight, each one by hand.', 'https://claude.ai/artifact/AKe1HMqPZLLaXJwnZURe9J'],
-    ['monitor', 'Monitor 44 in 3D', 'The old hull with proper engines and the new barrel. Turn it, then decide.', 'https://claude.ai/artifact/4CUS1qjaxETk8uYa1JawMC'],
+  ['Sounds and models', [
+    ['big', 'Battle across a system', 'You lead 12 or 24 ships in one large battle. Its question is in Pending Approval.', 'https://claude.ai/artifact/WE2UELVs4BZ5u9bbAHy4cf'],
+    ['board', 'Sound board', 'The sounds of the fight, each one on its own button.', 'https://claude.ai/artifact/AKe1HMqPZLLaXJwnZURe9J'],
+    ['monitor', 'Monitor 44 in 3D', 'The old hull with proper engines and the new barrel. You approved it on December 30, and it now stands with the Union ships.', 'https://claude.ai/artifact/4CUS1qjaxETk8uYa1JawMC'],
   ]],
   ['Older', [
-    ['fight', 'The older fight', 'The fight of the guided play, alone. The Firing Solution goes further.', 'https://claude.ai/artifact/9yha9j3egBg8RuMM2b2pgY'],
-    ['game', 'The older game', 'The living world: trade, war, crew. The new fight and the guided play aren’t in it.', 'https://claude.ai/artifact/AXnMxaaCugbPHxWQK6x8s7'],
+    ['fight', 'The older fight', 'The fight of the guided play on its own page. The Firing Solution replaces it.', 'https://claude.ai/artifact/9yha9j3egBg8RuMM2b2pgY'],
+    ['game', 'The older game', 'Trade, war and crew in a world that runs by itself. Without the new fight.', 'https://claude.ai/artifact/AXnMxaaCugbPHxWQK6x8s7'],
   ]],
   ['The list', [['list', 'Your requests', `What you asked for, and where it stands. ${AS_OF}.`]]],
 ];

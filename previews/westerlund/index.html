@@ -20,7 +20,7 @@
     <div role="group" aria-label="Designs"><button data-tab="ships">Ships</button><button data-tab="hulls">Hulls</button><button data-tab="structures">Structures</button></div>
     <div role="group" aria-label="Films"><button data-tab="combat">Combat</button><button data-tab="world">World</button><button data-tab="interface">Interface</button></div>
     <div role="group" aria-label="Music and sounds"><button data-tab="music">Music</button><button data-tab="sounds">Sounds</button></div>
-    <div role="group" aria-label="What is out"><button data-tab="archive">Archive</button></div>
+    <div role="group" aria-label="Not in use"><button data-tab="archive">Archive</button></div>
   </nav>
   <div id="search"><input id="find" type="search" placeholder="Find a name, old or new" aria-label="Find a ship, a structure, a film or a song by its name of today or the one before" autocomplete="off"><div id="hits" hidden></div></div>
   <div id="top"><p id="saved" role="status"></p><p>Finish: 1 rework, 2 improve, 3 perfect</p></div>
@@ -50,8 +50,8 @@
   <section id="now" hidden></section>
   <section id="pending" class="page" hidden></section>
   <section id="show" hidden></section>
-  <section id="music" class="page" hidden><div class="intro"><h2>Music</h2><p>First the new battle songs, by the enemy that you fight, then the flight music, then the older themes and scenes. Your mark stays on each track, in the archive too.</p></div><div id="cues"></div></section>
-  <section id="sounds" class="page" hidden><div class="intro"><h2>Sounds</h2><p>First the new sounds, by weapon and by maker. Then the sounds that nothing has replaced yet, then the archive. The two buttons below change only the older sounds.</p><div id="ears" role="group" aria-label="Where you listen"><button data-in="0">Outside, as in the films</button><button data-in="1">Inside your ship</button></div></div><div id="fx"></div></section>
+  <section id="music" class="page" hidden><div class="intro"><h2>Music</h2><p>Battle songs by enemy, flight music, then older themes and scenes. Your marks stay on every track, also in the archive.</p></div><div id="cues"></div></section>
+  <section id="sounds" class="page" hidden><div class="intro"><h2>Sounds</h2><p>New sounds by weapon and faction, then older sounds still in use, then the archive. The two buttons below change only the older sounds.</p><div id="ears" role="group" aria-label="Where you listen"><button data-in="0">Outside, as in the films</button><button data-in="1">Inside your ship</button></div></div><div id="fx"></div></section>
 </main>
 <audio id="au" preload="none"></audio>
 <script type="module" src="app.js"></script>

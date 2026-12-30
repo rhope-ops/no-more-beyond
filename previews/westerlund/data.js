@@ -13,7 +13,7 @@ export const FLEETS = [
   ['f2-xft', 'Xenoform Threats', 'Crews say they guard the nevenite. Nobody knows what they are or what they want.', 'xft', true],
 ];
 // What somebody else proposes, on a shelf of its own at the end of the list. It is no faction: not in FLEETS, so no game page, no tag list and no fight sees it (fleet-agf.js)
-export const PROPOSED = [['f2-agf', 'New ships to judge', 'None of these is in the game, and none has your Yes yet. For some jobs you see two: mine, and Antigravity’s idea the way I would build it. The 15 that you liked stand with their factions now.', 'agf', true]];
+export const PROPOSED = [['f2-agf', 'New ships to judge', 'These ships are not in the game and not approved yet. Four of them have cards in Pending Approval. For some jobs there are two designs: one by Claude, and one from an idea of Antigravity.', 'agf', true]];
 export const KINDS = [['ship', 'Ships'], ['struct', 'Structures'], ['port', 'Port'], ['mod', 'Module guide']];
 // The class above capital. most: how many a faction can have at one time. war: it only fights, so it never hauls, trades or docks
 export const SOVEREIGN = { n: '4', most: 1, war: true, text: 'Sovereign class: each faction has only one at a time. It is built only for war and never hauls, trades or docks at a port.' };

@@ -30,6 +30,7 @@ import { putRef } from './scale-bar.js';
 import { NowPage } from './now.js';
 import { PendingPage, drafted } from './pending.js';
 import { FLEETS as GAME, PROPOSED, PORTS, WORKS, NEW_ONLY, SOVEREIGN, DIRECTIONS, CUES, DIR_SLUG, OUT, NEWS, AGAIN, wasKey } from './data.js';
+import { ABOUT } from './about.js';
 import { SHIPS, SONGS } from './names.js';
 import { find, list as findList } from './find.js';
 import { shelf, SHELVES, ARCHIVE, ARCHIVE_ROW, SOVEREIGNS, archived, said } from './shelf.js';
@@ -279,7 +280,7 @@ function fleetTags(u, box, svg) {
 }
 // ---------- page parts
 function dom() { dirty = true;
-  stage.className = `v-${S.view}`; const [f, , about] = fleet(); $('#about').textContent = about; const hush = fleet()[4]; stage.style.setProperty('--cols', wide()); stage.style.setProperty('--rows', rows()); shelves(); for (const b of $$('#fleets button')) { b.setAttribute('aria-pressed', b.dataset.f === f); b.hidden = ['f2-agf', 'f2-old'].includes(b.dataset.f) && sec() !== 'ship'; } // the proposals and the archive are ships only
+  stage.className = `v-${S.view}`; const [f, , about] = fleet(); $('#about').textContent = ABOUT[f] || about; const hush = fleet()[4]; stage.style.setProperty('--cols', wide()); stage.style.setProperty('--rows', rows()); shelves(); for (const b of $$('#fleets button')) { b.setAttribute('aria-pressed', b.dataset.f === f); b.hidden = ['f2-agf', 'f2-old'].includes(b.dataset.f) && sec() !== 'ship'; } // the proposals and the archive are ships only
   $('#sizehead').textContent = S.f === 'f2-old' ? 'Shelf' : sec() === 'ship' ? 'Class' : 'Size'; $('#open').hidden = sec() !== 'ship' || SOVEREIGNS[S.f.slice(3)] !== null;
   for (const b of $$('#views button')) b.setAttribute('aria-pressed', b.dataset.view === S.view); for (const b of $$('#views button')) b.disabled = (alone() && b.dataset.view !== 'one') || (b.dataset.view === 'size' && few());
   const grid = $('#grid'), card = $('#card'); grid.hidden = S.view !== 'nine'; card.hidden = S.view === 'nine'; $('#tags').replaceChildren(); delete $('#tags').dataset.k; $('#lines').replaceChildren(); $('#paint').setAttribute('aria-pressed', S.paint !== false); { const m = S.f === 'f2-mma', c = COUNT[S.f], n = c && S[c[0]] || 0; $('#kills').hidden = !c; $('#paint').hidden = m; $('#coat').hidden = m && n < 5; if (c) { $('#kills').textContent = `${c[1]}: ${n}`; $('#kills').title = c[2]; } }
@@ -385,7 +386,8 @@ $('#fleets').append(...FLEETS.map(([f, n]) => { const b = el('button', { onclick
 
 const nowPage = new NowPage({ root: $('#now'), el, state: S, keep });
 const pending = pageOf.pending = new PendingPage({ ready: () => ready, root: $('#pending'), el, pick, save, note: noteBox, state: S, keep, go: tab, told: (n) => { $('#tabs [data-tab=pending]').textContent = n ? `Pending Approval (${n})` : 'Pending Approval'; },
-  turn: (key) => openShip(key) });
+  turn: (key) => openShip(key), said: (key) => rec(key)?.n || '', song: (t, f) => player(`audio/${f}`, t, '', t), hush: () => { au.pause(); stop(); },
+  sound: (t, name) => { let next = null; return player(async () => { next ??= inTurn((await soundRows()).filter((x) => x.group === 'new' && x.file.replace(/^.*\/|-\d+\.mp3$/g, '') === name).map((x) => x.file)); return next(); }, t, '', t); } });
 function openShip(key) { { const [f0, set, k] = key.split('-'), here = (g) => shelf(g).findIndex((q) => q.home === f0 && q.set === set && q.key === k), f = [f0, 'old'].find((g) => here(g) >= 0); if (!f) return; const i = here(f), it = shelf(f)[i], struct = it.sec === 'struct'; Object.assign(S, { size: { ...S.size, [it.sec]: it.size }, type: { ...S.type, [it.sec]: '' }, f: `f2-${f}`, kind: struct ? 'struct' : 'ship', view: 'one', lang: 'N', n: String(i + 1) }); proposed = true; tab(struct ? 'structures' : 'ships'); rebuild(); } }
 // the search: by the name of today or the one before
 { const box = $('#find'), hits = $('#hits'), FACTION = Object.fromEntries(FLEETS.map(([id, n]) => [id.slice(3), n])); let all = null, films = null;
