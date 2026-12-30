@@ -24,7 +24,7 @@ export const BATTLES = {
   all: { name: 'Missiles and a spinal gun', goal: 'both', l: [ship('siege', 'attack', 3, { leads: true, post: { captain: 6 }, first: 1 }), ship('missile', 'runs', 4), ship('gunboat', 'flanks', 7), ship('burst', 'flanks', 3)], news: [['', 'Missiles and a spinal gun come in the same battle. Two escorts fly with you.']], wing: [ONE, TWO] },
   six: { name: 'Six ships', goal: 'crowd', sharp: .55, l: [ship('flagship', 'attack', 4, { leads: true, post: { captain: 6 } }), ship('cruiser', 'runs', 5), ship('gunboat', 'flanks', 7), ship('gunship', 'flanks', 4), ship('gunboat2', 'flanks', 3), ship('gunship2', 'attack', 3)], news: [['', 'The largest battle of the run. Two escorts fly with you.']], wing: [ONE, TWO] } };
 // how much the ships can take and how small groups attack (lock-tough.js), for the whole run. It changes together with RULES in ladder-page.js, and never while a run is open. The next series: { tough: 'middle', tricks: true }
-export const SERIES = {};
+export const SERIES = { tough: 'middle', tricks: true };
 export const TRICKY = [['', 'Ships hold more in this run, and your perfect window is narrower. The two windows on a weak ship open later, when its shield is down.'], ['', 'With three ships or fewer they mix their shots. A thin second crescent means that another shot follows. A mere outline is a fake: its gun only clicks, and you let it pass.']];
 export const ORDER = Object.keys(BATTLES), LENGTH = ORDER.length + AGAIN, WAITS = 'The first shot waits until you do it.';
 // ---------- the ships of a battle, as he can name them

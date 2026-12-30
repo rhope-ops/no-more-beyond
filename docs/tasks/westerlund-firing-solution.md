@@ -335,7 +335,7 @@ Step 1 of the plan for the hulls. The Maintainer: "a hull should decide the weap
 
 The perfect window of an ordinary pass is 80 to 87 ms wide. The test hand scatters by 70 ms, because with that it hits as many perfect ordinary shots as the Maintainer did (53 %). On a ship with two windows the counter-shot's window is 300 ms wide.
 
-## The next series (built, switched off): ships that hold more, and small groups that are harder to read
+## The next series (built, switched on in branch claude/nmb-next-series only): ships that hold more, and small groups that are harder to read
 All numbers stand in lock-tough.js. A fight has them only with `how.tough` and `how.tricks`; `SERIES` in ladder-run.js switches them on for a whole run, together with `RULES` in ladder-page.js. Without them every fight is as before, step for step (lock-tough.test.mjs).
 - **Why hull alone does little.** Twice the hull makes battles 1, 2, 5 and 6 only 16 % longer: one perfect volley took the whole shield, whatever its size, and core hits, broken parts, the two windows and the great gun ended a ship at any hull. So each of them has a number now. Core hits and broken parts end a ship only when its shield is down and its hull is worn. Armor for each side can come before that rule later.
 - **Narrower.** Perfect 68 ms (81), counter 70 (84), kill chain 60 (74). Both windows of a weak ship open at 40 % hull with the shield down (60 %).
