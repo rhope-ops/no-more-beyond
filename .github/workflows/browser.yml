@@ -34,7 +34,7 @@ jobs:
             export LOCK_RUNS='gI'
             set -- tests/aa_lock_visual_e2e.py
           elif [ "$PART" = ladder ]; then
-            export LADDER_RUNS='chase'
+            export LADDER_RUNS='battles hand'
             guard='timeout -k 20 840'  # a job that GitHub has to kill leaves no log (run 1141)
             set -- tests/aa_ladder_visual_e2e.py
           else

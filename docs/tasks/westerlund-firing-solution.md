@@ -335,8 +335,30 @@ Step 1 of the plan for the hulls. The Maintainer: "a hull should decide the weap
 
 The perfect window of an ordinary pass is 80 to 87 ms wide. The test hand scatters by 70 ms, because with that it hits as many perfect ordinary shots as the Maintainer did (53 %). On a ship with two windows the counter-shot's window is 300 ms wide.
 
+## Version 37 (2026-12-30): one run of twelve battles in the place of the four tests
+One Start button, one run, about a quarter of an hour. The rules of the battles: ladder-run.js. The page: ladder-page.js. The ship count test, the attack styles, the mixed battles and the list of flying fights are gone, with ladder.js, ladder-styles.js, ladder-mixed.js and ladder-flight.js. Saved results of all of them stay where they are. What the tests of the rules still need stands in lock-lineup.mjs.
+
+| Battle | Ships | What it is there for |
+|---|---|---|
+| 1 A chase | a cruiser that runs | W. It starts 5 km away, and his guns can't fire at it beyond 3.3 km |
+| 2 A ship behind you | a cruiser that runs, a gunboat | A, D and S. The gunboat starts behind him, with a pilot of level 5 |
+| 3 Missiles | a missile ship, a gunboat | decoys |
+| 4 A spinal gun | a siege ship, a gunboat, a gunship with three shots | the great weapon and its warning |
+| 5 A pack behind you | two gunboats, a gunship | repairs on E. It starts with broken engines |
+| 6 Two very good pilots | a cruiser (7), a gunboat (10) | does he see a good pilot |
+| 7 Your escort | a cruiser that runs, two flankers | what an own escort does |
+| 8 A good captain | a flagship (captain 8), three ships | a captain who leads, and whose pilot is the best (gunship, 8) |
+| 9 Missiles and a spinal gun | four ships | both warnings at once |
+| 10 Six ships | six ships | a crowd |
+| 11, 12 | the two closest of the ten | which strength is right, and how much is luck |
+
+- **The same for every run**: ships, crews, places and luck of battles 1 to 10 (`SEED`). So two runs with equal rules can be compared. 11 and 12 come from his own results (`close`): the least hull left in a win, or the least hull of theirs in a loss. After a win every post of their crews is 2 levels better, after a loss 2 levels weaker. One level alone does not show in one battle.
+- **The record of each battle** (`GOALS`, `chances`): did the one thing that it is there for come up, and did he use it. New in lock-record.js: the closing speed with W and without, how long a ship sat behind him and what shook it off (A, D, S, his escort, its end or nothing), how many ships shot at him, how many of his shots they slipped, how much hull they had left. The pictures in a second are the middle of the battles. The old number came from the last moments behind a question and said too little.
+- **Two taps** after a battle, fun and fair, and a third one in battles 6 and 8: which ship had the best pilot. At the end one line for each battle says what happened in it.
+- **What test players do in it.** The planned thing comes up in 80 to 100 of 100 battles. Wins of a hand like his (`fair`), 20 to 40 battles each: about 100, 92, 96, 67, 67, 85, 50, 22, 55 and 16 %. A better hand (`good`) wins 94 to 97 % of 7, 8 and 10. The strengths of 8 and 10 are open until he has played them.
+
 ## Version 36 (2026-12-30): a chase that he can feel and follow
-His words after the flying fights: "insanely fun with the new movement. needs icons on the edges of my screen to i know which way the ship is", "needs more oomph when i press W and a reason to press S; i should be able to see i'm accelerating to chase a ship as it runs from me", "i also dont know which ship is which when asked to rate the best one", "i didnt use radial E at all", "more fights. i didnt know i had to break away with a or d. i thought those turn my ship for my guns", "i also dodged 14/14 in the very first fight so i could see the enemy ship fire off and try to dodge it, but it never did".
+What it is for: he sees where every ship is, feels the chase, has a reason for S, and can tell the ships apart.
 - **The edge of the screen** (`away` in lock-hud.js, `AWAY1`). A ship out of the picture has its own shape there, with the bow to where it is, and its kind beside it. The shapes are cut from the real models, seen from above (lock-shapes.js). Pale red: an enemy. White and larger: his target. Red: it has a lock on him. Blue: his escort. "behind you" stands under the name of a ship on his tail. They are drawn last, so each finds a place where it covers no shot, no red line of another ship and no word. Without a place it is not there for that moment. A ship behind the eye now stands on the side where the line to it leaves the screen (`edge`), and the ear hears it on that side too: before, it heard it on the other one.
 - **Which ship is which.** Every enemy has one name everywhere (`kindOf`): in the text before the fight, beside his target, at the edge, and on the buttons of the question after the fight, where its shape stands too. The question comes only when no two ships are of the same kind, and "Not sure" is an answer.
 - **W burns** (`BURNS` in lock-wings.js). Before, W was the thrust that his pilot took anyway, so nobody got nearer to a ship that ran. Now the main drive gives 1.8 times the cruising speed. It costs 17 heat a second, stops at 88 before the guns lock, and comes back at 62. The picture (`THRUST` in lock-stage.js): long flames, the ship leaps ahead of the eye, the view opens by 8 degrees, the streaks of the dust get longer only while it burns, and the closing speed stands under the distance.

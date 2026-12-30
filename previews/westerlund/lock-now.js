@@ -17,9 +17,10 @@ export const TELLS = [
   { id: 'burn', does: 'burn', saves: true, big: true, key: (f) => TWICE(f), why: () => 'breaks all locks', when: (f, held) => !f.mix?.siege /* he needs it for the great gun */ && f.t >= f.burnRest && f.free && (grips(f) >= (held ? 2 : 3) || grips(f) === 2 && low(f) < .3) && (!f.duo || f.doomed) /* the windows of a kill chain are open: then only when their next shots would end him */ },
   // a ship sits on his tail (lock-wings.js). Its solution is young, and it is too near to stop: S throws it past him. Only with a pilot who falls for it for certain, and while nobody else is about to fire: he stands almost still then
   { id: 'over', does: 'slow', saves: true, key: () => 'Hold S', why: () => 'it flies past you', when: (f, held) => { const s = f.wings?.trap; return !!s && s.post.pilot <= 5 && s.T < (held ? .6 : .5) && !f.foes.some((o) => o !== s && (o.flare || o.grasp || o.T > .5)); } },
-  // it begins to solve him: the safe way out, early enough for his hand (the Administrator, 2026-12-30: "i didnt know i had to break away with a or d. i thought those turn my ship for my guns")
+  // it begins to solve him: the safe way out, early enough for his hand
+  { id: 'chase', does: 'distance', key: () => 'Hold W', why: () => 'gets you into range', when: (f) => !!f.wings && f.wings.beyond(target(f)) && f.wings.order !== 'push' && !f.wings.spent },
   { id: 'shake', does: 'break', saves: true, key: () => 'A or D', why: () => 'breaks away', when: (f, held) => !!f.wings && f.t - f.me.broke >= 2.5 && !(f.crew?.turn < 1) && f.foes.some((s) => !s.flare && !s.past && s.T > (held ? .1 : .25) && f.wings.behind(s, f.me) > (held ? .15 : .3) && f.wings.sees(s, f.me).on > .5) },
-  // a part broke that the crew can mend: once for each time that it breaks (the Administrator, 2026-12-30: "i didnt use radial E at all")
+  // a part broke that the crew can mend: once for each time that it breaks
   { id: 'repair', does: 'order', saves: true, key: () => 'Hold E', why: (f) => `repair ${torn(f)}`, when: (f) => !!torn(f) },
   // the shield of a ship with one shield in front mends only while the bow is turned away. Nobody knew: in his first difficulty test it broke in every fight that he lost, and he never turned
   { id: 'mend', does: 'turn', saves: true, key: (f) => KEY[better(f)], why: () => 'turn to restore shield', when: (f, held) => !f.me.round && !f.me.walls && f.me.side === 'bow' && low(f) < (held ? .45 : .18) },

@@ -1,6 +1,6 @@
 // node --test previews/westerlund/lock-styles.test.mjs   (the ways in which they attack, and ships that fall back. The real fight, played by nobody or by a simple hand)
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { Fight } from './lock.js'; import { lineup } from './ladder.js'; import { STYLES } from './lock-styles.js'; import { FALL } from './lock-falls.js';
+import { Fight } from './lock.js'; import { lineup } from './lock-lineup.mjs'; import { STYLES } from './lock-styles.js'; import { FALL } from './lock-falls.js';
 const H = 1 / 120, begin = (style, n = 6, seed = 5, how = {}) => new Fight({ fight: 2, ship: 'own', seed, list: lineup(n), how: { each: true, cross: true, holds: 'normal', style, ...how } });
 // he lives, shoots at nobody, and answers each shot in its instant or not at all
 function watch(style, { secs = 40, n = 6, seed = 5, dodges = true, each = () => {} } = {}) { const f = begin(style, n, seed), l = []; for (let i = 0; i < secs / H; i++) { f.step(H, { on: null }); f.me.hull = f.me.full; f.me.sh = f.me.top; f.me.heat = 10; if (f.painting) f.resume(); if (dodges && f.threat && Math.abs(f.threat.flare.hit - f.t) < .02) f.dodge(); for (const e of f.log.splice(0)) if (e.kind === 'flare') l.push({ t: f.t, k: e.k }); each(f); } return { f, l }; }
