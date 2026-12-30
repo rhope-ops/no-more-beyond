@@ -5,10 +5,10 @@
 // groups: three (two when four or fewer are left) solve you together and fire together. Only when all their shots are through, the next three begin, and until then the others know little
 // pressure: two attack as hard as they can. The others stand back, and one of them comes in when one of the two is hurt, broken or gone
 export const STYLES = {
-  free: { name: 'All at once', says: 'every ship fires as soon as it has solved you' },
-  turns: { name: 'In turns', says: 'one after another', of: () => 1, most: .82, pace: 2.8 },
-  groups: { name: 'In groups', says: 'three fire together, then a gap', of: (n) => (n > 4 ? 3 : 2), most: .5, pace: 1.5 },
-  pressure: { name: 'Under pressure', says: 'two are on you, the others wait for their chance', of: () => 2, most: .3, pace: 1.6, hurt: .3 /* of its hull and shield: so much lost since it came in, and it is relieved */, back: 1.45, near: .82 /* of the usual distance */, comes: .45 /* so soon the two are back when he shook one off, against the usual */ },
+  free: { name: 'Free fire', says: 'Each ship fires as soon as its lock on you is complete.' },
+  turns: { name: 'In turns', says: 'One ship attacks at a time. The next one starts when that shot is over or you broke its lock.', of: () => 1, most: .82, pace: 2.8 },
+  groups: { name: 'In groups', says: 'Up to three ships lock on and fire together. Then the next group starts.', of: (n) => (n > 4 ? 3 : 2), most: .5, pace: 1.5 },
+  pressure: { name: 'Pressure', says: 'Two ships come close and attack. The others stay back and replace one that is damaged.', of: () => 2, most: .3, pace: 1.6, hurt: .3 /* of its hull and shield: so much lost since it came in, and it is relieved */, back: 1.45, near: .82 /* of the usual distance */, comes: .45 /* so soon the two are back when he shook one off, against the usual */ },
 };
 export class Style {
   constructor(f, name = 'free') { this.f = f; this.name = name; this.now = STYLES[name]; this.l = []; /* who attacks: { k, shot: it has fired, full: hull and shield when it came in } */ this.last = []; this.go = false; }

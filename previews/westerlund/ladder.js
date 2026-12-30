@@ -23,7 +23,7 @@ export class Climb {
     // on the way up in jumps, as long as it was easy. After that where it can learn most: at the limit that it believes in
     let n = L.n; if (!lost) n = last.easy ? CLIMB.jumps.find((x) => x > last.n) ?? MOST : Math.max(last.n + 1, Math.min(n, last.n + 3)); else if (!last.won) n = Math.min(n, last.n); /* never more ships right after a loss */ n = Math.min(MOST, n); const often = (x) => l.filter((q) => q.n === x).length; if (often(n) >= CLIMB.same) n = Math.max(1, n + (last.won ? 1 : -1)); this.now = this.fight(n, 'climb');
   }
-  fight(n, what, how = {}, big = false) { const i = this.fights.length; return { n, what, list: lineup(n, big), seed: this.seed * 31 + i * 7 + 1, how: { each: true, cross: true, holds: this.level, ...how } }; }
+  fight(n, what, how = {}, big = false) { const i = this.fights.length; return { n, what, list: lineup(n, big), seed: this.seed * 31 + i * 7 + 1, how: { each: true, cross: true, holds: this.level, falls: true, ...how } }; }
   // at his limit, one thing changed in each: is it the number of ships, their lock, or their size? The order is mixed, and he hears it afterwards
   tries() { const n = this.limit.n, l = [this.fight(n, 'free', { holds: null }), ...Object.keys(HOLD.keeps).filter((k) => k !== this.level).map((k) => this.fight(n, k, { holds: k })), ...(n > 2 && n < MOST ? [this.fight(n, 'big', {}, true)] : [])]; let z = this.seed * 9301 + 49297; for (let i = l.length - 1; i > 0; i--) { z = (z * 9301 + 49297) % 233280; const j = Math.floor(z / 233280 * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l.map((q, i) => ({ ...q, seed: q.seed + 13 * i })); }
   get next() { return this.now; }

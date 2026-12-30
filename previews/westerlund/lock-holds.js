@@ -4,7 +4,7 @@
 // next: how much of the solution the second shot still needs, each one after that `quick` of it, never less than floor. The rest is done by the speed at which it solves him, and that hangs on the distance, on the side that he shows, on his heat, on weaving, on its sensors and on what it has learned. So no two locks have the same beat. Every shot keeps its warning (FLARE) and its distance to the others (PRESS.gap)
 // firm: seen better than this (what it has learned doesn't count here) it holds on, seen worse it loses its grip, `slack` for each s and point. A bow is a small thing to aim at: whoever he turns to slips, whoever sees his side does not
 // keeps: so much of a broken lock comes back with it, by level. tells: its friends get this much of a solution from a lock that breaks, so the threat goes on to the next one
-export const HOLD = { next: .92, quick: .52, floor: .09, firm: 1, slack: 1.6, gains: 1, keeps: { normal: 0, hard: 1 / 3, elite: 1 / 2 }, tells: .25 };
+export const HOLD = { next: .92, quick: .52, floor: .09, firm: 1, slack: 1.6, gains: 1, keeps: { normal: 0, hard: 1 / 2, elite: 1 / 2 }, solves: { elite: 1.345 } /* on this level they solve him so much faster. Counted, 60 fights with 3 and with 5 ships: Normal 52 and 33 won, Hard 46 and 23, Elite 47 and 17 */, tells: .25 };
 export const needs = (run) => Math.max(HOLD.floor, HOLD.next * HOLD.quick ** Math.max(0, run - 1));
 export function grabs(f, s) { if (!f.how.holds || s.grasp) return; s.grasp = true; s.run = s.kept || 0; s.kept = 0; s.grip = 1; s.had = f.t; f.say('locks', { k: s.k, run: s.run }); }
 // a graze keeps the beat, a hit makes it faster
