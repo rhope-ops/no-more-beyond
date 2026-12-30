@@ -179,14 +179,19 @@ def play(b, home, size, wrong, picks=0, storm=False, styles=False, mixed=False, 
             h = p.evaluate(HAND)
             print("ladder hand before", json.dumps(h), flush=True)
             x, y = h["cur"]
-            p.mouse.move(x, y)
-            p.evaluate("() => window.__go(16)")
+
+            def hand(dx, dy):  # a held mouse gives the page only its way (movementX), and a mouse move of Playwright has none while it is held: seen in run 1138, 20 moves and the cross stood still
+                nonlocal x, y
+                x, y = x + dx, y + dy
+                p.evaluate("([x, y, dx, dy]) => { document.getElementById('marks').dispatchEvent(new MouseEvent('mousemove', { bubbles: true, clientX: x, clientY: y, movementX: dx, movementY: dy })); window.__go(16); }", [x, y, dx, dy])
+
+            if not (0.2 < x / size[0] < 0.8 and 0.2 < y / size[1] < 0.8):  # the first fight: before he moves, the cursor belongs in the middle and not in a corner
+                wrong.append(f"the cursor starts at {x:.0f}, {y:.0f}")
+            hand(h["ship"][0] - x, h["ship"][1] - y)
             p.keyboard.down("e")
             for want, dx, dy in (("pulse", 5, -14), (None, -5, 14), ("shield", 15, 8)):
                 for _ in range(5):
-                    x, y = x + dx, y + dy
-                    p.mouse.move(x, y)
-                    p.evaluate("() => window.__go(16)")
+                    hand(dx, dy)
                 h = p.evaluate(HAND)
                 print("ladder hand in the menu", want, json.dumps(h), flush=True)
                 if h["hot"] != want:
@@ -201,9 +206,7 @@ def play(b, home, size, wrong, picks=0, storm=False, styles=False, mixed=False, 
             if h["now"] != "shield" or max(abs(h["cur"][i] - h["ship"][i]) for i in (0, 1)) > 60:
                 wrong.append(f"after the menu: {h}")
             for _ in range(4):
-                x, y = x - 6, y - 3
-                p.mouse.move(x, y)
-                p.evaluate("() => window.__go(16)")
+                hand(-6, -3)
             print("ladder hand moves on", json.dumps(p.evaluate(HAND)), flush=True)
             p.evaluate("() => { const f = window.lock.f; for (let i = 0; i < 60; i++) { for (const s of f.foes) { s.flare = null; s.T = Math.min(s.T, .5); } window.__go(16); } }")
             look("flight-repair")
