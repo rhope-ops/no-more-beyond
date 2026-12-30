@@ -68,7 +68,7 @@ FLYRUN = """async () => { const { Flight } = await import('./ladder-flight.js'),
 FITS = """() => { const l = []; for (const e of document.querySelectorAll('#start h1,#start p,#start button,#start span,#end p,#end button,#end dt,#end dd')) { if (!e.textContent || !e.checkVisibility()) continue; const q = e.getBoundingClientRect(); if (q.left < -1 || q.right > innerWidth + 1 || e.closest('#start') && (q.top < -1 || q.bottom > innerHeight + 1)) l.push(e.textContent.slice(0, 40)); } return l; }"""
 
 
-ONLY = os.environ.get("LADDER_RUNS", "").split()  # a short part: storm (six locks at once), windows (six ships, the two windows of a weakened one), picks, small, big, styles (the comparison: the fourth fight, his two words, the name, the table), mixed (battles of several types: what he reads before, missiles, a spinal gun, all six ships, the table), flight (ships that fly: one behind him, a break, the menu on E with the real mouse, a repair, the table), hand (of these only the start of the cursor, the menu and the repair), start (only the start screen). Empty: all of it
+ONLY = os.environ.get("LADDER_RUNS", "").split()  # a short part: storm (six locks at once), windows (six ships, the two windows of a weakened one), picks, small, big, styles (the comparison: the fourth fight, his two words, the name, the table), mixed (battles of several types: what he reads before, missiles, a spinal gun, all six ships, the table), flight (ships that fly: one behind him, a break, the menu on E with the real mouse, a repair, the table), hand (of these only the start of the cursor, the menu and the repair), mend (the same way, with pictures of the repair alone), start (only the start screen). Empty: all of it
 
 
 GONE = set()
@@ -156,7 +156,8 @@ def play(b, home, size, wrong, picks=0, storm=False, styles=False, mixed=False, 
         return
     if flight:
         p.evaluate("() => { const h = window.lock.hand, go = h.move.bind(h); window.__moves = []; h.move = (e, W, H) => { const was = { ...h.at }; go(e, W, H); if (window.__moves.length < 40) window.__moves.push([e.isTrusted ? 'browser' : 'test', h.held ? 'held' : 'free', e.clientX | 0, e.clientY | 0, e.movementX | 0, e.movementY | 0, was.x | 0, was.y | 0, h.at.x | 0, h.at.y | 0]); }; }")
-        short = "hand" in ONLY  # only the cursor, the menu and the repair
+        short = "hand" in ONLY or "mend" in ONLY  # only the cursor, the menu and the repair
+        glance = (lambda name: None) if "mend" in ONLY else look  # what an earlier run has shown already
         for name, moments in ((None, ()), ("tail", ("begins",))) if short else ((None, ("begins", "lit", "jink")), ("tail", ("behind",)), ("elite", ("behind",)), ("captain", ("all", "behind"))):
             if name is None:
                 p.click("text=Start the flying fights")
@@ -165,7 +166,7 @@ def play(b, home, size, wrong, picks=0, storm=False, styles=False, mixed=False, 
                 p.evaluate("async () => { const T = window.ladder; T.next(); }")
             p.wait_for_selector("#end .types")
             p.wait_for_timeout(300)
-            look(f"flight-brief-{name or 'runner'}")
+            glance(f"flight-brief-{name or 'runner'}")
             p.click("text=Start the fight")
             p.wait_for_function("() => window.lock?.f?.wings && window.lock.stage && !window.lock.over", polling=300)
             p.evaluate("() => { const st = window.lock.stage; if (!st.pace) st.tune(16); st.pace.hold = true; st.pace.step = 0; st.apply(); }")
@@ -177,7 +178,7 @@ def play(b, home, size, wrong, picks=0, storm=False, styles=False, mixed=False, 
             for what in moments:
                 s = p.evaluate(FLOWN, [what])
                 print("ladder flight", name, json.dumps(s), flush=True)
-                look(f"flight-{name or 'runner'}-{what}")
+                glance(f"flight-{name or 'runner'}-{what}")
                 if not s["ok"] or s["drawn"] < s["ships"]:
                     wrong.append(f"flight {name} {what}: {s}")
                 if s.get("all") and not all(s["all"].values()):
@@ -185,6 +186,7 @@ def play(b, home, size, wrong, picks=0, storm=False, styles=False, mixed=False, 
             if name != "tail":
                 continue
             # the menu with the real mouse: does the browser hold it, and does the cursor come back to its place?
+            p.evaluate("() => { const S = window.lock; S.right = S.weave = false; S.f.crew.rests = 0; }")  # FLOWN presses the dodge and never lets it go. She wove on, the crew waited (run 1140: 5 of 5 s left after a second), and the ring was drawn in its faint state
             h = p.evaluate(HAND)
             print("ladder hand before", json.dumps(h), flush=True)
             print("ladder hand moved by [who, mouse, client x, y, movement x, y, cursor before, after]", json.dumps(p.evaluate("() => window.__moves")), flush=True)
@@ -205,7 +207,7 @@ def play(b, home, size, wrong, picks=0, storm=False, styles=False, mixed=False, 
                 if h["hot"] != want:
                     wrong.append(f"the menu shows {h['hot']}, not {want}")
                 if want:
-                    look(f"flight-menu-{want}")
+                    glance(f"flight-menu-{want}")
             p.evaluate("() => { const f = window.lock.f; f.me.sh = 0; if (f.me.walls) for (const q in f.me.walls) f.me.walls[q] = 0; window.__go(16); }")
             p.keyboard.up("e")
             p.evaluate("() => window.__go(16)")
@@ -217,11 +219,25 @@ def play(b, home, size, wrong, picks=0, storm=False, styles=False, mixed=False, 
             for _ in range(4):
                 hand(-6, -3)
             print("ladder hand moves on", json.dumps(p.evaluate(HAND)), flush=True)
-            p.evaluate("() => { const f = window.lock.f; f.strikes = () => {}; /* nothing hits him for this second, or the work is lost */ for (let i = 0; i < 60; i++) { for (const s of f.foes) { s.flare = null; s.T = Math.min(s.T, .5); } window.__go(16); } delete f.strikes; }")
+            p.evaluate("() => { const f = window.lock.f; f.strikes = () => {}; /* nothing hits him for this second, or the work is lost */ const C = window.lock.stage.C, draw = C.render; C.render = () => {}; for (let i = 0; i < 60; i++) { if (i === 59) C.render = draw;  for (const s of f.foes) { s.flare = null; s.T = Math.min(s.T, .5); } window.__go(16); } delete f.strikes; }")
             print("ladder hand repair", json.dumps(p.evaluate("() => { const c = window.lock.f.crew; return { now: c.now, waits: c.waits, did: c.did }; }")), flush=True)
             look("flight-repair")
-            print("ladder hand lost", json.dumps(p.evaluate("() => { const S = window.lock, f = S.f; f.strikes(f.foes[0], 1); for (let i = 0; i < 24; i++) { for (const s of f.foes) { s.flare = null; s.T = Math.min(s.T, .5); } window.__go(16); } return { now: f.crew.now, did: f.crew.did, words: S.hud.words.map((w) => w.text) }; }")), flush=True)
+            if not p.evaluate("() => { const N = window.lock.f.crew.now; return !!N && N.left < N.secs - .3 && !window.lock.f.crew.waits; }"):
+                wrong.append("the work does not go on")
+            print("ladder hand lost", json.dumps(p.evaluate("() => { const S = window.lock, f = S.f; f.strikes(f.foes[0], 1); const C = S.stage.C, draw = C.render; C.render = () => {}; for (let i = 0; i < 24; i++) { if (i === 23) C.render = draw;  for (const s of f.foes) { s.flare = null; s.T = Math.min(s.T, .5); } window.__go(16); } return { now: f.crew.now, did: f.crew.did, words: S.hud.words.map((w) => w.text) }; }")), flush=True)
             look("flight-repair-lost")
+            # a pause gives the mouse back, and he takes it again: the cursor belongs where it was, not in the corner
+            was = p.evaluate(HAND)["cur"]
+            p.evaluate("() => { window.__moves.length = 0; }")
+            p.keyboard.press("Escape")
+            p.wait_for_selector("#wait button", state="visible")
+            p.click("#wait button >> nth=0")
+            p.wait_for_function("() => !window.lock.paused && document.pointerLockElement", timeout=20000)
+            p.wait_for_timeout(500)
+            h = p.evaluate(HAND)
+            print("ladder hand after a pause: before", json.dumps(was), "after", json.dumps(h), "moved by", json.dumps(p.evaluate("() => window.__moves.splice(0)")), flush=True)
+            if h["cur"][0] < 5 and h["cur"][1] < 5:
+                wrong.append(f"after a pause the cursor stands at {h['cur']}, before it at {was}")
         if short:
             p.close()
             return
@@ -369,7 +385,7 @@ def main():
     with sync_playwright() as pw:
         b = launch(pw.chromium, headless=True)
         for name, size, picks in (("storm", (1366, 768), 6), ("storm", (2560, 1263), 6), ("windows", (1366, 768), 6), ("windows", (2560, 1263), 6), ("picks", (2560, 1263), 8), ("small", (1366, 768), 0), ("big", (2560, 1440), 0), ("mixed", (1366, 768), 0), ("mixed", (2560, 1263), 0), ("flight", (1366, 768), 0), ("flight", (2560, 1263), 0), ("styles", (1366, 768), 0), ("styles", (2560, 1263), 0), ("start", (1366, 768), None), ("start", (2560, 1440), None)):
-            if ONLY and name not in ONLY and not (name == "flight" and "hand" in ONLY):
+            if ONLY and name not in ONLY and not (name == "flight" and ("hand" in ONLY or "mend" in ONLY)):
                 continue
             try:
                 play(b, f"http://127.0.0.1:{srv.server_address[1]}/index.html?fine{'' if name == 'flight' else '&free'}", size, wrong, picks, name == "storm", name == "styles", name == "mixed", name == "flight")  # fine: the full picture without a graphics chip; without it there is no st.pace
