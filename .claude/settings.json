@@ -11,17 +11,6 @@
           }
         ]
       }
-    ],
-    "Stop": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR\"/tools/branches.py --stop-hook",
-            "timeout": 30
-          }
-        ]
-      }
     ]
   },
   "permissions": {
@@ -77,8 +66,6 @@
         "files.pythonhosted.org",
         "registry.npmjs.org"
       ]
-    },
-    "excludedCommands": [
-    ]
+    }
   }
 }
