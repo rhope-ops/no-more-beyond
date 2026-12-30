@@ -129,15 +129,16 @@ BLACK = []
 FULL = "async (d) => { const i = new Image(); i.src = 'data:image/jpeg;base64,' + d; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const g = c.getContext('2d'); g.drawImage(i, 0, 0); const x = g.getImageData(c.width * .2, c.height * .2, c.width * .6, c.height * .6).data; let n = 0; for (let k = 0; k < x.length; k += 4) n += x[k] + x[k + 1] + x[k + 2] > 130; return 400 * n / x.length; }"
 
 
-def show(p, name, cut=None):
-    data = base64.b64encode(p.screenshot(type="jpeg", quality=86, **({"clip": cut} if cut else {}))).decode()
+def show(p, name, cut=None, png=False):
+    kind = {"type": "png"} if png else {"type": "jpeg", "quality": 86}
+    data = base64.b64encode(p.screenshot(**kind, **({"clip": cut} if cut else {}))).decode()
     if p.evaluate(BRIGHT, data) < 20:
         BLACK.append(name)
         print("lock FAULT black", name, flush=True)
     if name.startswith("R-") and p.evaluate(FULL, data) < 0.6:  # % of the points
         BLACK.append(f"only stars {name}")
         print("lock FAULT only stars", name, flush=True)
-    print(f"@@{name}.jpg")
+    print(f"@@{name}.{'png' if png else 'jpg'}")
     for j in range(0, len(data), 3000):
         print(data[j:j + 3000])
     print("@@END", flush=True)
@@ -259,7 +260,7 @@ def dock(b, home):
                     p.wait_for_function("() => window.lock?.f && window.lock.stage && !window.lock.over", polling=300)
                     p.evaluate(READY)
                     print("lock dock", hull, p.evaluate(DOCK, ["exu", 0]), p.evaluate("() => window.lock.f.me.model"), flush=True)
-                    show(p, f"dock-{hull}")
+                    show(p, f"dock-{hull}", png=True)  # whole: a picture of the page is made of it
                 except Exception as e:  # the other one still counts
                     print("lock Error dock", hull, str(e)[:900], flush=True)
             p.close()
