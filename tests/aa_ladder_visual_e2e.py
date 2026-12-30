@@ -57,10 +57,18 @@ MIXED = """([what]) => { const S = window.lock, f = S.f, st = S.stage, draw = st
 MIXRUN = """async () => { const { Mixed } = await import('./ladder-mixed.js'), c = new Mixed({ seed: 7 }), one = { harm: [{ name: 'Magistrate', ship: 'escort', hits: 2, hull: .1, shield: .5 }], off: [12, -20, 31, 8], best: 6, gun: 0, mostLocks: 2, told: { spine: [2, 1], decoys: [2, 2] }, fixed: 1, unused: ['burn'], kills: [], end: null };
   for (let i = 0; i < 4; i++) { const q = c.done({ ...one, won: i !== 3, hull: [.8, .6, .3, 0][i], left: [.8, .6, .3, 0][i], secs: [41, 52, 77, 63][i], perMin: [18, 22, 27, 32][i], took: { full: [1, 2, 4, 6][i], grazes: 1 }, dodges: { perfect: [6, 8, 9, 7][i], close: 1, early: 0, missed: 1 }, shots: { all: [9, 11, 15, 12][i], perfect: 4, wide: 1 }, salvos: [[[3, .9], [4, .6]], [], [[4, .5]], [[1, 1.4], [2, null]]][i], spinal: [[], [['evaded', .7]], [['hit', null], ['evaded', .8]], [['stopped', null]]][i] }); q.word = ['yes', 'yes', 'partly', 'no'][i]; q.fair = ['yes', 'partly', 'yes', 'no'][i]; }
   localStorage.setItem('nmb-mixed', JSON.stringify({ v: 1, rules: '@RULES@', kind: 'mixed', id: 'mixed-e2e', when: new Date().toISOString(), level: 'normal', seed: 7, done: true, stopped: false, fights: c.fights })); }"""
+# ships that fly (lock-wings.js): on until one of them sits behind his ship and looks at it, or until a break of theirs. He dodges, nobody dies
+FLOWN = """([what]) => { const S = window.lock, f = S.f, st = S.stage, draw = st.C.render, W = f.wings; st.C.render = () => {}; let i = 0, broke = 0; const back = () => f.foes.find((s) => W.behind(s, f.me) > .5 && W.sees(s, f.me).on > .6), good = () => !f.painting && !st.take && f.rate > .5 && (what === 'behind' ? !!back() && f.t > 4 : what === 'all' ? f.t > 7 : what === 'jink' ? f.t - broke < .6 && f.t - broke > .3 && broke : f.t > 3); while (i++ < 9000 && !S.over && !f.over && !good()) { f.me.hull = f.me.full; for (const s of f.foes) { s.hull = s.full; s.hurt.length = 0; if (s.broke > broke) broke = s.broke; if (what === 'jink') s.L = Math.max(s.L, .9); } const h = f.threat; if (h && h.flare.hit - f.t < .02) S.press('dodge'); const c = st.see(f.mark(f.cur)); S.cur = { x: c.x, y: c.y }; window.__go(16); }
+  const ok = !!good(), b = back(); st.C.render = draw; window.__go(1); const at = (k) => { const q = st.see(st.reel.ships[k].g.position.toArray()); return [q.x | 0, q.y | 0, q.front]; }; return { what, ok, t: +f.t.toFixed(2), behind: b && [b.name, ...at(b.k)], me: at(0), target: at(f.cur), eye: +(st.eye?.back ?? 0).toFixed(2), drawn: st.reel.ships.filter((A) => A.g.visible).length - 1, ships: f.foes.length, over: !!S.over }; }"""
+HAND = """() => { const S = window.lock, c = S.stage.see(S.f.mark(S.f.cur)); return { cur: [S.cur.x, S.cur.y], ship: [c.x, c.y], held: S.hand.held, lock: !!document.pointerLockElement, hot: S.menu ? S.menu.hot : undefined, kind: S.f.kind.id, now: S.f.crew.now && S.f.crew.now.id, rate: +S.f.rate.toFixed(3), paused: S.paused }; }"""
+# a run of the five fights with numbers that this test makes up
+FLYRUN = """async () => { const { Flight } = await import('./ladder-flight.js'), c = new Flight({ seed: 7 }), one = { harm: [{ name: 'Lictor', ship: 'escort', hits: 2, hull: .1, shield: .5 }], off: [12, -20, 31, 8], best: 6, gun: 0, mostLocks: 2, told: {}, fixed: 1, unused: ['burn'], kills: [], end: null };
+  for (let i = 0; i < 5; i++) { const q = c.done({ ...one, won: i !== 3, hull: [.9, .7, .5, 0, .3][i], left: [.9, .7, .5, 0, .3][i], secs: [31, 42, 57, 63, 48][i], perMin: [12, 18, 24, 30, 26][i], took: { full: [1, 2, 3, 6, 4][i], grazes: 1 }, dodges: { perfect: [4, 6, 8, 7, 9][i], close: 1, early: 0, missed: 1 }, shots: { all: [7, 9, 11, 8, 10][i], perfect: 4, wide: 1 }, flight: { behind: [0, .27, .31, .24, .22][i], breaks: i + 2, jinks: 3, driven: 1, repairs: [0, 1, 0, 1, 1], spoiled: 1 } }); q.word = 'yes'; q.fair = 'partly'; if (i) q.best4 = ['', 'gunboat', 'cruiser', 'flagship', 'gunboat'][i]; }
+  localStorage.setItem('nmb-flight', JSON.stringify({ v: 1, rules: '@RULES@', kind: 'flight', id: 'flight-e2e', when: new Date().toISOString(), level: 'normal', seed: 7, done: true, stopped: false, fights: c.fights })); }"""
 FITS = """() => { const l = []; for (const e of document.querySelectorAll('#start h1,#start p,#start button,#start span,#end p,#end button,#end dt,#end dd')) { if (!e.textContent || !e.checkVisibility()) continue; const q = e.getBoundingClientRect(); if (q.left < -1 || q.right > innerWidth + 1 || e.closest('#start') && (q.top < -1 || q.bottom > innerHeight + 1)) l.push(e.textContent.slice(0, 40)); } return l; }"""
 
 
-ONLY = os.environ.get("LADDER_RUNS", "").split()  # a short part: storm (six locks at once), windows (six ships, the two windows of a weakened one), picks, small, big, styles (the comparison: the fourth fight, his two words, the name, the table), mixed (battles of several types: what he reads before, missiles, a spinal gun, all six ships, the table), start (only the start screen). Empty: all of it
+ONLY = os.environ.get("LADDER_RUNS", "").split()  # a short part: storm (six locks at once), windows (six ships, the two windows of a weakened one), picks, small, big, styles (the comparison: the fourth fight, his two words, the name, the table), mixed (battles of several types: what he reads before, missiles, a spinal gun, all six ships, the table), flight (ships that fly: one behind him, a break, the menu on E with the real mouse, a repair, the table), start (only the start screen). Empty: all of it
 
 
 GONE = set()
@@ -78,7 +86,7 @@ def missing(e, wrong):
     wrong.append(f"missing {name}")
 
 
-def play(b, home, size, wrong, picks=0, storm=False, styles=False, mixed=False):
+def play(b, home, size, wrong, picks=0, storm=False, styles=False, mixed=False, flight=False):
     tag, t0 = f"ladder-{size[0]}", time.time()
     p = b.new_page(viewport={"width": size[0], "height": size[1]})
     p.set_default_timeout(300_000)
@@ -144,6 +152,69 @@ def play(b, home, size, wrong, picks=0, storm=False, styles=False, mixed=False):
         look("mixed-table")
         if p.locator("#end .sides tbody tr").count() != 15:
             wrong.append(f"the table of the battles has {p.locator('#end .sides tbody tr').count()} rows")
+        p.close()
+        return
+    if flight:
+        for name, moments in ((None, ("begins", "jink")), ("tail", ("behind",)), ("captain", ("all", "behind"))):
+            if name is None:
+                p.click("text=Start the flying fights")
+            else:
+                p.evaluate("(id) => { const S = window.lock, T = window.ladder; S.over = true; T.climb.left = [id]; T.climb.plan(); T.read = null; }", name)
+                p.evaluate("async () => { const T = window.ladder; T.next(); }")
+            p.wait_for_selector("#end .types")
+            p.wait_for_timeout(300)
+            look(f"flight-brief-{name or 'runner'}")
+            p.click("text=Start the fight")
+            p.wait_for_function("() => window.lock?.f?.wings && window.lock.stage && !window.lock.over", polling=300)
+            p.evaluate("() => { const st = window.lock.stage; if (!st.pace) st.tune(16); st.pace.hold = true; st.pace.step = 0; st.apply(); }")
+            for what in moments:
+                s = p.evaluate(FLOWN, [what])
+                print("ladder flight", name, json.dumps(s), flush=True)
+                look(f"flight-{name or 'runner'}-{what}")
+                if not s["ok"] or s["drawn"] < s["ships"]:
+                    wrong.append(f"flight {name} {what}: {s}")
+            if name != "tail":
+                continue
+            # the menu with the real mouse: does the browser hold it, and does the cursor come back to its place?
+            h = p.evaluate(HAND)
+            print("ladder hand before", json.dumps(h), flush=True)
+            x, y = h["cur"]
+            p.mouse.move(x, y)
+            p.evaluate("() => window.__go(16)")
+            p.keyboard.down("e")
+            for want, dx, dy in (("pulse", 5, -14), (None, -5, 14), ("shield", 15, 8)):
+                for _ in range(5):
+                    x, y = x + dx, y + dy
+                    p.mouse.move(x, y)
+                    p.evaluate("() => window.__go(16)")
+                h = p.evaluate(HAND)
+                print("ladder hand in the menu", want, json.dumps(h), flush=True)
+                if h["hot"] != want:
+                    wrong.append(f"the menu shows {h['hot']}, not {want}")
+                if want:
+                    look(f"flight-menu-{want}")
+            p.evaluate("() => { const f = window.lock.f; f.me.sh = 0; if (f.me.walls) for (const q in f.me.walls) f.me.walls[q] = 0; window.__go(16); }")
+            p.keyboard.up("e")
+            p.evaluate("() => window.__go(16)")
+            h = p.evaluate(HAND)
+            print("ladder hand after", json.dumps(h), flush=True)
+            if h["now"] != "shield" or max(abs(h["cur"][i] - h["ship"][i]) for i in (0, 1)) > 60:
+                wrong.append(f"after the menu: {h}")
+            for _ in range(4):
+                x, y = x - 6, y - 3
+                p.mouse.move(x, y)
+                p.evaluate("() => window.__go(16)")
+            print("ladder hand moves on", json.dumps(p.evaluate(HAND)), flush=True)
+            p.evaluate("() => { const f = window.lock.f; for (let i = 0; i < 60; i++) { for (const s of f.foes) { s.flare = null; s.T = Math.min(s.T, .5); } window.__go(16); } }")
+            look("flight-repair")
+        p.evaluate(FLYRUN.replace("@RULES@", rules()))
+        p.goto(home)
+        p.wait_for_selector("#start h1")
+        p.click("text=Show your last results")
+        p.wait_for_timeout(400)
+        look("flight-table")
+        if p.locator("#end .sides tbody tr").count() != 16:
+            wrong.append(f"the table of the flying fights has {p.locator('#end .sides tbody tr').count()} rows")
         p.close()
         return
     p.evaluate((STYLED if styles else KEPT).replace("@RULES@", rules()))
@@ -279,11 +350,11 @@ def main():
     wrong = []
     with sync_playwright() as pw:
         b = launch(pw.chromium, headless=True)
-        for name, size, picks in (("storm", (1366, 768), 6), ("storm", (2560, 1263), 6), ("windows", (1366, 768), 6), ("windows", (2560, 1263), 6), ("picks", (2560, 1263), 8), ("small", (1366, 768), 0), ("big", (2560, 1440), 0), ("mixed", (1366, 768), 0), ("mixed", (2560, 1263), 0), ("styles", (1366, 768), 0), ("styles", (2560, 1263), 0), ("start", (1366, 768), None), ("start", (2560, 1440), None)):
+        for name, size, picks in (("storm", (1366, 768), 6), ("storm", (2560, 1263), 6), ("windows", (1366, 768), 6), ("windows", (2560, 1263), 6), ("picks", (2560, 1263), 8), ("small", (1366, 768), 0), ("big", (2560, 1440), 0), ("mixed", (1366, 768), 0), ("mixed", (2560, 1263), 0), ("flight", (1366, 768), 0), ("flight", (2560, 1263), 0), ("styles", (1366, 768), 0), ("styles", (2560, 1263), 0), ("start", (1366, 768), None), ("start", (2560, 1440), None)):
             if ONLY and name not in ONLY:
                 continue
             try:
-                play(b, f"http://127.0.0.1:{srv.server_address[1]}/index.html?fine", size, wrong, picks, name == "storm", name == "styles", name == "mixed")  # fine: the full picture without a graphics chip; without it there is no st.pace
+                play(b, f"http://127.0.0.1:{srv.server_address[1]}/index.html?fine{'' if name == 'flight' else '&free'}", size, wrong, picks, name == "storm", name == "styles", name == "mixed", name == "flight")  # fine: the full picture without a graphics chip; without it there is no st.pace
             except Exception as e:  # the other size still counts
                 wrong.append(f"{size[0]} {picks} {str(e)[:900]}")
         b.close()

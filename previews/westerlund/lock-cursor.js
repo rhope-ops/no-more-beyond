@@ -23,4 +23,6 @@ export class Hand {
 // the menu: a half on top, a half below, each with its choices from left to right. → the one that the flick points at, or null in the middle
 export const HALF = .1 /* rad that stay empty at the left and at the right */, DEAD = 16 /* px of 810: so far from the middle it is a choice */;
 export const places = (up, down) => { const l = [], put = (list, from, back) => { const w = (Math.PI - 2 * HALF) / list.length; list.forEach((q, i) => { const j = back ? list.length - 1 - i : i; l.push({ ...q, a0: from + HALF + j * w, a1: from + HALF + (j + 1) * w }); }); }; if (up.length) put(up, Math.PI, false); if (down.length) put(down, 0, true); return l; };
+// what stands in it now: the missiles on top, the orders to the crew below, where the fight has a crew that takes orders
+export const choices = (f) => places(f.rack.map((m) => ({ id: m.id, name: m.name, n: m.left, good: m.left > 0, on: m.on, says: m.short })), (f.crew?.rack || []).map((o) => ({ id: o.id, name: o.name, crew: true, good: o.good, on: o.on, says: o.says })));
 export const points = (l, flick, U) => { if (!flick || Math.hypot(flick.x, flick.y) < DEAD * U) return null; const a = (Math.atan2(flick.y, flick.x) + 2 * Math.PI) % (2 * Math.PI); return l.find((q) => a >= q.a0 && a < q.a1) || null; };

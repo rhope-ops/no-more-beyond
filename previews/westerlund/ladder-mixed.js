@@ -14,7 +14,8 @@ export const ANSWER = {
 export const typesOf = (l) => [...new Set(l)].map((id) => { const n = l.filter((x) => x === id).length; return { id, n, name: TYPES[id].name, ships: TYPES[id].names.slice(0, n), does: ANSWER[id][0], answer: ANSWER[id][1] }; });
 const WAITS = 'The first shot waits until you do';
 export class Mixed {
-  constructor({ level = 'normal', seed = 1 } = {}) { this.level = level; this.seed = seed; this.fights = []; this.left = [...ROUND]; this.plan(); }
+  constructor({ level = 'normal', seed = 1 } = {}) { this.level = level; this.seed = seed; this.fights = []; this.left = [...this.tour]; this.plan(); }
+  get tour() { return ROUND; }
   plan() { const id = this.left[0], l = BATTLES[id]; this.now = l ? { n: l.length, what: 'mixed', id, types: typesOf(l).map((t) => (t.id === 'siege' && !this.knows ? { ...t, answer: `${t.answer}. ${WAITS}` } : t)), list: mixOf(l), foe: FOE, seed: this.seed * 31 + 1 + ROUND.indexOf(id) * 7 + 101 * this.tries(id), how: { each: true, cross: true, falls: true, holds: this.level, learns: !this.knows /* the first spinal shot waits for him (lock-mix.js) */ } } : null; }
   get next() { return this.now; }
   get knows() { return this.fights.some((q) => q.spinal?.some((x) => x[0] === 'evaded')); }
@@ -24,5 +25,5 @@ export class Mixed {
   done(r) { const { n, what, id, seed } = this.now, q = { ...r, n, what, id, seed }; this.fights.push(q); this.left.shift(); this.plan(); return q; }
   says(word) { const q = this.fights.at(-1); if (q) q.word = word; }
   replay(id) { this.left = [id]; this.plan(); }
-  load(l) { this.fights = l; this.left = ROUND.filter((id) => !this.tries(id)); this.plan(); return this; }
+  load(l) { this.fights = l; this.left = this.tour.filter((id) => !this.tries(id)); this.plan(); return this; }
 }
