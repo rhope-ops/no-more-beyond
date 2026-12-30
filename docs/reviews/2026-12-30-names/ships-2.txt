@@ -29,7 +29,7 @@ gfd-R-role9|Quaestor|Recovers wrecks. The bow opens in two halves and robots cut
 gfd-B-carrier1|Grand Marshal|Fleet carrier. It launches robot fighters from both faces of two wide wings.
 gfd-A-ship3|Lord Admiral|Fleet flagship. Docks lie in the gap of its split bow.
 gfd-B-ship3|Grand Chancellor|Fleet flagship with one long beam gun and fourteen guns on each side.
-gfd-B-ship4|Imperator|Heavy warship around one great gun.
+gfd-B-ship4|Strategos|Heavy warship around one great gun.
 gfd-R-role10|Lord Protector|Heavy warship. Eight armored hulls beside one beam gun.
 gfd-R-role8|Ultimatum|Attacks stations from long range with one great gun.
 gfd-A-ship4|Throne of Saturn|Sovereign of the Federation. An armored ram bow, a central citadel and a forked stern.
@@ -45,10 +45,10 @@ gfd-K-colony1|Titan Regia|Capital of the Federation. An open ring of land. Nine 
 gfd-K-colony2|Telesto|Colony of three rotating wheels with farmland. One million people.|-
 gfd-K-colony3|Epimetheus|Colony under construction. Half of the ring is closed. 300,000 people.|-
 mma-P-taker1|Supplicant|Takes people from wrecks and escape pods. Eighteen cells keep them alive.
-mma-S-rig2|Acolyte|Boarding body, 4 m across. It cuts a ring in the hull and tears out the plate. A cord ties it to its ship.|-
+mma-S-rig2|Thurifer|Boarding body, 4 m across. It cuts a ring in the hull and tears out the plate. A cord ties it to its ship.|-
 mma-P-craft2|Gleaner|Mines asteroids with two cutters and takes the pieces into its rib cage.
 mma-S-rig1|Mendicant|Mining body, 4 m across. It burns a shaft into the rock and lifts the ore out with long arms.|-
-mma-P-role13|Novice|Unarmed probe, 6 m long, grown from its mother ship.|-
+mma-P-role13|Novice|Unarmed probe, 6 m long, grown from its mothership.|-
 agf-A-o10|Almoner|Carries food to a mothership in a large ribbed tank.
 mma-P-craft1|Pilgrim|Carries six minds in bone cells to new bodies.
 mma-P-craft3|Penitent|Tows asteroids. Two tendons grow onto the rock and two drives pull.
@@ -57,7 +57,7 @@ mma-P-role11|Oblates|Fifteen armed bodies controlled by one distant mind.|-
 mma-P-ship1|Postulant|Attacks first and holds the target with one living line.
 mma-P-ship5|Confessor|Attacks from ahead behind thick bone and holds the target with one living line.
 mma-P-role1|Votary|Attacks larger ships with one long gun.
-agf-A-o8|Stigmata|Holds a ship with eight arms and cuts a way in.
+agf-A-o8|Unction|Holds a ship with eight arms and cuts a way in.
 mma-P-role3|Canticle|Protects the fleet with four fields of living scales and many small guns.
 mma-P-ship2|Litany|Line warship. An open reactor feeds its beam gun.
 mma-P-role2|Antiphon|Fires broadsides from eight turrets on a low, wide body.
@@ -71,11 +71,11 @@ mma-P-carrier1|Congregation|Grows, feeds and launches living fighters. 210 place
 mma-P-ship3|Apostle|Leads a battle group. Missile launchers on three levels.
 mma-P-ship7|Proselyte|Breaks an enemy line with two heavy prows. Smaller ships follow behind it.
 mma-P-ship4|Communion|Heavy warship. Three bodies grown together under one mind.
-mma-P-ship8|Ascension|Heavy warship. One great prow over three bodies, with shelter for smaller ships.
+mma-P-ship8|Beatification|Heavy warship. One great prow over three bodies, with shelter for smaller ships.
 mma-P-role8|Commandment|Attacks stations from long range with one beam gun through the whole body.
 mma-P-role10|Apotheosis|Sovereign of the Reach. Two armored arcs with halls for smaller ships between them.
-mma-P-station1|Novitiate|Outpost of one old mind. It feeds the ships that dock inside its triangle of bone.|-
-mma-A-station1|Cloister|Outpost with the last entrance for humans. Older design.|-
+mma-P-station1|Hermitage|Outpost of one old mind. It feeds the ships that dock inside its triangle of bone.|-
+mma-A-station1|Cloister|Outpost with one dock for human visitors. Older design.|-
 mma-B-station1|Chantry|Outpost where the first living hulls were grown. Older design.|-
 mma-P-station2|Scriptorium|Base with eight berths and holding cells for prisoners.|-
 mma-A-station2|Sacristy|Base, half finished. Older design.|-
@@ -88,10 +88,10 @@ mma-K-colony2|Oratory|Listening colony with a living sail 21 km wide. One millio
 mma-K-colony3|Crypt|Colony under construction, growing on an asteroid.|-
 cng-S-rig2|Dissent|Boarding body, 3.4 m high, with eight blades. Four of them carry cutters.|-
 cng-O-craft1|Delegate|Carries eight human guests in a cabin with air. One mind.
-cng-O-craft2|Appropriation|Mines asteroids. The narrow middle of the hull cuts the rock in slices. One mind.
+cng-O-craft2|Estimates|Mines asteroids. The narrow middle of the hull cuts the rock in slices. One mind.
 cng-S-rig1|Commissioner|Mining body, 3.4 m high. One beam, aimed by two mirrors.|-
 cng-O-role13|Petition|Unarmed probe, built to contact the Xenoforms. One mind.
-cng-O-craft3|Secretary|Tows heavy loads. One mind.
+cng-O-craft3|Clerk|Tows heavy loads. One mind.
 cng-C-fighter1|Proxy|Fighter without a cockpit, flown by one mind.
 cng-R-role11|Deputies|Seven drones that share one mind. They secure captured ships.
 cng-A-ship1|Amendment|Escorts larger ships. One mind.
@@ -102,7 +102,7 @@ cng-R-role9|Mediation|Boards damaged ships with 24 darts and offers the crew a d
 cng-O-role6|Ratification|Supplies a fleet with cooling mass, metal and new bodies. One mind.
 cng-A-ship3|Joint Session|Leads a battle fleet. Five minds in 4,000 bodies.
 cng-R-role8|Veto|Attacks stations from long range. The front opens and the whole hull is the gun. Three minds.
-cng-C-carrier1|Delegation|Launches 84 fighters at the same time. Six minds.|-fighters
+cng-C-carrier1|Legislature|Launches 84 fighters at the same time. Six minds.|-fighters
 cng-A-ship4|Plenary|Sovereign of The Congress. Nine minds in 20,000 bodies.
 cng-P-station4|Registry|Relay outpost for minds and messages. One berth.|-
 cng-P-station2|Forum|Station with berths between two halves of a split diamond.|-
@@ -111,7 +111,7 @@ cng-K-colony1|General Assembly|Capital of The Congress. A closed sphere. Nine mi
 cng-K-colony2|Lower House|Colony in the shape of an inverted pyramid. One million minds.|-
 cng-K-colony3|Constituent Assembly|Colony under construction. Four quarters grow around one column. 300,000 minds.|-
 cng-P-station1|Upper House|Station and shipyard. Ships dock below two arms and are built below the other two.|-
-asi-R-role14|Backward Induction|Boarding body that opens doors and holds.|-
+asi-R-role14|Backward Induction|Boarding body that opens doors and secures them.|-
 asi-R-craft4|Flow Network|Carries five containers on one spine.
 asi-R-role12|Exhaustive Search|Mining body with six limbs and one cutter.|-
 asi-R-craft2|Gradient Descent|Mines asteroids. Five cutters boil the ore and cold plates catch the gas.
@@ -122,13 +122,13 @@ asi-R-role11|Local Minimum|Nine armed drones that attack the weakest point of a 
 asi-A-ship1|Best Response|Escorts larger ships with one spinal railgun.
 asi-R-role2|Interference Term|Holds off small attackers with one gamma-ray gun between two blades.
 asi-R-role3|Hidden Variable|Scouts for weeks without being detected. The hull is 5 m thick.
-asi-R-role1|Terminal State|Guided warhead: 40 kg of antimatter for one attack.|-missiles
+asi-R-role1|Zero Vector|Guided warhead: 40 kg of antimatter for one attack.|-missiles
 asi-R-role4|Expected Value|Fires nineteen warheads in one salvo.|-missiles
-asi-R-role6|Transfer Function|Carries goods for trade with other factions.
+asi-R-role6|Markov Chain|Carries goods for trade with other factions.
 asi-R-role9|Acquisition Function|Recovers Xenoform wrecks and takes them apart.
-asi-A-ship2|Dominant Strategy|Line cruiser. Three narrow hulls around one railgun, which can fight apart.
+asi-A-ship2|Dominant Strategy|Line cruiser. Three narrow hulls around one railgun. The hulls can separate and fight alone.
 asi-R-role5|Minimax Regret|Line cruiser with a very thin hull. It turns its edge to the enemy.
-asi-A-carrier1|Partition Function|Launches fighters that are carried outside on one spine.
+asi-A-carrier1|Set Cover|Launches fighters that are carried outside on one spine.
 asi-R-role15|Information Asymmetry|Jams and falsifies enemy communication with 40 antennas.
 asi-A-ship3|Instrumental Convergence|Leads a battle group.
 asi-R-role8|Loss Function|Attacks stations and colonies from very long range with one gun of 2.1 km.
@@ -177,7 +177,7 @@ agf-A-o17|Speaker|Keeps the minds of a fleet connected.
 agf-A-r8|Convener|Keeps the minds of a fleet connected.
 agf-A-o6|Constructor 6|Builds outposts. It assembles girders at its bow.
 agf-A-o5|Chryse Planitia|Destroys fighters, drones and corvettes ahead of the battle line.
-agf-A-r6|Boundary Condition|Holds a ship between two blades so that it cannot fold away. The rules have no such weapon yet: it needs your yes.|-jammer
+agf-A-r6|Boundary Condition|Holds a ship between two blades so that it cannot fold away. The rules do not have this weapon yet. It needs your approval.|-jammer
 agf-A-o13|Avicenna|Hospital ship. It takes the wounded of every side.
 agf-A-r3|Erinome|Jams three kinds of enemy sensors through three openings in the hull.|-jammer
 agf-A-r5|Isidis Planitia|Jams enemy sensors with six panels, each aimed at one ship.|-jammer
@@ -185,7 +185,7 @@ agf-A-o7|Acidalia Planitia|Battlecruiser with the guns and engines of a flagship
 agf-A-o20|Viceroy|Battlecruiser with one great gun between two armored blades.
 agf-A-o12|Damascus|Foundry ship. It makes ammunition and armor plate from asteroid ore. Crew of nine hundred.
 agf-A-o1|Matriarch|Mothership of the Reach. It settles in a captured system and grows new ships.
-agf-A-r1|Genetrix|Mothership of the Reach. It carries grown ships in its sides and feeds through its bow.
+agf-A-r1|Abbess|Mothership of the Reach. It carries grown ships in its sides and feeds through its bow.
 agf-A-p2|Faraday, first drawing|UIC fighter with a pilot. It shields other ships and stuns.
 agf-A-p9|Meltemi, first drawing|Guild mining ship with two cutter arms.
 agf-A-p14|Viaticum, first drawing|Reach tender that carries biomass.
@@ -211,8 +211,8 @@ agf-A-v7|Amendment with side thrusters|The same ship with four rotating engines,
 cng-O-fighter1|Proxy|Fighter without a cockpit, flown by one mind.
 cng-O-role11|Deputies|Seven drones that share one mind.
 cng-R-role13|Petition|Unarmed probe, built to contact the Xenoforms. One mind.
-cng-R-craft2|Appropriation|Mines asteroids with one blade across its front. One mind.
-cng-R-craft3|Secretary|Tows heavy loads. One mind.
+cng-R-craft2|Estimates|Mines asteroids with one blade across its front. One mind.
+cng-R-craft3|Clerk|Tows heavy loads. One mind.
 cng-R-craft1|Delegate|Carries eight human guests. One mind.
 cng-O-ship1|Amendment|Escorts larger ships. One mind.
 cng-O-role2|Censure|Disables crews with radiation. Two minds.|-beam
@@ -221,6 +221,6 @@ cng-O-ship5|Resolution|Leads a battle group. Four minds in 1,500 bodies.
 cng-O-role9|Mediation|Boards damaged ships with 24 darts. Four minds in 900 bodies.|-boarding
 cng-R-role6|Ratification|Supplies a fleet with cooling mass, metal and new bodies. One mind.
 cng-O-ship3|Joint Session|Leads a battle fleet. Five minds in 4,000 bodies.
-cng-O-carrier1|Delegation|Launches 84 fighters at the same time. Six minds.|-fighters
+cng-O-carrier1|Legislature|Launches 84 fighters at the same time. Six minds.|-fighters
 cng-O-role8|Veto|Attacks stations from long range. Three minds.
 cng-O-ship4|Plenary|Sovereign of The Congress. Nine minds in 20,000 bodies.

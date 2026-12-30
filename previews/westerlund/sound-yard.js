@@ -5,7 +5,7 @@ const GUN = { std: 'The standard weapon that any yard sells.', exu: 'Four barrel
 // a sound of the fight that has a name of its own (NAMED in lock-ears.js)
 const NAMED = { 'beam-exu-M': 'beam-exu', 'beam-exu-L': 'great-exu', 'beam-cng-S': 'beam-cng', 'beam-cng-M': 'heavy-cng', 'rail-exu-M': 'slug-exu', 'rail-exu-L': 'siege-exu', 'missiles-exu-M': 'missile-exu' };
 const KEPT = 'You kept these on December 28.', FRESH = 'New since December 28. You have not judged these yet.', MORE = 'Each press plays the next version.';
-const guns = (kind) => [['std', 'Standard'], ...TEN].map(([m, name]) => [`${kind}-${m}`, name, GUN[m], ...[['S', 'Small'], ['M', 'Medium'], ['L', 'Large']].map(([z, t]) => [t, NAMED[`${kind}-${m}-${z}`] || `${kind}-${m}-${z}`])]);
+const guns = (kind) => [['std', 'Standard'], ...TEN].map(([m, name]) => [`${kind}-${m}`, name, /rail|gun/.test(kind) ? GUN[m] : '', ...[['S', 'Small'], ['M', 'Medium'], ['L', 'Large']].map(([z, t]) => [t, NAMED[`${kind}-${m}-${z}`] || `${kind}-${m}-${z}`])]);
 const each = (kind) => TEN.map(([m, name]) => [`${kind}-${m}`, name, '', ['Play', `${kind}-${m}`]]);
 // [heading, one line, rows: [end of the key, name, one line, ...[button, sound]]]
 export const NEW = [

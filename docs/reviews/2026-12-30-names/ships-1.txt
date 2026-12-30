@@ -54,7 +54,7 @@ spc-B-station1|Berbera Dock|Outpost built from old hulls, with one repair berth.
 spc-A-station2|Tabriz Market|Base with a rotating town and a market.|-
 spc-B-station2|Gdansk Dock|Base with a rotating town behind stacked cargo.|-
 spc-A-station3|Isfahan Exchange|Port city with three rotating rings and a cargo field.|-
-spc-B-station3|Mombasa Exchange|Port city of connected habitats.|-
+spc-B-station3|Malindi Exchange|Port city of connected habitats.|-
 spc-D-def2|Acre Battery|Gun tower, 6.1 km. Eight heavy guns behind a water tank that serves as armor.|-
 spc-D-def3|Famagusta Battery|Gun platform, 5.7 km, built on the engine section of an old colony ship.|-
 spc-K-colony1|Ctesiphon|Capital of the Guild. Nine greenhouse drums and hundreds of connected hulls. Two million people.|-
@@ -62,7 +62,7 @@ spc-K-colony2|Zeugma|Colony. A rotating wheel of old hulls and greenhouses. One 
 spc-K-colony3|Antioch|Colony under construction inside an asteroid of ice. 200,000 people.|-
 exu-S-rig2|Pattern 9 Assault|Boarding vehicle, 5 m long. Four cutters open a door in the hull, and two marines go in first.|-
 exu-P-craft4|Quartermaster|Carries four bundles of containers between ships. Crew of two.
-exu-P-craft2|Ilmenite|Mines hard rock with military lasers.
+exu-P-craft2|Sapper 12|Mines hard rock with military lasers.
 exu-S-rig1|Pattern 9 Quarry|Mining vehicle, 5 m long, for one driver. Four legs, one laser and two arms that hold the block.|-
 exu-P-role13|Surveyor 40|Unarmed probe. It fires four instrument darts into the ground of a world.
 exu-P-craft1|Cutter 7|Carries sixteen passengers. Crew of two.
@@ -73,24 +73,24 @@ exu-P-role3|Tranquility|Protects larger ships from missiles and fighters.
 exu-P-ship1|Mare Imbrium|Patrols trade routes. Double armor shell, crew of thirty.
 exu-P-role1|Hellas Planitia|Attacks larger ships from ahead with a railgun in each of its two prongs.
 agf-A-o4|Kourou|Boards enemy ships. Two anchors hold the target while marines cross a ramp.|-boarding
-exu-P-ship2|Olympus Mons|Line cruiser. Guns on three levels, armor skirts on both sides.
+exu-P-ship2|Arsia Mons|Line cruiser. Guns on three levels, armor skirts on both sides.
 exu-P-role5|Syrtis Major|Line cruiser. One heavy beam gun between two gun hulls.
 exu-P-role4|Baikonur|Fires missile salvos from long range. Twenty-four launch tubes.
 exu-P-carrier1|Arcadia Planitia|Launches fighters from one armored deck.
 exu-P-role6|Aldrin Cycler|Carries containers on both sides of a flat keel.
-exu-P-role9|Valles Marineris|Recovers wrecks. Two long arms hold the hull while a workshop repairs or cuts it.
+exu-P-role9|Argyre Planitia|Recovers wrecks. Two long arms hold the hull while a workshop repairs or cuts it.
 exu-P-ship3|Tharsis|Fleet flagship. Two gun decks and an admiral with a staff of sixty.
 exu-P-ship4|Meridiani|Heavy warship. A broad armored bow protects everything behind it.
 exu-P-role10|Caloris|Heavy warship around one great gun, with batteries on two swept wings.
 exu-P-role8|Canaveral|Attacks stations from long range with one gun as long as the hull.
 exu-P-role7|Amazonis Planitia|Launches fighters from twelve bays on one wide deck.
-exu-P-ship5|Sol Invictus|Sovereign of the Union. Two hulls with a gun of one kilometer between them. It is being redrawn.
+exu-P-ship5|Valles Marineris|Sovereign of the Union. Two hulls with a gun of one kilometer between them. It is being redrawn.
 exu-A-station1|Deimos Customs Post|Border outpost with its own guns.|-
 exu-B-station1|Relay Nine|Outpost for signals and fuel.|-
 exu-A-station2|Phobos Yard|Fleet base with a dry dock.|-
-exu-B-station2|Clavius Station|Base with a rotating city wheel and a shipyard.|-
+exu-B-station2|Fra Mauro Station|Base with a rotating city wheel and a shipyard.|-
 exu-D-def1|Korolev Battery|Orbital railgun, 1.3 km long, with a fort around its middle.|-
-exu-A-station3|Concord Station|City and seat of government of the inner planets.|-
+exu-A-station3|Procellarum Station|City and seat of government of the inner planets.|-
 exu-B-station3|Tereshkova|City of two rotating cylinders.|-
 exu-Y-yard3|Lunar Fleet Yard|Large shipyard, 16 km. Five docks for capital ships and six slips for cruisers.|-
 exu-K-colony1|Olympia|Capital of the four worlds. Two cylinders of 32 km, twelve million people.|-
@@ -98,7 +98,7 @@ exu-K-colony2|Noachis|Colony of four cylinders, one million people.|-
 exu-K-colony3|Sinus Medii|Colony under construction. One third of the shell is finished. 250,000 people.|-
 jsn-S-rig2|Carme|Boarding machine, 2.9 m long. Four cutters open the hull inside a pressure seal, then sleeping gas goes in.|-
 jsn-A-craft2|Sinope|Mines asteroids. Armored doors open only while the lasers work.
-jsn-B-craft2|Pasiphae|Mines asteroids with four lasers and takes the ore in through two belly doors.
+jsn-B-craft2|Hermippe|Mines asteroids with four lasers and takes the ore in through two belly doors.
 jsn-S-rig1|Leda|Mining machine, 2.9 m long, for one wired pilot. It flies closed and opens on four legs to work.|-
 jsn-R-role12|Kore|Mining suit, 5 m tall, with a cutter in one arm.|-
 jsn-R-role13|Elara|Unarmed probe with a closed hull that is hard to detect.
@@ -126,7 +126,7 @@ jsn-R-role9|Autonoe|Recovers wrecks and casualties of both sides.
 jsn-P-ship3|Hegemone|Leads a battle group. A long gun in each of its four slabs.
 jsn-A-ship3|Themisto|Leads a battle group. Four armored slabs around one railgun.
 jsn-R-role8|Praxidike|Attacks stations from long range with one spinal gun.
-jsn-R-role7|Callirrhoe|Launches armed drones from the gaps between its armor plates.
+jsn-R-role7|Megaclite|Launches armed drones from the gaps between its armor plates.
 jsn-B-ship3|Iocaste|Leads a battle fleet.
 jsn-P-ship4|Pax Iovis|Heavy warship. Four armored slabs stand ahead of one beam gun.
 jsn-B-ship4|Cronus|Heavy warship. Four armored blades around one main gun.
@@ -141,7 +141,7 @@ jsn-A-station3|Cyllene Station|City and seat of the allied council.|-
 jsn-B-station3|Metis Station|City and home port of the fleet.|-
 jsn-K-colony1|Eirene|Capital of the Navy. Six slabs of 43 km around one axis. Eight million people.|-
 jsn-K-colony2|Euporie|Colony. One rotating drum inside an armored slab. One million people.|-
-jsn-K-colony3|Eupheme|Colony under construction. Two of six slabs are in place. 200,000 people.|-
+jsn-K-colony3|Pandia|Colony under construction. Two of six slabs are in place. 200,000 people.|-
 nmb-S-rig2|Cobalt|Armored boarding suit, 2 m tall, with a laser and a field that stops fragments. A robot opens the doors.|-
 agf-A-o16|Gallium|Carries one sealed container at high speed, without a crew.
 agf-A-r11|Indium|Carries one sealed vault at high speed, without a crew.
@@ -157,7 +157,7 @@ nmb-P-ship1|Zirconium|Patrols trade routes with guns of cruiser size. Crew of ni
 nmb-P-role1|Hafnium|Attacks larger ships with one gun that is longer than its hull. Crew of six.
 nmb-P-role2|Niobium|Fires a broadside from six long guns in one armored side.
 nmb-P-carrier1|Lanthanum|Launches five fighters and ten drones.|-fighters
-nmb-P-role3|Rutile|Fires one heavy shot from ahead and withdraws. Two narrow hulls close around the gun.
+nmb-P-role3|Spinel|Fires one heavy shot from ahead and withdraws. Two narrow hulls close around the gun.
 nmb-P-ship2|Ruthenium|Line warship with two main guns in a split bow. Crew of eighty.
 nmb-P-role4|Antimony|Fires 72 heavy missiles from four open racks.
 nmb-P-role9|Scandium|Recovers wrecks. The lower bow opens and takes the hull in.
@@ -182,7 +182,7 @@ uic-A-craft2|Agricola|Takes ore samples and records the site.
 uic-B-craft2|Steno|Takes ore samples and analyzes them on board.
 uic-R-role12|Hooke|Sampling suit, 2.2 m tall, with one hand laser and eleven hours of air.|-
 uic-R-role13|Hipparchus|Unarmed probe for one trip. It sends its data to everyone.
-uic-R-role11|Messier|Nine probes, each controlled by a person on the mother ship. Small guns for defense.|-
+uic-R-role11|Cavendish|Nine probes, each controlled by a person on the mothership. Small guns for defense.|-
 uic-A-craft1|Somerville|Carries fourteen passengers.
 uic-B-craft1|Banneker|Carries passengers. The cabin is at one end and the engine at the other.
 uic-A-craft3|Torricelli|Tows asteroids. Four small engine packs stop the spin first. One pilot.
