@@ -33,7 +33,7 @@ aside h2{margin-top:16px}aside h2:first-child{margin-top:0}#typebox h2{margin-to
 .cell{container-type:size}.cell .sub{bottom:52px;right:14px}@container (max-width:340px){.cell .sub{bottom:84px}}@container (max-height:290px){.cell .sub{display:none}}
 #grid.many .top{flex-direction:column;gap:0}#grid.many .open{font-size:16px}@media(max-height:1300px),(max-width:1900px){#grid.many .sub{display:none}}
 .cell.r-n{background:#030405b0}.cell.r-y{box-shadow:inset 0 0 0 2px var(--ink)}
-.rate{display:flex;flex-wrap:wrap;gap:6px 0;align-items:center;pointer-events:auto}.grade{display:flex;align-items:center;margin-left:10px}.grade::before{content:"Finish";margin-right:7px;font-size:14px;color:var(--dim)}.cue .grade,#forms .grade{margin-left:0}h1,nav button{white-space:nowrap}.grade span{margin-left:8px;font-size:13px;color:var(--dim);cursor:help;white-space:nowrap}.rate button{background:#0b0c0ecc;border-radius:0;margin-left:-1px;padding:2px 10px;min-height:28px;font-size:14px}.rate button[aria-pressed=true]{background:var(--ink)}
+.rate{display:flex;flex-wrap:wrap;gap:6px 0;align-items:center;pointer-events:auto}.grade{display:flex;align-items:center;margin-left:10px}.grade::before{content:"Finish";margin-right:7px;font-size:14px;color:var(--dim)}#forms .grade,.cue .grade{margin-left:0}.cue .rate>button:last-of-type{margin-right:10px}h1,nav button{white-space:nowrap}.grade span{margin-left:8px;font-size:13px;color:var(--dim);cursor:help;white-space:nowrap}.rate button{background:#0b0c0ecc;border-radius:0;margin-left:-1px;padding:2px 10px;min-height:28px;font-size:14px}.rate button[aria-pressed=true]{background:var(--ink)}
 .d-c{color:var(--c)}.d-l{color:var(--l)}.d-a{color:var(--a)}
 #card{position:absolute;left:20px;bottom:20px;width:380px;background:#0e1013e6;border:1px solid var(--line);padding:16px;display:grid;gap:10px;max-height:calc(100% - 40px);overflow:auto}
 #card h3{font-size:26px;line-height:1.1}#card .meta{color:var(--dim);font-size:14px}
@@ -75,6 +75,7 @@ label{font-size:14px;color:var(--dim);display:grid;gap:4px}
 .cue{display:grid;grid-template-columns:200px repeat(3,minmax(0,1fr));gap:16px;padding:18px 0;border-top:1px solid var(--line)}
 .cue p,.cue .note{color:var(--dim);font-size:14px}
 .piece{display:grid;gap:8px;align-content:start}.piece .play{width:100%;text-align:left;display:flex;justify-content:space-between;position:relative;overflow:hidden;min-height:40px;align-items:center}
+/* what plays says so: a triangle, and two bars while it sounds */.play::before{content:"";display:inline-block;flex:none;box-sizing:border-box;width:10px;height:12px;border:solid transparent;border-width:6px 0 6px 10px;border-left-color:currentColor;margin-right:10px;vertical-align:-1px}.play[aria-pressed=true]::before{border:solid currentColor;border-width:0 3px}.piece .play>span:first-of-type{margin-right:auto}
 .play i{position:absolute;left:0;bottom:0;height:3px;background:currentColor;width:0}.play[aria-pressed=true]{background:#2a2e33;color:var(--ink)}
 .fx{display:grid;grid-template-columns:minmax(220px,1.4fr) repeat(2,minmax(150px,1fr)) auto;gap:20px;padding:14px 0;border-top:1px solid var(--line);align-items:start}
 .fx h3{margin:0}.fx p{margin:4px 0 0;color:var(--dim);font-size:14px}.fx .takes{display:grid;gap:6px;color:var(--dim)}.fx .play{position:relative;overflow:hidden;text-align:left;min-height:36px}
@@ -88,9 +89,10 @@ table{width:100%;border-collapse:collapse}td{vertical-align:top;padding:12px 16p
 /* the known object that shows the scale */
 .ref{position:absolute;display:grid;gap:4px;justify-items:start;color:#c3c6c9;font-size:13px;text-shadow:0 0 6px #000;pointer-events:none}.ref[hidden]{display:none}.ref svg{overflow:visible}
 #ref{right:24px;bottom:24px;justify-items:end;font-size:15px}.v-nine #ref{display:none}.v-size #ref{bottom:auto;top:20px}
-.cell .ref{left:14px;top:40px}#grid.many .cell .ref{top:62px}
+.cell .ref{left:14px;top:40px}/* many small cards: the known object stands in the free corner at the top right, because the bow points down there */#grid.many .cell .ref{left:auto;right:14px;top:14px;justify-items:end;gap:3px;text-align:right}
+.was{margin:0;font-size:14px;color:#c3c6c9;text-shadow:0 0 6px #000}.cell .was{position:absolute;left:14px;right:14px;bottom:12px;text-align:right}.shot .was{position:static;flex:none;width:190px}
 .v-size #card{flex-wrap:wrap}.v-size #card>:first-child{min-width:230px}
-@container (max-width:300px){.cell .ref{top:62px}}
+@container (max-width:300px){.cell .ref{top:62px}}@container (max-width:240px){#grid.many .cell .ref{display:none}}
 #life{display:grid;gap:8px}#life input[type=range]{flex:1;min-width:140px;height:24px;accent-color:#e9e7e1}
 /* Pending Approval: what waits for a yes (pending.js) */
 .page>.p-bar,.page>.p-list{max-width:1500px}#pending>.intro{max-width:1500px;margin-bottom:10px}#pending{padding-top:18px}.p-bar{position:sticky;top:-18px;z-index:2;background:var(--bg);display:grid;gap:8px;padding:10px 0 12px;border-bottom:1px solid var(--line)}
@@ -106,7 +108,7 @@ table{width:100%;border-collapse:collapse}td{vertical-align:top;padding:12px 16p
 @media (max-width:1240px){#tabs{flex-wrap:wrap;overflow:visible}#tabs div{flex:none}}
 
 #now{height:100%;display:flex;flex-direction:column}#now[hidden]{display:none}.nowbar{padding:12px 20px;display:flex;gap:20px;align-items:center;flex-wrap:wrap}.nowbar p{margin:0;color:var(--dim,#a9b0b6)}.nowbar .showtabs{display:flex;gap:6px;flex-wrap:wrap}.nowbox{flex:1;min-height:0}.nowbox>a{display:inline-block;margin:20px}
-.orders{height:100%;overflow:auto;padding:4px 20px 40px;box-sizing:border-box}.orders .sum{margin:6px 0 0;font-size:15px}.orders h2{font-size:20px;margin:26px 0 6px}.orders table{table-layout:fixed;border-collapse:collapse;width:100%;max-width:980px}.orders td{padding:8px 0;border-top:1px solid #ffffff1c;vertical-align:top;font-size:15px}.orders table td:first-child{width:190px;min-width:190px;max-width:190px;color:var(--dim,#a9b0b6)}.orders td b{font-weight:500}.orders td p{margin:2px 0 0;color:var(--dim,#a9b0b6);font-size:14px}.orders .o-you td:first-child{color:#ffd08a}.orders .o-live td:first-child{color:#e9ecef}
+.orders{height:100%;overflow:auto;padding:4px 20px 40px;box-sizing:border-box}.orders .sum{margin:6px 0 0;font-size:15px}.orders h2{font-size:20px;margin:26px 0 6px}.orders ul{list-style:none;margin:0;padding:0;max-width:860px}.orders li{display:grid;grid-template-columns:168px minmax(0,1fr);gap:0 16px;padding:8px 0;border-top:1px solid #ffffff1c;font-size:15px}.orders li>span{color:var(--dim,#a9b0b6)}.orders li b{font-weight:500}.orders li p{margin:2px 0 0;color:var(--dim,#a9b0b6);font-size:14px}.orders .o-you>span{color:#ffd08a}.orders .o-live>span{color:#e9ecef}@media(max-width:620px){.orders li{grid-template-columns:minmax(0,1fr)}}
 /* the tab Hulls (hull-view.js), by the FF rules: the ship is the screen, words lie on it. No text is under 15 px */
 #hull{display:none}
 #ships.hullpage{grid-template-columns:minmax(0,1fr)}#ships.hullpage>aside,.hullpage :is(#card,#grid,#tags,#lines,#ref,#perf){display:none!important}

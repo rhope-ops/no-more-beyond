@@ -15,7 +15,8 @@ export function scaleRef(mpp, room) {
   return { w, h, name: r[1], svg: `<svg width="${w.toFixed(1)}" height="${h.toFixed(1)}" viewBox="0 0 100 ${r[3]}" aria-hidden="true"><path d="${r[2]}" fill="currentColor"/></svg>` };
 }
 // draws it into a box of the page, only when it changes
-export function putRef(box, mpp, room) {
+// short: only the first words of the name, for a small card
+export function putRef(box, mpp, room, short = false) {
   const k = `${mpp.toPrecision(3)}|${Math.round(room)}`; if (box.dataset.k === k) return; box.dataset.k = k;
-  const q = scaleRef(mpp, room); box.innerHTML = q.svg; const t = document.createElement('span'); t.textContent = q.name; box.append(t); box.hidden = !Number.isFinite(mpp) || q.w > room * 1.5;
+  const q = scaleRef(mpp, room); box.innerHTML = q.svg; const t = document.createElement('span'); t.textContent = short ? q.name.replace('City bus with trailer', 'Bus').replace('Aircraft carrier', 'Carrier').replace('Golden Gate Bridge', 'Bridge') : q.name; box.append(t); box.hidden = !Number.isFinite(mpp) || q.w > room * 1.5;
 }

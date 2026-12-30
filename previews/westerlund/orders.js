@@ -1,7 +1,7 @@
 // Your requests: one list of what the Maintainer asked for, and where each thing stands now. The tab Game now shows it. This file is the only home of the list: change a line here when its state changes.
 // [what you asked for, state, where it is or what is missing]. States: you (waits for your answer), work, next, live, later
 export const STATES = { you: 'Waits for your answer', work: 'In work now', next: 'Not started', live: 'You can see it now', later: 'Your list for later' };
-export const AS_OF = 'December 29, 10:30 PM Central';
+export const AS_OF = 'December 29, 10:22 PM Central';
 export const ORDERS = [
   ['The fight', [
     ['Difficulty test 1: a camera with a sense of speed, steady windows, the emergency burn, the counter-shot', 'you', 'Game now, Difficulty test. One run on Normal sets the levels.'],
@@ -16,8 +16,11 @@ export const ORDERS = [
     ['Boarding, scavenging, enemies who flee or give up, and a run of random fights', 'next', ''],
     ['After a fight: wrecks as a hologram, salvage and repairs in space', 'next', 'You see pictures of the plan before anything is built.'],
   ]],
+  ['This page', [
+    ['New sounds and music here, clean texts, clear groups', 'live', 'What is out stands in the archive, and all your marks are kept. If a text is still wrong, write it in a note beside it.'],
+  ]],
   ['Ships', [
-    ['Your seven classes, from Fighter to Sovereign', 'live', 'Ships and Hulls. The length decides, and a Sovereign is a rank.'],
+    ['Your seven classes, from Fighter to Sovereign', 'live', 'Ships and Hulls. The length decides, and a Sovereign is a rank. Craft carry no weapons or only a small one, and the Mothership of the Reach is larger than any class.'],
     ['One Sovereign for each faction', 'live', 'Enough, Both Hands, Perpetual Union, Almost Perfect and Zeus, with his small touches. The other great ships are Dreadnoughts now.'],
     ['A Sovereign for the UIC and one for No More Beyond, at true size', 'you', 'Two of about 3,000 m are drawn. The pictures are in the chat.'],
     ['Nine cruisers with modules that you can swap, one for each faction', 'you', 'The sheet is in the chat.'],

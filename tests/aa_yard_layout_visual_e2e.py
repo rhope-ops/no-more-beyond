@@ -24,6 +24,9 @@ SHOTS = [("now", "now", "", 0), ("requests", "now", "[...document.querySelectorA
          ("ships-archive", "ships", "wl.go({ f: 'f2-old', kind: 'ship', view: 'nine' })", 0), ("hulls", "hulls", "wl.hulls.go({ f: 'gfd', size: 'Dreadnought' })", 0), ("structures", "structures", "", 0), ("combat", "combat", "", 0), ("world", "world", "[...document.querySelectorAll('#show .showtabs button')].find((b) => /Their look/.test(b.textContent)).click()", 0),
          ("interface", "interface", "", 0), ("music", "music", "", 0), ("sounds", "sounds", "", 0), ("sounds-end", "sounds", "", 1), ("archive", "archive", "", 0)]
 
+ONLY = {"requests", "ships-archive", "combat", "world", "interface", "music", "archive"}  # what this run draws; empty: all
+FILMS = ("combat", "world", "interface", "archive")
+
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *args):
@@ -65,17 +68,24 @@ def main():
         p.wait_for_function("window.wl?.show")
         p.evaluate("""async (wait) => { const { PENDING } = await import('./pending.js'), t = Date.now(); localStorage.setItem('wl-picks', JSON.stringify(Object.fromEntries(PENDING.filter((d) => !wait.includes(d.id)).map((d) => [`pend-${d.id}`, { r: 'y', rt: t, n: '', nt: 0 }])))); }""", WAIT)
         for name, tab, do, end in SHOTS:
+            if ONLY and name not in ONLY:
+                continue
             try:
                 p.goto("about:blank")
                 p.goto(f"{url}#{tab}")
                 p.wait_for_function("window.wl?.show")
+                if tab in FILMS:
+                    if name == "combat":
+                        print("yard loading", p.evaluate("() => document.getElementById('show').innerText")[:200], flush=True)
+                    p.wait_for_selector("#show .showtabs button")
+                    print("yard films", name, p.evaluate("() => Math.round(performance.now())"), "ms", flush=True)
                 p.wait_for_timeout(1500)
                 if do:
                     p.evaluate(f"async () => {{ await ({do}); }}")
                 if tab in ("ships", "structures", "hulls"):
                     p.wait_for_timeout(1500)
                     p.wait_for_function("document.getElementById('load').hidden")
-                p.wait_for_timeout(3000)
+                p.wait_for_timeout(8000 if tab in FILMS else 3000)
                 if end:
                     p.evaluate("() => { document.querySelector('#fx').lastElementChild.open = true; document.querySelector('#fx').lastElementChild.scrollIntoView(); }")
                     p.wait_for_timeout(300)
@@ -92,7 +102,8 @@ def main():
         p.set_viewport_size({"width": 1024, "height": 640})
         p.goto("about:blank")
         p.goto(f"{url}#world")
-        p.wait_for_timeout(5000)
+        p.wait_for_selector("#show .showtabs button")
+        p.wait_for_timeout(8000)
         out("small-world", p.screenshot(type="jpeg", quality=72))
         b.close()
     srv.shutdown()

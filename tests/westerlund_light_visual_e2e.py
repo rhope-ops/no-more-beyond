@@ -92,7 +92,7 @@ def main(argv=None):
             check("the old switch is gone", p.evaluate("() => !document.getElementById('light')"))
             p.evaluate("() => { localStorage.setItem('wl-state', JSON.stringify({ ...JSON.parse(localStorage.getItem('wl-state') || '{}'), light: 'now' })); }")
             p.reload()
-            p.wait_for_function("() => wl?.shown.length > 0 && document.getElementById('load').hidden")
+            p.wait_for_function("() => window.wl?.shown.length > 0 && document.getElementById('load').hidden")
             p.evaluate("() => { wl.orbit.turn = false; }")
             p.wait_for_timeout(500)
             again = p.evaluate(LOOK, "")

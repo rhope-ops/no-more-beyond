@@ -36,8 +36,8 @@ export class NowPage {
   }
   list() {
     const { el } = this, all = ORDERS.flatMap(([, l]) => l), n = (s) => all.filter((o) => o[1] === s).length;
-    return el('div', { className: 'orders', tabIndex: 0, attr: { role: 'region', 'aria-label': 'Your requests' } }, el('p', { className: 'sum', textContent: Object.entries(STATES).map(([s, w]) => `${w}: ${n(s)}`).join('  ·  ') }),
-      ...ORDERS.map(([g, l]) => el('section', {}, el('h2', { textContent: g }), el('table', {}, el('tbody', {}, ...[...l].sort((a, b) => Object.keys(STATES).indexOf(a[1]) - Object.keys(STATES).indexOf(b[1])).map(([what, s, where]) => el('tr', { className: `o-${s}` }, el('td', { textContent: STATES[s] }), el('td', {}, el('b', { textContent: what }), where ? el('p', { textContent: where }) : null))))))));
+    return el('div', { className: 'orders', tabIndex: 0, attr: { role: 'region', 'aria-label': 'Your requests' } }, el('p', { className: 'sum', textContent: Object.entries(STATES).filter(([s]) => n(s)).map(([s, w]) => `${w}: ${n(s)}`).join('  ·  ') }),
+      ...ORDERS.map(([g, l]) => el('section', {}, el('h2', { textContent: g }), el('ul', {}, ...[...l].sort((a, b) => Object.keys(STATES).indexOf(a[1]) - Object.keys(STATES).indexOf(b[1])).map(([what, s, where]) => el('li', { className: `o-${s}` }, el('span', { textContent: STATES[s] }), el('div', {}, el('b', { textContent: what }), where ? el('p', { textContent: where }) : null)))))));
   }
   close() { this.job++; this.live?.remove?.(); this.live = null; this.root.replaceChildren(); }
 }
