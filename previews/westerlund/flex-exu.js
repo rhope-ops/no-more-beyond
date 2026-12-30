@@ -19,8 +19,9 @@ export const exuFlex = (k) => {
       blank = box(L, W, H, 'hull', (v) => { for (const e of [-1, 1]) v.box(0, .3, e * 12, 30, .7, 9, 'hull2', M.hull); }), store = box(L, W, H, '#646b6f', (v) => { v.hold(0, .4, 2, 5.6, 0, 2); });
     const T = [gun(), cells, empty(L, W, H), gun(Math.PI)], B = [cover, tanks, gun(), cool]; // the aft gun looks aft
     both(q, (p, s) => { shell(p, D, { t: 1.4, n: 9, r: 8 }); X.forEach((x, i) => { p.at(x, high(D, x), 0, (v) => bay(v, L, W, H, (s > 0 ? T : B)[i], { t: 2.6, rim: 1.6 }));
-        for (const j of [1, 3]) slab(p, D, j, x - 24, x + 24, .14, .9, 1.6, (i + j + (s > 0)) % 3 ? 'hull' : '#596064'); });
-      for (const x of [115, 49, -17, -83, -149]) { const y = high(D, x); p.box(x, y + .9, 0, 8, 2.6, 66, 'hull', M.hull, { bevel: .8 }); for (const j of [1, 3]) slab(p, D, j, x - 4.6, x + 4.6, .02, .98, 2.8, 'hull2', { cut: 1 }); }
+        for (const j of [1, 3]) if (s < 0 || i % 3 === 0) slab(p, D, j, x - 24, x + 24, .14, .9, 1.6, (i + j + (s > 0)) % 3 ? 'hull' : '#596064'); });
+      if (s > 0) for (const j of [1, 3]) slab(p, D, j, X[2] - 24, X[1] + 24, .14, .9, 1.6, 'hull'); // one whole plate for the name and the number of the ship
+      for (const x of [115, 49, -17, -83, -149]) { const y = high(D, x); p.box(x, y + .9, 0, 8, 2.6, 66, 'hull', M.hull, { bevel: .8 }); if (s < 0 || x !== -17) for (const j of [1, 3]) slab(p, D, j, x - 4.6, x + 4.6, .02, .98, 2.8, 'hull2', { cut: 1 }); }
       for (const j of [1, 3]) for (const x of s > 0 ? [49, -83] : [-17]) post(p, D, SH, j, x, .5, (w) => w.guard(0, 2.6, 0, 3.8)); }); }, { dist: 60 });
   k.sec('Stern', [-180, 0, 0], [-1, 0, -.1], (q) => { q.torn(-178, 42, 15); waist(q, core(A), g, 13, 13, { lit: 4, free: [[-270, -196]] }); q.marks.reactor = [-226, 0, 0]; q.mod('reactor', 'Reactor', -226, 0, 0, 18);
     for (const x of [-196]) q.mod('folder', 'Folder engine', x, 0, 0, 18);
