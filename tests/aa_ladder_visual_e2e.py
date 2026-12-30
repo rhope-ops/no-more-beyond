@@ -33,7 +33,7 @@ CHASE = """([what]) => { const S = window.lock, f = S.f, st = S.stage, draw = st
   const ok = !!good(); st.C.render = draw; window.__go(1); if (what === 'past') { f.steers(null); Z.s = null; } if (what === 'catch') f.steers(null); return { what, ok, t: +f.t.toFixed(2), tip: f.tip && [f.tip.key, f.tip.why], away: away().map((a) => [f.s[a.k].name, a.x | 0, a.y | 0, a.cur ? 'target' : '', a.locks ? 'lock' : '', a.back ? 'behind' : '']), km: +f.s[f.cur].far.toFixed(2), closing: Math.round(W.closing), won: Z.d0 ? Math.round(Z.d0 - W.sees(f.me, f.s[f.cur]).l) : undefined, fire: +W.fire.toFixed(2), fov: +st.api.cam.fov.toFixed(1), me: Math.round(st.px(f.me.len, f.at(0))), words: S.hud.words.map((w) => w.text), drawn: st.reel.ships.filter((A) => A.g.visible).length - 1, ships: f.foes.length, over: !!S.over }; }"""
 HAND = """() => { const S = window.lock, c = S.stage.see(S.f.mark(S.f.cur)); return { cur: [S.cur.x, S.cur.y], ship: [c.x, c.y], held: S.hand.held, lock: !!document.pointerLockElement, hot: S.menu ? S.menu.hot : undefined, kind: S.f.kind.id, now: S.f.crew.now && S.f.crew.now.id, rate: +S.f.rate.toFixed(3), paused: S.paused }; }"""
 # straight on to one battle: he reads what is new in it, as before every battle
-JUMP = """async (id) => { const { ORDER, battle } = await import('./ladder-run.js'), S = window.lock, T = window.ladder; if (S.f) S.over = true; window.__chase = {}; T.run.now = { i: ORDER.indexOf(id), ...battle(id) }; T.read = null; T.next(); }"""
+JUMP = """async (id) => { const { ORDER, battle } = await import('./ladder-run.js'), S = window.lock, T = window.ladder; if (S.f) S.over = true; document.exitPointerLock(); /* the page lets go of the mouse at the end of a battle, and this jumps over that end */ window.__chase = {}; T.run.now = { i: ORDER.indexOf(id), ...battle(id) }; T.read = null; T.next(); }"""
 # the battle is over in this moment, and the page asks
 ENDS = """([won]) => { const S = window.lock, f = S.f; if (f.painting) f.resume(); f.over = { won, t: f.t - 20, at: f.t, why: 'struck' }; for (let i = 0; i < 600 && !S.over; i++) window.__go(16); }"""
 # a run of all battles with numbers that this test makes up
@@ -64,16 +64,16 @@ def missing(e, wrong):
 def play(b, home, size, wrong):
     tag, t0 = f"ladder-{size[0]}", time.time()
     p = b.new_page(viewport={"width": size[0], "height": size[1]})
-    p.set_default_timeout(300_000)
+    p.set_default_timeout(150_000)
     p.add_init_script(CLOCK)
     p.add_init_script(STORE)
-    p.add_init_script("window.__moves = [];")
     p.on("pageerror", lambda e: wrong.append(f"{tag} page error {str(e)[:600]}"))
     p.on("console", lambda e: None if "404" in e.text else heard(e, "ladder", wrong))  # that line names no file: missing() does
     p.on("response", lambda e: missing(e, wrong))
     p.goto(home)
     p.wait_for_selector("#start h1")
     p.wait_for_timeout(700)
+    p.evaluate("() => { const h = window.lock.hand, go = h.move.bind(h); window.__moves = []; h.move = (e, W, H) => { const was = { ...h.at }; go(e, W, H); if (window.__moves.length < 40) window.__moves.push([e.isTrusted ? 'browser' : 'test', h.held ? 'held' : 'free', e.clientX | 0, e.clientY | 0, e.movementX | 0, e.movementY | 0, was.x | 0, was.y | 0, h.at.x | 0, h.at.y | 0]); }; }")
 
     def look(name):
         show(p, f"{tag}-{name}")
