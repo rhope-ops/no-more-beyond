@@ -247,3 +247,7 @@ From his first run of the difficulty test (12 fights, limit 6 ships; the shield 
 - **UIC's death** has no thin green ring any more. It looked like the mark that he dodges by.
 - **The great gun's scar** fades out on the far side while it is still broad. Its end was a needle in the open sky.
 - `RULES` in ladder-page.js is 27o: the rules of the fight changed. An unfinished older run cannot go on, it stays in the record.
+
+## Version 27p (2026-12-29): the Reach dies as in 26b again
+
+- Its core burned 3.6 s instead of 2.6 s since the other makers got their own end. In that last second only brown smoke was left, and it hid the torn pieces between the halves. Now each maker says how long its fire burns (`stays` in lock-ends.js), and the Reach is back at 2.6 s. Counted draw for draw in the stand-in, its death is the same as in 26b.

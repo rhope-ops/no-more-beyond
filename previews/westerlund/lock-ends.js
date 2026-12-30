@@ -1,7 +1,7 @@
 // How a ship ends, by who built it: "i want death explosions to take on a color/hue/distinct visual per faction, as they all use energy a bit differently. should be flavored" (the Maintainer, 2026-12-29).
 // Union: dirty orange fire, and the reactor goes last. Congress: silent, then clean white seams. Federation: molten gold, and its missile cells go one after the other. Navy: lightning over the black hull, then it bursts. NMB: its nevenite pulls everything in, then throws it out.
 // Guild: sooty blasts that never come evenly, and the cargo spills. UIC: the shield folds in, a pale green flash. ASI: its lights go out, and it falls apart in the dark. The Reach is not here: lock-flesh.js, and it stays as it is.
-//   const X = endOf(fleet)   X.edge: the color of the broken edge   X.jag: how ragged   X.apart: how fast the halves part   X.row(j, seed) → [when, size] of small blast j or null   X.pop, X.cores: what burns, and when   X.more?.(o): what only this maker has. o: { st, k, age, z, c, n, L, E, seed, at, fx, B }
+//   const X = endOf(fleet)   X.edge: the color of the broken edge   X.jag: how ragged   X.apart: how fast the halves part   X.row(j, seed) → [when, size] of small blast j or null   X.pop, X.cores: what burns, and when   X.stays: s that its fire burns (2.6 without it)   X.more?.(o): what only this maker has. o: { st, k, age, z, c, n, L, E, seed, at, fx, B }
 // All of it is a function of the age, so a picture of the same second is the same picture. Nothing here is red like a warning or blue like the own marks for longer than a blink.
 import { V, WHITE, rnd } from './duel-fx.js';
 export const BREAKS = .62; const A = V(), B1 = V(), D = V(), Q1 = V(), S2 = V(), S1 = (x) => { const t = Math.max(0, Math.min(1, x)); return t * t * (3 - 2 * t); };
@@ -58,5 +58,5 @@ export const ENDS = {
 // size: the Guild has no cruiser, its hull there is a small one, and so was its blast. burns: of the length in a second, so fast the fire takes the halves seen from the seat (DIES.burns for everybody else). The Navy's and UIC's hulls are broad, and a dark slab stood before the fire
 const FULL = { spc: { size: 1.7 }, jsn: { burns: 1.4 }, uic: { burns: 1.4 } }, LOUD = ['exu', 'gfd']; // these two have a full blast in their own fire
 const plus = (X, f) => { const { size, burns } = FULL[f] || {}, own = X.cores.map((C) => ({ ...C, blast: null, glow: C.glow.map((q) => q * .5), flash: Math.min(.6, C.flash) })); return { ...X, row, pop: null, ...(burns ? { burns } : {}), cores: [size ? core({ size }) : CORE, ...own] }; };
-const MADE = Object.fromEntries(Object.entries(ENDS).map(([f, X]) => [f, LOUD.includes(f) ? X : plus(X, f)]));
-export const endOf = (fleet) => MADE[fleet] || BASE;
+const MADE = Object.fromEntries(Object.entries(ENDS).map(([f, X]) => [f, { ...(LOUD.includes(f) ? X : plus(X, f)), stays: 3.6 }]));
+export const endOf = (fleet) => MADE[fleet] || BASE; // the Reach has BASE and its short fire: with 3.6 s a brown cloud hung between the halves and hid the torn pieces ("exactly what i wanted to see" was without it)
