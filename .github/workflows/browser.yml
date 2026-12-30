@@ -30,7 +30,7 @@ jobs:
         run: |
           set -e
           if [ "$PART" = quick ]; then
-            export LOCK_RUNS='WlY'
+            export LOCK_RUNS='ZlY'
             set -- tests/aa_lock_visual_e2e.py
           elif [ "$PART" = ladder ]; then
             export LADDER_RUNS='storm'
