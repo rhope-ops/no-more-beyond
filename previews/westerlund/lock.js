@@ -318,6 +318,8 @@ export class Fight {
   step(dt, { on = null, weave = false } = {}) { this.on = on; this.weaving = weave; this.left += dt; while (this.left >= STEP - 1e-9) { this.left -= STEP; this.tick(STEP); if (this.over && this.t > this.over.t + 10) { this.left = 0; break; } } if (this.how.tells) this.now.step(this); return this; }
   // the key that pays now, for the picture. On Hard without the words, on Elite not at all
   get tip() { if (this.practice) return this.shows || null; /* the lesson shows one of them */ const q = this.now.on, l = this.how.level; return !this.how.tells || !q || l === 'elite' || this.painting || this.over || this.paused || this.choosing ? null : { ...q, why: l === 'hard' ? '' : q.why }; }
+  // would two shots that he does not dodge, of the hardest that have locked him, take the shield and the hull that he has left? Every fight that the Maintainer lost on 2026-12-29 ended with two such shots
+  get doomed() { const M = this.me; return this.foes.filter((s) => s.grasp).map((s) => Math.min((s.ace?.most || PRESS.most) * M.full, s.harm * PRESS.harm)).sort((a, z) => z - a).slice(0, 2).reduce((a, x) => a + x, 0) >= M.hull + (M.walls ? M.walls[M.side] ?? 0 : M.sh); }
   get free() { return this.t - this.burnt >= BURN.again; } // the emergency burn costs nothing but heat
   // near a moment that counts the fight runs slower, so that the hand has time
   get calm() { return this.how.dips && this.level; }
