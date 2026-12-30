@@ -1,7 +1,8 @@
-// The Sounds tab: one row for each sound. New stands beside Old, so that you can compare them.
-// A sound has two to four takes (the game never plays the same take twice in a row). The tab plays the first one, and the rating stands for all of them.
+// The Sounds tab: one row for each sound. First the new sounds (sound-yard.js), then what nothing has replaced yet, with its older versions, then the archive.
+// A sound has two to four takes (the game never plays the same take twice in a row). The rating stands for all of them.
 import { SOUNDS } from './data.js';
 import { soundName } from './sound-names.js';
+import { KINDS, kindOf, newTable } from './sound-yard.js';
 
 // sound -> the versions that it replaced, '<sound>.<version>' in audio/pack.json. A gun of one faction replaced the common gun of all factions
 export const WAS = {
@@ -57,13 +58,17 @@ export const WAS = {
   'gfdlaser': 'laser-beam.1', 'gfdbeam': 'particle-beam.1', 'gfdcells': 'missile-launch.2', 'mmarail': 'railgun-fire.1', 'mmaspine': 'spine-railgun.1', 'mmalaser': 'laser-beam.1', 'mmabeam': 'particle-beam.1',
   'mmacells': 'missile-launch.2', 'cngrail': 'railgun-fire.1', 'cngspine': 'spine-railgun.1', 'cnglaser': 'laser-beam.1', 'cngbeam': 'particle-beam.1', 'cngcells': 'missile-launch.2',
 };
-const NAME = /-(far|hold)$/;
-// X: the rows of audio/pack.json. inside: true = what you hear inside your own ship. Gives [{ head, open, rows: [{ key, name, idea, now: [[label, file]], old: [[label, file]] }] }]
-export function soundTable(X, inside = false) {
-  const want = inside ? 'A' : 'B', at = new Map(X.map((x) => [`${x.sound}.${x.world}.${x.version}`, x]));
+const NAME = /-(far|hold)$/, STILL = 'From before December 28, and still in use: nothing newer has been made.';
+// X: the rows of audio/pack.json. inside: true = what you hear inside your own ship. now: the old files that a new sound replaces (sound-now.js)
+// Gives [{ head, note, open, rows: [{ key, name, idea, now: [[label, files]], old: [[label, files]] or null }] }]: the new sounds, then the sounds that nothing has replaced yet, then the archive. The key of a mark never changes
+export function soundTable(X, inside = false, now = {}) {
+  const want = inside ? 'A' : 'B', at = new Map(X.map((x) => [`${x.sound}.${x.world}.${x.version}`, x])), gone = new Set(Object.keys(now).map((f) => f.split('.')[0]));
   const find = (s, v = 1) => at.get(`${s}.${want}.${v}`) || at.get(`${s}.${inside ? 'B' : 'A'}.${v}`);
-  return SOUNDS.map(([g, head], i) => ({ head, open: !i, rows: [...new Set(X.filter((x) => x.group === g && x.sound.startsWith('heavy-') && !NAME.test(x.sound)).map((x) => x.sound))].map((s) => {
+  const row = (s, late) => {
     const x = find(s), far = find(`${s}-far`), hold = find(`${s}-hold`), old = (WAS[s.slice(6)] || '').split(' ').filter(Boolean).map((o) => find(...o.split('.'))).filter(Boolean);
-    return { key: `sfx-${s}-${x.world}1`, name: soundName(x.title), idea: x.idea, now: [['New', x.file], ...(hold ? [['New, continuous', hold.file]] : []), ...(far ? [['New, far away', far.file]] : [])], old: old.map((o, n) => [old.length > 1 ? `Old ${n + 1}` : 'Old', o.file]) };
-  }) })).filter((q) => q.rows.length);
+    return { key: `sfx-${s}-${x.world}1`, name: soundName(x.title), idea: x.idea, now: [[late || 'Now', [x.file]], ...(hold ? [['Continuous', [hold.file]]] : []), ...(far ? [['Far away', [far.file]]] : [])], old: old.map((o, n) => [old.length > 1 ? `Older ${n + 1}` : 'Older', [o.file]]) };
+  };
+  const names = (g) => [...new Set(X.filter((x) => (!g || x.group === g) && x.sound.startsWith('heavy-') && !NAME.test(x.sound)).map((x) => x.sound))];
+  return [...newTable(X), ...SOUNDS.flatMap(([g, head]) => { const l = names(g).filter((s) => !gone.has(s)), by = g === 'heavy' ? [...KINDS.map((q) => q[0]), 'Films: other sounds'].map((h) => [h, l.filter((s) => kindOf(s.slice(6)) === h)]) : [[head, l]]; return by.map(([h, m]) => ({ head: h, note: STILL, rows: m.map((s) => row(s)) })); }),
+    { head: 'Archive: replaced sounds', note: 'The films and ships on this page no longer play these. Your marks are still on them.', rows: names().filter((s) => gone.has(s)).map((s) => row(s, 'Until December 28')) }].filter((q) => q.rows.length);
 }
