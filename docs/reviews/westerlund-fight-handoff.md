@@ -1,6 +1,6 @@
 # Handoff: the eight points of 2026-12-27 (Westerlund fight and sandbox)
 
-Branch `claude/loving-turing-ahimfn`, PR 157 (open, not merged; the merge waits for the Maintainer's yes, and so does PR 158). The rules that hold today, in short: `docs/specs/westerlund-now.md` (read this first). His words, word for word: `docs/specs/westerlund-decisions.md`, section "Eight points after playing the guided sandbox" and the parts after it. Updated at each larger step; the newest commit counts more than this file.
+Branch `claude/loving-turing-ahimfn`, PR 157 (his yes to the merge: 2026-12-30; PR 158 is closed, its faster drawing is in 157). The rules that hold today, in short: `docs/specs/westerlund-now.md` (read this first). His words, word for word: `docs/specs/westerlund-decisions.md`, section "Eight points after playing the guided sandbox" and the parts after it. Updated at each larger step; the newest commit counts more than this file.
 
 ## State of the points
 
@@ -53,5 +53,4 @@ Branch `claude/loving-turing-ahimfn`, PR 157 (open, not merged; the merge waits 
 
 ## What waits for the Maintainer
 
-- His yes to merge PR 157 and PR 158.
 - To know: the fight's own tests follow the new rules, and `rooms.test.mjs` was adapted when the ASI got its new name.
