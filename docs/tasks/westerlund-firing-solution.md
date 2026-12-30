@@ -251,3 +251,4 @@ From his first run of the difficulty test (12 fights, limit 6 ships; the shield 
 ## Version 27p (2026-12-29): the Reach dies as in 26b again
 
 - Its core burned 3.6 s instead of 2.6 s since the other makers got their own end. In that last second only brown smoke was left, and it hid the torn pieces between the halves. Now each maker says how long its fire burns (`stays` in lock-ends.js), and the Reach is back at 2.6 s. Counted draw for draw in the stand-in, its death is the same as in 26b.
+- **The page as it is served** has 19 files less: where the page asks for a hull or a paint by its name, it asks ship-pack.js directly (page.cjs). So the 16 new sounds of the great gun and the Reach fit under the limit of 512 files.
