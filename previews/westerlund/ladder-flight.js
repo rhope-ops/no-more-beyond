@@ -15,7 +15,7 @@ export const FLIGHTS = {
   captain: { l: [ship('flagship', 'attack', 3, { leads: true, post: { captain: 8 } }), ship('cruiser', 'attack', 3), ship('gunboat', 'flanks', 2), ship('gunship', 'flanks', 4)], wing: [ESCORT] },
   elite: { l: [ship('cruiser', 'attack', 9, { leads: true }), ship('gunboat', 'flanks', 10)] },
   six: { l: [ship('flagship', 'attack', 4, { leads: true, post: { captain: 6 } }), ship('cruiser', 'runs', 5), ship('gunboat', 'flanks', 7), ship('gunship', 'flanks', 4), ship('gunboat2', 'flanks', 3), ship('gunship2', 'attack', 3)], wing: [ESCORT, ['watch', 'Kourou', 34]] } };
-export const TOUR = ['runner', 'tail', 'screen', 'captain', 'elite'], EXTRA = 'six';
+export const TOUR = ['runner', 'tail', 'screen', 'elite', 'captain'] /* the hardest one last */, EXTRA = 'six';
 // what he reads before a fight
 export const DOES = { runs: ['Runs from you and breaks hard to one side.', 'Hold W to close in, and keep your cursor on it'], flanks: ['Flies round you to your stern. From there it aims faster and hits your engines.', 'A or D breaks its aim. Dodge its shots as always'], attack: ['Keeps its bow on you and fires.', 'Dodge, then fire'], leads: ['Its captain decides how the others attack. Without it they stop working together.', 'Destroy it early'], escort: ['Your escort. It covers your stern.', 'It fights by itself'] };
 const named = (c) => KINDS[c.replace(/\d$/, '')];

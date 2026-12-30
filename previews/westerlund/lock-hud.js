@@ -87,7 +87,9 @@ export class Hud {
     this.tangled = !!m?.front && (near(m.x, m.y, r + 22 * U) || !!f.tip && this.tipAt === 1 && [-18, 18].some((x) => near(m.x + x * U, m.y + r + 90 * U, 20 * U))); this.hidden = !!P && f.foes.some((s) => { const o = this.spots[s.k]; return !!o && !s.absent && o.p.front && (off(P, o.p.x, o.p.y) < 0 || s.k === f.cur && off(P, o.m.x, o.m.y) < r * .7); }); this.covered = !!m?.front && !!P && off(P, m.x, m.y) < r * .5;
     const go = (was, to, k) => (was || 0) + (to - (was || 0)) * (1 - Math.exp(-dt * k)); this.give = go(this.give, +this.tangled, 9); this.behind = go(this.behind, +this.hidden, 11);
   }
-  plainMenu(f) { const m = this.spots[f.cur]?.m, at = m?.front ? m : this.own; return { l: choices(f), hot: f.tubes.id, at }; }
+  // where the middle of the menu stands: at the cursor, but all of it inside the screen and below or above the words of the page
+  room(c) { const U = this.U, W = this.W, H = this.H, x = Math.max(200 * U, Math.min(W - 200 * U, c.x)); let y = Math.max(172 * U, Math.min(H - 172 * U, c.y)); for (const b of this.page || []) if (b.x0 < x + 190 * U && b.x1 > x - 190 * U && b.y0 < y + 168 * U && b.y1 > y - 168 * U) y = (b.y0 + b.y1) / 2 < H / 2 ? Math.min(H - 172 * U, Math.max(y, b.y1 + 170 * U)) : Math.max(172 * U, Math.min(y, b.y0 - 170 * U)); return { x, y }; }
+  plainMenu(f) { const m = this.spots[f.cur]?.m, at = this.room(m?.front ? m : this.own); return { l: choices(f), hot: f.tubes.id, at }; }
   cross(g, c, U) { stroke(g, WHITE, .95, 1.6 * U); g.beginPath(); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { g.moveTo(c.x + a * 4 * U, c.y + b * 4 * U); g.lineTo(c.x + a * 10 * U, c.y + b * 10 * U); } g.stroke(); }
   // the lesson: a name beside each mark that it speaks of, with a thin line to it. l: [[mark, name]]
   tags(g, l, { W, H }) {
