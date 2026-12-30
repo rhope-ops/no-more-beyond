@@ -294,3 +294,10 @@ From his first run of the difficulty test (12 fights, limit 6 ships; the shield 
 - **The key that helps now** never stands on another word. It lay on the distance while the line was in the kill chain window. With no free place it waits.
 - **The mark over the held ship** is there as long as that ship is on the screen. With no free place it stands dim.
 - **The check for the teal window** never found the line there, because it waited for full speed, and the fight slows down while the line is in a window. The windows are not rare: with a hand like his they stand 82, 74 and 70 of 100 seconds that his target is below 60 % (1, 3 and 5 enemies), before the counter-shot 79, 78 and 74. The rest of the time the ship is not solved, or not yet for .8 s. Nine of ten weakened ships show them at least once.
+
+## Version 27t (2026-12-29): the two windows in stronger colors
+
+- The Maintainer: "i dislike all the neon. just make the magenta/teal more vibrant on the current color/setup". Nothing else on the screen changes: same sizes, same dark edge, no more light.
+- **Magenta** (`KILL`) from 228, 6, 96 to 255, 0, 144. It is farther from the red of their shots than before.
+- **Teal** (`SPARE`) from 0, 140, 152 to 0, 214, 196. It is still told apart from the place of the dodge: that one is thin, pale and outside the ring, the window is a full block on it.
+- Judged on drawn pictures at 1366 and 2560, on black and over beams.
