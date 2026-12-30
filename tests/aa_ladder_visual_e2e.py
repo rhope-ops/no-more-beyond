@@ -132,6 +132,8 @@ def play(b, home, size, wrong, picks=0, storm=False, styles=False, mixed=False):
                 s = p.evaluate(MIXED, [what])
                 print("ladder mixed", name, json.dumps(s), flush=True)
                 look(f"mixed-{what}")
+                if what in ("launch", "charge", "aimed", "waits") and s["from"] and not (0 < s["from"][0] < size[0] and 0 < s["from"][1] < size[1]):
+                    wrong.append(f"mixed {name} {what}: the ship that attacks stands outside the picture: {s['from']}")
                 if not s["ok"] or s["drawn"] != s["ships"]:
                     wrong.append(f"mixed {name} {what}: {s}")
         p.evaluate(MIXRUN.replace("@RULES@", rules()))

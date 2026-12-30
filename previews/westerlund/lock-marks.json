@@ -1,5 +1,5 @@
 {
- "version": 23,
+ "version": 24,
  "marks": {
   "arms": "text",
   "bound": "line 238.240.241 1",
@@ -10,7 +10,7 @@
   "chain-count": "text",
   "chain-hit": "line 255.206.104 3",
   "chain-line": "line 112.188.255 1; line 112.188.255 3; line 238.240.241 1; line 238.240.241 3",
-  "chain-lock": "fill 255.0.144; line 255.0.144 1",
+  "chain-lock": "fill 244.84.170; line 244.84.170 1",
   "chain-slip": "line 238.240.241 1",
   "choice": "line 112.188.255 3; line 238.240.241 1; text",
   "circle": "line 112.188.255 1; line 112.188.255 3",
@@ -29,7 +29,7 @@
   "key": "text",
   "key-burn": "text",
   "key-saves": "text",
-  "kill": "line 255.0.144 13; line 255.0.144 9; line 6.8.12 13; line 6.8.12 17",
+  "kill": "fill 244.84.170; fill 6.8.12",
   "kill-name": "text",
   "lines": "fill 112.188.255; fill 238.240.241; line 112.188.255 1; line 112.188.255 3; line 238.240.241 1; line 238.240.241 3",
   "lock": "fill 112.188.255; fill 238.240.241; line 112.188.255 1; line 238.240.241 1",
@@ -49,7 +49,7 @@
   "shield": "line 112.188.255 1; line 112.188.255 3; line 244.111.98 3; line 255.104.84 3",
   "solved": "line 238.240.241 1; line 238.240.241 3",
   "space": "text",
-  "spare": "line 0.214.196 13; line 0.214.196 9; line 6.8.12 13; line 6.8.12 17",
+  "spare": "fill 6.8.12; fill 72.226.208",
   "strip": "fill 255.206.104; fill 8.11.16; line 255.206.104 1",
   "strip-thin": "fill 255.206.104; fill 8.11.16; line 255.206.104 1",
   "stun": "line 112.188.255 1; line 112.188.255 2",
