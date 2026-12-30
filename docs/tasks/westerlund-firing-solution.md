@@ -314,3 +314,12 @@ Step 1 of the plan for the hulls. The Maintainer: "a hull should decide the weap
 - **Not in:** damage of single mounts and modules (step 2). The difficulty test always flies Standing Order, so its runs stay comparable.
 - **Start numbers, to be tuned by play:** the shield of 64, 24 volleys for the railguns of Syrtis Major, 7 heat for each volley, all missile stocks.
 - The great beam uses the scene of the great railgun in the blue of the Union's beams, with the same sounds.
+
+## Version 27u (2026-12-29): the ship moves, and you see it
+
+- The Maintainer: "then you need to change the camera. i have no sense of movement in space without a point of reference".
+- **Found:** the eye turned as fast in every fight (about 4 degrees a second), but nothing on the screen showed it. The planet stood 80 degrees left of where the eye looks, and came into the picture in 1 of 25 fights. The dust got less when the computer was busy.
+- **Planet** (`WORLD`, lock-near.js): it stands low on the left, on one fixed place of the sky, never behind an enemy. In test fights it is in the picture 95 to 100 percent of the time. When the eye looks up and it leaves, a small moon is there.
+- **Dust and rocks** (`NEAR`, lock-swarm.js): dust at three depths and 46 rocks of 5 to 44 m. They stand in space and the ship flies through them. They stream by twice as fast as the ship really flies. No rock comes before the target, into the lens or into the ship. A slow computer keeps all of it.
+- **Weight** (`WEIGHT`, lock-eye.js): in a dodge the eye looks up to 9 degrees into the move, in a turn 8. It turns about the target: the sky travels, the own ship swings, the ring hardly moves. No roll, no shaking. Who asked the system for less motion gets none of it.
+- Not one rule of the fight changes. The runs of the difficulty test go on.
