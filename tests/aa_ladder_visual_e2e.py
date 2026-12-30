@@ -73,7 +73,6 @@ def play(b, home, size, wrong):
     p.goto(home)
     p.wait_for_selector("#start h1")
     p.wait_for_timeout(700)
-    p.evaluate("() => { const h = window.lock.hand, go = h.move.bind(h); window.__moves = []; h.move = (e, W, H) => { const was = { ...h.at }; go(e, W, H); if (window.__moves.length < 40) window.__moves.push([e.isTrusted ? 'browser' : 'test', h.held ? 'held' : 'free', e.clientX | 0, e.clientY | 0, e.movementX | 0, e.movementY | 0, was.x | 0, was.y | 0, h.at.x | 0, h.at.y | 0]); }; }")
 
     def look(name):
         show(p, f"{tag}-{name}")
@@ -93,6 +92,20 @@ def play(b, home, size, wrong):
         p.evaluate("() => { const st = window.lock.stage; if (!st.pace) st.tune(16); st.pace.hold = true; st.pace.step = 0; st.apply(); }")
 
     look("start")
+    if "hand" not in ONLY:  # the table first: it costs nothing, and a runner that dies later does not take it along
+        p.evaluate(MADE.replace("@RULES@", rules()))
+        p.goto(home)
+        p.wait_for_selector("#start h1")
+        p.click("text=Show your last results")
+        p.wait_for_timeout(400)
+        look("table")
+        if p.locator("#end .battles tbody tr").count() != 12:
+            wrong.append(f"the table has {p.locator('#end .battles tbody tr').count()} rows")
+        p.evaluate("() => localStorage.removeItem('nmb-battles')")
+        p.goto(home)
+        p.wait_for_selector("#start h1")
+        p.wait_for_timeout(700)
+    p.evaluate("() => { const h = window.lock.hand, go = h.move.bind(h); window.__moves = []; h.move = (e, W, H) => { const was = { ...h.at }; go(e, W, H); if (window.__moves.length < 40) window.__moves.push([e.isTrusted ? 'browser' : 'test', h.held ? 'held' : 'free', e.clientX | 0, e.clientY | 0, e.movementX | 0, e.movementY | 0, was.x | 0, was.y | 0, h.at.x | 0, h.at.y | 0]); }; }")
     battles = not ONLY or "battles" in ONLY
     if battles or "hand" in ONLY:
         p.click("#start button.main")
@@ -175,15 +188,10 @@ def play(b, home, size, wrong):
         print("ladder hand after a pause: before", json.dumps(was), "after", json.dumps(h), "moved by", json.dumps(p.evaluate("() => window.__moves.splice(0)")), flush=True)
         if h["cur"][0] < 5 and h["cur"][1] < 5:
             wrong.append(f"after a pause the cursor stands at {h['cur']}, before it at {was}")
-    p.evaluate(MADE.replace("@RULES@", rules()))
-    p.goto(home)
-    p.wait_for_selector("#start h1")
-    p.click("text=Show your last results")
-    p.wait_for_timeout(400)
-    look("table")
-    if p.locator("#end .battles tbody tr").count() != 12:
-        wrong.append(f"the table has {p.locator('#end .battles tbody tr').count()} rows")
     p.close()
+
+
+SIZES = [s for s in ((1366, 768), (2560, 1263)) if str(s[0]) in os.environ.get("LADDER_SIZES", "1366 2560").split()]
 
 
 def main():
@@ -199,7 +207,7 @@ def main():
     wrong = []
     with sync_playwright() as pw:
         b = launch(pw.chromium, headless=True)
-        for size in ((1366, 768), (2560, 1263)):
+        for size in SIZES:
             try:
                 play(b, f"http://127.0.0.1:{srv.server_address[1]}/index.html?fine", size, wrong)  # fine: the full picture without a graphics chip; without it there is no st.pace
             except Exception as e:  # the other size still counts
