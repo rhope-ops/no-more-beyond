@@ -1,4 +1,4 @@
-// The two Sovereigns of the Jovian Systems Navy in 3D, for the Maintainer to choose (2026-12-29, 9:13 PM Central: "2 a, maybe b. need to see in 3d"). The same frame as the page of Monitor 44.
+// Zeus, the Sovereign of the Jovian Systems Navy, before and after its small touches, for the Maintainer's look (2026-12-29, 9:30 PM Central: "zeus, but give it a bit more character. small touches"). The same frame as the page of Monitor 44.
 // One ship at a time under one sun, both at one scale in metres and from the same place: the switch changes the ship and nothing else. Nothing of the game loads this page.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -9,14 +9,14 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 const code = new URL(document.documentElement.dataset.code, location.href).href, get = (f) => import(`${code}${f}`), $ = (id) => document.getElementById(id), say = $('say');
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), FROM = V(-.50, .36, .79);
 async function start() {
-  const [{ makeSky, addLights, fitSun, starlight, lens }, { Yard, assemble }, { paintShip }, { horizon }, { pal, look, models }] = await Promise.all(['stage.js', 'yard.js', 'livery.js', 'fx-planet.js', 'fleet-jsn.js'].map(get));
+  const [{ makeSky, addLights, fitSun, starlight, lens }, { Yard, assemble }, { paintShip }, { horizon }, { pal, look, models }, fresh] = await Promise.all(['stage.js', 'yard.js', 'livery.js', 'fx-planet.js', 'fleet-jsn.js', 'zeus-new.js'].map(get));
   const canvas = $('gl'), R = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: true }); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap;
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(24, 1, 1, 4e5), sky = makeSky(R, scene, { a: '#03050a', b: '#0a1018', c: '#0a1422', dust: .05, stars: 1200, cluster: false }), lights = addLights(scene, 2048), C = new EffectComposer(R, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 })), bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), .32, .55, .82);
   C.addPass(new RenderPass(scene, cam)); C.addPass(bloom); C.addPass(new OutputPass());
   // the same numbers as model() of game-models.js, so these are the ships of the fleet and no copies
-  const ships = []; for (const set of ['A', 'B']) {
-    const [name, , make] = models[set].ship4, n = 'AB'.indexOf(set), k = new Yard(pal, n * 31 + 5 * 7 + 4 + 3); make(k); const G = assemble(k, look, n * 3 + 4 + 1, 'jsn', false), u = G.userData; u.name = name; if (k.info.finish) await k.info.finish(THREE, G, true); await paintShip(G, { fleet: 'jsn', set, key: 'ship4', name, seed: 1, big: true });
-    const i = u.instance(), mid = u.box.getCenter(V()), g = new THREE.Group(); i.g.position.copy(mid).negate(); g.add(i.g); g.visible = false; scene.add(g); i.burn(.5, 1); g.updateMatrixWorld(true); ships.push({ g, i, u, name, len: Math.round(u.len), size: u.box.getSize(V()) });
+  const ships = []; for (const from of [models, fresh.models]) {
+    const set = 'A', n = 0, [name, , make] = from.A.ship4, k = new Yard(pal, n * 31 + 5 * 7 + 4 + 3); make(k); const G = assemble(k, look, n * 3 + 4 + 1, 'jsn', false), u = G.userData; u.name = name; if (k.info.finish) await k.info.finish(THREE, G, true); await paintShip(G, { fleet: 'jsn', set, key: 'ship4', name, seed: 1, big: true });
+    const i = u.instance(), mid = ships[0]?.mid ?? u.box.getCenter(V()), g = new THREE.Group(); i.g.position.copy(mid).negate(); g.add(i.g); g.visible = false; scene.add(g); i.burn(.5, 1); g.updateMatrixWorld(true); ships.push({ g, i, u, mid, name: `${name}, ${ships.length ? 'new' : 'before'}`, len: Math.round(ships[0]?.len ?? u.len), size: u.box.getSize(V()) });
   }
   const L = Math.max(...ships.map((s) => s.size.x)), S = L / 2; fitSun(lights.sun, S * 1.4); horizon(R, scene, { at: V(0, -6.15e6, 0), r: 6e6, sun: FROM, cloud: .42, seed: 4, sea: '#0d2236', land: '#0f2740', dry: 1, lum: .5 }); starlight(scene, lights, { star: '#fffaf2', power: 7.8, from: FROM, fill: { to: V(0, -1, 0), colour: '#3a5c8c', power: .7 }, air: '#04070c', mirror: .16 }); lens(R, bloom, { exposure: 1.3, glow: .34 }); sky.stars.material.uniforms.uS.value = .8;
   const O = new OrbitControls(cam, canvas); O.enablePan = false; O.enableDamping = true; O.dampingFactor = .12; O.rotateSpeed = .8; O.minPolarAngle = .05; O.maxPolarAngle = Math.PI - .05;
