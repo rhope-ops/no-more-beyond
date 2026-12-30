@@ -52,7 +52,7 @@ def main(argv=None):
     if args.target != "server":
         print("[SKIP] westerlund union: runs on the server target")
         return 0
-    from playwright.sync_api import sync_playwright
+    from playwright.sync_api import TimeoutError as PlaywrightTimeout, sync_playwright
 
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(QuietHandler, directory=str(ROOT)))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
@@ -100,7 +100,10 @@ def main(argv=None):
             for _ in range(40):
                 if f.locator("[data-act=skip]").count() == 0:
                     return
-                f.locator("[data-act=skip]").first.dispatch_event("click", timeout=5_000)
+                try:
+                    f.locator("[data-act=skip]").first.dispatch_event("click", timeout=5_000)
+                except PlaywrightTimeout:  # the flight ended between the look and the press: the button is gone, and the next look sees it
+                    continue
                 p.wait_for_timeout(120)
 
         f.locator("[data-do=go]").wait_for()
@@ -174,7 +177,10 @@ def main(argv=None):
             if f.locator("#fight iframe").count():
                 break
             if f.locator("[data-act=meet]").count():
-                f.locator("[data-act=meet]").dispatch_event("click", timeout=5_000)
+                try:
+                    f.locator("[data-act=meet]").dispatch_event("click", timeout=5_000)
+                except PlaywrightTimeout:  # the fight opened by itself between the look and the press
+                    continue
             p.wait_for_timeout(800)
         g = f.frame_locator("#fight iframe")
         fight(g, lambda: shot(p, f"{name}-it"))
