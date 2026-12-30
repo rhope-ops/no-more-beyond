@@ -1,4 +1,4 @@
-"""Pictures and a check of the page with the old and the new Monitor 44 (docs/reviews/2026-12-28-own-ships/monitor-44), and of the 15 new ships on their cards in the shipyard. TEMPORARY: only a manual run draws, and then it stops the job on purpose, as aa_own_ships does."""
+"""Pictures and a check of the page with the old and the new Monitor 44 (docs/reviews/2026-12-28-own-ships/monitor-44), and of the six redrawn ships on their cards in the shipyard. TEMPORARY: only a manual run draws, and then it stops the job on purpose, as aa_own_ships does."""
 import base64
 import functools
 import http.server
@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 from browser import launch  # noqa: E402
 
-PAGE, CARDS = False, False  # a full run has 20 minutes: draw the page of Monitor 44 in one run and the cards in another one
+PAGE, CARDS = False, True  # a full run has 20 minutes: draw the page of Monitor 44 in one run and the cards in another one
 URL = "docs/reviews/2026-12-28-own-ships/monitor-44/index.html"
 
 
@@ -67,8 +67,8 @@ def look(b, port, name, width, height, touch):
     return faults
 
 
-NEW = {"o2": "Standard Deviation", "o3": "Pasithee", "o4": "Warm Welcome", "o8": "Laying On", "o9": "Daily Bread", "o10": "Grace Before", "o11": "Just Borrowing", "o14": "Sample Size", "o16": "Signed For", "o18": "Long Live", "o19": "Silver Service", "r2": "Peer Guard", "r11": "Bonded Courier", "r12": "Sample Return", "r13": "Privy Purse"}
-CARD = """async (key) => { const { catalog } = await import('./data.js'), l = catalog('agf'), i = l.findIndex((q) => (q.key ?? q.c) === key), q = l[i]; wl.go({ f: 'f2-agf', kind: 'ship', view: 'one', size: { ...wl.S.size, ship: q.size }, type: { ...wl.S.type, ship: '' }, n: String(i + 1) }); wl.orbit.turn = false; }"""
+NEW = {"asi/R/role3": "Hidden Variable", "gfd/B/ship2": "Proclamation", "spc/P/role8": "Past Due", "agf/A/o6": "Public Works", "jsn/A/craft2": "Undertow", "gfd/R/role3": "Stylus"}  # the six ships drawn again for their modules
+CARD = """async (id) => { const { catalog } = await import('./data.js'), [f, set, key] = id.split('/'), l = catalog(f), i = l.findIndex((q) => q.set === set && (q.key ?? q.c) === key), q = l[i]; wl.go({ f: 'f2-' + f, kind: 'ship', view: 'one', lang: 'N', size: { ...wl.S.size, ship: q.size }, type: { ...wl.S.type, ship: '' }, n: String(i + 1) }); wl.orbit.turn = false; }"""
 
 
 def cards(b, port):
@@ -84,7 +84,7 @@ def cards(b, port):
             p.evaluate(CARD, key)
             p.wait_for_function("(n) => wl.shown.length === 1 && wl.shown[0].userData.name.startsWith(n) && document.getElementById('load').hidden", arg=name)
             p.wait_for_timeout(900)
-            show(f"card-{key}", p.screenshot(type="jpeg", quality=80))
+            show(f"card-{key.replace('/', '-')}", p.screenshot(type="jpeg", quality=80))
     except Exception as e:
         faults.append(f"card {key}: {str(e)[:300]} {p.evaluate('JSON.stringify([wl.S.f, wl.S.n, wl.shown.map((g) => g.userData.name)])')}")
     p.close()

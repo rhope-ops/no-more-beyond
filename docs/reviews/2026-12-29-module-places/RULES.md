@@ -30,7 +30,7 @@ The Maintainer, 2026-12-29, 3:52 PM Central: "do a deep audit and ensure the loc
 
 ## Factions change the rules
 
-- **Navy:** nothing shows outside, weapons sit inside behind doors, heat goes into ice. So rule 1 accepts a cold store, rule 13 is off, rules 12 and 14 are only noted, and rule 11 counts only the barrel behind an open door.
+- **Navy:** nothing shows outside, weapons sit inside behind doors, heat goes into ice. So rule 1 accepts a cold store, rule 13 is off, rules 12 and 14 are only noted, and rule 11 counts only the barrel behind an open door. Her ships are monoliths; a **few** may be something else, but never like the ASI (the Maintainer, 2026-12-29: "the JSN can have just a few ships that arent monoliths--but they cant be like ASI"): no shards, no blades beside each other, no two parts that float apart.
 - **Congress:** one closed body; beams leave through the skin, and heat is stored. No people: rule 7 is off. Rules 11 to 14 are off when nothing is drawn outside.
 - **ASI:** no people, no reactor: power cells count as one. Rule 7 is off, but the mind keeps 5% of the length away from its power.
 - **Reach:** organs. The core with the mind is the bridge, and it must lie under bone. Rule 7 counts half: the pilot still has a living brain.

@@ -1,5 +1,5 @@
-// Ships drawn again because the modules did not work in the old hull (docs/reviews/2026-12-29-module-places). Each stands beside the ship of today and replaces nothing until the Maintainer says yes. Only the picture tools load this file: no shelf, no page and no fight knows it
-import { M } from './kit.js';
+// Ships drawn again because the modules did not work in the old hull (docs/reviews/2026-12-29-module-places). The Maintainer, 2026-12-29, 8:05 PM Central: "the redrawn six ships look good". So the tabs Ships and Hulls of the shipyard show them in the place of the old drawing, with the same key, so that each mark stays. The game, the films and the fights keep the old ones until the hulls move over
+import { M, rng } from './kit.js';
 import { G1, HEXA, array, atop, broad, brow, dirk, fan, foot, lead, maw, metal, neck, onto, relief, slope, vent, wide } from './fleet-gfd.js';
 import { hull as armour } from './hull-gfd.js';
 import { CH, bar, cheek, chisel, citadel, drives, eye, gyro, jets, ports, seat, top, tripod, vane, warren } from './hull-exu.js';
@@ -142,4 +142,6 @@ export const REDRAW = {
 };
 export const models = { A: {} }, from = {};
 for (const [id, [name, info, how]] of Object.entries(REDRAW)) { const [fleet, set, key] = id.split('-'); models.A[id] = [`${name}, redrawn`, info, how]; from[id] = fleet === 'own' ? { fleet: 'exu', set, key } : { fleet, set, key }; }
+// for the shipyard: the same drawing with the name of the ship, and with the chance numbers with which the pictures were made
+export const taken = Object.fromEntries(Object.entries(REDRAW).map(([id, [name, info, how]]) => [id, [name, info, (k) => { k.r = rng(id.length * 7 + (+id.slice(-1) || 0) + 3); k.info.bare = id === 'jsn-A-craft2'; how(k); }]]));
 from['jsn-A-craft2'].bare = true; // her plates follow her frames: no painted squares on them
