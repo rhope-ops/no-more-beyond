@@ -1,7 +1,7 @@
 // Your requests: one list of what the Maintainer asked for, and where each thing stands now. The tab Game now shows it. This file is the only home of the list: change a line here when its state changes.
 // [what you asked for, state, where it is or what is missing]. States: you (waits for your answer), work, next, live, later
 export const STATES = { you: 'Waits for your answer', work: 'In work now', next: 'Not started', live: 'You can see it now', later: 'Your list for later' };
-export const AS_OF = 'December 30, @@TIME@@ Central';
+export const AS_OF = 'December 30, 8:05 AM Central';
 export const ORDERS = [
   ['The fight', [
     ['Difficulty test 1', 'live', 'You played it on December 30. Your limit is 6 ships.'],

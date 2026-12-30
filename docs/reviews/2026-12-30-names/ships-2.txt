@@ -169,8 +169,8 @@ xft-R-role8||One long lance in two arcs around a black sphere. The new siege shi
 agf-A-r15|Treasurer|Carries cooling mass to a fleet in four open racks.
 agf-A-r9|Meltemi|Mines asteroids. Two arms with lasers cut the ore from both sides into a cage under the bow.
 agf-A-o15|Helike|Supplies warships without being detected.
-agf-A-r10|Herse|Supplies warships without being detected. No windows; the belly slides open to unload.
-agf-A-r14|Viaticum|Carries food to living ships in four sacs with a feeding hose.
+agf-A-r10|Herse|Supplies warships without being detected. The lower slab is the hold; it opens in the belly and at both sides.
+agf-A-r14|Viaticum|Carries food to living ships. The feeding hose lies in its mouth, under armor.
 agf-A-o21|Monitor 31|Holds off several small attackers with guns and missiles. You approved it on December 22.
 agf-A-r4|Monitor 44|Attacks larger ships from ahead with one long railgun between two prongs. Its side engines turn in bays in the hull.
 agf-A-o17|Speaker|Keeps the minds of a fleet connected.

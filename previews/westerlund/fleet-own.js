@@ -15,7 +15,9 @@ import { guard } from './turn-guard.js';
 import { jammer } from './turn-jsn.js';
 import { welcome } from './turn-exu.js';
 import { boarder } from './turn-gfd.js';
-import { taker, eater, feeder } from './turn-mma.js';
+import { taker, eater, feeder, nurse } from './turn-mma.js';
+import { watch } from './turn-jsn3.js';
+import { helike, blind } from './turn-jsn4.js';
 import { thief } from './turn-spc.js';
 import { courier, bonded } from './turn-nmb.js';
 import { monitor44 } from './turn-gun2.js';
@@ -27,6 +29,8 @@ const still = (make) => (k) => { k.still = true; make(k); }; // the same hull wi
 // the 15 ships that the Maintainer took on 2026-12-28 (7:01 and 7:02 PM Central), drawn again: round their side engines, or without them. Each one keeps its key, so a mark on the old ship stays on the new one
 const again = { o2: ['Standard Deviation', 'Fighter: one pilot behind two tall shields. It stands in the way of a shot that was meant for you, and it stuns more than it kills. Its side engines turn behind the shields', fighter()], o6: taken['own-A-o6'], o3: ['Pasithee', 'Jammer: a closed black shard. At work it slides open, and you lose your eyes, your lock and your missiles', jammer()], o4: ['Warm Welcome', 'Anchor ship: four anchors through your plate, then the ramp goes down and the marines walk over. Its side engines turn inside the hull', welcome()], o8: ['Laying On', 'The hand: eight arms and a mouth. It holds on to your ship, and it eats a way in to you. It breathes through throats, not through steel', taker()], o16: ['Signed For', 'Courier: one box and three engines. Do not ask what is in the box. It is on the invoice', courier()], o18: ['Long Live', 'Assault ship: ten rams along its shoulders. They leave in the same second, and they do not come back for anybody', boarder()],
   r4: ['Monitor 44', 'Antigravity’s Union gunship, drawn again with its old hull: the side engines turn in their own bays, and one long gun lies between two prongs', monitor44()], // the Maintainer, 2026-12-30, 5:37 AM Central: "new one is good"
+  // four ships that wait for his answer in Pending Approval: the shelf shows the new drawing, the one that the card asks about (December 30)
+  o15: ['Helike', 'Navy tender, drawn again in the form of the approved Navy ships', helike()], r3: ['Blind Eye', 'Antigravity’s Navy jammer, drawn again in the form of the approved Navy ships', blind()], r10: ['Silent Watch', 'Antigravity’s Navy tender, drawn again: two square slabs, and the lower one is the hold', watch()], r14: ['Wet Nurse', 'Antigravity’s Reach feeder, drawn again: one gut between round ribs, a hard ridged head', nurse(refined1.r14[2])()],
   r2: ['Peer Guard', 'Antigravity’s UIC fighter, drawn again: two shields run forward on rails and close in front of the nose, so one ship can cover a friend', guard()], r11: ['Bonded Courier', 'Antigravity’s courier, drawn again: the band in the middle is a sealed vault, and an engine turns on each side of it', bonded()],
   o9: ['Daily Bread', 'The belly: its ribs are the jaw. It closes round a ship and breaks its back. It breathes through throats, not through steel', eater()], o10: ['Grace Before', 'Feeder: a skin full of food, tied off with ribs. A mother eats, and this one brings it', feeder()], o11: ['Just Borrowing', 'Thief: two cutting arms, a tail of cables and three stolen engines. It takes one module and it is gone', thief()],
   r12: [...refined1.r12.slice(0, 2), still(refined1.r12[2])], r13: [...refined2.r13.slice(0, 2), still(refined2.r13[2])], o14: [...uic2.o14.slice(0, 2), still(uic2.o14[2])], o19: [...gfd.o19.slice(0, 2), still(gfd.o19[2])] };
