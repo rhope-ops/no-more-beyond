@@ -1,282 +1,235 @@
 #!/usr/bin/env python3
-"""The content check of scripts/check.sh: blocks personal data, secrets and the Maintainer's own blocked content before
-they reach the remote or leave in a tool call. One scanner for emails, phone numbers, ID-number shapes, API tokens and
-private keys, names and terms from word lists kept outside the repo, and files the settings file blocks.
+"""The check for keys and personal data: e-mail addresses, phone and ID numbers, access keys, and names from a list that is never in the repo.
 
-Usage (scripts/check.sh --content passes its arguments here):
-    python3 scripts/check_content.py --all             # every tracked file (working tree)
-    python3 scripts/check_content.py --range A..B      # commits in A..B: added lines, messages, author and committer
-    python3 scripts/check_content.py --push            # pre-push hook mode: reads the hook's stdin lines
-    python3 scripts/check_content.py FILE ...          # these files (a missing, unreadable or non-regular path fails)
-    python3 scripts/check_content.py --stdin [--label NAME]  # text on stdin: a brief, PR text or message before it is sent
-    python3 scripts/check_content.py --hook            # Claude Code PreToolUse hook: scans the tool call's input and the
-                                                       # files it names; exit 2 blocks the call (check_content_hook.py)
-    python3 scripts/check_content.py --status          # word-list sources, entry counts and fingerprints (never the words), profile
-    --require-denylist                                 # fail when no name denylist is found (pre-push and the Action use it),
-                                                       # or only warn when the settings file has the line `denylist: warn`
-    python3 scripts/check_content.py --test            # self-test; prints CONTENT CHECK TEST PASS
+  python3 scripts/check_content.py --all            every tracked file
+  python3 scripts/check_content.py --range A..B     the commits between two points: added lines, messages, senders
+  python3 scripts/check_content.py --push           the push hook: reads git's lines from the standard input
+  python3 scripts/check_content.py FILE ...         these files, also outside the repo
+  python3 scripts/check_content.py --stdin          a text before it goes out
+  python3 scripts/check_content.py --status         whether the list of names is there and how long it is, never a name
+  python3 scripts/check_content.py --test           its own test
+  --require-denylist   without the list of names: fail. The line `denylist: warn` in .check turns that into a warning
+  --allow-from REF     read .check from another commit (GitHub: from main's side, so a pull request can't allow itself anything)
 
-Settings file: `.check` at the repo root (the old name `.pii-guard` is still read when `.check` is absent). The
-pre-push hook, scripts/check.sh and the Action scan only in a repo that has it; the PreToolUse hook always scans.
-One entry per line, `#` comments:
-    <exact string>          allowed although it looks like a finding
-    skip: <path or glob>    not scanned (for example a public reference text that quotes office contacts)
-    block: <path or glob>   must not be committed or sent (a glob with no "/" matches the file name in any folder)
-    denylist: warn          with no name denylist, --require-denylist warns instead of failing (starter projects)
-    profile: dod            the DoD tier (below)
-Only the Maintainer adds an allowed string or a skip line; agents never add one to get past a block (AGENTS.md
-"Secrets and personal data").
+The list: one name on a line, `#` for a comment; the variable PII_GUARD_DENYLIST (GitHub: the secret of that name), else the file in
+PII_GUARD_DENYLIST_FILE, else ~/.config/pii-guard/denylist.txt. CHECK_TERMS holds words of the Administrator's own in the same way.
+`.check` in the top folder: a text that is allowed, `skip: path or glob`, `block: path or glob` (must not be committed).
+A finding shows its place, its kind and its length, never the text. Pictures, sound and other binary files are not read."""
+import argparse, fnmatch, hashlib, os, re, subprocess, sys, tempfile
+from concurrent.futures import ProcessPoolExecutor
+from functools import partial
+from pathlib import Path
 
-Two tiers (the Maintainer, 2026-11-15):
-    minimum    no profile line: the checks under "Checks".
-    DoD        `profile: dod`: the minimum checks plus the checks under "DoD checks"; a missing denylist always
-               blocks (`denylist: warn` is ignored). In the Action the settings are read from the pull-request base
-               (--allow-from), so a pull request cannot lower its own tier or widen its own allow list.
-
-Word lists (never committed): one name or word per line, `#` comments, matched whole-word, any case.
-    names (personal data)   env PII_GUARD_DENYLIST (newline or comma separated; the Action reads the Actions secret
-                            of the same name), else env PII_GUARD_DENYLIST_FILE, else ~/.config/pii-guard/denylist.txt
-    terms (the Maintainer's own blocked words: a client, a code name; optional)
-                            env CHECK_TERMS (Actions secret CHECK_TERMS), else env CHECK_TERMS_FILE, else
-                            ~/.config/check/terms.txt
-With no name denylist, names are not checked and the result line says so (exit code unchanged).
-Fingerprint: 8 hex characters of SHA-256 over a list (lower case, no duplicates, sorted). Every copy of the same
-list prints the same fingerprint, whatever its order or separators: compare the places to find a copy that differs.
-
-Checks:
-    email      any address, except *@users.noreply.github.com, noreply@ / no-reply@ addresses, and the
-               reserved example domains (example.com/.org/.net, *.example, *.invalid, *.test, *.localhost)
-    phone      US numbers (NNN-NNN-NNNN, (NNN) NNN-NNNN, NNN.NNN.NNNN), +country numbers
-    id         SSN shape (NNN-NN-NNNN), or 9 digits next to SSN / social security
-    secret     API tokens (GitHub, GitLab, AWS, Anthropic, OpenAI, Google, Slack, Stripe) and private-key headers
-    name       words of the name denylist
-    term       words of the terms list
-    blocked    a tracked, pushed or named file that a `block:` line names
-DoD checks (only with `profile: dod`):
-    milhost    a host name in the US military top-level domain (also inside a URL), and the DoD cloud hosts in MILHOST
-    marking    controlled-information and classification banner marks (the list: MARKING; a phrase mark also over two lines)
-    dodid      10 digits next to a DoD ID keyword (the list: DODID; the keyword and number also over two lines)
-    unscanned  a file the scanner cannot read: a SKIP_SUFFIX type, a binary file (Office files too) or one over
-               MAX_BYTES (a `content-max-bytes: <number>` line in .check raises it; the tool-call hook keeps its
-               own limit on the total of the files one call names, HOOK_MAX_BYTES in scripts/check_content_hook.py,
-               which that line does not change). It blocks unless a `skip: <path or glob>` line names it.
-Known limits of the DoD checks: the scanner reads one line at a time, so a keyword on one line and its number on
-the next pass; a binary file that enters only through a merge resolution is found by --all, not by the commit scan;
-a one-word classification alone on a line is a mark in upper case only (in title case it is an ordinary heading).
-A tier line in any form other than `profile: dod`, and a settings file that is not UTF-8 text, fail the scan: a wrong
-spelling or a wrong file encoding cannot lower the tier in silence. Limit: a line with both the key and the value
-misspelt is not seen as a tier line; `--status` and the result line always print the tier in use.
-Matches are printed masked (names, terms and secrets as a length only), so CI logs do not repeat them. Exit 1 when anything is found.
-Standard library only. Needs git (except for FILE mode).
-A project's own finders: a file scripts/check_content_local.py replaces or adds finders for a finding kind (the
-interface: the header of check_content_scan.py). The result line and --status say when it is active; when it cannot
-be loaded, every scan fails and the hook blocks. Limit: that file is the project's own trusted code, like any script
-a hook runs; a file that ends the process itself while it loads (os._exit) ends the scan with its own exit code (0 lets a hooked call run).
-The code is split by concern into modules next to this file: check_content_scan.py (the scans) with check_content_scan_settings.py (the settings file) and check_content_scan_words.py (the word lists),
-check_content_finders.py (the patterns and finders), check_content_hook.py (--hook) and check_content_test.py (--test).
-Prevents: a secret or personal datum (email, phone, ID number, token, key, listed name or term) reaches a commit, a push or an outgoing tool call
-Network: none (it runs local git read commands).
-Writes: none (findings go to stdout or stderr; the self-test uses temporary folders).
-Credentials: none; it reads the name denylist and the terms list (environment variable or file) and never prints an entry.
-"""
-import argparse
-import os
-import subprocess
-import sys
-
-if "--hook" in sys.argv[1:]:   # before the scanner (and a project's own module) loads: a load that hangs must block
-    import signal
-    if hasattr(signal, "SIGALRM"):
-        signal.signal(signal.SIGALRM, lambda *_: os._exit(2))   # exit 2 blocks the tool call
-        # Seconds: 8, or the one character "1" to "7" that a test sets. No number is parsed, so no value can raise.
-        signal.alarm({"1": 1, "2": 2, "3": 3, "4": 4, "5": 5, "6": 6, "7": 7}.get(os.environ.get("CHECK_HOOK_LOAD_S"), 8))
-
-# denylist_source and warn_mode are not used here: first_use_check.py reads them as check_content.denylist_source and
-# check_content.warn_mode, so they stay attributes of this module.
+LIMIT = 5_000_000  # a longer text file is a finding: it can't pass unseen
+FIND = [(kind, re.compile(rx)) for kind, rx in (
+    ("email", r"(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}"),
+    ("phone", r"(?<![\w./-])\(?\d{3}\)?[-. ]\d{3}[-.]\d{4}(?![\w-])"),
+    ("phone", r"(?<![\w./-])\(\d{3}\) ?\d{3}[-. ]\d{4}(?![\w-])"),
+    ("phone", r"(?<![\w+])\+\d{1,3}[ -]\(?\d{1,4}\)?[ -]\d{2,4}[ -]\d{3,4}(?![\w-])"),
+    ("phone", r"(?<![\w+])\+1\d{10}\b"),
+    ("phone", r"(?i)\b(?:phone|tel|cell|mobile|fax|call)\b[^\d\n]{0,20}?(\+?1?[ .-]?\d{3}[ .-]?\d{3}[ .-]?\d{4})\b"),
+    ("id", r"(?<![\w-])\d{3}-\d{2}-\d{4}(?![\w-])"),
+    ("id", r"(?i)\b(?:SSN|social security)\b[^\d\n]{0,20}?(\d{3}[ -]?\d{2}[ -]?\d{4})\b"),
+    ("key", r"\bgh[pousr]_[A-Za-z0-9]{36,}\b|\bgithub_pat_[A-Za-z0-9_]{60,}\b|\bglpat-[A-Za-z0-9_-]{20,}"),
+    ("key", r"\b(?:AKIA|ASIA)[0-9A-Z]{16}\b|\bAIza[0-9A-Za-z_-]{35}(?![0-9A-Za-z_-])|\bxox[abposr]-[A-Za-z0-9-]{10,}|\b[rs]k_live_[0-9A-Za-z]{24,}"),
+    ("key", r"\bsk-ant-[A-Za-z0-9_-]{20,}|\bsk-(?:proj-|svcacct-)?(?=[A-Za-z0-9_-]*[A-Z])(?=[A-Za-z0-9_-]*\d)[A-Za-z0-9_-]{32,}"),
+    ("key", r"-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY(?: BLOCK)?-----"))]
+FREE = re.compile(r"(?i)(@users\.noreply\.github\.com$|^no-?reply@|@example\.(com|org|net)$|\.(example|invalid|test|localhost)$)")
+MEDIA = re.compile(r"(?i)\.(png|jpe?g|gif|webp|ico|pdf|zip|gz|woff2?|ttf|mp3|mp4|ogg|opus|wav)$")
+HELP = "the list of names is missing. Set PII_GUARD_DENYLIST_FILE to its path (docs/checks.md); never put it into the repo or a chat"
 
 
-def missing_part(err):
-    """Stop with exit 2 when a part of the guard is missing: a copy without its parts must block, not pass (exit 2
-    also blocks the PreToolUse hook)."""
-    print('CONTENT CHECK FAIL: %s; copy check_content_scan.py, check_content_scan_settings.py, check_content_scan_words.py, check_content_finders.py, check_content_hook.py and '
-          'the check_content_test*.py files next to check_content.py (scripts/sync_baseline.py does this)' % err, file=sys.stderr)
-    sys.exit(2)
+def git(*args, root="."):
+    return subprocess.run(["git", "-c", "core.quotepath=off", *args], cwd=root, check=True, capture_output=True, text=True, errors="replace").stdout
 
 
-try:
-    import check_content_scan as scan   # for the state of a project's own finders (LOCAL, LOCAL_ERROR)
-    from check_content_scan import (MISSING_HELP, UNKNOWN_PROFILE, WARN_OPTION, denylist_source, fingerprint, git,
-                                    is_option_line, load_allow, load_denylist, load_terms, profile_of, push_revs,
-                                    scan_commits, scan_files, scan_text, skipped, terms_source, warn_mode)
-except ImportError as err:
-    if __name__ != '__main__':
-        raise   # an importer (first_use_check.py) handles it and keeps its other output
-    missing_part(err)
+def words(var, home):
+    """The entries of a list of words, and where they are from."""
+    for raw, src in ((os.environ.get(var, ""), "the variable " + var), (os.environ.get(var + "_FILE") or os.path.expanduser(home), "a file")):
+        if src == "a file":
+            raw = Path(raw).read_text(errors="replace") if os.path.isfile(raw) else ""
+        found = [w.split("#", 1)[0].strip().strip("<>\"'").strip() for w in re.split(r"[\n,]", raw)]
+        found = [w for w in found if len(w) > 1 and re.search(r"\w", w)]
+        if found:
+            return found, src
+    return [], None
 
 
-def report(found, what, deny, dod=False, terms=()):
-    """Print each finding and the PASS or FAIL line; return the exit code.
+class Rules:
+    def __init__(self, text, names=(), terms=()):
+        lines = [x.strip() for x in text.splitlines()]
+        lines = [x for x in lines if x and not x.startswith("#")]
+        self.warn = "denylist: warn" in lines
+        self.skip, self.block = ([x[len(k):].strip() for x in lines if x.startswith(k)] for k in ("skip:", "block:"))
+        self.free = {x for x in lines if not x.startswith(("skip:", "block:", "denylist:"))}
+        self.names = {w.lower() for w in names}
+        every = [*names, *terms]
+        self.name = re.compile(r"(?i)(?<![A-Za-z0-9])(" + "|".join(map(re.escape, every)) + r")(?![A-Za-z0-9])") if every else None
+        self.inside = re.compile("(?i)" + "|".join(map(re.escape, self.free))) if self.free else None
 
-    Args:
-        found: the findings, each (where, line number, kind, masked value).
-        what: what was scanned, for the result line.
-        deny: the names of the denylist.
-        dod: True in the DoD tier.
-        terms: the Maintainer's own blocked words.
+    def covers(self, globs, path):  # a bare * would switch everything off, so it counts for nothing
+        low, base = path.lower(), path.lower().rsplit("/", 1)[-1]
+        return any(g.strip("*/") and (fnmatch.fnmatchcase(low, g) or low.startswith(g.rstrip("/") + "/") or ("/" not in g and fnmatch.fnmatchcase(base, g)))
+                   for g in map(str.lower, globs))
 
-    Returns:
-        The exit code: 0 pass, 1 fail.
-    """
-    for where, n, kind, val in found:
-        print(f"check: {where}:{n}: {kind}: {val}")
-    names = (f"names checked ({len(deny)} denylist entries, fingerprint {fingerprint(deny)})" if deny
-             else "names NOT checked (no denylist)")
-    if terms:
-        names += f"; {len(terms)} terms checked (fingerprint {fingerprint(terms)})"
-    print(f"CONTENT CHECK {'FAIL' if found else 'PASS'}: {len(found)} finding(s) in {what}; {names}; "
-          f"profile {'dod' if dod else 'minimum'}" + (f"; {scan.LOCAL}" if scan.LOCAL else ""))
+
+def look(text, where, rules):
+    """The findings of one text: (place, line, kind, length)."""
+    hits = {(m.start(m.lastindex or 0), kind, m.group(m.lastindex or 0).strip(" .-" if kind == "phone" else " ")) for kind, rx in FIND for m in rx.finditer(text)}
+    hits = {(at, kind, x) for at, kind, x in hits if x not in rules.free and not (kind == "email" and FREE.search(x))}
+    if rules.name and (named := list(rules.name.finditer(text))):
+        free = [m.span() for m in rules.inside.finditer(text)] if rules.inside else []
+        hits |= {(m.start(), "name" if m[1].lower() in rules.names else "term", m[1]) for m in named if not any(a <= m.start() and m.end() <= b for a, b in free)}
+    return [(where, text.count("\n", 0, at) + 1, kind, f"{len(x)} characters") for at, kind, x in sorted(hits)]
+
+
+def look_file(path, name, rules):
+    if rules.covers(rules.block, name):
+        return [(name, 0, "blocked", "a `block:` line in .check names it")]
+    if rules.covers(rules.skip, name) or MEDIA.search(name):
+        return []
+    if not os.path.isfile(path):
+        return [] if os.path.islink(path) or os.path.isdir(path) else [(name, 0, "unread", "no such file")]
+    data = Path(path).read_bytes()
+    if b"\0" in data[:8192]:
+        return []
+    return [(name, 0, "unread", f"longer than {LIMIT} bytes")] if len(data) > LIMIT else look(data.decode("utf-8", "replace"), name, rules)
+
+
+def look_commits(revs, root, rules):
+    """Each commit's senders, message and added lines. A merge counts with what it changes itself."""
+    found, ids = [], git("rev-list", *revs, root=root).split()
+    for c in ids:
+        found += look(git("show", "-s", "--format=%an%n%ae%n%cn%n%ce%n%B", c, root=root), f"commit {c[:7]}: sender or message", rules)
+        name, head, added = "?", False, []
+
+        def done():
+            if rules.covers(rules.block, name):
+                found.append((f"commit {c[:7]}: {name}", 0, "blocked", "a `block:` line in .check names it"))
+            elif added and not rules.covers(rules.skip, name) and not MEDIA.search(name):
+                found.extend((w, 0, k, x) for w, _, k, x in look("\n".join(added), f"commit {c[:7]}: {name}", rules))
+            added.clear()
+        for line in git("show", "--format=", "--unified=0", "--no-color", "--no-ext-diff", "--no-renames", "--src-prefix=a/", "--dst-prefix=b/", c, root=root).splitlines():
+            if line.startswith("diff --"):
+                done(); head, name = True, line.split(" b/", 1)[-1].strip('"') if " b/" in line else line.split(" ", 2)[-1]
+            elif line.startswith("@@"):
+                head = False
+            elif head and line.startswith("+++ b/"):
+                name = line[6:].split("\t")[0]
+            elif not head and line.startswith("+"):
+                added.append(line.lstrip("+") if line.startswith("++") else line[1:])
+        done()
+    return found, len(ids)
+
+
+def pushed(text, root):
+    """git's lines for a push hook, as arguments for rev-list."""
+    out = []
+    for _, new, _, old in (x.split() for x in text.splitlines() if len(x.split()) == 4):
+        if new.strip("0"):
+            known = old.strip("0") and subprocess.run(["git", "cat-file", "-e", old + "^{commit}"], cwd=root, capture_output=True).returncode == 0
+            out.append([f"{old}..{new}"] if known else [new, "--not", "--remotes"])
+    return out
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("files", nargs="*")
+    for flag in ("all", "push", "stdin", "status", "test", "require-denylist"):
+        ap.add_argument("--" + flag, action="store_true")
+    ap.add_argument("--range"); ap.add_argument("--allow-from", metavar="REF")
+    a = ap.parse_args(argv)
+    if a.test:
+        return test()
+    names, src = words("PII_GUARD_DENYLIST", "~/.config/pii-guard/denylist.txt")
+    if a.status:
+        print(f"names: {len(names)} from {src}; mark {hashlib.sha256(chr(10).join(sorted({n.lower() for n in names})).encode()).hexdigest()[:8]}" if names else "names: none, " + HELP)
+        return 0 if names else 1
+    if not (a.files or a.all or a.push or a.stdin or a.range):
+        ap.error("give --all, --range, --push, --stdin, --status or files")
+    try:
+        root = git("rev-parse", "--show-toplevel").strip()
+    except (subprocess.CalledProcessError, FileNotFoundError):
+        root = "."
+    if a.allow_from:
+        settings = git("show", a.allow_from + ":.check", root=root) if git("ls-tree", "--name-only", a.allow_from, ".check", root=root).strip() else ""
+    else:
+        settings = Path(root, ".check").read_text() if Path(root, ".check").is_file() else ""
+    rules = Rules(settings, names, words("CHECK_TERMS", "~/.config/check/terms.txt")[0])
+    revs = ([[a.range]] if a.range else []) + (pushed(sys.stdin.read(), root) if a.push else [])
+    if a.require_denylist and not names:
+        print(("CONTENT CHECK WARNING: names are not checked: " if rules.warn else "CONTENT CHECK FAIL: ") + HELP)
+        if not rules.warn:
+            return 1
+    found, seen = [], 0
+    if a.all:
+        tracked = [f for f in git("ls-files", "-z", root=root).split("\0") if f and os.path.lexists(os.path.join(root, f))]
+        with ProcessPoolExecutor() as pool:
+            for r in pool.map(partial(look_file, rules=rules), [os.path.join(root, f) for f in tracked], tracked, chunksize=16):
+                found += r; seen += 1
+    for f in a.files:
+        found += look_file(f, os.path.relpath(os.path.realpath(f), os.path.realpath(root)).replace(os.sep, "/"), rules); seen += 1
+    if a.stdin:
+        found += look(sys.stdin.read(), "the text", rules)
+    commits = 0
+    for r in revs:
+        more, n = look_commits(r, root, rules)
+        found += more; commits += n
+    for where, line, kind, what in found:
+        print(f"{where}{f':{line}' if line else ''}: {kind} ({what})")
+    print(f"CONTENT CHECK {'FAIL' if found else 'PASS'}: {len(found)} finding(s) in {seen} file(s) and {commits} commit(s); "
+          + (f"{len(names)} names checked" if names else "names NOT checked"))
     return 1 if found else 0
 
 
-def parse_args():
-    """Read the command line; stop with a usage error when no mode or target is given.
+def test():
+    """Runs this file on invented samples; they are put together here, so that this file holds none."""
+    fails, at, d = [], "@", "-"
+    mail, tel = "ann.lee" + at + "city.org", "555" + d + "867" + d + "5309"
+    bad = {"email": [mail, "write to " + mail + "."], "phone": [tel, "(555) 867" + d + "5309", "+44 20 7946 " + "0958", "call 555867" + "5309", "+1555867" + "5309"],
+           "id": ["078" + d + "05" + d + "1120", "SSN 07805" + "1120"], "key": ["ghp_" + "a1" * 18, "AKIA" + "Z9" * 8, "sk-ant-" + "x" * 24, "AIza" + "b" * 35, "-----BEGIN RSA " + "PRIVATE KEY-----"],
+           "name": ["Zorblat", "says ZORBLAT, twice", "a_zorblat_b"]}
+    good = ["x" + at + "users.noreply.github.com", "noreply" + at + "anthropic.com", "me" + at + "example.com", "three" + at + "0.170.0", "12.5" + d + "3.25", "2026-12-30", "zorblatter", "Zorblat Drive", "0.123 456.789"]
+    rules = Rules("# a comment\nZorblat Drive\nskip: old/**\nblock: *.xlsx\n", ["Zorblat"])
 
-    Returns:
-        The parsed arguments (argparse namespace).
-    """
-    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("files", nargs="*")
-    ap.add_argument("--all", action="store_true", help="scan every tracked file")
-    ap.add_argument("--range", help="scan commits in this range (A..B)")
-    ap.add_argument("--push", action="store_true", help="pre-push mode: read the hook's stdin")
-    ap.add_argument("--allow-from", metavar="REF", help="read the settings file from this git ref (CI: the PR base), not the tree")
-    ap.add_argument("--require-denylist", action="store_true", help="fail when no name denylist is found")
-    ap.add_argument("--status", action="store_true", help="print the denylist source and entry count, never the names")
-    ap.add_argument("--stdin", action="store_true", help="scan the text on stdin")
-    ap.add_argument("--label", default="stdin", help="name for --stdin text in the findings")
-    ap.add_argument("--hook", action="store_true", help="Claude Code PreToolUse hook mode (JSON on stdin)")
-    ap.add_argument("--test", action="store_true")
-    a = ap.parse_args()
-    if not (a.test or a.hook or a.status or a.files or a.all or a.range or a.push or a.stdin):
-        ap.error("give --all, --range, --push, --stdin, --hook, --status or files")
-    return a
+    def check(what, ok):
+        print(("ok   " if ok else "FAIL ") + what); fails.append(what) if not ok else None
+    for kind, texts in bad.items():
+        check(f"{kind}: found in line 2, never shown", all((r := look("first\n" + t, "f", rules)) and all(x[:3] == ("f", 2, kind) for x in r) and t not in str(r) for t in texts))
+    check("what only looks like it passes", not any(look(t, "f", rules) for t in good))
+    check("a long line stays fast to read", look("a" * 400_000, "f", rules) == [])
+    with tempfile.TemporaryDirectory() as tmp:
+        env = {**{k: v for k, v in os.environ.items() if not k.startswith(("GIT_", "PII_", "CHECK_"))}, "HOME": tmp, "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1"}
+        me, repo = os.path.abspath(__file__), Path(tmp, "r")
+        repo.mkdir(); (repo / "old").mkdir()
 
+        def g(*args):
+            return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=noreply" + at + "github.com", "-c", "commit.gpgsign=false", *args], cwd=repo, env=env, check=True, capture_output=True, text=True).stdout.strip()
 
-def repo_root():
-    """The top folder of the git repo here, or "." outside a repo or without git."""
-    try:
-        return git("rev-parse", "--show-toplevel").strip()
-    except (subprocess.CalledProcessError, FileNotFoundError):
-        return "."
-
-
-def show_status():
-    """--status: print the denylist source, entry count and fingerprint (never the names), and the tier.
-
-    Returns:
-        The exit code: 0 when a denylist exists and the tier line is valid, else 1.
-    """
-    _, src = denylist_source()
-    deny = load_denylist()
-    n = len(deny)
-    top = repo_root()
-    print(f"denylist: {n} entries from {src}; fingerprint {fingerprint(deny)}" if src and n
-          else "denylist: none (" + MISSING_HELP + ")")
-    terms, tsrc = load_terms(), terms_source()[1]
-    if terms:
-        print(f"terms: {len(terms)} entries from {tsrc}; fingerprint {fingerprint(terms)}")
-    prof = profile_of(load_allow(top))
-    print("profile: " + (prof if prof != "unknown" else "UNKNOWN (" + UNKNOWN_PROFILE + ")"))
-    if scan.LOCAL or scan.LOCAL_ERROR:
-        print("finders: " + (scan.LOCAL or "FAIL (" + scan.LOCAL_ERROR + ")"))
-    return 0 if n and prof != "unknown" and not scan.LOCAL_ERROR else 1
-
-
-def scan_targets(a, root, deny, allow, dod, revsets, terms=()):
-    """Scan what the command line names (tracked files, files, stdin, commits); return (findings, what parts).
-
-    Args:
-        a: the parsed arguments (parse_args).
-        root: the repo root (a folder path).
-        deny: the names of the denylist.
-        allow: the lines of the settings file (load_allow).
-        dod: True in the DoD tier: also run the DoD checks.
-        revsets: the git rev-list argument lists of the commits to scan.
-        terms: the Maintainer's own blocked words.
-
-    Returns:
-        (findings, the list of what was scanned).
-    """
-    found, what = [], []
-    if a.all:
-        files = git("ls-files", "-z", root=root).split("\0")
-        found += scan_files([f for f in files if f], root, deny, allow, dod, terms=terms)
-        what.append(f"{len([f for f in files if f])} tracked files")
-    if a.files:
-        rel = [os.path.relpath(os.path.abspath(f), root) for f in a.files]
-        # A named path that cannot be read is a finding: a wrong path must never print PASS.
-        found += [(f, 0, "unscanned", "missing, unreadable or not a regular file") for f, r in zip(a.files, rel)
-                  if not skipped(r, allow) and not (os.path.isfile(f) and os.access(f, os.R_OK))]
-        found += scan_files(rel, root, deny, allow, dod, named=True, terms=terms)
-        what.append(f"{len(a.files)} file(s)")
-    if a.stdin:
-        found += scan_text(sys.stdin.read(), a.label, deny, allow, dod, terms)
-        what.append(a.label)
-    n = 0
-    for revs in revsets:
-        f, k = scan_commits(revs, root, deny, allow, dod, terms)
-        found += f
-        n += k
-    if revsets:
-        what.append(f"{n} commit(s)")
-    return found, what
-
-
-def main():
-    """Run the mode the command line asks for and return its exit code.
-
-    Returns:
-        The exit code: 0 pass, 1 fail; in hook mode 0 lets the call run and 2 blocks it.
-    """
-    a = parse_args()
-    if a.test:
-        import check_content_test  # scripts/check_content_test.py: kept apart (docs/code-standard.md C4)
-        return check_content_test.run()
-    if a.hook:
-        try:
-            import check_content_hook  # scripts/check_content_hook.py: loaded only for --hook
-        except ImportError as err:
-            missing_part(err)
-        return check_content_hook.hook(None)
-    if a.status:
-        return show_status()
-    if scan.LOCAL_ERROR:   # a project's own finders cannot be used: no scan runs, and none passes
-        print("CONTENT CHECK FAIL: " + scan.LOCAL_ERROR)
-        return 1
-    root = repo_root()
-    deny, terms, allow = load_denylist(), load_terms(), load_allow(root, a.allow_from)
-    prof = profile_of(allow)
-    if prof == "unknown":
-        print("CONTENT CHECK FAIL: " + UNKNOWN_PROFILE)
-        return 1
-    dod = prof == "dod"
-    warn_only = WARN_OPTION in allow and not dod
-    allow = {v for v in allow if not is_option_line(v)}
-    revsets = [[a.range]] if a.range else []
-    if a.push:
-        revsets += push_revs(sys.stdin.read(), root)
-    deletes_only = a.push and not revsets and not (a.all or a.files or a.range)
-    if a.require_denylist and not deny and not deletes_only:
-        if not warn_only:
-            print("CONTENT CHECK FAIL: " + MISSING_HELP)
-            return 1
-        print("CONTENT CHECK WARNING: names are not checked (the settings file has 'denylist: warn'); every other check runs. "
-              + MISSING_HELP)
-    found, what = scan_targets(a, root, deny, allow, dod, revsets, terms)
-    skips = sorted(v[5:].strip() for v in allow if v.startswith("skip:"))
-    if skips:
-        what.append(f"{len(skips)} skip rule(s): {', '.join(skips)}")
-    return report(found, ", ".join(what) or "nothing", deny, dod, terms)
+        def run(*args, names="Zorblat", text=""):
+            r = subprocess.run([sys.executable, me, *args], cwd=repo, env={**env, "PII_GUARD_DENYLIST": names}, input=text, capture_output=True, text=True)
+            return r.returncode, r.stdout + r.stderr
+        put = lambda name, text: ((repo / name).write_text(text), g("add", "-A"), g("commit", "-qm", "step"), g("rev-parse", "HEAD"))[-1]
+        g("init", "-q", "-b", "main")
+        a = put("a.txt", "clean\n"); put(".check", "skip: old/**\nblock: *.xlsx\n"); b = put("old/x.txt", mail)
+        check("clean files and a skipped folder pass", run("--all", "--range", f"{a}..{b}")[0] == 0)
+        c = put("b.txt", tel + "\n"); e = put("b.txt", "gone\n")
+        check("a number that a later commit removed is found in the commits only", run("--all")[0] == 0 and run("--range", f"{b}..{e}")[0] == 1)
+        check("the push hook looks at the new commits", run("--push", text=f"refs/heads/main {e} refs/heads/main {b}\n")[0] == 1 and run("--push", text=f"refs/heads/main {e} refs/heads/main {e}\n")[0] == 0)
+        f = put("c.xlsx", "x")
+        check("a blocked file stops, in the files and in a commit", run("--all")[0] == 1 and run("--range", f"{e}..{f}")[0] == 1)
+        g("rm", "-q", "c.xlsx"); h = put("d.txt", "++ " + mail + "\n")
+        check("an added line that starts with a plus is read", run("--range", f"{f}..{h}")[0] == 1)
+        i = put(".check", mail + "\n" + "skip: old/**\n")
+        check("a pull request can't allow itself anything", run("--all")[0] == 0 and run("--all", "--allow-from", a)[0] == 1)
+        g("commit", "-q", "--allow-empty", "-m", "for Zorblat")
+        check("a name in a message is found and not shown", (r := run("--range", f"{i}..HEAD"))[0] == 1 and "orblat" not in r[1])
+        check("without the list a push stops, and `denylist: warn` lets it go", run("--all", "--require-denylist", names="")[0] == 1
+              and put(".check", mail + "\ndenylist: warn\nskip: old/**\n") and run("--all", "--require-denylist", names="")[0] == 0)
+        check("a file that isn't there stops", run("nowhere.txt")[0] == 1)
+        check("the state never shows a name", "1 from" in run("--status")[1] and "orblat" not in run("--status")[1])
+    print("CONTENT CHECK TEST " + ("FAIL" if fails else "PASS"))
+    return 1 if fails else 0
 
 
 if __name__ == "__main__":

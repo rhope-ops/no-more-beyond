@@ -1,4 +1,4 @@
-# Westerlund: questions that wait for the Maintainer
+# Westerlund: questions that wait for the Administrator
 
 Since 2026-12-23, about 8:00 AM Central: "I'm unable to review any designs until much later today. please do all work that doesn't require me to examine pictures, visuals, audio until then, and save all questions in a proper handoff for later so nothing is missed."
 One row for each question. A row leaves this file when the answer stands in `docs/specs/westerlund-decisions.md`. Nothing here is built before the answer. Since 2026-12-24, 12:45 PM the tab "Pending Approval" (`previews/westerlund/pending.js`) holds the exact words of each open question; the rows here are only the list.
@@ -17,7 +17,7 @@ Folder: `previews/westerlund/stills/new/`, on the branch in the row.
 |---|---|---|---|
 | 6 | Are the new sounds heavy enough? | page, tab Sounds, New beside Old | mark each row Yes, Maybe or No · all good · not enough: use free recordings (about 203 MB, two websites must be allowed) |
 
-## Tests on the Maintainer's computers
+## Tests on the Administrator's computers
 
 | # | Question | Where |
 |---|---|---|
@@ -36,7 +36,7 @@ Told, not asked: the first real fight starts at 14.5 km, not at 20 km as the dia
 
 ## The Demiurges (added 2026-12-23)
 
-All first pictures are refused (the Maintainer, 2026-12-23: "I don't like any of those Demi previews. be serious."). New pictures follow the direction that the Maintainer gave the same day (a giant structure at the home world, ships that recall the Xenoforms, ruins that still work like magic); they come here. The rules, texts and quests stay.
+All first pictures are refused (the Administrator, 2026-12-23: "I don't like any of those Demi previews. be serious."). New pictures follow the direction that the Administrator gave the same day (a giant structure at the home world, ships that recall the Xenoforms, ruins that still work like magic); they come here. The rules, texts and quests stay.
 
 | # | Question | Options, REC first |
 |---|---|---|
@@ -75,7 +75,7 @@ All of it is built as recommended; an answer changes one value each.
 
 ## Demiurges (added 2026-12-23)
 
-The Maintainer: "keep notes and we can go over all visual questions when prompted". Nobody asks about a picture or a sound before that.
+The Administrator: "keep notes and we can go over all visual questions when prompted". Nobody asks about a picture or a sound before that.
 
 | # | Question | Options, REC first |
 |---|---|---|

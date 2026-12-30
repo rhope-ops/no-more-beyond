@@ -1,6 +1,6 @@
 name: browser
 # Headless-browser checks (Playwright + Chromium): the visual end-to-end tests in tests/*_visual_e2e.py.
-# Pull requests and manual runs only, never on push (AGENTS.md "Project rules": GitHub Actions; the repo is public).
+# Pull requests and manual runs only, never on push (the repo is public).
 on:
   pull_request:
   workflow_dispatch:

@@ -1,10 +1,10 @@
 // Extrasolar Union: the marks of an old state navy. The code of the class and four digits, on two places only: the roof and the belly, one straight under the other and of the same height. Frames without text at the hatches, scale marks, and one faded band in the color of the world that paid.
-// No faction name on the hull (the Maintainer, 2026-12-22). In all text the name is Extrasolar Union.
+// No faction name on the hull (the Administrator, 2026-12-22). In all text the name is Extrasolar Union.
 import { letters } from './livery.js';
 export const sides = 'same', belly = true, finish = (s) => ({ rough: .62, metal: .05, wear: s.kind === 'fighter' || s.kind === 'craft' ? .3 : .42 });
 // three letters for each class. The key wins over the size: a role has its own trade
 export const CODES = { ship1: 'DDG', ship2: 'CLG', ship3: 'BCV', ship4: 'BBS', ship5: 'BBT', carrier1: 'CVL', taker1: 'LCA', role1: 'PGM', role2: 'LSG', role3: 'FFG', role4: 'GMS', role5: 'CGL', role6: 'AKR', role7: 'CVF', role8: 'BMR', role9: 'ARS', role10: 'BBX', role11: 'PTB', role12: 'EMS', role13: 'AGP', craft1: 'LCP', craft2: 'AOM', craft3: 'YTB', craft4: 'YFT', fighter1: 'FSF', rig1: 'RMN', rig2: 'RBD', station1: 'SOP', station2: 'SNB', station3: 'SCS', yard3: 'SYD', def1: 'SDP', more1: 'BMX' };
-// height of the mark in metres: one for each size of ship, never one for a single ship (the Maintainer, 2026-12-22). A new ship must have room for it on roof and belly; if not, the console says so
+// height of the mark in metres: one for each size of ship, never one for a single ship (the Administrator, 2026-12-22). A new ship must have room for it on roof and belly; if not, the console says so
 export const tall = (s) => { const big = /-(craft|role11$)/.test(s.key); return s.L < 8 ? .16 : s.L < 60 ? .75 : big ? 3 : s.L < 270 ? 4.6 : s.L < 400 ? 8 : s.L < 900 ? 12 : s.L < 2200 ? 42 : 66; };
 const WORLD = [['earth', '#3d6187'], ['mars', '#8a5238'], ['luna', '#b4b3aa'], ['mercury', '#2c2927']], WHITE = '#d3d3ca', DARK = '#17191b';
 export const mark = (s) => { let r = s.seed; for (const c of s.key) r = Math.imul(r ^ c.charCodeAt(0), 2654435761) >>> 0; return { code: CODES[s.key.split('-')[1]] || 'AUX', num: String(1000 + ((r ^ r >>> 13) >>> 0) % 9000), world: WORLD[(r >>> 5) % 4] }; };

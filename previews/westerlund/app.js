@@ -88,7 +88,7 @@ function noteSync() { for (const t of $$('[data-note]')) { t.readOnly = !ready; 
 const S = { own: true, tab: 'ships', f: 'f2-spc', view: 'nine', lines: true, kind: 'ship', lang: 'A', n: '3', motion: null, gun: 'missile', place: 0, ...store.get('wl-state', {}) };
 if (!store.get('wl-state', {}).kind) Object.assign(S, { f: 'f2-spc', view: 'nine' }); // first visit since the new fleets: start there
 if (S.fresh !== 4) Object.assign(S, { fresh: 4, kind: 'ship', lang: 'N', view: 'nine', n: '1', size: {}, type: {} }); // the first visit since the ships stand by size and type
-if (S.lit !== 1) Object.assign(S, { lit: 1, light: 'new' }); // the Maintainer chose the new light on 2026-12-25 (pend-new-light: Yes), so every page starts in it. The switch still brings the old one back
+if (S.lit !== 1) Object.assign(S, { lit: 1, light: 'new' }); // the Administrator chose the new light on 2026-12-25 (pend-new-light: Yes), so every page starts in it. The switch still brings the old one back
 const list = () => catalog(S.f.slice(3)), sec = () => (S.tab === 'structures' ? 'struct' : 'ship'), hulls = () => S.tab === 'ships' || S.tab === 'structures'; // sec: ship or struct, the half of the catalog in view
 const SETS_ = (kind) => (alone(kind) ? (kind === 'port' && ['f2-cng', 'f2-mma', 'f2-nmb'].includes(S.f) ? ['P'] : kind === 'port' && S.f === 'f2-asi' ? ['A'] : ['A', 'B']) : ['N']); if (!FLEETS.some((x) => x[0] === S.f)) S.f = 'f2-cng';
 if (S.motion !== true && S.motion !== false) S.motion = null; // null: the page decides from the frame rate and the reduced-motion setting
@@ -337,7 +337,7 @@ function logs(u) {
   const r = u.fight && u.report, text = r ? [...r.list.slice(0, 6).map((x) => `${x.name}|${STATES[x.state]}`), ...(r.cans.all ? [`Containers|${r.cans.good} of ${r.cans.all} intact, ${r.cans.adrift} adrift`] : []), ...(r.pods ? [`Escape pods|${r.pods} away`] : [])] : []; const t = text.join('/'); if (D.dataset.k === t) return; D.dataset.k = t; D.replaceChildren(...(r ? [el('h3', { textContent: 'Salvage' }), ...(text.length ? text.map((x) => { const [a, b] = x.split('|'); return el('p', {}, a, el('span', { textContent: b })); }) : [el('p', { textContent: 'Nothing large enough to tow.' })])] : []));
 }
 const few = () => alone() || NS().length < 2; // one model alone has nothing to compare with
-// the paint of the ships: on or off, and the next seed. Two factions count on the hull, no other faction does: it is undignified (the Maintainer, 2026-12-22)
+// the paint of the ships: on or off, and the next seed. Two factions count on the hull, no other faction does: it is undignified (the Administrator, 2026-12-22)
 $('#paint').onclick = () => { S.paint = S.paint === false; keep(); rebuild(); }; $('#kills').onclick = () => { const [k, , , L] = COUNT[S.f]; S.paint = true; S[k] = L[(L.indexOf(S[k] || 0) + 1) % L.length]; keep(); rebuild(); };
 // the light of today or the new one: for the ships and for the films (stage.js, newLight)
 function lamp() { starry?.set(S.light === 'new'); for (const b of $$('#light button')) b.setAttribute('aria-pressed', b.dataset.light === (S.light === 'new' ? 'new' : 'now')); dirty = show.dirty = true; }

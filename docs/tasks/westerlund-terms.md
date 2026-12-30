@@ -1,6 +1,6 @@
 # What the winner asks when you give up, plan
 
-The Maintainer, 2026-12-24, 8:30 PM Central: "it's at the discretion of the victorious captain and faction politics. if you fought valiantly or if you're known as honorable, the federation might let you keep the ship, or demand a future favor, or make you join the faction. if you're dishonorable or part of a faction they dislike, they take the whole ship, or capture your crew, or jettison them if they hate you/your faction. be dynamic"
+The Administrator, 2026-12-24, 8:30 PM Central: "it's at the discretion of the victorious captain and faction politics. if you fought valiantly or if you're known as honorable, the federation might let you keep the ship, or demand a future favor, or make you join the faction. if you're dishonorable or part of a faction they dislike, they take the whole ship, or capture your crew, or jettison them if they hate you/your faction. be dynamic"
 
 **Problem.** A fixed table makes giving up a price that you know by heart. It must be a judgement on how you fought and who you are, and you must be able to read it before you give up.
 

@@ -1,4 +1,4 @@
-// Debug readout (lag fix 2026-12-12; asked by the Maintainer so each load reports what happened).
+// Debug readout (lag fix 2026-12-12; asked by the Administrator so each load reports what happened).
 // A small DOM panel, top-left: FPS, frame ms p50/p95, sim ms per frame, sim steps/s, render scale and
 // GL back-buffer size, renderer and GPU name, hardware tier and cap, error count, game version.
 // On by default; F8 toggles it; the choice is saved in localStorage ('nmb.debugReadout' = '0' or '1').

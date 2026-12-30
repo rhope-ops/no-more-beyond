@@ -1,4 +1,4 @@
-// The speed test of the sky (sky-bench.html): time of the sky in a picture, against the sky that the films use, and the longest pause while a place opens. The limits of the Maintainer: 2 ms for a picture, no pause over 50 ms
+// The speed test of the sky (sky-bench.html): time of the sky in a picture, against the sky that the films use, and the longest pause while a place opens. The limits of the Administrator: 2 ms for a picture, no pause over 50 ms
 // Time of a picture: the sky is drawn many times one after the other, then the page waits until the card is ready. The time for one is the whole time divided by the number. A browser gives no better clock without a special setting
 import { THREE } from './show-sky-kit.js';
 import { makeSky } from './stage.js';

@@ -17,7 +17,7 @@ Branch states:
 What the numbers mean: "ahead" counts commits on the branch that main lacks, merge commits included; "behind" counts
 main commits the branch lacks. They say nothing about whether the work is good or still wanted; the branch's
 status file or PR says that. The stop hook blocks a session's first stop when its work is not committed, pushed and on
-main, so the agent either finishes (CLAUDE.md "Finish every session") or says in its close report why not; the second
+main, so the agent either finishes (AGENTS.md) or says in its close report why not; the second
 stop always passes (stop_hook_active). A pushed branch with an `AWAITING MERGE OK` status line does not block.
 A clean checkout (no uncommitted or untracked paths, no stash) whose HEAD is origin/main or an ancestor of it has no work to
 lose, so it does not block even when its branch has no remote copy (read-only session; the Administrator, 2026-11-11, item 5A).
@@ -241,7 +241,7 @@ def stop_hook(hook, no_fetch):
     probs = session_problems(allow_held=True)
     if probs:
         print(json.dumps({'decision': 'block', 'reason':
-            'Work is not finished: ' + '; '.join(probs) + '. Follow CLAUDE.md "Finish every session": commit, '
+            'Work is not finished: ' + '; '.join(probs) + '. Follow AGENTS.md: commit, '
             'push, run the checks, merge to main, update the artifacts the change feeds, update the status file. '
             'If something must wait on the Administrator, say what and why in the close report.'}))
     return 0

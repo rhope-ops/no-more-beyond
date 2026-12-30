@@ -42,7 +42,7 @@ Use a fresh subagent to review the diff against docs/specs/von-neumann-pivot.md.
 ### Hard Rules & Constraints (Non-Negotiable)
 1. **Zero external assets, zero build step:** Pure HTML + ES modules + WebGL2/Canvas 2D + procedural Web Audio, served via `python3 -m http.server 8000` (and bundleable into single-file HTML). Desktop only (`1280×720`–`1440 px`).
 2. **Never touch guard/instruction files:** `AGENTS.md`, `CLAUDE.md`, `.claude/`, `scripts/`, `.github/`, `.check`, `docs/claude-context.md`, `tools/git-hooks/`.
-3. **Git safety:** Commit with noreply identity `rhope-ops <216039913+rhope-ops@users.noreply.github.com>`. Never force-push, never push to `main`, never `--no-verify`. Visual/UI/audio PRs are **Lane B** (open PR, hold for Maintainer approval).
+3. **Git safety:** Commit with noreply identity `rhope-ops <216039913+rhope-ops@users.noreply.github.com>`. Never force-push, never push to `main`, never `--no-verify`. Visual/UI/audio PRs are **Lane B** (open PR, hold for Administrator approval).
 4. **Honest verification:** Every check must run on final `HEAD`. Independent fresh-context reviewer (`Model: inherit`, diff + brief only) must return **`VERDICT: 0 MAJOR`**.
 5. **Runtime note on `scripts/check.sh`:** When `.html` files change, `tools/check.py --base origin/main` runs `tools/equiv_scenarios.py --jobs 1` (`~504 s`), so running all 19 kit self-tests + `check.local.sh` in one command can exceed a `600 s` command timeout on a 2-vCPU VM. Batch `v2.html` changes cleanly and run fast Node.js/Playwright gates on every wave before final full verification.
 6. **Writing style:** Chat replies, summaries, PR descriptions, and player-facing instructions use ASD-STE100 Simplified Technical English (`python3 scripts/check_instructions.py v2.html`).
@@ -51,7 +51,7 @@ Use a fresh subagent to review the diff against docs/specs/von-neumann-pivot.md.
 
 ## 3. Locked Design Decisions (`D16–D24`) & Merged Claude Fable 5.2 Formulas
 
-All decisions below were approved by the Maintainer across a 3-round grill interview (`D16–D23`) and mathematically stress-tested by Claude Fable 5.2 (`D24`).
+All decisions below were approved by the Administrator across a 3-round grill interview (`D16–D23`) and mathematically stress-tested by Claude Fable 5.2 (`D24`).
 
 ### 3.1 10-Window Planetary Arc & 96-Card Era-Gated Economy (`R27–R29`)
 - **Locked Window Durations (`10` windows = `1,485 s` active = `24.75 min` at `1×`, `6.2 min` active + `~5–7 min` drafting at `4×`):**
@@ -145,7 +145,7 @@ All 4 have **tier-0 event-triggered baselines** for every faction (cards upgrade
 | **A4** | Convergence state machine (`contested -> converging -> split -> sabotage -> converged`), all 3 Victory Routes, `τ` Dynamic Split, `ETA <= 60%` Sabotage (`50%` pause, `max 2` assaults), Holdouts, frozen Phase A `spaceTransition` stub (`R33–R34`) | `A19` structural & state-machine tests (`E14`, `E15`) |
 | **A5** | Full M2 emergent swarm depth: Arteries (LUT `D`, `altHop`, `64`-node BFS, `1` ribbon draw call), Mills + Vortex Lures, Shimmering Waves, Thermal Sink Balls, Corrupted Salvage + Quarantine Smelters (`R23–R26`) | `A15`, `A16` (`<= 0.15 ms/step` combined, `<= 20` draw calls, `< 3%` stuck, `E16`, `E17`, `E24–E27`) |
 | **A6** | 4 policy bots (`Aggro`, `Eco`, `Cog`, `Mixed`) + headless batch runner (`>= 50×` real time): run **400-run parity gate** (`4 bots × 5 species × 20 seeds`), extend `RG-10` to W10 Standard & Hostile (`< 2.0 ms/step`), freeze Phase A constants | `A19` parity gate (medians within `±1` window, `>= 70%` in `W7–10`, `< 5%` before `W7`); `RG-10` W10 `< 2.0 ms/step` |
-| **A7** | Rebuild standalone `nmb_playable_m2.html` (or update `nmb_playable_m1.html` in place), run `A22` Playwright Visual E2E (server + bundle), full repo checks, fresh-context independent review (`0 MAJOR`), open **Phase A PR (Lane B)** | `0 MAJOR` fresh review, all checks green, PR open for Maintainer playtest |
+| **A7** | Rebuild standalone `nmb_playable_m2.html` (or update `nmb_playable_m1.html` in place), run `A22` Playwright Visual E2E (server + bundle), full repo checks, fresh-context independent review (`0 MAJOR`), open **Phase A PR (Lane B)** | `0 MAJOR` fresh review, all checks green, PR open for Administrator playtest |
 
 ### Phase B — Milestone 3 / Space (PR #B, Lane B, starts after Phase A merge)
 | Wave | Scope | Hard Exit Gate |
@@ -156,7 +156,7 @@ All 4 have **tier-0 event-triggered baselines** for every faction (cards upgrade
 | **B3** | `src/sim/system/patrol.js`: Mass-Driver ore streams, Corsair piracy, Automated Interplanetary Patrol Routes (`<= 8` routes, `<= 6` waypoints), `3` Space Overrides (`R41`) | `A26` (`<= 1` manual military cmd/min median in 10-min Mixed-bot script) |
 | **B4** | `src/sim/system/o2s.js`: All 4 approved Orbital-to-Surface tools (*Shade Arrays*, *Kinetic Rods*, *Orbital Relay Drops*, *Signal Jamming*) against hydrated & dehydrated worlds + Holdout orbital raiders (`R38`) | `A24` (`E14`, `E31`) |
 | **B5** | `src/sim/system/dyson.js`: Dyson Lattice trial-and-error Blueprinting (`Star-Lifting` / `Solar Storms`), Finite Mass Accounting Ledger, `>= 20%` Interstellar Seed Launch, **Your Coverage % vs. Predetermined Optimum %** (`R42–R43`) | `A27` (`E20`, `E32`) |
-| **B6** | Phase A -> B `spaceTransition` handoff (route bonuses, Holdouts, `v: 2` Phase A save fixture migration `E30`), `30 min × 5 seeds` soak benchmark, `A28` Playwright Visual E2E, full checks, fresh-context review (`0 MAJOR`), open **Phase B PR (Lane B)** | `A28`, `0 MAJOR` fresh review, PR open for Maintainer approval |
+| **B6** | Phase A -> B `spaceTransition` handoff (route bonuses, Holdouts, `v: 2` Phase A save fixture migration `E30`), `30 min × 5 seeds` soak benchmark, `A28` Playwright Visual E2E, full checks, fresh-context review (`0 MAJOR`), open **Phase B PR (Lane B)** | `A28`, `0 MAJOR` fresh review, PR open for Administrator approval |
 
 ---
 

@@ -1,6 +1,6 @@
 # Probe rebuild: in-game before/after next to the approved preview (2026-12-12)
 
-Gate (the Maintainer, 2026-12-12, through the coordinator): no visual change merges or goes live until in-game screenshots sit next to the approved preview (https://claude.ai/artifact/WjPFZGToabyCUobbMwqupZ, the Blend column) and the Maintainer says yes.
+Gate (the Administrator, 2026-12-12, through the coordinator): no visual change merges or goes live until in-game screenshots sit next to the approved preview (https://claude.ai/artifact/WjPFZGToabyCUobbMwqupZ, the Blend column) and the Administrator says yes.
 
 Each PNG: BEFORE (main 922ae6d) | AFTER (branch `claude/probe-rebuild`) | the approved preview panel.
 

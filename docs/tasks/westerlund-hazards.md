@@ -1,4 +1,4 @@
-# Plan: cover, hazards and sensors (ordered by the Maintainer, 2026-12-22)
+# Plan: cover, hazards and sensors (ordered by the Administrator, 2026-12-22)
 
 Status: reviewed on 2026-12-22 (6 MAJOR, all accepted). The part "After the review" at the end wins over the text before it. Paths are in `previews/westerlund/`. **[M]** = I measured or calculated it today from the numbers in the code. **[G]** = guess or sample. Line numbers can move, because other agents edit this tree. No fact here comes from memory notes.
 
@@ -8,7 +8,7 @@ Status: reviewed on 2026-12-22 (6 MAJOR, all accepted). The part "After the revi
 - *The fight is a duel by distance.* `battle.js` has one number `d` and one speed `drift` (:57, :203). Side 0 stands at the origin and side 1 at +x (:165). `1 - S.k` is everywhere (:119, :148). There are no positions, no bodies and no third ship.
 - *Can be used:* plate and parts on a line in 3D, `line()` (:94), and "this part is behind another part" (:242). Also `scan`, which makes the sender brighter (:139, :161), decoys (:128, :191), sand that weakens light (:170), heat, radiators and ice (:156), and `mine` and `split` (deposit.js:13, :18). Wreck pieces come from `Sim.bodies` (sim.js:55). Places carry `field`, `ring`, `comet`, `event` and `sun.flare` (space-gen.js:28, :70, :83-109). The tag `state:hidden` exists (tags.js:18).
 - *Pictures:* cells without an answer (show-charts-hex.js:51), the "No line" sign (:32), the guess of the next place (:70). `show-charts-hex-turns.js` c1 already draws rock shadows on cells, but only as a toy: nothing in `battle.js` knows it.
-- *Missing:* positions, bodies, zones, a real sensor law, memory, hiding. `look()` (:239) always gives every part of the enemy. The two 1,500 m ships have no sensor part [M]. Gravity weapons and mines have films but no law in `battle.js`. One part of the law is ready: the limit of a hole, 4,000 t, in `hole-law.js` (the Maintainer, 2026-12-24).
+- *Missing:* positions, bodies, zones, a real sensor law, memory, hiding. `look()` (:239) always gives every part of the enemy. The two 1,500 m ships have no sensor part [M]. Gravity weapons and mines have films but no law in `battle.js`. One part of the law is ready: the limit of a hole, 4,000 t, in `hole-law.js` (the Administrator, 2026-12-24).
 
 **3. Designs.**
 - (1) *Zone cards:* each cell has a modifier. Cheap, but a pretended sim, which the order forbids.
@@ -67,7 +67,7 @@ Status: reviewed on 2026-12-22 (6 MAJOR, all accepted). The part "After the revi
 - Three-sided fights need a layer above `battle.js`. Until then a third ship can only join after the first duel ends.
 - Balance changes under us: test with an empty field first.
 
-**13. The Maintainer decides.**
+**13. The Administrator decides.**
 1. *Does the 3D sequence show an enemy that your ship cannot see?* **REC:** no; a replay after the fight shows it. Else: a ghost outline.
 2. *May a big rock outlast a fight?* **REC:** yes, true energy; cover is lost by motion, small rocks and later mining. Else: loose rubble that breaks about 100 times more easily.
 
@@ -169,6 +169,6 @@ Decoy: a burning load of 2 t at 5 MJ/kg gives 500 MW for 20 s, enough to look li
 5. **One truth.** Positions and speeds are the only state; `d` and `drift` are read from them. A burn has a direction and books its heat and propellant. Tests: a straight empty field gives the same log as `Battle`, and a sideways burn has its own test by hand.
 6. **The bridge comes first.** No page file uses `battle.js` yet. The first job draws one real duel on the hex plane, with real plans, and the player gives the orders.
 7. **Smaller corrections.** 625 km, not 480 km, for a hull at 50 K; a missile needs about 22 s for 30 km; slugs and lasers break rock by one rule; the film shows a small rock that breaks or a hole, not a big rock cut in two; the view of a side is an allow-list for each state, so that a new field in `look` cannot leak. Fights in the test files are fixed scenes; statistics (200 fights and more) run by hand.
-8. **Decided by the Maintainer (2026-12-22):** the 3D fight does not show an enemy that your ship cannot see (what it can sense still shows: launches, flashes, incoming fire), and a replay shows it later. A big rock can outlast a fight.
+8. **Decided by the Administrator (2026-12-22):** the 3D fight does not show an enemy that your ship cannot see (what it can sense still shows: launches, flashes, incoming fire), and a replay shows it later. A big rock can outlast a fight.
 
 **First slice, one builder:** (1) the bridge; (2) positions, a burn with a direction, one `block()` for the rules and the sign; (3) one cluster of 5 to 8 large rocks, both ships start near cover; (4) rocks stop light, slugs and sight, with the signs "Blocked" and black cells; (5) one Jovian ambush and its counter, playable on the page. Then the comet jet, then wrecks, then the rest of table B.

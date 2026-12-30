@@ -2,7 +2,7 @@
 import { HULLS } from './intel-data.js';
 import { cls } from './game-map.js';
 import { around, content, real, hexAt, parse } from './game-hex.js';
-export const MOST = 6; // sample. The Maintainer: a handful of ships at most, mostly deserters
+export const MOST = 6; // sample. The Administrator: a handful of ships at most, mostly deserters
 const lairs = (w) => Object.keys(w.places).filter((p) => !w.places[p].own && w.places[p].kind !== 'gate'), all = (w) => Object.keys(w.ships).filter((s) => w.ships[s].own === 'pir' && w.ships[s].state !== 'wreck');
 export default {
   id: 'pirates', v: 1, up: {}, after: ['war'], every: 5,

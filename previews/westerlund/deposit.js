@@ -25,5 +25,5 @@ export function work(field, hold, watts, seconds, { effect, room = Infinity, r }
   return { kg: hold.kg - from, left: Math.max(0, left) };
 }
 // Who eats. kg for each person and day. law: about 0.8 kg of food (NASA planning value, packed, about 1.8). sample: water is used again, and colonies lose more of it than stations
-const NEED = { colony: { food: .8, water: 12 }, station: { food: .1, water: .5 } }; // a station grows most of its own. Ships need none: the Maintainer's rule
+const NEED = { colony: { food: .8, water: 12 }, station: { food: .1, water: .5 } }; // a station grows most of its own. Ships need none: the Administrator's rule
 export const demand = (kind, people, days = 1) => { const n = NEED[kind] || { food: 0, water: 0 }; return { food: n.food * people * days, water: n.water * people * days }; };

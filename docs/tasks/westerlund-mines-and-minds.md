@@ -1,8 +1,8 @@
 # Westerlund: mines, neven weapons and a new alien faction (order of 2026-12-24)
 
-The words of the Maintainer stand in `docs/specs/westerlund-decisions.md`, last section. This file is the work order. Texts in "Proposal" are the builder's, not the Maintainer's.
+The words of the Administrator stand in `docs/specs/westerlund-decisions.md`, last section. This file is the work order. Texts in "Proposal" are the builder's, not the Administrator's.
 
-**Outcome.** The show room has films of all mines and neven weapons, and six directions for the new alien faction to choose from. Done = each version runs on the page with no error, its pictures passed the look of the coordinator, and the page is updated. The laws for the game come after the talk with the Maintainer.
+**Outcome.** The show room has films of all mines and neven weapons, and six directions for the new alien faction to choose from. Done = each version runs on the page with no error, its pictures passed the look of the coordinator, and the page is updated. The laws for the game come after the talk with the Administrator.
 
 ## 1. Films (one builder for each file)
 
@@ -10,7 +10,7 @@ Each version is a film of 14 to 22 s with real ships of this game, real damage (
 
 **`show-mines.js`, element `mines`.** Columns: c "Gravity well", l "Living mine".
 - Gravity well: the NAM of the first game (`docs/design.md`, "NAM"): thrown core, short wait, violet field that pulls, then a blast that grows with what it took in. It pulls only what carries nevenite.
-- c1 *Umbrella*: defence. A salvo bends out of its way into the well, and one shell of plain metal flies on untouched. c2 (*Heart failure*, the engine pulled out through the side) is off the page: the Maintainer said No on 2026-12-24. The rule of the well stays, and a new film for it is open. c3 *Toll*: three wells asleep in a lane. An empty ore ship passes. The next ship carries nevenite.
+- c1 *Umbrella*: defence. A salvo bends out of its way into the well, and one shell of plain metal flies on untouched. c2 (*Heart failure*, the engine pulled out through the side) is off the page: the Administrator said No on 2026-12-24. The rule of the well stays, and a new film for it is open. c3 *Toll*: three wells asleep in a lane. An empty ore ship passes. The next ship carries nevenite.
 - Living mine (Perdition's Reach, `reach-kit.js`): asleep like a stone, it feels an enemy, bursts open, throws tendrils that grip, pulls itself in, goes off on contact. l1 *Embrace*: the whole act on one cruiser. l2 *Brood*: a dead ship full of them wakes when a salvage ship comes near. l3 *Cut it loose*: the answer: flak and hull lasers cut the tendrils, and the last one holds. No people and no blood in the picture.
 
 **`show-mines-strike.js`, element `strike`.** Columns: c "It flies in", l "It holds on", a "It deceives". Six versions, one faction each, in the shapes of that faction.
@@ -58,7 +58,7 @@ All numbers here are samples. Design: four small tables (what carries nevenite, 
 
 10. *Things left behind.* Missing today: no act throws cargo or a salvaged module out, and nobody reads a wreck. Ready to use: a wreck is a ship of the world with a ledger, each salvaged module knows its faction (`from`), and `law.js` keeps what a witness saw (`look`) apart from who it was (`name`); `join-pirates.js` always sends `look: null`. New: one act, *throw out* (a good in kg, or a module), anywhere, also in a fight. The things float at the hex as a find that anybody can take, and pirates may stop for it. Second use: laid beside a wreck, they are evidence. Who looks at the wreck reads weapons marks, parts by faction and what is missing. A plant works better when the marks of the weapons and the parts agree, and when you were not seen near. Found out: the case counts twice.
 
-11. *Weapon marks* (the Maintainer: "brilliant"). Today a hit in `battle.js` knows its weapon (`cause`), and the wreck forgets it. New: the wreck keeps, for each kind of weapon, how many hits and on which side, and the maker where the weapon has one. A reader gets a list of factions with a confidence, from the kinds of weapon (`likes` and `never` in `intel-data.js`), the makers, and the way of the fight (range, side, boarded or not). Never proof from one mark: arms are bought and stolen. The player reads marks too, on each wreck that they find.
+11. *Weapon marks* (the Administrator: "brilliant"). Today a hit in `battle.js` knows its weapon (`cause`), and the wreck forgets it. New: the wreck keeps, for each kind of weapon, how many hits and on which side, and the maker where the weapon has one. A reader gets a list of factions with a confidence, from the kinds of weapon (`likes` and `never` in `intel-data.js`), the makers, and the way of the fight (range, side, boarded or not). Never proof from one mark: arms are bought and stolen. The player reads marks too, on each wreck that they find.
 
 ## 4. Open for the talk
 

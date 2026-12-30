@@ -1,6 +1,6 @@
 # The fight that starts from the world: true ships in, true damage out
 
-**Order.** The coordinator, 2026-12-23: "make the fight that a player starts from the world yours: from game.html into the fight and back, with the true ships, crew, damage, magazines, wrecks. The world session owns game.html, you own the fight screen. Then the chance that an order is followed." The Maintainer, same day: "ammunition needs to be considered". Plan reviewed one time (8 MAJOR, 6 MINOR), code one time (3 MAJOR, 8 MINOR); the repairs are in, and have no review of their own.
+**Order.** The coordinator, 2026-12-23: "make the fight that a player starts from the world yours: from game.html into the fight and back, with the true ships, crew, damage, magazines, wrecks. The world session owns game.html, you own the fight screen. Then the chance that an order is followed." The Administrator, same day: "ammunition needs to be considered". Plan reviewed one time (8 MAJOR, 6 MINOR), code one time (3 MAJOR, 8 MINOR); the repairs are in, and have no review of their own.
 
 **Problem** (code of cc60e2c4).
 1. `fightView()` in `game-fight.js` ignores the data of both ships. It builds the start ship new and arms the enemy from its hull. Lost for the fight: the own design, the crew, research, hunger, pirate modules.

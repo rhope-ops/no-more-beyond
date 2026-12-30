@@ -1,6 +1,6 @@
 # Plan: the new game of the Union, one thing at a time (2026-12-28, second version)
 
-**Problem.** The first version put everything on one screen. The Maintainer on it: "this screen is just wildly busy and needs to be more simple. i couldn't even tell those were ships in the bottom to select between". His design, in his words (comment on the page, 2:36 PM Central):
+**Problem.** The first version put everything on one screen. The Administrator on it: "this screen is just wildly busy and needs to be more simple. i couldn't even tell those were ships in the bottom to select between". His design, in his words (comment on the page, 2:36 PM Central):
 
 1. "Identify yourself to the {faction leader name(s)}". The player types a name, with or without a surname.
 2. "Define yourself, {name}.", "I'm..." and the traits "floating loosely near each other in their hex below; if you pick one, a line of energy tethers to it and follows the cursor until the player picks another. then it fades away".
@@ -24,4 +24,4 @@
 - The sandbox reads `{ start }` as before; it does not use `captain` yet.
 
 **Test.** `start-self.test.mjs`; `tests/westerlund_new_game_visual_e2e.py` at three sizes; fresh code review; fresh player.
-**Review:** the design is the Maintainer's own; one fresh review of the code and one fresh player before it goes to the page.
+**Review:** the design is the Administrator's own; one fresh review of the code and one fresh player before it goes to the page.

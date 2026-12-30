@@ -1,6 +1,6 @@
 # Spec: No More Beyond — Von Neumann Probe Pivot
 
-Status: Approved 2026-12-10 (Phase A & Phase B refined with Claude Fable 5.2 audit 2026-12-10; M1 Approved 2026-12-09 & Shipped PR #77/#78) · Owner: the Maintainer · Updated: 2026-12-10
+Status: Approved 2026-12-10 (Phase A & Phase B refined with Claude Fable 5.2 audit 2026-12-10; M1 Approved 2026-12-09 & Shipped PR #77/#78) · Owner: the Administrator · Updated: 2026-12-10
 
 ## Goal
 
@@ -224,7 +224,7 @@ For each milestone, all acceptance checks for that milestone pass on a clean bra
 
 ## Open questions
 
-- None blocking approval of Phase A (`M2`) or Phase B (`M3`) architecture. Optional before Wave A2 starts: adjust any `(REC)` tuning constant (for example `τ` personality thresholds or Ring alloy cost) · the Maintainer · affects only `catalog.js` balance constants.
+- None blocking approval of Phase A (`M2`) or Phase B (`M3`) architecture. Optional before Wave A2 starts: adjust any `(REC)` tuning constant (for example `τ` personality thresholds or Ring alloy cost) · the Administrator · affects only `catalog.js` balance constants.
 
 ## Risks
 

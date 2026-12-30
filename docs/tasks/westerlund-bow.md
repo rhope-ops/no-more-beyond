@@ -1,6 +1,6 @@
 # Plan: the beam on the line of its barrel, for hulls with fixed light guns
 
-Status, 2026-12-25: design b is accepted; the proof on 4 hulls is built as second looks (`previews/westerlund/draft-heads.js`, pictures in `docs/reviews/2026-12-25-bow-heads/`). No other hull before the Yes of the Maintainer. Order of the Maintainer: "make sure the line of the beam is aligned with the line of the barrel firing it".
+Status, 2026-12-25: design b is accepted; the proof on 4 hulls is built as second looks (`previews/westerlund/draft-heads.js`, pictures in `docs/reviews/2026-12-25-bow-heads/`). No other hull before the Yes of the Administrator. Order of the Administrator: "make sure the line of the beam is aligned with the line of the barrel firing it".
 
 **Problem.** 13 hulls have light guns and no turret for them. In the rules the target is far off the bow: median 64 to 77 degrees, 95 % under 84. Two repairs failed: the hull turns (its bow becomes armour), and one heading for the rules with another for the picture (hits deep inside the drawn ship). The law `bow` is off.
 
@@ -15,7 +15,7 @@ Status, 2026-12-25: design b is accepted; the proof on 4 hulls is built as secon
 - The barrel turns to a new target in 0.3 s or less with the light off in the picture; it does not change heads while lit. The head breaks and goes dark with its gun.
 - The head that fires has a free line AND a free barrel: in low aims a barrel can touch its own hull (147 of 476 turns on the sunk blades of asi-A-ship2, 8 of 436 on spc-B-ship3, 0 on the others), and then the other head serves.
 
-- The Congress shows no gun: "congress ships should have slits open when they use internal weaponry" (the Maintainer). Its 6 hulls get no head on the skin. The gun slits that the approved models already have in the front edges stay closed in rest. When a gun charges, the slit nearest to the target opens, and the light starts in its middle, from a dark mirror deep inside.
+- The Congress shows no gun: "congress ships should have slits open when they use internal weaponry" (the Administrator). Its 6 hulls get no head on the skin. The gun slits that the approved models already have in the front edges stay closed in rest. When a gun charges, the slit nearest to the target opens, and the light starts in its middle, from a dark mirror deep inside.
 
 **The proof**: x, y, z in metres (x to the bow, y up, z to the side), in brackets the share of targets that each place sees, 40 to 85 degrees off the bow at each roll of the ship.
 
@@ -30,7 +30,7 @@ nmb-P-role8 keeps a clean outline, so 15 % of the targets stay without a free li
 
 The other 9 hulls: places not measured. In the numbers of the review, a head at the mouth saw all real targets on asi-R-role2, cng-O-ship1, -ship4 and -ship5, 85 % on cng-A-ship2 and 24 % on cng-C-ship1; measure these again at each roll.
 
-**Steps.** 1. Proof on 4 hulls, then the Yes or No of the Maintainer. 2. After a Yes, in one commit: the 13 hulls, the picture layer (which head fires, the turn, dark with its gun), the test of the aligned beam, and out go `head`, `bearing(S)`, `nose()`, `lined()`, `off`, `lamp`, `guess`, `room`, `lean`, `settle`, `facing`/`drawn`, `FIXED`, `bow-kit.mjs`, `bow.test`, `bow-group.test` and the bow tests in `battle.test` and `field-stage.test`, because their subject goes away. Keep `Y.head` (`battle.js`) and `bearing(b, k)` (`field-battle.js`).
+**Steps.** 1. Proof on 4 hulls, then the Yes or No of the Administrator. 2. After a Yes, in one commit: the 13 hulls, the picture layer (which head fires, the turn, dark with its gun), the test of the aligned beam, and out go `head`, `bearing(S)`, `nose()`, `lined()`, `off`, `lamp`, `guess`, `room`, `lean`, `settle`, `facing`/`drawn`, `FIXED`, `bow-kit.mjs`, `bow.test`, `bow-group.test` and the bow tests in `battle.test` and `field-stage.test`, because their subject goes away. Keep `Y.head` (`battle.js`) and `bearing(b, k)` (`field-battle.js`).
 
 **What can go wrong.** The look, so the pictures decide. 10 to 15 % more triangles, and 16 more meshes for each ship (cng 8). The head stands away from the place of the gun in the rules, so its line can differ at a rock.
 

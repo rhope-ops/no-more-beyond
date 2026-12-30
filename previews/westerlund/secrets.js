@@ -5,7 +5,7 @@
 //   slip(crew, i, f, item, { H, ship, waits })       the chance that person i tells it: 1 with leave, else a chance only under LOW. waits: the question stands at the dock of the player, so nobody speaks without an order
 // ships: { ship: crew }. items: [{ id, d: the day the ship learned it, matters 0..1, secret }], from the leaders. H: { item: { faction: { ship: 'keep' | 'tell' } } }, plain data in the save
 import { KIND, HOME, DEPT } from './people.js';
-// COST and LOW: the Maintainer and law 5. LEAK: the chance at a loyalty of 0, as for other people who are torn to the end (TELLS in loyal.js)
+// COST and LOW: the Administrator and law 5. LEAK: the chance at a loyalty of 0, as for other people who are torn to the end (TELLS in loyal.js)
 export const COST = 2, LOW = 15, LEAK = .5;
 const linked = (crew, i, f) => KIND[crew.kind[i]] === 'cyborg' && (HOME[crew.home[i]] === f || crew.serve === f); // their link opens at the docks of their own people and of those whom they serve
 export const knowers = (crew, f, q, zero = 0) => [...crew.id.keys()].filter((i) => crew.fit(i) && linked(crew, i, f) && crew.came[i] + zero < q.d && (!q.secret || ['command', 'sensors'].includes(DEPT[crew.dept[i]])));

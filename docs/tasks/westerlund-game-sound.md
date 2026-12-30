@@ -1,6 +1,6 @@
 # Westerlund: sound and music in the playable game
 
-Paths are in `previews/westerlund/`. Order of the Maintainer: "guns should scream and roar with thudding presence", immense weight; fights with "slick synthwave and dnb energy"; Xenoforms "terrifying and dreadful"; nothing from the first game's music.
+Paths are in `previews/westerlund/`. Order of the Administrator: "guns should scream and roar with thudding presence", immense weight; fights with "slick synthwave and dnb energy"; Xenoforms "terrifying and dreadful"; nothing from the first game's music.
 
 **Problem.** `game.html` is silent. The fight already says what it hears (`FightEar` in `show-field.js` fills `view.heard`), but the stage of the game page has no `Sound`, so nobody plays the list. The music (`audio/music.json`) is only a list of samples on the shipyard page.
 

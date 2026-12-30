@@ -46,7 +46,7 @@ function toAccumulation(e) {
   return e;
 }
 
-test('live config: M2.5 is on in the live game (GAME.m25Live, the Maintainer 2026-12-12); an explicit config.m25 still wins', () => {
+test('live config: M2.5 is on in the live game (GAME.m25Live, the Administrator 2026-12-12); an explicit config.m25 still wins', () => {
   assert.equal(GAME.m25Live, true);
   assert.equal(liveWorldConfig({ ...GAME.presets.standard, m25: false }).m25, false);
   const cfg = liveWorldConfig(GAME.presets.standard);

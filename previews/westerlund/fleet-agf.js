@@ -1,4 +1,4 @@
-// The shelf "Antigravity's proposals" of the shipyard. NOTHING here is a ship of the game: no fleet, no fight and no tag list may import it (proposals.test.mjs). It goes when the Maintainer has answered.
+// The shelf "Antigravity's proposals" of the shipyard. NOTHING here is a ship of the game: no fleet, no fight and no tag list may import it (proposals.test.mjs). It goes when the Administrator has answered.
 // models.A: [name, what it is, builder]. from: whose colors, skin and paint a model takes: { fleet, set } and, for a ship of today with side thrusters on it, its key and pods.
 import { MISSING_SHIP_BUILDERS as B } from './agf-ships.js';
 import { VTOL_POD_SPECS as PODS } from './agf-pods.js';

@@ -1,5 +1,5 @@
 // To whom the people on a ship belong. Three numbers of 0 to 100 for each person: captain, from (their home) and now (the faction that the player serves). Pure. Plan: docs/tasks/westerlund-crew-5.md
-// The Maintainer, 2026-12-23: loyalty to the captain, to the first and to the present faction changes how people work, whether they follow an order in danger, and whether they tell what the captain keeps back. Skill says how well, never whether
+// The Administrator, 2026-12-23: loyalty to the captain, to the first and to the present faction changes how people work, whether they follow an order in danger, and whether they tell what the captain keeps back. Skill says how well, never whether
 // Mood (mood.js) is the feeling of the month and starts things. Loyalty is slow and moves the limits. Only the crew of the player has it. A robot has none: it does what the ship says
 //   begin(crew, i, 'hired')            the start.   passed(crew, days, { stance })   time.   deed(crew, 'attack', { f })   what the player did
 //   heart(crew, i, foe)                 work and fights, times.   refuse(crew, foe)   who does not fight against their own people

@@ -259,7 +259,7 @@ export function bootNMB() {
         }
       }
     } catch (_) {}
-    // At most 1 card draft waits after a reload (the Maintainer, 2026-12-12): a save from an older build can hold up
+    // At most 1 card draft waits after a reload (the Administrator, 2026-12-12): a save from an older build can hold up
     // to 5 queued drafts, which open one after another. Runs after the catch-up, which can add 1. Keep the newest
     // queued draft; keep none when a draft is already open (the catch-up opened the oldest one).
     const keepDrafts = engine.phase === 'introspection' ? 0 : GAME.memory.maxOfflineWindows;
@@ -589,7 +589,7 @@ export function bootNMB() {
       audio.setSuspended?.(false);
       if (audio.unlocked) audio.unlock();
       lastTs = performance.now();
-      // The sim pauses while the tab is hidden (the Maintainer, 2026-12-12): no catch-up on return.
+      // The sim pauses while the tab is hidden (the Administrator, 2026-12-12): no catch-up on return.
     }
   });
   window.addEventListener('pagehide', saveNow);
@@ -2131,7 +2131,7 @@ export function bootNMB() {
     });
   }
 
-  // Esc menu (the Maintainer, 2026-12-12): Resume, New Game, Settings, Field Manual. The sim pauses while it is open.
+  // Esc menu (the Administrator, 2026-12-12): Resume, New Game, Settings, Field Manual. The sim pauses while it is open.
   const elMenuMain = document.getElementById('menuMain');
   const elMenuSettings = document.getElementById('menuSettings');
   const btnMenuNewGame = document.getElementById('btnMenuNewGame');

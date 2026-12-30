@@ -1,4 +1,4 @@
-// The ring from near: a coast, the great fall on the inner wall, and the round sea that is the gate. The Maintainer chose the ring as the home world of the Demiurges (2026-12-23).
+// The ring from near: a coast, the great fall on the inner wall, and the round sea that is the gate. The Administrator chose the ring as the home world of the Demiurges (2026-12-23).
 // Metres. The far ring and the world stand in the sky: they are drawn with the shader of the far picture (BAND in ring-demis.js), so near and far are one place.
 import { THREE, V } from './show-sky-kit.js';
 import { DARK, film, set } from './show-sky-gate-kit.js';

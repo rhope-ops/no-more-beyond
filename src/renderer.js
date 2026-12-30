@@ -400,7 +400,7 @@ export function computeE59Stride(currentStride, frameMs, isSoftwareGL = false, l
   return { stride, lowStreak: streak };
 }
 
-// Probe rebuild (the Maintainer, 2026-12-12): each probe draws its own species silhouette, as in the approved scene
+// Probe rebuild (the Administrator, 2026-12-12): each probe draws its own species silhouette, as in the approved scene
 // preview (artifact WjPFZGToabyCUobbMwqupZ). Outlines from the preview, in lineage order (SPECIES_ID_TO_LINEAGE);
 // preview units, y down, the foot near y = 0 and the facet centre M.
 const PROBE_SILHOUETTES = Object.freeze([
@@ -1785,7 +1785,7 @@ void main() {
   gl_Position = uViewProj * vec4(worldPos, 1.0);
 }`;
 
-// Probe look "Blend" (the Maintainer, 2026-12-12; docs/DECISIONS.md): style A (Spectrum Kite) at Surface and
+// Probe look "Blend" (the Administrator, 2026-12-12; docs/DECISIONS.md): style A (Spectrum Kite) at Surface and
 // Region zoom: pastel spectrum facets tinted 45% to the faction colour, a light rim and, at Surface zoom, light cross
 // lines; style E at Orbit zoom: a faction-colour outline only. Line widths are screen pixels (uRenderScale), min 1 px.
 const PROBE_FS = `#version 300 es
