@@ -335,6 +335,16 @@ Step 1 of the plan for the hulls. The Maintainer: "a hull should decide the weap
 
 The perfect window of an ordinary pass is 80 to 87 ms wide. The test hand scatters by 70 ms, because with that it hits as many perfect ordinary shots as the Maintainer did (53 %). On a ship with two windows the counter-shot's window is 300 ms wide.
 
+## Version 35 (2026-12-30): he sees and hears what no dodge answers
+His words: "there needs to be good audio identifiers for nearby missiles and spinmal attacks like with the firing solutions. i can dodge firing solutions by sound alone", "i'd win if i could see them better", and on the look "should be more minimal in nature", "clean up the crescents a bit more", "it's great weapon, one point".
+- **Crescents.** Each is one blade that tapers to a hair at both ends (`blade`, `BLADE` in lock-hud.js): no glow, no trail. A great weapon, whatever it is: two blades, and one point toward the ring. The tip of the point stands where the edge of the other blades stands, so the moment stays the same. The great blade closes in over the whole aim of a spinal gun. While the gun only charges no blade comes, because an evade is lost then.
+- **Missiles on the ring.** Four darts, on both rings. One goes dark for each decoy.
+- **Words under his ring** (`danger` in lock-now.js): DANGER: MISSILE and DANGER: CRITICAL, the same for every faction and every weapon. CRITICAL wins. The key stands under it, only while it helps, and only on the levels that show keys. The key for missiles goes before the key that breaks all locks.
+- **Sounds** (`WARNS` in lock-ears.js, made by tools/music/storm_warn.py). An ordinary shot is a charge that climbs, so none of these climbs. Missiles are a ratchet: single teeth, then double ones when decoys work, faster the nearer they are. It steps back while an ordinary shot comes in, and stops with the last decoy. A great gun growls while it charges, and gets loud and torn while its aim stands.
+- **The end of his ship** ("they spin forever and form a weird formation"): nothing ended the missiles once the fight was over. Now half of them hit the wreck, the others fly past and explode in space (`ended` in lock-mix.js). After a win all of them fly past.
+- **The two fights with three ships are harder** by skill alone (`CREWS` in ladder-mixed.js): a captain who presses and crews who aim sooner. Counted, 100 fights each with a hand like his: won 77 to 68 and 87 to 70. The fights with five and six ships stay as they are until he has played them with the warnings.
+- **Browser scenes.** `LADDER_RUNS` has the new part `warn`.
+
 ## Version 34 (2026-12-30): test 4, ships that fly
 The order was: "plan another diff test where enemy ships begin flanking and trying to get behind the player. there needs to start being some serious 3d movement where the player is attacking their locked ship and it's running away". The plan was half a page, and the answer to it was "yes to all".
 - **Ships that fly** (`Wings` in lock-wings.js, only with `how.flies`). Every ship has a place, a speed and a mass of its own. Turning, speed and push come from its length; the push to the side comes from its faction. His ship flies by itself as well. W held closes in, S held moves away, A or D breaks hard to a side and throws back the aim on him. Q and E carry no distance any more: "Yes, drop Q and E".

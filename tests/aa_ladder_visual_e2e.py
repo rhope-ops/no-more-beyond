@@ -50,9 +50,11 @@ STORM = """([n, i, run]) => { const S = window.lock, f = S.f, st = S.stage, h = 
   if (!i) { delete h.way; f.foes.slice(n).forEach((s) => { s.absent = s.gone = true; s.flare = null; s.grasp = false; st.reel.ships[s.k].g.scale.setScalar(1e-6); }); let j = 0; while (j++ < 400 && !S.over && (j < 60 || f.painting || st.paint || st.take || f.rate < .9 || f.incoming.length)) { tie(); if (f.fixed) f.fix(0); window.__go(16); } } else for (let j = 0; j < 6; j++) { tie(); window.__go(j === 5 ? 20 : 16); }
   st.C.render = draw; window.__go(1); return { t: +f.t.toFixed(2), 'lines [ship, hits, brightness, width, pulse, way to its next shot]': h.held.map((q) => [q.k, q.run, +q.bright.toFixed(2), +q.wide.toFixed(1), +q.on.toFixed(2), +q.soon.toFixed(2)]), shots: f.incoming.length, painting: !!f.painting }; }"""
 # battles of several types: on until this moment. The hand dodges on time, holds the button late, so that the missiles come near, and evades the spinal shot after .7 s
-MIXED = """([what]) => { const S = window.lock, f = S.f, st = S.stage, draw = st.C.render; st.C.render = () => {}; let i = 0; const m = f.mix, W = (window.__mix ??= {}); if (W.f !== f) Object.assign(W, { f, aim: null, pass: null, weave: false }); const good = () => { const A = m.air, Q = m.siege; if (f.painting || st.take) return false; switch (what) { case 'launch': return !!A && A.hit - f.t < 5.3; case 'way': return !!A && A.hit - f.t < 3; case 'decoys': return !!A && A.lost.length === 2 && f.t - A.lost[1] > .2; case 'charge': return !!Q && Q.hit == null && f.s[Q.k].T > .75; case 'aimed': return m.aimed && W.aim != null && f.hand - W.aim > .4; case 'waits': return m.waits != null && m.waits < .03; case 'pass': return !!m.pass && f.hand - W.pass > .35; case 'past': return !!m.pass && f.hand - W.pass > .95; case 'all': return f.t > 9 && f.rate > .5 && !!(A || Q); } return true; };
+MIXED = """([what]) => { const S = window.lock, f = S.f, st = S.stage, draw = st.C.render; st.C.render = () => {}; let i = 0; const m = f.mix, W = (window.__mix ??= {}); if (W.f !== f) Object.assign(W, { f, aim: null, pass: null, weave: false }); const good = () => { const A = m.air, Q = m.siege; if (f.painting || st.take) return false; switch (what) { case 'launch': return !!A && A.hit - f.t < 5.3; case 'way': return !!A && A.hit - f.t < 3; case 'both': return !!A && A.hit - f.t < 4.4 && f.incoming.some((q) => q.way > .2 && q.way < .7) && f.foes.some((s) => s.grasp); case 'decoys': return !!A && A.lost.length === 2 && f.t - A.lost[1] > .2; case 'charge': return !!Q && Q.hit == null && f.s[Q.k].T > .75; case 'aimed': return m.aimed && W.aim != null && f.hand - W.aim > .4; case 'waits': return m.waits != null && m.waits < .03; case 'pass': return !!m.pass && f.hand - W.pass > .35; case 'past': return !!m.pass && f.hand - W.pass > .95; case 'all': return f.t > 9 && f.rate > .5 && !!(A || Q); } return true; };
   while (i++ < 9000 && !S.over && !f.over && !good()) { f.me.hull = f.me.full; f.me.heat = Math.min(f.me.heat, 50); for (const s of f.foes) { s.hull = s.full; s.hurt.length = 0; } const h = f.threat; if (h && h.flare.hit - f.t < .02) S.press('dodge'); S.weave = !!m.holds && !h && m.air.hit - f.t < 2.6; W.aim = m.aimed ? W.aim ?? f.hand : null; if (m.aimed && f.hand - W.aim > .7 && what !== 'waits') f.burn(); W.pass = m.pass ? W.pass ?? f.hand : null; const c = st.see(f.mark(f.cur)); S.cur = { x: c.x, y: c.y }; window.__go(16); }
   const ok = good(); st.C.render = draw; window.__go(1); const k = m.siege?.k ?? m.air?.k, a = k && st.see(st.reel.ships[k].g.position.toArray()); return { what, ok, t: +f.t.toFixed(2), tip: f.tip && [f.tip.key, f.tip.why], from: a && [a.x | 0, a.y | 0, a.front], left: m.air && 4 - m.air.lost.length, drawn: st.reel.ships.filter((A) => A.g.visible).length - 1, ships: f.foes.length, over: !!S.over }; }"""
+# his ship dies while missiles are on their way, and the fight runs on until so many seconds after that
+STRAYS = """([secs]) => { const S = window.lock, f = S.f, st = S.stage, draw = st.C.render, had = !!f.mix.air, seen = (window.__strays ??= []); st.C.render = () => {}; if (!f.over) { const take = f.take.bind(f); f.take = () => { const l = take(); for (const e of l) if (e.kind === 'stray') seen.push([+(f.t - f.over.t).toFixed(2), e.j, e.hit ? 'wreck' : 'past']); return l; }; f.me.hull = 0; f.dead('struck'); } let i = 0; while (i++ < 3000 && !S.over && f.t - f.over.t < secs) window.__go(16); const ok = f.t - f.over.t >= secs; st.C.render = draw; window.__go(1); return { ok, had, t: +(f.t - f.over.t).toFixed(2), seen, flying: !!f.mix.air, over: !!S.over }; }"""
 # a run of four battles with numbers that this test makes up, for the table at the end
 MIXRUN = """async () => { const { Mixed } = await import('./ladder-mixed.js'), c = new Mixed({ seed: 7 }), one = { harm: [{ name: 'Magistrate', ship: 'escort', hits: 2, hull: .1, shield: .5 }], off: [12, -20, 31, 8], best: 6, gun: 0, mostLocks: 2, told: { spine: [2, 1], decoys: [2, 2] }, fixed: 1, unused: ['burn'], kills: [], end: null };
   for (let i = 0; i < 4; i++) { const q = c.done({ ...one, won: i !== 3, hull: [.8, .6, .3, 0][i], left: [.8, .6, .3, 0][i], secs: [41, 52, 77, 63][i], perMin: [18, 22, 27, 32][i], took: { full: [1, 2, 4, 6][i], grazes: 1 }, dodges: { perfect: [6, 8, 9, 7][i], close: 1, early: 0, missed: 1 }, shots: { all: [9, 11, 15, 12][i], perfect: 4, wide: 1 }, salvos: [[[3, .9], [4, .6]], [], [[4, .5]], [[1, 1.4], [2, null]]][i], spinal: [[], [['evaded', .7]], [['hit', null], ['evaded', .8]], [['stopped', null]]][i] }); q.word = ['yes', 'yes', 'partly', 'no'][i]; q.fair = ['yes', 'partly', 'yes', 'no'][i]; }
@@ -68,7 +70,7 @@ FLYRUN = """async () => { const { Flight } = await import('./ladder-flight.js'),
 FITS = """() => { const l = []; for (const e of document.querySelectorAll('#start h1,#start p,#start button,#start span,#end p,#end button,#end dt,#end dd')) { if (!e.textContent || !e.checkVisibility()) continue; const q = e.getBoundingClientRect(); if (q.left < -1 || q.right > innerWidth + 1 || e.closest('#start') && (q.top < -1 || q.bottom > innerHeight + 1)) l.push(e.textContent.slice(0, 40)); } return l; }"""
 
 
-ONLY = os.environ.get("LADDER_RUNS", "").split()  # a short part: storm (six locks at once), windows (six ships, the two windows of a weakened one), picks, small, big, styles (the comparison: the fourth fight, his two words, the name, the table), mixed (battles of several types: what he reads before, missiles, a spinal gun, all six ships, the table), flight (ships that fly: one behind him, a break, the menu on E with the real mouse, a repair, the table), hand (of these only the start of the cursor, the menu and the repair), mend (the same way, with pictures of the repair alone), start (only the start screen). Empty: all of it
+ONLY = os.environ.get("LADDER_RUNS", "").split()  # a short part: storm (six locks at once), windows (six ships, the two windows of a weakened one), picks, small, big, styles (the comparison: the fourth fight, his two words, the name, the table), mixed (battles of several types: what he reads before, missiles, a spinal gun, all six ships, the table), warn (the same battles, only the warnings: missiles, with ordinary shots too, a gun that charges and aims, and missiles after the end of his ship), flight (ships that fly: one behind him, a break, the menu on E with the real mouse, a repair, the table), hand (of these only the start of the cursor, the menu and the repair), mend (the same way, with pictures of the repair alone), start (only the start screen). Empty: all of it
 
 
 GONE = set()
@@ -124,7 +126,8 @@ def play(b, home, size, wrong, picks=0, storm=False, styles=False, mixed=False, 
         p.close()
         return
     if mixed:
-        for name, moments in ((None, ("launch", "way", "decoys")), ("spinal", ("charge", "aimed", "waits", "pass", "past")), ("six", ("all",))):
+        warn = "warn" in ONLY
+        for name, moments in ((None, ("way", "decoys", "both", .9, 1.9, 3.0)), ("spinal", ("charge", "aimed", "waits")), ("six", ("both",))) if warn else ((None, ("launch", "way", "decoys")), ("spinal", ("charge", "aimed", "waits", "pass", "past")), ("six", ("all",))):
             if name is None:
                 p.click("text=Start the mixed battles")
             else:  # straight on to this battle: he reads what is in it, as before every fight
@@ -132,18 +135,29 @@ def play(b, home, size, wrong, picks=0, storm=False, styles=False, mixed=False, 
                 p.evaluate("async () => { const T = window.ladder; T.next(); }")
             p.wait_for_selector("#end .types")
             p.wait_for_timeout(300)
-            look(f"mixed-brief-{name or 'missiles'}")
+            if not warn or name == "spinal":
+                look(f"mixed-brief-{name or 'missiles'}")
             p.click("text=Start the fight")
             p.wait_for_function("() => window.lock?.f?.mix && window.lock.stage && !window.lock.over", polling=300)
             p.evaluate("() => { const st = window.lock.stage; if (!st.pace) st.tune(16); st.pace.hold = true; st.pace.step = 0; st.apply(); }")
             for what in moments:
+                if not isinstance(what, str):  # so many seconds after the end of his ship
+                    s = p.evaluate(STRAYS, [what])
+                    print("ladder strays", json.dumps(s), flush=True)
+                    look(f"strays-{what}")
+                    if not s["ok"] or s["flying"] or (what > 2.9 and [q[2] for q in sorted(s["seen"], key=lambda q: q[1])] != ["wreck", "past", "wreck", "past"]):
+                        wrong.append(f"strays {what}: {s}")
+                    continue
                 s = p.evaluate(MIXED, [what])
                 print("ladder mixed", name, json.dumps(s), flush=True)
-                look(f"mixed-{what}")
+                look(f"mixed-{what}{'-six' if warn and name == 'six' else ''}")
                 if what in ("launch", "charge", "aimed", "waits") and s["from"] and not (0 < s["from"][0] < size[0] and 0 < s["from"][1] < size[1]):
                     wrong.append(f"mixed {name} {what}: the ship that attacks stands outside the picture: {s['from']}")
                 if not s["ok"] or s["drawn"] != s["ships"]:
                     wrong.append(f"mixed {name} {what}: {s}")
+        if warn:
+            p.close()
+            return
         p.evaluate(MIXRUN.replace("@RULES@", rules()))
         p.goto(home)
         p.wait_for_selector("#start h1")
@@ -385,7 +399,7 @@ def main():
     with sync_playwright() as pw:
         b = launch(pw.chromium, headless=True)
         for name, size, picks in (("storm", (1366, 768), 6), ("storm", (2560, 1263), 6), ("windows", (1366, 768), 6), ("windows", (2560, 1263), 6), ("picks", (2560, 1263), 8), ("small", (1366, 768), 0), ("big", (2560, 1440), 0), ("mixed", (1366, 768), 0), ("mixed", (2560, 1263), 0), ("flight", (1366, 768), 0), ("flight", (2560, 1263), 0), ("styles", (1366, 768), 0), ("styles", (2560, 1263), 0), ("start", (1366, 768), None), ("start", (2560, 1440), None)):
-            if ONLY and name not in ONLY and not (name == "flight" and ("hand" in ONLY or "mend" in ONLY)):
+            if ONLY and name not in ONLY and not (name == "flight" and ("hand" in ONLY or "mend" in ONLY)) and not (name == "mixed" and "warn" in ONLY):
                 continue
             try:
                 play(b, f"http://127.0.0.1:{srv.server_address[1]}/index.html?fine{'' if name == 'flight' else '&free'}", size, wrong, picks, name == "storm", name == "styles", name == "mixed", name == "flight")  # fine: the full picture without a graphics chip; without it there is no st.pace

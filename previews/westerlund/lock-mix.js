@@ -1,8 +1,10 @@
 // Several types of ship in one battle (the Maintainer, 2026-12-30: "enemy ships with a spinal weapon like that can only be dodged by the double right click evade. when are enemy ships using missiles and spinal weapons? the difficulty test needs to add more ship types in battles in anticipation of squadron combat and fleet combat"). Pure rules, no picture, no clock of its own: only for a fight whose ships have a type
 // how.learns: he has never evaded such a shot. The first one that is aimed at him waits for the two clicks, in the slow motion that he knows from his own great gun (the Maintainer, 2026-12-30: in seven runs the sign stood there 28 times, and he used the key twice). When he clicks twice in time by himself, nothing waits
+// comes: what flies at him or aims at him now, for the ring and for the ear: { what: 'missiles' | 'great', k, left: s, way: 1 … 0, … } or null. The fight ends while missiles fly: ended()
 //   mixOf(['gunboat', …]) → the list for new Fight({ list })   f.mix: null in every other fight   f.mix.air: the missiles on their way   f.mix.siege: the great gun that charges   f.mix.pass: its shot goes past him
 // His right button is the whole answer: one click for a shot, held for missiles (he weaves and drops decoys), two quick clicks for a spinal gun
 // gunboat, cruiser: one shot at a time, as before. gunship: three lighter shots in a row, never at an even beat. missile: when its lock is complete, a salvo leaves, and no dodge shakes that off. siege: its lock charges the great gun, so it takes as long as he lets it: weaving, his bow and a Pulse missile slow it down
+import { add, cross, len, mul, sub, unit } from './duel-law.js';
 export const SHOT = { fly: .045 /* s from the mouth of the great gun to his ship */ };
 export const TYPES = {
   gunboat: { name: 'Gunboat', kind: 'escort', model: 'gfdRrole1', names: ['Magistrate', 'Lictor', 'Cavalier'], len: 166 },
@@ -16,13 +18,20 @@ export const MIX = {
   // fly: s of the way. last: so long before they arrive the decoys work. each: s of holding for one missile. free: s without any other shot that he always gets to hold the button. hot: with more heat a decoy works half as well. gap: s after the last one until the tubes are full
   salvo: { n: 4, fly: 6, last: 4.5, each: .35, free: 2.2, hot: 70, first: 2, gap: 3, harm: 11 },
   // solve: how fast its lock charges the gun. full: s that this takes at least, however many of them lean on him. aim: s that the aim stands before the shot. clear: nobody else begins a shot when it is so far. again: s until the evade is ready again when it was in time. after: s until the shot goes past him, and secs of his own clock that this lasts
+  // the fight is over while missiles fly. least, most: s until the first of them is there, apart: from one to the next, past: so long one that misses flies on before it explodes
+  stray: { least: .8, most: 2.2, apart: .16, past: .7, speed: 1400 /* m/s at least when they are there */ },
   siege: { solve: .085, full: 3.4, aim: 1.4, clear: .7, first: 5, load: 9, again: 25, after: .4, secs: 1.6, last: .35 },
 };
 export const mixOf = (l) => { const n = {}; return l.map((t) => { const { kind, names, name, len, model, ...K } = TYPES[t], i = n[t] = (n[t] ?? -1) + 1; return [kind, names[i % names.length], { ...K, model, type: t }]; }); };
+// The way of a missile that nobody guides any more, seen from his ship. a, a1: where it is, and where it would be h s later. It goes on from there as fast as it was, and faster: into the wreck, or close past it and straight on. T: s until it is there. strayed: its place after s seconds
+export function strays(a, a1, h, { T, j = 0, hit = false, L = 600 }) { const va = mul(sub(a1, a), 1 / h), d = unit(mul(a, -1)), r = unit(Math.hypot(d[0], d[2]) > .01 ? [d[2], 0, -d[0]] : [1, 0, 0]), u = cross(r, d), w = j * 2.4 + .6, b = hit ? [0, 0, 0] : mul(add(mul(r, Math.cos(w)), u, Math.sin(w)), .42 * L + 90 + 30 * j); return { a, va, b, vb: add(mul(d, Math.max(MIX.stray.speed, len(va), 1.3 * len(a) / T)), b, .18), T }; }
+export function strayed({ a, va, b, vb, T }, s) { if (s >= T) return add(b, vb, s - T); const y = s / T, y2 = y * y, y3 = y2 * y; return a.map((x, i) => x * (2 * y3 - 3 * y2 + 1) + va[i] * (y3 - 2 * y2 + y) * T + b[i] * (3 * y2 - 2 * y3) + vb[i] * (y3 - y2) * T); }
 export class Mix {
   constructor(f) { this.f = f; this.air = this.siege = this.pass = null; for (const s of f.foes) if (s.type === 'missile') s.loads = MIX.salvo.first + 2 * f.r(); else if (s.type === 'siege') s.loads = MIX.siege.first + 3 * f.r(); }
   // its gun is out of action for now: broken, held by a Disruptor, dark or stunned
   quiet(s) { const { t } = this.f; return s.gone || s.hurt.includes('guns') || s.held0 > t || s.dark > t || s.stun > t; }
+  // what no dodge answers, and how far off it is. way: 1 when the time to act begins (missiles come from farther out, so theirs starts above 1), 0 when it is there. A gun that still charges has no way yet
+  get comes() { const { t } = this.f, Q = this.siege, A = this.air; if (Q) return { what: 'great', k: Q.k, full: Math.min(1, this.f.s[Q.k].T), left: Q.hit == null ? null : Q.hit - t, way: Q.hit == null ? null : Math.max(0, Math.min(1, (Q.hit - t) / MIX.siege.aim)), acts: Q.hit != null }; const n = MIX.salvo.n, gone = A ? Math.floor(A.pulled + 1e-6) : n; return A && gone < n ? { what: 'missiles', k: A.k, n, gone, left: A.hit - t, way: Math.max(0, (A.hit - t) / MIX.salvo.last), acts: this.holds } : null; }
   // now is the time: two quick clicks, or hold
   get aimed() { return this.siege?.hit != null; } get holds() { const A = this.air; return !!A && A.hit - this.f.t < MIX.salvo.last && A.pulled < MIX.salvo.n; }
   // the first aimed shot stands before his ship until he evades it: s that are left to its hit, or null
@@ -45,6 +54,11 @@ export class Mix {
     const Q = this.siege; if (this.waits != null) { Q.taught = true; Q.hit = Math.max(Q.hit, t + .02); } if (Q?.hit != null && t >= Q.hit) { const s = f.s[Q.k]; s.flare = { from: Q.from, hit: t, great: true, u: null }; f.strikes(s, 1, 'siege'); s.flare = null; this.ends('hit'); }
   }
   lands() { const { f } = this, A = this.air, s = f.s[A.k], left = MIX.salvo.n - Math.floor(A.pulled + 1e-6); this.air = null; s.loads = MIX.salvo.gap; f.say('salvoends', { k: A.k, left, n: MIX.salvo.n, free: A.free, react: A.at /* s of his hand from the moment when decoys work until he held the button, null: never */ }); if (left && !f.over) { const { harm, flare, T, rest } = s; s.harm = MIX.salvo.harm * left; s.flare = null; f.strikes(s, 1, 'salvo'); Object.assign(s, { harm, flare, T, rest }); } }
+  // The fight is over, and nobody guides the missiles any more: half of them hit his wreck, the others fly past it and explode in space (the Maintainer, 2026-12-30: "if my ship dies with missiles en route, they spin forever and form a weird formation. have them impact my wrecked hull or zip past it to explode in space"). After a win all of them fly past. A gun that charged goes dark
+  ended() {
+    const { f } = this, { t } = f, A = this.air, Q = this.siege, E = MIX.stray; if (Q) { this.siege = null; f.s[Q.k].speed = Q.speed; f.say('fades', { k: Q.k }); } if (!A) return; this.air = null;
+    const from = Math.max(t + E.least, Math.min(A.hit, t + E.most)), l = Array.from({ length: MIX.salvo.n }, (_, j) => j).filter((j) => A.lost[j] == null).map((j, i) => ({ j, hit: !f.over.won && i % 2 === 0, at: from + i * E.apart })); f.say('strays', { k: A.k, l }); for (const { j, hit, at } of l) f.later.push({ t: at + (hit ? 0 : E.past), do: () => f.say('stray', { k: A.k, j, hit }) });
+  }
   ends(how) { const { f } = this, Q = this.siege, s = f.s[Q.k]; this.siege = null; s.speed = Q.speed; s.loads = MIX.siege.load; s.T = 0; s.rest = Math.max(s.rest, 1); f.say('siegeends', { k: Q.k, how, early: !!Q.early, taught: !!Q.taught, react: how === 'evaded' ? f.hand - Q.at : null }); }
   // the emergency burn. In time: the shot goes past him and the evade is ready again soon. Too early: the gun aims again
   burns(again) { const { f } = this, Q = this.siege, K = MIX.siege, A = this.air; if (A) A.pulled = Math.max(A.pulled, 0); if (!Q) return; if (Q.hit != null) this.knows = true; else { Q.early = true; f.say('siegeearly', { k: Q.k }); return; } this.ends('evaded'); if (f.over) return; if (!again) f.burnt = f.t - 60 + K.again; const go = f.t + K.after - SHOT.fly; f.say('shot', { k: Q.k, to: 0, gun: 'siege', what: 'slug', j: 0, go, land: go, miss: true, was: f.me.way.off(f.t), held: false }); f.later.push({ t: go + SHOT.fly, do: () => { if (!f.over) { this.pass = { k: Q.k, from: f.hand }; f.say('passes', { k: Q.k }); } } }); }

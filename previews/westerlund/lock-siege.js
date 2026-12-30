@@ -1,7 +1,7 @@
 // Draws what only a battle of several types has (lock-mix.js): the great gun of a siege ship that charges, its shot, missiles on their way and the decoys that draw them off
 //   const s = new Siege(stage)   s.start(f)   s.hear(e): true: the stage draws nothing of its own for this   s.draw(t) once for each picture, between pack.begin() and pack.end()
 // Red is what comes at the player, whoever fires it. The charge looks like that of his own great gun (lock-great.js): light runs together at the mouth. A line goes from there to his ship: thin while it charges, bright and restless when the aim stands
-import { V, WHITE, bang, rnd, sat } from './duel-fx.js'; import { flame, way } from './show-weapons-kit.js'; import { MIX, SHOT as FLY } from './lock-mix.js';
+import { V, WHITE, bang, rnd, sat } from './duel-fx.js'; import { flame, way } from './show-weapons-kit.js'; import { MIX, SHOT as FLY, strayed, strays } from './lock-mix.js';
 const RED = [2.1, .5, .28], HOT = [2.4, 1.15, .5], FLARE = [2.2, 1.6, .9], P = V(), Q = V(), D = V(), A = V(), B = V(), U = V(), S3 = (x) => ((x = sat(x)), x * x * (3 - 2 * x)), TAU = Math.PI * 2;
 export const SHOT = { ...FLY, beside: 90 /* m before it is level with him when time stops */, trail: .9, wide: 0 /* m between a shot that misses and his hull */ };
 export class Siege {
@@ -11,7 +11,8 @@ export class Siege {
   // four tubes that lie far from each other
   tubes(k) { const c = this.st.reel.ships[k], l = (c.u.mouths || []).filter((m) => m.kind === 'cell'); return [0, 1, 2, 3].map((j) => { const m = l[Math.floor((j + .5) / 4 * l.length)]; return m ? { p: m.p.clone(), d: m.d.clone() } : { p: V(0, c.box.max.y, 0), d: V(0, 1, 0) }; }); }
   hear(e) {
-    const { f, st } = this; if (!f?.mix) return false; if (e.kind === 'salvo') this.l.push({ A: f.mix.air, k: e.k, m: this.tubes(e.k), was: [], end: null }); if (e.kind === 'salvoends') { const q = this.l.findLast((x) => x.end == null); if (q) q.end = e.t; if (e.left) st.quake = .02; }
+    const { f, st } = this; if (!f?.mix) return false; if (e.kind === 'salvo') this.l.push({ A: f.mix.air, k: e.k, m: this.tubes(e.k), was: [], end: null }); if (e.kind === 'strays') { const q = this.l.findLast((x) => x.end == null); if (q) { q.free = { t: e.t, l: Object.fromEntries(e.l.map((o) => [o.j, { ...o }])) }; q.end = Math.max(e.t, ...e.l.map((o) => o.at + MIX.stray.past)); } } if (e.kind === 'stray') { if (e.hit) st.quake = .012; return true; }
+    if (e.kind === 'salvoends') { const q = this.l.findLast((x) => x.end == null); if (q) q.end = e.t; if (e.left) st.quake = .02; }
     if (e.kind === 'passes') { const q = this.shots.at(-1); if (q) q.level = e.t; } if (e.kind !== 'shot') return false; if (e.by4 === 'salvo') return true; if (e.gun !== 'siege' && e.by4 !== 'siege') return false;
     this.shots.push({ k: e.k, go: e.go, miss: !!e.miss, was: e.was, level: null }); if (!e.miss) st.quake = .03; return !!e.miss;
   }
@@ -38,11 +39,18 @@ export class Siege {
   salvo(q, t, fx, me) {
     const { A: S } = q, x = (s) => sat(1 - (S.hit - s) / MIX.salvo.fly), late = q.end == null ? 0 : t - q.end;
     for (let j = 0; j < MIX.salvo.n; j++) { const off = S.lost[j], z = off == null ? 0 : t - off, d = off == null ? null : (q.was[j] ??= { from: this.at(q, j, x(off), off, me, V()), me: me.clone(), to: V(rnd(j + 3) - .5, -.5 - .4 * rnd(j + 4), rnd(j + 5) - .5).normalize() });
+      if (off == null && q.free) { this.stray(q, j, t, fx, me); continue; }
       if (off == null) { if (q.end != null) { if (late < 1.6) bang(fx, this.at(q, j, .999, q.end, me, P), D.set(0, 1, 0), late - j * .07, 1.1, 31 + j); continue; } const p = this.at(q, j, x(t), t, me, V()), p2 = this.at(q, j, sat(x(t) + .004), t + .02, me, V()), v = p2.sub(p).normalize(); this.fly(p, v, j, fx); for (let i = 0; i < 9; i++) { const b = t - i * .05, e = this.at(q, j, sat(x(t) - i * .05 / MIX.salvo.fly), b, me, P), g = this.at(q, j, sat(x(t) - (i + 1) * .05 / MIX.salvo.fly), b - .05, me, Q), n = (1 - i / 9) ** 2 * .5; fx.line(g.x, g.y, g.z, e.x, e.y, e.z, 3 + i * .8, 3 + (i - 1) * .8, RED[0] * n, RED[1] * n, RED[2] * n, .3 * n); } continue; }
       // the decoy: three hot flares that fall behind. The missile turns to them, and they go up together
       const y = V().copy(d.me).addScaledVector(d.to, 90 + 330 * (1 - Math.exp(-z * 1.9))); if (z < 2.2) for (let i = 0; i < 3; i++) { P.copy(y).add(D.set(rnd(j * 9 + i) - .5, rnd(j * 9 + i + 3) - .5, rnd(j * 9 + i + 6) - .5).multiplyScalar(120 * sat(z * 1.4))); const n = (1 - z / 2.2) * (.75 + .25 * Math.sin(t * 60 + i * 2)); fx.glow(P, 34, FLARE, 1.5 * n); fx.glow(P, 9, WHITE, 5 * n, 3); Q.copy(P).addScaledVector(d.to, -60 * sat(z * 3)); fx.line(Q.x, Q.y, Q.z, P.x, P.y, P.z, 1, 5, FLARE[0] * .5 * n, FLARE[1] * .4 * n, FLARE[2] * .3 * n, .3 * n); }
       const go = sat(z / .75); if (go < 1) { P.copy(d.from).lerp(y, S3(go)); D.copy(y).sub(d.from).normalize(); this.fly(P.clone(), D.clone(), j, fx); } else if (z < 2.4) bang(fx, y, D.set(0, 1, 0), z - .75, .8, 51 + j);
     }
+  }
+  // a missile that nobody guides any more (strayed in lock-mix.js says where it is). All places are measured from the ship, which drifts on. The piece of the wreck that it flies to moves too
+  stray(q, j, t, fx, me) {
+    const F = q.free, o = F.l[j]; if (!o) return; const st = this.st, O = st.base(V()), T = o.at - F.t; if (!o.way) { const p = (s) => this.at(q, j, sat(1 - (q.A.hit - s) / MIX.salvo.fly), s, me, V()).sub(O).toArray(); o.way = strays(p(F.t), p(F.t + .02), .02, { T, j, hit: o.hit, L: st.reel.ships[0].len }); } if (o.hit && t < o.at) { const l = st.ruins?.[0]?.l, R = l?.length && l[j % l.length].ruin; if (R) o.way.b = [...R.p]; }
+    const at = (s, p) => p.set(...strayed(o.way, Math.max(0, s - F.t))).add(O), end = o.at + (o.hit ? 0 : MIX.stray.past); if (t >= end) { if (t - end < 1.6) bang(fx, at(end, P), D.set(...o.way.vb).normalize().multiplyScalar(o.hit ? -1 : 1), t - end, o.hit ? 1.7 : 1.4, 91 + j); return; }
+    const p = at(t, V()), v = at(t + .02, V()).sub(p).normalize(); this.fly(p, v, j, fx); for (let i = 0; i < 9; i++) { const s0 = t - i * .05, e = at(s0, P), g = at(s0 - .05, Q), n = (1 - i / 9) ** 2 * .5; fx.line(g.x, g.y, g.z, e.x, e.y, e.z, 3 + i * .8, 3 + (i - 1) * .8, RED[0] * n, RED[1] * n, RED[2] * n, .3 * n); }
   }
   fly(p, d, j, fx) { this.st.pack.put(p, d, j, 5); flame(fx, p, d, 5, .95, RED); fx.glow(p, 26, RED, .9); }
 }
