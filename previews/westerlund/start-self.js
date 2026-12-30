@@ -60,8 +60,8 @@ export const SAY = {
 // ---------- the ships. Two kinds come together here: a ready ship with its own hull, and a design of the ship builder
 const READY = Object.assign({}, ...Object.values(OLD).map((l) => l.ships || {}));
 export const SHIPS = {
-  jackal: { name: 'Jackal', what: 'Gunboat. Railguns, a beam, missiles and 20 people.' }, watch: { name: 'Common Watch', what: 'Patrol ship. Railguns, a beam, missiles and 24 people.' }, tranquility: { name: 'Tranquility', what: 'An old frigate. Third owner, still shoots straight.' }, ilmenite: { name: 'Ilmenite', what: 'Mining ship. A cutter, a crane and flak. No gun.' },
-  fight: { name: 'Second Watch', what: 'Built to fight. A railgun, a laser and nine missiles.' }, haul: { name: 'Long Haul', what: 'Built to carry. Two holds, a crane and a mining laser.' }, explore: { name: 'Far Look', what: 'Built to look. A lab and three sensors.' }, blank: { name: 'An empty hull', what: 'And your money. Build it yourself.' },
+  jackal: { name: 'Hellas Planitia', what: 'Gunboat. Railguns, a beam, missiles and 20 people.' }, watch: { name: 'Mare Imbrium', what: 'Patrol ship. Railguns, a beam, missiles and 24 people.' }, tranquility: { name: 'Tranquility', what: 'An old frigate. Third owner, still shoots straight.' }, ilmenite: { name: 'Sapper 12', what: 'Mining ship. A cutter, a crane and flak. No gun.' },
+  fight: { name: 'Patrol 21', what: 'Built to fight. A railgun, a laser and nine missiles.' }, haul: { name: 'Hauler 40', what: 'Built to carry. Two holds, a crane and a mining laser.' }, explore: { name: 'Ranger 16', what: 'Built to look. A lab and three sensors.' }, blank: { name: 'An empty hull', what: 'And your money. Build it yourself.' },
 };
 export const shipOf = (id) => READY[id] || (DESIGNS[id] && { ...DESIGNS[id], people: PEOPLE });
 export const JOBS = { fight: 'A Congress ship that won’t leave', secure: 'Rare metal from a rock', explore: 'A relay that went quiet' };

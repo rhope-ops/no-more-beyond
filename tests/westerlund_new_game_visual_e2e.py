@@ -137,7 +137,7 @@ def main(argv=None):
         p.click(now + '[data-do="skilled"]')
         look("custom")
         p.click('[data-do="other|1"]')
-        check(f"{w}: the next ready ship", p.inner_text('.berth[data-side="0"] b') == "Long Haul")
+        check(f"{w}: the next ready ship", p.inner_text('.berth[data-side="0"] b') == "Hauler 40")
         p.click('[data-do="ship|blank"]')
         p.wait_for_selector(".yard")
         for part in ("drive2", "reactor1", "bridge1", "folder1", "berths", "berths", "berths", "rad2", "rad2", "rail"):
@@ -178,7 +178,7 @@ def main(argv=None):
             p.wait_for_timeout(1300)  # a new step takes no press while it comes
             f.locator(f".step:not(.off) {sel}, .berths {sel}").click(timeout=12_000, force=True)
         p.wait_for_function("() => globalThis.got", polling=200)
-        check("the page around it gets the captain", p.evaluate("() => got.start.ok && got.start.captain + ', ' + got.start.ship.name") == "Mara Voss, Jackal")
+        check("the page around it gets the captain", p.evaluate("() => got.start.ok && got.start.captain + ', ' + got.start.ship.name") == "Mara Voss, Hellas Planitia")
         p.close()
 
     with sync_playwright() as pw:

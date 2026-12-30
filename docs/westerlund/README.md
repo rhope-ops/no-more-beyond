@@ -12,7 +12,7 @@ Start here before you design, write or draw anything for Westerlund. Each file h
 
 - **Proposed** at the end of a file: our ideas and start values without his yes. Do not present them as decided. Ask before you build a new one.
 - A gap is a gap. Do not fill it, above all in the lore.
-- The record with his exact words: `docs/specs/westerlund-decisions.md`. Look there only when a detail matters. It ends on Dec 28, 12:34 PM; what is dated later in these files has no longer text in the repo yet.
+- The record with his exact words: `docs/specs/westerlund-decisions.md`. Look there only when a detail matters. The afternoon of Dec 28 is missing there; its results stand in these files.
 - When he decides something new: change the line in the file of its subject, with the date and what it replaces.
 
 ## The direction
