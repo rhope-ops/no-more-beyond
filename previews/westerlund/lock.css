@@ -40,3 +40,5 @@ button.main{font-size:calc(30*var(--p));border-color:#fff;border-bottom-width:ca
 button:disabled{color:#ffffff4d;border-color:#ffffff14;cursor:default;background:none}
 .small{font-size:calc(17*var(--p));color:var(--dim);margin-top:calc(14*var(--p))}.small button{font-size:calc(17*var(--p));min-height:calc(30*var(--p));padding:calc(3*var(--p)) calc(2*var(--p));margin-right:calc(8*var(--p));border-bottom-width:1px;color:var(--soft)}#end p.small{font-size:calc(16*var(--p));color:var(--dim)}
 #end .nums{display:flex;flex-wrap:wrap;gap:calc(6*var(--p)) calc(40*var(--p));max-width:none}.nums b{font-size:calc(64*var(--p));font-weight:500;line-height:1.1;color:#fff;margin-right:calc(6*var(--p))}
+#start .fault{color:#ff9a86;font-weight:600}
+.ladder #start .fault{color:#ff9a86}
