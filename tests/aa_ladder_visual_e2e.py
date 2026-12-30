@@ -127,7 +127,7 @@ def play(b, home, size, wrong, picks=0, storm=False, styles=False, mixed=False, 
         return
     if mixed:
         warn = "warn" in ONLY
-        for name, moments in ((None, ("way", "decoys", "both", .9, 1.9, 2.6, 3.2, 3.6)), ("spinal", ("charge", "aimed", "waits")), ("six", ("both",))) if warn else ((None, ("launch", "way", "decoys")), ("spinal", ("charge", "aimed", "waits", "pass", "past")), ("six", ("all",))):
+        for name, moments in ((None, ("way", "decoys", "both", .9, 1.9, 2.55, 2.85, 3.6)), ("spinal", ("charge", "aimed", "waits")), ("six", ("both",))) if warn else ((None, ("launch", "way", "decoys")), ("spinal", ("charge", "aimed", "waits", "pass", "past")), ("six", ("all",))):
             if name is None:
                 p.click("text=Start the mixed battles")
             else:  # straight on to this battle: he reads what is in it, as before every fight
