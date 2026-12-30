@@ -264,3 +264,25 @@ From his first run of the difficulty test (12 fights, limit 6 ships; the shield 
 - **The mark over the ship that Tab holds** is now the only sign for it. Where a shot passes through its place it dims and does not go away: before, with six ships, it was gone for 45 of 100 pictures, now for 1.
 - **The row of keys** at the bottom stands in the first ten seconds of a fight (`KEYS`) and in the pause.
 - No rule and no number of the fight changed, so `RULES` stays 27o.
+
+## Version 27r (2026-12-29): the counter-shot, on trial
+
+"sometimes when i'm dodging my firing solution simply never aligns with the enemy ship ... there needs to be a mechanic to ensure i can get a shot out", then "try A with 2". One switch, `how.counter`; off, everything is as before.
+
+- **Why he had 2 shots in 39 seconds:** the line crawled at an eighth of its speed whenever a shot was in the air, and each dodge that only grazed started it over. With five ships there is always a shot in the air. A test hand set to his numbers (it dodges .06 s late with a scatter of .11 s, so four of ten dodges are grazes, and it waits for the bright band) fires 5.3 times in a minute of the fight. He fired 4.9 times. Without the crawl it is 11.7, without the new start 7.7, without both 13.3. Flying after a dodge, the cursor, the steadiness and the held ship make no such difference.
+- **Two perfect dodges in a row** (one press each) swing the line in: it starts `COUNTER.lead` before the window, at the place where the window already is, with all guns loaded. Every shot of theirs stands still until he has clicked or the line is through, and then none is nearer than half a second. Their charge is silent meanwhile. If the line was about to come anyway, it stays, and only their shots wait.
+- **It waits for him:** his cursor is on a target that is solved (`SWEET.lock`) and that a gun can reach. A graze keeps what he has, a full hit takes it. A click too early costs the moment, as in every pass.
+- **The line does not crawl any more, and a graze does not start it over.**
+- **Kill chain:** on a weakened ship the line comes to the kill chain window first and then to the disable window, and their shots wait through both. While a chain runs the count stands still.
+- **Great gun:** nothing changes. The perfect hit counts for it like any other.
+- No new mark. The difficulty test says it in one paragraph on its start screen, the list of controls in one sentence. The record of a fight counts `counters`: [earned, fired].
+- **Counted,** 100 fights each, before and after (his hand / an average one / a good one):
+
+| Ships | won | shots a minute | longest gap, s |
+|---|---|---|---|
+| 1 | 100, 100 / 100, 100 / 100, 100 | 12.3, 13.6 / 16.0, 16.6 / 18.0, 17.6 | 5.0, 4.8 / 4.5, 4.3 / 3.8, 3.8 |
+| 3 | 65, 82 / 66, 84 / 100, 100 | 10.1, 14.6 / 13.0, 17.7 / 16.0, 20.5 | 9.7, 6.4 / 7.2, 6.1 / 6.0, 4.8 |
+| 4 | 31, 63 / 43, 69 / 96, 100 | 7.7, 14.5 / 12.4, 18.2 / 15.6, 20.1 | 11.8, 7.2 / 8.2, 6.3 / 6.7, 5.3 |
+| 5 | 8, 46 / 14, 51 / 96, 95 | 6.1, 15.1 / 10.4, 18.8 / 15.1, 20.9 | 12.5, 7.8 / 9.2, 6.2 / 7.6, 5.8 |
+
+- **What it costs:** three ships are easier than the fight that he called perfect. That fight now has four ships (63 of 100, before 65 with three). No number of the enemies was changed for it.
