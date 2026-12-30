@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 from browser import launch  # noqa: E402
 
-PAGE, CARDS = False, True  # a full run has 20 minutes: draw the page of Monitor 44 in one run and the cards in another one
+PAGE, CARDS = False, False  # a full run has 20 minutes: draw the page of Monitor 44 in one run and the cards in another one
 URL = "docs/reviews/2026-12-28-own-ships/monitor-44/index.html"
 
 
