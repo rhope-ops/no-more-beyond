@@ -33,7 +33,7 @@ const heave = (x0 = .06) => [['before', (f) => { near(0, 1.5, [.15, .25, .95], t
 // a battle without a hand: the player only looks, and lives. gang: so many are on ship k. settled: those have arrived. fires: a shot between two others is on its way
 const battle = () => { aim(S.f); calm(S.f); S.f.me.hull = S.f.me.full; for (const s of S.f.s) if (s.k) s.hull = Math.max(s.hull, s.full * .3); }, on = (k) => S.f.s.filter((s) => s.k && !s.gone && !s.back && s.on === k && !!s.mate !== !!S.f.s[k].mate), gang = (k) => on(k).length, settled = (k) => on(k).every((s) => { const q = s.way.slots.at(-1); return S.f.t > q.t0 + q.secs + .3; }), fires = () => st.shots.some((q) => q.k && q.to && S.f.t > q.go + .04 && S.f.t < q.land + .02);
 // how far the barrel of the great gun points past its mark, in degrees. It goes into the log of the run
-const line = () => { const m = st.great.mouth(), F = st.reel.ships[st.run1.k], to = st.run1.spot.p.clone().applyMatrix4(F.g.matrixWorld).sub(m.muzzle).normalize(); console.error('barrel past its mark', (Math.acos(Math.min(1, to.dot(m.dir))) * 180 / Math.PI).toFixed(3), 'degrees, the ship turned', (st.great.dq ? 2 * Math.acos(Math.min(1, st.great.dq.w)) * 180 / Math.PI : 0).toFixed(1)); return true; };
+const line = () => { const m = st.great.mouth(), F = st.reel.ships[st.run1.k], to = st.run1.spot.p.clone().applyMatrix4(F.g.matrixWorld).sub(m.muzzle).normalize(); console.error('barrel still to turn', (Math.acos(Math.min(1, to.dot(m.dir))) * 180 / Math.PI).toFixed(3), 'degrees, the ship turned', (st.great.dq ? 2 * Math.acos(Math.min(1, st.great.dq.w)) * 180 / Math.PI : 0).toFixed(1)); return true; };
 const key = (type, code) => dispatchEvent(new KeyboardEvent(type, { code, bubbles: true }));
 // the worst that he saw: ship k flies right behind the own one. Call it once for each picture. The eye goes there against its own will
 const hides = (k) => { const E = st.eye1, d = S.f.at(k).map((x, i) => x - S.f.at(0)[i]), dot = (a) => d[0] * a[0] + d[1] * a[1] + d[2] * a[2], rad = Math.PI / 180, [x, y] = [E.r, E.u].map((a) => Math.atan2(dot(a), dot(E.f)) / rad); E.az += x + Math.atan2(.42, 3.1) / rad; E.el += y + Math.atan2(.62, 3.1) / rad; E.va = E.ve = 0; };
@@ -171,6 +171,18 @@ COST = """() => { const S = window.lock, st = S.stage, gl = st.R.getContext(), g
 # every word of the picture and of the page, and those that lie on each other. A word that goes away within a second counts as well
 OVER = """() => { const S = window.lock, l = (S.hud?.boxes || []).map((b) => ({ ...b })), W = innerWidth, H = innerHeight; for (const id of ['teach', 'acts', 'keys', 'where']) { const e = document.getElementById(id); if (!e || e.hidden || !e.textContent.trim()) continue; const w = document.createTreeWalker(e, 4); while (w.nextNode()) { const r = document.createRange(); r.selectNodeContents(w.currentNode); for (const q of r.getClientRects()) if (q.width > 2) l.push({ x0: q.left, x1: q.right, y0: q.top + q.height * .12, y1: q.bottom - q.height * .12, text: w.currentNode.data.trim(), name: id }); } }
   const out = S.hud?.clash?.() || []; for (let i = 0; i < l.length; i++) { const a = l[i]; if ((a.x0 < 0 || a.x1 > W || a.y0 < 0 || a.y1 > H) && !(S.stage?.look0 /* a camera of the test: the own ship and its gauges are not in the picture */)) out.push(`off the screen: ${a.name} "${a.text}"`); for (let j = i + 1; j < l.length; j++) { const b = l[j]; if (a.name === b.name && ['teach', 'acts', 'keys', 'where'].includes(a.name)) continue; if (Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0) > 2 && Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0) > 2) out.push(`${a.name} "${a.text}" on ${b.name} "${b.text}"`); } } return out; }"""
+
+
+def heard(e, who, faults):
+    """What the browser writes to its console. A shader that does not compile leaves its ship undrawn and the page runs on, so it is a fault (package 32: every whole ship was invisible, and the run said none)."""
+    if e.type != "error":
+        return
+    print(who, "console", e.text[:900], flush=True)
+    if "Shader Error" in e.text or "WebGLProgram" in e.text:
+        line = next((x for x in e.text.splitlines() if x.startswith("ERROR:")), e.text[:120])
+        print(who, "FAULT shader", line, flush=True)
+        if f"shader {line}" not in faults:
+            faults.append(f"shader {line}")
 
 
 # the setup on one screen: what counts ends above the lower edge, for the ordinary pick and for a faction without a cruiser
@@ -356,7 +368,7 @@ def main():
             p.set_default_navigation_timeout(120_000)
             p.add_init_script(CLOCK)
             p.on("pageerror", lambda e: print("lock Error page", str(e)[:900], (getattr(e, "stack", "") or "")[:900], flush=True))
-            p.on("console", lambda e: print("lock console", e.text[:900], flush=True) if e.type == "error" else None)
+            p.on("console", lambda e: heard(e, "lock", faults))
             if was:
                 for name, text in (hollow if run == "q" else lazy if run == "V" else old).items():
                     p.route(re.compile(re.escape(name)), lambda r, _request, text=text: r.fulfill(body=text, content_type="text/javascript"))

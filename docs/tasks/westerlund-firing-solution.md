@@ -349,6 +349,8 @@ The order was: "make the diff test have multiple styles, like the firing in turn
 - **Its sound.** The pack's sound for time that nearly stops (`slows`) at the space bar, and the world and the music sink and rise with the speed, as Overdrive does it. The charge, the silence and the shot of the great gun did not change.
 - **The sign** `Right click twice` stands large under his own ship when nothing but the emergency burn helps, and not at the ring.
 - **Wrecks** (lock-inside.js, lock-wear.js). The browser pictures of version 31 showed the break of the Navy ships like woven cloth. The rooms in a wreck are larger now and not all alike, most walls and some decks are gone, and it gets darker with the depth. The dark side of a wreck gets a little light of the sky, and the copper line in the slits of the Congress hulls goes dark with the ship.
+- **Repair after the browser run of package 32.** Every ship without a hole was invisible: the new light for wrecks used `uEye`, which only the shader with the inside of a ship declares. It is a text of its own now (`DIM` in lock-wear.js), used only there. A test reads the shader text for such a name, and both browser runs count a shader that does not compile as a fault.
+- **The barrel in slow motion, measured** in six fights: 17 to 20 degrees beside the target when he presses the key, .02 to .07 degrees at the shot. That is .4 to 2.9 m beside the aimed place at 1.5 to 4.6 km, on ships of 320 and 600 m. Barrel and hull are always one line.
 - **Browser scenes.** `LADDER_RUNS` has the new part `styles`: the fourth fight, the two questions, the name and the table. The start screen must fit without scrolling.
 
 ## Version 31 (2026-12-30): wrecks of torn metal, his own ruins, what a picture costs

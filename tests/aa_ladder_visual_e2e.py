@@ -16,7 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "tests"))
-from aa_lock_visual_e2e import BLACK, CLOCK, Quiet, show  # noqa: E402
+from aa_lock_visual_e2e import BLACK, CLOCK, Quiet, heard, show  # noqa: E402
 from browser import launch  # noqa: E402
 
 STORE = "window.claude = { use: async (n) => (n === 'db' ? { doc: (p) => ({ set: async (d) => { (window.__docs ??= {})[p] = JSON.parse(JSON.stringify(d)); } }) } : null) };"
@@ -29,9 +29,9 @@ def rules():
 
 KEPT = """async () => { const { Climb } = await import('./ladder.js'), c = new Climb({ seed: 7 }), one = { won: true, secs: 12, hull: .95, left: .95, harm: [{ name: 'Amendment', ship: 'escort', hits: 1, hull: .05, shield: .5 }], took: { full: 1, grazes: 0 }, dodges: { perfect: 4, close: 0, early: 0, missed: 1 }, off: [12, -20, 31, 8], shots: { all: 5, perfect: 3, wide: 0 }, best: 6, gun: 0, mostLocks: 1, perMin: 22, told: { missiles: [3, 1], mend: [2, 2], back: [1, 0] }, fixed: 1, unused: ['burn'], kills: [] };
   for (let i = 0; i < 3; i++) c.done({ ...one, word: 'right' }); localStorage.setItem('nmb-ladder', JSON.stringify({ v: 1, rules: '@RULES@', id: 'run-e2e', when: new Date().toISOString(), level: 'normal', seed: 7, done: false, stopped: false, limit: { n: 9, low: 6, high: 14 }, fights: c.fights })); }"""
-# three of the four styles are done: the fourth fight ends the comparison
+# three of the four styles are done, with numbers that this test makes up, another set for each: the fourth fight ends the comparison and is counted by the page
 STYLED = """async () => { const { Compare } = await import('./ladder-styles.js'), c = new Compare({ seed: 7 }), one = { secs: 48, harm: [{ name: 'Amendment', ship: 'escort', hits: 2, hull: .1, shield: .5 }], took: { full: 2, grazes: 1 }, dodges: { perfect: 6, close: 1, early: 0, missed: 1 }, off: [12, -20, 31, 8], shots: { all: 9, perfect: 4, wide: 1 }, best: 6, gun: 0, mostLocks: 2, perMin: 38, told: { mend: [2, 2] }, fixed: 1, unused: ['burn'], kills: [] };
-  for (let i = 0; i < 3; i++) { const q = c.done({ ...one, won: i !== 1, hull: i === 1 ? 0 : .6, left: i === 1 ? 0 : .6, end: null }); q.word = ['yes', 'partly', 'no'][i]; q.fair = ['partly', 'no', 'yes'][i]; } localStorage.setItem('nmb-styles', JSON.stringify({ v: 1, rules: '@RULES@', kind: 'styles', id: 'styles-e2e', when: new Date().toISOString(), level: 'normal', seed: 7, done: false, stopped: false, fights: c.fights })); }"""
+  for (let i = 0; i < 3; i++) { const q = c.done({ ...one, won: i !== 1, hull: [.6, 0, .35][i], left: [.6, 0, .4][i], secs: [48, 31, 62][i], perMin: [38, 45, 29][i], took: { full: [2, 5, 3][i], grazes: 1 }, dodges: { perfect: [6, 3, 9][i], close: 1, early: 0, missed: 1 }, shots: { all: [9, 4, 12][i], perfect: 4, wide: 1 }, end: null }); q.word = ['yes', 'partly', 'no'][i]; q.fair = ['partly', 'no', 'yes'][i]; } localStorage.setItem('nmb-styles', JSON.stringify({ v: 1, rules: '@RULES@', kind: 'styles', id: 'styles-e2e', when: new Date().toISOString(), level: 'normal', seed: 7, done: false, stopped: false, fights: c.fights })); }"""
 # steps of the fight with nothing drawn between them. The ship can't die yet, and nobody dodges
 RUN = """([secs, dies]) => { const S = window.lock, f = S.f, st = S.stage, draw = st.C.render; st.C.render = () => {}; let n = 0, most = 0; const end = f.t + secs; while (n++ < 4000 && !S.over && f.t < end) { window.__full ??= f.me.full; if (!dies) f.me.hull = f.me.full = 1e6; else { f.me.full = window.__full; f.me.hull = Math.min(f.me.hull, f.me.full * .2); } const m = st.see(f.mark(f.cur)); S.cur = { x: m.x, y: m.y }; window.__go(16); most = Math.max(most, f.foes.filter((s) => s.grasp).length); } st.C.render = draw; window.__go(16); return { t: f.t, over: !!S.over, most, ships: f.foes.length, drawn: st.reel.ships.filter((A) => A.g.visible).length - 1, runs: f.foes.map((s) => (s.grasp ? s.run : -1)) }; }"""
 # on until the marks are drawn again (a hard hit takes them away for its slow scene) and two ships or more have him, at most 40 s
@@ -62,6 +62,7 @@ def play(b, home, size, wrong, picks=0, storm=False, styles=False):
     p.add_init_script(CLOCK)
     p.add_init_script(STORE)
     p.on("pageerror", lambda e: wrong.append(f"{tag} page error {str(e)[:600]}"))
+    p.on("console", lambda e: heard(e, "ladder", wrong))
     p.goto(home)
     p.wait_for_selector("#start h1")
     p.wait_for_timeout(700)
