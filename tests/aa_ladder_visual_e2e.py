@@ -121,17 +121,29 @@ def play(b, home, size, wrong):
                     wrong.append(f"{name} {what}: {s}")
             if name != "elite":
                 continue
-            p.evaluate(ENDS, [True])  # two questions, and here a third one, with the shape of each ship
-            for i, key in enumerate(("1", "2")):
-                p.evaluate("() => window.__go(600)")
-                p.wait_for_timeout(500)
-                if not i:
-                    look("asks")
-                p.keyboard.press(key)
-            p.wait_for_timeout(200)
-            look("asks-pilot")
+            p.evaluate(ENDS, [True])  # the questions and the comment on one screen, and here the one for the best pilot too, with the shape of each ship
+            p.evaluate("() => window.__go(600)")
+            p.wait_for_timeout(500)
+            look("asks")
             if p.locator("#end .words button.craft svg").count() != 2:
                 wrong.append("the question does not show the two ships")
+            p.keyboard.press("1")
+            p.keyboard.press("2")
+            p.click("#comment")
+            p.keyboard.type("Wave 3 of 4")  # the numbers belong to the comment now
+            answers = p.locator("#end .questions button[aria-pressed=true]").count()
+            if answers != 2 or p.input_value("#comment") != "Wave 3 of 4" or p.locator("#end .questions button.main").is_enabled():
+                wrong.append(f"a key in the comment changed the answers: {answers}")
+            p.click("#end h1, #end .big")
+            p.keyboard.press("3")
+            p.keyboard.press("1")
+            p.wait_for_timeout(200)
+            look("asks-done")
+            if not p.locator("#end .questions button.main").is_enabled():
+                wrong.append("Next stays shut after all answers")
+            kept = p.evaluate("() => (JSON.parse(localStorage.getItem('nmb-battles'))?.fights || []).map((q) => [q.word, q.hard, q.fair, q.note])")
+            print("ladder answers", json.dumps(kept), flush=True)
+            p.click("#end .questions button.main")
     if "hand" in ONLY or not ONLY:
         begin("tail")
         p.evaluate(CHASE, ["begins"])

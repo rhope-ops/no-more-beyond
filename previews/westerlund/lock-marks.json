@@ -1,5 +1,5 @@
 {
- "version": 25,
+ "version": 26,
  "marks": {
   "arms": "text",
   "bound": "line 238.240.241 1",
@@ -27,7 +27,7 @@
   "hint": "text",
   "hull": "line 238.240.241 1; line 238.240.241 3; line 255.104.84 3",
   "key": "text",
-  "key-burn": "text",
+  "key-burn": "line 255.104.84 3; text",
   "key-saves": "text",
   "kill": "fill 244.84.170; fill 6.8.12",
   "kill-name": "text",

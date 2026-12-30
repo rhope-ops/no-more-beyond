@@ -9,7 +9,7 @@ export class Siege {
   start(f) { this.f = f; this.g = 0; this.l = []; this.shots = []; }
   mouth(k) { return this.st.mouth({ k, to: 0, gun: 'lance' }); }
   // four tubes that lie far from each other
-  tubes(k) { const c = this.st.reel.ships[k], l = (c.u.mouths || []).filter((m) => m.kind === 'cell'); return [0, 1, 2, 3].map((j) => { const m = l[Math.floor((j + .5) / 4 * l.length)]; return m ? { p: m.p.clone(), d: m.d.clone() } : { p: V(0, c.box.max.y, 0), d: V(0, 1, 0) }; }); }
+  tubes(k) { const a = this.st.arms?.[k]; if (a?.cells.length) return [0, 1, 2, 3].map((j) => a.tube(j, this.st.reel.ships[0].g.position)); const c = this.st.reel.ships[k], l = (c.u.mouths || []).filter((m) => m.kind === 'cell'); return [0, 1, 2, 3].map((j) => { const m = l[Math.floor((j + .5) / 4 * l.length)]; return m ? { p: m.p.clone(), d: m.d.clone() } : { p: V(0, c.box.max.y, 0), d: V(0, 1, 0) }; }); }
   hear(e) {
     const { f, st } = this; if (!f?.mix) return false; if (e.kind === 'salvo') this.l.push({ A: f.mix.air, k: e.k, m: this.tubes(e.k), was: [], end: null }); if (e.kind === 'strays') { const q = this.l.findLast((x) => x.end == null); if (q) { q.free = { t: e.t, l: Object.fromEntries(e.l.map((o) => [o.j, { ...o }])) }; q.end = Math.max(e.t, ...e.l.map((o) => o.at + MIX.stray.past)); } } if (e.kind === 'stray') { if (e.hit) st.quake = .012; return true; }
     if (e.kind === 'salvoends') { const q = this.l.findLast((x) => x.end == null); if (q) q.end = e.t; if (e.left) st.quake = .02; }
