@@ -72,6 +72,7 @@ if [ "${1:-}" = "--test" ]; then
   is "a number in a commit stops the push, also when a later one takes it out" 1 env PII_GUARD_DENYLIST="Zz""quibble" git -C "$r" push -q origin main
   git -C "$r" checkout -q -b clean other; is "without the list of names a push stops" 1 env -u PII_GUARD_DENYLIST -u PII_GUARD_DENYLIST_FILE HOME="$t" git -C "$r" push -q origin clean
   git -C "$t/linked" -c commit.gpgsign=false commit -q --amend -m again; is "a real force-push stops" 1 env PII_GUARD_DENYLIST="Zz""quibble" git -C "$t/linked" push -q -f origin other
+  : > "$r/scripts/check_content.py"; git -C "$r" -c commit.gpgsign=false commit -qam empty; is "an emptied check stops the push" 1 env PII_GUARD_DENYLIST="Zz""quibble" git -C "$r" push -q origin clean
   [ $fails = 0 ] && echo "PRE-PUSH TEST PASS" || { echo "PRE-PUSH TEST FAIL"; exit 1; }
   exit 0
 fi
@@ -83,4 +84,9 @@ top=$(own_tree) && [ -f "$top/scripts/check.sh" ] || { echo "pre-push: push from
 cd "$top" || exit 1
 printf '%s\n' "$input" | awk 'NF>=4 && $2 !~ /^0+$/ {f=1} END {exit !f}' || exit 0  # only deletes branches
 out=$(bash scripts/check.sh --fast --no-content 2>&1) || { printf '%s\n' "$out" >&2; exit 1; }
-printf '%s\n' "$input" | python3 "$(dirname "$self")/../check_content.py" --all --push --require-denylist >&2 || exit 1
+scripts=$(cd "$(dirname "$self")/.." && pwd)
+# A changed check proves itself first; and "it ended without an error" is not enough: an emptied file does that too.
+if git -C "$scripts" rev-parse -q --verify origin/main >/dev/null && ! git -C "$scripts" diff --quiet origin/main -- 'check_content*.py' 2>/dev/null; then python3 "$scripts/check_content.py" --test 2>&1 | grep -q "^CONTENT CHECK TEST PASS" || { echo "pre-push: the private-data check is changed and fails its own test" >&2; exit 1; }; fi
+out=$(printf '%s\n' "$input" | python3 "$scripts/check_content.py" --all --push --require-denylist 2>&1); rc=$?
+printf '%s\n' "$out" >&2
+[ $rc = 0 ] && [[ $out == *"CONTENT CHECK PASS"* ]] || { echo "pre-push: nothing is pushed" >&2; exit 1; }
