@@ -286,3 +286,11 @@ From his first run of the difficulty test (12 fights, limit 6 ships; the shield 
 | 5 | 8, 46 / 14, 51 / 96, 95 | 6.1, 15.1 / 10.4, 18.8 / 15.1, 20.9 | 12.5, 7.8 / 9.2, 6.2 / 7.6, 5.8 |
 
 - **What it costs:** three ships are easier than the fight that he called perfect. That fight now has four ships (63 of 100, before 65 with three). No number of the enemies was changed for it.
+
+## Version 27s (2026-12-29): four small faults from the check of 27q
+
+- **Heat has its own orange** (`WARM`). It was the red of an enemy's shot, and the lesson says "Orange is heat".
+- **PERFECT SOLUTION** looks for a place off the circles of other ships and off other words.
+- **The key that helps now** never stands on another word. It lay on the distance while the line was in the kill chain window. With no free place it waits.
+- **The mark over the held ship** is there as long as that ship is on the screen. With no free place it stands dim.
+- **The check for the teal window** never found the line there, because it waited for full speed, and the fight slows down while the line is in a window. The windows are not rare: with a hand like his they stand 82, 74 and 70 of 100 seconds that his target is below 60 % (1, 3 and 5 enemies), before the counter-shot 79, 78 and 74. The rest of the time the ship is not solved, or not yet for .8 s. Nine of ten weakened ships show them at least once.

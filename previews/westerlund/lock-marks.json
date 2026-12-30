@@ -22,7 +22,7 @@
   "fixed": "fill 112.188.255; line 112.188.255 3",
   "going": "text",
   "gun": "text",
-  "heat": "line 255.104.84 1; line 255.104.84 3; text",
+  "heat": "line 255.150.56 1; line 255.150.56 3; text",
   "here": "text",
   "hint": "text",
   "hull": "line 238.240.241 1; line 238.240.241 3; line 255.104.84 3",
