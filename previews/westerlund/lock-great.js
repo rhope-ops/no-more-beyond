@@ -1,8 +1,8 @@
 // The great gun (the Maintainer, 2026-12-29: "the railgun spacebar shot doesn't look as visually impressive or sound as scary as it should"). Seen from his own seat: the gun drinks the whole ship, its lights and engines go out, arcs run along the spine to the mouth. Then a moment in which nothing happens. Then the shot is there, all of it at once, through the target and out behind it, and the ship is thrown back. The eye goes to the wreck only after that
-//   const g = new Great(stage)   g.start(e) with 'aim'   g.fired() when it lands   g.drink: 0 … 1, so much of the ship is dark   g.back(o): where the recoil has put the own ship   g.eye(from, cam)   g.light: factor on the exposure   g.draw()
+//   const g = new Great(stage)   g.start(e) with 'aim'   g.fired() when it lands   g.drink: 0 … 1, so much of the ship is dark   g.lines(A): the own ship turns into the line of its shot, with its thrusters (lock-line.js)   g.back(o): where the recoil has put the own ship   g.eye(from, cam)   g.light: factor on the exposure   g.draw()
 // It decides nothing. The times are in TAKE.great (lock-shot.js). Clock: stage.sec, seconds of the player
-import { V, rnd, sat, WHITE } from './duel-fx.js'; import { TAKE } from './lock-shot.js';
-const S3 = (x) => ((x = sat(x)), x * x * (3 - 2 * x)), P = V(), Q = V(), D = V(), HOT = [2.5, 1.35, .55], PALE = [1.5, 1.1, .85], COLD = [.5, .42, 1.1], SCAR = [[1.5, 1.35, 1.15], [2.6, 1.0, .24], [1.3, .30, .07]], T = TAKE.great;
+import { THREE, V, rnd, sat, WHITE } from './duel-fx.js'; import { TAKE } from './lock-shot.js'; import { LINE, linedUp, round } from './lock-line.js';
+const QA = new THREE.Quaternion(), S3 = (x) => ((x = sat(x)), x * x * (3 - 2 * x)), P = V(), Q = V(), D = V(), HOT = [2.5, 1.35, .55], PALE = [1.5, 1.1, .85], COLD = [.5, .42, 1.1], SCAR = [[1.5, 1.35, 1.15], [2.6, 1.0, .24], [1.3, .30, .07]], T = TAKE.great;
 // a great beam is the same shot in the colour of the beams of its side: the light at the mouth, the arcs and the line. What it leaves in the wreck is hot steel, as ever
 const tint = (c) => [c.map((x) => x * 1.5), c.map((x) => .55 + x * .45), [[1.25, 1.35, 1.5], c.map((x) => x * 1.4), c.map((x) => x * .5)]];
 export const KICK = { ship: .11 /* of its length */, eye: .07, shake: .05, fov: .16 };
@@ -16,12 +16,19 @@ export class Great {
   get hush() { const K = this.st.take; return this.on && this.at == null && K?.phase === 'hush'; }
   get drink() { if (this.at != null) { const x = this.age; return x > 1.5 ? 0 : x < .55 ? 1 : (1 - S3((x - .55) / .8)) * (Math.sin(x * 61) * Math.sin(x * 23) > -.2 ? 1 : .35); } return S3(this.gather * 1.25); }
   get light() { const x = this.age; if (x >= 0) return x > 1.5 ? 1 : 1 + .9 * Math.exp(-x * 13) - .36 * S3(x / .1) * (1 - S3((x - .2) / 1.2)); const g = this.gather; return 1 - .38 * S3(g) - (this.hush ? .26 : 0); }
-  start(e) { this.on = true; this.at = null; this.k = e.k; this.gun = e.guns[0]?.id || 'lance'; [this.hot, this.pale, this.scar] = e.guns[0]?.what === 'beam' ? tint(this.st.beamColor(0)) : [HOT, PALE, SCAR]; this.seed = (this.seed || 3) + 7; }
+  start(e) { this.on = true; this.at = null; this.dq = null; this.burn = null; this.k = e.k; this.gun = e.guns[0]?.id || 'lance'; [this.hot, this.pale, this.scar] = e.guns[0]?.what === 'beam' ? tint(this.st.beamColor(0)) : [HOT, PALE, SCAR]; this.seed = (this.seed || 3) + 7; }
   mouth() { return this.st.mouth({ k: 0, to: this.k, gun: this.gun }); }
   // the shot: from now on everything counts from here. Its line stays where it was fired, also when the ships fly on
   fired() {
     const { st } = this, m = this.mouth(), F = st.reel.ships[this.k], L = Math.max(F.len, F.box.max.y - F.box.min.y), hit = V().copy(st.run1?.spot?.p || V()).applyMatrix4(F.g.matrixWorld), base = st.base(P).clone(), d = hit.clone().sub(m.muzzle).normalize(); this.at = st.sec; this.at2 = st.now2 || 0; this.d = d; this.L = L; this.a = m.muzzle.clone().sub(base); this.b = hit.clone().sub(base); this.out = this.b.clone().addScaledVector(d, L * .24); this.far = this.b.clone().addScaledVector(d, 26000); this.r = V().crossVectors(d, Math.abs(d.y) > .9 ? V(1, 0, 0) : V(0, 1, 0)).normalize(); this.u = V().crossVectors(this.r, d);
     if (!st.calm2) st.quake = Math.max(st.quake || 0, KICK.shake);
+  }
+  // until it fires the ship swings round, after that it holds the line. It gives the turn back when the eye is home again
+  lines(A) {
+    this.burn = null; if (!this.on) return; const { st } = this, K = st.take, x = this.age, g = A.g, q0 = g.quaternion; if (x < 0) {
+      const spot = st.run1?.spot, F = st.reel.ships[this.k]; if (!spot || !F) return; g.updateMatrixWorld(true); const m = this.mouth(), inv = QA.copy(q0).invert(), axis = (m.all || !m.d ? D.copy(m.dir).applyQuaternion(inv) : D.copy(m.d)).normalize(), at = P.copy(m.muzzle).sub(g.position).applyQuaternion(inv), to = Q.copy(spot.p).applyMatrix4(F.g.matrixWorld);
+      this.dq = new THREE.Quaternion(...linedUp(q0.toArray(), g.position.toArray(), axis.toArray(), at.toArray(), to.toArray())).multiply(inv); if (this.dq.w < 0) this.dq.set(-this.dq.x, -this.dq.y, -this.dq.z, -this.dq.w); const far = 2 * Math.acos(Math.min(1, this.dq.w)), { k, push } = round(K?.phase === 'gather' ? K.t : LINE.turn); if (push && far > LINE.least) this.burn = { ax: V(this.dq.x, this.dq.y, this.dq.z).normalize().multiplyScalar(Math.sign(push)), on: Math.abs(push) * (.55 + .45 * sat(far / LINE.full)) }; q0.premultiply(QA.identity().slerp(this.dq, k));
+    } else if (this.dq) q0.premultiply(QA.identity().slerp(this.dq, 1 - S3((x - 2.4) / 1.3)));
   }
   back(o) { const x = this.age; if (x < 0 || x > 3 || !this.d) return o; return o.addScaledVector(this.d, -KICK.ship * this.st.reel.ships[0].len * thrown(x)); }
   // the eye leans in while it gathers, and is hit by the shot too
