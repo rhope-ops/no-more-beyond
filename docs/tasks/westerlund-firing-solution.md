@@ -335,6 +335,22 @@ Step 1 of the plan for the hulls. The Maintainer: "a hull should decide the weap
 
 The perfect window of an ordinary pass is 80 to 87 ms wide. The test hand scatters by 70 ms, because with that it hits as many perfect ordinary shots as the Maintainer did (53 %). On a ship with two windows the counter-shot's window is 300 ms wide.
 
+## The next series (built, switched off): ships that hold more, and small groups that are harder to read
+All numbers stand in lock-tough.js. A fight has them only with `how.tough` and `how.tricks`; `SERIES` in ladder-run.js switches them on for a whole run, together with `RULES` in ladder-page.js. Without them every fight is as before, step for step (lock-tough.test.mjs).
+- **Why hull alone does little.** Twice the hull makes battles 1, 2, 5 and 6 only 16 % longer: one perfect volley took the whole shield, whatever its size, and core hits, broken parts, the two windows and the great gun ended a ship at any hull. So each of them has a number now. Core hits and broken parts end a ship only when its shield is down and its hull is worn. Armor for each side can come before that rule later.
+- **Narrower.** Perfect 68 ms (81), counter 70 (84), kill chain 60 (74). Both windows of a weak ship open at 40 % hull with the shield down (60 %).
+- **Tricks of one to three ships** (`TRICKS`). Uneven: the shot is faster or slower, the crescent and the sound with it. Double: a thin second crescent stands behind the first. Fake: an outline with no green place and a dry click in the place of the growl. It goes away before the moment to dodge. Each shows itself in its first moment, so none is a coin flip.
+
+| Test hand `good`, battles 1 to 6 | Seconds | Own hull left | Perfect dodges | Close and full hits |
+|---|---|---|---|---|
+| now | 27 | 94 % | 5.4 | 0.7 |
+| tricks alone | 31 | 92 % | 5.9 | 2.3 |
+| `middle` alone | 39 | 91 % | 7.8 | 1.1 |
+| `middle` and tricks | 41 | 89 % | 7.7 | 2.7 |
+| `strong` and tricks | 47 | 86 % | 9.2 | 3.1 |
+
+It won all of them. Battles 7 to 10 take 72 s and not 55, and it wins as many. How much an uneven shot upsets a hand is a guess (`RHYTHM` in lock-robot.mjs), so only a person can say how hard the tricks are.
+
 ## Version 38 (2026-12-30): short alerts, a spinal gun that speaks, real barrels, three questions
 The first notes from a run of the twelve battles. No strength changed.
 - **One place for every alert** (lock-alerts.js), below the ring: one word between chevrons and its key under it. EVADE (great weapon, or three locks with the emergency burn ready), MISSILES, BEHIND, RANGE. Only the most urgent one shows. RANGE is new and pale: beyond 3.3 km his solution hardly grows. A key stays for 2.5 s at least and then fades; when it would be wrong by now, it is dim while it fades. `form()` in lock-hud.js draws it, and another form can take its place there. The lines with DANGER and the second prompts for the same key are gone.
