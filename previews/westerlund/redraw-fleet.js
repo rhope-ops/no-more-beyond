@@ -1,10 +1,9 @@
 // Ships drawn again because the modules did not work in the old hull (docs/reviews/2026-12-29-module-places). Each stands beside the ship of today and replaces nothing until the Maintainer says yes. Only the picture tools load this file: no shelf, no page and no fight knows it
 import { M } from './kit.js';
-import { G1, HEXA, array, atop, broad, brow, dirk, fan, foot, lead, maw, metal, neck, onto, plane, relief, slope, vent, wide } from './fleet-gfd.js';
+import { G1, HEXA, array, atop, broad, brow, dirk, fan, foot, lead, maw, metal, neck, onto, relief, slope, vent, wide } from './fleet-gfd.js';
 import { hull as armour } from './hull-gfd.js';
 import { CH, bar, cheek, chisel, citadel, drives, eye, gyro, jets, ports, seat, top, tripod, vane, warren } from './hull-exu.js';
 import { C, can, cabin, garden, lashed, motor, wing } from './spc-hulls.js';
-import { cut as tablet } from './slab-jsn.js';
 import { hatch } from './new-jsn.js';
 import { parked } from './tug-jsn.js';
 import { small } from './small.js';
@@ -17,6 +16,8 @@ const deep = (k, kind, name, x, y, z, r) => { k.mod(kind, name, x, y, z, r); };
 const proclamation = (k) => {
   const t = .46, S = [[-88, 58, 30], [120, 45, 25], [284, 7.4, 6.6]], T = [[-296, 47, 27], [-280, 55, 31], [-228, 44, 31], [-108, 44, 30]], W = [[22, -236, -122, 25], [214, -252, -196, 12]];
   S.b = T.b = .26; W.b = .3;
+  // the crossguard is plain midnight enamel: the picture on the roof belongs to the blade, and a wing far behind it would show only splinters of it
+  const PLAIN = [.7, .5, 0, 1], guard = (p) => p.at(0, 0, 0, (q) => { armour(q, W.map(([z, a, f, h]) => [z, (f - a) / 2, h, 0, -(a + f) / 2]), [[1, W.b], [t, 1], [-t, 1], [-1, W.b], [-1, -W.b], [-t, -1], [t, -1], [1, -W.b]], { n: () => 4, t: 1, lean: .4, col: (j) => (j % 4 === 1 ? 'hull2' : j === 3 ? 'hull3' : 'hull'), mat: () => PLAIN }); for (const [u, v] of [[t, 1], [-t, 1], [t, -1], [-t, -1], [1, W.b], [-1, W.b]]) q.strut(...W.map(([z, a, f, h]) => [z, v * (h + .3), u * ((f - a) / 2 + .3) - (a + f) / 2]), .55, 'gold', G1, 4); /* gold leaf on the crest lines */ }, 0, -U / 4);
   neck(k, t, -107.4, -88.6, 46, 28, [-102, -94], 1.4, 1, 13); for (const x of [-102, -94]) k.folder(x, 0, 0, 23, { col: 'hull2' });
   k.sec('Great gun', [-88, 0, 0], [1, .05, .08], (q) => { q.torn(-89, 20, 26, -1); dirk(q, S, t, { th: 1, r: 1.9, n: 9 }); maw(q, S, 298, 5.1, 309); relief(q, S, t, -60, 250, 26, 5, 1.6);
     q.mir((p) => { for (let i = 0; i < 6; i++) slope(p, S, t, -74 + i * 27, 0, (g) => g.at(0, 0, .2, (v) => broad(v, 4, 18, 1))); slope(p, S, t, -58, .5, (g) => foot(g, 36, 21, 1, (v) => v.cells(0, 0, 0, 8, 4, 4.2)), 1); p.sec('Side gun mount', [4, 20, 40], [.1, 1, .2], (w) => slope(w, S, t, 4, .5, (g) => foot(g, 20, 18, 1, (v) => v.rail(0, 0, 0, 7.2, { amp: .5 })), 1), { tear: 1, dist: 80, ang: 2 });
@@ -25,7 +26,7 @@ const proclamation = (k) => {
   k.sec('Drive block', [-108, 0, 0], [-1, 0, -.1], (q) => { q.torn(-107, 20, 26); dirk(q, T, t, { th: 1, r: 1.9, n: 5 }); relief(q, T, t, -240, -116, 10, 5, 1.6); q.marks.reactor = [-240, 0, 0]; deep(q, 'reactor', 'Reactor', -240, 0, 0, 16);
     q.marks.bridge = [-142, 0, 0]; atop(q, T, -142, 1, (p) => brow(p, 0, .8, 5.4)); // the brow is the lookout; the bridge lies under it in the middle of the hull
     for (const z of [-25, 25]) deep(q, 'tank', 'Tank', -190, 0, z, 9);
-    q.mir((p, m) => { plane(p, W, t, { th: 1, r: 2.1, n: 4, b: W.b }); for (let i = 0; i < 3; i++) lead(p, W, 74 + i * 26, (g) => g.at(0, 0, .2, (v) => broad(v, 4, 17, 1)));
+    q.mir((p, m) => { guard(p); for (let i = 0; i < 3; i++) lead(p, W, 74 + i * 26, (g) => g.at(0, 0, .2, (v) => broad(v, 4, 17, 1)));
       onto(p, W, t, 62, .1, (g) => foot(g, 50, 21, 1, (v) => v.cells(0, 0, 0, 10, 4, 4.8))); p.sec('Guard gun mount', [-200, 18, 112], [.1, 1, .2], (w) => onto(w, W, t, 112, 0, (g) => foot(g, 20, 18, 1, (v) => v.rail(0, 0, 0, 7.6, { amp: .5 }))), { tear: 1, dist: 80, ang: 2 }); onto(p, W, t, 152, 0, (g) => foot(g, 10, 9, 1, (v) => v.guard(0, 0, 0, 3.6)));
       p.sec(m > 0 ? 'Starboard radiator' : 'Port radiator', [-260, 0, 60], [-.2, 0, 1], (w) => fan(w, [[-262, 40], [-276, 104], [-314, 104], [-290, 50]], 1.1), { tear: 1, dist: 90, ang: 1.6 }); });
     for (const e of [1, -1]) atop(q, T, -262, e, (p) => foot(p, 10, 9, 1, (v) => v.guard(0, 0, 0, 3.6))); for (const z of [-26, 0, 26]) vent(q, -296, 0, z, z ? 11 : 12, z ? 14 : 18); for (const z of [-13, 13]) vent(q, -292, 0, z, 3, 9); }, { dist: 60 });
@@ -41,7 +42,9 @@ const pastDue = (k) => {
     q.at(60, -118, 0, (p) => { cabin(p, 262, 34, 'bone', 'rust'); p.hold(262, 34.4, 2, 6.6, 0, 7); p.at(0, 0, 0, (w) => { w.shield(250, 34, 0, 14); }, PI); p.mir((w, m) => { w.strut([60, 0, 26], [60, 0, 46], 4, 'hull2', M.bare, 6); w.strut([-20, 0, 26], [-20, 0, 46], 4, 'hull2', M.bare, 6); garden(w, 20, 0, 52, 110, 20, 24, { col: m > 0 ? 'rust' : 'teal', leaf: 6 }); w.at(0, 0, 0, (v) => lashed(v, 150, 29.6, 8, (x, y) => v.rail(x, y, 0, 10.5, { amp: .4 })), 1.2); w.at(0, 0, 0, (v) => v.guard(-130, 29.6, 0, 10), 1.2);
       w.strut([236, 4, 30], [240, 18, 92], 4, 'truss', M.bare, 5); w.strut([222, -6, 30], [240, 18, 92], 3, 'truss', M.bare, 5); w.at(240, 18, 92, (v) => v.sensor(0, 0, 0, 15), U / 4 * .9); }); }); }, { dist: 220 }); // two dishes on arms, clear of the cabins and of the sling
   // the stern frame. From bow to stern: folder, tanks, a shield of steel and water, reactor, motors
-  k.sec('Drive frame', [-262, 0, 0], [-1, .05, -.1], (q) => { q.torn(-258, 40, 40); q.cyl(-560, -240, 20, 20, 0, 0, 'hull2', M.bare, 'hex'); for (const x of [-284, -306]) q.folder(x, 0, 0, 78);
+  k.sec('Drive frame', [-262, 0, 0], [-1, .05, -.1], (q) => { q.torn(-258, 40, 40); q.cyl(-560, -240, 20, 20, 0, 0, 'hull2', M.bare, 'hex'); for (const x of [-284, -306]) q.folder(x, 0, 0, 78); q.radial(12, (p) => { p.box(-295, 97, 0, 52, 9, 12, 'hull2', M.bare, { bevel: 1.4 }); for (const x of [-318, -272]) p.box(x, 84, 0, 6, 30, 9, 'hull2', M.bare, { bevel: .8 }); }, U / 24); // clamps hold the two coils
+    // three girders take the push of the motors past reactor, shield and tanks, through the coils and into the three rails of the sling
+    q.radial(3, (p, i) => { p.box(-436, 54, 0, 326, 11, 13, ['hull', 'bone', 'rust'][i], M.hull, { bevel: 1.2 }); for (const z of [-5, 5]) p.strut([-280, 55, z], [-214, 75, z], 6, 'hull', M.hull, 6); p.strut([-598, 54, 0], [-622, 34, 0], 8, 'hull2', M.bare, 6); for (const x of [-590, -482, -418, -346]) p.box(x, 54, 0, 7, 14, 17, 'hull2', M.bare, { bevel: .8 }); }); for (const [a, b] of [[-418, -346], [-346, -418], [-482, -418]]) q.radial(3, (p) => { const c = Math.cos(U / 3) * 54, z = Math.sin(U / 3) * 54; p.strut([a, 54, 0], [b, c, z], 3.6, 'truss', M.bare, 5); }); for (const x of [-590, -418, -346]) q.radial(3, (p) => p.strut([x, 54, 0], [x, Math.cos(U / 3) * 54, Math.sin(U / 3) * 54], 4, 'truss', M.bare, 5));
     q.radial(3, (p, i) => { p.capsule(-384, 52, 0, 23, 58, ['foil', 'tank', 'foil'][i], i === 1 ? M.hull : M.foil); for (const x of [-410, -358]) p.strut([x, 16, 0], [x, 34, 0], 6, 'hull2', M.bare); }, U / 6);
     q.cyl(-462, -448, 64, 56, 0, 0, 'hull', M.hull, 'oct'); q.cyl(-466, -461, 66, 66, 0, 0, 'trim', M.haz, 'oct'); // the shadow shield: the crew never sees the reactor
     q.drum(-526, 44, 74); q.marks.reactor = [-526, 0, 0]; motor(q, -652, 0, 0, 124, 42, 'navy', { home: 1, n: 5, s: 2 });
@@ -72,24 +75,36 @@ const publicWorks = (k) => {
   for (const [x, y, z, a] of [[170, 34, 30, 2.6], [140, 46, -24, .4]]) k.at(x, y, z, (q) => q.tug(0, 0, 0, 1.3), 0, a); k.mir((q) => { for (const x of [-44, 92]) jets(q, x, -11, RAIL + 11, 2.6); q.light(126, 13, 25, .8); });
 };
 
-// ---- Undertow (Jovian Navy, mining ship). Before: a crate with an open end, and a bridge in a roof of 3 m. Now: one low black tablet that parts along its middle. Two leaves open at the bow, take the rock between them and close again. So the cutters work in the dark, and nobody sees the light. The ice that they win is the cold store of the ship
+// ---- Undertow (Jovian Navy, mining ship). Before: a crate with an open end, and a bridge in a roof of 3 m. Now: one low black blade of armour, thick at the hinge and thin at the bow. It parts along a seam: two leaves open, take the rock between them and close again, and the walls of the lower leaf stand up beside the upper one, so no chip leaves the jaw. So the cutters work in the dark, and nobody sees the light. The ice that they win is the cold store of the ship
 const jsnSlit = (k, x, y, z, w, h) => { k.box(x + h * .4, y, z, h * 1.4, h * 1.7, w * 1.06, 'dark', M.dark, { bevel: h * .1 }); k.box(x - h * .32, y, z, h * .1, h * .8, w * .96, 'engine', M.glow, { bevel: .02 }); const n = Math.max(1, Math.round(w / h / 2)); for (let i = 0; i < n; i++) k.exhaust(x - h * .3, y, z + (i - (n - 1) / 2) * w / n, h * .75, w / n / h * .6); };
+// armour that follows the frames of the ship: at each frame all plates of a face begin together. The hull may be narrower at one end, and each face is built by its own hand. prof(x): [half of the width, bottom, top]. F: the frames. lanes: for each of the four faces (top, +z, bottom, -z) the strips [from, to, how deep], from -1 to 1
+const run = (k, F, prof, lanes, o = {}) => { const g = o.g ?? .5, D = o.d ?? 1.6, s = (x) => { const [, b, t] = prof(x); return Math.min(1, (t - b) * .2 / D); } /* thin armour where the hull is thin */, at = [(x, a, d) => { const [w, , t] = prof(x); return [x, t - d * s(x), a * w]; }, (x, a, d) => { const [w, b, t] = prof(x); return [x, (t + b) / 2 - a * (t - b) / 2, w - d * s(x)]; }, (x, a, d) => { const [w, b] = prof(x); return [x, b + d * s(x), -a * w]; }, (x, a, d) => { const [w, b, t] = prof(x); return [x, (t + b) / 2 + a * (t - b) / 2, d * s(x) - w]; }];
+  const q = (P, col, m) => k.quad(...P.map((p) => new k.V(...p)), k.c(col), m), TONES = ['hull', '#181b21', 'hull', '#1d2128', '#15181d'];
+  for (const [i, f] of at.entries()) { for (let j = 0; j + 1 < F.length; j++) { const [a, b] = [F[j], F[j + 1]]; q([f(a, 1, D), f(b, 1, D), f(b, -1, D), f(a, -1, D)], 'dark', M.dark);
+      for (const [n, [u, v, d = 0]] of (lanes[i] || []).entries()) { const A = a + (j ? g / 2 : 0), B1 = b - (j + 2 < F.length ? g / 2 : 0), col = TONES[(j * 3 + n * 2 + i) % 5]; q([f(A, v, d), f(B1, v, d), f(B1, u, d), f(A, u, d)], col, B2); q([f(A, v, D), f(B1, v, D), f(B1, v, d), f(A, v, d)], col, B2); q([f(B1, u, D), f(A, u, D), f(A, u, d), f(B1, u, d)], col, B2); q([f(B1, v, D), f(B1, u, D), f(B1, u, d), f(B1, v, d)], col, B2); q([f(A, u, D), f(A, v, D), f(A, v, d), f(A, u, d)], col, B2); } } }
+  for (const [x, e] of [[F[0], -1], [F.at(-1), 1]]) { const [w, b, t] = prof(x), c = D * .4 * s(x), z = (w - c) * e, X = x - e * .3; q([[X, b + c, z], [X, b + c, -z], [X, t - c, -z], [X, t - c, z]], 'hull', B2); } }, B2 = [.42, .5, 0, 1];
+// the cold plates and the lines in the trench of a side, and a few lamps for the crew. From x a to b, at the height y(x), on the wall z(x)
+const trench = (k, a, b, y, z, h) => k.mir((p) => small(p, () => { const n = Math.round((b - a) / 2.2); for (let i = 0; i < n; i++) { const x = a + (i + .5) * (b - a) / n; if (i % 7 === 5) p.box(x, y(x), z(x) - 1.1, 1.5, h * .7, .5, 'hull2', M.bare, { bevel: .1 }); else p.box(x, y(x), z(x) - 1.15, .28, h * .8, .7, 'rad', M.plain, { bevel: 0 }); if (i % 11 === 5) p.box(x, y(x), z(x) - .8, .5, .34, .1, 'fold', [1, 0, .7, 0], { bevel: 0 }); } for (const e of [-1, 1]) p.strut([a, y(a) + e * h * .3, z(a) - .95], [b, y(b) + e * h * .3, z(b) - .95], .16, 'hull2', M.bare, 6); }));
 const undertow = (k) => {
-  const W = 46, H = 11, O = { d: 1, t: 1.5, n: 5, u: .28 }, B = [.4, .45, 0, 1], F = -30, steel = (fn) => (g) => { const h = g.pal; g.pal = { ...h, hull: h.gun, hull2: '#33373d' }; fn(g); g.pal = h; }, SQ = [[1, 1], [-1, 1], [-1, -1], [1, -1]];
+  const F = -30, TIP = 78, H = 11, steel = (fn) => (g) => { const h = g.pal; g.pal = { ...h, hull: h.gun, hull2: '#33373d' }; fn(g); g.pal = h; };
+  // the outline: half of the width and half of the height, from the stern to the edge of the bow
+  const LINE = [[-100, 17.5, 7.6], [-62, 23, 10.6], [-30, 24, 11], [4, 23, 9.8], [44, 18.6, 6.4], [TIP, 12.5, 2.4]], form = (x) => { let i = 0; while (i < LINE.length - 2 && x > LINE[i + 1][0]) i++; const [a, b] = [LINE[i], LINE[i + 1]], t = (x - a[0]) / (b[0] - a[0]); return [a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }, w = (x) => form(x)[0], h = (x) => form(x)[1], pitch = (x) => Math.atan2(h(x + 1) - h(x - 1), 2);
+  const ROOF = [[-.985, -.5, .5], [-.47, .47], [.5, .985, .5]], WALL = [[-.97, -.14], [.14, .97]], ONE = [[-.97, .97]], both = (x) => [w(x), -h(x), h(x)];
+  // a door in the roof or in the floor. It lies in the slope of the plate
+  const door = (g, x, z, e, l, b, d, fn, o) => g.at(0, 0, 0, (q) => q.at(x, h(x) - .1, z * e, (p) => hatch(p, 0, 0, 0, l, b, d, steel(fn), o), 0, 0, pitch(x)), e > 0 ? 0 : U / 2);
   // the block behind the jaw: the bridge looks into the jaw through one slit
-  tablet(k, -39, 0, 0, 18, H * 2, W, O); k.marks.bridge = [-39, 0, 0]; k.box(F + .1, 0, 0, .4, 3.4, W - 8, 'void', M.void, { bevel: .1 }); k.box(F + .35, 0, 0, .3, .5, 16, 'window', M.glow, { bevel: .05 });
-  // the two leaves: ice in the thick root, cutters on the inner face, and a bow that runs out to an edge
-  for (const e of [1, -1]) { const L = e > 0 ? 78 : 70, y = e * 6.2, N = e > 0 ? 26 : 22;
-    k.open({ slide: [0, 0, 0], ang: e * .2, axis: [0, 0, 1], at: [F, e * H, 0], from: .05, to: .6 }, (g) => { tablet(g, F + .5 + L / 2, y, 0, L, 9.6, W, O); const X = F + .5 + L, lip = (x0, x1, h0, h1, in0, col, m) => g.loft([[x0, W / 2 - in0, h0 / 2, e * (1.5 + h0 / 2)], [x1, W / 2 - in0 - .6, h1 / 2, e * (1.5 + h1 / 2)]], SQ, col, m, { smooth: false });
-      lip(X, X + N, 8.6, 1.3, .9, 'dark', M.dark); small(g, () => { const n = 3; for (let i = 0; i < n; i++) { const a = i / n + .012, b = (i + 1) / n - .012, h = (t) => 9.6 + (1.7 - 9.6) * t; lip(X + N * a, X + N * b, h(a), h(b), 0, i % 2 ? 'hull' : '#15181d', B); } }); // the plates of the bow
-      g.at(0, e * 1.4, 0, (v) => { for (const x of [F + 26, F + 56]) for (const z of [-11, 11]) hatch(v, x, 0, z, 13, 9, 3.6, steel((w) => w.cutter(0, 0, 0, 1.7)), { from: .45 });
-        small(v, () => { for (let i = 0; i < 6; i++) for (const z of [-20.6, 20.6]) v.box(F + 12 + i * 11.5, .4, z, 5.4, .8, 2, 'hull2', M.bare, { bevel: .2 }); }); }, e > 0 ? U / 2 : 0); // teeth of steel hold the rock
-      g.at(F + 60, e * H, 0, (q) => hatch(q, 0, 0, 0, 12, 12, 5, steel((w) => (e > 0 ? w.sensor(0, 0, 0, 4.2) : w.guard(0, 0, 0, 2.6, { wait: 1 }))), { from: .1 }), e > 0 ? 0 : U / 2);
-      for (const z of [-15, 15]) deep(g, 'cargo', 'Cargo hold', F + 9, y, z, 3.8); });
-  }
-  k.sec('Drive slab', [-49, 0, 0], [-1, 0, -.1], (q) => { q.torn(-48.6, 20, 9); q.box(-49, 0, 0, 2.4, H * 1.8, 42, 'hull2', B); tablet(q, -74, 0, 0, 48, H * 2, W, O); q.marks.folder = [-60, 0, 0]; q.marks.reactor = [-80, 0, 0]; q.mod('reactor', 'Reactor', -80, 0, 0, 6.4); for (const z of [-15, 15]) deep(q, 'tank', 'Tank', -66, 0, z, 5);
-    for (const y of [-5.4, 5.4]) jsnSlit(q, -98.8, y, 0, 37, 4); q.mir((p) => hatch(p, -84, H, 14, 9, 9, 5, steel((w) => w.guard(0, 0, 0, 2.6, { wait: 1 })), { from: .1 })); q.at(-84, -H, 0, (p) => hatch(p, 0, 0, 0, 9, 9, 5, steel((w) => w.guard(0, 0, 0, 2.6, { wait: 1 })), { from: .1 }), U / 2); }, { weak: 1, dist: 44 });
-  k.sec('Tug berths', [-62, 11, 0], [0, 1, 0], (q) => { for (const z of [-13, 13]) hatch(q, -62, H, z, 13, 17, 8, steel((w) => { const m = w.mod; parked(w, { slit: jsnSlit }); w.mod = m; }), { from: .3 }); }, { dist: 10 }); // parked() switches mod() off, so it is put back
+  run(k, [-48.6, -39.5, F], both, [ROOF, WALL, ROOF, WALL]); trench(k, -47, F - 1.5, () => 0, w, 2.6); k.marks.bridge = [-39, 0, 0]; k.mir((p) => deep(p, 'radiator', 'Radiator', -74, 0, 19.4, 3)); /* the plates in the trench */ k.box(F + .1, 0, 0, .4, 3, 38, 'void', M.void, { bevel: .1 }); k.box(F + .35, 0, 0, .3, .5, 16, 'window', M.glow, { bevel: .05 });
+  // the two leaves. The seam lies high: the walls of the lower leaf reach up to it, outside of the upper leaf
+  const seam = (x) => h(x) * .3, gap = (x) => h(x) * .13, X0 = F + .6, FR = [X0, -12, 6, 24, 42, 60, TIP];
+  for (const e of [1, -1]) k.open({ slide: [0, 0, 0], ang: e * .2, axis: [0, 0, 1], at: [F, e * H, 0], from: .05, to: .6 }, (g) => {
+    if (e > 0) { run(g, FR, (x) => [w(x), seam(x) + .16, h(x)], [ROOF, ONE, [], ONE]); g.loft([[X0, w(X0) - 2.6, (seam(X0) - gap(X0)) / 2 + .6, (seam(X0) + gap(X0)) / 2 + .6], [TIP - 3, w(TIP) - 2.6, .3, .7]], [[1, 1], [-1, 1], [-1, -1], [1, -1]], 'hull2', M.bare, { smooth: false }); }
+    else { run(g, FR, (x) => [w(x), -h(x), -gap(x)], [[], ONE, ROOF, ONE]); g.mir((p) => { for (let i = 0; i + 1 < FR.length; i++) { const [a, b] = [FR[i] + (i ? .25 : 0), FR[i + 1] - .25], n = [a, b].map((x) => [x, .95, (seam(x) - .16 + gap(x)) / 2, (seam(x) - .16 - gap(x)) / 2, w(x) - .95]); p.loft(n, [[1, 1], [-1, 1], [-1, -1], [1, -1]], i % 2 ? 'hull' : '#1d2128', B2, { smooth: false }); } }); }
+    g.at(0, 0, 0, (v) => small(v, () => { for (let i = 0; i < 9; i++) { const x = F + 9 + i * 11; for (const z of [-.72, .72]) v.box(x, -gap(x) + .5, z * w(x), 5.6, 1, 2, 'hull2', M.bare, { bevel: .2 }); } }), e > 0 ? U / 2 : 0); // teeth of steel hold the rock
+    for (const x of [-6, 22]) for (const z of [-10, 10]) g.at(x, e * gap(x), z, (q) => hatch(q, 0, 0, 0, 13, 9, 3, steel((c) => c.cutter(0, 0, 0, 1.7)), { from: .45 }), e > 0 ? U / 2 : 0);
+    door(g, 25, 0, e, 11, 11, 4, (c) => (e > 0 ? c.sensor(0, 0, 0, 3.8) : c.guard(0, 0, 0, 2.6, { wait: 1 })), { from: .1 }); for (const z of [-15, 15]) deep(g, 'cargo', 'Cargo hold', F + 9, e * 6.2, z, 3.8); });
+  k.sec('Drive slab', [-49, 0, 0], [-1, 0, -.1], (q) => { q.torn(-48.9, 19, 8.4); q.box(-49.2, 0, 0, 2.4, 19.6, 42, 'dark', M.dark, { bevel: .2 }); run(q, [-100, -87, -74.5, -62, -49.8], both, [ROOF, WALL, ROOF, WALL]); trench(q, -98, -51, () => 0, w, 2.4); q.marks.folder = [-60, 0, 0]; q.marks.reactor = [-80, 0, 0]; q.mod('reactor', 'Reactor', -80, 0, 0, 6.4); for (const z of [-15, 15]) deep(q, 'tank', 'Tank', -66, 0, z, 5);
+    for (const y of [-3.7, 3.7]) jsnSlit(q, -99.6, y, 0, 30, 2.9); for (const z of [-13, 13]) door(q, -86, z, 1, 8, 8, 5, (c) => c.guard(0, 0, 0, 2.6, { wait: 1 }), { from: .1 }); door(q, -86, 0, -1, 9, 9, 5, (c) => c.guard(0, 0, 0, 2.6, { wait: 1 }), { from: .1 }); }, { weak: 1, dist: 44 });
+  k.sec('Tug berths', [-62, 11, 0], [0, 1, 0], (q) => { for (const z of [-12, 12]) door(q, -64, z, 1, 13, 15, 8, (c) => { const m = c.mod; parked(c, { slit: jsnSlit }); c.mod = m; }, { from: .3 }); }, { dist: 10 }); // parked() switches mod() off, so it is put back
 };
 // ---- Hidden Variable (ASI, scout). Before: the drive stood far beside the middle, so each push turned the ship, and nothing but the ear had a place. Now: the two sides weigh the same and the slit pushes through the middle. The plate is 8 m thick along its back, and there, in one line, lie power, fuel, folder and mind. The ear has the wide part for itself, with the cold store against it, because an ear that is warm hears only itself
 const hiddenVariable = (k) => k.at(0, 0, 0, (k) => {
@@ -112,10 +127,11 @@ const stylus = (k) => {
 export const REDRAW = {
   'spc-P-role8': ['Past Due', 'Siege ship: a mining sling, nine hundred and sixty metres long. It was made to throw ore home', pastDue],
   'own-A-o6': ['Public Works', 'Construction ship: girders grow out of its bow, and it leaves a station behind. Its bridge stands where the work is', publicWorks],
-  'jsn-A-craft2': ['Undertow', 'Mining ship: a black tablet that parts along its middle, takes the rock between its two halves and closes again', undertow],
+  'jsn-A-craft2': ['Undertow', 'Mining ship: a black blade that parts along a seam, takes the rock between its two leaves and closes again', undertow],
   'asi-R-role3': ['Hidden Variable', 'Scout: a plate, 8 m thick, and half of it is ear. It has been here for a month', hiddenVariable],
   'gfd-R-role3': ['Stylus', 'Frigate: one needle gun, and two thin blades of armour that cross behind it', stylus],
   'gfd-B-ship2': ['Proclamation', 'Lance cruiser: a sword. The gun is in the blade, the guard sweeps back so that each side gun has a free view, and the drives are in the grip', proclamation],
 };
 export const models = { A: {} }, from = {};
 for (const [id, [name, info, how]] of Object.entries(REDRAW)) { const [fleet, set, key] = id.split('-'); models.A[id] = [`${name}, redrawn`, info, how]; from[id] = fleet === 'own' ? { fleet: 'exu', set, key } : { fleet, set, key }; }
+from['jsn-A-craft2'].bare = true; // her plates follow her frames: no painted squares on them
