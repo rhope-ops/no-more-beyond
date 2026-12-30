@@ -25,3 +25,11 @@ test('each one builds in the colors of its own faction, with real sizes and no b
     if (w.pods) { const { group } = buildVtolPods(THREE, plumes, w.pods, box), p = new THREE.Box3().setFromObject(group); assert.ok(group.children.length >= 2, key); assert.ok(p.intersectsBox(box.clone().expandByScalar(size.length() * 0.02)), `${key}: the pods hang on the ship`); }
   }
 });
+test('each flexible cruiser has a beam weapon, and Proclamation shows no plain plate at its side', { skip }, async () => {
+  const { FLEX } = await import('./flex-fleet.js'), { taken } = await import('./redraw-fleet.js'), { Yard } = await import('./yard.js'), { survey } = await import('./livery.js'), PAL = new Proxy({}, { get: (_, k) => (k === 'arms' ? 'exu' : '#888888') });
+  const build = (fn) => { const k = new Yard(PAL, 71); fn(k); return k; }; assert.equal(Object.keys(FLEX).length, 9);
+  for (const [f, [, , fn]] of Object.entries(FLEX)) { const names = build(fn).mods.map((m) => m.name); assert.ok(names.some((n) => /laser|graser|lance|x-ray/i.test(n)), `${f} has no beam: ${[...new Set(names)]}`); }
+  // the painters put a picture on the largest plain plate of a side view; on this ship each one is narrow, and the picture became a smear
+  const k = build(taken['gfd-B-ship2'][2]), G = (p, n) => ({ array: Float32Array.from(p[n]) }), v = survey(k.all.map((p) => ({ kind: p.kind, geo: { attributes: { position: G(p, 'pos'), mat: G(p, 'mat'), color: G(p, 'col') } } })));
+  for (const d of [0, 1]) { const { w, h, land } = v.V[d], a = Math.round(18 / v.g), b = Math.round(7 / v.g); let most = 0; for (let y = 0; y + b <= h; y++) for (let x = Math.round(w * .15) /* ahead of the engines */; x + a <= w; x++) { let n = 0; for (let j = 0; j < b; j++) for (let i = 0; i < a; i++) n += land[(y + j) * w + x + i]; most = Math.max(most, n / a / b); } assert.ok(most < .8, `a plate of 18 by 7 m at the side is ${(most * 100).toFixed(0)} % plain`); }
+});
