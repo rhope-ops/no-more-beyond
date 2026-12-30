@@ -301,3 +301,16 @@ From his first run of the difficulty test (12 fights, limit 6 ships; the shield 
 - **Magenta** (`KILL`) from 228, 6, 96 to 255, 0, 144. It is farther from the red of their shots than before.
 - **Teal** (`SPARE`) from 0, 140, 152 to 0, 214, 196. It is still told apart from the place of the dodge: that one is thin, pale and outside the ring, the window is a full block on it.
 - Judged on drawn pictures at 1366 and 2560, on black and over beams.
+
+## Version 28 (2026-12-29): three Union cruisers, the hull decides the weapons
+
+Step 1 of the plan for the hulls. The Maintainer: "a hull should decide the weapons", "I like specialized hulls, and I want there to be bonuses for having more weapons of the same category". Then "d. ok".
+
+- **The pick** stands under the size of the own ship, for the Union and its cruiser only. `HULLS` in lock-ships.js: model, length, shield, guns, missiles, and the mounts as they stand on the model.
+- **Standing Order** (Lance) is unchanged in every number. A test compares it, and 600 counted fights end the same to the last digit.
+- **Syrtis Major** (Gun): seven equal railguns. Four look ahead, or four to a side. They are the same guns in three groups, so the groups share one time to load (`clock`) and one magazine, and only one group fires. A great beam along the spine has the rules of the great railgun. Shield 64, not 46.
+- **Baikonur** (Missile): 32 / 11 / 3 / 3 missiles, four torpedoes with the second tap. No battery and nothing along the spine: Space says so.
+- **The bonus** (`loads`): each further gun of one kind takes 6 in 100 off the time to load, 30 at the most. Five guns: 3.8 s, as always. Seven: 3.5 s.
+- **Not in:** damage of single mounts and modules (step 2). The difficulty test always flies Standing Order, so its runs stay comparable.
+- **Start numbers, to be tuned by play:** the shield of 64, 24 volleys for the railguns of Syrtis Major, 7 heat for each volley, all missile stocks.
+- The great beam uses the scene of the great railgun in the blue of the Union's beams, with the same sounds.

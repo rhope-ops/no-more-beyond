@@ -101,6 +101,10 @@ const RUNS = {
   // what the inside costs: a ship that nothing hit, the same ship with holes, and the own large ship with holes
   q: ['fight=3&seed=4&ship=capital&nolesson', [['whole', () => near(1, .42, [.35, .3, .9]), wait(1.2)], ['torn', () => open1(1, [.3, .02, -.3]), wait(.2)], ['own', () => { near(0, .34, [.3, .35, .9]); open1(0, [.3, .05, -.25]); }, wait(.4)]]],
   x: ['fight=3&seed=4&ship=capital&nolesson&sharp', [['sharp', (f) => { f.me.has.sensors = 'sharp'; }, () => { aim(S.f); calm(S.f); foes([.8, .4, .15], [1, .5, 0])(S.f); return S.f.t > 4; }]]] };
+// three cruisers: Syrtis Major with her great beam (as g), her battery straight ahead, and Baikonur with four torpedoes at once
+RUNS.A = [RUNS.g[0].replace('ship=own', 'ship=own&hull=syrtis'), RUNS.g[1]];
+RUNS.B = ['fight=1&seed=5&ship=own&hull=syrtis&nolesson', [['flies', null, () => { aim(S.f); calm(S.f); return S.f.t > 3; }], ['ahead', (f) => { f.how.paint = 'off'; }, () => { const f = S.f; aim(f); calm(f); f.s[f.cur].L = 1; const l = f.line.find((x) => x.g.id === 'bow'); if (!window.__shot && l && Math.abs(f.u - l.c) < .03) { f.fire(); window.__shot = f.t; } return window.__shot && f.t - window.__shot > .25; }], ['hits', null, () => { aim(S.f); calm(S.f); return S.f.t - window.__shot > .9; }]]];
+RUNS.C = ['fight=1&seed=5&ship=own&hull=baikonur&nolesson', [['flies', null, () => { aim(S.f); calm(S.f); return S.f.t > 3; }], ['four', (f) => { f.pick('torpedo'); f.s[f.cur].L = 1; f.tubes.ready = 0; f.volley('engines'); window.__shot = f.t; }, () => { const f = S.f; aim(f); calm(f); f.s[f.cur].L = 1; return !f.tubes.burst && f.t - window.__shot > 1.1; }], ['close', null, () => { aim(S.f); calm(S.f); return S.f.t - window.__shot > 2.1; }]]];
 const go = (run, i) => { const [name, set, when] = RUNS[run][1][i]; if (!window.__left) { S.f.prefer = 'guns'; window.__left = 1; } blind(); set?.(S.f); let n = 0, came = false; while (n++ < 5000) { if (S.f && !S.over && when()) { came = true; break; } if (S.over && !['e', 'M'].includes(run)) break; if (S.over) { came = when(); if (came) break; } __go(16); } if (S.lesson) S.hud.at && S.f; sight(); if (run === 's') { __go(1); } else __go(8); return [name, S.f?.t || 0, n, came, JSON.stringify({ over: S.over, cur: [S.cur.x | 0, S.cur.y | 0].join(), ahead: S.f?.me.v?.reduce && +(S.f.me.v.reduce((q, x, i) => q + x * S.f.me.helm.n[i], 0) / Math.hypot(...S.f.me.v)).toFixed(2), L: S.f?.s[1]?.L, drift: window.__k && [S.f.s[window.__k].ended, S.f.s[window.__k].hull / S.f.s[window.__k].full, st.see(S.f.at(window.__k))], chain: S.f?.painting?.chain?.hits, tally: S.tally })]; };
 """
 # loose points: a point of the screen that is much brighter than all eight around it, on and round the ships. The same number for the picture before and after
@@ -155,7 +159,7 @@ def setups(b, home, faults):
     for wide, high in [(1366, 768), (2560, 1440)]:
         p = b.new_page(viewport={"width": wide, "height": high})
         p.on("pageerror", lambda e: print("lock Error page", str(e)[:900], flush=True))
-        for name, picks in [("first", []), ("guild", [("foe", "spc"), ("fight", "0")]), ("nmb", [("foe", "nmb"), ("fight", "4"), ("ship", "capital")])]:
+        for name, picks in [("first", []), ("guild", [("foe", "spc"), ("fight", "0")]), ("nmb", [("foe", "nmb"), ("fight", "4"), ("ship", "capital")]), ("syrtis", [("ship", "own"), ("foe", "cng"), ("fight", "1"), ("hull", "syrtis")])]:
             p.goto(home)
             p.wait_for_selector(".board")
             p.wait_for_timeout(1200)
@@ -248,6 +252,18 @@ def dock(b, home):
         p.set_default_timeout(300_000)
         p.add_init_script(CLOCK)
         p.on("pageerror", lambda e: print("lock Error page", str(e)[:900], flush=True))
+        if k == "hulls":  # the cruisers of the Union beside the first one: lock-hulls.webp is made of them
+            for hull in ("syrtis", "baikonur"):
+                try:
+                    p.goto(f"{home}?go&fine&fight=0&seed=5&ship=own&hull={hull}&fleet=exu&foe=cng&nolesson")
+                    p.wait_for_function("() => window.lock?.f && window.lock.stage && !window.lock.over", polling=300)
+                    p.evaluate(READY)
+                    print("lock dock", hull, p.evaluate(DOCK, ["exu", 0]), p.evaluate("() => window.lock.f.me.model"), flush=True)
+                    show(p, f"dock-{hull}")
+                except Exception as e:  # the other one still counts
+                    print("lock Error dock", hull, str(e)[:900], flush=True)
+            p.close()
+            continue
         try:
             p.goto(f"{home}?go&fine&fight=4&seed=5&ship=capital&fleet={k}&foe={k}&nolesson")
             p.wait_for_function("() => window.lock?.f && window.lock.stage && !window.lock.over", polling=300)
@@ -278,7 +294,7 @@ def main():
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     faults = []
     # the end of the fight, the deaths and the inside first; what the pictures cost comes last, because the job is cut off after 20 minutes
-    want = [("f", False, (1366, 768)), ("o", False, (1366, 768)), ("H", False, (1366, 768)), ("H", False, (2560, 1263)), ("V", False, (1366, 768)), ("V", True, (1366, 768)), ("g", False, (1366, 768)), ("G", False, (2560, 1263)), ("R", False, (1366, 768)), ("Q", False, (1366, 768)), ("T", False, (1366, 768)), ("T", False, (2560, 1263)), ("t", False, (1366, 768)), ("k", False, (1366, 768)), ("u", False, (1366, 768)), ("r", False, (1366, 768)), ("e", False, (1366, 768)), ("d", False, (1366, 768)), ("m", False, (1366, 768)), ("h", False, (1920, 1080)), ("c", False, (1366, 768)), ("Y", False, (1366, 768)), ("Y", False, (2560, 1263)), ("U", False, (1366, 768)), ("U", False, (2560, 1263)), ("p", False, (1366, 768)), ("l", False, (1366, 768)), ("L", False, (1366, 768)), ("l", False, (2560, 1440)), ("L", False, (2560, 1440)), ("y", False, (1366, 768)), ("z", False, (1366, 768)), ("J", False, (1920, 1080)), ("K", False, (1920, 1080)), ("N", False, (1366, 768)), ("O", False, (1366, 768)), ("M", False, (1366, 768)), *[(k, False, (1366, 768)) for k in "ABCDEF67I"], ("1", False, (1366, 768)), ("2", False, (1366, 768)), ("3", False, (1366, 768)), ("4", False, (1366, 768)), ("5", False, (1366, 768)), ("s", False, (1920, 1080)), ("s", True, (1920, 1080)), ("q", False, (1366, 768)), *[(k, False, (1366, 768)) for k in "abjvPWX"]]
+    want = [("f", False, (1366, 768)), ("o", False, (1366, 768)), ("H", False, (1366, 768)), ("H", False, (2560, 1263)), ("V", False, (1366, 768)), ("V", True, (1366, 768)), ("g", False, (1366, 768)), ("G", False, (2560, 1263)), ("R", False, (1366, 768)), ("Q", False, (1366, 768)), ("T", False, (1366, 768)), ("T", False, (2560, 1263)), ("t", False, (1366, 768)), ("k", False, (1366, 768)), ("u", False, (1366, 768)), ("r", False, (1366, 768)), ("e", False, (1366, 768)), ("d", False, (1366, 768)), ("m", False, (1366, 768)), ("h", False, (1920, 1080)), ("c", False, (1366, 768)), ("A", False, (1366, 768)), ("B", False, (1366, 768)), ("C", False, (1366, 768)), ("Y", False, (1366, 768)), ("Y", False, (2560, 1263)), ("U", False, (1366, 768)), ("U", False, (2560, 1263)), ("p", False, (1366, 768)), ("l", False, (1366, 768)), ("L", False, (1366, 768)), ("l", False, (2560, 1440)), ("L", False, (2560, 1440)), ("y", False, (1366, 768)), ("z", False, (1366, 768)), ("J", False, (1920, 1080)), ("K", False, (1920, 1080)), ("N", False, (1366, 768)), ("O", False, (1366, 768)), ("M", False, (1366, 768)), *[(k, False, (1366, 768)) for k in "ABCDEF67I"], ("1", False, (1366, 768)), ("2", False, (1366, 768)), ("3", False, (1366, 768)), ("4", False, (1366, 768)), ("5", False, (1366, 768)), ("s", False, (1920, 1080)), ("s", True, (1920, 1080)), ("q", False, (1366, 768)), *[(k, False, (1366, 768)) for k in "abjvPWX"]]
     only = os.environ.get("LOCK_RUNS")  # the quick part of a manual run: these scenes and no other
     lost = [c for c in only or "" if c not in "!@" and c not in {w[0] for w in want}]
     if lost:  # a scene that nobody draws must not look like a good one

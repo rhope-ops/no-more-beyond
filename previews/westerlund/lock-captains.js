@@ -12,7 +12,8 @@ export const SQUAD = { skill: 1.4 /* so much faster their captains solve ours */
 // the own ships of such a battle: the same numbers as theirs
 // taken: the names of the enemies, who can be of the same faction
 const free = (fleet, kind, taken) => { const size = { cruiser: 'cruiser', escort: 'small' }[kind]; return [...FLEETS[fleet][size].slice(1).reverse(), FLEETS[fleet].capital[1]].find((n) => !taken.includes(n)); };
-export const wing = (fleet, KIND, taken = []) => { let n = 0; return foesOf(FLEETS[fleet].ace ? SQUAD.mates.slice(0, 1) : SQUAD.mates, fleet, KIND).map(([kind, , more], i) => ({ ...KIND[kind], ...more, hull: Math.round((more.hull || KIND[kind].hull) * SQUAD.tough), shield: Math.round((more.shield || KIND[kind].shield) * SQUAD.tough), kind, mate: true, name: kind === 'escort' ? FLEETS[fleet].wing[n++] || free(fleet, kind, taken) : free(fleet, kind, taken), stands: SQUAD.side[i] })); };
+// own: the name of the ship that he flies himself, where it has one
+export const wing = (fleet, KIND, taken = [], own = null) => { taken = own ? [...taken, own] : taken; let n = 0; return foesOf(FLEETS[fleet].ace ? SQUAD.mates.slice(0, 1) : SQUAD.mates, fleet, KIND).map(([kind, , more], i) => ({ ...KIND[kind], ...more, hull: Math.round((more.hull || KIND[kind].hull) * SQUAD.tough), shield: Math.round((more.shield || KIND[kind].shield) * SQUAD.tough), kind, mate: true, name: kind === 'escort' ? FLEETS[fleet].wing.filter((x) => x !== own)[n++] || free(fleet, kind, taken) : free(fleet, kind, taken), stands: SQUAD.side[i] })); };
 const last = (s) => s.way.slots.at(-1).s, weak = (s) => s.hull < s.full * CAPTAIN.low || s.hurt.length > 0, clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const provoked = (f, s) => f.t - (s.angry ?? -99) < CAPTAIN.calms, near = (f, s, o) => len(sub(f.at(s.k), f.at(o.k)));
 // two on the player, three when he is hurt: their captains smell it
