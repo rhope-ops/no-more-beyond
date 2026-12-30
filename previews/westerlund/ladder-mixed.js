@@ -12,10 +12,12 @@ export const ANSWER = {
 };
 // the types of a battle, each once: { id, name, n, ships, does, answer }
 export const typesOf = (l) => [...new Set(l)].map((id) => { const n = l.filter((x) => x === id).length; return { id, n, name: TYPES[id].name, ships: TYPES[id].names.slice(0, n), does: ANSWER[id][0], answer: ANSWER[id][1] }; });
+const WAITS = 'The first shot waits until you do';
 export class Mixed {
   constructor({ level = 'normal', seed = 1 } = {}) { this.level = level; this.seed = seed; this.fights = []; this.left = [...ROUND]; this.plan(); }
-  plan() { const id = this.left[0], l = BATTLES[id]; this.now = l ? { n: l.length, what: 'mixed', id, types: typesOf(l), list: mixOf(l), foe: FOE, seed: this.seed * 31 + 1 + ROUND.indexOf(id) * 7 + 101 * this.tries(id), how: { each: true, cross: true, falls: true, holds: this.level } } : null; }
+  plan() { const id = this.left[0], l = BATTLES[id]; this.now = l ? { n: l.length, what: 'mixed', id, types: typesOf(l).map((t) => (t.id === 'siege' && !this.knows ? { ...t, answer: `${t.answer}. ${WAITS}` } : t)), list: mixOf(l), foe: FOE, seed: this.seed * 31 + 1 + ROUND.indexOf(id) * 7 + 101 * this.tries(id), how: { each: true, cross: true, falls: true, holds: this.level, learns: !this.knows /* the first spinal shot waits for him (lock-mix.js) */ } } : null; }
   get next() { return this.now; }
+  get knows() { return this.fights.some((q) => q.spinal?.some((x) => x[0] === 'evaded')); }
   get togo() { return this.left.length; }
   tries(id) { return this.fights.filter((q) => q.id === id).length; }
   last(id) { return this.fights.findLast((q) => q.id === id) || null; }

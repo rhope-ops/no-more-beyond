@@ -72,7 +72,7 @@ export function words(o) {
 }
 // the four styles or the four battles side by side: what happened, and his words. The newest fight of each counts
 export function sides(l, kind = 'styles') {
-  const mix = kind === 'mixed', last = (mix ? ROUND : ORDER).map((k) => l.findLast((q) => (mix ? q.id : q.style) === k) || null), sec = (l) => { const x = mid(l.map((q) => q[1]).filter((v) => v != null)); return x == null ? '' : `${x.toFixed(1)} s`; }, row = (name, fn) => [name, ...last.map((q) => (q ? fn(q) : '')) ];
+  const mix = kind === 'mixed', last = (mix ? ROUND : ORDER).map((k) => l.findLast((q) => (mix ? q.id : q.style) === k) || null), sec = (l) => { const x = mid(l.filter((q) => !q[2] /* that one waited for him */).map((q) => q[1]).filter((v) => v != null)); return x == null ? '' : `${x.toFixed(1)} s`; }, row = (name, fn) => [name, ...last.map((q) => (q ? fn(q) : '')) ];
   return [...(mix ? [row('Ships', (q) => BATTLES[q.id].length)] : []), row('Result', (q) => (q.won ? 'Won' : 'Lost')), row('Time', (q) => `${Math.round(q.secs)} s`), row('Hull left', (q) => `${Math.round(100 * q.hull)}%`), row('Perfect dodges', (q) => q.dodges.perfect), row('Full hits taken', (q) => q.took.full), ...(mix ? [row('Missiles drawn away', (q) => (q.salvos?.length ? drawn(q) : '')), row('Time until you held', (q) => sec(q.salvos || [])), row('Spinal shots evaded', (q) => spinal(q)), row('Time until you evaded', (q) => sec(q.spinal || []))] : []), row('Your shots', (q) => q.shots.all), row('Their attacks a minute', (q) => Math.round(q.perMin)), row('Fun', (q) => big1(q.word || '-')), row('Fair', (q) => big1(q.fair || '-'))];
 }
 function results(kept = null) {

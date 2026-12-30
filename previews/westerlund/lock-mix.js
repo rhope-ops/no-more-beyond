@@ -1,4 +1,5 @@
 // Several types of ship in one battle (the Maintainer, 2026-12-30: "enemy ships with a spinal weapon like that can only be dodged by the double right click evade. when are enemy ships using missiles and spinal weapons? the difficulty test needs to add more ship types in battles in anticipation of squadron combat and fleet combat"). Pure rules, no picture, no clock of its own: only for a fight whose ships have a type
+// how.learns: he has never evaded such a shot. The first one that is aimed at him waits for the two clicks, in the slow motion that he knows from his own great gun (the Maintainer, 2026-12-30: in seven runs the sign stood there 28 times, and he used the key twice). When he clicks twice in time by himself, nothing waits
 //   mixOf(['gunboat', …]) → the list for new Fight({ list })   f.mix: null in every other fight   f.mix.air: the missiles on their way   f.mix.siege: the great gun that charges   f.mix.pass: its shot goes past him
 // His right button is the whole answer: one click for a shot, held for missiles (he weaves and drops decoys), two quick clicks for a spinal gun
 // gunboat, cruiser: one shot at a time, as before. gunship: three lighter shots in a row, never at an even beat. missile: when its lock is complete, a salvo leaves, and no dodge shakes that off. siege: its lock charges the great gun, so it takes as long as he lets it: weaving, his bow and a Pulse missile slow it down
@@ -15,7 +16,7 @@ export const MIX = {
   // fly: s of the way. last: so long before they arrive the decoys work. each: s of holding for one missile. free: s without any other shot that he always gets to hold the button. hot: with more heat a decoy works half as well. gap: s after the last one until the tubes are full
   salvo: { n: 4, fly: 6, last: 4.5, each: .35, free: 2.2, hot: 70, first: 2, gap: 3, harm: 11 },
   // solve: how fast its lock charges the gun. full: s that this takes at least, however many of them lean on him. aim: s that the aim stands before the shot. clear: nobody else begins a shot when it is so far. again: s until the evade is ready again when it was in time. after: s until the shot goes past him, and secs of his own clock that this lasts
-  siege: { solve: .085, full: 3.4, aim: 1.4, clear: .7, first: 5, load: 9, again: 25, after: .4, secs: 1.6 },
+  siege: { solve: .085, full: 3.4, aim: 1.4, clear: .7, first: 5, load: 9, again: 25, after: .4, secs: 1.6, last: .35 },
 };
 export const mixOf = (l) => { const n = {}; return l.map((t) => { const { kind, names, name, len, model, ...K } = TYPES[t], i = n[t] = (n[t] ?? -1) + 1; return [kind, names[i % names.length], { ...K, model, type: t }]; }); };
 export class Mix {
@@ -24,6 +25,8 @@ export class Mix {
   quiet(s) { const { t } = this.f; return s.gone || s.hurt.includes('guns') || s.held0 > t || s.dark > t || s.stun > t; }
   // now is the time: two quick clicks, or hold
   get aimed() { return this.siege?.hit != null; } get holds() { const A = this.air; return !!A && A.hit - this.f.t < MIX.salvo.last && A.pulled < MIX.salvo.n; }
+  // the first aimed shot stands before his ship until he evades it: s that are left to its hit, or null
+  get waits() { const Q = this.siege, x = Q?.hit != null && this.f.how.learns && !this.knows ? Q.hit - this.f.t : null; return x != null && x < MIX.siege.last ? x : null; }
   // the dates move on with the clock while the fight itself waits
   drift(dt) { for (const q of [this.air, this.siege]) if (q) { q.from += dt; if (q.hit != null) q.hit += dt; if (q.lost) q.lost = q.lost.map((x) => x + dt); } }
   // the fight goes on after a scene: he sees the whole warning again
@@ -39,12 +42,12 @@ export class Mix {
   after(dt, w) {
     const { f } = this, { t } = f, A = this.air, S = MIX.salvo, B = MIX.burst; for (const s of f.foes) if (s.type === 'gunship') { if (s.flare && !s.was4) s.nb = (s.nb || 0) + 1; if (!s.flare && s.was4 && s.phase !== 'gone') { if (s.nb % B.n && !s.fall) { s.phase = 'line'; s.T = 1; s.rest = B.beat[0] + (B.beat[1] - B.beat[0]) * f.r(); } else { s.nb = 0; s.T = Math.min(s.T, .1); s.rest = Math.max(s.rest, B.rest); } } s.was4 = !!s.flare; }
     if (A) { if (A.hit - t < S.last) { if (!f.threat) A.open ??= f.hand; /* while a shot comes in, his button belongs to that */ if (w) { if (A.at == null) { A.at = f.hand - (A.open ?? f.hand); f.say('paid', { id: 'decoys' }); } const n0 = Math.floor(A.pulled + 1e-6); A.pulled = Math.min(S.n, A.pulled + dt / S.each * (f.me.heat > S.hot ? .5 : 1)); for (let j = n0; j < Math.floor(A.pulled + 1e-6); j++) { A.lost[j] = t; f.say('decoy', { k: A.k, j }); } } } if (t >= A.hit) this.lands(); }
-    const Q = this.siege; if (Q?.hit != null && t >= Q.hit) { const s = f.s[Q.k]; s.flare = { from: Q.from, hit: t, great: true, u: null }; f.strikes(s, 1, 'siege'); s.flare = null; this.ends('hit'); }
+    const Q = this.siege; if (this.waits != null) { Q.taught = true; Q.hit = Math.max(Q.hit, t + .02); } if (Q?.hit != null && t >= Q.hit) { const s = f.s[Q.k]; s.flare = { from: Q.from, hit: t, great: true, u: null }; f.strikes(s, 1, 'siege'); s.flare = null; this.ends('hit'); }
   }
   lands() { const { f } = this, A = this.air, s = f.s[A.k], left = MIX.salvo.n - Math.floor(A.pulled + 1e-6); this.air = null; s.loads = MIX.salvo.gap; f.say('salvoends', { k: A.k, left, n: MIX.salvo.n, free: A.free, react: A.at /* s of his hand from the moment when decoys work until he held the button, null: never */ }); if (left && !f.over) { const { harm, flare, T, rest } = s; s.harm = MIX.salvo.harm * left; s.flare = null; f.strikes(s, 1, 'salvo'); Object.assign(s, { harm, flare, T, rest }); } }
-  ends(how) { const { f } = this, Q = this.siege, s = f.s[Q.k]; this.siege = null; s.speed = Q.speed; s.loads = MIX.siege.load; s.T = 0; s.rest = Math.max(s.rest, 1); f.say('siegeends', { k: Q.k, how, early: !!Q.early, react: how === 'evaded' ? f.hand - Q.at : null }); }
+  ends(how) { const { f } = this, Q = this.siege, s = f.s[Q.k]; this.siege = null; s.speed = Q.speed; s.loads = MIX.siege.load; s.T = 0; s.rest = Math.max(s.rest, 1); f.say('siegeends', { k: Q.k, how, early: !!Q.early, taught: !!Q.taught, react: how === 'evaded' ? f.hand - Q.at : null }); }
   // the emergency burn. In time: the shot goes past him and the evade is ready again soon. Too early: the gun aims again
-  burns(again) { const { f } = this, Q = this.siege, K = MIX.siege, A = this.air; if (A) A.pulled = Math.max(A.pulled, 0); if (!Q) return; if (Q.hit == null) { Q.early = true; f.say('siegeearly', { k: Q.k }); return; } this.ends('evaded'); if (f.over) return; if (!again) f.burnt = f.t - 60 + K.again; const go = f.t + K.after - SHOT.fly; f.say('shot', { k: Q.k, to: 0, gun: 'siege', what: 'slug', j: 0, go, land: go, miss: true, was: f.me.way.off(f.t), held: false }); f.later.push({ t: go + SHOT.fly, do: () => { if (!f.over) { this.pass = { from: f.hand }; f.say('passes', { k: Q.k }); } } }); }
+  burns(again) { const { f } = this, Q = this.siege, K = MIX.siege, A = this.air; if (A) A.pulled = Math.max(A.pulled, 0); if (!Q) return; if (Q.hit != null) this.knows = true; else { Q.early = true; f.say('siegeearly', { k: Q.k }); return; } this.ends('evaded'); if (f.over) return; if (!again) f.burnt = f.t - 60 + K.again; const go = f.t + K.after - SHOT.fly; f.say('shot', { k: Q.k, to: 0, gun: 'siege', what: 'slug', j: 0, go, land: go, miss: true, was: f.me.way.off(f.t), held: false }); f.later.push({ t: go + SHOT.fly, do: () => { if (!f.over) { this.pass = { from: f.hand }; f.say('passes', { k: Q.k }); } } }); }
   // how fast the world runs while the shot goes past: the curve of the twin-stick game again (lock-shot.js)
-  get speed() { const P = this.pass; if (!P) return 1; const x = (this.f.hand - P.from) / MIX.siege.secs; if (x >= 1) { this.pass = null; return 1; } return .001 + .999 * (1 - (1 - x ** 8) ** 2); }
+  get speed() { const P = this.pass, W = this.waits; if (W != null) return Math.max(.001, (W / MIX.siege.last) ** 2); if (!P) return 1; const x = (this.f.hand - P.from) / MIX.siege.secs; if (x >= 1) { this.pass = null; return 1; } return .001 + .999 * (1 - (1 - x ** 8) ** 2); }
 }

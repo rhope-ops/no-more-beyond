@@ -21,6 +21,8 @@ export const TELLS = [
   { id: 'broadside', does: 'turn', key: (f) => KEY[better(f)], why: () => 'broadside ready', when: (f, held) => { const s = target(f), g = side(f, better(f)); return !!g && !(g.clock && f.guns.some((o) => o.clock === g.clock && f.turns(o, f.cur))) /* the same guns look ahead already */ && f.me.side === 'bow' && s.L > (held ? .5 : .75) && s.far <= g.reach && f.stock(g) > 0 && g.ready <= f.u && !f.turns(g, f.cur) && f.foes.length < 3 && calm(f); } },
   { id: 'closer', does: 'distance', key: () => 'Q', why: (f) => `${(far(f, true)?.tag || 'more guns').toLowerCase()} reach`, when: (f, held) => f.range !== 'near' && f.me.hull > f.me.full * .5 && low(f) > (held ? .3 : .5) && f.foes.length < 3 && !!far(f, held) },
 ];
+// the first spinal shot waits for his two clicks: this stands there on every level, with its reason
+export const spineSign = (f) => { const r = TELLS.find((q) => q.id === 'spine'); return { id: r.id, does: r.does, key: r.key(f), why: r.why(f), saves: true, big: true, calm: false }; };
 const fresh = (f) => ['bow', 'port', 'star'].filter((k) => k !== f.me.side).sort((a, b) => f.me.walls[b] - f.me.walls[a])[0];
 export class Now {
   constructor() { this.on = null; this.done = new Set(); }
