@@ -48,7 +48,7 @@ ends, so work that is not pushed is lost. That is why every session must commit 
 | Branch | Who | What happens to it |
 |---|---|---|
 | `main` | everyone reads it | The source of truth; every artifact must match it |
-| `claude/<name>` | a Claude session | Merged by that session at its end (code and docs without asking; deploys and design/visual/audio changes after your yes) |
+| `claude/<name>` | a Claude session | Merged by that session at its end (after green tests and a fresh review; what still needs your yes: `AGENTS.md`) |
 | `cc/<topic>` | a Sonnet worker, in its own worktree | Reviewed by a fresh reviewer and the orchestrator, then merged |
 | `gpt/<topic>` | GPT (paused) | Reviewed and merged by Claude |
 

@@ -16,6 +16,8 @@ Settled rulings. Dates are of 2026. Names: the circle that fills is the **Soluti
 - Closer makes the Solution easier for both sides: high risk, high reward. Beams weaken with range; slugs keep their harm and lose accuracy (Dec 28).
 - Emergency burn: a last resort. It costs your window; a second one hurts crew and hull (Dec 28).
 - Capital ships trade mobility for firepower and rely on their fleet (Dec 28).
+- How a ship turns and how fast it is comes from its size, its mass and the thrusters drawn on its hull. Large ships need small ones as a screen: a fleet without mixed sizes and roles does badly (Dec 30).
+- Pilots and crews have levels, 1 to 10. A level is skill in flying and fighting, never more hull or damage. A fleet mixes levels; elites are high in everything (Dec 30).
 
 ## Solution and Lock
 - You hold the Solution by steady, matched flying, then time your weapons in a Lock that shifts (Dec 28). Both sides do it (Dec 28). Crew, sensors, ship type and distance change it (Dec 28).
@@ -32,7 +34,8 @@ Settled rulings. Dates are of 2026. Names: the circle that fills is the **Soluti
 - **Teal** is mercy: it disables the ship and still harms the hull. **Magenta** is the kill chain: massive damage, nothing else, and narrower than teal (Dec 29).
 - **Kill chain:** 9 hits at most. The first window is half a turn away; each next one is closer and faster. Six hits feel great, nine godlike. The last three each fire a burst (Dec 29).
 - **Great railgun** (space): only on large ships and only with a perfect Solution. Perfect shots and dodges of the whole fight prime it; then a perfect hit makes it ready. The first shot needs many, later ones fewer; crew skill lowers it. Its damage is extreme (Dec 28, Dec 29).
-- The own ship turns with its thrusters to line up the railgun, heavy and not in a snap (Dec 29, Dec 30).
+- The own ship turns with its thrusters to line up the railgun, heavy and not in a snap (Dec 29, Dec 30). Meanwhile the world runs in slow motion, slowed by 99.9 %, and speeds back up to real time at the shot, on the curve of Overdrive in the twin-stick game (Dec 30).
+- An enemy's shot of this kind can only be evaded by the emergency burn, a double right click (Dec 30).
 - Some ships are disabled by the fight itself, without the teal shot (Dec 29). A ship without guns, engines or bridge surrenders; it can be a prize (Dec 25).
 
 ## Harm
@@ -79,5 +82,4 @@ A fire window filled with color, chevrons and large arcs under ships, a magenta 
 - Start values: fighter shield 3 s; railgun 8, then 6, then 5 perfect acts; no window sooner than 0.19 s.
 - A close pass between mines gains distance and can earn the shot at the runner; mines can be shot; one prompt at a time, and enemies hold their large shots meanwhile.
 - What each letter of Renown opens: D one small ship, C a medium ship and a few more, B a large ship and 12, A a capital ship and 24, S a say in decisions.
-- Slow motion instead of a full stop while the railgun turns.
 - Goal for a nearly perfect fight: 60 pictures a second on a desktop, 30 on a laptop; an average player wins about 60 of 100.

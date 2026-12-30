@@ -16,4 +16,9 @@ The scan looks for e-mail addresses, phone numbers, ID numbers and access keys. 
 - On a computer it is a file; `PII_GUARD_DENYLIST_FILE` holds its path. Never open, print or quote it, and delete a temporary copy when the work ends.
 - Without the list a push stops. `python3 scripts/check_content.py --status` says whether it is there, never what is in it.
 
+The hook also reads the message of a tag. Not read: pictures, sound and other binary files, the names of files and branches, and text that goes to GitHub or a page without a push. So check such a text yourself before it goes out:
+```
+python3 scripts/check_content.py --stdin < text.md
+```
+
 Only the Administrator adds an exception to `.check`.

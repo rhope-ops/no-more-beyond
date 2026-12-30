@@ -4,7 +4,7 @@ Settled rulings. Dates are of 2026. Raise no question about the lore until the A
 ## Setting
 - The year is 2447. Humans came to Westerlund 1 in 2283 (Dec 26).
 - 2103: a derelict alien ship is found, and a war is fought over it. The No More Beyond corporation wins it, and it vanishes with its scientists back to Westerlund 1 (Dec 26).
-- No More Beyond sends back probes and a gate to the edge of the Solar System, with a warship that keeps it neutral (Dec 26). Nobody knows how, since gates cannot be moved.
+- No More Beyond sends back probes with the plans of Folder Engines and, or so it claims, a Gate over every planet of the Solar System, each paired with one in Westerlund 1. It sent no warship (Dec 26, 5:14 PM). Nobody knows how, since gates cannot be moved.
 - The ASI goes rogue early in the 2300s (Dec 26). The UIC secretly made it (Dec 26); no text of the game tells this as known (Dec 26).
 - A Jovian superweapon cracked a moon and killed millions (Dec 26). The Navy says never again, and still hides the weapon (Dec 26).
 - Gates are Demiurge Gates (Dec 24). A gate leads near another that your navigator has seen (Dec 26) and limits mass (Dec 26). No fuel (Dec 23).

@@ -149,7 +149,7 @@ Decoy: a burning load of 2 t at 5 MJ/kg gives 500 MW for 20 s, enough to look li
 | Cost | Rules for each turn with 64 bodies; a turn today takes 11 to 81 ms with plans [M] | 3 ms more |
 | Cost | Shadow map, 817 cells × 4 ships × 64 bodies: 1.4 ms in node [M] | 4 ms, only on a change |
 | Cost | Each frame: extra script; draw calls; lamps | 1 ms; 6; none |
-| Cost | Both test files together (they run by themselves, check.local.sh:14) | 40 s |
+| Cost | Both test files together (they run by themselves) | 40 s |
 
 60 FPS at 4K needs a graphics card and a person; I cannot measure it here. Assumptions: 2 km cells (medium); skin areas 6,000 / 80,000 / 500,000 m2 (low, take them from the meshes before the first test); bodies near the plane (medium).
 
