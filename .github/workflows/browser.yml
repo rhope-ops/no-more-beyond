@@ -33,7 +33,7 @@ jobs:
             export LOCK_RUNS='gEID'
             set -- tests/aa_lock_visual_e2e.py
           elif [ "$PART" = ladder ]; then
-            export LADDER_RUNS='small'
+            export LADDER_RUNS='start styles small'
             set -- tests/aa_ladder_visual_e2e.py
           else
             set -- tests/*_visual_e2e.py

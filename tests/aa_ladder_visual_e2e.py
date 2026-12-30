@@ -27,8 +27,11 @@ def rules():
     return re.search(r"RULES = '([^']+)'", (ROOT / "previews" / "westerlund" / "ladder-page.js").read_text(encoding="utf-8")).group(1)
 
 
-KEPT = """async () => { const { Climb } = await import('./ladder.js'), c = new Climb({ seed: 7 }), one = { won: true, secs: 12, hull: .95, left: .95, harm: [{ name: 'Point of Order', ship: 'escort', hits: 1, hull: .05, shield: .5 }], took: { full: 1, grazes: 0 }, dodges: { perfect: 4, close: 0, early: 0, missed: 1 }, off: [12, -20, 31, 8], shots: { all: 5, perfect: 3, wide: 0 }, best: 6, gun: 0, mostLocks: 1, perMin: 22, told: { missiles: [3, 1], mend: [2, 2], back: [1, 0] }, fixed: 1, unused: ['burn'], kills: [] };
+KEPT = """async () => { const { Climb } = await import('./ladder.js'), c = new Climb({ seed: 7 }), one = { won: true, secs: 12, hull: .95, left: .95, harm: [{ name: 'Amendment', ship: 'escort', hits: 1, hull: .05, shield: .5 }], took: { full: 1, grazes: 0 }, dodges: { perfect: 4, close: 0, early: 0, missed: 1 }, off: [12, -20, 31, 8], shots: { all: 5, perfect: 3, wide: 0 }, best: 6, gun: 0, mostLocks: 1, perMin: 22, told: { missiles: [3, 1], mend: [2, 2], back: [1, 0] }, fixed: 1, unused: ['burn'], kills: [] };
   for (let i = 0; i < 3; i++) c.done({ ...one, word: 'right' }); localStorage.setItem('nmb-ladder', JSON.stringify({ v: 1, rules: '@RULES@', id: 'run-e2e', when: new Date().toISOString(), level: 'normal', seed: 7, done: false, stopped: false, limit: { n: 9, low: 6, high: 14 }, fights: c.fights })); }"""
+# three of the four styles are done: the fourth fight ends the comparison
+STYLED = """async () => { const { Compare } = await import('./ladder-styles.js'), c = new Compare({ seed: 7 }), one = { secs: 48, harm: [{ name: 'Amendment', ship: 'escort', hits: 2, hull: .1, shield: .5 }], took: { full: 2, grazes: 1 }, dodges: { perfect: 6, close: 1, early: 0, missed: 1 }, off: [12, -20, 31, 8], shots: { all: 9, perfect: 4, wide: 1 }, best: 6, gun: 0, mostLocks: 2, perMin: 38, told: { mend: [2, 2] }, fixed: 1, unused: ['burn'], kills: [] };
+  for (let i = 0; i < 3; i++) { const q = c.done({ ...one, won: i !== 1, hull: i === 1 ? 0 : .6, left: i === 1 ? 0 : .6, end: null }); q.word = ['yes', 'partly', 'no'][i]; q.fair = ['partly', 'no', 'yes'][i]; } localStorage.setItem('nmb-styles', JSON.stringify({ v: 1, rules: '@RULES@', kind: 'styles', id: 'styles-e2e', when: new Date().toISOString(), level: 'normal', seed: 7, done: false, stopped: false, fights: c.fights })); }"""
 # steps of the fight with nothing drawn between them. The ship can't die yet, and nobody dodges
 RUN = """([secs, dies]) => { const S = window.lock, f = S.f, st = S.stage, draw = st.C.render; st.C.render = () => {}; let n = 0, most = 0; const end = f.t + secs; while (n++ < 4000 && !S.over && f.t < end) { window.__full ??= f.me.full; if (!dies) f.me.hull = f.me.full = 1e6; else { f.me.full = window.__full; f.me.hull = Math.min(f.me.hull, f.me.full * .2); } const m = st.see(f.mark(f.cur)); S.cur = { x: m.x, y: m.y }; window.__go(16); most = Math.max(most, f.foes.filter((s) => s.grasp).length); } st.C.render = draw; window.__go(16); return { t: f.t, over: !!S.over, most, ships: f.foes.length, drawn: st.reel.ships.filter((A) => A.g.visible).length - 1, runs: f.foes.map((s) => (s.grasp ? s.run : -1)) }; }"""
 # on until the marks are drawn again (a hard hit takes them away for its slow scene) and two ships or more have him, at most 40 s
@@ -46,13 +49,13 @@ CALM = """() => { const S = window.lock, f = S.f, st = S.stage, draw = st.C.rend
 STORM = """([n, i, run]) => { const S = window.lock, f = S.f, st = S.stage, h = S.hud, draw = st.C.render, tie = () => { f.me.hull = f.me.full = 1e6; for (const s of f.foes) { s.hull = s.full; s.hurt.length = 0; if (s.phase === 'off') { s.phase = 'line'; s.until = 0; } if (!s.grasp) { s.grasp = true; s.had = f.t; s.T = .6 + .06 * s.k; } s.run = run; s.grip = 1; } const m = st.see(f.mark(f.cur)); S.cur = { x: m.x, y: m.y }; }; st.C.render = () => {};
   if (!i) { delete h.way; f.foes.slice(n).forEach((s) => { s.absent = s.gone = true; s.flare = null; s.grasp = false; st.reel.ships[s.k].g.scale.setScalar(1e-6); }); let j = 0; while (j++ < 400 && !S.over && (j < 60 || f.painting || st.paint || st.take || f.rate < .9 || f.incoming.length)) { tie(); if (f.fixed) f.fix(0); window.__go(16); } } else for (let j = 0; j < 6; j++) { tie(); window.__go(j === 5 ? 20 : 16); }
   st.C.render = draw; window.__go(1); return { t: +f.t.toFixed(2), 'lines [ship, hits, brightness, width, pulse, way to its next shot]': h.held.map((q) => [q.k, q.run, +q.bright.toFixed(2), +q.wide.toFixed(1), +q.on.toFixed(2), +q.soon.toFixed(2)]), shots: f.incoming.length, painting: !!f.painting }; }"""
-FITS = """() => { const l = []; for (const e of document.querySelectorAll('#start h1,#start p,#start button,#start span,#end p,#end button,#end dt,#end dd')) { if (!e.textContent || !e.checkVisibility()) continue; const q = e.getBoundingClientRect(); if (q.left < -1 || q.right > innerWidth + 1) l.push(e.textContent.slice(0, 40)); } return l; }"""
+FITS = """() => { const l = []; for (const e of document.querySelectorAll('#start h1,#start p,#start button,#start span,#end p,#end button,#end dt,#end dd')) { if (!e.textContent || !e.checkVisibility()) continue; const q = e.getBoundingClientRect(); if (q.left < -1 || q.right > innerWidth + 1 || e.closest('#start') && (q.top < -1 || q.bottom > innerHeight + 1)) l.push(e.textContent.slice(0, 40)); } return l; }"""
 
 
-ONLY = os.environ.get("LADDER_RUNS", "").split()  # a short part: storm (six locks at once), windows (six ships, the two windows of a weakened one), picks, small, big, start (only the start screen). Empty: all of it
+ONLY = os.environ.get("LADDER_RUNS", "").split()  # a short part: storm (six locks at once), windows (six ships, the two windows of a weakened one), picks, small, big, styles (the comparison: the fourth fight, his two words, the name, the table), start (only the start screen). Empty: all of it
 
 
-def play(b, home, size, wrong, picks=0, storm=False):
+def play(b, home, size, wrong, picks=0, storm=False, styles=False):
     tag, t0 = f"ladder-{size[0]}", time.time()
     p = b.new_page(viewport={"width": size[0], "height": size[1]})
     p.set_default_timeout(300_000)
@@ -67,7 +70,7 @@ def play(b, home, size, wrong, picks=0, storm=False):
         show(p, f"{tag}-{name}")
         bad = p.evaluate(FITS)
         if bad:
-            wrong.append(f"{name} {size[0]} too wide: {bad}")
+            wrong.append(f"{name} {size[0]} does not fit: {bad}")
         print(f"ladder {tag} {name}, real {time.time() - t0:.0f} s", flush=True)
 
     def bare(name):
@@ -87,9 +90,9 @@ def play(b, home, size, wrong, picks=0, storm=False):
     if picks is None:
         p.close()
         return
-    p.evaluate(KEPT.replace("@RULES@", rules()))
+    p.evaluate((STYLED if styles else KEPT).replace("@RULES@", rules()))
     p.goto(home)
-    p.click("text=Go on with your last run")
+    p.click("text=Continue your last run")
     p.wait_for_function("() => window.lock?.f && window.lock.stage && !window.lock.over", polling=300)
     p.evaluate("() => { const st = window.lock.stage; if (!st.pace) st.tune(16); st.pace.hold = true; st.pace.step = 0; st.apply(); }")
     if picks and storm:
@@ -144,7 +147,14 @@ def play(b, home, size, wrong, picks=0, storm=False):
                 wrong.append(f"no calm moment: {s}")
         p.close()
         return
-    if size[0] < 2000:
+    if styles:
+        s = p.evaluate(RUN, [20, False])
+        print("ladder styles", s, flush=True)
+        look("styles-fight")
+        if s["ships"] != 6:
+            wrong.append(f"six ships in the comparison: {s}")
+        p.evaluate("() => { for (const s of window.lock.f.foes) { s.rest = 0; s.harm = 200; } }")
+    elif size[0] < 2000:
         print("ladder", p.evaluate(RUN, [1.4, False]), flush=True)
         look("begins")
         s = p.evaluate(RUN, [9, False])
@@ -175,6 +185,19 @@ def play(b, home, size, wrong, picks=0, storm=False):
     p.evaluate("() => window.__go(600)")
     look("fair")
     p.keyboard.press("2")
+    if styles:
+        p.wait_for_timeout(300)
+        look("styles-named")
+        p.click("text=Compare the styles")
+        p.wait_for_timeout(400)
+        look("styles-table")
+        d = p.evaluate("() => Object.values(window.__docs || {})[0]")
+        q = ((d or {}).get("fights") or [{}])[-1]
+        print("ladder styles saved", d and d.get("kind"), len((d or {}).get("fights", [])), q.get("style"), q.get("word"), q.get("fair"), flush=True)
+        if not d or d.get("kind") != "styles" or len(d["fights"]) != 4 or q.get("word") != "no" or q.get("fair") != "partly" or p.locator("#end .sides tbody tr").count() != 10:
+            wrong.append("the comparison is not stored or shown as answered")
+        p.close()
+        return
     p.wait_for_function("() => !window.lock.over", polling=300)
     p.evaluate("() => { window.__go(33); document.dispatchEvent(new Event('x')); dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', key: 'Escape' })); window.__go(33); }")
     p.click("#wait [data-act=setup]")
@@ -182,7 +205,7 @@ def play(b, home, size, wrong, picks=0, storm=False):
     look("results")
     d = p.evaluate("() => Object.values(window.__docs || {})[0]")
     print("ladder saved", json.dumps({k: v for k, v in (d or {}).items() if k != "fights"}), len((d or {}).get("fights", [])), "fights", flush=True)
-    if not d or len(d["fights"]) != 4 or d["fights"][3].get("word") != "too hard" or d["fights"][3].get("fair") != "cheap":
+    if not d or len(d["fights"]) != 4 or d["fights"][3].get("word") != "too hard" or d["fights"][3].get("fair") != "unfair":
         wrong.append("not stored as answered")
     p.close()
 
@@ -200,11 +223,11 @@ def main():
     wrong = []
     with sync_playwright() as pw:
         b = launch(pw.chromium, headless=True)
-        for name, size, picks in (("storm", (1366, 768), 6), ("storm", (2560, 1263), 6), ("windows", (1366, 768), 6), ("windows", (2560, 1263), 6), ("picks", (2560, 1263), 8), ("small", (1366, 768), 0), ("big", (2560, 1440), 0), ("start", (1366, 768), None), ("start", (2560, 1440), None)):
+        for name, size, picks in (("storm", (1366, 768), 6), ("storm", (2560, 1263), 6), ("windows", (1366, 768), 6), ("windows", (2560, 1263), 6), ("picks", (2560, 1263), 8), ("small", (1366, 768), 0), ("big", (2560, 1440), 0), ("styles", (1366, 768), 0), ("styles", (2560, 1263), 0), ("start", (1366, 768), None), ("start", (2560, 1440), None)):
             if ONLY and name not in ONLY:
                 continue
             try:
-                play(b, f"http://127.0.0.1:{srv.server_address[1]}/index.html?fine", size, wrong, picks, name == "storm")  # fine: the full picture without a graphics chip; without it there is no st.pace
+                play(b, f"http://127.0.0.1:{srv.server_address[1]}/index.html?fine", size, wrong, picks, name == "storm", name == "styles")  # fine: the full picture without a graphics chip; without it there is no st.pace
             except Exception as e:  # the other size still counts
                 wrong.append(f"{size[0]} {picks} {str(e)[:900]}")
         b.close()

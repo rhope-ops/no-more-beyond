@@ -335,6 +335,17 @@ Step 1 of the plan for the hulls. The Maintainer: "a hull should decide the weap
 
 The perfect window of an ordinary pass is 80 to 87 ms wide. The test hand scatters by 70 ms, because with that it hits as many perfect ordinary shots as the Maintainer did (53 %). On a ship with two windows the counter-shot's window is 300 ms wide.
 
+## Version 32 (2026-12-30): test 2, four attack styles compared
+The order was: "make the diff test have multiple styles, like the firing in turns/groups. it needs to actually test".
+- **The comparison** (`Compare` in ladder-styles.js, `test()`, `names()` and `sides()` in ladder-page.js). Four fights against the same six ships from the same places: Free fire, In turns, In groups, Pressure (lock-styles.js). The order is mixed. The page names a style only after its fight, when he has said if the fight was fun and fair. At the end one table compares the four, and he can fight each style again. A run is kept under `nmb-styles` in the browser and as `styles-…` in the page's data. No style has a fixed timer: the next shot follows from the fight.
+- **The limit test stays** as the second choice on the start screen. Older runs stay in the page's data. A run that was not finished under other rules is not offered again (`RULES` 32).
+- **Fall back** (`falls`). A ship that loses its shield goes behind the others until the shield is restored.
+- **Counter-shot.** The window after two perfect dodges is 84 ms wide, half as wide as before.
+- **Levels.** Hard keeps half of a lock after a perfect dodge (Elite before). Elite keeps half too, and its locks grow 1.345 times as fast.
+- **Text.** Every line of both tests is plain and serious now: what happened, and what to do. The ships have the names of the shipyard list of 2026-12-30 (lock-fleets.js, lock-ships.js, ladder.js). Where that list has too few warships of a size, smaller or larger ships of the same faction lend their names.
+- **End screen.** A click or a key goes on 1.5 seconds after his ship is gone.
+- **Browser scenes.** `LADDER_RUNS` has the new part `styles`: the fourth fight, the two questions, the name and the table. The start screen must fit without scrolling.
+
 ## Version 31 (2026-12-30): wrecks of torn metal, his own ruins, what a picture costs
 The pictures of version 30 showed wrecks that stay, but they looked like dark glass: straight cuts, a pale edge that never went out, white specks, blue lace on the Navy.
 - **The cause.** The specks were not holes. They are the marks that glow in the soot of a burnt hull (`uEmber`), and they glowed for ever. So did the edge of each cut: its glow fell to a tenth and stayed there. The colors of the Congress and the Navy are pale and blue, so there it looked like stars and lace.
