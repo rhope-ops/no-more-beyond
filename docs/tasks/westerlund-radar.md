@@ -15,7 +15,7 @@ Tests: `radar.test.mjs`, `foresee.test.mjs`. Commands of the host, in `game-serv
 
 `view()` of `game-me.js` sends `me.meet.chart`, the answer of `foeChart`. `foeFacts`, `newsOf` and `onScale` give true values and stay in the host.
 
-- Food, fuel, mood and loyalty of others are not in the chart (the Maintainer, 2026-12-24: "you'd probably never know these.").
+- Food, fuel, mood and loyalty of others are not in the chart (the Administrator, 2026-12-24: "you'd probably never know these.").
 - `newsOf` reads the register of the ships (`join-ships.js`): the newest sighting or deed that the player was told, before today, who told it, and wear and crew of the ship on that day. Without news: "Sensors only".
 - The save gets no best look. The error of the best look that there can be is a part of each look, always the same for this ship, and a poorer look has an error of its own on top. So many looks come to the best look, never to the true value. The seed must not hold the own ship.
 - Sensors and news count in steps of a quarter. News is half as sure after 60 days (`HALF`). A reading of now wins over old news on each axis that sensors can read. `CONF` in `radar-data.js` is a sample, .9 for all.

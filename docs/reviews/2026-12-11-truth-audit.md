@@ -1,6 +1,6 @@
 # Truth audit: M1, M2, M3 and M2.5 against their specs (2026-12-11)
 
-- Asked by: the Maintainer, 2026-12-11 ("deeply concerned that all of these features ... aren't actually functioning").
+- Asked by: the Administrator, 2026-12-11 ("deeply concerned that all of these features ... aren't actually functioning").
 - Method: 4 fresh read-only reviewer agents (Opus), with no access to earlier status files, reviews or handoffs. Each checked every R row and A test in its range against the code and against test runs it made itself, and traced whether the live game (v2.html → src/main.js) calls the code.
 - Code audited: commit 3713867 (branch claude/m25-econ-ripple-a45 = feat/m25-expansion + 3A, 4B and the A45 test rewrite). M1 to M3 are the same as on main.
 - Status words: Works (called in the live game, and a passing test or a clear full code path); Partial (some of the promise missing); Stub (code exists but the live game never calls it, or it does nothing real); Missing.

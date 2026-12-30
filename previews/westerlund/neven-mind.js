@@ -3,12 +3,12 @@
 //   step(crew, i), sign(crew, i), hands(crew, i), sense(crew, i), firm(crew, i)      what it does to one person: words, times work, 0..1 for danger, times obedience
 //   warn(crew)      one message for each new step, never left to chance: [{ step, who: [i], say }]. Call it after load() and guard(). It writes down what it said
 //   signs(crew, days)      what somebody saw in these days: [{ i, step, with, say }].   unease(crew): steps of mood of the others.   heard(crew): hexes from which the listeners hear them
-// The Maintainer, 2026-12-24: "your idea for neven beginning to make crew act strange is good." (Small, wrong things, such as people who answer before you ask.)
+// The Administrator, 2026-12-24: "your idea for neven beginning to make crew act strange is good." (Small, wrong things, such as people who answer before you ask.)
 import { KIND, DEPT, hash } from './people.js';
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), here = (crew) => [...crew.id.keys()].filter((i) => crew.out[i] >= 0);
 // samples. LOAD: for each charge that somebody loads; five full loads of a small ship (6 charges) bring one person to the last step. GUARD: for each day that one person guards it alone; more people share it. FADE: for each day, so a year and more from the last step to nothing. WARD: times that with a sickbay
 export const LOAD = 3, GUARD = .5, FADE = .15, WARD = 2.5;
-// how much of it each kind takes: baseline humans feel more than others (the Maintainer, 2026-12-22). Xenohumans have Xenoform blood already. Machines feel nothing
+// how much of it each kind takes: baseline humans feel more than others (the Administrator, 2026-12-22). Xenohumans have Xenoform blood already. Machines feel nothing
 export const FEELS = { person: 1, cyborg: .75, xeno: .3, tissue: .3, body: .3, machine: 0 };
 // from: exposure. hands: times work, the gain on the way. sense: 0..1, for danger. firm: times obedience. seen: chance for each day that others notice something
 export const STEPS = [

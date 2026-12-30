@@ -263,7 +263,7 @@ const VERSIONS = {
   a3: ['Store room 9', 'Perdition’s Reach, from the inside. Something walks on the roof and cuts a ring. Three people go into its mass. One is kept, to become a pilot.', storeRoom9],
   a1: ['Dissenting Vote', 'The Congress. Seven bodies, one mind and one line of light. It asks each person, and more bodies come out than went in.', dissentingVote],
 };
-// out of the list, and kept here: the Navy never boards (the Maintainer, 2026-12-23)
+// out of the list, and kept here: the Navy never boards (the Administrator, 2026-12-23)
 export const ARCHIVED = {
   c1: ['Soft Landing', 'Jovian Systems Navy, on the hull of a Combine cruiser. First a call to stand down. Then three black slabs without a light, a seal, four small cutters and sleep. Nobody is missing.', softLanding],
 };

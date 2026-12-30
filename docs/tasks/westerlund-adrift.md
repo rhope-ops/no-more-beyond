@@ -1,6 +1,6 @@
 # Westerlund: people adrift, what comes after the fight (plan, version 3, 2026-12-23)
 
-**Status:** two fresh reviews (8 MAJOR and 4 MINOR, then 5 MAJOR); all are worked into this text, the last five without a third review. Order: coordinator, 2026-12-23. The field belongs to the boarding session (`adrift.js`, plan `westerlund-spill.md`), the world after it to me. Words of the Maintainer: `westerlund-decisions.md`, "people in open space", and "depends."
+**Status:** two fresh reviews (8 MAJOR and 4 MINOR, then 5 MAJOR); all are worked into this text, the last five without a third review. Order: coordinator, 2026-12-23. The field belongs to the boarding session (`adrift.js`, plan `westerlund-spill.md`), the world after it to me. Words of the Administrator: `westerlund-decisions.md`, "people in open space", and "depends."
 
 **Problem.** `aftermath(b)` says for each person who went out: saved, taken, left or dead. The world hears nothing of it: people of others on board vanish, people left alive too, and no deed counts.
 

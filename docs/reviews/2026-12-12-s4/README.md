@@ -1,6 +1,6 @@
 # S4 visuals and UX: in-game before/after (2026-12-12)
 
-Gate (the Maintainer, 2026-12-12, through the coordinator): no visual change merges until in-game screenshots sit next to the approved preview (https://claude.ai/artifact/WjPFZGToabyCUobbMwqupZ, the Blend column: rings are light lines with a 50% owner tint) and the Maintainer says yes.
+Gate (the Administrator, 2026-12-12, through the coordinator): no visual change merges until in-game screenshots sit next to the approved preview (https://claude.ai/artifact/WjPFZGToabyCUobbMwqupZ, the Blend column: rings are light lines with a 50% owner tint) and the Administrator says yes.
 
 ## Visual changes in this PR
 
@@ -21,6 +21,6 @@ Method (`ringshots.py`): headless Chromium through `tools/browser.py` `launch()`
 - The game's key handler no longer throws on a key event sent to `window`.
 - Dead role-7 (cluster glyph) code in the probe vertex shader is gone; role 7 is never written since PR #114.
 
-## Open: A69 and V7 (the Maintainer decides)
+## Open: A69 and V7 (the Administrator decides)
 
 `a69-tutorial-card-1280.png`: at 1280x720 the first-run tutorial card (286x204 px, 6.3% of the view) takes the canvas below the R80 limit of 88% unobstructed. The persistent HUD alone leaves 88.2% (1280x720) and 90.6% (1440x900). With the card: 81.7% and 86.0%.

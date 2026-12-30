@@ -26,7 +26,7 @@ export function boats(S, { seed = 1, leave = true, crew = S.crew, me = true, shi
   const helped = alive.filter(({ m }) => !able(m)).slice(0, up.length), go = leave ? [...up, ...helped] : [], stay = new Set(alive.map((q) => q.i)), total = n + lost; let k = 0;
   const pods = Array.from({ length: total }, (_, j) => ({ j, ok: j < n, who: [] })).sort((a, b) => rnd(seed, 'pod', a.j)() - rnd(seed, 'pod', b.j)()); for (const q of go) { const p = pods.slice(k).concat(pods.slice(0, k)).find((x) => x.who.length < seats); if (!p) break; p.who.push(body(q)); stay.delete(q.i); k = (pods.indexOf(p) + 1) % total; }
   for (const p of pods) if (p.who.length) { if (p.ok) out.push(pod(`pod${p.j}`, S.ship.fleet, seats, p.who)); else dead.push(...p.who.map((q) => q.i)); }
-  if (me && leave) { const mine = out[0] || pod('mine', S.ship.fleet, 1, []); mine.me = true; if (!out.length) out.push(mine); } // the commander has a seat (the Maintainer: the player escapes in a pod)
+  if (me && leave) { const mine = out[0] || pod('mine', S.ship.fleet, 1, []); mine.me = true; if (!out.length) out.push(mine); } // the commander has a seat (the Administrator: the player escapes in a pod)
   const rest = [...stay].map((i) => body(all[i])), torn = s ? 1 - s.main.m / s.whole : 0;
   if (rest.length || (me && !leave)) out.push({ id: 'hulk', kind: 'hulk', fleet: S.ship.fleet, seats: crew.length, who: rest, o2: HULK.o2 * crew.length * (1 - torn), J: Math.max(1e9, S.batt), reactor: S.reactors.some((p) => p.ok) && s?.reactor?.state !== 'unstable' && rest.some((q) => !q.hurt), ice: HULK.ice * crew.length, area: HULK.area + HULK.each * crew.length, beacon: HULK.beacon, push: 5, dv: S.drives.some((p) => p.ok) ? S.dv : 0, me: me && !leave });
   return { fleet: S.ship.fleet, boats: out, dead: dead.sort((a, b) => a - b), n: crew.length };
@@ -82,7 +82,7 @@ export function drift(w, g, P, { plan = [{ day: 0, mode: 'call' }], choose = () 
   const C = COMES[end.by], alive = fates.map((f, i) => i).filter((i) => fates[i] === 'home'); for (const i of alive) { const r = rnd(w.seed, 'fate', i)(); if (end.pirate) continue; if (end.end === 'convert' && end.by === 'mma') fates[i] = 'taken'; else if (end.end === 'convert') { if (r < (C.joins || 0)) fates[i] = 'taken'; } else if (end.end === 'prison' && r < C.holds) fates[i] = 'taken'; }
   log.push({ day: end.day, kind: 'found', by: end.by, end: end.end }); return { ...end, refuge: w.refuge || D.REFUGE, days: round(end.day + end.way), fates, log, saved, people, become: end.by === 'mma' && end.end === 'convert' ? Object.fromEntries(alive.map((i) => [i, pilot(w, g, i) ? 'pilot' : 'biomass'])) : null };
 }
-// whom the Reach makes a pilot: xenohumans, metahumans, and a few people of promise. The others become biomass (the Maintainer, 2026-12-23)
+// whom the Reach makes a pilot: xenohumans, metahumans, and a few people of promise. The others become biomass (the Administrator, 2026-12-23)
 const pilot = (w, g, i) => { const k = g.boats.flatMap((b) => b.who).find((q) => q.i === i)?.kind; return k === 'xeno' || k === 'tissue' || rnd(w.seed, 'promise', i)() < .08; };
 // the last finder: scavengers. Only when even they are enemies it is a robbery, and life goes on after that too
 const last = () => ({ id: 'sweep', f: 'spc', what: 'ship', cls: 0, sees: 90000, d: 1e9 });

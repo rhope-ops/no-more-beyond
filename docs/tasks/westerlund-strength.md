@@ -1,6 +1,6 @@
 # Westerlund: strength of the factions and of the ship sizes (plan, 2026-12-23)
 
-**Order** (the Maintainer, 2026-12-22, `docs/specs/westerlund-decisions.md`, "Balance targets"): that many Union ships match ONE ship of the same size when both sides play well: XFT 5, NMB 3, Congress 2.5, UIC 2.5, ASI 2, Navy 1.5, Federation 1.25, Union 1, Reach .8, Spacers .6. 4 ships of one size match one of the next size: small, large, capital, Sovereign. A good player wins 75% of even fights, auto 25 to 30%. Done = group fights at 40 to 60% for each line.
+**Order** (the Administrator, 2026-12-22, `docs/specs/westerlund-decisions.md`, "Balance targets"): that many Union ships match ONE ship of the same size when both sides play well: XFT 5, NMB 3, Congress 2.5, UIC 2.5, ASI 2, Navy 1.5, Federation 1.25, Union 1, Reach .8, Spacers .6. 4 ships of one size match one of the next size: small, large, capital, Sovereign. A good player wins 75% of even fights, auto 25 to 30%. Done = group fights at 40 to 60% for each line.
 
 **Problem** (measured on the merged tree, 30 fights each, `bout()` of `intel.js`):
 1. All ships of a size have the same parts, so technology does not exist. NMB against 3 Union cruisers: 0%, also with three times the mass of arms.

@@ -172,7 +172,7 @@ def run(headed):
         page = browser.new_page(viewport={"width": 1280, "height": 720})
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
-        # The live page builds an M2.5 world because GAME.m25Live is true (the Maintainer, 2026-12-12, PR #117).
+        # The live page builds an M2.5 world because GAME.m25Live is true (the Administrator, 2026-12-12, PR #117).
         catalog = (ROOT / "src" / "catalog.js").read_text(encoding="utf-8")
         assert "m25Live: true," in catalog, "S2 needs the live page to start with M2.5 on (GAME.m25Live)"
         page.goto(f"http://127.0.0.1:{srv.server_port}/v2.html", wait_until="domcontentloaded", timeout=45000)

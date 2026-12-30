@@ -1,6 +1,6 @@
 # Plan: a calm flight through a larger space (first order of the Union)
 
-**Problem.** The Maintainer played it (2026-12-28, 12:25 PM): "flying to destinations on the hex happens too fast with lots of rock popin and text triggering constantly because of the speed the ship moves at. then it's weird pauses and clunky boxes"; "the hex grid is simply too small; not the hexes themselves but ringed gas giant should have much more space around it filled with places to explore and visit". 12:34 PM: "I like the idea of zoom naturally affecting speed. I want to be able to zoom all the way in and watch ship gracefully chart across the cosmos through dust and twilight."
+**Problem.** The Administrator played it (2026-12-28, 12:25 PM): "flying to destinations on the hex happens too fast with lots of rock popin and text triggering constantly because of the speed the ship moves at. then it's weird pauses and clunky boxes"; "the hex grid is simply too small; not the hexes themselves but ringed gas giant should have much more space around it filled with places to explore and visit". 12:34 PM: "I like the idea of zoom naturally affecting speed. I want to be able to zoom all the way in and watch ship gracefully chart across the cosmos through dust and twilight."
 **Measured today** (6 seeds, relay to Relay Twelve): 17 to 21 s for 13 hours of the clock, 2.3 hexes in a second while the eye sits at the hull, a new line every 2.0 s, up to 3 short stops.
 
 | Design | For | Against |

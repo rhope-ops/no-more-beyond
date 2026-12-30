@@ -1,7 +1,7 @@
 // Who works how well at a module, outside of a fight (in a fight: pace() in crew.js). Pure, no dice. Plan: docs/tasks/westerlund-crew-4.md
 //   work(crew, ids, 'electronics', { need: 3, place: { heat: .2 }, player })   ->  { good, speed, waste, risk, mood }, 1 = an average crew at full number
 //   assign(crew, places, { player, posts })                                       ->  { person id: key }, the automatic choice for everybody without a post
-// The Maintainer, 2026-12-23: "the nature of the crew interacting it with it affects how much is earned or used". Every number is a sample
+// The Administrator, 2026-12-23: "the nature of the crew interacting it with it affects how much is earned or used". Every number is a sample
 // All of it reads only traits that show, so no number here tells a hidden one
 import { DEPT, KIND } from './people.js';
 import { nature, reach, factor, will, open, perksOf, DEPARTMENTS } from './staff.js';

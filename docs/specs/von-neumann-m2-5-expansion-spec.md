@@ -1,6 +1,6 @@
 # Spec: No More Beyond — Phase A.5 (M2.5) Active Presence, Microbial/Fungal Engines & Planetary-to-Space Metamorphosis
 
-Status: Approved 2026-12-10 (Claude Fable 5.2 Audited & Maintainer Approved) · Owner: the Maintainer · Updated: 2026-12-10
+Status: Approved 2026-12-10 (Claude Fable 5.2 Audited & Administrator Approved) · Owner: the Administrator · Updated: 2026-12-10
 
 Companion to canonical spec [`docs/specs/von-neumann-pivot.md`](../../docs/specs/von-neumann-pivot.md) (`R1`–`R43`, `E1`–`E33`, `D1`–`D24`, `A1`–`A28`). All new identifiers continue cleanly from `R44`, `E34`, `D25`, and `A29`. Unapproved numeric tuning constants remain marked `(REC)` until frozen by the `A45` parity and soak gates.
 
@@ -637,7 +637,7 @@ Consulted `claude-fable-5-2` via Anthropic Messages API across **6 calls** (`Par
 
 ## Open questions
 
-- None blocking approval. Optional post-A5.4 playtest revisit: check whether 3×3 Doctrine Matrix still feels right once Propagation Wave + Focal Coherence + Avatar are playable (`D25`), and review Wave A5.4's `2.2×` upkeep sensitivity sweep (`A45`) · **the Maintainer** · non-blocking.
+- None blocking approval. Optional post-A5.4 playtest revisit: check whether 3×3 Doctrine Matrix still feels right once Propagation Wave + Focal Coherence + Avatar are playable (`D25`), and review Wave A5.4's `2.2×` upkeep sensitivity sweep (`A45`) · **the Administrator** · non-blocking.
 
 ---
 

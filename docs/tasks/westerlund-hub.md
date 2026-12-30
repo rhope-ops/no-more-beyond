@@ -1,4 +1,4 @@
-# Plan: the ship hub, with the people at work (order of the Maintainer, 2026-12-23)
+# Plan: the ship hub, with the people at work (order of the Administrator, 2026-12-23)
 
 Order, word for word: "the ship hub/management screen needs to show every category of ship modules and in real time go to each where crew are so they can be moved/swapped to better optimize their work. show them working, too. just like the shipyard/builder actually adds and removes modules so the player sees their ship as it really is".
 
@@ -31,5 +31,5 @@ Order, word for word: "the ship hub/management screen needs to show every catego
 **Limits** at 1859 x 935: 120 draw calls, 600,000 triangles with shadows, 4 ms of script. Figures use the middle and far mesh only (about 9,000 triangles), camera 8 m or more from a face. `warm()` prepares ship, cut, rooms and figures, in full and light level; the cut has its own material and program key, for the chosen module only.
 **Assumptions.** The same shapes as the yard are "as it really is" (order, high) · 24 people are enough in one picture (measure, medium) · a gun house of 3.5 m under a turret is believable (pictures, low).
 **What can go wrong.** Rooms look like toys: true sizes (door .8 x 2 m, rail 1.1 m), each picture beside a sky · new programs in the flight: count them, also when the level changes · poses in couches and at rails do not exist yet: made with the skeleton of `body-move.js`.
-**Steps.** 0 contract with crew, yard and crew in the game (world session) · 1 data and tests · 2 first head: engines, laser, containers · 3 all categories · 4 large ships. **Test:** crews of 1, 14 and 300; start ship, refit, 36 sections, each case above. The look needs the Maintainer's yes before main; the coordinator merges.
+**Steps.** 0 contract with crew, yard and crew in the game (world session) · 1 data and tests · 2 first head: engines, laser, containers · 3 all categories · 4 large ships. **Test:** crews of 1, 14 and 300; start ship, refit, 36 sections, each case above. The look needs the Administrator's yes before main; the coordinator merges.
 **Open choices.** 1. The clock while a person walks: it stands (REC), or the walk costs time. 2. A person at a module that a machine runs: a small gain (REC), or none. 3. Laboratory, medical, hangar and making have no part: the supply or yard session adds them (REC), or they are rooms in the berths.

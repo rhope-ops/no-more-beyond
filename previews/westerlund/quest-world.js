@@ -6,7 +6,7 @@ import { random } from './quests.js';
 import { ruin } from './demi-form.js';
 const F = ['spc', 'exu', 'jsn', 'nmb', 'gfd', 'mma', 'cng', 'uic', 'asi'], WAR = { 'uic|mma': .3, 'uic|asi': .25, 'uic|nmb': .02, 'uic|gfd': .03, 'uic|exu': .03, 'asi|spc': .45, 'asi|exu': .5, 'asi|jsn': .5, 'asi|nmb': .4, 'asi|gfd': .55, 'asi|cng': .4, 'asi|mma': .6, 'gfd|cng': .15, 'exu|cng': .15, 'jsn|cng': .05, 'nmb|cng': .02, 'spc|cng': .02, 'gfd|exu': .9, 'gfd|jsn': .35, 'exu|jsn': .2, 'spc|gfd': .1, 'spc|exu': .1, 'nmb|gfd': .05, 'nmb|exu': .05, 'nmb|jsn': .05, 'spc|jsn': .02, 'spc|nmb': .02 }, NAMES = ['Ansa', 'Bei', 'Corin', 'Dell', 'Esme', 'Farid', 'Gale', 'Hanne', 'Ilya', 'Jun', 'Kesh', 'Lune', 'Mirre', 'Noor', 'Oda', 'Pell', 'Quill', 'Rasmin', 'Sefa', 'Tove'];
 const JOBS = { asi: ['envoy'], uic: ['scholar', 'engineer', 'captain', 'officer', 'broker'], mma: ['preacher', 'captain'], spc: ['captain', 'broker', 'engineer', 'foreman'], cng: ['officer', 'scholar', 'engineer', 'broker'], any: ['captain', 'broker', 'officer', 'foreman', 'scholar', 'engineer'] };
-// Models marked No by the Maintainer never appear in a game
+// Models marked No by the Administrator never appear in a game
 export const NO = new Set(['spc/A/ship1', 'spc/A/ship4']);
 const MODELS = CONTENT.filter(([id]) => !NO.has(id)).map(([model, name, t]) => { const l = t.split(' '), clean = l.map((x) => x.replace('?', '')); return { model, name, tags: clean, hidden: l.filter((x) => x.endsWith('?')).map((x) => x.slice(0, -1)), f: clean.find((x) => x.startsWith('faction:')).slice(8), kind: clean.find((x) => x.startsWith('kind:')).slice(5), crown: clean.includes('size:sovereign'), seat: clean.includes('size:seat') }; });
 const POOL = {}; for (const m of MODELS) (POOL[`${m.f}/${m.kind}`] ??= []).push(m);

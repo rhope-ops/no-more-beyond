@@ -2,7 +2,7 @@
 
 Usage: python3 tests/esc_menu_visual_e2e.py [--target server|bundle] [--out-dir DIR]
 
-The Maintainer, 2026-12-12: "there needs to be a menu when i press esc with new game and settings available."
+The Administrator, 2026-12-12: "there needs to be a menu when i press esc with new game and settings available."
 Checks, in a headless browser on a local server:
   1. Esc in Accumulation opens the menu, with Resume focused;
   2. the sim does not advance while the menu is open;

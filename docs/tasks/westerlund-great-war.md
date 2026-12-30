@@ -1,4 +1,4 @@
-# Great campaigns, risk, and capitals that fall (plan; order of the Maintainer, 2026-12-23)
+# Great campaigns, risk, and capitals that fall (plan; order of the Administrator, 2026-12-23)
 
 "how often are there massive fleet battles? does the AI controlling each faction take risks? can they lose their capital?"
 

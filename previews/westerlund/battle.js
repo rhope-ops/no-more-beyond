@@ -19,7 +19,7 @@ export const FLAK = { each: 2, kill: .6, pod: .15, barrage: 2.5, long: 6, reload
 export const TILE = { size: 4, left: [1, .7, .45, .3, .2] };      // sample: m, and strength after 0, 1, 2, 3, 4 and more hits. A brittle tile cracks whole (known from ceramic plate)
 export const SPOIL = 40;                                            // sample: J/kg that stops a machine. A 10 g fragment at 1 km/s (5 kJ) that cuts one pipe ends the work of 125 kg
 export const SHIELD = { back: .4, late: .2, more: .5, boost: 5, wear: .12 }; // wear: an overload burns out this share of the coils (a coil that quenches heats itself), so a shield gets weaker with each one   // sample: it returns at 40% of its store, or at 20% if it broke when it was overcharged. more: extra store for boost seconds
-// A salvo that is timed: missiles worth blow of the store land within sec seconds on a shield that was open already, or ripe full before the first one. It cools down every coil at one time, so the shield stays off for hold seconds or more. A salvo that breaks a cold shield alone does not do it (samples; the Maintainer, 2026-12-23: timing must pay)
+// A salvo that is timed: missiles worth blow of the store land within sec seconds on a shield that was open already, or ripe full before the first one. It cools down every coil at one time, so the shield stays off for hold seconds or more. A salvo that breaks a cold shield alone does not do it (samples; the Administrator, 2026-12-23: timing must pay)
 export const TIMED = { ripe: .6, blow: .3, sec: 4, hold: 36 };
 export const BEAM = { wide: 5, eff: .5 }, PULSE = { wide: 15, trip: 1e5, inside: .2, sleep: 30 }; // sample: radius of the spot in m at 30 km. PULSE: J/m2 that trips a machine, share that gets in behind plate, s until it runs again
 export const SKIN = { t: .008, breaks: 10, left: .2 };             // sample: the outer skin. A slug shorter than 10 x its thickness breaks up on it (law: this is how a Whipple shield works)
@@ -677,7 +677,7 @@ export const power = (S) => sum(S.P, (p) => (p.ok && ARMS.has(p.arm) ? (p.shot ?
 export const alien = (p, fleet) => fleet === 'xft' || !!p.T?.breaks || p.part === 'scales';
 // an advanced part. The Folder engine is one too, but every ship has it, so it is nothing special
 export const special = (p) => p.T?.tier === 'advanced' && p.kind !== 'folder';
-// what No More Beyond calls interesting (the Maintainer, 2026-12-23): Xenoform technology, a special module (advanced tier, with nevenite in it), special crew (ship.notable), and the rare ships: Xenoforms, ASI, The Congress and the Reach
+// what No More Beyond calls interesting (the Administrator, 2026-12-23): Xenoform technology, a special module (advanced tier, with nevenite in it), special crew (ship.notable), and the rare ships: Xenoforms, ASI, The Congress and the Reach
 const RARE = new Set(['xft', 'asi', 'cng', 'mma']);
 export const worth = (foe) => RARE.has(foe.fleet) || foe.notable || foe.parts.some((p) => p.ok && (p.alien || p.special));
 // when a faction dares to board. v: what it sees, left: people who can still act, n: how many it calls few. flak: share of the other flak that is out, guns: share of the other guns that still works
@@ -805,7 +805,7 @@ export function plan(v, style = 'full', r = Math.random) {
 // ---- the player's ship without its captain. The same ship, the same laws and the same dice as with one: this crew only gives fewer orders, at random parts, and in the first turn none. It never waits for a window, does not look who the enemy is, and answers what it saw one turn ago. Only for the player's side: every enemy uses plan()
 // orders: how many it gives in one turn. think: turns between two looks at its targets. start: the first turn in which it shoots, it waits for a word that does not come. salvo: share of the missiles that leaves each time. eye: chance that it picks a gun, else any part of the ship. late: s that flak and decoys come after the right moment (all samples)
 export const AUTO = { orders: 5, think: 3, salvo: 1, eye: .35, late: .2, start: 1 };
-// the Maintainer, 2026-12-24: auto shows what the captain and the crew are worth, and it is always open. lead: 0 for a crew and a captain at the start (the numbers above), 1 for masters (ship.lead, from staff.js). All samples
+// the Administrator, 2026-12-24: auto shows what the captain and the crew are worth, and it is always open. lead: 0 for a crew and a captain at the start (the numbers above), 1 for masters (ship.lead, from staff.js). All samples
 export const MASTER = { orders: 8, think: 1, salvo: 1, eye: .9, late: 0, start: 0 }, led = (lead = 0) => { const k = clamp(lead || 0, 0, 1); return k ? Object.fromEntries(Object.keys(AUTO).map((q) => { const n = AUTO[q] + (MASTER[q] - AUTO[q]) * k; return [q, ['orders', 'think', 'start'].includes(q) ? Math.round(n) : n]; })) : AUTO; };
 export function auto(v, r = Math.random) {
   const S = v.own, A = led(S.ship?.lead), M = (S.alone ??= { at: null, saw: [] }), foe = v.foe.parts.filter((p) => p.ok), l = [], saw = M.saw, stock = sum(S.P, (p) => p.stock); M.saw = []; const need = (o) => M.saw.push({ t: r() * 4, ...o }), in0 = v.missiles.filter((m) => m.kind === 'missile'), inT = v.missiles.filter((m) => m.kind === 'tendril');

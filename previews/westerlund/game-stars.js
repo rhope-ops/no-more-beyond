@@ -1,5 +1,5 @@
 // The star systems, made from the seed: a star and a random number of major bodies on orbits. The size of a body (class 1 to 7) sets how many hexes its own field has. Pure, and nothing of it is saved except what game-map.js puts into the world
-// The Maintainer, 2026-12-23: a random number of major bodies, minor bodies in their fields, and that makes systems more or less valuable
+// The Administrator, 2026-12-23: a random number of major bodies, minor bodies in their fields, and that makes systems more or less valuable
 // Every number is a sample, if the line does not say who decided it
 export const EDGE = 4.5e12, STEP = 5;                        // m: the outer edge of a system, about the orbit of Neptune. STEP: radius of a field for each class, in hexes (the coordinator, from the older design)
 const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); h ^= h >>> 15; h = Math.imul(h, 2246822519); h ^= h >>> 13; return h >>> 0; };

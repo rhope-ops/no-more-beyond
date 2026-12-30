@@ -14,7 +14,7 @@ Open, MINOR:
 |---|---|---|
 | `plating.js` `volumeOf`, `app.js` `trim()` | shading data grew to 11 MB for one model; the cache of 48 models does not count it | count `uAO.value.image.data.byteLength` in the limit, or lower the 144 grid cap |
 | `roles-new-nmb.js` Carriage Paid | 2 grips at the No More Beyond Base, needs 5 | more fixed surface along the deck side |
-| `fleet-uic.js` Long Study | 48 containers outside, the port uses a door | move them clear, or the Maintainer lists it as armoured |
+| `fleet-uic.js` Long Study | 48 containers outside, the port uses a door | move them clear, or the Administrator lists it as armoured |
 | Odd Job at the No More Beyond Base | 2.7 loads for each visit, needs 3 | containers within crane reach |
 | Heat c1 after Disable or Hold | shader error `'vO' : redefinition` (also at `d6f40d8`) | rename one of the two declarations |
 
@@ -24,7 +24,7 @@ Not checked: audio with real files, a real graphics card, keyboard on the new sc
 
 - The patrol ship at Vacant Seat (first MAJOR below): already repaired in the batch at `858d7d6`; `dock-cng-fit.mjs` says "fits".
 - Ports and the true-size view now show the new Union and Reach hulls in place of the archived ones. `port-fit.mjs` says "fits" for exu, spc, jsn and mma with no traffic. With 2 h of traffic at Union station 3, `Standing Order` moves 4.6 loads for each visit (the check needs 5); the old hull passed. Owner: Port.
-- Films, war data and the ship builder still use the archived hulls: each film is set by hand on its hull, so a new hull needs a new set-up. The Maintainer decides.
+- Films, war data and the ship builder still use the archived hulls: each film is set by hand on its hull, so a new hull needs a new set-up. The Administrator decides.
 - Port names "Kite" and "Blade" are now "Split station" and "Thin station".
 - News lines wrap (two lines of news, not three). The focus stays on the enemy tab and returns to "Fight with it". Undo gives the ship its old name back.
 
@@ -41,7 +41,7 @@ Open, MAJOR (paths in `previews/westerlund/`):
 | 1 | `fleet-cng.js` `ship1`, station 3, places 8-11 | the ways of bodies and blocks go through the station (`node dock-cng-fit.mjs <three folder>`: 8 FAIL lines) | fit `ship1` again and run the check | Congress |
 | 2 | `data.js:102` `AGAIN` | an old pick shows on a redesigned Congress colony or station; `station1` has two times and the older one wins | add the keys with a time after the redesign, at the end of the list; the right time depends on when the page showed the new models | coordinator |
 
-Open, MINOR: `port-page.js:17`, the true-size view, films and war data still use archived ships (the Maintainer decides); port names "Kite" and "Blade" open diamond stations; intelligence news lines are cut with "…"; focus is lost after an enemy tab (`show-world-intel.js`) and after Esc back to the yard (`show-panels-build.js`); "Another ship" then Undo keeps the new title.
+Open, MINOR: `port-page.js:17`, the true-size view, films and war data still use archived ships (the Administrator decides); port names "Kite" and "Blade" open diamond stations; intelligence news lines are cut with "…"; focus is lost after an enemy tab (`show-world-intel.js`) and after Esc back to the yard (`show-panels-build.js`); "Another ship" then Undo keeps the new title.
 
 Full lane on `d6f40d8`: 295 of 298 tests pass. Real failures: `intel.test.mjs:23` and `intel-war.test.mjs:14` (known). `fx-bounce.test.mjs:20` failed its time limit under load and passes alone.
 

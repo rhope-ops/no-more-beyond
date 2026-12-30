@@ -190,7 +190,7 @@ test('A84-03', 'Doctrine Priority routes XP physically: Archive at Core, Field a
   const a = M4.routeXp(eng, probe, 'autonomy');
   assert.equal(a.bankAt, 'inPlace');
   assert.equal(a.volatile, true, 'Autonomy XP stays Volatile longer');
-  // TODO(open question Q4): fallback when Field has no powered Relay is not stated; asserted as Core. Maintainer to confirm.
+  // TODO(open question Q4): fallback when Field has no powered Relay is not stated; asserted as Core. Administrator to confirm.
 });
 
 test('A84-04', 'Sited Trial odds read sector Flux/heat/Drift; E109 raid drops 50% escrow as FLAG_BLACKBOX, nothing deleted', 'C3', ['trialOutcomeOdds', 'abortTrialAtSector', 'FLAG_BLACKBOX'], (M4) => {

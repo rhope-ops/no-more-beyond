@@ -1,8 +1,8 @@
-# Plan: rivals who remember (order of the Maintainer, 2026-12-23; pure module, no pictures)
+# Plan: rivals who remember (order of the Administrator, 2026-12-23; pure module, no pictures)
 
-Status: reviewed on 2026-12-23 (5 MAJOR, 6 MINOR, all accepted, worked into this text). It needs step 0 of `westerlund-piracy.md` first. Words of the Maintainer: "rivals who remember you, and a clear 'this happened because…'."
+Status: reviewed on 2026-12-23 (5 MAJOR, 6 MINOR, all accepted, worked into this text). It needs step 0 of `westerlund-piracy.md` first. Words of the Administrator: "rivals who remember you, and a clear 'this happened because…'."
 
-**To be reworked (the Maintainer, 2026-12-28):** one or two rivals in all, only after paths crossed; elite pilots and elite ships come beside them, and factions have rivals among themselves. His words stand in `docs/specs/westerlund-decisions.md`, "Rivals and elite ships". Nothing of it is built: the plan below and the code still say 12.
+**To be reworked (the Administrator, 2026-12-28):** one or two rivals in all, only after paths crossed; elite pilots and elite ships come beside them, and factions have rivals among themselves. His words stand in `docs/specs/westerlund-decisions.md`, "Rivals and elite ships". Nothing of it is built: the plan below and the code still say 12.
 
 **Outcome.** Up to 12 named captains and officers live in the world at a time, taken from its real ships. They keep what the player did, grow, change ships, carry scars, and come back at a fitting time to help, hunt or make an offer. Each time the player can see why: "You left me at Tar Heel." Done = the tests below pass in the whole game.
 

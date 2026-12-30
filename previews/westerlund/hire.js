@@ -1,4 +1,4 @@
-// Where new people come from (the Maintainer, 2026-12-23): stations of factions that like the player, rescue pods, prisoners who are won over, quests. Pure.
+// Where new people come from (the Administrator, 2026-12-23): stations of factions that like the player, rescue pods, prisoners who are won over, quests. Pure.
 //   candidates('jsn', 'port-3', day, { like: .4, run })  ->  [{ name, kind, dept, rank, rare, traits, wage, fee, person }]     the same list all week, also after a reload
 //   sign(crew, c, run)                                                                                                         when the fee is paid
 // run: { legends: [ids that are taken] } is kept by the run: a legend exists one time. Nobody here makes, hires or replaces a mind of the Demiurges: the run hands it over with crew.join({ special ... })
@@ -21,7 +21,7 @@ export function born(faction, id, { rare = null, luck = 1, dept = null, kind = n
 }
 export const offer = (p, player = null, price = 1) => show(p, player, price);
 const show = (p, player, price = 1) => { const c = new Crew(p.home, 1, true), i = c.join(p), seen = p.kind === 'machine' ? [] : known(p.id, p.days), w = wage(c, i); return { name: c.name(i), kind: p.kind, dept: p.dept, rank: p.rank, rare: p.rare, level: c.level(i), traits: seen, story: p.more?.story || null, perk: p.more?.perk ? { id: p.more.perk, ...ALL[p.more.perk] } : null, wage: w, fee: p.kind === 'machine' ? Math.round(w * 4 * price) : Math.round(w * FEE * (1 + RARE.indexOf(p.rare)) * price), person: p }; }; // a robot is bought
-// hunted: the player has something of the Demiurges, and every faction wants it (the Maintainer): nobody signs on at a station
+// hunted: the player has something of the Demiurges, and every faction wants it (the Administrator): nobody signs on at a station
 export function candidates(faction, place, day, { like = 0, hunted = false, run = null, crew = null, player = null } = {}) {
   if (hunted || like < MIN || !STAFF[faction]) return []; const week = Math.floor(day / WEEK), key = text(`${faction}/${place}/${week}/${run?.seed ?? 0}`), n = Math.min(MOST, Math.round(3 + 7 * Math.max(0, like) + 2 * dice(key)())) /* who likes the player shows more people, never other people: so waiting for a better mood is no new throw of the dice */, P = effects([...(player?.perks || []), ...(crew ? perksOf(crew, null) : [])]), taken = { legends: [...(run?.legends || [])] };
   return Array.from({ length: n }, (_, j) => { const p = born(faction, hash(key, j + 1), { run: taken }); if (p.rare === 'legendary') taken.legends.push(p.more.perk); return p; }).filter((p) => !run?.signed?.includes(p.id)).map((p) => show(p, player, P.hire));
