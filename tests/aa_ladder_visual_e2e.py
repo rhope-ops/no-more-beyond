@@ -68,7 +68,7 @@ FLYRUN = """async () => { const { Flight } = await import('./ladder-flight.js'),
 FITS = """() => { const l = []; for (const e of document.querySelectorAll('#start h1,#start p,#start button,#start span,#end p,#end button,#end dt,#end dd')) { if (!e.textContent || !e.checkVisibility()) continue; const q = e.getBoundingClientRect(); if (q.left < -1 || q.right > innerWidth + 1 || e.closest('#start') && (q.top < -1 || q.bottom > innerHeight + 1)) l.push(e.textContent.slice(0, 40)); } return l; }"""
 
 
-ONLY = os.environ.get("LADDER_RUNS", "").split()  # a short part: storm (six locks at once), windows (six ships, the two windows of a weakened one), picks, small, big, styles (the comparison: the fourth fight, his two words, the name, the table), mixed (battles of several types: what he reads before, missiles, a spinal gun, all six ships, the table), flight (ships that fly: one behind him, a break, the menu on E with the real mouse, a repair, the table), start (only the start screen). Empty: all of it
+ONLY = os.environ.get("LADDER_RUNS", "").split()  # a short part: storm (six locks at once), windows (six ships, the two windows of a weakened one), picks, small, big, styles (the comparison: the fourth fight, his two words, the name, the table), mixed (battles of several types: what he reads before, missiles, a spinal gun, all six ships, the table), flight (ships that fly: one behind him, a break, the menu on E with the real mouse, a repair, the table), hand (of these only the start of the cursor, the menu and the repair), start (only the start screen). Empty: all of it
 
 
 GONE = set()
@@ -156,7 +156,8 @@ def play(b, home, size, wrong, picks=0, storm=False, styles=False, mixed=False, 
         return
     if flight:
         p.evaluate("() => { const h = window.lock.hand, go = h.move.bind(h); window.__moves = []; h.move = (e, W, H) => { const was = { ...h.at }; go(e, W, H); if (window.__moves.length < 40) window.__moves.push([e.isTrusted ? 'browser' : 'test', h.held ? 'held' : 'free', e.clientX | 0, e.clientY | 0, e.movementX | 0, e.movementY | 0, was.x | 0, was.y | 0, h.at.x | 0, h.at.y | 0]); }; }")
-        for name, moments in ((None, ("begins", "lit", "jink")), ("tail", ("behind",)), ("elite", ("behind",)), ("captain", ("all", "behind"))):
+        short = "hand" in ONLY  # only the cursor, the menu and the repair
+        for name, moments in ((None, ()), ("tail", ("begins",))) if short else ((None, ("begins", "lit", "jink")), ("tail", ("behind",)), ("elite", ("behind",)), ("captain", ("all", "behind"))):
             if name is None:
                 p.click("text=Start the flying fights")
             else:
@@ -168,6 +169,11 @@ def play(b, home, size, wrong, picks=0, storm=False, styles=False, mixed=False, 
             p.click("text=Start the fight")
             p.wait_for_function("() => window.lock?.f?.wings && window.lock.stage && !window.lock.over", polling=300)
             p.evaluate("() => { const st = window.lock.stage; if (!st.pace) st.tune(16); st.pace.hold = true; st.pace.step = 0; st.apply(); }")
+            p.wait_for_timeout(500)
+            h = p.evaluate(HAND)
+            print("ladder hand at the start", name, json.dumps(h), "moved by [who, mouse, client x, y, movement x, y, cursor before, after]", json.dumps(p.evaluate("() => window.__moves.splice(0)")), flush=True)
+            if abs(h["cur"][0] - size[0] / 2) > 40 or abs(h["cur"][1] - size[1] / 2) > 40:
+                wrong.append(f"{name}: the cursor starts at {h['cur']}, not in the middle")
             for what in moments:
                 s = p.evaluate(FLOWN, [what])
                 print("ladder flight", name, json.dumps(s), flush=True)
@@ -189,8 +195,6 @@ def play(b, home, size, wrong, picks=0, storm=False, styles=False, mixed=False, 
                 x, y = x + dx, y + dy
                 p.evaluate("([x, y, dx, dy]) => { document.getElementById('marks').dispatchEvent(new MouseEvent('mousemove', { bubbles: true, clientX: x, clientY: y, movementX: dx, movementY: dy })); window.__go(16); }", [x, y, dx, dy])
 
-            if not (0.2 < x / size[0] < 0.8 and 0.2 < y / size[1] < 0.8):  # the first fight: before he moves, the cursor belongs in the middle and not in a corner
-                wrong.append(f"the cursor starts at {x:.0f}, {y:.0f}")
             hand(h["ship"][0] - x, h["ship"][1] - y)
             p.keyboard.down("e")
             for want, dx, dy in (("pulse", 5, -14), (None, -5, 14), ("shield", 15, 8)):
@@ -213,9 +217,14 @@ def play(b, home, size, wrong, picks=0, storm=False, styles=False, mixed=False, 
             for _ in range(4):
                 hand(-6, -3)
             print("ladder hand moves on", json.dumps(p.evaluate(HAND)), flush=True)
-            p.evaluate("() => { const f = window.lock.f; for (let i = 0; i < 60; i++) { for (const s of f.foes) { s.flare = null; s.T = Math.min(s.T, .5); } window.__go(16); } }")
+            p.evaluate("() => { const f = window.lock.f; f.strikes = () => {}; /* nothing hits him for this second, or the work is lost */ for (let i = 0; i < 60; i++) { for (const s of f.foes) { s.flare = null; s.T = Math.min(s.T, .5); } window.__go(16); } delete f.strikes; }")
             print("ladder hand repair", json.dumps(p.evaluate("() => { const c = window.lock.f.crew; return { now: c.now, waits: c.waits, did: c.did }; }")), flush=True)
             look("flight-repair")
+            print("ladder hand lost", json.dumps(p.evaluate("() => { const S = window.lock, f = S.f; f.strikes(f.foes[0], 1); for (let i = 0; i < 24; i++) { for (const s of f.foes) { s.flare = null; s.T = Math.min(s.T, .5); } window.__go(16); } return { now: f.crew.now, did: f.crew.did, words: S.hud.words.map((w) => w.text) }; }")), flush=True)
+            look("flight-repair-lost")
+        if short:
+            p.close()
+            return
         p.evaluate(FLYRUN.replace("@RULES@", rules()))
         p.goto(home)
         p.wait_for_selector("#start h1")
@@ -360,7 +369,7 @@ def main():
     with sync_playwright() as pw:
         b = launch(pw.chromium, headless=True)
         for name, size, picks in (("storm", (1366, 768), 6), ("storm", (2560, 1263), 6), ("windows", (1366, 768), 6), ("windows", (2560, 1263), 6), ("picks", (2560, 1263), 8), ("small", (1366, 768), 0), ("big", (2560, 1440), 0), ("mixed", (1366, 768), 0), ("mixed", (2560, 1263), 0), ("flight", (1366, 768), 0), ("flight", (2560, 1263), 0), ("styles", (1366, 768), 0), ("styles", (2560, 1263), 0), ("start", (1366, 768), None), ("start", (2560, 1440), None)):
-            if ONLY and name not in ONLY:
+            if ONLY and name not in ONLY and not (name == "flight" and "hand" in ONLY):
                 continue
             try:
                 play(b, f"http://127.0.0.1:{srv.server_address[1]}/index.html?fine{'' if name == 'flight' else '&free'}", size, wrong, picks, name == "storm", name == "styles", name == "mixed", name == "flight")  # fine: the full picture without a graphics chip; without it there is no st.pace
