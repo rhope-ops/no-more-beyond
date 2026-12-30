@@ -63,6 +63,21 @@ FITS = """() => { const l = []; for (const e of document.querySelectorAll('#star
 ONLY = os.environ.get("LADDER_RUNS", "").split()  # a short part: storm (six locks at once), windows (six ships, the two windows of a weakened one), picks, small, big, styles (the comparison: the fourth fight, his two words, the name, the table), mixed (battles of several types: what he reads before, missiles, a spinal gun, all six ships, the table), start (only the start screen). Empty: all of it
 
 
+GONE = set()
+
+
+def missing(e, wrong):
+    """A file that the page asks for and does not get: its address once. The sounds are not in the repository, only on the served page."""
+    name = e.url.split("?")[0]
+    if e.status < 400 or name in GONE:
+        return
+    GONE.add(name)
+    if "/sounds/" in name or name.endswith("/favicon.ico"):
+        return
+    print("ladder MISSING", e.status, name, flush=True)
+    wrong.append(f"missing {name}")
+
+
 def play(b, home, size, wrong, picks=0, storm=False, styles=False, mixed=False):
     tag, t0 = f"ladder-{size[0]}", time.time()
     p = b.new_page(viewport={"width": size[0], "height": size[1]})
@@ -70,7 +85,8 @@ def play(b, home, size, wrong, picks=0, storm=False, styles=False, mixed=False):
     p.add_init_script(CLOCK)
     p.add_init_script(STORE)
     p.on("pageerror", lambda e: wrong.append(f"{tag} page error {str(e)[:600]}"))
-    p.on("console", lambda e: heard(e, "ladder", wrong))
+    p.on("console", lambda e: None if "404" in e.text else heard(e, "ladder", wrong))  # that line names no file: missing() does
+    p.on("response", lambda e: missing(e, wrong))
     p.goto(home)
     p.wait_for_selector("#start h1")
     p.wait_for_timeout(700)
@@ -270,6 +286,7 @@ def main():
                 wrong.append(f"{size[0]} {picks} {str(e)[:900]}")
         b.close()
     srv.shutdown()
+    print("ladder sounds that only the served page has:", sum("/sounds/" in n for n in GONE), flush=True)
     print("ladder FAULTS", (wrong + [f"black: {n}" for n in BLACK]) or "none", flush=True)
     print("the job stops here on purpose")
     return 1

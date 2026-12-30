@@ -346,6 +346,8 @@ The order was: "enemy ships with a spinal weapon like that can only be dodged by
 - **Sounds.** The pack's own sounds only: the charge of the great gun at half speed from where the ship stands, its full tone when the aim stands, `slows` for the shot that goes past, and the launches of the Federation.
 - **Numbers** (lock-record.js). For each salvo: how many missiles went astray, and the time until he held the button. For each spinal shot: how it ended, and the time until he evaded. His first run sets the levels, because these reaction times were a guess until now.
 - **Counted** with a test player that has the scatter of his dodges, 60 fights for each. Wins on Normal: 85 percent in the first fight, 90 in the second, 48 with five ships, 47 with six. On Hard: 83, 87, 55, 35. A player who ignores missiles and the spinal gun won 0 of 20 with five ships. Fights of the same size against one type: 85 percent with 3 ships, 48 with 5, 28 with 6 on Normal.
+- **Words of the own ship** ("Hull hit", "Perfect") look for a place over or under the ring that no red line crosses. When a line moves behind a word later, the line is dark there.
+- **Browser run.** `mixed` in the difficulty test. Each file that the page does not get is named once, and it is a fault, except the sounds: only the served page has them.
 - **Cost of a picture.** Six ships of these types have 186 parts to draw, six Congress ships have 48, because the Federation turrets turn on their own. His first run shows what that costs on his computer.
 
 ## Version 32 (2026-12-30): test 2, four attack styles compared
