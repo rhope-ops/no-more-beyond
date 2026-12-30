@@ -45,7 +45,11 @@ SHOTS = [
     ('sounds', 'sounds', "", 0),
 ]
 
-ONLY = set()  # what this run draws; empty: all
+for ship in ("Herse", "Helike", "Erinome", "Viaticum"):  # through its card: Next until it comes, then "Turn it in 3D"
+    SHOTS.append((f"turn-{ship.lower()}", "pending", """(async () => { document.querySelector('#pending .p-bar .go').click(); const has = () => (document.querySelector('.p-big h3')?.textContent || '').startsWith('SHIP'), press = (t) => [...document.querySelectorAll('.p-big button')].find((b) => b.textContent === t).click();
+      for (let i = 0; i < 40 && !has(); i++) { press('Next'); await new Promise((r) => setTimeout(r, 60)); } press('Turn it in 3D'); })()""".replace("SHIP", ship), 0))
+
+ONLY = {"turn-herse", "turn-helike", "turn-erinome", "turn-viaticum", "ships-uic", "ships-nmb", "ships-new", "ships-union", "structures", "card-story", "requests"}  # what this run draws; empty: all
 FILMS = ("combat", "world", "interface", "archive")
 
 
@@ -103,7 +107,7 @@ def main():
                 p.wait_for_timeout(1500)
                 if do:
                     p.evaluate(f"async () => {{ await ({do}); }}")
-                if tab in ("ships", "structures", "hulls"):
+                if tab in ("ships", "structures", "hulls") or name.startswith("turn-"):
                     p.wait_for_timeout(1500)
                     p.wait_for_function("document.getElementById('load').hidden")
                 p.wait_for_timeout(8000 if tab in FILMS else 3000)
@@ -144,6 +148,19 @@ def main():
         p.keyboard.press("Escape")
         p.wait_for_timeout(500)
         out("phone-pending", p.screenshot(type="jpeg", quality=72))
+        # the head on a phone, on a page with text and on the pages with a model or films, at the top and after a push up
+        for tab in ("now", "pending", "ships", "combat", "music"):
+            p.goto("about:blank")
+            p.goto(f"{url}#{tab}")
+            p.wait_for_function("window.wl?.show")
+            p.wait_for_timeout(6000)
+            out(f"phone-{tab}", p.screenshot(type="jpeg", quality=72))
+            print("yard head", tab, p.evaluate("() => { const h = document.querySelector('header').getBoundingClientRect(), t = document.querySelector('#tabs'); return [Math.round(h.height), t.scrollWidth, t.clientWidth, document.documentElement.scrollWidth, innerWidth]; }"), flush=True)
+            if tab == "pending":
+                p.mouse.move(195, 600)
+                p.mouse.wheel(0, 700)
+                p.wait_for_timeout(800)
+                out("phone-pending-down", p.screenshot(type="jpeg", quality=72))
         b.close()
     srv.shutdown()
     print("the job stops here on purpose")
