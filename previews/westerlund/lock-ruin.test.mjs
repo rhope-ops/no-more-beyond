@@ -1,5 +1,5 @@
 // node --test previews/westerlund/lock-ruin.test.mjs   (what is left of a ship: pure rules, no picture)
-import test from 'node:test'; import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs'; import test from 'node:test'; import assert from 'node:assert/strict';
 import { RUIN, Ruin, keeps, middle, planes, split } from './lock-ruin.js';
 const box = { min: { x: -150, y: -40, z: -30 }, max: { x: 150, y: 40, z: 30 } }, FAR = 1e9;
 // a hull of small triangles
@@ -33,3 +33,8 @@ test('a piece that comes to a ship or to the eye moves out of its way and does n
 test('when a part of it breaks off, the rest stays where it was', () => { const r = ruin(); run(r, 1); const at = r.at(); r.cut([70, 5, 0], 30, [0, 0, 20]); r.at().forEach((x, i) => assert.ok(Math.abs(x - at[i]) < 1e-9)); assert.equal(r.r, 30); });
 
 test('a pause moves nothing', () => { const r = ruin(), p = [...r.p]; r.step(0); r.step(NaN); assert.deepEqual(r.p, p); });
+
+test('the skin of a whole ship asks for no number that only the inside of a ship declares: else it does not compile, and the ship is invisible', () => { // package 32, 2026-12-30
+  const read = (n) => readFileSync(new URL(n, import.meta.url), 'utf8'), wear = read('lock-wear.js'), inside = read('lock-inside.js'), text = (n) => { const i = wear.indexOf(`const ${n} = \``); assert.ok(i > 0, n); return wear.slice(i, wear.indexOf('`;', i)); }, told = (s) => [...s.matchAll(/uniform \w+ ([^;]+);/g)].flatMap((m) => m[1].split(',').map((x) => x.replace(/\[.*/, '').trim())), used = (s) => new Set(s.match(/\bu[A-Z]\w*/g) || []);
+  const only = told(inside.slice(inside.indexOf('export const INSIDE'), inside.indexOf('`;'))).filter((n) => !told(text('HEAD')).includes(n)); assert.ok(only.includes('uEye') && only.length > 5); for (const n of ['HEAD', 'BURNT']) assert.deepEqual(only.filter((x) => used(text(n)).has(x)), [], n); assert.match(wear, /\(open \? DIM : ''\)/);
+});
