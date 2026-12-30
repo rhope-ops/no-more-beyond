@@ -5,6 +5,8 @@ export const BACK = .3 /* px of that way that go with each px of the mouse */;
 export class Hand {
   constructor() { this.at = { x: 0, y: 0 }; this.off = { x: 0, y: 0 }; this.held = false; this.menu = null; this.k = 1; this.seen = { px: 0, way: 0 }; this.last = null; this.W = this.H = 1e9; }
   holds(yes) { if (this.held === !!yes) return; this.held = !!yes; if (!this.held && this.last) this.off = { x: 0, y: 0 }; }
+  // a fight begins: the cursor stands here until he moves (run 40: it stood in the upper left corner)
+  starts(x, y) { this.at = { x, y }; this.off = { x: 0, y: 0 }; }
   // on some screens the browser counts the way of a held mouse in other px than its place. Measured while it is free, so that the hand feels the same
   gauge(e) { const L = this.last; if (L && e.movementX != null) { const px = Math.hypot(e.clientX - L.x, e.clientY - L.y), way = Math.hypot(e.movementX, e.movementY), S = this.seen; if (px > 1 && way > 1 && px < 300) { S.px += px; S.way += way; if (S.px > 250) { this.k = Math.max(.4, Math.min(2.5, S.px / S.way)); S.px *= .5; S.way *= .5; } } } }
   move(e, W, H) {
