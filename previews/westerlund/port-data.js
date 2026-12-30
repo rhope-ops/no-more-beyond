@@ -65,7 +65,7 @@ export const HABIT = { spc: ['ore', 'water', 'supplies'], exu: ['parts', 'food',
 
 export const NAMES = {
   spc: ['Second Mortgage', 'Plenty Left', 'Aunt Sela', 'Good Neighbour', 'Late Again', 'Six Cousins', 'Cash Only', 'Warm Kettle', 'Long Way Round', 'No Refunds', 'Patchwork', 'Half Share'],
-  exu: ['Valles', 'Tranquility', 'Caloris', 'Hellas', 'Meridiani', 'Procellarum', 'Atacama', 'Baikal', 'Rembrandt Basin', 'Elysium', 'Serenity', 'Ganges'],
+  exu: ['Valles', 'Tranquility', 'Caloris', 'Acidalia', 'Meridiani', 'Procellarum', 'Atacama', 'Baikal', 'Rembrandt Basin', 'Noachis', 'Serenity', 'Ganges'],
   jsn: ['Thebe', 'Leda', 'Elara', 'Carme', 'Ananke', 'Sinope', 'Lysithea', 'Pasiphae', 'Themisto', 'Iocaste', 'Kalyke', 'Megaclite'],
   nmb: ['Synergy', 'Market Share', 'Second Quarter', 'Best Practice', 'Preferred Stock', 'Core Values', 'Hostile Bid', 'Net Present', 'Golden Handshake', 'Fine Print', 'Going Concern', 'Key Account'],
   uic: ['Second Opinion', 'Good Evidence', 'Curiosity', 'Clear Method', 'Long Table', 'Open Window', 'Margin Notes', 'Kind Question', 'Big Picture', 'Fair Sample', 'Common Ground', 'Tea at Four'],
