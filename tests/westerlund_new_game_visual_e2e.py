@@ -115,7 +115,7 @@ def main(argv=None):
         check(f"{w}: the jobs with the keys", captain("life") == "volunteer")
         # somebody else: two strengths, a burden, the skills, and a hull from the yard
         p.click(now + '[data-do="life|custom"]')
-        p.wait_for_timeout(600)
+        p.wait_for_timeout(1300)  # a new step takes no press while it comes
         p.click(now + '[data-id="intel"]', force=True)
         look("good")
         p.click(now + '[data-id="assembly"]', force=True)
