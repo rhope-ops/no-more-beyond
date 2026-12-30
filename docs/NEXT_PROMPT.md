@@ -4,7 +4,7 @@
 
 **Read next, only these:** `docs/specs/westerlund-now.md` (rules that hold) and `docs/reviews/westerlund-fight-handoff.md` (files, page addresses, how to push and publish, what is not proven, what not to do).
 
-**State.** The work of branch `claude/loving-turing-ahimfn` goes into `main` with pull request 157 (his yes: 2026-12-30). 158 is closed, its faster drawing is in 157. The private sandbox page has the new map and flying since 8 AM Central; the fight page is of 7:26 AM.
+**State.** The work of branch `claude/loving-turing-ahimfn` goes into `main` with pull request 157 (his yes of 2026-12-30, once a fresh review is clean). 158 closes with it, its faster drawing is in 157. The private sandbox page has the new map and flying since 8 AM Central; the fight page is of 7:26 AM.
 
 **Next steps**
 1. His verdict on the map and flying, then repairs.
