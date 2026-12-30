@@ -6,7 +6,7 @@
 // A browser gives no sound before the first click or key. After that sound is on, and the button "Sound" switches it off; the page keeps the choice.
 import { BEAT, CUES, SHIP, one, read } from './sound-cues.js';
 import { clearTouches, fallen } from './sound-fight.js';
-import { Bus, away, family, files, version } from './sound-bus.js';
+import { Bus, away, family, files, retake, version } from './sound-bus.js';
 import { WORLD_LEAD } from './sound-world.js';
 
 const NONE = { c: [], l: [] }, KEEP = 330, LATE = .35, SAME = .08; // seconds of decoded sound kept (about 130 MB), seconds after which a missed cue stays silent, shortest pause between two equal sounds
@@ -19,6 +19,14 @@ export async function bytes(file) {
   const r = (await rows()).find((x) => x.file === file); if (!r) throw Error(`no sound ${file}`);
   if (!packs.get(r.pack)) packs.set(r.pack, got(`audio/pack/${r.pack}.mp3`).then((x) => x.arrayBuffer()).catch((e) => { packs.set(r.pack, null); throw e; }));
   return (await packs.get(r.pack)).slice(r.at[0], r.at[0] + r.at[1]);
+}
+
+// A page can play newer sounds in the place of old ones (sound-now.js): old file -> [new file, how much louder, seconds left out of its start; below 0: it waits]. A new file that is not there: the old one plays
+const newer = new Map();
+export function renew(now, takes) { for (const [f, n] of Object.entries(now)) newer.set(f, n); retake(takes); }
+export function fit(c, b, [, loud, cut]) {
+  const R = b.sampleRate, k = Math.round(cut * R), n = Math.max(1, b.length - k), o = c.createBuffer(b.numberOfChannels, n, R);
+  for (let i = 0; i < b.numberOfChannels; i++) { const s = b.getChannelData(i), d = o.getChannelData(i); for (let j = Math.max(0, -k); j < n; j++) d[j] = s[j + k] * loud; if (k > 0) for (let j = 0, m = Math.min(n, 96); j < m; j++) d[j] *= j / m; } return o;
 }
 
 export class Sound {
@@ -42,7 +50,7 @@ export class Sound {
   // ---------- files: fetched when a film opens, decoded one time, the oldest go first
   get(f) {
     let q = this.files.get(f); if (q && !(performance.now() - q.bad > 5000)) { /* a load that failed waits 5 s before the next try */ this.files.delete(f); this.files.set(f, q); return q; } q = { b: null, late: null }; this.files.set(f, q);
-    bytes(`${f}.mp3`).then((d) => this.ctx.decodeAudioData(d)).then((b) => { q.b = b; if (f.includes('-hold.')) q.ring = ring(this.ctx, b, BEAT[f.replace('-hold', '').replace(/\.[AB]\./, '.')]); const w = q.late; if (w) for (const y of this.files.values()) if (y.late === w) y.late = null; q.late = null; if (w && this.ctx.currentTime - w[0] < LATE) this.play(...w[1]); }, () => { q.bad = performance.now(); });
+    const n = newer.get(f), read = (x) => bytes(`${x}.mp3`).then((d) => this.ctx.decodeAudioData(d)); (n ? read(n[0]).then((b) => fit(this.ctx, b, n), () => read(f)) : read(f)).then((b) => { q.b = b; if (f.includes('-hold.')) q.ring = ring(this.ctx, b, BEAT[f.replace('-hold', '').replace(/\.[AB]\./, '.')]); const w = q.late; if (w) for (const y of this.files.values()) if (y.late === w) y.late = null; q.late = null; if (w && this.ctx.currentTime - w[0] < LATE) this.play(...w[1]); }, () => { q.bad = performance.now(); });
     let sum = 0; for (const x of this.files.values()) sum += x.b?.duration || 0; if (sum > KEEP) for (const [k, x] of this.files) { if (sum <= KEEP) break; if (x.b && !this.pin.has(k)) { sum -= x.b.duration; this.files.delete(k); } } return q;
   }
   // a file, or all versions of a heavy sound. keep: it stays decoded until the next film opens

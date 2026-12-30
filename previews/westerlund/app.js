@@ -9,7 +9,9 @@ import { CongressPort } from './dock-cng.js';
 import { ReachPort } from './dock-mma.js';
 import { ShardPort } from './dock-asi.js';
 import { RANKS } from './ranks.js';
-import { Sound, rows as soundRows, bytes } from './show-sound.js';
+import { Sound, renew, rows as soundRows, bytes } from './show-sound.js';
+import { NOW, TAKES } from './sound-now.js';
+import { musicShelves } from './sound-yard.js';
 import { soundTable } from './sound-tab.js';
 import { Show, GROUPS } from './show.js';
 import { dress, UNIT } from './colony.js';
@@ -149,7 +151,7 @@ async function make(f, id, c, draft = false, longer = null /* a prototype or a p
 
 // ---------- combat, world and interface: nine versions of each element
 // A film gets a copy of a model. The copy shares its geometry with the model of the Ships tab, so that model stays in memory while a copy lives (instance() counts them)
-const sound = new Sound(S, keep);
+renew(NOW, TAKES); const sound = new Sound(S, keep);
 const show = new Show({ closed: () => trim(-4), sound, root: $('#show'), el, rate, note: noteBox, calm, state: S, keep, ship: async (f, set, key, draft) => { const g = await ship(`f2-${f}`, set, key, false, draft, null, true), u = g.userData; return { ...u.instance(), box: u.box, len: u.len, marks: u.marks, info: u.info, u }; } });
 show.onready = () => { paint(); noteSync(); };
 
@@ -390,16 +392,17 @@ addEventListener('keydown', (e) => { if (!hulls() || /TEXTAREA|INPUT/.test(e.tar
 // ---------- audio
 const au = $('#au'); let on = null; const stop = () => { if (on) { on.setAttribute('aria-pressed', 'false'); $('i', on).style.width = 0; } on = null; };
 const cut = (file) => { let u; return async () => (u ??= URL.createObjectURL(new Blob([await bytes(file)], { type: 'audio/mpeg' }))); }; // one version as an address for the player
+const turns = (l) => { const c = l.map(cut); let i = 0; return () => c[i++ % c.length](); }; // several versions of one sound: each press plays the next one
 function player(file, label, right, name) { const b = el('button', { className: 'play', attr: { 'aria-pressed': 'false', 'aria-label': `Play ${name}` } }, el('span', { textContent: label }), right ? el('span', { textContent: right }) : null, el('i')); b.onclick = () => { if (on === b) { au.pause(); stop(); return; } stop(); on = b; b.setAttribute('aria-pressed', 'true'); Promise.resolve(file.call ? file() : file).then((src) => { if (on !== b) return null; au.src = src; return au.play(); }).catch((e) => { if (e.name !== 'AbortError') { stop(); status('That sound did not load. Reload the page and try again.'); } }); }; return b; }
 au.addEventListener('timeupdate', () => { if (on) $('i', on).style.width = `${au.currentTime / (au.duration || 1) * 100}%`; }); au.addEventListener('ended', stop);
 const secs = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
 // form: 'full' is a complete track, without it the piece is a sketch. version 2 was made after the notes on version 1, which stays beside it
 function piece(m, title, label, d) { const n = m.version > 1 && !m.part ? ` ${m.version}` : '', key = `music-${m.cue}-${d}${m.version > 1 ? `-${m.version}` : ''}`; return el('div', { className: 'piece' }, player(`audio/${m.file}`, label + n, secs(m.seconds), `${title}, ${label}${n}`), el('p', { textContent: `${m.idea} ${m.bpm} beats per minute.` }), rate(key, `${title}, ${label}${n}`), noteBox(key, 'Note')); }
-fetch('audio/music.json').then((r) => r.json()).then((M) => { $('#cues').replaceChildren(...CUES.map(([id, title, sub]) => el('div', { className: 'cue' }, el('div', {}, el('h3', { textContent: title }), el('p', { textContent: sub })), ...(M.some((x) => x.cue === id && x.form !== 'full') ? DIRECTIONS : []).map(([d, dn]) => { return el('div', { className: 'pieces' }, ...M.filter((x) => x.cue === id && x.form !== 'full' && DIR_SLUG[x.direction] === d && !OUT.has(`music-${id}-${d}${x.version > 1 ? `-${x.version}` : ''}`)).map((m) => piece(m, title, dn, d))); }), ...M.filter((x) => x.cue === id && x.form === 'full').map((m) => el('div', { className: 'whole' }, piece(m, title, m.part || 'Full track', 'full')))))); paint(); noteSync(); }).catch(() => { $('#cues').textContent = 'The music is not on this page yet.'; });
+fetch('audio/music.json').then((r) => r.json()).then((M) => { const row = ([id, title, sub]) => el('div', { className: 'cue' }, el('div', {}, el('h3', { textContent: title }), el('p', { textContent: sub })), ...(M.some((x) => x.cue === id && x.form !== 'full') ? DIRECTIONS : []).map(([d, dn]) => { return el('div', { className: 'pieces' }, ...M.filter((x) => x.cue === id && x.form !== 'full' && DIR_SLUG[x.direction] === d && !OUT.has(`music-${id}-${d}${x.version > 1 ? `-${x.version}` : ''}`)).map((m) => piece(m, title, dn, d))); }), ...M.filter((x) => x.cue === id && x.form === 'full').map((m) => el('div', { className: 'whole' }, piece(m, title, m.part || 'Full track', 'full')))); $('#cues').replaceChildren(...musicShelves(M, CUES).map((q) => el('details', { open: !!q.open }, el('summary', {}, el('h2', { textContent: `${q.head} (${q.cues.length})` })), el('p', { textContent: q.text }), ...q.cues.map(row)))); paint(); noteSync(); }).catch(() => { $('#cues').textContent = 'The music is not on this page yet.'; });
 function soundList() {
   return soundRows().then((X) => {
-    const first = !$('#fx details'), open = new Set($$('#fx details[open]').map((d) => d.dataset.head)), takes = (r, l) => el('div', { className: 'takes' }, ...(l.length ? l.map(([n, f]) => player(cut(f), n, '', `${r.name}, ${n}`)) : [el('span', { textContent: 'No old sound' })]));
-    $('#fx').replaceChildren(...soundTable(X, S.inside).map((q) => el('details', { open: first ? q.open : open.has(q.head), attr: { 'data-head': q.head } }, el('summary', {}, el('h2', { textContent: `${q.head} (${q.rows.length})` })), ...q.rows.map((r) => el('div', { className: 'fx' }, el('div', {}, el('h3', { textContent: r.name }), el('p', { textContent: r.idea })), takes(r, r.now), takes(r, r.old), rate(r.key, r.name))))));
+    const first = !$('#fx details'), open = new Set($$('#fx details[open]').map((d) => d.dataset.head)), takes = (r, l) => el('div', { className: 'takes' }, ...(l.length ? l.map(([n, f]) => player(turns(f), n, '', `${r.name}, ${n}`)) : [el('span', { textContent: 'No older sound' })]));
+    $('#fx').replaceChildren(...soundTable(X, S.inside, NOW).map((q) => el('details', { open: first ? q.open : open.has(q.head), attr: { 'data-head': q.head } }, el('summary', {}, el('h2', { textContent: `${q.head} (${q.rows.length})` })), q.note ? el('p', { textContent: q.note }) : null, ...q.rows.map((r) => el('div', { className: r.old ? 'fx' : 'fx new' }, el('div', {}, el('h3', { textContent: r.name }), el('p', { textContent: r.idea })), takes(r, r.now), r.old ? takes(r, r.old) : null, rate(r.key, r.name))))));
     for (const b of $$('#ears button')) b.setAttribute('aria-pressed', !!S.inside === (b.dataset.in === '1')); paint();
   }).catch(() => { $('#fx').textContent = 'The sounds are not on this page yet.'; });
 }
