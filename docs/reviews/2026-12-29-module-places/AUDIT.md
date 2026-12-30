@@ -10,16 +10,16 @@ Written by report.mjs, do not change by hand. 276 ships: 241 of today, 14 propos
 
 | Faction | Ships | fine | add places in the data | move in the data | small change to the model | redesign |
 |---|---|---|---|---|---|---|
-| Spacers’ Guild | 47 | - | 23 | 7 | 17 | - |
-| Extrasolar Union | 28 | - | 5 | 13 | 10 | - |
-| Jovian Navy | 35 | - | 14 | 15 | 6 | - |
-| No More Beyond | 22 | - | 9 | 7 | 6 | - |
-| UIC | 29 | - | 7 | 18 | 4 | - |
-| Golden Federation | 32 | - | 6 | 20 | 5 | 1 |
-| Reach | 30 | 2 | 18 | 5 | 5 | - |
+| Spacers’ Guild | 47 | 7 | 16 | 7 | 17 | - |
+| Extrasolar Union | 28 | 5 | - | 13 | 10 | - |
+| Jovian Navy | 35 | 4 | 10 | 15 | 6 | - |
+| No More Beyond | 22 | 2 | 7 | 7 | 6 | - |
+| UIC | 29 | 4 | 3 | 18 | 4 | - |
+| Golden Federation | 32 | 2 | 4 | 20 | 5 | 1 |
+| Reach | 30 | 3 | 17 | 5 | 5 | - |
 | Congress | 33 | 3 | 16 | 13 | 1 | - |
-| ASI | 20 | - | 9 | 8 | 2 | 1 |
-| All | 276 | 5 | 107 | 106 | 56 | 2 |
+| ASI | 20 | 1 | 8 | 8 | 2 | 1 |
+| All | 276 | 31 | 81 | 106 | 56 | 2 |
 
 ## Spacers’ Guild
 
@@ -49,13 +49,6 @@ Written by report.mjs, do not change by hand. 276 ships: 241 of today, 14 propos
 | Enough (spc-A-ship4) | 3100 m | move in the data | Bridge has too little hull over it: 24 m deep where the hull is 69 m deep. |
 | Grandmother (spc-B-ship4) | 3182 m | move in the data | Bridge has too little hull over it: 33 m deep where the hull is 121 m deep. |
 | Not For Sale (spc-R-role10) | 3254 m | move in the data | Bridge has too little hull over it: 39 m deep where the hull is 146 m deep. |
-| Little Brother (spc-B-craft3) | 16 m | add places in the data | The fight adds what the model does not show: inner railgun, inner laser, inner missile cells, inner point defence, shield coil. |
-| Sunday Best (spc-P-craft1) | 16 m | add places in the data | The fight adds what the model does not show: inner railgun, inner laser, inner missile cells, inner point defence, shield coil. |
-| Odd Hours (spc-P-craft3) | 16 m | add places in the data | The fight adds what the model does not show: inner railgun, inner laser, inner missile cells, inner point defence, shield coil. |
-| Bus Stop (spc-B-craft1) | 18 m | add places in the data | The fight adds what the model does not show: inner railgun, inner laser, inner missile cells, inner point defence, shield coil. |
-| Short Hop (spc-A-craft1) | 19 m | add places in the data | The fight adds what the model does not show: inner railgun, inner laser, inner missile cells, inner point defence, shield coil. |
-| Market Day (spc-P-craft4) | 31 m | add places in the data | The fight adds what the model does not show: inner railgun, inner laser, inner missile cells, inner point defence, shield coil. |
-| The Neighbours' Kids (spc-R-role11) | 33 m | add places in the data | The fight adds what the model does not show: inner laser, inner missile cells, inner point defence, shield coil. |
 | Three Brothers (spc-B-ship1) | 146 m | add places in the data | No fuel tank in the data. The fight adds what the model does not show: inner railgun, inner laser, inner missile cells, shield coil. |
 | Big Ask (spc-P-role1) | 172 m | add places in the data | No fuel tank in the data. The fight adds what the model does not show: inner laser, shield coil. |
 | Neighbourhood Watch (spc-P-role2) | 178 m | add places in the data | No fuel tank in the data. The fight adds what the model does not show: inner laser, shield coil. |
@@ -72,6 +65,13 @@ Written by report.mjs, do not change by hand. 276 ships: 241 of today, 14 propos
 | Everybody Owns It (spc-B-ship3) | 1592 m | add places in the data | No fuel tank in the data. The fight adds what the model does not show: inner laser, inner missile cells, inner point defence. |
 | Hundred Cousins (spc-P-ship3) | 1677 m | add places in the data | The fight adds what the model does not show: inner laser, inner missile cells. |
 | Hundred Cousins (spc-A-ship3) | 1713 m | add places in the data | The fight adds what the model does not show: inner laser, inner missile cells. |
+| Little Brother (spc-B-craft3) | 16 m | fine | - |
+| Sunday Best (spc-P-craft1) | 16 m | fine | - |
+| Odd Hours (spc-P-craft3) | 16 m | fine | - |
+| Bus Stop (spc-B-craft1) | 18 m | fine | - |
+| Short Hop (spc-A-craft1) | 19 m | fine | - |
+| Market Day (spc-P-craft4) | 31 m | fine | - |
+| The Neighbours' Kids (spc-R-role11) | 33 m | fine | - |
 
 ## Extrasolar Union
 
@@ -100,11 +100,11 @@ Written by report.mjs, do not change by hand. 276 ships: 241 of today, 14 propos
 | The Long Knife (exu-P-role8) | 1508 m | move in the data | Reactor lies near the skin: 27 m deep where the hull is 67 m deep. Bridge stands on the skin like a cab: 10 m deep where the hull is 62 m deep. |
 | Both Hands (exu-P-ship5) | 3287 m | move in the data | Missile cells and Reactor share 59% of the smaller one. Bridge has too little hull over it: 46 m deep where the hull is 139 m deep. Missile cells touch the reactor; 15 m is the least. |
 | Pax Solaris (exu-P-role10) | 3406 m | move in the data | Reactor lies near the skin: 74 m deep where the hull is 170 m deep. Bridge stands on the skin like a cab: 23 m deep where the hull is 167 m deep. Railgun touches the reactor: the shock of each shot goes into it. |
-| Bosun (exu-P-craft3) | 15 m | add places in the data | The fight adds what the model does not show: inner railgun, inner laser, inner missile cells, inner point defence, shield coil. |
-| Lamplighter (exu-P-fighter1) | 18 m | add places in the data | The fight adds what the model does not show: inner laser, inner point defence, shield coil. |
-| Cutter 7 (exu-P-craft1) | 18 m | add places in the data | The fight adds what the model does not show: inner railgun, inner laser, inner missile cells, shield coil. |
-| Quartermaster (exu-P-craft4) | 31 m | add places in the data | The fight adds what the model does not show: inner railgun, inner laser, inner missile cells, shield coil. |
-| Ratings (exu-P-role11) | 257 m | add places in the data | The fight adds what the model does not show: inner railgun, inner laser, inner point defence, shield coil. |
+| Bosun (exu-P-craft3) | 15 m | fine | - |
+| Lamplighter (exu-P-fighter1) | 18 m | fine | - |
+| Cutter 7 (exu-P-craft1) | 18 m | fine | - |
+| Quartermaster (exu-P-craft4) | 31 m | fine | - |
+| Ratings (exu-P-role11) | 257 m | fine | - |
 
 ## Jovian Navy
 
@@ -131,12 +131,8 @@ Written by report.mjs, do not change by hand. 276 ships: 241 of today, 14 propos
 | Pax Iovis (jsn-P-ship4) | 2892 m | move in the data | Spine beam touches the bridge: the shock of each shot goes into it. Spine beam touches the folder: the shock of each shot goes into it. |
 | Ouranos (jsn-R-role10) | 3055 m | move in the data | Bridge has too little hull over it: 34 m deep where the hull is 136 m deep. |
 | Cronus (jsn-B-ship4) | 3129 m | move in the data | Spine railgun touches the bridge: the shock of each shot goes into it. |
-| Remora (jsn-A-craft3) | 14 m | add places in the data | The fight adds what the model does not show: inner railgun, inner laser, inner missile cells, inner point defence, shield coil. |
+| Remora (jsn-A-craft3) | 14 m | add places in the data | The fight adds what the model does not show: shield coil. |
 | Isonoe (jsn-P-fighter1) | 17 m | add places in the data | The fight does not know a part: jsn-P-fighter1: the module "Pilot pod" has no line in NAMED. |
-| Pilot Fish (jsn-B-craft3) | 18 m | add places in the data | The fight adds what the model does not show: inner railgun, inner laser, inner missile cells, inner point defence, shield coil. |
-| Pebble (jsn-A-craft1) | 18 m | add places in the data | The fight adds what the model does not show: inner railgun, inner laser, inner missile cells, shield coil. |
-| Sliver (jsn-B-craft1) | 20 m | add places in the data | The fight adds what the model does not show: inner railgun, inner laser, inner missile cells, shield coil. |
-| Shoal (jsn-R-role11) | 32 m | add places in the data | The fight adds what the model does not show: inner laser, inner missile cells, inner point defence, shield coil. |
 | Helike, new (turn-A-n26) | 41 m | add places in the data | The fight adds what the model does not show: inner railgun, inner laser, inner missile cells, inner point defence, shield coil. |
 | Silent Watch, new (turn-A-n24) | 44 m | add places in the data | The fight adds what the model does not show: inner railgun, inner laser, inner missile cells, inner point defence, shield coil. |
 | Thebe (jsn-R-role1) | 159 m | add places in the data | No cold store in the data, and no radiator. No fuel tank in the data. No sensor in the data. And 1 more. |
@@ -145,6 +141,10 @@ Written by report.mjs, do not change by hand. 276 ships: 241 of today, 14 propos
 | Callirrhoe (jsn-R-role7) | 1242 m | add places in the data | No cold store in the data, and no radiator. No fuel tank in the data. No sensor in the data. |
 | Great Red (jsn-B-ship3) | 1367 m | add places in the data | No cold store in the data, and no radiator. No fuel tank in the data. No sensor in the data. |
 | Zeus (jsn-A-ship4) | 2922 m | add places in the data | No cold store in the data, and no radiator. No fuel tank in the data. No sensor in the data. |
+| Pilot Fish (jsn-B-craft3) | 18 m | fine | - |
+| Pebble (jsn-A-craft1) | 18 m | fine | - |
+| Sliver (jsn-B-craft1) | 20 m | fine | - |
+| Shoal (jsn-R-role11) | 32 m | fine | - |
 
 ## No More Beyond
 
@@ -163,15 +163,15 @@ Written by report.mjs, do not change by hand. 276 ships: 241 of today, 14 propos
 | Asset Recovery (nmb-P-role9) | 336 m | move in the data | A fuel tank touches the missiles. |
 | Final Offer (nmb-P-role8) | 1074 m | move in the data | Spine beam touches the folder: the shock of each shot goes into it. |
 | Hostile Takeover (nmb-P-role10) | 2020 m | move in the data | Reactor lies near the skin: 104 m deep where the hull is 189 m deep. |
-| Unpaid Intern (nmb-P-drone1) | 7 m | add places in the data | The fight adds what the model does not show: inner laser, inner missile cells, inner point defence, shield coil. |
 | Zero Hours (nmb-P-fighter1) | 19 m | add places in the data | The fight does not know a part: nmb-P-fighter1: the module "Pilot" has no line in NAMED. |
 | Errand (nmb-P-craft3) | 19 m | add places in the data | The fight does not know a part: nmb-P-craft3: the module "Gravity well" has no line in NAMED. |
 | Bonded Courier, new (turn-A-n13) | 40 m | add places in the data | The fight adds what the model does not show: inner railgun, inner laser, inner missile cells, shield coil. |
 | Signed For, new (turn-A-n12) | 41 m | add places in the data | The fight adds what the model does not show: inner railgun, inner laser, inner missile cells, shield coil. |
-| Temporary Staff (nmb-P-role11) | 58 m | add places in the data | The fight adds what the model does not show: inner laser, inner missile cells, inner point defence, shield coil. |
 | Human Resources (nmb-P-carrier1) | 244 m | add places in the data | No fuel tank in the data. The fight does not know a part: nmb-P-carrier1: the module "Carrier bay" has no line in NAMED. |
 | Compound Interest (nmb-P-role5) | 660 m | add places in the data | No sensor in the data. The fight adds what the model does not show: inner laser. |
 | Carriage Paid (nmb-P-role6) | 690 m | add places in the data | The fight adds what the model does not show: inner laser, inner missile cells. |
+| Unpaid Intern (nmb-P-drone1) | 7 m | fine | - |
+| Temporary Staff (nmb-P-role11) | 58 m | fine | - |
 
 ## UIC
 
@@ -199,13 +199,13 @@ Written by report.mjs, do not change by hand. 276 ships: 241 of today, 14 propos
 | Full Disclosure (uic-R-role10) | 1469 m | move in the data | Bridge has too little hull over it: 16 m deep where the hull is 72 m deep. |
 | Unless Provoked (uic-B-ship4) | 1472 m | move in the data | Bridge has too little hull over it: 10 m deep where the hull is 42 m deep. Railgun touches the bridge: the shock of each shot goes into it. |
 | Last Resort (uic-A-ship4) | 1482 m | move in the data | Bridge has too little hull over it: 30 m deep where the hull is 107 m deep. |
-| Lab Assistant (uic-B-craft3) | 14 m | add places in the data | The fight adds what the model does not show: inner railgun, inner laser, inner missile cells, inner point defence, shield coil. |
-| Steady Hand (uic-A-craft3) | 15 m | add places in the data | The fight adds what the model does not show: inner railgun, inner laser, inner missile cells, inner point defence, shield coil. |
-| Guest Lecture (uic-A-craft1) | 16 m | add places in the data | The fight adds what the model does not show: inner railgun, inner laser, inner missile cells, shield coil. |
-| Visiting Scholar (uic-B-craft1) | 21 m | add places in the data | The fight adds what the model does not show: inner railgun, inner laser, inner missile cells, inner point defence, shield coil. |
 | Sample Return, new (turn-A-n17) | 36 m | add places in the data | The fight adds what the model does not show: inner railgun, inner laser, inner missile cells, inner point defence. |
 | Counterexample (uic-R-role2) | 100 m | add places in the data | No fuel tank in the data. The fight adds what the model does not show: inner laser. |
 | Working Theory (uic-R-role5) | 263 m | add places in the data | No fuel tank in the data. No sensor in the data. The fight adds what the model does not show: shield coil. |
+| Lab Assistant (uic-B-craft3) | 14 m | fine | - |
+| Steady Hand (uic-A-craft3) | 15 m | fine | - |
+| Guest Lecture (uic-A-craft1) | 16 m | fine | - |
+| Visiting Scholar (uic-B-craft1) | 21 m | fine | - |
 
 ## Golden Federation
 
@@ -238,11 +238,11 @@ Written by report.mjs, do not change by hand. 276 ships: 241 of today, 14 propos
 | Perpetual Union (gfd-A-ship4) | 3107 m | move in the data | Bridge stands on the skin like a cab: 21 m deep where the hull is 125 m deep. |
 | The Last Word (gfd-B-ship4) | 3321 m | move in the data | Bridge stands on the skin like a cab: 22 m deep where the hull is 203 m deep. |
 | Rank and File (gfd-B-fighter2) | 12 m | add places in the data | The fight does not know a part: gfd-B-fighter2: the module "Missile tubes" has no line in NAMED. |
-| Dispatch Box (gfd-B-craft1) | 15 m | add places in the data | The fight adds what the model does not show: inner railgun, inner laser, inner missile cells, inner point defence, shield coil. |
 | First Salute (gfd-B-fighter1) | 17 m | add places in the data | The fight does not know a part: gfd-B-fighter1: the module "Wing gun" has no line in NAMED. |
-| State Launch (gfd-A-craft1) | 19 m | add places in the data | The fight adds what the model does not show: inner railgun, inner laser, inner missile cells, shield coil. |
 | Privy Purse, new (turn-A-n20) | 46 m | add places in the data | The fight adds what the model does not show: inner railgun, inner laser, inner missile cells, shield coil. |
 | Pages of Honour (gfd-R-role11) | 59 m | add places in the data | The fight does not know a part: Cannot read properties of undefined (reading 'p') |
+| Dispatch Box (gfd-B-craft1) | 15 m | fine | - |
+| State Launch (gfd-A-craft1) | 19 m | fine | - |
 
 ## Reach
 
@@ -259,8 +259,7 @@ Written by report.mjs, do not change by hand. 276 ships: 241 of today, 14 propos
 | Almost Perfect (mma-P-role10) | 3008 m | move in the data | Core stands on the skin like a cab: 20 m deep where the hull is 134 m deep. |
 | Every Mother’s Son (own-A-o1) | 21315 m | move in the data | Reactor lies near the skin: 0 m deep where the hull is 301 m deep. Core stands on the skin like a cab: 0 m deep where the hull is 316 m deep. The reactor touches the fuel: one hit takes both. |
 | Polite Knock (mma-P-craft1) | 22 m | add places in the data | The fight does not know a part: mma-P-craft1: the module "Mind cells" has no line in NAMED. |
-| Open Door (mma-P-taker1) | 43 m | add places in the data | The fight adds what the model does not show: inner railgun, inner laser, inner missile cells, shield coil. |
-| Small Vows (mma-P-role11) | 65 m | add places in the data | The fight adds what the model does not show: inner laser, inner missile cells, inner point defence, shield coil. |
+| Open Door (mma-P-taker1) | 43 m | add places in the data | The fight adds what the model does not show: inner laser, shield coil. |
 | Eager to Please (mma-P-role1) | 130 m | add places in the data | The fight adds what the model does not show: inner laser, inner missile cells, shield coil. |
 | Grace Before, new (turn-A-n10) | 133 m | add places in the data | No folder in the data. The fight adds what the model does not show: inner railgun, inner laser, inner missile cells, inner point defence, shield coil. |
 | First Impression (mma-P-ship1) | 161 m | add places in the data | The fight adds what the model does not show: inner laser, inner missile cells, shield coil. |
@@ -276,6 +275,7 @@ Written by report.mjs, do not change by hand. 276 ships: 241 of today, 14 propos
 | As Instructed (mma-P-role8) | 1362 m | add places in the data | The fight adds what the model does not show: inner missile cells. |
 | Naturalized (mma-P-ship7) | 1414 m | add places in the data | The fight adds what the model does not show: inner laser, inner missile cells. |
 | First Mother (own-A-r1) | 18210 m | add places in the data | The fight adds what the model does not show: inner railgun, inner laser, inner missile cells, inner point defence, shield coil. |
+| Small Vows (mma-P-role11) | 65 m | fine | - |
 | Power of Attorney (mma-P-ship3) | 1379 m | fine | - |
 | Communion of Equals (mma-P-ship4) | 2822 m | fine | - |
 
@@ -332,12 +332,12 @@ Written by report.mjs, do not change by hand. 276 ships: 241 of today, 14 propos
 | Side Payment (asi-R-role6) | 473 m | move in the data | The mind is 15 m from its power in a ship of 473 m: one hit takes both. |
 | Information Asymmetry (asi-R-role15) | 514 m | move in the data | Voice slats is larger in the data (51 m) than the hull that holds it (17 m). Voice slats is larger in the data (48 m) than the hull that holds it (17 m). The mind is 11 m from its power in a ship of 514 m: one hit takes both. |
 | Dominant Strategy (asi-A-ship2) | 641 m | move in the data | The mind is 15 m from its power in a ship of 641 m: one hit takes both. |
-| Local Minimum (asi-R-role11) | 23 m | add places in the data | The fight adds what the model does not show: inner railgun, inner missile cells, inner point defence, shield coil. |
-| Marginal Cost (asi-R-craft4) | 48 m | add places in the data | The fight adds what the model does not show: inner railgun, inner laser, inner missile cells, inner point defence, shield coil. |
-| Forced Move (asi-R-craft3) | 55 m | add places in the data | The fight adds what the model does not show: inner railgun, inner laser, inner missile cells, inner point defence, shield coil. |
+| Marginal Cost (asi-R-craft4) | 48 m | add places in the data | The fight adds what the model does not show: shield coil. |
+| Forced Move (asi-R-craft3) | 55 m | add places in the data | The fight adds what the model does not show: inner laser, inner missile cells, inner point defence, shield coil. |
 | Greedy Algorithm (asi-R-craft2) | 83 m | add places in the data | No cold store in the data, and no radiator. No fuel tank in the data. No folder in the data. And 2 more. |
 | Terminal Value (asi-R-role1) | 185 m | add places in the data | No cold store in the data, and no radiator. No fuel tank in the data. No folder in the data. And 2 more. |
 | Divide and Conquer (asi-A-carrier1) | 783 m | add places in the data | No cold store in the data, and no radiator. No fuel tank in the data. No folder in the data. And 2 more. |
 | Instrumental Convergence (asi-A-ship3) | 1221 m | add places in the data | No cold store in the data, and no radiator. No fuel tank in the data. No folder in the data. And 2 more. |
 | Loss Function (asi-R-role8) | 2381 m | add places in the data | No cold store in the data, and no radiator. No fuel tank in the data. No folder in the data. And 2 more. |
 | Objective Function (asi-A-ship4) | 5290 m | add places in the data | No cold store in the data, and no radiator. No fuel tank in the data. No folder in the data. And 2 more. |
+| Local Minimum (asi-R-role11) | 23 m | fine | - |

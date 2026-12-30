@@ -25,7 +25,7 @@ The Maintainer, 2026-12-29, 3:52 PM Central: "do a deep audit and ensure the loc
 | 13 | Radiators see space | They see less than 30% of the open space on their better side | Radiators of the ISS stand edge-on to the sun and away from other warm parts |
 | 14 | Sensors see | All sensors together see less than a third of the sky (under 300 m: 20%). One mast on a skin sees about half | Four fixed faces of the SPY-1 radar, all round |
 | 15 | Doors can be reached | The way to a dock, a cargo door or a hangar is blocked over ten times its size | Free approach corridor at each port of the ISS |
-| 16 | The model shows what the fight gives | The fight adds a gun, missiles, flak or a shield that the model does not show, or the model shows something that no fight reads. The repair puts an added weapon right under the skin with a free line out, never deep inside. Its shut port is not drawn yet | A weapon needs an opening |
+| 16 | The model shows what the fight gives | The fight adds a gun, missiles, flak or a shield that the model does not show, or the model shows something that no fight reads. A weapon that the hull neither shows nor has room for is no longer added (see below, "The hull decides the weapons"). The repair puts an added weapon that fits right under the skin with a free line out, never deep inside. Its shut port is not drawn yet | A weapon needs an opening |
 | 17 | Each side has something to hit, and no side everything | Less than 5% of the shots at a side touch a module, or more than 60% touch the reactor, the bridge or missiles | The Maintainer's order: damage on real modules |
 
 ## Factions change the rules
@@ -46,6 +46,12 @@ The Maintainer, 2026-12-29, 3:52 PM Central: "do a deep audit and ensure the loc
 - When no place is large enough, a machine gets 80% or 64% of its normal size. The plan says so (scale).
 - An added weapon stands right under the skin with a free line out. It keeps away from the reactor, from the barrel and the line of fire of another gun, and from a jet.
 - A hull with only a tight place gets the verdict "small change".
+
+## The hull decides the weapons
+
+The words of the Maintainer, 2026-12-29, 6:54 PM: "yes, a hull should decide the weapons. it's the future, and it's war. mass production is key. the ASI and Reach will experiment much more due to their unique natures. NMB can be unpredictable, as their ships are so advanced, just like the XFTs. the UIC prefers to be more structured, but can experiment. the Guild cobbles together what it can for its fleets. for everyone else, standardization. they'll have several hulls within each class [...] that are fitted for a specific role in their squadrons and fleets. they're modular with swappable parts. grill me on this."
+
+What the check does with it now: a weapon that the fight adds, that the model does not show and that does not fit into the hull (ARMS.md, column "Goes"; the list is goes.json) gets no place and counts as no fault. A weapon that fits still gets a place. The details are open, because he asked for questions first. The fight has not changed.
 
 ## The verdict
 

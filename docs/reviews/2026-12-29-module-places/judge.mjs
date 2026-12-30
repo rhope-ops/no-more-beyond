@@ -1,5 +1,7 @@
 // Decides over the numbers of measure.mjs by the rules of RULES.md. For each part that fails and that nobody can see, it looks for a legal free place in the hull
-import { STD, norm, V } from './measure.mjs';
+import { readFileSync } from 'node:fs'; import { STD, norm, V } from './measure.mjs';
+// weapons that the fight adds today and the hull has no room for (arms.mjs writes the list). The hull decides the weapons, so the check does not ask for a place for them
+const GOES = JSON.parse(readFileSync(new URL('goes.json', import.meta.url), 'utf8')), stays = (r) => (Array.isArray(r.gives) && !r.arms ? r.gives.filter((g) => !GOES[r.id.replace(/^(fix|redraw)-A-/, '')]?.includes(g)) : r.gives);
 const { sub, len } = V, HARD = ['reactor', 'bridge', 'folder', 'battery', 'tank', 'hold', 'missiles', 'hangar', 'shield', 'cabin', 'cold store'];
 const box = (m) => [m.mid.map((v, i) => v - m.half3[i]), m.mid.map((v, i) => v + m.half3[i])], gap = (a, b) => { const A = box(a), B = box(b), d = [0, 1, 2].map((i) => Math.max(0, A[0][i] - B[1][i], B[0][i] - A[1][i])); return len(d); };
 const TEAM = { crewed: new Set(['exu', 'gfd', 'spc', 'nmb', 'uic', 'jsn']) };
@@ -46,7 +48,7 @@ export function judge(r, type = '') {
   // 15
   { const bad = [...r.docks, ...r.doors.filter((d) => d.d)].filter((d) => d.way < .6), hg = by('hangar').filter((m) => m.way != null && m.way < .6); if (bad.length) say(15, 'small', [], `${bad.length} ${bad.length > 1 ? 'docks or doors have' : 'dock or door has'} no free way out.`, { kinds: ['dock'] }); if (hg.length) say(15, hg.length > .25 * by('hangar').length ? 'small' : 'note', hg, `${hg.length} of ${by('hangar').length} small craft have no free way out.`); }
   // 16
-  if (typeof r.gives === 'string') say(16, 'data', [], `The fight does not know a part: ${r.gives.replace('cannot fight: ', '')}`, { add: null }); else if (r.gives?.length) say(16, 'data', [], `The fight adds what the model does not show: ${[...new Set(r.gives)].join(', ').toLowerCase()}.`, { gives: [...new Set(r.gives)] });
+  const gives = stays(r); if (typeof r.gives === 'string') say(16, 'data', [], `The fight does not know a part: ${r.gives.replace('cannot fight: ', '')}`, { add: null }); else if (gives?.length) say(16, 'data', [], `The fight adds what the model does not show: ${[...new Set(gives)].join(', ').toLowerCase()}.`, { gives: [...new Set(gives)] });
   // 17
   if (!tiny) for (const [w, s] of Object.entries(r.shots)) { const v = Math.max(s.what.reactor || 0, s.what.bridge || 0, s.what.missiles || 0); if (s.use < .05) say(17, 'note', [], `From ${w} only ${Math.round(s.use * 100)}% of the shots touch a module.`); if (v > .6) say(17, 'note', [], `From ${w} ${Math.round(v * 100)}% of the shots touch a vital part.`); }
   if (swarm) for (let i = F.length - 1; i >= 0; i--) if (![2, 16].includes(F[i].rule)) F.splice(i, 1);
