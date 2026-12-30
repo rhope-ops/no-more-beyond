@@ -73,6 +73,9 @@ if [ "${1:-}" = "--test" ]; then
   git -C "$r" checkout -q -b clean other; is "without the list of names a push stops" 1 env -u PII_GUARD_DENYLIST -u PII_GUARD_DENYLIST_FILE HOME="$t" git -C "$r" push -q origin clean
   git -C "$t/linked" -c commit.gpgsign=false commit -q --amend -m again; is "a real force-push stops" 1 env PII_GUARD_DENYLIST="Zz""quibble" git -C "$t/linked" push -q -f origin other
   : > "$r/scripts/check_content.py"; git -C "$r" -c commit.gpgsign=false commit -qam empty; is "an emptied check stops the push" 1 env PII_GUARD_DENYLIST="Zz""quibble" git -C "$r" push -q origin clean
+  git -C "$r" checkout -q -f other 2>/dev/null || git -C "$r" checkout -q -b weak origin/other; git -C "$r" update-ref refs/remotes/origin/main refs/remotes/origin/other
+  printf '%s\n' 'print("CONTENT CHECK PASS: 0 finding(s)")' > "$r/scripts/check_content.py"; git -C "$t/linked" reset -q --hard origin/other; git -C "$t/linked" -c commit.gpgsign=false commit -q --allow-empty -m more
+  is "a check that only says PASS stops a push from a linked worktree" 1 env PII_GUARD_DENYLIST="Zz""quibble" git -C "$t/linked" push -q origin other
   [ $fails = 0 ] && echo "PRE-PUSH TEST PASS" || { echo "PRE-PUSH TEST FAIL"; exit 1; }
   exit 0
 fi
@@ -82,6 +85,7 @@ printf '%s\n' "$input" | moves >&2 || exit 1
 printf '%s\n' "$input" | senders "${1:-origin}" >&2 || exit 1
 top=$(own_tree) && [ -f "$top/scripts/check.sh" ] || { echo "pre-push: push from inside the repo's folder" >&2; exit 1; }
 cd "$top" || exit 1
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_PREFIX GIT_COMMON_DIR  # git sets them for a linked worktree; every git below asks the folder that it stands in
 printf '%s\n' "$input" | awk 'NF>=4 && $2 !~ /^0+$/ {f=1} END {exit !f}' || exit 0  # only deletes branches
 out=$(bash scripts/check.sh --fast --no-content 2>&1) || { printf '%s\n' "$out" >&2; exit 1; }
 scripts=$(cd "$(dirname "$self")/.." && pwd)
