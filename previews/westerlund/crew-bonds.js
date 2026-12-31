@@ -2,10 +2,10 @@
 //   grow(crew, { days, danger, won })      time, and a fight that they had together
 //   joined(crew, id, past), forget(crew, id), past(crew, id)     people.js calls them when somebody comes, goes or changes the ship
 //   cohesion(crew, ids)                    0 strangers to 1 all know each other: a module (ids), or the whole ship (no ids)
-// The Maintainer, 2026-12-24: "yes mixed crews build up cohesion over time [...] mass replacing crew can be really bad then"
+// The Administrator, 2026-12-24: "yes mixed crews build up cohesion over time [...] mass replacing crew can be really bad then"
 // No table of pairs: crew.bond = { s: what the crew has lived through together, in days; at: { person: s on the day when they came }, was: { person: [an earlier crew, days there] } }. A pair has served together since the later one came. No bond (an old save, a crew that is not the player's): nothing yet
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), tidy = (x) => Math.round(x * 100) / 100;
-// samples. days: until a pair knows each other in full; eight months, so half a new crew costs months. fight: a fight at full danger counts as so many days, because people learn in it what the others do. won: so many more after a victory. An easy target has danger 0 and teaches nothing (the Maintainer, 2026-12-23: easy targets give almost nothing)
+// samples. days: until a pair knows each other in full; eight months, so half a new crew costs months. fight: a fight at full danger counts as so many days, because people learn in it what the others do. won: so many more after a victory. An easy target has danger 0 and teaches nothing (the Administrator, 2026-12-23: easy targets give almost nothing)
 export const BOND = { days: 240, fight: 12, won: 12 };
 export const start = (crew) => (crew.bond ??= { s: 0, at: {}, was: {} });
 export function grow(crew, { days = 0, danger = 0, won = false } = {}) { if (crew.own) { const B = start(crew); B.s = tidy(B.s + days + clamp(danger, 0, 1) * (BOND.fight + (won ? BOND.won : 0))); } }

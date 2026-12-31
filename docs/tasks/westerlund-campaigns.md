@@ -1,4 +1,4 @@
-# Plan: nine campaigns and 20 backgrounds (ordered by the Maintainer, 2026-12-23; pure modules, no pictures)
+# Plan: nine campaigns and 20 backgrounds (ordered by the Administrator, 2026-12-23; pure modules, no pictures)
 
 **Outcome.** A player picks one of 18 backgrounds, plays the campaign of that faction from the first lesson to the home world of the Demiurges, and can lead the own faction or go over to another one and lead that. Two more backgrounds start only a sandbox. Done: `campaign.test.mjs` walks every reachable state of each campaign and finds no dead end, no mission or option that nobody can reach, and each ending that the campaign promises.
 

@@ -1,4 +1,4 @@
-# Plan: a fight that you play, and a builder with real numbers (ordered by the Maintainer, 2026-12-22)
+# Plan: a fight that you play, and a builder with real numbers (ordered by the Administrator, 2026-12-22)
 
 Status: reviewed on 2026-12-23 (9 MAJOR, 3 MINOR, all accepted). "After the review" at the end wins over the text before it. Paths are in `previews/westerlund/`. Rules of the fight: `docs/tasks/westerlund-battle.md`.
 

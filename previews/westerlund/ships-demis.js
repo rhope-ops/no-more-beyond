@@ -1,6 +1,6 @@
-// Three ships of the Demiurges, one picture each (order of the Maintainer, 2026-12-23): the body plans of the Xenoforms (fleet-xft.js), but calm, old and whole.
+// Three ships of the Demiurges, one picture each (order of the Administrator, 2026-12-23): the body plans of the Xenoforms (fleet-xft.js), but calm, old and whole.
 // knot: Twin Rail has 256 plates that are turned one by one; here it is one unbroken band. bud: Lance and Missiles is a skin that something left; here it is closed. iris: Heavy Missile Pits closes; here it rests.
-// No text says which came first. Not on the page until the Maintainer has chosen. Unit in the shaders: about half of the length of the ship.
+// No text says which came first. Not on the page until the Administrator has chosen. Unit in the shaders: about half of the length of the ship.
 import { THREE, V, orbit } from './show-sky-kit.js';
 import { DARK, film, set } from './show-sky-gate-kit.js';
 import { field } from './demi-field.js';

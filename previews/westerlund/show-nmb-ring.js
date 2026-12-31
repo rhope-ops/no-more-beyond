@@ -1,5 +1,5 @@
 // Three stations of No More Beyond as a small ringworld, on the page (World tab). Each film has three places of the eye: the whole station, the inside from the axis, and near from a small ship.
-// The shapes: works-nmb-ring.js. The light, the land and the air: nmb-ring-land.js. A choice of the Maintainer: nothing here is in the live stations.
+// The shapes: works-nmb-ring.js. The light, the land and the air: nmb-ring-land.js. A choice of the Administrator: nothing here is in the live stations.
 import { THREE, V, stage, clamp, mix } from './show-sky-kit.js';
 import { DARK, world, open } from './show-sky-gate-kit.js';
 import { stationSlow, R, NAMES, HEART, CROWN, SHORE } from './works-nmb-ring.js';

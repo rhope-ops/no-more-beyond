@@ -1,6 +1,6 @@
 // What makes a person: traits, rarity, story. Pure. All of it follows from the number of the person, so it costs no storage and stays the same everywhere.
 //   person('spc', 'head/3', { family: 'Halloran' })  ->  { name, kind, traits: ['bold', ...], rare: 'expert' }      the same key gives the same person
-// Every number is a sample. Decided (the Maintainer, 2026-12-23): 1 to 3 traits, most with a good and a bad side, some show only after service. Four ranks of rarity, about 1 in 1,000 is legendary
+// Every number is a sample. Decided (the Administrator, 2026-12-23): 1 to 3 traits, most with a good and a bad side, some show only after service. Four ranks of rarity, about 1 in 1,000 is legendary
 import { hash, dice, nameOf, KIND, RARE } from './people.js';
 import { STAFF } from './doctrine.js';
 // what a trait changes: skill: { department: steps }, all: steps everywhere, learn, wage, heal, span: times. mood: steps of the own mood, near: steps of mood for the others of the department. events: times, how much deaths and victories weigh. loyal: how much lower the mood must fall before this one leaves or joins a mutiny

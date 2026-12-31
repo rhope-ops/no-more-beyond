@@ -5,7 +5,7 @@ description: Use before you change game code, tools, design.md, art, audio, card
 
 # No More Beyond: game and tool rules
 
-AGENTS.md "Project rules" points here. Background and decisions gotten wrong before: `docs/claude-context.md`.
+For the twin-stick game, its tools and its music. Westerlund: `docs/westerlund/README.md`. Decisions gotten wrong before: `docs/claude-context.md`.
 
 ## Sources of truth
 - `CODEMAP.md`: where each system lives. `card-art.js` is huge; search it, don't read it whole.
@@ -36,5 +36,4 @@ Check `tools/README.md` before writing a script; extend a tool with a flag rathe
 - "sync cards" → `.claude/skills/sync-cards/SKILL.md`
 - "sync tuner" or "sync visuals" → `.claude/skills/sync-tuner/SKILL.md`
 - deploy → `.claude/skills/deploy/SKILL.md`
-- delegating to a Sonnet worker or the cloud lane → `.claude/skills/write-brief/SKILL.md`; rules in `.claude/skills/delegate/PROJECT.md`; worker definition `.claude/agents/nmb-worker.md`
-- reviewing or merging another agent's branch → `.claude/skills/review-merge/SKILL.md`
+- a helper: `.claude/agents/nmb-worker.md` for a code task with a brief, `nmb-reviewer.md` for a fresh review, `nmb-scout.md` for a search

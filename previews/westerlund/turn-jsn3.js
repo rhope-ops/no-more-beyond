@@ -1,4 +1,4 @@
-// Jovian Systems Navy: the tender Silent Watch again, as a real ship of that navy (the Maintainer, 2026-12-28, 7:01 PM Central: "their reworks dont look JSN, they look ASI"). A test ship: it stands on the test frame only.
+// Jovian Systems Navy: the tender Silent Watch again, as a real ship of that navy (the Administrator, 2026-12-28, 7:01 PM Central: "their reworks dont look JSN, they look ASI"). A test ship: it stands on the test frame only.
 // The language is that of the approved set P (new-jsn.js): two square slabs, one a step ahead of the other, upright flat ends, a thin edge of polished metal, cold plates and pipes in the groove, windows of a true size, and the skin with its signs that the fleet painter lays on (livery-jsn.js).
 // What this ship does: she brings fuel, food and rounds to ships that hide. The lower slab is the hold: it opens in the belly and at both sides. The upper slab has the crew, the reactor and the drive. Nothing stands out of the hull at rest.
 import { M } from './kit.js';

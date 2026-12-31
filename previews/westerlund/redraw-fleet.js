@@ -1,4 +1,4 @@
-// Ships drawn again because the modules did not work in the old hull (docs/reviews/2026-12-29-module-places). The Maintainer, 2026-12-29, 8:05 PM Central: "the redrawn six ships look good". So the tabs Ships and Hulls of the shipyard show them in the place of the old drawing, with the same key, so that each mark stays. The game, the films and the fights keep the old ones until the hulls move over
+// Ships drawn again because the modules did not work in the old hull (docs/reviews/2026-12-29-module-places). The Administrator, 2026-12-29, 8:05 PM Central: "the redrawn six ships look good". So the tabs Ships and Hulls of the shipyard show them in the place of the old drawing, with the same key, so that each mark stays. The game, the films and the fights keep the old ones until the hulls move over
 import { M, rng } from './kit.js';
 import { G1, HEXA, array, atop, broad, brow, dirk, fan, foot, lead, maw, metal, neck, onto, relief, slope, vent, wide } from './fleet-gfd.js';
 import { hull as armour } from './hull-gfd.js';

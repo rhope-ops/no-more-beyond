@@ -1,5 +1,5 @@
 // The regions of a field: named parts of the space round one body, each with its own rule. Pure, from the facts of the body (game-hex.js), and never saved. Plan: docs/tasks/westerlund-room.md
-// The Maintainer, 2026-12-23: "I want each major body and each system to feel enormous". So a gas giant is not one place but up to nine, and a player learns each of them
+// The Administrator, 2026-12-23: "I want each major body and each system to feel enormous". So a gas giant is not one place but up to nine, and a player learns each of them
 import { share } from './game-stars.js';
 import { parse, fieldOf, flat, sun, deep, plan, grid, base } from './game-hex.js';
 import { GROUND, radius } from './game-stars.js';

@@ -1,4 +1,4 @@
-// The old and the new Monitor 44 side by side in 3D, for the Maintainer to compare (2026-12-28, 7:01 PM Central: "need to see it in 3d. i think the old one looks better but the 3d might decide"; after he saw both, 7:29 PM: "old hull, proper engines, with the new barrel").
+// The old and the new Monitor 44 side by side in 3D, for the Administrator to compare (2026-12-28, 7:01 PM Central: "need to see it in 3d. i think the old one looks better but the 3d might decide"; after he saw both, 7:29 PM: "old hull, proper engines, with the new barrel").
 // Both stand in one scene under one sun, at one scale in metres. One camera looks at both, so they turn together. Nothing of the game loads this page.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';

@@ -1,6 +1,6 @@
 # One description of a place (plan, 2026-12-23)
 
-**Problem.** The Maintainer (2026-12-23): "ensure it matches the skybox of the major body and the star system behind it. … the hex should match what the player is seeing." Today each hex has its own picture seed. So two hexes of one ring show two different giants, rings and suns, and the map shows a third thing. One hex is 1e8 m wide, so a giant that covers 7 hexes on the map would be small in the sky.
+**Problem.** The Administrator (2026-12-23): "ensure it matches the skybox of the major body and the star system behind it. … the hex should match what the player is seeing." Today each hex has its own picture seed. So two hexes of one ring show two different giants, rings and suns, and the map shows a third thing. One hex is 1e8 m wide, so a giant that covers 7 hexes on the map would be small in the sky.
 **Done.** One pure function gives the facts of a hex. The map, the field of a fight, the sky, the light, the view from the ship and the words read only these facts. What the player sees near a place is on the map, and the other way round.
 
 **Designs.** A. *One seed for each body*: only the seed changes, each picture makes its own ring from it. Small, but the ring of the picture is still not the ring of the map. B. *Facts in m*: `sight(w, key)` gives body, ring, moons, clouds, star and the point of the hex in one frame; a picture draws what is there. C. *Facts stored in the save*: easy to change by hand, but large, and the seed knows them already.

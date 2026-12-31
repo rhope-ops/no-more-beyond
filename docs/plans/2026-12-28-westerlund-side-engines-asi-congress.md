@@ -1,6 +1,6 @@
 # Side engines for the ASI and the Congress: proposal in words only
 
-**Problem.** The Maintainer wants the factions with the fewest humans to have the most ships that turn hard: the ASI, the Congress and the Reach (26-12-28, 6:26 and 6:47 AM Central). The Reach has three. The ASI and the Congress have none. Their approved ships stay as they are, so only my own proposals can change. Nothing is drawn until the Maintainer says yes.
+**Problem.** The Administrator wants the factions with the fewest humans to have the most ships that turn hard: the ASI, the Congress and the Reach (26-12-28, 6:26 and 6:47 AM Central). The Reach has three. The ASI and the Congress have none. Their approved ships stay as they are, so only my own proposals can change. Nothing is drawn until the Administrator says yes.
 
 **Limits that stay.** Nothing stands at the sides of a Congress ship. An ASI ship is a group of sharp shards, no two alike. No ship of 900 m or more gets these engines. No round pod, no swivel bell, no steel nozzle on a mount.
 

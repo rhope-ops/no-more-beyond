@@ -88,7 +88,7 @@ function noteSync() { for (const t of $$('[data-note]')) { t.readOnly = !ready; 
 const S = { own: true, tab: 'ships', f: 'f2-spc', view: 'nine', lines: true, kind: 'ship', lang: 'A', n: '3', motion: null, gun: 'missile', place: 0, ...store.get('wl-state', {}) };
 if (!store.get('wl-state', {}).kind) Object.assign(S, { f: 'f2-spc', view: 'nine' }); // first visit since the new fleets: start there
 if (S.fresh !== 4) Object.assign(S, { fresh: 4, kind: 'ship', lang: 'N', view: 'nine', n: '1', size: {}, type: {} }); // the first visit since the ships stand by size and type
-if (S.lit !== 1) Object.assign(S, { lit: 1, light: 'new' }); // the Maintainer chose the new light on 2026-12-25 (pend-new-light: Yes), so every page starts in it. The switch still brings the old one back
+if (S.lit !== 1) Object.assign(S, { lit: 1, light: 'new' }); // the Administrator chose the new light on 2026-12-25 (pend-new-light: Yes), so every page starts in it. The switch still brings the old one back
 const list = () => catalog(S.f.slice(3)), sec = () => (S.tab === 'structures' ? 'struct' : 'ship'), hulls = () => S.tab === 'ships' || S.tab === 'structures'; // sec: ship or struct, the half of the catalog in view
 const SETS_ = (kind) => (alone(kind) ? (kind === 'port' && ['f2-cng', 'f2-mma', 'f2-nmb'].includes(S.f) ? ['P'] : kind === 'port' && S.f === 'f2-asi' ? ['A'] : ['A', 'B']) : ['N']); if (!FLEETS.some((x) => x[0] === S.f)) S.f = 'f2-cng';
 if (S.motion !== true && S.motion !== false) S.motion = null; // null: the page decides from the frame rate and the reduced-motion setting
@@ -120,7 +120,7 @@ const mpp = (box, h, unit = 1) => cam.position.distanceTo(box.getCenter(new THRE
 // a fleet and its later parts: roles and colonies have their own files
 const fleetMod = async (f) => { const none = (e) => { console.error(e); return {}; }, whole = !NEW_ONLY.includes(f), [m, r, k, w, p, s] = await Promise.all([import(`./fleet-${f}.js`), whole || NEWS[f]?.some((q) => q[0] === 'R') ? import(`./roles-${f}.js`).catch(none) : {}, whole || NEWS[f]?.some((q) => q[0] === 'K') ? import(`./colony-${f}.js`).catch(none) : {}, WORKS[f] ? import(`./works-${f}.js`).catch(none) : {}, NEWS[f]?.some((q) => q[0] === 'P') ? import(`./new-${f}.js`).catch(none) : {}, NEWS[f]?.some((q) => q[0] === 'S') ? import(`./rig-${f}.js`).catch(none) : {}]); return { ...m, next: p, rig: s, models: { ...m.models, P: p.models?.P || {}, S: s.models?.P || {}, R: r.roles || {}, ...(f === 'cng' && { O: (await import('./diamond-cng.js')).models.O }), K: k.colonies || {}, Y: w.yards || {}, D: w.defences || {} } }; };
 const loadMod = async (f) => { redrawn ??= (await import('./redraw-fleet.js')).taken; const m = (mods[f] ??= await fleetMod(f.slice(3))), C = m.models.C; if (C && !C.more1) Object.values(C).forEach((e, i) => { C[`more${i + 1}`] = e; }); m.models.N ??= Object.fromEntries(catalog(f.slice(3)).map(({ set: s, key: k }, i) => [`new${i + 1}`, m.models[s]?.[k]])); return m; }; // the extra ships: more1, more2 in their order
-// six ships that were drawn again because their modules did not work (the Maintainer said yes on 2026-12-29). Only the Ships and the Hulls show them; a film keeps the ship that it was made with
+// six ships that were drawn again because their modules did not work (the Administrator said yes on 2026-12-29). Only the Ships and the Hulls show them; a film keeps the ship that it was made with
 let redrawn; const entry = (m, f, id, c) => redrawn?.[[f.slice(3), ...real(f, id, c)].join('-')] || m.models[id]?.[c];
 const formOf = (f, id) => (f !== 'f2-cng' ? '' : id === 'O' ? ' A' : 'ACR'.includes(id) ? ' B' : ''); // The Congress: A is the diamond, B is the star
 const weight = () => [...cache.values()].reduce((n, g) => n + (g.userData.tris || 0), 0);
@@ -339,7 +339,7 @@ function logs(u) {
   const r = u.fight && u.report, text = r ? [...r.list.slice(0, 6).map((x) => `${x.name}|${STATES[x.state]}`), ...(r.cans.all ? [`Containers|${r.cans.good} of ${r.cans.all} intact, ${r.cans.adrift} adrift`] : []), ...(r.pods ? [`Escape pods|${r.pods} away`] : [])] : []; const t = text.join('/'); if (D.dataset.k === t) return; D.dataset.k = t; D.replaceChildren(...(r ? [el('h3', { textContent: 'Salvage' }), ...(text.length ? text.map((x) => { const [a, b] = x.split('|'); return el('p', {}, a, el('span', { textContent: b })); }) : [el('p', { textContent: 'Nothing large enough to tow.' })])] : []));
 }
 const few = () => alone() || NS().length < 2; // one model alone has nothing to compare with
-// the paint of the ships: on or off, and the next seed. Two factions count on the hull, no other faction does: it is undignified (the Maintainer, 2026-12-22)
+// the paint of the ships: on or off, and the next seed. Two factions count on the hull, no other faction does: it is undignified (the Administrator, 2026-12-22)
 $('#paint').onclick = () => { S.paint = S.paint === false; keep(); rebuild(); }; $('#kills').onclick = () => { const [k, , , L] = COUNT[S.f]; S.paint = true; S[k] = L[(L.indexOf(S[k] || 0) + 1) % L.length]; keep(); rebuild(); };
 // the light of today or the new one: for the ships and for the films (stage.js, newLight)
 function lamp() { starry?.set(S.light === 'new'); for (const b of $$('#light button')) b.setAttribute('aria-pressed', b.dataset.light === (S.light === 'new' ? 'new' : 'now')); dirty = show.dirty = true; }

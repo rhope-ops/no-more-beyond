@@ -1,6 +1,6 @@
 # Ship interior: one bridge in the style of each faction
 
-Order of the Maintainer, 2026-12-24, 12:41 PM Central, on the new pictures of the ship hub: "a lot of interiors don't look like they're from a vision of the future, but instead retro 90s spaceships. show me 1 module in every faction's style, as they'd all be different. we'll dial it in from there."
+Order of the Administrator, 2026-12-24, 12:41 PM Central, on the new pictures of the ship hub: "a lot of interiors don't look like they're from a vision of the future, but instead retro 90s spaceships. show me 1 module in every faction's style, as they'd all be different. we'll dial it in from there."
 
 **What was wrong.** Lockers, mugs, paper, rivets, ribbed tubes, screens on arms, swivel chairs, cables with clamps: all of it is a submarine of 1990. A small ship of 2447 has none of it.
 
@@ -26,6 +26,6 @@ Order of the Maintainer, 2026-12-24, 12:41 PM Central, on the new pictures of th
 | Perdition's Reach | The inside of something that lives | Ribs of bone, a skin between them that breathes; the pilot lies in a cradle of tendons | Warm light through skin | Bone, membrane, resin; clean, no gore, people clothed | shapes that push through the skin of the wall |
 | Xenoforms | What boarders find; nobody can own it | Scales and gaps with no up or down; the size is wrong for a person; no people | None of its own: only the lamp of the boarders | Dark scales, violet depth | unknown |
 
-**Build.** The rooms use the light tool of `docs/tasks/westerlund-hub-rooms.md` (light calculated before, one light picture for each room), at most 35,000 triangles each. New files `hub-style-<faction>.js`; the rooms of today stay as they are until the Maintainer has chosen. Reached with `?style=<faction>` on the hub page and on the tab "Pending Approval" (one picture for each faction, a group of its own).
+**Build.** The rooms use the light tool of `docs/tasks/westerlund-hub-rooms.md` (light calculated before, one light picture for each room), at most 35,000 triangles each. New files `hub-style-<faction>.js`; the rooms of today stay as they are until the Administrator has chosen. Reached with `?style=<faction>` on the hub page and on the tab "Pending Approval" (one picture for each faction, a group of its own).
 **Order.** First three that lie far apart: No More Beyond, Spacers Guild, Perdition's Reach. The coordinator looks at them, then the other seven.
 **Test.** A fresh person who sees the ten pictures without names puts each one to its faction (names and one line for each are given), and says for each if it looks like 1990 or like the far future, and why. Goal: 8 of 10 right and none "1990".

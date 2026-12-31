@@ -4,11 +4,11 @@
 // A later system adds a column to COLUMNS, or a line to more[id] when only a few people have it. Every number here is a sample, if the line does not say who decided it
 import { KINDS } from './crew.js'; import { joined, forget, past } from './crew-bonds.js';
 export const KIND = ['person', 'xeno', 'cyborg', 'machine', 'body', 'tissue'];                                                          // a save holds the place in this list: only add at the end
-export const DEPT = ['command', 'helm', 'gunnery', 'engineering', 'control', 'sensors', 'medical', 'marines', 'deck'];              // the same. The nine of the Maintainer, 2026-12-23
+export const DEPT = ['command', 'helm', 'gunnery', 'engineering', 'control', 'sensors', 'medical', 'marines', 'deck'];              // the same. The nine of the Administrator, 2026-12-23
 export const HAND = 0, DEPUTY = 1, LEADER = 2;                                                                                        // role
 export const DEAD = -1, GONE = -2;                                                                                                    // out: days until well, 0 = fit. GONE: taken by somebody, alive
 
-// ---- growth. The Maintainer: baseline humans have the lowest cap, speed and cap follow kind and faction, robots do not learn
+// ---- growth. The Administrator: baseline humans have the lowest cap, speed and cap follow kind and faction, robots do not learn
 // cap: level at which skill reaches KINDS.best. A faction with a higher cap goes on above it by the same step. rate: speed of learning
 export const GROW = { person: { cap: 16, rate: 1 }, cyborg: { cap: 18, rate: 1.1 }, body: { cap: 20, rate: 1.2 }, tissue: { cap: 20, rate: .9 }, xeno: { cap: 24, rate: 1.3 }, machine: { cap: 1, rate: 0 } };
 export const SCHOOL = { exu: { rate: 1.1 }, jsn: { rate: 1.1 }, spc: { cap: 1 }, nmb: { cap: 1 }, uic: { cap: 1, rate: 1.1 }, gfd: { rate: .9 } }; // cap: levels more. rate: times

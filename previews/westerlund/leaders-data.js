@@ -1,5 +1,5 @@
 // Who leads each faction, what they value, how the player reaches them, what they open or close, and how the player can become one of them. Data only.
-// The table of leaders is approved (the Maintainer, 2026-12-23, docs/specs/westerlund-decisions.md). Every number here is a sample. Change a row, not the code.
+// The table of leaders is approved (the Administrator, 2026-12-23, docs/specs/westerlund-decisions.md). Every number here is a sample. Change a row, not the code.
 // Money is in credits (cr) of the economy. A year has 365 days.
 export const FS = ['exu', 'gfd', 'spc', 'jsn', 'nmb', 'uic', 'cng', 'mma', 'asi'];
 
@@ -80,7 +80,7 @@ export const PROMISE = { grace: 20, trust: .3, open: 2, days: [15, 200], not: ['
 export const FAITH = 60; // days after the end of a treaty in which a war still is a betrayal // days that the news of a kept promise may need. How much of a leader's trust each known broken promise takes away
 
 // ---- the hunt for a Demiurge thing. All factions, and each goes through its leaders. steps: [days after they know, how]
-// ends: the hunt for the player ends when others know that the player gave it away (not confirmed by the Maintainer, waiting list row 12). wars: days that the others fight the faction that has it now
+// ends: the hunt for the player ends when others know that the player gave it away (not confirmed by the Administrator, waiting list row 12). wars: days that the others fight the faction that has it now
 export const HUNT = { hate: 75, ends: true, wars: 90, own: 1.6, strength: .5,
   how: { exu: [[0, 'demand'], [12, 'fleet']], gfd: [[0, 'demand'], [6, 'fleet']], spc: [[0, 'buy'], [15, 'steal']], jsn: [[0, 'ask'], [18, 'seize']], nmb: [[0, 'buy'], [14, 'seize']], uic: [[0, 'ask'], [30, 'follow']], cng: [[0, 'ask'], [20, 'seize']], mma: [[0, 'fleet']], asi: [[0, 'buy'], [8, 'fleet']] } };
 export const BOUNTY = { from: -45, per: 1500 }; // stance below which a price is on the player, cr for each point below it
@@ -129,7 +129,7 @@ export const ROUTES = {
     apart: { name: 'Stay apart, as an equal', only: 'asi', rival: 'mind', splinter: 'apart', steps: [S('hide', 'Cut the last line to the one mind.', [['power', .3]], { price: { power: .1 } }), S('equal', 'Show it that a war against you costs more than you are worth.', [['power', .7]], { force: true })] },
   },
 };
-export const PACE = 110; // days between two steps on a way to an office, at the least. It makes most offices take two to three times longer than the needs alone. Ways that were long already grow little (recommended, the Maintainer has not decided)
+export const PACE = 110; // days between two steps on a way to an office, at the least. It makes most offices take two to three times longer than the needs alone. Ways that were long already grow little (recommended, the Administrator has not decided)
 export const SPLINTER = ['replace', 'apart']; // which of the two ways are open
 export const SHARES = { firm: 40000000, float: .34, rise: 1.2 }; // the whole company in cr (the economy session agrees), share that is for sale at the exchange, how much the price climbs while the player buys
 export const RIVAL = { each: 30, harm: 4, most: 20, pay: 250000 }; // days between two moves, points of opinion that a move takes from the player in that faction, the most of it, cr that buys the rival off
@@ -146,7 +146,7 @@ export const DUES = { spc: { every: 90, taxes: .1 }, nmb: { every: 90, money: 40
 // per and please went up from .6 and .15 when a decree could no longer be repeated on one day: with fewer orders each one must weigh more, or nobody ever falls
 export const PLOT = { war: .6, shut: .5, per: 1.45, please: .45, heal: .002, at: 1, loved: 65 }; // war: how convinced one leader must be to vote for a war. shut: the same for a shut gate. unrest: what an order adds that a side hates (times its strength), what a liked one takes away, what a day takes away, where they rise, and the stance at which the player survives it
 
-// ---- the gates between stars. toll: may a holder ask for money? NOT approved: the decision of 2026-12-22 calls gates free, and the question waits for the Maintainer. false = free for all who may pass
+// ---- the gates between stars. toll: may a holder ask for money? NOT approved: the decision of 2026-12-22 calls gates free, and the question waits for the Administrator. false = free for all who may pass
 // base: cr for one passage. most: the highest toll of a decree. pass: stance below which the player is kept out. friend: from here on it is free. shuts, opens: how a holder must look at another faction to keep it out, and to let it in again
 // price, days: what a bought passage costs, more for who is not liked, and how long it holds. right: days of a right that a decree gives. debt: days to pay a toll that was owed. never: who sells no way
 export const GATE = { toll: true, base: 3000, most: 50000, pass: -35, friend: 50, shuts: -.45, opens: -.3, price: 40000, days: 60, right: 365, debt: 180, never: ['mma'] };

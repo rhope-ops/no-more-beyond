@@ -1,6 +1,6 @@
 # The seven kilo structures: forms (plan, 2026-12-23)
 
-**Order** (the Maintainer, 2026-12-23): `docs/specs/westerlund-decisions.md`, "The search for the home world". The rules are the work of another session (`westerlund-kilo.md`). This file: the forms, the pictures and, at the end, the choices.
+**Order** (the Administrator, 2026-12-23): `docs/specs/westerlund-decisions.md`, "The search for the home world". The rules are the work of another session (`westerlund-kilo.md`). This file: the forms, the pictures and, at the end, the choices.
 **Outcome.** Two forms for each of seven factions, each with one near picture and one whole view (1920 x 1080), judged three times by a fresh reviewer, and one recommendation for each faction. **Done** = 28 pictures, three written reviews, the table of choices below. Models with states come after the choice.
 
 **Problem.** The largest things that people have made (the largest city is 80 km; these are 120 to 260 km), smaller than the ring of the Demiurges. Earlier refusals: too busy, too plain, toy, boxy, silly, alien. At this size a plain model looks small, because it has no detail that a known ship can measure.
@@ -30,7 +30,7 @@ The new order goes before the line "the capital colony is the largest structure 
 
 **Steps.** 1 plan and review · 2 proof of the surface: own shadows on a mesh, and one broken body · 3 all 14, review 1 · 4 changes, review 2 · 5 changes, review 3 · 6 full pictures, table of choices, message to the coordinator.
 
-## Choices for the Maintainer
+## Choices for the Administrator
 Nobody asks now; the coordinator collects this. Pictures in `previews/westerlund/stills/new/`: `kilo-<faction>.jpg` (REC on the left), `kilo-<form>-near.jpg` (each REC at full size), `kilo-cng-states.jpg` (Quorum: a third is built, and it runs).
 
 | Structure | REC | Why | Last fresh review | What stays weak |

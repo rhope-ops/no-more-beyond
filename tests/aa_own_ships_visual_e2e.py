@@ -1,5 +1,4 @@
 """Pictures of new ships beside the fleet (previews/westerlund/own-ships.html). TEMPORARY, not a check: only a manual run draws, and then it stops the job on purpose, so that the other tests do not run for a picture."""
-import base64
 import functools
 import http.server
 import json
@@ -10,7 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
-from browser import launch  # noqa: E402
+from browser import launch
 
 # the length of each ship of today in metres (lean() in new-*.js and roles-exu.js): the frame must show the same
 LONG = {"Communion of Equals": 2822, "Second Wind": 432, "Lamplighter": 18, "Zero Hours": 19, "Eukelade": 406, "Monitor 31": 159, "Jackal": 160,
@@ -18,7 +17,7 @@ LONG = {"Communion of Equals": 2822, "Second Wind": 432, "Lamplighter": 18, "Zer
 # one ship in each row: the new one, and the new one with its side engines turned (more3: both engines push to one side)
 FIVE = ("role10", "ship3", "role8", "ship2", "ship1", "ship4")  # shown beside the hulls before
 REST = ("role1", "role2", "role3", "role4", "role5", "role6", "role9", "carrier1", "craft2", "fighter1", "drone1", "role11", "role13", "craft1", "craft3", "o16", "r11", "flex", "exu5")
-ROWS = [f"keel-{k}" for k in ("role10", "ship3", "role8", "ship4", "ship2", "ship1", "role5", "role6", "role2", "role4", "role9", "role3", "role1", "carrier1", "craft2", "craft3", "craft1", "role13", "fighter1", "drone1", "o16", "r11", "flex")] + ["lite-role10", "lite-ship2"]  # the ships that changed in this round
+ROWS = []  # the ships that changed in this round: empty, so a manual run goes on to the real tests
 VIEWS = {"new": ("near", "beam", "back", "top"), "turn": ("near", "back"), "old": ("near",), "refjsn": ("near",), "was": ("near", "back"), "red": ("near", "back", "beam", "under"), "std": ("high",), "flex": ("high",), "keel": ("near", "beam"), "then": ("game", "near"), "pale": ("game", "near"), "dark": ("near",)}
 MORE = {"flex1": ("near", "beam"), "flex3": ("beam",), "flex4": ("beam",), "flex6": ("beam",), "flex8": ("front",), "std8": ("front",), "new26": ("under", "front"), "new27": ("under", "front"), "new24": ("under", "front"), "new22": ("under", "front")}
 SOME = {"turn25": ("near",)}

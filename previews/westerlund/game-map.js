@@ -13,8 +13,8 @@ import { rel } from './game-core.js';
 import { linked } from './game-gates.js';
 export { EDGE };
 const NEW = ['Thin Ice', 'Second Try', 'Hollow', 'Long Shadow'];
-export const GATES = ['West Gate', 'East Gate', 'South Gate']; // the Maintainer: only a few in each system
-// the Maintainer, 2026-12-22: smaller engines are less efficient and need several hops. By size of the ship: share of the system in one hop, how much more nevenite for each tonne, hexes in a day with the drive
+export const GATES = ['West Gate', 'East Gate', 'South Gate']; // the Administrator: only a few in each system
+// the Administrator, 2026-12-22: smaller engines are less efficient and need several hops. By size of the ship: share of the system in one hop, how much more nevenite for each tonne, hexes in a day with the drive
 export const HOP = [.26, .42, .72, .9], WASTE = [2, 1.4, 1, 1], PACE = [12, 10, 8, 8];
 export const ROCK = { ore: 1e9, ice: 4e9, nevenite: 1e6 };   // kg in the ground for each unit of metal (ore), for each place (ice) and for each unit of nevenite
 const far = (a, b) => Math.hypot(a[0] - b[0], a[2] - b[2]);

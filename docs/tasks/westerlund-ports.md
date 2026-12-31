@@ -1,12 +1,12 @@
 # Plan: talks, ports, drydock, trade and your own ships
 
-Date: 2026-12-25 · State: answered by the Maintainer on 2026-12-25 with changes (the last section); work starts after step 2 of the Union plan · Rules it follows: `docs/specs/westerlund-decisions.md`, sections "Diplomacy and docking" and "Ports, drydock and trade". All numbers are samples until a test has measured them. Screens are plain and working; their look comes later.
+Date: 2026-12-25 · State: answered by the Administrator on 2026-12-25 with changes (the last section); work starts after step 2 of the Union plan · Rules it follows: `docs/specs/westerlund-decisions.md`, sections "Diplomacy and docking" and "Ports, drydock and trade". All numbers are samples until a test has measured them. Screens are plain and working; their look comes later.
 
 ## The plan
 
 **Problem.** Talks, prices, crime, yards and loans exist as rules, but as separate lists. A port has no queue, no fee and no inspection. A second ship can get orders in two places (`join-crew.js`, `join-holdings.js`), but one of them only pays a sum each month and the ship stays where it is. The world counts in days, a port needs hours. So nothing makes one port feel different from another, and money has no use as a fleet.
 
-**Done means.** In the browser, without help: hail a ship, dock at a Union and at a Golden Federation port and be treated differently, repair, take a contract, buy a second ship, give it a route, and learn later that it earned or is missing. A robot player does it for 5 years in 20 worlds with goods and money in balance. The Maintainer plays it and says yes.
+**Done means.** In the browser, without help: hail a ship, dock at a Union and at a Golden Federation port and be treated differently, repair, take a contract, buy a second ship, give it a route, and learn later that it earned or is missing. A robot player does it for 5 years in 20 worlds with goods and money in balance. The Administrator plays it and says yes.
 
 **Designs**
 - A. One new system "port" holds what no system has: the queue, the terms of a port for you, inspection, and what is refused. All else is asked from the systems that own it (prices: trade; standing: leaders; crime: pirates and law; repairs: yard).
@@ -32,7 +32,7 @@ Date: 2026-12-25 · State: answered by the Maintainer on 2026-12-25 with changes
 - Lies that always work or never work. A test plays each lie against what the other side can know.
 - Speed: 20 own ships must add under 1 ms to a day.
 
-**Test.** Balance of goods and money · each faction row has a test that its port treats two captains differently · the odds of far fights agree with 1,000 fights by auto · a robot that tries to cheat: free repairs for resale, selling secret loads, the same lie again and again · the Maintainer's own play.
+**Test.** Balance of goods and money · each faction row has a test that its port treats two captains differently · the odds of far fights agree with 1,000 fights by auto · a robot that tries to cheat: free repairs for resale, selling secret loads, the same lie again and again · the Administrator's own play.
 
 ## 1. Hail and talk
 
@@ -93,7 +93,7 @@ Date: 2026-12-25 · State: answered by the Maintainer on 2026-12-25 with changes
 - Orders to your far ships use the same roads. A captain with a contract of No More Beyond or UIC may send orders by their link, for a fee, and they can read them.
 - Sample: both powers start with a link between their two largest stations and add more as they build.
 
-## Decisions of the Maintainer (2026-12-25)
+## Decisions of the Administrator (2026-12-25)
 
 1. **Fleet:** no free number. "a faction must trust you to command multiple ships. you have a prestige/renown value with them that must be appropriate to command a larger ship or multiple military warships. freighters/logistics are more flexible." So: renown is kept for each faction. It opens larger warships and more warships. Freighters need little renown, only a captain, pay and fuel. It replaces the limit by level and command skill in the sandbox.
 2. **Far orders** travel as slowly as the news. See section 7.

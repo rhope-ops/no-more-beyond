@@ -16,4 +16,4 @@ Two fresh reviewers saw only the real pictures of eleven ships.
 | Sample Size | FAIL | the roof cuts through the glass at the crew | higher glass; a second cutting ring behind the vault |
 | Wet Nurse | FAIL | a hose like stacked cones without a root; ribs that hold nothing | a hose with rings of muscle that grows out of a collar; the ribs run on under the belly into one broad bone |
 
-Privy Purse passed in the fourth check. Paydirt waits: the reviewer faulted parts that every approved Guild ship wears, and that is a question for the Maintainer. The square plate at the bow of the two UIC tenders is the other one.
+Privy Purse passed in the fourth check. Paydirt waits: the reviewer faulted parts that every approved Guild ship wears, and that is a question for the Administrator. The square plate at the bow of the two UIC tenders is the other one.

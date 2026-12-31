@@ -16,7 +16,7 @@ export const FACTIONS = ['exu', 'gfd', 'jsn', 'nmb', 'spc', 'mma', 'cng', 'uic',
 export const FIELDS = { parts: 'Modules', craft: 'Better parts', build: 'Construction', counter: 'Counters', xeno: 'Xenoform copies', demi: 'The Demiurges' };
 export const CAP = .05;                          // the most that research adds to the strength of a ship. Measured: at +5% the order of strength.js stays, at +12% it does not (docs/tasks/westerlund-research.md)
 export const BEND = .1;                         // how slowly the sum of all topics comes near to CAP: half of it at .07 points, about 12 good topics
-// The price of growth: kg of study for construction level 1, 2, 3 (LAB in eco-data.js), and structures that must stand: a faction learns to build by building. Row 11 of docs/tasks/westerlund-waiting.md waits for the Maintainer: change the letter in the second line
+// The price of growth: kg of study for construction level 1, 2, 3 (LAB in eco-data.js), and structures that must stand: a faction learns to build by building. Row 11 of docs/tasks/westerlund-waiting.md waits for the Administrator: change the letter in the second line
 export const GROWTH = { A: { levels: [0, 1500, 6000], works: [0, 3, 10] }, B: { levels: [0, 750, 3000], works: [0, 2, 5] }, C: { levels: [0, 1500, 6000], works: [0, 0, 0] } };
 export const { levels: LEVELS, works: WORKS } = GROWTH.A;
 export const ALONE = .3, SPREAD = .7, HALF = 120, STALE = .5; // ALONE: speed without salvage. SPREAD: ten times the people are five times as fast. HALF: days after which a counter is worth half: the enemy changes. STALE: the same source teaches half as much each time
@@ -90,7 +90,7 @@ export class Lab {
   days() { return [1, .8, .65][this.level() - 1]; }            // share of the days of a new ship or a refit
   thrift() { return 1 - .05 * [1, 2, 3].filter((i) => this.done[`craft:hops:${i}`] != null).length - (this.done['demi:door'] != null ? .05 : 0); } // nevenite for a hop
   gain(kind) { const k = Object.keys(LINES).find((q) => LINES[q][1].includes(kind)); if (!k) return 1; let n = 0; for (const id in this.done) { const t = this.topics[id]; if (t.line !== k || t.field === 'parts') continue; n += t.field === 'demi' ? .02 : [.02, .012, .008][t.rank - 1]; } return 1 + Math.min(CAP, n); } // for one ship of the player: how much more each part of this kind gives
-  understands() { return Math.min(.9, .08 * Object.keys(this.done).filter((id) => id.startsWith('demi:')).length + .02 * this.here.size); } // of the Demiurges. Never all of it: the mystery stays open (the Maintainer)
+  understands() { return Math.min(.9, .08 * Object.keys(this.done).filter((id) => id.startsWith('demi:')).length + .02 * this.here.size); } // of the Demiurges. Never all of it: the mystery stays open (the Administrator)
   hated() { return this.here.size > 0; }                         // every faction wants a work of the Demiurges for itself
   state() { return { v: 1, f: this.f, home: this.home, seed: this.seed, people: this.people, skill: this.skill, t: this.t, now: this.now, s: this.rng.s, done: this.done, part: this.part, copied: this.copied, from: this.from, proof: this.proof, tags: this.tags, here: [...this.here] }; } // plain data
   save() { return JSON.stringify(this.state()); } static load(text) { const o = JSON.parse(text), why = Lab.wrong(o); if (why) throw new Error(`This research cannot be read: ${why}.`); return Lab.of(o); }

@@ -7,7 +7,7 @@ import { PARTS } from './parts.js';
 import { spread } from './one-place.js';
 
 export const SIZES = ['Craft', 'Small', 'Large', 'Capital', 'Sovereign'], SPAN = { Craft: 'under 60 m', Small: '60 to 300 m', Large: '300 to 1,000 m', Capital: '1,000 to 2,500 m', Sovereign: 'over 2,500 m' };
-// the seven class names of the Maintainer (2026-12-29), by length. A craft without weapons keeps the plain word
+// the seven class names of the Administrator (2026-12-29), by length. A craft without weapons keeps the plain word
 const CLASSES = [[60, 'Fighter'], [250, 'Corvette'], [500, 'Frigate'], [800, 'Cruiser'], [1300, 'Battlecruiser'], [2500, 'Dreadnought'], [Infinity, 'Sovereign']], PLAIN = new Set(['load and work', 'people', 'tricks']);
 export const classOf = (len, use) => { const c = CLASSES.find(([m]) => len <= m)[1]; return c === 'Fighter' && PLAIN.has(use) ? 'Craft' : c; };
 // every hull with its proposals in one list. idea: nobody said Yes to this ship yet

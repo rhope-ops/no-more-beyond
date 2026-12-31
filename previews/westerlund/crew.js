@@ -8,11 +8,11 @@ export const passes = (metal, water = 0) => Math.exp(-metal / THIN.steel - water
 export const WALK = 2;                             // sample: m/s along a handrail without weight
 export const TANK = 2000;                          // sample: kg/m2 of water round the citadel, 2 m
 const HARD = 5000;                                 // sample: Gy that stops a hardened machine
-// law: heavy ions do more harm to a living cell than protons with the same dose, 2 to 4 times (relative biological effectiveness). A part of this beam is ions: 2 is a sample. It changes nothing for a machine (the Maintainer, 2026-12-23: the beam gets stronger against people)
+// law: heavy ions do more harm to a living cell than protons with the same dose, 2 to 4 times (relative biological effectiveness). A part of this beam is ions: 2 is a sample. It changes nothing for a machine (the Administrator, 2026-12-23: the beam gets stronger against people)
 export const HARM = 2;
 const FALL = [[30, 300], [80, 120], [200, 10], [1000, 2]]; // sample, from the review table: gray, seconds until the person is down. Must be checked before anybody calls it law
 export const fallTime = (gy) => { if (gy < FALL[0][0]) return Infinity; for (let i = 1; i < FALL.length; i++) if (gy < FALL[i][0]) { const [a, s] = FALL[i - 1], [b, t] = FALL[i], k = Math.log(gy / a) / Math.log(b / a); return s * (t / s) ** k; } return FALL.at(-1)[1]; };
-// Who works on a ship: one strength and one price for each kind (the Maintainer, 2026-12-22; the grades 1 to 5 are in docs/specs/westerlund-decisions.md, this table gives them units). The order between the kinds is decided, the numbers are samples
+// Who works on a ship: one strength and one price for each kind (the Administrator, 2026-12-22; the grades 1 to 5 are in docs/specs/westerlund-decisions.md, this table gives them units). The order between the kinds is decided, the numbers are samples
 // one: the words for the log. hand: people that it puts out for each second when it defends, tough: how fast it is put out itself
 // g: [what it bears all day, what it bears for a short time, those seconds, what happens then]. hot: share of its speed that it loses when the coolant is at the limit
 // flesh: a dose counts 1 / flesh. hard: Gy that ends it at once; nothing: it falls as FALL says. pulse: share of the time that a pulse puts it off; nothing: it feels no pulse. A body needs longer than a robot, because its mind has to enter it again
@@ -28,7 +28,7 @@ export const KINDS = {
 };
 const is = (m) => KINDS[m.kind] || KINDS.person;
 export const soft = (m) => !is(m).hard, trips = (m) => !!is(m).pulse; // a particle beam works on it. a pulse works on it
-// whom the Reach takes alive, to make a pilot of them later: xenohumans, metahumans of another people, and a human who is clearly better than the usual one of their kind (sample: one step of skill). All others become biomass (the Maintainer, 2026-12-23)
+// whom the Reach takes alive, to make a pilot of them later: xenohumans, metahumans of another people, and a human who is clearly better than the usual one of their kind (sample: one step of skill). All others become biomass (the Administrator, 2026-12-23)
 export const valued = (m) => !!m.notable || m.kind === 'xeno' || m.kind === 'tissue' || !is(m).hard && (m.skill ?? 0) >= is(m).skill + 1;
 export const TAKE = 20; // sample: s until a person who was taken fights for the Reach
 // how well and how fast somebody works where he is now. fever: 0 = cool ship, 1 = the coolant is at its limit. Skill 3 is speed 1, each step more gives a tenth. A wounded hand works at half speed

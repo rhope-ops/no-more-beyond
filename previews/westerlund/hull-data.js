@@ -1,5 +1,5 @@
 // Written by docs/reviews/2026-12-28-own-ships/hulls.mjs. Do not change it by hand. The hulls of the ships of today, for the tab Hulls of the shipyard and for the yard of the game later
-// A hull: { id, faction, size, use: its main use, ships: its variants, the first one gives the hull its id and its name, special: { prototype, production }, see hull-more.js }. A mark of the Maintainer hangs on the id (hull-<id>), so an id never goes away without a question
+// A hull: { id, faction, size, use: its main use, ships: its variants, the first one gives the hull its id and its name, special: { prototype, production }, see hull-more.js }. A mark of the Administrator hangs on the id (hull-<id>), so an id never goes away without a question
 // A ship: { set, key: its place in the models, name, len: m, unit: m in one unit of the model when that is not 1, again: a second drawing of the same ship, doubt: why it may be a hull of its own, places }
 // A place: [what goes in, size, where it looks, how many, spots]. Size by the radius in the model: S under 3 m, M under 9 m, L under 24 m, XL over that, ? when nobody drew it. A spot: [x, y, z, radius, number in userData.mods or -1], in units of the model. spots null: the model draws the things, but has no mark for them; counted by hand
 export const HULLS = [

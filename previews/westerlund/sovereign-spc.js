@@ -1,4 +1,4 @@
-// Spacers Guild, the Sovereign: the four great families in one home (the Maintainer, 2026-12-22). It takes the place of role10 in spc-roles.js.
+// Spacers Guild, the Sovereign: the four great families in one home (the Administrator, 2026-12-22). It takes the place of role10 in spc-roles.js.
 // Four round halls lie round one street. Each hall is the work of one family, and outside it carries the trade of that family. Between the halls and the rings is the heart: gardens for everybody. No blade and no wall: it is mighty because it is a town.
 // Where each family lives (livery-spc.js, HALLS, has the same order): Adeyemi above to starboard, Halloran below to starboard, Varga below to port, Castellane above to port. The rings have 28 houses, and the families take turns.
 import { M } from './kit.js';

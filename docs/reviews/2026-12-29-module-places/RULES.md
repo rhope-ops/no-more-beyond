@@ -1,6 +1,6 @@
 # Where the modules of a ship belong: the rules of the check
 
-The Maintainer, 2026-12-29, 3:52 PM Central: "do a deep audit and ensure the location of modules on hulls is grounded and makes sense. if we have to redesign ships that don't really make sense since their layout didn't take modules into account do that too". The numbers are my samples. `measure.mjs` measures them in the real model, `judge.mjs` decides.
+The Administrator, 2026-12-29, 3:52 PM Central: "do a deep audit and ensure the location of modules on hulls is grounded and makes sense. if we have to redesign ships that don't really make sense since their layout didn't take modules into account do that too". The numbers are my samples. `measure.mjs` measures them in the real model, `judge.mjs` decides.
 
 ## The rules
 
@@ -26,11 +26,11 @@ The Maintainer, 2026-12-29, 3:52 PM Central: "do a deep audit and ensure the loc
 | 14 | Sensors see | All sensors together see less than a third of the sky (under 300 m: 20%). One mast on a skin sees about half | Four fixed faces of the SPY-1 radar, all round |
 | 15 | Doors can be reached | The way to a dock, a cargo door or a hangar is blocked over ten times its size | Free approach corridor at each port of the ISS |
 | 16 | The model shows what the fight gives | The fight adds a gun, missiles, flak or a shield that the model does not show, or the model shows something that no fight reads. A weapon that the hull neither shows nor has room for is no longer added (see below, "The hull decides the weapons"). The repair puts an added weapon that fits right under the skin with a free line out, never deep inside. Its shut port is not drawn yet | A weapon needs an opening |
-| 17 | Each side has something to hit, and no side everything | Less than 5% of the shots at a side touch a module, or more than 60% touch the reactor, the bridge or missiles | The Maintainer's order: damage on real modules |
+| 17 | Each side has something to hit, and no side everything | Less than 5% of the shots at a side touch a module, or more than 60% touch the reactor, the bridge or missiles | The Administrator's order: damage on real modules |
 
 ## Factions change the rules
 
-- **Navy:** nothing shows outside, weapons sit inside behind doors, heat goes into ice. So rule 1 accepts a cold store, rule 13 is off, rules 12 and 14 are only noted, and rule 11 counts only the barrel behind an open door. Her ships are monoliths; a **few** may be something else, but never like the ASI (the Maintainer, 2026-12-29: "the JSN can have just a few ships that arent monoliths--but they cant be like ASI"): no shards, no blades beside each other, no two parts that float apart.
+- **Navy:** nothing shows outside, weapons sit inside behind doors, heat goes into ice. So rule 1 accepts a cold store, rule 13 is off, rules 12 and 14 are only noted, and rule 11 counts only the barrel behind an open door. Her ships are monoliths; a **few** may be something else, but never like the ASI (the Administrator, 2026-12-29: "the JSN can have just a few ships that arent monoliths--but they cant be like ASI"): no shards, no blades beside each other, no two parts that float apart.
 - **Congress:** one closed body; beams leave through the skin, and heat is stored. No people: rule 7 is off. Rules 11 to 14 are off when nothing is drawn outside.
 - **ASI:** no people, no reactor: power cells count as one. Rule 7 is off, but the mind keeps 5% of the length away from its power.
 - **Reach:** organs. The core with the mind is the bridge, and it must lie under bone. Rule 7 counts half: the pilot still has a living brain.
@@ -49,7 +49,7 @@ The Maintainer, 2026-12-29, 3:52 PM Central: "do a deep audit and ensure the loc
 
 ## The hull decides the weapons
 
-The words of the Maintainer, 2026-12-29, 6:54 PM: "yes, a hull should decide the weapons. it's the future, and it's war. mass production is key. the ASI and Reach will experiment much more due to their unique natures. NMB can be unpredictable, as their ships are so advanced, just like the XFTs. the UIC prefers to be more structured, but can experiment. the Guild cobbles together what it can for its fleets. for everyone else, standardization. they'll have several hulls within each class [...] that are fitted for a specific role in their squadrons and fleets. they're modular with swappable parts. grill me on this."
+The words of the Administrator, 2026-12-29, 6:54 PM: "yes, a hull should decide the weapons. it's the future, and it's war. mass production is key. the ASI and Reach will experiment much more due to their unique natures. NMB can be unpredictable, as their ships are so advanced, just like the XFTs. the UIC prefers to be more structured, but can experiment. the Guild cobbles together what it can for its fleets. for everyone else, standardization. they'll have several hulls within each class [...] that are fitted for a specific role in their squadrons and fleets. they're modular with swappable parts. grill me on this."
 
 What the check does with it now: a weapon that the fight adds, that the model does not show and that does not fit into the hull (ARMS.md, column "Goes"; the list is goes.json) gets no place and counts as no fault. A weapon that fits still gets a place. The details are open, because he asked for questions first. The fight has not changed.
 
@@ -63,4 +63,4 @@ The script first looks for a free legal place for each part that fails (rules 3 
 - **Redesign:** the hull has no legal place for its reactor or bridge at normal size, or the push misses the middle by more than 10 degrees, or drawn parts of four or more kinds must move.
 - **Not known:** a rule could not be measured. Never counted as fine.
 
-Rule 17 never decides alone. *Pasithee* stays as it is (the Maintainer, 2026-12-28, 7:02 PM), so a finding there is only reported. A fresh reviewer read these rules once on 2026-12-29; ten points, nine taken. Not taken: 5% distance for tanks, because real tanks often lie round the crew as a shield.
+Rule 17 never decides alone. *Pasithee* stays as it is (the Administrator, 2026-12-28, 7:02 PM), so a finding there is only reported. A fresh reviewer read these rules once on 2026-12-29; ten points, nine taken. Not taken: 5% distance for tanks, because real tanks often lie round the crew as a shield.

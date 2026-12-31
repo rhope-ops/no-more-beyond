@@ -1,4 +1,4 @@
-// The nine flexible cruisers, one for each faction: proposals of 2026-12-29 for the Maintainer's look (flex-kit.js has his words and the reasons). They wait for his Yes: only the picture tools load this file
+// The nine flexible cruisers, one for each faction: proposals of 2026-12-29 for the Administrator's look (flex-kit.js has his words and the reasons). They wait for his Yes: only the picture tools load this file
 import { rng } from './kit.js';
 import { exuFlex } from './flex-exu.js';
 import { spcFlex } from './flex-spc.js';

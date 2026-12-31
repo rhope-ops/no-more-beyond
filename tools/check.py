@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the checks a change needs, chosen from the files it touches (AGENTS.md "Checks").
+"""Run the checks a change needs, chosen from the files it touches (docs/checks.md).
 
 Usage:
   python3 tools/check.py                    # diff vs merge-base with origin/main (+ uncommitted files)
@@ -24,7 +24,7 @@ Plan rules:
   acceptance any game file, tests/acceptance/ or docs/status/ changed: each tests/acceptance/*.js scenario (one per feature,
             written from the request before the feature code) through tests/hardening/run.py --dir tests/acceptance
             (same server and BROWSER_ARGS). An empty folder plans nothing. Lock: a change that edits tests/acceptance/
-            and a game file together fails, unless env NMB_ACCEPTANCE_CHANGE=1 (the Maintainer sets it; CI wiring
+            and a game file together fails, unless env NMB_ACCEPTANCE_CHANGE=1 (the Administrator sets it; CI wiring
             from the PR label "acceptance-change" is pending). The lock and the acceptance step count v2.html, src/,
             tests/scenarios/common.js and tests/hardening/{projectile_fixture.js,run.py,page_header.py} as game files too; only
             tests/acceptance/*.js is locked (not its README). A test may start with `// page: v2.html` (default
@@ -93,7 +93,7 @@ def changed(base):
 
 
 EVIDENCE_LIMIT = 500 * 1024
-INSTRUCTIONS = {"CLAUDE.md", "AGENTS.md", "CODEMAP.md", "docs/claude-context.md", "docs/tasks/claude-code-instructions.md",
+INSTRUCTIONS = {"CLAUDE.md", "AGENTS.md", "CODEMAP.md", "docs/claude-context.md",
                 "docs/tasks/claude-project-instructions.md"}
 HISTORY = re.compile(r"^docs/(audit|tasks/archive|music)/|^docs/(handoff-history|changelog)\.md$")
 
@@ -112,7 +112,7 @@ def dead_links():
         if rel not in INSTRUCTIONS and not rel.startswith(".claude/"):
             continue
         for path in set(re.findall(r"`((?:docs|tools|\.claude)/[\w./-]+\.\w+)`", text)):
-            # <name>, * and YYYY-MM-DD (the kit's file-name pattern for dated reviews) mark a pattern, not a path.
+            # <name>, * and YYYY-MM-DD mark a pattern, not a path.
             if "<" not in path and "*" not in path and "YYYY" not in path and not (ROOT / path).exists():
                 out.append(f"{rel}: names {path}, which does not exist")
     return out
@@ -125,7 +125,7 @@ def acceptance_lock(files):
     tests = [f for f in files if ACCEPT_TEST_FILE.match(f)]
     game = [f for f in files if GAME.match(f) or ACCEPT_GAME.match(f)]
     if tests and game:
-        return [f"acceptance lock: this change edits {tests[0]} and the game file {game[0]}; split it, or the Maintainer "
+        return [f"acceptance lock: this change edits {tests[0]} and the game file {game[0]}; split it, or the Administrator "
                 f"sets NMB_ACCEPTANCE_CHANGE=1 (CI wiring from the PR label acceptance-change is pending)"]
     return []
 
@@ -288,7 +288,7 @@ def selftest():
     case("a save file change plans scenarios without --refactor", "scenarios" in names(["system-saves.js"]))
     case("--refactor compares the scenarios with BASE",
          ["--ref", "BASE"] == make_plan(["system-saves.js"], "BASE", refactor=True)[-1][1][0][1:3])
-    case("a docs-only change plans lint only", names(["README.md", "docs/LOG.md"]) == [])
+    case("a docs-only change plans lint only", names(["README.md", "docs/git-basics.md"]) == [])
     case("--lint plans lint only", names(["system-world.js"], lint_only=True) == [])
     case("the hardening step skips the fixture",
          all(c[2] not in HARDENING_FIXTURES for c in dict((n, c) for n, c, _ in make_plan(["ring.js"], "B"))["hardening"]))

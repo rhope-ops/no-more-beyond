@@ -1,7 +1,7 @@
 name: simulation
 # The simulation tests of the Westerlund preview (previews/westerlund/*.test.mjs) in parallel jobs: in one job with the
-# other checks they reached the 20-minute limit (the Maintainer, 2026-12-23). Every test file runs in exactly one part.
-# Pull requests and manual runs only, never on push (AGENTS.md "Project rules": GitHub Actions; the repo is public).
+# other checks they reached the 20-minute limit (the Administrator, 2026-12-23). Every test file runs in exactly one part.
+# Pull requests and manual runs only, never on push (the repo is public).
 on:
   pull_request:
   workflow_dispatch:

@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The first order: the map</title>
+<meta name="claude:search" content="The flight of the first order in the space game No More Beyond, on one 3D map: a ringed giant, angled hexes, the own ship from far as an outline and from near as a hull. Click to fly in an arc from Relay Nine to a wreck; time slows when the sensors find something. Also called the Westerlund voyage or the hybrid hex map with flying.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600&family=Barlow:wght@400;500;600&display=swap"><link rel="stylesheet" href="./far-hex.css"><link rel="stylesheet" href="./far-map.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script></head>
+<body class="hex map">
+<main><section id="sky" aria-label="The map"><canvas id="gl" role="img" aria-label="The map. The list of things has the same facts. Drag to turn, use the wheel to zoom, click to fly there."></canvas><div id="names" aria-hidden="true"></div>
+<section id="card" aria-label="The thing that you chose" hidden></section></section>
+<header><h1></h1><p id="next"></p><p id="where"></p></header>
+<div id="eye"><button data-eye="near" aria-label="Nearer">+</button><button data-eye="far" aria-label="Farther">&minus;</button><button data-eye="me">My ship</button><button data-eye="site">Relay Twelve</button><button data-eye="all">Whole route</button><button data-act="side" aria-expanded="false" aria-controls="side">Contacts</button></div>
+<p id="note" hidden>This browser can’t show the 3D view. The list and the cards still work.</p>
+<div id="side" hidden><section id="list" aria-label="What you know"><h2>What you know</h2><div></div></section>
+<section id="log" aria-label="What happened"><h2>What happened</h2><ol></ol></section></div></main>
+<footer><p id="say" aria-live="polite"></p><div id="bar"></div></footer><div id="load" role="status"></div><div id="fight" hidden></div><div id="site" hidden></div>
+<script type="module" src="./far-map.js"></script></body></html>

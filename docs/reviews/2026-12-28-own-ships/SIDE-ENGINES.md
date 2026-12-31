@@ -1,6 +1,6 @@
 # Audit of the ships with side engines (2026-12-28, after 2:43 PM Central)
 
-The Maintainer: "almost every ship with side thrusters looks like a mono block of total ass. not only would ships visually need a redesign to account for these new thrusters what you added looks horrendous. awful. fix completely. deep audit, no toys. serious only."
+The Administrator: "almost every ship with side thrusters looks like a mono block of total ass. not only would ships visually need a redesign to account for these new thrusters what you added looks horrendous. awful. fix completely. deep audit, no toys. serious only."
 
 **Result: all 21 fail.** 12 get a new hull, 9 lose their side engines. The same fault stands behind all 21: the hull was finished first, and a small engine was put on it afterwards.
 

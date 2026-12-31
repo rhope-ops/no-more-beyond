@@ -1,5 +1,5 @@
 // Three stations of No More Beyond as a small ringworld: shapes only, no page and no graphics card (the test counts them). 1 unit = 1 metre, y = the axis of the ring.
-// Light, land, sea, clouds and air are in nmb-ring-land.js, the films in show-nmb-ring.js. Order and words of the Maintainer: docs/tasks/westerlund-nmb-ring.md
+// Light, land, sea, clouds and air are in nmb-ring-land.js, the films in show-nmb-ring.js. Order and words of the Administrator: docs/tasks/westerlund-nmb-ring.md
 // The family is that of works-nmb-new.js: long closed blades, dark pearl skin, one thin violet line at the edge. The Keep is the stepped tower city of the first draft, kilometres high.
 import { THREE } from './stage.js';
 import { rnd } from './noise.js';

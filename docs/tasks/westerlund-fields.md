@@ -1,6 +1,6 @@
-# Plan: a field for each hex (order of the Maintainer, 2026-12-23, through the coordinator)
+# Plan: a field for each hex (order of the Administrator, 2026-12-23, through the coordinator)
 
-Words of the Maintainer: "I want the player to navigate across hexes and encounter things there. are you making it so hexes can contain places where combat happens on a semi random field that's thematically tied to the content of the hex?" **[M]** measured, **[S]** sample.
+Words of the Administrator: "I want the player to navigate across hexes and encounter things there. are you making it so hexes can contain places where combat happens on a semi random field that's thematically tied to the content of the hex?" **[M]** measured, **[S]** sample.
 
 **Problem.** Five places are made by hand, and the mass of the enemy's arms is tuned by hand for each. In one place all fights are nearly the same, so 2% more mass moves auto from 35% to 8% [M, l1]. This cannot work for hundreds of hexes.
 
@@ -60,15 +60,15 @@ First step: empty, belt, ring, moon, dead fleet, ice (rules exist or are small).
 - *Hot sun* (`sun`: direction, W/m2): a ship in the light gets flux x its lit side x .3 as heat (law; .3 sample). A rock between ship and sun gives shade. Not built: glare, because it would blind one side for the whole fight.
 - *Minefield* (`mines`): a mine wakes when a ship burns within 500 m of it, flies at it with 200 m/s and hits like four missiles; flak can stop it. Who drifts past wakes nothing. Danger: a burn. Use: the enemy that closes in burns.
 - *Ice* is at 90 K, so a hidden ship shows more on it. Each kind has one line for the danger and one for the use, and each line names a rule that exists.
-- *Several enemies*: `at` holds one place for each ship, each with its own cover. The group fight itself is built by the playable session. The Union and the Spacers stay weak: the Maintainer wants 3 Union ships to equal one NMB ship.
+- *Several enemies*: `at` holds one place for each ship, each with its own cover. The group fight itself is built by the playable session. The Union and the Spacers stay weak: the Administrator wants 3 Union ships to equal one NMB ship.
 
 **State of the second step:** built: gas cloud, hot sun, minefield, the lines for danger and use (the page shows them before the fight), places for up to 4 enemies. In 16 fights of each kind with a sheet, rocks or clouds, both ships always met; nobody saw the other in 28 to 59% of the turns. Mines woke 30 times in 16 fights.
 **One table for which ships?** Checked with the 3 entries: `nmb-P-ship2` auto 33%, by hand 89%; `nmb-P-role5` 26% and 88%; `uic-A-ship3` 0% and 1%. So a table holds for a faction and a class, not for a class alone.
 **Not built:** station, yard, mine, Demiurge, Xenoform; glare of the sun; the captain does not know the mines or the heat of the sun; no field of the three new kinds is tested for fairness.
 
-## Third step: the field matches the sky (2026-12-23, ordered by the Maintainer)
+## Third step: the field matches the sky (2026-12-23, ordered by the Administrator)
 
-**Problem.** The field takes only two sky colours from the body. The ring has fixed brown colours, a random depth and a random thickness; the rocks are grey-brown everywhere; the light comes from one fixed direction; and each hex of one ring gets another ring, because the hex key is in the seed of the body. The Maintainer: the hex must match what the player sees. The first example that must be perfect: a fight deep in the ring of a gas giant.
+**Problem.** The field takes only two sky colours from the body. The ring has fixed brown colours, a random depth and a random thickness; the rocks are grey-brown everywhere; the light comes from one fixed direction; and each hex of one ring gets another ring, because the hex key is in the seed of the body. The Administrator: the hex must match what the player sees. The first example that must be perfect: a fight deep in the ring of a gas giant.
 
 **Designs.** (1) The field reads the colours of a finished sky picture: simple, but the rules and the tests cannot check it. (2) One pure file turns the description of the body (`place()` in `space-gen.js`) into material and light, and the sky and the field both read it. (3) The sky session makes the whole ring, near and far: no seam, but the rules would not know what hides a ship. **Choice: 2.** The description exists, it is plain data, and each value can be tested.
 
@@ -96,7 +96,7 @@ First step: empty, belt, ring, moon, dead fleet, ice (rules exist or are small).
 
 ## Fourth step: terrain is worth a decision (ordered 2026-12-23; plan after its review: 6 MAJOR, 2 MINOR, all accepted)
 
-**Problem.** Cover exists, but most kinds give one idea (hide). The Maintainer wants 2 or 3 real choices in each field that change who wins, each with a price that the player sees before the order. Goal: a good player who uses the ground wins about 15 points more than in open space, one who ignores it wins nothing more, the crew alone and the enemy use some of it, and the map gives a reason to choose the place.
+**Problem.** Cover exists, but most kinds give one idea (hide). The Administrator wants 2 or 3 real choices in each field that change who wins, each with a price that the player sees before the order. Goal: a good player who uses the ground wins about 15 points more than in open space, one who ignores it wins nothing more, the crew alone and the enemy use some of it, and the map gives a reason to choose the place.
 
 **Design.** A few general rules that each kind uses in its own way, so one captain can weigh them all (not a bonus for each kind, and not nine sets of rules).
 
@@ -106,7 +106,7 @@ First step: empty, belt, ring, moon, dead fleet, ice (rules exist or are small).
 3. *Bait:* mines from the own missiles, laid where the enemy must pass. Price: these missiles are gone.
 4. With what exists: shade, wrecks that light cuts, rock that a burn warms, gas that hides and weakens the own laser.
 
-**Gravity is out of the fight:** a moon of 4 km moves a ship 56 m in 200 s, and near a giant both ships fall together (36 m over 15 km). It belongs to the map (asked: the Maintainer).
+**Gravity is out of the fight:** a moon of 4 km moves a ship 56 m in 200 s, and near a giant both ships fall together (36 m over 15 km). It belongs to the map (asked: the Administrator).
 
 **One function for the choices:** `options(b, k, v)`, pure, gives `[{ order, name, gain, price }]`. The page shows them, the captain takes the best one, the crew alone and the enemy take some. `worth()` is not used for this, because it changes the ship that it judges.
 

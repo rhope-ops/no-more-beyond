@@ -7,7 +7,7 @@
 //   line(faction, seed, about)   one line for a quest. hint(seed): what the Xenoforms do near a work in this run: it is different in each run, and no text explains it
 import { random, WORD } from './demi-form.js';
 
-// Decided (the Maintainer, 2026-12-23): one piece for each ship. Whoever has it is the most hated in the game. Proposal: as it was found, so nobody can make, repair or copy it, and when it breaks, it is gone.
+// Decided (the Administrator, 2026-12-23): one piece for each ship. Whoever has it is the most hated in the game. Proposal: as it was found, so nobody can make, repair or copy it, and when it breaks, it is gone.
 export const RULE = { most: 1, repair: false, copy: false, chance: .02 }; // chance: of the risk, for each use
 const t = (id, name, slot, part, strength, price, risk, study) => ({ id, name, slot, part: { mass: 0, mw: 0, heat: 0, run: 'none', ...part }, strength, price, risk, study });
 export const TECH = [
@@ -25,7 +25,7 @@ export const TECH = [
   t('voice', 'The Answer', 'relay', { kind: 'relay', mass: 40 }, 'All your ships act at the same moment, at any distance.', 'Each captain hears what the other captains think.', 'There is one voice more on the line than there are captains.', 'A radio link that is harder to jam.'),
 ];
 
-// Decided (the Maintainer, 2026-12-23): a mind that the Demiurges made, found asleep in a ruin, at most one in a run, after a long quest. Nobody can hire or replace it
+// Decided (the Administrator, 2026-12-23): a mind that the Demiurges made, found asleep in a ruin, at most one in a run, after a long quest. Nobody can hire or replace it
 export const KEEPER = {
   id: 'demi-mind', name: 'The Keeper', only: 'reward',
   what: 'A mind that the Demiurges made. It was asleep in a ruin. On a ship it chooses a station and works there. It does not speak, eat or sleep. It has never answered the question what it was made for.',

@@ -1,4 +1,4 @@
-// Hired captains (the Maintainer, 2026-12-23): crew members with their own ship and traits. They take orders and carry them out in their own way. They can fail, die or leave. Pure.
+// Hired captains (the Administrator, 2026-12-23): crew members with their own ship and traits. They take orders and carry them out in their own way. They can fail, die or leave. Pure.
 //   const C = captain(crew, i, ship, seed)          person i leaves the ship of the player and leads this one, with an own average crew
 //   month(C, { do: 'trade', danger: .5 })           what came of it in 30 days: { cr, hurt, lost, did, say }
 //   captainOf(C)                                    the person as obey(), instead() and answer() of loyal.js want it, for orders in a fight

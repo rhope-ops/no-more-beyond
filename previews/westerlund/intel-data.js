@@ -22,7 +22,7 @@ export const PACKS = {
   wall: { name: 'Great shield', more: { shield: 2.5 }, least: 1, plan: { missiles: 'window', rail: 'arms', laser: 'arms', shed: true, guard: true } },
   chase: { name: 'Fast attack', more: { drive: 2.7, radiator: 2.7 }, plan: { missiles: 'window', shots: 'drives', few: 6, rail: 'arms', laser: 'arms', beam: true, near: 6000, guard: true, shed: true, seal: true } },
 };
-// fleet: ships in one fleet, least and most: a stronger faction has a smaller fleet (the Maintainer, 2026-12-22), so that fleets of two factions are about equal. The Congress is inside the 2 to 5 of the Maintainer, and the Reach medium to large is the Maintainer's too. sizes: how it likes to build (small, medium, large). likes: what its builders reach for first (0..1). never: what it does not build
+// fleet: ships in one fleet, least and most: a stronger faction has a smaller fleet (the Administrator, 2026-12-22), so that fleets of two factions are about equal. The Congress is inside the 2 to 5 of the Administrator, and the Reach medium to large is the Administrator's too. sizes: how it likes to build (small, medium, large). likes: what its builders reach for first (0..1). never: what it does not build
 // courage: the believed chance at which it dares.
 // trust: how much one report counts against what everybody knows (high: it learns fast and learns too much). relay: chance that a dying ship gets a message out. slips, fast: yards, and speed of the work. mask: how often a fleet hides its size with holograms. price: what a report costs (it sells), pays: it buys
 export const STYLE = {

@@ -29,4 +29,4 @@ Way of work considered: (1) revert the bad rows: not possible, the rows share fi
 
 Owners of shared files: `game-core`, `game-me`, `play-world` = block F; `game-panels` = block W. Another block writes the wanted change as a short list for the owner.
 What can go wrong: a balance number that fits only the test seeds (fit on seeds 1–100, prove on 101–300); old saves (missing fields are read as empty).
-Test: each row has a test that was red on 3aaa4119. Then all test files, the 25 referee tests, and the browser: new game, 1v2 and 2v2 with real buttons, second enemy chosen, save and load, tow, join. Old tests that ordered rules made untrue (game-life 3, melee-world 1, pirates-deals 5) stay red until the Maintainer decides.
+Test: each row has a test that was red on 3aaa4119. Then all test files, the 25 referee tests, and the browser: new game, 1v2 and 2v2 with real buttons, second enemy chosen, save and load, tow, join. Old tests that ordered rules made untrue (game-life 3, melee-world 1, pirates-deals 5) stay red until the Administrator decides.

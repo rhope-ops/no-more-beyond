@@ -1,4 +1,4 @@
-// Extrasolar Union, Monitor 44 as the Maintainer chose it (2026-12-28, 7:29 PM Central: "old hull, proper engines, with the new barrel"). A test ship: it stands on the test frame and on the page of Monitor 44 only.
+// Extrasolar Union, Monitor 44 as the Administrator chose it (2026-12-28, 7:29 PM Central: "old hull, proper engines, with the new barrel"). A test ship: it stands on the test frame and on the page of Monitor 44 only.
 // The hull is the old one (refined.js, monitor): the same lines, plates, red marks and length. The barrel is that of the redrawn ship (turn-gun.js).
 // What is new: 1. The side engines turn in bays that are cut into the edge of the hull. Armour lies over and under them and holds the bearings of the trunnion. No part hangs outside any more.
 // 2. The prongs end 16 m sooner, with thick ends, so that the split muzzle stands free and the ship stays as long as before.

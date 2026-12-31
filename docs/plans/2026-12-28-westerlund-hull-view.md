@@ -1,6 +1,6 @@
 # Plan: look at hulls, their fixed places and their variants in the shipyard
 
-**Order.** The Maintainer, 2026-12-28, 8:32 AM Central: "fixed places based on hull. let's give a lot of options for hulls." 11:35 AM: "is this shipyard updated with the "standardized" hulls and their variants?" It is not: today the hulls are only a list (`docs/reviews/2026-12-28-own-ships/HULLS.md`).
+**Order.** The Administrator, 2026-12-28, 8:32 AM Central: "fixed places based on hull. let's give a lot of options for hulls." 11:35 AM: "is this shipyard updated with the "standardized" hulls and their variants?" It is not: today the hulls are only a list (`docs/reviews/2026-12-28-own-ships/HULLS.md`).
 **Done when** he can pick a faction and a size, see each hull as its real model with its places marked on it, open its variants, read what is missing, and say Yes, Maybe or No to a hull.
 **Limits.** No ship, fight number, shelf, sound or mark changes. The 13 missing hulls stay undrawn. No page of the game loads a proposal.
 

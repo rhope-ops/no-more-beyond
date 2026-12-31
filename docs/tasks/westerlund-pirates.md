@@ -1,4 +1,4 @@
-# Plan: pirates, law and crime (ordered by the Maintainer, 2026-12-23; pure modules, no pictures)
+# Plan: pirates, law and crime (ordered by the Administrator, 2026-12-23; pure modules, no pictures)
 
 Status: reviewed on 2026-12-23 (5 MAJOR, 7 MINOR, all accepted, worked into this text).
 
@@ -23,7 +23,7 @@ Status: reviewed on 2026-12-23 (5 MAJOR, 7 MINOR, all accepted, worked into this
 | loads, buyers | derived: the metal that a site sends home; what is robbed is taken from its owner. The economy replaces it |
 | food | stand-in |
 
-**Law, a proposal for the Maintainer** (0 = no crime, 3 = the worst): attack / robbery / demand / killing / smuggling / slavery / desertion / robbing its dead / forbidden technology. Union 2 2 1 3 1 3 2 1 1 · Federation 2 2 1 2 2 0 3 2 1 · Navy 2 1 1 3 1 3 1 2 1 · NMB 1 2 2 1 2 1 2 2 3 · Spacers Guild 2 2 1 3 0 3 0 3 0 · UIC 1 1 1 3 0 3 0 2 2 · The Congress 1 1 0 3 0 3 1 1 2 · Reach 1 0 0 2 0 0 3 0 3 · ASI 2 2 2 0 0 0 0 0 3. Demiurge things stay with the hunt of the leaders and run sessions.
+**Law, a proposal for the Administrator** (0 = no crime, 3 = the worst): attack / robbery / demand / killing / smuggling / slavery / desertion / robbing its dead / forbidden technology. Union 2 2 1 3 1 3 2 1 1 · Federation 2 2 1 2 2 0 3 2 1 · Navy 2 1 1 3 1 3 1 2 1 · NMB 1 2 2 1 2 1 2 2 3 · Spacers Guild 2 2 1 3 0 3 0 3 0 · UIC 1 1 1 3 0 3 0 2 2 · The Congress 1 1 0 3 0 3 1 1 2 · Reach 1 0 0 2 0 0 3 0 3 · ASI 2 2 2 0 0 0 0 0 3. Demiurge things stay with the hunt of the leaders and run sessions.
 
 **What can go wrong.** A ship in two lists: one function moves it, a test counts all each day. · No pirates for good, or a flood: inflow follows mood, outflow grows with their number; no hidden refill. · The law knows the truth: `law.js` never gets `P`. · An empty pass in the real war: a test asks for a least number of mutinies and ends. · Farming by the player: each act is a deed, and groups remember it. · Cartoon pirates: plain words, painted-over numbers, no emblem.
 

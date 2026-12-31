@@ -1,6 +1,6 @@
 # Westerlund: the ten models that look most like a toy (2026-12-23)
 
-Asked by the coordinator for the Maintainer. Picture: `previews/westerlund/stills/new/toy-list.jpg`. No model is changed; the Maintainer decides.
+Asked by the coordinator for the Administrator. Picture: `previews/westerlund/stills/new/toy-list.jpg`. No model is changed; the Administrator decides.
 
 - **Seen:** 295 ships, yards and forts of the page, one near view of each, all from the same side, at 0.75 of the pixels (on this page the quality setting changes only the number of pixels). Computer: software drawing, no graphics card.
 - **Left out:** stations, colonies, boarding and mining rigs of the new sets (key `S`), the Demiurges, and what waits for a choice (`docs/tasks/westerlund-waiting.md`: nmb yard6 and yard8).
@@ -25,7 +25,7 @@ Asked by the coordinator for the Maintainer. Picture: `previews/westerlund/still
 
 ## The drafts (same day)
 
-Picture, today and draft side by side with the same camera: `previews/westerlund/stills/new/toy-drafts.jpg`. **The live models are not changed. The drafts wait for the Maintainer's yes.** Switch: `?draft` at the end of the address of the page (`draft.js`); it works where the page gets its own address (a local server), not inside a published artifact.
+Picture, today and draft side by side with the same camera: `previews/westerlund/stills/new/toy-drafts.jpg`. **The live models are not changed. The drafts wait for the Administrator's yes.** Switch: `?draft` at the end of the address of the page (`draft.js`); it works where the page gets its own address (a local server), not inside a published artifact.
 
 | # | Model | Triangles today | Draft | Change | Time near | Time whole |
 |---|---|---|---|---|---|---|

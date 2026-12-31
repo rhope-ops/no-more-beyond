@@ -1,6 +1,6 @@
 # The modules of the new ships, as they stand in the data (2026-12-28)
 
-Each line comes from the model itself (`k.mods` of its builder, and the engines that `assemble()` adds). `shipFrom()` in `shipdata.js` reads the same names, so a fight can compare two ships by them: "windows for hitting and dodging" depend on the modules of both ships and on the captain or pilot (the Maintainer, 2026-12-28, 7:03 AM Central, from a note of the coordinator).
+Each line comes from the model itself (`k.mods` of its builder, and the engines that `assemble()` adds). `shipFrom()` in `shipdata.js` reads the same names, so a fight can compare two ships by them: "windows for hitting and dodging" depend on the modules of both ships and on the captain or pilot (the Administrator, 2026-12-28, 7:03 AM Central, from a note of the coordinator).
 
 - An engine on a mount that turns is now a `Swivel engine` in the data (`yard.js`, `shipdata.js`). No ship of today has one, so no ship of today changes. A swivel engine still counts as a normal engine in a fight: what it does for a dodge is not decided.
 - (new): `shipdata.js` has no line for this name yet, and it stops on purpose when it meets one. Each needs a rule before its ship can fight. The names are Jammer, Stunner, Anchor launcher, Boarding ram, Fold anchor, Cold mass and Ward. The Fold anchor is only an idea: no rule stops a fold.

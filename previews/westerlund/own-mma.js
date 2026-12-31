@@ -1,4 +1,4 @@
-// Perdition's Reach, new ships of the own list (docs/reviews/2026-12-28-own-ships/GAPS.md). The pilot is the ship. The hand and the belly follow the two studies that the Maintainer marked Yes on 2026-12-25.
+// Perdition's Reach, new ships of the own list (docs/reviews/2026-12-28-own-ships/GAPS.md). The pilot is the ship. The hand and the belly follow the two studies that the Administrator marked Yes on 2026-12-25.
 import { patch, gullet } from './arms-mma.js';
 import { fineness, rng, line, body, on, coat, under, keel, nose, plate, sinew, duct, wound, drive, hood, fin, eye, turn, THICK, BONE, BONES, M, U } from './reach-kit.js';
 import { arm, tooth } from './mother-mma.js';

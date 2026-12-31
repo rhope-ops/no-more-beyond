@@ -1,6 +1,6 @@
 # Own ships and own firing solution: the rules before the build (2026-12-28)
 
-The order of the Maintainer (2026-12-28, 5:17 AM Central): "you must put your versions of the ships and firing solution up for review." This sheet holds what each version must respect. Nothing is built from it before the answers of the Maintainer. Source of every rule: `docs/specs/westerlund-decisions.md` ("line N" below). Antigravity's texts: `SHIP-NOTES.md` and `REPORT.md` on `ag/westerlund-f` (f98a579e). The table below judges its ships **from its text**. Its 15 ship builders came later (f2305064; in the shipyard as `agf-ships.js`); "What the builders add" holds what their code changes. Its four preview pages, with the pictures of its firing screen, are still not in the repository.
+The order of the Administrator (2026-12-28, 5:17 AM Central): "you must put your versions of the ships and firing solution up for review." This sheet holds what each version must respect. Nothing is built from it before the answers of the Administrator. Source of every rule: `docs/specs/westerlund-decisions.md` ("line N" below). Antigravity's texts: `SHIP-NOTES.md` and `REPORT.md` on `ag/westerlund-f` (f98a579e). The table below judges its ships **from its text**. Its 15 ship builders came later (f2305064; in the shipyard as `agf-ships.js`); "What the builders add" holds what their code changes. Its four preview pages, with the pictures of its firing screen, are still not in the repository.
 
 Lengths: `lean()` in `new-*.js` and `fleet-*.js`, and `plan-*.js`. A star marks a length that only Antigravity's table gives.
 
@@ -37,7 +37,7 @@ Lengths: `lean()` in `new-*.js` and `fleet-*.js`, and `plan-*.js`. A star marks 
 
 ### The size of the mothership
 
-Its 2,758 m is shorter than all three Sovereigns of the Reach. That goes against two sentences of the Maintainer:
+Its 2,758 m is shorter than all three Sovereigns of the Reach. That goes against two sentences of the Administrator:
 
 - "they're grown from a literal mothership" (1318): a ship of 3,008 m cannot grow inside a mother of 2,758 m.
 - "the motherships grow to the max size a gate allows for travel and once they arrive in a new system they grow further" (1342): the longest ships that travel today are Plenary with 5,205 m and Objective Function with 5,290 m (`intel-hulls.js`; 6,400 m in Antigravity's table). So a mother that has just arrived is at least that long, and a rooted one is longer.
@@ -51,11 +51,11 @@ REC, to ask: two states of one body, about 6.5 km on arrival and about 10 km whe
 - *Monitor 31* lies flat, 165 by 22 by 80 m: two prongs, one railgun between them, a citadel that is sunk in the top. It is near to the Jackal, which has two prongs too. The approved Monitor 31 has another outline.
 - *Peer Guard* has a real canopy, two shield projectors in the wings and two stun emitters under the chin. Wings with the section of an airplane and air intakes at the roots have no job in space (rule: each visible part has a job).
 
-**The Reach studies.** The review of Antigravity's branch found a Yes of the Maintainer on the shipyard for both studies of 2026-12-25, the hand and the belly (marks of 9:52 to 10:00 AM Central). The decisions file does not hold them yet. If that is right, a jaw of ribs is approved for the Reach. Then the refused "yard like a ribcage" speaks only against ribs without a job, and the own mothership should eat with them.
+**The Reach studies.** The review of Antigravity's branch found a Yes of the Administrator on the shipyard for both studies of 2026-12-25, the hand and the belly (marks of 9:52 to 10:00 AM Central). The decisions file does not hold them yet. If that is right, a jaw of ribs is approved for the Reach. Then the refused "yard like a ribcage" speaks only against ribs without a job, and the own mothership should eat with them.
 
 ## Side thrusters on seven factions
 
-- What the Maintainer did order for all ships: visible attitude jets, plumes and wingtip trails (1769). That is a look and not a new move. The fight session builds it.
+- What the Administrator did order for all ships: visible attitude jets, plumes and wingtip trails (1769). That is a look and not a new move. The fight session builds it.
 - What Antigravity adds is a move: a jump to the side in 0.85 s with the bow held on the target, at 82 % of the main drive.
 - Against it: "I want to have the direction a ship faces play a key role" (1109). Hard thrust points the nose along the path, and the player chooses between speed and aim (1124). The last-second dodge "goes away" (1078). A ship that jumps sideways and keeps its bow on the target pays none of that.
 - Human crews pay for hard moves (1067). Two factions may be "excessive" in speed and turning, because no human sits inside: The Congress and the Reach (336). For The Congress the thrusters in the edges are an order (1769).
@@ -80,10 +80,10 @@ Now (`gate.js`, `pass-hud.js`, `volley.js`, `pass.js` at 6e16be26):
 | **A line to the point where target and shot meet**, clearer with a better lock | **Yes** | It puts the reason of the window on the ships and not in a meter |
 | The lock depends on crossing speed, size, burns, sensors, crew | Partly | Good for realism, but its rules never look at facing. If it replaced the present window, facing would be gone. It must multiply it |
 | Emergency burn that throws off the enemy's lock; the crew lies in cradles, so no window opens | Partly | It agrees with "strapped in costs the window" (1209). A second burn hurts crew and hull |
-| Words "SOLUTION FOUND", "EVADE ADVISED" | Yes | Words on a warning light. The Maintainer asked for no number and no panel on the enemy's read (1809), and for text like people talk (1797) |
+| Words "SOLUTION FOUND", "EVADE ADVISED" | Yes | Words on a warning light. The Administrator asked for no number and no panel on the enemy's read (1809), and for text like people talk (1797) |
 | Fighters that screen a ship; many attackers share a lock | Yes | For fleet battles, later |
 
-"Optical Glass" is called approved in its report. No such approval stands in the decisions file; the coordinator asked the Maintainer (question 4 of 2026-12-28).
+"Optical Glass" is called approved in its report. No such approval stands in the decisions file; the coordinator asked the Administrator (question 4 of 2026-12-28).
 
 Direction for the own version, open until the answers: the solution is drawn between the two ships. A faint fan of possible courses lies ahead of the enemy. While the player flies steadily and matched, it folds together to one line. When it is one line, the part of the hull where it ends lights up and can be chosen. A hard burn of the enemy, or new orders, opens the fan again. The ring stays for the moment itself, so that hands decide and not a bar.
 
