@@ -151,7 +151,7 @@ export class BigStage {
     const ce = this.cam.matrixWorld.elements, cx = ce[12], cy = ce[13], cz = ce[14], fx0 = -ce[8], fy0 = -ce[9], fz0 = -ce[10];
     for (const q of this.ships) {
       if (q.hid) continue;
-      const s = q.s, v = q.v || [0, 0, 0], sp = Math.hypot(...v), far = q.px < 60; q.fast = sp > 900;
+      const s = q.s, v = q.v || [0, 0, 0], sp = Math.hypot(...v); q.fast = sp > 900;
       const goal = !q.f ? 0 : q.f.lod ? 1 : !q.want ? 0 : s === w.me || q.dead ? 1 : smooth(DIST.fadeLo, DIST.fadeHi, q.px), prev = q.blend ?? 0;
       q.blend = prev < goal ? Math.min(goal, prev + stepMax) : Math.max(goal, prev - stepMax);
       if (q.f) q.f.fade = q.blend;
@@ -159,7 +159,7 @@ export class BigStage {
       if (front && q.blend < 1) F.ship(q.id, q.p, q.n, q.up, q.dead ? .35 : 1, 1 - q.blend);
       const ma = front && !q.dead && s !== w.me ? (1 - smooth(DIST.markerFull, DIST.markerGone, q.px)) * (1 - this.mapped) : 0;
       if (ma > .005) F.mark(q.p, s.side, ma);
-      if (!q.dead) { const back = [q.p[0] - q.n[0] * q.half[0], q.p[1] - q.n[1] * q.half[0], q.p[2] - q.n[2] * q.half[0]], c = s.side ? [1, .82, .6] : [.55, .78, 1.1]; if (far || q.blend < 1) F.jet(back, q.len * .045, (q.fast ? 1.5 : .8) * (far ? 1 : 1 - q.blend), c); if (q.fast) { const l = sp * .32, k = .5; fx.line(back[0] - v[0] / sp * l, back[1] - v[1] / sp * l, back[2] - v[2] / sp * l, ...back, q.len * .004, q.len * .012, c[0] * k, c[1] * k, c[2] * k, 0, 1); } }
+      if (!q.dead) { const back = [q.p[0] - q.n[0] * q.half[0], q.p[1] - q.n[1] * q.half[0], q.p[2] - q.n[2] * q.half[0]], c = s.side ? [1, .82, .6] : [.55, .78, 1.1], jf = Math.max(1 - q.blend, 1 - smooth(DIST.fadeHi, 70, q.px)); if (front && jf > .005) F.jet(back, q.len * .045, (q.fast ? 1.5 : .8) * jf, c); if (q.fast) { const l = sp * .32, k = .5; fx.line(back[0] - v[0] / sp * l, back[1] - v[1] / sp * l, back[2] - v[2] / sp * l, ...back, q.len * .004, q.len * .012, c[0] * k, c[1] * k, c[2] * k, 0, 1); } }
       const a = q.lost != null ? t - q.lost : -1; if (a >= 0 && a < 9) { A.set(...q.p); if (a < 2.4) { const f = Math.exp(-a * 2.6); const b = Math.max(1, 26 / Math.max(1, q.px)); fx.glow(A, q.len * (.5 + a * .5) * b, HOT, 5 * f); fx.glow(A, q.len * .3 * b, WHITE, 7 * Math.exp(-a * 7), 3); fx.puff(...q.p, q.len * (.4 + a * 1.1), 1.4 * f, .8 * f, .4 * f, 0, 2); } if (!q.f || q.px < 90) { const f = .8 * Math.exp(-a * .45); F.jet(q.p, q.len * .12, f, [1.6, .7, .25]); } }
     }
     if (dt >= 0) for (const [id, k] of this.kicks) if (!this.kick(this.ships[id], k, t)) this.kicks.delete(id);

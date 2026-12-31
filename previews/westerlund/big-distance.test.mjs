@@ -377,9 +377,44 @@ else {
     assert.ok(!target.busy, 'swap() must not immediately reload a hidden ship');
     target.hid = false;
 
+    // Reversing the desired LOD mid-fade must complete cleanly on lod.to and then fade back smoothly (never step > 15%)
+    target.p = [0, 0, -distForPx(90)]; target.dead = null; target.hid = false;
+    s.put(target); s.rank(); s.swap();
+    for (let k = 0; k < 4 && target.busy; k++) await new Promise((r) => setTimeout(r));
+    for (let i = 0; i < 20; i++) { s.draws(t + i * dt, dt); for (const F of s.fleets) F.step(dt); }
+    assert.equal(target.blend, 1);
+    const startLvl = target.f.level;
+    s.fleets[0].bias = oldBias * 0.2; // trigger a finer LOD fade
+    s.draws(t + 21 * dt, dt); for (const F of s.fleets) F.step(dt);
+    assert.ok(target.f.lod && target.f.lod.to < startLvl, 'expected active LOD cross-fade');
+    let prevRev = lodSharesOf(target.f, target.blend);
+    // Reverse bias mid-fade so far() wants startLvl again before the fade completes
+    s.fleets[0].bias = oldBias * 4;
+    for (let i = 0; i < 25; i++) {
+      s.draws(t + (22 + i) * dt, dt); for (const F of s.fleets) F.step(dt);
+      const curRev = lodSharesOf(target.f, target.blend);
+      for (let l = 0; l < 5; l++) {
+        const step = Math.abs(curRev[l] - prevRev[l]);
+        assert.ok(step <= 0.15 + 1e-9, `mid-fade LOD reversal stepped ${(step * 100).toFixed(1)}% (> 15%) on level ${l}`);
+      }
+      prevRev = curRev;
+    }
+    s.fleets[0].bias = oldBias;
+
+    // Far engine glow fades smoothly across fadeHi..70 px instead of cutting off in one frame at 60 px
+    let prevJet = null;
+    for (const px of [48, 54, 60, 66, 72]) {
+      target.p = [0, 0, -distForPx(px)];
+      s.rank(); s.draws(t, dt);
+      const k = s.far.jets.n > 0 ? s.far.jets.a.iK.array[1] : 0;
+      if (prevJet != null) assert.ok(k <= prevJet + 1e-6 && prevJet - k < 0.35, `far jet jumped at px=${px}: ${prevJet} -> ${k}`);
+      prevJet = k;
+    }
+    assert.equal(prevJet, 0, 'far engine glow must reach 0 by 72 px');
+
     // Drop below hullOff, fade blend out, release hull, then oscillate inside band: must stay NOT wanted
     target.p = [0, 0, -distForPx(DIST.hullOff - 2)];
-    for (let i = 0; i < 20; i++) { s.rank(); s.draws(t + i * dt, dt); s.swap(); }
+    for (let i = 0; i < 25; i++) { s.rank(); s.draws(t + i * dt, dt); for (const F of s.fleets) F.step(dt); s.swap(); }
     assert.equal(target.want, false, 'hull drops below hullOff');
     assert.equal(target.f, null, 'hull is released after blend reaches 0');
     for (let i = 0; i < 20; i++) {
