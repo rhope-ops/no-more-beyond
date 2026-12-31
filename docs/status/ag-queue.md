@@ -5,7 +5,7 @@ Running API cost: `$1.52` / `$60.00` cap (tracked in `../nmb-review/cost-log.jso
 | Job | State | Branch | Head | How to open | Not proved |
 |---|---|---|---|---|---|
 | 1A. War moves (Parts 1-7) | done (`test: none (Westerlund war-*.test.mjs)`) | `ag/war-moves` | `64474826` | `node previews/westerlund/war-film.mjs` | `cooling.test.mjs` & `join-economy.test.mjs:19` pre-existing red; Part 3/4 multi-year scripts measured pre-Review 2; `war-traffic` worker ms/d proved solo |
-| 1B. Gun arcs | in_progress | `ag/gun-arcs` | `4cedd195` | `node previews/westerlund/gun-list.mjs` | Worker running |
+| 1B. Gun arcs | done (`test: none (Westerlund gun-list.test.mjs, fleet-count.test.mjs)`) | `ag/gun-arcs` | `2b1ce2c1` | `node previews/westerlund/gun-list.mjs` | Zero open issues; changed older tests noted in report |
 | 2. War view | in_progress | `ag/war-view` | `64474826` | `http://localhost:8000/previews/westerlund/war-view.html` | Worker running |
 | 3. One combat base | in_progress | `ag/combat` | `aea5c5e4` | `http://localhost:8000/previews/westerlund/ladder.html` | Worker running |
 | 4. Shields, bone, Nevenium | queued (waits on 3) | `ag/combat` | — | `http://localhost:8000/previews/westerlund/ladder.html` | Not started |
