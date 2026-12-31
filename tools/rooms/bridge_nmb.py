@@ -240,6 +240,10 @@ def build(shot, opt):
         q = st.Post(p, x, y, t_, z_)
         if p in ('n-draw', 'n-tune'):
             bk.seat(M, x, y, t_, z=z_, high=.50, wide=.46, lean=14 if p == 'n-draw' else 8)
+        if z_ > .05:  # a low step under the seat
+            b = kit.Bag()
+            b.box((*(q.o + q.f * .12)[:2], z_ / 2), (.62, .95, z_), q.euler())
+            b.make('step', M['frame'], .012)
         for h, v in q.hand.items():
             if v[0] == 'stick':
                 wand(M, q, v)
@@ -261,7 +265,7 @@ def build(shot, opt):
             tools.objects.link(o)
     for a in ((-1.6, -.9, 1.5), (1.2, -.6, 1.9), (.6, 2.2, 2.1)):
         kit.area('rods', a, (.9, .7, .95), (.25, .5), 30 * g('rods'), (.86, .88, 1.), 150).light_linking.receiver_collection = tools
-    kit.area('gunners', (1.05, .95, 1.95), (2.6, 1.25, 1.2), (.10, .9), 11 * g('gunners'), (.72, .72, 1.), 100).visible_glossy = False
+    kit.area('gunners', (1.05, .95, 1.95), (2.6, 1.25, 1.2), (.10, .9), 16 * g('gunners'), (.72, .72, 1.), 100).visible_glossy = False
     x, y = SLOT
     kit.area('line', (0, y, 3.0), (0, y + g('lean', .10), 0), (3.9, .05), 2600 * g('key'), (.93, .95, 1.), 60).visible_glossy = False  # its mirror image is the strip below, which keeps its form
     kit.area('line soft', (0, y, 2.34), (0, y - .3, 0), (3.9, .10), 190 * g('fill'), (.80, .88, 1.), 170).visible_glossy = False
@@ -299,4 +303,4 @@ def build(shot, opt):
 
 
 SHOTS = {'b-nmb': dict(cam=((-1.05, -2.05, 1.70), (.30, 1.55, 1.0), 24, 3.6, (0, .9, 1.)), headset=(),
-                       people=[('n-draw', 0, -.02, 180, 0), ('n-tune', 2.47, .86, 262, .06), ('n-stand', 2.66, 1.78, 272, 0)], expo=.6)}
+                       people=[('n-draw', 0, -.02, 180, 0), ('n-tune', 2.50, .86, 262, .15), ('n-stand', 2.66, 1.78, 272, 0)], expo=.6)}

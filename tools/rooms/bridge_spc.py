@@ -1,6 +1,6 @@
 """The bridge of the Spacers Guild: a balcony inside the round bow. The bow is made of windows from forty dead ships, no two alike, with patches of hull in the
-colours of the four families between them. They bring the ship along an enemy hull by eye: one at the helm lever, one with a sight, one who points and calls,
-one who leans on the rail. A planet gives all the light. The bow is part of a ball round 0, 0; a is the angle along it. Metres."""
+colours of the four families between them. They bring the ship along an enemy hull by eye: one at the helm levers, one at a telescope, one who hauls the chain of the
+boat hook, one who passes orders by telephone. A planet gives all the light. The bow is part of a ball round 0, 0; a is the angle along it. Metres."""
 import bpy
 import numpy as np
 
@@ -304,16 +304,19 @@ def build(shot, opt):
     c_.lathe(h + [0, 0, .845], (0, 0, 1), [(0, .085), (.012, .085), (.016, .001)], 32)
     c_.make('compass', mat.light('compass', (1., .66, .32), 2.2))
     kit.area('compass light', h - n * .16 + [0, 0, .98], h - n * .42 + [0, 0, 1.45], (.12, .12), 5.5 * g('compass'), (1., .66, .34), 150).visible_glossy = False
-    kit.area('hands light', h + n * .10 + t * .35 + [0, 0, 1.75], h - n * .10 + [0, 0, 1.2], (.10, .10), 4. * g('compass'), (1., .70, .40), 90).visible_glossy = False
+    kit.area('hands light', h + n * .16 - t * .42 + [0, 0, 1.30], h - n * .18 + [0, 0, 1.36], (.12, .12), 13. * g('compass'), (1., .70, .40), 100).visible_glossy = False
     q = posts['s-radio']
-    kit.area('radio light', q.p(.55, -.5, 1.95), q.p(0, -.1, 1.45), (.12, .12), 9. * g('compass'), (1., .66, .34), 100).visible_glossy = False
+    kit.area('radio light', q.p(.60, -.55, 1.95), q.p(.05, -.05, 1.35), (.12, .12), 11. * g('compass'), (1., .66, .34), 100).visible_glossy = False
     q = posts['s-sext']
     kit.area('watch light', q.p(.35, -.75, 1.95), q.p(.05, 0, 1.55), (.12, .12), 6. * g('compass'), (1., .70, .40), 100).visible_glossy = False
-    sextant(M, posts['s-sext'])
+    M['chain'] = m('chain', (.42, .41, .39), rough=.30, wear=.4, paint=False)
+    hoist(M, posts['s-sext'], pol)
     q = posts['s-radio']
-    box = q.p(.34, -.42, .78)
-    st.handset(M, q, 'L', box + [0, 0, .10])
-    c_ = kit.Bag()  # the field telephone hangs on the rail
+    box = q.p(.50, .50, 1.17)
+    st.handset(M, q, 'L')
+    e, mouth, _ = q.ear['L']
+    st.cord(M, mouth, box + q.f * -.06 + [0, 0, -.06], .20, .0048, .016, 30, m('cord', (.24, .19, .12), rough=.5, wear=.1))
+    c_ = kit.Bag()  # the field telephone is clamped to the top of the rail
     c_.box(box, (.15, .30, .22), (0, 0, np.radians(q.turn - 90)))
     c_.make('telephone', fam[2], .014, 3)
     c_ = kit.Bag()
@@ -384,19 +387,49 @@ def glass(M, q, pol, r1):
     s.make('fork', M['steel'], smooth=True)
 
 
-def sextant(M, q):
-    """a pair of heavy field glasses, held with both hands"""
-    e, f, u, half = q.eye
-    b, r = kit.Bag(), kit.Bag()
+def link(at, along, side, long=.034, wide=.0115, r=.0040, n=14, k=8):
+    """one link of a chain: a round bar bent to a long ring. Points and faces for a Bag"""
+    along, side = st.unit(along), st.unit(side - along * (side @ along))
+    up = np.cross(along, side)
+    t = np.linspace(0, 2 * np.pi, n, endpoint=False)
+    c = np.stack([np.cos(t) * wide + 0 * t, np.sin(t) * wide + np.sign(np.sin(t)) * (long / 2 - wide)], 1)
+    o = np.stack([np.cos(t), np.sin(t)], 1)
+    a = np.linspace(0, 2 * np.pi, k, endpoint=False)
+    P = [at + side * (c[i, 0] + o[i, 0] * np.cos(b) * r) + along * (c[i, 1] + o[i, 1] * np.cos(b) * r) + up * np.sin(b) * r for i in range(n) for b in a]
+    return P, [[i * k + j, i * k + (j + 1) % k, (i + 1) % n * k + (j + 1) % k, (i + 1) % n * k + j] for i in range(n) for j in range(k)]
+
+
+def hoist(M, q, pol):
+    """the chain of the boat hook: it comes down from a wheel under the ribs, both hands haul on it, the slack goes back up in a loop"""
+    hi, lo = q.hand['L'][1], q.hand['R'][1]
+    d = st.unit(hi - lo)
+    top = lo + d * (3.55 - lo[2]) / d[2]
+    back = top + q.f * .26 + q.u * .02
+    end = lo - q.u * .52
+    path = [top, hi, lo, lo * .5 + end * .5 + q.f * .01, end + q.f * .05, end + q.f * .13 - q.u * .06, end + q.f * .21 + q.u * .02, back * .35 + end * .65 + q.f * .12, back]
+    fine = []
+    for a, c in zip(path[:-1], path[1:]):
+        fine += [a + (c - a) * t for t in np.linspace(0, 1, 30, endpoint=False)]
+    fine = np.array(fine + [path[-1]])
+    run = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(fine, axis=0), axis=1))])
+    b, w, h = kit.Bag(), kit.Bag(), kit.Bag()
+    for i, s in enumerate(np.arange(.015, run[-1], .0265)):
+        at = np.array([np.interp(s, run, fine[:, k]) for k in range(3)])
+        to = np.array([np.interp(s + .01, run, fine[:, k]) for k in range(3)])
+        b.add(*link(at, to - at, q.r if i % 2 else q.f + q.u * .3))
+    b.make('chain', M['chain'], smooth=True)
+    m = (top + back) / 2 + q.u * .02
+    w.lathe(m - q.r * .025, q.r, [(0, .02), (0, .150), (.008, .150), (.018, .126), (.032, .126), (.042, .150), (.050, .150), (.050, .02)], 40)
+    w.lathe(m - q.r * .055, q.r, [(0, .001), (0, .030), (.110, .030), (.110, .001)], 20)
     for g in (-1, 1):
-        a = e + half * g + f * .022
-        b.lathe(a, f, [(0, .010), (.004, .017), (.018, .017), (.022, .013), (.050, .015), (.056, .024), (.085, .025), (.10, .027), (.185, .036), (.198, .037), (.200, .033), (.180, .031), (.180, .001)], 28)
-    m = e + f * .075
-    r.rod(m - half * .8, m + half * .8, .008, n=12)
-    r.rod(m - half * .8 + f * .05, m + half * .8 + f * .05, .008, n=12)
-    r.lathe(m - u * .012 - f * .01, f, [(0, .009), (.06, .009)], 14)
-    b.make('field glasses', M['frame'], smooth=True)
-    r.make('bridge', M['brass'], smooth=True)
+        h.box(m + q.r * g * .045 + q.u * .16, (.012, .07, .44), q.euler())
+    h.box(m + q.u * .38, (.11, .09, .03), q.euler())
+    a = np.arctan2(m[0], m[1])  # the bracket runs out to the next rib
+    out = skin(np.array(a), np.array(m[2] + .55), R - .20)
+    for g in (-.06, .06):
+        h.rod(m + q.u * .38 + q.r * g, out + q.r * g, .022, n=12)
+    w.make('chain wheel', M['frame'], smooth=True)
+    h.make('hoist', M['steel'], .004)
 
 
 def on(a, r, turn=0., ahead=0.):
@@ -406,4 +439,4 @@ def on(a, r, turn=0., ahead=0.):
 
 HELM = (-.13, 6.95)
 SHOTS = {'b-spc': dict(cam=((-6.45, .95, 1.60), (-.85, 7.9, 2.02), 26, 3.2, (-1.2, 6.8, 1.4)), near='s-glass', helm=HELM, lamp=.25, prey_at=(32., 47, 10.), prey_turn=(14, -6, 158), prey_sun=(.66, .07, -.75),
-                       people=[('s-glass', *on(-.62, 7.18, 6)), ('s-helm', *on(HELM[0], HELM[1] - .42)), ('s-sext', *on(.10, 7.20, 14)), ('s-radio', *on(.36, 7.25, 10))], expo=.3)}
+                       people=[('s-glass', *on(-.62, 7.18, 6)), ('s-helm', *on(HELM[0], HELM[1] - .42)), ('s-sext', *on(.10, 7.20, 14)), ('s-radio', *on(.36, 7.38, 110.6))], expo=.3)}

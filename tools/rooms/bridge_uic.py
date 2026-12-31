@@ -50,7 +50,7 @@ def build(shot, opt):
     g = lambda k, d=1.: float(opt.get(k, shot.get(k, d)))
     rng = np.random.default_rng(9)
     m = mat.metal
-    M = dict(steel=m('steel', (.34, .33, .31), rough=.34, wear=.5, paint=False), frame=m('frame', (.12, .12, .115), rough=.42, wear=.8, dirt=.8), screen=mat.screen(power=.6), rubber=m('rubber', (.03, .03, .03), rough=.55, wear=.1), pad=mat.leather((.20, .18, .15)), web=m('web', (.2, .18, .15), rough=.9), brass=m('brass', (.36, .26, .13), rough=.30, wear=.7, paint=False))
+    M = dict(steel=m('steel', (.34, .33, .31), rough=.34, wear=.5, paint=False), frame=m('frame', (.12, .12, .115), rough=.42, wear=.8, dirt=.8), screen=m('board', (.40, .38, .33), rough=.8, wear=0, dirt=.2), rubber=m('rubber', (.03, .03, .03), rough=.55, wear=.1), pad=mat.leather((.20, .18, .15)), web=m('web', (.2, .18, .15), rough=.9), brass=m('brass', (.36, .26, .13), rough=.30, wear=.7, paint=False))
     white, floor, pale = lime('lime', (.60, .59, .56), cracks=0.), lime('floor', (.30, .30, .29), cracks=0.), m('pale', (.42, .41, .385), bare=(.3, .29, .27), rough=.46, wear=.7, dirt=1., scale=.6)
     pale0 = pale
     # ---- the slab and its picture
@@ -103,7 +103,8 @@ def build(shot, opt):
         X = np.stack([P_[:, 0] * np.cos(k) - P_[:, 1] * np.sin(k), P_[:, 0] * np.sin(k) + P_[:, 1] * np.cos(k)], 1) + w[-1]
         kit.mesh('shadow', on(0, 0) + X[:, :1] * [1, 0, 0] + X[:, 1:] * dirs + nrm * (.004 + (P_[:, 2:] + .02) * .05), F_, m('shadow', (.001, .001, .001), rough=1., wear=0, dirt=0))
     posts = {p[0]: st.Post(*p[:4]) for p in shot['people']}
-    M['pencil'] = m('pencil', (.30, .055, .030), rough=.5, wear=.1, dirt=.1)
+    M['shine'] = .10  # the slate is a plain white board: it gives no light, only a little of the slab's
+    M['pencil'] = m('pencil', (.060, .042, .026), rough=.5, wear=.1, dirt=.1)
     slab = st.Plane(posts['c-pen'], .27, TOP, .27 + D * np.cos(LEAN), TOP + D * np.sin(LEAN), L)
     for p in ('c-pen', 'c-mark'):  # a mark is just made under each pencil
         h_ = posts[p].hand['R']
@@ -134,6 +135,8 @@ def build(shot, opt):
     for x_, d_, a in ((-2.75, .55, .2), (-2.6, .75, -.15), (2.85, .5, .1), (2.70, 1.2, .5)):
         b.box(on(x_, d_, .003 + rng.random() * .003), (.30, .21, .0015), (LEAN, 0, a))
     b.make('sheets', m('sheet', (.55, .53, .47), rough=.8, wear=0, dirt=.2))
+    q = posts['c-watch']  # the old man at the back: a little of what the slab throws up
+    kit.area('elder light', q.p(.70, -.25, 1.30), q.p(.10, 0, 1.55), (.40, .25), 5. * g('elder'), (1., .93, .82), 110).visible_glossy = False
     q = posts['c-phone']  # the wall telephone beside the door: a box, a cradle, a lamp with a hood
     bx = kit.Bag()
     w_ = q.p(.66, .16, 1.42)

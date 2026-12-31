@@ -254,7 +254,7 @@ def handset(M, post, h, cradle=None):
     return t
 
 
-def cord(M, a, b, sag=.16, r=.0032, coil=.009, turns=46):
+def cord(M, a, b, sag=.16, r=.0032, coil=.009, turns=46, m=None):
     a, b = np.asarray(a, float), np.asarray(b, float)
     t = np.linspace(0, 1, turns * 8)
     P = a + (b - a) * t[:, None] - np.array([0, 0, sag]) * (4 * t * (1 - t))[:, None]
@@ -265,7 +265,7 @@ def cord(M, a, b, sag=.16, r=.0032, coil=.009, turns=46):
     v = np.cross(d, u)
     k = 2 * np.pi * turns * t
     env = np.clip(np.minimum(t, 1 - t) * 14, 0, 1)
-    return kit.tube('cord', P + (u * np.cos(k)[:, None] + v * np.sin(k)[:, None]) * (coil * env)[:, None], r, M['rubber'], 2)
+    return kit.tube('cord', P + (u * np.cos(k)[:, None] + v * np.sin(k)[:, None]) * (coil * env)[:, None], r, m or M['rubber'], 2)
 
 
 def pencil(M, hand, tip, long=.15, r=.0042, name='pencil', m=None):

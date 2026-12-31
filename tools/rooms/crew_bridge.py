@@ -97,11 +97,12 @@ add('f-wide', who(144, 0, 50, 1.73, 'tan', 'black', 'part', grey=.35, weight=.62
 # ---- No More Beyond: dark, close, each their own coat; a violet thread is all that they share
 NMB = D(long=.12, collar=.055, slack=.014, sheen=.3, rib=520, trousers=(.022, .021, .026))
 VIO = (.075, .038, .155)
+LOWARM = D(elbow=(-.45, -1, .25))  # the elbow hangs beside the body
 add('n-draw', who(161, 1, 36, 1.77, 'olive', 'black', 'tied', race=(.1, .6, .3)),
-    D(footL=(.68, -.12, -8, .02, -14), footR=(.62, .13, 10, .02, -14), shift=(-.02, -.44, 0), hips=(-8, 0, 0), back=(8, 0, 0), head=(12, 2, 0), holdL=('stick', (.47, .97, -.18)), holdR=('stick', (.49, .98, .17))),
+    D(footL=(.68, -.12, -8, .02, -14), footR=(.62, .13, 10, .02, -14), shift=(-.02, -.44, 0), hips=(-8, 0, 0), back=(8, 0, 0), head=(12, 2, 0), holdL=('stick', (.47, .97, -.18)), holdR=('stick', (.46, 1.22, .46))),
     D(NMB, jacket=(.040, .038, .050), yoke=(.095, .090, .115), band=VIO, sleeve=1.45))
 add('n-tune', who(162, 0, 44, 1.72, 'dark', 'black', 'curly', grey=.2, race=(.95, 0, .05)),
-    D(SIT, hips=(5, 0, 0), back=(15, -4, 0), head=(12, -6, 0), holdL=('flat', (.45, 1.01, -.20)), holdR=('stick', (.55, 1.13, .13))),
+    D(SIT, hips=(0, 0, 0), back=(5, -3, 0), head=(12, -4, 0), holdL=('stick', (.48, .95, -.25), LOWARM), holdR=('stick', (.50, .97, .18), LOWARM)),
     D(NMB, jacket=(.055, .040, .040), vest=(.13, .125, .14), collar=.070, plain=True))
 add('n-stand', who(163, 1, 59, 1.85, 'light', 'ash', 'back', grey=.8, stubble=1., race=(0, .3, .7)),
     D(STAND, shift=(-.02, -.02, .02), hips=(8, 0, 2), back=(16, 4, 0), head=(4, 6, 0), holdL=('stick', (.55, 1.42, -.33)), holdR=('stick', (.57, 1.42, .20))),
@@ -109,7 +110,8 @@ add('n-stand', who(163, 1, 59, 1.85, 'light', 'ash', 'back', grey=.8, stubble=1.
 # ---- the Guild: a family ship. Nothing matches, all of it is mended
 SPC = D(long=.12, collar=.040, slack=.020, sheen=.35, rib=400, trousers=(.040, .036, .032))
 HOLDTUBE = D(fingers=(.30, .30, -.90), palm=(-.10, .97, .10), elbow=(-.1, -1, .4), curl=[(20, 24, 16), (26, 34, 20), (28, 36, 22), (30, 38, 24), (34, 40, 26)])
-SIDES = D(fingers=(.30, .72, -.62), palm=(-.10, .12, -1), elbow=(.0, -1, .7), curl=[(18, 26, 18), (30, 40, 24), (32, 42, 26), (34, 44, 28), (38, 46, 30)])
+UPARM = D(fingers=(.86, .42, -.20), palm=(-.20, .0, -1), elbow=(.35, -1, .35))
+RAILSIDE = D(fingers=(.30, -.10, .92), palm=(.0, -.97, -.10), elbow=(-.7, -.6, .5))  # a hand on a rail beside the body
 add('s-glass', who(181, 1, 48, 1.80, 'brown', 'black', 'crop', stubble=1., weight=.60, race=(.7, .1, .2)),
     D(footL=(-.22, -.13, -10, 0, 0), footR=(.10, .14, 12, 0, 0), shift=(-.12, -.05, .02), hips=(12, 0, 2), back=(16, 0, 0), head=(-20, 0, 0), holdL=('cup', ('eye', .36, -.045, .02), HOLDTUBE), holdR=('knob', ('eye', .10, -.035, .055), D(fingers=(.55, .62, -.55), palm=(.35, .10, -.90), elbow=(.0, -1, .8)))),
     D(SPC, jacket=(.16, .062, .026), long=.05, cap=(.050, .046, .040)))
@@ -117,10 +119,10 @@ add('s-helm', who(182, 0, 55, 1.73, 'tan', 'black', 'tied', grey=.4, weight=.60,
     D(footL=(-.16, -.14, -10, 0, 0), footR=(.12, .13, 14, 0, 0), shift=(-.03, -.03, .02), hips=(6, 4, 2), back=(10, 5, -3), head=(-4, -8, 0), holdL=('stick', (.34, 1.20, -.16)), holdR=('stick', (.46, 1.27, .15))),
     D(SPC, jacket=(.060, .075, .040), vest=(.22, .19, .13), scarf=(.20, .14, .040), long=.16, plain=True))
 add('s-sext', who(183, 1, 24, 1.76, 'pale', 'sand', 'curly', weight=.42, race=(0, 0, 1)),
-    D(STAND, shift=(-.01, -.02, .03), hips=(-2, 0, 3), back=(2, 0, -3), head=(-4, 0, 0), shoulderL=(6, 6), shoulderR=(6, 6), holdL=('cup', ('eye', .095, -.02, -.062), SIDES), holdR=('cup', ('eye', .095, -.02, .062), SIDES)),
+    D(footL=(.20, -.12, -8, 0, 0), footR=(-.22, .14, 20, 0, 0), shift=(-.06, -.07, .0), hips=(-7, 0, 3), back=(4, 0, -4), head=(-12, 0, 0), shoulderL=(14, 6), holdL=('stick', (.36, 1.66, .0), UPARM), holdR=('stick', (.36, 1.16, .02))),
     D(SPC, jacket=(.20, .12, .040), sleeve=1.35, long=.10))
 add('s-radio', who(184, 0, 33, 1.67, 'olive', 'brown', 'part', race=(.2, .3, .5)),
-    D(STAND, shift=(.0, -.02, -.03), hips=(4, 0, -3), back=(8, 8, 3), head=(2, 10, 4), holdL=('ear', None), holdR=('bar', (.46, 1.045, .24))),
+    D(STAND, shift=(.0, -.02, .03), hips=(2, 0, 3), back=(4, 2, -3), head=(4, 4, -4), holdL=('ear', None, D(elbow=(.35, -1, .10))), holdR=('bar', (.14, 1.045, .40), RAILSIDE)),
     D(SPC, jacket=(.050, .090, .100), long=.26, collar=.060, yoke=(.15, .055, .030)))
 # ---- the UIC: undyed linen, felt and clay colours; a trade shows in the apron, the vest, the bare arm
 UIC = D(long=.22, collar=.040, slack=.020, rub=.05, sheen=.3, rib=420, trousers=(.11, .105, .095))
