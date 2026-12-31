@@ -5,7 +5,7 @@ import { V, volume, NOISE, stage, stars, suns, planet, points, stone, rockAt, ro
 import { JOVE, CLOUDS } from './fx-planet.js';
 import { BODY } from './hex-maps-law.js';
 export const STAR = V(.30, .36, .88).normalize();
-export const ROCK = { p: [137, 0, 12], r: 6.3 }, ICE = { p: [212, 0, -128], r: 3.9 }, BARE = { p: [-176, 0, 96], r: 2.6 }; // the broken moon, the moon of ice, a small bare moon
+export const ROCK = { p: [137, 0, 12], r: 6.3 }, ICE = { p: [212, 0, -128], r: 3.9 }, BARE = { p: [-176, 0, 96], r: 2.6 }, OLD = [ROCK, ICE, BARE]; // the broken moon, the moon of ice, a small bare moon
 // the other worlds of this star system, as an eye sees them from here: [direction, colour, brightness, size]
 // some stand a little under the plane, where an eye that looks down at the hexes sees them
 const SISTERS = [[V(-.41, -.13, -.90), '#9fc4ff', 2.2, 210], [V(-.985, -.14, -.10), '#ffc48a', 1.8, 170], [V(-.63, -.20, -.75), '#d8e4ff', 1.1, 110], [V(.35, .06, -.93), '#ff9d7a', 1.3, 120], [V(.95, -.10, .28), '#ffe2b8', 1.2, 120], [V(.30, -.12, .95), '#9fd0ff', 1.2, 120]];
@@ -23,8 +23,9 @@ function parts(R, jobs, tile, size, code, uniforms = {}) {
 }
 
 export class World {
-  constructor(R, small) {
-    this.jobs = []; this.n = 0; this.each = 1; const ctx = { R, small, undo() {}, bake: (r, size, code, u) => parts(r, this.jobs, size > 500 ? 128 : 192, size, code, u) }, S = this.S = stage(ctx, { fov: 40, near: .01 }); this.scene = S.scene; this.cam = S.cam;
+  // moons: the broken one, the one of ice, the small bare one. far: where the loose motes end
+  constructor(R, small, { moons: [ROCK, ICE, BARE] = OLD, far = 305 } = {}) {
+    this.broken = ROCK;     this.jobs = []; this.n = 0; this.each = 1; const ctx = { R, small, undo() {}, bake: (r, size, code, u) => parts(r, this.jobs, size > 500 ? 128 : 192, size, code, u) }, S = this.S = stage(ctx, { fov: 40, near: .01 }); this.scene = S.scene; this.cam = S.cam;
     { const sky = parts(R, this.jobs, 256, small ? 512 : 1024, SKY); this.jobs.push(() => { const pm = new THREE.PMREMGenerator(R); S.scene.background = sky.texture; S.scene.environment = this.light = pm.fromCubemap(sky.texture).texture; S.scene.environmentIntensity = .5; pm.dispose(); R.setRenderTarget(null); }); }
     S.pts(stars({ n: small ? 3200 : 5200, seed: 31, cluster: [V(-.55, -.09, -.83).normalize(), .30, .34], gain: 1.35 })); S.pts(suns([[STAR, '#fff1dc', 26, 760], ...SISTERS]));
     const cc = (...l) => Object.fromEntries(['uA', 'uB', 'uD', 'uE'].map((k, i) => [k, { value: new THREE.Color(l[i]) }]));
@@ -38,14 +39,14 @@ export class World {
     const big = [[0, 0, 0, 3.9], [4.2, .7, -2.6, 2.3], [-4.4, -.6, 1.2, 1.8], [1.4, 1.5, 4.1, 1.5], [-2.2, .9, -4.2, 1.35], [6.6, -.4, 1.6, 1.0], [-6.8, .5, -1.8, .85]], put = (n, geo, f) => { const m = new THREE.InstancedMesh(geo, mat, n); for (let i = 0; i < n; i++) { const [a, b, c, k] = f(i); q.setFromEuler(e.set(r() * 6, r() * 6, r() * 6)); m.setMatrixAt(i, x.compose(V(a, b, c), q, V(k, k * (.75 + r() * .3), k * (.8 + r() * .3)))); } m.frustumCulled = false; this.rocks.add(m); };
     const geo = [5, 9].map((s) => rockGeo(rockAt(s, { lump: 1.25, pits: [[.6, .3, .8, .62, .34], [-.5, .6, .6, .42, .24], [.2, -.8, .5, .5, .26]] }), 1, small ? 14 : 26)); put(4, geo[0], (i) => big[i]); put(3, geo[1], (i) => big[i + 4]); const bit = rockGeo(rockAt(6), 1, 2); put(small ? 160 : 340, bit, () => { const a = r() * 6.283, d = 3 + 9 * Math.sqrt(r()); return [Math.cos(a) * d, (r() - .5) * 2.6 * (1 - d / 16), Math.sin(a) * d * .8, .05 + .42 * r() ** 4]; });
     // the dust of the ring and loose motes over it: they give the plane a depth when the eye moves
-    { const P = [], C = [], Z = [], n = small ? 2600 : 6000; for (let i = 0; i < n; i++) { const ring = i < n * .8, a = r() * 6.283, d = ring ? BODY.ring[0] + (BODY.ring[1] - BODY.ring[0]) * r() : 155 + 150 * r(), k = .05 + .9 * r() ** 7; P.push(Math.cos(a) * d, (r() - .5) * (ring ? 1.4 : 26), Math.sin(a) * d); const w = r(); C.push(k * 1.0, k * (.80 + .12 * w), k * (.52 + .4 * w)); Z.push(1.4 + 3.2 * k); } this.motes = points(P, C, Z, { near: true, uniforms: { uO: { value: V() } }, head: 'uniform vec3 uO;', move: 'q-=uO;k=clamp(90./length((viewMatrix*vec4(q,1.)).xyz),.55,1.8);', order: 1 }); S.pts(this.motes); }
+    { const P = [], C = [], Z = [], n = Math.round((small ? 2600 : 6000) * (far > 305 ? 1.35 : 1)), part = far > 305 ? .6 : .8; for (let i = 0; i < n; i++) { const ring = i < n * part, a = r() * 6.283, d = ring ? BODY.ring[0] + (BODY.ring[1] - BODY.ring[0]) * r() : 155 + (far - 155) * r(), k = .05 + .9 * r() ** 7; P.push(Math.cos(a) * d, (r() - .5) * (ring ? 1.4 : 26), Math.sin(a) * d); const w = r(); C.push(k * 1.0, k * (.80 + .12 * w), k * (.52 + .4 * w)); Z.push(1.4 + 3.2 * k); } this.motes = points(P, C, Z, { near: true, uniforms: { uO: { value: V() } }, head: 'uniform vec3 uO;', move: 'q-=uO;k=clamp(90./length((viewMatrix*vec4(q,1.)).xyz),.55,1.8);', order: 1 }); S.pts(this.motes); }
   }
   // makes some parts of the sky and the worlds. ms: how long the last picture took. Gives how much is made, 0 to 1
   make(ms) { this.each = ms < 24 ? Math.min(32, this.each * 2) : ms > 50 ? Math.max(1, this.each >> 1) : this.each; for (let i = 0; i < this.each && this.n < this.jobs.length; i++) this.jobs[this.n++](); if (this.n < this.jobs.length) return this.n / this.jobs.length; return 1; }
   at(focus, t) {
     const f = V(...focus), [x, y, z] = focus; this.body.C.set(-x, -y, -z); this.body.turn(0, .6 + t * .0022, 0); for (const [m, o] of this.moons) { m.C.set(o.p[0] - x, o.p[1] - y, o.p[2] - z); /* a moon behind the giant is drawn before it */ const far = this.cam.position.distanceTo(m.C) > this.cam.position.distanceTo(this.body.C); m.mesh.renderOrder = far ? -.95 : -.8; }
-    for (const [b, p] of this.balls) b.position.set(p[0] - x, p[1] - y, p[2] - z); this.rocks.position.set(ROCK.p[0] - x, ROCK.p[1] - y, ROCK.p[2] - z); this.rocks.rotation.y = t * .006; this.motes.u.uO.value.copy(f);
-    this.rocks.visible = !this.behind(ROCK.p, focus);
+    for (const [b, p] of this.balls) b.position.set(p[0] - x, p[1] - y, p[2] - z); { const p = this.broken.p; this.rocks.position.set(p[0] - x, p[1] - y, p[2] - z); } this.rocks.rotation.y = t * .006; this.motes.u.uO.value.copy(f);
+    this.rocks.visible = !this.behind(this.broken.p, focus);
   }
   // true when the giant stands between the eye and a place
   behind(p, focus) { const c = this.cam.position, d = [p[0] - focus[0] - c.x, p[1] - focus[1] - c.y, p[2] - focus[2] - c.z], o = [-focus[0] - c.x, -focus[1] - c.y, -focus[2] - c.z], L = d[0] * d[0] + d[1] * d[1] + d[2] * d[2], k = (d[0] * o[0] + d[1] * o[1] + d[2] * o[2]) / L; return k > 0 && k < 1 && Math.hypot(...d.map((x, i) => x * k - o[i])) < BODY.r; }

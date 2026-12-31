@@ -1,6 +1,6 @@
 # Westerlund: what the 23 old plans left unbuilt (2026-12-28)
 
-Checked against `docs/specs/westerlund-now.md` and the code at 7afdbc4e. Code was read; no page was opened. A row is an idea, not an order: the Maintainer chooses. The number is a line of `westerlund-decisions.md`. Source = `docs/tasks/westerlund-<source>.md`. (?) = less sure that it is missing or still wanted.
+Checked against `docs/westerlund/` and the code at 7afdbc4e. Code was read; no page was opened. A row is an idea, not an order: the Administrator chooses. The number is a line of `westerlund-decisions.md`. Source = `docs/tasks/westerlund-<source>.md`. (?) = less sure that it is missing or still wanted.
 **The main cause:** the guided sandbox and its new fight (`far-*`, `pass*`, `duel*`) use few of the old modules. Much below is built for the older game page only ("older page").
 
 ## The new fight and its map
@@ -54,4 +54,4 @@ Checked against `docs/specs/westerlund-now.md` and the code at 7afdbc4e. Code wa
 - Two missions per campaign about its Kilo, extra lines in 36 missions, and a start with it almost ready. Keep the Kilos secret (1296). Source: campaigns-kilo
 ## The plans
 - Keep three: `terms`, `paint`, `campaigns-kilo`. Nothing of them is built, and their detail stands nowhere else.
-- The other 20 can go when the Maintainer says so. Nothing left over in: `balance`, `fight-rules`, `fidelity`. No file links to any of the 23.
+- The other 20 can go when the Administrator says so. Nothing left over in: `balance`, `fight-rules`, `fidelity`. No file links to any of the 23.

@@ -1,6 +1,6 @@
 # Westerlund: study of the limits that make the game deep
 
-Approved by the Maintainer, 2026-12-24: "i approve the deeper study of the whole game." Before that: "this should feel like "age of sail" maritime with a future setting. what other restraints/limitations could apply to make the game feel more deep? use deeper-version on the entire game now BEFORE you build the 100 day sim". The approved prompt, word for word:
+Approved by the Administrator, 2026-12-24: "i approve the deeper study of the whole game." Before that: "this should feel like "age of sail" maritime with a future setting. what other restraints/limitations could apply to make the game feel more deep? use deeper-version on the entire game now BEFORE you build the 100 day sim". The approved prompt, word for word:
 
 > Study the entire Westerlund game and answer one question: which restraints and limitations would make it feel deeper, like the age of sail in a hard science fiction future of 2499? Deliver one ranked list of limits for my approval. Do this before you build the guided tour. Do not add anything to the game.
 >
@@ -15,4 +15,4 @@ Approved by the Maintainer, 2026-12-24: "i approve the deeper study of the whole
 
 State: step 1 and step 2 started 2026-12-24. The scratch code of step 5 does not come into the game.
 
-All six steps ended 2026-12-24. The list: `docs/reviews/2026-12-24-westerlund-limits.md`. The Maintainer chose 1 to 5 the same day.
+All six steps ended 2026-12-24. The list: `docs/reviews/2026-12-24-westerlund-limits.md`. The Administrator chose 1 to 5 the same day.

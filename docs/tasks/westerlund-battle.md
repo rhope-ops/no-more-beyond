@@ -1,4 +1,4 @@
-# Plan, version 2: a physical combat core and resources that run out (ordered by the Maintainer, 2026-12-22)
+# Plan, version 2: a physical combat core and resources that run out (ordered by the Administrator, 2026-12-22)
 
 Status: reviewed twice; the corrections are in. Build started 2026-12-22.
 
@@ -41,7 +41,7 @@ Xenoform parts are never installed: they go to the home faction for research, wh
 
 **Test.** Laws against hand-worked values. Scaling: double speed = 4 × energy, same depth. One whole fight worked by hand. Energy balance within 1%. Same seed, same fight. Stagger (missiles timed for the off window of the shield; guns do not wait) beats the same shots at once by 20 points or more over 500 fights. Each law has its own prediction when it is off: no shield limit, and stagger falls to about 50%; no tile cracking, and slugs never go through plate; no flak channels, and a full salvo is no better than a thin one. Each plan has a *different* plan that holds it to 65% or less (against stagger: drop your own shield early, which is an order). Beam only: 65% or less against human crews, almost never against machines. Each part form tested against each threat. Each doctrine has a counter that wins 60% or more against it, and no single ship and plan wins above 65% against all six. The careful attack (shield down, particle beam, boarding) takes a ship with 80% or more of its modules alive, and the brutal one does not. Every loss of crew has a cause in the log. kg mined = kg lost.
 
-## Speed, heat, pulses and fighters (plan of 2026-12-22, version 2 after a fresh review, ordered by the Maintainer)
+## Speed, heat, pulses and fighters (plan of 2026-12-22, version 2 after a fresh review, ordered by the Administrator)
 
 Source of each rule: `docs/specs/westerlund-decisions.md` ("The Congress and the Reach in a fight", "who flies and who works", "fighters and carriers", "crew and ship design"). A number is a sample if it is not marked law. Build order: 2a, 2, 3, 5, 4, 6; step 7 last.
 
@@ -68,7 +68,7 @@ Source of each rule: `docs/specs/westerlund-decisions.md` ("The Congress and the
 
 **Proof.** Each step has its own tests, keeps the old ones green, gives `plan()` one line for its new target, and measures all seven counters again. A claim of 20 points needs 400 fights in pairs (error about 9), on seeds that nobody tuned on. A counter that breaks is reported with its cause. Fights stay one ship against one of the same mass; fleets (medium and large for the Reach, small groups for The Congress) and fights by cost are a later plan.
 
-## Auto battle, new arms and new categories (2026-12-22, ordered by the Maintainer; parts 2 and 3 wait for a fresh review)
+## Auto battle, new arms and new categories (2026-12-22, ordered by the Administrator; parts 2 and 3 wait for a fresh review)
 
 1. **Auto** (built): `auto(v, r)`, the crew without its captain, for the player's side only. At most five orders in a turn, no shot in the first turn, targets mostly at random, the whole salvo at once, no particle beam or pulse, flak and decoys a little late, shield play only against a large salvo. Tuned on 2026-12-23 on the merged hulls (600 fights for each faction, new seeds): 26% in total, 22 to 30% for each faction (goal: 25 to 30, and 15 to 35). Hit chances and damage are the same. `odds()` and `flee()` give ranges for the page.
    - 400 fights for each faction, new seeds: 22.7% over all (goal 25 to 30, missed), Congress 21, Federation 1, Union 40.3, Navy 23, No More Beyond 27, Spacers Guild 33, Reach 14. The usual plan wins 50%, the best counters 69 to 100%.

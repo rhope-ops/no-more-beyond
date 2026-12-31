@@ -476,7 +476,7 @@ export function stepRogueSchismCheck(engState, faction, lambda, fidelity, hasOwn
 // seeded `myco`, `spore` and `plasmid` substreams and allocates nothing in the per-tick path.
 // Every number below that the spec does not give is marked PROVISIONAL S3 (they belong in GAME.m25Config).
 // =====================================================================================================
-// PROVISIONAL list (S3; each needs a Maintainer decision, none is a spec value):
+// PROVISIONAL list (S3; each needs an Administrator decision, none is a spec value):
 //  - Fruiting Spires do not exist yet: the Core and Forward Relays stand in as the launch sites (cap = min(12, 2 + 2 * sites)).
 //  - Phage 12-mass carrier cost is charged as 12 common (the spec gives no unit for the player's "mass").
 //  - Plasmid effects: the spec names PLAS_LUT but gives no values, so plasmids have no stat effect except 0.2 Applied XP per transfer.
@@ -703,7 +703,7 @@ function stepExpansion(engine, eng, m) {
   if (bvs && bvs.length > 0 && tick - eng.lastSporeLaunchTick >= MB.sporeCdTicks * cdMul) {
     const costC = (GAME.repCostByTier && GAME.repCostByTier[0] && GAME.repCostByTier[0].common) || 5.2;
     if (engine.resources.common >= costC && engine.energy >= MB.sporeEnergy + 1) {
-      // PROVISIONAL (no Fruiting Spires yet; Maintainer to decide): launch site = Core or Forward Relay
+      // PROVISIONAL (no Fruiting Spires yet; Administrator to decide): launch site = Core or Forward Relay
       const b = bvs[(rngS() * bvs.length) | 0];
       const ang = rngS() * Math.PI * 2;
       const rad = MB.sporeRangeMin + rngS() * (MB.sporeRangeMax - MB.sporeRangeMin);
@@ -722,7 +722,7 @@ function stepExpansion(engine, eng, m) {
         if (!inRelay && engine._isInsideFriendlyCoverage(rv.id, tx, ty)) inRelay = true;
       }
       const caste = SPORE_CASTES[(rngS() * 3) | 0]; // R51 payload: MK-I Collector, Explorer or Architect
-      // PROVISIONAL (no Fruiting Spires yet; Maintainer to decide): Core + Forward Relays stand in as spire sites
+      // PROVISIONAL (no Fruiting Spires yet; Administrator to decide): Core + Forward Relays stand in as spire sites
       const sites = Math.min(4, bvs.length);
       const slot = launchEndospore(eng, 0, caste, b.x, b.y, tx, ty, coreDist, inRelay, Math.min(12, 2 + 2 * sites));
       eng.lastSporeLaunchTick = tick; // cooldown spent even on a refusal (no retry spam)

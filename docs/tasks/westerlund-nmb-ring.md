@@ -1,6 +1,6 @@
 # No More Beyond stations: the Keep as a small ringworld
 
-Order of the Maintainer, 2026-12-24, 12:48 PM Central: "i want to choose again. i feel like the "keep" style station has promise. i want to see a version that's like a mini ringworld, something unbelievably awe-inspiring--NMB is the apex of human civilization." Nothing goes into the live models before the Maintainer's choice.
+Order of the Administrator, 2026-12-24, 12:48 PM Central: "i want to choose again. i feel like the "keep" style station has promise. i want to see a version that's like a mini ringworld, something unbelievably awe-inspiring--NMB is the apex of human civilization." Nothing goes into the live models before the Administrator's choice.
 
 **Known:** the first round was refused as "too alien": this is human work with clever use of Xenoform technology (the pearl scales). The family is that of the approved yards (Lead Time, Critical Path): long blades, dark nevenite skin, thin violet edges. Dark, exact, rich. Not a toy, no wheel with spokes, no pipes and tanks on the outside.
 

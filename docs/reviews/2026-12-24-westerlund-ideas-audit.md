@@ -1,12 +1,12 @@
 # Audit of the ideas for Westerlund
 
-Date: 2026-12-24, about 8:00 AM Central. Asked by the Maintainer: "i continue to add and request features. do an adversarial audit of my ideas in totality and tell me what's stupid, what's good, what could be more elegant." Reviewer: the builder of the game (a self-review, not independent). These are opinions and recommendations; nothing here is decided.
+Date: 2026-12-24, about 8:00 AM Central. Asked by the Administrator: "i continue to add and request features. do an adversarial audit of my ideas in totality and tell me what's stupid, what's good, what could be more elegant." Reviewer: the builder of the game (a self-review, not independent). These are opinions and recommendations; nothing here is decided.
 
 ## Measured
 
 - Joined game, three worlds, a simple player (`game-bot.js`: trades, digs, answers, never hunts) for about two years, which is about 10 hours of play: 2 to 3 own fights, 43 to 51 trips, 1 or 2 ships met by chance. In the same time the rest of the world had about 157 to 191 battles and lost about 269 to 329 ships. A player who hunts has more; not measured.
 - The screens have about 150 different buttons in 17 systems. 88 ship parts, 12 goods, 9 playable factions, 20 backgrounds.
-- 168 pictures and sounds wait for the Maintainer; 22 more films are in work.
+- 168 pictures and sounds wait for the Administrator; 22 more films are in work.
 
 ## Weak ideas
 

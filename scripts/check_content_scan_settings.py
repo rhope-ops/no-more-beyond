@@ -1,7 +1,7 @@
 """The settings of the content check: the reader of the settings file (`.check`; the old name `.pii-guard` is still
 read): its tier, option, size, `skip:` and `block:` lines.
 
-Part of scripts/check_content_scan.py (split out to keep each file under the line cap of docs/code-standard.md C4);
+Part of scripts/check_content_scan.py (split out to keep each file under the line cap);
 check_content_scan.py imports every name here and re-exports it, so `check_content_scan.<name>` keeps working. The
 word lists (denylist, terms, fingerprint) are read in check_content_scan_words.py. The tiers and limits are
 described in the check_content.py header.

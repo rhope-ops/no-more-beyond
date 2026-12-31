@@ -1,4 +1,4 @@
-// Spacers Guild: four great families, and the ship wears the colors of its family (the Maintainer, 2026-12-22). The names and the trades are a PROPOSAL.
+// Spacers Guild: four great families, and the ship wears the colors of its family (the Administrator, 2026-12-22). The names and the trades are a PROPOSAL.
 // Each family has its own colors AND its own pattern, so a player who does not see the colors well still knows the family: bands, leaves, slanted patches, riveted panels.
 // A Guild ship is many small hulls on a frame. So the pattern is not one picture over the ship: sheet() finds each separate hull ("isle") in the view and paints it like a crew does, one hull at a time.
 // dye() gives the same colors to the plate that no view reaches: caps, shoulders and chips. Containers, foil, gardens and guns keep their own colors.
@@ -16,7 +16,7 @@ export const FAMILIES = {
 // the home of each model: the family whose trade it is. What is not in the list goes by the number of its name
 const HOME = { fighter1: 'quay', carrier1: 'marrow', ship1: 'tallis', ship2: 'marrow', ship3: 'tallis', role1: 'quay', role2: 'ferrow', role3: 'ferrow', role4: 'marrow', role5: 'tallis', role6: 'marrow', role7: 'tallis', role8: 'ferrow', role9: 'quay', role13: 'quay', craft1: 'tallis', craft3: 'ferrow', craft4: 'marrow', rig1: 'marrow', rig2: 'quay' };
 const bare = (key) => String(key).replace(/^[A-Z]-/, '');
-// a Sovereign belongs to all four (the Maintainer, 2026-12-22). The size comes from the catalog. role10 is the new hull (sovereign-spc.js), also before it is in the catalog
+// a Sovereign belongs to all four (the Administrator, 2026-12-22). The size comes from the catalog. role10 is the new hull (sovereign-spc.js), also before it is in the catalog
 const SOVEREIGN = new Set(['role10', ...catalog('spc').filter((q) => q.size === 'Sovereign').map((q) => q.key)]);
 // seeds 1 to 4: the home family, then the other three. From 5 on: the home family again, painted by another hand
 export function familyOf(key, seed = 1) { const k = bare(key), h = SOVEREIGN.has(k) ? 'all' : HOME[k] ?? ORDER[hash(k) % 4], n = Math.max(0, seed - 1); if (h === 'all') return { id: 'all', hand: n }; const i = ORDER.indexOf(h); return n < 4 ? { id: ORDER[(i + n) % 4], hand: 0 } : { id: h, hand: n - 3 }; }
@@ -59,7 +59,7 @@ function isles(s) { const { w, h } = s.plate, fx = s.W / Math.max(1, w - 1), fy 
   return out.sort((a, b) => b.a - a.a); }
 const inBox = (ctx, b, fn) => { ctx.save(); ctx.beginPath(); ctx.rect(b.x, b.y, b.w, b.h); ctx.clip(); fn(); ctx.restore(); };
 
-// the ships that this ship robbed or took (the Maintainer, 2026-12-22): one small ship for each, in the shape and the color of its fleet. Points of the shape: bow to the right, 2.4 wide, 1 high
+// the ships that this ship robbed or took (the Administrator, 2026-12-22): one small ship for each, in the shape and the color of its fleet. Points of the shape: bow to the right, 2.4 wide, 1 high
 const PREY = { exu: ['#9db4c8', [[0, .2], [.6, .2], [.7, .38], [1.1, .38], [2.4, .56], [1.1, .8], [0, .8]]], gfd: ['#d6a93a', [[0, .1], [.5, .3], [2.4, .5], [.5, .7], [0, .9], [.25, .5]]], jsn: ['#e9eaec', [[.6, 0], [1.8, 0], [1.8, 1], [.6, 1]], '#0c0e10'], nmb: ['#a08be0', [[0, 0], [1.1, .36], [2.4, .5], [1.1, .64], [0, 1], [.7, .5]]], mma: ['#dccfa6', [[0, .5], [.4, .22], [1.1, .1], [1.9, .3], [2.4, .5], [1.9, .7], [1.1, .9], [.4, .78]]], cng: ['#f1f3f4', [[1.2, 0], [1.36, .4], [2.1, .5], [1.36, .6], [1.2, 1], [1.04, .6], [.3, .5], [1.04, .4]]] }, FLEETS = ['exu', 'exu', 'gfd', 'gfd', 'jsn', 'nmb', 'exu', 'mma', 'gfd', 'cng'];
 export const preyOf = (n, seed) => { const r = mulberry(hash(`prey${seed}`)); return Array.from({ length: n }, () => pick(r, FLEETS)); };
 // The plates are small, so each one finds its own place: a grid over the view, the largest size at which all of them lie on plate, the places near the bow first

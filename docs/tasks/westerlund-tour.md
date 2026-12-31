@@ -2,7 +2,7 @@
 
 Order: `docs/specs/westerlund-decisions.md`, "The guided tour with ratings". Start: when waves 1 to 3 of `westerlund-everything.md` and AG's round 3 are merged. This draft gets its final list of events and a fresh review before the first line of code.
 
-**Problem.** The game has many systems, and a free play of some hours shows only a part of them. The Maintainer wants to see each one, in three rarities, and to judge each one directly after it.
+**Problem.** The game has many systems, and a free play of some hours shows only a part of them. The Administrator wants to see each one, in three rarities, and to judge each one directly after it.
 
 **Reading.** "Event" = one thing that the player does or meets (a fight, a dock, a boarding, a repair, a find, a deal, a raid, a change in the crew, a gate, a mine field ...). Each kind comes three times: once common, once uncommon, once rare. The three differ in what happens, not only in numbers.
 

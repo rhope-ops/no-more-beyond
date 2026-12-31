@@ -2,13 +2,13 @@
 
 You are Antigravity (AG). You do **all code and systems work** of the new game in `previews/westerlund/`. You make **no visuals and no audio**. Claude checks your work tonight, commit by commit. This file is complete: read it to the end before the first command.
 
-The goal, in the words of the Maintainer: "don't worry too much about the campaign yet; get these sandbox sim components and functions working and wired together". So: every system is real, joined in one playable sandbox (`game.html`), with no stand-in, and each one gives the player a meaningful choice.
+The goal, in the words of the Administrator: "don't worry too much about the campaign yet; get these sandbox sim components and functions working and wired together". So: every system is real, joined in one playable sandbox (`game.html`), with no stand-in, and each one gives the player a meaningful choice.
 
 ## 1. Limits (a commit that breaks one of these is refused)
 
 | # | Limit |
 |---|---|
-| L1 | **No visuals, no audio.** No new or changed ship, station, world, sky, material, shader, picture, icon, color, font, layout, animation, sound or music. The Maintainer, today: "AG is terrible at visuals so I don't want it making any. have it do all the coding and systems work." Claude sessions work on visuals at the same time. |
+| L1 | **No visuals, no audio.** No new or changed ship, station, world, sky, material, shader, picture, icon, color, font, layout, animation, sound or music. The Administrator, today: "AG is terrible at visuals so I don't want it making any. have it do all the coding and systems work." Claude sessions work on visuals at the same time. |
 | L2 | You may add **plain controls** to the desk of the game page: rows, buttons, fields and sentences, only with the helpers that are in `game-panels.js` (`h`, `p`, `row`, `btn`, `pick`, `field`). No new CSS. No change of `game.css`. |
 | L3 | **Do not touch these files:** `fleet-*.js`, `yards-*.js`, `colony-*.js`, `roles-*.js`, `draft-*.js`, `arms*.js`, `show-*.js`, `sky-*.js`, `field-make.js`, `field-draw*.js`, `spill*.js`, `hub.html`, `hub.css`, `hub.js`, `hub-view.js`, `hub-rooms.js`, `hub-works.js`, `hub-people.js`, `one*`, `talk*.js`, `*.css`, `stills/`, `audio/`, `content.js`, `game-look.js`, `game-models.js`. If a task needs a line there, write the line in `REPORT.md` under "Needed from Claude" and go on. **One exception:** for block B you may change `show-field.js` (the fight screen), only to place the models that exist for more than two ships, to choose a target, and to add rows of text. A Claude session changes the sky lines of the same file: leave those lines alone. |
 | L4 | **Branch.** Work only on `ag/westerlund`. Never push to `main`, to `claude/loving-turing-ahimfn` or to a `claude/westerlund-*` branch. Merge nothing to `main`. |
@@ -22,7 +22,7 @@ The goal, in the words of the Maintainer: "don't worry too much about the campai
 
 `AGENTS.md` holds the rules of the repo; they bind you too. The lessons of the last handoff to you: `docs/reviews/2026-12-12-antigravity-handoff/LESSONS.md` (parts A and B).
 
-**Decisions.** Do not stop to ask the Maintainer. When a choice is open, take the option marked REC in `docs/tasks/westerlund-waiting.md` or in the plan; when there is none, take the simplest option that keeps the words of the Maintainer in `docs/specs/westerlund-decisions.md`, and write it in `REPORT.md` under "Choices I made". Stop only for: a cost, a secret, a rule of section 1, or lost work.
+**Decisions.** Do not stop to ask the Administrator. When a choice is open, take the option marked REC in `docs/tasks/westerlund-waiting.md` or in the plan; when there is none, take the simplest option that keeps the words of the Administrator in `docs/specs/westerlund-decisions.md`, and write it in `REPORT.md` under "Choices I made". Stop only for: a cost, a secret, a rule of section 1, or lost work.
 
 ## 2. Start
 
@@ -76,7 +76,7 @@ Traps: a time limit can fail on a busy computer, so run that file again with `--
 1. `docs/tasks/westerlund-world.md`: **the contract.** One world `w` of plain data. A system is one file `join-<id>.js` with `start, step, on, acts, asks, fight, look, view`. It writes only its own part; shared things change only through the tools `x`. Dice only `x.r()`. No `Math.random`, no `Date`.
 2. `previews/westerlund/game-core.js` (header), `game-systems.js` (the list `SYSTEMS`), `game-panels.js` (the desk), `game-panels.test.mjs` (each act must have a control on the page).
 3. `CODEMAP.md`, section "Westerlund preview": what each file does.
-4. `docs/specs/westerlund-decisions.md`, from "New systems and orders (the Maintainer, 2026-12-23" to the end: the words of the Maintainer. They win over each plan.
+4. `docs/specs/westerlund-decisions.md`, from "New systems and orders (the Administrator, 2026-12-23" to the end: the words of the Administrator. They win over each plan.
 5. The plan of the task that you start.
 
 **The house style:** small pure rules files with a table of numbers at the top; one join file; a test file beside it; a comment only where the reason is not plain; sentences for the player in simple English that say what happens, what it costs, and why. Books must close: no kg and no credit comes from nothing. The same seed gives the same game, also after save and load. A step costs less than 2 ms a day on average.
@@ -147,12 +147,12 @@ Done: a table before and after for each file over 60 s; `node --test previews/we
 2. Stories (`join-story.js`, `join-leaders.js`; found by a review, some may be repaired already, so test first). The first tank is a gift and sells for cash: book it as a loan. The acts `quest`, `seat` and `did` of the leaders give an office without the story: take them out of `acts`. Acts that get `null` throw: they must refuse with a reason. `begin` in the middle of a trip keeps the old trip: refuse it. Missions must use places that the player can reach. `this.near is not a function` came from `game-war.js` in 3 of 18 long games: find it.
 3. `faults()` in `quests.js`: no quest with two carry or tow steps.
 4. A trader who plays simply loses about 13,000 credits in 100 days. Find where the money goes, write it down, and repair it only if it is a fault.
-5. The seeker has no income after its finds. A find must have a buyer or a use for each kind: sell the place, sell the knowledge, study it, or keep it secret (words of the Maintainer: knowledge can be kept, given or sold).
+5. The seeker has no income after its finds. A find must have a buyer or a use for each kind: sell the place, sell the knowledge, study it, or keep it secret (words of the Administrator: knowledge can be kept, given or sold).
 6. The joiner takes the first step to an office in 2 of 6 games. Goal: at least 5 of 6 with a player who tries.
 
 ### Block B. Fights of several ships (the most wanted feature)
 
-The Maintainer: "what does the multi ship battle look like? … you choose your target from anything you can see, I assume." Plan, with 20 repaired findings: `docs/tasks/westerlund-group.md`. Read `docs/tasks/westerlund-joined-fight.md` too. Files: `battle.js`, `field-battle.js`, `sight.js`, `play-plan.js`, new `melee.js`, `game-arena.js`, `play-world.js`, `game-fight.js`.
+The Administrator: "what does the multi ship battle look like? … you choose your target from anything you can see, I assume." Plan, with 20 repaired findings: `docs/tasks/westerlund-group.md`. Read `docs/tasks/westerlund-joined-fight.md` too. Files: `battle.js`, `field-battle.js`, `sight.js`, `play-plan.js`, new `melee.js`, `game-arena.js`, `play-world.js`, `game-fight.js`.
 
 **AG-B1 N ships in one battle.** First merge `8f9f3d1b` (claude/westerlund-playable): the words for target, enemy, distance and end in `battle.js`, half of step A, not reviewed. Steps A of the plan: each ship has its own place, shield, heat, damage, crew, targets and end; `team` says who is hostile; a shot hits the ship that it was fired at.
 Done: tests 1 to 5 of the plan ("Test." in the plan). Test 1 is hard: 59 stored fights of one against one are equal to the last digit. Report the time of one turn with 2, 8 and 60 ships.
@@ -172,13 +172,13 @@ Done: `danger.test.mjs`; table of 200 fights for each class of enemy and place; 
 
 ### Block C. A living, enormous world
 
-The Maintainer: "I want each major body and each system to feel enormous. like there's room anywhere to discover and find fight and explore." Measured before: a simple player had 0 or 1 fight in 1,000 days. The size is there; the life around the player is not.
+The Administrator: "I want each major body and each system to feel enormous. like there's room anywhere to discover and find fight and explore." Measured before: a simple player had 0 or 1 fight in 1,000 days. The size is there; the life around the player is not.
 
 **AG-C1 Life while you travel.** First merge `bfde1b96` (claude/westerlund-world); at `game-systems.js` keep the whole list. Four tests of `game.test.mjs` go red with it, so repair them before you push. Then finish `game-life.js` (its header and `docs/tasks/westerlund-world.md`): true ships that are really there meet the player on the way: at most 3 choices, each with price and chance. First repair the 4 red tests: their loops must answer a contact. Goal for 100 days: danger with a warning 2 for a trader, 1 for a miner, 1.5 for a searcher; at least 1 of 4 trips is quiet; no choice is always the best.
 Then **finds in layers**: a place shows more when you look longer or with a better laboratory: a sign, then what it is, then what is inside, then who else knows. Small places in far hexes: wrecks with a story, hidden stores, a silent outpost, a rich vein, a den of pirates, a ruin. All from the seed, none beside the player by magic.
 Done: tests for secrets, equal result after a load, and the numbers above on 6 seeds and 300 days (`game-feel.mjs`).
 
-**AG-C2 Hauling.** Plan `docs/tasks/westerlund-haul.md`, steps 1 to 5 (step 6 needs a picture: leave it). Step 1 is begun: look for `space.js` in the newest commit of `claude/westerlund-rescue`. If the file is not there, write step 1 from the plan. The Maintainer: "a depending on role a ship should have limited internal space for salvage"; "a cargo bay is a module, yes. ships would have different sized ones or multiples of them based on their role." Space comes from bays, containers and role; ways home: load and leave the rest, cut small, tow, tug, second ship, come back.
+**AG-C2 Hauling.** Plan `docs/tasks/westerlund-haul.md`, steps 1 to 5 (step 6 needs a picture: leave it). Step 1 is begun: look for `space.js` in the newest commit of `claude/westerlund-rescue`. If the file is not there, write step 1 from the plan. The Administrator: "a depending on role a ship should have limited internal space for salvage"; "a cargo bay is a module, yes. ships would have different sized ones or multiples of them based on their role." Space comes from bays, containers and role; ways home: load and leave the rest, cut small, tow, tug, second ship, come back.
 Done: the list "Test." in the plan; a table for a small warship, the start ship and a hauler at 20 equal wrecks, before and after.
 
 **AG-C3 Your own stations.** `join-holdings.js` is in the tree and not in the list. Add its line to `SYSTEMS`, a control for each act, then step 2 of `docs/tasks/westerlund-holdings.md` (farm, refinery, dock, post, own ships with orders, a holding that is taken and not razed; `Staff.held` counts only places with `site` and gates).
@@ -192,7 +192,7 @@ Done: the numbers under "Test" in the plan.
 
 ### Block D. The great war
 
-**AG-D1 Risk and `home`.** Step A of `docs/tasks/westerlund-great-war.md`. The review of this plan did not end, so first read it against `game-war.js` and write down what does not fit. The Maintainer: "how often are there massive fleet battles? does the AI controlling each faction take risks? can they lose their capital?"
+**AG-D1 Risk and `home`.** Step A of `docs/tasks/westerlund-great-war.md`. The review of this plan did not end, so first read it against `game-war.js` and write down what does not fit. The Administrator: "how often are there massive fleet battles? does the AI controlling each faction take risks? can they lose their capital?"
 **AG-D2 Campaigns.** Step B: one great plan at a time, a muster that others can see, all fleets of a side in one battle, 30 ships or more.
 **AG-D3 A capital can fall.** Step C: siege, fall, a government that flees, kneels or lives as a guest. The end of a faction is seldom: at most one in six games, never the one of the player's story.
 **AG-D4 The player.** Step D: hear of it, sell it, warn, join with the own ship, supply, or command it from an office.
@@ -200,20 +200,20 @@ Done for each step: the table of the plan again on seeds 1 to 6 and 10 years, bo
 
 ### Block E. Modules, clarity, the hub
 
-**AG-E1 Makers and grades.** Plan `docs/tasks/westerlund-makers.md`. Words of the Maintainer: "some factions specialize in making better / more efficient modules based on their playstyle. And there are levels to modules unlocked by research where they gain new effects, perks, efficiency, etc. … It's not like a literal 1.5x multiplier." Build the rest of head 1a (tables (a) and (b)), 1b (reactors, drives, grade 4) and head 2 (research opens grades; own building of grades). Then measure the force of each faction and size with `ON = true` in a copy, write the table, and leave `ON = false` in the commit. Claude switches it on after the balance pass.
+**AG-E1 Makers and grades.** Plan `docs/tasks/westerlund-makers.md`. Words of the Administrator: "some factions specialize in making better / more efficient modules based on their playstyle. And there are levels to modules unlocked by research where they gain new effects, perks, efficiency, etc. … It's not like a literal 1.5x multiplier." Build the rest of head 1a (tables (a) and (b)), 1b (reactors, drives, grade 4) and head 2 (research opens grades; own building of grades). Then measure the force of each faction and size with `ON = true` in a copy, write the table, and leave `ON = false` in the commit. Claude switches it on after the balance pass.
 Done: `makers.test.mjs`; tables (a) to (d) of the plan; on the desk each module says maker, grade, what it does better, what it costs.
 
-**AG-E2 One number and its cause.** The Maintainer approved: "Keep the depth, but show one number and its cause". New pure file `clear.js`: `clear(view)` gives at most 5 lines, the most urgent first, each `{ id, says, number, unit, cause, until, act }`. Examples: "42 days of supplies, because of 6 new people." "The gunner will probably not obey: you attacked her home on day 210." "Exun closed the gate, because you sold their fleet's place." Sources: supply, crew and loyalty, debts, law, war at your place, orders that run out, rivals. The desk shows these lines at its top with the helpers that exist. Each event of the last 30 days that changed something for the player has a cause that the player can read.
+**AG-E2 One number and its cause.** The Administrator approved: "Keep the depth, but show one number and its cause". New pure file `clear.js`: `clear(view)` gives at most 5 lines, the most urgent first, each `{ id, says, number, unit, cause, until, act }`. Examples: "42 days of supplies, because of 6 new people." "The gunner will probably not obey: you attacked her home on day 210." "Exun closed the gate, because you sold their fleet's place." Sources: supply, crew and loyalty, debts, law, war at your place, orders that run out, rivals. The desk shows these lines at its top with the helpers that exist. Each event of the last 30 days that changed something for the player has a cause that the player can read.
 Done: `clear.test.mjs`: each kind appears in a made scene; the number is the true number of the system; no secret; no line without a cause.
 
 **AG-E3 The hub in the game.** `join-hub.js` is in the list. Put one button "Go through the ship" into the game page that opens the screen of `hub.js` over the page with the data of the world, sends moves back as orders, and closes again. Change only `game.js`, `game-serve.js`, `join-hub.js`; the screen itself belongs to Claude. If `hub.js` has no function for this yet, write what you need in `REPORT.md` and leave the button out.
 Done: a browser script opens it, moves one person, closes it, and the world and a save have the move.
 
-**AG-E4 Xenoforms: a plan, no code.** The Maintainer: "Worth making deeper: … Xenoform behavior". At most 40 lines in `docs/tasks/westerlund-xenoforms.md`: problem; 2 or 3 designs, simplest first; choice and why; what the player can learn, use and fear; what can go wrong; tests with numbers. Limits: they are not playable; nothing of theirs is installed on a ship, only studied; their mystery is never solved; they win 5 to 1 ship against ship; dread comes from what one does not know. Claude reviews the plan before any code.
+**AG-E4 Xenoforms: a plan, no code.** The Administrator: "Worth making deeper: … Xenoform behavior". At most 40 lines in `docs/tasks/westerlund-xenoforms.md`: problem; 2 or 3 designs, simplest first; choice and why; what the player can learn, use and fear; what can go wrong; tests with numbers. Limits: they are not playable; nothing of theirs is installed on a ship, only studied; their mystery is never solved; they win 5 to 1 ship against ship; dread comes from what one does not know. Claude reviews the plan before any code.
 
 ### Block G. Missing systems (added 2026-12-23, 4:30 PM)
 
-A check of all orders of the Maintainer found these. Each one is wanted, has rules or a plan, and does not reach the player. The limits of section 1 hold. The numbers of a new rule are samples in one table at the top of its file.
+A check of all orders of the Administrator found these. Each one is wanted, has rules or a plan, and does not reach the player. The limits of section 1 hold. The numbers of a new rule are samples in one table at the top of its file.
 
 **AG-G1 People matter each day.** `join-supply.js` asks `x.ask('crew', 'food', { ship })`, and `join-crew.js` gives no answer, so all people eat the same. Only for this function, read `bcabe070` (claude/westerlund-crew, `join-crew.js`, about line 174) with `git show`; do not merge that commit. In a day: person 1.8 kg, cyborg 2.1, xenohuman 2.6; a recruit times 1.1, a veteran of 3 years times 0.85; a machine eats nothing. Then `work.js`: who works at a module sets how much it makes (`work()`), so `join-supply.js` must use its answer for the modules that make goods.
 Done: a test with two equal ships and different crews: the food and the goods differ by the numbers of the table; the hub plan and the day use the same answer.
@@ -224,7 +224,7 @@ Done: a test: the same crew on a ship with a habitat ring and on one without has
 **AG-G3 The start of a sandbox.** On the start screen the player chooses one of the 20 backgrounds of `backgrounds.js`; it sets the ship, people, credits, standing and, where it has one, the faction. Join `join-story.js` and `runsave.js`: the player can leave a sandbox and continue it. Only an ended campaign raises New Game+. A loan is a loan (AG-A5, item 2).
 Done: each of the 20 starts lives 60 days with a simple player; a browser script starts two of them, saves, closes and continues.
 
-**AG-G4 What Xenoform and Demiurge knowledge makes.** `make()` in `eco-supply.js` has the rule `demiurge`; `join-supply.js` never uses it. The Maintainer: Demiurge technology gives more than one puts in, and Xenoform technology is almost magical. Demiurge pieces are rare: one on each ship. Nothing of the Xenoforms is installed; a studied piece opens better makers of human design.
+**AG-G4 What Xenoform and Demiurge knowledge makes.** `make()` in `eco-supply.js` has the rule `demiurge`; `join-supply.js` never uses it. The Administrator: Demiurge technology gives more than one puts in, and Xenoform technology is almost magical. Demiurge pieces are rare: one on each ship. Nothing of the Xenoforms is installed; a studied piece opens better makers of human design.
 Done: the books name the extra goods as a source of its own; 100 turns of any circle of trades make no endless profit.
 
 **AG-G5 A count for each ship.** Each ship of the player and each named ship of a faction keeps `kills` and `robbed` (ships that it destroyed, and ships that it robbed). A sold, stolen or lost ship keeps its count. Claude paints them on the hull; you make only the numbers and put them into `view` where the player can know them.
@@ -255,7 +255,7 @@ Work that is **not** for you, so that you do not look for it: balance of the fac
 Numbers only, no change. For each: computer class (not its name), browser, window size, screen rate.
 1. Open the game page by hand in Firefox and in Chrome: frames a second on the map, in the ship view and in a fight; longest pause.
 2. `node previews/westerlund/fleet-bench.mjs <THREE_DIR> --ships=60` and its page `fleet-bench.html` in Firefox.
-Goal of the Maintainer: laptop without a graphics card 60 for one ship, steady 30 in the battle of 60, no pause over 50 ms; 100 with a real card.
+Goal of the Administrator: laptop without a graphics card 60 for one ship, steady 30 in the battle of 60, no pause over 50 ms; 100 with a real card.
 
 ## 6. Who owns which file
 

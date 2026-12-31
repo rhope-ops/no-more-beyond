@@ -1,4 +1,4 @@
-# Plan: faction leaders (ordered by the Maintainer, 2026-12-23)
+# Plan: faction leaders (ordered by the Administrator, 2026-12-23)
 
 **Outcome.** Each faction has leaders with names, values, aims and memory. They judge the player only by what they know, open or close things, can be reached in the way of their faction, and the player can become one of them where that is possible. Done: the tests below pass over many seeds, in the stand-in and in the real war of `intel-run.js`.
 
@@ -9,10 +9,10 @@
 2. Leaders as plain data, one table for each faction (seats, values, contact, path, gates) and a small set of functions for each form of rule. The player's deeds are facts; each faction gets news of them through the present rules of intelligence (eyes, `spot()`, hops, sharing). Opinion is worked out from the news that a leader has.
 3. Leaders as agents that plan (search over treaties, plots, elections). Rich, but slow, hard to test, and the player cannot read why.
 
-**Choice: 2.** The Maintainer can change a row without code, each form of rule has its own code for succession and decision, and each opinion can name its reasons.
+**Choice: 2.** The Administrator can change a row without code, each form of rule has its own code for succession and decision, and each opinion can name its reasons.
 
 **Shape** (pure, no three.js; one state object `C` of plain data, so that a run can save it)
-- `leaders-data.js`: the table of the decisions file as data (approved by the Maintainer, 2026-12-23, relayed by the coordinator).
+- `leaders-data.js`: the table of the decisions file as data (approved by the Administrator, 2026-12-23, relayed by the coordinator).
 - `leaders.js`: people from a seed, relations, time: elections with terms, an emperor with court and heirs, four families, retiring admirals, a board with shares, chosen peers, voting minds, oldest pilots, one mind. Policy of a faction = its form of rule applied to the leaders of today.
 - `leaders-know.js`: `deed(C, war, {...})` writes the truth; `news()` decides who saw it and on which day it is home. Opinion = nature + sum of known deeds x values x fade + known power. `open(C, f, what)` gives yes or no, who decides and why.
 - `leaders-talk.js`: reach, audience, ask, offer, promise. `leaders-rise.js`: ways to leadership and decrees. Each faction has its own campaign, so the player has an own faction (`C.me.of`) and can lead that one or another one. Campaign: one way for each faction, its quest line with certain choices (written by the session of claude/westerlund-campaigns); it calls `seat()`. Sandbox: several routes for each faction (election, money, force, marriage or adoption, service, coup, discovery: what fits). Xenoforms: none. ASI: none for others; a player who is a splinter of the ASI can take its place or stay apart as an equal (one switch, `SPLINTER`, an assumption of the coordinator). `leaders-war.js`: treaties, betrayal, vassals, the Demiurge hunt; it sets `war.foes`.
@@ -33,7 +33,7 @@
 
 **Test** (`leaders*.test.mjs`): 200 seeds with the stand-in; the real war with 3 seeds and 120 days (a year takes 20 s). Different play, different standing; each sandbox route finished in each seed by a player who works for it, never by one who does not confirm, and never by one who confirms everything but has not earned it; in the campaign only the quest line with the right choices works; no leader has a memory without a witness; an unseen deed leaves leaders, news and gates the same; a dead leader changes policy; a decree changes `war.foes` and the real war obeys; a broken promise costs; save and load of `C` give the same leaders. Campaign: own faction, another one (No More Beyond to UIC), routes shut and open again after "stay", both values of `SPLINTER`.
 
-## Part 2: politics inside each faction (the Maintainer's list, 2026-12-23: "politics (internal and external)", relayed by the coordinator)
+## Part 2: politics inside each faction (the Administrator's list, 2026-12-23: "politics (internal and external)", relayed by the coordinator)
 
 **Outcome.** Each faction has two to four sides that want different things, rise and fall, and pull the policy. The player can back one, set two against each other, or become their victim; in office the player has the same sides below. Done: the tests below pass.
 
@@ -52,7 +52,7 @@
 
 **Test.** Paired games with the same seed: with backing the side is stronger by at least .1 and gets more of the next free seats, in each faction; secret backing changes no opinion until it is out; a change in one faction leaves the leaders of the others the same; the harmed side acts against the player; in office, who angers the strong side falls and who balances holds two years.
 
-## Part 3: who holds the gates (the Maintainer, 2026-12-23: "gates only way between stars, yes"; "its why factions fight to control them")
+## Part 3: who holds the gates (the Administrator, 2026-12-23: "gates only way between stars, yes"; "its why factions fight to control them")
 
 **Outcome.** The holder of a gate decides who passes and for how much, by the word of its leaders. Gates are matters of decrees, treaties and war aims. Done: the tests below pass in the stand-in, and in the world as soon as it has gates with a holder.
 
@@ -64,7 +64,7 @@
 - The gate has the form of the world session: a place with `own` and `link`. Raids and forts change the holder in the world; these rules only read `own`. A new holder starts with its usual rule.
 - `pass(C, war, from, to, who)` gives { ok, toll, why, by }. The holder of the far end `to` decides, and there is one toll. A gate without a holder is free. A blockade is a fleet at the near end: it stops exits there, and it is the work of the war, not of this answer.
 - In this order: 1 the own people: free. 2 war: no. For the player "war" is a faction that hunts the player now (`hunts(C)`), or a stance below the row `pass` of the gate table. 3 shut by name: no. 4 a right of passage, an ally, a vassal or its lord: free. 5 all others: the toll.
-- **Assumption, not approved: a toll.** The decision of 2026-12-22 calls gates free; the world plan asks the Maintainer (its question 2). So the toll is one switch, `GATE.toll`; off means free for all who may pass.
+- **Assumption, not approved: a toll.** The decision of 2026-12-22 calls gates free; the world plan asks the Administrator (its question 2). So the toll is one switch, `GATE.toll`; off means free for all who may pass.
 - The usual toll follows the policy of the holder: profit raises it, openness lowers it. Small numbers, so that a trip still pays.
 - Treaties: a right of passage is an own list (`C.passage[pair]` = until day). An alliance has it. It ends with `war` and `free`. Shutting a gate to somebody with that right is a breach: trust falls in all factions as in `turn()`, but no war starts (the loss of trust becomes a function of its own).
 - Decrees: `toll`, `shut`, `admit`, `passage`; the 10 days of rest count for each gate; rows in `taste()` (The Purse and Trade like traffic, The Sword and Security like shut gates) and in `vote()`. A question to a leader: `passage`, for the player and for a time.
@@ -79,7 +79,7 @@
 
 **Test.** 40 games in a stand-in with 12 gates: own people, friends and rights pass free, enemies and hunters do not; the toll is higher under leaders who love profit (paired seeds, same gate, other leaders); a new holder has its own rule on the same day; a breach costs trust and starts no war; one debt for each faction; a player whom all hate can still buy a passage in each game from at least one holder; the save stays under 100 KB with 96 gates. In the world: the adapter answers `pass`, with an empty list as long as no gate has a holder.
 
-## Part 4: the leaders and the kilo structures (the Maintainer, 2026-12-23: "their primary goal is to accumulate enough resources to do so")
+## Part 4: the leaders and the kilo structures (the Administrator, 2026-12-23: "their primary goal is to accumulate enough resources to do so")
 
 **Outcome.** The structure of a faction is the first aim of its leaders. How much they give to it, whom they help, whom they fear and what the player in office orders follow from who rules and which side is strong. Done: the tests below pass in a stand-in, and in the world as soon as `join-kilo.js` runs.
 
@@ -106,7 +106,7 @@
 
 **Test.** Paired seeds: other leaders, other `will`; the mean; the count of wars with it on and off; fear with and without a share; an early stage that nobody was told changes nothing for others; the choice of the Spacers changes and leaves no trace; unrest above and below; strengths of the sides stay numbers; save and load.
 
-## Part 5: news in the hands of the player (the Maintainer, 2026-12-23: "intelligence must be passed back to a faction … they're blind … selling or giving it to another faction might yield rewards")
+## Part 5: news in the hands of the player (the Administrator, 2026-12-23: "intelligence must be passed back to a faction … they're blind … selling or giving it to another faction might yield rewards")
 
 **Outcome.** A faction knows only what its own people saw or what somebody told it, and to tell, sell or keep is a choice with a price each way. Done: tests over 20 seeds and more; no path gives credits, trust, rank or a bounty for a deed that nobody told; each choice is the best one in some measured case.
 **Problem.** A faction gets what it should not: `news()` sends a deed "for" a faction home by itself, the routes read finds from `C.me.found`, and the page pays a prize for each kill (`game-me.js`, not my file: the coordinator is told). And nothing in the world makes an item that the player could tell, sell or keep.
@@ -137,8 +137,8 @@ Also: tolls (`C.tolls`) and loans (`C.debts`) are two debts with two days. `game
 
 ## State (2026-12-23)
 
-**PAUSED on the order of the Maintainer (2026-12-23, 1:19 PM Central). Resume here.**
-1. `docs/tasks/westerlund-great-war.md` (great campaigns, risk, capitals that fall): the plan is written, its fresh review was stopped before it reported. Start that review again, repair the plan, then build step A (risk, ask `home`). No code of it exists. Asked and not answered: who writes the lines in `game-war.js` (the world session), and may a faction end for good (the Maintainer; REC: seldom, never the one of the story).
+**PAUSED on the order of the Administrator (2026-12-23, 1:19 PM Central). Resume here.**
+1. `docs/tasks/westerlund-great-war.md` (great campaigns, risk, capitals that fall): the plan is written, its fresh review was stopped before it reported. Start that review again, repair the plan, then build step A (risk, ask `home`). No code of it exists. Asked and not answered: who writes the lines in `game-war.js` (the world session), and may a faction end for good (the Administrator; REC: seldom, never the one of the story).
 2. The repairs of news step 2 (`git diff e5d4590c..359f6731 -- previews/westerlund`) have no review of their own yet: the same review had to read them.
 3. Merge the next joined head of the coordinator; keep its line `bid` in the view of `join-leaders.js`.
 4. Tests of the other files of the folder on 20f85d5b: 10 of 51 have a result. Red: `game-long` and `intel` (table of odds), `join-pirates` (4 tests), `join-rescue` (3 tests). `game-long` is also red without this work; the others are not compared with a joined head yet.

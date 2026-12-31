@@ -2,7 +2,7 @@
 """Westerlund sounds, round 4: weapons, defenses, boarding, places and interface. Original synthesis, numpy and scipy only.
 
 The methods (plates, blasts, rooms, mix, master) come from westerlund_sfx.py. Each sound has three ideas (two have two), each idea
-two worlds: A = what the crew hears through the hull or in the cabin, B = the film version. Rules of the Maintainer: no rattle
+two worlds: A = what the crew hears through the hull or in the cabin, B = the film version. Rules of the Administrator: no rattle
 (no bouncing parts, no loose plates, no ticking tails, no random clicks; each blow is one blow) and nothing like a cartoon
 (Perdition's Reach is tissue under load: tendons, a slow pulse; no monster voices and no screams).
 A sound marked "bed" keeps one level in its middle, so that the page can repeat it.

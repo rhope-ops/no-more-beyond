@@ -41,7 +41,7 @@ People also stand stiff, and their skin takes only 14 % of a shadow (`human.js:6
 - Size: about 200 kB for a picture, 40 kB for a layer; 25 rooms with 5 places stay under 11 MB, loaded one room at a time.
 
 ## State
-Steps 1 and 2 are made (2026-12-25): pictures, blind tests and open faults in `docs/reviews/2026-12-25-dark-rooms/README.md`. Step 3 follows the order of the Maintainer of 2026-12-24, 12:41 PM (one room in the style of each faction): all eight rooms are made, and wait for the Maintainer (cards `room-*` in Pending Approval).
+Steps 1 and 2 are made (2026-12-25): pictures, blind tests and open faults in `docs/reviews/2026-12-25-dark-rooms/README.md`. Step 3 follows the order of the Administrator of 2026-12-24, 12:41 PM (one room in the style of each faction): all eight rooms are made, and wait for the Administrator (cards `room-*` in Pending Approval).
 
 ## One room for each other faction (order of 2026-12-24, 12:41 PM; the coordinator started it on 2026-12-25)
 Same method. Each room is a different kind of place, with its own light, camera height and shape. People far, from behind, in profile or in shadow. For each: what happens; what stays after one second; where the light comes from. At most two repair rounds; a blind test after each third room. Files: `tools/rooms/fac_*.py`; pictures: `docs/reviews/2026-12-25-dark-rooms/<name>.jpg`.

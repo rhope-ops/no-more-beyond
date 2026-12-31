@@ -2,7 +2,7 @@
 temporary git repos, the commit scan, and the PreToolUse hook (in process); and the result recorder (check, FAILED)
 and the sample parts (at, dot, x36, mil) that every case file of check_content_test.py uses.
 
-Part of scripts/check_content_test.py (split out to keep each file under the line cap of docs/code-standard.md C4);
+Part of scripts/check_content_test.py (split out to keep each file under the line cap);
 check_content_test.py imports these names and its run() calls the cases. No real address, token, host, mark or ID is
 in this file: the samples are built at run time.
 Input: none (temporary folders only). Output: one "ok" or "FAIL" line per case (check). Needs git.

@@ -78,17 +78,17 @@ Owner: project
 
 **NMB-10** · tech-debt · `.check.state.json` (no `code_standard` baseline), `system-world.js` (508 lines), `tools/music/claude_fusion.py` (1487 lines)
 Summary: The kit code standard (`docs/code-standard.md` C3/C4: 60-line functions, 450-line files) does not run here, because `.check.state.json` holds no code-standard baseline. Several top files are over the file cap, and game files use lines up to 796 characters (`system-world.js`). `.check` has no `code-generated:` lines for `card-art.js` and `editor-copy.js`.
-Fix: With the Maintainer's approval, record a code-standard baseline (ratchet) and add `code-generated:` lines for the two generated files.
+Fix: With the Administrator's approval, record a code-standard baseline (ratchet) and add `code-generated:` lines for the two generated files.
 Owner: project
 
 **NMB-11** · claude-md-improver · `.claude/skills/deliver/PROJECT.md` (11 uses), `.claude/skills/delegate/PROJECT.md`, `.claude/skills/review-merge/SKILL.md`, `.claude/skills/deploy/SKILL.md`, `.claude/hooks/session-start.sh:5`, `.check:12`, `tools/*.py` and others
-Summary: AGENTS.md names the roles "the Maintainer", "the Content Approver" and "the Release Manager". The project skills and agents still say "the Administrator" (more than 30 uses in `.claude/`), a role AGENTS.md does not define. The rename decision (docs/DECISIONS.md, 2026-11-25) covered AGENTS.md only.
-Fix: Ask the Maintainer to approve the same rename in the project skills, agents and hooks (instruction files: lane C), then change them in one pull request.
+Summary: AGENTS.md names three roles for one person. The project skills and agents still say "the Administrator" (more than 30 uses in `.claude/`), a role AGENTS.md does not define. The rename decision (docs/DECISIONS.md, 2026-11-25) covered AGENTS.md only.
+Fix: Ask the Administrator to approve the same rename in the project skills, agents and hooks (instruction files: lane C), then change them in one pull request.
 Owner: project
 
 **NMB-12** · claude-automation-recommender · `.claude/settings.json` (hooks)
 Summary: No PostToolUse hook checks an edited game file. A JS syntax error in a root `*.js` file is found only at push (smoke) or not at all on the fast lane, which runs lint only.
-Fix: Add a PostToolUse hook on `Write|Edit` that runs `node --check` on an edited `*.js`/`*.mjs` file (instruction file change: Maintainer request needed).
+Fix: Add a PostToolUse hook on `Write|Edit` that runs `node --check` on an edited `*.js`/`*.mjs` file (instruction file change: Administrator request needed).
 Owner: project
 
 **NMB-13** · security-review · `tools/cloud-setup.sh:18`
@@ -115,7 +115,7 @@ Owner: project
 
 **NMB-17** · claude-md-improver · `AGENTS.md:68-70`
 Summary: Project rule dates mix formats ("Nov 7 to 2026-11-10", "Nov 8; 2026-11-13") while the rest of the file uses ISO dates.
-Fix: Use ISO dates (YYYY-MM-DD) in each "Project rules" line (rule text: Maintainer approval needed).
+Fix: Use ISO dates (YYYY-MM-DD) in each "Project rules" line (rule text: Administrator approval needed).
 Owner: project
 
 ## Leads (unverified)

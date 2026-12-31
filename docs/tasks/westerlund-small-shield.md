@@ -1,10 +1,10 @@
-# Plan: a small shield for the first ship (ordered by the Maintainer, 2026-12-23)
+# Plan: a small shield for the first ship (ordered by the Administrator, 2026-12-23)
 
-Paths are in `previews/westerlund/`. The Maintainer's words: "The player learns shields from the first mission, and one mistake is not the end."
+Paths are in `previews/westerlund/`. The Administrator's words: "The player learns shields from the first mission, and one mistake is not the end."
 
 **Problem.** The first ship has one laser and no shield. There are two models of it: the craft of the first mission (`craft4` in `campaign-nmb.js`, 11 m, one seat) and the start ship of the builder and of its fight (`START` in `show-panels-build.js`, 168 m, 4 people). Assumption (confidence medium): the order means both, because it names the builder, the mission film and the single-pilot craft. In the fight film `craft4` has a shield of light already, but no emitter.
 
-**Goals (the Maintainer's, not changed).** Auto wins 25 to 30%, a good plan by hand about 75%. No line, limit or seed of a test changes.
+**Goals (the Administrator's, not changed).** Auto wins 25 to 30%, a good plan by hand about 75%. No line, limit or seed of a test changes.
 
 **Designs.**
 1. *Use the part "Shield emitter" (200 MJ, 60 t, 12 MW).* No new part. But it is the full shield of a gunboat: it is not small, and the first upgrade is gone.
@@ -32,7 +32,7 @@ Paths are in `previews/westerlund/`. The Maintainer's words: "The player learns 
 
 **What the numbers do not say (code review, 2 MAJOR).** The captain that plays "by hand" in all places takes its own shield down to cool it. In yard1 each fight that it loses has that order. A player who keeps the shield up and fires at the guns wins all 200 of 200, and 60 of 60 in yard2. So "about 75%" is true for this captain, not for a careful person. It was so before, in every count of this file.
 
-**A choice for the Maintainer, not built.** yard1 at `mass` .184, start at 37,000 m, `vary` .25, `jump` [16, 2]: auto 22 to 26%, the captain 95 to 97%, a player who keeps the shield up 95 to 97%, and the shield comes back in 96% of the fights in which it failed. It is nearer to "one mistake is not the end", and further from the goal of 75%. No enemy was found (about 60 tries) that gives both.
+**A choice for the Administrator, not built.** yard1 at `mass` .184, start at 37,000 m, `vary` .25, `jump` [16, 2]: auto 22 to 26%, the captain 95 to 97%, a player who keeps the shield up 95 to 97%, and the shield comes back in 96% of the fights in which it failed. It is nearer to "one mistake is not the end", and further from the goal of 75%. No enemy was found (about 60 tries) that gives both.
 
 **After the new `exu-P-role5` (two inner guns).** The numbers of yard2 above are for the old ship. Now: `mass` .394, start 27.2 km, `vary` .4, enemy style of yard1 with `leaves` .9; auto 31%, hand 81%, escape 50% (four sets of 300). The first game always starts at exactly 27.2 km: auto 31%, hand 76%, escape 69% (two sets of 200). The shield of the player fails in 99% of the auto fights and comes back in 84% of those. Two values failed in review: at 24 km and .398, .25% more enemy arms cost 21 points by hand; at 30 km the first game had no escape at all. An edge is still there: at .396 the result by hand is about 78%, at .400 about 58%. As before, the captain loses only because it takes its own shield down: a player who keeps it up wins more than 99%. yard1 did not change.
 

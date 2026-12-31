@@ -16,7 +16,7 @@ All seven clean-room steps and gates completed and passed. Zero tracked files in
 
 | Step / Gate | Status | Details |
 |---|---|---|
-| Gate 0 (Pre-authorization) | PASS | Pre-authorized by Maintainer in `ORIGINAL_REQUEST.md` (`2026-12-11T03:23:41Z`). |
+| Gate 0 (Pre-authorization) | PASS | Pre-authorized by Administrator in `ORIGINAL_REQUEST.md` (`2026-12-11T03:23:41Z`). |
 | Step 1 — Held-out Oracle (Gate 1) | PASS | `held_out_test.mjs`: `17/17` checks passed on old kernel (`EXT-01..06`, `KRN-01..06`, `PERF-01..04`). |
 | Step 2 — Frozen Spec (Gate 2) | PASS | All 5 worked examples verified against old code (`verify_spec_examples.mjs`); `sha256sum -c docs/reviews/2026-12-11-cleanroom-probe-kernel/spec.sha256` returned `OK`. |
 | Step 3 — Independent Builds & Inputs (Gate 3) | PASS | 3 independent clean-room builds (`build_a`, `build_b`, `build_c` in `/tmp/cleanroom_probe_kernel/builds/`) + 1 input writer (`inputs.json`, 43 inputs, zero expected outputs). |

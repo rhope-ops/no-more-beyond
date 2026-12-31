@@ -1,6 +1,6 @@
 # Westerlund: the look, from Dune, Falling Frontier and Star Citizen
 
-Order of the Maintainer, 2026-12-24, 8:38 PM, with 16 pictures: "i want to see you really draw visual cues, themes, and identity from Dune, Falling Frontier, and Star Citizen. what would you immediately change to align what we have already made?" The pictures belong to others: they stay outside this repository. We learn the method and copy no design.
+Order of the Administrator, 2026-12-24, 8:38 PM, with 16 pictures: "i want to see you really draw visual cues, themes, and identity from Dune, Falling Frontier, and Star Citizen. what would you immediately change to align what we have already made?" The pictures belong to others: they stay outside this repository. We learn the method and copy no design.
 
 **Faults of our pictures beside the references**
 

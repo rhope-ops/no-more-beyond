@@ -1,6 +1,6 @@
 # New ships of Perdition's Reach: two studies
 
-Order of the Maintainer (2026-12-24, 8:15 PM, `docs/specs/westerlund-decisions.md`): "Reach should get significantly reworked to be more gruesome. i was imagining ships with teeth and mouths; ... something like a squid latching on to a ship and eating through it to find the crew inside." The present look was "fantastic. extremely well done", so the kinship stays: real sterns of First Impression and Second Wind, swept bone bands, tissue below them, thick bone over the mind.
+Order of the Administrator (2026-12-24, 8:15 PM, `docs/specs/westerlund-decisions.md`): "Reach should get significantly reworked to be more gruesome. i was imagining ships with teeth and mouths; ... something like a squid latching on to a ship and eating through it to find the crew inside." The present look was "fantastic. extremely well done", so the kinship stays: real sterns of First Impression and Second Wind, swept bone bands, tissue below them, thick bone over the mind.
 
 These are pictures of studies, not game models. No present ship changes before a picture of before and after, and a Yes. No warpaint is on them: paint comes only after kills.
 
@@ -17,7 +17,7 @@ No fresh reader has judged these pictures yet. In order of strength:
 
 1. **a2, open hand.** The mouth reads at once, and the arms look grown. Weak: from straight ahead it has a little of a starfish, because the arms leave the mouth at nearly even angles. The three people that should give the scale are too small to find.
 2. **b2, open belly.** The best new idea: the present ribs become a jaw, and a ship of 209 m fits into it. Weak: the row of muscles is very regular.
-3. **a3, hunt of the hand.** The words of the Maintainer, nearly one to one: it holds, eats and looks for the crew. Weak: the mouth stands beside the hole and not in it, and the rooms look like boxes.
+3. **a3, hunt of the hand.** The words of the Administrator, nearly one to one: it holds, eats and looks for the crew. Weak: the mouth stands beside the hole and not in it, and the rooms look like boxes.
 4. **b3, hunt of the belly.** Repaired since the first forms: the broken decks are open to the lens, and each rib goes through the plate in a torn hole. Weak: the decks are a pattern of boxes when seen near, and the last rib on the right looks blunt because it points at the lens.
 5. **b1, rest.** Calm, large, and clearly of the family of Second Wind. A little red below the bone is the only warning.
 6. **a1, rest.** The weakest. Red lines now part the closed arms, but from far away they still read as one long spike and not as fingers. The model needs deeper gaps between the arms.

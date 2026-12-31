@@ -1,7 +1,7 @@
 # Plan: the sandbox pays each trade, and there is somebody to fight (coordinator's order, 2026-12-23)
 
 **Problem.** `docs/reviews/2026-12-23-westerlund-sandbox.md`: 48 games of 730 days. Hardly a fight, quests with a fight fail, a finished quest is no good deed, a trader has 10 times more than the others.
-**Rule of the Maintainer (through the coordinator).** Careful players live well, no trade is a money press, and none is hopeless.
+**Rule of the Administrator (through the coordinator).** Careful players live well, no trade is a money press, and none is hopeless.
 **Done, measured with `sandbox-play.mjs`, 6 seeds, start 40,000 credits.** The player's odds follow the strength of both ships (today a fixed number).
 1. Day 90: the trader's middle is at most 3 times the middle of all trades. 2. Day 730: trader, builder, quester, miner, fighter and pirate each have a middle above 222,500 (40,000 and port work alone, 250 a day), and the richest of them at most 5 times the poorest. Joiner and seeker work for an office and for knowledge: they end above 40,000. 3. The fighter has 15 fights or more in 730 days; 5 to 20 % of its fights cost the ship. 4. Half or more of the quests with a fight that are taken end well. 5. In 3 of 6 games or more the joiner takes the first step to an office. 6. No crash, no lost kg, no dead end.
 

@@ -1,6 +1,6 @@
 name: browser
 # Headless-browser checks (Playwright + Chromium): the visual end-to-end tests in tests/*_visual_e2e.py.
-# Pull requests and manual runs only, never on push (AGENTS.md "Project rules": GitHub Actions; the repo is public).
+# Pull requests and manual runs only, never on push (the repo is public).
 on:
   pull_request:
   workflow_dispatch:
@@ -8,14 +8,13 @@ permissions:
   contents: read
 jobs:
   visual:
-    name: browser ${{ matrix.part }}
+    name: browser ${{ matrix.part }} of 2
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
-      fail-fast: false
+      fail-fast: false  # each part says what it found, also when the other one fails
       matrix:
-        # quick, ladder, ladder-wide (the large screen), ladder-hand (the menu on E with the real mouse): only on a manual run. The pictures of the firing solution and of the difficulty test, each short enough for the time limit, so their result can be read after some minutes. full: every test
-        part: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["quick","ladder","ladder-wide","ladder-hand","full"]' || '["full"]') }}
+        part: [1, 2]  # all tests together need more than the 20 minutes (2026-12-28)
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -29,23 +28,12 @@ jobs:
           PART: ${{ matrix.part }}
         run: |
           set -e
-          guard=
-          if [ "$PART" = quick ]; then
-            export LOCK_RUNS='gI'
-            set -- tests/aa_lock_visual_e2e.py
-          elif [ "$PART" != "${PART#ladder}" ]; then
-            export LADDER_RUNS='battles' LADDER_SIZES=1366
-            [ "$PART" != ladder-wide ] || export LADDER_SIZES=2560
-            [ "$PART" != ladder-hand ] || export LADDER_RUNS='hand'
-            guard='timeout -k 20 840'  # a job that GitHub has to kill leaves no log (run 1141)
-            set -- tests/aa_ladder_visual_e2e.py
-          else
-            set -- tests/*_visual_e2e.py
-          fi
-          code=0
-          for t in "$@"; do
+          export LC_ALL=C
+          for t in tests/*_visual_e2e.py; do
+            # part 2: from westerlund_l to the end of the alphabet. Part 1: every other test
+            part=1; [[ "$t" > "tests/westerlund_l" ]] && part=2
+            [ "$part" = "$PART" ] || continue
             echo "::group::$t"
-            $guard python3 "$t" --target server --out-dir "/tmp/visual/$(basename "$t" .py)" || code=$?  # the next test still runs, and the job fails at the end
+            python3 "$t" --target server --out-dir "/tmp/visual/$(basename "$t" .py)"
             echo "::endgroup::"
           done
-          exit $code

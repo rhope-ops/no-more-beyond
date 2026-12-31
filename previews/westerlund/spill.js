@@ -1,4 +1,4 @@
-// Who goes out of a ship when a part with people is torn open (the Maintainer, 2026-12-23). Pure: it reads the damage simulation (sim.js) and makes a list of people. No three.js.
+// Who goes out of a ship when a part with people is torn open (the Administrator, 2026-12-23). Pure: it reads the damage simulation (sim.js) and makes a list of people. No three.js.
 //   const S = new Spill(sim, { fleet, len, seed });  after each sim step, before sim.changed is cleared:  const rows = S.scan(sim.changed)
 // One row: { id, kind, fleet, unit, alive, suit, air (s), t (sim second), p [3], v [3], spin [3], rate (rad/s), phase, hole }
 // p, v: in the space of the simulation (the ship). hole: the end of the line that a person holds, or null. It moves with v

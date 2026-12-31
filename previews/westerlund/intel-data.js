@@ -22,7 +22,7 @@ export const PACKS = {
   wall: { name: 'Great shield', more: { shield: 2.5 }, least: 1, plan: { missiles: 'window', rail: 'arms', laser: 'arms', shed: true, guard: true } },
   chase: { name: 'Fast attack', more: { drive: 2.7, radiator: 2.7 }, plan: { missiles: 'window', shots: 'drives', few: 6, rail: 'arms', laser: 'arms', beam: true, near: 6000, guard: true, shed: true, seal: true } },
 };
-// fleet: ships in one fleet, least and most: a stronger faction has a smaller fleet (the Maintainer, 2026-12-22), so that fleets of two factions are about equal. The Congress is inside the 2 to 5 of the Maintainer, and the Reach medium to large is the Maintainer's too. sizes: how it likes to build (small, medium, large). likes: what its builders reach for first (0..1). never: what it does not build
+// fleet: ships in one fleet, least and most: a stronger faction has a smaller fleet (the Administrator, 2026-12-22), so that fleets of two factions are about equal. The Congress is inside the 2 to 5 of the Administrator, and the Reach medium to large is the Administrator's too. sizes: how it likes to build (small, medium, large). likes: what its builders reach for first (0..1). never: what it does not build
 // courage: the believed chance at which it dares.
 // trust: how much one report counts against what everybody knows (high: it learns fast and learns too much). relay: chance that a dying ship gets a message out. slips, fast: yards, and speed of the work. mask: how often a fleet hides its size with holograms. price: what a report costs (it sells), pays: it buys
 export const STYLE = {
@@ -30,7 +30,7 @@ export const STYLE = {
   exu: { fleet: [4, 7], sizes: [.4, .45, .15], likes: { screen: .4, chase: .1, wall: .5, light: .4 }, never: ['salvo', 'pulse', 'spine'], courage: .55, trust: .5, relay: .4, slips: 3, fast: .8, mask: 0 },
   jsn: { fleet: [3, 5], sizes: [.4, .4, .2], likes: { screen: .5, spine: .5, chase: .4, wall: .2 }, never: ['dose', 'light', 'salvo'], courage: .7, trust: 1.2, relay: .9, slips: 3, fast: 1, mask: .35, shares: true },
   nmb: { fleet: [2, 3], sizes: [.4, .5, .1], likes: { wall: .7, light: .5, pulse: .5, spine: .3, screen: .3, dose: .2 }, never: ['salvo'], courage: .75, trust: 1.5, relay: .6, slips: 2, fast: 1.2, mask: .1, pays: 3 },
-  spc: { fleet: [7, 11], sizes: [.55, .4, .05], likes: { screen: .6, chase: .6, salvo: .5 }, never: ['pulse', 'dose', 'light', 'wall'], courage: .65, trust: 1, relay: .5, slips: 2, fast: 1.1, mask: .3, price: 40 },
+  spc: { fleet: [7, 11], sizes: [.55, .4, .05], likes: { screen: .7, chase: .5, salvo: .4 }, never: ['pulse', 'dose', 'light', 'wall'], courage: .65, trust: 1, relay: .5, slips: 2, fast: 1.1, mask: .3, price: 40 },
   mma: { fleet: [6, 9], sizes: [0, .85, .15], likes: { dose: .7, chase: .7, wall: .4, salvo: .2 }, never: ['pulse', 'light', 'screen'], courage: .45, trust: 2, relay: .2, slips: 4, fast: 1, mask: 0 },
   cng: { fleet: [2, 4], sizes: [0, .85, .15], likes: { light: .6, dose: .5, wall: .5, screen: .3, chase: .3 }, never: ['salvo', 'pulse'], courage: .6, trust: 1.5, relay: .7, slips: 2, fast: 2, mask: .15 },
   // peace: it never raids, and it hunts only who has attacked it in the last PROVOKED days. shares: its friends get what it sees. fickle: it chooses its enemies again and again (turn() in intel-run.js). one: it builds each ship for one enemy, the way its fits are made (HABITS), so its answers differ more than those of a staff that plans against all

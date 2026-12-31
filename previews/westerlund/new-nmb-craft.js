@@ -60,3 +60,4 @@ export const small = {
   craft2: ['Gross Margin', 'Mining ship: four lasers under one white point, and an open mouth for what they cut', miner],
   craft3: ['Errand', 'Tug: one pilot. It never touches the load. A gravity well between three tail blades makes the rock follow in the wake of the ship', tug],
 };
+export { stern, core, visor, eyes, jet, drive }; // for the courier of the own list (own-nmb.js)

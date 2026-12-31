@@ -1,5 +1,5 @@
 // How strong a ship is: the one table for the technology of each faction and for the step between two sizes. Data and one function, no drawing. Test: strength.test.mjs. Measure again: node strength.mjs
-// worth: so many Union ships match ONE ship of this faction and the same size when both sides play well (the Maintainer, 2026-12-22, docs/specs/westerlund-decisions.md). Change this number, then run strength.mjs
+// worth: so many Union ships match ONE ship of this faction and the same size when both sides play well (the Administrator, 2026-12-22, docs/specs/westerlund-decisions.md). Change this number, then run strength.mjs
 // level: technology. It multiplies what each tonne of a part gives (better() in parts.js) and steadies the guns. For the four sizes: small, large, capital, Sovereign. Measured by strength.mjs, so that worth comes true. No hull to measure: Xenoform small and Sovereign, UIC Sovereign, Congress small. They have the number of the next size
 export const STRENGTH = {
   xft: { worth: 5, level: [5.19, 5.19, 7.79, 7.79] }, nmb: { worth: 3, level: [5.07, 3.81, 3.11, 3.66] }, cng: { worth: 2.5, level: [3.31, 3.31, 2.71, 4.03] }, uic: { worth: 2.5, level: [1.8, 2.63, 1.94, 1.94] }, asi: { worth: 2, level: [3.24, 2.44, 2.01, 2.54] },

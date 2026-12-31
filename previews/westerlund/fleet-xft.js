@@ -10,7 +10,7 @@ const U = Math.PI * 2, Q = Math.PI / 2, PHI = 2.39996, X = [1, 0, 0], O3 = [0, 0
 export const pal = { arms: 'xft', hull: '#48434e', hull2: '#2b2732', dark: '#121017', nacre: '#857c8c', ink: '#08070b', heart: '#d8301a', cold: '#b7a0ff', skin: '#15131d', skin2: '#352e48', ore: '#4a423a', c1: '#2f2b36', c2: '#5b5661', c3: '#9a92a0', gun: '#5b5661' };
 export const look = { plate: 0, wear: 0, iri: '#4a2f8a', drift: 0, plume: '#000000', panel: 14, rim: '#25253d' };
 
-// ---- names. A form has the name of the weapon that a lookout sees fire (Lance: the one gun along its axis), a form without a weapon the name of what it does (the Maintainer, 2026-12-24). In a part, the kind is for the damage model; the text is all that a salvage crew can say
+// ---- names. A form has the name of the weapon that a lookout sees fire (Lance: the one gun along its axis), a form without a weapon the name of what it does (the Administrator, 2026-12-24). In a part, the kind is for the damage model; the text is all that a salvage crew can say
 const ODD = { rail: 'Unknown emitter', laser: 'Unknown emitter', guard: 'Small unknown emitter', shield: 'Field source (?)', cut: 'Grazing comb', sensor: 'Unknown part' };
 const arm = (k, job, x, y, z, s, o = {}) => k.arm(job, ODD[job], x, y, z, s, { amp: .4, ...o }, o.still ?? 1);
 const pits = (k, x, y, z, nx, nz, s) => { k.mod('missiles', 'Full pits', x, y, z, s * Math.sqrt(nx * nz) * .5); k.at(x, y, z, (q) => ARMS.xft.cells(q, s, nx, nz)); };

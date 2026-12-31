@@ -1,4 +1,4 @@
-// What a trader knows about prices (the Maintainer, 2026-12-23: only the prices of places visited or with contacts, with the age of the news). Pure. It reads the economy and never changes it.
+// What a trader knows about prices (the Administrator, 2026-12-23: only the prices of places visited or with contacts, with the age of the news). Pure. It reads the economy and never changes it.
 //   const n = new News(eco); n.step() after each day of the economy
 //   n.visit('jsn')              the trader is there: all prices of today
 //   n.contact('spc')            somebody there writes each day. The letter needs the days of the way to the trader. n.contact('spc', false) ends it

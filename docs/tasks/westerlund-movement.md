@@ -2,7 +2,7 @@
 
 Date: 2026-12-26 · State: sixth version, built and measured; two fresh reviewers found 14 faults in it, all repaired. The numbers stand in `previews/westerlund/duel-law.js`; this page says what they are for · It obeys `docs/specs/westerlund-decisions.md`, "Movement" and "Facing, arcs and shields"
 
-**Problem.** The Maintainer on the first fight: "a lot of clunkiness and overall boring, disconnected ideas". A ship moved, shot and cooled in the same turn, and none of the three cost the others anything. Facing counted for nothing.
+**Problem.** The Administrator on the first fight: "a lot of clunkiness and overall boring, disconnected ideas". A ship moved, shot and cooled in the same turn, and none of the three cost the others anything. Facing counted for nothing.
 
 **The pair.** *Resolution*, a line cruiser of the Extrasolar Union (great railgun along the spine, a battery on each side, missiles, pulse heads, an arc shield, people in cradles), against *Casting Vote*, a cruiser of The Congress (beams, a bubble shield, no people, so it turns and burns harder; it cools badly and a pulse stops its guns).
 

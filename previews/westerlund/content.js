@@ -1,5 +1,5 @@
 // Written by tag-models.mjs. Do not change it by hand. [id, name, tags]; a tag with ? is hidden from the player
-export const SOURCE = '4d1d99cd179ef77b';
+export const SOURCE = '670d8f0044c0cb9f';
 export const CONTENT = [
   ["spc/P/fighter1","Side Hustle","arms:missiles arms:rail can:fight faction:spc kind:ship role:fighter size:tiny"],
   ["spc/R/role11","The Neighbours' Kids","arms:rail can:fight faction:spc kind:ship role:drones size:tiny"],
@@ -158,7 +158,7 @@ export const CONTENT = [
   ["nmb/P/ship2","Limited Liability","arms:flak arms:missiles arms:rail can:fight faction:nmb has:folder has:sensors has:shield kind:ship role:cruiser size:large"],
   ["nmb/P/role5","Compound Interest","arms:flak arms:missiles arms:rail can:fight faction:nmb has:folder has:shield kind:ship role:cruiser size:large"],
   ["nmb/P/role4","Volume Discount","arms:flak arms:laser arms:missiles can:fight faction:nmb has:folder has:sensors kind:ship role:missiles size:large"],
-  ["nmb/P/role6","Carriage Paid","arms:flak arms:rail can:carry can:fight cargo:containers faction:nmb has:folder has:habitat has:sensors has:shield kind:ship role:freighter size:large"],
+  ["nmb/P/role6","Carriage Paid","arms:flak arms:rail can:carry can:fight cargo:containers faction:nmb has:folder has:sensors has:shield kind:ship role:freighter size:large"],
   ["nmb/P/role9","Asset Recovery","arms:missiles arms:rail can:fight can:salvage can:tow faction:nmb has:cutter has:folder has:sensors has:shield kind:ship role:salvage size:large"],
   ["nmb/P/ship4","Economies of Scale","arms:beam arms:flak arms:missiles arms:rail can:fight faction:nmb has:folder has:hangar has:sensors has:shield kind:ship role:flagship size:capital"],
   ["nmb/P/role8","Final Offer","arms:beam arms:missiles arms:rail can:fight faction:nmb has:folder has:shield kind:ship role:siege size:capital"],

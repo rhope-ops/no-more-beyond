@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Westerlund sounds, round 12: the rest of the heavy set. All that was still light: Xenoforms, gates, tethers, gravity, tools, doors, orders, screens, skies, planets, beds.
 
-Order of the Maintainer (2026-12-22): "all effects should convey immense weight and power". The layers, the microphone and the mix are those of westerlund_heavy.py.
+Order of the Administrator (2026-12-22): "all effects should convey immense weight and power". The layers, the microphone and the mix are those of westerlund_heavy.py.
 One line for each sound: its names on the page, its kind, its length, what one should hear, and the layers. The kind sets loudness, room and how much deep and edge it keeps:
   blow   a weapon, a break, a hit: as loud as a gun        move   a machine or a door under load        tool   it works on and on (also a loop)
   air    a sky, a world, a presence: slow and wide         tap    a screen or a chart: short, not loud  bed    under a film, very quiet, no end

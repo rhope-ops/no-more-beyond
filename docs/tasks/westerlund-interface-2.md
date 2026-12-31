@@ -1,6 +1,6 @@
 # Plan: one interface, and a negotiation for each faction (order of the coordinator, 2026-12-23)
 
-Status: reviewed on 2026-12-23 (7 MAJOR, 4 MINOR); "After the review" at the end wins over the text before it. Branch `claude/westerlund-interface`. Files in `previews/westerlund/`. Words of the Maintainer: `docs/specs/westerlund-decisions.md`, "The search for the home world…".
+Status: reviewed on 2026-12-23 (7 MAJOR, 4 MINOR); "After the review" at the end wins over the text before it. Branch `claude/westerlund-interface`. Files in `previews/westerlund/`. Words of the Administrator: `docs/specs/westerlund-decisions.md`, "The search for the home world…".
 
 **Outcome.** One page, `one.html`, beside the old previews. Part 1: three proposals for the whole interface, each on the same five screens. Part 2: talks that you can play, one grammar, one living instrument for each people, on the real rules. **Done:** `talk.test.mjs` passes; a scripted browser closes a deal with each people by mouse and again by keys; no clipped text, and no text under 14 px, at 1280 x 720, 1859 x 935 and 3840 x 2160; no picture is drawn at rest; three rounds by a fresh reviewer with pictures.
 
@@ -62,7 +62,7 @@ Map of all screens: star system, world (hexes), ship and crew, talk, fight are t
 - Base: the joined world (`game-systems.js`, all systems), two months old at the start. `talk.js` reads the leaders and changes the world only by acts: `trade` buy and sell, `leaders` call, ask, passage, gift, hold, part. One purse, that of the core. The preview only: `room()` gives goods, credits and opinions, `visit()` puts the ship at the port.
 - Built: three proposals on five screens; talks with all eleven peoples. Pirates use `pirates-talk.js` by the act `answer`: each answer shows its price and its odds in words, and the voice in the noise is as clear as the odds are good.
 - Three rounds of criticism with pictures, two code reviews (6 MAJOR in pushed code, 1 in work in progress; all corrected, with tests). The corrections after round 3 and the pirates had no look by a fresh critic.
-- Kept against the critic: the white selected row (the Maintainer said yes to it in the ship hub l2), flat lists in the talks of proposal 3 (tilted ones were hard to read).
+- Kept against the critic: the white selected row (the Administrator said yes to it in the ship hub l2), flat lists in the talks of proposal 3 (tilted ones were hard to read).
 - Samples without a rule: ransom (the rescue session makes `held` and `ransom`), the Form, `HOUSE`. `BID` is gone: the leaders have the ask `bid` and the acts `hold` and `part`. `GRUDGE` is gone: the leaders answer `favour`. Modules: the ship screen has a second list, one module in one model (`moduleModel` in `one-scene.js`: maker, level, what it does better, what it costs); four invented samples until the yard answers `ask('yard', 'module', { id })` (research b15835aa has it; tried together with this page, and the real ones show). The own ship is a stand-in model until the session of the ship hub delivers.
 - NOT RUN: a real graphics card, Firefox.
 

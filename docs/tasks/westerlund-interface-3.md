@@ -1,6 +1,6 @@
 # Interface "3 In the place": its faults, and the repairs
 
-The Maintainer chose this proposal (2026-12-23, `docs/specs/westerlund-decisions.md`, last section) and asked for the faults first. Sources: all five screens and the states in them at 1859 x 935 and 1280 x 720, the code, and one critic who saw only pictures. Not tried: Firefox, a real graphics card, how the flights feel at full speed.
+The Administrator chose this proposal (2026-12-23, `docs/specs/westerlund-decisions.md`, last section) and asked for the faults first. Sources: all five screens and the states in them at 1859 x 935 and 1280 x 720, the code, and one critic who saw only pictures. Not tried: Firefox, a real graphics card, how the flights feel at full speed.
 
 ## The main fault
 
@@ -23,7 +23,7 @@ Only the words went into the place. They are tilted beside a thing, and the thin
 13. **The ladder jumps** from the middle to the foot in a talk, and it stands 190 px inside a wide window. One place, at the real edge.
 14. **Supplies.** Day, credits and nevenite are there; food, fuel, ammunition and people are not, and nothing warns.
 
-## Part B. Taste: my answer, and it waits for the Maintainer's direction
+## Part B. Taste: my answer, and it waits for the Administrator's direction
 
 1. **Tilt.** The slant makes long text slow to read and looks like italics. Answer: names and one number lie in the world and hold its perspective; sentences, facts and buttons stand straight, tied to the thing by its own edge.
 2. **Size.** The name shouts (84 px), the decision whispers. Answer: name at half the size; the act with its price and risk is the strongest part.
