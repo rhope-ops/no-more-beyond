@@ -27,7 +27,7 @@ vec4 keep(vec4 c){return vec4(min(c.rgb,vec3(60.)),floor(clamp(c.a,0.,1.)*1023.+
 // how bright a fire stands in the picture. The game lets everything above 1.25 glow over the whole screen, and its curve is white from there on. So the gas, from 0 to 60, is laid under that line by its logarithm: ten times brighter is one step brighter, and a form stays a form. Only the hottest heart goes over the line.
 // What is bright also covers what is behind it: two fires one before the other are not twice as bright, and never white because they are two
 // s: how large the fire stands before the eye (its radius to its distance). The glow adds up over all of a bright area, so a fire that fills the screen gets less of it: near, the ships beside it must stay in sight
-export const LIT = `vec4 lit(vec4 c,float s){float n=smoothstep(.05,.30,s),m=(max(c.r,max(c.g,c.b))+1e-4),y=2.3*pow(log(1.+6.*m*(1.-.62*n))*.1698,1.9);y=min(y,1.1)+max(0.,y-1.1)*(1.-.75*n);return vec4(pow(c.rgb/m,vec3(1.3))*y,max(c.a,.85*min(1.,y)));}`;
+export const LIT = `vec4 lit(vec4 c,float s){c=max(c,vec4(0.));/* what two neighbors shared may lie under nothing */float n=smoothstep(.05,.30,s),m=(max(c.r,max(c.g,c.b))+1e-4),y=2.3*pow(log(1.+6.*m*(1.-.62*n))*.1698,1.9);y=min(y,1.1)+max(0.,y-1.1)*(1.-.75*n);return vec4(pow(c.rgb/m,vec3(1.3))*y,max(c.a,.85*min(1.,y)));}`;
 const SHOW_V = `uniform mat4 uV,uP;uniform vec3 uEye;
 #define viewMatrix uV
 #define projectionMatrix uP
@@ -61,7 +61,7 @@ export class Turns {
   drop() { let b = null; for (const e of this.l) if (e.out && (!b || e.at.s > b.at.s)) b = e; if (!b) return false; this.free(b); this.l.splice(this.l.indexOf(b), 1); return true; }
   free(e) { this.room.give(e.at); if (e.next) this.room.give(e.next.at); }
   // what end() gave out last was never drawn: the page showed no picture. The books go back to what stands in the squares. One picture left out costs nothing. After a longer rest, or when a square is still empty, the fire is made new as a whole, not patched together from old and new parts
-  lose() { for (const { e, k, to, late, was } of this.out || []) { if (late === NEW || to !== e /* a square that it moves to */) { e.new = true; continue; } to.t[k] = was.t; to.h[k] = was.h; to.d[k].copy(was.d); if (e.a - was.t > GAP) e.new = true; } this.out = null; }
+  lose() { for (const { e, k, to, late, was } of this.out || []) { if (to === e.next) { to.k = Math.min(to.k, k); continue; } if (late === NEW || to !== e /* a square that it moves to */) { e.new = true; continue; } to.t[k] = was.t; to.h[k] = was.h; to.d[k].copy(was.d); if (e.a - was.t > GAP) e.new = true; } this.out = null; }
   begin(eye) { this.eye = eye; this.n++; this.jobs = []; this.cost = 0; }
   // → the entry that the screen shows, or null: no room. Then the blast is drawn straight into the picture
   add(q, eye = this.eye) {

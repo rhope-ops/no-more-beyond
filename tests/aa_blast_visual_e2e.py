@@ -15,7 +15,7 @@ from browser import launch  # noqa: E402
 
 MAKERS = os.environ.get("BLAST_MAKERS", "cng exu gfd jsn nmb spc uic asi mma").split()  # a part of them
 VIEWS = os.environ.get("BLAST_VIEWS", "seat near").split()
-END = 13 * 60  # s: the guard of the job stops it at 14 minutes, and a picture that comes too late is lost
+END = 13 * 60  # s: a picture that comes after the end of the job is lost. BLAST_MAKERS and BLAST_VIEWS make parts of it
 LOOK = {"old": "&oldblast", "plates": "&plates"}  # plates: another try for UIC, only for BLAST_MAKERS=uic
 SETS = {"new": {"seat": [0.1, 0.5, 1, 2], "near": [0.5, 1.2, 2, 3.2]}, "old": {"seat": [0.5, 1, 2], "near": [1.2]}}
 # forward to x seconds after the ship breaks. Nothing is drawn on the way, but the last sixth of a second is drawn picture for picture: a fire keeps its picture and makes a quarter of it new at a time, so it needs some pictures before it stands as a player sees it
