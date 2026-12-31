@@ -12,7 +12,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 from browser import launch  # noqa: E402
 
 STOP = time.time() + float(os.environ.get("FILM_MINUTES", "15")) * 60  # the job ends after 20 minutes
-PICK = ["surge-l1"]  # the films of this run
+PICK = ["scales-c3", "rocks-c1"]  # the films of this run
 GROUP = {"rocks-c1": "archive"}
 # film: [(second, zoom, turn to the side, turn up)] at 1280 x 720
 STILLS = {
