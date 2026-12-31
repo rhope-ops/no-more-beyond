@@ -53,6 +53,10 @@ else {
     for (const L of [157, 1677]) B.now(V(), L * .17 * C.size, 1, C.blast); assert.ok(got[0] > 157 * .17 * 1.7 && got[1] < 1677 * .17 * 1.1, got.join());
     B.now(V(), 400, 1, endOf('uic').cores[0].blast); assert.equal(got[2], 400, 'the others have no limit');
   });
+  test('a blast keeps nothing of the one before it: whatever a maker sets, in the new look or in the old one, the stage sets back for the next', async () => {
+    const { readFileSync } = await import('node:fs'), { endOf, LOOK } = await import('./lock-ends.js'), { FORMS } = await import('./fx-nova.js'), s = readFileSync(new URL('./lock-stage.js', import.meta.url), 'utf8'), base = (n) => new Function(`return ${new RegExp(`${n} = (\\{.*?\\})`).exec(s)[1]}`)(), C = base('CORED'), P = base('POPPED'), own = new Set(['spark', 'glow']) /* the stage reads these from the maker each time */;
+    try { for (const old of [false, true]) { LOOK.old = old; for (const f of [...Object.keys(FORMS), 'mma']) { const X = endOf(f); for (const c of X.cores) for (const k of Object.keys(c.blast || {})) assert.ok(k in C, `${f} ${k}`); for (const k of Object.keys(X.pop || {})) assert.ok(k in P || own.has(k), `${f} pop ${k}`); } } } finally { LOOK.old = false; } assert.equal(C.form, null); assert.equal(P.form, null); assert.ok(C.most > 1e6);
+  });
   test('thin skins give a number also on a card that makes tanh from exp, and the store takes nothing else', async () => {
     const { readFileSync } = await import('node:fs'), src = (n) => readFileSync(new URL(n, import.meta.url), 'utf8'), f = Math.fround, body = /float slice\(float l,float a,float c,float w\)\{(.*?)\}/.exec(src('./fx-nova.js'))[1].replace(/\/\*.*?\*\//g, '').replace('float k', 'const k');
     const tanh = (x) => { const a = f(Math.exp(x)), b = f(Math.exp(-x)); return f(a - b) / f(a + b); }, slice = new Function('abs', 'exp', 'sq', 'tanh', 'clamp', 'l', 'a', 'c', 'w', body).bind(null, Math.abs, Math.exp, (x) => x * x, tanh, (x, l, h) => Math.min(h, Math.max(l, x)));
