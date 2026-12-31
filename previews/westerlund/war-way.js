@@ -293,10 +293,23 @@ function shipTrip(w, ship, hour = null) {
   return { S, shipId, moving: true, path: list, idx, frac: idx < K ? f - idx : 0 };
 }
 
-// Fast hex-only lookup for hexAt() without computing fleet formation offsets.
+// Fast hex-only lookup for hexAt() without allocating trip objects or formation offsets.
 export function whereHex(w, ship, hour = null) {
-  const t = shipTrip(w, ship, hour);
-  return t ? t.path[t.idx] : null;
+  const S = typeof ship === 'string' ? w.ships?.[ship] : ship;
+  if (!S) return null;
+  if (S.at != null) return staticHex(w, S.at);
+  const list = route(w, S.from, S.to);
+  const len = list.length;
+  if (!len) return null;
+  if (len === 1) return list[0];
+  const sinceH = (S.since ?? w.day ?? 0) * 24 + (S.h0 || 0);
+  const dueH = (S.due ?? S.since ?? w.day ?? 0) * 24 + (S.h1 || 0);
+  const span = dueH - sinceH;
+  if (span <= 0) return list[len - 1];
+  const nowH = hour == null ? (w.day || 0) * 24 + (w.hour || 0) : (hour >= 0 && hour < 24 ? (w.day || 0) * 24 + hour : hour);
+  const u = nowH <= sinceH ? 0 : nowH >= dueH ? 1 : (nowH - sinceH) / span;
+  const K = len - 1;
+  return list[Math.min(K, Math.floor(u * K))];
 }
 
 // Look up a ship's fleet membership and formation slot.
