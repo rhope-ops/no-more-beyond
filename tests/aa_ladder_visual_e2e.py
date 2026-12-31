@@ -129,10 +129,10 @@ def play(b, home, size, wrong):
     if "compare" in ONLY:
         p.click("text=Compare the explosions")
         p.wait_for_function("() => window.lock?.bench && !window.lock.busy", polling=300)
-        for turn, x in ((0, 2.8), (1, 2.8), (1, 6.8), (1, 10.8), (2, 2.8), (2, 6.8), (2, 10.8), (3, 10.8)):
+        for turn, x in ((0, 2.8), (1, 2.8), (1, 6.8), (1, 10.8), (2, 2.8), (2, 6.8), (2, 10.8), (3, 10.8), (5, 2.8), (5, 4.6), (6, 2.8), (6, 4.6)):
             q = p.evaluate(COMPARE, [turn, x])
             print("ladder compare", json.dumps(q), flush=True)
-            if q["turn"] != ["load", "old", "new", "new", "old"][turn] or abs(q["t"] - x) > .1:
+            if q["turn"] != ["load", *["old", "new", "new", "old"] * 2][turn] or abs(q["t"] - x) > .1:
                 wrong.append(f"the comparison stands at {q['turn']} {q['t']}, not at {turn} {x}")
             show(p, f"{tag}-compare-{turn}-{x:g}")
         print("ladder compare over", json.dumps(p.evaluate(COMPARED)), flush=True)
