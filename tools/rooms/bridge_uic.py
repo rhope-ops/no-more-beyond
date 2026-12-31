@@ -50,7 +50,7 @@ def build(shot, opt):
     rng = np.random.default_rng(9)
     m = mat.metal
     M = dict(steel=m('steel', (.34, .33, .31), rough=.34, wear=.5, paint=False), frame=m('frame', (.12, .12, .115), rough=.42, wear=.8, dirt=.8), screen=mat.screen(power=.6), rubber=m('rubber', (.03, .03, .03), rough=.55, wear=.1), pad=mat.leather((.20, .18, .15)), web=m('web', (.2, .18, .15), rough=.9), brass=m('brass', (.36, .26, .13), rough=.30, wear=.7, paint=False))
-    white, floor, pale = lime('lime', (.60, .59, .56)), lime('floor', (.30, .30, .29)), m('pale', (.42, .41, .385), bare=(.3, .29, .27), rough=.46, wear=.7, dirt=1., scale=.6)
+    white, floor, pale = lime('lime', (.60, .59, .56), cracks=0.), lime('floor', (.30, .30, .29), cracks=0.), m('pale', (.42, .41, .385), bare=(.3, .29, .27), rough=.46, wear=.7, dirt=1., scale=.6)
     # ---- the slab and its picture
     P = [on(-L, 0), on(L, 0), on(L, D), on(-L, D)]
     n = 60
@@ -168,7 +168,7 @@ def build(shot, opt):
             b.box((x0 - .07, y, 2), (.03, .20, 4.4))
     for z in (.42, 2.62):
         b.box((x0 + .0, 1, z), (.14, 9, .09))
-    for y0_, y1_, z0_, z1_ in ((.80, .92, .06, 2.40), (2.08, 2.20, .06, 2.40), (.80, 2.20, 2.28, 2.42), (.80, 2.20, .02, .22)):
+    for y0_, y1_, z0_, z1_ in ((.80, .92, .22, 2.28), (2.08, 2.20, .22, 2.28), (.80, 2.20, 2.28, 2.42), (.80, 2.20, .02, .22)):
         b.box((x0 - .02, (y0_ + y1_) / 2, (z0_ + z1_) / 2), (.34, y1_ - y0_, z1_ - z0_))
     b.make('bulkhead', pale, .012, 2)
     b = kit.Bag()

@@ -11,7 +11,7 @@ R, HIGH, EYE = 15., 17.5, 2.3  # the vault: radius, height, radius of the openin
 POOL = 6.2
 
 
-def lime(name, base, slab=None):
+def lime(name, base, slab=None, cracks=1.):
     """old white stone: water marks that run down, hair cracks, grey at the floor, thin lichen"""
     t = mat.Tree(name)
     w = t.n('NewGeometry', 0)
@@ -21,7 +21,7 @@ def lime(name, base, slab=None):
     col = t.mix(t.step(.36, .70, n1), [v * .72 for v in base], base)
     col = t.mix(t.math('MULTIPLY', t.step(.50, .74, run), .62), col, (.10, .100, .090))
     col = t.mix(t.math('MULTIPLY', t.step(1.6, .0, t.math('ADD', z, t.math('MULTIPLY', n2, 1.1))), .60), col, (.085, .085, .070))
-    crack = t.math('MULTIPLY', t.step(.0035, .0, t.cells(t.n('VectorMath', 0, {'operation': 'ADD'}, i0=w, i1=t.scale(t.noise(w, .7, 6, .7, out=1), 1.9)), .115, 'DISTANCE_TO_EDGE')), t.step(.44, .52, t.noise(w, .16, 2)))  # few and long: a crack runs over the whole wall
+    crack = t.math('MULTIPLY', cracks, t.math('MULTIPLY', t.step(.0035, .0, t.cells(t.n('VectorMath', 0, {'operation': 'ADD'}, i0=w, i1=t.scale(t.noise(w, .7, 6, .7, out=1), 1.9)), .115, 'DISTANCE_TO_EDGE')), t.step(.44, .52, t.noise(w, .16, 2))))  # few and long: a crack runs over the whole wall
     col = t.mix(crack, col, (.03, .03, .028))
     h = t.math('SUBTRACT', t.math('ADD', t.math('MULTIPLY', n2, .5), t.math('MULTIPLY', t.noise(w, 40, 5), .2)), t.math('MULTIPLY', crack, .9))
     return t.end(t.bsdf(Base_Color=col, Roughness=t.math('ADD', .52, t.math('MULTIPLY', n2, .25)), Normal=t.bump(h, .012, .6)))
