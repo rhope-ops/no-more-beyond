@@ -5,9 +5,10 @@ import os
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
-SIZES = []  # none: only the other makers and the page in a frame
+SIZES = [(1920, 1080)]  # none: only the other makers and the page in a frame
 HERE = Path(__file__).resolve().parent
 
 
@@ -28,12 +29,22 @@ def child(out):
                 print("STOPPED AT", kind.__name__, name, a, flush=True)
                 try:
                     print("PAGE", page.evaluate("() => JSON.stringify({ step: globalThis.newGame?.step, c: globalThis.newGame?.c, cls: document.querySelector('#new')?.className, at: document.activeElement?.outerHTML.slice(0, 200) })"), flush=True)
-                    shot(page, path=str(Path(out) / "stopped.png"))
+                    shot(page, path=str(Path(out) / "stopped.png"), timeout=60_000)
                 except Exception as e:
                     print("no picture", str(e)[:200], flush=True)
                 raise
         setattr(kind, name, step)
-    shot = Page.screenshot
+    shot, start = Page.screenshot, time.time()
+
+    def slow(self, **k):  # a machine without a graphics card needs more than the 12 s of the test for one picture
+        t = time.time()
+        got = shot(self, **{"timeout": 120_000, **k})
+        t = time.time() - t
+        n = self.evaluate("() => new Promise((r) => { let n = 0; const t = performance.now(), f = () => { n++; const d = performance.now() - t; d > 1500 ? r(Math.round(d / n)) : requestAnimationFrame(f); }; requestAnimationFrame(f); })")
+        print("TIME", Path(k.get("path", "")).stem, f"picture {t:.1f} s, one frame {n} ms, all {time.time() - start:.0f} s", flush=True)
+        return got
+    Page.screenshot, limit = slow, Page.set_default_timeout
+    Page.set_default_timeout = lambda self, ms: limit(self, ms * 4)
     for name in ("click", "fill", "press", "focus", "wait_for_function", "wait_for_selector", "inner_text", "reload", "goto", "is_enabled", "is_disabled", "screenshot", "get_attribute"):
         watch(Page, name)
     watch(Locator, "click")
@@ -43,7 +54,7 @@ def child(out):
 def main():
     out = tempfile.mkdtemp()
     try:
-        r = subprocess.run([sys.executable, __file__, "child", out], timeout=840, check=False).returncode
+        r = subprocess.run([sys.executable, __file__, "child", out], timeout=900, check=False).returncode
     except subprocess.TimeoutExpired:
         r = "out of time"
     print("NEW GAME RESULT", SIZES, r, flush=True)
