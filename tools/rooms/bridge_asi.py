@@ -20,7 +20,7 @@ def form(x):
 
 def build(shot, opt):
     g = lambda k, d=1.: float(opt.get(k, shot.get(k, d)))
-    rng = np.random.default_rng(31)
+    rng, pr = np.random.default_rng(31), np.random.default_rng(7)
     M = dict(steel=mat.metal('steel', (.30, .29, .28), rough=.34, wear=.5, paint=False), frame=mat.metal('frame', (.02, .02, .022), rough=.4))
     dark = mat.metal('dark', (.046, .047, .051), rough=.37, wear=.18, paint=False, dirt=.2, grain=(1, 1, .04), scale=.5)
     fine = mat.metal('fine', (.085, .086, .092), rough=.30, wear=.1, paint=False, dirt=.1, grain=(1, 1, .04))
@@ -55,8 +55,9 @@ def build(shot, opt):
                 q = .94
                 X0, Y0 = w * q / 2, deep * q / 2
                 off = rng.uniform(-.25, .25, 2) * [w, deep]
-                z1, z2 = tip + s * rng.uniform(.35, 1.4), tip + s * L
-                P = [(cx + i * X0 * e + off[0], y + j * Y0 * e + off[1], tip) for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+                z1, z2 = tip + s * rng.uniform(.45, 1.4), tip + s * L
+                cut = s * deep * e * pr.uniform(.7, 2.2)  # the tip is cut at an angle and looks away from the light: a flat one shines like a lit window
+                P = [(cx + i * X0 * e + off[0], y + j * Y0 * e + off[1], tip + (cut if j < 0 else 0)) for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
                 P += [(cx + i * X0, y + j * Y0, z) for z in (z1, z2) for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
                 F = [[3, 2, 1, 0], [8, 9, 10, 11]] + [[c * 4 + i, c * 4 + (i + 1) % 4, (c + 1) * 4 + (i + 1) % 4, (c + 1) * 4 + i] for c in (0, 1) for i in range(4)]
                 if s < 0:
@@ -78,7 +79,7 @@ def build(shot, opt):
     o = c.make('behind', t.m)
     o.visible_diffuse = o.visible_shadow = o.visible_volume_scatter = False
     kit.area('back', (0, 21.2, mid + .2), (0, 0, mid), (20, 3.4), 800 * g('key'), (1., .78, .52), 100)
-    f = kit.area('cold', (-3.4, .3, mid + 1.0), (1.5, 9, mid), (.3, 1.4), 130 * g('cold'), (.45, .60, .92), 130)
+    f = kit.area('cold', (-3.4, .3, mid + 1.0), (1.5, 9, mid), (.3, 1.4), 1400 * g('cold'), (.45, .60, .92), 130)
     f.visible_glossy = False
     hall.haze((-13.5, -1.5, -8), (13.5, 21, 12), g('haze', .0016), g=.6)
     return M
