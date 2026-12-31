@@ -182,7 +182,7 @@ def play(b, home, size, wrong):
             return
         p.evaluate(CHASE, ["begins"])
         # the menu with the real mouse: does the browser hold it, and does the cursor come back to its place?
-        p.evaluate("() => { const S = window.lock; S.right = S.weave = false; S.f.crew.rests = 0; }")  # FLOWN presses the dodge and never lets it go. She wove on, the crew waited (run 1140: 5 of 5 s left after a second), and the ring was drawn in its faint state
+        p.evaluate("() => { const S = window.lock; S.right = S.weave = false; S.f.crew.rests = 0; window.__go(16); /* the cross stands where the hand is, not where the test before had put it */ }")  # FLOWN presses the dodge and never lets it go. She wove on, the crew waited (run 1140: 5 of 5 s left after a second), and the ring was drawn in its faint state
         h = p.evaluate(HAND)
         print("ladder hand before", json.dumps(h), flush=True)
         print("ladder hand moved by [who, mouse, client x, y, movement x, y, cursor before, after]", json.dumps(p.evaluate("() => window.__moves")), flush=True)
