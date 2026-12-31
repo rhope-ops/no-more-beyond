@@ -76,6 +76,7 @@ def main(argv=None):
         p.fill(now + "input", "Mara Voss")
         look("name")
         p.keyboard.press("Enter")
+        p.wait_for_timeout(700)  # a new step takes no press while it comes
         p.click(now + '[data-id="curious"]', force=True)
         p.mouse.move(w * .4, h * .7)
         look("self")
@@ -123,12 +124,19 @@ def main(argv=None):
         p.keyboard.press("Enter")
         check(f"{w}: a skill with the keys", points()["science"] == 2)
         was = points()
-        p.click(now + '[data-do="more|captain"]')
+        p.click(now + '[data-do="more|captain"]', force=True)  # it is off for the tools, and it keeps the focus
         check(f"{w}: no point is left, so plus does nothing", points() == was and p.get_attribute(now + '[data-do="more|captain"]', "aria-disabled") == "true")
         p.click(now + '[data-do="less|science"]')
         p.reload()
         p.wait_for_selector(".skill")
+        half = points()
         check(f"{w}: a reload with a free point comes back to the skills", p.evaluate("() => newGame.step") == "skills" and sum(points().values()) == 7)
+        for _ in range(3):  # Back as far as the jobs: what was made so far waits there
+            p.wait_for_timeout(700)
+            p.click('[data-do="back"]')
+        p.wait_for_timeout(1300)
+        p.click(now + '[data-do="life|custom"]')
+        check(f"{w}: Back out of the skills keeps the past and the points", p.evaluate("() => newGame.step") == "skills" and points() == half and captain("good") == ["intel", "assembly"])
         p.wait_for_timeout(600)
         p.click(now + '[data-do="more|captain"]')
         look("skills-full")
@@ -149,7 +157,10 @@ def main(argv=None):
         p.wait_for_timeout(600)
         p.click('[data-do="back"]')
         check(f"{w}: Back keeps the own past", p.evaluate("() => newGame.step") == "job" and captain("good") == past)
-        p.reload()
+        p.wait_for_timeout(1300)
+        p.click(now + '[data-do="again|good"]')
+        p.wait_for_timeout(600)
+        p.reload()  # in the middle of the questions
         p.wait_for_selector(".pic.here")
         check(f"{w}: a reload keeps the captain", captain("captain") == "Mara Voss" and captain("life") == "custom" and captain("points") == kept)
         p.wait_for_timeout(1200)
@@ -182,6 +193,8 @@ def main(argv=None):
         f.fill("input", "Mara Voss")
         f.press("input", "Enter")
         for sel in ('[data-id="curious"]', '[data-id="kind"]', '[data-do="life|officer"]', '[data-do="ship|jackal"]', '[data-do="start"]'):
+            if "life" in sel:
+                f.wait_for_function("() => newGame.step === 'job'")
             p.wait_for_timeout(1300)  # a new step takes no press while it comes
             f.locator(f".step:not(.off) {sel}, .berths {sel}").click(timeout=12_000, force=True)
         p.wait_for_function("() => globalThis.got")

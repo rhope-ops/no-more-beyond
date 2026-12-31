@@ -10,11 +10,12 @@ const LIGHT = { officer: [96, 142, 214], volunteer: [255, 160, 84], surveyor: [1
 const STEPS = ['name', 'self', 'job', 'good', 'bad', 'skills', 'gone'];
 // told: the past is known. whole: the points are given out too. A captain with free points comes back to the skills
 function told(q = c) { return !!q.life && (q.life !== 'custom' || (q.good.length === 2 && !!q.bad)); } function whole(q = c) { return told(q) && !(q.life === 'custom' && left(q)); }
-let c = fresh(), step = 'name', look = null /* the skill that the mouse or the keys are on */, yard = false, u = 1, first = 'fight' /* the ready ship that "Someone else" looks at */, wait = 0;
-try { const o = JSON.parse(localStorage.getItem(KEY)); if (o) { c = mend(o.c); if (STEPS.includes(o.step) && c.captain) step = c.person.length < 2 ? 'self' : ['name', 'self'].includes(o.step) ? o.step : told() && !whole() ? 'skills' : 'job'; } } catch { /* a page without a store starts new */ }
-let before = null; // the captain as they were before the questions of "Someone else"
-const none = (q) => ({ ...q, life: null, good: [], bad: null, ship: null, mine: null }); if (c.life && !told()) c = none(c);
+let c = fresh(), before = null /* the captain as they were before the questions of "Someone else" */, made = null /* the last finished past of "Someone else", and its points */, step = 'name', look = null /* the skill that the mouse or the keys are on */, yard = false, u = 1, first = 'fight' /* the ready ship that "Someone else" looks at */, wait = 0;
+try { const o = JSON.parse(localStorage.getItem(KEY)); if (o) { c = mend(o.c); before = o.before ? mend(o.before) : null; made = o.made ? mend({ mine: o.made }).mine : null; if (c.life && !told()) c = away(); if (STEPS.includes(o.step) && c.captain) step = c.person.length < 2 ? 'self' : ['name', 'self'].includes(o.step) ? o.step : told() && !whole() ? 'skills' : 'job'; } } catch { /* a page without a store starts new */ }
+// out of the questions: the captain from before them. What was made of "Someone else" waits until the player picks it again
+function none(q) { return { ...q, life: null, good: [], bad: null, ship: null }; } function away() { const b = before || none(c); return b.life === 'custom' ? b : { ...b, mine: made || b.mine }; }
 
+root.dataset.step = step; // before the first picture, so that nothing moves in from another step
 root.innerHTML = `<div class="sky" aria-hidden="true"><div class="home"></div><div class="cap"></div><div class="near"></div></div><div class="stage"><div class="hall" aria-hidden="true"><div class="pics"></div><div class="wall"><div class="room"></div></div></div><div class="berths" role="radiogroup" aria-label="Your ship">${[0, 1].map((i) => `<div class="berth" data-side="${i}"><button class="ship" role="radio"><canvas></canvas><b></b><span></span></button><div class="more"></div></div>`).join('')}</div></div><canvas class="spark" aria-hidden="true"></canvas><button class="back" data-do="back">Back</button>`;
 const spark = $('.spark'), pen = spark.getContext('2d'), berth = [...root.querySelectorAll('.berth')], turns = berth.map((e, i) => Object.assign(new Turn(e.querySelector('canvas')), { side: i ? -1 : 1, angle: from(i) }));
 
@@ -89,13 +90,13 @@ const HTML = {
 };
 const BACK = { self: 'name', job: 'self', good: 'job', bad: 'good', skills: 'bad', gone: 'job' };
 let since = 0, ends = null; // when this step came; the ends of the line, so that it can fade after its words
-function go(to) {
-  if (to === 'good' && step === 'job') before = c.life === 'custom' && !whole() ? none(c) : c; if (to === 'job' && step === 'good') c = before || none(c); since = performance.now();
+function go(to, from = c) {
+  if (['good', 'skills'].includes(to) && step === 'job') before = from.life === 'custom' && !whole(from) ? none(from) : from; if (to === 'job' && step === 'good') c = away(); since = performance.now();
   clearTimeout(wait); const old = $('.step:not(.off)'); step = to; if (to === 'self') c = { ...c, person: [] }; if (to === 'good') for (const id of [...c.good]) c = past(c, id); if (to === 'bad' && c.bad) c = past(c, c.bad); look = null; was = {}; if (old) { old.classList.add('off'); old.inert = true; setTimeout(() => { const s = old.querySelector('.berths'); if (s) $('.stage').append(s); old.remove(); }, 650); }
   const e = document.createElement('section'); e.className = `step ${to}`; e.innerHTML = HTML[to](); $('.stage').append(e); if (to === 'job' && V.jobs) e.querySelector('.foot').before($('.berths')); /* the keys go from the jobs to the ships, then to the button */ words = [...e.querySelectorAll('.word')].map((b, i, l) => ({ b, at: SPOT[l.length][i], k: i * 1.7 + 1 })); mouse = null; draw(); const h = e.querySelector('input') || e.querySelector('h1'); if (h.matches('h1')) h.tabIndex = -1; h.focus({ preventScroll: true });
 }
 function draw() {
-  root.dataset.step = step; picture(); if (FLOAT[step]) drawFloat(FLOAT[step]); if (step === 'job') drawJob(); if (step === 'skills') { web(); put('.skills .foot', `<button class="act" data-do="skilled" ${left(c) ? 'disabled' : ''}>Continue</button>`); } drawShips(); yards(); $('.stage').inert = yard; $('.back').hidden = step === 'name' || step === 'gone' || yard; try { localStorage.setItem(KEY, JSON.stringify({ c, step })); } catch { /* as above */ }
+  root.dataset.step = step; picture(); if (FLOAT[step]) drawFloat(FLOAT[step]); if (step === 'job') drawJob(); if (step === 'skills') { web(); put('.skills .foot', `<button class="act" data-do="skilled" ${left(c) ? 'disabled' : ''}>Continue</button>`); } drawShips(); yards(); $('.stage').inert = yard; $('.back').hidden = step === 'name' || step === 'gone' || yard; if (c.life === 'custom' && told()) made = { good: c.good, bad: c.bad, points: c.points }; if (step !== 'gone') try { localStorage.setItem(KEY, JSON.stringify({ c, step, before, made })); } catch { /* as above */ }
 }
 
 // ---------- one clock: the words drift, the line follows the pointer, the ships turn
@@ -116,9 +117,9 @@ let then = 0, dirty = false, pace = .016, odd = 0; function tick(ms) {
 }
 
 // ---------- input
-const fit = () => { const w = root.clientWidth, h = root.clientHeight; if (!w) return; u = Math.max(2 / 3, Math.min(2, w / 1920, h / 1080)); root.style.setProperty('--u', u.toFixed(4)); root.style.setProperty('--w', `${Math.max(w, h * 16 / 9, 1920 * u)}px`); };
+const fit = () => { const w = root.clientWidth, h = root.clientHeight; if (!w) return; u = Math.max(2 / 3, Math.min(2, w / 1920, h / 1080)); root.style.setProperty('--u', u.toFixed(4)); const W = Math.max(w, h * 16 / 9, 1920 * u); root.style.setProperty('--w', `${W}px`); root.style.setProperty('--fit', Math.min(1, h * 16 / 9 / W).toFixed(3)); root.style.setProperty('--over', `${Math.max(0, (W * 9 / 16 - h) / 2)}px`); /* a very wide window: how far the page of the sky goes on below it, and a smaller capital */ };
 const DO = {
-  named: () => { const c2 = called(c, $('.step:not(.off) input')?.value); if (!c2.captain) return $('.step:not(.off) input')?.focus(); c = c2; go('self'); }, trait: (v) => { c = trait(c, v); }, past: (v) => { c = past(c, v); }, skilled: () => { if (!left(c)) go('job'); }, more: (k) => { look = k; c = point(c, k, c.points[k] + 1); }, less: (k) => { look = k; c = point(c, k, c.points[k] - 1); }, life: (v) => { const was = c; c = live(c, v); if (v === 'custom' && !whole()) { go('good'); before = was.life === 'custom' ? none(was) : was; } }, again: (v) => go(v),
+  named: () => { const c2 = called(c, $('.step:not(.off) input')?.value); if (!c2.captain) return $('.step:not(.off) input')?.focus(); c = c2; go('self'); }, trait: (v) => { c = trait(c, v); }, past: (v) => { c = past(c, v); }, skilled: () => { if (!left(c)) go('job'); }, more: (k) => { look = k; c = point(c, k, c.points[k] + 1); }, less: (k) => { look = k; c = point(c, k, c.points[k] - 1); }, life: (v) => { const was = c; c = live(c, v); if (v === 'custom' && !whole()) go(told() ? 'skills' : 'good', was); }, again: (v) => go(v),
   ship: (v) => { c = sail(c, v); if (v === 'blank' && !c.design?.parts.length) yard = true; }, other: (v) => { const l = LIVES.custom.ships.slice(0, 3); first = l[(l.indexOf(first) + +v + 3) % 3]; if (c.ship !== 'blank') c = { ...c, ship: null }; }, job: (v) => { c = order(c, v); }, buy: (v) => { c = build(c, v); }, strip: (v) => { c = strip(c, v); }, yard: () => { yard = true; }, shut: () => { yard = false; }, back: () => go(BACK[step] || 'name'),
   start: () => { const q = person(c); if (!q.ok) return; if (globalThis.parent !== globalThis) parent.postMessage({ start: q }, '*'); go('gone'); try { localStorage.removeItem(KEY); } catch { /* as above */ } },
 };

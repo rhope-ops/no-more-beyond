@@ -89,7 +89,7 @@ def extras(S, ident, size=1.0, R=None, at=(0, 0, 0), lamp=1.0, day=1.0, glass=0.
             tc = f(c).mean(1)
             town = f((f3(np.stack([P[..., 0] / e['tile'] * 5, A[None] * np.ones((len(L), 1)) * 7, P[..., 0] * 0 + 3.3], -1), 4, 11) > 0.7 - 0.3 * e['town']) & ~sea).mean(1)
             S.mat(k, (1, 1, 1), 'cloth', 0.9, scale=20, bump=0)
-            S.add(T * size, k, C=np.repeat(tc[:, None], 3, 1) if False else None, R=R, at=at)
+            S.add(T * size, k, R=R, at=at)
             S.tris[-1][:, 24:27] = tc * day
             q = town > 0.5
             if q.any():
@@ -545,6 +545,8 @@ def main():
     p.add_argument('--out', type=Path)
     p.add_argument('--draft', action='store_true')
     o = p.parse_args()
+    if o.draft and o.out:
+        p.error('--draft does not go with --out: the page would get half-size pictures')
     o.work = o.work.resolve()
     o.work.mkdir(parents=True, exist_ok=True)
     for c in ('trace', 'quiet'):
