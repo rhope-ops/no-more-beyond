@@ -142,14 +142,28 @@ def build(shot, opt):
         line(ink, [q + [-.020, .030], q + [-.012, .004], q], .0024, .004)
         taken.append(q)
     pens.make('pencils', mat.metal('pencil', (.55, .50, .42), rough=.5, wear=.1, dirt=.1), smooth=True)
-    for k_ in range(10):  # tracks: old places, a line, the present place, numbers
-        for _ in range(60):  # each track gets a free place: no number over another one, none over the table at the edge
-            p = c + np.array([rng.uniform(-1.5, 1.42), rng.uniform(-.55, .72)])
-            if all(abs(p[0] - q[0]) > .34 or abs(p[1] - q[1]) > .19 for q in taken):
+    # tracks: old places, a line, the present place, numbers. Each gets a free place: no line and no number runs through a number
+    pr = np.random.default_rng(int(g('tracks', 5)))
+    boxes = [(q[0] - .13, q[0] + .04, q[1] - .04, q[1] + .07) for q in taken] + [(1.24, 2., .7, 2.5)] + [(x_ - .13, x_ + .13, 1.40, 1.76) for x_ in shot['faces']]  # the table, and the faces behind the glass
+    clear = [(-3, 3, 1.88, 1.97), (-.59, -.51, 1.9, 2.6), (.72, 1.36, .7, 1.95)]  # numbers stay off the bar, its hanger and the officer
+    ways = []
+    hit = lambda pts, b_: any(b_[0] < u[0] < b_[1] and b_[2] < u[1] < b_[3] for u in pts)
+    for k_ in range(10):
+        for _ in range(4000):
+            p = c + np.array([pr.uniform(-1.42, 1.42), pr.uniform(-.55, .74)])
+            d = (c - p) * pr.uniform(.08, .16) + pr.normal(size=2) * .07
+            pts = [p - d * j + pr.normal(size=2) * .012 for j in range(4)][::-1]
+            fine = np.concatenate([np.linspace(a, e_, 12) for a, e_ in zip(pts[:-1], pts[1:])])
+            mine = (p[0] - .05, p[0] + .23, p[1] - .09, p[1] + .10)
+            text = (p[0] + .035, p[0] + .23, p[1] - .09, p[1] + .10)
+            apart = all(mine[1] < b_[0] or b_[1] < mine[0] or mine[3] < b_[2] or b_[3] < mine[2] for b_ in boxes + clear)
+            inside = G['x0'] + .06 < fine[:, 0].min() and G['z0'] + .06 < fine[:, 1].min() and fine[:, 1].max() < G['z1'] - .06 and mine[3] < G['z1'] - .04
+            if apart and inside and not hit(fine, text) and not any(hit(fine, b_) for b_ in boxes) and not any(hit(w, mine) for w in ways):
                 break
-        taken.append(p)
-        d = (c - p) * rng.uniform(.10, .22) + rng.normal(size=2) * .08
-        pts = [p - d * j + rng.normal(size=2) * .014 for j in range(4)][::-1]
+        else:
+            continue
+        boxes.append(mine)
+        ways.append(fine)
         line(ink, pts, .0022, .004)
         b_ = hot if k_ in (2, 5) else ink
         for q in pts[:-1]:
@@ -157,9 +171,9 @@ def build(shot, opt):
         s_ = .030
         line(b_, [p + [-s_, -s_], p + [s_, s_]], .0032, .004)
         line(b_, [p + [-s_, s_], p + [s_, -s_]], .0032, .004)
-        for st in bk.hand_text(''.join(rng.choice(list('0123456789'), 3)), p[0] + .05, p[1] + .015, .055, rng):
+        for st in bk.hand_text(''.join(pr.choice(list('0123456789'), 3)), p[0] + .05, p[1] + .015, .055, pr):
             line(b_, st, .0024, .004)
-        for st in bk.hand_text(''.join(rng.choice(list('0123456789'), 2)) + '-' + rng.choice(list('123456789')), p[0] + .05, p[1] - .06, .042, rng):
+        for st in bk.hand_text(''.join(pr.choice(list('0123456789'), 2)) + '-' + pr.choice(list('123456789')), p[0] + .05, p[1] - .06, .042, pr):
             line(ink, st, .0019, .004)
     for r in range(9):  # the table at the edge: rows of numbers, some struck out
         z = 2.30 - r * .115
@@ -204,14 +218,14 @@ def build(shot, opt):
             b = kit.Bag()
             b.box((e * 2.45, y + .55, 1.35), (.16, .62, .72), (0, -e * .38, 0))
             b.make('box', paint, .010)
-            bk.levers(M, e * 2.36, y + .55, 90 * -e, 1.18, 7, .07, .13, int(y * 10 + 50), False)
+            bk.breakers(M, (e * 2.45, y + .55, 1.35), -e * .38, e, .08, int(y * 10 + 50))
             bk.bundle('drop', [(e * 2.40, y + .4, 1.7), (e * 2.24, y + .4, 2.1), (e * 1.95, y + .42, 2.42)], 3, .011, M['rubber'], rng, .02)
     hall.haze((-3, y0, 0), (3, y1, top), g('haze', .016), g=.35)
     return M
 
 
 T = 180
-SHOTS = {'b-exu': dict(cam=((-.55, -3.1, 1.72), (.12, 3.5, 1.30), 31, 2.8, (0, 1.6, 1.3)), desks=((1.95, -2.1, -.05), (1.95, .45, 2.1), (.10, -2.4, -.30), (.10, .70, 2.6)), bars=(.98,), headset=('q-lever', 'q-bent', 'q-slab2'),
+SHOTS = {'b-exu': dict(cam=((-.55, -3.1, 1.72), (.12, 3.5, 1.30), 31, 2.8, (0, 1.6, 1.3)), desks=((1.95, -2.1, -.05), (1.95, .45, 2.1), (.10, -2.4, -.30), (.10, .70, 2.6)), bars=(.98,), faces=(-1.16, -.14), headset=('q-lever', 'q-bent', 'q-slab2'),
                        people=[('q-write', -1.20, 4.07, 0, 0, dict(jacket=(.12, .07, .035))), ('q-write2', -.12, 4.105, 0, 0, dict(jacket=(.10, .08, .05))),
                                ('q-lever', -1.62, 1.50, T + 4, 0, dict(jacket=(.12, .06, .025))), ('q-slab2', -.98, 1.50, T - 8, 0, dict(jacket=(.10, .065, .035))), ('q-order', -.36, 1.50, T - 6, 0, dict(jacket=(.11, .06, .03))),
                                ('q-bent', .92, 1.50, T + 6, 0, dict(jacket=(.12, .06, .025))), ('q-lever', 1.56, 1.50, T - 4, 0, dict(jacket=(.09, .06, .04))),

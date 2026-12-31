@@ -141,6 +141,26 @@ def levers(M, x, y, turn, z, n=5, gap=.055, long=.16, seed=0, box=True):
     k.make('knobs', M['grip'], smooth=True)
 
 
+def breakers(M, c, tilt, e, out, seed=0, n=6, gap=.082):
+    """heavy breakers on the face of a wall box (centre c, turned by tilt about y): a slotted plate and short thick handles that stand out of it, up or down"""
+    rng = np.random.default_rng(seed)
+    R = np.array(mathutils.Euler((0, tilt, 0)).to_matrix())
+    o, u, t = R @ [-e, 0, 0], R @ [0, 0, 1.], np.array([0, 1., 0])
+    f = np.asarray(c, float) + o * out
+    b, k, s = kit.Bag(), kit.Bag(), kit.Bag()
+    b.box(f + o * .004, (.014, n * gap + .05, .24), (0, tilt, 0))
+    for i in range(n):
+        p = f + t * (i - (n - 1) / 2) * gap
+        s.box(p + o * .0125, (.004, .020, .17), (0, tilt, 0))
+        d = o * .80 + u * rng.choice([.60, .60, .60, -.60])
+        d /= np.linalg.norm(d)
+        b.rod(p, p + d * .045, .010, n=12)
+        k.lathe(p + d * .040, d, [(0, .010), (.004, .0165), (.060, .0185), (.072, .015), (.076, .004)], 18)
+    b.make('breaker plate', M['frame'], .003)
+    s.make('slots', M['rubber'])
+    k.make('handles', M['rubber'], smooth=True)
+
+
 def dial(M, c, normal, r, b, f, g, seed=0):
     """a round instrument with a needle: b rims, f faces, g marks (bags)"""
     n = np.asarray(normal, float) / np.linalg.norm(normal)
