@@ -158,7 +158,7 @@ def build(shot, opt):
         b.box((e * 8.6, 1, 2), (.2, 14, 7))
         b.box((0, 1 + e * 5.6, 2), (18, .2, 7))
     b.make('dark', m('dark', (.05, .05, .05)))
-    # ---- the end of the room: a pressure wall with ribs and a thick hatch, shut; pipes and a wheel beside it. This is a ship that takes hits
+    # ---- the end of the room: a pressure wall with ribs and a thick flush door, shut; pipes beside it. This is a ship that takes hits
     x0 = 7.9
     b, c = kit.Bag(), kit.Bag()
     b.box((x0 + .25, 1, 2), (.3, 10, 5))
@@ -175,17 +175,19 @@ def build(shot, opt):
     b.box((x0 - .02, 1.5, 1.25), (.20, 1.14, 2.04))
     b.box((x0 - .14, 1.5, 1.25), (.05, .90, 1.78))
     b.make('hatch', pale, .035, 3)
-    for y, z in [(e, z) for e in (.95, 2.05) for z in (.45, .98, 1.52, 2.05)]:  # the dogs
-        b2 = 1 if y < 1.5 else -1
-        c.rod((x0 - .20, y, z), (x0 - .20, y + b2 * .20, z), .017, n=12)
-        c.lathe((x0 - .10, y, z), (-1, 0, 0), [(0, .042), (.12, .042), (.14, .030)], 16)
-    for a in np.linspace(0, 2 * np.pi, 7)[:-1]:
-        c.rod((x0 - .27, 1.5, 1.28), (x0 - .27, 1.5 + np.cos(a) * .19, 1.28 + np.sin(a) * .19), .009, n=8)
-    c.lathe((x0 - .15, 1.5, 1.28), (-1, 0, 0), [(0, .05), (.13, .04), (.15, .02)], 20)
-    q = np.linspace(0, 2 * np.pi, 41)
-    for a, d_ in zip(q[:-1], q[1:]):
-        c.rod((x0 - .27, 1.5 + np.cos(a) * .20, 1.28 + np.sin(a) * .20), (x0 - .27, 1.5 + np.cos(d_) * .20, 1.28 + np.sin(d_) * .20), .014, n=8)
-    c.make('dogs', M['steel'], smooth=True)
+    d = kit.Bag()  # a flush door: a dark seal all round, flat latches over the gap, hinges on the other side, a pull sunk into the leaf
+    for y, z, w, h in ((1.5, 2.155, .94, .014), (1.5, .345, .94, .014), (1.037, 1.25, .014, 1.82), (1.963, 1.25, .014, 1.82)):
+        d.box((x0 - .166, y, z), (.006, w, h))
+    for z in (.62, 1.25, 1.88):
+        c.box((x0 - .168, 1.985, z), (.022, .135, .070))
+        d.box((x0 - .181, 1.985, z), (.004, .070, .012))
+        c.rod((x0 - .165, 1.000, z - .085), (x0 - .165, 1.000, z + .085), .019, n=16)
+        c.box((x0 - .164, 1.055, z), (.012, .110, .120))
+    d.box((x0 - .166, 1.80, 1.28), (.006, .085, .30))
+    c.rod((x0 - .172, 1.80, 1.16), (x0 - .172, 1.80, 1.40), .010, n=14)
+    c.box((x0 - .166, 1.50, 1.93), (.008, .26, .055))
+    d.make('seal', M['rubber'], .002)
+    c.make('latches', M['steel'], .003)
     for i, (y, r_) in enumerate(((-.42, .06), (-.24, .035), (-.12, .035), (2.62, .05), (2.76, .03))):
         kit.tube(f'main{i}', [(x0 - .16, y + .01 * np.sin(z * 2 + i), z) for z in np.linspace(0, 4, 16)], r_, M['frame'] if i % 2 else pale)
     kit.area('hatch light', (5.9, -1.6, 2.9), (x0, 1.5, 1.2), (.5, .3), 5.5 * g('hatch'), (.66, .80, 1.), 70)

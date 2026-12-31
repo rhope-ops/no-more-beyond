@@ -1,19 +1,15 @@
 """The place from which a ship of The Congress is run. The decisions give it no bridge in the human sense: one mind sits in seven machine bodies, each at
 another post on another face of a cut stone, so there is no floor and no up. No air, so no haze and hard shadows. In the middle a dark cut stone takes one
-blade of starlight apart and gives a piece to each body. The bodies: our own smooth shells over the MakeHuman form, without a face. Metres."""
+blade of starlight apart and gives a piece to each body. The bodies are working machines without a face (bridge_cng_body.py). Metres."""
 import bpy
 import mathutils
 import numpy as np
 from scipy.spatial import ConvexHull
 
-import body
-import cloth
 import crew
 import kit
 import mat
-import source as mh
-import view
-from body import WT
+from bridge_cng_body import stand
 from pose import solve
 
 D = dict
@@ -31,115 +27,19 @@ POSES = dict(
             handL=((.38, 1.18, -.16), (.7, .2, .5), (.2, -.9, 0), (-.3, -.8, -1)), handR=((.40, 1.28, .14), (.7, .3, -.5), (.2, -.9, 0), (-.3, -.8, 1)), curlL=HOLD, curlR=REST))
 
 
-def ceramic():
-    """a hard shell: pale, matt, with dark gaps where the parts meet and wear at the edges"""
-    t = mat.Tree('ceramic')
-    p = t.attr('rest', 1)
-    x, y, z = t.xyz(p)
-    arm, leg = t.attr('arm'), t.attr('leg')
-    n = t.noise(p, 12, 6, .6)
-    gap = 0.
-    for v, k, places in ((arm, .30, (.02, .74, 1.02, 1.80)), (leg, .42, (.06, .78, 1.04, 1.86))):
-        for a in places:
-            d = t.math('ABSOLUTE', t.math('MULTIPLY', t.math('SUBTRACT', v, a), k))
-            gap = t.math('MAXIMUM', gap, t.step(.016, .010, d))
-    for h in (.925, 1.13, 1.435, 1.52):
-        gap = t.math('MAXIMUM', gap, t.math('MULTIPLY', t.step(.006, .003, t.math('ABSOLUTE', t.math('SUBTRACT', z, h))), t.step(.02, -.02, arm)))
-    gap = t.math('MAXIMUM', gap, t.math('MULTIPLY', t.step(.0035, .0015, t.math('ABSOLUTE', x)), t.step(.93, .96, z)))
-    col = t.mix(t.step(.35, .7, n), (.046, .049, .055), (.080, .082, .088))
-    col = t.mix(t.math('MULTIPLY', t.step(.58, .70, t.noise(p, 60, 6, .7)), .5), col, (.085, .086, .09))
-    col = t.mix(gap, col, (.006, .006, .007))
-    h = t.math('SUBTRACT', t.math('MULTIPLY', t.noise(p, 90, 4), .1), t.math('MULTIPLY', gap, 1.))
-    return t.end(t.bsdf(Base_Color=col, Roughness=t.math('ADD', .30, t.math('MULTIPLY', n, .2)), Normal=t.bump(h, .004, 1.), Coat_Weight=.15, Coat_Roughness=.2))
+def metals():
+    """worn dark plates, a darker frame, steel at the joints, polished rods"""
+    m = mat.metal
+    t = mat.Tree('lens')
+    return dict(plate=m('plate', (.082, .084, .090), bare=(.40, .40, .41), rough=.42, wear=1.1, dirt=.35, scale=1.6), core=m('core', (.020, .021, .024), bare=(.24, .24, .25), rough=.46, wear=.6, dirt=.3), joint=m('joint', (.20, .20, .21), rough=.34, wear=.5, paint=False, dirt=.4),
+                rod=m('rod', (.55, .55, .56), rough=.12, wear=.2, paint=False, dirt=.1), cable=m('cable', (.014, .014, .015), rough=.58, wear=.1), lens=t.end(t.bsdf(Base_Color=(.004, .005, .010), Roughness=.05, Coat_Weight=1., Coat_Roughness=.02)))
 
 
-def cut(P, c, planes):
-    """flat faces like those of the stone: what stands over a plane is pressed on it"""
-    for n, d in planes:
-        n = np.asarray(n, float) / np.linalg.norm(n)
-        P = P - np.maximum(0, (P - c) @ n - d)[:, None] * n
-    return P
-
-
-def machine(pose, m, seed=1, tall=1.84):
-    """one body: a dark core with ribs, and over it plates of ceramic that stand apart at each joint. The head is a cut stone without a face"""
-    Q, H = crew.figure(D(seed=seed, tall=tall, shape=D(sex=1, age=30, muscle=.60, weight=.36, race=(.33, .33, .34))))
+def machine(pose, M, seed, kind, tall=1.84):
+    """one body in its pose with the work it holds (bridge_cng_body.py)"""
+    _, H = crew.figure(D(seed=seed, tall=tall, shape=D(sex=1, age=30, muscle=.60, weight=.36, race=(.33, .33, .34))))
     G, N = solve(H, POSES[pose])
-    arm, leg = cloth.coords(Q, WT, H)
-    top = H[body.B['neck']][1]
-    F = mh.G['body']
-    ids = np.unique([i for f in F for i in f])
-    ix = -np.ones(len(Q), int)
-    ix[ids] = np.arange(len(ids))
-    f2 = [[int(ix[i]) for i in f] for f in F]
-    arm, leg, W = arm[ids], leg[ids], WT[ids]
-    head = Q[ids][:, 1] > top + .015
-    S = cloth.relax(Q[ids], f2, 60, .5)
-    c = np.array([Q[ids][head][:, 0].mean() + .004, top + .150, 0])
-    d = S[head] - c
-    r = (np.abs(d / np.array([.112, .140, .088])) ** 2.3).sum(1) ** (1 / 2.3)
-    k = np.clip((Q[ids][head][:, 1] - top - .03) / .05, 0, 1)[:, None]
-    X = Q[ids].copy()
-    stone_ = cut(c + d / np.maximum(r, .2)[:, None], c, [((1, .10, .55), .066), ((1, .10, -.55), .066), ((.85, .95, 0), .092), ((.8, -1, 0), .082), ((-1, .35, .5), .080), ((-1, .35, -.5), .080), ((0, 1, .8), .098), ((0, 1, -.8), .098), ((.1, .1, 1), .066), ((.1, .1, -1), .066)])
-    X[head] = S[head] * (1 - k) + stone_ * k
-    trunk = (arm < 1.75) & (leg < 1.75) & ~head  # no anatomy: a relaxed form
-    Y = cloth.relax(X, f2, 16, .5)
-    nr = cloth.normals(Y, f2)
-    core = np.where(head[:, None], X, Y) - nr * np.where(head | (arm > 1.86) | (leg > 1.9), .004, .013)[:, None]
-    X[trunk] = Y[trunk] + nr[trunk] * .010
-    foot = leg > 1.90  # a closed shoe of plate, no toes
-    X[foot] = S[foot] + cloth.normals(S, f2)[foot] * .010
-    body_ = trunk & (arm < .05) & (leg < .04)  # breast, back and hips are cut flat
-    mid = np.array([0., 0, 0])
-    for lo, hi, planes in ((1.20, 1.60, [((1, .25, .62), .118), ((1, .25, -.62), .118), ((-1, .1, .45), .128), ((-1, .1, -.45), .128)]), (.84, 1.02, [((1, -.35, .7), .105), ((1, -.35, -.7), .105), ((-1, 0, .6), .125), ((-1, 0, -.6), .125)])):
-        q = body_ & (X[:, 1] > lo * tall / 1.8) & (X[:, 1] < hi * tall / 1.8)
-        mid = np.array([X[q][:, 0].mean(), (lo + hi) / 2 * tall / 1.8, 0])
-        X[q] = cut(X[q], mid, planes)
-    y = X[:, 1] / tall * 1.84
-    off = np.zeros(len(X), bool)  # where no plate is: the joints
-    for v, places in ((arm, ((-.04, .07), (.84, 1.13), (1.80, 1.93))), (leg, ((-.03, .10), (.86, 1.12), (1.78, 1.92)))):
-        for a0, a1 in places:
-            off |= (v > a0) & (v < a1)
-    off |= body_ & (((y > 1.045) & (y < 1.175)) | ((y > 1.50) & (y < 1.585)))
-    off |= (y > 1.545) & (y < 1.60) & ~(arm > -.5)
-    off |= trunk & (np.abs(X[:, 2]) < .006) & (X[:, 0] < mid[0]) & (arm < 0)
-    M2 = dark()
-    out = []
-    for name, P, faces, mm in (('core', core, f2, M2), ('machine', X, [f for f in f2 if not any(off[i] for i in f)], m)):
-        put = body.skin(P, W, H, G, N)
-        use = np.unique([i for f in faces for i in f])
-        n = -np.ones(len(P), int)
-        n[use] = np.arange(len(use))
-        me = bpy.data.meshes.new(name)
-        me.from_pydata(view.tob(put[use]).tolist(), [], [[int(n[i]) for i in f] for f in faces])
-        me.shade_smooth()
-        o = bpy.data.objects.new(name, me)
-        bpy.context.collection.objects.link(o)
-        me.materials.append(mm)
-        crew.keep_rest(o, P[use])
-        crew.value(o, 'arm', arm[use])
-        crew.value(o, 'leg', leg[use])
-        t = o.modifiers.new('fine', 'SUBSURF')
-        t.levels = t.render_levels = 2
-        if name == 'machine':
-            t = o.modifiers.new('thick', 'SOLIDIFY')
-            t.thickness, t.offset = .0085, -1
-            t = o.modifiers.new('bevel', 'BEVEL')
-            t.width, t.segments, t.limit_method, t.angle_limit = .0018, 2, 'ANGLE', .9
-        out.append(o)
-    out[1].parent = out[0]
-    return out[0]
-
-
-def dark():
-    """the core under the plates: dark metal in rings, like a bellows"""
-    t = mat.Tree('core')
-    p = t.attr('rest', 1)
-    x, y, z = t.xyz(p)
-    arm, leg = t.attr('arm'), t.attr('leg')
-    along = t.math('ADD', t.math('MULTIPLY', t.math('MAXIMUM', arm, 0.), .30), t.math('ADD', t.math('MULTIPLY', t.math('MAXIMUM', leg, 0.), .42), z))
-    ring = t.math('SINE', t.math('MULTIPLY', along, 520.))
-    return t.end(t.bsdf(Base_Color=(.045, .046, .050), Metallic=.8, Roughness=.36, Normal=t.bump(ring, .0022, .9)))
+    return stand(H, G, N, M, seed, kind)
 
 
 def stone(points, seed, squash):
@@ -215,7 +115,7 @@ def build(shot, opt):
     cam = np.array(shot['cam'][0], float)
     to = np.array(shot['cam'][1], float) - cam
     to /= np.linalg.norm(to)
-    shell = ceramic()
+    shell = metals()
     right = np.cross(to, [0, 0, 1.])
     right /= np.linalg.norm(right)
     upw = np.cross(right, to)
@@ -233,12 +133,13 @@ def build(shot, opt):
         a = np.radians(turn)
         fwd = u * np.cos(a) + v * np.sin(a)  # it looks along the face
         left = np.cross(n, fwd)
-        o = machine(pose, shell, 11 + j)
+        parts = machine(pose, shell, 11 + j, 'module' if pose in ('bend', 'kneel') else 'lever')
         # the body looks to -y, up is z, its left is +x
         R = mathutils.Matrix(np.stack([left, -fwd, n], 1).tolist())
-        o.matrix_world = R.to_4x4()
-        o.location = c + n * .04 + u * off[0] + v * off[1]
-        bodies.append(np.asarray(o.location) + n * .95)
+        at = c + n * .04 + u * off[0] + v * off[1]
+        for o in parts:
+            o.matrix_world = mathutils.Matrix.Translation(at.tolist()) @ R.to_4x4()
+        bodies.append(at + n * .95)
     # ---- light: one blade comes in from outside, the stone gives each body a piece
     src = np.array(shot['from'], float)
     kit.area('blade', src, (0, 0, 0), (.10, 1.5), 900 * g('key'), (.95, .97, 1.), 9, roll=shot.get('roll', 20))
@@ -267,6 +168,6 @@ def build(shot, opt):
 
 
 SHOTS = {'b-cng': dict(cam=((.75, -5.0, .45), (-.05, 0, .05), 23, 4., (0, 0, 0)), roll=24, people=[], expo=.5, **{'from': (2.4, -2.6, 2.6)},
-                       bodies=[(7, 'stand', 20, (0, 0)), (11, 'reach', 150, (0, 0)), (16, 'kneel', 200, (0, 0)), (15, 'reach', 100, (-.3, 0)), (3, 'bend', 0, (-.45, .1)), (1, 'kneel', 40, (0, 0)), (0, 'bend', 200, (0, 0)), (19, 'bend', 330, (-.2, 0))])}
+                       bodies=[(7, 'stand', 20, (0, 0)), (11, 'reach', 150, (0, 0)), (16, 'kneel', 200, (0, 0)), (15, 'reach', 100, (-.3, 0)), (3, 'bend', 0, (-.45, .1)), (1, 'kneel', 40, (-.26, -.35)), (0, 'bend', 200, (0, 0)), (19, 'bend', 330, (-.2, 0))])}
 
 __all__ = ['SHOTS', 'build']
