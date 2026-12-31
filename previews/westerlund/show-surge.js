@@ -4,9 +4,9 @@ import { calm, throttle } from './show-strike-kit.js';
 import { beats } from './fx-surge.js';
 import { THROAT } from './reach-kit.js';
 import { Duel, THREE, V, ease, mix, sat, rnd, quiet, Cut, swarm, SWARM } from './show-surge-kit.js';
-import { Tendrils } from './show-mines-kit.js';
+import { Throat } from './show-surge-throat.js';
 
-const A = V(), B = V(), C = V(), D = V(), P = V(), X = V(1, 0, 0), ONE = [1, .97, .93], NOW = {}, SIDE = V(), UP = V(), RING = [0, 210, 0, 1e5];
+const A = V(), B = V(), C = V(), D = V(), P = V(), X = V(1, 0, 0), ONE = [1, .97, .93], NOW = {}, RING = [0, 210, 0, 1e5];
 // the parts that all six films share. o.at: second of the strain. o.shot: options of fx-surge.js. o.cut: [rest place where the line meets the target first, rest place where it leaves it]. The target drifts, the line does not move. o.wound: radius of the slot where the light goes in and where it comes out (in core radii), o.cuts: seconds of the cut, o.hold: seconds until the ship comes apart after it, o.inside: changes the light in the target
 // o.also: ships behind the first one, on the same line: { ship, behind: metres, turn: [roll, yaw, pit], cut }. o.cams: [[from second, (k, w) => camera]]
 // The gun does not turn on its ship, so the ship turns until the axis of the barrel m meets the mark. It turns round the mouth: the place of the mouth stays. The line of light is that axis and never another one (test: "each beam lies on the axis of its barrel")
@@ -91,41 +91,28 @@ const oldGun = (ctx) => duel(ctx, {
     [14.6, ({ f, m, hit }, k) => { f.look(mix(-420, -450, k), 230, mix(520, 560, k), mix(m.p.x, hit.x, .46), 0, -60, 44); return 'both'; }]],
 });
 
-// l1. The throat is held by muscle. It burns while it holds, and it does not let go
-const FIRE = { r: 1, v: 20, angle: .4, amount: 1.6, dur: 8, life: .6, heat: 1.75, color: [.5, .42, .36], reach: 22, reachMax: 60, seed: 1 };
-// the ship of this film has a living throat. The ship of the fleet keeps its steel muzzle
+// l1. A burnt steel barrel, and arms of flesh that hold it. They close round the light while it grows. The shot bends them back and burns their points
+const FIRE = { r: 1, v: 20, angle: .4, amount: 1.4, dur: 8, life: .6, heat: 1.75, color: [.42, .36, .32], reach: 22, reachMax: 60, seed: 1 };
+// the ship of this film has no muzzle of its own: the barrel stands there (show-surge-throat.js). The ship of the fleet keeps its steel muzzle
 const LIVING = { id: 'throat', build(make) { THROAT.on = true; try { make(); } finally { THROAT.on = false; } } };
-const throat = (ctx) => { let T = null, K = null; const n = 15; return duel(ctx, {
+const throat = (ctx) => { let T = null; const ST = { w: 0, gather: 0, fire: 0, limp: 0, load: 0, ember: 0 }; return duel(ctx, {
   cues: '.4-4.25 strain3 .5; 1.2-4.25 rumble .4; 4.25 surge-strain .9; 4.25 surge-hush .8; 4.54 surge-fire 1; 4.54 plasma2 .5; 4.6 inside .5 .4; 4.8-7.4 lance .8; 7.6 surge-bite 1 .3; 7.9 broken .6 .3; 10.5 surge-cool .7 -.1; 11-14 strain1 .3',
-  film: { loop: 18, still: 6.6, fov: 40, sky: { a: '#060806', b: '#2c3a24', c: '#2a2038', dust: .7 }, sun: 1.2, fill: 1.4 }, gun: ['mma', 'P', 'ship2'], own: LIVING, prey: ['spc', 'A', 'ship2'], place: { p: [900, -30, -130], yaw: -1.2, roll: .3, pit: -.05 }, aim: [0, 0, 0], at: .4,
-  shot: { r: 7.6, c: [.74, 1.22, .46], strain: 3.9, hold: .24, burn: 3.1, fade: 4, seed: 7, coat: 1.5, calm: .8, sign: 'wet' }, ember: 1.0, push: 24, wound: [1.6, 4.4], tear: 18, kick: 210, wide: 150, back: 120, soft: 5, shiver: .8,
-  events: (e) => { T = new Tendrils(e.f, n + 4); K = caps(e.f, n); },
-  mark: ({ f, sg, m, skin, S, r: r0 }, t, w, u, q) => { const r = r0 * .8; T.begin(); const s = w - .4, hold = u < 0 ? ease(.3, S.strain * .8, s) : 1, burn = u < 0 ? 0 : sat(u / S.burn), cool = u < S.burn ? 0 : 1 - Math.exp(-(u - S.burn) * .35);
-    for (let i = 0; i < n; i++) { const g = (i + .3 * rnd(i)) / n * 6.283, pull = hold * (1 - .6 * cool) * (.8 + .2 * Math.sin(w * 9 + i * 2.1) * (.3 + (q.load || 0))), out = 2 + .2 * rnd(i + 4), l = r * (11 + 5 * rnd(i + 8)), sn = i % 4 === 1 && u > S.burn * .55 ? ease(0, .5, u - S.burn * .55 - i * .06) : 0, tw = .5 * Math.sin(w * (u > 0 && u < S.burn ? 23 : 2.2) + i * 1.7) * (u > 0 && u < S.burn ? .35 : .5);
-      at(m, -l * (1 + .5 * rnd(i)), r * 2.2, g, A); at(m, -l * .55, r * (3.5 - 1.3 * pull + 2 * sn), g + .5 * (rnd(i + 2) - .3), B); /* the caps stand round the light like the claws of a ring, points to the front and in */ at(m, r * (.7 * (i % 2) - 1.5) - sn * r * 7, r * (3.7 - .8 * pull + 5 * sn), g + (i % 3 - 1) * .10 + tw * .1, C); at(m, r * (mix(.1, .9, pull) + .7 * (i % 2)) - sn * r * 12, r * mix(3.7, out, pull) + sn * r * (7 + 2 * tw), g + (i % 3 - 1) * .13 + tw * .12, D);
-      cap(K, i, C, D, r * .8, u < 0 ? .5 * (q.load || 0) : cool === 0 ? 1 : Math.exp(-(u - S.burn) * .5)); /* the light jumps from each cap to the beam that it holds */ const kc = (u < 0 ? .5 * (q.load || 0) * hold : (q.fire || 0)) * (1 - sn); if (kc > .02 && !q.held) { const c = S.c; at(m, r * 2.6, r * .75, g + .5 + .35 * Math.sin(w * 5 + i), B3); E.copy(D).addScaledVector(F.subVectors(D, C).normalize(), r * .5); A2.copy(E).lerp(B3, .4).addScaledVector(m.d, r * .3); B2.copy(E).lerp(B3, .75).addScaledVector(m.d, r * .1); sg.thread(E, A2, B2, B3, r * .2, r * .07, c, kc * 1.5, r * .06, i * 7, .5); }
-      T.put(A, B, C, D, r * (.38 + .55 * rnd(i + 11) ** 2), r * .12, pull, i + 3, .2 + s * .2, u < 0 ? .5 * (q.load || 0) : burn > 0 && cool === 0 ? 1.15 + .8 * burn : 1.9 - .8 * cool); if (u > .3 && i % 3 === 0 && f.vfx?.gas?.now) { FIRE.seed = i + 1; FIRE.r = r * .14; f.vfx.gas.now(D, P.copy(D).sub(C).normalize(), u - .3 - i * .05, FIRE); } }
-    T.end(); K.instanceMatrix.needsUpdate = K.geometry.attributes.heat.needsUpdate = true; },
-  cams: [[0, ({ f, m }, k) => { cam(f, m.p, mix(84, 96, k), mix(-24, 14, k), mix(104, 72, k), mix(-34, -8, k), 0, 0, 42); return 'gun'; }],
-    [4.5, ({ f, m }, k) => { cam(f, m.p, mix(70, 96, k), mix(38, 52, k), mix(180, 220, k), mix(24, 46, k), 0, 0, 50); return 'gun'; }],
+  film: { loop: 18, still: 3.9, fov: 40, sky: { a: '#060806', b: '#2c3a24', c: '#2a2038', dust: .7 }, sun: 1.2, fill: 1.4 }, gun: ['mma', 'P', 'ship2'], own: LIVING, prey: ['spc', 'A', 'ship2'], place: { p: [900, -30, -130], yaw: -1.2, roll: .3, pit: -.05 }, aim: [0, 0, 0], at: .4,
+  shot: { r: 6.6, c: [.74, 1.22, .46], strain: 3.9, hold: .24, burn: 3.1, fade: 4, seed: 7, coat: 1.7, calm: .8, sign: 'wet', lip: 0 }, ember: .8, push: 24, wound: [1.85, 5.1], tear: 18, kick: 210, wide: 150, back: 120, soft: 5, shiver: .8,
+  events: (e) => { T = new Throat(e.f, e.S.c); },
+  mark: ({ f, m, S }, t, w, u, q) => { const s = w - .4, on = u >= 0 && u < S.burn, old = Math.max(0, u - S.burn), blow = u < 0 ? 0 : ease(0, .22, u) * (1 - ease(S.burn, S.burn + 1.6, u));
+    ST.w = w; ST.gather = u < 0 ? .25 + .75 * ease(.2, S.strain * .7, s) : .25 * ease(6, 9, old); ST.load = u < 0 ? (q.held ? 1.1 : q.load || 0) : on ? .8 * (q.fire || 0) : .7 * Math.exp(-old * 1.4); ST.fire = blow; ST.limp = u < 0 ? 0 : ease(S.burn - .2, S.burn + 1.8, u); ST.ember = u < .2 ? 0 : on ? .2 + 1.0 * sat(u / S.burn) : 1.2 * Math.exp(-old * .16);
+    T.pose(m, ST, u < 0 ? 0 : on ? .3 + .9 * sat(u / S.burn) : 1.25 * Math.exp(-old * .20), u < 0 ? 0 : sat(u / S.burn));
+    if (u > .4 && f.vfx?.gas?.now) for (let i = 1; i < 9; i += 3) { T.tip(i, P, D); FIRE.seed = i + 1; FIRE.r = .9; f.vfx.gas.now(P, D, u - .4 - i * .05, FIRE); } },
+  cams: [[0, ({ f, m }, k) => { cam(f, m.p, mix(66, 74, k), mix(30, 12, k), mix(74, 92, k), mix(-16, 0, k), 0, 0, 42); return 'gun'; }],
+    [4.5, ({ f, m }, k) => { cam(f, m.p, mix(64, 92, k), mix(38, 54, k), mix(150, 190, k), mix(14, 34, k), 0, 0, 48); return 'gun'; }],
     [5.4, ({ f, m, hit }, k) => { f.look(mix(260, 300, k), -120, 620, mix(m.p.x, hit.x, .46), 0, -60, 54); return 'both'; }],
     [6.0, ({ f, hit }, k) => { cam(f, hit, mix(560, 590, k), mix(170, 150, k), mix(420, 450, k), 140, 0, -10, 48); return 'prey'; }],
     [7.1, ({ f, hit }, k) => { cam(f, hit, mix(170, 230, k), mix(150, 130, k), mix(440, 500, k), 70, 0, 0, 46); return 'prey'; }],
     [8.8, ({ cuts }, k) => { cuts[0].through(mix(380, 430, k), 0, mix(5, -3, k), 30); return 'prey'; }],
-    [10.5, ({ f, m }, k) => { cam(f, m.p, mix(46, 60, k), 20, mix(66, 84, k), -18, 0, 0, 42); return 'gun'; }],
+    [10.5, ({ f, m }, k) => { cam(f, m.p, mix(58, 72, k), mix(22, 30, k), mix(84, 104, k), mix(-6, 0, k), 0, 0, 42); return 'gun'; }],
     [14.0, ({ f, m, hit }, k) => { f.look(mix(-380, -420, k), 240, mix(520, 570, k), mix(m.p.x, hit.x, .46), 0, -60, 44); return 'both'; }]],
 }); };
-// a cap of bone on the point of a tendril: a sleeve in three rings, and a claw that is open on the side of the beam. Its lip glows when it holds the light
-const E = V(), F = V(), A2 = V(), B2 = V(), B3 = V(), M4 = new THREE.Matrix4(), QC = new THREE.Quaternion(), ONE3 = V(1, 1, 1);
-const caps = (f, n) => { const pts = [[.30, -1.5], [.36, -1.42], [.37, -1.0], [.31, -.94], [.41, -.86], [.43, -.4], [.35, -.33], [.46, -.24], [.48, .22], [.40, .46], [.31, .5], [.26, .34], [.20, -.1], [0, -.2]].map(([x, y]) => new THREE.Vector2(x, y)), g = new THREE.LatheGeometry(pts, 18), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), a = Math.atan2(z, x), k = 1 + .10 * Math.cos(a * 5) * sat(y + 1.2), tooth = y > .2 ? .55 * Math.max(0, Math.cos(a * 3)) ** 3 * Math.hypot(x, z) : 0; p.setXYZ(i, x * k, y + tooth * 1.4, z * k); } g.computeVertexNormals(); g.rotateZ(-Math.PI / 2); g.setAttribute('heat', new THREE.InstancedBufferAttribute(new Float32Array(n), 1).setUsage(THREE.DynamicDrawUsage));
-  const mat = new THREE.MeshStandardMaterial({ color: '#8b7f6b', roughness: .58, metalness: .12, side: THREE.DoubleSide }); mat.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float heat;varying float vHeat;varying vec3 vCap;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvHeat=heat;vCap=position;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vHeat;varying vec3 vCap;').replace('#include <color_fragment>', '#include <color_fragment>\nfloat groove=smoothstep(.0,.05,min(abs(vCap.x+.95),abs(vCap.x+.31))),rr=length(vCap.yz),ribs=.75+.25*sin(atan(vCap.z,vCap.y)*15.+vCap.x*6.);diffuseColor.rgb*=(.25+.75*groove)*ribs*mix(1.,.22,smoothstep(.05,.6,vCap.x));').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=vec3(1.9,.72,.18)*vHeat*smoothstep(.25,.75,vCap.x)*(.4+.6*ribs)+vec3(.8,1.3,.5)*vHeat*2.*smoothstep(.36,.2,rr)*step(-.25,vCap.x);'); };
-  const o = new THREE.InstancedMesh(g, mat, n); o.frustumCulled = false; o.castShadow = o.receiveShadow = true; f.scene.add(o); f.loose.push(o); f.trash.push(g, mat); return o; };
-const cap = (o, i, c, d, s, heat) => { F.subVectors(d, c).normalize(); QC.setFromUnitVectors(X, F); o.setMatrixAt(i, M4.compose(E.copy(d).addScaledVector(F, -s * .1), QC, ONE3.setScalar(s))); o.geometry.attributes.heat.setX(i, heat); };
-// a place round the mouth: x along the shot, r to the side, g angle. For the parts of a gun that move with it
-const at = (m, x, r, g, out) => { sides(m.d); return beside(m, m.d, x, r, g, out); };
-// the same with the direction d, after sides(d)
-const sides = (d) => { UP.set(0, 1, 0).addScaledVector(d, -d.y).normalize(); SIDE.crossVectors(d, UP); }, beside = (m, d, x, r, g, out) => out.copy(m.p).addScaledVector(d, x).addScaledVector(UP, Math.cos(g) * r).addScaledVector(SIDE, Math.sin(g) * r);
-
 // l2. Many small ships give their light to one line. Some give too much
 const many = (ctx) => { const L = [], N = SWARM, QT = new THREE.Quaternion(), FRAME = new THREE.Quaternion(); return duel(ctx, {
   cues: '.5-4.45 strain2 .5; 1-4.45 rumble .4; 4.45 surge-strain .9; 4.45 surge-hush .8; 4.76 surge-fire2 1; 4.76 particle2 .5; 4.82 inside .5 .4; 5-8.2 particle .7; 8.4 surge-bite 1 .3; 8.7 broken .6 .3; 11 surge-cool .7; 11.8-14.4 rumble .3',
