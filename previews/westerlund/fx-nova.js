@@ -10,11 +10,11 @@ import { TILE_V, TILE_F, LIT, Tiles, cell, SMALL, SHARP } from './fx-tiles.js';
 // shine: how bright it stands beside the others. dust: dark matter in front of the light. glow: how much light the gas gives. last: how slowly it cools
 export const FORMS = {
   mma: { id: 0, size: 1, hot: [1, .9, .75], mid: [1, .5, .16], cool: [.8, .2, .05], dust: 1, glow: 1, last: 1 }, // the Reach: the old body as it was, only sharp
-  exu: { size: 1.80, id: 1, hot: [1, .86, .62], mid: [1, .42, .10], cool: [.62, .20, .05], dust: 1.5, glow: 1.9, last: 1.8, shine: 1.15, soot: [.26, .23, .21] },
+  exu: { size: 1.62, id: 1, hot: [1, .86, .62], mid: [1, .42, .10], cool: [.62, .20, .05], dust: 1.5, glow: 1.9, last: 1.8, shine: 1.15, soot: [.26, .23, .21] },
   cng: { id: 2, size: 1.52, hot: [1, .98, .94], mid: [.78, .87, 1], cool: [.42, .46, .62], dust: 1.4, glow: .66, last: 1.6, soot: [.46, .48, .54] },
   gfd: { size: 1.66, id: 3, hot: [1, .93, .70], mid: [1, .64, .16], cool: [.80, .36, .06], dust: .35, glow: .86, last: 1.6, shine: 1.1 },
   jsn: { size: 1.70, id: 4, hot: [.90, .95, 1], mid: [.55, .66, 1], cool: [.30, .32, .62], dust: 1.0, glow: 1.05, last: 1.5, shine: 1.6, soot: [.22, .24, .30] },
-  nmb: { size: 1.86, id: 5, hot: [1, .88, 1], mid: [.62, .28, 1], cool: [.34, .13, .72], dust: .7, glow: .8, last: 1.4, shine: 2 },
+  nmb: { size: 2.0, id: 5, hot: [1, .88, 1], mid: [.62, .28, 1], cool: [.34, .13, .72], dust: .7, glow: .8, last: 1.6, shine: 2.6 },
   spc: { id: 6, hot: [1, .84, .50], mid: [1, .40, .10], cool: [.46, .15, .05], dust: 1.7, glow: .20, last: 1.5, shine: 1.6, size: 1.95, soot: [.20, .17, .15] },
   uic: { id: 7, size: 1.60, hot: [.97, 1, .95], mid: [.70, 1, .78], cool: [.34, .60, .44], dust: .08, glow: .72, last: 1.5 },
   asi: { id: 8, size: 1.48, hot: [.92, 1, 1], mid: [.60, .90, .94], cool: [.20, .34, .38], dust: 1.1, glow: 1.0, last: 1.5, shine: 1.3, soot: [.16, .19, .20] },

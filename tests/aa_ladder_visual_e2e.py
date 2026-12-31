@@ -1,7 +1,7 @@
 """ONLY ON THIS PICTURE BRANCH, never to merge: the jobs of the difficulty test draw the ends of the ships in its place (tests/aa_blast_visual_e2e.py), in three parts for each run, so that the workflow stays as it is."""
 import os
 
-PARTS = {"ladder": ("new", "seat", "jsn"), "ladder-wide": ("new", "seat", "nmb"), "ladder-hand": ("old", "near", "jsn nmb")}
+PARTS = {"ladder": ("new", "near", "mma exu nmb"), "ladder-wide": ("new", "seat", "mma exu"), "ladder-hand": ("new", "seat", "nmb")}
 
 
 def main():
