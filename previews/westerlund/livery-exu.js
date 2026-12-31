@@ -3,7 +3,7 @@
 import { letters } from './livery.js';
 export const sides = 'same', belly = true, finish = (s) => ({ rough: .62, metal: .05, wear: s.kind === 'fighter' || s.kind === 'craft' ? .3 : .42 });
 // three letters for each class. The key wins over the size: a role has its own trade
-export const CODES = { ship1: 'DDG', ship2: 'CLG', ship3: 'BCV', ship4: 'BBS', ship5: 'BBT', carrier1: 'CVL', taker1: 'LCA', role1: 'PGM', role2: 'LSG', role3: 'FFG', role4: 'GMS', role5: 'CGL', role6: 'AKR', role7: 'CVF', role8: 'BMR', role9: 'ARS', role10: 'BBX', role11: 'PTB', role12: 'EMS', role13: 'AGP', craft1: 'LCP', craft2: 'AOM', craft3: 'YTB', craft4: 'YFT', fighter1: 'FSF', rig1: 'RMN', rig2: 'RBD', station1: 'SOP', station2: 'SNB', station3: 'SCS', yard3: 'SYD', def1: 'SDP', more1: 'BMX' };
+export const CODES = { ship1: 'DDG', ship2: 'CLG', ship3: 'BCV', ship4: 'BBS', ship5: 'BBT', carrier1: 'CVL', taker1: 'LCA', role1: 'PGM', role2: 'LSG', role3: 'FFG', role4: 'GMS', role5: 'CGL', role6: 'AKR', role7: 'CVF', role8: 'BMR', role9: 'ARS', role10: 'BBX', role11: 'PTB', role12: 'EMS', role13: 'AGP', craft1: 'LCP', craft2: 'AOM', craft3: 'YTB', craft4: 'YFT', fighter1: 'FSF', rig1: 'RMN', rig2: 'RBD', station1: 'SOP', station2: 'SNB', station3: 'SCS', yard3: 'SYD', def1: 'SDP', more1: 'BMX', o4: 'LPD', o5: 'DDH', o6: 'ACS', o7: 'CBG', r4: 'LSM', r5: 'EWS' };
 // height of the mark in metres: one for each size of ship, never one for a single ship (the Administrator, 2026-12-22). A new ship must have room for it on roof and belly; if not, the console says so
 export const tall = (s) => { const big = /-(craft|role11$)/.test(s.key); return s.L < 8 ? .16 : s.L < 60 ? .75 : big ? 3 : s.L < 270 ? 4.6 : s.L < 400 ? 8 : s.L < 900 ? 12 : s.L < 2200 ? 42 : 66; };
 const WORLD = [['earth', '#3d6187'], ['mars', '#8a5238'], ['luna', '#b4b3aa'], ['mercury', '#2c2927']], WHITE = '#d3d3ca', DARK = '#17191b';
@@ -23,6 +23,6 @@ export function sheet(ctx, s) {
   // scale marks at the bow and the stern: a row of ticks in metres up the plate, long at each fifth
   for (const x of [.93, .06]) { const X = W * x, t = Math.max(3, px * .5), st = px * Math.max(1, Math.ceil(6 / px)); let i = 0; for (let y = H - st; y > 0; y -= st, i++) if (s.plate.at(X, y)) ctx.fillRect(X, y, (i % 5 ? 1 : 2.2) * t, Math.max(1, st * .14)); }
   // small marks near doors and guns: a corner frame, or a row of bars. No text
-  const u = Math.max(7, px * .55); for (let i = 0, n = 0; i < 26 && n < 5; i++) { const q = s.place(4.6, { x: s.rnd(), y: s.rnd(), pull: .97, max: u * 2.6, min: u * 2.6, clear: true }); if (!q || q.x < bx + bw * 1.6 && q.x + q.w > bx - bw) continue; ctx.fillStyle = n % 2 ? DARK : WHITE;
+  const u = Math.max(7, px * .55); for (let i = 0, n = 0; i < (s.key === 'P-o4' ? 0 : 26) && n < 5; i++) { const q = s.place(4.6, { x: s.rnd(), y: s.rnd(), pull: .97, max: u * 2.6, min: u * 2.6, clear: true }); if (!q || q.x < bx + bw * 1.6 && q.x + q.w > bx - bw) continue; ctx.fillStyle = n % 2 ? DARK : WHITE;
     if (n++ % 2) for (let e = 0; e < 4; e++) ctx.fillRect(q.x + e * u * .5, q.y, u * .22, u * 1.3); else { const l = Math.max(1, u * .16), m = u * .8; for (const [x, y, e, f] of [[0, 0, 1, 1], [q.h, 0, -1, 1], [0, q.h, 1, -1], [q.h, q.h, -1, -1]]) { ctx.fillRect(q.x + x, q.y + y, m * e, l * f); ctx.fillRect(q.x + x, q.y + y, l * e, m * f); } } }
 }

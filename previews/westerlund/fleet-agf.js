@@ -1,7 +1,8 @@
-// The shelf "Antigravity's proposals" of the shipyard. NOTHING here is a ship of the game: no fleet, no fight and no tag list may import it (proposals.test.mjs). It goes when the Administrator has answered.
+// The shelf "New ships, side by side" of the shipyard: Antigravity's proposals (p, v), our own ships (o) and Antigravity's drawn again (r). NOTHING here is a ship of the game: no fleet, no fight and no tag list may import it (proposals.test.mjs). It goes when the Administrator has answered.
 // models.A: [name, what it is, builder]. from: whose colors, skin and paint a model takes: { fleet, set } and, for a ship of today with side thrusters on it, its key and pods.
 import { MISSING_SHIP_BUILDERS as B } from './agf-ships.js';
 import { VTOL_POD_SPECS as PODS } from './agf-pods.js';
+import { models as own, from as ownFrom, unit } from './fleet-own.js';
 // id, fleet, set of the colors, name, what it would do, what speaks against it or has to be known
 const SHIPS = [
   ['mma-firstmother', 'mma', 'P', 'First Mother', 'Reach mothership, 2.8 km. It grows six ships in its flanks', 'It’s smaller than the Reach’s biggest warship, which is 3 km'],
@@ -24,11 +25,14 @@ const SHIPS = [
 export const models = { A: {
   ...Object.fromEntries(SHIPS.map(([id, , , name, what, but], i) => [`p${i + 1}`, [name, `Antigravity’s proposal: ${what}. ${but}`, B[id]]])),
   ...Object.fromEntries(PODS.map((s, i) => [`v${i + 1}`, [`${s.name} with side thrusters`, `Antigravity’s proposal: the ship of today with four engines that turn, so that it can hop sideways and keep its nose on you. Facing would count for less`, null]])),
+  ...Object.fromEntries(Object.entries(own.A).map(([k, [name, what, build]]) => [k, k[0] === 'r' ? [`${name}, drawn again`, what, build] : [name, k === 'o21' ? `The one you approved on December 22, back from the archive. ${what}` : `My proposal. ${what}`, build]])),
 } };
 const FLEET = { Reach: 'mma' };
 export const from = {
   ...Object.fromEntries(SHIPS.map(([, fleet, set], i) => [`p${i + 1}`, { fleet, set }])),
   ...Object.fromEntries(PODS.map((s, i) => [`v${i + 1}`, { fleet: FLEET[s.faction] || s.faction.toLowerCase(), set: s.set, key: s.key, pods: s }])),
+  ...ownFrom,
 };
+export { unit }; // metres for one unit of a model, where that is not 1
 export const langs = {};
 export const pal = {}, look = {}; // each model brings its own by from

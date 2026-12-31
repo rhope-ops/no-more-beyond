@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en" data-code="../../../previews/westerlund/"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Navy Sovereign: Zeus, before and new</title>
+<meta name="claude:search" content="A 3D viewer of the Navy Sovereign warship Zeus from the game No More Beyond, before and after small added details. Turn the ship by dragging, zoom by scroll or pinch, and switch between the two versions, both at the same scale. Dark space, one sun, finished surfaces.">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
+<style>
+html,body{margin:0;height:100%;background:#05070a;color:#e9e7e1;font:18px/1.4 "Barlow Semi Condensed",system-ui,sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}canvas:focus-visible{outline:2px solid #fff;outline-offset:-3px}
+#head{position:fixed;left:24px;top:18px;margin:0;pointer-events:none;text-shadow:0 0 6px #000}h1{margin:0;font-size:30px;font-weight:600;line-height:1.15}#len{margin:2px 0 0;font-size:18px;color:#c3c9ce}
+nav{position:fixed;left:0;right:0;bottom:22px;display:flex;flex-wrap:wrap;justify-content:center;gap:12px 28px;padding:0 16px;pointer-events:none}nav[hidden]{display:none}nav div{display:flex;pointer-events:auto}
+button{font:inherit;min-height:48px;padding:0 24px;color:#e9e7e1;background:#151b25;border:1px solid #5a6675;cursor:pointer;white-space:nowrap}#ship button+button{border-left:0}
+button[aria-pressed=true]{background:#e9e7e1;color:#10141b}button:focus-visible{outline:2px solid #fff;outline-offset:3px;position:relative;z-index:1}
+#say{position:fixed;left:24px;right:24px;top:50%;margin:0;text-align:center;pointer-events:none}
+</style></head>
+<body><canvas id="gl" tabindex="0" role="img" aria-label="The Navy Sovereign Zeus. Drag to turn it, scroll or pinch to zoom."></canvas>
+<div id="head"><h1 id="name"></h1><p id="len"></p></div>
+<nav id="bar" aria-label="Ship" hidden><div id="ship" role="group" aria-label="Ship"><button data-n="0">Before</button><button data-n="1">New</button></div></nav>
+<p id="say" role="status">Loading both ships</p>
+<script type="module" src="./page.js"></script></body></html>
