@@ -52,6 +52,8 @@ DRUMS = {
 }
 SPAN = dict(violins=(55, 91), violas=(48, 84), cellos=(36, 72), basses=(28, 55), horns=(35, 77), trombones=(34, 69), trumpets=(53, 84), tuba=(28, 60), clarinet=(50, 89), bassoon=(34, 70))  # what a hand can reach
 KEPT = {}
+TORN = dict(trombones=.74)  # the loudest of four layers has 12 dB more between 2.5 and 9 kHz than the third: at the end of each count it tore (the Maintainer, 2026-12-31: "a scratchy peak")
+SILK = [('peak', 3300, -3, .8), ('hs', 6500, -4)]  # takes the scrape off a loud bow and the tear off a loud trumpet
 
 
 # ================================================================ players
@@ -107,7 +109,7 @@ def short(who, players=2, ring=.16, spread=.35):
         r = V.RNG(seed)
         out = np.zeros((2, LEAD + int((min(d, .5) + ring + .06) * SR)), F32)
         for k in range(players):
-            root, f = pick(folder, m, v, k % 2, int(r.integers(8)))
+            root, f = pick(folder, m, min(v, TORN.get(who, 1)), k % 2, int(r.integers(8)))
             x, half, off = stroke(f, root)
             ratio = 2 ** ((m - root - np.clip(off, -70, 70) / 100) / 12)
             y = placed(stretch(x, ratio, 0, int(x.shape[1] / ratio)), int(half / ratio))
@@ -310,8 +312,8 @@ def residual():
     first, second = between(song, 4, 20), between(song, 24, 48)
     # the melody: horns and violas; from bar 12 the violins, from bar 24 the trumpets, from bar 40 all
     p.sing('horns', 'horns', -13, [(b, d, m, v * .86) for b, d, m, v in first] + [(b, d, m, v * .95) for b, d, m, v in second], -.30, 'hall', -10, melody=True, auto=[(0, 0), (19, 0), (24, -3), (48, -3)])
-    p.sing('trumpets', 'trumpets', -16.5, second, .18, 'hall', -12, melody=True, bite=-1)
-    p.sing('violins', 'violins', -17.5, between(song, 12, 20) + second, -.45, 'hall', -9, melody=True, players=2)
+    p.sing('trumpets', 'trumpets', -16.5, [(b, d, m, v * .86) for b, d, m, v in second], .18, 'hall', -12, melody=True, bite=-4, eq=SILK)
+    p.sing('violins', 'violins', -18, between(song, 12, 20) + second, -.45, 'hall', -9, melody=True, players=2, eq=SILK)
     p.sing('violas', 'violas', -19, first, .30, 'hall', -9, players=2)
     p.sing('trombones above', 'trombones', -19, shifted(between(song, 32, 48), -12, .95), .35, 'hall', -11)
     # the count in the bass
@@ -325,8 +327,8 @@ def residual():
         r = near(c[2], 40)
         for k in range(28):
             (right if k % 2 else left).append((c[0] + k / 4, .2, r + (19 if k % 2 else 12), .34 + .60 * (k in westerlund_factions_cold.COUNT)))
-    p.bows('run left', 'violas', -19.5, left, -.65, ring=.07, wet=-12, eq=[('hs', 2500, 3)])
-    p.bows('run right', 'violins', -19.5, right, .65, ring=.07, wet=-12, eq=[('hs', 2500, 3)])
+    p.bows('run left', 'violas', -19.5, left, -.65, ring=.07, wet=-12)
+    p.bows('run right', 'violins', -20.5, right, .65, ring=.07, wet=-12, eq=SILK)
     # the start: the count alone, plucked, then bowed; kettledrums under it
     count = westerlund_factions_cold.COUNT
     ends = (*count[1:], 28)
@@ -347,8 +349,9 @@ def residual():
     p.sing('floor', 'basses', -22, [(b, d, near(m % 12, 33), v) for b, d, m, v in notes('mass') if d > 1], .1, 'hall', -9, bite=None, curve=dict(attack=.4, release=.8, glide=.01, dip=.05, swell=.1))
     p.carpet('carpet', 'violas', -24, voices(A, 52, 69, 3, song), .25, auto=[(0, 0), (4, -4), (12, 0), (24, 0)])
     p.carpet('carpet low', 'cellos', -22.5, beside(voices(Z, 48, 65, 3, song), song), .30, auto=[(0, 0), (24, -1), (32, 0), (40, 2), (48, 2)])
-    # bar 20: a chord in the high strings that shakes and grows; under it seven steps down
-    p.carpet('shiver', 'violins', -20, voices(H, 60, 79, 4), -.3, auto=[(0, 0), (20, -9), (23.8, 4), (24, 4), (25, 0)])
+    # bar 20: a chord that shakes and grows; under it seven steps down. Violas, not violins: a high tremolo at its loudest is a scratch (the Maintainer, 2026-12-31)
+    p.carpet('shiver', 'violas', -21, voices(H, 52, 71, 4), -.3, auto=[(0, 0), (20, -9), (23.8, 2), (24, 2), (25, 0)])
+    p.tracks['shiver']['eq'] = [('hp', FLOOR['violas']), *SILK]
     fall = [(b, max(d, .3), m, .74) for b, d, m, _ in notes("mid")]
     p.sing('steps down', 'trombones', -16, fall, .3, 'hall', -10, bite=-1)
     p.sing('steps down low', 'basses', -16, shifted(fall, -12), .1, 'hall', -10, bite=0)
@@ -361,7 +364,7 @@ def residual():
     p.play('fall', [(b, d, near(m % 12, 43), v) for b, d, m, v in notes('fall') if b < 80 or b >= 96])
     p.struck('gong', 'gong', -21, [(b, d, m, v * .9) for b, d, m, v in notes('drop')], .3, 'hall', -10, length=6)
     p.struck('cymbals', 'cymbals', -24, [(96, 1, 60, .95), (160, 1, 60, .95), (128, 1, 60, .7)], -.3, 'hall', -10, length=3.5)
-    p.track('cymbal roll', -21, swell(NEW + 'susCymb1-cresc-Long_v1'), -.2, 'hall', -10, drum=True, loose=0)
+    p.track('cymbal roll', -24, swell(NEW + 'susCymb1-cresc-Long_v1'), -.2, 'hall', -10, drum=True, loose=0, eq=[('hs', 6000, -4)])
     p.play('cymbal roll', [(84, 12, 60, 1), (152, 8, 60, .7)])
     return p
 
