@@ -1,6 +1,6 @@
 # Plan: heavy sound for Westerlund (2026-12-22, Central)
 
-**Order (the Maintainer):** "guns should scream and roar with thudding presence. all effects should convey immense weight and power." Example: the game Bodycam.
+**Order (the Administrator):** "guns should scream and roar with thudding presence. all effects should convey immense weight and power." Example: the game Bodycam.
 **Problem, measured on the present files:** railgun, spine gun, particle beam, missile and flak reach their loudest point 60 to 112 ms after the shot (they swell, they do not hit); the laser has 31% of its energy above 4 kHz (tinny); one file for each shot; the page puts all voices into one compressor (-12 dB, 8:1) that presses each attack down; 12 voices, no far versions, no ducking.
 
 **Designs**
@@ -255,7 +255,7 @@ In the page (Chromium, copy with all files): 84 films in 27 elements, 0 page err
 
 ## Proposal: free recordings as layers (only if the synthetic sounds are not heavy enough)
 
-Nothing is downloaded. The Maintainer decides. As of 2026-12-22 (Central). A recording never plays alone: it gives the first edge, the body or the tail, and our own drop, roar and mix stay, so each faction keeps its character.
+Nothing is downloaded. The Administrator decides. As of 2026-12-22 (Central). A recording never plays alone: it gives the first edge, the body or the tail, and our own drop, roar and mix stay, so each faction keeps its character.
 
 | # | recording | licence shown | size, form | layer for |
 |---|---|---|---|---|
@@ -271,4 +271,4 @@ Nothing is downloaded. The Maintainer decides. As of 2026-12-22 (Central). A rec
 - **Confidence:** medium. Licences and sizes come from search results that quote the pages. This environment cannot open Freesound, OpenGameArt, NOAA or NASA, so each page must be read again, and its licence text and date kept, before a download.
 - **Doubts:** 2 does not say who recorded it; 3 does not say how. If the origin stays unclear, leave the file out: a CC0 label is worth nothing when the uploader did not own the sound.
 - **Left out:** files that ask for a name or forbid sale (05520 cannon explosion, Quarry blasting, Deep Metal Impact 37), files with two different licence notes (qubodup 161343 and 182794), mixes of other sounds, paid libraries. NASA launch sounds have their own usage rules and are not CC0.
-- **Needed after a yes:** the Maintainer allows opengameart.org and freesound.org in the environment, or puts the files into the project. Freesound needs an account for a download. The recordings do not go into git; the repo keeps a list with address, author, licence and checksum.
+- **Needed after a yes:** the Administrator allows opengameart.org and freesound.org in the environment, or puts the files into the project. Freesound needs an account for a download. The recordings do not go into git; the repo keeps a list with address, author, licence and checksum.

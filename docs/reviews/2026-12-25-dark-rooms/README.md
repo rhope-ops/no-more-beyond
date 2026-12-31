@@ -42,7 +42,7 @@ Order and three lines for each room: `docs/tasks/westerlund-rooms-dark.md`. 1920
 
 ## Advice for the next step
 1. Rooms: go on in this way. People far, from behind, in profile or in shadow; that is where all readers believed them.
-2. No near faces from this source (MakeHuman shape, hair from numbers). Portraits and talks need another source of heads: scanned heads with a licence that allows it (a cost, so the Maintainer decides), or a portrait that stays mostly in shadow.
+2. No near faces from this source (MakeHuman shape, hair from numbers). Portraits and talks need another source of heads: scanned heads with a licence that allows it (a cost, so the Administrator decides), or a portrait that stays mostly in shadow.
 3. Repairs were stopped after two rounds, as the plan says.
 
 ## Costs

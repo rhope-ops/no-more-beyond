@@ -1,12 +1,12 @@
 # Plan: the Union, from new game to first reward
 
-Date: 2026-12-25 · State: approved by the Maintainer on 2026-12-25 with the four recommendations at the end ("1-4 rec."); all six steps built (PR #157); the flat page of the fight was refused and is replaced by `docs/tasks/westerlund-fight-3d.md`; section 4 changes with the new words on movement (decisions, "Movement", interview open) · Rules it follows: `docs/specs/westerlund-decisions.md`, section "The sandbox, from new game to wreck". All numbers are samples until a test has measured them. Screens are simple and working in this build; the fight is in the 3D space of order point 5.
+Date: 2026-12-25 · State: approved by the Administrator on 2026-12-25 with the four recommendations at the end ("1-4 rec."); all six steps built (PR #157); the flat page of the fight was refused and is replaced by `docs/tasks/westerlund-fight-3d.md`; section 4 changes with the new words on movement (decisions, "Movement", interview open) · Rules it follows: `docs/specs/westerlund-decisions.md`, section "The sandbox, from new game to wreck". All numbers are samples until a test has measured them. Screens are simple and working in this build; the fight is in the 3D space of order point 5.
 
 ## The plan
 
 **Problem.** The systems exist, but the player meets them as lists and panels. Nobody can play a clear way from "who am I" to a first reward. A fight starts at 14.5 km with turns of 10 s, so nothing takes more than one turn to arrive.
 
-**Done means.** A new player starts as the Union and gets to the first reward without help, in the browser: 5 to 10 minutes to make the character and the ship, then about 45. A robot player does the same in 20 worlds without a script error. The Maintainer plays it and says yes.
+**Done means.** A new player starts as the Union and gets to the first reward without help, in the browser: 5 to 10 minutes to make the character and the ship, then about 45. A robot player does the same in 20 worlds without a script error. The Administrator plays it and says yes.
 
 **Designs for the fight at 1,000 km**
 - A. One engine: `battle.js` and its two extensions get a turn of 60 s and shots that stay in flight between turns. One new pure file holds the law of flight and hit. Damage, heat, crew and boarding stay as they are.
@@ -14,7 +14,7 @@ Date: 2026-12-25 · State: approved by the Maintainer on 2026-12-25 with the fou
 - C. A new engine. Clean, but all damage rules must be written and measured again.
 - Choice: **A**. The damage rules are the costly part, and they stay. But it is more than a longer turn. These parts are rewritten: the orders (`take()` keeps 3 to 11 each turn and drops the rest), flight and landing (`send()`, `land()`, `SHIFT`, `GUN.charge`: a shot gets a real path), the planners that also fly the enemy and auto (`plan()`, `auto()`, `forecast()`: they think in 10 s), drives and propellant (`MOVE`, `propellant`), the jump (`LEAVE_IN`, now 20 s), flak reach, the limit of the closing speed, and the stop at 3 km (`SEP`).
 
-**Order of the build.** Each step ends with a test, a fresh review, and a page that the Maintainer can open.
+**Order of the build.** Each step ends with a test, a fresh review, and a page that the Administrator can open.
 1. The fight: flight, hit, cone, dodge, "arrive together", chase, ambush. As a test page with two ships. First, because everything else depends on it.
 2. The hex: zoom in, true models at true places, five steps of sensing, listening and scanning, choices on the thing.
 3. The wreck: flying close, four jobs, hourly finds, the countdown for the crew, real visitors.
@@ -33,7 +33,7 @@ Date: 2026-12-25 · State: approved by the Maintainer on 2026-12-25 with the fou
 - A turn of 60 s plays in about 12 s and slows down at each hit, so a fight of 8 turns takes about 10 minutes with planning.
 - Tests with the old range turn red. Each one is changed only with the reason in the commit; none is skipped.
 
-**Test.** Law of flight against a separate calculation (done for the times, the cone and the dodge of section 4) · 1,000 fights for each balance number · the robot player · the Maintainer's own play.
+**Test.** Law of flight against a separate calculation (done for the times, the cone and the dodge of section 4) · 1,000 fights for each balance number · the robot player · the Administrator's own play.
 
 ## 1. Who you are
 
@@ -190,7 +190,7 @@ Both ships start 1,000 km apart and almost at rest to each other. A small ship t
 - A scan, a call and listening to the thing take 1 minute each; it stays 12 turns. Its logs show what it does after a hit, after six turns near it, or when a Curious captain stays on it.
 - No base pay for an order that was given up.
 
-## Decisions of the Maintainer (2026-12-25: all four as recommended)
+## Decisions of the Administrator (2026-12-25: all four as recommended)
 
 1. Skill -1 for a bad snippet, or only the rule and the percentage? REC: with -1, so that the chart shows the flaw.
 2. The first mission in three versions, or one? REC: three orders that lead to the same wreck.

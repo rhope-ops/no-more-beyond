@@ -1,5 +1,5 @@
 // The tab "Game now": the pages of the game as they are at this moment, open inside the shipyard. They are the real pages, not copies, so this tab is never behind them.
-// The last button shows the list of the Maintainer's requests (orders.js).
+// The last button shows the list of the Administrator's requests (orders.js).
 // Each page is a private artifact of its own. Only the chosen page runs, and it stops when the tab closes. Where the page cannot show another one (a local copy, an old browser), a link stays
 import { AS_OF, ORDERS, STATES } from './orders.js';
 // [heading, pages: [key, name, line, address]]. The newest work first

@@ -1,8 +1,8 @@
 # Hearth, the home world of the Demiurges, and the Last Door: the story (2026-12-23)
 
-**Order** (the Maintainer, 2026-12-23, through the coordinator): "Sandbox ends if you find the Demi home world in westerlund and travel out of the galaxy using its gate". The campaign has the same last choice: leave or stay. The mystery is never solved. What is behind the gate is never told.
+**Order** (the Administrator, 2026-12-23, through the coordinator): "Sandbox ends if you find the Demi home world in westerlund and travel out of the galaxy using its gate". The campaign has the same last choice: leave or stay. The mystery is never solved. What is behind the gate is never told.
 
-**Look: a ring** (chosen by the Maintainer, 2026-12-23): a band with land and weather goes round an empty living world. The round sea on it is the gate. Code and pictures: `westerlund-demiurge.md`. The first look (three versions, `stills/new/demi-hearth.jpg`) was refused.
+**Look: a ring** (chosen by the Administrator, 2026-12-23): a band with land and weather goes round an empty living world. The round sea on it is the gate. Code and pictures: `westerlund-demiurge.md`. The first look (three versions, `stills/new/demi-hearth.jpg`) was refused.
 
 **What stays, as a proposal.** Hearth and its gate are one thing: the world is the door. It is shut, and it opens one time.
 

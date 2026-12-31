@@ -1,4 +1,4 @@
-// The Innumerable Vanguard, the alien faction that hears its own thoughts: the looks of 2026-12-29 as pictures. The Maintainer chose C, Empty middle (9:30 PM Central); A, B, D and E are in the archive (show-groups.js).
+// The Innumerable Vanguard, the alien faction that hears its own thoughts: the looks of 2026-12-29 as pictures. The Administrator chose C, Empty middle (9:30 PM Central); A, B, D and E are in the archive (show-groups.js).
 // Each one is a still picture of a real 3D model, no film: nothing of it is in the game yet.
 const picture = (file, alt) => () => { const el = document.createElement('div'), img = document.createElement('img'); Object.assign(img, { src: `stills/vanguard/${file}.jpg`, alt, draggable: false }); Object.assign(img.style, { width: '1920px', height: '1080px', display: 'block' }); el.append(img); return img.decode().catch(() => {}).then(() => ({ el, loop: 0, still: 0, step() {}, dispose() {} })); };
 const SHIP = 'One large warship, a picture of the model.';

@@ -1,13 +1,15 @@
-# Handoff: No More Beyond
+# Where the work stands (2026-12-30)
 
-Status lives in `docs/status/`, one file per open workstream; read them as `.claude/skills/handoff/PROJECT.md` says. Queue: `docs/tasks/master-plan.md`. Branches not on main: `python3 tools/branches.py`.
+**Goal.** Combat that is fun first: the Firing Solution test, played on its own page. After it: moving over the hex map, then the sandbox of the Extrasolar Union.
 
-**Westerlund (2026-12-26): read `docs/reviews/2026-12-25-westerlund-handoff.md` first** (goal, state, next steps, what not to do). PR #157 is open. The fight and its measured table: `docs/tasks/westerlund-movement.md`.
+**Read next:** `docs/westerlund/README.md`, then the one file of your subject. For the files, the pages and how to publish: `docs/reviews/westerlund-fight-handoff.md`.
 
-**Older hand-off (2026-12-12 09:00 CST, to Antigravity): read `docs/reviews/2026-12-12-antigravity-handoff/README.md` and its `LESSONS.md` first.** They hold the state at the stop, open PRs (#119 first), the work order, the rebuild and publish steps, the rules and the lessons. The older hand-off `docs/reviews/2026-12-12-handoff.md` is background only.
+**State.** The sandbox, its map and its fight are on `main` (pull request 157). The Firing Solution lives on `claude/nmb-firing-solution`, new ships on `claude/nmb-my-ships`, the shipyard on `claude/nmb-shipyard-text`. Each comes to `main` with a pull request of its own, one at a time. 158 is closed: its faster drawing is in 157, its test page stays on `claude/nmb-ship-count-test`.
 
-Update 2026-12-12 08:00 CST: merged #102, #106/#107, #108 (Esc menu), #104 (Blend recolor), #111 (M2.5 off in the live game; old M2.5 saves are backed up). Game artifact 1797083432-9456. Order and visual gate: `docs/DECISIONS.md` 2026-12-12 "Work order after M2.5". The coordinator "NMB · Lag fix and probe look · 2026-12-12" runs the Sim lane (S2 #105, #98, S5, S6) and the Visual lane (replay #109, then the probe rebuild to match the preview; it waits for the Maintainer's yes). Status: `docs/status/m25-expansion.md`.
+**Next**
+1. The Firing Solution: difficulty test 2, then a plan on one page for all that is missing (fighters, chases with mines, the view from the bridge).
+2. Ships, explosions and music, one after the other.
+3. The new names of `docs/westerlund/ships.md` into the code of the game.
+4. `docs/tasks/westerlund-unbuilt.md` lists what the 23 old plans never built: ideas, not an order. 20 of the plans can go and 3 stay. Delete none before the Administrator says so.
 
-Open workstreams: m25-expansion (`docs/status/m25-expansion.md`, plan `docs/tasks/cc-m25-wire-stubs.md`), code-size-debt, menus, music, node-field, owner-name, weapon-picks.
-
-Check scripts (2026-12-27): all of them are in this repo. A fresh checkout needs no install from Archimedes (`docs/DECISIONS.md` 2026-12-27); an older note that says to run `scripts/check.sh --kit-install` is out of date.
+The twin-stick game before Westerlund: `docs/status/`, `docs/tasks/master-plan.md`, `docs/reviews/2026-12-12-antigravity-handoff/README.md`.

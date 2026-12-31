@@ -1,6 +1,6 @@
-# Plan: piracy as three trades (order of the Maintainer, 2026-12-23; pure modules, no pictures)
+# Plan: piracy as three trades (order of the Administrator, 2026-12-23; pure modules, no pictures)
 
-Status: reviewed on 2026-12-23 (7 MAJOR, 5 MINOR, all accepted, worked into this text). Words of the Maintainer: "take initiative and flesh them out with meaningful rewards and decisions."
+Status: reviewed on 2026-12-23 (7 MAJOR, 5 MINOR, all accepted, worked into this text). Words of the Administrator: "take initiative and flesh them out with meaningful rewards and decisions."
 **Outcome.** The player can live as a victim, a hunter or a pirate, and each has choices with a price and a reward that no other trade gives. All of it moves real loads and real ships. A group stays a handful, and no firm faction comes. Done = the tests below pass in the whole game.
 **Problem.** Groups live, hide, demand and sell, but they have no home that one can find, a stolen load has no owner, nobody can lay a trap, and the player who joins gets only a share.
 **Designs, simplest first.** (1) More rows in the talk: cheap, but all choices happen in one meeting. (2) A few small deals with a state between two meetings (`my.deals`), each made of parts that exist: hexes, ships, holds, the law. (3) A pirate town as a place of the core: it breaks the roads of the war, gets taxes, and is a firm faction in all but name. **Choice: 2.**

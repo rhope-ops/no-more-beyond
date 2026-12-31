@@ -1,6 +1,6 @@
 # All sizes against each other (2026-12-28)
 
-The Maintainer (2026-12-28, 6:26 AM Central): "size as a whole across all ships was in need of examination". Sources: the lengths that the code sets (`lean()` in `fleet-*.js`, `new-*.js`, `roles-*.js`), the measured hulls in `plan-*.js`, the texts and constants of `colony-*.js`, and Antigravity's table for what neither has. **No approved ship or station changes before a Yes.**
+The Administrator (2026-12-28, 6:26 AM Central): "size as a whole across all ships was in need of examination". Sources: the lengths that the code sets (`lean()` in `fleet-*.js`, `new-*.js`, `roles-*.js`), the measured hulls in `plan-*.js`, the texts and constants of `colony-*.js`, and Antigravity's table for what neither has. **No approved ship or station changes before a Yes.**
 
 ## Today, in metres
 
@@ -22,7 +22,7 @@ Fighters are 12 to 21 m, shuttles 15 to 22 m, tugs 14 to 60 m. Capital colonies:
 
 | # | What | Today | What is wrong | Proposal |
 |---|---|---|---|---|
-| 1 | Reach mothership | 2.8 km (Antigravity), 6.5 to 10 km (my first idea) | The Maintainer: "it's like a colony size" | 21 km when she arrives, as long as a normal colony of the Reach. Rooted, she grows to about 35 km |
+| 1 | Reach mothership | 2.8 km (Antigravity), 6.5 to 10 km (my first idea) | The Administrator: "it's like a colony size" | 21 km when she arrives, as long as a normal colony of the Reach. Rooted, she grows to about 35 km |
 | 2 | Capital of the Reach | 41 km | It is one gigantic ship and the largest of all (1336), so the mothers must stay clearly smaller | About 80 km, as the capital of The Congress |
 | 3 | Cities of the Guild, Union, Navy, Federation, UIC and ASI | 1.8 to 3.6 km | A city is no longer than one warship of its own faction. The ASI's is shorter than its Sovereign | 14 to 18 km. No More Beyond and The Congress, both newer, have 18 to 28 km |
 | 4 | Their bases | 0.65 to 1.7 km | A flagship of 1.5 km cannot lie in them | 4 to 6 km |

@@ -1,4 +1,4 @@
-// What each faction calls a crime, and what follows. Data only. A PROPOSAL for the Maintainer: every number is a sample.
+// What each faction calls a crime, and what follows. Data only. A PROPOSAL for the Administrator: every number is a sample.
 export const CRIMES = ['attack', 'robbery', 'demand', 'killing', 'smuggling', 'slavery', 'desertion', 'graves', 'tech'];
 // for the screen
 export const CALLED = { attack: 'attack', robbery: 'robbery', demand: 'money for safe passage', killing: 'killing', smuggling: 'smuggling', slavery: 'holding people', desertion: 'desertion', graves: 'robbing the dead', tech: 'forbidden technology' };

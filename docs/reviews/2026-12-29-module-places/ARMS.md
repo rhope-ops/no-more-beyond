@@ -1,6 +1,6 @@
 # Which weapons stay if the fight follows the hull
 
-Written by arms.mjs. The Maintainer decided on 2026-12-29 that the hull decides the weapons. Nothing in the fight has changed yet.
+Written by arms.mjs. The Administrator decided on 2026-12-29 that the hull decides the weapons. Nothing in the fight has changed yet.
 
 - **Shown:** the model shows the weapon, or its data marks it.
 - **Fits, needs an opening:** the fight adds it, and at its real size (1 t for each cubic metre) it has a place under the skin with a free line out. All added weapons together take 8% of the hull at most. A shield coil needs no opening.

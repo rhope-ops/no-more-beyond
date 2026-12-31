@@ -21,7 +21,7 @@ Status: built, 2026-12-22. Request: `docs/specs/westerlund-decisions.md`, "Feedb
 
 **Test.** Port and simulation tests, with new ones for sites, turns and exact containers; `connect.mjs` on all models; pictures of docking and of the cargo place of every ship that trades; fresh review; page read back.
 
-## Overnight scope (ordered by the Maintainer, 2026-12-22: "a preview of everything as originally discussed when this conversation began")
+## Overnight scope (ordered by the Administrator, 2026-12-22: "a preview of everything as originally discussed when this conversation began")
 
 Everything is on the one private page. Elements 2 to 4 have 9 versions each (3 art directions x 3 ideas, answer 6 of the decisions) with pick buttons and notes, next to AG's version where it has one. Sample numbers only; the current game does not change.
 

@@ -1,5 +1,5 @@
 // People who go out of an opened ship: who lives, who picks them up, who shoots, and what happens to them after the fight. Pure: no drawing, no library. battle.js calls it; it reads the fight and changes only what stands here.
-// The Maintainer, 2026-12-23: "when ships are broken open and modules cracked I want to see crew spill out into space"; "I want the Reach to enjoy ripping open ships to pull out crew for consumption"; "Other factions would shoot to kill spilled crew, like the Federation"; "depends."
+// The Administrator, 2026-12-23: "when ships are broken open and modules cracked I want to see crew spill out into space"; "I want the Reach to enjoy ripping open ships to pull out crew for consumption"; "Other factions would shoot to kill spilled crew, like the Federation"; "depends."
 //
 // b.out: one line for each person outside, never more than both crews: { who: 'side:id', id, side, fleet, kind, value, alive, suit, end: second at which the air ends, t, part, p: m in ship space, v: m/s, is: adrift | boat | saved | taken | shot | left | dead }
 // Orders: pick { whom: own | all | foe }   shoot { whom: foe | own }: the own ones, before the Reach has them.

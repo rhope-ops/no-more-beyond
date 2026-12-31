@@ -1,4 +1,4 @@
-# Notes of the Maintainer that were cleared from the shipyard page
+# Notes of the Administrator that were cleared from the shipyard page
 
 Order of 2026-12-24, 1:09 PM Central: "read my recent comments across the entire shipyard and make updates then remove the comments". Cleared: each note whose change is in the page, is recorded in `westerlund-decisions.md`, or asks for nothing. The answers (Yes, Maybe, No, finish) stay on the page. Times are US Central.
 
@@ -104,4 +104,4 @@ Cleared 2026-12-24, about 6:25 PM Central, because the new films are live:
 - `el-surge-c3` (5:24 PM): "as with the other beam, the streak coming off this need to be unique or shimmer radiating heat" (new: no streaks, hot air shimmers round the line, card `surge-c3`)
 - `el-surge-l2` (5:26 PM): "some ASI ships clip without colliding; same thing as the others; the streaks arent unique" (new: no ship goes through another, no streaks, card `surge-l2`)
 - `el-guns-c3` (2026-12-23): "the launcher emerging looks sloppy; it just clips up and out of another texture, same for the concealing plates that move aside" (new: a real well and a lift, card `guns-c3`; the block of the gun is still plain)
-- `pend-hub-2` (12:41 PM): "a lot of interiors don't look like they're from a vision of the future, but instead retro 90s spaceships. show me 1 module in every faction's style, as they'd all be different. we'll dial it in from there." (new: one dark room in the style of each faction, cards `hub-dark` and `room-*`; they wait for the Maintainer's look)
+- `pend-hub-2` (12:41 PM): "a lot of interiors don't look like they're from a vision of the future, but instead retro 90s spaceships. show me 1 module in every faction's style, as they'd all be different. we'll dial it in from there." (new: one dark room in the style of each faction, cards `hub-dark` and `room-*`; they wait for the Administrator's look)

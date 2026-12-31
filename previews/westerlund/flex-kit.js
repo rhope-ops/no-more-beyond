@@ -1,4 +1,4 @@
-// The flexible hull (the Maintainer, 2026-12-29: "it's a customizable hull in every size for every faction. so it has the themes/style of its faction, but flexibility with its modules. it would look a little less sleek and streamlined accordingly, but show me proposals").
+// The flexible hull (the Administrator, 2026-12-29: "it's a customizable hull in every size for every faction. so it has the themes/style of its faction, but flexibility with its modules. it would look a little less sleek and streamlined accordingly, but show me proposals").
 // How a real ship does it, and what each drawing takes from it:
 //   Danish Standard Flex ships: wells of one size in the deck, a frame round each, the module comes in from above and its top closes flush. German MEKO: the ring of the mount is the standard, the gun on it is not.
 //   The Mark 41 launcher: eight tubes are one block with one thick lid. American LCS: one long hold with rails in place of rooms. The space station: a port of one kind for each room, and an outside frame that carries tanks, radiators and spare parts.

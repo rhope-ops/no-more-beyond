@@ -1,4 +1,4 @@
-// The questions of 2026-12-30, the newest first: each card is one decision. pending.js shows them before the older ones (the Maintainer, 6:48 AM Central: "so I can go through one by one").
+// The questions of 2026-12-30, the newest first: each card is one decision. pending.js shows them before the older ones (the Administrator, 6:48 AM Central: "so I can go through one by one").
 // g: group, id, t: title, w: what it is and what an answer sets off, p: pictures, rec: the answer that Claude would take ('' = none, his ear decides)
 // mark: the key of the mark, if the answer belongs to the ship or the song itself. see: the key of a model to turn in 3D. link: [address, words]. songs: [words, file] of a track. sounds: [words, name in audio/pack.json]
 import { SONGS } from './names.js';

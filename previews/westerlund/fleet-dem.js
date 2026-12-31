@@ -47,7 +47,7 @@ const knot = (k) => { for (let i = 0; i < NP; i++) { const id = h1(i, 3), c = id
 const needle = (k) => { const R = (x) => .074 * Math.pow(Math.max(1 - (x / 1.52) ** 2, 0), .8) + .012 * Math.exp(-(((x + .1) / .35) ** 2)), n = 22, l = 3.02 / n; shell(k, (u, v) => { const x = lerp(-1.515, 1.515, u); return polar(k, x * KR, Math.max(.3, (R(x) - .003) * KR), v * U); }, 30, 14, 1, { loop: 1, a: 'ink', b: 'dark', mat: DK });
   for (let j = 0; j < n; j++) for (let i = 0; i < 7; i++) { const id = h1(i, j + 40), c = id < .3 ? ['skin', 'hull2'] : id < .8 ? ['skin', 'skin2'] : ['hull', 'pale'], a0 = -1.51 + j * l, a1 = Math.min(1.512, a0 + l * 2.1), m = (i + j * .5) * U / 7; shell(k, (u, v) => { const t = Math.min(1, Math.max(0, u)), x = lerp(a0, a1, t), h = U / 7 * .62 * Math.pow(Math.max(.001, Math.sin(Math.PI * Math.pow(t, .75))), .7); return polar(k, x * KR, (R(x) + .001 + .010 * t * Math.min(1, R(x) / .03)) * KR, m + (2 * v - 1) * h); }, 6, 3, 1.6, { a: c[0], b: c[1], ph: id * 6, oil: .4, mat: FLAT }); } };
 
-// The names are guesses about the purpose, as on a form (the Maintainer, 2026-12-24). Nobody knows the purpose
+// The names are guesses about the purpose, as on a form (the Administrator, 2026-12-24). Nobody knows the purpose
 export const models = { A: {
   ship1: ['Presumed Carrier', 'Closed plates, more than one kilometre long. Nobody has seen it open', (k) => {
     k.wide = 1; k.mod('reactor', 'Heat source (?)', -.05 * BL, 0, 0, .12 * BL); k.marks.reactor = [-.05 * BL, 0, 0]; k.mod('folder', 'Bends space (?)', .45 * BL, 0, 0, .1 * BL); k.marks.folder = [.45 * BL, 0, 0];

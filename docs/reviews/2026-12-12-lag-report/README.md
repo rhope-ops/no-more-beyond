@@ -1,8 +1,8 @@
 # Lag and bug report: live game v2.2.0-m25 (TOP PRIORITY, not fixed yet)
 
-- Asked by: the Maintainer, 2026-12-11 20:51 CST (via the NMB chat): "The live game page (v2.2.0-m25) is unplayably laggy, with tons of glitches and bugs. Make this top priority."
+- Asked by: the Administrator, 2026-12-11 20:51 CST (via the NMB chat): "The live game page (v2.2.0-m25) is unplayably laggy, with tons of glitches and bugs. Make this top priority."
 - Full request: find the causes in the code and with a headless play run (frame time, steps per second, console errors, a few scripted minutes of play at 2560x1440); add an on-screen debug readout (FPS, frame and sim ms, renderer and GPU name, error count) so the next load reports what happened; fix what you find; pass the fixes through a fresh review and a headless play run; republish the game artifact; list every bug found and fixed.
-- Status 2026-12-11 20:56 CST: baseline measured (below). No fix, no readout, no PR yet. The session stopped here at the Maintainer's request (budget).
+- Status 2026-12-11 20:56 CST: baseline measured (below). No fix, no readout, no PR yet. The session stopped here at the Administrator's request (budget).
 
 ## Baseline play run (main 8d5a366, 2026-12-11 20:50 CST)
 
@@ -20,7 +20,7 @@ It wraps `engine.step` and `renderer.draw` on the instance to time them, and cou
 
 - Page errors: 0. Console: 4 warnings "GPU stall due to ReadPixels"; the game source has no readPixels call (`grep -rn readPixels src/` = 0), so they are probably from the harness screenshot (confidence: medium).
 - WebGL: SwiftShader (software GL). The game picked hardware tier Low (cap 16,384), probes 29.
-- LIMIT: headless uses software GL, so absolute frame times are not the Maintainer's real frame times. The facts that hold on any machine: the JS in `renderer.draw` and `engine.step` costs < 1 ms per frame, so the 700 ms frames are GPU or other main-thread work; and the sim-rate defect below.
+- LIMIT: headless uses software GL, so absolute frame times are not the Administrator's real frame times. The facts that hold on any machine: the JS in `renderer.draw` and `engine.step` costs < 1 ms per frame, so the 700 ms frames are GPU or other main-thread work; and the sim-rate defect below.
 
 ## Suspected causes (guesses until each is measured; confidence in brackets)
 
@@ -36,4 +36,4 @@ It wraps `engine.step` and `renderer.draw` on the instance to time them, and cou
 2. Add the debug readout: always on for now (toggle key, saved in localStorage): FPS, frame ms p50/p95, sim ms, sim steps/s, renderer and GPU name (`WEBGL_debug_renderer_info`), hardware tier and cap, count of errors (window `error` + `unhandledrejection`), game version. The renderer already has an F9-style profiler (`renderer.showProfiler`, `src/renderer.js` about line 5290–5350, toggled in `src/main.js` about line 2118): extend it, do not add a second one.
 3. Fix cause 1, measure; then causes 2–5 by measurement.
 4. Tests: a unit test for the dt cap (sim keeps 10 steps/s at 1x when FPS is 5); keep `tests/live_loop.test.mjs` green; `scripts/check.sh`; play.py before/after numbers in the PR.
-5. Fresh review (nmb-reviewer, 0 MAJOR), merge, rebuild the bundle (`python3 tools/build_v2_bundle.py`), republish the game artifact (deliver skill), read it back, headless-check it, and list every bug found and fixed for the Maintainer.
+5. Fresh review (nmb-reviewer, 0 MAJOR), merge, rebuild the bundle (`python3 tools/build_v2_bundle.py`), republish the game artifact (deliver skill), read it back, headless-check it, and list every bug found and fixed for the Administrator.

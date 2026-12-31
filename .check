@@ -1,30 +1,14 @@
-# Settings of the content check (scripts/check.sh --content; the pre-push hook and the "checks" GitHub Action).
-# One entry per line:
-#   <exact string>          allowed although it looks like personal data
-#   skip: <path or glob>    not scanned
-#   block: <path or glob>   must not be committed or sent (for example `block: *.xlsx`)
-#   profile: dod            the DoD tier; `denylist: warn` lets a push pass with no name denylist
-#   content-max-bytes: <n>  scan text files up to n bytes (default 2000000, at most 50000000; larger ones block in the DoD tier)
-#   code-<key>: <value>     a setting of the code standard, for example `code-max-function-lines: 60`
-#   audit-<key>: <value>    a setting of the audit, for example `audit-ignore: ref/**`
-#                           (the keys and their defaults: the header of scripts/check_settings.py; a `code-` change
-#                           needs a docs/DECISIONS.md row that names this file)
-# An allowed string or a skip line is added only on the Administrator's request, never by an agent to get past a block (AGENTS.md "Guards and checks").
-audit-every-commits: 30
-audit-duplicate-ignore: node-field.html
-audit-duplicate-ignore: previews/omniversal-tuner.html
-audit-duplicate-ignore: docs/load-order.md
-audit-duplicate-ignore: previews/proposal-book/index.html
-audit-duplicate-ignore: previews/claude-audio/index.html
-audit-duplicate-ignore: bench/results/**
-audit-duplicate-ignore: docs/audit/**
-audit-duplicate-ignore: docs/music/workshop/*.json
-# The Maintainer, 2026-12-11: the game terms below are ordinary words, not a name (allowed on the Maintainer's request).
+# Settings of the check for keys and personal data (docs/checks.md). One entry on a line:
+#   <exact text>          allowed although it looks like personal data
+#   skip: <path or glob>  not looked at
+#   block: <path or glob> must not be committed
+# Only the Administrator adds an entry.
+# The Administrator, 2026-12-11: the game terms below are ordinary words, not a name (allowed on the Administrator's request).
 Dawn Rush
 gold rush
-# The Maintainer, 2026-12-11: branch name of PR #86 in the merge commit ee07872 (a game term, not a name).
+# The Administrator, 2026-12-11: branch name of PR #86 in the merge commit ee07872 (a game term, not a name).
 chore/check-allow-rush
-# The Maintainer, 2026-12-21: the audio of the Westerlund page is made by tools/music/westerlund_*.py (12 files are renders of AG's sounds); the check cannot read MP3 files.
+# The Administrator, 2026-12-21: the audio of the Westerlund page is made by tools/music/westerlund_*.py (12 files are renders of AG's sounds); the check cannot read MP3 files.
 skip: previews/westerlund/audio/*.mp3
-# The Maintainer, 2026-12-22: the pictures of the Westerlund page are renders of the page itself (14 of them, `*-ag.jpg`, show AG's version); the check cannot read JPEG files.
+# The Administrator, 2026-12-22: the pictures of the Westerlund page are renders of the page itself (14 of them, `*-ag.jpg`, show AG's version); the check cannot read JPEG files.
 skip: previews/westerlund/stills/*.jpg

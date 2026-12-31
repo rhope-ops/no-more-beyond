@@ -1,4 +1,4 @@
-// Zeus with small touches: a proposal of 2026-12-29 for the Maintainer's look ("zeus, but give it a bit more character. small touches"). The builder of Zeus stays word for word, and touch() lays details on its slabs. The helpers are those of fleet-jsn.js, which does not export them.
+// Zeus with small touches: a proposal of 2026-12-29 for the Administrator's look ("zeus, but give it a bit more character. small touches"). The builder of Zeus stays word for word, and touch() lays details on its slabs. The helpers are those of fleet-jsn.js, which does not export them.
 import { waits } from './draft.js';
 import { fits } from './gun-fit.js';
 import { lean } from './lean.js';

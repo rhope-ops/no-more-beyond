@@ -1,4 +1,4 @@
-// Your requests: one list of what the Maintainer asked for, and where each thing stands now. The tab Game now shows it. This file is the only home of the list: change a line here when its state changes.
+// Your requests: one list of what the Administrator asked for, and where each thing stands now. The tab Game now shows it. This file is the only home of the list: change a line here when its state changes.
 // [what you asked for, state, where it is or what is missing]. States: you (waits for your answer), work, next, live, later
 export const STATES = { you: 'Waits for your answer', work: 'In work now', next: 'Not started', live: 'You can see it now', later: 'Your list for later' };
 export const AS_OF = 'December 30, 8:05 AM Central';
@@ -30,8 +30,8 @@ export const ORDERS = [
     ['Monitor 44 with the old hull, proper engines and the new barrel', 'live', 'Approved on December 30. It stands with the Union ships.'],
     ['Zeus with small touches', 'live', 'Approved on December 30. The Sovereign of the Navy.'],
     ['The Sovereign of the UIC at 3,032 m', 'live', 'Copernicus, before: Full Disclosure. It replaces the drawing that was too short.'],
-    ['The Sovereigns of the Union and of No More Beyond, drawn again', 'work', 'Rough shapes come first. Valles Marineris gets a depth between the last two drawings.'],
-    ['No More Beyond ships: heads that look bolted on, and ships that look too alike', 'work', 'All of them are being checked, with some Navy ships. They keep the triangular shape with the tip forward.'],
+    ['The Sovereigns of the Union and of No More Beyond, drawn again', 'live', 'You chose both shapes on December 30. Valles Marineris and Osmium stand in their fleets with the new hulls.'],
+    ['No More Beyond ships: heads that look bolted on, and ships that look too alike', 'work', 'All ships of No More Beyond have a new hull with one keel below, and keep the triangular shape with the tip forward. The check of some Navy ships is still open.'],
     ['The Congress line: diamonds first, then stars, and a Sovereign like a sword with the tip down', 'next', 'After the Sovereigns.'],
     ['Cruisers with swappable modules', 'you', 'Pending Approval, seven cards. No More Beyond and The Congress follow after their new drawings.'],
     ['Four new ships: Herse, Helike, Erinome and Viaticum', 'you', 'Pending Approval, one card each.'],

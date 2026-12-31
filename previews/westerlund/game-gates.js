@@ -1,5 +1,5 @@
 // Gates between the stars, and the free ports. A gate is a place of the kind 'gate' with `link`: the gate at its other end. Who holds a gate decides who comes in there
-// The Maintainer, 2026-12-23: gates are the only way between stars, a system has only a few, and the factions fight to control them
+// The Administrator, 2026-12-23: gates are the only way between stars, a system has only a few, and the factions fight to control them
 // The coordinator: one free port in each star system, so that no game stops. It is no comfort: dear nevenite, thieves, and no faction likes it
 import { rel } from './game-core.js';
 // every number is a sample

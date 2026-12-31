@@ -1,4 +1,4 @@
-// The limit of a hole in space (the Maintainer, 2026-12-24): a gravity mine and each weapon that people build to make a hole take a certain mass. Then the hole is full, and it is gone. The weapons of the Xenoforms have no limit. Pure: no drawing, no page. Test: hole-law.test.mjs
+// The limit of a hole in space (the Administrator, 2026-12-24): a gravity mine and each weapon that people build to make a hole take a certain mass. Then the hole is full, and it is gone. The weapons of the Xenoforms have no limit. Pure: no drawing, no page. Test: hole-law.test.mjs
 // The fight (battle.js) has no gravity weapon yet. When it gets one, it takes its limit from here. The films read it already (show-xeno-gravity.js)
 //   eaten(tonnes, limit)         how many tonnes of a ship are gone
 //   take(parts, limit)           parts: [{ t: tonnes, d: metres from the hole }] -> { gone: the parts that it takes, the nearest first, t, full }

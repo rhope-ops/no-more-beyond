@@ -10,7 +10,7 @@ Each place has a kind, a size, a way that it looks, a number, and its spots on t
 
 ## How many hulls
 
-The Maintainer, 11:42 AM: "there should be an uneven distribution based on their relative fighting style and general squadron/fleet compositions." In brackets: hulls that only a proposal has. Craft is under 60 m, Small under 300, Large under 1,000, Capital under 2,500, and a Sovereign is longer. This goes by real length, so 45 ships stand on another shelf in the tab Ships.
+The Administrator, 11:42 AM: "there should be an uneven distribution based on their relative fighting style and general squadron/fleet compositions." In brackets: hulls that only a proposal has. Craft is under 60 m, Small under 300, Large under 1,000, Capital under 2,500, and a Sovereign is longer. This goes by real length, so 45 ships stand on another shelf in the tab Ships.
 
 | Faction | Before | Now | Why this many |
 |---|---|---|---|
@@ -36,11 +36,11 @@ Ships share a hull when they have one faction and one size, the shorter one is a
 
 Then I looked at every group side by side. 18 ships looked different although the numbers agreed, so they do not share that hull (`APART` in the script): Tranquility, Pax Solaris, Jackal and Common Watch (Union); Sliver, Praxidike, Cronus, Callirrhoe, Eukelade, Callisto, Pasithee (Navy); Thousand Swords, Grand Levee (Federation); Paid in Full, The Co-op, Three Sisters, Everybody Owns It (Guild); Acquisition Function (ASI).
 
-Eight pairs stay in doubt. The tab shows each of them beside the first ship of its hull, in orange and with the reason, and the Maintainer decides: Everybody Home, Final Notice (Guild); Baikonur (Union); Small Samples, Null Result, Counterexample, Proof by Force (UIC); Divine Right (Federation).
+Eight pairs stay in doubt. The tab shows each of them beside the first ship of its hull, in orange and with the reason, and the Administrator decides: Everybody Home, Final Notice (Guild); Baikonur (Union); Small Samples, Null Result, Counterexample, Proof by Force (UIC); Divine Right (Federation).
 
 ## The special class
 
-The Maintainer, 11:42 AM: "slightly bigger with more room for modules ... maybe 2, actually. the prototype and then the production version." Each hull has a place for both in the data. Only the Jackal has them drawn, out of the same model (`hull-more.js`): the hull is cut behind the bridge and gets one more section. The prototype is 18 m longer with 4 more places, and its new section wears test paint (green primer between black and white rings), so a person knows a test ship from afar. The production version is 10 m longer with 2 more places, in the normal colours. These numbers are samples.
+The Administrator, 11:42 AM: "slightly bigger with more room for modules ... maybe 2, actually. the prototype and then the production version." Each hull has a place for both in the data. Only the Jackal has them drawn, out of the same model (`hull-more.js`): the hull is cut behind the bridge and gets one more section. The prototype is 18 m longer with 4 more places, and its new section wears test paint (green primer between black and white rings), so a person knows a test ship from afar. The production version is 10 m longer with 2 more places, in the normal colours. These numbers are samples.
 
 ## Gaps to close: 13 hulls
 

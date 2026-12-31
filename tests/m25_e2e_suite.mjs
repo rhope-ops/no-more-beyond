@@ -2011,7 +2011,7 @@ register('T4-PERF-262K', 4, 'R62,ProbeMax', () => {
 // snapshots over W7-W10 (R44); median over the pooled PARITY_SEEDS x PARITY_PHASES runs per bot. Bounds are A45's and are not tuned here.
 const PARITY_SEEDS = [20261209, 20261211, 20261213, 20261217, 20261219];
 const PARITY_BOTS = ['Aggro', 'Eco', 'Cog', 'Mixed', 'B5_HandsOff'];
-// A45 (Maintainer 2026-12-11): each seed runs at PARITY_PHASES action-phase offsets and the runs are pooled,
+// A45 (Administrator 2026-12-11): each seed runs at PARITY_PHASES action-phase offsets and the runs are pooled,
 // so the APM comparison measures input rate, not which tick an input lands on. Bounds are unchanged.
 const PARITY_PHASES = 4;
 const PARITY_DRAFT_WEIGHTS = {
@@ -2250,7 +2250,7 @@ register('T4-PARITY-5BOT', 4, 'A19,A45', async () => {
   const winGap = Math.abs(medWin[best] - medWin.B5_HandsOff);
   const lowApm = med.Mixed;
   const highApm = medianOf(res.filter(r => r.botId === 'Mixed' && r.apm === 60).map(r => r.score));
-  // Spec A45: the 60 inputs/min bot "gains <= 3%" over 6 inputs/min. One-sided (the Maintainer, 2026-12-11): a lower 60-APM score is no gain.
+  // Spec A45: the 60 inputs/min bot "gains <= 3%" over 6 inputs/min. One-sided (the Administrator, 2026-12-11): a lower 60-APM score is no gain.
   const apmDelta = lowApm > 0 ? (highApm - lowApm) / lowApm : 0;
   const ipm = (apm) => medianOf(res.filter(r => r.botId === 'Mixed' && r.apm === apm).map(r => r.inputsPerMin));
   const detail = `medians ${active.concat('B5_HandsOff').map(b => `${b}=${med[b].toFixed(0)}/W${medWin[b]}`).join(' ')}` +

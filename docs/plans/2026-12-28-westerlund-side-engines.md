@@ -1,6 +1,6 @@
 # Plan: ships that are built around their side engines (2026-12-28)
 
-**Problem.** The Maintainer refused the ships with side thrusters: "mono block", "horrendous", "no toys". The audit (docs/reviews/2026-12-28-own-ships/SIDE-ENGINES.md) agrees: 21 of 21 fail, because each hull was finished before its engine.
+**Problem.** The Administrator refused the ships with side thrusters: "mono block", "horrendous", "no toys". The audit (docs/reviews/2026-12-28-own-ships/SIDE-ENGINES.md) agrees: 21 of 21 fail, because each hull was finished before its engine.
 
 **Designs, simplest first**
 1. *Bigger pods on the same hulls.* One hour. Fails the first rule below: the hull would still be complete without them. It was tried twice.
@@ -31,4 +31,4 @@
 
 **What can go wrong.** The Navy ship is a box again: so its outline is judged in black first (side, top, front), and a dock, doors and lamps show its size. The cheeks of the Union look like pods: so they are hull, not a part that turns. Too much detail hides a weak form: so the form is judged in gray first.
 
-**Check for every ship** (the Maintainer, 26-12-28: "ensure you check for toys, legos, blocks, and unrealistic design elements. function over form in most cases unless it's too cool"). A fresh reviewer sees only the real pictures and tries to fail the ship. Toy: one thickness, clean round edges, gloss, oversized features, no small scale. Blocks: boxes on boxes, parts that only touch, equal tiles, no load path. Unrealistic: one sentence for each part on what it does; thrust through the mass, plume clear of the hull, room to turn, a way for heat, fuel and crew, guns clear. A part with no answer goes. One part for each ship may stay for its look alone, with its name and the reason.
+**Check for every ship** (the Administrator, 26-12-28: "ensure you check for toys, legos, blocks, and unrealistic design elements. function over form in most cases unless it's too cool"). A fresh reviewer sees only the real pictures and tries to fail the ship. Toy: one thickness, clean round edges, gloss, oversized features, no small scale. Blocks: boxes on boxes, parts that only touch, equal tiles, no load path. Unrealistic: one sentence for each part on what it does; thrust through the mass, plume clear of the hull, room to turn, a way for heat, fuel and crew, guns clear. A part with no answer goes. One part for each ship may stay for its look alone, with its name and the reason.

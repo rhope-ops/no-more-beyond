@@ -53,7 +53,7 @@ def denylist_source():
 
 
 def terms_source():
-    """Return (raw text, where it came from) for the Maintainer's own blocked terms (words that are not personal data:
+    """Return (raw text, where it came from) for the Administrator's own blocked terms (words that are not personal data:
     a client, a code name), or ("", None). Same format and places as the name denylist, under other names; optional.
 
     Returns:
@@ -73,14 +73,14 @@ def terms_source():
 
 
 def load_terms():
-    """The Maintainer's blocked terms from the first source that has any, or []."""
+    """The Administrator's blocked terms from the first source that has any, or []."""
     return parse_denylist(terms_source()[0])
 
 
 MISSING_HELP = ("no denylist found. Add your names (comma or newline separated), never in a repo or a chat: "
                 "a cloud session: environment variable PII_GUARD_DENYLIST in the cloud environment's settings; "
                 "GitHub Actions: repository secret PII_GUARD_DENYLIST; your computer: ~/.config/pii-guard/denylist.txt. "
-                "See docs/FIRST_USE.md.")
+                "See docs/checks.md.")
 
 
 def fingerprint(words):

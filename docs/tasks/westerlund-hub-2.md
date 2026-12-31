@@ -1,6 +1,6 @@
 # Ship hub, second look: people and rooms
 
-The Maintainer refused the first look (2026-12-23, word for word in `docs/specs/westerlund-decisions.md`, last section). Base: branch `claude/westerlund-hub`, 3c514e3b. Two parts, two branches, no shared files. Both are visual work.
+The Administrator refused the first look (2026-12-23, word for word in `docs/specs/westerlund-decisions.md`, last section). Base: branch `claude/westerlund-hub`, 3c514e3b. Two parts, two branches, no shared files. Both are visual work.
 
 ## What is wrong now (seen in the pictures `stills/hub3-rooms.jpg`, `hub3-rooms-2.jpg` and close up)
 
@@ -46,4 +46,4 @@ Order: berths, drive room and bridge first, to a high level; then the others.
 
 Give a fresh reviewer only pictures and film strips, with no word about the goal: "Describe what you see. What looks wrong, cheap or strange?" For people it also gets one question: "Would one of them frighten you?" Repair what it names, then ask a new reviewer. A part is ready when two new reviewers in a row name no fault of body, face, walk or room that a player sees at normal size. Compare each room with the old one in one sheet.
 
-First delivery, as early as possible: one sheet with three people (standing, walking, at work) or the three first rooms, pushed to the branch, with a message to the coordinator. Ask the Maintainer no picture question; pictures go to `docs/tasks/westerlund-waiting.md` through the coordinator.
+First delivery, as early as possible: one sheet with three people (standing, walking, at work) or the three first rooms, pushed to the branch, with a message to the coordinator. Ask the Administrator no picture question; pictures go to `docs/tasks/westerlund-waiting.md` through the coordinator.

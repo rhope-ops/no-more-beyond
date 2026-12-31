@@ -1,10 +1,14 @@
 // No More Beyond, the flexible cruiser. A white arrow like its sisters, but its middle is a cage: three beams, and between them four places for a sealed vault. Three claws hold a vault, and the scales close over it when it stays longer. Nobody outside learns what is in one
 import { M } from './kit.js';
+import { keep } from './keel-nmb.js';
+import { ships } from './keel-fleet-nmb.js';
+import { STATS } from './keel-stats.js';
 import * as F from './scale-form.js';
 import { CER, SM, NEV, XEN, BLADE, C3, MID, bar, sink, pan, beams, cowl } from './parts-nmb.js';
 const U = Math.PI * 2, T = F.TRI, INK = '#191b20', LACQ = [.3, .55, 0, 1], B0 = { bevel: 0 };
 const rd = { d: 27, t: 1.4, w: 17 }, sc = { d: 15, w: 16.5, t: 1.6, glow: .1, mat: SM };
-export const nmbFlex = (k) => {
+export const nmbFlex = keep(STATS.flex, ships.flex);
+export const nmbFlexBefore = (k) => { // the hull before the keel
   const S = [[124, 45], [176, 40], [262, 14], [312, 1]], B = [[-146, 48], [128, 46]], D = [[-256, 36], [-206, 48], [-146, 48]], X = [87, 25, -37, -99];
   k.sec('Armour bow', [128, 0, 0], [1, .04, .06], (q) => { q.torn(126, 40, 40, -1); F.hull(q, S, T); q.marks.bridge = [186, 14, 0];
     for (const j of [1, 5]) { const s = 6.6; F.scales(q, S, T, j, 128, 308, { ...sc, mask: [[163, 200, .4, .6], [221, 243, .3, .7]] }); pan(q, S, T, j, 232, .5, 17, 5, 2, (w) => sink(w, 0, 0, 0, 5, 'laser', { from: .1, up: .05 })); pan(q, S, T, j, 182, .5, s * 5.4, s, 2, (w) => sink(w, -1.27 * s, 0, 0, s, 'rail', { from: .1, up: .05 })); }

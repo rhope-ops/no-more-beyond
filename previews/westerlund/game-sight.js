@@ -1,5 +1,5 @@
 // One description of a hex, in m and rad: what is there and what stands in its sky. The map, the field of a fight, the sky, the light and the words read it, and none of them invents its own body, ring, moon, sun or cloud. Plan: docs/tasks/westerlund-place.md
-// The Maintainer, 2026-12-23: "the hex should match what the player is seeing". No drawing, no dice, nothing of it is saved
+// The Administrator, 2026-12-23: "the hex should match what the player is seeing". No drawing, no dice, nothing of it is saved
 // The frame: the middle of the body is 0. x to the right and z down on the map, y up. The hexes, the ring and the moons lie in y = 0, which is the plane of the equator. dir: a unit vector from the ship in this hex. size: half of the angle that a thing fills
 import { share } from './game-stars.js';
 import { WIDE, WORD, parse, fieldOf, bodyOf, flat, sun, round, real, plan, base, litter, content, scene, shown, sensed, seenAs, hidden, placesAt, hexAt } from './game-hex.js';

@@ -35,7 +35,7 @@ import sys
 import check_content_finders as finders_mod   # scripts/check_content_finders.py: the patterns, the kit's finders, the loader
 from check_content_finders import LocalError, emails   # noqa: F401 - LocalError is part of this module's interface
 # scripts/check_content_scan_settings.py and check_content_scan_words.py: the settings file and the word lists (kept
-# apart, docs/code-standard.md C4).
+# apart).
 from check_content_scan_settings import (  # noqa: F401 - every name is re-exported: other scripts import them from here
     _TIER, BLOCKED, BOTH_FILES, CONFIG_NAMES, MAX_BYTES, MAX_BYTES_CEILING, MAX_BYTES_LINE, OPTION_LINE, OPTION_MAX,
     PROFILE_LINE, SETTING_LINE, UNKNOWN_PROFILE, UNREADABLE, WARN_OPTION, _covers, _exists, blocked, config_name,
@@ -98,7 +98,7 @@ def _inside(spans):
 
 
 def scan_text(text, where, deny, allow, dod=False, terms=()):
-    """Return findings (where, line_no, kind, masked) for one text. dod: also run the DoD checks. terms: the Maintainer's
+    """Return findings (where, line_no, kind, masked) for one text. dod: also run the DoD checks. terms: the Administrator's
     own blocked words, found like the names (whole word, any case) and reported as kind term.
 
     Args:
@@ -107,7 +107,7 @@ def scan_text(text, where, deny, allow, dod=False, terms=()):
         deny: the names of the denylist.
         allow: the lines of the settings file (load_allow).
         dod: True in the DoD tier: also run the DoD checks.
-        terms: the Maintainer's own blocked words.
+        terms: the Administrator's own blocked words.
 
     Returns:
         The findings, each (where, line number, kind, masked value).
@@ -169,7 +169,7 @@ def scan_files(paths, root, deny, allow, dod=False, named=False, terms=()):
         allow: the lines of the settings file (load_allow).
         dod: True in the DoD tier: also run the DoD checks.
         named: True when the caller named these files.
-        terms: the Maintainer's own blocked words.
+        terms: the Administrator's own blocked words.
 
     Returns:
         The findings, each (where, line number, kind, masked value).
@@ -317,7 +317,7 @@ def scan_commits(revs, root, deny, allow, dod=False, terms=()):
         deny: the names of the denylist.
         allow: the lines of the settings file (load_allow).
         dod: True in the DoD tier: also run the DoD checks.
-        terms: the Maintainer's own blocked words.
+        terms: the Administrator's own blocked words.
 
     Returns:
         (findings, the number of commits scanned).

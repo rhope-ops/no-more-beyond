@@ -1,6 +1,6 @@
 // The shelves of the shipyard page: which ship stands where. The game reads the catalog in data.js and never this file.
-// Ships stand by the seven class names of the Maintainer (2026-12-29); the class of each ship is in ship-class.js, by its real length. Structures keep their sizes.
-// Nothing is deleted: what the Maintainer took out on 2026-12-29 (9:00 PM Central) stands on the shelf Archive, and each mark stays, because no key changes.
+// Ships stand by the seven class names of the Administrator (2026-12-29); the class of each ship is in ship-class.js, by its real length. Structures keep their sizes.
+// Nothing is deleted: what the Administrator took out on 2026-12-29 (9:00 PM Central) stands on the shelf Archive, and each mark stays, because no key changes.
 import { catalog, SHELVES as OLD } from './data.js';
 import { SHIP_CLASS } from './ship-class.js';
 import { SHIPS } from './names.js';
@@ -11,7 +11,7 @@ export const APPROVED = { jsn: 'o3', exu: 'o4 r4', mma: 'o8 o9 o10', spc: 'o11',
 const YES = new Set(Object.values(APPROVED).flatMap(words));
 // one Sovereign for each faction, his picks of 2026-12-29. The other great ships are Dreadnoughts now, and ship-class.js says so. null: none yet
 export const SOVEREIGNS = { spc: 'Aship4', exu: 'Pship5', jsn: 'Aship4', gfd: 'Aship4', mma: 'Prole10', cng: 'Aship4', asi: 'Aship4', nmb: 'Prole10', uic: 'Rrole10' };
-// The Congress had each ship twice, as a star and as a diamond. Until the new line is drawn (diamonds first, then stars: the Maintainer, 2026-12-30), one form of each ship is shown and the other is in the archive
+// The Congress had each ship twice, as a star and as a diamond. Until the new line is drawn (diamonds first, then stars: the Administrator, 2026-12-30), one form of each ship is shown and the other is in the archive
 const WORK = new Set(words('role6 role13 craft1 craft2 craft3')), otherForm = (q) => ('OACR'.includes(q.set) && !/^rig/.test(q.key) ? (q.set === 'O') !== WORK.has(q.key) : false);
 export const ARCHIVE = ['Antigravity’s drawings', 'With side thrusters', 'Congress, second form', 'Xenoforms'];
 export const ARCHIVE_ROW = ['f2-old', 'Archive', 'Ships that are not in use. Nothing is deleted, and your marks and notes are still on each one.', 'old', true];

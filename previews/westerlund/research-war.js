@@ -19,7 +19,7 @@ export class LabWar extends War {
   staff(f) { const l = this.F[f].jobs, was = new Set(l); super.staff(f); for (const j of l) if (!was.has(j)) j.end = this.day + Math.max(1, Math.round((j.end - this.day) * this.world.labs[f].days())); }
   // who holds the field has the wrecks. A beaten Xenoform leaves one piece, sometimes two
   fight(s, A, B) { super.fight(s, A, B); const e = this.log.findLast((q) => q.kind === 'fight'), who = [e.a, e.b][e.hold]; if (e.hold == null || !this.world.labs[who]) return; [e.a, e.b].forEach((f, k) => { e.was[k].slice(0, e.lost[k]).forEach((q) => { this.store[who] += FIT[size(q)].tonnes * 1000 * WRECK * (STRENGTH[f]?.worth || 1); if (f === 'xft') { const id = PIECES[(this.seed + e.id) % PIECES.length]; this.world.labs[who].sample(id, `w${e.id}`); this.say('piece', { f: who, find: id, site: s.i }); } }); }); }
-  // a work of the Demiurges makes its owner the enemy of all, until it is gone (the Maintainer, 2026-12-23)
+  // a work of the Demiurges makes its owner the enemy of all, until it is gone (the Administrator, 2026-12-23)
   covet() { for (const f of this.fs) { const bad = this.world.labs[f].hated(); if (bad) for (const g of this.fs) { if (g === f || this.foes[f].has(g)) continue; this.foes[f].add(g); this.foes[g].add(f); this.grudge.add(`${f}|${g}`); this.say('covet', { f: g, about: f }); } else for (const k of [...this.grudge]) { const [a, b] = k.split('|'); if (a !== f || this.world.labs[b].hated()) continue; this.foes[a].delete(b); this.foes[b].delete(a); this.grudge.delete(k); } } }
   step() { this.covet(); super.step(); this.world.day(); return this; }
 }

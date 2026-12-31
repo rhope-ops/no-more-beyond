@@ -1,6 +1,6 @@
 # Our own list of missing ships (2026-12-28)
 
-The order of the Maintainer (2026-12-28, 6:26 AM Central): "go through the whole list and a. create your own gapfillers b. show me your list". Method: every type of ship that `docs/specs/westerlund-decisions.md` orders, against the catalog in `previews/westerlund/data.js`, faction by faction; then the lengths of all ships of people (238 with a known length) against each other. Lines of the decisions file stand in brackets.
+The order of the Administrator (2026-12-28, 6:26 AM Central): "go through the whole list and a. create your own gapfillers b. show me your list". Method: every type of ship that `docs/specs/westerlund-decisions.md` orders, against the catalog in `previews/westerlund/data.js`, faction by faction; then the lengths of all ships of people (238 with a known length) against each other. Lines of the decisions file stand in brackets.
 
 Two holes in the sizes run through the whole fleet:
 
@@ -35,7 +35,7 @@ So most new ships stand in these two holes.
 
 ## Where they are
 
-All 21 have a first form (2026-12-28). Source: `previews/westerlund/fleet-own.js`. Each one waits for the Yes of the Maintainer; none of them is in the game.
+All 21 have a first form (2026-12-28). Source: `previews/westerlund/fleet-own.js`. Each one waits for the Yes of the Administrator; none of them is in the game.
 
 | # | Name | Length as built | File |
 |---|---|---|---|
@@ -61,7 +61,7 @@ All 21 have a first form (2026-12-28). Source: `previews/westerlund/fleet-own.js
 | 20 | Signed For | 41 m | own-nmb.js |
 | 21 | Voice Vote | 240 m tall | own-nmb.js |
 
-Engines that swivel (the Maintainer, 2026-12-28, 6:47 AM Central: how many ships of a faction have them, not how strong they are). On this list: the Reach hand, belly and feeder; the UIC fighter and tender; the Navy jammer and tender; the Union anchor ship; the thief; the courier; the Federation's assault ship and tender. No ship of 900 m or more has them: a capital ship does not dance. The three Congress ships have none that you can see: "no separate parts at the sides" (398). They turn with the slits in their closed hull.
+Engines that swivel (the Administrator, 2026-12-28, 6:47 AM Central: how many ships of a faction have them, not how strong they are). On this list: the Reach hand, belly and feeder; the UIC fighter and tender; the Navy jammer and tender; the Union anchor ship; the thief; the courier; the Federation's assault ship and tender. No ship of 900 m or more has them: a capital ship does not dance. The three Congress ships have none that you can see: "no separate parts at the sides" (398). They turn with the slits in their closed hull.
 
 ## What stays out on purpose
 
@@ -82,7 +82,7 @@ Not on this list, but in the refined versions of Antigravity's ships: *Signal Ma
 
 ## Antigravity's proposals, refined (first form of all 14, 2026-12-28)
 
-"a, then refine its too" (the Maintainer). Files: `refined.js`, `refined2.js`. The idea and the outline stay Antigravity's. Seen in the real renderer, and compared with the words of the Maintainer by two fresh critics (2026-12-28).
+"a, then refine its too" (the Administrator). Files: `refined.js`, `refined2.js`. The idea and the outline stay Antigravity's. Seen in the real renderer, and compared with the words of the Administrator by two fresh critics (2026-12-28).
 
 | Ship | What stays | What changed |
 |---|---|---|

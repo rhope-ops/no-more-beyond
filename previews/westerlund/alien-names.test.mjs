@@ -1,4 +1,4 @@
-// The Xenoforms are named by their weapon, the works of the Demiurges by their presumed purpose (the Maintainer, 2026-12-24). The weapons are read from the models.
+// The Xenoforms are named by their weapon, the works of the Demiurges by their presumed purpose (the Administrator, 2026-12-24). The weapons are read from the models.
 //   THREE_DIR=…/node_modules/three node --test alien-names.test.mjs      No THREE_DIR: skipped, not passed
 import test from 'node:test'; import assert from 'node:assert/strict'; import { ruin } from './demi-form.js'; import { CONTENT } from './content.js';
 const DIR = process.env.THREE_DIR;

@@ -1,6 +1,6 @@
 // Writes previews/westerlund/ship-class.js: the class of each ship on the shelves of the shipyard, by its real length.
 // Usage: node ship-class.mjs <folder of three>
-// The rule: a Sovereign is a rank. Each faction has one, the pick of the Maintainer (SOVEREIGNS in shelf.js), at any length; every other great ship is a Dreadnought, also one that is longer than 2,500 m. The Xenoforms are no faction and keep theirs. Craft with a fight as their job are Fighters, the others Craft.
+// The rule: a Sovereign is a rank. Each faction has one, the pick of the Administrator (SOVEREIGNS in shelf.js), at any length; every other great ship is a Dreadnought, also one that is longer than 2,500 m. The Xenoforms are no faction and keep theirs. Craft with a fight as their job are Fighters, the others Craft.
 // Each other ship gets the class of its length (classOf in hull-view.js). No other ship is less than a Corvette.
 import { registerHooks } from 'node:module'; import { pathToFileURL } from 'node:url'; import { readFileSync, writeFileSync } from 'node:fs';
 const T = `${process.argv[2]}/`, D = new URL('../../../previews/westerlund/', import.meta.url);

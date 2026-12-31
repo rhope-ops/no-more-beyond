@@ -50,7 +50,7 @@ The full run on GitHub for `997f503f` had these red files. All other files were 
 | `fix-w4-station` | 2 |
 | `join-leaders` | 12 |
 
-- Do not change these tests, and do not change code to make them green. The Maintainer decides about them.
+- Do not change these tests, and do not change code to make them green. The Administrator decides about them.
 - A long world test can turn red or green because a new rule changes the course of its worlds. If a file that is not in this table turns red, find the cause with 20 or more worlds. If the goal of the test is met over the 20 worlds, write the numbers in `REPORT-3.md` and leave the test red. If the goal is not met, repair your code.
 - `melee` 1 compares stored fights. Run `node --test previews/westerlund/melee.test.mjs` one time before your first change to `battle.js`, and keep its output. After each change, the list of changed fights in the error must be the same. Ignore the times. This replaces "the 59 stored fights stay equal" in `README.md`.
 
@@ -123,7 +123,7 @@ The first command must show 25 passed. The second command must show no red file 
 
 ## 6. New rules for G8 (added 2026-12-24, 8:20 AM Central)
 
-The Maintainer ordered new weapons after this order was written. They change four parts of G8. Where this section and `README.md` differ, this section wins. The full text of each law is in `docs/tasks/westerlund-mines-and-minds.md`, section 3. Read laws 1, 2, 4 and 6 and the line "Shields" there before you start G8. All numbers are samples: keep each one in a table at the top of the file.
+The Administrator ordered new weapons after this order was written. They change four parts of G8. Where this section and `README.md` differ, this section wins. The full text of each law is in `docs/tasks/westerlund-mines-and-minds.md`, section 3. Read laws 1, 2, 4 and 6 and the line "Shields" there before you start G8. All numbers are samples: keep each one in a table at the top of the file.
 
 G7 stays as you built it. Boarders inside a ship and teams outside a ship are two different things.
 

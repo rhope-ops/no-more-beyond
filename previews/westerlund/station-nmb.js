@@ -1,4 +1,4 @@
-// No More Beyond, the three stations: Free Float (outpost), Comparative Advantage (middle), Invisible Hand (a ring world). The shapes are those of the films that the Maintainer chose (works-nmb-outpost.js, works-nmb-middle.js, works-nmb-ring.js), the skin is in nmb-finish.js.
+// No More Beyond, the three stations: Free Float (outpost), Comparative Advantage (middle), Invisible Hand (a ring world). The shapes are those of the films that the Administrator chose (works-nmb-outpost.js, works-nmb-middle.js, works-nmb-ring.js), the skin is in nmb-finish.js.
 // 1 unit = 1 metre. A tower in two halves with an open heart, where a small sun hangs; three blades hold the halves. Ribbon, land and ring float: nothing carries them. Ships dock at thin bars that look along +x, over or under everything that floats.
 import { THREE } from './stage.js';
 import { fb } from './noise.js';

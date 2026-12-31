@@ -1,6 +1,6 @@
 # Westerlund: speed of a massive fleet battle
 
-Goal (the Maintainer, 2026-12-22): massive fleet battles with debris and explosions, ultrasmooth at 100 FPS (10 ms a frame, up to 4K), with the photoreal look kept. Budgets for 60 ships, 10 breaking: script 4 ms median, 7 ms at 99 %, 300 draw calls or fewer, no frame over 16 ms, no memory growth in 5 minutes. Numbers of each step: `docs/reviews/westerlund-speed.md`.
+Goal (the Administrator, 2026-12-22): massive fleet battles with debris and explosions, ultrasmooth at 100 FPS (10 ms a frame, up to 4K), with the photoreal look kept. Budgets for 60 ships, 10 breaking: script 4 ms median, 7 ms at 99 %, 300 draw calls or fewer, no frame over 16 ms, no memory growth in 5 minutes. Numbers of each step: `docs/reviews/westerlund-speed.md`.
 
 **Problem, measured** (60 ships, `fleet-bench.mjs`; script only, no graphics card here): median 40 ms, 99 % 194 ms, worst 10.2 s; 2,757 to 4,473 draw calls; 15 to 23 million triangles; 4.7 MB of new memory a frame; 1.6 GB in use.
 

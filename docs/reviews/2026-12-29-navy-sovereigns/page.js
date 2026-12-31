@@ -1,4 +1,4 @@
-// Zeus, the Sovereign of the Jovian Systems Navy, before and after its small touches, for the Maintainer's look (2026-12-29, 9:30 PM Central: "zeus, but give it a bit more character. small touches"). The same frame as the page of Monitor 44.
+// Zeus, the Sovereign of the Jovian Systems Navy, before and after its small touches, for the Administrator's look (2026-12-29, 9:30 PM Central: "zeus, but give it a bit more character. small touches"). The same frame as the page of Monitor 44.
 // One ship at a time under one sun, both at one scale in metres and from the same place: the switch changes the ship and nothing else. Nothing of the game loads this page.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';

@@ -1,4 +1,4 @@
-// Antigravity's proposals, drawn again. "a, then refine its too" (the Maintainer, 2026-12-28). The idea and the outline of each one stay its own. What goes: wings, horns in rows, windows on a ship that hides, names that are taken, and sizes that were too small.
+// Antigravity's proposals, drawn again. "a, then refine its too" (the Administrator, 2026-12-28). The idea and the outline of each one stay its own. What goes: wings, horns in rows, windows on a ship that hides, names that are taken, and sizes that were too small.
 import { M } from './kit.js';
 import { patch, gullet } from './arms-mma.js';
 import { fineness, rng, line, body, coat, under, keel, nose, plate, duct, wound, drive, hood, fin, eye, turn, THICK, BONE, BONES } from './reach-kit.js';

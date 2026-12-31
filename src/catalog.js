@@ -64,7 +64,7 @@ export const GAME = Object.freeze({
   saveKey: 'nmb-von-neumann-v1',
   maxRenderedProbes: 131072, // Pooled SoA active micro-probes (64k floor -> 100k+ / 128k real simulated & rendered probes)
   m25: false, // Phase A.5 (M2.5) master feature flag (default false until Wave A5.4 exits green; an explicit boolean config.m25 overrides it per world; R44)
-  m25Live: true, // The playable page gives each new world config.m25 = m25Live unless the config sets it. On again by the Maintainer's 2026-12-12 decision ("Turn M2.5 on in live") after the probe rebuild (PR #114). A save keeps its own flag; New Game starts an M2.5 world. While this is false, a save with M2.5 on is backed up at boot (src/main.js).
+  m25Live: true, // The playable page gives each new world config.m25 = m25Live unless the config sets it. On again by the Administrator's 2026-12-12 decision ("Turn M2.5 on in live") after the probe rebuild (PR #114). A save keeps its own flag; New Game starts an M2.5 world. While this is false, a save with M2.5 on is backed up at boot (src/main.js).
   m4: true, // Phase C (M4) master feature flag (flipped true in Wave C6; explicit boolean config.m4 overrides per world; R93)
   m4Config: Object.freeze({
     maxProbesDefault: 131072, // Per-run header constant (65535 | 131072 | 524288; R95)
@@ -429,7 +429,7 @@ export const GAME = Object.freeze({
     directorCapacityGain: 14,
     volatileDecayPerWindow: 0.50,
     maxBankedIntrospections: 5,
-    // Live game only: away time a reload may catch up, in windows (the Maintainer, 2026-12-12: 1 window, 1 draft at most;
+    // Live game only: away time a reload may catch up, in windows (the Administrator, 2026-12-12: 1 window, 1 draft at most;
     // the sim pauses while the tab is hidden). The engine's simulateOffline keeps the R21 bounds.
     maxOfflineWindows: 1,
     maxActiveTrials: 2,

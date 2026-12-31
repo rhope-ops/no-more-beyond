@@ -26,16 +26,15 @@ Then open http://localhost:8000.
 
 ## Source of truth
 
-- **Design:** [`docs/design.md`](docs/design.md) (master copy; the Google Doc on Drive is the pre-audit archive)
+- **Westerlund, the game in the works:** [`docs/westerlund/README.md`](docs/westerlund/README.md)
+- **Design of the twin-stick game:** [`docs/design.md`](docs/design.md)
 - **Code navigation:** [`CODEMAP.md`](CODEMAP.md)
 - **Card names, text and per-rank values:** Card Editor
 - **Code:** this repository
 
 ## Checks
 
-Run `scripts/check.sh` before a merge. The last line is `CHECK PASS` or `CHECK FAIL`. The header of [`scripts/check.sh`](scripts/check.sh) lists each check.
-
-`scripts/check.sh` runs `python3 tools/check.py`. This script selects the game tests in `tests/` from the changed files. The table in [`tools/README.md`](tools/README.md) lists each tool.
+`scripts/check.sh` before a merge; the last line says `CHECK PASS` or `CHECK FAIL`. What runs when: [`docs/checks.md`](docs/checks.md). The tools: [`tools/README.md`](tools/README.md).
 
 ## Benchmark
 

@@ -1,4 +1,4 @@
-// The tab "Pending Approval": each design and each question that waits for the Maintainer, with its picture and the answers. This file is the list and the page of the tab.
+// The tab "Pending Approval": each design and each question that waits for the Administrator, with its picture and the answers. This file is the list and the page of the tab.
 // An answer is a pick like all others on this page (app.js saves it): key pend-<id>, r = y, m, n for a design, or the letter of the option (x = none of them).
 // A question leaves this list when its answer stands in docs/specs/westerlund-decisions.md. Pictures: stills/pending/. Models with a draft: pending-drafts.js.
 import { DRAFTS } from './pending-drafts.js';
