@@ -71,7 +71,11 @@ WEIGHT = """() => { const S = window.lock, st = S.stage, draw = st.C.render, gl 
 BEFORE = "782c20a7a26d65df3d1793ab52d701f66beb60b2"  # the page of the first run of twelve battles
 
 
-ONLY = os.environ.get("LADDER_RUNS", "").split()  # a short part: start (only the start and the table), battles (the briefs, the moments and the questions), hand (the choice of four missiles and their moments, the ring, the menu on E with the real mouse, chaff on C, a pause), cost (whole pictures in the two heaviest battles, this page against the page of the first run). Empty: all of it
+# the comparison of the explosions (lock-compare.js): on to second x of turn i. Only the last pictures before it are drawn: a fire makes its picture anew a quarter at a time
+COMPARE = """([i, x]) => { const S = window.lock, st = S.stage, draw = st.C.render; st.C.render = () => {}; let n = 0; const b = S.bench, to = (y) => { while (n++ < 9000 && S.bench && (b.i < i || b.i === i && b.t < y)) window.__go(16); }; to(x - .2); st.C.render = draw; to(x); return { turn: b.now, t: +b.t.toFixed(2), part: b.part, left: b.left, beat: b.beat, stands: b.seen.at(-1)?.[2], gone: S.f?.s.filter((s) => s.gone).map((s) => s.k), fires: st.api.fx.vfx?.blasts?.nova?.n, words: document.getElementById('where').textContent, n }; }"""
+COMPARED = """() => { const S = window.lock, st = S.stage; st.C.render = () => {}; let n = 0; while (n++ < 9000 && S.bench) window.__go(16); return { n, hidden: document.getElementById('end').hidden, f: !!S.f, run: window.ladder.run?.fights.length ?? null }; }"""
+
+ONLY = os.environ.get("LADDER_RUNS", "").split()  # a short part: start (only the start and the table), battles (the briefs, the moments and the questions), hand (the choice of four missiles and their moments, the ring, the menu on E with the real mouse, chaff on C, a pause), cost (whole pictures in the two heaviest battles, this page against the page of the first run). compare (the comparison of the explosions, and a battle after it). Empty: all of it
 
 
 GONE = set()
@@ -122,6 +126,33 @@ def play(b, home, size, wrong):
         p.evaluate("() => { const st = window.lock.stage; if (!st.pace) st.tune(16); st.pace.hold = true; st.pace.step = 0; st.apply(); }")
 
     look("start")
+    if "compare" in ONLY:
+        p.click("text=Compare the explosions")
+        p.wait_for_function("() => window.lock?.bench && !window.lock.busy", polling=300)
+        for turn, x in ((0, 2.8), (1, 2.8), (1, 6.8), (1, 10.8), (2, 2.8), (2, 6.8), (2, 10.8), (3, 10.8)):
+            print("ladder compare", json.dumps(p.evaluate(COMPARE, [turn, x])), flush=True)
+            show(p, f"{tag}-compare-{turn}-{x:g}")
+        print("ladder compare over", json.dumps(p.evaluate(COMPARED)), flush=True)
+        p.wait_for_timeout(300)
+        look("compared")
+        docs = p.evaluate("() => window.__docs || {}")
+        print("ladder compare saved", json.dumps(docs)[:3000], flush=True)
+        if [d.get("kind") for d in docs.values()] != ["blasts"] or "Saved." not in p.inner_text("#end"):
+            wrong.append(f"the comparison is not saved as it should be: {list(docs)}")
+        p.click("text=Back to the start")
+        p.wait_for_selector("#start h1")
+        p.click("text=Compare the explosions")  # and once more, stopped in the middle
+        p.wait_for_function("() => window.lock?.bench && !window.lock.busy", polling=300)
+        p.evaluate(COMPARE, [0, 1])
+        p.keyboard.press("Escape")
+        if not p.is_visible("#start h1") or p.evaluate("async () => !!window.lock.bench || (await import('./lock-ends.js')).LOOK.old"):
+            wrong.append("Esc does not stop the comparison")
+        p.click("#start button.main")
+        p.wait_for_selector("#end .ships")
+        begin("six")
+        print("ladder compare then a battle", p.evaluate("() => { for (let i = 0; i < 60; i++) window.__go(16); const S = window.lock; return [S.f.t, S.over, !!S.bench]; }"), flush=True)
+        p.close()
+        return
     if "hand" not in ONLY:  # the table first: it costs nothing, and a runner that dies later does not take it along
         p.evaluate(MADE.replace("@RULES@", rules()))
         p.goto(home)
