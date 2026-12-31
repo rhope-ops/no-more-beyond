@@ -256,11 +256,11 @@ else {
     const seenLevels = new Set();
     let maxBlendStep = 0, maxLodStep = 0, maxSizeJumpErr = 0;
 
-    const lodSharesOf = (f) => {
+    const lodSharesOf = (f, blend) => {
       const sh = [0, 0, 0, 0, 0];
-      if (!f || !f.M.visible) return sh;
-      if (f.lod) { sh[f.lod.to] = f.lod.t; sh[f.lod.from] = 1 - f.lod.t; }
-      else sh[f.level] = 1;
+      if (!f || !f.M.visible || blend <= 0) return sh;
+      if (f.lod) { sh[f.lod.to] = blend * f.lod.t; sh[f.lod.from] = blend * (1 - f.lod.t); }
+      else sh[f.level] = blend;
       return sh;
     };
 
@@ -275,14 +275,14 @@ else {
 
       const { drawnPx } = drawnSpanPx(s, target);
       const blend = target.blend;
-      const lodShares = lodSharesOf(target.f);
+      const lodShares = lodSharesOf(target.f, blend);
       const markAlpha = s.far.marks.n > 0 ? s.far.marks.a.iA.array[0] : 0;
 
       if (blend > 0.05 && blend < 0.95) sawCrossFade = true;
       if (target.px <= DIST.markerFull) { assert.ok(markAlpha > 0.99, `marker must be full at px=${target.px.toFixed(1)}`); sawMarkerFull = true; }
       else if (target.px < DIST.markerGone) {
         assert.ok(markAlpha >= 0 && markAlpha < 1, `marker must be fading at px=${target.px.toFixed(1)}, got ${markAlpha}`);
-        if (prevMark != null) assert.ok(markAlpha <= prevMark + 1e-6, `marker must decrease monotonically as ship approaches`);
+        if (prevMark != null) assert.ok(markAlpha <= prevMark + 1e-6, 'marker must decrease monotonically as ship approaches');
         if (markAlpha > 0.05 && markAlpha < 0.95) sawMarkerFading = true;
       } else { assert.equal(markAlpha, 0, `marker must be gone at px=${target.px.toFixed(1)}`); sawMarkerGone = true; }
       prevMark = markAlpha;
@@ -302,12 +302,11 @@ else {
         if (bStep > maxBlendStep) maxBlendStep = bStep;
         assert.ok(bStep <= 0.15 + 1e-9, `far/hull share stepped ${(bStep * 100).toFixed(1)}% (> 15%) at d=${d}m`);
 
-        if (prevBlend >= 1 && blend >= 1) {
-          for (let l = 0; l < 5; l++) {
-            const lStep = Math.abs(lodShares[l] - prevLodShares[l]);
-            if (lStep > maxLodStep) maxLodStep = lStep;
-            assert.ok(lStep <= 0.15 + 1e-9, `LOD ${l} share stepped ${(lStep * 100).toFixed(1)}% (> 15%) at d=${d}m`);
-          }
+        // Check effective model share (hull share * LOD share) on EVERY frame, including partial far/hull cross-fade
+        for (let l = 0; l < 5; l++) {
+          const lStep = Math.abs(lodShares[l] - prevLodShares[l]);
+          if (lStep > maxLodStep) maxLodStep = lStep;
+          assert.ok(lStep <= 0.15 + 1e-9, `LOD ${l} share stepped ${(lStep * 100).toFixed(1)}% (> 15%) at d=${d}m (blend=${blend.toFixed(2)})`);
         }
       }
       prevDist = d; prevPx = drawnPx; prevBlend = blend; prevLodShares = lodShares;
@@ -319,6 +318,9 @@ else {
     assert.ok(sawMarkerFull && sawMarkerFading && sawMarkerGone, 'quiet marker must be full when tiny, fade smoothly, and disappear before readable ship');
     assert.ok(seenLevels.size >= 3, `expected multiple true-hull LOD levels during approach, saw ${[...seenLevels]}`);
     assert.ok(maxBlendStep <= 0.15 && maxLodStep <= 0.15 && maxSizeJumpErr <= 0.03);
+
+    // Marker shader keeps projected screen centre fixed (scales p.xyz uniformly along ray, never biases only p.z)
+    assert.ok(/p\.xyz\s*\*=/.test(s.far.marks.m.material.vertexShader) && !/p\.z\s*\+=/.test(s.far.marks.m.material.vertexShader), 'marker bias must scale view-space xyz uniformly so markers stay centered at screen edges');
 
     // Marker colors: own blue vs foe red match big-hud.js
     const ally = s.ships.find((q) => q.s.side === 0 && q.s !== war.me);
@@ -347,6 +349,34 @@ else {
       s.rank(); s.swap();
       assert.equal(target.want, true, `hull must stay wanted inside hysteresis band at px=${px}`);
     }
+
+    // Partial far/hull fade holds current LOD level even if Fleet.bias shifts, then fades LOD smoothly once blend reaches 1
+    target.p = [0, 0, -distForPx((DIST.fadeLo + DIST.fadeHi) / 2)];
+    s.put(target); s.rank(); s.swap();
+    for (let i = 0; i < 4; i++) { s.draws(t + i * dt, dt); for (const F of s.fleets) F.step(dt); }
+    assert.ok(target.blend > 0.1 && target.blend < 0.9, `expected partial blend, got ${target.blend}`);
+    const heldLevel = target.f.level;
+    const oldBias = s.fleets[0].bias;
+    s.fleets[0].bias = oldBias * 0.1; // force a much finer desired LOD while blend < 1
+    s.draws(t + 5 * dt, dt); for (const F of s.fleets) F.step(dt);
+    assert.equal(target.f.level, heldLevel, 'partial far/hull fade must hold LOD level instead of hard-swapping');
+    s.fleets[0].bias = oldBias;
+
+    // Destroyed ship in cross-fade band fades far model completely out (goal -> 1) so no intact ghost remains
+    target.dead = { v: [0, 0, 0], w: 0, axis: [0, 1, 0], t };
+    for (let i = 0; i < 20; i++) s.draws(t + (10 + i) * dt, dt);
+    assert.equal(target.blend, 1, 'destroyed wanted hull must reach blend=1 so intact far ghost fades out');
+    target.dead = null;
+
+    // Hidden ship with loaded hull clears want & blend, releases hull, and is NOT reloaded by swap()
+    target.hid = true;
+    s.rank(); s.swap();
+    assert.equal(target.want, false, 'hidden ship must clear want');
+    assert.equal(target.blend, 0, 'hidden ship must reset blend to 0');
+    assert.equal(target.f, null, 'hidden ship must release its hull');
+    assert.ok(!target.busy, 'swap() must not immediately reload a hidden ship');
+    target.hid = false;
+
     // Drop below hullOff, fade blend out, release hull, then oscillate inside band: must stay NOT wanted
     target.p = [0, 0, -distForPx(DIST.hullOff - 2)];
     for (let i = 0; i < 20; i++) { s.rank(); s.draws(t + i * dt, dt); s.swap(); }

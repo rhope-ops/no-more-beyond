@@ -115,7 +115,7 @@ export class Far {
     this.marks = inst(quad, most, { iP: 3, iC: 3, iA: 1 });
     this.marks.m = show(scene, this.marks.g, new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, depthTest: true, uniforms: { uH: this.uH },
-      vertexShader: 'attribute vec3 iP,iC;attribute float iA;uniform float uH;varying vec2 vU;varying vec3 vC;varying float vA;void main(){vU=position.xy;vC=iC;vA=iA;vec4 p=viewMatrix*vec4(iP,1.);p.z+=min(1200.,-p.z*.02);float r=3.2*-p.z*2./(uH*projectionMatrix[1][1]);p.xy+=position.xy*r;gl_Position=projectionMatrix*p;}',
+      vertexShader: 'attribute vec3 iP,iC;attribute float iA;uniform float uH;varying vec2 vU;varying vec3 vC;varying float vA;void main(){vU=position.xy;vC=iC;vA=iA;vec4 p=viewMatrix*vec4(iP,1.);p.xyz*=1.-min(1200.,-p.z*.02)/max(1.,-p.z);float r=3.2*-p.z*2./(uH*projectionMatrix[1][1]);p.xy+=position.xy*r;gl_Position=projectionMatrix*p;}',
       fragmentShader: 'varying vec2 vU;varying vec3 vC;varying float vA;void main(){float d=abs(vU.x)+abs(vU.y);if(d>1.)discard;float a=smoothstep(1.,.32,d)*.62*vA;gl_FragColor=vec4(vC,a);}',
     }), 6);
   }
