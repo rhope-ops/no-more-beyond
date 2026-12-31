@@ -10,14 +10,14 @@ import { TILE_V, TILE_F, LIT, Tiles, cell, SMALL, SHARP } from './fx-tiles.js';
 // shine: how bright it stands beside the others. dust: dark matter in front of the light. glow: how much light the gas gives. last: how slowly it cools
 export const FORMS = {
   mma: { id: 0, size: 1, hot: [1, .9, .75], mid: [1, .5, .16], cool: [.8, .2, .05], dust: 1, glow: 1, last: 1 }, // the Reach: the old body as it was, only sharp
-  exu: { size: 1.62, id: 1, hot: [1, .86, .62], mid: [1, .42, .10], cool: [.62, .20, .05], dust: 1.5, glow: 1.9, last: 1.8, shine: 1.15, soot: [.26, .23, .21] },
-  cng: { id: 2, size: 1.52, hot: [1, .98, .94], mid: [.78, .87, 1], cool: [.42, .46, .62], dust: 1.4, glow: .66, last: 1.6, soot: [.46, .48, .54] },
+  exu: { size: 1.50, id: 1, hot: [1, .86, .62], mid: [1, .42, .10], cool: [.62, .20, .05], dust: 1.5, glow: 1.9, last: 1.8, shine: 1.15, soot: [.26, .23, .21] },
+  cng: { id: 2, size: 1.78, hot: [1, .98, .95], mid: [.90, .92, 1], cool: [.50, .50, .62], dust: 1.4, glow: .66, last: 1.6, soot: [.46, .48, .54] },
   gfd: { size: 1.66, id: 3, hot: [1, .93, .70], mid: [1, .64, .16], cool: [.80, .36, .06], dust: .35, glow: .86, last: 1.6, shine: 1.1 },
-  jsn: { size: 1.70, id: 4, hot: [.90, .95, 1], mid: [.55, .66, 1], cool: [.30, .32, .62], dust: 1.0, glow: 1.05, last: 1.5, shine: 1.6, soot: [.22, .24, .30] },
+  jsn: { size: 1.70, id: 4, hot: [.90, .95, 1], mid: [.55, .66, 1], cool: [.30, .32, .62], dust: 1.0, glow: 1.05, last: 1.9, shine: 2.2, soot: [.22, .24, .30] },
   nmb: { size: 2.0, id: 5, hot: [1, .88, 1], mid: [.62, .28, 1], cool: [.34, .13, .72], dust: .7, glow: .8, last: 1.6, shine: 2.6 },
-  spc: { id: 6, hot: [1, .84, .50], mid: [1, .40, .10], cool: [.46, .15, .05], dust: 1.7, glow: .20, last: 1.5, shine: 1.6, size: 1.95, soot: [.20, .17, .15] },
+  spc: { id: 6, hot: [1, .84, .50], mid: [1, .40, .10], cool: [.46, .15, .05], dust: 1.7, glow: .20, last: 1.7, shine: 2.3, size: 1.95, soot: [.20, .17, .15] },
   uic: { id: 7, size: 1.60, hot: [.97, 1, .95], mid: [.70, 1, .78], cool: [.34, .60, .44], dust: .08, glow: .72, last: 1.5 },
-  asi: { id: 8, size: 1.48, hot: [.92, 1, 1], mid: [.60, .90, .94], cool: [.20, .34, .38], dust: 1.1, glow: 1.0, last: 1.5, shine: 1.3, soot: [.16, .19, .20] },
+  asi: { id: 8, size: 1.48, hot: [.84, .99, 1], mid: [.44, .86, .96], cool: [.14, .34, .42], dust: 1.1, glow: 1.0, last: 1.6, shine: 1.55, soot: [.16, .19, .20] },
 };
 for (const f of Object.values(FORMS)) f.soot ??= [.42, .37, .33];
 const LIST = Object.values(FORMS), arr = (k) => `const vec3 ${k.toUpperCase()}[9]=vec3[9](${LIST.map((f) => `vec3(${f[k].map((x) => x.toFixed(3)).join()})`).join()});`;
@@ -54,14 +54,14 @@ vec3 bent(vec3 p,float r,float a,float b){a*=.8+.5*A;return p+((T(p*.30+sd*3.+A*
 // the hot middle: torn threads of the first gas, no round glow
 float heart(vec3 p,float r,float k,float s){if(r*r*k>4.6)return 0.;float e=veins(p*1.5+sd*4.,1.5),q=veins(p*4.1+sd,4.1);float a=smoothstep(.02,.40,A);return exp(-r*r*k*(1.-.35*a))*s*mix(1.,.16,a)*(mix(.30,0.,a)+3.4*sq(smoothstep(.52,.82,e*.65+q*.35)));}
 // a skin much thinner than a step: its light between the last place on the ray and this one, exact as long as the field changes evenly. So thin things stay thin and whole, with few steps. l: the field at the last place, a: now, c: where the skin lies, w: how thick
-float slice(float l,float a,float c,float w){float k=a-l;return abs(k)<w*.35?exp(-sq((a-c)/w)):w*.886*abs(tanh(1.2*(a-c)/w)-tanh(1.2*(l-c)/w))/abs(k);}
+float slice(float l,float a,float c,float w){float k=a-l;return abs(k)<w*.35?exp(-sq((a-c)/w)):w*.886*abs(tanh(clamp(1.2*(a-c)/w,-9.,9.))-tanh(clamp(1.2*(l-c)/w,-9.,9.)))/abs(k);/* some cards make tanh from exp, and that is no number any more far from the skin */}
 float F1,F2,F3,R0[6];int I1,I2;bool on0;
 void ready(int f){on0=false;int n=f==1?9:f==2?30:f==8?34:f==4?9:f==6?9:f==7?6:0;for(int i=0;i<n;i++){float s=sd*31.+float(i)*1.71;M[i]=rdir(s);R1[i]=h11(s+.5);}}
 #if FORM==2||FORM==8
 float GROW;vec3 FIRE;
 // a long solid with flat faces and a point at each end: C faces around, L half its length, W half its width, flat: how much thinner it is in one direction. k: from the eye to its middle, z: its long axis. → the place where the ray meets it, or -1. Nn, Nb: the face in front and the one behind, both in the world. ed: how far it is to the next edge
 vec3 Nn,Nb;float ed,deep;
-float shard(vec3 k,vec3 d,vec3 z,float L,float W,float flat_,float a,int C){vec3 x=normalize(cross(z,abs(z.y)<.8?vec3(0.,1.,0.):vec3(1.,0.,0.))),y=cross(z,x),lo=vec3(dot(-k,x),dot(-k,y)/flat_,dot(-k,z)),ld=vec3(dot(d,x),dot(d,y)/flat_,dot(d,z)),N=vec3(0.),M1=vec3(0.);float t0=-9.,t1=9.,turn=6.2832/float(C);int hit=-1;
+float shard(vec3 k,vec3 d,vec3 z,float L,float W,float flat_,float a,int C){vec3 x=normalize(cross(z,abs(z.y)<.8?vec3(0.,1.,0.):vec3(1.,0.,0.))),y=cross(z,x),lo=vec3(dot(-k,x),dot(-k,y)/flat_,dot(-k,z)),ld=vec3(dot(d,x),dot(d,y)/flat_,dot(d,z)),N=vec3(0.),M1=vec3(0.);float t0=-1e6,t1=1e6,turn=6.2832/float(C);int hit=-1;
   for(int j=0;j<2*C;j++){bool up=j<C;float f=(float(j)+(up?0.:.5))*turn+a*6.,cut=W*(.80+.35*fract(a*(9.+float(j))));vec3 q=normalize(vec3(cos(f),sin(f),(up?.8:-1.9)*W/L));float dn=dot(ld,q),v=(cut-dot(lo,q))/dn;if(dn<0.){if(v>t0){t0=v;N=q;hit=j;}}else if(v<t1){t1=v;M1=q;}}
   if(t0>=t1||t0<0.)return -1.;vec3 q=lo+ld*t0;ed=9.;for(int j=0;j<2*C;j++){if(j==hit)continue;bool up=j<C;float f=(float(j)+(up?0.:.5))*turn+a*6.;ed=min(ed,W*(.80+.35*fract(a*(9.+float(j))))-dot(q,normalize(vec3(cos(f),sin(f),(up?.8:-1.9)*W/L))));}
   Nn=normalize(x*N.x+y*N.y/flat_+z*N.z);Nb=normalize(x*M1.x+y*M1.y/flat_+z*M1.z);deep=t1-t0;return t0;}
@@ -79,22 +79,22 @@ B lumps(vec3 p){ // Union. Many tanks: each lump pushes the next one away, and t
 #endif
 #if FORM==2
 // Congress. A true fire first: torn plumes, bright in the cracks, dark dust before them. Then the crystal: it splits into long shards that fly out with the points ahead, and the fire shines on them and through them
-B glare(vec3 p,float r,vec3 n){return burst(p,r,.84,2.7,.66);}
+B glare(vec3 p,float r,vec3 n){return burst(p,r,.72,2.7,.66);}
 // and between the shards hundreds of splinters: a net of cells, in each cell at most one, a thin needle that points outward. The ray visits only the cells on its way. x: the light before the middle, y: behind it, z: where in the colors
 vec3 spray(vec3 o,vec3 d,float far){const float G=.135;vec3 lo=o/G+sd*7.,ld=d/G+1e-5;float b=dot(o,d),q=sqrt(max(0.,b*b-dot(o,o)+1.)),t=max(0.,-b-q);vec3 c=floor(lo+ld*(t+1e-4)),st=sign(ld),iv=1./ld,nx=(c+max(st,0.)-lo)*iv,dl=abs(iv),v=vec3(0.);
   for(int i=0;i<30;i++){vec3 h=fract(sin(vec3(dot(c,vec3(127.1,311.7,74.7)),dot(c,vec3(269.5,183.3,246.1)),dot(c,vec3(113.5,271.9,124.6))))*43758.5453),a=(c+.3+.4*h-sd*7.)*G;float rr=length(a);if(rr>.40&&rr<.80-.26*h.z+.18*dot(a,LEAN)/rr&&h.x<.50){vec3 m=normalize(a/rr+(h-.5)*.7),k=a-o;float L=G*(.22+.5*h.y*h.y),dm=dot(d,m),dk=dot(d,k),mk=dot(m,k),de=max(1e-3,1.-dm*dm),tt=(dk-dm*mk)/de,u=clamp(dm*tt-mk,-L,L);/* the place on the needle that is nearest to the ray */vec3 p=a+m*u;tt=dot(p-o,d);if(tt>0.&&tt<far){float x=length(o+d*tt-p),w=L*.075*(1.-abs(u)/L)+1e-4,W=max(w,Px*.7),g=exp(-sq(x/W))*min(1.,w/W+.15)*(.35+1.5*pow(.5+.5*cos(gT.x*(3.+6.*h.y)+h.z*40.),6.))/(.25+1.6*rr*rr);if(tt<-b)v.x+=g;else v.y+=g;v.z+=g*h.z;}}
     if(nx.x<nx.y&&nx.x<nx.z){nx.x+=dl.x;c.x+=st.x;}else if(nx.y<nx.z){nx.y+=dl.y;c.y+=st.y;}else{nx.z+=dl.z;c.z+=st.z;}if(min(nx.x,min(nx.y,nx.z))>min(far,q-b))break;}
   v.z/=v.x+v.y+1e-5;return v;}
-vec4 solid(vec3 o,vec3 d,float far,out float th){th=far;vec4 c=vec4(0.);float sz=1.7/(.9+.36*GROW);for(int i=0;i<30;i++){float a=R1[i],h=fract(a*7.3);bool big=i<6;float L=(big?.20+.10*h:.06+.13*h*h)*sz;vec3 m=M[i],at=m*((big?.64:.50)+(big?.16:.36)*fract(a*17.))*(1.+.22*dot(m,LEAN)),k=at-o;float b=dot(k,d);if(b<0.||dot(k,k)-b*b>L*L)continue;
-  float w=gT.x*(fract(a*31.)-.5)*2.2+(fract(a*43.)-.5)*.9;vec3 s=normalize(cross(m,abs(m.y)<.8?vec3(0.,1.,0.):vec3(1.,0.,0.)));/* the point is ahead, and it turns slowly */float W=L*(big?.26+.12*fract(a*13.):.12+.10*fract(a*13.)),t=shard(k,d,m*cos(w)+cross(s,m)*sin(w),L,W,1.,a,5);if(t<0.||t>th)continue;
+vec4 solid(vec3 o,vec3 d,float far,out float th){th=far;vec4 c=vec4(0.);float sz=1.7/(.9+.36*GROW);for(int i=0;i<30;i++){float a=R1[i],h=fract(a*7.3);bool big=i<11;float L=(big?.13+.07*h:.05+.11*h*h)*sz;vec3 m=M[i],at=m*((big?.66:.43)+(big?.13:.31)*fract(a*17.))*(1.+.22*dot(m,LEAN));at*=min(1.,(.99-L)/length(at));/* whole inside the ball: what reaches out of it is cut off */vec3 k=at-o;float b=dot(k,d);if(b<0.||dot(k,k)-b*b>L*L)continue;
+  float w=gT.x*(fract(a*31.)-.5)*2.2+(fract(a*43.)-.5)*.9;vec3 s=normalize(cross(m,abs(m.y)<.8?vec3(0.,1.,0.):vec3(1.,0.,0.)));/* the point is ahead, and it turns slowly */float W=L*(big?.28+.12*fract(a*13.):.12+.10*fract(a*13.)),t=shard(k,d,m*cos(w)+cross(s,m)*sin(w),L,W,1.,a,5);if(t<0.||t>th)continue;
   th=t;vec3 p=o+d*t,in_=-normalize(p);float rr=dot(p,p),lam=max(0.,.10+.90*dot(Nn,in_)),back=max(0.,dot(Nb,-in_))/* the fire shines in from behind */,thru=pow(max(0.,.3+.7*dot(d,in_)),3.),sp=pow(max(0.,dot(reflect(d,Nn),uSun)),30.),flash=pow(.5+.5*cos(gT.x*(2.+3.*h)+a*40.+dot(Nn,vec3(3.,5.,7.))),9.)/* and each face flashes once as it turns */,line=exp(-ed/max(Px*1.1,W*.045)),vein=exp(-abs(T(p*3.+a).r-.5)/.02);
-  vec3 tint=1.+.14*cos(6.2832*(dot(Nn,vec3(.7,1.1,.5))+a*3.+vec3(0.,.33,.67)));/* each face takes another part of the light */
-  c=vec4(FIRE*tint*(.02+3.0*lam*lam*lam+1.5*back*back*smoothstep(0.,W*1.5,deep)+1.3*thru*smoothstep(0.,W,deep)+2.6*flash*(.15+lam+back)+3.6*line*(.20+lam+thru)+.10*vein)/(.20+2.0*rr)+uSunC*(.02+.22*sq(max(0.,dot(Nn,uSun)))+8.*sp+.35*line),.88)*smoothstep(0.,Px*3.,deep);}
+  vec3 tint=1.+.24*cos(6.2832*(dot(Nn,vec3(.7,1.1,.5))+a*3.+vec3(0.,.33,.67)));/* each face takes another part of the light */
+  c=vec4(FIRE*tint*(.02+3.0*lam*lam*lam+1.5*back*back*smoothstep(0.,W*1.5,deep)+.6*thru*smoothstep(0.,W,deep)+2.6*flash*(.15+lam+back)+3.6*line*(.20+lam+thru)+.10*vein)/(.20+2.0*rr)+uSunC*(.02+.22*sq(max(0.,dot(Nn,uSun)))+8.*sp+.35*line),.88)*smoothstep(0.,Px*3.,deep);}
   return c;}
 #endif
 #if FORM==3
 B threads(vec3 p,float r,vec3 n){ // Federation. Metal as thin as water: ropes that stretch, bend a little, and tear into drops at the end
-  vec3 pp=p;p=bent(p,r,.42,.12);n=normalize(p);float a=veins(n*.50+sd*2.+r*.03,.50/max(r,.12)),b=T(n*.27+sd*5.).r,L=.50+1.1*smoothstep(.40,.66,b),x=r/min(L,1.);if(x>1.)return B(0.,0.,0.);
+  vec3 pp=p;p=bent(p,r,.42,.12);n=normalize(p);float a=veins(n*.50+sd*2.+r*.03,.50/max(r,.12)),b=T(n*.27+sd*5.).r+.14*(T(n*1.35+sd).g-.5),L=.50+1.1*smoothstep(.40,.66,b),x=r/min(L,1.);if(x>1.)return B(0.,0.,0.);
   float a2=veins(n*1.25+sd+r*.09,1.25/max(r,.12)),rope=smoothstep(.72,.90,a),thin=smoothstep(.74,.92,a2)*smoothstep(.45,.75,a),bead=smoothstep(.50,.66,T(n*1.1+r*1.7+sd).r),tear=mix(1.,bead*2.6,smoothstep(.30+.35*(1.-A),.80,x));
   return B((rope*rope*3.4*tear*(1.1-.7*x)+thin*1.5*tear+smoothstep(.50,.80,a)*(1.-x)*1.1)*smoothstep(1.,.93,x)+heart(pp,r,20.,1.6),smoothstep(.62,.42,a)*(1.-x)*1.5*smoothstep(.05,.3,r),1.16-.42*x+.22*rope+.2*exp(-r*5.));}
 #endif
@@ -127,7 +127,7 @@ B fits(vec3 p){ // Guild. Tanks of all sorts, none like the next: each bursts to
 #endif
 #if FORM==7
 B films(vec3 p,float r,vec3 n){ // UIC. The field tears like foam: open cells with thin skins, bright where the eye looks along them. The tear begins at one side and runs through
-  vec3 pp=p;p=bent(p,r,.30,.0);n=normalize(p);float tn=dot(n,LEAN),r1=pow(max(r,1e-3),.8);vec3 q=n*r1*.205+sd*2.;float a=T(q).b*.80+.20*T(q*2.1+.3).b,f=grain(p*.6+sd,.7),e=veins(p*.9+sd,1.),x=r/(.74+.24*tn+.55*(T(n*.9+p*.3+sd).r-.5));if(x>1.){on0=false;return B(0.,0.,0.);}
+  vec3 pp=p;p=bent(p,r,.30,.0);n=normalize(p);float tn=dot(n,LEAN),r1=pow(max(r,1e-3),.8);vec3 q=n*r1*.205+sd*2.;q+=(T(p*.85+sd).agr-.5)*.022;/* else the grid of the noise shows as straight lines in the skins */float a=T(q).b*.80+.20*T(q*2.1+.3).b,f=grain(p*.6+sd,.7),e=veins(p*.9+sd,1.),x=r/(.74+.24*tn+.55*(T(n*.9+p*.3+sd).r-.5));if(x>1.){on0=false;return B(0.,0.,0.);}
   float w=.0085,l=on0?F1:a,s1=slice(l,a,.40,w),s2=slice(l,a,.50,w*.8),s3=slice(l,a,.61,w),gone=A*1.5-.35-.55*tn,hole=smoothstep(gone,gone+.12,f),sh=smoothstep(.05,.30,x)*smoothstep(1.,.72,x);F1=a;on0=true;
   return B((s1+s2*.7+s3)*3.0*hole*sh*(.35+1.8*sq(smoothstep(.45,.8,e)))+.5*sq(smoothstep(.60,.86,e))*sq(1.-x)+heart(pp,r,60.,1.4),0.,1.12-.32*x+.3*exp(-r*6.));}
 B plates(vec3 p,float r,vec3 n){ // UIC, another try (?plates). The field that held the ship together breaks like a shell: a hard small sun in the middle, and round it bent plates of light, each torn along its rim, that fly apart
@@ -146,11 +146,11 @@ B plates(vec3 p,float r,vec3 n){ // UIC, another try (?plates). The field that h
 B glare(vec3 p,float r,vec3 n){return burst(p,r,.88,4.4,.44);}
 vec3 black(vec3 p,vec3 N,float edge,float w,float k){vec3 in_=-normalize(p);float lam=max(0.,dot(N,in_));return FIRE*k*(.42*sq(lam)+.9*exp(-edge/w)*(.12+lam))/(.20+3.4*dot(p,p))+uSunC*(.006+.04*max(0.,dot(N,uSun))+.12*exp(-edge/w));}
 vec4 solid(vec3 o,vec3 d,float far,out float th){th=far;vec4 c1=vec4(0.);float sz=1.6/(.8+.34*GROW);
-  for(int i=0;i<34;i++){float a=R1[i],h=fract(a*7.3),r0=.46+.44*fract(a*17.),L=(.10+.34*h*h)*sz;vec3 m=M[i],at=m*r0*(1.+.20*dot(m,LEAN)),k=at-o;float b=dot(k,d);if(b<0.||dot(k,k)-b*b>L*L)continue;
-    vec3 A3=vec3(dot(m,N0),dot(m,U0),dot(m,W0)),B3=abs(A3),ax=B3.x>B3.y&&B3.x>B3.z?N0*sign(A3.x):B3.y>B3.z?U0*sign(A3.y):W0*sign(A3.z),s=normalize(cross(ax,rdir(a*91.)));float w=smoothstep(.38,.80,r0)*(gT.x*(.4+1.6*fract(a*31.))+1.2*(fract(a*43.)-.5));float W=L*(.085+.07*fract(a*13.))+.005*sz,t=shard(k,d,ax*cos(w)+cross(s,ax)*sin(w),L,W,.45,a,4);if(t<0.||t>th)continue;
+  for(int i=0;i<34;i++){float a=R1[i],h=fract(a*7.3),r0=.46+.44*fract(a*17.),L=(i<12?.17+.25*h:.08+.18*h*h)*sz;L=min(L,.45);vec3 m=M[i],at=m*r0*(1.+.20*dot(m,LEAN));at*=min(1.,(.99-L)/length(at));vec3 k=at-o;float b=dot(k,d);if(b<0.||dot(k,k)-b*b>L*L)continue;
+    vec3 A3=vec3(dot(m,N0),dot(m,U0),dot(m,W0)),B3=abs(A3),ax=B3.x>B3.y&&B3.x>B3.z?N0*sign(A3.x):B3.y>B3.z?U0*sign(A3.y):W0*sign(A3.z),s=normalize(cross(ax,rdir(a*91.)));float w=smoothstep(.38,.80,r0)*(gT.x*(.4+1.6*fract(a*31.))+1.2*(fract(a*43.)-.5));float W=L*(.105+.08*fract(a*13.))+.008*sz,t=shard(k,d,ax*cos(w)+cross(s,ax)*sin(w),L,W,.45,a,4);if(t<0.||t>th)continue;
     th=t;c1=vec4(black(o+d*t,Nn,ed,max(Px*1.0,W*.09),2.6),1.);}
-  const float G=.15;vec3 lo=vec3(dot(o,N0),dot(o,U0),dot(o,W0))/G+.5,ld=vec3(dot(d,N0),dot(d,U0),dot(d,W0))/G;ld+=vec3(1e-5);float b=dot(o,d),q=b*b-dot(o,o)+.68;if(q<0.)return c1;q=sqrt(q);float t=max(0.,-b-q);vec3 c=floor(lo+ld*(t+1e-4)),st=sign(ld),iv=1./ld,nx=(c+max(st,0.)-lo)*iv,dl=abs(iv);
-  for(int i=0;i<24;i++){float rr=length(c)*G,h=h11(dot(c,vec3(1.,7.3,13.7))+sd);vec3 A3=abs(c);if(rr<.52+.30*h&&rr>.12&&mod(c.x+c.y+c.z,2.)<.5){vec3 lng=A3.x>=A3.y&&A3.x>=A3.z?vec3(1.,.10,.24):A3.y>=A3.z?vec3(.24,1.,.10):vec3(.10,.24,1.),hf=lng*(.16+.33*fract(h*7.))*min(1.,sz*1.3)*vec3(1.),l=lo-.5-c,m=-l*iv,k=abs(iv)*hf,n1=m-k,n2=m+k;float a=max(n1.x,max(n1.y,n1.z)),e=min(n2.x,min(n2.y,n2.z));
+  const float G=.185;vec3 lo=vec3(dot(o,N0),dot(o,U0),dot(o,W0))/G+.5,ld=vec3(dot(d,N0),dot(d,U0),dot(d,W0))/G;ld+=vec3(1e-5);float b=dot(o,d),q=b*b-dot(o,o)+.85;if(q<0.)return c1;q=sqrt(q);float t=max(0.,-b-q);vec3 c=floor(lo+ld*(t+1e-4)),st=sign(ld),iv=1./ld,nx=(c+max(st,0.)-lo)*iv,dl=abs(iv);
+  for(int i=0;i<24;i++){float rr=length(c)*G,h=h11(dot(c,vec3(1.,7.3,13.7))+sd);vec3 A3=abs(c);if(rr<.52+.30*h&&rr>.12&&mod(c.x+c.y+c.z,2.)<.5){vec3 lng=A3.x>=A3.y&&A3.x>=A3.z?vec3(1.,.15,.30):A3.y>=A3.z?vec3(.30,1.,.15):vec3(.15,.30,1.),hf=lng*(.16+.33*fract(h*7.))*min(1.,sz*1.3)*vec3(1.),l=lo-.5-c,m=-l*iv,k=abs(iv)*hf,n1=m-k,n2=m+k;float a=max(n1.x,max(n1.y,n1.z)),e=min(n2.x,min(n2.y,n2.z));
       if(a<e&&a>0.){if(a>th)return c1;th=a;vec3 s=-st*step(n1.yzx,n1.xyz)*step(n1.zxy,n1.xyz),g=(hf-abs(l+ld*a))*G+abs(s)*9.;return vec4(black(o+d*a,N0*s.x+U0*s.y+W0*s.z,min(g.x,min(g.y,g.z)),max(Px*.8,.0022),1.),1.);}}
     if(nx.x<nx.y&&nx.x<nx.z){nx.x+=dl.x;c.x+=st.x;}else if(nx.y<nx.z){nx.y+=dl.y;c.y+=st.y;}else{nx.z+=dl.z;c.z+=st.z;}if(min(nx.x,min(nx.y,nx.z))>min(th,q-b))break;}
   return c1;}

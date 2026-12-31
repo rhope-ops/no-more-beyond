@@ -22,7 +22,7 @@ export const TILE_F = `flat varying vec4 gA;varying vec4 vS;
 #define PT (TILED?2.*floor(gl_FragCoord.xy-gA.xy)+vec2(mod(gA.w,2.),floor(gA.w*.5)):floor(gl_FragCoord.xy))
 #define SCR(k) (TILED?(vS.xy/vS.w*.5+.5)*vec2(textureSize(uZ,0)):gl_FragCoord.xy*(k))
 float seen=0.;float front(float x,float t0,float t1){if(TILED&&x<t0-.15)x=1e9;seen=max(seen,clamp((x-t0)/max(1e-4,t1-t0),0.,1.));return x;}
-vec4 keep(vec4 c){return vec4(min(c.rgb,vec3(60.)),floor(clamp(c.a,0.,1.)*1023.+.5)+min(seen,.998));}
+vec4 keep(vec4 c){if(any(isnan(c))||any(isinf(c))||!(dot(abs(c),vec4(1.))<1e6))c=vec4(0.);/* no number: some cards would make it the brightest of all */return vec4(min(c.rgb,vec3(60.)),floor(clamp(c.a,0.,1.)*1023.+.5)+min(seen,.998));}
 `;
 // how bright a fire stands in the picture. The game lets everything above 1.25 glow over the whole screen, and its curve is white from there on. So the gas, from 0 to 60, is laid under that line by its logarithm: ten times brighter is one step brighter, and a form stays a form. Only the hottest heart goes over the line.
 // What is bright also covers what is behind it: two fires one before the other are not twice as bright, and never white because they are two
