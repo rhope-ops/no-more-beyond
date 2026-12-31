@@ -12,7 +12,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 from browser import launch  # noqa: E402
 
 STOP = time.time() + float(os.environ.get("FILM_MINUTES", "15")) * 60  # the job ends after 20 minutes
-PICK = ["scales-c3"]  # the films of this run
+PICK = ["scales-c3", "surge-l1"]  # the films of this run
 GROUP = {"rocks-c1": "archive"}
 # film: [(second, zoom, turn to the side, turn up)] at 1280 x 720
 STILLS = {
@@ -21,7 +21,7 @@ STILLS = {
     "rocks-c1": [(.5, 1, 0, 0), (2.5, 1, 0, 0), (4.0, 1, 0, 0), (5.2, 1, 0, 0), (6.0, 1, 0, 0), (7.1, 1, 0, 0), (9.0, 1, 0, 0), (11.0, 1, 0, 0), (14.0, 1, 0, 0)],
 }
 # film: pictures in one second for a clip at 960 x 540
-CLIPS = {"surge-l1": 15, "scales-c3": 15}
+CLIPS = {"scales-c3": 15}
 OPEN = """async ([name, group]) => { const s = wl.show; wl.go?.(group); s.pictures = false; const g = s.grid; s.grid = () => {}; await s.open(group); s.frame = () => {}; s.grid = g;
   const i = name.lastIndexOf('-'), e = s.list.find((x) => x.id === name.slice(0, i)); if (!e) throw new Error('no film: ' + s.list.map((x) => x.id)); s.e = e; s.play = true; s.id = null; s.build(); s.id = name.slice(i + 1); await s.one(); const v = s.view; v.step(0, 0); return [v.loop, v.still]; }"""
 DRAW = """async ([t, W, H, zoom, yaw, pit, q]) => { const s = wl.show, v = s.view, a = performance.now(); v.zoom?.(zoom); v.drag?.(-yaw / 4, -pit / 3); for (let i = 6; i >= 0; i--) v.step(Math.max(0, t - i / 30), 1 / 30); s.draw(v, W, H, 1);
