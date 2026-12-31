@@ -900,7 +900,7 @@ def theme_federation():
     p.track('climb', -21, None, 0, 'nave', -8)
     for i, m in enumerate((45, 52, 57)): p.raw('climb', 104, lambda s, m=m: V.rise(m, 8 * p.sec, .8, s, 1.0, 5200))
     p.track('gold', -30, V.pluck, .3, 'nave', -5, cut=6, dec=.3, res=.1); p.play('gold', run(HC + HD, (0, 2, 4, 5, 4, 2, 3, 1), .5, 57, 80, (.9, .6, .7, .6)))
-    hall = [(0, 0), (3.95, 0), (4, -7), (11.9, -5), (12, -2.5), (19.9, -2), (20, -5), (26, -3.5), (27.9, 0), (28, 1), (36, 2), (44, 3), (46, 2), (48, 0)]  # few, twice as many, one low note, everybody
+    hall = [(0, 2.5), (3.95, 2.5), (4, -3.5), (11.9, -2), (12, 0), (19.9, .5), (20, -3), (26, -1.5), (27.9, 1), (28, 1.5), (36, 2), (44, 3), (46, 2), (48, 2.5)]  # few, twice as many, one low note, everybody
     for t in p.tracks.values(): t['auto'] = hall
     return p
 
