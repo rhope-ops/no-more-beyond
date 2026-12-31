@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Westerlund, the war</title>
+<meta name="claude:search" content="A live map of one star system from the space game Westerlund. The world of the game runs day by day: warships, freighters and pirates cross the hexes between stations, and fleets fight at them. Pause, change the speed, zoom with the wheel, and point at a ship to see whose it is.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600&family=Barlow:wght@400;500&display=swap">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#05080c;color:#e9ecee;color-scheme:dark;font:16px/1.4 Barlow,system-ui,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}#ships{touch-action:none;cursor:grab}#ships.on{cursor:pointer}#ships.drag{cursor:grabbing}
+#top{position:fixed;left:28px;top:20px}#day{margin:0;font:600 40px/1.1 "Barlow Semi Condensed",Barlow,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#keys{display:flex;gap:4px;margin:8px 0 0 -12px}button{font:500 17px/1 Barlow,system-ui,sans-serif;color:#aab6bd;background:none;border:0;padding:0 12px;height:40px;cursor:pointer}button:hover{color:#fff}button[aria-pressed=true]{color:#fff;box-shadow:inset 0 -2px #fff}button:focus-visible{outline:2px solid #fff;outline-offset:-2px}#play{min-width:78px;text-align:left}
+#whole{position:fixed;right:20px;top:20px}#who{position:fixed;left:28px;right:28px;bottom:18px;margin:0;display:flex;flex-wrap:wrap;gap:4px 20px;font-size:15px;pointer-events:none}#who .say{color:#aab6bd;margin-left:auto}
+#tip{position:fixed;left:0;top:0;max-width:290px;padding:10px 14px;background:#0b1117f0;font-size:15px;pointer-events:none}#tip b{display:block;font-weight:500;font-size:17px;color:#fff}#tip span{display:block;color:#c5cdd2}
+#say{position:fixed;left:50%;top:45%;transform:translate(-50%,-50%);max-width:520px;margin:0;font-size:20px;text-align:center}[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<canvas id="map"></canvas><canvas id="ships" aria-label="Map of the star system with its ships"></canvas>
+<div id="top"><p id="day"></p><div id="keys" hidden><button id="play">Pause</button><button data-x="1" aria-pressed="true">1×</button><button data-x="3" aria-pressed="false">3×</button><button data-x="10" aria-pressed="false">10×</button></div></div>
+<button id="whole" hidden>Whole system</button><p id="who"></p><div id="tip" hidden></div><p id="say" role="status">The war is starting.</p>
+<script>
+// whatever goes wrong, he reads it: this page is never only black
+window.stopped = function (why) { var p = document.getElementById('say'); p.textContent = 'The map stopped: ' + why + '. Please load the page again.'; p.hidden = false; };
+addEventListener('error', function (e) { if (e.target && e.target !== window && e.target.tagName === 'LINK') return; window.stopped(e.message || 'a file of the page did not load'); }, true);
+addEventListener('unhandledrejection', function (e) { window.stopped((e.reason && e.reason.message) || 'unknown reason'); });
+setTimeout(function () { if (!window.running) window.stopped('the world did not start in 25 seconds'); }, 25000);
+</script>
+<script type="module" src="war-view.js"></script>
+</body>
+</html>
