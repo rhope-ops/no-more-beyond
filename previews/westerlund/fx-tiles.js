@@ -3,7 +3,7 @@
 // It turns with the camera, moves and grows as the ball does, and hulls before it are cut out anew in each picture. One budget holds for all fires together, so much for each second: with many ships that break at once each fire waits a little longer for its turn, the largest the least, and none loses points or steps.
 import { THREE, SAFE, OVER } from './fx-core.js';
 
-export const STORE = 2048, SMALL = 44, SHARP = 720; // points: the side of the store. Balls smaller than SMALL are drawn straight into the picture (fx-nova.js). No blast has more than SHARP points across: one that fills the screen is a little softer
+export const STORE = 2048, SMALL = 32, SHARP = 720; // points: the side of the store. Balls smaller than SMALL are drawn straight into the picture (fx-nova.js). No blast has more than SHARP points across: one that fills the screen is a little softer
 // squares of 32, 64, 128 ... points in the store. take(n): a free one with room for n points, or null. give(): it is free again, and four free neighbors become one
 export class Squares {
   constructor(size = STORE) { this.size = size; this.free = { [size]: [[0, 0]] }; }
@@ -43,7 +43,7 @@ c.rgb/=max(.016,1.-max(c.r,max(c.g,c.b)));gl_FragColor=lit(c,gO.w/length(uEye-gO
 const GAP = .3, LATE = .25, NEW = 1e3,  QUAD = () => { const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]); g.instanceCount = 0; return g; };
 const D = new THREE.Vector3(), blank = () => ({ t: [0, 0, 0, 0], h: [0, 0, 0, 0], d: [0, 1, 2, 3].map(() => new THREE.Vector3()) });
 // s: how long the four pictures of a fire take to be new again. In the first moments it changes fast
-export const round = (a) => (a < .25 ? .035 : a < .8 ? .066 : .1);
+export const round = (a) => (a < .25 ? .05 : a < .8 ? .09 : .14);
 
 // which pictures are drawn now. It knows no graphics card, so a test can run it
 export class Turns {
