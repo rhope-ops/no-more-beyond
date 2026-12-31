@@ -2,8 +2,8 @@
 
 Usage: python3 tests/westerlund_new_game_visual_e2e.py [--target server|bundle] [--out-dir DIR]
 
-Plays it in a headless browser on a local server: a name, two traits, each of the six jobs, a ship, and the last picture; then "Someone else" with an own past, skills with the
-pointer and the keys, and the yard. Each time, at 1280 x 720, 1920 x 1080 and 2560 x 1440: no words on other words or on a button, none outside the window, no text under 15 px, no
+Plays it in a headless browser on a local server: a name, two traits, each of the six jobs, a ship, and the last picture; then "Someone else" with an own past, plus and minus
+on the skills, and the yard. The other factions that have views of their own: their three pictures. Each time, at 1280 x 720, 1920 x 1080 and 2560 x 1440: no words on other words or on a button, none outside the window, no text under 15 px, no
 picture that is missing; both ships are drawn. Then a reload that keeps the captain, the message to the page around it, and no error on the page. The rules alone: start-self.test.mjs.
 Exit 0 only when every check passes. With --out-dir it writes the pictures there.
 """
@@ -108,16 +108,30 @@ def main(argv=None):
         p.click(now + '[data-id="enemy"]', force=True)
         p.wait_for_function("() => newGame.step === 'skills'")
         look("skills")
-        grip, rim = p.locator('.grip[data-k="gunnery"] .ball').bounding_box(), p.locator(".web.rim").last.bounding_box()
-        p.mouse.move(grip["x"] + grip["width"] / 2, grip["y"] + grip["height"] / 2)
-        p.mouse.down()
-        p.mouse.move(rim["x"] + rim["width"], rim["y"] + rim["height"] * .25, steps=8)
-        p.mouse.up()
-        check(f"{w}: pull a skill up", captain("points.gunnery") == 4 and p.evaluate("() => Object.values(newGame.c.points).reduce((a, b) => a + b)") == 8)
-        p.focus('.grip[data-k="trade"]')
-        was = captain("points.trade")
+        points = lambda: captain("points")  # noqa: E731
+        check(f"{w}: the points are free at first", sum(points().values()) == 0 and p.is_disabled(now + '[data-do="skilled"]'))
+        for k, n in (("gunnery", 4), ("trade", 3)):
+            for i in range(n):
+                was = points()
+                p.click(now + f'[data-do="more|{k}"]')
+                check(f"{w}: plus {k} {i + 1}: one point, and no other skill moves", points() == {**was, k: was[k] + 1})
+        was = points()
+        p.click(now + '[data-do="less|trade"]')
+        check(f"{w}: minus gives one point back", points() == {**was, "trade": 2})
+        p.focus(now + '[data-do="more|science"]')
         p.keyboard.press("ArrowUp")
-        check(f"{w}: a skill with the keys", captain("points.trade") == was + 1)
+        p.keyboard.press("Enter")
+        check(f"{w}: a skill with the keys", points()["science"] == 2)
+        was = points()
+        p.click(now + '[data-do="more|captain"]')
+        check(f"{w}: no point is left, so plus does nothing", points() == was and p.get_attribute(now + '[data-do="more|captain"]', "aria-disabled") == "true")
+        p.click(now + '[data-do="less|science"]')
+        p.reload()
+        p.wait_for_selector(".skill")
+        check(f"{w}: a reload with a free point comes back to the skills", p.evaluate("() => newGame.step") == "skills" and sum(points().values()) == 7)
+        p.wait_for_timeout(600)
+        p.click(now + '[data-do="more|captain"]')
+        look("skills-full")
         p.click(now + '[data-do="skilled"]')
         look("custom")
         p.click('[data-do="other|1"]')
@@ -143,6 +157,23 @@ def main(argv=None):
         look("gone")
         p.close()
 
+    def others(browser):  # their own world, capital and window. There are no jobs yet
+        for f in ("spc", "mma"):
+            p = browser.new_page(viewport={"width": 1366, "height": 768})
+            p.on("pageerror", lambda e: errors.append(str(e)))
+            p.on("response", lambda r: errors.append(f"{r.status} {r.url}") if r.status >= 400 and "favicon" not in r.url else None)
+            p.goto(f"http://127.0.0.1:{srv.server_port}/previews/westerlund/new-game.html?faction={f}")
+            p.fill("input", "Mara Voss")
+            p.press("input", "Enter")
+            for sel in ("curious", "kind"):
+                p.wait_for_timeout(900)
+                p.click(f'.step:not(.off) [data-id="{sel}"]', force=True)
+            p.wait_for_function("() => newGame.step === 'job'")
+            p.wait_for_timeout(2200)
+            bad = p.evaluate(LOOK)
+            check(f"{f}: its own window, and no jobs", not bad and not p.query_selector(".jobs") and not p.is_visible(".berths"), "; ".join(bad[:6]))
+            p.close()
+
     def frame(browser):  # the page around it gets the captain
         p = browser.new_page(viewport={"width": 1280, "height": 720})
         p.goto(f"http://127.0.0.1:{srv.server_port}/fonts/")
@@ -161,6 +192,7 @@ def main(argv=None):
         browser = launch(pw.chromium, headless=True)
         for w, h in SIZES:
             visit(browser, w, h)
+        others(browser)
         frame(browser)
         browser.close()
     srv.shutdown()
