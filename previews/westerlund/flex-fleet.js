@@ -11,7 +11,7 @@ import { cngFlex } from './flex-cng.js';
 import { asiFlex } from './flex-asi.js';
 // faction: [name, what it is, model, the ship whose colors it takes, its standard cruiser]
 export const FLEX = {
-  exu: ['Mare Orientale', 'Flexible cruiser: the bow and the drives of Standing Order, and eight wells of one size between them', exuFlex, 'P', 'ship2'],
+  exu: ['Mare Orientale', 'Flexible cruiser: the bow and the drives of Arsia Mons, and eight wells of one size between them', exuFlex, 'P', 'ship2'],
   spc: ['Kaffa', 'Flexible cruiser: nine cradles on one frame. Every module came from somewhere else, and still looks like it', spcFlex, 'P', 'role5'],
   jsn: ['Philophrosyne', 'Flexible cruiser: a monolith with whole slabs for modules. They slide out to the side, and only thin slits show where', jsnFlex, 'A', 'ship2'],
   nmb: ['Molybdenum', 'Flexible cruiser: one strong keel, and four places for a sealed vault set flush in its sides', nmbFlex, 'P', 'ship4'],

@@ -30,7 +30,7 @@ export const models = {
     ship2: ['Halley', 'Courier: sixteen containers of samples and results. The news arrives before the proof'],
     // its containers are open to the sky: crews and cranes of every port can take them
     ship3: ['Humboldt', 'Expedition ship: twelve containers of instruments, food for three years, eight guns for defense', (k) => { k.airy = true; old.B.ship3[2](k); }],
-    ship4: ['Chandrasekhar', 'Sovereign: one gun, 540 metres long. It has a rule, and the rule is its name'],
+    ship4: ['Chandrasekhar', 'Sovereign: one gun, 540 metres long. It has one rule: it never fires first'],
     craft1: ['Banneker', 'Crew shuttle: the seats are at one end and the engine is at the other'],
     craft2: ['Steno', 'Sampling ship: geologists at one end, and shut white works with a door in the nose at the other'],
     craft3: ['Mitchell', 'Tug: one pilot. Four packs calm the rock, one line pulls it, and a note says where it came from'],
