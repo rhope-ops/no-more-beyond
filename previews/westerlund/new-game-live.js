@@ -17,14 +17,14 @@ export class Live {
   async start(ready) { const w = this.w; await w.pictures(); this.on = true; ready?.(); await w.city(); this.city = true; for (const n of new Set(Object.values(PLACE))) await w.place(n); this.all = true; }
   size() { const r = this.root.getBoundingClientRect(), k = Math.min(1.5, devicePixelRatio || 1), W = Math.round(r.width * k), H = Math.round(r.height * k), c = this.canvas; if (W && (c.width !== W || c.height !== H)) { c.width = W; c.height = H; } }
   // to: home, capital, a place, or place:ship. A flight waits until its place is there
-  look(to) { this.want = to; }
+  look(to, hold = 0) { if (to !== this.want) { this.want = to; this.hold = this.t + hold; } }
   can(to) { return to === 'home' || (to === 'capital' ? this.city : !!this.w.things[to.split(':')[0]]); }
   hot(id) { const w = this.w.wake; for (const k in w) w[k].to = 0; if (id) (w[id] ||= { v: 0, to: 0, t: this.t }).to = 1; }
   still(to) { const w = this.w, s = w.stand(to); w.eye = s.eye; w.q = s.q; w.fov = s.fov; w.side = s.side || 0; w.v = [0, 0, 0]; w.fly = null; w.here = to.split(':')[0]; w.near = s.ways ? s : null; this.at = to; }
   // the last picture is not finished: another one would only wait in a line. Never for more than three seconds
   behind() { const g = this.a.g, m = this.mark; if (!this.on || !g) return false; if (m && performance.now() - m.t < 3000 && g.getSyncParameter(m.s, g.SYNC_STATUS) === g.UNSIGNALED) return true; if (m) g.deleteSync(m.s); this.mark = null; return false; }
   tick(dt) {
-    if (!this.on) return; this.t += Math.min(dt, .1); const w = this.w; w.calm = this.calm; if (this.want !== this.at && this.can(this.want)) { if (this.calm || this.jump) this.still(this.want); else w.go(this.want, SEC(this.at, this.want), this.t); this.at = this.want; this.jump = false; }
+    if (!this.on) return; this.t += Math.min(dt, .1); const w = this.w; w.calm = this.calm; if (this.want !== this.at && this.t >= (this.hold || 0) && this.can(this.want)) { if (this.calm || this.jump) this.still(this.want); else w.go(this.want, SEC(this.at, this.want), this.t); this.at = this.want; this.jump = false; }
     w.draw(this.calm ? 40 : this.t); { const g = this.a.g; this.mark = { t: performance.now(), s: g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE, 0) }; g.flush(); } if (dt > 0 && dt < .5) { this.slow += (dt - this.slow) * .03; if (!this.fixed && this.t > 3 && this.slow > .024 && this.a.scale > .5) { this.a.scale = Math.max(.5, this.a.scale - .12); this.slow = .016; } } // a weak card: fewer points, never fewer frames
   }
   get still_() { return !this.w.fly; }
