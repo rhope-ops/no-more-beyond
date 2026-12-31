@@ -162,10 +162,10 @@ def build(shot, opt):
     # ---- light: a lamp in the foot of the frame, one over the heads of the two who write
     mid, wide = (G['x0'] + G['x1']) / 2, G['x1'] - G['x0']
     kit.area('lamp', (mid, G['y'] + .16, G['z0'] - .10), (mid, G['y'] + .28, 2.6), (wide * .9, .07), 90 * g('key'), amber, 170)
-    kit.area('sheet', (mid, G['y'] - .03, 1.80), (mid, 0, 1.2), (wide * .95, 1.5), 170 * g('sheet'), amber, 170)  # what the lit smears give to the room
+    kit.area('sheet', (mid, G['y'] - .03, 1.80), (mid, 0, 1.2), (wide * .95, 1.5), 165 * g('sheet'), amber, 170)  # what the lit smears give to the room
     for x in (-1.9, .35):
-        kit.area('over', (x, 2.35, top - .30), (x - .05, 3.2, 1.5), (.5, .12), 22 * g('over'), (1., .70, .36), 120)
-    kit.area('hatch', (1.7, y0 + .3, 2.4), (0, 1.5, .9), (.7, .9), 15 * g('back'), (.62, .72, 1.), 120).visible_glossy = False  # the open hatch behind us
+        kit.area('over', (x, 2.35, top - .30), (x - .05, 3.2, 1.5), (.5, .12), 9 * g('over'), (1., .70, .36), 120)
+    kit.area('hatch', (1.7, y0 + .3, 2.4), (0, 1.5, .9), (.7, .9), 8 * g('back'), (.62, .72, 1.), 120).visible_glossy = False  # the open hatch behind us
     b = kit.Bag()  # the ledge before the glass, for the pencils and for the free hand
     lp = posts['u-write'].hand['L'][1]
     b.rod((G['x0'] - .02, lp[1], lp[2]), (G['x1'] + .02, lp[1], lp[2]), .0135, n=18)
@@ -186,7 +186,7 @@ def build(shot, opt):
             b.make('box', paint, .010)
             bk.breakers(M, (x, y + .55, 1.45), -e * .38, e, .08, int(y * 10 + 50))
             bk.bundle('drop', [(x + e * .0, y + .4, 1.8), (x - e * .16, y + .4, 2.2), (x - e * .45, y + .42, 2.6)], 3, .011, M['rubber'], rng, .02)
-    hall.haze((-4, y0, 0), (4, y1, top), g('haze', .011), g=.35)
+    hall.haze((-4, y0, 0), (4, y1, top), g('haze', .015), g=.35)
     return M
 
 
@@ -220,6 +220,7 @@ def crew(M, posts, g, rng, top, paint):
     st.switches(M, p, .25, .39, .12, 4, 6)
     hood(M, p, .42)
     glow(p, .0, .05, 3.2 * k)
+    kit.area('tube glow', p.at(0, .19, .10), q.p(.12, 0, 1.24), (.16, .16), 3.2 * k, (1., .66, .30), 120).visible_glossy = False
     # the plug board: a call at the ear, and the plug goes into its socket
     q = posts['u-phone']
     t, p = st.desk(M, q, .46, (.36, .76, .55, .80), (.565, .82, .74, 1.24))
@@ -367,6 +368,6 @@ def crew(M, posts, g, rng, top, paint):
 
 
 T = 180
-SHOTS = {'b-exu': dict(cam=((-.32, -3.75, 2.06), (-.40, 3.5, 1.42), 25.5, 4., (0, 1.4, 1.2)), heads=((-1.92, .30, 1.78), (.28, .36, 1.92)), headset=('u-write', 'u-scope'), smear=2.2,
-                       people=[('u-write', -2.05, 3.05, T), ('u-write2', .18, 3.045, T), ('u-scope', -1.80, 1.05, 250), ('u-phone', -2.0, 2.55, 246), ('u-helm', -.42, 1.75, 158), ('u-gun', 1.38, -.05, 112),
-                               ('u-break', 2.22, 1.80, 108), ('u-chart', -1.98, -.98, 92), ('u-boss', 1.36, 1.05, 200)], expo=.6)}
+SHOTS = {'b-exu': dict(cam=((-.32, -3.75, 2.06), (-.40, 3.5, 1.42), 25.5, 4., (0, 1.4, 1.2)), heads=((-1.92, .30, 1.78), (.28, .36, 1.92)), headset=('u-write', 'u-scope', 'u-helm'), smear=3.2,
+                       people=[('u-write', -2.05, 3.05, T), ('u-write2', .18, 3.045, T), ('u-scope', -1.70, 1.12, 250), ('u-phone', -2.0, 2.55, 246), ('u-helm', -.40, 1.72, 176), ('u-gun', 1.38, -.05, 112),
+                               ('u-break', 2.22, 1.80, 108), ('u-chart', -2.14, -1.08, 90), ('u-boss', 1.42, 1.02, 236)], expo=.5)}

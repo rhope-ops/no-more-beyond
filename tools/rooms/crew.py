@@ -302,14 +302,14 @@ def make(name, spec, pose, out, wear, div=2, quick=False):
     n, look = spec['look'].get('n', 30000) // (3 if quick else 1), spec['look']
     if look.get('style'):
         path, r = strands(K, near, rng, n)
-        if wear.get('cap') or wear.get('fieldcap'):  # what the wool covers isn't there
-            on = (brim(K, path[:, 0]) if wear.get('cap') else band_at(K, path[:, 0])) < -.002
+        if wear.get('cap') or wear.get('coif'):  # what the wool covers isn't there
+            on = brim(K, path[:, 0], bool(wear.get('coif'))) < -.002
             path, r = path[on], r[on]
         objs['hair'] = curves('hair', onhead(path).reshape(path.shape), r, mat.hair(look), rng.random(len(path)))
     if wear.get('cap'):
         objs['cap'] = cap(K, skin, W, put, wear['cap'])
-    if wear.get('fieldcap'):
-        objs['fieldcap'] = fieldcap(K, put, wear['fieldcap'])
+    if wear.get('coif'):
+        objs['cap'] = cap(K, skin, W, put, wear['coif'], True)
     if wear.get('scarf'):
         objs['scarf'] = scarf(H, put, wear['scarf'], rng)
     path, r = brows(K, near, rng)
@@ -432,16 +432,18 @@ def make(name, spec, pose, out, wear, div=2, quick=False):
     log('saved', out, 'triangles', tris)
 
 
-def brim(K, P):
-    """height over the edge of a cap: low at the back, over the ears, free of the brow"""
+def brim(K, P, coif=False):
+    """height over the edge of a cap: low at the back, over the ears, free of the brow. coif: a close cap down to the neck"""
     q = P - K.c
+    if coif:
+        return q[:, 1] + .030 - .92 * q[:, 0]
     return q[:, 1] - .020 - .34 * q[:, 0] - .004 * np.sin(q[:, 2] * 40 + 1)
 
 
-def cap(K, skin, W, put, c):
-    """a knitted cap that has sat on this head for years: loose at the crown, a rolled edge"""
+def cap(K, skin, W, put, c, coif=False):
+    """a knitted cap that has sat on this head for years: loose at the crown, a rolled edge. coif: thin padded cloth close to the head, with a raised seam over the crown"""
     F = [tuple(p.vertices) for p in skin.data.polygons]
-    up = brim(K, K.P)
+    up = brim(K, K.P, coif)
     on = up > 0
     F = [f for f in F if all(on[i] for i in f)]
     ids = np.unique([i for f in F for i in f])
@@ -450,7 +452,9 @@ def cap(K, skin, W, put, c):
     P = cloth.relax(K.P[ids] + K.N[ids] * .007, F, 30, .5)
     N = cloth.normals(P, F)
     h = up[ids]
-    P = P + N * (.007 + .006 * sm(.03, .09, h) + .0035 * noise3(P, 38, 3) + .0016 * noise3(P, 90, 4))[:, None] + np.array([-.030, .010, .004]) * sm(.055, .125, h)[:, None]
+    if coif:
+        P = P + N * (.0045 + .0055 * np.exp(-((K.P[ids][:, 2] - K.c[2]) / .0055) ** 2) + .0022 * np.maximum(0, np.cos((K.P[ids][:, 2] - K.c[2]) * 150)) + .0010 * noise3(P, 38, 3))[:, None]
+    P = P if coif else P + N * (.007 + .006 * sm(.03, .09, h) + .0035 * noise3(P, 38, 3) + .0016 * noise3(P, 90, 4))[:, None] + np.array([-.030, .010, .004]) * sm(.055, .125, h)[:, None]
     o, _ = view.mesh('cap', P, F)
     for v in o.data.polygons:
         v.use_smooth = True
@@ -463,12 +467,12 @@ def cap(K, skin, W, put, c):
         R = R * .5 + (np.roll(R, 1, 0) + np.roll(R, -1, 0)) * .25
     out = hair.unit((R - R.mean(0)) * [1, 0, 1])
     t = np.linspace(0, 2 * np.pi, 13)[:-1]
-    roll = np.stack([R + out * (.0045 + .0075 * np.cos(a)) + [0, .010 + .019 * np.sin(a), 0] for a in t], 1)
+    roll = np.stack([R + out * (.0045 + (.0040 if coif else .0075) * np.cos(a)) + [0, (.002 if coif else .010) + (.0045 if coif else .019) * np.sin(a), 0] for a in t], 1)
     n, k = roll.shape[:2]
     G = [[i * k + j, i * k + (j + 1) % k, ((i + 1) % n) * k + (j + 1) % k, ((i + 1) % n) * k + j] for i in range(n) for j in range(k)]
     e, _ = view.mesh('cap-edge', roll.reshape(-1, 3), G)
     keep_rest(e, roll.reshape(-1, 3))
-    wool = mat.knit('wool', c)
+    wool = mat.knit('wool', c, 3. if coif else 1.)
     we = np.zeros((n * k, len(BONES)))
     we[:, B['head']] = 1
     import kit
@@ -483,63 +487,6 @@ def cap(K, skin, W, put, c):
     b_.ops.object.join()
     s = o.modifiers.new('fine', 'SUBSURF')
     s.levels = s.render_levels = 1
-    return o
-
-
-def band_at(K, P):
-    """height over the lower edge of a field cap: straight round the head, a little lower at the back"""
-    q = P - K.c
-    return q[:, 1] - .040 - .10 * q[:, 0]
-
-
-def fieldcap(K, put, c):
-    """a soft work cap with a stiff band, a low crown that has lost its form, and a short peak"""
-    import kit
-    n = 72
-    a = np.linspace(0, 2 * np.pi, n, endpoint=False)
-    q = K.P - K.c
-    h = band_at(K, K.P)
-    near = (h > -.004) & (h < .030) & (np.hypot(q[:, 0], q[:, 2]) < .14)
-    mid = np.array([(q[near, 0].max() + q[near, 0].min()) / 2, 0, 0])
-    ang, rad = np.arctan2(q[near, 2], q[near, 0] - mid[0]), np.hypot(q[near, 0] - mid[0], q[near, 2])
-    r0 = np.array([np.quantile(rad[np.abs((ang - x + np.pi) % (2 * np.pi) - np.pi) < .14], .9) for x in a])
-    for _ in range(6):
-        r0 = r0 * .5 + (np.roll(r0, 1) + np.roll(r0, -1)) * .25
-    r0 = r0 + .007
-    top = float(q[(np.hypot(q[:, 0] - mid[0], q[:, 2]) < .05), 1].max()) + .010
-    low = lambda x: .040 + .10 * x
-    wob = lambda k, s: 1 + s * np.sin(a * 3 + k) + s * .7 * np.sin(a * 5 + k * 2.3)
-    rows = [(1.0, 0., .0), (1.03, .002, 0.), (1.03, .034, 0.), (1.0, .036, .004), (1.03, .044, .006), (1.03, .054, .012), (.93, top - .040 - .026, .020), (.74, top - .040 - .010, .018), (.42, top - .040 - .004, .010), (.03, top - .040 - .004, 0)]
-    X = []
-    for i, (k, up, w) in enumerate(rows):
-        r = r0 * k * wob(i * .8, w * 1.4)
-        x, z = mid[0] + np.cos(a) * r, np.sin(a) * r
-        y = low(x) * (1 if up < .05 else .7) + (.012 if up >= .05 else 0) + up + w * .35 * np.sin(a * 2 + i)
-        X.append(np.stack([x, np.minimum(y, top + .02), z], 1))
-    P = np.concatenate(X) + K.c
-    m = len(rows)
-    F = [[i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j] for i in range(m - 1) for j in range(n)] + [[(m - 1) * n + j for j in range(n)]]
-    t = np.linspace(-1, 1, 25)
-    e = np.interp(t * 1.02, np.linspace(-np.pi, np.pi, n, endpoint=False), np.roll(r0, n // 2)) * 1.02
-    inner = np.stack([mid[0] + np.cos(t * 1.02) * e, 0 * t, np.sin(t * 1.02) * e], 1)
-    inner[:, 1] = low(inner[:, 0]) + .004
-    s = np.cos(t * np.pi / 2) ** .55
-    outer = inner + np.stack([.062 * s, -.030 * s - .006 * t ** 2, .010 * t * s], 1)
-    half = (inner + outer) / 2 + [0, .006, 0] * s[:, None]
-    Q = np.concatenate([inner, half, outer, outer - [0, .004, 0], half - [0, .004, 0], inner - [0, .004, 0]]) + K.c
-    b, k = len(P), len(t)
-    F += [[b + i * k + j, b + i * k + j + 1, b + (i + 1) * k + j + 1, b + (i + 1) * k + j] for i in range(5) for j in range(k - 1)]
-    P = np.concatenate([P, Q])
-    o, _ = view.mesh('fieldcap', P, F)
-    keep_rest(o, P)
-    w = np.zeros((len(P), len(BONES)))
-    w[:, B['head']] = 1
-    cloth.put(o, put(P, w))
-    o.data.materials.clear()
-    o.data.materials.append(mat.knit('capcloth', c, 2.4))
-    kit.recalc(o)
-    s_ = o.modifiers.new('fine', 'SUBSURF')
-    s_.levels = s_.render_levels = 1
     return o
 
 

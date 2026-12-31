@@ -300,6 +300,15 @@ def build(shot, opt):
         b.rod(a0, c, .012, n=12)
         k.lathe(c - d_ * .062, d_, [(0, .012), (.01, .018), (.12, .019), (.14, .016), (.142, .001)], 18)
     glass(M, posts['s-glass'], pol, r1)
+    c_ = kit.Bag()  # a compass under glass on the column, lit from inside: it shows the hands and the face of the one who steers
+    c_.lathe(h + [0, 0, .845], (0, 0, 1), [(0, .085), (.012, .085), (.016, .001)], 32)
+    c_.make('compass', mat.light('compass', (1., .66, .32), 2.2))
+    kit.area('compass light', h - n * .16 + [0, 0, .98], h - n * .42 + [0, 0, 1.45], (.12, .12), 5.5 * g('compass'), (1., .66, .34), 150).visible_glossy = False
+    kit.area('hands light', h + n * .10 + t * .35 + [0, 0, 1.75], h - n * .10 + [0, 0, 1.2], (.10, .10), 4. * g('compass'), (1., .70, .40), 90).visible_glossy = False
+    q = posts['s-radio']
+    kit.area('radio light', q.p(.55, -.5, 1.95), q.p(0, -.1, 1.45), (.12, .12), 9. * g('compass'), (1., .66, .34), 100).visible_glossy = False
+    q = posts['s-sext']
+    kit.area('watch light', q.p(.35, -.75, 1.95), q.p(.05, 0, 1.55), (.12, .12), 6. * g('compass'), (1., .70, .40), 100).visible_glossy = False
     sextant(M, posts['s-sext'])
     q = posts['s-radio']
     box = q.p(.34, -.42, .78)

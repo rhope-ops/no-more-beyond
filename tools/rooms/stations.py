@@ -179,8 +179,8 @@ def yoke(M, hands, plane, col='steel'):
         ax = h[2] if h[2][2] > 0 else -h[2]
         g.lathe(h[1] - ax * .066, ax, [(0, .012), (.004, .017), (.060, .0185), (.125, .0175), (.134, .010)], 24)
         e = np.sign((h[1] - m) @ post.r)
-        kit.tube('horn', [h[1] + ax * .050, h[1] + ax * .085 - post.r * e * .02, hub + post.r * e * .075 + post.u * .075, hub + post.r * e * .03 + post.u * .02], .0125, M[col])
-        kit.tube('horn', [h[1] - ax * .055, h[1] - ax * .085 - post.r * e * .02, hub + post.r * e * .06 - post.u * .035, hub + post.r * e * .03 - post.u * .01], .0125, M[col])
+        kit.tube('horn', [h[1] + ax * .050, h[1] + ax * .085 - post.r * e * .02, hub + post.r * e * .11 + post.u * .085, hub + post.r * e * .03 + post.u * .02], .0125, M[col])
+        kit.tube('horn', [h[1] - ax * .055, h[1] - ax * .085 - post.r * e * .02, hub + post.r * e * .10 - post.u * .045, hub + post.r * e * .03 - post.u * .01], .0125, M[col])
         s.lathe(h[1] + ax * .066 - post.f * .010, unit(ax * .7 - post.f * .7), [(0, .008), (.006, .008), (.008, .005)], 12)
     b.lathe(hub + post.f * .035, -post.f, [(0, .050), (.05, .056), (.070, .052), (.078, .030), (.080, .001)], 28)
     foot = plane.foot(hub + post.f * .02, post.d(.18, 0, -1))

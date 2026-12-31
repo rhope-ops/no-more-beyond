@@ -203,7 +203,7 @@ def wand(M, q, hand):
     for x in np.linspace(.12, .95, 14):  # what climbs the rod
         l.rod(low - d * .11 * x, low - d * .11 * (x - .07), .0046 + .020 * (1 - x) ** 3, n=12) if x < .9 else None
     s.make('wand', M['steel'], smooth=True)
-    g.make('wand grip', M['rubber'], smooth=True)
+    g.make('wand grip', M['pale'], smooth=True)
     b.make('wand ring', M['frame'], smooth=True)
     l.make('wand metal', M['liquid'], smooth=True)
 
@@ -235,7 +235,7 @@ def build(shot, opt):
     M['sheen'] = t.end(s)
     shell(M, rng)
     basin(M, shot, g('bank', -15.))
-    M['pencil'] = M['steel']
+    M['pale'] = m('pale', (.16, .155, .18), rough=.34, wear=.5)
     for p, x, y, t_, z_, *_ in shot['people']:
         q = st.Post(p, x, y, t_, z_)
         if p in ('n-draw', 'n-tune'):
@@ -243,10 +243,25 @@ def build(shot, opt):
         for h, v in q.hand.items():
             if v[0] == 'stick':
                 wand(M, q, v)
+            elif v[0] == 'flat':  # a plate on a stem from the rim: it trembles as the metal does
+                c = v[1] - [0, 0, .006]
+                b, s = kit.Bag(), kit.Bag()
+                b.lathe(c - q.f * .035, (0, 0, 1), [(-.016, .050), (-.012, .092), (-.003, .096), (0, .090), (.0005, .001)], 40)
+                h, (u, v_) = lift(c)
+                s.rod(c - q.f * .035 - [0, 0, .014], c - q.f * .075 - N * (h - .045), .013, .018, n=16)
+                b.make('wand plate', M['steel'], smooth=True)
+                s.make('wand stem', M['frame'], smooth=True)
     # what stands on the floor behind: cases, a coil; cables from the basin to the wall
     for e in (-1, 1):
         bk.bundle('feed', [(e * .9, 2.2, .35), (e * 1.7, 2.9, .06), (e * 2.6, 3.0, .05), (e * 3.2, 3.4, .5)], 9, .018, M['rubber'], rng, .045)
     # ---- light: the line, and what the pulled metal gives
+    tools = bpy.data.collections.new('the rods alone')  # polished rods and their rings: a light that only they get, so that each hand shows what it holds
+    for o in bpy.data.objects:
+        if o.name.startswith(('wand', 'arm')):
+            tools.objects.link(o)
+    for a in ((-1.6, -.9, 1.5), (1.2, -.6, 1.9), (.6, 2.2, 2.1)):
+        kit.area('rods', a, (.9, .7, .95), (.25, .5), 15 * g('rods'), (.86, .88, 1.), 150).light_linking.receiver_collection = tools
+    kit.area('gunners', (1.05, .95, 1.95), (2.6, 1.25, 1.2), (.10, .9), 11 * g('gunners'), (.72, .72, 1.), 100).visible_glossy = False
     x, y = SLOT
     kit.area('line', (0, y, 3.0), (0, y + g('lean', .10), 0), (3.9, .05), 2600 * g('key'), (.93, .95, 1.), 60).visible_glossy = False  # its mirror image is the strip below, which keeps its form
     kit.area('line soft', (0, y, 2.34), (0, y - .3, 0), (3.9, .10), 190 * g('fill'), (.80, .88, 1.), 170).visible_glossy = False
@@ -284,4 +299,4 @@ def build(shot, opt):
 
 
 SHOTS = {'b-nmb': dict(cam=((-1.05, -2.05, 1.70), (.30, 1.55, 1.0), 24, 3.6, (0, .9, 1.)), headset=(),
-                       people=[('n-draw', 0, -.02, 180, 0), ('n-tune', 2.52, .86, 262, .06), ('n-stand', 2.66, 1.78, 272, 0), ('n-slate', 1.62, -.72, 214, 0)], expo=.6)}
+                       people=[('n-draw', 0, -.02, 180, 0), ('n-tune', 2.52, .86, 262, .06), ('n-stand', 2.66, 1.78, 272, 0)], expo=.6)}

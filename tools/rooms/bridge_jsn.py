@@ -29,15 +29,19 @@ def station(M, q, i, slab, g):
     free = {'L': (-.36, -.03), 'R': (.03, .36)}
     for h, (a0, a1) in free.items():
         e = -1 if h == 'L' else 1
-        if kinds[h] in ('keys', 'flat', 'touch'):
+        if kinds[h] in ('keys', 'flat'):
             st.slabkeys(M, top, a0 - (.10 if h == 'L' else 0), a1 + (.10 if h == 'R' else 0), .045, .205, 10, 3, 9 * i + e + 1)
         elif kinds[h] == 'stick':
-            a, y = st.lever(M, q.hand[h], top, head='rubber', slot=.17, w=.06)
+            a, y = st.lever(M, q.hand[h], top, head='steel', slot=.17, w=.06)
             for d in (-1, 1):  # keys beside the lever
                 lo, hi = (a - .235, a - .075) if d < 0 else (a + .075, a + .235)
                 lo, hi = max(lo, -.46 if h == 'L' else .02), min(hi, -.02 if h == 'L' else .46)
                 if hi - lo > .08:
                     st.slabkeys(M, top, lo, hi, .045, .205, max(2, int((hi - lo) / .042)), 3, 7 * i + d + 1)
+    for h, v in q.hand.items():
+        if v[0] == 'knob':  # a large turning head with a scale of light round it
+            st.knob(M, v, top, .030)
+            st.slabkeys(M, top, *((-.46, -.27) if h == 'L' else (.27, .46)), .045, .205, 5, 3, 90 + i)
     if kinds['L'] == kinds['R'] == 'bar':  # a slide on two rails: one move for the whole ship
         x, y = st.bar(M, [q.hand['L'], q.hand['R']], (.10, .10), .014)
         r = kit.Bag()
@@ -117,7 +121,7 @@ def build(shot, opt):
         for x in (-.2, 0, .2):
             b.box((x, y + STEP / 2, .004), (.05, STEP - .2, .012))
     b.make('floor', deck, .004)
-    M.update(key=m('key', (.016, .017, .020), bare=(.12, .13, .14), rough=.22, wear=.4, dirt=.3), under=mat.light('under', (.42, .68, 1.), 1.5 * g('lines')), keylit=mat.light('keylit', (.55, .78, 1.), .8 * g('lines')), pane=m('pane', (.004, .005, .007), rough=.06, wear=0, dirt=.1),
+    M.update(key=m('key', (.016, .017, .020), bare=(.12, .13, .14), rough=.22, wear=.4, dirt=.3), under=mat.light('under', (.42, .68, 1.), 1.5 * g('lines')), keylit=mat.light('keylit', (.55, .78, 1.), .8 * g('lines')), mark=mat.light('mark', (.6, .82, 1.), 2.4 * g('lines')), pane=m('pane', (.004, .005, .007), rough=.06, wear=0, dirt=.1),
              line=mat.light('line', (.55, .78, 1.), 1.9 * g('lines')), linehot=mat.light('linehot', (.92, .97, 1.), 6. * g('lines')), plot=mat.light('plot', (.45, .70, 1.), .34 * g('lines')), plothot=mat.light('plothot', (.85, .94, 1.), 1.5 * g('lines')))
     for i, (p, x, y, t_, *_) in enumerate(shot['people']):
         station(M, st.Post(p, x, y, t_), i, slab, g)

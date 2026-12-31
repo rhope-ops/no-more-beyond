@@ -94,8 +94,8 @@ def build(shot, opt):
             stroke([a + [-.018, 0], a + [.018, 0]])
             stroke([a + [0, -.018], a + [0, .018]])
             if i % 2 == 0:
-                for st in bk.hand_text(name[i // 2 * 2:i // 2 * 2 + 2], a[0] + .03, a[1] + .03, .055, rng):
-                    stroke([tuple(v) for v in st], .0022)
+                for ln in bk.hand_text(name[i // 2 * 2:i // 2 * 2 + 2], a[0] + .03, a[1] + .03, .055, rng):
+                    stroke([tuple(v) for v in ln], .0022)
         # the shadow itself: a small hull
         P_, F_ = bk.warship()
         P_ = np.asarray(P_) * .34

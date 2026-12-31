@@ -194,4 +194,4 @@ CREW['q-slab3'] = (as_('slate', 1.68), D(CREW['q-slab'][1], hips=(0, 0, 3), back
                    handL=((.20, .72, -.33), (.9, -.02, .3), (0, -1, 0), (-.6, .1, -1)), handR=((.40, .72, .33), (.98, -.02, -.1), (0, -1, 0), (-.5, .4, 1))), D(UNI, plain=True))
 import crew_bridge  # noqa: E402  the crews of the bridges, each with the hands on a real thing
 CREW.update(crew_bridge.CREW)
-HOLD.update({'n-slate': 'slate', 'c-slate': 'slate'})
+HOLD['c-slate'] = 'slate'

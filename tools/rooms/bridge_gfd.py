@@ -10,7 +10,7 @@ import kit
 import mat
 import stations as st
 
-STEP = 1.55
+STEP = 1.70
 RIDGE = 3.35
 WALL = 1.85  # the wall with the cells: x at its foot
 
@@ -115,7 +115,7 @@ def build(shot, opt):
     lean = np.arctan2(1.05, RIDGE)
     bk.plates(plate, M['steel'], (-1.62, y0, 0), (0, 1, 0), (np.sin(lean) * 1.0, 0, np.cos(lean)), y1 - y0, 3.4, 13, 3, rng, .05, name='left')
     b, gd = kit.Bag(), kit.Bag()
-    for i_, y in enumerate(np.arange(y0, y1, STEP)):  # frames: thin deep blades that meet in the ridge
+    for i_, y in enumerate(np.arange(y0, y1, 1.55)):  # frames: thin deep blades that meet in the ridge
         for e, x0, x1 in ((-1, -1.66, -.34), (1, WALL + .30, .40))[:1 + (i_ % 2)]:
             p0, p1 = np.array([x0, y, 0]), np.array([x1, y, RIDGE + .18])
             d = (p1 - p0) / np.linalg.norm(p1 - p0)
@@ -221,7 +221,7 @@ def build(shot, opt):
 
 
 Y = lambda i: .35 + i * STEP
-SHOTS = {'b-gfd': dict(cam=((-.50, -1.95, 1.80), (.48, 3.0, 1.45), 26, 2.8, (.1, 1.0, 1.4)), headset=('f-hex',), out=[(23, 4), (29, 5), (34, 2), (41, 3)],
+SHOTS = {'b-gfd': dict(cam=((-.10, -2.05, 1.86), (.56, 3.0, 1.42), 26, 3.6, (.1, 1.0, 1.4)), headset=('f-hex',), out=[(23, 4), (29, 5), (34, 2), (41, 3)],
                        lamp_at=(.30, 1.05, 2.28), lamp_to=(1.45, 2.3, 1.25),
                        arms=[(Y(0) + 1.35, (-.12, Y(0) + .35, 2.42), (.62, Y(0) + 1.15, 1.70), (.95, Y(0) + 1.42, 1.56), 1), (Y(1) + .75, (.10, Y(1) + .15, 2.35), (1.0, Y(1) + .95, 1.92), (1.30, Y(1) + 1.05, 1.80), 0),
                              (Y(2) + .75, (.35, Y(2) + 1.2, 2.40), (.75, Y(2) + .75, 1.62), (1.05, Y(2) + .70, 1.40), 1), (Y(3) + .7, (.05, Y(3) + .2, 2.4), (.70, Y(3) + .5, 1.75), (1.0, Y(3) + .6, 1.6), 0), (Y(4) + .7, (.3, Y(4) + 1.1, 2.4), (.6, Y(4) + .6, 1.8), (.95, Y(4) + .6, 1.6), 1), (Y(5) + .7, (.1, Y(5) + .2, 2.4), (.6, Y(5) + .6, 1.7), (.95, Y(5) + .6, 1.5), 0)],
