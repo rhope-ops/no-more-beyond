@@ -451,7 +451,7 @@ def by_right():
     ground(p, notes, -12.5)
     full_fight(p, notes)
     volleys(p, notes, -16.5, brass=24)
-    road(p, notes, -13, [(0, 0), (12, 1.5), (20, 1.5), (24, 0), (48, 0)], 24)
+    road(p, notes, -13, [(0, 0), (11, 0), (12, 3.5), (16, 2), (20, 2), (24, 0), (40, 0), (44, 1.2), (48, 1.2)], 24)
     lines = old.tracks['state']['split']
     for i, (who, pan, db) in enumerate((('cellos', .35, -21), ('violas', .15, -21), ('violas', -.1, -21), ('violins', -.45, -19.5))):
         line = sorted(lines[i])
@@ -472,7 +472,7 @@ def the_line_advances():
     ground(p, notes, -12.5)
     full_fight(p, notes)
     volleys(p, notes, -16.5, brass=24)
-    road(p, notes, -13, [(0, 0), (48, 0)], 24)
+    road(p, notes, -13, [(0, 0), (11, 0), (12, 2), (20, 2), (24, 0), (40, 0), (44, 1), (48, 1)], 24)
     lines = old.tracks['state']['split']
     for i, (who, pan, db) in enumerate((('cellos', .35, -21), ('violas', .15, -21), ('violas', -.1, -21), ('violins', -.45, -19.5))):
         line = sorted(lines[i])
