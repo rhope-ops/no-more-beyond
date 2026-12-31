@@ -75,7 +75,9 @@ async function sync() {
   } catch { soon(8000); }
   sending = false; if (!ready) { ready = true; noteSync(); } tell();
 }
-function save(key, change, wait = 0) { const p = newer(rec(key)), t = Math.max(Date.now(), ...FIELDS.map((f) => p[`${f}t`] + 1)), c = {}; for (const f in change) Object.assign(c, { [f]: change[f], [`${f}t`]: t }); picks[key] = { ...p, ...c }; keepLocal(); for (const f in change) flag(key, f); queue.add(key); tell(); if (db) soon(wait); paint(); }
+// a first mark on a new film under an old key: what he said about the film before goes to its new key first, so nothing is written over
+function handOver(key) { for (const to in MOVED) if (MOVED[to] === key) { const o = former(to); if (o && FIELDS.some((f) => o[`${f}t`])) { picks[to] = newer(o, picks[to]); queue.add(to); } } }
+function save(key, change, wait = 0) { handOver(key); const p = newer(rec(key)), t = Math.max(Date.now(), ...FIELDS.map((f) => p[`${f}t`] + 1)), c = {}; for (const f in change) Object.assign(c, { [f]: change[f], [`${f}t`]: t }); picks[key] = { ...p, ...c }; keepLocal(); for (const f in change) flag(key, f); queue.add(key); tell(); if (db) soon(wait); paint(); }
 addEventListener('storage', (e) => { if (e.key === 'wl-picks') { for (const [k, v] of Object.entries(store.get('wl-picks', {}))) picks[k] = newer(picks[k], v); paint(); noteSync(); tell(); } });
 addEventListener('pagehide', () => { sync(); });
 const pageOf = {}; // pages that other parts tell about a new pick
