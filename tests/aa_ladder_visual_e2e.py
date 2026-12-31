@@ -153,7 +153,7 @@ def play(b, home, size, wrong):
                 if what == "salvo":  # one press, and the missile is gone
                     was = p.evaluate("() => window.lock.f.mix.chaff.left")
                     p.keyboard.press("c")
-                    p.evaluate("() => { for (let i = 0; i < 30; i++) window.__go(16); }")
+                    p.evaluate("() => { const st = window.lock.stage, draw = st.C.render; st.C.render = () => {}; for (let i = 0; i < 29; i++) window.__go(16); st.C.render = draw; window.__go(16); }")  # only the last picture is drawn: 30 of them stood before the screenshot, and at 2560 that took longer than its time limit
                     c = p.evaluate("([was]) => { const M = window.lock.f.mix; return { was, left: M.chaff.left, gone: M.air ? M.air.pulled : 1, alert: window.lock.hud.alerts?.now?.word }; }", [was])
                     print("ladder chaff", json.dumps(c), flush=True)
                     look("all-chaff")
