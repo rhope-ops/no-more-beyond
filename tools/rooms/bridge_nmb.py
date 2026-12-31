@@ -189,7 +189,8 @@ def build(shot, opt):
     x, y = SLOT
     kit.area('line', (0, y, 3.0), (0, y + g('lean', .10), 0), (3.9, .05), 2600 * g('key'), (.93, .95, 1.), 60)
     kit.area('line soft', (0, y, 2.34), (0, y - .3, 0), (3.9, .10), 190 * g('fill'), (.80, .88, 1.), 170)
-    kit.area('far', (0, 3.9, 2.25), (0, 2.6, 1.2), (3.2, .10), 90 * g('fill'), (.75, .84, 1.), 150).visible_glossy = False
+    for i, (a, b_, h, l, *_) in enumerate(SHIPS[1:]):  # each enemy has its own weak light from the far roof, so that the room stays dark
+        kit.area(f'foe{i}', put(a, b_ + .55, .95), put(a, b_, h), (.5, .05), 32 * g('foe') * (l + .4), (.75, .84, 1.), 50).visible_glossy = False
     b = kit.Bag()
     b.box((0, y, 3.02), (3.9, .11, .01))
     b.make('sky', mat.light('sky', (.9, .95, 1.), 9.)).visible_shadow = False

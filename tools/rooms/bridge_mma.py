@@ -59,12 +59,12 @@ def build(shot, opt):
         if o.name.startswith('rib'):
             o.data.materials.clear()
             o.data.materials.append(skin)
-    bone = fac_mma.flesh('plate', (.47, .40, .30), .30, wet=.8, deep=.016, size=2.6, veins=.22)
+    bone = fac_mma.flesh('plate', (.23, .120, .075), .34, wet=.45, deep=.016, size=2.6, veins=.22)
     k0 = fac_mma.axis(19.) + [0, 0, .25]
     for i, (a, tilt, r, w, l, op) in enumerate(shot['plates']):
         plate(f'plate{i}', k0, np.radians(a), np.radians(tilt), r, w, l, op, bone, i + 2)
     return M
 
 
-SHOTS = {'b-mma': dict(cam=fac_mma.SHOTS['mma']['cam'], people=[], expo=.5,
+SHOTS = {'b-mma': dict(cam=fac_mma.SHOTS['mma']['cam'], people=[], expo=.5, key=.40,
                        plates=[(20, 0, 1.55, .50, .95, .5), (95, 0, 1.60, .46, .95, .6), (165, 0, 1.55, .52, .90, .5), (238, 0, 1.62, .48, .95, .6), (306, 0, 1.55, .46, .9, .5)])}

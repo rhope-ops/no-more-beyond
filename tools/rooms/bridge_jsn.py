@@ -20,7 +20,7 @@ def build(shot, opt):
     M = dict(steel=m('steel', (.24, .24, .25), rough=.34, wear=.5, paint=False), frame=m('frame', (.020, .021, .023), rough=.40, wear=.5), pad=mat.leather((.014, .015, .018)), web=m('web', (.030, .034, .040), rough=.9, wear=.1),
              rubber=m('rubber', (.012, .012, .012), rough=.55, wear=.1), screen=mat.screen(power=.5), grip=m('grip', (.02, .02, .02)))
     slab = m('slab', (.022, .024, .027), bare=(.16, .17, .18), rough=.24, wear=.35, dirt=.6, scale=.6)
-    deck = m('deck', (.026, .028, .031), bare=(.12, .13, .14), rough=.34, wear=.45, dirt=.35, scale=.5)
+    deck = m('deck', (.026, .028, .031), bare=(.12, .13, .14), rough=.36, wear=.40, dirt=.25, scale=.5, rub=.22)
     lid = m('lid', (.018, .019, .021), bare=(.15, .16, .17), rough=.34, wear=.3, dirt=.4, scale=.35)
     y0, y1 = -4.6, 13.5
     # ---- the deck on both sides of the trench: very large plates, thin joints, a worn way along the edge

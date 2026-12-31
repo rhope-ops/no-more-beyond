@@ -254,8 +254,8 @@ def leather(c=(.02, .017, .015)):
     return t.end(t.bsdf(Base_Color=t.mix(t.step(.5, .75, n), c, [v * 3 + .02 for v in c]), Roughness=t.math('ADD', .36, t.math('MULTIPLY', n, .35)), Normal=t.bump(t.math('ADD', e, t.math('MULTIPLY', n, 2.)), .00016, .6)))
 
 
-def metal(name, base=(.03, .03, .033), bare=(.42, .40, .37), rough=.42, wear=.5, paint=True, dirt=.5, grain=(1, 1, 1), scale=1.):
-    """a painted or oxidised metal: rubbed bare at its edges, scratches, grease, dust from above"""
+def metal(name, base=(.03, .03, .033), bare=(.42, .40, .37), rough=.42, wear=.5, paint=True, dirt=.5, grain=(1, 1, 1), scale=1., rub=.45):
+    """a painted or oxidised metal: rubbed bare at its edges, scratches, grease, dust from above. rub: how far the shine changes from spot to spot"""
     t = Tree(name)
     p = t.n('TexCoord', 3)
     geo = t.n('NewGeometry', 1)
@@ -263,8 +263,8 @@ def metal(name, base=(.03, .03, .033), bare=(.42, .40, .37), rough=.42, wear=.5,
     bev = t.n('Bevel', props={'samples': 4}, Radius=.006)
     e = t.math('SUBTRACT', 1., t.n('VectorMath', 1, {'operation': 'DOT_PRODUCT'}, i0=bev, i1=geo))
     n1, n2 = t.noise(world, 6 * scale, 6, .62), t.noise(world, 55 * scale, 5, .65)
-    worn = t.step(.10, .30, t.math('ADD', t.math('MULTIPLY', e, 1.6 * wear), t.math('MULTIPLY', t.math('SUBTRACT', n2, .62), 1.1)))
-    chips = t.math('MULTIPLY', t.step(.70, .76, t.noise(world, 34 * scale, 8, .72)), t.math('MULTIPLY', t.step(.50, .68, n1), wear))
+    worn = t.step(.10, .30, t.math('ADD', t.math('MULTIPLY', e, 1.6 * wear), t.math('MULTIPLY', t.math('SUBTRACT', n2, .62), 1.1 * min(1., rub / .45))))
+    chips = t.math('MULTIPLY', t.step(.70, .76, t.noise(world, 34 * scale, 8, .72)), t.math('MULTIPLY', t.step(.50, .68, n1), wear * min(1., rub / .45)))
     worn = t.math('MAXIMUM', worn, chips) if paint else t.math('MULTIPLY', worn, .4)
     lines = t.step(.018, .0, t.cells(t.scale(t.n('VectorRotate', Vector=world, Angle=.6, Axis=(.3, .5, .8)), (1, 9, 5)), 2.3 * scale, 'DISTANCE_TO_EDGE'))
     scratch = t.math('MULTIPLY', lines, t.step(.52, .66, t.noise(world, 3.1, 3)))
@@ -275,11 +275,11 @@ def metal(name, base=(.03, .03, .033), bare=(.42, .40, .37), rough=.42, wear=.5,
     col = t.mix(worn, col, bare)
     col = t.mix(dust, col, (.13, .12, .11))
     grease = t.step(.52, .72, t.noise(t.scale(world, (1, 1, .35)), 4.2, 6, .6))
-    r = t.math('ADD', rough, t.math('MULTIPLY', t.math('SUBTRACT', n2, .5), .45))
+    r = t.math('ADD', rough, t.math('MULTIPLY', t.math('SUBTRACT', n2, .5), rub))
     r = t.math('SUBTRACT', r, t.math('MULTIPLY', grease, .16 * dirt))
     r = t.math('ADD', r, t.math('MULTIPLY', dust, .7))
     fine = t.noise(t.scale(p, grain), 380, 3)
-    h = t.math('ADD', t.math('MULTIPLY', fine, .25), t.math('ADD', t.math('MULTIPLY', n2, .5), t.math('MULTIPLY', worn, -.6)))
+    h = t.math('ADD', t.math('MULTIPLY', fine, min(.25, rub * .56)), t.math('ADD', t.math('MULTIPLY', n2, min(.5, rub * 1.12)), t.math('MULTIPLY', worn, -.6)))
     h = t.math('SUBTRACT', h, scratch)
     return t.end(t.bsdf(Base_Color=col, Metallic=t.math('MULTIPLY', worn, .95) if paint else .92, Roughness=t.math('MAXIMUM', r, .08), Normal=t.bump(h, .0006, .5)))
 

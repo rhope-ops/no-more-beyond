@@ -167,13 +167,25 @@ def build(shot, opt):
             b.lathe(L, n, [(0, .055), (.002, .055)], 28)
             b.make('bulb', mat.light('bulb', (1., .86, .62), 40.)).visible_shadow = False
             hall.shaft(L + n * .02, to_, 900 * g('key'), (1., .82, .55), 118, .7, .05)
-            o, l = hall.lamp('POINT', 'spill', 34 * g('spill'), (1., .82, .55))
+            o, l = hall.lamp('POINT', 'spill', 46 * g('spill'), (1., .82, .55))
             o.location, l.shadow_soft_size = tuple(L + n * .16), .06
     if c.n:
         c.make('held', cell, smooth=False)
         r.make('held rings', M['gold'], smooth=True)
     for p, x, y, t_, *_ in shot['people']:
         bk.seat(M, x, y, t_, high=.80, wide=.46, lean=6)
+    b, q = kit.Bag(), kit.Bag()  # a rest for each arm: the hands that give no order lie on it
+    for p, x, y, t_, z, wear, *more in shot['people']:
+        for X_, Y_, t in [(x, y, t_)] + [(c_[0], c_[1], c_[3]) for c_ in (more[0] if more else ())]:
+            a = np.radians(t)
+            f, r_ = np.array([np.sin(a), -np.cos(a), 0]), np.array([-np.cos(a), -np.sin(a), 0])
+            for e in (-1, 1):
+                o_ = np.array([X_, Y_, 0]) + r_ * e * .33
+                q.box(o_ + f * .19 + [0, 0, .688], (.075, .44, .030), (0, 0, a))
+                b.box(o_ + f * .19 + [0, 0, .660], (.050, .42, .030), (0, 0, a))
+                b.box(o_ + f * .02 + [0, 0, .34], (.045, .070, .64), (0, 0, a))
+    b.make('rests', M['frame'], .006)
+    q.make('rest pads', M['pad'], .012, 3)
     for i in range(7):
         kit.tube(f'line{i}', [(-.50 - .07 * i, y, RIDGE - .10 - .20 * i + .015 * np.sin(y * 2 + i)) for y in np.linspace(y0, y1, 30)], rng.choice([.010, .016, .024]), M['rubber'])
     # ---- the far end stays a little lighter, so that the row can be counted
@@ -189,4 +201,4 @@ SHOTS = {'b-gfd': dict(cam=((-.50, -1.95, 1.80), (.48, 3.0, 1.45), 26, 2.8, (.1,
                        lamp_at=(.30, 1.05, 2.28), lamp_to=(1.45, 2.3, 1.25),
                        arms=[(Y(0) + 1.35, (-.12, Y(0) + .35, 2.42), (.62, Y(0) + 1.15, 1.70), (.95, Y(0) + 1.42, 1.56), 1), (Y(1) + .75, (.10, Y(1) + .15, 2.35), (1.0, Y(1) + .95, 1.92), (1.30, Y(1) + 1.05, 1.80), 0),
                              (Y(2) + .75, (.35, Y(2) + 1.2, 2.40), (.75, Y(2) + .75, 1.62), (1.05, Y(2) + .70, 1.40), 1), (Y(3) + .7, (.05, Y(3) + .2, 2.4), (.70, Y(3) + .5, 1.75), (1.0, Y(3) + .6, 1.6), 0), (Y(4) + .7, (.3, Y(4) + 1.1, 2.4), (.6, Y(4) + .6, 1.8), (.95, Y(4) + .6, 1.6), 1), (Y(5) + .7, (.1, Y(5) + .2, 2.4), (.6, Y(5) + .6, 1.7), (.95, Y(5) + .6, 1.5), 0)],
-                       people=[('q-order', -.74, Y(0), 118, 0, GF, [(-.74, Y(3), 0, 112)]), ('q-slab3', -.74, Y(1), 112, 0, GF, [(-.74, Y(4), 0, 118)]), ('q-slab', -.74, Y(2), 120, 0, GF, [(-.74, Y(5), 0, 116)])], expo=.5)}
+                       people=[('q-order', -.74, Y(0), 118, 0, GF, [(-.74, Y(3), 0, 112)]), ('q-slab', -.74, Y(1), 114, 0, GF, [(-.74, Y(4), 0, 118)]), ('q-slab3', -.74, Y(2), 118, 0, GF, [(-.74, Y(5), 0, 116)])], expo=.5)}

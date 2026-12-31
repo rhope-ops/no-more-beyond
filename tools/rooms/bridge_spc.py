@@ -68,6 +68,80 @@ def inside(P, q):
     return n
 
 
+def prey(rng):
+    """the hull they bring the ship along, length 1, bow to +x: one long armoured body with sloped flanks, all of it in plates of uneven size; a sunk
+    band with pipes and vents along the side, gun houses, a citadel in steps. Nothing on it is a plain box that stands off the hull"""
+    X = np.array([-.50, -.44, -.30, .02, .20, .36, .47, .50])
+    WI, HI = np.array([.050, .078, .086, .090, .082, .060, .026, .010]), np.array([.036, .052, .056, .058, .052, .040, .022, .010])
+    ring = np.array([(1, -.10), (1, .16), (.86, .52), (.52, .92), (.30, 1.), (-.30, 1.), (-.52, .92), (-.86, .52), (-1, .16), (-1, -.10), (-.80, -.62), (-.42, -1), (.42, -1), (.80, -.62), (1, -.10)])
+    L = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(ring * [1.6, 1], axis=0).T))])
+    L /= L[-1]
+
+    def at(x, q, lift=0.):
+        w, h = np.interp(x, X, WI), np.interp(x, X, HI)
+        c = np.array([np.interp(q % 1., L, ring[:, 0]) * w, np.interp(q % 1., L, ring[:, 1]) * h])
+        return np.array([x, *(c * (1 + lift / np.hypot(*c)))])
+    b, f = kit.Bag(), kit.Bag()
+    xs, qs = np.linspace(-.5, .5, 90), np.linspace(0, 1, 57)[:-1]
+    P = np.array([[at(x, q) for q in qs] for x in xs])
+    n = len(qs)
+    b.add(P.reshape(-1, 3), [[i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j] for i in range(89) for j in range(n)] + [list(range(n)), [89 * n + j for j in range(n)][::-1]])
+
+    def plate(x0, x1, q0, q1, z0, z1, k=.0012):
+        v = [at(x, q, z) for z in (z0, z1) for x, q in ((x0 + k * (z > z0), q0 + k * (z > z0)), (x1 - k * (z > z0), q0 + k * (z > z0)), (x1 - k * (z > z0), q1 - k * (z > z0)), (x0 + k * (z > z0), q1 - k * (z > z0)))]
+        b.add(v, [[0, 1, 2, 3], [7, 6, 5, 4], [0, 4, 5, 1], [1, 5, 6, 2], [2, 6, 7, 3], [3, 7, 4, 0]])
+    band = lambda q: abs(q - L[1] * .55) < .016 or abs(q - (L[8] + L[9]) / 2) < .016  # the sunk band on each flank
+    rows = np.unique(np.concatenate([L, (L[1:] + L[:-1]) / 2]))
+    for q0, q1 in zip(rows[:-1], rows[1:]):
+        x = -.495
+        while x < .485:
+            l = rng.choice([.012, .030, .060, .105, .170], p=[.14, .20, .28, .24, .14])
+            x1 = min(x + l, .49)
+            if not band((q0 + q1) / 2):
+                z = rng.choice([.0005, .0010, .0022], p=[.5, .35, .15])
+                cut = rng.random()
+                if cut < .35:
+                    m_ = q0 + (q1 - q0) * rng.uniform(.3, .7)
+                    plate(x, x1 - .0004, q0 + .0004, m_ - .0004, -.002, z)
+                    plate(x, x1 - .0004, m_ + .0004, q1 - .0004, -.002, z * rng.uniform(.4, 1.4))
+                elif cut < .95:
+                    plate(x, x1 - .0004, q0 + .0004, q1 - .0004, -.002, z)
+                for _ in range(int(min(6, rng.integers(0, 4) * l / .03))):  # hatches, vents, feet of ladders
+                    a, c = rng.uniform(x, x1), rng.uniform(q0, q1)
+                    plate(a, a + rng.choice([.002, .004, .007]), c, c + rng.choice([.002, .004]), 0, z + rng.uniform(.0008, .0024), .0002)
+            x = x1
+    for e in (L[1] * .55, (L[8] + L[9]) / 2):  # the band: pipes, ribs, small dark mouths
+        for d in (-.010, -.003, .005, .011):
+            pts = [at(x, e + d, .0012) for x in np.linspace(-.44, .40, 40)]
+            for a, c in zip(pts[:-1], pts[1:]):
+                f.rod(a, c, .0009, n=6)
+        for x in np.arange(-.44, .40, .0125):
+            if rng.random() < .8:
+                plate(x, x + .0022, e - .015, e + .015, -.001, .0036, .0003)
+    top = (L[4] + L[5]) / 2
+    for x0, x1, w, z in ((-.24, .06, .055, .014), (-.21, .00, .042, .026), (-.17, -.05, .030, .040), (-.13, -.09, .016, .054)):  # the citadel in steps, each with its own plates
+        for j in range(5):
+            q0 = top - w + j * w * .4
+            for x in np.arange(x0, x1, .021):
+                if rng.random() < .93:
+                    plate(x, min(x + .0200, x1), q0, q0 + w * .39, 0, z + rng.uniform(-.0014, .0014), .0016)
+    for x, q in ((.14, top), (.24, top), (-.32, top), (-.40, top), (.08, L[2] * 1.05), (-.06, L[2] * 1.05), (-.28, L[2] * 1.05), (.08, 1.03 - L[2] + .02 - .32), (.30, L[2] * 1.05)):
+        p = at(x, q)
+        u = at(x, q, .01) - p
+        u /= np.linalg.norm(u)
+        f.lathe(p, u, [(0, .0125), (.004, .0125), (.005, .0105), (.009, .0095), (.0105, .006)], 14)
+        for e in (-.0032, .0032):
+            c = p + u * .0068 + np.cross(u, [1, 0, 0]) * e
+            f.rod(c, c + np.array([.034, 0, 0]) + u * .003, .0011, n=6)
+    for a in np.linspace(0, 2 * np.pi, 6)[:-1]:  # engines
+        f.lathe((-.498, np.cos(a) * .026, np.sin(a) * .018), (-1, 0, 0), [(0, .010), (.012, .010), (.022, .0125), (.022, .011), (.004, .006), (.004, .0005)], 16)
+    for x, q, h in ((-.11, top, .092), (-.08, top + .01, .078), (.02, top, .040)):  # masts
+        p = at(x, q)
+        f.rod(p, p + np.array([0, 0, h]), .0010, n=6)
+    P1, P2 = np.concatenate(b.P), np.concatenate(f.P)
+    return np.concatenate([P1, P2]), list(b.F) + [[i + len(P1) for i in t] for t in f.F]
+
+
 def build(shot, opt):
     g = lambda k, d=1.: float(opt.get(k, shot.get(k, d)))
     rng = np.random.default_rng(int(g('seed', 4)))
@@ -230,10 +304,9 @@ def build(shot, opt):
     # ---- outside: the planet, the star behind the ship, and the hull they are after
     o = kit.mesh('planet', [(-150, 130, -90), (150, 130, -90), (150, 130, 110), (-150, 130, 110)], [[0, 1, 2, 3]], mat.planet(1.5 * g('sky'), (38., -74.), 92., 'x'))
     o.visible_diffuse = o.visible_volume_scatter = o.visible_shadow = False
-    P, F = bk.warship()
-    o = kit.mesh('enemy', P * g('prey', 46), F, m('enemy', (.055, .052, .048), bare=(.3, .27, .23), rough=.5, wear=1.3, dirt=0, scale=.12))
+    P, F = prey(np.random.default_rng(8))
+    o = kit.mesh('enemy', P * g('prey', 46), F, m('enemy', (.055, .052, .048), bare=(.3, .27, .23), rough=.5, wear=.9, dirt=0, scale=.12))
     kit.recalc(o)
-    kit.bevel(o, .05)
     o.location, o.rotation_euler = shot['prey_at'], tuple(np.radians(shot['prey_turn']))
     hall.sun((.93, .20, -.26), 11 * g('star'), (1., .86, .70), .5)
     # ---- light: the planet through the bow; a tin lamp far off

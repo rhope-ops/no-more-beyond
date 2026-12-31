@@ -162,7 +162,7 @@ def build(shot, opt):
     kit.area('lamp', (0, G['y'] + .16, G['z0'] - .10), (0, G['y'] + .28, 2.6), (3.6, .07), 170 * g('key'), amber, 170)
     kit.area('lamp front', (0, G['y'] - .06, G['z0'] + .02), (0, G['y'] - 1.6, 2.0), (3.6, .05), 90 * g('front'), amber, 170)
     kit.area('sheet', (0, G['y'] - .03, 1.62), (0, 0, 1.2), (3.9, 1.5), 120 * g('sheet'), amber, 170)  # what the lit smears give to the room
-    kit.area('hatch', (1.7, y0 + .3, 2.2), (0, 1.5, .9), (.5, .9), 16 * g('back'), (.62, .72, 1.), 120)  # the open hatch behind us
+    kit.area('hatch', (1.7, y0 + .3, 2.2), (0, 1.5, .9), (.5, .9), 16 * g('back'), (.62, .72, 1.), 120).visible_glossy = False  # the open hatch behind us
     # ---- the rows
     bags = [kit.Bag() for _ in range(6)]
     for y, x0, x1 in shot['desks']:

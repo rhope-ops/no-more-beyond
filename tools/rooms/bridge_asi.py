@@ -22,8 +22,8 @@ def build(shot, opt):
     g = lambda k, d=1.: float(opt.get(k, shot.get(k, d)))
     rng = np.random.default_rng(31)
     M = dict(steel=mat.metal('steel', (.30, .29, .28), rough=.34, wear=.5, paint=False), frame=mat.metal('frame', (.02, .02, .022), rough=.4))
-    dark = mat.metal('dark', (.050, .051, .055), rough=.30, wear=.18, paint=False, dirt=.2, grain=(1, 1, .04), scale=.5)
-    fine = mat.metal('fine', (.105, .106, .112), rough=.22, wear=.1, paint=False, dirt=.1, grain=(1, 1, .04))
+    dark = mat.metal('dark', (.046, .047, .051), rough=.37, wear=.18, paint=False, dirt=.2, grain=(1, 1, .04), scale=.5)
+    fine = mat.metal('fine', (.085, .086, .092), rough=.30, wear=.1, paint=False, dirt=.1, grain=(1, 1, .04))
     mid, y_form, half = 2.05, 13.6, 1.9
     k = LONG / 2
     a, b = kit.Bag(), kit.Bag()
@@ -61,7 +61,7 @@ def build(shot, opt):
                 F = [[3, 2, 1, 0], [8, 9, 10, 11]] + [[c * 4 + i, c * 4 + (i + 1) % 4, (c + 1) * 4 + (i + 1) % 4, (c + 1) * 4 + i] for c in (0, 1) for i in range(4)]
                 if s < 0:
                     F = [f[::-1] for f in F]
-                (b if rng.random() < .22 else a).add(P, F)
+                (b if rng.random() < .13 else a).add(P, F)
                 n += 1
             x += w
         y += deep

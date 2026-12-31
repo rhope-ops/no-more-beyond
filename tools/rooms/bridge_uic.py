@@ -156,6 +156,37 @@ def build(shot, opt):
         b.box((e * 8.6, 1, 2), (.2, 14, 7))
         b.box((0, 1 + e * 5.6, 2), (18, .2, 7))
     b.make('dark', m('dark', (.05, .05, .05)))
+    # ---- the end of the room: a pressure wall with ribs and a thick hatch, shut; pipes and a wheel beside it. This is a ship that takes hits
+    x0 = 7.9
+    b, c = kit.Bag(), kit.Bag()
+    b.box((x0 + .25, 1, 2), (.3, 10, 5))
+    for y in np.arange(-3.4, 5.2, .86):
+        if abs(y - 1.5) > 1.0:
+            b.box((x0 + .02, y, 2), (.16, .07, 4.4))
+            b.box((x0 - .07, y, 2), (.03, .20, 4.4))
+    for z in (.42, 2.62):
+        b.box((x0 + .0, 1, z), (.14, 9, .09))
+    for y0_, y1_, z0_, z1_ in ((.80, .92, .06, 2.40), (2.08, 2.20, .06, 2.40), (.80, 2.20, 2.28, 2.42), (.80, 2.20, .02, .22)):
+        b.box((x0 - .02, (y0_ + y1_) / 2, (z0_ + z1_) / 2), (.34, y1_ - y0_, z1_ - z0_))
+    b.make('bulkhead', pale, .012, 2)
+    b = kit.Bag()
+    b.box((x0 - .02, 1.5, 1.25), (.20, 1.14, 2.04))
+    b.box((x0 - .14, 1.5, 1.25), (.05, .90, 1.78))
+    b.make('hatch', pale, .035, 3)
+    for y, z in [(e, z) for e in (.95, 2.05) for z in (.45, .98, 1.52, 2.05)]:  # the dogs
+        b2 = 1 if y < 1.5 else -1
+        c.rod((x0 - .20, y, z), (x0 - .20, y + b2 * .20, z), .017, n=12)
+        c.lathe((x0 - .10, y, z), (-1, 0, 0), [(0, .042), (.12, .042), (.14, .030)], 16)
+    for a in np.linspace(0, 2 * np.pi, 7)[:-1]:
+        c.rod((x0 - .27, 1.5, 1.28), (x0 - .27, 1.5 + np.cos(a) * .19, 1.28 + np.sin(a) * .19), .009, n=8)
+    c.lathe((x0 - .15, 1.5, 1.28), (-1, 0, 0), [(0, .05), (.13, .04), (.15, .02)], 20)
+    q = np.linspace(0, 2 * np.pi, 41)
+    for a, d_ in zip(q[:-1], q[1:]):
+        c.rod((x0 - .27, 1.5 + np.cos(a) * .20, 1.28 + np.sin(a) * .20), (x0 - .27, 1.5 + np.cos(d_) * .20, 1.28 + np.sin(d_) * .20), .014, n=8)
+    c.make('dogs', M['steel'], smooth=True)
+    for i, (y, r_) in enumerate(((-.42, .06), (-.24, .035), (-.12, .035), (2.62, .05), (2.76, .03))):
+        kit.tube(f'main{i}', [(x0 - .16, y + .01 * np.sin(z * 2 + i), z) for z in np.linspace(0, 4, 16)], r_, M['frame'] if i % 2 else pale)
+    kit.area('hatch light', (5.9, -1.6, 2.9), (x0, 1.5, 1.2), (.5, .3), 9 * g('hatch'), (.66, .80, 1.), 70)
     # ---- the beam of the lens: only the haze shows it
     hall.shaft((-.25, .95, 3.0), (-.25, .95, 1.0), 170 * g('beam'), (1., .95, .86), 78, .15, .02)
     kit.area('cold', (-6.5, -1.5, 2.6), (0, 1, 1.2), (1.2, 1.6), 80 * g('fill'), (.62, .77, 1.), 120)
