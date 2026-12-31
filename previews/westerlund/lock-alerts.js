@@ -13,7 +13,7 @@ export function alarm(f) {
 }
 // ---------- what his own ship says, over the ring: the newest in front, the one before it over it, smaller and dim, never more than two
 //   states(f) → [{ id, word, sub, tone }]: what holds now   new Notes().step(l, dt) → [{ …, place: 0 in front and 1 behind it, on, flash, slide }]
-export const NOTES = { ring: 'own' /* round which ring they stand: 'own' or 'lock', his target's */, most: 2, slides: .2 /* s */, comes: .08, flash: .45, fades: .7, moves: 11.9 /* so fast one goes to its place, in a second */ };
+export const NOTES = { ring: 'lock' /* where all of it stands, the notes, the alerts, his hull, shield, rounds and missiles: 'lock' round the ring on his target, where his eye is, or 'own' round his ship */, most: 2, slides: .2 /* s */, comes: .08, flash: .45, fades: .7, moves: 11.9 /* so fast one goes to its place, in a second */ };
 export const RAIL = { space: 'Space', face: 'face target', hot: 'guns are hot' };
 export function states(f) {
   const M = f.me, l = []; if (f.over || f.practice) return l; if (f.hotLock) l.push({ id: 'hot', word: 'OVERHEATED', tone: 'heat' }); if (f.wings?.spent) l.push({ id: 'spent', word: 'ENGINES HOT', tone: 'heat' });

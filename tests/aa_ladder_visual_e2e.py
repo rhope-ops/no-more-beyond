@@ -36,6 +36,15 @@ HAND = """() => { const S = window.lock, c = S.stage.see(S.f.mark(S.f.cur)); ret
 JUMP = """async (id) => { const { ORDER, battle } = await import('./ladder-run.js'), S = window.lock, T = window.ladder; if (S.f) S.over = true; document.exitPointerLock(); /* the page lets go of the mouse at the end of a battle, and this jumps over that end */ window.__chase = {}; T.run.now = { i: ORDER.indexOf(id), ...battle(id) }; T.read = null; T.next(); }"""
 # the battle is over in this moment, and the page asks
 ENDS = """([won]) => { const S = window.lock, f = S.f; if (f.painting) f.resume(); f.over = { won, t: f.t - 20, at: f.t, why: 'struck' }; for (let i = 0; i < 600 && !S.over; i++) window.__go(16); }"""
+# what stands round the ring of his target, in one moment: quiet. weak: one weak ship among healthy ones. kill: both windows are open, and the line is in the first. space: the railgun fires at a press. busy: the most of all. away: no target in sight. The target stays near the middle of the picture, or the marks would be at the edge
+RING = """([what]) => { const S = window.lock, f = S.f, st = S.stage, draw = st.C.render, d = window.__ring ??= { best: 0 }; st.C.render = () => {}; const at = () => st.see(f.mark(f.cur)), seen = () => { const m = at(); return m && m.front && m.x > innerWidth * .24 && m.x < innerWidth * .76 && m.y > innerHeight * .27 && m.y < innerHeight * .68; }, calm = () => !f.painting && !st.take && f.rate > .5 && !f.choosing;
+  const score = () => f.incoming.filter((q) => q.way > .3 && q.way < .9).length * 3 + (f.duo ? 4 : 0) + (S.hud.notes?.l.length || 0) * 2 + (S.hud.alerts?.now ? 2 : 0) + (f.mix?.comes ? 2 : 0); if (what === 'space' && f.spine) { const Q = f.spine; Q.n = f.needs; Q.k = f.cur; Q.g.ready = 0; f.faces?.('bow'); }
+  const good = () => { const s = f.s[f.cur], m = at(); if (!calm()) return false; switch (what) { case 'quiet': return f.t > 3 && seen() && !f.incoming.length && !S.hud.alerts?.now; case 'weak': return seen() && f.foes.filter((q) => { const v = st.see(f.mark(q.k)); return v.front && v.x > 60 && v.x < innerWidth - 60 && v.y > 60 && v.y < innerHeight - 60; }).length >= 3; case 'kill': return m && m.front && m.x > innerWidth * .14 && m.x < innerWidth * .86 && m.y > innerHeight * .12 && m.y < innerHeight * .8 && f.into === 'kill'; case 'space': return seen() && f.rail === 'space'; case 'busy': return seen() && score() >= (d.want ?? 12); case 'away': return !m.front || m.x < -40 || m.x > innerWidth + 40 || m.y < -40 || m.y > innerHeight + 40; } };
+  let i = 0; while (i++ < 9000 && !S.over && !f.over && !good()) { if (what === 'busy') { d.want = i < 3000 ? 12 : i < 6000 ? 9 : 6; if (i % 240 === 0) f.me.sh = 0, f.me.walls && Object.keys(f.me.walls).forEach((q) => { f.me.walls[q] = 0; }); } f.me.hull = f.me.full * (what === 'quiet' ? 1 : .62); f.me.hurt.length = 0; if (what === 'busy') f.me.hurt.push('engines'); f.me.heat = Math.min(f.me.heat, 50); f.foes.forEach((s, n) => { const low = what === 'kill' || what === 'busy' ? s.k === f.cur : what === 'weak' && n === 1; s.hull = low ? s.full * .3 : s.full; if (low) s.sh = 0; if (what === 'quiet' || what === 'kill' || what === 'space') { s.flare = null; s.T = Math.min(s.T, .5); } }); if (f.threat && f.threat.flare.hit - f.t < .03) S.press('dodge', performance.now()); const m = at(); if (m?.front && what !== 'away') { S.hand.at.x = m.x; S.hand.at.y = m.y; } else if (what === 'away' && i === 1) { S.hand.at.x = innerWidth * .52; S.hand.at.y = innerHeight * .7; f.fix?.(f.foes.map((s) => [s.k, st.see(f.mark(s.k))]).sort((a, b) => (a[1].front ? Math.hypot(a[1].x - innerWidth / 2, a[1].y - innerHeight / 2) : 1e6) - (b[1].front ? Math.hypot(b[1].x - innerWidth / 2, b[1].y - innerHeight / 2) : 1e6)).at(-1)[0]); } window.__go(what === 'kill' ? 8 : 16); }
+  const ok = !!good(); st.C.render = draw; for (let n = what === 'away' ? 40 : 1; n--;) window.__go(1); return { what, ok, t: +f.t.toFixed(2), score: score(), into: f.into, rail: f.rail, cur: S.hand.at, notes: S.hud.notes?.l.map((n) => n.id), weak: f.foes.filter((s) => f.weak(s.k)).length }; }"""
+# the same moment with the marks as they stood before: his numbers at his own ship, and no notes
+OLD = "([old]) => { const H = window.lock.hud; if (old) { window.__notes = H.notes; H.notes = false; } else H.notes = window.__notes; window.__go(1); window.__go(1); }"
+CHAIN = "() => { const f = window.lock.f; return { into: f.into, chain: !!f.painting?.chain, painting: !!f.painting, u: f.u, kill: f.duo?.kill, words: window.lock.hud.words.map((w) => w.text) }; }"
 # a run of all battles with numbers that this test makes up
 MADE = """async () => { const { Run, LENGTH } = await import('./ladder-run.js'), c = new Run(), one = { theirs: .1, shooters: 4, volleys: { n: 8, shots: 20, hits: 9, slipped: 2 }, harm: [{ name: 'Lictor', ship: 'escort', hits: 2, hull: .1, shield: .5 }], off: [12, -20, 31, 8], best: 6, gun: 0, mostLocks: 2, told: { shake: [3, 2], chase: [1, 1] }, unused: ['burn'], kills: [['Ultimatum', 31]], end: null, view: { fps: 118 } };
   for (let n = 0; n < LENGTH; n++) { const i = n % 5, q = c.done({ ...one, salvos: n === 2 || n === 8 ? [[4, .5], [3, .9]] : [], sent: 2, spinal: n === 3 || n === 8 ? [['evaded', .7], ['hit', null]] : [], warned: 2, won: i !== 3, hull: [.9, .7, .5, 0, .3][i], left: [.9, .7, .5, 0, .3][i], secs: [31, 42, 57, 63, 48][i], perMin: [12, 18, 24, 30, 26][i], took: { full: [1, 2, 3, 6, 4][i], grazes: 1 }, dodges: { perfect: [4, 6, 8, 7, 9][i], close: 1, early: 0, missed: 1 }, shots: { all: [7, 9, 11, 8, 10][i], perfect: 4 }, flight: { behind: .3, breaks: i + 2, jinks: 3, driven: 1, repairs: [0, 1, 0], spoiled: 1, torn: 2, burn: 6, brakes: 1, past: 1, saw: 0, evades: 2, clean: 1, chase: { held: 11, closes: 172, without: 40, far: 14 }, tails: [[6.2, 'A'], [3.1, 'S'], [2, 'escort'], [4, 'none']] }, windows: { shown: 2, clicked: 1, kill: 1, spare: 0, beside: 0, passed: 1, ended: {} } }); q.word = 'yes'; q.fair = 'partly'; if (q.id === 'elite') c.picks('Gunboat'); if (q.id === 'captain') c.picks('Not sure'); }
@@ -144,8 +153,33 @@ def play(b, home, size, wrong):
             kept = p.evaluate("() => (JSON.parse(localStorage.getItem('nmb-battles'))?.fights || []).map((q) => [q.word, q.hard, q.fair, q.note])")
             print("ladder answers", json.dumps(kept), flush=True)
             p.click("#end .questions button.main")
-    if "hand" in ONLY or not ONLY:
+    if "hand" in ONLY or not ONLY:  # what stands round the ring of his target, before and after, and one real click in the kill window
+        begin("pack")
+        for what in ("quiet", "weak", "kill", "space", "away", "busy"):
+            s = p.evaluate(RING, [what])
+            print("ladder ring", json.dumps(s), flush=True)
+            if not s["ok"]:
+                wrong.append(f"ring {what}: {s}")
+            look(f"ring-{what}")
+            if what in ("quiet", "busy"):
+                p.evaluate(OLD, [True])
+                look(f"ring-{what}-before")
+                p.evaluate(OLD, [False])
+            if what == "kill" and s["ok"]:
+                p.mouse.move(s["cur"]["x"], s["cur"]["y"])
+                was = p.evaluate(CHAIN)
+                p.mouse.click(s["cur"]["x"], s["cur"]["y"])
+                p.evaluate("() => window.__go(16)")
+                now = p.evaluate(CHAIN)
+                print("ladder ring click", json.dumps([was, now]), flush=True)
+                if not now["chain"]:
+                    wrong.append(f"a click of the browser in the kill window opens no chain: {was} {now}")
+                look("ring-chain")
+                p.evaluate("() => { const f = window.lock.f; for (let i = 0; i < 900 && f.painting; i++) { if (i === 60) f.resume?.(); window.__go(16); } }")
         begin("tail")
+        if size[0] > 1366:
+            p.close()
+            return
         p.evaluate(CHASE, ["begins"])
         # the menu with the real mouse: does the browser hold it, and does the cursor come back to its place?
         p.evaluate("() => { const S = window.lock; S.right = S.weave = false; S.f.crew.rests = 0; }")  # FLOWN presses the dodge and never lets it go. She wove on, the crew waited (run 1140: 5 of 5 s left after a second), and the ring was drawn in its faint state
@@ -219,7 +253,7 @@ def main():
     wrong = []
     with sync_playwright() as pw:
         b = launch(pw.chromium, headless=True)
-        for size in SIZES:
+        for size in SIZES if "hand" not in ONLY else [(1366, 768), (2560, 1263)]:
             try:
                 play(b, f"http://127.0.0.1:{srv.server_address[1]}/index.html?fine", size, wrong)  # fine: the full picture without a graphics chip; without it there is no st.pace
             except Exception as e:  # the other size still counts

@@ -335,21 +335,32 @@ Step 1 of the plan for the hulls. The Maintainer: "a hull should decide the weap
 
 The perfect window of an ordinary pass is 80 to 87 ms wide. The test hand scatters by 70 ms, because with that it hits as many perfect ordinary shots as the Maintainer did (53 %). On a ship with two windows the counter-shot's window is 300 ms wide.
 
-## The next series (built, switched on in branch claude/nmb-next-series only): ships that hold more, and small groups that are harder to read
-All numbers stand in lock-tough.js. A fight has them only with `how.tough` and `how.tricks`; `SERIES` in ladder-run.js switches them on for a whole run, together with `RULES` in ladder-page.js. Without them every fight is as before, step for step (lock-tough.test.mjs).
-- **Why hull alone does little.** Twice the hull makes battles 1, 2, 5 and 6 only 16 % longer: one perfect volley took the whole shield, whatever its size, and core hits, broken parts, the two windows and the great gun ended a ship at any hull. So each of them has a number now. Core hits and broken parts end a ship only when its shield is down and its hull is worn. Armor for each side can come before that rule later.
-- **Narrower.** Perfect 68 ms (81), counter 70 (84), kill chain 60 (74). Both windows of a weak ship open at 40 % hull with the shield down (60 %).
+## The next series (built, switched on in branch claude/nmb-next-series only): one set of numbers for the balance of combat
+All numbers stand in lock-tough.js. A fight has them only with `how.tough` and `how.tricks`; `SERIES` in ladder-run.js switches them on for a whole run, together with `RULES` in ladder-page.js. Without them every fight is as before (lock-tough.test.mjs).
+- **What the numbers have to do.** At equal numbers a good player wins most fights with beams alone. Alone against two he wins about six of ten with beams. Alone against three, beams are a rare win, and missiles, the railgun and wingmen make it fair. A fight at equal numbers with one ship each takes 40 s at most. An outnumbered fight that is right ends narrow, with about a third of the hull.
+- **The set `swift`.** Hull 1.2 and shield 1.3 times, because more health alone only buys time: twice the hull made small fights 16 % longer and no harder. Instead they aim 2.2 times faster, come back sooner, attack together more often, and what grazes costs 1.5 times as much. One full hit takes half the hull at most, as before. Each wingman takes part of that pressure away (`lawNow`). More than three ships fight with `crowd`: less hull, no more pressure.
+- **Narrower.** Perfect 68 ms (81), counter 70 (84). The kill window keeps its 74 ms. Both windows of a weak ship open at 40 % hull with the shield down (60 %). Core hits and broken parts end a ship only when its shield is down and its hull is worn.
 - **Tricks of one to three ships** (`TRICKS`). Uneven: the shot is faster or slower, the crescent and the sound with it. Double: a thin second crescent stands behind the first. Fake: an outline with no green place and a dry click in the place of the growl. It goes away before the moment to dodge. Each shows itself in its first moment, so none is a coin flip.
+- **Escorts.** Every shot at them hit, and three ended one. They hold four times as much now (`guard`) and hit three times as hard (`wing`).
 
-| Test hand `good`, battles 1 to 6 | Seconds | Own hull left | Perfect dodges | Close and full hits |
+The test hand `tested` is fitted to a run of all twelve battles by a person: 64 % perfect dodges, 46 % perfect shots, some of both much too early or late. 28 fights each, so give or take 9 in 100:
+
+| Ships, his side first | All weapons before | All weapons now | Beams alone now | Hull left now, all / beams |
 |---|---|---|---|---|
-| now | 27 | 94 % | 5.4 | 0.7 |
-| tricks alone | 31 | 92 % | 5.9 | 2.3 |
-| `middle` alone | 39 | 91 % | 7.8 | 1.1 |
-| `middle` and tricks | 41 | 89 % | 7.7 | 2.7 |
-| `strong` and tricks | 47 | 86 % | 9.2 | 3.1 |
+| 1 against 1 | 100 % | 93 % | 86 % | 80 / 73 |
+| 2 against 2 | 100 % | 96 % | 82 % | 71 / 71 |
+| 3 against 3 | 96 % | 75 % | 64 % | 66 / 30 |
+| 1 against 2 | 96 % | 86 % | 43 % | 63 / 32 |
+| 2 against 3 | 79 % | 89 % | | 61 |
+| 1 against 3 | 96 % | 57 % | 7 % | 58 / 18 |
+| 1 against 4 | 68 % | 21 % | | 37 |
 
-It won all of them. Battles 7 to 10 take 72 s and not 55, and it wins as many. How much an uneven shot upsets a hand is a guess (`RHYTHM` in lock-robot.mjs), so only a person can say how hard the tricks are.
+A very good hand with beams alone wins 100 % at 1, 2 and against two, 93 % at three each, 54 % against three. The twelve battles for the fitted hand: 75, 69, 94, 81, 41, 81, 64, 58, 79 and 71 %. How much an uneven shot upsets a hand is a guess (`RHYTHM` in lock-robot.mjs), so only a person can say how hard the tricks are.
+
+- **Clicks in the kill window that did nothing.** A click on the drawn line in the drawn window opens the chain. Outside of its 37 ms to each side it was an ordinary shot, and nothing said so: of the seven clicks beside it whose time was kept, all came 50 to 195 ms late. Now EARLY or LATE stands where he clicked, the click counts for the picture that he saw (`fire(seen)`, 35 ms at most), and the record keeps how far each click was off.
+- **The railgun and Space.** The prompt showed as soon as the gun was ready, and nine times in ten the bow was not on the target then. A press only turned the ship, and 48 of 111 presses never fired. Now `rail` says what a press would do, the ship turns twice as fast while the gun waits, a dodge keeps the bow where it is, and 66 of 98 presses fire. The record keeps each press and its result.
+- **All of it at the ring of his target** (`stands`, `gauges` and `says` in lock-hud.js, `NOTES` in lock-alerts.js). Left his hull, right the shield side that faces the target, each with a number, below them the gun in use and the missiles, above what his ship says, below the alerts. What his ship says comes in from below: the newest in front, the one before higher, smaller and dim, two at most, 2.5 s at least, and as long as it is true. The arcs stand outside of the red moons and give way to one that passes. With the target out of the picture or at its edge, all of it glides to one steady place above his ship. Outside the hull is room for armor.
+- **No health of an enemy.** Nothing on the screen tells it, not even with the best sensors. Only the thin circle of a ship that is weak enough for the two windows takes a shade of magenta, one step, and only while his own sensors work (`weak` in lock.js).
 
 ## Version 38 (2026-12-30): short alerts, a spinal gun that speaks, real barrels, three questions
 The first notes from a run of the twelve battles. No strength changed.

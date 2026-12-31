@@ -212,6 +212,8 @@ export class Fight {
   // ---------- the chain
   crippled(s) { return s.hurt.includes('engines') || s.stun > this.t /* "or otherwise disabled" */ || s.hurt.length >= CHAIN.parts || s.hull < s.full * CHAIN.hull; }
   rested(s) { return this.t > (s.chained ?? -99) + CHAIN.rest && this.me.heat + 4 * CHAIN.heat < HEAT.limit; }
+  // his sensors show that ship k is weak: both windows can open on it. One step, and never a number
+  weak(k) { const s = this.s[k]; return !!s && !s.gone && !s.mate && !this.me.hurt.includes('sensors') && s.hull < s.full * this.law.weak && !(this.law.bare && s.sh > 1); }
   // would a perfect click on ship k open a chain? The picture shows it with the same answer
   ready(k) { const s = this.s[k]; return !!s && !this.hotLock && this.how.chain && this.how.paint === 'aim' && !s.gone && !s.mate && (s.open || (s.solid || 0) >= CHAIN.held) && s.hull < s.full * this.law.weak && !(this.law.bare && s.sh > 1) && this.rested(s) && this.guns.some((g) => this.bears(g, k)); }
   link(q, s, lost = 0) { const big = this.huge(s), of = CHAIN.of, fall = CHAIN.falls[big ? 'heavy' : s.kind === 'cruiser' || s.full >= CHAIN.tough ? 'tough' : 'small'], need = s.hull, most = big && !q.doomed ? Math.min(need, s.full * (s.ace?.chain || CHAIN.part)) : need; let sum = 0; for (let n = 1; n <= fall; n++) sum += PAYS(n); q.chain = { k: s.k, i: 0, of, fall, hits: 0, slips: 0, clock: 0, last: -9, need, owe: 0, most, each: most / sum, calm: clamp((this.wins[s.k]?.strike || .4) / .4, .92, 1.12) * (this.practice ? 1.3 : 1) /* a good crew and good sensors slow the line */, at: 0, zone: this.r() * TURN, dir: this.r() < .5 ? -1 : 1, done: null, marks: [] }; this.pace(q.chain); q.chain.at = q.chain.lead; this.say('chain', { k: s.k, lost, of }); }
