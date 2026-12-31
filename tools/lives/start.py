@@ -216,7 +216,7 @@ CAPITAL = {
     'mma': dict(at=(5500, -2330, 60), way=(40, 0, 0), k=3.2, fill=4, env=1.4, lamp=1.2, warm=True),  # lit by its own kind, not by a blue world
 }
 # what can be seen of the capital from its own bay: the eye in the model, its turn, the sun
-NEAR = {'exu': ((-1750, -760, 0), (0, -4), 6), 'spc': ((-2300, -150, 0), (0, -3), 9), 'mma': ((1500, 150, 0), (180, -1), 6)}
+NEAR = {'exu': ((-1750, -760, 0), (0, -4), 6), 'spc': ((-1580, -110, 440), (0, 6), 15), 'mma': ((1500, 150, 0), (180, -1), 6)}
 
 
 def city(S, ident, R, at, **k):
