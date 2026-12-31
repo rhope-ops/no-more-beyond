@@ -29,7 +29,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { putRef } from './scale-bar.js';
 import { NowPage } from './now.js';
 import { PendingPage, drafted } from './pending.js';
-import { FLEETS as GAME, PROPOSED, PORTS, WORKS, NEW_ONLY, SOVEREIGN, DIRECTIONS, CUES, DIR_SLUG, OUT, NEWS, AGAIN, wasKey } from './data.js';
+import { FLEETS as GAME, PROPOSED, PORTS, WORKS, NEW_ONLY, SOVEREIGN, DIRECTIONS, CUES, DIR_SLUG, OUT, NEWS, AGAIN, MOVED, wasKey } from './data.js';
 import { ABOUT } from './about.js';
 import { SHIPS, SONGS } from './names.js';
 import { find, list as findList } from './find.js';
@@ -49,7 +49,8 @@ const same = (a = {}, b = {}) => FIELDS.every((f) => (a[`${f}t`] || 0) === (b[`$
 // One database call may hang: give up after 15 s and try again later.
 const within = (p) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('no answer')), 15000))]);
 const picks = Object.fromEntries(Object.entries(store.get('wl-picks', {})).map(([k, v]) => [k, newer(v)])), queue = new Set(); let db = null, loaded = false, sending = false, local = true, later, ready = false;
-const rec = (k) => { const w = wasKey(k); return w && picks[w] ? newer(picks[w], picks[k]) : picks[k]; }; // a ship that changed its faction keeps its picks and its note
+const former = (k) => { const w = MOVED[k], p = picks[w]; return p && Object.fromEntries(FIELDS.flatMap((f) => { const t = `${f}t`, mine = (p[t] || 0) < AGAIN[w]; return [[f, mine ? p[f] : ''], [t, mine ? p[t] : 0]]; })); };
+const rec = (k) => { const w = wasKey(k), p = former(k) || (w && picks[w]); return p ? newer(p, picks[k]) : picks[k]; }; // a ship that changed its faction keeps its picks and its note
 const pick = (k) => ((rec(k)?.rt || 0) < (AGAIN[k] || 0) ? '' : rec(k)?.r || ''); // the pick to show: none for a version made again since
 const grade = (k) => ((rec(k)?.qt || 0) < (AGAIN[k] || 0) ? '' : rec(k)?.q || ''); // the finish, by the same rule
 const status = (t) => { $('#saved').textContent = t; };
@@ -386,7 +387,7 @@ $('#fleets').append(...FLEETS.map(([f, n]) => { const b = el('button', { onclick
 
 const nowPage = new NowPage({ root: $('#now'), el, state: S, keep });
 const pending = pageOf.pending = new PendingPage({ ready: () => ready, root: $('#pending'), el, pick, save, note: noteBox, state: S, keep, go: tab, told: (n) => { $('#tabs [data-tab=pending]').textContent = n ? `Pending Approval (${n})` : 'Pending Approval'; },
-  turn: (key) => openShip(key), said: (key) => rec(key)?.n || '', song: (t, f) => player(`audio/${f}`, t, '', t), hush: () => { au.pause(); stop(); },
+  turn: (key) => openShip(key), said: (key) => rec(key)?.n || '', older: (key) => (rec(key)?.nt || 0) < (AGAIN[key] || 0), song: (t, f) => player(`audio/${f}`, t, '', t), hush: () => { au.pause(); stop(); },
   sound: (t, name) => { let next = null; return player(async () => { next ??= inTurn((await soundRows()).filter((x) => x.group === 'new' && x.file.replace(/^.*\/|-\d+\.mp3$/g, '') === name).map((x) => x.file)); return next(); }, t, '', t); } });
 function openShip(key) { { const [f0, set, k] = key.split('-'), here = (g) => shelf(g).findIndex((q) => q.home === f0 && q.set === set && q.key === k), f = [f0, 'old'].find((g) => here(g) >= 0); if (!f) return; const i = here(f), it = shelf(f)[i], struct = it.sec === 'struct'; Object.assign(S, { size: { ...S.size, [it.sec]: it.size }, type: { ...S.type, [it.sec]: '' }, f: `f2-${f}`, kind: struct ? 'struct' : 'ship', view: 'one', lang: 'N', n: String(i + 1) }); proposed = true; tab(struct ? 'structures' : 'ships'); rebuild(); } }
 // the search: by the name of today or the one before

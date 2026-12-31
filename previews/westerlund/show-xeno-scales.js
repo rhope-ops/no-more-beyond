@@ -75,15 +75,15 @@ const SHED = { uSc: { value: null } };
 class Flock {
   // min, max: the length of a scale in metres
   constructor(api, A, min, max) {
-    this.l = []; this.A = A; const inv = A.g.matrixWorld.clone().invert(), geos = new Map(), mats = [], u = SHED, I = new THREE.Matrix4(); A.g.updateMatrixWorld(true); inv.copy(A.g.matrixWorld).invert();
-    A.g.traverse((o) => { if (!o.isMesh || o.isInstancedMesh || !o.geometry.attributes.mat || o.geometry.index) return; I.multiplyMatrices(inv, o.matrixWorld); if (I.elements.some((x, i) => Math.abs(x - (i % 5 ? 0 : 1)) > 1e-3)) return; if (!geos.has(o.geometry)) geos.set(o.geometry, this.scan(o.geometry, min, max)); for (const m of [o.material, o.customDepthMaterial]) if (m && !mats.includes(m)) mats.push(m); });
+    this.l = []; const far = [], inv = A.g.matrixWorld.clone().invert(), geos = new Map(), mats = [], u = SHED, I = new THREE.Matrix4(); A.g.updateMatrixWorld(true); inv.copy(A.g.matrixWorld).invert();
+    A.g.traverse((o) => { if (!o.isMesh || o.isInstancedMesh || !o.geometry.attributes.mat || o.geometry.index) return; I.multiplyMatrices(inv, o.matrixWorld); if (I.elements.some((x, i) => Math.abs(x - (i % 5 ? 0 : 1)) > 1e-3)) return; if (!geos.has(o.geometry)) geos.set(o.geometry, this.scan(o.geometry, min, max)); for (const m of [o.material, o.customDepthMaterial]) if (m && !mats.includes(m)) mats.push(m); if (o.frustumCulled) { o.frustumCulled = false; far.push(o); } }); // the scales go far from their ship, so the ship is drawn also when its own place is out of the picture
     const h = Math.ceil(this.l.length * 3 / 192), d = this.d = new Float32Array(192 * h * 4), tex = this.tex = u.uSc.value = new THREE.DataTexture(d, 192, h, THREE.RGBAFormat, THREE.FloatType); this.l.forEach((s, i) => { d.set([...s.c.toArray(), 0], i * 12); this.put(i, s.c, NONE); }); tex.needsUpdate = true;
     // other effects (fx-fire.js) change the same materials while the film runs, so the way back never puts an old text or an old function in place: it takes out only what is ours
     const MOVE = 'transformed=fly(transformed);', AT = 'vec4 mvPosition=vec4(transformed';
     const undo = mats.map((m) => { const { side } = m; if (m.isShaderMaterial) { if (!m.vertexShader.includes(AT)) return () => {}; m.uniforms.uSc = u.uSc; m.vertexShader = m.vertexShader.replace('void main(){', `${FLOCK}void main(){`).replace(AT, MOVE + AT); m.side = THREE.DoubleSide; m.needsUpdate = true; return () => { m.side = side; m.vertexShader = m.vertexShader.replace(FLOCK, '').replace(MOVE, ''); delete m.uniforms.uSc; m.needsUpdate = true; }; }
       const w = m.userData.flock ??= { on: false }; if (!w.set) { w.set = true; const { onBeforeCompile: old, customProgramCacheKey: key } = m; m.onBeforeCompile = (s, r) => { old.call(m, s, r); if (!w.on) return; s.uniforms.uSc = u.uSc; s.vertexShader = s.vertexShader.replace('void main() {', `${FLOCK}void main() {`).replace('#include <project_vertex>', `${m.isMeshStandardMaterial ? 'vNormal=normalize(normalMatrix*flyN(objectNormal));' : ''}${MOVE}\n#include <project_vertex>`); }; m.customProgramCacheKey = () => key.call(m) + (w.on ? '-flock-tide' : ''); } // "-tide": lite.js keeps the full hull
       w.on = true; m.side = THREE.DoubleSide; m.needsUpdate = true; return () => { w.on = false; m.side = side; m.needsUpdate = true; }; });
-    api.keep({ dispose: () => { for (const f of undo) f(); for (const g of geos.keys()) g.deleteAttribute('aSc'); tex.dispose(); if (u.uSc.value === tex) u.uSc.value = null; } });
+    api.keep({ dispose: () => { for (const f of undo) f(); for (const o of far) o.frustumCulled = true; for (const g of geos.keys()) g.deleteAttribute('aSc'); tex.dispose(); if (u.uSc.value === tex) u.uSc.value = null; } });
   }
   // triangles that share corners are one thing. A thing of 6 to 8 triangles, flat and as long as a scale, is a scale
   scan(g, min, max) {
@@ -95,8 +95,7 @@ class Flock {
     g.setAttribute('aSc', new THREE.BufferAttribute(id, 1));
   }
   put(i, p, q, s = 1) { const d = this.d, o = i * 12 + 4; d[o] = p.x; d[o + 1] = p.y; d[o + 2] = p.z; d[o + 3] = s; d[o + 4] = q.x; d[o + 5] = q.y; d[o + 6] = q.z; d[o + 7] = q.w; }
-  // the scales go far from their ship, so the ship is drawn also when its own place is out of the picture
-  end() { this.tex.needsUpdate = true; if (!this.wide) { this.wide = true; this.A.g.traverse((o) => { if (o.boundingSphere) o.boundingSphere.radius = 1e4; }); } }
+  end() { this.tex.needsUpdate = true; }
 }
 const ONEX = V(1, 0, 0), NONE = new Qt();
 
@@ -116,7 +115,8 @@ class Slug {
     api.keep({ dispose: () => { this.m.removeFromParent(); g.dispose(); m.dispose(); } });
   }
   pose(x, eat, wide, hot, turn) {
-    const { P, p, h, a, chip } = this, L = LONG - eat, W = wide; let o = 0;
+    const { P, p, h, a, chip } = this, L = LONG - eat, W = wide, form = [eat, wide, hot]; let o = 0;
+    this.m.visible = x < 1e4; this.m.position.set(x, 0, 0); this.m.rotation.set(turn * .8, turn * .35, turn * .5); if (!this.m.visible || this.form?.every((v, i) => Math.abs(v - form[i]) < .002)) return; this.form = form; // the same form again: nothing to do
     for (const [part, k] of P) {
       const d = part === 2 ? L : part * k * L, back = LONG - 7, step = THICK * (part === 2 ? 1 : d > back - eat ? .84 : 1) * (part && d > L - .7 ? .93 : 1), soft = d < 1 ? .86 + .14 * Math.sqrt(1 - (1 - d) ** 2) : 1;
       // the lump: round at its edge, then steep back to the rod, as the head of a beaten chisel. Behind it the metal lies in folds
@@ -128,7 +128,7 @@ class Slug {
         h[o++] = hot * (part === 0 ? 1 : sat(1 - d / 11) ** 1.35) * (1 - .55 * W * sat(s.cut / 2) * (part ? 1 : k ** 5));
       }
     }
-    this.g.attributes.position.needsUpdate = this.g.attributes.aH.needsUpdate = true; this.g.computeVertexNormals(); this.m.position.set(x, 0, 0); this.m.rotation.set(turn * .8, turn * .35, turn * .5);
+    this.g.attributes.position.needsUpdate = this.g.attributes.aH.needsUpdate = true; this.g.computeVertexNormals();
   }
 }
 
@@ -138,8 +138,8 @@ class Mounts {
     const p = [], e = [], at = [[0, 0, 1], [.25, 1.3, .9], [1, 2.3, .7], [2.1, 2.7, .28]], T = .2, tri = (...l) => { for (const [x, y, z, h] of l) { p.push(x, y, z); e.push(h); } };
     for (let i = 0; i < 3; i++) { const [a, b, w] = at[i], [c, d, v] = at[i + 1], h = [0, .12, .5, 1], A = [a, b, -w, h[i]], B = [a, b, w, h[i]], C = [c, d, v, h[i + 1]], D = [c, d, -v, h[i + 1]], up = (q) => [q[0] - T, q[1] + T, q[2], q[3]]; tri(A, C, B, A, D, C); tri(up(A), up(B), up(C), up(A), up(C), up(D)); tri(A, up(A), up(D), A, up(D), D); tri(B, C, up(C), B, up(C), up(B)); if (i === 2) tri(D, up(D), up(C), D, up(C), C); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('aE', new THREE.Float32BufferAttribute(e, 1)); g.computeVertexNormals(); const u = this.u = { uHeat: { value: 0 } }, m = new THREE.MeshStandardMaterial({ color: '#4c5058', metalness: .8, roughness: .5, side: THREE.DoubleSide });
-    m.customProgramCacheKey = () => 'scales-mounts'; m.onBeforeCompile = (s) => { Object.assign(s.uniforms, u); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float aE;varying float vE;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvE=aE*(.55+.45*fract(sin(float(gl_InstanceID)*12.9898)*43758.5453));'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vE;uniform float uHeat;').replace('#include <emissivemap_fragment>', 'float hh=vE*uHeat;totalEmissiveRadiance+=vec3(2.6,.42,.05)*hh*hh+vec3(3.,1.4,.4)*pow(max(0.,hh-.6),2.);'); };
-    const k = this.m = new THREE.InstancedMesh(g, m, spots.length), q = new Qt(), s = V(); k.frustumCulled = false; k.castShadow = k.receiveShadow = true; spots.forEach((o, i) => { q.copy(frame(o.u, o.n)); k.setMatrixAt(i, m4.compose(o.p, q, s.setScalar(.8 + .55 * rnd(i * 3 + 8)))); }); parent.add(k); api.keep({ dispose() { k.removeFromParent(); k.dispose(); g.dispose(); m.dispose(); } });
+    m.customProgramCacheKey = () => 'scales-mounts'; m.onBeforeCompile = (s) => { Object.assign(s.uniforms, u); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float aE;varying float vE;').replace('#include <begin_vertex>', '#include <begin_vertex>\nfloat one=fract(sin(float(gl_InstanceID)*12.9898)*43758.5453);vE=aE*aE*(.18+.82*one*one);'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vE;uniform float uHeat;').replace('#include <emissivemap_fragment>', 'float hh=vE*uHeat;totalEmissiveRadiance+=vec3(1.7,.16,.015)*hh*hh+vec3(1.6,.6,.1)*pow(max(0.,hh-.6),2.);'); };
+    const k = this.m = new THREE.InstancedMesh(g, m, spots.length), q = new Qt(), s = V(); k.frustumCulled = false; k.castShadow = k.receiveShadow = true; spots.forEach((o, i) => { tumble(q.copy(frame(o.u, o.n)), i, .9 * rnd(i * 11 + 6)); k.setMatrixAt(i, m4.compose(o.p, q, s.set(.55 + .75 * rnd(i * 3 + 8), .5 + .8 * rnd(i * 5 + 2), .4 + .75 * rnd(i * 7 + 4)))); }); parent.add(k); api.keep({ dispose() { k.removeFromParent(); k.dispose(); g.dispose(); m.dispose(); } });
   }
   set(on, heat) { this.m.visible = on; this.u.uHeat.value = heat; }
 }
@@ -225,7 +225,7 @@ const versions = {
       const a0 = t - T0; w.set(-1, 0, 0); fx.muzzle(src, w, a0, 15); if (t < T0) { const c = ramp(t, .2, T0); fx.glow(src, 10 + 14 * c, COLD, .8 * c * c); }
       if (a0 > 0 && t < TS + .02) { fx.line(src.x, 0, 0, nx, 0, 0, .8, 1.8, 1.6, 1.1, .6, 0, 1); fx.line(Math.min(src.x, nx + LONG), 0, 0, nx, 0, 0, 5, 5.4, 2.9, 1.5, .55); p.set(nx + 10, 0, 0); fx.glow(p, 12, HOT, .5); }
       const eat = 13 * sat(deep * 1.05), hot = (.74 + .36 * LAYER.reduce((m, T1) => (t < T1 ? m : Math.max(m, Math.exp(-(t - T1) * 1.7))), 0)) * Math.exp(-Math.max(0, t - TC - 1.6) * .17); slug.pose(t < TS ? 1e5 : nx + push, eat, sat(deep * 1.4), hot, t < 6 ? 0 : (t - 6) * .14);
-      const ember = ramp(t, 7.4, 8.6) * (1 - .25 * ramp(t, 10.5, 13)); mounts.set(t > 5, ember); if (ember > 0) for (let i = 0; i < torn.length && i < 60; i += 2) { w.copy(torn[i].p).addScaledVector(torn[i].n, 2.4).applyMatrix4(L2W); fx.glow(w, 4.5, HOT, .22 * ember * (.8 + .2 * Math.sin(t * 5 + i * 2.1))); }
+      const ember = ramp(t, 7.4, 8.6) * (1 - .25 * ramp(t, 10.5, 13)); mounts.set(t > 5, ember); if (ember > 0) for (let i = 0; i < torn.length && i < 60; i += 3) { w.copy(torn[i].p).addScaledVector(torn[i].n, 2.4).applyMatrix4(L2W); fx.glow(w, 2 + 3.5 * rnd(i * 13 + 1), RAW, .16 * ember * (.35 + .65 * rnd(i * 9 + 5)) * (.75 + .25 * Math.sin(t * (2 + 3 * rnd(i)) + i * 2.1))); }
       if (t >= TS && t < 5.1) { const v = Math.exp(-(t - TS) * 2.2); if (v > .03) { w.set(nx + push + LONG - eat - 1, 0, 0).applyMatrix4(L2W); fx.line(w.x + 80 * v, 0, 0, w.x, 0, 0, .3, 2.2, WAKE[0] * v, WAKE[1] * v, WAKE[2] * v, 0, 1); } }
       // each scale that breaks goes to pieces, and each layer gives a flash and a burst of sparks. The film is slow here, so the pieces are slow too
       hits.forEach((o, n) => { const a = t - o.dead; if (a < 0 || a > 7) return; w.set(X(o.k) - 2, o.y, o.z).applyMatrix4(L2W); SHARD.n = 9; SHARD.s = 5.5; SHARD.v = 17; SHARD.seed = o.i; fx.plates(w, off.set(-.8, o.y * .09, o.z * .09).normalize(), a, SHARD); SHARD.n = 16; if (a < .5) fx.glow(w, 4.5, HOT, Math.exp(-a * 12)); });
