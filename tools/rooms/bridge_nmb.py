@@ -10,7 +10,6 @@ import hall
 import kit
 import mat
 import nmb
-from bridge_spc import prey
 
 sm = nmb.sm
 TILT = np.radians(24)
@@ -18,7 +17,7 @@ LIP = np.array([0, .36, .70])  # the middle of the near edge
 WU, WV = 2.35, 2.75  # half width, depth up the slope
 U, V, N = np.array([1., 0, 0]), np.array([0, np.cos(TILT), np.sin(TILT)]), np.array([0, -np.sin(TILT), np.cos(TILT)])
 # u, v, height, length, turn on the slope, kind
-SHIPS = [(-.62, 1.02, .30, 1.35, 28, 'own'), (1.02, 1.62, .24, .95, 196, 'foe'), (-1.02, 2.22, .19, .66, 236, 'foe'), (.18, 2.30, .18, .60, 214, 'foe')]
+SHIPS = [(-.62, 1.02, .36, 1.35, 28, 'own'), (1.02, 1.62, .24, .95, 196, 'foe'), (-1.02, 2.22, .19, .66, 236, 'foe'), (.18, 2.30, .18, .60, 214, 'foe')]
 
 
 def put(u, v, h=0.):
@@ -41,33 +40,7 @@ def field(u, v):
     return p
 
 
-def foe(i):
-    """an enemy as the liquid shows it: the long hull of the Guild picture, with what one knows a warship by, in large and simple forms"""
-    P, F = prey(np.random.default_rng(8 + i))
-    b = kit.Bag()
-
-    def slab(x0, x1, w0, w1, z0, z1, k=.62, rake=.02):
-        b.add([(x0, -w0, z0), (x0, w0, z0), (x1, w1, z0), (x1, -w1, z0), (x0 + rake, -w0 * k, z1), (x0 + rake, w0 * k, z1), (x1 - rake * 1.6, w1 * k, z1), (x1 - rake * 1.6, -w1 * k, z1)], [[3, 2, 1, 0], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]])
-    slab(-.36, .12, .060, .044, .045, .078)
-    slab(-.28, .00, .040, .028, .074, .108)
-    slab(-.22, -.08, .024, .018, .104, .140, .7)
-    for e in (-1, 1):  # belts of armour on the flanks, with a gap between their parts
-        for x in (-.40, -.23, -.06, .11):
-            b.box((x + .07, e * .088, .004), (.140, .018, .046))
-        for z in (-.020, .018):
-            b.lathe((-.49, e * .030, z), (-1, 0, 0), [(0, .014), (.03, .014), (.055, .020), (.056, .016), (.03, .008)], 14)
-    for x, z in ((.16, .058), (.27, .049), (-.43, .046)):  # gun houses on the middle line, low, two barrels each
-        f = 1 if x > 0 else -1
-        b.lathe((x, 0, z - .012), (0, 0, 1), [(0, .025), (.026, .024), (.036, .017)], 16)
-        for d in (-.0075, .0075):
-            b.rod((x + f * .015, d, z + .010), (x + f * .092, d, z + .015), .0034, n=8)
-    b.rod((.30, 0, .010), (.66, 0, .004), .0085, n=12)
-    b.rod((-.15, 0, .13), (-.15, 0, .20), .0030, n=8)
-    n = len(P)
-    return np.concatenate([P, *b.P]) * [.95, 1, 1], list(F) + [[j + n for j in f] for f in b.F]
-
-
-def basin(M, shot):
+def basin(M, shot, bank):
     n, k = 520, 420
     v, e = np.meshgrid(np.linspace(0, WV, n), np.linspace(-1, 1, k), indexing='ij')
     u = e * (edge(v) - .05)
@@ -114,20 +87,21 @@ def basin(M, shot):
         b.box((x, 1.65, .02), (.34, 1.5, .05))
     b.make('foot', M['frame'], .012)
     for i, (a, b_, h, l, t, kind) in enumerate(SHIPS):
-        P, F = nmb.hull('flag') if kind == 'own' else foe(i)
-        o = kit.mesh(f'ship{i}', np.asarray(P) * l * (1 if kind == 'own' else [1, 1.12, 1.2]), F, M['cast'] if kind == 'own' else M['foe'])
-        kit.recalc(o)
-        q = mathutils.Matrix(np.stack([U, V, N], 1).tolist()) @ mathutils.Euler((0, 0, np.radians(t))).to_matrix() @ mathutils.Euler((np.radians(shot.get('roll', 0)), np.radians(-3), 0)).to_matrix()
+        own = kind == 'own'
+        o, P = bk.game_hull('iridium' if own else 'writ-of-sol', M['cast'] if own else M['foe'], l)  # hulls of the game itself
+        q = mathutils.Matrix(np.stack([U, V, N], 1).tolist()) @ mathutils.Euler((0, 0, np.radians(t))).to_matrix() @ mathutils.Euler((np.radians(bank if own else 0), np.radians(-3), 0)).to_matrix()
         o.location, o.rotation_euler = put(a, b_, h), q.to_euler()
-        r = o.modifiers.new('one', 'REMESH')
-        r.mode, r.voxel_size, r.use_smooth_shade = 'VOXEL', l * .0020, True
         g = kit.Bag()
         rng = np.random.default_rng(i)
         c, s = np.cos(np.radians(t)), np.sin(np.radians(t))
         for z in np.linspace(-.33, .30, 11 if kind == 'own' else 7):
             z += rng.uniform(-.02, .02)
             w = rng.uniform(-.03, .03) * l
-            pr = [(e_, (.0028 + .017 * ((1 - e_ / h) ** 5 + .55 * (e_ / h) ** 6)) * (l ** .5)) for e_ in np.linspace(0, h * .97, 14)]
+            low = P[(np.abs(P[:, 0] - z * l) < .02 * l) & (np.abs(P[:, 1] - w) < .02 * l)][:, 2]  # up to the plate over it, and not through the ship
+            if not len(low):
+                continue
+            top = h + low.min() + .006
+            pr = [(e_, (.0028 + .017 * ((1 - e_ / top) ** 5 + .55 * (e_ / top) ** 6)) * (l ** .5)) for e_ in np.linspace(0, top, 14)]
             g.lathe(put(a + z * l * c - w * s, b_ + z * l * s + w * c, .03), N, pr, 14)
         g.make(f'thread{i}', M['liquid'], smooth=True)
 
@@ -198,14 +172,14 @@ def build(shot, opt):
     rng = np.random.default_rng(3)
     M = nmb.materials()
     m = mat.metal
-    M.update(pad=mat.leather((.020, .018, .020)), web=m('web', (.045, .042, .050), rough=.9, wear=.1), grip=M['rubber'], shell=m('basin', (.020, .020, .023), rough=.26, wear=.8, dirt=.5), liquid=mat.liquid(.05), cast=mat.liquid(.30), foe=mat.liquid(.34, .45))
+    M.update(pad=mat.leather((.020, .018, .020)), web=m('web', (.045, .042, .050), rough=.9, wear=.1), grip=M['rubber'], shell=m('basin', (.020, .020, .023), rough=.26, wear=.8, dirt=.5), liquid=mat.liquid(.05), cast=bk.wet_hull(1.), foe=bk.wet_hull(0.))
     t = mat.Tree('sheen')  # a skin of the outside hull that came in: it shines like dust in space
     w = t.n('NewGeometry', 0)
     n = t.noise(w, 5., 6, .6)
     s = t.bsdf(Base_Color=(.05, .05, .06), Metallic=.9, Roughness=t.math('ADD', .24, t.math('MULTIPLY', t.noise(w, 40, 4), .16)), Thin_Film_Thickness=t.math('ADD', 330., t.math('MULTIPLY', n, 260.)), Thin_Film_IOR=1.7, Normal=t.bump(n, .004, .4))
     M['sheen'] = t.end(s)
     shell(M, rng)
-    basin(M, shot)
+    basin(M, shot, g('bank', -15.))
     for p, x, y, t_, *_ in shot['people']:
         if p[:2] == 'q-' and p not in ('q-bar',):
             bk.seat(M, x, y, t_, high=.74, wide=.46, lean=16 if p == 'q-bowl' else 8)
@@ -214,13 +188,28 @@ def build(shot, opt):
         bk.bundle('feed', [(e * .9, 2.2, .35), (e * 1.7, 2.9, .06), (e * 2.6, 3.0, .05), (e * 3.2, 3.4, .5)], 9, .018, M['rubber'], rng, .045)
     # ---- light: the line, and what the pulled metal gives
     x, y = SLOT
-    kit.area('line', (0, y, 3.0), (0, y + g('lean', .10), 0), (3.9, .05), 2600 * g('key'), (.93, .95, 1.), 60)
-    kit.area('line soft', (0, y, 2.34), (0, y - .3, 0), (3.9, .10), 190 * g('fill'), (.80, .88, 1.), 170)
-    for i, (a, b_, h, l, *_) in enumerate(SHIPS[1:]):  # the enemies stand outside the line: a weak light close over each, so that the room stays dark
-        kit.area(f'foe{i}', put(a - .10, b_ - .34, .60), put(a, b_, h), (.55, .26), (1.0, 2.2, 2.2)[i] * g('foe'), (.75, .84, 1.), 80)
+    kit.area('line', (0, y, 3.0), (0, y + g('lean', .10), 0), (3.9, .05), 2600 * g('key'), (.93, .95, 1.), 60).visible_glossy = False  # its mirror image is the strip below, which keeps its form
+    kit.area('line soft', (0, y, 2.34), (0, y - .3, 0), (3.9, .10), 190 * g('fill'), (.80, .88, 1.), 170).visible_glossy = False
+    theirs = bpy.data.collections.new('the enemies alone')
+    for o in bpy.data.objects:
+        if o.name.startswith('writ'):
+            theirs.objects.link(o)
+    for i, (a, b_, h, l, *_) in enumerate(SHIPS[1:]):  # the enemies stand outside the line: a low hard light rakes over each and touches nothing else, so that the room stays dark
+        kit.area(f'foe{i}', put(a - .62, b_ - .10, h + .20), put(a, b_, h), (.16, .10), (8., 16., 16.)[i] * g('foe'), (.75, .84, 1.), 120).light_linking.receiver_collection = theirs
+    only = bpy.data.collections.new('the own ship alone')  # what the lit metal under it gives to its keel; the basin itself does not see this light
+    for o in bpy.data.objects:
+        if o.name.startswith('iridium'):
+            only.objects.link(o)
+    a, b_, h = SHIPS[0][:3]
+    kit.area('keel', put(a + .30, b_ - 1.0, .16), put(a, b_, h - .06), (1.0, .22), 9. * g('keel'), (.80, .82, 1.), 110).light_linking.receiver_collection = only
     b = kit.Bag()
-    b.box((0, y, 3.02), (3.9, .11, .01))
-    b.make('sky', mat.light('sky', (.9, .95, 1.), 9.)).visible_shadow = False
+    b.box((0, y, 2.338), (3.9, .10, .004))
+    t = mat.Tree('sky')  # the strip as the liquid shows it: cross ribs, dust on the glass, darker to its ends
+    x_, y_, _ = t.xyz(t.n('NewGeometry', 0))
+    e = t.math('MULTIPLY', t.math('ADD', .35, t.math('MULTIPLY', t.noise(t.n('NewGeometry', 0), 5., 5, .6), 1.3)), t.step(2.05, .7, t.math('ABSOLUTE', x_)))
+    e = t.math('MULTIPLY', e, t.math('ADD', .25, t.math('MULTIPLY', t.step(.055, .012, t.math('ABSOLUTE', t.math('SUBTRACT', y_, y))), .75)))
+    t.put(t.out.inputs[0], t.n('Emission', Color=(.80, .87, 1.), Strength=t.math('MULTIPLY', e, 11. * g('strip'))))
+    b.make('sky', t.m).visible_shadow = False
     for a, b_, h, l, t, kind in SHIPS:
         p = put(a, b_, .05)
         v = kit.area('under', p, p + N, (l * .7, l * .20), 3.2 * l * l * g('under'), (.50, .26, 1.), None)

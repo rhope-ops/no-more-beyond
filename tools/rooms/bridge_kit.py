@@ -2,11 +2,14 @@
 A person who sits (crew_nmb.py, q-*) has the hips over x = 0, y = 0 of its root and looks to -y at turn 0; its right side is then at -x."""
 import os
 
+import json
+
 import bpy
 import mathutils
 import numpy as np
 
 import kit
+import mat
 import view
 
 
@@ -204,6 +207,42 @@ def hand_text(text, x, z, high, rng, slant=.12):
         x += high * rng.uniform(.70, .86)
         z += rng.normal() * high * .03
     return out
+
+
+
+def game_hull(name, m, length=1.):
+    """a hull of the game from the work folder: hulls/NAME.bin and .json, written by the kit of the game (make and save of the ships' lib.mjs). n triangles: 9n places,
+    9n normals, 9n colours, 12n of roughness, metal, light, kind. Bow to +x, up is z. The colours and the roughness come along as attributes col and rme"""
+    n = json.load(open(f'hulls/{name}.json'))['n']
+    D = np.fromfile(f'hulls/{name}.bin', np.float32)
+    P, C, R = D[:9 * n].reshape(-1, 3), D[18 * n:27 * n].reshape(-1, 3), D[27 * n:39 * n].reshape(-1, 4)[:, :3]
+    lo, hi = P.min(0), P.max(0)
+    P = (P - (lo + hi) / 2 * [1, 0, 1]) * (length / (hi[0] - lo[0]))
+    P = np.stack([P[:, 0], -P[:, 2], P[:, 1]], 1)
+    me = bpy.data.meshes.new(name)
+    me.from_pydata(P.tolist(), [], np.arange(3 * n).reshape(-1, 3).tolist())
+    for k, v in (('col', C), ('rme', R)):
+        me.attributes.new(k, 'FLOAT_VECTOR', 'POINT').data.foreach_set('vector', v.astype(np.float32).ravel())
+    me.materials.append(m)
+    o = bpy.data.objects.new(name, me)
+    bpy.context.collection.objects.link(o)
+    return o, P
+
+
+def wet_hull(pearl):
+    """the game's plates as the black liquid carries them: dark metal, wet. pearl: the film of colours on the hulls of No More Beyond; the keel stays halfway to white"""
+    t = mat.Tree('wet-hull')
+    c, r = t.attr('col', 1), t.attr('rme', 1)
+    rough, metal, _ = t.xyz(r)
+    w = t.n('TexCoord', 3)
+    keel = t.math('MULTIPLY', t.step(.95, .96, rough), pearl)
+    grey = t.n('VectorMath', 1, {'operation': 'DOT_PRODUCT'}, i0=c, i1=(.3, .59, .11))
+    base = t.mix(t.math('MINIMUM', t.math('MULTIPLY', grey, 1.4), 1.), (.026, .026, .030) if pearl else (.045, .044, .042), (.095, .093, .100) if pearl else (.19, .185, .175))
+    base = t.mix(.35, base, t.scale(c, (.30, .30, .30)))
+    base = t.mix(keel, base, (.30, .29, .30))
+    n = t.noise(w, 7., 5, .6)
+    return t.end(t.bsdf(Base_Color=base, Metallic=.78 if pearl else .62, Roughness=t.math('ADD', .20, t.math('MULTIPLY', t.noise(w, 40., 4), .20)),
+                        Thin_Film_Thickness=t.math('MULTIPLY', t.math('ADD', 300., t.math('MULTIPLY', n, 330.)), pearl), Thin_Film_IOR=1.40, Coat_Weight=.35, Coat_Roughness=.04))
 
 
 def warship(kind='union'):
