@@ -17,9 +17,13 @@ STRUCK, KEYS = IDIO + 'Struck Idiophones/', MORE + 'Chordophones/Zithers/'
 HAT, TOM = STRUCK + 'Hi-Hat Cymbal/HiHat_', SKIN + 'Tom {}/Mallet/Tom{}_HitM_v{}_rr{}_Mid'
 # who: folder, letters of the file name before the note, semitones from the name to the sound, reach, what is under its lowest note
 LINES = dict(glass=(IDIO + 'Friction Idiophones/Wine Glasses/Sustains/Slow', r'glass\d', 24, (66, 98), 400), bowed=(STRUCK + 'Vibraphone/Bowed', 'Vibes_bowed', 24, (53, 92), 150),
-             soft_organ=(MORE + 'Aerophones/Edge-blown Aerophones/Pipe Organ/Quiet', 'NT5_Man3Quiet', 24, (33, 96), 55), soft_pedal=(MORE + 'Aerophones/Edge-blown Aerophones/Pipe Organ/Quiet Pedal', 'NT5_PedalQuiet', 24, (20, 66), 22))
+             soft_organ=(MORE + 'Aerophones/Edge-blown Aerophones/Pipe Organ/Quiet', 'NT5_Man3Quiet', 24, (33, 96), 55), harmonica=(MORE + 'Aerophones/Free Aerophones/Harmonica-Hohner-Special20-C/Sustains/Vib', 'Hohner', 24, (59, 97), 200),
+             soft_pedal=(MORE + 'Aerophones/Edge-blown Aerophones/Pipe Organ/Quiet Pedal', 'NT5_PedalQuiet', 24, (20, 66), 22))
 
 DRUMS.update(
+    tambourine=[tuple(f'Percussion/Tamb1-Hit_v{v}_rr{r}_Sum' for r in (1, 2)) for v in (1, 2)],
+    claps=[tuple(STRUCK + f'Claps/Clap_rr{r}' for r in range(1, 7))],
+    frame=[tuple(SKIN + f'Frame Drum/HDrumL_Hit_v{v}_rr{r}_Sum' for r in (1, 2)) for v in (2, 3)],
     bones=[(f'Percussion/LogDrumLo_MedM_v{v}_rr1_Sum', f'Percussion/LogDrumHi_MedM_v{v}_rr1_Sum', f'Percussion/LogDrumLo_MedM_v{v}_rr2_Sum') for v in (1, 2, 3)],
     hat=[(HAT + 'HitC_v1_rr1_Mid', HAT + 'HitC_v1_rr2_Mid'), (HAT + 'HitC_v2_rr1_Mid', HAT + 'HitC_v2_rr2_Mid'), (HAT + 'HitC_v3_rr1_Mid', HAT + 'HitC_v3_rr2_Mid'), (HAT + 'HitC_v4_rr1_Mid', HAT + 'HitC_v4_rr2_Mid')],
     open_hat=[(HAT + 'HitLoose_rr1_Mid', HAT + 'HitLoose_rr2_Mid'), (HAT + 'HitO_rr1_Mid', HAT + 'HitO_rr2_Mid')],
@@ -76,6 +80,11 @@ def chimes(dark=5000, ring=5.0):
     return struck_keys(STRUCK + 'Hand Chimes', 24, ('_main',), dark, ring)
 
 
+def strum(dark=6000, ring=1.2):
+    """A strumstick, plucked with the fingers: three strings on a stick."""
+    return struck_keys(MORE + 'Chordophones/Composite Chordophones/Strumstick/Finger', 24, ('_vl1_', '_vl2_', '_vl3_'), dark, ring)
+
+
 def tolls(dark=3500, ring=6.0):
     """Tubular bells, far away."""
     return struck_keys(STRUCK + 'Tubular Bells 1', 24, ('_pp', '_p_', '_f'), dark, ring, 1)
@@ -122,4 +131,30 @@ def breather():
         y = stretch(x, 2 ** ((m - root) / 12), int((.2 + .1 * (seed % 7)) * SR), n)
         e = np.minimum(1, np.arange(y.shape[1]) / (.05 * SR)) * (.6 + .4 * np.clip(np.arange(y.shape[1]) / max(1, n), 0, 1))
         return placed(V.fade(y * (e * v).astype(F32), .003, .2), 0)
+    return play
+
+
+def gliding(who, players=1, soft=0.0):
+    """One long bow or breath whose pitch moves without a step, as far and as slowly as the phrase asks. The held part of one recording goes round, cross-faded, and is read faster or slower."""
+    def play(c, seed, **_):
+        r, out = V.RNG(seed), np.zeros((2, c.n), F32)
+        middle = float(np.median(69 + 12 * np.log2(c.f / 440)))
+        for k in range(players):
+            root, f = C.pick(HELD.get(who, who), middle, .55 - soft, k, int(r.integers(8)))
+            x, end, off = C.take(f, root)
+            a, b, w = int(.25 * SR), int(end - .2 * SR), int(.3 * SR)
+            body = x[:, a:b]
+            speed = c.f / V.hz(root + off / 100) * 2 ** (r.normal(0, 4) * (players > 1) / 1200)
+            t = np.cumsum(speed) + r.uniform(0, .5) * SR
+            loop, fade = body.shape[1] - w, np.linspace(0, 1, w, dtype=F32)
+            ring = body[:, :loop].copy()
+            ring[:, :w] = body[:, :w] * fade ** .5 + body[:, loop:loop + w] * (1 - fade) ** .5
+            q = t % loop
+            i = q.astype(int)
+            g = (q - i).astype(F32)
+            y = ring[:, i] * (1 - g) + ring[:, (i + 1) % loop] * g
+            pan = .5 * (k / max(1, players - 1) - .5) * 2 if players > 1 else 0
+            out += y * np.array([[1 - max(0, pan)], [1 + min(0, pan)]], F32) / players ** .5
+        return out * c.a.astype(F32)
+    play.line = True
     return play
