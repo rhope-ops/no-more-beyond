@@ -19,7 +19,7 @@ export async function chain(ctx) {
   f.shot = (t, w) => { const x = mix(240, -170, ease(.5, 13, t)); f.look(x * .75 + 210, -70 - t * 3, 540 + ease(7, 16, t) * 330, x * .75, 5, x * .3, 44); f.shake(Math.exp(-(w - j) * 2.4) * .007); }; return f.view();
 }
 
-// a1. Folder Drive breach: the view bends, everything goes quiet, and a hole stays
+// a1. Folder engine breach: the view bends, everything goes quiet, and a hole stays
 export async function hole(ctx) {
   const f = new Film(ctx, { loop: 18, still: 11.8, fov: 32, sky: { a: '#06060c', b: '#5a3524', c: '#24406a', dust: .8 }, sun: 1.3 }), a = await f.ship('exu', 'P', 'role5', { yaw: .35, set: quiet }); f.light(V(), 460); const C = V(-60, 0, 10), c = [0, 0, 0], T = 6.4;
   const u = f.lens(`vec2 a=vec2(uA,1.),q=(uv-uC)*a;float l=length(q)+1e-5;vec2 n=q/l;

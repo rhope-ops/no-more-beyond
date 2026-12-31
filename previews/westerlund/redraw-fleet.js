@@ -1,4 +1,6 @@
 // Ships drawn again because the modules did not work in the old hull (docs/reviews/2026-12-29-module-places). The Administrator, 2026-12-29, 8:05 PM Central: "the redrawn six ships look good". So the tabs Ships and Hulls of the shipyard show them in the place of the old drawing, with the same key, so that each mark stays. The game, the films and the fights keep the old ones until the hulls move over
+import { sovereign } from './uic-sov.js';
+import { models as zeus } from './zeus-new.js';
 import { M, rng } from './kit.js';
 import { G1, HEXA, array, atop, broad, brow, dirk, fan, foot, lead, maw, metal, neck, onto, relief, slope, vent, wide } from './fleet-gfd.js';
 import { hull as armour } from './hull-gfd.js';
@@ -146,4 +148,6 @@ export const models = { A: {} }, from = {};
 for (const [id, [name, info, how]] of Object.entries(REDRAW)) { const [fleet, set, key] = id.split('-'); models.A[id] = [`${name}, redrawn`, info, how]; from[id] = fleet === 'own' ? { fleet: 'exu', set, key } : { fleet, set, key }; }
 // for the shipyard: the same drawing with the name of the ship, and with the chance numbers with which the pictures were made
 export const taken = Object.fromEntries(Object.entries(REDRAW).map(([id, [name, info, how]]) => [id, [name, info, (k) => { k.r = rng(id.length * 7 + (+id.slice(-1) || 0) + 3); k.info.bare = id === 'jsn-A-craft2'; how(k); }]]));
+// two Sovereigns of 2026-12-30, both approved: Zeus with his small touches, and the one of the UIC at its real size
+Object.assign(taken, { 'jsn-A-ship4': zeus.A.ship4, 'uic-R-role10': sovereign });
 from['jsn-A-craft2'].bare = true; // her plates follow her frames: no painted squares on them

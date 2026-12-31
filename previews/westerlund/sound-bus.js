@@ -17,6 +17,8 @@ export const HEAVY = { rail: [2], spine: [3], siege: [3, 1], laser: [2, 1], laun
 export const FLEETS = ['exu', 'jsn', 'spc', 'nmb', 'uic', 'gfd', 'mma', 'cng'], ARMS = { rail: [2, 'rail'], spine: [3, 'spine'], laser: [2, 'laser'], beam: [3, 'siege'], cells: [2, 'launch'] };
 for (const f of FLEETS) for (const [k, [prio, far]] of Object.entries(ARMS)) HEAVY[f + k] = [prio, 0, far];
 for (const f of FLEETS) HEAVY[`${f}drive`] = [1, 1, 'drive'];
+// a page with other sounds in the place of these (show-sound.js, renew): how many versions each has in the film
+export const retake = (takes) => { for (const [k, n] of Object.entries(takes)) if (HEAVY[k]) HEAVY[k][3] = n; };
 const last = new Map();
 const count = (q, world) => (world === 'A' ? q[4] ?? 2 : q[3] ?? 4);
 export const family = (f) => { const m = /^heavy-([a-z0-9]+)\.([AB])\.\d+$/.exec(f), q = m && HEAVY[m[1]]; if (!q) return null; const world = count(q, m[2]) ? m[2] : m[2] === 'A' ? 'B' : 'A'; /* a sound that exists only on the other side of the hull */ return { name: m[1], world, n: count(q, world), prio: q[0], hold: q[1] || 0, far: q[2] === 0 ? '' : `heavy-${q[2] || m[1]}-far.B.1`, key: `${m[1]}.${world}` }; };

@@ -1,0 +1,376 @@
+# film and version|new name|new line. An empty line keeps the line of the film; the old ship names in it are replaced by the new ones
+guns|Guns and lasers|A railgun shot and a thin beam in every film. Human weapons flash, reload and tear metal off. Xenoform weapons work in another way.
+guns-c1|Single shot|One railgun shot at long range, then five seconds until the hit.
+guns-c2|Gun camera|The target through a long lens. The picture stays steady when your own gun fires.
+guns-c3|Following the shell|The camera flies behind the shell, from the gun to the target.
+guns-l1|Broadside|Two capital ships side by side. The guns fire one after the other from bow to stern.
+guns-l2|Spinal gun|The hull is built around one gun. Light runs along the barrel before the shot.
+guns-l3|Beam, then railgun|The first round bounces off. A beam softens the plate and the second round goes through.
+guns-a1|Stopped shells|A Xenoform ship stops every shell in front of its hull.
+guns-a2|Dark beam|A Xenoform weapon without a flash. It removes a part of the target.
+guns-a3|Growing round|A Xenoform round. It does not explode; something grows out of the hole.
+missiles|Missiles|Each missile burns, flies without power and makes one last turn. The target fires back at it.
+missiles-c1|Long flight|One missile burns for three seconds and then flies without power for a long time.
+missiles-c2|Seen from the hull|Missiles light their engines far away, go dark, and light them again near the ship.
+missiles-c3|Cold launch|Gas pushes the missiles out. They turn beside the ship and start their engines together.
+missiles-l1|Full salvo|Sixty missiles in four seconds against the point defense guns.
+missiles-l2|Siege torpedo|One large torpedo with an armored nose. Point defense hits it several times and does not stop it.
+missiles-l3|Combined arrival|Three ships fire at three times. All missiles arrive together from three sides.
+missiles-a1|Swarm|Xenoform missiles move as a group, open around the gunfire and close again.
+missiles-a2|Displaced missiles|Xenoform missiles change their place while the guns aim at them.
+missiles-a3|Turned missiles|A Xenoform ship stops your missiles and turns them back at you.
+heat|Heat lance|This weapon fires the heat of the ship as a beam. A hotter ship fires a stronger shot, and the enemy can see it charge.
+heat-c1|Stored heat|Spacers Guild. A small ship stores its heat for one shot. Good for: a surprise at the end of a fight. Weak: only 15% of the heat leaves as a beam, and then the ship is blind and slow. Counter: shoot the hot radiators first.
+heat-l1|Shield heat|Golden Federation. The shield of a capital ship turns each hit into heat, and five ports fire it back. Good for: a ship that takes much fire. Weak: the shield is down until the hull is cold. Counter: stop shooting.
+heat-a1|Total discharge|Xenoforms, with nevenite. All heat leaves the hull at once, down to 4 K. Good for: a second fight without a pause. Counter: none known, but a cold ship cannot fire it.
+surge|Energy weapons|Guns with more power than their ships can hold. The ship goes dark, then one line of light cuts through the target. The shot also damages the ship that fires. All numbers are samples.
+surge-c1|Great lance|Golden Federation. The lance is as long as the ship. Rings of light run to the bow before the shot. Good: it goes through the largest hull and out on the other side. Beaten by: a move to the side. The whole ship must turn to aim.
+surge-c2|Heavy particle beam|
+surge-c3|Overloaded heat lance|Extrasolar Union. An old gun fires far over its limit. Vents open, plates bend and the lamps go out. Good: it cuts for a long time and melts a wide slot. Beaten by: a ship that turns, so that the heat does not stay in one place.
+surge-l1|Plasma cannon|Perdition’s Reach. Arms of living muscle hold a steel barrel. They close round the light, and the shot burns them. The beam is short and thick. Good: it needs no cooling and no repair yard. Beaten by: time. After some shots the muscle is burned and the gun cannot aim.
+surge-l2|Combined beam|Aggregated Synthetic Intelligence. Many small ships feed one beam. Good: each ship is small and cheap. Beaten by: small guns. Each ship that you destroy weakens the beam.
+surge-a1|Delayed beam|No More Beyond, with nevenite. The strongest weapon of all. A thin line goes through the target, and half a second later the full force follows. Good: no armor and no size helps against it, and it also hits the ship behind. Beaten by: an attack while it charges. It needs four seconds, and its own ship is dark.
+shields|Shields|A shield shows only where something hits it, and only for a moment.
+shields-c2|Iron shield|Union. Molten iron runs to the place of each hit. Strong: shells and missiles. Weak: a beam boils the iron away.
+shields-l1|Pane shield|Federation. Flat walls of light appear at each hit. Strong: missiles and heavy rounds. Weak: lasers go through.
+shields-l2|Bow shield|Federation and Perdition’s Reach. Strong: everything that comes from the front. Weak: the sides and the stern.
+shields-l3|Storage shield|The usual type of all fleets. Strong: it stops everything. Weak: it fills up, glows orange and shuts down.
+shields-a1|Passage shield|Not a human type. A round enters on one side and leaves on the other. Strong: any shot. Weak: unknown.
+shields-a2|Scale shield|Xenoforms. No More Beyond has a good copy, Perdition’s Reach a poor one. Strong: single heavy shots. Weak: many small shots from all sides.
+shields-a3|Needle shield|Not a human type. Needles on the hull rise where a round arrives. Strong: one attacker. Weak: a second one from behind.
+scales|Scale shields|One technology with four owners. The Xenoforms made it. No More Beyond uses the scales of its own hull, the UIC launches tiles from racks, and Perdition’s Reach grows living plates.
+scales-c1|Outer scales|The scales of the outer layer leave the ship and overlap in the path of the shells. Then they return to the hull. Strong: the layer is thick where the shells arrive. Weak: that side of the ship is unprotected meanwhile, and lost scales leave gaps.
+scales-c2|Tile wall|
+scales-c3|Layered scales|A Federation ship fires its main railgun. The scales of the bow stand in six layers in front of the ship, and the slug stops in the fifth layer. Strong: the hull has no mark. Weak: the scales that broke are lost, and their places on the bow stay bare.
+rocks|Scales against a rock|The old film of the layered scales. A film with a railgun slug stands in its place now.
+rocks-c1|Layered scales, the rock|The scales of the whole bow leave the hull and stand in six layers in the path of a rock.
+scales-l1|Living armor|
+scales-l2|Closing hull|The skin over the hull has muscle in it. After a cut it pulls itself shut and holds the air. Strong: it closes a cut of 90 meters during the fight. Weak: a second hit on the same place opens it again.
+scales-a1|Return path|The scales form a path that sends the round back. Strong against one heavy shot. Weak: all scales are away when the second one comes.
+scales-a2|Decoy ship|The scales build a copy of the attacking ship. Its missiles identify the copy as friendly and stop. Strong against machines. Weak: the copy is hollow, and a gunner can shoot through it.
+scales-a3|Window|The scales form a window to another place, and the beam goes in. Strong against any beam. Weak: it is flat, and the sides of the ship are bare.
+gravity|Gravity weapons|Weapons that bend space, copied from a Xenoform weapon. No More Beyond fires a slug that is almost impossible to stop. The UIC fires a missile, which can be shot down. Other factions have weaker copies.
+gravity-c1|Gravity slug|No More Beyond. One slug from a long-range gun opens a hole in space inside the target. The hole takes 4,000 metric tons and closes. Weak: the ship that fires has no engines for more than ten seconds.
+gravity-l1|Gravity missile, Federation|Golden Federation. A weaker copy of the UIC missile, with a visible flame. Its hole takes 1,000 metric tons, so a large ship survives. Beaten by: point defense.
+gravity-a1|Long-range pull|It pulls one large ship apart from bow to stern. It is slow: about ten seconds.
+gravity-c2|Gravity mine|A small ship drops a plate 7 meters long. A hole opens there and takes 4,000 metric tons: one small ship, or the bow of a cruiser. It works one time.
+gravity-l2|Gravity missile, UIC|UIC. The missile enters the hull, and two seconds later a hole in space takes 4,000 metric tons. Beaten by: point defense. A large ship can survive it.
+gravity-c3|Bent space|Space around the ship bends, so shells miss it for ten seconds. Weak: the heat stays in the hull, and it cannot be used again for a minute.
+gravity-a3|Formation collapse|It pulls a close formation into one point. The ships hit each other and their reactors explode. It has no effect on a single ship.
+neven|Neven weapons|
+neven-c1|Neven slug|
+neven-c2|Neven flak|The splinters of flak shells stop, stay in place and hit each hull that comes near. Limit: they also hit friendly ships.
+neven-l1|Neven missile|
+neven-l2|Neven torpedo|
+neven-a1|Neven laser|The first shot makes a thin hole. The second one has a neven charge and goes through in one second. The light stays in the hull for five seconds, then the ship breaks. Limit: one charge serves one weapon for one planning phase.
+neven-a2|Neven storage|
+mines|Gravity and living mines|A mine that pulls everything that carries nevenite, and a mine that is alive.
+mines-c1|Missile trap|The ship drops a gravity blade. Guided missiles are pulled to it, because their drives carry nevenite. A shell of plain metal is not affected.
+mines-c2|Ship trap|One gravity blade between ships of three kinds. It pulls missiles, boats and ships that carry nevenite. An old iron hulk is not affected.
+mines-c3|Lane trap|Three blades (sample) wait in a lane and let an empty ship pass. They pull the containers out of a loaded ship, and then they explode.
+mines-l1|Living mine|It waits until a ship is near, throws eight tendrils (sample) into the hull and pulls itself in. It explodes only on contact.
+mines-l2|Mines on a wreck|Six mines (sample) wait on a dead ship and attack a salvage ship one after the other. They cannot reach a ship that stays away.
+mines-l3|Cutting the tendrils|
+strike|Strike mines|Six mines that look like rock until a ship is near. Each is from a different faction, and each can be beaten. All numbers are samples.
+strike-c1|Cold torpedo mine|
+strike-c2|Lance mine|
+strike-c3|Drill mine|
+strike-l1|Anchor mine|
+strike-l2|Chain mine|Jovian Systems Navy. Two chains hold the ship to a rock of one million metric tons. When the ship tries to get free, its own thrust tears it apart. Good: a strong drive makes the damage worse. Beaten by: a ship that stops its drive and cuts the chains.
+strike-a1|Wreckage mine|
+disable|Disabling weapons|Three kinds of weapon that stop or take a ship and leave the hull whole.
+disable-c1|Magnetic field|Union. A magnet closes its field around the other ship. Good: it stops all machines and breaks nothing. Beaten by: a crew that turns the gun by hand.
+disable-l1|Boarding pods|Federation. Pods cut through the hull, and soldiers take the ship deck by deck. Good: you capture the ship with only four small holes. Beaten by: point defense guns.
+disable-a1|Decoy fleet|Spacers Guild. Projectors in a cloud of dust show false ships with heat and radar echo. Good: the enemy wastes its weapons. Beaten by: an observer who sees a shot pass through.
+disable-c2|Shutdown probes|No More Beyond. Each probe gets past the guns, enters the hull and turns off one system. Good: against ships that a computer runs. Beaten by: point defense, or a crew that works by hand.
+disable-c3|Area pulse|Jovian Systems Navy. One pulse stops every ship near it. Good: nobody dies. Limit: the ship that sends it loses power too.
+disable-l2|Boarding bodies|Perdition’s Reach against a UIC courier. Bodies of steel and muscle enter the ship and let the air out. Good: the ship stays almost whole. The crew dies. Beaten by: a friendly ship that shoots along your hull.
+disable-l3|Recovery team|Spacers Guild. Two boarding machines and three people take back a stolen ship. Good: no damage and no noise. Beaten by: a crew that watches its hull.
+disable-a2|False contacts|No More Beyond. The sensors show seven ships where there is one. Good: it fools all sensors at once. Beaten by: a crew member who looks out of a window.
+disable-a3|False position|Xenoforms. The ship that you shoot at is only an image. Good: the enemy shoots at the wrong place. Beaten by: a crew that searches behind the image when a shot passes through.
+pulse|Electric attack|One more way to stop a ship and keep it whole. Pulses close a field around the other ship, and its machines shut down.
+pulse-c1|Electric field|Jovian Systems Navy. Pulses close a field around a ship, and the current runs to both ends. Good: machines shut down for 30 seconds, and nothing breaks. Beaten by: a shield that is still up.
+hold|Holding weapons|
+hold-c1|Needle mines|Jovian Systems Navy. The mines warn three times and then fire needles. Good: the speed of the ship does the damage. Beaten by: a slow ship, or a probe that goes first.
+hold-c2|Fuel tank mines|
+hold-c3|Railgun mine|No More Beyond. The mine is a gun with one round. It opens, charges and fires from 13 km. Good: the shot comes from an empty place. Beaten by: a ship that changes course often. It cannot fire again.
+hold-l1|Mass tether|Union. Forty thin lines tie the ship to a slab of armor. Good: the Folder engine cannot work with the wrong mass, so the ship does not jump. Beaten by: guns that cut the lines early.
+hold-l2|Steel net|
+hold-l3|Living tethers|Perdition’s Reach. Fifty living cords grow out of the hull, take hold and pull in turns. Good: when some tear, the others pull harder. Beaten by: heat, or a drive flame across the cords.
+hold-a1|Dismantling crew|No More Beyond. A salvage crew takes a wreck apart, cargo first, and records every plate. Good: nothing is lost. Beaten by: time. It takes 26 hours, and one working gun stops the work.
+hold-a2|Cutter swarm|
+anchors|Anchors and hull teams|
+anchors-c1|Hull teams|The assault ship fires six anchors into the hull and pulls itself near. Four teams of three cross on the cables. Three teams destroy a gun, a radiator and a sensor at the same moment. The fourth marks an armor plate, and the gun of the ship opens it. Limit: the ship must stay within 60 m for about 10 seconds (sample values).
+anchors-c2|Defense against hull teams|
+anchors-l1|Module theft|
+anchors-l2|Improvised anchors|
+smash|Breaking weapons|Particle beams harm the crew and leave the ship whole. Plasma melts what is near. A thrown asteroid is slow and very hard to stop.
+smash-c1|Particle beam, Navy|Jovian Systems Navy. The beam goes through up to half a meter of plate, and the crew must go to the shelter. Good: it takes a ship whole, with its engines and guns. Beaten by: thicker plate, water, or a turn away from the beam.
+smash-c2|Particle beam, No More Beyond|No More Beyond. The film shows the hit from a water tank hall inside the target. Good: long range, no warning. Beaten by: four meters of water.
+smash-l1|Drive lance|Perdition’s Reach. The lance takes its gas from the drive, so the ship cannot steer when it fires. Good: against armor, at 500 m. Beaten by: distance, or a move to the side when its drive goes dark.
+smash-l2|Plasma thrower|Perdition’s Reach. A magnet from old coils holds a ball of gas and throws it. Good: against one large, soft target. Beaten by: distance. At 40 km it does no damage.
+smash-a1|Asteroid with an engine|Perdition’s Reach. Steel arms hold a rock, and one engine pushes it for a week. Good: against stations, because a station cannot move. Beaten by: a push in the first days. In the last week it is too late.
+smash-a2|Hidden comet|Golden Federation. A block of ring ice with a guidance collar, hidden in its own tail. Good: against a target that does not expect an attack. Beaten by: an early look at each comet. If it breaks late, one rock becomes thirty.
+smash-a3|Redirected asteroid|The Union sends an asteroid at a target. The Spacers Guild removes its engine and pushes it off course for five weeks. Good: against colonies that have no ships. Beaten by: a small push, early.
+blasts|Explosions|Four sizes: one hole, a chain of sections, a reactor, and the rare breach of a Folder engine.
+blasts-c1|Small hit|A shell goes through the hull and takes the far side with it.
+blasts-l1|Magazine chain|The fire reaches one magazine after the other, from bow to stern.
+blasts-a1|Folder breach|The view bends, sound and motion stop, and a hole in space stays.
+blasts-c2|Reactor, far away|First the light on your own hull, later the wreckage.
+blasts-l2|Reactor, close|It glows through the frames, then a wave of gas breaks each part that it touches.
+blasts-a2|Folder breach, open|The breach opens to another place, and an unknown object comes through.
+blasts-c3|Reactor chain|The power fails from stern to bow, then the reactor destroys the whole ship.
+blasts-l3|Collision chain|The bow of the dead ship hits the next ship in the line.
+modules|Module damage|
+modules-c1|Air leak|One small hole. The escaping air turns the ship for minutes.
+modules-l1|Broken keel|Three shells go through, and then the keel gives way.
+modules-a1|Missing section|A Xenoform attack removes a part of the ship without a flash or debris.
+modules-c2|Close inspection|The damage by lamp light, from an arm’s length.
+modules-l2|Aimed shots|Each shot takes one named part, in the order that you chose.
+modules-c3|Wreck over time|The same wreck after 0 minutes, 9 hours, 40 days and 3 years.
+modules-l3|Damage display|The ship above, and the same hull as its engineers see it.
+modules-a3|Closing wound|Not a human type. A shell cuts the ship in two, and threads pull it together again.
+board|Boarding by faction|Each faction boards in its own way and wants something else.
+board-c2|Boarding, No More Beyond|One exact circle is cut, then six machines take over the systems one by one. The crew is offered work under contract.
+board-c3|Boarding, Spacers Guild|Against a UIC courier. The Guild takes the cargo and leaves the ship and its crew unharmed.
+board-l1|Boarding, Golden Federation|Ten rams in one line. Three are lost, seven stay on the hull, and the crew is taken in its own pods.
+board-l2|Boarding, Extrasolar Union|Two armored rams close around the bridge, from above and from below. The crew gives up and lives.
+board-l3|Boarding, Perdition’s Reach|One mind sends three spears with bodies in them. The power fails one section after the other. Nobody escapes.
+board-a1|Boarding, Xenoforms|A craft lies on the hull for eleven minutes and leaves. Afterward the crew finds a compartment that was not there before.
+board-a2|Failed boarding|Guns stop two rams. The third is in, but the doors are shut, and the air of the hold pushes it out again. Weak: the hold and its cargo are lost.
+board-a3|Boarding, seen from inside|The ram comes through the wall, the air runs out, the ring closes, and seven marines go past two robots.
+raid|Boarding suits at work|The boarding suits on a real hull. Each faction cuts in another way and wants something else.
+raid-c2|Cobalt, No More Beyond|Two people cross the hull, cut one gun and one door, and take control of the ship.
+raid-c3|Bora, Spacers Guild|Three machines burn through four mounts, clamp a sensor drum and leave.
+raid-l1|Pattern 9 Assault, Extrasolar Union|Boarding vehicles cross laser fire behind their own armor and burn a square door. People who give up live.
+raid-l3|Halberdier, Golden Federation|Three rams come through one wall in one second. Twelve robots take the ship and the crew.
+raid-l2|Acolyte, Perdition’s Reach|Bodies come down on cords, cut a ring and take the crew into the living ship.
+raid-a2|Dissent, seen from inside|The Congress. Three bodies with one voice ask each person to join. One person agrees.
+raid-a3|Acolyte, seen from inside|Perdition’s Reach. A body cuts a ring in the roof and takes three people.
+raid-a1|Dissent, The Congress|Seven bodies with one mind enter the ship and ask each person to join.
+reach|Living weapons|
+reach-c1|Rooting tendons|Tendons go into the hull, grow roots and pull. Good: a ship that they hold does not get away, and its hull bends. Beaten by: lasers and fast guns, if you cut the tendons early.
+reach-l1|Muscle-driven gun|Six muscles under plates of bone turn the gun, a pump of tissue cools it, and skin closes the holes. Good: it makes no motor heat and works without power. Beaten by: damage to the muscle. The gun then turns slowly, and only to one side.
+reach-a1|Captured wreck|The pilot leaves its old ship and grows through a wreck until it can use the guns. Good: ships that come to help are surprised. Beaten by: destroying unknown wrecks early.
+camera|Combat camera|The same exchange from eight positions: a beam breaks the shield, three missiles take the side guns, the enemy answers, and a railgun goes through the hull.
+camera-c1|Hull camera|Fixed on your own hull. The enemy is a small light.
+camera-l1|Order of fire|Each line of the plan gets its own shot.
+camera-a1|Enemy sensors|Your ship as heat, seen by a Xenoform. Each small light is a person.
+camera-c2|Long lens|The fight from 30 km away.
+camera-l2|One take|No cut: along the hull, with the beam, around the enemy.
+camera-a2|On the wreck|The camera sits on the part that breaks off.
+camera-c3|Bridge window|The fight from your seat on the bridge.
+camera-l3|From the plan|The camera follows the line of your plan, and the plan shows the result.
+sky|Sky|Westerlund 1 is a young star cluster behind heavy dust. Each region has its own sky.
+sky-c1|Cluster from outside|The whole cluster from far away, behind dust.
+sky-l1|Inside the cluster|A hundred bright stars and no dark side.
+sky-a1|Dark object|A dark object blocks the stars behind it.
+sky-c2|Behind the dust|A wall of dust hides the cluster. Only its edges are bright.
+sky-l2|Shock front|The wind of a dead star hits the dust and makes a wall of light. A Federation fleet passes in front.
+sky-a2|Neutron star|A star 20 km wide and heavier than a sun. It turns once in ten seconds, and its beam sweeps around.
+sky-c3|Edge of the galaxy|No cluster and no cloud, only the galaxy from the side and one small outpost.
+sky-l3|Red giant|Westerlund 1-26, wider than the orbit of Jupiter, with a capital ship in front.
+sky-a3|Star remnant|The shell of a star that exploded nine thousand years ago. It still expands.
+planets|Planets and moons|
+planets-c1|Cold gas giant|A pale gas giant with slow storms and one small moon.
+planets-l1|Storm planet|A Federation line crosses a storm that is wider than Earth.
+planets-a1|Mined planet|The Xenoforms have removed half of this planet. The inside is still hot.
+planets-c2|Ice moon|Nine kilometres of ice over a dark sea. The cracks open when the giant pulls.
+planets-l2|Capital world at dawn|A world of two billion people.
+planets-a2|Mirror world|A smooth world without ground, air or heat. It reflects the sky, and the reflection shows one star that is not there.
+planets-c3|Above the rings|Rings ten metres thick and as wide as a world.
+planets-l3|Destroyed world|Four hundred warheads hit this world sixty years ago. The ash is still in the air.
+planets-a3|Overgrown world|A Xenoform growth covers the cities. The lamps below it still burn.
+capital|Capital systems|A capital colony, its world, and the ships and yards around it. Drag to turn, zoom from the whole system to a berth, click a ship to follow it.
+capital-c1|Chalcedony, No More Beyond|A closed sphere over an ice moon, with 340 ships.
+capital-l1|Titan Regia, Golden Federation|The ring colony over an ocean world, with one main harbor.
+capital-a1|Tabernacle, Perdition’s Reach|Three shells of bone around a moon, still growing.
+wild|Generated places|One generator makes all of these. Each number is one place, and the same number always gives the same place. Press “Another place” to travel.
+wild-c1|Inside the rings|Stone and ice on all sides. The moons keep the gaps clear.
+wild-l1|Broken worlds|Worlds that come apart too close to a heavy star.
+wild-a1|Pulsars|The beam of a dead star sweeps over the gas that it threw off.
+wild-c2|Ice belts|Ice as hard as rock, far from the star.
+wild-l2|Double stars|One star pulls gas from the other.
+wild-a2|Black holes|The back of the disc shows above the hole, because light bends.
+wild-c3|Comets|The gas tail points away from the star. The dust tail bends.
+wild-l3|Night storms|Lightning on the dark side of a gas giant, seen through its rings.
+wild-a3|Rogue planets|Worlds without a star. The only light is their own.
+gates|Demiurge Gates|The Demiurges built the gates before there were people. A gate takes a ship to another gate that its navigator has seen. All other travel uses the Folder engine and burns nevenite.
+gates-c1|Iris gate|A disc of twelve wedges, 4 km wide. The wedges open a hole that fits the ship.
+gates-l1|Blade gate|26 km of closed blades. They open for one ship after the other.
+gates-a1|Frame gate|Forty-four square frames in a row. They turn until their edges line up.
+gates-c2|Twin needle gate|Two machines, 20 km long. Eight arms hold a sphere that shows the other side.
+gates-l2|Fork gate|It lets one ship through and closes before the pursuers arrive.
+gates-a2|Slit gate|A black slit, 7 km high. Blades move apart on both sides and the ship flies in.
+gates-c3|Gate and Folder engine|Two ships start together. One uses its Folder engine, the other the gate.
+gates-l3|Three-blade gate|Three blades, 11 km long. They open one notch for each ship, up to five.
+gates-a3|Rod gate|Three hundred black rods. A ship comes out eighteen seconds before it goes in.
+ring|Demiurge ring world|The home world of the Demiurges, as far as anyone knows. Everything works, and nobody is there. Drag to look around.
+ring-c1|Ring and planet|A ring as wide as a continent around a living planet, with seas and weather on its inner side.
+ring-l1|Coast|Stone walls 900 metres high stand in the sea.
+ring-a1|Round sea|A sea without waves. By day it shows the night sky of another place.
+ring-l2|Waterfall|A river comes out of the inner wall. The ship in front shows the size.
+ring-a2|City|The streets are clean and the carriers fly on time, without people.
+sleepers|Demiurge ships|Three ships that nobody has seen move. Drag to look at them from another side.
+ruins|Demiurge ruins|Three places that still work. The people show the size. Drag to look around.
+ruins-c1|Presumed Observatory|A shaft with a sky at the bottom. It shows the stars of a million years ago.
+ruins-l1|Presumed Reservoir|Rain falls upward into a sea below the roof. No instrument measures a force.
+ruins-a1|Presumed Crossing|Stones rise in front of a person who walks, and sink behind them.
+dem-comet|Demiurge comet base|
+dem-comet-l1|Presumed Direction Marker|A field of standing leaves on a comet, up to 3 km high. All of them point to the same place in the sky.
+nmb-ring|Ring stations|
+nmb-ring-a1|Peridot Station|One free-floating tower of 18 km in the middle, with an artificial sun and three blades that make the night.
+nmb-ring-c1|Tourmaline Station|Five towers grow from the land and hold the artificial sun between their tips.
+nmb-ring-l1|Jasper Station|A sea on the inside of the ring and decks along the whole rim, 4 km high.
+nmb-outpost|Outpost|
+nmb-outpost-a1|Feldspar Station|A tower with a free-floating ring of gardens and a river.
+nmb-middle|Middle station|
+nmb-middle-l1|Andesite Station|A curved strip of land and sea around an artificial sun, with a tower through the middle.
+nmb-colony|Colony|
+nmb-colony-a2|Dolomite|One cut in the rock, 2.4 km long, without a pillar. The largest ship of the company docks in it, beside the old miners’ town.
+vanguard|Innumerable Vanguard|The Innumerable Vanguard thinks together, without words. You chose Empty middle: towers in an open frame that all point to one empty place. It is a picture so far, and not in the game.
+mining|Mining, first person|You break the rock yourself, with a laser from the pilot’s seat or in a suit. Nevenite glows violet.
+mining-c1|Single-seat laser|One small cockpit, one laser and one rock.
+mining-l1|Union mining ship|Four lasers through the armored slit of the fire control room.
+mining-a1|Hollow asteroid|The rock is empty inside, and the walls are full of nevenite.
+mining-c2|Sampling on foot|A UIC scientist takes one sample of old ice in very low gravity.
+mining-l2|Strip mine|Floodlights, a drill tower and a small crew with a quota.
+mining-a2|Opening rock|A laser hits the rock for three seconds. The rock opens by itself.
+mining-c3|Night side|Only your lamp and a line back to the ship.
+mining-l3|Tug and net|Four boats carry a net around the rock, then your tug pulls 8,000 metric tons.
+mining-a3|Rising dust|The violet dust rises in straight lines. Footprints show that somebody was here before.
+dig|Mining, laser and suit|The rock really gets smaller, and the hold gets what the rock loses. Drag the mouse to aim the laser or to look around.
+dig-c1|Mining laser, Spacers Guild|One seat and one laser below the window.
+dig-c2|Mining laser, No More Beyond|You remove the stone layer by layer, and the nevenite in the middle stays whole.
+dig-c3|Mining lasers, Extrasolar Union|Two lasers against a rock as large as a house.
+dig-l1|Corundum, No More Beyond|A mining suit with gravity boots and a shoulder laser. A robot carries the ore.
+dig-l2|Solano, Spacers Guild|You lie in a five-legged machine that holds on to the rock.
+dig-l3|Pattern 9 Quarry, Extrasolar Union|You sit behind an armored plate and aim the laser with the legs.
+dig-a1|Commissioner, The Congress|A mining body without a pilot. Two mirrors bring the beam to the stone.
+dig-a2|Mendicant, Perdition’s Reach|A mining body without eyes. It senses the ore through its feet.
+dig-a3|Leda, Jovian Systems Navy|A closed machine opens on four legs and extends its cutter.
+works|Construction|A faction builds an outpost and an orbital gun. It is a real simulation: crews wait when a good is missing.
+works-c1|Outpost, Extrasolar Union|One rock becomes an outpost. Freighters bring plate, tugs fly in the sections, and crews repair the damage of an attack.
+works-c2|Outpost, UIC|People do all the work, without robots or AI. An attack breaks the outpost, and they build it again.
+works-c3|Early and late|The same city twice on one clock. Left: the first fleet of a faction. Right: the same faction with refineries, a yard and tugs.
+works-l1|Joining a section|A tug brings in a section, and a crew in suits closes the seam.
+works-a1|Orbital gun|An orbital gun is built. You set the speed, hold back plate, send goods or attack.
+map|System map|
+map-c1|From your ship|What you see from the bow. Each place has a sign with its cost, and the arrows at the edges show what is beside and behind you.
+map-l1|Line map|The system as the line map of a city. One stop is one jump. The double line is the gate line, and it is free.
+map-a1|Range of your tank|What your tank can reach is bright. The rest of the system stays dark.
+map-c2|Worlds in a row|
+map-l2|Territories|Each navy has its area. You choose the short way through closed space or the long way around it.
+map-a2|Days left|A Xenoform growth spreads from one world. Each place shows how many days it has left.
+map-c3|Zoom levels|You start beside your ship, step back to the planet, and step back again to the whole system.
+map-l3|Nearest first|All places in one list, the cheapest first. A place behind the violet line is too far for your fuel.
+map-a3|Gate map|Each gate shows the world behind it. You compare the gate with your own engine.
+intel|Intelligence|
+intel-c1|Reports|One faction for 100 days: what its scouts see, how an enemy fits its ships, and what its yards make of it.
+intel-l1|One defeat|A defeat, the report, an order to the yard, and how that ship does in its next fight.
+intel-a1|Deception|You show the enemy a weak ship that is not there. Compare the days with and without the deception.
+campaign|The first campaign|
+campaign-c1|First launch|The launch clamp opens, and you see how large the carrier is.
+campaign-l1|First Xenoform|One Xenoform against a fleet, from the smallest craft in it. Each moment needs one thing that you learned.
+campaign-a1|First command|Four people wait beside a ship with empty places. You choose which module comes in first.
+menu|Main menu|The first picture shows what the game is. Every menu works. Names and numbers are samples.
+menu-c1|Gas giant|One small trader in front of a very large world. A line shows the length of the ship.
+menu-l1|Capital ship|A capital ship with a frigate in front of it.
+menu-a1|Four stars|Four stars are the four choices. The star that you choose goes dark.
+menu-c2|Horizon|The four choices stand on the edge of a world. The sun rises behind the one that you choose.
+menu-l2|Four frigates|Four frigates over a storm, one for each choice. The one that you choose leaves the line.
+menu-a2|Black hole|The choices stand in the dark center of a black hole.
+menu-c3|Rings|Each gap in the rings of a planet is one choice.
+menu-l3|Gate|Your ship waits in front of an open gate. Choose Continue, and it goes in. The ship is a sample.
+menu-a3|Mirror sea|Your ship flies over a sea without waves. The reflection shows a different ship.
+flight|Flight display|Little is shown until you select something, so click the marks. All numbers are samples.
+flight-c1|Bearing line|Everything stands on one bearing line. The facts hang below the mark that you select.
+flight-l1|Large scales|Large numbers for a fight: speed on the left, heading above, range on the right.
+flight-a1|Sensor ring|A thin ring shows what the sensors detect. It bends toward a ship that tracks you.
+flight-c2|Lines|Your ship is the center. A thin line goes to each object, with the facts along the line.
+flight-l2|Chart and window|A chart stands beside the window. Your course is the amber line. You can click both.
+flight-a2|Distance scale|Everything stands on one scale of distance. One contact comes closer, and its distance is not known.
+flight-c3|Old cockpit|Needles and one display behind the glass of an old ship. Click the gauge that sticks.
+flight-l3|Five stations|Your officers report to you. Call a station, and it tells you more and gives you its choices.
+flight-a3|Search lamp|You see only where you point the lamp. For the rest you have the estimates of the ship.
+combat|Manual combat|Time stands still. Choose a weapon, choose a part of the enemy ship, set the order, then let time run. All rules and numbers are samples.
+combat-c1|Timeline|Six weapons on six lines. You move each shot until the shield is down.
+combat-l1|Firing table|One table for the whole exchange, one row for each weapon, in the order of the hits.
+combat-a1|Rings of time|Each ring is one second, and the enemy is in the middle.
+combat-c2|Target lines|You pull a line from each gun to the part that it must hit.
+combat-l2|Shot tray|The order of your shots lies on a tray. Move one forward or let it wait.
+combat-a2|Columns|Each part of the ship has its own column, and time runs down through it.
+combat-c3|Written order|You write the order as a sentence. Every underlined word can change.
+combat-l3|Two-ship plot|Both ships from above. Move the clock and see where every shot is.
+combat-a3|From the result|You choose the result. The order is built backward from the last shot.
+build|Ship builder|
+build-c1|In the dock|You place parts by hand on the ship itself. Free places glow, and a crane puts each part in.
+build-l1|Yard drawing|The ship from the side and from the top, 12 m to a square. The list says which limit you reach first.
+build-a1|Captured warship|A captured warship in the hangar of your carrier, and 30 hours. Inspect, repair, or remove parts, then switch the power on.
+research|Xenoform research|
+research-c1|Laboratory|One part in a test room. Watch it, power it, or cut it open and lose it.
+research-l1|Gun range|A warship fires at the part. Each shot teaches you something, and the last one breaks it.
+research-a1|Changing part|The part changes while you study it, and looks more like your own ship each week. Stop in time.
+crew|Crew|Who works on your ship, and how they live. Weight, a room of their own and free time make a good crew, and each of them takes space or power from the ship. Click a room. The crew types are yours. The morale values are samples.
+crew-c1|Crew deck|Ten rooms, cut open, with the people who live in them.
+fleet|Fleet|
+fleet-l1|Your formation|Your ships fly in one line, at true scale. A ship with another task leaves the line.
+choice|Fight, auto or leave|
+choice-l1|Before the fight|Three ways side by side: fight by hand, let the crew fight, or leave. Each shows how often it works and what you lose.
+vanguard-old|The other designs of December 29|You chose Empty middle, so these five are out. They are pictures, not films.
+vanguard-old-c1|Rows of prows|Many thin prows in rows, in red and black.
+vanguard-old-l1|Double-ended|A long blade that is the same at both ends.
+vanguard-old-a1|Shared pattern|One pattern runs on from ship to ship, complete only in formation.
+vanguard-old-c2|Rows with a shared pattern|The rows of prows, with one pattern across all of them.
+vanguard-old-l2|Empty middle, straight towers|The same ship with straight towers.
+minds|The six designs of December 24|You refused all six. Each ship is built around the place where the minds are.
+minds-c1|Single hall|One shell around one hall with all minds. Its weapon shakes the plates of a hull loose. A hole into the hall stops the whole ship. All numbers are samples.
+minds-l1|Two halves|Each ship is two halves that never touch. Its two beams do harm only where they meet. All numbers are samples.
+minds-a1|Woven hull|Strands woven to a hollow hull. Its weapon is a net that sends a current through a ship. All numbers are samples.
+minds-c2|Resin core|All minds float in one body of lit resin. Its weapon is a pulse of heat and light that blinds sensors. All numbers are samples.
+minds-l2|Forty hulls|Forty equal hulls form one ship and part again. Each fires one shot, and all shots arrive in one second. All numbers are samples.
+minds-a2|Closed block|A closed block with long antennas. Its weapon delays the orders of one enemy crew. All numbers are samples.
+field|The fight in turns|
+field-c1|Open space|A Union cruiser without cover. Drain its shield, then fire the missiles.
+field-l1|Asteroid field|A Guild cruiser among rocks. A rock stops shots, light and sensors.
+field-a1|Ambush|A Navy cruiser hides near you. One rock is too warm.
+field-c2|Planetary ring|A Reach cruiser that turns and burns harder than any human ship. You can hide in the ring.
+hex|Hex grid|
+hex-l1|Gunnery plan|Arcs show who can shoot, and numbers show how well.
+hex-a1|Wrong distances|Near a Xenoform the count of cells is wrong. You see that before you see the ship.
+hex-l2|Order of movement|
+hex-a2|Blind cells|No sensor gets an answer from the black cells, and they spread each turn.
+hex-c3|Height|You choose the way over the rock, below it or straight on.
+hex-l3|Crossfire|
+hex-a3|Estimated position|The grid shows where your crew expects the enemy on the next turn.
+hex-c1|Hidden route|A scout searches for you. You choose the short way in its sight or the longer way behind the rocks.
+hex-c2|Momentum|
+hub|Ship hub|
+dock|Station dock|
+heat@c|Stored in the ship
+heat@l|Stored in the shield
+heat@a|Xenoform
+surge@c|Stable guns
+surge@l|Guns that damage their ship
+surge@a|Delayed effect
+strike@c|Impact
+strike@l|Holding
+strike@a|Deception
+reach@c|Holding
+reach@l|Aiming
+reach@a|Capture
+board@c|Without damage
+board@l|By force
+board@a|Special cases
+raid@c|Equipment
+raid@l|By force
+raid@a|People
+build@c|In the dock
+build@l|On a drawing
+build@a|Captured ship
+research@c|Laboratory
+research@l|Gun range
+research@a|Risk
+dig@c|From a ship
+dig@l|In a suit
+dig@a|Other factions

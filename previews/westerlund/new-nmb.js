@@ -100,6 +100,7 @@ models.P = { ...models.C, ...wing, ...roles, ...small, ...stations(() => ({ pal,
 models.P.ship4 = [...models.P.ship4.slice(0, 2), keep(STATS.ship4, models.P.ship4[2])]; // the wedge without the keel, the ship before this one
 export const before = {}; // the hulls before the keel, only for the page that shows both (the frame for the review of new ships)
 for (const key of KEEL) { const [name, say] = before[key] = models.P[key]; models.P[key] = [name, SAY[key] || say, keep(STATS[key], down[key])]; }
+models.W = { ship2: [...before.ship2] }; // set W, only for two films (show-xeno-scales.js, show-xeno-gravity.js): their places and cameras fit the hull before the keel, and a film keeps the ship that it was made with
 gunFits('nmb', { P: models.P });
 // the length of each model in metres: details too small to see at that size cost no triangles (lean.js)
-lean(models, { Pship1: 105, Pship2: 472, Pship4: 748, Pship3: 1488, Pfighter1: 19, Pdrone1: 7, Pcarrier1: 244, Prole1: 131, Prole2: 244, Prole3: 326, Prole4: 394, Prole5: 660, Prole6: 690, Prole8: 1074, Prole9: 336, Prole10: 3000, Prole11: 58, Prole13: 10, Pcraft1: 20, Pcraft2: 184, Pcraft3: 19 });
+lean(models, { Pship1: 105, Pship2: 472, Wship2: 472, Pship4: 748, Pship3: 1488, Pfighter1: 19, Pdrone1: 7, Pcarrier1: 244, Prole1: 131, Prole2: 244, Prole3: 326, Prole4: 394, Prole5: 660, Prole6: 690, Prole8: 1074, Prole9: 336, Prole10: 3000, Prole11: 58, Prole13: 10, Pcraft1: 20, Pcraft2: 184, Pcraft3: 19 });

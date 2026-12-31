@@ -56,7 +56,8 @@ const FILMS = {
   // ---------- scale shields
   'scales-c1': '1.2 scales .9; 2.2 scales2 .7; 5.9 rail~ .4 -.5; 7 scalehit2 .8; 7.34 scalehit .6; 7.62 scalehit3 .7; 7.86 scalehit2 .6; 8.12 scalehit .7; 8.9 scales2 .8; 9.9 hit 1; 10 scaleout .9; 12.2 scales .7; 14.6 scales2 .8',
   'scales-c2': '.6 scales2 .8; 2.33 scalehit2 .9 .1; 3.97 scalehit2 .7; 4.6 scalehit .6; 5.23 scalehit2 .7 -.1; 6.3 scaleout .5; 7.37 hit 1 .1',
-  'scales-c3': '.8 scales2 .8; 3 scales .6 .1; 5.2 rock .9 .2; 5.3 scaleout 1 .2; 6.1 scalehit2 .6 .2; 7.1 shear .5 .2; 10.1 hit .7 -.3; 10.55 slab .7 -.3; 11 hit .6 -.4',
+  'scales-c3': '.1 scales .7; .95 rail2 1 .5; 1.92 scaleout 1; 2.16 scalehit2 .8; 2.55 scalehit .7; 3.4 scalehit3 .6; 4.1 strain1 .3; 7.9 scales .7; 9.9 scales2 .8',
+  'rocks-c1': '.8 scales2 .8; 3 scales .6 .1; 5.2 rock .9 .2; 5.3 scaleout 1 .2; 6.1 scalehit2 .6 .2; 7.1 shear .5 .2; 10.1 hit .7 -.3; 10.55 slab .7 -.3; 11 hit .6 -.4',
   'scales-a1': '2.07 rail .4 .7; 2.6 scales .9; 3.7 strange .6; 4.93 hit .9 -.1; 9.07 rail .4 .7; 9.87 rail2 .35 .7; 9.4 scales .6; 10.33 hit 1 .2',
   'scales-a2': '.53 volley .5; 2.2 scales 1; 5 dark .5; 8.4 strange2 .6; 12.43 scaleout 1 -.5',
   'scales-a3': '1.6 scales .9; 3.4 gate .4; 4-10.5 laser .4; 10.6 scales .6; 12.1-13.4 laser .7 .5; 12.83 hit .9 .5',
