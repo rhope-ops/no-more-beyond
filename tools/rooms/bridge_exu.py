@@ -7,6 +7,7 @@ import bridge_kit as bk
 import hall
 import kit
 import mat
+import view
 
 GLASS = dict(y=3.55, x0=-2.05, x1=2.05, z0=.82, z1=2.42)
 
@@ -127,7 +128,20 @@ def build(shot, opt):
     for a in np.radians(np.arange(0, 180, 30)):
         d = np.array([np.cos(a), np.sin(a)])
         line(cut, [c + d * s for s in np.linspace(-2.6, 2.6, 160)], .0009)
-    taken = []
+    taken, pens = [], kit.Bag()
+    for p, x, y, *_ in shot['people'][:2]:  # the two who write: a pencil from the fingers to the glass, and under it the number that is just made
+        N, ix = (lambda d: (view.tob(d['N']), {b_: i for i, b_ in enumerate(d['bones'])}))(np.load(f'cast/{p}.npz'))
+        grip = (N[ix['f13R']] + N[ix['f23R']]) / 2 + [x, y, 0]
+        tip = np.array([grip[0] - .012, G['y'] + .005, grip[2] + .016])
+        ax = (grip - tip) / np.linalg.norm(grip - tip)
+        pens.rod(tip, tip + ax * .014, .0010, .0048, n=10)
+        pens.rod(tip + ax * .014, tip + ax * .150, .0048, n=10)
+        q = np.array([tip[0], tip[2]])
+        for st in bk.hand_text(''.join(rng.choice(list('0123456789'), 2)), q[0] - .105, q[1] - .012, .055, rng):
+            line(ink, st, .0024, .004)
+        line(ink, [q + [-.020, .030], q + [-.012, .004], q], .0024, .004)
+        taken.append(q)
+    pens.make('pencils', mat.metal('pencil', (.55, .50, .42), rough=.5, wear=.1, dirt=.1), smooth=True)
     for k_ in range(10):  # tracks: old places, a line, the present place, numbers
         for _ in range(60):  # each track gets a free place: no number over another one, none over the table at the edge
             p = c + np.array([rng.uniform(-1.5, 1.42), rng.uniform(-.55, .72)])
@@ -198,7 +212,7 @@ def build(shot, opt):
 
 T = 180
 SHOTS = {'b-exu': dict(cam=((-.55, -3.1, 1.72), (.12, 3.5, 1.30), 31, 2.8, (0, 1.6, 1.3)), desks=((1.95, -2.1, -.05), (1.95, .45, 2.1), (.10, -2.4, -.30), (.10, .70, 2.6)), bars=(.98,), headset=('q-lever', 'q-bent', 'q-slab2'),
-                       people=[('q-write', -1.20, 4.05, 0, 0, dict(jacket=(.12, .07, .035))), ('q-write2', -.12, 4.02, 0, 0, dict(jacket=(.10, .08, .05))),
+                       people=[('q-write', -1.20, 4.07, 0, 0, dict(jacket=(.12, .07, .035))), ('q-write2', -.12, 4.105, 0, 0, dict(jacket=(.10, .08, .05))),
                                ('q-lever', -1.62, 1.50, T + 4, 0, dict(jacket=(.12, .06, .025))), ('q-slab2', -.98, 1.50, T - 8, 0, dict(jacket=(.10, .065, .035))), ('q-order', -.36, 1.50, T - 6, 0, dict(jacket=(.11, .06, .03))),
                                ('q-bent', .92, 1.50, T + 6, 0, dict(jacket=(.12, .06, .025))), ('q-lever', 1.56, 1.50, T - 4, 0, dict(jacket=(.09, .06, .04))),
                                ('q-lever', -1.30, -.35, T - 3, 0, dict(jacket=(.10, .06, .03))), ('q-slab3', -.62, -.35, T + 5, 0, dict(jacket=(.12, .06, .025))), ('q-order', 1.62, -.35, T + 8, 0, dict(jacket=(.10, .06, .035))),

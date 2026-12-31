@@ -1,6 +1,7 @@
 """The bridge of the Spacers Guild: a balcony inside the round bow. The bow is made of windows from forty dead ships, no two alike, with patches of hull in the
 colours of the four families between them. They bring the ship along an enemy hull by eye: one at the helm lever, one with a sight, one who points and calls,
 one who leans on the rail. A planet gives all the light. The bow is part of a ball round 0, 0; a is the angle along it. Metres."""
+import bpy
 import numpy as np
 
 import bridge_kit as bk
@@ -309,7 +310,15 @@ def build(shot, opt):
     o = kit.mesh('enemy', P * g('prey', 46), F, m('enemy', (.055, .052, .048), bare=(.3, .27, .23), rough=.5, wear=.9, dirt=0, scale=.12))
     kit.recalc(o)
     o.location, o.rotation_euler = shot['prey_at'], tuple(np.radians(shot['prey_turn']))
-    hall.sun((.93, .20, -.26), 11 * g('star'), (1., .86, .70), .5)
+    ship = o
+    room, only = (bpy.data.collections.new(n) for n in ('all but the enemy', 'the enemy alone'))
+    for c in (room, only):
+        c.objects.link(ship)
+    room.collection_objects[0].light_linking.link_state = 'EXCLUDE'
+    hall.sun((.93, .20, -.26), 11 * g('star'), (1., .86, .70), .5).light_linking.receiver_collection = room
+    # the same star for the hull outside, turned a little: it rakes over the back, and the flank and the belly fall into shade
+    hall.sun(shot['prey_sun'], 15 * g('star'), (1., .86, .70), .5).light_linking.receiver_collection = only
+    hall.sun((.10, .55, .80), 1.1 * g('star'), (.34, .54, 1.), 40).light_linking.receiver_collection = only  # the planet lights the belly
     # ---- light: the planet through the bow; a tin lamp far off
     kit.area('planet light', (5., 24, -1), (0, 4, 1.2), (22, 16), 9500 * g('key'), (.50, .76, .95), 170)
     lx = pol(shot['lamp'], 5.7, 2.35)
@@ -331,5 +340,5 @@ def on(a, r, turn=0., ahead=0.):
 
 
 HELM = (-.13, 6.95)
-SHOTS = {'b-spc': dict(cam=((-6.45, .95, 1.60), (-.85, 7.9, 2.02), 26, 3.2, (-1.2, 6.8, 1.4)), helm=HELM, lamp=.25, prey_at=(32., 47, 10.), prey_turn=(14, -6, 158),
+SHOTS = {'b-spc': dict(cam=((-6.45, .95, 1.60), (-.85, 7.9, 2.02), 26, 3.2, (-1.2, 6.8, 1.4)), helm=HELM, lamp=.25, prey_at=(32., 47, 10.), prey_turn=(14, -6, 158), prey_sun=(.66, .07, -.75),
                        people=[('q-rail', *on(-.62, 7.28), 0, dict(jacket=(.07, .032, .018))), ('q-helm', *on(HELM[0], HELM[1] - .42), 0, dict(jacket=(.045, .055, .035))), ('q-sight', *on(.10, 7.20, 14), 0, dict(jacket=(.09, .055, .022))), ('q-point', *on(.36, 7.25, 10), 0, dict(jacket=(.06, .08, .08)))], expo=.3)}

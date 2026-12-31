@@ -54,12 +54,13 @@ def foe(i):
     for e in (-1, 1):  # belts of armour on the flanks, with a gap between their parts
         for x in (-.40, -.23, -.06, .11):
             b.box((x + .07, e * .088, .004), (.140, .018, .046))
-        for x in (-.30, .20, .30):
-            b.lathe((x, e * .040, .040), (0, 0, 1), [(0, .021), (.020, .020), (.032, .013)], 14)
-            for d in (-.006, .006):
-                b.rod((x, e * .040 + d, .060), (x + .075, e * .040 + d, .067), .0036, n=8)
         for z in (-.020, .018):
             b.lathe((-.49, e * .030, z), (-1, 0, 0), [(0, .014), (.03, .014), (.055, .020), (.056, .016), (.03, .008)], 14)
+    for x, z in ((.16, .058), (.27, .049), (-.43, .046)):  # gun houses on the middle line, low, two barrels each
+        f = 1 if x > 0 else -1
+        b.lathe((x, 0, z - .012), (0, 0, 1), [(0, .025), (.026, .024), (.036, .017)], 16)
+        for d in (-.0075, .0075):
+            b.rod((x + f * .015, d, z + .010), (x + f * .092, d, z + .015), .0034, n=8)
     b.rod((.30, 0, .010), (.66, 0, .004), .0085, n=12)
     b.rod((-.15, 0, .13), (-.15, 0, .20), .0030, n=8)
     n = len(P)
@@ -216,7 +217,7 @@ def build(shot, opt):
     kit.area('line', (0, y, 3.0), (0, y + g('lean', .10), 0), (3.9, .05), 2600 * g('key'), (.93, .95, 1.), 60)
     kit.area('line soft', (0, y, 2.34), (0, y - .3, 0), (3.9, .10), 190 * g('fill'), (.80, .88, 1.), 170)
     for i, (a, b_, h, l, *_) in enumerate(SHIPS[1:]):  # the enemies stand outside the line: a weak light close over each, so that the room stays dark
-        kit.area(f'foe{i}', put(a - .10, b_ - .42, .66), put(a, b_, h), (.55, .26), (1.0, 2.2, 2.2)[i] * g('foe'), (.75, .84, 1.), 80)
+        kit.area(f'foe{i}', put(a - .10, b_ - .34, .60), put(a, b_, h), (.55, .26), (1.0, 2.2, 2.2)[i] * g('foe'), (.75, .84, 1.), 80)
     b = kit.Bag()
     b.box((0, y, 3.02), (3.9, .11, .01))
     b.make('sky', mat.light('sky', (.9, .95, 1.), 9.)).visible_shadow = False
