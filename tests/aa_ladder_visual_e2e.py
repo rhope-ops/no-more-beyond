@@ -10,8 +10,10 @@ def main():
         print("[SKIP] pictures only")
         return
     os.environ["BLAST_VIEWS"], os.environ["BLAST_MAKERS"] = part
-    from aa_blast_visual_e2e import main as blast
-    blast()
+    os.environ["BLAST_RUNS"] = "old"
+    import aa_blast_visual_e2e as blast
+    blast.SETS["old"] = blast.SETS["new"]  # the same moments, for a fair comparison
+    blast.main()
 
 
 if __name__ == "__main__":
