@@ -244,7 +244,8 @@ def build(shot, opt):
     kit.area('blade', src, (0, 0, 0), (.10, 1.5), 900 * g('key'), (.95, .97, 1.), 9, roll=shot.get('roll', 20))
     tint = [(1., .93, .84), (.84, .92, 1.), (.94, .97, 1.), (1., .96, .90), (.82, .90, 1.), (.96, .97, 1.), (1., .92, .82)]
     for i, c in enumerate(bodies):  # each piece goes through a cut hole: a hard patch with straight edges, no round spot
-        c = c - upw * (.75 if i == 1 else 0)
+        if i == 1:  # this one turns its dark side to us: a weak light from our side draws its edge
+            kit.area('edge', c + (cam - c) * .30 + right * 1.3, c - upw * .1, (.3, .3), 26 * g('pieces'), tint[1], 34).visible_glossy = False
         d = c / np.linalg.norm(c)
         at = d * .95
         kit.area(f'piece{i}', at, c, (.05, .05), 50 * g('pieces') * (np.linalg.norm(c) / 3) ** 2, tint[i % 7], 70)

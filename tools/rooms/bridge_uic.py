@@ -31,15 +31,17 @@ def star(power, spots):
     grain = t.step(.0, .42, t.cells(uv, 21, 'DISTANCE_TO_EDGE'))
     big = t.noise(uv, 2.2, 5, .6)
     e = t.math('MULTIPLY', limb, t.math('ADD', .16, t.math('ADD', t.math('MULTIPLY', grain, .42), t.math('MULTIPLY', t.math('POWER', big, 1.6), 1.0))))
+    shade = 1.
     for x, y, s in spots:
         d = t.n('VectorMath', 1, {'operation': 'LENGTH'}, i0=t.n('VectorMath', 0, {'operation': 'ADD'}, i0=t.scale(uv, (1, 1.25, 1)), i1=t.n('CombineXYZ', X=t.math('ADD', -x, t.math('MULTIPLY', t.math('SUBTRACT', t.noise(uv, 14, 4), .5), s * 1.3)), Y=-y * 1.25, Z=0.)))
-        e = t.math('MULTIPLY', e, t.math('ADD', t.math('MULTIPLY', t.step(s * .45, s * .6, d), .55), t.math('ADD', .04, t.math('MULTIPLY', t.step(s * .9, s * 1.15, d), .41))))
+        k = t.math('ADD', t.math('MULTIPLY', t.step(s * .45, s * .6, d), .55), t.math('ADD', .04, t.math('MULTIPLY', t.step(s * .9, s * 1.15, d), .41)))
+        e, shade = t.math('MULTIPLY', e, k), t.math('MULTIPLY', shade, k)  # the lamp of the lens is the picture: a spot takes its light too
     fil = t.math('MULTIPLY', t.step(.020, .004, t.cells(t.n('VectorMath', 0, {'operation': 'ADD'}, i0=uv, i1=t.scale(t.noise(uv, 1.4, 4, out=1), .7)), 1.2, 'DISTANCE_TO_EDGE')), t.step(.5, .62, t.noise(uv, 1.1, 2)))
     e = t.math('MULTIPLY', e, t.math('SUBTRACT', 1., t.math('MULTIPLY', fil, .55)))
     ink = t.attr('ink')
     e = t.math('MULTIPLY', t.math('MULTIPLY', e, disc), t.math('SUBTRACT', 1., ink))
     col = t.mix(t.step(.45, 1., r), (1., .965, .90), (1., .80, .58))
-    s = t.bsdf(Base_Color=(.52, .51, .48), Roughness=.42, Emission_Color=col, Emission_Strength=t.math('MULTIPLY', e, power))
+    s = t.bsdf(Base_Color=t.mix(shade, (.03, .028, .025), (.52, .51, .48)), Roughness=.42, Emission_Color=col, Emission_Strength=t.math('MULTIPLY', e, power))
     return t.end(s)
 
 
@@ -186,7 +188,7 @@ def build(shot, opt):
     c.make('dogs', M['steel'], smooth=True)
     for i, (y, r_) in enumerate(((-.42, .06), (-.24, .035), (-.12, .035), (2.62, .05), (2.76, .03))):
         kit.tube(f'main{i}', [(x0 - .16, y + .01 * np.sin(z * 2 + i), z) for z in np.linspace(0, 4, 16)], r_, M['frame'] if i % 2 else pale)
-    kit.area('hatch light', (5.9, -1.6, 2.9), (x0, 1.5, 1.2), (.5, .3), 9 * g('hatch'), (.66, .80, 1.), 70)
+    kit.area('hatch light', (5.9, -1.6, 2.9), (x0, 1.5, 1.2), (.5, .3), 5.5 * g('hatch'), (.66, .80, 1.), 70)
     # ---- the beam of the lens: only the haze shows it
     hall.shaft((-.25, .95, 3.0), (-.25, .95, 1.0), 170 * g('beam'), (1., .95, .86), 78, .15, .02)
     kit.area('cold', (-6.5, -1.5, 2.6), (0, 1, 1.2), (1.2, 1.6), 80 * g('fill'), (.62, .77, 1.), 120)

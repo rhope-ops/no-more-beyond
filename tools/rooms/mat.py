@@ -335,15 +335,15 @@ def table():
     return t.end(t.bsdf(Base_Color=col, Roughness=r, Specular_IOR_Level=.55, Normal=t.bump(h, .0003, .5)))
 
 
-def liquid(rough=.055):
+def liquid(rough=.055, metal=.85):
     """the black liquid metal of the table; rougher where it has set to the form of a ship"""
     t = Tree('liquid')
     w = t.n('NewGeometry', 0)
     n = t.noise(w, 40, 4)
     pull = t.attr('pull')  # nevenite under the liquid: it shows where the loom pulls and the film is thin
     vein = t.math('ADD', .35, t.math('MULTIPLY', t.step(.35, .70, t.noise(w, 60, 4)), .9))
-    c = (.045, .044, .050) if rough < .1 else (.22, .21, .195)
-    return t.end(t.bsdf(Base_Color=c, Emission_Color=(.50, .25, 1.), Emission_Strength=t.math('MULTIPLY', t.math('MULTIPLY', pull, vein), .30), Metallic=.85 if rough < .1 else .15, Roughness=t.math('ADD', rough, t.math('MULTIPLY', t.step(.5, .8, n), .09)), Coat_Weight=.6 if rough < .1 else .15, Coat_Roughness=.02 if rough < .1 else .08))
+    c = (.045, .044, .050) if rough < .1 else (.20, .195, .21) if rough < .35 else (.22, .21, .195)  # under .35: a form that is still wet metal
+    return t.end(t.bsdf(Base_Color=c, Emission_Color=(.50, .25, 1.), Emission_Strength=t.math('MULTIPLY', t.math('MULTIPLY', pull, vein), .30), Metallic=metal if rough < .35 else .15, Roughness=t.math('ADD', rough, t.math('MULTIPLY', t.step(.5, .8, n), .09)), Coat_Weight=.6 if rough < .35 else .15, Coat_Roughness=.02 if rough < .1 else .08))
 
 
 def light(name, c, power):

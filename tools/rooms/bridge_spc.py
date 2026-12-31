@@ -158,7 +158,8 @@ def build(shot, opt):
     hole = np.zeros(len(q), bool)
     for c, o, *_ in W:
         near = np.abs(q - c).max(1) < 2.6
-        hole[near] |= inside(q[near], o + c)
+        u = o - o.mean(0)
+        hole[near] |= inside(q[near], o + u / np.linalg.norm(u, axis=1, keepdims=True) * .044 + c)  # the steps of the raster end behind the frame
     hole = hole.reshape(ns, nz)
     seeds = np.stack([rng.uniform(-15.2, 14.2, 90), rng.uniform(LOW, HIGH, 90)], 1)
     kind = rng.integers(0, len(fam), 90)
@@ -185,10 +186,10 @@ def build(shot, opt):
     for n, (c, o, k, w, h) in enumerate(W):
         lo = np.concatenate([o, o[:1]])
         f = int(rng.integers(0, len(fam)))
-        wide, deep = rng.uniform(.05, .10), rng.uniform(.05, .13)
+        wide, deep = rng.uniform(.06, .105), rng.uniform(.05, .13)
         cen = o.mean(0)
         rings = []
-        for grow, r in ((.02, .0), (-wide * .2, -deep), (wide * .6, -deep * 1.05), (wide, -deep * .6), (wide * 1.1, .02)):
+        for grow, r in ((.008, .11), (-wide * .2, -deep), (wide * .6, -deep * 1.05), (wide, -deep * .6), (wide * 1.15, .02)):
             d = lo - cen
             u = d / np.linalg.norm(d, axis=1, keepdims=True)
             v = lo + u * grow + c

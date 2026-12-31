@@ -10,6 +10,7 @@ import hall
 import kit
 import mat
 import nmb
+from bridge_spc import prey
 
 sm = nmb.sm
 TILT = np.radians(24)
@@ -38,6 +39,31 @@ def field(u, v):
         q = np.hypot(np.maximum(0, np.abs(x) - .30 * l) / (.17 * l), y / (.11 * l + .02))
         p = np.maximum(p, np.exp(-q ** 1.3))
     return p
+
+
+def foe(i):
+    """an enemy as the liquid shows it: the long hull of the Guild picture, with what one knows a warship by, in large and simple forms"""
+    P, F = prey(np.random.default_rng(8 + i))
+    b = kit.Bag()
+
+    def slab(x0, x1, w0, w1, z0, z1, k=.62, rake=.02):
+        b.add([(x0, -w0, z0), (x0, w0, z0), (x1, w1, z0), (x1, -w1, z0), (x0 + rake, -w0 * k, z1), (x0 + rake, w0 * k, z1), (x1 - rake * 1.6, w1 * k, z1), (x1 - rake * 1.6, -w1 * k, z1)], [[3, 2, 1, 0], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]])
+    slab(-.36, .12, .060, .044, .045, .078)
+    slab(-.28, .00, .040, .028, .074, .108)
+    slab(-.22, -.08, .024, .018, .104, .140, .7)
+    for e in (-1, 1):  # belts of armour on the flanks, with a gap between their parts
+        for x in (-.40, -.23, -.06, .11):
+            b.box((x + .07, e * .088, .004), (.140, .018, .046))
+        for x in (-.30, .20, .30):
+            b.lathe((x, e * .040, .040), (0, 0, 1), [(0, .021), (.020, .020), (.032, .013)], 14)
+            for d in (-.006, .006):
+                b.rod((x, e * .040 + d, .060), (x + .075, e * .040 + d, .067), .0036, n=8)
+        for z in (-.020, .018):
+            b.lathe((-.49, e * .030, z), (-1, 0, 0), [(0, .014), (.03, .014), (.055, .020), (.056, .016), (.03, .008)], 14)
+    b.rod((.30, 0, .010), (.66, 0, .004), .0085, n=12)
+    b.rod((-.15, 0, .13), (-.15, 0, .20), .0030, n=8)
+    n = len(P)
+    return np.concatenate([P, *b.P]) * [.95, 1, 1], list(F) + [[j + n for j in f] for f in b.F]
 
 
 def basin(M, shot):
@@ -87,8 +113,8 @@ def basin(M, shot):
         b.box((x, 1.65, .02), (.34, 1.5, .05))
     b.make('foot', M['frame'], .012)
     for i, (a, b_, h, l, t, kind) in enumerate(SHIPS):
-        P, F = nmb.hull('flag') if kind == 'own' else bk.warship()
-        o = kit.mesh(f'ship{i}', np.asarray(P) * l * (1 if kind == 'own' else [1, 1.15, 1.25]), F, M['cast'])
+        P, F = nmb.hull('flag') if kind == 'own' else foe(i)
+        o = kit.mesh(f'ship{i}', np.asarray(P) * l * (1 if kind == 'own' else [1, 1.12, 1.2]), F, M['cast'] if kind == 'own' else M['foe'])
         kit.recalc(o)
         q = mathutils.Matrix(np.stack([U, V, N], 1).tolist()) @ mathutils.Euler((0, 0, np.radians(t))).to_matrix() @ mathutils.Euler((np.radians(shot.get('roll', 0)), np.radians(-3), 0)).to_matrix()
         o.location, o.rotation_euler = put(a, b_, h), q.to_euler()
@@ -171,7 +197,7 @@ def build(shot, opt):
     rng = np.random.default_rng(3)
     M = nmb.materials()
     m = mat.metal
-    M.update(pad=mat.leather((.020, .018, .020)), web=m('web', (.045, .042, .050), rough=.9, wear=.1), grip=M['rubber'], shell=m('basin', (.020, .020, .023), rough=.26, wear=.8, dirt=.5), liquid=mat.liquid(.05), cast=mat.liquid(.42))
+    M.update(pad=mat.leather((.020, .018, .020)), web=m('web', (.045, .042, .050), rough=.9, wear=.1), grip=M['rubber'], shell=m('basin', (.020, .020, .023), rough=.26, wear=.8, dirt=.5), liquid=mat.liquid(.05), cast=mat.liquid(.30), foe=mat.liquid(.34, .45))
     t = mat.Tree('sheen')  # a skin of the outside hull that came in: it shines like dust in space
     w = t.n('NewGeometry', 0)
     n = t.noise(w, 5., 6, .6)
@@ -189,8 +215,8 @@ def build(shot, opt):
     x, y = SLOT
     kit.area('line', (0, y, 3.0), (0, y + g('lean', .10), 0), (3.9, .05), 2600 * g('key'), (.93, .95, 1.), 60)
     kit.area('line soft', (0, y, 2.34), (0, y - .3, 0), (3.9, .10), 190 * g('fill'), (.80, .88, 1.), 170)
-    for i, (a, b_, h, l, *_) in enumerate(SHIPS[1:]):  # each enemy has its own weak light from the far roof, so that the room stays dark
-        kit.area(f'foe{i}', put(a, b_ + .55, .95), put(a, b_, h), (.5, .05), 32 * g('foe') * (l + .4), (.75, .84, 1.), 50).visible_glossy = False
+    for i, (a, b_, h, l, *_) in enumerate(SHIPS[1:]):  # the enemies stand outside the line: a weak light close over each, so that the room stays dark
+        kit.area(f'foe{i}', put(a - .10, b_ - .42, .66), put(a, b_, h), (.55, .26), (1.0, 2.2, 2.2)[i] * g('foe'), (.75, .84, 1.), 80)
     b = kit.Bag()
     b.box((0, y, 3.02), (3.9, .11, .01))
     b.make('sky', mat.light('sky', (.9, .95, 1.), 9.)).visible_shadow = False
@@ -207,5 +233,5 @@ def build(shot, opt):
 
 
 SHOTS = {'b-nmb': dict(cam=((-1.05, -2.05, 1.70), (.30, 1.55, 1.0), 24, 2.6, (0, .9, 1.)), arms=[(-.17, .10), (.17, .10), (-1.78, .95), (-1.80, 1.22), (1.72, .60), (1.80, .80)], headset=(),
-                       people=[('q-bowl', 0, -.02, 180, 0, dict(jacket=(.040, .038, .048), trousers=(.02, .02, .024))), ('q-lever', -2.38, 1.10, -108, 0, dict(jacket=(.05, .05, .055))), ('q-bent', 2.30, .55, 118, 0, dict(jacket=(.045, .045, .055))),
+                       people=[('q-bowl', 0, -.02, 180, 0, dict(jacket=(.040, .038, .048), trousers=(.02, .02, .024))), ('q-lever', -2.38, 1.10, -108, 0, dict(jacket=(.05, .05, .055))), ('q-lever', 2.30, .55, 112, 0, dict(jacket=(.045, .045, .055))),
                                ('q-order', 2.42, 1.72, 88, 0, dict(jacket=(.05, .05, .06)))], expo=.6)}

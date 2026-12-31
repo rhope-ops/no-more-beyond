@@ -127,8 +127,13 @@ def build(shot, opt):
     for a in np.radians(np.arange(0, 180, 30)):
         d = np.array([np.cos(a), np.sin(a)])
         line(cut, [c + d * s for s in np.linspace(-2.6, 2.6, 160)], .0009)
-    for k_ in range(11):  # tracks: old places, a line, the present place, numbers
-        p = c + np.array([rng.uniform(-1.6, 2.1), rng.uniform(-.55, .72)])
+    taken = []
+    for k_ in range(10):  # tracks: old places, a line, the present place, numbers
+        for _ in range(60):  # each track gets a free place: no number over another one, none over the table at the edge
+            p = c + np.array([rng.uniform(-1.5, 1.42), rng.uniform(-.55, .72)])
+            if all(abs(p[0] - q[0]) > .34 or abs(p[1] - q[1]) > .19 for q in taken):
+                break
+        taken.append(p)
         d = (c - p) * rng.uniform(.10, .22) + rng.normal(size=2) * .08
         pts = [p - d * j + rng.normal(size=2) * .014 for j in range(4)][::-1]
         line(ink, pts, .0022, .004)
@@ -177,7 +182,7 @@ def build(shot, opt):
         knob.make('knobs2', M['rubber'], smooth=True)
     dots.make('dots', M['steel'], smooth=True)
     for p, x, y, t_, *_ in shot['people']:
-        if p in ('q-lever', 'q-bent', 'q-order'):
+        if p in ('q-lever', 'q-bent', 'q-order', 'q-slab2', 'q-slab3'):
             bk.seat(M, x, y, t_, high=.78, wide=.44)
     # breakers on the walls, and cases tied down
     for e in (-1, 1):
@@ -192,9 +197,9 @@ def build(shot, opt):
 
 
 T = 180
-SHOTS = {'b-exu': dict(cam=((-.55, -3.1, 1.72), (.12, 3.5, 1.30), 31, 2.8, (0, 1.6, 1.3)), desks=((1.95, -2.1, -.05), (1.95, .45, 2.1), (.10, -2.4, -.30), (.10, .70, 2.6)), bars=(.98,), headset=('q-lever', 'q-bent'),
+SHOTS = {'b-exu': dict(cam=((-.55, -3.1, 1.72), (.12, 3.5, 1.30), 31, 2.8, (0, 1.6, 1.3)), desks=((1.95, -2.1, -.05), (1.95, .45, 2.1), (.10, -2.4, -.30), (.10, .70, 2.6)), bars=(.98,), headset=('q-lever', 'q-bent', 'q-slab2'),
                        people=[('q-write', -1.20, 4.05, 0, 0, dict(jacket=(.12, .07, .035))), ('q-write2', -.12, 4.02, 0, 0, dict(jacket=(.10, .08, .05))),
-                               ('q-lever', -1.62, 1.50, T + 4, 0, dict(jacket=(.12, .06, .025))), ('q-bent', -.98, 1.50, T, 0, dict(jacket=(.10, .065, .035))), ('q-order', -.36, 1.50, T - 6, 0, dict(jacket=(.11, .06, .03))),
+                               ('q-lever', -1.62, 1.50, T + 4, 0, dict(jacket=(.12, .06, .025))), ('q-slab2', -.98, 1.50, T - 8, 0, dict(jacket=(.10, .065, .035))), ('q-order', -.36, 1.50, T - 6, 0, dict(jacket=(.11, .06, .03))),
                                ('q-bent', .92, 1.50, T + 6, 0, dict(jacket=(.12, .06, .025))), ('q-lever', 1.56, 1.50, T - 4, 0, dict(jacket=(.09, .06, .04))),
-                               ('q-lever', -1.30, -.35, T - 3, 0, dict(jacket=(.10, .06, .03))), ('q-bent', -.62, -.35, T + 5, 0, dict(jacket=(.12, .06, .025))), ('q-order', 1.62, -.35, T + 8, 0, dict(jacket=(.10, .06, .035))),
+                               ('q-lever', -1.30, -.35, T - 3, 0, dict(jacket=(.10, .06, .03))), ('q-slab3', -.62, -.35, T + 5, 0, dict(jacket=(.12, .06, .025))), ('q-order', 1.62, -.35, T + 8, 0, dict(jacket=(.10, .06, .035))),
                                ('q-bar', .36, .74, T + 34, 0, dict(jacket=(.05, .045, .04)))], expo=.6)}
