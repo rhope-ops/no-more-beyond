@@ -219,8 +219,10 @@ CAPITAL = {
 NEAR = {'exu': ((-1750, -760, 0), (0, -4), 6), 'spc': ((-1580, -110, 440), (0, 6), 15), 'mma': ((1500, 150, 0), (180, -1), 6)}
 
 
-def city(S, ident, R, at, **k):
-    S.ship(ident, R=R, at=at, **k)
+def city(S, ident, R, at, dark=False, **k):
+    """dark: without its lit windows"""
+    lit = np.fromfile(S.work / f"{ident.replace('/', '-')}.f32", 'f4').reshape(-1, 3, 13)[:, 0, 11] >= .5
+    S.ship(ident, R=R, at=at, cut=(lambda c: ~lit) if dark else None, **k)
     extras(S, ident, R=R, at=at)
 
 
@@ -242,14 +244,38 @@ def capital(S, f, W, H, spp):
     return trace(S, f'capital-{f}', W, H, spp)
 
 
+def embers(S, ident, R, at):
+    """From inside, the windows of the living ship are large plates. Here each one becomes a few small lights that lie deep between the ribs, and together they light the bone"""
+    a = np.fromfile(S.work / f"{ident.replace('/', '-')}.f32", 'f4').reshape(-1, 3, 13).astype('f8')
+    g = a[a[:, 0, 11] >= .5][::2]
+    r = rng(12)
+    p = np.concatenate([(g[:, :, :3] * r.dirichlet([1, 1, 1], len(g))[..., None]).sum(1) for _ in range(3)])
+    c = np.tile(g[:, 0, 6:9], (3, 1))
+    p = p @ R.T + at
+    d = np.linalg.norm(p, axis=1)
+    ok = (d > 90) & (p[:, 0] > 0) & (r.random(len(p)) < .5)
+    p, c, d = p[ok], c[ok], d[ok]
+    for i, k in enumerate((1.6, .7, .3)):
+        q = p[i::3] - p[i::3] / d[i::3, None] * 1.5
+        S.mat(f'ember{i}', (0, 0, 0), e=tuple(np.array([1., .40, .13]) * 7 * k))
+        w = r.uniform(.5, 1.25, (len(q), 1))
+        y, z = np.array([0, 1., 0]), np.array([0, 0, 1.])
+        S.add(np.concatenate([np.stack([q - y * w - z * w * .6, q + y * w - z * w * .6, q + y * w + z * w * .6], 1), np.stack([q - y * w - z * w * .6, q + y * w + z * w * .6, q - y * w + z * w * .6], 1)]), f'ember{i}')
+    for x in np.arange(260, 2100, 260):  # what they give together, so that bone and flesh can be seen
+        for e in (-1, 1):
+            S.lamp((x, 40 - .05 * x, e * (70 + .06 * x)), np.array([1., .42, .17]) * 6.5e4, 24, haze=False, skip=30)
+
+
 def near(S, f, W, H, spp):
     eye, way, sun = NEAR[f]
     R = turn(*way)
-    city(S, CITY[f], R, -R @ np.array(eye, float), plate=100, rooms=30, glow=1.2)
+    city(S, CITY[f], R, -R @ np.array(eye, float), plate=100, rooms=30, glow=.22 if f == 'mma' else 1.2, dark=f == 'mma')
+    if f == 'mma':
+        embers(S, CITY[f], R, -R @ np.array(eye, float))
     S.look((0, 0, 0), (1, 0, 0), 40)
     S.sun(WAY, np.array([1, .93, .84]) * sun, .01, haze=False)
     S.sun((.3, -1, .1), np.array([.25, .45, .8]), .7, haze=False)
-    S.env = tuple(np.array((.02, .035, .07, .012, .016, .024)) * 1.6)
+    S.env = tuple(np.array((.02, .035, .07, .012, .016, .024)) * 1.6) if f != 'mma' else (.15, .048, .026, .12, .040, .022)
     return trace(S, f'near-{f}', W, H, spp)
 
 
@@ -370,41 +396,89 @@ def officer(S):
     return dict(ex=1.35)
 
 
+def container(S, at, R, doors=1):
+    """a freight container of 6.1 m: frame, ribbed walls, doors with their bars, a pale plate with its marks. doors: the end that they are at"""
+    W, H, D = 6.06, 2.59, 2.44
+    B = lambda c, s, m: S.box(at + R @ np.array(c, float), s, m, .01, R=R)
+    B((0, 0, 0), (W - .14, H - .14, D - .14), 'panel')
+    for y in (-1, 1):
+        for z in (-1, 1):
+            B((0, y * (H / 2 - .08), z * (D / 2 - .06)), (W, .16, .12), 'frame')
+        for x in (-1, 1):
+            B((x * (W / 2 - .06), y * (H / 2 - .08), 0), (.12, .16, D), 'frame')
+    for x in (-1, 1):
+        for z in (-1, 1):
+            B((x * (W / 2 - .08), 0, z * (D / 2 - .08)), (.16, H, .16), 'frame')
+            for y in (-1, 1):
+                B((x * (W / 2 - .09), y * (H / 2 - .06), z * (D / 2 - .08)), (.2, .13, .19), 'steel')
+    for x in np.arange(-W / 2 + .30, W / 2 - .2, .28):  # the ribs of the walls and of the roof
+        for z in (-1, 1):
+            B((x, 0, z * (D / 2 - .055)), (.13, H - .3, .05), 'panel')
+        B((x, H / 2 - .05, 0), (.13, .04, D - .24), 'panel')
+    e = doors * (W / 2 - .05)
+    for z in (-.86, -.34, .34, .86):
+        B((e + doors * .05, 0, z), (.05, H - .3, .05), 'steel')
+        for y in (-.35, .5):
+            B((e + doors * .06, y, z), (.05, .07, .22), 'steel')
+    B((e, 0, 0), (.05, H - .3, .03), 'dark')
+    for z in (-1, 1):
+        B((-1.75, .62, z * (D / 2 - .02)), (1.5, .42, .03), 'plate')
+        B((2.35, -.55, z * (D / 2 - .02)), (.55, .75, .03), 'plate')
+
+
 def volunteer(S):
-    S.look((0, 17, 0), (100, 4.6, 1.0), 22)
+    """A freighter loads at a pier: rows of containers behind it, and a crane that lifts one over"""
+    S.look((0, 11.5, 0), (100, -1.5, .4), 22)
     r = rng(5)
-    st = S.mat('steel', (0.13, 0.12, 0.11), 'paint', 0.55, 0.4, scale=2, bump=0.3, wear=0.6)
-    dk = S.mat('dark', (0.045, 0.043, 0.042), 'paint', 0.6, 0.3, scale=2, bump=0.2, wear=0.6)
-    fl = S.mat('deck', (0.1, 0.095, 0.09), 'paint', 0.5, 0.3, scale=5, bump=0.15, wear=0.7)
-    Y = -76
-    R = turn(Y)
-    C = np.array([100.0, 0, 2])
-    P = lambda p: C + R @ np.array(p, float)
-    am = np.array([1.0, 0.5, 0.17])
-    B = lambda c, s, m, b=0.05: S.box(P(c), s, m, b, R=R)
-    S.ship('exu/P/craft4', R=R, at=P((3, 0.6, -4.5)), plate=1.6, tint=1.7, glow=1.8)
-    B((0, -5.2, -17), (118, 0.8, 18), fl)
-    B((0, -5.0, -7.9), (118, 1.3, 0.4), st)
-    for i in range(5):
-        S.mat(f'box{i}', [(0.24, 0.085, 0.03), (0.12, 0.13, 0.14), (0.24, 0.17, 0.09), (0.07, 0.095, 0.13), (0.17, 0.16, 0.15)][i], 'paint', 0.6, 0.2, scale=1.6, bump=0.2, wear=0.6)
-    for x in np.arange(-55, 56, 6.6):
-        for z, top in ((-15.4, 3), (-18.4, 4), (-21.4, 5)):
-            for y in range(int(r.integers(1, top + 1)) if abs(x - 3) > 21 else int(r.integers(0, 2)) if z > -20 else 2):
-                B((x + r.normal(0, 0.12), -3.45 + 2.66 * y, z), (6.1, 2.6, 2.6), f'box{int(r.integers(5))}')
-    S.mat('lampA', (0, 0, 0), e=tuple(am * 26))
-    for x in (-48, -30, -12, 18, 36, 54):
-        S.pipe([P((x, -5, -10.6)), P((x, 8.4, -10.6))], 0.15, dk, 8)
-        B((x, 8.5, -11.4), (0.55, 0.24, 3.2), dk)
-        B((x, 8.34, -12.2), (0.5, 0.06, 1.2), 'lampA', 0.01)
-        S.spot(P((x, 8.2, -12)), P((x, -5, -15.5)), am * 1500, 110, 0.8, 0.2, haze=False)
-    B((3.5, 12.2, -10), (1.0, 1.1, 20), st)
-    S.pipe([P((3.5, -5, -19)), P((3.5, 12.2, -19))], 0.5, st, 10)
-    B((3.5, 8.4, -4.5), (6.1, 2.6, 2.6), 'box0')
-    for e in (-2.6, 2.6):
-        S.pipe([P((3.5 + e, 9.7, -4.5)), P((3.5 + e, 11.8, -4.5))], 0.06, dk, 6)
-    for x in (-16, 20):
-        S.spot(P((x, 15, 16)), P((x * 0.35, 0, -4)), am * 5200, 60, 0.8, 0.4, haze=False)
-    lights(S, 0.35, t=0.25, env=0.7)
+    S.mat('steel', (.15, .14, .13), 'paint', .5, .5, scale=1.4, bump=.3, wear=.7)
+    S.mat('dark', (.045, .043, .042), 'paint', .6, .3, scale=2, bump=.2, wear=.6)
+    S.mat('deck', (.10, .095, .09), 'paint', .5, .3, scale=5, bump=.15, wear=.7)
+    S.mat('panel', (.115, .072, .048), 'paint', .62, .25, scale=1.6, bump=.2, wear=.5)
+    S.mat('frame', (.075, .050, .035), 'paint', .6, .3, scale=1., bump=.2, wear=.9)
+    S.mat('plate', (.30, .28, .24), 'paint', .6, .1, scale=.8, wear=.8)
+    R, am = turn(-78), np.array([1., .56, .24])
+    P = lambda p: np.array([78., 0, .6]) + R @ np.array(p, float)
+    B = lambda c, s, m, b=.05: S.box(P(c), s, m, b, R=R)
+    S.ship('exu/P/craft4', R=R, at=P((1.5, 3.3, 0)), plate=4.5, tint=1.15, glow=1.8)
+    # the pier behind and below it: deck, edge, and blocks of containers with a way between them
+    B((0, -9.2, -21), (150, .8, 24), 'deck')
+    B((0, -9.1, -8.9), (150, 1.5, .5), 'steel')
+    for x in np.arange(-72, 73, 4.):
+        B((x, -8.2, -9.1), (.1, 1.1, .1), 'dark')
+    B((0, -7.65, -9.1), (146, .07, .07), 'dark')
+    for k, x in enumerate(np.arange(-58.5, 60, 6.5)):
+        if k % 4 == 3:
+            continue
+        for q, z in enumerate((-17.2, -19.9, -22.6, -25.3)):
+            for y in range((2, 2, 2, 3)[q] - int(r.random() < .22)):
+                container(S, P((x + r.normal(0, .03), -7.5 + 2.62 * y, z + r.normal(0, .02))), R, 1 if r.random() < .5 else -1)
+    S.mat('lampA', (0, 0, 0), e=tuple(am * 24))
+    for x in np.arange(-52, 60, 13.):
+        S.pipe([P((x, -9, -14.2)), P((x, 2.6, -14.2))], .13, 'dark', 8)
+        B((x, 2.7, -14.9), (.4, .2, 2.2), 'dark')
+        B((x, 2.57, -15.4), (.34, .05, .9), 'lampA', .01)
+        S.spot(P((x, 2.4, -15.3)), P((x, -9, -17.5)), am * 720, 118, .8, .2, haze=False)
+    # the crane: a portal on the pier with a beam that goes out over the ship
+    cx = 9.5
+    for e in (-4.4, 4.4):
+        for z in (-12.4, -28.5):
+            S.pipe([P((cx + e, -9, z)), P((cx + e * .8, 14.2, z))], .42, 'steel', 8)
+        S.pipe([P((cx + e, -8, -12.4)), P((cx + e * .8, 13, -28.5))], .16, 'steel', 6)
+        B((cx + e * .8, 14.6, -11), (.7, 1.1, 38), 'steel')
+        for z in np.arange(-29, 7, 3.):
+            S.pipe([P((cx + e * .8, 15.1, z)), P((cx + e * .8, 16.6, z + 1.5)), P((cx + e * .8, 15.1, z + 3))], .08, 'steel', 6)
+        S.pipe([P((cx + e * .8, 16.6, -28)), P((cx + e * .8, 16.6, 6))], .1, 'steel', 6)
+    B((cx, 14.3, 0), (8.2, .8, 3.4), 'dark')  # the trolley, its lines, the frame that holds the box
+    B((cx, 9.55, 0), (6.1, .28, 2.3), 'steel')
+    for x in (-2.7, 2.7):
+        for z in (-1, 1):
+            S.pipe([P((cx + x, 9.6, z)), P((cx + x * .8, 14, z))], .035, 'steel', 5)
+    container(S, P((cx, 8.1, 0)), R)
+    B((cx, 13.8, 0), (1.4, .06, .5), 'lampA', .01)
+    S.spot(P((cx, 13.6, .6)), P((cx - 3, 1, 1)), am * 1500, 80, .8, .2, haze=False)
+    for x in (-20, 22):  # lamps of the bay on the side that we see
+        S.spot(P((x, 15, 26)), P((x * .4, 1, 0)), np.array([1., .74, .48]) * 4300, 62, .8, .5, haze=False)
+    lights(S, .5, t=.3, env=.7)
     return dict(ex=1.35)
 
 
@@ -509,7 +583,7 @@ def draw(S, name, o):
         W, H = (2560, 1440) if n == 'exu' else (1920, 1080)
         layer(capital(S, n, W // s, H // s, 40 // s), film, 1.5, solid=True).save(png)
     elif k == 'near':
-        layer(near(S, n, 1920 // s, 1080 // s, 40 // s), film, .62 if n == 'mma' else 1.4).save(png)
+        layer(near(S, n, 1920 // s, 1080 // s, 40 // s), film, 1.1 if n == 'mma' else 1.4).save(png)
     elif k == 'bay':
         look = ribs(S) if n == 'mma' else bay(S, n)
         q = np.asarray(layer(trace(S, name, 2560 // s, 1080 // s, 64 // s), film, look['ex'], solid=True)).copy()
