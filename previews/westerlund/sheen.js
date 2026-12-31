@@ -16,8 +16,8 @@ void sheen(vec2 uv,float px){float l=dot(vColor.rgb,vec3(.333)),s=vMat.z<=0.&&vM
  float g=l*1.7,wake=.075+.12*cloud+.70*gz*gz;vec3 dark=mix(vec3(.007,.007,.014),vec3(.040,.034,.075),cloud*cloud+.25*vein*cloud)*g;
  float d=grain(uv,uP*.55,px,1.)+grain(uv+7.3,uP*.17,px,2.)*(.25+cloud);
  vec3 film=dark+c*wake*g+vec3(.80,.86,1.)*d*(.25+.75*cloud);
- // a plate as matt as this (the pale keel of keel-nmb.js, no other hull has one) is a white pearl: the plate keeps its own tone, and the film only tints it. Above .95 it lies halfway between the white pearl and the black one
- if(vMat.x>.9){float h=step(.95,vMat.x);gA=mix(gA*mix(vec3(1.),.5+1.5*c,mix(.45,.8,h)*s),film,.7*h*s);gR=mix(gR,.5-.12*h,s);gC=vec4(c,(.3+.4*h)*s);return;}
+ // a plate as matt as this (the pale keel of keel-nmb.js, no other hull has one) is a white pearl: the plate keeps its own tone, and the film only tints it. Below .98 it lies halfway between the white pearl and the black one: far away the plates are averaged with darker ones, and they must not turn white there
+ if(vMat.x>.9){float h=1.-step(.98,vMat.x);gA=mix(gA*mix(vec3(1.),.5+1.5*c,mix(.45,.8,h)*s),film,.7*h*s);gR=mix(gR,.5-.12*h,s);gC=vec4(c,(.3+.4*h)*s);return;}
  gA=mix(gA,film,s);gR=mix(gR,.27+.14*b.g-.05*cloud,s);gM=mix(gM,.55,s);gC=vec4(c,s);}
 #endif
 `,

@@ -25,7 +25,7 @@ if(!gl_FrontFacing)N=-N;
 #endif
  vec4 v=texture(uAO,(vO+n*uP*1.5+vSu*uP*.9-uLo)/uSz);float o=clamp(1.-v.r*1.5,.12,1.);
 #ifdef SHEEN
- {float l=dot(a,vec3(.333)),s=vMat.z<=0.&&vMat.w<2.5?smoothstep(.2,.4,l)*smoothstep(.45,.7,a.b/max(a.r,.01))*(1.-smoothstep(.6,.8,m)):0.;if(vMat.x>.9)s*=vMat.x>.95?.7:0.;/* the pale keel, as in sheen.js */a=mix(a,(vec3(.045,.056,.074)+vec3(.036,-.020,.022)*cos(l*5.-abs(dot(N,V))*7.5+(vO.x+vO.y*2.)/uP*.12))*l*1.7,s);m=mix(m,.4,s);r=mix(r,.35,s);}
+ {float l=dot(a,vec3(.333)),s=vMat.z<=0.&&vMat.w<2.5?smoothstep(.2,.4,l)*smoothstep(.45,.7,a.b/max(a.r,.01))*(1.-smoothstep(.6,.8,m)):0.;if(vMat.x>.9)s*=vMat.x>.98?0.:.7;/* the pale keel, as in sheen.js */a=mix(a,(vec3(.045,.056,.074)+vec3(.036,-.020,.022)*cos(l*5.-abs(dot(N,V))*7.5+(vO.x+vO.y*2.)/uP*.12))*l*1.7,s);m=mix(m,.4,s);r=mix(r,.35,s);}
 #endif
  if(vMat.w>9.){a=vMat.w>12.5?vec3(.40,.42,.44):vec3(.30,.31,.32);m=vMat.w>12.5?1.:.9;r=.3;} // the silver of The Congress: only its ships come here
  else if(vMat.w>3.5&&vMat.w<4.5){a*=.8;if(vMat.x>.9){a*=3.4;r=.4;m=.16;}} // grown hulls, and the stone of the Xenoforms
