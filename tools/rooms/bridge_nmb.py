@@ -195,13 +195,13 @@ def build(shot, opt):
         if o.name.startswith('writ'):
             theirs.objects.link(o)
     for i, (a, b_, h, l, *_) in enumerate(SHIPS[1:]):  # the enemies stand outside the line: a low hard light rakes over each and touches nothing else, so that the room stays dark
-        kit.area(f'foe{i}', put(a - .62, b_ - .10, h + .20), put(a, b_, h), (.16, .10), (8., 16., 16.)[i] * g('foe'), (.75, .84, 1.), 120).light_linking.receiver_collection = theirs
+        kit.area(f'foe{i}', put(a - .52, b_ - .42, h + .20), put(a + .06, b_, h), (.34, .07), (12., 22., 22.)[i] * g('foe'), (.75, .84, 1.), 120).light_linking.receiver_collection = theirs
     only = bpy.data.collections.new('the own ship alone')  # what the lit metal under it gives to its keel; the basin itself does not see this light
     for o in bpy.data.objects:
         if o.name.startswith('iridium'):
             only.objects.link(o)
     a, b_, h = SHIPS[0][:3]
-    kit.area('keel', put(a + .30, b_ - 1.0, .16), put(a, b_, h - .06), (1.0, .22), 9. * g('keel'), (.80, .82, 1.), 110).light_linking.receiver_collection = only
+    kit.area('keel', put(a + .30, b_ - 1.0, .16), put(a, b_, h - .06), (1.0, .22), 6.5 * g('keel'), (.80, .82, 1.), 110).light_linking.receiver_collection = only
     b = kit.Bag()
     b.box((0, y, 2.338), (3.9, .10, .004))
     t = mat.Tree('sky')  # the strip as the liquid shows it: cross ribs, dust on the glass, darker to its ends
@@ -218,7 +218,7 @@ def build(shot, opt):
     s_ = kit.area('side', (3.1, .2, 1.95), (1.6, 1.4, .8), (.12, 1.6), 60 * g('back'), (.60, .70, .95), 130)
     s_.visible_glossy = False
     bk_.visible_glossy = False
-    hall.haze((-3.6, -4, 0), (3.6, 5.6, 3.1), g('haze', .020), g=.3)
+    hall.haze((-3.6, -4, 0), (3.6, 5.6, 3.1), g('haze', .011), g=.3)
     return M
 
 
