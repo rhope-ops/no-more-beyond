@@ -266,6 +266,8 @@ def build(shot, opt):
     for a in ((-1.6, -.9, 1.5), (1.2, -.6, 1.9), (.6, 2.2, 2.1)):
         kit.area('rods', a, (.9, .7, .95), (.25, .5), 30 * g('rods'), (.86, .88, 1.), 150).light_linking.receiver_collection = tools
     kit.area('gunners', (1.05, .95, 1.95), (2.6, 1.25, 1.2), (.10, .9), 16 * g('gunners'), (.72, .72, 1.), 100).visible_glossy = False
+    h_ = [st.Post(*p[:5]) for p in shot['people'] if p[0] == 'n-draw'][0].hand['R'][1]
+    kit.area('pilot hand', h_ + [.10, -.62, .42], h_, (.10, .10), 3.5 * g('gunners'), (.80, .84, 1.), 40).visible_glossy = False
     x, y = SLOT
     kit.area('line', (0, y, 3.0), (0, y + g('lean', .10), 0), (3.9, .05), 2600 * g('key'), (.93, .95, 1.), 60).visible_glossy = False  # its mirror image is the strip below, which keeps its form
     kit.area('line soft', (0, y, 2.34), (0, y - .3, 0), (3.9, .10), 190 * g('fill'), (.80, .88, 1.), 170).visible_glossy = False

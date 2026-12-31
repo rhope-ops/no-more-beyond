@@ -220,7 +220,7 @@ def cloth(kind, W, at):
         ridge = t.math('SUBTRACT', 1., t.math('ABSOLUTE', t.math('SUBTRACT', t.math('MULTIPLY', t.noise(t.scale(p, (1, 1, .55)), size, 3, warp=warp), 2.), 1.)))
         h = t.math('ADD', h, t.math('MULTIPLY', t.math('POWER', ridge, 2.2), deep))
     col = t.mix(t.step(.35, .7, big), [v * .85 for v in base], [v * 1.15 for v in base])
-    if kind == 'jacket':  # parts of another cloth: a vest over a shirt, a shoulder piece, a band on the arm, bars of rank at the cuff
+    if kind == 'jacket':  # parts of another cloth: a vest over a shirt, a shoulder piece, a band on the arm, rank as one wide and some thin bars high on the arm
         two = lambda c: t.mix(t.step(.35, .7, big), [v * .85 for v in c], [v * 1.15 for v in c])
         if W.get('vest'):  # the vest is the jacket colour, the sleeves of the shirt get this one
             col = t.mix(t.step(.055, .065, arm), col, two(W['vest']))
@@ -231,7 +231,8 @@ def cloth(kind, W, at):
             col = t.mix(within(.40, .62), col, two(W['band']))
         if W.get('rank'):
             for i in range(W['rank'][0]):
-                col = t.mix(within(1.60 + i * .062, 1.63 + i * .062), col, W['rank'][1])
+                a = .36 if i == 0 else .44 + i * .055
+                col = t.mix(within(a, a + (.090 if i == 0 else .018)), col, W['rank'][1])
     col = t.mix(t.math('MULTIPLY', t.step(-.2, 1., weave), .5), col, t.mix(1., col, (1.6, 1.6, 1.6), 'MULTIPLY'))
     dust = t.math('MULTIPLY', t.math('MULTIPLY', t.step(.42, .75, t.noise(p, 23, 6, .7)), t.step(-.35, .5, hollow)), W.get('dust', .07))
     col = t.mix(dust, col, (.17, .155, .14))

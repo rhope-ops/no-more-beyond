@@ -137,6 +137,15 @@ def build(shot, opt):
     b.make('sheets', m('sheet', (.55, .53, .47), rough=.8, wear=0, dirt=.2))
     q = posts['c-watch']  # the old man at the back: a little of what the slab throws up
     kit.area('elder light', q.p(.70, -.25, 1.30), q.p(.10, 0, 1.55), (.40, .25), 5. * g('elder'), (1., .93, .82), 110).visible_glossy = False
+    h_ = q.hand['R']  # he pushes a mark with a long pointer
+    far = slab.foot(h_[1] + q.f * .55 + q.r * .10, -nrm)
+    b = kit.Bag()
+    d_ = st.unit(h_[1] - far)
+    b.rod(far, h_[1] + d_ * .42, .0045, .0085, n=12)
+    b.make('pointer', M['pencil'], smooth=True)
+    b = kit.Bag()
+    b.box(far + nrm * .006, (.10, .012, .012), (LEAN, 0, .3))
+    b.make('pointer head', M['brass'], .002)
     q = posts['c-phone']  # the wall telephone beside the door: a box, a cradle, a lamp with a hood
     bx = kit.Bag()
     w_ = q.p(.66, .16, 1.42)
@@ -224,5 +233,5 @@ def build(shot, opt):
 
 
 SHOTS = {'b-uic': dict(cam=((-3.55, -1.95, 2.02), (.35, 1.0, .98), 27, 2.8, (-.3, .3, 1.2)),
-                       ways=[((-1.0, .30), (.70, 1.02), .10, '03174228'), ((1.75, 1.62), (.95, .78), -.06, '51604419'), ((-.95, 1.52), (.05, 1.45), .10, '22183507')],
+                       ways=[((-1.0, .30), (.32, .86), .08, '03174228'), ((1.75, 1.62), (.95, .78), -.06, '51604419'), ((-.95, 1.52), (.05, 1.45), .10, '22183507')],
                        people=[('c-lead', -.72, -.27, 180), ('c-pen', .72, -.27, 180), ('c-slate', 2.05, -.34, 172), ('c-mark', .20, 2.24, 4), ('c-watch', 1.55, 2.43, 0), ('c-phone', 7.12, .30, 88)], expo=.3)}

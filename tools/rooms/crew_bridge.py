@@ -44,14 +44,14 @@ add('u-scope', who(103, 0, 26, 1.66, 'pale', 'red', 'tied', weight=.44, race=(0,
     D(SIT, hips=(10, 0, 0), back=(24, -3, 2), head=(6, 0, 2), holdR=('knob', (.52, .822, .23)), holdL=('bar', (.52, .95, -.22))),
     D(EXU, jacket=(.125, .115, .065), collar=.060, scarf=(.16, .055, .025), headset=1))
 add('u-helm', who(104, 1, 38, 1.80, 'fair', 'sand', 'crop', stubble=.6, muscle=.62, race=(0, .1, .9)),
-    D(SIT, hips=(3, 0, 0), back=(9, 0, 0), head=(0, 0, 0), holdL=('stick', (.45, 1.03, -.29)), holdR=('stick', (.45, 1.03, .29))),
+    D(SIT, hips=(3, 0, 0), back=(9, 0, 0), head=(0, 0, 0), holdL=('stick', (.45, 1.07, -.31)), holdR=('stick', (.45, 1.07, .31))),
     D(EXU, jacket=(.055, .030, .016), yoke=(.030, .018, .011), collar=.075, slack=.020, headset=1, rough=.6, sheen=.1))
 add('u-gun', who(105, 1, 52, 1.75, 'tan', 'black', 'crop', grey=.45, stubble=1.2, weight=.68, race=(.2, .3, .5)),
     D(SIT, hips=(5, 0, 0), back=(13, 4, 0), head=(8, 6, 0), holdL=('stick', (.45, .95, -.14)), holdR=('stick', (.52, 1.00, .12))),
     D(EXU, jacket=(.19, .16, .115), sleeve=1.15, long=.02, collar=.025))
 add('u-phone', who(106, 0, 48, 1.69, 'brown', 'black', 'curly', grey=.3, weight=.60, race=(.7, .2, .1)),
-    D(SIT, hips=(4, 0, 0), back=(12, -6, -3), head=(6, -10, 6), holdL=('ear', None), holdR=('knob', (.56, .98, .14))),
-    D(EXU, jacket=(.085, .060, .034), long=.10, collar=.055, band=(.42, .33, .16)))
+    D(SIT, hips=(4, 0, 0), back=(12, -6, -3), head=(6, -10, 6), holdL=('knob', (.55, 1.03, -.19)), holdR=('knob', (.56, .98, .14))),
+    D(EXU, jacket=(.085, .060, .034), long=.10, collar=.055, band=(.42, .33, .16), headset=1))
 add('u-chart', who(107, 1, 63, 1.78, 'light', 'ash', 'back', grey=.85, stubble=.5, tired=.7, weight=.42, race=(0, .3, .7)),
     D(footL=(-.10, -.14, -10, 0, 0), footR=(-.02, .13, 12, 0, 0), shift=(-.10, -.05, 0), hips=(24, 0, 0), back=(26, 4, 2), head=(2, 4, 0), holdR=('pen', (.52, .945, .12)), holdL=('flat', (.46, .935, -.26))),
     D(EXU, jacket=(.050, .046, .030), vest=(.17, .145, .10), long=.02, collar=.035, plain=True))
@@ -59,7 +59,7 @@ add('u-break', who(108, 1, 29, 1.77, 'brown', 'black', 'crop', muscle=.7, weight
     D(footL=(-.16, -.13, -10, 0, 0), footR=(.14, .13, 14, 0, 0), shift=(.02, -.03, .02), hips=(7, 4, 0), back=(10, 8, -2), head=(-10, 0, 0), shoulderR=(12, 8), holdR=('bar', (.50, 1.44, .15)), holdL=('bar', (.44, 1.10, -.17))),
     D(EXU, jacket=(.070, .072, .044), sleeve=1.30, long=.04, collar=.030, cap=(.050, .036, .024)))
 add('u-boss', who(109, 0, 57, 1.76, 'fair', 'ash', 'tied', grey=.7, tired=.7, weight=.50, race=(.1, .1, .8), extra=face(rect=.3, lean=.3, hump=.2)),
-    D(STAND, shift=(-.02, -.02, .05), hips=(1, 0, 4), back=(4, -6, -5), head=(2, -10, -2), shoulderR=(18, 0), holdR=('over', (.16, 2.02, .24)), holdL=('stick', (.25, 1.35, -.10), D(fingers=(.45, .55, -.70), palm=(-.70, .1, -.55), elbow=(-.1, -1, .5)))),
+    D(STAND, shift=(-.02, -.02, .05), hips=(1, 0, 4), back=(4, -6, -5), head=(2, -10, -2), holdR=('stick', (.40, 1.42, .24)), holdL=('stick', (.25, 1.35, -.10), D(fingers=(.45, .55, -.70), palm=(-.70, .1, -.55), elbow=(-.1, -1, .5)))),
     D(EXU, jacket=(.034, .030, .024), long=.42, collar=.070, slack=.018, yoke=(.060, .042, .024), rank=(3, (.45, .32, .13))))
 # ---- the Navy: one dark cut, but no two alike: long coat, short jacket, vest, bare forearms, a cap, a high collar. Rank is a row of pale bars
 JSN = D(long=.05, collar=.060, slack=.012, sheen=.2, rib=620, trousers=(.016, .018, .022), plain=True)
@@ -71,7 +71,7 @@ add('j-lever', who(122, 0, 34, 1.71, 'brown', 'black', 'tied', race=(.7, .1, .2)
     D(JSN, jacket=(.15, .17, .20), sleeve=1.20, collar=.035))
 add('j-touch', who(123, 1, 41, 1.77, 'light', 'black', 'part', race=(0, .9, .1)),
     D(SIT, hips=(5, 0, 0), back=(14, 7, 0), head=(2, 10, 0), holdL=('knob', (.50, .892, -.17)), holdR=('keys', (.45, .868, .18))),
-    D(JSN, jacket=(.024, .028, .036), vest=(.17, .19, .22), coif=(.045, .052, .066)))
+    D(JSN, jacket=(.024, .028, .036), vest=(.17, .19, .22)))
 add('j-two', who(124, 0, 27, 1.68, 'pale', 'sand', 'tied', weight=.45, race=(0, 0, 1)),
     D(SIT, hips=(3, 0, 0), back=(8, 0, 0), head=(2, 4, 0), holdL=('bar', (.49, .955, -.15)), holdR=('bar', (.49, .955, .15))),
     D(JSN, jacket=(.030, .036, .050), yoke=(.16, .185, .22), band=(.45, .53, .62)))
@@ -81,8 +81,8 @@ add('j-lean', who(125, 1, 33, 1.80, 'dark', 'black', 'crop', muscle=.62, race=(1
 # ---- the Federation: dark blue and black with thin gold; the long coat is rank, the bare arm is the hand that steers
 GFD = D(long=.10, collar=.070, slack=.013, sheen=.25, rib=560, trousers=(.020, .021, .030))
 GOLD = (.52, .34, .11)
-add('f-twin', who(141, 1, 61, 1.81, 'fair', 'ash', 'back', grey=.9, weight=.5, race=(.05, .15, .8)),
-    D(SIT, hips=(2, 0, 0), back=(8, 0, 0), head=(0, 6, 0), holdL=('stick', (.47, 1.03, -.17)), holdR=('stick', (.49, 1.06, .17))),
+add('f-twin', who(141, 1, 61, 1.81, 'fair', 'ash', 'crop', grey=.8, stubble=1.1, tired=.8, weight=.5, race=(.05, .15, .8)),
+    D(SIT, hips=(2, 0, 0), back=(8, 0, 0), head=(-12, 6, 0), holdL=('stick', (.47, 1.03, -.17)), holdR=('stick', (.49, 1.06, .17))),
     D(GFD, jacket=(.022, .027, .062), long=.30, rank=(3, GOLD), yoke=(.012, .014, .024), plain=True))
 add('f-sel', who(142, 0, 39, 1.70, 'olive', 'black', 'tied', race=(.1, .5, .4)),
     D(SIT, hips=(-3, 0, 0), back=(4, -6, 0), head=(12, -8, 0), holdL=('keys', (.44, .892, -.14)), holdR=('stick', (.46, 1.03, .18))),
@@ -103,7 +103,7 @@ add('n-draw', who(161, 1, 36, 1.77, 'olive', 'black', 'tied', race=(.1, .6, .3))
     D(NMB, jacket=(.040, .038, .050), yoke=(.095, .090, .115), band=VIO, sleeve=1.45))
 add('n-tune', who(162, 0, 44, 1.72, 'dark', 'black', 'curly', grey=.2, race=(.95, 0, .05)),
     D(SIT, hips=(0, 0, 0), back=(5, -3, 0), head=(12, -4, 0), holdL=('stick', (.48, .95, -.25), LOWARM), holdR=('stick', (.50, .97, .18), LOWARM)),
-    D(NMB, jacket=(.055, .040, .040), vest=(.13, .125, .14), collar=.070, plain=True))
+    D(NMB, jacket=(.055, .040, .040), vest=(.13, .125, .14), collar=.070, sleeve=1.40, plain=True))
 add('n-stand', who(163, 1, 59, 1.85, 'light', 'ash', 'back', grey=.8, stubble=1., race=(0, .3, .7)),
     D(STAND, shift=(-.02, -.02, .02), hips=(8, 0, 2), back=(16, 4, 0), head=(4, 6, 0), holdL=('stick', (.55, 1.42, -.33)), holdR=('stick', (.57, 1.42, .20))),
     D(NMB, jacket=(.070, .070, .078), long=.36, scarf=(.055, .030, .110), slack=.020))
@@ -139,7 +139,7 @@ add('c-mark', who(204, 0, 47, 1.75, 'brown', 'black', 'curly', grey=.3, race=(.7
     D(STAND, shift=(-.04, -.02, .02), hips=(12, 0, 0), back=(22, 4, 0), head=(14, 6, 0), holdL=('flat', (.45, 1.246, -.27)), holdR=('pen', (.66, 1.235, .08))),
     D(UIC, jacket=(.26, .245, .20), long=.05, cap=(.15, .080, .045)))
 add('c-watch', who(205, 1, 66, 1.79, 'pale', 'ash', 'back', grey=.9, stubble=1.2, weight=.62, race=(0, .1, .9)),
-    D(footL=(-.14, -.14, -10, 0, 0), footR=(-.08, .13, 12, 0, 0), shift=(-.10, -.03, 0), hips=(12, 0, 0), back=(14, 0, 0), head=(4, 0, 0), holdL=('bar', (.46, 1.170, -.26)), holdR=('bar', (.46, 1.170, .26))),
+    D(footL=(-.14, -.14, -10, 0, 0), footR=(-.08, .13, 12, 0, 0), shift=(-.10, -.03, 0), hips=(12, 0, 0), back=(14, 0, 0), head=(4, 0, 0), holdL=('bar', (.46, 1.170, -.26)), holdR=('pen', (.56, 1.40, .13))),
     D(UIC, jacket=(.075, .070, .062), long=.42, collar=.075, scarf=(.24, .22, .18)))
 add('c-phone', who(206, 1, 31, 1.74, 'tan', 'black', 'crop', stubble=.6, race=(.3, .4, .3)),
     D(STAND, shift=(.0, -.02, .02), hips=(2, 0, 2), back=(5, 8, -3), head=(6, 6, -4), holdR=('ear', None), holdL=('flat', (.52, 1.32, -.20), D(fingers=(.45, .85, -.15), palm=(.90, -.35, .0), elbow=(-.1, -1, .7)))),

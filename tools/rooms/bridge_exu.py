@@ -221,28 +221,25 @@ def crew(M, posts, g, rng, top, paint):
     hood(M, p, .42)
     glow(p, .0, .05, 3.2 * k)
     kit.area('tube glow', p.at(0, .19, .10), q.p(.12, 0, 1.24), (.16, .16), 3.2 * k, (1., .66, .30), 120).visible_glossy = False
-    # the plug board: a call at the ear, and the plug goes into its socket
+    # the plug board: a plug in each hand, one goes in as the other comes out
     q = posts['u-phone']
     t, p = st.desk(M, q, .46, (.36, .76, .55, .80), (.565, .82, .74, 1.24))
     st.patch(M, p, -.36, .36, .10, .37, 19, 8, 9, 3)
-    h = q.hand['R'][1]
-    s = p.foot(h, -p.n)
-    b = kit.Bag()
-    b.rod(s, h + (h - s) * .25, .0052, n=12)
-    b.make('plug', M['grip'], smooth=True)
-    kit.tube('plug cable', [h + (h - s) * .2, h + (h - s) * .8 - q.u * .03, h - q.f * .02 - q.u * .16 + q.r * .06, t.at(.26, .10, .01), t.at(.32, .16, .006)], .0042, M['cable'])
+    for k_, e in (('R', 1), ('L', -1)):
+        h = q.hand[k_][1]
+        s = p.foot(h, -p.n)
+        b = kit.Bag()
+        b.rod(s, h + (h - s) * .25, .0052, n=12)
+        b.make('plug', M['grip'], smooth=True)
+        kit.tube('plug cable', [h + (h - s) * .2, h + (h - s) * .8 - q.u * .03, h - q.f * .02 - q.u * .16 + q.r * .06 * e, t.at(.26 * e, .10, .01), t.at(.32 * e, .16, .006)], .0042, M['cable'])
     st.switches(M, p, -.36, .36, .042, 16, 8)
-    st.handset(M, q, 'L', t.at(-.36, .12, .02))
-    b = kit.Bag()
-    b.box(t.at(-.36, .11, .018), (.12, .16, .036), t.rot)
-    b.make('cradle', M['frame'], .006)
     st.paper('log', t, -.05, .09, .21, .15, M['paper'], turn=.08)
     hood(M, p, .44)
     glow(p, 0, .1, 3.6 * k)
     # the wheel: compass, two counters, a row of lamps
     q = posts['u-helm']
     t, p = st.desk(M, q, .36, (.44, .70, .70, .76), (.72, .78, .84, 1.00))
-    st.yoke(M, [q.hand['L'], q.hand['R']], t)
+    st.yoke(M, [q.hand['L'], q.hand['R']], t, ring=True)
     st.scope(M, p, 0, .13, .088, 0, 11, power=1.2)
     st.counter(M, p, -.24, .17, 4, 4)
     st.counter(M, p, .24, .17, 4, 5)
@@ -355,10 +352,10 @@ def crew(M, posts, g, rng, top, paint):
     import mathutils
     o.rotation_euler = mathutils.Vector(n).to_track_quat('-Z', 'Y').to_euler()
     l.shadow_soft_size, l.spot_size, l.spot_blend = .05, np.radians(84), .5
-    # the commander: a bar in the roof, and the hand microphone with its cord
+    # the commander: a hand at the post beside the helm, and the hand microphone with its cord
     q = posts['u-boss']
-    e = st.bar(M, [q.hand['R']], (.55, .55), .017, False)
-    st.rods(M, [(x + (y - x) * .08, (x + (y - x) * .08) * [1, 1, 0] + [0, 0, top - .08]) for x, y in (e, e[::-1])], .012)
+    x = q.hand['R'][1]
+    st.rods(M, [(x * [1, 1, 0], x * [1, 1, 0] + [0, 0, top])], .017)
     c, ax = q.hand['L'][1], q.hand['L'][2]
     ax = ax if ax[2] > 0 else -ax
     b = kit.Bag()
@@ -368,6 +365,6 @@ def crew(M, posts, g, rng, top, paint):
 
 
 T = 180
-SHOTS = {'b-exu': dict(cam=((-.32, -3.75, 2.06), (-.40, 3.5, 1.42), 25.5, 4., (0, 1.4, 1.2)), heads=((-1.92, .30, 1.78), (.28, .36, 1.92)), headset=('u-write', 'u-scope', 'u-helm'), smear=3.2,
+SHOTS = {'b-exu': dict(cam=((-.32, -3.75, 2.06), (-.40, 3.5, 1.42), 25.5, 4., (0, 1.4, 1.2)), heads=((-1.92, .30, 1.78), (.28, .36, 1.92)), headset=('u-write', 'u-scope', 'u-helm', 'u-phone'), smear=3.2,
                        people=[('u-write', -2.05, 3.05, T), ('u-write2', .18, 3.045, T), ('u-scope', -1.70, 1.12, 250), ('u-phone', -2.0, 2.55, 246), ('u-helm', -.40, 1.72, 176), ('u-gun', 1.38, -.05, 112),
                                ('u-break', 2.22, 1.80, 108), ('u-chart', -2.14, -1.08, 90), ('u-boss', 1.42, 1.02, 236)], expo=.5)}

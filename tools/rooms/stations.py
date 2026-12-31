@@ -168,8 +168,8 @@ def throttles(M, hands, plane, n=4, gap=.062, seed=0):
     g.make('quadrant grips', M['grip'], smooth=True)
 
 
-def yoke(M, hands, plane, col='steel'):
-    """a wheel of two horns on a column, as in a submarine or a heavy aircraft"""
+def yoke(M, hands, plane, col='steel', ring=False):
+    """a wheel of two horns on a column; ring: a full ring through both hands with three flat arms"""
     post = plane.post
     c = [h[1] for h in hands]
     m = sum(c) / 2
@@ -179,9 +179,18 @@ def yoke(M, hands, plane, col='steel'):
         ax = h[2] if h[2][2] > 0 else -h[2]
         g.lathe(h[1] - ax * .066, ax, [(0, .012), (.004, .017), (.060, .0185), (.125, .0175), (.134, .010)], 24)
         e = np.sign((h[1] - m) @ post.r)
+        if ring:
+            continue
         kit.tube('horn', [h[1] + ax * .050, h[1] + ax * .085 - post.r * e * .02, hub + post.r * e * .11 + post.u * .085, hub + post.r * e * .03 + post.u * .02], .0125, M[col])
         kit.tube('horn', [h[1] - ax * .055, h[1] - ax * .085 - post.r * e * .02, hub + post.r * e * .10 - post.u * .045, hub + post.r * e * .03 - post.u * .01], .0125, M[col])
         s.lathe(h[1] + ax * .066 - post.f * .010, unit(ax * .7 - post.f * .7), [(0, .008), (.006, .008), (.008, .005)], 12)
+    if ring:
+        up = unit(sum(h[2] if h[2][2] > 0 else -h[2] for h in hands))
+        up = unit(up - post.r * (up @ post.r))
+        R = abs(float((c[1] - c[0]) @ post.r)) / 2
+        kit.tube('rim', [m + (post.r * np.cos(t) + up * np.sin(t)) * R for t in np.linspace(0, 2 * np.pi, 48, endpoint=False)], .0135, M[col], cyclic=True)
+        for t in (0, np.pi, -np.pi / 2):
+            kit.tube('arm', [m + (post.r * np.cos(t) + up * np.sin(t)) * R, m + (post.r * np.cos(t) + up * np.sin(t)) * R * .5 + post.f * .02, hub], .010, M[col])
     b.lathe(hub + post.f * .035, -post.f, [(0, .050), (.05, .056), (.070, .052), (.078, .030), (.080, .001)], 28)
     foot = plane.foot(hub + post.f * .02, post.d(.18, 0, -1))
     d = unit(foot - hub)
@@ -481,7 +490,7 @@ def pane(M, plane, w, b0, b1, seed=0, light='line', back=True, course=True):
                     (h if rng.random() < .10 else m).rod(put(x, y), put(x + d, y), .0011, n=4)
                     x += d + .004
     if course:
-        c = np.array([w * .42, b0 + long * .46])
+        c = np.array([w * .20, b0 + long * .46])
         for q in (.032, .060, .088):
             t = np.linspace(rng.uniform(0, 1), rng.uniform(4.2, 6.2), 40)
             for x, y in zip(t[:-1], t[1:]):
