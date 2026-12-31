@@ -60,4 +60,14 @@ else {
     const keep = /vec4 keep\(vec4 c\)\{.*/.exec(src('./fx-tiles.js'))[0]; assert.ok(keep.indexOf('isnan(c)') > 0 && keep.indexOf('isnan(c)') < keep.indexOf('min('));
   });
   test('crystals and slivers are drawn from any distance: the way to them has no limit of a few radii', () => { const m = /float t0=(-?[\de.]+),t1=([\de.]+),turn/.exec(NOVA_F(2)); assert.ok(m && +m[1] <= -1e5 && +m[2] >= 1e5, m?.[0]); assert.ok(NOVA_F(2).includes('if(t0>=t1||t0<0.)return -1.;')); for (const k of [2, 8]) assert.equal(NOVA_F(k).split('at*=min(1.,(.99-L)/length(at));').length, 3, 'and none reaches out of the ball'); });
+  test('no net of dots: wherever a fire is shown, and however much it is enlarged, each of its four depths counts the same', async () => {
+    const { readFileSync } = await import('node:fs'), src = (n) => readFileSync(new URL(n, import.meta.url), 'utf8'), clamp = (x, l, h) => Math.min(h, Math.max(l, x)), mix = (a, b, k) => a + (b - a) * k, js = (names, body) => new Function('clamp', 'mix', 'abs', ...names, `return ${body.replace(/(\d)\.(?!\d)/g, '$1')}`).bind(null, clamp, mix, Math.abs);
+    const tiles = src('./fx-tiles.js'), nova = src('./fx-nova.js'), l = js(['a', 'soft'], /,l=(clamp\(.*?,0\.,1\.\));/.exec(tiles)[1]), w = js(['p', 'q'], /w=(clamp\(.*?\)\*\.5);/.exec(nova)[1]);
+    for (let x = 0; x < 3; x += .07) {
+      for (const soft of [0, .4, 1]) for (const ph of [0, 1]) { const p = x - (ph + .5) * .5, i = Math.floor(p), sum = [0, 1].reduce((s, j) => s + l(Math.abs(p - i - j) * 2, soft), 0); assert.ok(Math.abs(sum - 1) < 1e-9, `store ${x} ${soft} ${sum}`); }
+      const even = [0, 0], i = Math.floor(x + .5); for (let k = -1; k < 2; k++) even[(i + k + 2) % 2] += w(x, i + k); assert.ok(Math.abs(even[0] - .5) < 1e-9 && Math.abs(even[1] - .5) < 1e-9, `small ${x} ${even}`);
+    }
+    assert.ok(/float b=wide\?l\.x\*l\.y:\.25[/;]/.test(tiles)); const { DITHER } = await import('./fx-nova.js'); assert.ok(!/floor/.test(DITHER), 'all squares of two by two are the same'); for (const k of [1, 6]) assert.match(NOVA_F(k), /if\(none>0\.&&length\(o\)>1\.2&&!\(FORM==6&&dt>12\.\*Px\)\)/, 'round the eye no place is left out');
+  });
+  test('a fire round the eye keeps enough steps: its picture gets smaller first', async () => { const { plan, stepsOf, NEAR, SIZES, WORK } = await import('./fx-nova.js'); for (const [W, H] of [[1366, 768], [1920, 1080], [2560, 1440]]) { const n = stepsOf(2 * W, 'spc'), p = plan([[W * H, n, NEAR]]); assert.ok(n * p.less > NEAR - .5, `${W}: ${n * p.less}`); assert.ok(W > 2000 || W * H * n * p.less * SIZES[p.size] ** 2 * .66 <= WORK * 1.01, `${W} costs too much`); } });
 }
