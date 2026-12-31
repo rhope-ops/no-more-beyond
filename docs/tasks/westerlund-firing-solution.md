@@ -335,11 +335,11 @@ Step 1 of the plan for the hulls. The Maintainer: "a hull should decide the weap
 
 The perfect window of an ordinary pass is 80 to 87 ms wide. The test hand scatters by 70 ms, because with that it hits as many perfect ordinary shots as the Maintainer did (53 %). On a ship with two windows the counter-shot's window is 300 ms wide.
 
-## Version 40 (2026-12-31): four strong missiles, each with a moment
+## Version 41 (2026-12-31): four strong missiles, each with a moment
 
-Difficulty test only (`SERIES.few`, rules 40). Every other fight stays as it was: without `how.few`, 36 fixed fights end the same to the last digit. All numbers stand in lock-few.js (`FEW`, `STRONG`).
+Difficulty test only (`SERIES.few`, rules 41). Every other fight stays as it was: without `how.few`, 36 fixed fights end the same to the last digit. All numbers stand in lock-few.js (`FEW`, `STRONG`).
 
-- **The choice:** four missiles of four kinds before each battle, any mix, by key 1 to 4 or by click. The screen says which ships come and how large their shields are. The last choice stays. Nothing else carries over.
+- **The choice:** four missiles of four kinds before each battle, any mix, by key 1 to 4 or by click. The screen says which ships come and how large their shields are. The last choice stays. Hull damage carries over after a win, the shield is full again each battle, and a loss brings a fresh ship.
 - **Breaker (1):** takes the whole shield for 15 s, while it is up. A large shield (35 points or more) takes the engines with it, and that costs hull as every broken part does. **Torpedo (2):** ends a ship whose engines are out. A ship much larger than his keeps 30 % of its hull, and ends when it has 60 % or less. **Pulse (3):** stops every gun that charges, of all their ships, for 8 s. It counts when any gun charges, whatever ship he aims at. A spinal gun that it stops costs its own ship 40 % of its hull, and never ends it. **Disruptor (4):** while the shield is down, keeps it down and stops engines and guns for 5 s, so a Torpedo fits next. A ship much larger than his keeps its engines. No moment tells how much shield or hull an enemy has left: up and down show on the screen, and the word BREAKER comes only for a full shield.
 - **Wrong moment:** the missile is lost, and nothing happens.
 - **The alert** names the kind and its key under the ring, in blue. Danger always comes first. It speaks only for a missile that is worth it: with fewer missiles left than ships only for the largest ones, a Breaker only on a large shield and when he is outnumbered, a Disruptor only on a ship that it holds, and a Pulse only when two guns charge, a spinal gun does, or no more than two ships are left. After one word it is quiet for 6 s, unless that missile hit. The Torpedo and the Pulse against a spinal gun do not wait, and while a spinal gun charges PULSE comes before every other kind. R fires the kind that the alert shows.

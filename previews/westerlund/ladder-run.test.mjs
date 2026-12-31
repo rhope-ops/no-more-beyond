@@ -39,6 +39,8 @@ test('hull damage carries over from battle to battle, shield is full again, and 
   c.done(none({ won: true, hull: .64 })); assert.equal(c.hull, .64); assert.equal(c.next.how.hull, .64);
   const f = begin(c.next); assert.equal(f.me.hull, Math.round(f.me.full * .64)); assert.equal(f.me.sh, f.me.top);
   const reloaded = new Run().load(JSON.parse(JSON.stringify(c.fights))); assert.equal(reloaded.hull, .64); assert.equal(reloaded.next.how.hull, .64);
+  const cleanLow = c.done(none({ won: true, hull: .64, left: .64 * .7 + .3 })); assert.equal(cleanLow.hull0, .64);
+  assert.ok(margin(cleanLow) > margin({ won: true, hull: .5, left: .5 }), 'a spotless win from low carried hull is not ranked closer than a hard win from whole');
   c.done(none({ won: false, hull: 0 })); assert.equal(c.hull, 1); assert.equal(c.next.how.hull, undefined);
   const f2 = begin(c.next); assert.equal(f2.me.hull, f2.me.full); assert.equal(f2.me.sh, f2.me.top);
 });

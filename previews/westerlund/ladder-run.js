@@ -51,8 +51,8 @@ export const GOALS = {
 // the answer for each of them, in every battle: a chance can come up where nobody planned it
 export const chances = (q) => Object.fromEntries(Object.entries(GOALS).filter(([k]) => k !== 'both' && (k !== 'captain' || q.id === 'captain') && (k !== 'escort' || BATTLES[q.id].wing)).map(([k, f]) => { const { had, used } = f(q); return [k, had ? (used == null ? 'yes' : used ? 'used' : 'not used') : 'no chance']; }));
 export const told = (q) => { const G = GOALS[BATTLES[q.id].goal](q); return G.had || G.part ? G.says : G.none; };
-// how close it was: below 0 he lost. A won battle by what he had left, a lost one by what they had left
-export const margin = (q) => (q.won ? q.left : -(q.theirs ?? .5));
+// how close it was: below 0 he lost. A won battle by what he kept of what he brought in, a lost one by what they had left
+export const margin = (q) => (!q.won ? -(q.theirs ?? .5) : q.hull != null && q.hull0 > 0 && q.hull0 < 1 ? Math.min(1, q.hull / q.hull0) * .7 + Math.max(0, q.left - q.hull * .7) : q.left);
 // one battle, ready for new Fight(). was: how it ended the first time, when it comes again. knows: he has evaded a spinal shot, so the first one waits no more. hull: share of own hull carried over from the battle before (1 = whole)
 export function battle(id, { was = null, knows = false, hull = 1 } = {}) {
   const B = BATTLES[id], step = was ? (was.won ? STEP : -STEP) : 0; return { n: B.l.length, what: 'battle', id, name: B.name, ...(was && { again: true, step }), ships: shipsOf(id), news: was ? [['', `This is battle ${ORDER.indexOf(id) + 1} once more, one of your two closest. You ${was.won ? 'won it, so the crews are better now' : 'lost it, so the crews are weaker now'}.`]] : [...(id === ORDER[0] ? NEWS : []), ...B.news.map(([k, t]) => [k, k === 'siege' && !knows ? `${t} ${WAITS}` : t])], list: listOf(id, step), foe: FOE, seed: SEED * 37 + 1 + ORDER.indexOf(id) * 11 + (was ? 503 : 0), how: { each: true, cross: true, falls: true, holds: 'normal', learns: !knows, flies: true, soft: true, crews: true /* only a battlecruiser or a larger ship has one that repairs (lock-ships.js, mends) */, ...(B.sharp && { sharp: B.sharp }), ...(B.back && { back: B.back }), ...(B.wing && { wing: B.wing }), ...SERIES, ...(SERIES.tough && B.l.length > 3 && { tough: 'crowd' }), ...(hull > 0 && hull < 1 && { hull }) } };
@@ -67,7 +67,7 @@ export class Run {
   plan() { const i = this.fights.length, was = i >= ORDER.length ? this.close[i - ORDER.length] : null, id = ORDER[i] || was?.id; this.now = id && i < LENGTH ? { i, ...battle(id, { was, knows: this.knows, hull: this.hull }) } : null; }
   get next() { return this.now; } get togo() { return LENGTH - this.fights.length; }
   last(id) { return this.fights.findLast((q) => q.id === id) || null; }
-  done(r) { const { n, what, id, seed, again, step } = this.now, q = { ...r, n, what, id, seed, ...(again && { again, step }) }; q.goal = BATTLES[id].goal; q.chances = chances(q); this.fights.push(q); this.plan(); return q; }
+  done(r) { const { n, what, id, seed, again, step, how } = this.now, q = { ...r, n, what, id, seed, ...(how.hull > 0 && how.hull < 1 && { hull0: how.hull }), ...(again && { again, step }) }; q.goal = BATTLES[id].goal; q.chances = chances(q); this.fights.push(q); this.plan(); return q; }
   says(word) { const q = this.fights.at(-1); if (q) q.word = word; }
   // which pilot was the best, in his words
   picks(name) { const q = this.fights.at(-1); if (q) { q.best4 = name.toLowerCase(); q.chances = chances(q); } }
