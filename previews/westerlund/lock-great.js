@@ -26,7 +26,7 @@ export class Great {
   // how long the turn into the line takes, from how it lies now. → s that the charge starts later
   turns(A) { const l = this.line(A); this.secs = l ? turnFor(l.far) : 0; return waits(this.secs, T.gather); }
   line(A) {
-    const { st } = this, g = A.g, q0 = g.quaternion, spot = st.run1?.spot, F = st.reel.ships[this.k]; if (!spot || !F) return null; g.updateMatrixWorld(true); const m = this.mouth(), inv = QA.copy(q0).invert(), axis = (m.all || !m.d ? D.copy(m.dir).applyQuaternion(inv) : D.copy(m.d)).normalize(), at = P.copy(m.muzzle).sub(g.position).applyQuaternion(inv), to = Q.copy(spot.p).applyMatrix4(F.g.matrixWorld);
+    const { st } = this, g = A.g, q0 = g.quaternion, spot = st.run1?.spot, F = st.reel.ships[this.k]; if (!spot || !F) return null; g.updateMatrixWorld(true); const m = this.mouth(), inv = QA.copy(q0).invert(), axis = (m.pick?.g.node ? D.set(1, 0, 0) /* a gun on a mount finds the target by itself, so its barrel says nothing: the bow has to come round */ : m.all || !m.d ? D.copy(m.dir).applyQuaternion(inv) : D.copy(m.d)).normalize(), at = P.copy(m.muzzle).sub(g.position).applyQuaternion(inv), to = Q.copy(spot.p).applyMatrix4(F.g.matrixWorld);
     this.dq = new THREE.Quaternion(...linedUp(q0.toArray(), g.position.toArray(), axis.toArray(), at.toArray(), to.toArray())).multiply(inv); if (this.dq.w < 0) this.dq.set(-this.dq.x, -this.dq.y, -this.dq.z, -this.dq.w); return { far: 2 * Math.acos(Math.min(1, this.dq.w)) };
   }
   // until it fires the ship swings round, after that it holds the line. It gives the turn back when the eye is home again
