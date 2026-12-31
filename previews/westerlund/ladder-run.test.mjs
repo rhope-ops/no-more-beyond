@@ -34,3 +34,14 @@ test('the spinal gun speaks early and again, as long as it works: also after an 
     if (first != null || Math.min(broke ?? 99, T) > 30) n++; if ((first ?? 99) > 36 && Math.min(broke ?? 99, T) > 36) quiet++; /* 30 until 2026-12-31: now it must bring its bow round to him first */ if (first != null && Math.min(broke ?? 99, T) > first + 45) { long++; more += aims > 1; } }
   assert.equal(quiet, 0, `${id}, evade at ${at}: silent in ${quiet} battles`); assert.ok(n >= 3, `${id}, evade at ${at}: it aimed in ${n} of 6`); assert.equal(more, long, `${id}: only one shot in a long battle`); assert.equal(moved, 0, `${id}: it moved aside ${moved} times`); }
 });
+test('hull damage carries over from battle to battle, shield is full again, and a loss brings a fresh ship', () => {
+  const c = new Run(); assert.equal(c.hull, 1); assert.equal(c.next.how.hull, undefined);
+  c.done(none({ won: true, hull: .64 })); assert.equal(c.hull, .64); assert.equal(c.next.how.hull, .64);
+  const f = begin(c.next); assert.equal(f.me.hull, Math.round(f.me.full * .64)); assert.equal(f.me.sh, f.me.top);
+  const reloaded = new Run().load(JSON.parse(JSON.stringify(c.fights))); assert.equal(reloaded.hull, .64); assert.equal(reloaded.next.how.hull, .64);
+  c.done(none({ won: false, hull: 0 })); assert.equal(c.hull, 1); assert.equal(c.next.how.hull, undefined);
+  const f2 = begin(c.next); assert.equal(f2.me.hull, f2.me.full); assert.equal(f2.me.sh, f2.me.top);
+});
+test('no battle brief explains missile kinds or chaff', () => {
+  for (const id of ORDER) for (const [, t] of battle(id).news) assert.doesNotMatch(t, /\b(chaff|breaker|torpedo|pulse|disruptor)\b/i, `${id}: ${t}`);
+});
