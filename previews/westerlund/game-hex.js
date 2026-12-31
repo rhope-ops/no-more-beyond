@@ -3,6 +3,7 @@
 import { place, placeTags } from './space-gen.js';
 import { rel } from './game-core.js';
 import { EDGE, GROUND, radius, share } from './game-stars.js';
+import { where, whereHex } from './war-way.js';
 export { EDGE };
 export const WIDE = 2e7, SPACE = .075 * EDGE * Math.sqrt(3);          // m from one hex to the next, in a field and in open space. Samples
 const S3 = Math.sqrt(3), TAU = Math.PI * 2;
@@ -26,9 +27,9 @@ export const around = (k, n) => { const { f, q, r } = parse(k), l = []; for (let
 const grids = new Map(); export const grid = (w, f) => { const B = bodyOf(w, `${f}:0,0`), n = radius(B), id = `${f}/${n}`; if (!grids.has(id)) { if (grids.size > 40) grids.clear(); grids.set(id, around(`${f}:0,0`, n)); } return grids.get(id); };
 export const fields = (w, y) => Object.keys(w.systems[y].bodies).map((b) => `${y}.${b}`);
 
-// where a ship, a place or a hex is: its hex, and its point in the system
-export const hexAt = (w, id) => (isHex(id) ? id : w.places[id] ? w.places[id].hex : w.ships[id] ? (w.ships[id].at == null ? null : hexAt(w, w.ships[id].at)) : null);
-export const point = (w, id) => { const k = hexAt(w, id); return k ? centre(w, k) : null; };
+// where a ship, a place or a hex is: its hex, and its point in the system (also when a ship is under way)
+export const hexAt = (w, id) => (isHex(id) ? id : w.places[id] ? w.places[id].hex : w.ships[id] ? (w.ships[id].at == null ? whereHex(w, id) : hexAt(w, w.ships[id].at)) : null);
+export const point = (w, id) => { if (w.ships[id] && w.ships[id].at == null) return where(w, id)?.point || null; const k = hexAt(w, id); return k ? centre(w, k) : null; };
 // the places by hex. A place never moves, so the list is good until a new one is made (w.n counts all that is made)
 const lists = new WeakMap(); export const placesAt = (w, k) => { let l = lists.get(w.places); if (!l || l.n !== w.n) { l = { n: w.n, at: new Map() }; const places = w.places; for (const p in places) { const h = places[p].hex; let a = l.at.get(h); if (!a) l.at.set(h, a = []); a.push(p); } lists.set(w.places, l); } return l.at.get(k) || []; };
 // a hex that is not inside the body, moved out from its middle when it is
