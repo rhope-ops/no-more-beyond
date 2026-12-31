@@ -1,11 +1,12 @@
 """The new game (previews/westerlund/new-game.html), at three sizes of the window.
 
-Usage: python3 tests/westerlund_new_game_visual_e2e.py [--target server|bundle] [--out-dir DIR]
+Usage: python3 tests/westerlund_new_game_visual_e2e.py [--target server|bundle] [--size 1280|1920|2560|rest] [--out-dir DIR]
 
 Plays it in a headless browser on a local server: a name, two traits, each of the six jobs, a ship, and the last picture; then "Someone else" with an own past, plus and minus
 on the skills, and the yard. The other factions that have views of their own: their three pictures. Each time, at 1280 x 720, 1920 x 1080 and 2560 x 1440: no words on other words or on a button, none outside the window, no text under 15 px, no
 picture that is missing; both ships are drawn. Then a reload that keeps the captain, the message to the page around it, and no error on the page. The rules alone: start-self.test.mjs.
-Exit 0 only when every check passes. With --out-dir it writes the pictures there.
+Exit 0 only when every check passes. With --out-dir it writes the pictures there. --size plays one size only, and `rest` plays the other factions and the page around it:
+without a graphics card one size takes 4 to 10 minutes, so browser.yml gives each its own job.
 """
 import argparse
 import functools
@@ -19,6 +20,9 @@ sys.path.insert(0, str(ROOT / "tools"))
 from browser import launch  # noqa: E402
 
 SIZES = [(1920, 1080), (1280, 720), (2560, 1440)]  # the size that most people have goes first
+SLOW, PICTURE = 240_000, 120_000  # ms for a step and for a picture: a computer without a graphics card needs up to 33 s for one picture
+# nothing comes or fades any more. What pulses for ever does not count
+CALM = """() => !document.querySelector('.step.off') && document.getAnimations().every((a) => a.playState !== 'running' || a.effect.getComputedTiming().iterations === Infinity)"""
 LIVES = ["officer", "volunteer", "surveyor", "tow", "delegate"]
 LOOK = """() => {
   const root = document.querySelector('#new'), bad = [], words = [], walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
@@ -40,6 +44,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--target", choices=["server", "bundle"], default="server")
     ap.add_argument("--out-dir", default="")
+    ap.add_argument("--size", choices=[*(str(w) for w, _ in SIZES), "rest"], default="")
     args = ap.parse_args(argv)
     if args.target != "server":
         print("[SKIP] westerlund new game: runs on the server target")
@@ -59,16 +64,17 @@ def main(argv=None):
 
     def visit(browser, w, h):
         p = browser.new_page(viewport={"width": w, "height": h})
-        p.set_default_timeout(12_000)
+        p.set_default_timeout(SLOW)
         p.on("pageerror", lambda e: errors.append(str(e)))
         p.on("response", lambda r: errors.append(f"{r.status} {r.url}") if r.status >= 400 and "favicon" not in r.url else None)
 
         def look(name):
             p.wait_for_timeout(2200)
+            p.wait_for_function(CALM)  # a slow computer is still in the middle of a fade
             bad = p.evaluate(LOOK)
             check(f"{w}: {name}: words and pictures", not bad, "; ".join(bad[:6]))
             if args.out_dir:
-                p.screenshot(path=str(Path(args.out_dir) / f"{name}-{w}.png"))
+                p.screenshot(path=str(Path(args.out_dir) / f"{name}-{w}.png"), timeout=PICTURE)
 
         now = ".step:not(.off) "
         captain = lambda k: p.evaluate(f"() => newGame.c.{k}")  # noqa: E731
@@ -173,6 +179,7 @@ def main(argv=None):
     def others(browser):  # their own world, capital and window. There are no jobs yet
         for f in ("spc", "mma"):
             p = browser.new_page(viewport={"width": 1366, "height": 768})
+            p.set_default_timeout(SLOW)
             p.on("pageerror", lambda e: errors.append(str(e)))
             p.on("response", lambda r: errors.append(f"{r.status} {r.url}") if r.status >= 400 and "favicon" not in r.url else None)
             p.goto(f"http://127.0.0.1:{srv.server_port}/previews/westerlund/new-game.html?faction={f}")
@@ -183,12 +190,14 @@ def main(argv=None):
                 p.click(f'.step:not(.off) [data-id="{sel}"]', force=True)
             p.wait_for_function("() => newGame.step === 'job'")
             p.wait_for_timeout(2200)
+            p.wait_for_function(CALM)
             bad = p.evaluate(LOOK)
             check(f"{f}: its own window, and no jobs", not bad and not p.query_selector(".jobs") and not p.is_visible(".berths"), "; ".join(bad[:6]))
             p.close()
 
     def frame(browser):  # the page around it gets the captain
         p = browser.new_page(viewport={"width": 1280, "height": 720})
+        p.set_default_timeout(SLOW)
         p.goto(f"http://127.0.0.1:{srv.server_port}/fonts/")
         p.evaluate("() => new Promise((r) => { onmessage = (e) => { globalThis.got = e.data; }; document.body.innerHTML = '<iframe style=\"width:1200px;height:680px\" src=\"/previews/westerlund/new-game.html\"></iframe>'; document.querySelector('iframe').onload = r; })")
         f = p.frames[1]
@@ -198,7 +207,7 @@ def main(argv=None):
             if "life" in sel:
                 f.wait_for_function("() => newGame.step === 'job'")
             p.wait_for_timeout(1300)  # a new step takes no press while it comes
-            f.locator(f".step:not(.off) {sel}, .berths {sel}").click(timeout=12_000, force=True)
+            f.locator(f".step:not(.off) {sel}, .berths {sel}").click(force=True)
         p.wait_for_function("() => globalThis.got")
         check("the page around it gets the captain", p.evaluate("() => got.start.ok && got.start.captain + ', ' + got.start.ship.name") == "Mara Voss, Jackal")
         p.close()
@@ -206,9 +215,11 @@ def main(argv=None):
     with sync_playwright() as pw:
         browser = launch(pw.chromium, headless=True)
         for w, h in SIZES:
-            visit(browser, w, h)
-        others(browser)
-        frame(browser)
+            if args.size in ("", str(w)):
+                visit(browser, w, h)
+        if args.size in ("", "rest"):
+            others(browser)
+            frame(browser)
         browser.close()
     srv.shutdown()
     check("no error on the page", not errors, "; ".join(errors[:4]))
