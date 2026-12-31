@@ -268,6 +268,28 @@ test('RULES_2 mechanics: shield break/delay, destructible turrets, crews/range/s
   const pA = rHR.sides[0].positions[0], pB = rHR.sides[1].positions[0];
   const hrDist = Math.hypot(pB.x - pA.x, pB.z - pA.z);
   assert.ok(pA.hrPhase === 'retreat' && hrDist > 20000, `ship must retreat after firing spinal (phase=${pA.hrPhase}, dist=${hrDist.toFixed(0)} m)`);
+
+  // 12. Reach-aware largest/smallest targeting: Frigate with 3 km guns on chargeBig shoots an in-reach Frigate when DN is beyond 3 km reach
+  const lightFr = mk('light-fr', 400, Array.from({ length: 4 }, () => gun('rail', 0.5, ALL_FREE)));
+  const mixedB = [...Array.from({ length: 15 }, () => unarmedStd('Frigate')), unarmedStd('Dreadnought')];
+  const rReach = fight([lightFr], mixedB, {
+    rules: RULES_2, seed: 1, startDist: 2500, noMove: true, noTurn: true, plan: ['chargeBig', 'hold'], maxSeconds: 15,
+  });
+  assert.ok(rReach.sides[0].shots > 0, 'Frigate on chargeBig must shoot in-reach Frigates when DN is beyond 3 km reach');
+
+  // 13. Fleet ambush starts near 3 km even on chargeBig (no echelon lag), and BC-led echelon starts at true 17 km (not 19 km)
+  const rAmbPos = fight(stdFleet, [unarmedStd('Sovereign')], {
+    rules: RULES_2, seed: 1, ambush: true, noMove: true, plan: ['chargeBig', 'hold'], maxSeconds: 1, recordPositions: true,
+  });
+  const minAmbX = Math.min(...rAmbPos.sides[0].positions.map((p) => p.x));
+  assert.ok(minAmbX >= -3600, `ambushing fleet must start near 3 km astern, not echelon-lagged (min x=${minAmbX.toFixed(0)} m)`);
+  const bcLed = [unarmedStd('Battlecruiser'), unarmedStd('Cruiser')];
+  const rBcStart = fight(bcLed, bcLed, {
+    rules: RULES_2, seed: 1, startDist: 17000, noMove: true, plan: 'holdEchSalvoB', maxSeconds: 1, recordPositions: true,
+  });
+  const bcA = rBcStart.sides[0].positions.find((p) => p.cls === 4).x;
+  const bcB = rBcStart.sides[1].positions.find((p) => p.cls === 4).x;
+  assert.ok(Math.abs((bcB - bcA) - 17000) < 1, `BC-led echelon must start at 17 km, got ${(bcB - bcA).toFixed(0)} m`);
 });
 
 test('Proof 1: determinism and state-based damage conservation (<= 0.1%) hold under both RULES_1 and RULES_2', () => {
@@ -424,10 +446,15 @@ test('Proof 5: equal fleets with equal plans win 45% to 55% of 400 fights (RULES
     shipBlueprint(standardShipData('Frigate'), { rules: RULES_2 }),
     shipBlueprint(standardShipData('Frigate'), { rules: RULES_2 }),
   ];
-  let score = 0;
+  let winsA = 0, winsB = 0, draws = 0;
   for (let seed = 1; seed <= 400; seed++) {
-    score += fight(squad, squad, { rules: RULES_2, seed, plan: 'holdEchSalvoB' }).winScore;
+    const w = fight(squad, squad, { rules: RULES_2, seed, plan: 'holdEchSalvoB' }).winner;
+    if (w === 0) winsA++;
+    else if (w === 1) winsB++;
+    else draws++;
   }
-  const share = score / 400;
-  assert.ok(share >= 0.45 && share <= 0.55, `symmetry share ${(share * 100).toFixed(2)}% outside [45%, 55%]`);
+  const decided = winsA + winsB;
+  assert.ok(decided >= 360, `too many draws (${draws}/400); equal-fleet test must decide most fights`);
+  const share = winsA / decided;
+  assert.ok(share >= 0.45 && share <= 0.55, `decided win share ${(share * 100).toFixed(2)}% (${winsA}/${decided}, draws=${draws}) outside [45%, 55%]`);
 });

@@ -516,8 +516,9 @@ if (!isMainThread && workerData?.__fleetCountWorker) {
   } else {
     // === Count 2 (RULES_2) Part E Tables 1-9: Standard ships first, then drawn ships ===
     const duelSearch = { A: DUEL_PLANS, B: DUEL_PLANS, screenN: 4 };
-    const sovSearchFast = { A: FLEET_PLANS, B: FLEET_PLANS, screenN: 1, refineN: 4 };
-    const fleetSearch = { A: FLEET_PLANS, B: FLEET_PLANS, screenN: 1, refineN: 4 };
+    const duelSearchFast = { A: DUEL_PLANS, B: DUEL_PLANS, screenN: 2, refineN: 4 };
+    const sovSearchFast = { A: FLEET_PLANS, B: FLEET_PLANS, screenN: 1, refineN: 3 };
+    const fleetSearch = { A: FLEET_PLANS, B: FLEET_PLANS, screenN: 1, refineN: 3 };
 
     // Table 1: Steps with +-1 ship (standard first, then drawn exu, jsn, gfd, nmb)
     if (wanted.has(1)) {
@@ -538,7 +539,7 @@ if (!isMainThread && workerData?.__fleetCountWorker) {
         const tag = noFighters ? 'noF' : 'F';
         for (const crew of [5, 7, 10]) {
           for (const k of [1, 2, 3]) {
-            add(2, `std Sov vs ${k} std (${tag}, c${crew})`, std({ cls: 'Sovereign', n: 1 }), fleetSpec('std', k), 24, { crew, noFighters }, null, sovSearchFast);
+            add(2, `std Sov vs ${k} std (${tag}, c${crew})`, std({ cls: 'Sovereign', n: 1 }), fleetSpec('std', k), 16, { crew, noFighters }, null, sovSearchFast);
           }
         }
       }
@@ -546,26 +547,26 @@ if (!isMainThread && workerData?.__fleetCountWorker) {
         const sov = ROSTER[f].Sovereign;
         for (const crew of [5, 7, 10]) {
           for (const k of [1, 2, 3]) {
-            add(2, `${sov} vs ${k} exu (F, c${crew})`, ships({ id: sov, n: 1 }), fleetSpec('exu', k), 20, { crew }, null, sovSearchFast);
+            add(2, `${sov} vs ${k} exu (F, c${crew})`, ships({ id: sov, n: 1 }), fleetSpec('exu', k), 12, { crew }, null, sovSearchFast);
           }
         }
         for (const k of [1, 2, 3]) {
-          add(2, `${sov} vs ${k} exu (noF, c5)`, ships({ id: sov, n: 1 }), fleetSpec('exu', k), 20, { crew: 5, noFighters: true }, null, sovSearchFast);
+          add(2, `${sov} vs ${k} exu (noF, c5)`, ships({ id: sov, n: 1 }), fleetSpec('exu', k), 12, { crew: 5, noFighters: true }, null, sovSearchFast);
         }
       }
       for (const f of ['jsn', 'gfd']) {
         const sov = ROSTER[f].Sovereign;
         for (const k of [1, 2, 3]) {
-          add(2, `${sov} vs ${k} exu (F, c5)`, ships({ id: sov, n: 1 }), fleetSpec('exu', k), 20, { crew: 5 }, null, sovSearchFast);
+          add(2, `${sov} vs ${k} exu (F, c5)`, ships({ id: sov, n: 1 }), fleetSpec('exu', k), 12, { crew: 5 }, null, sovSearchFast);
         }
       }
     }
 
     // Table 3: 3 fleets + Sovereign vs 3, 4, 5 fleets (standard first, then drawn)
     if (wanted.has(3)) {
-      for (const k of [3, 4, 5]) add(3, `3 std+Sov vs ${k} std`, fleetSpec('std', 3, true), fleetSpec('std', k, false), 16, {}, null, fleetSearch);
+      for (const k of [3, 4, 5]) add(3, `3 std+Sov vs ${k} std`, fleetSpec('std', 3, true), fleetSpec('std', k, false), 12, {}, null, fleetSearch);
       for (const f of ['exu', 'jsn', 'nmb']) {
-        for (const k of [3, 4, 5]) add(3, `3 ${f}+Sov vs ${k} ${f}`, fleetSpec(f, 3, true), fleetSpec(f, k, false), 12, {}, null, fleetSearch);
+        for (const k of [3, 4, 5]) add(3, `3 ${f}+Sov vs ${k} ${f}`, fleetSpec(f, 3, true), fleetSpec(f, k, false), 10, {}, null, fleetSearch);
       }
     }
 
@@ -593,36 +594,36 @@ if (!isMainThread && workerData?.__fleetCountWorker) {
       }
     }
 
-    // Table 5: Focus vs spread in 1vMany and fleet vs fleet (standard & drawn)
+    // Table 5: Focus vs spread in 1vMany and fleet vs fleet (standard & drawn, with Part D plan search)
     if (wanted.has(5)) {
       const pairs5 = [
-        ['std 1Cr vs 2Fr', std({ cls: 'Cruiser', n: 1 }), std({ cls: 'Frigate', n: 2 }), 40],
-        ['std 1BC vs 3Cr', std({ cls: 'Battlecruiser', n: 1 }), std({ cls: 'Cruiser', n: 3 }), 40],
-        ['std 1DN vs 4BC', std({ cls: 'Dreadnought', n: 1 }), std({ cls: 'Battlecruiser', n: 4 }), 40],
-        ['std 1Sov vs 1f', std({ cls: 'Sovereign', n: 1 }), fleetSpec('std', 1), 24],
-        ['std 1f vs 1f', fleetSpec('std', 1), fleetSpec('std', 1), 24],
-        ['exu 1Sov vs 1f', ships({ id: 'exu-P-ship5', n: 1 }), fleetSpec('exu', 1), 24],
-        ['exu 1f vs 1f', fleetSpec('exu', 1), fleetSpec('exu', 1), 24],
-        ['gfd 1f vs exu 1f', fleetSpec('gfd', 1), fleetSpec('exu', 1), 24],
+        ['std 1Cr vs 2Fr', std({ cls: 'Cruiser', n: 1 }), std({ cls: 'Frigate', n: 2 }), 24, duelSearchFast],
+        ['std 1BC vs 3Cr', std({ cls: 'Battlecruiser', n: 1 }), std({ cls: 'Cruiser', n: 3 }), 24, duelSearchFast],
+        ['std 1DN vs 4BC', std({ cls: 'Dreadnought', n: 1 }), std({ cls: 'Battlecruiser', n: 4 }), 24, duelSearchFast],
+        ['std 1Sov vs 1f', std({ cls: 'Sovereign', n: 1 }), fleetSpec('std', 1), 16, sovSearchFast],
+        ['std 1f vs 1f', fleetSpec('std', 1), fleetSpec('std', 1), 16, fleetSearch],
+        ['exu 1Sov vs 1f', ships({ id: 'exu-P-ship5', n: 1 }), fleetSpec('exu', 1), 16, sovSearchFast],
+        ['exu 1f vs 1f', fleetSpec('exu', 1), fleetSpec('exu', 1), 16, fleetSearch],
+        ['gfd 1f vs exu 1f', fleetSpec('gfd', 1), fleetSpec('exu', 1), 16, fleetSearch],
       ];
-      for (const [tag, sA, sB, cnt] of pairs5) {
-        add(5, `${tag} | F vs F`, sA, sB, cnt, { fireMode: ['focus', 'focus'] });
-        add(5, `${tag} | S vs F`, sA, sB, cnt, { fireMode: ['spread', 'focus'] });
-        add(5, `${tag} | F vs S`, sA, sB, cnt, { fireMode: ['focus', 'spread'] });
-        add(5, `${tag} | S vs S`, sA, sB, cnt, { fireMode: ['spread', 'spread'] });
+      for (const [tag, sA, sB, cnt, srch] of pairs5) {
+        add(5, `${tag} | F vs F`, sA, sB, cnt, { fireMode: ['focus', 'focus'] }, null, srch);
+        add(5, `${tag} | S vs F`, sA, sB, cnt, { fireMode: ['spread', 'focus'] }, null, srch);
+        add(5, `${tag} | F vs S`, sA, sB, cnt, { fireMode: ['focus', 'spread'] }, null, srch);
+        add(5, `${tag} | S vs S`, sA, sB, cnt, { fireMode: ['spread', 'spread'] }, null, srch);
       }
     }
 
-    // Table 6: Ambush — Cruiser (7 & 17 torps) vs Dreadnought; 1 fleet vs sleeping Sovereign; crews 5, 7, 10
+    // Table 6: Ambush — Cruiser (7 & 17 torps) vs Dreadnought; 1 fleet vs sleeping Sovereign; crews 5, 7, 10 (with Part D plan search)
     if (wanted.has(6)) {
       for (const crew of [5, 7, 10]) {
-        add(6, `std Cr(7t) ambush DN (c${crew})`, std({ cls: 'Cruiser', n: 1, torpsOverride: 7 }), std({ cls: 'Dreadnought', n: 1 }), 40, { ambush: true, crew, plan: ['charge', 'hold'] });
-        add(6, `std Cr(17t) ambush DN (c${crew})`, std({ cls: 'Cruiser', n: 1, torpsOverride: 17 }), std({ cls: 'Dreadnought', n: 1 }), 40, { ambush: true, crew, plan: ['charge', 'hold'] });
-        add(6, `std 1f ambush Sov (c${crew})`, fleetSpec('std', 1), std({ cls: 'Sovereign', n: 1 }), 24, { ambush: true, crew, plan: ['chargeBig', 'hold'] });
-        add(6, `exu Cr(7t) ambush DN (c${crew})`, ships({ id: 'exu-P-role5', n: 1, torpsOverride: 7 }), ships({ id: 'exu-P-ship3', n: 1 }), 30, { ambush: true, crew, plan: ['charge', 'hold'] });
-        add(6, `exu Cr(17t) ambush DN (c${crew})`, ships({ id: 'exu-P-role5', n: 1, torpsOverride: 17 }), ships({ id: 'exu-P-ship3', n: 1 }), 30, { ambush: true, crew, plan: ['charge', 'hold'] });
-        add(6, `exu 1f ambush exu Sov (c${crew})`, fleetSpec('exu', 1), ships({ id: 'exu-P-ship5', n: 1 }), 24, { ambush: true, crew, plan: ['chargeBig', 'hold'] });
-        add(6, `exu 1f ambush nmb Sov (c${crew})`, fleetSpec('exu', 1), ships({ id: 'nmb-P-role10', n: 1 }), 24, { ambush: true, crew, plan: ['chargeBig', 'hold'] });
+        add(6, `std Cr(7t) ambush DN (c${crew})`, std({ cls: 'Cruiser', n: 1, torpsOverride: 7 }), std({ cls: 'Dreadnought', n: 1 }), 24, { ambush: true, crew }, null, duelSearchFast);
+        add(6, `std Cr(17t) ambush DN (c${crew})`, std({ cls: 'Cruiser', n: 1, torpsOverride: 17 }), std({ cls: 'Dreadnought', n: 1 }), 24, { ambush: true, crew }, null, duelSearchFast);
+        add(6, `std 1f ambush Sov (c${crew})`, fleetSpec('std', 1), std({ cls: 'Sovereign', n: 1 }), 16, { ambush: true, crew }, null, fleetSearch);
+        add(6, `exu Cr(7t) ambush DN (c${crew})`, ships({ id: 'exu-P-role5', n: 1, torpsOverride: 7 }), ships({ id: 'exu-P-ship3', n: 1 }), 24, { ambush: true, crew }, null, duelSearchFast);
+        add(6, `exu Cr(17t) ambush DN (c${crew})`, ships({ id: 'exu-P-role5', n: 1, torpsOverride: 17 }), ships({ id: 'exu-P-ship3', n: 1 }), 24, { ambush: true, crew }, null, duelSearchFast);
+        add(6, `exu 1f ambush exu Sov (c${crew})`, fleetSpec('exu', 1), ships({ id: 'exu-P-ship5', n: 1 }), 16, { ambush: true, crew }, null, fleetSearch);
+        add(6, `exu 1f ambush nmb Sov (c${crew})`, fleetSpec('exu', 1), ships({ id: 'nmb-P-role10', n: 1 }), 16, { ambush: true, crew }, null, fleetSearch);
       }
     }
 
@@ -631,13 +632,13 @@ if (!isMainThread && workerData?.__fleetCountWorker) {
       for (const cls of ['Frigate', 'Cruiser', 'Battlecruiser', 'Dreadnought', 'Sovereign']) {
         add(7, `std 1v1 ${cls}`, std({ cls, n: 1 }), std({ cls, n: 1 }), 40, {}, null, duelSearch);
       }
-      add(7, 'std 72v72 (3f vs 3f)', fleetSpec('std', 3), fleetSpec('std', 3), 16, {}, null, fleetSearch);
+      add(7, 'std 72v72 (3f vs 3f)', fleetSpec('std', 3), fleetSpec('std', 3), 12, {}, null, fleetSearch);
       for (const f of ['exu', 'jsn', 'nmb']) {
         for (const cls of ['Frigate', 'Cruiser', 'Battlecruiser', 'Dreadnought']) {
           const u = unitOf(f, cls);
           add(7, `${f} 1v1 ${cls}`, ships(u), ships(u), 30, {}, null, duelSearch);
         }
-        add(7, `${f} 72v72 (3f vs 3f)`, fleetSpec(f, 3), fleetSpec(f, 3), 12, {}, null, fleetSearch);
+        add(7, `${f} 72v72 (3f vs 3f)`, fleetSpec(f, 3), fleetSpec(f, 3), 10, {}, null, fleetSearch);
       }
     }
 
@@ -646,12 +647,12 @@ if (!isMainThread && workerData?.__fleetCountWorker) {
       for (let i = 0; i < POINT_MIXES.length; i++) {
         for (let j = i + 1; j < POINT_MIXES.length; j++) {
           const a = POINT_MIXES[i], b = POINT_MIXES[j];
-          add(8, `std: ${a.name.split('(')[0]} vs ${b.name.split('(')[0]}`, mixSpec('std', a), mixSpec('std', b), 16, {}, { mixA: i, mixB: j, fleet: 'std' }, fleetSearch);
+          add(8, `std: ${a.name.split('(')[0]} vs ${b.name.split('(')[0]}`, mixSpec('std', a), mixSpec('std', b), 12, {}, { mixA: i, mixB: j, fleet: 'std' }, fleetSearch);
         }
       }
       for (let j = 1; j < POINT_MIXES.length; j++) {
         const a = POINT_MIXES[0], b = POINT_MIXES[j];
-        add(8, `exu: ${a.name.split('(')[0]} vs ${b.name.split('(')[0]}`, mixSpec('exu', a), mixSpec('exu', b), 16, {}, { mixA: 0, mixB: j, fleet: 'exu' }, fleetSearch);
+        add(8, `exu: ${a.name.split('(')[0]} vs ${b.name.split('(')[0]}`, mixSpec('exu', a), mixSpec('exu', b), 12, {}, { mixA: 0, mixB: j, fleet: 'exu' }, fleetSearch);
       }
     }
 
@@ -663,7 +664,6 @@ if (!isMainThread && workerData?.__fleetCountWorker) {
         Dreadnought: std({ cls: 'Battlecruiser', n: 4 }),
         Sovereign: fleetSpec('std', 2),
       };
-      const duelSearch9 = { A: DUEL_PLANS, B: DUEL_PLANS, screenN: 2, refineN: 4 };
       for (const clsName of ['Cruiser', 'Battlecruiser', 'Dreadnought', 'Sovereign']) {
         const clsIdx = CLASSES.indexOf(clsName);
         const list = SHIPS.filter((s) => classOf(s.len, RULES_2) === clsIdx);
@@ -675,10 +675,10 @@ if (!isMainThread && workerData?.__fleetCountWorker) {
             `${clsName}: ${s.id} (${s.fleet})`,
             ships({ id: s.id, n: 1 }),
             stepFoe[clsName],
-            isSov ? 12 : 20,
+            isSov ? 10 : 16,
             {},
             delta,
-            isSov ? sovSearchFast : duelSearch9,
+            isSov ? sovSearchFast : duelSearchFast,
           );
         }
       }

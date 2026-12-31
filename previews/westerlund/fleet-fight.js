@@ -240,20 +240,23 @@ function makeShipInstance(bp, side, id, x, z, yaw, rules, {
   };
 }
 
-function pickTargets(ship, pool, k, targetMode, out) {
+function pickTargets(ship, pool, k, targetMode, maxReach2, out) {
   const sx = ship.x, sz = ship.z;
   const baseLen = out.length;
   const limit = baseLen + k;
   const isLargest = targetMode === 'largest';
   const isSmallest = targetMode === 'smallest';
+  const checkReach = (isLargest || isSmallest) && maxReach2 > 0;
   for (let i = 0; i < pool.length; i++) {
     const f = pool[i];
     const dx = f.x - sx, dz = f.z - sz;
     const d2 = dx * dx + dz * dz;
+    const inR = checkReach ? (d2 <= maxReach2) : true;
     let pos = out.length;
     if (pos >= limit) {
       const last = out[pos - 1];
-      const better = isLargest && f.cls !== last.f.cls ? f.cls > last.f.cls
+      const better = inR !== last.inR ? inR
+        : isLargest && f.cls !== last.f.cls ? f.cls > last.f.cls
         : isSmallest && f.cls !== last.f.cls ? f.cls < last.f.cls
         : d2 !== last.d2 ? d2 < last.d2 : f.id < last.f.id;
       if (!better) continue;
@@ -263,14 +266,15 @@ function pickTargets(ship, pool, k, targetMode, out) {
     }
     while (pos > baseLen) {
       const prev = out[pos - 1];
-      const better = isLargest && f.cls !== prev.f.cls ? f.cls > prev.f.cls
+      const better = inR !== prev.inR ? inR
+        : isLargest && f.cls !== prev.f.cls ? f.cls > prev.f.cls
         : isSmallest && f.cls !== prev.f.cls ? f.cls < prev.f.cls
         : d2 !== prev.d2 ? d2 < prev.d2 : f.id < prev.f.id;
       if (!better) break;
       out[pos] = prev;
       pos--;
     }
-    out[pos] = { f, d2, d: Math.sqrt(d2) };
+    out[pos] = { f, d2, d: Math.sqrt(d2), inR };
   }
 }
 
@@ -408,7 +412,7 @@ function stepTargetsAndMove(ctx, step, alive, aliveWar, aliveFighters, sleeping)
     const list = alive[side];
     const isSleep = sleeping[side];
     const warCount = aliveWar[side].length;
-    const isEchelon = pl.formation === 'echelon' && warCount > 1;
+    const isEchelon = pl.formation === 'echelon' && warCount > 1 && !ctx.ambush;
     let minDepth = 0, leadX = gcx, leadZ = gcz, leadSpeed = Infinity, ax = side === 0 ? 1 : -1, az = 0;
     if (isEchelon) {
       minDepth = Infinity;
@@ -431,6 +435,7 @@ function stepTargetsAndMove(ctx, step, alive, aliveWar, aliveFighters, sleeping)
       if (ad > 1e-6) { ax = adx / ad; az = adz / ad; }
     }
 
+    const torpReach = ctx.TORPEDO.reach;
     for (let i = 0; i < list.length; i++) {
       const s = list[i];
       s.hasNext = false;
@@ -450,9 +455,11 @@ function stepTargetsAndMove(ctx, step, alive, aliveWar, aliveFighters, sleeping)
         picked = [];
         const primaryPool = foeWars.length ? foeWars : foes;
         const tMode = s.isFighter ? 'nearest' : pl.targetMode;
-        pickTargets(s, primaryPool, maxT, tMode, picked);
+        const atkR = s.torpsLeft > 0 && torpReach > s.bp.maxWeaponReach ? torpReach : s.bp.maxWeaponReach;
+        const maxR2 = atkR * atkR;
+        pickTargets(s, primaryPool, maxT, tMode, maxR2, picked);
         if (picked.length < maxT && !s.isFighter && foeWars.length > 0 && foeFtrs.length > 0) {
-          pickTargets(s, foeFtrs, maxT - picked.length, 'nearest', picked);
+          pickTargets(s, foeFtrs, maxT - picked.length, 'nearest', maxR2, picked);
         }
         s.targets = picked;
         s.targetTick = step;
@@ -537,7 +544,8 @@ function stepTargetsAndMove(ctx, step, alive, aliveWar, aliveFighters, sleeping)
         if (effSpeed > speedCap) effSpeed = speedCap;
         if (vl > 1e-6 && SIM.reverseSpeedMult < 1) {
           const fdot = (vx / vl) * s.cosYaw + (vz / vl) * s.sinYaw;
-          if (moveMode === 'kite' || fdot < -1e-6) effSpeed *= SIM.reverseSpeedMult;
+          if (moveMode === 'kite') effSpeed *= SIM.reverseSpeedMult;
+          else if (fdot < 0) effSpeed *= 1 + (1 - SIM.reverseSpeedMult) * fdot;
         }
         const stepDist = effSpeed * dt;
         s.nx = vl > 1e-6 ? s.x + (vx / vl) * stepDist : s.x;
@@ -957,20 +965,24 @@ export function fight(listA, listB, opts = {}) {
     const shieldShare = isAmbushDef ? AMBUSH.defenderShieldShare : 1;
     const ambushSlewRad = isAmbushDef ? AMBUSH.turretExtraTurnDeg * DEG : 0;
 
-    if (plans[side].formation === 'echelon') {
+    if (plans[side].formation === 'echelon' && !ambush) {
+      let minDepth = Infinity;
       const byDepth = new Map();
       for (const bp of bps) {
         const d = SIM.echelonDepth[bp.cls] || 0;
+        if (d < minDepth) minDepth = d;
         if (!byDepth.has(d)) byDepth.set(d, []);
         byDepth.get(d).push(bp);
       }
+      if (!Number.isFinite(minDepth)) minDepth = 0;
       for (const [depth, grp] of byDepth) {
+        const relDepth = depth - minDepth;
         for (let i = 0; i < grp.length; i++) {
           const bp = grp[i];
           if (bp.weapons.length > maxWeaponsPerShip) maxWeaponsPerShip = bp.weapons.length;
           const zOff = (i - (grp.length - 1) / 2) * SIM.formationSpacing * dir;
           const yaw = (noTurn || isAmbushDef) ? baseYaw : wrapAngle(baseYaw - bp.bestBearing);
-          const s = makeShipInstance(bp, side, nextId++, baseX - depth * dir, zOff, yaw, rules, {
+          const s = makeShipInstance(bp, side, nextId++, baseX - relDepth * dir, zOff, yaw, rules, {
             noTurn, initialCooldownShare, shieldShare, ambushSlewRad,
           });
           if (noTorps) s.torpsLeft = 0;
@@ -982,13 +994,15 @@ export function fight(listA, listB, opts = {}) {
     }
 
     const cols = Math.ceil(Math.sqrt(bps.length));
+    const rows = Math.ceil(bps.length / cols);
+    const spacing = ambush ? SIM.formationSpacing * 0.5 : SIM.formationSpacing;
     for (let i = 0; i < bps.length; i++) {
       const bp = bps[i];
       if (bp.weapons.length > maxWeaponsPerShip) maxWeaponsPerShip = bp.weapons.length;
       const row = Math.floor(i / cols);
       const col = i % cols;
-      const zOff = (col - (cols - 1) / 2) * SIM.formationSpacing * dir;
-      const xOff = -row * SIM.formationSpacing * dir;
+      const zOff = (col - (cols - 1) / 2) * spacing * dir;
+      const xOff = ambush ? -(row - (rows - 1) / 2) * spacing * dir : -row * spacing * dir;
       const yaw = (noTurn || isAmbushDef) ? baseYaw : wrapAngle(baseYaw - bp.bestBearing);
       const s = makeShipInstance(bp, side, nextId++, baseX + xOff, zOff, yaw, rules, {
         noTurn, initialCooldownShare, shieldShare, ambushSlewRad,
