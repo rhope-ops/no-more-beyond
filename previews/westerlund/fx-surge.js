@@ -157,7 +157,7 @@ export class Surge {
     fx.puff(p.x, p.y, p.z, r * (.25 + .3 * k), 6 * f0, 6 * f0, 6.4 * f0, 0, 3); fx.puff(p.x, p.y, p.z, r * (3 + 3 * k), col[0] * f0 * .16, col[1] * f0 * .16, col[2] * f0 * .16);
     // short threads burst out of the mouth and are pulled back in
     this.sign(kind, fx, p, d, r, col, a, f0, seed, full, false, o.lip); const n = wild ? floor((full ? 26 : 7) * k) : 0; for (let i = 0; i < n; i++) { const life = .3 + .3 * rnd(i + seed), s = a / life + rnd(i * 9), b = floor(s), e = s - b, h = i * 41 + b * 7 + seed, w = rnd(h) * 6.283, w2 = w + .8 + 1.4 * rnd(h + 1), l = r * (.5 + 3.4 * rnd(h + 2) ** 2 * k) * sin(e * PI) ** .6; ring(p, d, 0, r * .9, w, C); ring(p, d, l * .9, r * .9 + l, w, A); ring(p, d, l * .7, r * .9 + l, w2, B); ring(p, d, 0, r * .9, w2, D); this.thread(C, A, B, D, r * .13, r * .05, col, f0 * 2.6 * sin(e * PI), r * .16, h, 1); }
-    fx.vfx?.lamp?.(H.copy(p).addScaledVector(d, r * 1.6), r * r * 260 * f0, col[0], col[1], col[2]);
+    fx.vfx?.lamp?.(H.copy(p).addScaledVector(d, r * 1.6), r * r * 260 * f0 * (o.lamp ?? 1), col[0], col[1], col[2]);
   }
   // a way into the mouth: far and slow, then fast. y: 0 in front, 1 beside
   fall(p, d, R, y, w, e, out) { const z = 1 - e ** 2.6, s = R * z, b = w + 2.1 * e * e; return out.copy(p).addScaledVector(d, s * (1 - y) * .9).addScaledVector(U, cos(b) * s * (.25 + .75 * y)).addScaledVector(W, sin(b) * s * (.25 + .75 * y)); }
