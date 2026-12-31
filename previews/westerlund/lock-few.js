@@ -9,7 +9,7 @@ export const FEW = {
   // what they do to a ship. out: s until its shield comes back. dark: s that the gun is dead after a Pulse. stuns: s without engines and guns. leaves: of the hull of a ship that is larger than his own (own: times his length), as with his railgun. A ship up to his own size is gone, and so is a larger one that has `ends` of its hull or less
   out: 15, dark: 8, stuns: 5, own: SPINE.own, leaves: SPINE.leaves, ends: .6,
   // what each kind is best against, as the screen before the battle shows it. large: points of a shield. A Breaker on such a one takes the engines with it. back: of its hull, what a spinal gun costs its own ship when a Pulse stops it, and keeps: so much it has left at least. A Pulse stops every gun that charges, not only the one of the ship that it flies at. A Disruptor stops the guns of a ship much larger than his (own), but not its engines
-  large: 35, back: .4, keeps: .1,
+  large: 35, back: .4, keeps: .12 /* more than the hull at which a ship ends (Fight.judge) */,
  
   // the alert: s that one kind stands there for the same ship, and s until it comes again. A spinal gun that charges is an exception: there it stands as long as it charges
   shows: 4 /* counted only while the word is really on his screen: a danger can stand there in its place */, again: 12, rests: 6 /* s of quiet after one word before the next one, unless its missile hit. The Torpedo does not wait: engines come back soon */,
@@ -42,12 +42,14 @@ export class Few {
     if (id === 'disruptor') return s.sh <= FEW.up && !off && !(s.proof > t) && !(s.hurt.includes('engines') && s.hurt.includes('guns'));
     return f.foes.some((e) => this.charges(e)); /* on whatever ship his cursor is */
   }
+  // a spinal gun charges, and no Pulse is on its way to it yet
+  get spine() { const Q = this.f.mix?.siege; return !!Q && this.charges(this.f.s[Q.k]); }
   // does the gun of this ship charge, and does nothing stop it yet?
   charges(s) {
     const { f } = this, { t } = f; if (s.gone || this.stops(s)) return false; return f.mix?.siege?.k === s.k || !(s.dark > t) && !(s.held0 > t) && !(s.stun > t) && s.phase !== 'off' && (s.flare ? !s.flare.fake && !s.flare.lost && s.flare.hit - t > FEW.late : s.T >= FEW.charges && !s.fall);
   }
   // is it worth one of four missiles? Only the alert asks: the moment counts without it
-  worth(id, s) { if (id === 'torpedo' && s.stun > this.f.t) return true; /* his own Disruptor holds it: the second half of one plan */ const W = FEW.worth, holds = (q) => q.full + q.top; if (id === 'pulse') return !!this.f.mix?.siege || this.f.foes.length < 3 || this.f.foes.filter((e) => this.charges(e)).length > 1; if (id === 'disruptor' && s.len > this.f.me.len * FEW.own || id === 'breaker' && s.top < FEW.large) return false; if (this.f.mix?.siege?.k !== s.k && this.left < this.f.foes.length && holds(s) < W.size * Math.max(...this.f.foes.map(holds))) return false; return id !== 'breaker' || share(s) >= W.full; }
+  worth(id, s) { if (id === 'torpedo' && s.stun > this.f.t) return true; /* his own Disruptor holds it: the second half of one plan */ const W = FEW.worth, holds = (q) => q.full + q.top; if (id === 'pulse') return this.spine || this.f.foes.length < 3 || this.f.foes.filter((e) => this.charges(e)).length > 1; if (id === 'disruptor' && s.len > this.f.me.len * FEW.own || id === 'breaker' && s.top < FEW.large) return false; if (this.f.mix?.siege?.k !== s.k && this.left < this.f.foes.length && holds(s) < W.size * Math.max(...this.f.foes.map(holds))) return false; return id !== 'breaker' || share(s) >= W.full; }
   // why it can't leave at all: nothing is lost then. null: it goes
   bars(m, s) { const Q = this.f.tubes; return !Q.left[m.id] ? (this.left ? 'none' : 'all') : this.f.wings?.beyond(s) ? 'range' : s.L < m.need ? 'lock' : this.air.some((a) => a.k === s.k) ? 'way' : null; }
   fires(id) {
@@ -61,7 +63,7 @@ export class Few {
     const { f } = this, { t } = f; if (!good) { f.say('nofit', { k: s.k, id, ...(id === 'disruptor' && s.sh <= FEW.up && { again: true }) }); if (id !== 'torpedo') f.hurt(s.k, 0, 'pulse'); return; } this.last = null; /* it hit: the next word can follow at once, a Breaker, a Disruptor and a Torpedo are one plan */ const dark = (secs) => { loses(f, s, 'dark'); s.T = 0; s.flare = null; s.rest = Math.max(s.rest || 0, secs); s.dark = Math.max(s.dark || 0, t + secs); if (s.steps) { s.steps = 0; f.say('step', { k: s.k, n: 0 }); } };
     if (id === 'breaker') { const till = t + FEW.out; if (s.walls) for (const q of SIDES) { s.walls[q] = 0; s.downs[q] = till; } else { s.sh = 0; s.down = till; if (s.ace) s.gap = till; } s.bared = t; f.say('broke', { k: s.k, side: s.walls && s.facing }); f.hurt(s.k, 0, 'pulse'); if (s.top >= FEW.large && !s.hurt.includes('engines')) f.wreck(s, 'engines'); return; }
     if (id === 'torpedo') { const larger = s.len > f.me.len * FEW.own && s.hull > s.full * FEW.ends; f.hurt(s.k, s.sh + (larger ? Math.max(0, s.hull - s.full * FEW.leaves) : s.hull + 1), 'missile'); return; }
-    if (id === 'pulse') { if (f.mix?.siege?.k === s.k) { const h0 = s.hull; s.hull = Math.max(Math.min(h0, s.full * FEW.keeps), h0 - s.full * FEW.back); f.did.me += h0 - s.hull; } dark(FEW.dark); f.say('dark', { k: s.k }); f.hurt(s.k, 0, 'pulse'); return; }
+    if (id === 'pulse') { if (f.mix?.siege?.k === s.k) { const h0 = s.hull; s.hull = Math.max(Math.min(h0, s.full * FEW.keeps), h0 - s.full * FEW.back); f.did.me += h0 - s.hull; } dark(FEW.dark); f.say('dark', { k: s.k }); const was = f.spare; f.spare = s.k; /* a Pulse ends no ship, however torn it is */ f.hurt(s.k, 0, 'pulse'); f.spare = was; return; }
     const secs = FEW.stuns * (s.ace?.numb || 1) / tech(s); s.sh = 0; s.down = Math.max(s.down || 0, t + 8); dark(secs); if (s.len > f.me.len * FEW.own) { s.proof = t + secs + TUBES.again; f.say('dark', { k: s.k }); f.hurt(s.k, 0, 'pulse'); return; } s.stun = s.held0 = t + secs; s.stun1 = secs; s.proof = s.stun + TUBES.again; s.P = 0; f.say('stunned', { k: s.k, secs }); f.hurt(s.k, 0, 'pulse');
   }
   // before the enemies act: a gun that a Pulse flies at does not fire until it is there
@@ -75,9 +77,9 @@ export class Few {
   // which kind counts now, for his target
   tells() {
     const { f } = this, { t } = f, s = f.s[f.cur], dt = Math.min(.1, t - (this.t0 ?? t)); this.t0 = t; this.tip = this.seen = null; if (!s || s.gone || f.over || f.painting) return; const many = f.foes.length > f.mates.length + 1;
-    for (const id of ['torpedo', 'pulse', 'disruptor', 'breaker']) {
+    const spine = this.spine; for (const id of spine ? ['pulse', 'torpedo', 'disruptor', 'breaker'] /* nothing counts more than a spinal gun that charges */ : ['torpedo', 'pulse', 'disruptor', 'breaker']) {
       if (!f.tubes.left[id] || !this.moment(id, s)) continue; this.was[id] = { k: s.k, t: f.hand, told: this.was[id]?.k === s.k && this.was[id].told && f.hand - this.was[id].t < .1 }; if (this.tip || this.bars(strong(id), s) || id === 'breaker' && !many /* at equal numbers his beams are enough */ || !this.worth(id, s)) continue;
-      const key = `${id}${s.k}`, great = !!f.mix?.siege && id === 'pulse'; let q = this.stood[key]; if (!q || q.from != null && t - q.from > FEW.again && id !== 'breaker' /* its moment is there from the start: once for each ship */) q = this.stood[key] = { from: null, shown: 0 }; if (!great && (q.shown > FEW.shows || id !== 'torpedo' && this.last && !(this.last.key === key && t - this.last.t < FEW.grace) && t - this.last.t < FEW.rests)) continue; this.now = key; this.q = q; this.tip = { id, word: strong(id).name.toUpperCase(), key: strong(id).key, great };
+      const key = `${id}${s.k}`, great = spine && id === 'pulse'; let q = this.stood[key]; if (!q || q.from != null && t - q.from > FEW.again && id !== 'breaker' /* its moment is there from the start: once for each ship */) q = this.stood[key] = { from: null, shown: 0 }; if (!great && (q.shown > FEW.shows || id !== 'torpedo' && this.last && !(this.last.key === key && t - this.last.t < FEW.grace) && t - this.last.t < FEW.rests)) continue; this.now = key; this.q = q; this.tip = { id, word: strong(id).name.toUpperCase(), key: strong(id).key, great };
     }
     if (this.tip && alarm(f)?.own) { this.seen = this.tip.id; this.was[this.tip.id].told = true; this.q.from ??= t; this.q.shown += dt; this.last = { key: this.now, t }; }
   }
