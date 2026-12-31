@@ -97,6 +97,7 @@ const KEEL = ['ship1', 'ship2', 'ship3', 'role1', 'role2', 'role3', 'role4', 'ro
 models.P = { ...models.C, ...wing, ...roles, ...small, ...stations(() => ({ pal, models: models.P })) }; // the page shows set P under New designs
 export const before = {}; // the hulls before the keel, only for the page that shows both (the frame for the review of new ships)
 for (const key of KEEL) { const [name, say] = before[key] = models.P[key]; models.P[key] = [name, SAY[key] || say, keep(STATS[key], down[key])]; }
+models.P.ship4 = [...models.P.ship4.slice(0, 2), keep(STATS.ship4, models.P.ship4[2])]; // a new wedge without the keel: it also carries exactly what the old one carried
 gunFits('nmb', { P: models.P });
 // the length of each model in metres: details too small to see at that size cost no triangles (lean.js)
 lean(models, { Pship1: 105, Pship2: 472, Pship4: 748, Pship3: 1488, Pfighter1: 19, Pdrone1: 7, Pcarrier1: 244, Prole1: 131, Prole2: 244, Prole3: 326, Prole4: 394, Prole5: 660, Prole6: 690, Prole8: 1074, Prole9: 336, Prole10: 3000, Prole11: 58, Prole13: 10, Pcraft1: 20, Pcraft2: 184, Pcraft3: 19 });
