@@ -5,7 +5,7 @@ import subprocess
 import sys
 import time
 
-PARTS = {'ladder': 'l', 'ladder-wide': 'Lt', 'ladder-hand': '1234', 'ladder-cost': '!Tk', 'full': '5789'}
+PARTS = {'ladder': '12', 'ladder-wide': '345', 'ladder-hand': 'lLt', 'ladder-cost': '!CDf', 'full': 'hcGm'}
 LIMIT = 800
 
 
