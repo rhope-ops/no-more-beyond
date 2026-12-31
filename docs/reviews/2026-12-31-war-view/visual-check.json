@@ -1,0 +1,139 @@
+{
+  "mode": "visual",
+  "images": 6,
+  "model": "claude-opus-5-6",
+  "effort": "medium",
+  "usage": {
+    "input_tokens": 13447,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 5981,
+    "output_tokens_details": {
+      "thinking_tokens": 2233
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "usd": 0.1734,
+  "totalUsd": 3.7769,
+  "description": "Image 1: Two system maps side by side. Left ('Day 5') is already tilted, not strictly flat: large oval hex fields, small planets, an orange star, bright filled and outlined ships, starbursts of ships around stations, and large labels. Right ('Day 5 · 04:00', 146 ships) is a wider, darker angled view with faint orbit lines, a large faint hex grid, smaller oval fields, a glowing star, small outlined ships and small labels. Image 2: The same overview at 'Day 36 · 00:00', 130 ships, with Play shown and 10x underlined. Six oval hex fields surround a white-orange star. Tiny station icons, mostly outlined ships, a few tinted system hexes, and an empty orange ring just outside the lower right of the central field. Image 3: The same moment at higher resolution. The central field is now labelled WESTERLUND II, and several station labels sit in different places than in image 2. Image 4: Close view of the Westerlund VI hex field, with a mottled tan planet, grey and brown filled hexes, hexagonal station icons and several ships. A white ring marks a selected ship just above the planet, and a thin pale blue stepped route runs right and off the bottom of the screen. The card reads 'Fides Temporis, Navy · Freighter' with role, wants, carries and where. Image 5: Close view of a battle beside a banded blue planet with thin brown rings. Six salmon Reach ships in three nose-to-tail pairs face two thin white ships. There are short white tracer lines, small orange glows, two small teal shapes, small dark craft around a large hexagonal station, and two concentric rings, one white and one red. The card reads 'Battle at Lantern, Reach 6 vs ASI 2'. Image 6: Eight frames of the image 4 view, from Day 5 20:00 to Day 6 00:00. A green ship moves down, turns left and enters the hex field. The other ships move very little. A '2 live battles' badge appears in the last frame.",
+  "findings": [
+    {
+      "severity": "MAJOR",
+      "place": "Image 6, green ship, frame 7 to frame 8 (bottom row, third to fourth)",
+      "problem": "The motion is not smooth. The green ship moves roughly 10-15 px per frame in most of the strip, then jumps roughly 80 px left from outside the field's edge to inside it. This looks like a snap at the handover from system hexes to the local hex field.",
+      "repair": "Interpolate one continuous world-space path across the system-to-local handover, with speed eased and capped. Recheck with consecutive frames across the crossing."
+    },
+    {
+      "severity": "MAJOR",
+      "place": "Image 4, just above the planet at about (549, 393); also visible in every frame of image 6",
+      "problem": "The 'WESTERLUND VI' label is printed directly across the selected ship and its white ring. The ship the player clicked is the hardest one to see, and the label is cluttered by the lines behind it.",
+      "repair": "Move the planet label below the planet or outside the field, and make labels avoid the selected ship, its ring and its route."
+    },
+    {
+      "severity": "MAJOR",
+      "place": "Image 5, whole hex field; image 4, grey and brown patches",
+      "problem": "The filled hexes are flat, opaque grey and brown tiles with dark gaps. They dominate the picture and read as a tabletop board, not photoreal space with thin tactical lines. Nothing visible explains what the colours mean.",
+      "repair": "Replace the solid fills with real debris, dust or ice under a very faint hex line. Show stronger hex edges only near the selection, route or battle."
+    },
+    {
+      "severity": "MAJOR",
+      "place": "Image 5, the six Reach ships and two ASI ships; image 4, all ships",
+      "problem": "Ships are flat outlined cut-outs with little visible hull depth, material or lighting. Next to the shaded planet they look like stickers. The Reach ships show no clear organic ribs, and the ASI ships are pale slivers instead of dark ones.",
+      "repair": "At close zoom, use lit 3D hulls with the faction's form and material, keeping only a thin faction-coloured edge. Keep the flat icons for the far overview."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Image 5, white tracer lines between the fleets, about (680-870, 415-510)",
+      "problem": "Several tracers are short segments floating in empty space, with no clear muzzle or target. It is hard to tell who is firing at whom.",
+      "repair": "Start each shot at a visible gun point, aim it at a specific ship, and tie the impact flash to its arrival."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Image 5, Reach pairs at about (800, 395), (810, 445) and (820, 497)",
+      "problem": "The rear ship's nose overlaps the front ship's stern in each pair, so six ships read as three long joined shapes.",
+      "repair": "Increase the spacing to at least one clear hull gap, or stagger the second rank."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Image 5, station at (708, 553), station at (617, 228) and the battle card",
+      "problem": "The station under attack has no name on the map, and neither does the one at upper left. The card says 'Station assault' but not who is attacking or defending. 'Reach holds numbers' is awkward wording.",
+      "repair": "Keep the Lantern label visible during the battle. State the roles plainly, for example 'ASI attacking Reach station' if that is correct, and 'Reach outnumbers ASI'."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Image 5, white ships at about (608, 450) and (613, 500), against the footer legend",
+      "problem": "The two ASI combatants look almost hollow, while the legend says outline means freighter. Their class is ambiguous in the middle of a fight.",
+      "repair": "Give ASI warships a clearly solid dark hull with a thin pale edge."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Image 5, small teal shapes at about (641, 483) and (684, 464)",
+      "problem": "Two teal objects sit between the fleets but are not explained by the card. Teal is both the Congress colour and the colour for disables, so their meaning is unclear.",
+      "repair": "Move uninvolved traffic out of the battle, or identify it. Keep the disable effect visually distinct from Congress ships."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Images 2 and 3, Tern in Westerlund VI and Loose End in Westerlund II",
+      "problem": "The two images show the same moment, but labels move relative to the stations. Tern sits near the top of its field in image 2 and beside the planet in image 3. Loose End moves from the upper station area to just above North Shoal. The player cannot be sure which station a name belongs to.",
+      "repair": "Anchor each label at a small fixed offset from its station. If it must move further, add a short thin leader line."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Image 1 right and image 2, central field",
+      "problem": "The WESTERLUND II label is missing although the other five bodies are named. It appears in image 3.",
+      "repair": "Give body names priority over station names and reserve a clear position for each at every supported resolution."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Image 2, 'Loose End' at about (874, 470)",
+      "problem": "The end of the label touches the green outlined ship beside it, which weakens both.",
+      "repair": "Include ships in label collision checks, or fade the label when a ship passes."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Image 2, orange ring at about (1035, 580)",
+      "problem": "An empty orange ring sits outside the central field with no ship, station or label. It is absent from image 3 and looks like a leftover marker.",
+      "repair": "Remove it if it is stale or a hover marker. Otherwise attach it to a visible object."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Image 1 right, and images 2 and 3, whole overview",
+      "problem": "The overview is very dark, and its stations and docked ships shrink to specks. Compared with the left half of image 1, activity is harder to see, and far fewer ships can be picked out than the 130-146 stated.",
+      "repair": "Raise ship and station brightness and minimum size modestly, tighten the default framing, and show docked ships as a small count on hover."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Footer legend in all new views; Guild, Reach and Pirates, and Navy and You",
+      "problem": "Guild, Reach and Pirates are close orange, salmon and red tones, and Navy is close to the player's blue. At overview size these are easy to confuse. Federation gold also competes with the rule reserving gold for the perfect moment.",
+      "repair": "Separate the hues or values further, keep clear blue for the player only, and mute Federation gold."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Image 6, time controls at upper left of each frame",
+      "problem": "The control reads 'Play', which suggests the game is paused, yet the clock and ships advance. The stills cannot show whether this is a capture method or a control fault.",
+      "repair": "Confirm that the button reads 'Pause' whenever time runs, and recapture the strip during normal play."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Image 6, frame 8, at Tern and Cold Lane",
+      "problem": "Ship shapes appear on or beside both stations that are not visible in frame 7. This looks like pop-in, though the frames are too small to be certain.",
+      "repair": "Launch ships from the dock with a short continuous movement and scale transition, then check at full resolution."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Image 4, bottom right, and card row 'WHERE'",
+      "problem": "The route runs into the footer hint text and off screen with no visible destination. The card shows raw grid coordinates, '(-1, 2)', which mean little to a player.",
+      "repair": "Fade the route before the footer and mark its exit with a small destination name. Replace the coordinates with a plain location such as 'Near Tern'."
+    }
+  ],
+  "toy_or_impossible": "Yes, in part. The filled grey and brown hexes in images 4 and 5 look like board-game tiles, and the ships look like flat cut-outs or stickers. I see no literal lego bricks or obvious plastic shine. The planets and star are the most convincing elements. Ships and stations are hugely oversized next to the planets, which is acceptable for a tactical map but not physically realistic. The green ship's jump between frames 7 and 8 of image 6 is not believable motion. The tracers in image 5 that are not connected to any gun also look wrong.",
+  "occlusions": "Text: yes. In image 4, and throughout image 6, 'WESTERLUND VI' overlaps the selected ship and its ring. In image 2, 'Loose End' touches a green ship. In image 4 the route line runs into the footer hint. Attacks: no panel or label covers the visible weapon fire in image 5, and the battle card is clear of the fight. However, the overlapping Reach ships and the glows on their hulls make some hits hard to read.",
+  "people": "No people are shown in any image, so there are no jobs or held items to describe.",
+  "likeness": "No specific film, game or brand is clearly copied, and I see no logos. The coloured hex tiles recall tabletop hex games such as Catan and hex-based strategy games in general. The banded blue planet loosely recalls Neptune or Uranus. The thin outlines on black resemble a generic science-fiction tactical display."
+}

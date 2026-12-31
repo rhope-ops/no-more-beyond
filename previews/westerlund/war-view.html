@@ -3,29 +3,95 @@
 <head>
 <meta charset="utf-8">
 <title>Westerlund, the war</title>
-<meta name="claude:search" content="A live map of one star system from the space game Westerlund. The world of the game runs day by day: warships, freighters and pirates cross the hexes between stations, and fleets fight at them. Pause, change the speed, zoom with the wheel, and point at a ship to see whose it is.">
+<meta name="claude:search" content="A live 3D angled tactical map of one star system from the space game Westerlund. Real warships, freighters, escorts, and raiders fly hex by hex in formation, dock at stations, and fight standing hex battles. Pause, change speed, pan, orbit, zoom, and click any ship to inspect what it is, carries, and wants.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600&family=Barlow:wght@400;500&display=swap">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
 <style>
-*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#05080c;color:#e9ecee;color-scheme:dark;font:16px/1.4 Barlow,system-ui,sans-serif}
-canvas{position:fixed;inset:0;width:100%;height:100%;display:block}#ships{touch-action:none;cursor:grab}#ships.on{cursor:pointer}#ships.drag{cursor:grabbing}
-#top{position:fixed;left:28px;top:20px}#day{margin:0;font:600 40px/1.1 "Barlow Semi Condensed",Barlow,system-ui,sans-serif;font-variant-numeric:tabular-nums}
-#keys{display:flex;gap:4px;margin:8px 0 0 -12px}button{font:500 17px/1 Barlow,system-ui,sans-serif;color:#aab6bd;background:none;border:0;padding:0 12px;height:40px;cursor:pointer}button:hover{color:#fff}button[aria-pressed=true]{color:#fff;box-shadow:inset 0 -2px #fff}button:focus-visible{outline:2px solid #fff;outline-offset:-2px}#play{min-width:78px;text-align:left}
-#whole{position:fixed;right:20px;top:20px}#who{position:fixed;left:28px;right:28px;bottom:18px;margin:0;display:flex;flex-wrap:wrap;gap:4px 20px;font-size:15px;pointer-events:none}#who .say{color:#aab6bd;margin-left:auto}
-#tip{position:fixed;left:0;top:0;max-width:290px;padding:10px 14px;background:#0b1117f0;font-size:15px;pointer-events:none}#tip b{display:block;font-weight:500;font-size:17px;color:#fff}#tip span{display:block;color:#c5cdd2}
-#say{position:fixed;left:50%;top:45%;transform:translate(-50%,-50%);max-width:520px;margin:0;font-size:20px;text-align:center}[hidden]{display:none!important}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#04070b;color:#e9ecee;color-scheme:dark;font:15px/1.38 Barlow,system-ui,sans-serif}
+#scene{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#scene.on{cursor:pointer}
+#scene.drag{cursor:grabbing}
+#labels{position:fixed;inset:0;pointer-events:none;overflow:hidden;user-select:none}
+#labels p{position:absolute;left:0;top:0;margin:0;white-space:nowrap;font:500 13px/1.1 Barlow,system-ui,sans-serif;color:#eef3f5;text-shadow:0 0 3px #04070b,0 0 6px #04070b,0 0 12px #04070b,0 1px 2px #000;will-change:transform}
+#labels p.body{font:500 12px/1.1 "Barlow Semi Condensed",Barlow,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#b8c7d1}
+#labels p.fight{font:600 14px/1.1 "Barlow Semi Condensed",Barlow,system-ui,sans-serif;color:#ff8d7d}
+#top{position:fixed;left:24px;top:18px;z-index:3;user-select:none}
+#sys{margin:0;font:500 13px/1.1 "Barlow Semi Condensed",Barlow,system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#97a8b4;text-shadow:0 1px 6px #000}
+#day{margin:2px 0 0;font:600 32px/1.08 "Barlow Semi Condensed",Barlow,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#f3f6f8;text-shadow:0 2px 10px #000c}
+#keys{display:flex;align-items:center;gap:2px;margin:6px 0 0 -10px}
+button{font:500 15px/1 "Barlow Semi Condensed",Barlow,system-ui,sans-serif;color:#a8b6bf;background:none;border:0;padding:0 10px;height:32px;cursor:pointer;text-shadow:0 1px 6px #000c;letter-spacing:.02em}
+button:hover{color:#fff}
+button[aria-pressed=true]{color:#fff;box-shadow:inset 0 -2px #fff}
+button:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+#play{min-width:62px;text-align:left}
+#meta{margin:4px 0 0;font:400 13px/1.2 Barlow,system-ui,sans-serif;color:#97a8b4;font-variant-numeric:tabular-nums;text-shadow:0 1px 6px #000c;display:flex;align-items:center;gap:12px}
+#battle-btn{height:24px;padding:0 8px;font-size:13px;color:#ff8d7d;border:1px solid #ff6f6166;border-radius:2px;background:#1a0a0ab0}
+#battle-btn:hover{color:#fff;border-color:#ff8d7d;background:#3a1212cc}
+#right-tools{position:fixed;right:22px;top:18px;z-index:3;display:flex;gap:8px;user-select:none}
+#whole{padding:0 12px;height:32px;border:1px solid #ffffff29;border-radius:2px;background:#0a1016d4;color:#d6dfe4}
+#whole:hover{border-color:#ffffff77;color:#fff}
+#card{position:fixed;right:22px;top:62px;z-index:4;width:308px;max-width:calc(100vw - 44px);padding:16px 18px 18px;background:linear-gradient(160deg,#0c1218fa,#06090df7 62%);box-shadow:inset 0 1px 0 #ffffff33,inset 1px 0 0 #ffffff14,0 16px 44px #000d;border-radius:3px;user-select:text}
+#card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+#card h2{margin:0;font:600 24px/1.08 "Barlow Semi Condensed",Barlow,system-ui,sans-serif;color:#fff}
+#card-close{height:26px;width:26px;padding:0;font-size:18px;line-height:1;color:#97a8b4;flex-shrink:0}
+#card-close:hover{color:#fff}
+#card .sub{margin:3px 0 0;font-size:14px;color:#b8c4cb}
+#card .grid{margin:12px 0 0;padding-top:10px;border-top:1px solid #ffffff1c;display:grid;gap:7px;font-size:14px}
+#card .row{display:grid;grid-template-columns:66px 1fr;gap:8px;align-items:baseline}
+#card .k{font:500 12px/1.2 "Barlow Semi Condensed",Barlow,system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#82939e}
+#card .v{color:#e6ecef;word-break:break-word}
+#card .v.warn{color:#ff8d7d;font-weight:500}
+#hover-tip{position:fixed;left:0;top:0;z-index:3;max-width:250px;padding:7px 11px;background:#0a1016e6;box-shadow:inset 0 1px 0 #ffffff24,0 8px 24px #000a;border-radius:2px;font-size:13px;pointer-events:none}
+#hover-tip b{display:block;font-weight:500;font-size:14px;color:#fff}
+#hover-tip span{display:block;color:#b8c4cb;margin-top:1px}
+#who{position:fixed;left:24px;right:24px;bottom:14px;z-index:2;margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;font-size:13px;pointer-events:none;text-shadow:0 1px 6px #000e;user-select:none}
+#who .say{color:#8fa0ab;margin-left:auto}
+#say{position:fixed;left:50%;top:46%;transform:translate(-50%,-50%);z-index:5;max-width:520px;margin:0;padding:12px 18px;font-size:17px;text-align:center;color:#e6ecef;background:#0a1016d8;border-radius:3px}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
-<canvas id="map"></canvas><canvas id="ships" aria-label="Map of the star system with its ships"></canvas>
-<div id="top"><p id="day"></p><div id="keys" hidden><button id="play">Pause</button><button data-x="1" aria-pressed="true">1×</button><button data-x="3" aria-pressed="false">3×</button><button data-x="10" aria-pressed="false">10×</button></div></div>
-<button id="whole" hidden>Whole system</button><p id="who"></p><div id="tip" hidden></div><p id="say" role="status">The war is starting.</p>
+<canvas id="scene" aria-label="Tactical 3D map of the star system with ships and battles"></canvas>
+<div id="labels" aria-hidden="true"></div>
+<div id="top">
+  <p id="sys">Westerlund</p>
+  <p id="day">Day 5 · 00:00</p>
+  <div id="keys" hidden>
+    <button id="play" aria-label="Pause or resume simulation">Pause</button>
+    <button data-x="1" aria-pressed="true">1×</button>
+    <button data-x="2" aria-pressed="false">2×</button>
+    <button data-x="5" aria-pressed="false">5×</button>
+    <button data-x="10" aria-pressed="false">10×</button>
+  </div>
+  <div id="meta" hidden><span id="ship-count"></span><button id="battle-btn" hidden></button></div>
+</div>
+<div id="right-tools"><button id="whole" hidden>Reset view</button></div>
+<aside id="card" hidden aria-live="polite">
+  <div id="card-head"><div><h2 id="card-title"></h2><p id="card-sub" class="sub"></p></div><button id="card-close" aria-label="Close details">×</button></div>
+  <div id="card-body" class="grid"></div>
+</aside>
+<div id="hover-tip" hidden></div>
+<p id="who"></p>
+<p id="say" role="status">The war is starting.</p>
 <script>
-// whatever goes wrong, he reads it: this page is never only black
-window.stopped = function (why) { var p = document.getElementById('say'); p.textContent = 'The map stopped: ' + why + '. Please load the page again.'; p.hidden = false; };
-addEventListener('error', function (e) { if (e.target && e.target !== window && e.target.tagName === 'LINK') return; window.stopped(e.message || 'a file of the page did not load'); }, true);
-addEventListener('unhandledrejection', function (e) { window.stopped((e.reason && e.reason.message) || 'unknown reason'); });
-setTimeout(function () { if (!window.running) window.stopped('the world did not start in 25 seconds'); }, 25000);
+// Whatever goes wrong, the player reads it: this page is never only black.
+window.stopped = function (why) {
+  var p = document.getElementById('say');
+  p.textContent = 'The map stopped: ' + why + '. Please load the page again.';
+  p.hidden = false;
+};
+addEventListener('error', function (e) {
+  if (e.target && e.target !== window && e.target.tagName === 'LINK') return;
+  window.stopped(e.message || 'a file of the page did not load');
+}, true);
+addEventListener('unhandledrejection', function (e) {
+  window.stopped((e.reason && e.reason.message) || 'unknown reason');
+});
+setTimeout(function () {
+  if (!window.running) window.stopped('the world did not start in 25 seconds');
+}, 25000);
 </script>
 <script type="module" src="war-view.js"></script>
 </body>
