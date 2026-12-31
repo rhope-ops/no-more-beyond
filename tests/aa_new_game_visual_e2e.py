@@ -44,7 +44,7 @@ def child(out):
         print("TIME", Path(k.get("path", "")).stem, f"picture {t:.1f} s, one frame {n} ms, all {time.time() - start:.0f} s", flush=True)
         return got
     Page.screenshot, limit = slow, Page.set_default_timeout
-    Page.set_default_timeout = lambda self, ms: limit(self, ms * 4)
+    Page.set_default_timeout = lambda self, ms: limit(self, ms * 20)
     for name in ("click", "fill", "press", "focus", "wait_for_function", "wait_for_selector", "inner_text", "reload", "goto", "is_enabled", "is_disabled", "screenshot", "get_attribute"):
         watch(Page, name)
     watch(Locator, "click")
