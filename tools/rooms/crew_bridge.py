@@ -101,10 +101,10 @@ add('n-draw', who(161, 1, 36, 1.77, 'olive', 'black', 'tied', race=(.1, .6, .3))
     D(footL=(.68, -.12, -8, .02, -14), footR=(.62, .13, 10, .02, -14), shift=(-.02, -.44, 0), hips=(-8, 0, 0), back=(8, 0, 0), head=(12, 2, 0), holdL=('stick', (.47, .97, -.18)), holdR=('stick', (.49, .98, .17))),
     D(NMB, jacket=(.040, .038, .050), yoke=(.095, .090, .115), band=VIO, sleeve=1.45))
 add('n-tune', who(162, 0, 44, 1.72, 'dark', 'black', 'curly', grey=.2, race=(.95, 0, .05)),
-    D(SIT, hips=(5, 0, 0), back=(15, -4, 0), head=(12, -6, 0), holdL=('stick', (.59, 1.12, -.12)), holdR=('flat', (.44, 1.01, .22))),
+    D(SIT, hips=(5, 0, 0), back=(15, -4, 0), head=(12, -6, 0), holdL=('flat', (.45, 1.01, -.20)), holdR=('stick', (.55, 1.13, .13))),
     D(NMB, jacket=(.055, .040, .040), vest=(.13, .125, .14), collar=.070, plain=True))
 add('n-stand', who(163, 1, 59, 1.85, 'light', 'ash', 'back', grey=.8, stubble=1., race=(0, .3, .7)),
-    D(STAND, shift=(-.02, -.02, .02), hips=(8, 0, 2), back=(16, 4, 0), head=(4, 6, 0), holdL=('stick', (.58, 1.44, -.17)), holdR=('stick', (.54, 1.42, .17))),
+    D(STAND, shift=(-.02, -.02, .02), hips=(8, 0, 2), back=(16, 4, 0), head=(4, 6, 0), holdL=('stick', (.55, 1.42, -.33)), holdR=('stick', (.57, 1.42, .20))),
     D(NMB, jacket=(.070, .070, .078), long=.36, scarf=(.055, .030, .110), slack=.020))
 # ---- the Guild: a family ship. Nothing matches, all of it is mended
 SPC = D(long=.12, collar=.040, slack=.020, sheen=.35, rib=400, trousers=(.040, .036, .032))

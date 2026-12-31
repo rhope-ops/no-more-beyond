@@ -235,7 +235,7 @@ def build(shot, opt):
     M['sheen'] = t.end(s)
     shell(M, rng)
     basin(M, shot, g('bank', -15.))
-    M['pale'] = m('pale', (.16, .155, .18), rough=.34, wear=.5)
+    M['pale'] = m('pale', (.085, .082, .10), rough=.34, wear=.5)
     for p, x, y, t_, z_, *_ in shot['people']:
         q = st.Post(p, x, y, t_, z_)
         if p in ('n-draw', 'n-tune'):
@@ -260,7 +260,7 @@ def build(shot, opt):
         if o.name.startswith(('wand', 'arm')):
             tools.objects.link(o)
     for a in ((-1.6, -.9, 1.5), (1.2, -.6, 1.9), (.6, 2.2, 2.1)):
-        kit.area('rods', a, (.9, .7, .95), (.25, .5), 15 * g('rods'), (.86, .88, 1.), 150).light_linking.receiver_collection = tools
+        kit.area('rods', a, (.9, .7, .95), (.25, .5), 30 * g('rods'), (.86, .88, 1.), 150).light_linking.receiver_collection = tools
     kit.area('gunners', (1.05, .95, 1.95), (2.6, 1.25, 1.2), (.10, .9), 11 * g('gunners'), (.72, .72, 1.), 100).visible_glossy = False
     x, y = SLOT
     kit.area('line', (0, y, 3.0), (0, y + g('lean', .10), 0), (3.9, .05), 2600 * g('key'), (.93, .95, 1.), 60).visible_glossy = False  # its mirror image is the strip below, which keeps its form
@@ -299,4 +299,4 @@ def build(shot, opt):
 
 
 SHOTS = {'b-nmb': dict(cam=((-1.05, -2.05, 1.70), (.30, 1.55, 1.0), 24, 3.6, (0, .9, 1.)), headset=(),
-                       people=[('n-draw', 0, -.02, 180, 0), ('n-tune', 2.52, .86, 262, .06), ('n-stand', 2.66, 1.78, 272, 0)], expo=.6)}
+                       people=[('n-draw', 0, -.02, 180, 0), ('n-tune', 2.47, .86, 262, .06), ('n-stand', 2.66, 1.78, 272, 0)], expo=.6)}
