@@ -1080,11 +1080,12 @@ def gate_part(part, fn, bars, version, target, text):
         p.row = dict(cue='scene-gate', version=version, part=part.capitalize())
         return p
     PIECES[f'scene-gate.{part}'] = build
+    return build
 
 
-gate_part('idle', gate_idle, 15, 2, -20, 'Four bells at four speeds. Nobody is here.')
-gate_part('opening', gate_opening, 8, 3, -16, 'Each bell wakes the next.')
-gate_part('passage', gate_passage, 12, 4, -16, 'Inside. Everything rises and nothing arrives.')
+scene_gate_idle = gate_part('idle', gate_idle, 15, 2, -20, 'Four bells at four speeds. Nobody is here.')
+scene_gate_opening = gate_part('opening', gate_opening, 8, 3, -16, 'Each bell wakes the next.')
+scene_gate_passage = gate_part('passage', gate_passage, 12, 4, -16, 'Inside. Everything rises and nothing arrives.')
 
 
 @piece

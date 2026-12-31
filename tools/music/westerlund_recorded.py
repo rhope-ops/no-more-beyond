@@ -90,7 +90,7 @@ def song(name, title, idea, key=None, **kw):
     shelf()
     P.shelf()
     here = name.replace('-', '_')
-    old = (F.PIECES.get(name) or next(getattr(m, here) for m in (W, S, WAR) if hasattr(m, here)))()
+    old = kw.pop('old', None) or (F.PIECES.get(name) or next(getattr(m, here) for m in (W, S, WAR) if hasattr(m, here)))()
     p = Band(name, title + ', recorded', old.bpm, old.bars, key or old.key, old.scale, idea, old.combat, beats=old.bar, target=kw.pop('target', min(old.target, -16.0)), air=kw.pop('air', 3.0))
     p.harm, p.stops = old.harm, old.cuts
     return p, (lambda t: sorted(old.tracks[t]['notes'])), (lambda t: [sorted(ln) for ln in old.tracks[t]['split']]), old

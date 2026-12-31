@@ -62,7 +62,8 @@ def struck_keys(folder, up, layers, dark, ring, most=99):
         x, half, _ = stroke(f)
         q = 2 ** ((m - root) / 12)
         n = min(int(x.shape[1] / q), int((d + ring) * SR))
-        return V.fade(V.eq(placed(stretch(x, q, 0, n), int(half / q)), ('lp', dark, 0, .6)) * v ** 1.2, .0004, ring * .85)
+        y = placed(stretch(x, q, 0, n), int(half / q))
+        return V.fade(V.eq(y, ('lp', dark, 0, .6)) * v ** 1.2, .0004, min(ring * .85, y.shape[1] / SR * .9))
     return play
 
 
