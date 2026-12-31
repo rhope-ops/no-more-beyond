@@ -5,7 +5,7 @@ import subprocess
 import sys
 import time
 
-PARTS = {'ladder': ['esc_menu', 'live_entry', 'm1', 'm25_s2_live_ui', 'm25', 'm2'], 'ladder-wide': ['m3_space_ui', 'm3', 'm4', 'westerlund_duel'], 'ladder-hand': ['westerlund_hex', 'westerlund_light', 'westerlund_shields', 'westerlund_start', 'westerlund_union', 'westerlund_wreck'], 'ladder-cost': 'ED', 'full': '!ACf'}
+PARTS = {'ladder': 'BZo', 'ladder-wide': 'HVt', 'ladder-hand': 'GRQke', 'ladder-cost': 'Turd', 'full': 'Yhm8c'}
 LIMIT = 800
 
 
