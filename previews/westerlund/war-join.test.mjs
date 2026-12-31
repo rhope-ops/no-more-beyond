@@ -149,6 +149,9 @@ test('leaving in the middle (partial: true) decides the rest from that moment, a
   assert.equal(out.partial, true);
   assert.equal(g.w.ships[s1a].state, 'wreck');
   assert.equal(g.w.ships[s1b].own, snap.factions[0]);
+  for (const m of Object.values(g.w.sys.war.fleets)) {
+    if (m.f !== snap.factions[0]) assert.ok(!m.ships.includes(s1b), 'captured ship must be removed from old owner fleet');
+  }
   assert.ok(g.w.ships[s0a].wear >= .64 || g.w.ships[s0a].state === 'wreck');
   if (g.w.ships[myShip].state !== 'wreck') {
     const rec = g.w.sys.damage?.ships?.[myShip];

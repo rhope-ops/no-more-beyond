@@ -127,6 +127,17 @@ if (!isMainThread) {
     assert.ok(d01 > 1e5 && d12 > 1e5, `formation offsets distinct: ${d01}, ${d12}`);
     const sw = swept(w, fl.ships[0], 0, 10);
     assert.ok(sw.length >= 1 && sw[sw.length - 1] === locs[0].hex);
+
+    // Gate jump between stars: hexAt() must match where().hex on every hour 0..23
+    const gA = Object.keys(w.places).find((id) => w.places[id].kind === 'gate' && w.places[id].link);
+    const gB = gA && w.places[gA].link;
+    assert.ok(gA && gB);
+    const gs = x.ship({ hull: w.ships[fl.ships[0]].hull, own: 'exu', at: gA, crew: 5 });
+    assert.ok(x.go(gs, gB, 1));
+    for (let hh = 0; hh < 24; hh++) {
+      assert.equal(hexAt(w, gs), where(w, gs).hex, `gate jump hour ${hh} hexAt !== where().hex`);
+      g.hours(1);
+    }
   });
 
   test('hourly clock: hours(n), days(n) = 24h, mid-day save/load determinism, legacy saves open', () => {

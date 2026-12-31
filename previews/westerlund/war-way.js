@@ -272,7 +272,7 @@ export function absHour(w, hour = null) {
   return hour >= 0 && hour < 24 ? (w.day || 0) * 24 + hour : hour;
 }
 
-function shipTrip(w, ship, hour = null) {
+function shipTrip(w, ship, hour = null, absOnly = false) {
   const shipId = typeof ship === 'string' ? ship : ship?.id ?? null;
   const S = typeof ship === 'string' ? w.ships?.[ship] : ship;
   if (!S) return null;
@@ -285,7 +285,7 @@ function shipTrip(w, ship, hour = null) {
   const sinceH = (S.since ?? w.day ?? 0) * 24 + (S.h0 || 0);
   const dueH = (S.due ?? S.since ?? w.day ?? 0) * 24 + (S.h1 || 0);
   const span = dueH - sinceH;
-  const nowH = absHour(w, hour);
+  const nowH = absOnly && hour != null ? hour : absHour(w, hour);
   const K = list.length - 1;
   if (span <= 0) return { S, shipId, moving: true, path: list, idx: K, frac: 0 };
   const elapsed = nowH <= sinceH ? 0 : nowH >= dueH ? span : nowH - sinceH;
@@ -350,29 +350,28 @@ export function where(w, ship, hour = null, slotInfo = undefined) {
   const K = list.length - 1;
   const h0 = list[idx];
   const h1 = moving && idx < K ? list[idx + 1] : null;
+  const ownIdx = (moving && idx < K && frac >= 0.5) ? idx + 1 : idx;
+  const hex = list[ownIdx];
+  const next = moving && ownIdx < K ? list[ownIdx + 1] : null;
   const P0 = centre(w, h0);
   let base = [P0[0], 0, P0[2]];
   let heading = 0;
 
   if (h1) {
     const sameStar = parse(h0).y === parse(h1).y;
+    const P1 = centre(w, h1);
     if (sameStar) {
-      const P1 = centre(w, h1);
       const dx = P1[0] - P0[0], dz = P1[2] - P0[2];
       base = [P0[0] + dx * frac, 0, P0[2] + dz * frac];
       if (dx || dz) heading = Math.atan2(dz, dx);
+    } else if (frac >= 0.5) {
+      base = [P1[0], 0, P1[2]];
     }
   } else if (moving && idx > 0 && parse(list[idx - 1]).y === parse(h0).y) {
     const Pm = centre(w, list[idx - 1]);
     const dx = P0[0] - Pm[0], dz = P0[2] - Pm[2];
     if (dx || dz) heading = Math.atan2(dz, dx);
   }
-
-  // Nearest node owns the interpolated point (switch at frac >= 0.5 when same star)
-  const sameStarStep = h1 && parse(h0).y === parse(h1).y;
-  const ownIdx = (sameStarStep && frac >= 0.5) ? idx + 1 : idx;
-  const hex = list[ownIdx];
-  const next = moving && ownIdx < K ? list[ownIdx + 1] : null;
 
   const fs = slotInfo === undefined ? fleetSlot(w, shipId) : slotInfo;
   const point = fs ? formationPoint(base, heading, fs.slot, fs.count) : base;
@@ -391,14 +390,9 @@ export function where(w, ship, hour = null, slotInfo = undefined) {
 
 // All hexes traversed by a ship between absolute hours h0 and h1 (inclusive), in travel order.
 export function swept(w, ship, h0, h1) {
-  const t0 = shipTrip(w, ship, h0), t1 = shipTrip(w, ship, h1);
+  const t0 = shipTrip(w, ship, h0, true), t1 = shipTrip(w, ship, h1, true);
   if (!t1) return [];
-  const ownOf = (t) => {
-    const K = t.path.length - 1;
-    const h0k = t.path[t.idx], h1k = t.idx < K ? t.path[t.idx + 1] : null;
-    const sameStar = h1k && parse(h0k).y === parse(h1k).y;
-    return (sameStar && t.frac >= 0.5) ? t.idx + 1 : t.idx;
-  };
+  const ownOf = (t) => (t.moving && t.idx < t.path.length - 1 && t.frac >= 0.5 ? t.idx + 1 : t.idx);
   const i1 = ownOf(t1);
   if (!t0 || t0.path !== t1.path) return [t1.path[i1]];
   const i0 = ownOf(t0);

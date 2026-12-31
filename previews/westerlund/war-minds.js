@@ -8,23 +8,48 @@ import { linked } from './game-gates.js';
 import { fieldOf, hexAt, apart as hexApart } from './game-hex.js';
 
 export const MINDS = {
-  lineTTL: 15,           // sample: days a seen enemy convoy/food line stays in staff memory
-  maxLines: 6,           // sample: max seen enemy lines kept per faction
-  maxLog: 12,            // sample: plain staff decision lines retained in world state
-  escortMin: 1,          // sample: min warships detached to escort a freighter
-  escortMax: 2,          // sample: max warships detached to escort a freighter
-  escortKeepHome: 2,     // sample: warships kept in pool before detaching an escort
-  guardWorth: 1.4,       // sample: base worth for guarding own food line
-  huntWorth: 1.15,       // sample: base worth for hunting a seen enemy food/trade line
-  gateWorth: 1.0,        // sample: base worth for holding a strategic gate
-  raidWorth: 1.1,        // sample: base worth for raiding an enemy station
+  lineTTL: 15,             // sample: days a seen enemy convoy/food line stays in staff memory
+  maxLines: 6,             // sample: max seen enemy lines kept per faction
+  maxLog: 12,              // sample: plain staff decision lines retained in world state
+  escortMin: 1,            // sample: min warships detached to escort a freighter
+  escortMax: 2,            // sample: max warships detached to escort a freighter
+  escortKeepHome: 2,       // sample: warships kept in pool before detaching an escort
+  guardWorth: 1.4,         // sample: base worth for guarding own food line
+  huntWorth: 1.15,         // sample: base worth for hunting a seen enemy food/trade line
+  gateWorth: 1.0,          // sample: base worth for holding a strategic gate
+  raidWorth: 1.1,          // sample: base worth for raiding an enemy station
   capitalRaidPenalty: .45, // sample: capitals have strong forts and cannot be razed; prefer outlying stations
-  foodWorldBonus: 1.65,  // sample: extra worth multiplier for raiding/guarding a food world
-  holdFloor: .32,        // sample: score floor below which a careful staff holds still
-  distressMaxHops: 2,    // sample: max hops for a fleet to answer a station distress call
-  distressMinOdds: .48,  // sample: minimum odds to answer a station distress call
-  carelessAttack: .15,   // sample: reckless attack odds threshold when careless about odds
-  huntPatrolDays: 5,     // sample: days a line-hunter lingers on an enemy food route
+  dupRaidPenalty: .55,     // sample: penalty when another friendly raid already targets the same place
+  foodWorldBonus: 1.65,    // sample: extra worth multiplier for raiding/guarding a food world
+  hungryGuardMult: 1.35,   // sample: urgency weight for guarding a hungry outlying port
+  normalGuardMult: .85,    // sample: base urgency weight for guarding a fed outlying port
+  guardOdds: .8,           // sample: assumed defensive odds when guarding an own line
+  gateOdds: .75,           // sample: assumed odds when holding a friendly or neutral gate
+  orderedGateMult: 2.8,    // sample: worth multiplier for a leader-ordered gate blockade
+  neutralGateMult: .75,    // sample: worth multiplier for a non-owned, non-ordered gate
+  aimedRaidMult: 1.6,      // sample: worth multiplier for a leader-aimed raid target
+  ecoValScale: 5e5,        // sample: trade worth divisor for raid value bonus (capped at +0.5)
+  huntOddsFactor: .85,     // sample: multiplier on bar for line-hunting risk tolerance
+  holdFloor: .32,          // sample: score floor below which a careful staff holds still
+  distressMaxHops: 2,      // sample: max hops for a fleet to answer a station distress call
+  distressMinOdds: .48,    // sample: minimum odds to answer a station distress call
+  carelessAttack: .15,     // sample: reckless attack odds threshold when careless about odds
+  guardPatrolDays: 5,      // sample: days a guard_line fleet lingers after reaching its station
+  garrisonDays: 6,         // sample: days an escort garrison waits at an outlying food world after arrival
+  huntPatrolDays: 5,       // sample: days a line-hunter lingers on an enemy food route after arrival
+  // sample: leader personality weight curves derived from existing STYLE[f] fields
+  wPeaceGuard: 1.45,
+  wPeaceHunt: .25,
+  wPeaceGate: 1.15,
+  wPeaceRaid: .1,
+  wPeaceHold: 1.2,
+  wWarGate: .95,
+  wWarHold: .85,
+  wMaskGuard: .4,
+  wMaskHuntBase: .9,
+  wMaskHuntSlope: 1.1,
+  wMaskRaidBase: 1.15,
+  wMaskRaidSlope: .3,
 };
 
 const clip = (n, a, b) => Math.max(a, Math.min(b, n));
@@ -130,11 +155,11 @@ function leaderWeights(style) {
   const bold = clip(1.25 - courage, .4, 1.3);
   const caution = clip(courage + .35, .6, 1.35);
   return {
-    guard_line: (peace ? 1.45 : 1) * caution * (1 + mask * .4),
-    hunt_line: peace ? .25 : (0.9 + mask * 1.1) * bold,
-    block_gate: (peace ? 1.15 : .95) * caution,
-    raid_station: peace ? .1 : bold * (1.15 - mask * .3),
-    hold: (peace ? 1.2 : .85) * caution,
+    guard_line: (peace ? MINDS.wPeaceGuard : 1) * caution * (1 + mask * MINDS.wMaskGuard),
+    hunt_line: peace ? MINDS.wPeaceHunt : (MINDS.wMaskHuntBase + mask * MINDS.wMaskHuntSlope) * bold,
+    block_gate: (peace ? MINDS.wPeaceGate : MINDS.wWarGate) * caution,
+    raid_station: peace ? MINDS.wPeaceRaid : bold * (MINDS.wMaskRaidBase - mask * MINDS.wMaskRaidSlope),
+    hold: (peace ? MINDS.wPeaceHold : MINDS.wWarHold) * caution,
   };
 }
 
@@ -189,7 +214,7 @@ export function assignEscorts(S, f) {
             const escShips = sorted.slice(0, takeN);
             donor.ships = donor.ships.filter((id) => !escShips.includes(id));
             const gm = S.fleet(f, escShips, H);
-            S.send(gm, fr.sh.from, 'guard_line', { rounds: 0, guardLine: true, stayUntil: w.day + 6 });
+            S.send(gm, fr.sh.from, 'guard_line', { rounds: 0, guardLine: true, stayDays: MINDS.garrisonDays });
             logChoice(w, my, x, {
               f,
               act: 'guard_line',
@@ -327,15 +352,15 @@ export function chooseAction(S, f, m) {
     for (const p of ownTargets) {
       const pf = x.ask('trade', 'placeFood', { at: p });
       const isFw = p === fw;
-      const urgent = isFw ? MINDS.foodWorldBonus : (pf?.hungry ? 1.35 : .85);
+      const urgent = isFw ? MINDS.foodWorldBonus : (pf?.hungry ? MINDS.hungryGuardMult : MINDS.normalGuardMult);
       const way = Math.max(1, S.hops(m.at, p));
       if (!Number.isFinite(way)) continue;
       // Already guarded by another patrol?
       if (S.of(f).some((q) => q !== m && q.goal === p && (q.task === 'guard_line' || q.task === 'patrol'))) continue;
-      const odds = .8;
+      const odds = MINDS.guardOdds;
       const worth = MINDS.guardWorth * urgent * (1 + Math.min(.5, (x.ask('trade', 'short', { f })?.food || 0)));
       const score = (worth * odds / way) * W.guard_line;
-      options.push({ act: 'guard_line', target: p, score, worth, odds, way, task: 'patrol', extra: { rounds: 0, guardLine: true } });
+      options.push({ act: 'guard_line', target: p, score, worth, odds, way, task: 'guard_line', extra: { rounds: 0, guardLine: true, stayDays: MINDS.guardPatrolDays } });
     }
   }
 
@@ -350,11 +375,11 @@ export function chooseAction(S, f, m) {
       const way = Math.max(1, S.hops(m.at, target));
       if (!Number.isFinite(way)) continue;
       const odds = chance(force, S.guards(f, target));
-      if (!care.odds && odds < bar * .85) continue;
+      if (!care.odds && odds < bar * MINDS.huntOddsFactor) continue;
       const worth = MINDS.huntWorth * (ln.food ? MINDS.foodWorldBonus : 1);
       const effOdds = care.odds ? 1 : odds;
       const score = (worth * effOdds / way) * W.hunt_line;
-      options.push({ act: 'hunt_line', target, score, worth, odds, way, task: 'hunt_line', extra: { rounds: 0, stayUntil: w.day + MINDS.huntPatrolDays } });
+      options.push({ act: 'hunt_line', target, score, worth, odds, way, task: 'hunt_line', extra: { rounds: 0, stayDays: MINDS.huntPatrolDays } });
     }
   }
 
@@ -367,12 +392,12 @@ export function chooseAction(S, f, m) {
     if (!ordered && !foes.length) continue;
     const way = Math.max(1, S.hops(m.at, p));
     if (!Number.isFinite(way)) continue;
-    const odds = own && foes.includes(own) ? chance(force, S.guards(f, p)) : .75;
+    const odds = own && foes.includes(own) ? chance(force, S.guards(f, p)) : MINDS.gateOdds;
     if (!care.odds && !ordered && odds < bar) continue;
-    const worth = MINDS.gateWorth * (ordered ? 2.8 : (own === f ? 1.0 : .75));
+    const worth = MINDS.gateWorth * (ordered ? MINDS.orderedGateMult : (own === f ? 1.0 : MINDS.neutralGateMult));
     const effOdds = care.odds ? 1 : odds;
     const score = (worth * effOdds / way) * W.block_gate;
-    options.push({ act: 'block_gate', target: p, score, worth, odds, way, task: 'hold', extra: { held: false } });
+    options.push({ act: 'block_gate', target: p, score, worth, odds, way, task: 'hold', extra: { held: false, orderedHold: ordered } });
   }
 
   // 4. raid_station: raid an enemy station (preferring aims and enemy food worlds)
@@ -388,8 +413,8 @@ export function chooseAction(S, f, m) {
       const isEnemyFw = x.ask('trade', 'foodWorld', { f: own }) === p;
       const ecoVal = x.ask('trade', 'worth', { f, place: p }) || 0;
       const capPen = w.places[p].kind === 'capital' ? MINDS.capitalRaidPenalty : 1;
-      const dupPen = S.of(f).some((q) => q !== m && q.goal === p && q.task === 'raid') ? .55 : 1;
-      const worth = MINDS.raidWorth * capPen * dupPen * (aimed(p) ? 1.6 : 1) * (isEnemyFw ? MINDS.foodWorldBonus : 1) * (1 + Math.min(.5, ecoVal / 5e5));
+      const dupPen = S.of(f).some((q) => q !== m && q.goal === p && q.task === 'raid') ? MINDS.dupRaidPenalty : 1;
+      const worth = MINDS.raidWorth * capPen * dupPen * (aimed(p) ? MINDS.aimedRaidMult : 1) * (isEnemyFw ? MINDS.foodWorldBonus : 1) * (1 + Math.min(.5, ecoVal / MINDS.ecoValScale));
       const effOdds = care.odds ? 1 : odds;
       const score = (worth * effOdds / way) * W.raid_station;
       options.push({ act: 'raid_station', target: p, score, worth, odds, way, task: 'raid', extra: { rounds: 0 } });

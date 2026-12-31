@@ -46,6 +46,7 @@ export const MEET = {
   joinChance: .45,     // hourly chance a nearby fleet within 1 hex joins a standing battle
   coolHours: 36,       // hours before two groups that broke contact can meet again
   raidLoot: .5,        // share of a caught freighter's cargo a winning raider takes home
+  joinedTimeoutH: 48,  // hours past endH before a joined battle without applyResult auto-resolves
 };
 const xenoStat = new WeakMap();
 const ROAD_CACHE = new WeakMap();
@@ -147,12 +148,12 @@ class Staff { // what one step needs. It lives for one day and is never saved
 
   // ---- goods
   dig() {
-    const { w, x, my } = this; for (const p in my.works) { const W = my.works[p], P = w.places[p], s = P.store; if (!P.own) continue; const pf = x.ask('trade', 'placeFood', { at: p }), hMine = pf?.hungry ? (p === this.home(P.own) ? .75 : FOOD.hungryMine) : 1, hRep = (pf?.hungry ? FOOD.hungryRepair : 1) / (pf?.dockSlow || 1); if (P.kind === 'gate') { if (W.hp < 1 && W.last + 5 < w.day && this.alive(P.own) && x.use(this.home(P.own), 'plate', OUTPOST * SCARS, 'repair')) W.hp = Math.min(1, W.hp + SCARS * 2 * hRep); continue; } const k = W.miners * clip(W.hp * 1.4, 0, 1) * (P.metal / 14) * hMine;
+    const { w, x, my } = this; for (const p in my.works) { const W = my.works[p], P = w.places[p], s = P.store; if (!P.own) continue; const pf = x.ask('trade', 'placeFood', { at: p }), hMine = pf?.hungry ? (p === this.home(P.own) ? FOOD.hungryCapMine : FOOD.hungryMine) : 1, hRep = (pf?.hungry ? FOOD.hungryRepair : 1) / (pf?.dockSlow || 1); if (P.kind === 'gate') { if (W.hp < 1 && W.last + 5 < w.day && this.alive(P.own) && x.use(this.home(P.own), 'plate', OUTPOST * SCARS, 'repair')) W.hp = Math.min(1, W.hp + SCARS * 2 * hRep); continue; } const k = W.miners * clip(W.hp * 1.4, 0, 1) * (P.metal / 14) * hMine;
       const take = (rock, l) => { const want = l.filter(([g]) => (s[g] || 0) < MINE.full[g]), kg = sum(want, ([g, q]) => MINE[g] * q); if (!kg) return; const got = x.dig(p, rock, kg / .62) * .62 / kg; if (got > 0) for (const [g, q] of want) x.make(p, g, MINE[g] * q * got, 'mine'); }; take('ore', [['plate', k], ['parts', k]]); take('ice', [['fuel', W.miners * W.hp * hMine], ['supplies', W.miners * W.hp * hMine]]);
       if ((s.nevenite || 0) < MINE.full.nevenite && !(my.xeno?.sealed?.[p] > w.day)) { const n = x.dig(p, 'nevenite', P.nev * MINE.nevenite * W.hp * hMine); if (n) x.make(p, 'nevenite', n, 'mine'); }
       if (W.hp < 1 && W.last + 5 < w.day && !my.sieges?.[p]) { const plate = OUTPOST * SCARS; if (x.use(p, 'plate', plate, 'repair')) W.hp = Math.min(1, W.hp + SCARS * (STYLE[P.own]?.fast || 1) * hRep); } if (W.hp >= .999) W.hp = 1; }
     // convoys bring what an outpost has to the capital, one trip for each 4 days and hop. Enemies on the road or a siege stop them
-    if (w.day % 4 === 0) for (const p in my.works) { const f = w.places[p].own, H = f && this.home(f); if (!f || !this.alive(f) || p === H || my.sieges?.[p] || my.sieges?.[H]) continue; const route = this.path(p, H); if (!route) continue; let shut = false; for (let i = 1; i < route.length; i++) { const q = route[i]; if (w.places[q].link === route[i - 1] && w.places[q].own && rel(w, f, w.places[q].own) === 'war') { shut = true; break; } if (i < route.length - 1 && this.block(q, f)) { shut = true; break; } } if (shut) continue; const isFarm = !!x.ask('trade', 'foodWorld', { at: p }); let room = CARRY / Math.max(1, route.length - 1); /* plate would fill the convoy for years: a capital with less than one load of supplies, which its farms need, gets them first */ for (const g of (w.places[H].store.supplies || 0) < CARRY ? ['nevenite', 'supplies', 'parts', 'plate', 'fuel'] : ['nevenite', 'parts', 'plate', 'supplies', 'fuel']) { const keep = g === 'supplies' && isFarm ? 1.5e7 : 0; const kg = Math.min(room, Math.max(0, (w.places[p].store[g] || 0) - keep) * .8); if (kg > 1) { x.move(p, H, g, kg); room -= kg; } } }
+    if (w.day % 4 === 0) for (const p in my.works) { const f = w.places[p].own, H = f && this.home(f); if (!f || !this.alive(f) || p === H || my.sieges?.[p] || my.sieges?.[H]) continue; const route = this.path(p, H); if (!route) continue; let shut = false; for (let i = 1; i < route.length; i++) { const q = route[i]; if (w.places[q].link === route[i - 1] && w.places[q].own && rel(w, f, w.places[q].own) === 'war') { shut = true; break; } if (i < route.length - 1 && this.block(q, f)) { shut = true; break; } } if (shut) continue; const isFarm = !!x.ask('trade', 'foodWorld', { at: p }); let room = CARRY / Math.max(1, route.length - 1); /* plate would fill the convoy for years: a capital with less than one load of supplies, which its farms need, gets them first */ for (const g of (w.places[H].store.supplies || 0) < CARRY ? ['nevenite', 'supplies', 'parts', 'plate', 'fuel'] : ['nevenite', 'parts', 'plate', 'supplies', 'fuel']) { const keep = g === 'supplies' && isFarm ? FOOD.farmSupKeep : 0; const kg = Math.min(room, Math.max(0, (w.places[p].store[g] || 0) - keep) * .8); if (kg > 1) { x.move(p, H, g, kg); room -= kg; } } }
   }
   // does the player, or somebody who tells the player, see this place now? The same field, an own place or ship there, and the stations of the own faction
   sees(p, ships = true) { // ships: also look where the own ships are, which goes through all ships of the world
@@ -226,22 +227,24 @@ class Staff { // what one step needs. It lives for one day and is never saved
     const { w, x, my, r } = this;
     if (this.inBattle(m.id)) return;
     if (m.next) { if (!m.ships.every((s) => w.ships[s].at === m.next)) return; m.at = m.next; m.next = null; m.until = w.day + HOPDAYS - 1; const a = r() * 6.283, d = 5000 + r() * 65000; m.spot = [Math.round(Math.cos(a) * d), Math.round(Math.sin(a) * d)]; m.fresh = true; m.seen = []; return; }
-    if (m.task === 'hold' && m.held && !this.order(m.f).block?.includes(m.at) && m.until <= w.day) m.until = w.day; /* the order has ended: it goes home */
+    if (m.task === 'hold' && m.held && m.orderedHold && !this.order(m.f).block?.includes(m.at)) m.until = w.day; /* the order has ended: it goes home */
     if (m.task === 'muster' || m.task === 'defend') { const G = this.order(m.f).great; if (!G || G.id !== m.camp) { delete m.camp; const H = this.home(m.f); if (m.at === H) { m.task = 'home'; m.until = w.day; } else { m.route = (this.path(m.at, H) || [H]).slice(1); m.task = 'back'; m.goal = H; m.until = w.day; } return; } if (!m.route.length) return; }
     if (m.camp && m.task === 'raid' && this.order(m.f).great?.id !== m.camp) delete m.camp;
     if (m.task === 'campaign') { const G = this.order(m.f).great, H = this.home(m.f); if (!G || G.id !== m.camp) { delete m.camp; if (m.at === H) { m.task = 'home'; m.until = w.day; } else { m.route = (this.path(m.at, H) || [H]).slice(1); m.task = 'back'; m.goal = H; m.until = w.day; } return; } if (m.at !== H && H) { const nevNeed = sum(m.ships, (s) => (isSov(w, s) ? SOVEREIGN.nev : GREAT_WAR.nev)), supNeed = sum(m.ships, (s) => (isSov(w, s) ? SOVEREIGN.sup : GREAT_WAR.sup)), fuelNeed = sum(m.ships, (s) => (isSov(w, s) ? SOVEREIGN.fuel : GREAT_WAR.fuel)), S = this.store(m.f), ok = (S.nevenite || 0) >= nevNeed && (S.supplies || 0) >= supNeed && (S.fuel || 0) >= fuelNeed; if (!ok) { const cid = m.camp; delete m.camp; const lastCamp = !this.of(m.f).some((q) => q !== m && q.camp === cid && q.task === 'campaign' && q.ships.length); if (lastCamp) { if (my.sieges?.[m.at]?.by === m.f) delete my.sieges[m.at]; if (G.role === 'lead') this.finishCamp(cid, m.f, false); } m.route = (this.path(m.at, H) || [H]).slice(1); m.task = 'back'; m.goal = H; m.until = w.day; return; } x.use(H, 'nevenite', nevNeed, 'campaign'); x.use(H, 'supplies', supNeed, 'campaign'); x.use(H, 'fuel', fuelNeed, 'campaign'); } }
     if (m.f === 'xft') { if (m.until <= w.day) this.xenoLeave(m); return; }
     if (m.task === 'home' || m.until > w.day) return;
     if (m.route.length) { m.next = m.route.shift(); for (const s of m.ships) x.go(s, m.next, 1); this.along(m); m.at = null; return; }
-    const H = this.home(m.f); if (m.at === H && m.task !== 'campaign') { m.task = 'home'; m.mask = null; m.prey = null; delete m.protect; delete m.stayUntil; delete m.guardLine; delete m.camp; m.ready = w.day + 3; return; }
+    const H = this.home(m.f); if (m.at === H && m.task !== 'campaign') { m.task = 'home'; m.mask = null; m.prey = null; delete m.protect; delete m.stayUntil; delete m.stayDays; delete m.guardLine; delete m.orderedHold; delete m.camp; m.ready = w.day + 3; return; }
     if (m.task === 'escort') {
       delete m.protect;
       const fw = x.ask('trade', 'foodWorld', { f: m.f });
-      if (fw && m.at === fw && fw !== H) { m.task = 'guard_line'; m.goal = fw; m.stayUntil = w.day + 4; m.until = w.day + 1; return; }
+      if (fw && m.at === fw && fw !== H) { m.task = 'guard_line'; m.goal = fw; m.stayUntil = w.day + MINDS.guardPatrolDays; m.until = w.day + 1; return; }
       m.route = (this.path(m.at, H) || [H]).slice(1); m.task = 'back'; m.goal = H; return;
     }
-    if (m.task === 'guard_line' && m.at === m.goal && (m.stayUntil || 0) > w.day) { m.until = w.day + 1; return; }
-    if (m.task === 'hunt_line' && m.at === m.goal && (m.stayUntil || 0) > w.day) { m.until = w.day + 1; return; }
+    if ((m.task === 'guard_line' || m.task === 'hunt_line') && m.at === m.goal) {
+      if (m.stayDays > 0) { m.stayUntil = w.day + m.stayDays; delete m.stayDays; }
+      if ((m.stayUntil || 0) > w.day) { m.until = w.day + 1; return; }
+    }
     if (m.task === 'aid' && m.at === m.goal && this.block(m.at, m.f)) { m.until = w.day + 1; return; }
     if (m.task === 'hold' && m.at === m.goal && !m.held) { m.held = true; m.until = w.day + (this.order(m.f).block?.includes(m.at) ? HOLD : Math.ceil(HOLD / 2)); return; } // a blockade: it waits at the gate, fights who comes and stops the convoys
     const own = w.places[m.at].own; if (m.task === 'raid' && own && this.enemy(m.f, own) && this.raid(m, own)) { m.until = w.day + 2; return; } // it stays as long as there is something to break
@@ -570,11 +573,15 @@ class Staff { // what one step needs. It lives for one day and is never saved
             const dueH = (S.due ?? w.day) * 24 + (S.h1 || 0);
             b.resume[s] = { to: S.to, leftH: Math.max(1, dueH - nowH) };
             x.halt(s, b.at);
+          } else if (S.at !== b.at) {
+            b.resume[s] = { to: S.at, leftH: 1 };
+            x.halt(s, b.at);
           }
           busyShips.add(s);
           b.sides[side].push(s);
           b.was[side].push({ ...ship(w, s), packs: [...S.mods] });
         }
+        if (b.place && m.at && m.at !== b.at) m.at = b.at;
         b.groups[side].push(id);
         m.fought = w.day; m.met = true;
         total += fit.length;
@@ -587,7 +594,7 @@ class Staff { // what one step needs. It lives for one day and is never saved
     const nowH = w.day * 24 + (w.hour || 0);
     const keep = [];
     for (const b of B) {
-      if (nowH < b.endH || b.joined) { keep.push(b); continue; }
+      if (nowH < b.endH || (b.joined && nowH < b.endH + MEET.joinedTimeoutH)) { keep.push(b); continue; }
       const groups = b.groups.map((ids) => ids.map((id) => my.fleets[id]).filter(Boolean));
       const live = b.sides.map((l) => l.filter((s) => {
         const S = w.ships[s];
@@ -608,9 +615,30 @@ class Staff { // what one step needs. It lives for one day and is never saved
   resumeAfterBattle(b, groups, e) {
     const { w, x, my } = this;
     const nowH = w.day * 24 + (w.hour || 0);
+    const takenSet = new Set(e?.taken || []);
     const lostGroups = new Set();
     if (e && e.won != null) for (const m of groups[1 - e.won]) lostGroups.add(m.id);
+    // Attach captured ships to a surviving winning fleet of their new owner (or a new fleet)
+    if (takenSet.size) {
+      for (const s of takenSet) {
+        const S = w.ships[s];
+        if (!S || S.state !== 'fit' || S.own === 'me' || !STYLE[S.own]) continue;
+        const winFleet = e?.won != null ? groups[e.won].find((q) => q.f === S.own && q.ships.length) : null;
+        if (winFleet) {
+          if (!winFleet.ships.includes(s)) winFleet.ships.push(s);
+        } else {
+          const nf = this.fleet(S.own, [s], b.place || b.at);
+          const H = this.home(S.own);
+          if (H && H !== b.at) {
+            nf.task = 'back'; nf.goal = H; nf.at = null; nf.next = H; nf.route = [];
+            const daysBack = Math.max(1, this.hopsNear(b.at, H));
+            x.go(s, H, Math.max(1 / 24, ((w.day + daysBack) * 24 - nowH) / 24));
+          }
+        }
+      }
+    }
     for (const s in b.resume || {}) {
+      if (takenSet.has(s)) continue;
       const S = w.ships[s], r = b.resume[s];
       if (!S || S.state !== 'fit' || S.at !== b.at) continue;
       const m = Object.values(my.fleets).find((q) => q.ships.includes(s));
@@ -789,7 +817,7 @@ class Staff { // what one step needs. It lives for one day and is never saved
       const foeF = groups[1 - k][0]?.f ?? battle?.factions?.[1 - k] ?? w.ships[sides[1 - k]?.[0]]?.own;
       const foeLead = groups[1 - k][0] || { id: sides[1 - k]?.[0] || 'ship', f: foeF };
       for (const m of g) {
-        const out = (s) => e.lost.includes(s) || gone.includes(s), lost = m.ships.filter(out), keep = m.ships.filter((s) => !out(s));
+        const out = (s) => e.lost.includes(s) || gone.includes(s) || (e.taken && e.taken.includes(s)), lost = m.ships.filter(out), keep = m.ships.filter((s) => !out(s));
         m.ships = keep;
         if (m.f !== 'xft' && foeF) { my.hit[m.f] = { ...my.hit[m.f], [foeF]: w.day }; this.report(m, foeLead, p, was[1 - k], keep.length, lost); }
         if (!keep.length) {
@@ -1181,7 +1209,7 @@ function trafficView(w, my, { system = null, hour = null, all = false } = {}) {
   for (const id in my.fleets) {
     const m = my.fleets[id];
     const n = m.ships.length;
-    for (let i = 0; i < n; i++) fleetByShip.set(m.ships[i], { fleet: id, slot: i, count: n, task: m.task });
+    for (let i = 0; i < n; i++) fleetByShip.set(m.ships[i], { fleet: id, slot: i, count: n, task: m.task, mask: m.mask || null });
   }
 
   let knownFields = null, myHexes = null;
@@ -1254,7 +1282,7 @@ function trafficView(w, my, { system = null, hour = null, all = false } = {}) {
     }
     ships.push({
       id,
-      owner: S.own,
+      owner: ownKnown ? S.own : (fs?.mask || S.own),
       class: HULLS[S.hull]?.cls ?? 0,
       hull: S.hull,
       carries,
@@ -1263,7 +1291,7 @@ function trafficView(w, my, { system = null, hour = null, all = false } = {}) {
       heading: Math.round(loc.heading * 1000) / 1000,
       speed: loc.moving ? Math.round(pace(S) * 100) / 100 : 0,
       moving: loc.moving,
-      fleet: fs ? fs.fleet : null,
+      fleet: ownKnown && fs ? fs.fleet : null,
       order,
     });
   }

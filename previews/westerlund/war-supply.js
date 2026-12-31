@@ -40,6 +40,14 @@ export const FOOD = {
   farmRateMin: 5e5,        // sample: minimum daily food output of an assigned faction farm
   farmRateMult: 1.45,      // sample: farm output multiplier over faction daily food need
   guestFarmRate: 1e5,      // sample: modest food output for machine factions (guests / captured ports)
+  capLowDays: 18,          // sample: capital food days below which separate food sources prioritize feeding capital
+  capDispatchDays: 20,     // sample: dispatch food freighters to capital when store + inbound < this many days
+  capTargetDays: 22,       // sample: freighters aim to fill capital to this many days of food
+  capSrcKeepDays: 3,       // sample: minimum days kept at source when feeding a low capital
+  feedNeedDays: 12,        // sample: days of a flipping port's demand a feeder must hold to adopt it
+  feedOwnDays: 8,          // sample: days of own faction need a feeder must hold to adopt a starving port
+  hungryCapMine: .75,      // sample: capital mining multiplier while hungry
+  farmSupKeep: 1.5e7,      // sample: supplies (kg) left at a farm station by regular convoys
 };
 
 const LINE = 1e-6;
@@ -278,7 +286,7 @@ function canFeed(w, my, g, needDay) {
   const srcStore = fw && w.places[fw]?.own === g ? has(w, fw, 'food') : 0;
   const homeStore = has(w, H, 'food');
   const ownNeed = my.need[g]?.food || 0;
-  return Math.max(srcStore, homeStore) > Math.max(needDay * 12, ownNeed * 8);
+  return Math.max(srcStore, homeStore) > Math.max(needDay * FOOD.feedNeedDays, ownNeed * FOOD.feedOwnDays);
 }
 
 function nearestFeeder(w, my, x, p, curOwn, needDay) {
@@ -461,8 +469,8 @@ export function stepFood(w, my, x, { blocked, doors } = {}) {
       }
 
       // Nearest-first delivery list: closest places to food source get loaded first;
-      // if capital is separate from this source and low (< 12d), feed capital so the faction doesn't starve with surplus at an outpost
-      const capLow = loadAt !== H && (eatOf(w, my, H, x) > LINE) && (has(w, H, 'food') + (inbound[H] || 0)) < eatOf(w, my, H, x) * 18 && canPass(w, x, doors, my, loadAt, H, f);
+      // if capital is separate from this source and low, feed capital so the faction doesn't starve with surplus at an outpost
+      const capLow = loadAt !== H && (eatOf(w, my, H, x) > LINE) && (has(w, H, 'food') + (inbound[H] || 0)) < eatOf(w, my, H, x) * FOOD.capLowDays && canPass(w, x, doors, my, loadAt, H, f);
       const targets = Object.keys(w.places)
         .filter((p) => {
           const P = w.places[p];
@@ -470,7 +478,7 @@ export function stepFood(w, my, x, { blocked, doors } = {}) {
           const eat = eatOf(w, my, p, x);
           if (!(eat > LINE)) return false;
           const cur = has(w, p, 'food') + (inbound[p] || 0);
-          const lim = p === H ? 20 : FOOD.dispatchDays;
+          const lim = p === H ? FOOD.capDispatchDays : FOOD.dispatchDays;
           return cur < eat * lim && canPass(w, x, doors, my, loadAt, p, f);
         })
         .sort((a, b) => (capLow ? (b === H) - (a === H) : 0) || hops(w, x, loadAt, a) - hops(w, x, loadAt, b) || gap(w, loadAt, a) - gap(w, loadAt, b) || (a < b ? -1 : 1));
@@ -478,9 +486,9 @@ export function stepFood(w, my, x, { blocked, doors } = {}) {
       if (!targets.length) continue;
       const to = targets[0];
       const toEat = eatOf(w, my, to, x);
-      const wantKg = Math.max(0, toEat * (to === H ? 22 : FOOD.targetDays) - (has(w, to, 'food') + (inbound[to] || 0)));
+      const wantKg = Math.max(0, toEat * (to === H ? FOOD.capTargetDays : FOOD.targetDays) - (has(w, to, 'food') + (inbound[to] || 0)));
       const srcEat = eatOf(w, my, loadAt, x);
-      const keepAtSrc = to === H ? srcEat * 3 : srcEat * FOOD.reserveDays;
+      const keepAtSrc = to === H ? srcEat * FOOD.capSrcKeepDays : srcEat * FOOD.reserveDays;
       const avail = Math.max(0, has(w, loadAt, 'food') - keepAtSrc);
       const kg = Math.min(FOOD.freighterLoad, room(S, 'food'), avail, wantKg);
       if (!(kg > 500)) continue;

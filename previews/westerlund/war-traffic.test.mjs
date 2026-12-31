@@ -47,6 +47,16 @@ test('asks.traffic returns every required ship & battle field, enforces all:fals
   assert.ok(openView.ships.some((s) => s.id === openFriend), 'own faction ship in open space is visible');
   assert.ok(!openView.ships.some((s) => s.id === openEnemy), 'distant foreign ship in open space must stay hidden under all:false');
 
+  // Masked foreign fleet in player's own field hides internal fleet id and masks owner under all:false
+  const maskedShip = x.ship({ hull: g.w.ships[g.w.me.ship].hull, own: 'mma', at: g.w.me.at, crew: 5, tags: ['can:fight'] });
+  const mfId = `f${++g.w.sys.war.n}`;
+  g.w.sys.war.fleets[mfId] = { id: mfId, f: 'mma', ships: [maskedShip], at: g.w.me.at, spot: [0, 0], route: [], until: g.w.day + 5, task: 'patrol', mask: 'less', goal: g.w.me.at, prey: null, ready: 0, met: false, seen: [], fresh: false, next: null, fought: 0 };
+  const maskView = g.ask('war', 'traffic', { system: 'y1', all: false });
+  const ms = maskView.ships.find((s) => s.id === maskedShip);
+  assert.ok(ms, 'foreign ship in player field is visible');
+  assert.equal(ms.fleet, null, 'foreign internal fleet id must be hidden under all:false');
+  assert.equal(ms.owner, 'less', 'masked foreign fleet must not leak real owner under all:false');
+
   // Hour parameter works for arbitrary hour 0..23
   const h12 = g.ask('war', 'traffic', { system: 'y1', hour: 12, all: true });
   assert.equal(h12.hour, 12);
