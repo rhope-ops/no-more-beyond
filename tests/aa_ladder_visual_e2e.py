@@ -155,7 +155,7 @@ def play(b, home, size, wrong):
             p.click("#end .questions button.main")
     if "hand" in ONLY or not ONLY:  # what stands round the ring of his target, before and after, and one real click in the kill window
         begin("pack")
-        for what in ("quiet", "weak", "kill", "space", "away", "busy"):
+        for what in ("quiet", "busy", "weak", "kill", "space", "away"):
             s = p.evaluate(RING, [what])
             print("ladder ring", json.dumps(s), flush=True)
             if not s["ok"]:

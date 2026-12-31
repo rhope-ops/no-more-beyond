@@ -23,7 +23,7 @@ export class Notes {
   constructor() { this.l = []; }
   step(now, dt) {
     const N = NOTES; for (const q of now) { const had = this.l.find((n) => n.id === q.id); if (had && had.live) Object.assign(had, q); else { this.l = this.l.filter((n) => n !== had); this.l.unshift({ ...q, live: true, age: 0, place: 0, gone: 0 }); } }
-    for (const n of this.l) { n.age += dt; n.live = now.some((q) => q.id === n.id); n.gone = n.live || n.age < STAY ? 0 : n.gone + dt; } this.l = this.l.filter((n) => n.gone < N.fades);
+    for (const n of this.l) { n.age += dt; n.live = now.some((q) => q.id === n.id); if (!n.live) n.sub = ''; /* no key that does nothing any more */ n.gone = n.live || n.age < STAY ? 0 : n.gone + dt; } this.l = this.l.filter((n) => n.gone < N.fades);
     const shown = this.l.slice(0, N.most); this.l.forEach((n, i) => { const seen = i < N.most; if (seen && !n.seen) n.place = i; n.seen = seen; n.place += (i - n.place) * (1 - Math.exp(-dt * N.moves)); n.in = seen ? Math.min(1, (n.in || 0) + dt / N.comes) : 0; });
     for (const n of shown) { n.on = n.in * (1 - n.gone / N.fades) * (1 - .55 * Math.min(1, n.place)); n.flash = Math.max(0, 1 - n.age / N.flash); n.slide = Math.max(0, 1 - n.age / N.slides); } return shown;
   }
