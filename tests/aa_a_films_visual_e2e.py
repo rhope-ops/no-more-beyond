@@ -12,14 +12,17 @@ sys.path.insert(0, str(ROOT / "tools"))
 from browser import launch  # noqa: E402
 
 STOP = time.time() + float(os.environ.get("FILM_MINUTES", "15")) * 60  # the job ends after 20 minutes
+PICK = ["surge-l1"]  # the films of this run
+GROUP = {"rocks-c1": "archive"}
 # film: [(second, zoom, turn to the side, turn up)] at 1280 x 720
 STILLS = {
-    "surge-l1": [(1.5, 1, 0, 0), (4.0, 1, 0, 0), (4.0, .45, 0, 0), (4.4, 1, 0, 0), (4.9, 1, 0, 0), (5.7, 1, 0, 0), (6.6, 1, 0, 0), (8.0, 1, 0, 0), (9.4, 1, 0, 0), (11.0, 1, 0, 0), (11.0, .5, 0, 0), (13.0, 1, .15, 0), (15.5, 1, 0, 0)],
-    "scales-c3": [(.3, 1, 0, 0), (.9, 1, 0, 0), (1.1, 1, 0, 0), (1.25, 1, 0, 0), (1.6, 1, 0, 0), (1.98, 1, 0, 0), (2.6, 1, 0, 0), (2.6, .45, 0, 0), (3.4, 1, 0, 0), (4.7, 1, 0, 0), (4.7, .4, 0, 0), (5.6, 1, 0, 0), (7.2, 1, 0, 0), (9.0, 1, 0, 0), (10.2, 1, 0, 0), (12.6, 1, 0, 0)],
+    "surge-l1": [(1.5, 1, 0, 0), (3.2, 1, 0, 0), (4.0, 1, 0, 0), (4.9, 1, 0, 0), (5.7, 1, 0, 0), (6.6, 1, 0, 0), (8.0, 1, 0, 0), (9.4, 1, 0, 0), (11.0, 1, 0, 0), (3.2, .5, 0, 0), (4.4, .7, 0, 0), (11.0, .5, 0, 0), (13.0, .7, .15, 0)],
+    "scales-c3": [(.3, 1, 0, 0), (1.1, 1, 0, 0), (1.25, 1, 0, 0), (1.98, 1, 0, 0), (2.6, 1, 0, 0), (4.7, 1, 0, 0), (6.0, 1, 0, 0), (9.2, 1, 0, 0), (12.6, 1, 0, 0), (2.6, .45, 0, 0), (4.7, .4, 0, 0), (12.6, .5, 0, 0)],
+    "rocks-c1": [(.5, 1, 0, 0), (2.5, 1, 0, 0), (4.0, 1, 0, 0), (5.2, 1, 0, 0), (6.0, 1, 0, 0), (7.1, 1, 0, 0), (9.0, 1, 0, 0), (11.0, 1, 0, 0), (14.0, 1, 0, 0)],
 }
-# film: pictures in one second for a clip at 640 x 360
-CLIPS = {"scales-c3": 10, "surge-l1": 10}
-OPEN = """async (name) => { const s = wl.show; wl.go?.('combat'); s.pictures = false; const g = s.grid; s.grid = () => {}; await s.open('combat'); s.frame = () => {}; s.grid = g;
+# film: pictures in one second for a clip at 960 x 540
+CLIPS = {"surge-l1": 15, "scales-c3": 15}
+OPEN = """async ([name, group]) => { const s = wl.show; wl.go?.(group); s.pictures = false; const g = s.grid; s.grid = () => {}; await s.open(group); s.frame = () => {}; s.grid = g;
   const i = name.lastIndexOf('-'), e = s.list.find((x) => x.id === name.slice(0, i)); if (!e) throw new Error('no film: ' + s.list.map((x) => x.id)); s.e = e; s.play = true; s.id = null; s.build(); s.id = name.slice(i + 1); await s.one(); const v = s.view; v.step(0, 0); return [v.loop, v.still]; }"""
 DRAW = """async ([t, W, H, zoom, yaw, pit, q]) => { const s = wl.show, v = s.view, a = performance.now(); v.zoom?.(zoom); v.drag?.(-yaw / 4, -pit / 3); for (let i = 6; i >= 0; i--) v.step(Math.max(0, t - i / 30), 1 / 30); s.draw(v, W, H, 1);
   const u = s.R.domElement.toDataURL('image/jpeg', q).split(',')[1]; v.drag?.(yaw / 4, pit / 3); v.zoom?.(1 / zoom); return [u, Math.round(performance.now() - a)]; }"""
@@ -47,7 +50,7 @@ def main():
     with sync_playwright() as pw:
         b = launch(pw.chromium, "--js-flags=--max-old-space-size=4096", headless=True)
         pages = {}
-        for film in STILLS:
+        for film in PICK:
             p = b.new_page(viewport={"width": 1280, "height": 720})
             p.set_default_timeout(400_000)
             p.on("pageerror", lambda e: print("film Error page", str(e)[:1500], flush=True))
@@ -56,7 +59,7 @@ def main():
                 p.goto(f"http://127.0.0.1:{srv.server_address[1]}/previews/westerlund/index.html")
                 p.wait_for_function("window.wl?.show")
                 t0 = time.time()
-                loop, still = p.evaluate(OPEN, film)
+                loop, still = p.evaluate(OPEN, [film, GROUP.get(film, "combat")])
                 print(f"film {film} loop {loop} still {still} open {time.time() - t0:.0f} s", flush=True)
                 for n, (t, zoom, yaw, pit) in enumerate(STILLS[film]):
                     data, ms = p.evaluate(DRAW, [t, 1280, 720, zoom, yaw, pit, .9])
@@ -73,7 +76,7 @@ def main():
                     if time.time() > STOP:
                         print("film time is over", film, step, i, flush=True)
                         break
-                    data, ms = p.evaluate(DRAW, [i / fps, 640, 360, 1, 0, 0, .86])
+                    data, ms = p.evaluate(DRAW, [i / fps, 960, 540, 1, 0, 0, .86])
                     show(f"{film}-clip{i:04d}", data)
         b.close()
     srv.shutdown()
