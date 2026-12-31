@@ -105,14 +105,27 @@ export const CARRIERS = {
 };
 
 export const SIM = {
-  dt: 0.25,               // simulation step in seconds
-  startDist: 15000,       // default starting separation in metres
-  maxSeconds: 1800,       // battle time limit in seconds (30 min)
-  spinalConeDeg: 10,      // half-angle in degrees within which a fixed spinal gun is aimed
-  cohesionDist: 2500,     // soft group cohesion radius for non-fighter warships (m)
-  formationSpacing: 400,  // lateral/vertical spacing between ships at start (m)
-  minSpreadHitMult: 0.05, // floor on spread hit multiplier
+  dt: 0.25,                  // simulation step in seconds
+  startDist: 15000,          // default starting separation in metres
+  maxSeconds: 1800,          // battle time limit in seconds (30 min)
+  spinalConeDeg: 10,         // half-angle in degrees within which a fixed spinal gun is aimed
+  turretAimDeg: 15,          // turret tracking tolerance in degrees before firing
+  cohesionDist: 2500,        // soft group cohesion radius for non-fighter warships (m)
+  maxCohesionPull: 0.65,     // maximum steering blend toward group centroid
+  formationSpacing: 400,     // lateral/vertical spacing between ships at start (m)
+  minSpreadHitMult: 0.05,    // floor on spread hit multiplier
   initialCooldownShare: 0.5, // start weapons at half reload so discrete kill time matches continuous average
+  probeRanges: [2500, 4500, 7500, 11500, 16000], // candidate optimal gun ranges (m)
+  optRangeDpsShare: 0.95,    // pick farthest range reaching at least this share of peak gun DPS
+  rangeCloseMult: 1.05,      // close toward target above optRange * rangeCloseMult
+  rangeBackMult: 0.85,       // back off below optRange * rangeBackMult
+  backoffBack: 0.7,          // radial retreat weight when too close
+  backoffSide: 0.5,          // tangential orbit weight when backing off
+  orbitSide: 0.4,            // tangential drift weight when holding optRange
+  targetRefreshTicks: 4,     // ticks between full target re-scans (4 * 0.25 s = 1 s)
+  fighterSpawnSpreadRad: 0.6,// angular launch spread around carrier bow (rad)
+  fighterSpawnOffset: 50,    // launch offset from carrier centre (m)
+  pdSelfTorpBias: 0.5,       // distance weight favoring torpedoes aimed at the PD ship itself
 };
 
 // Standard 24-ship fleet composition (Part C.3). Fighters launch from the carrier on top of the 24 ships.

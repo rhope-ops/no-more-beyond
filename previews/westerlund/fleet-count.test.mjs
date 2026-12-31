@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { SHIPS, DIRS } from './gun-list.js';
 import { CLASSES, CLASS_STATS, SHIELD, TURRET_GUNS, SPINAL_GUNS, CARRIERS } from './fleet-rules.js';
 import { classOf, penetration, dirBit, gunProfile, shipBlueprint, fight } from './fleet-fight.js';
+import { ROSTER, buildFleet } from './fleet-count.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const BY_ID = Object.fromEntries(SHIPS.map((s) => [s.id, s]));
@@ -63,6 +64,66 @@ test('dirBit matches every canonical direction in gun-list.js DIRS and classOf/g
   const sovSpine = gunProfile({ kind: 'spine', bore: 16.6, barrels: 1, free: ALL_FREE, d: [1, 0, 0] }, 6, 'exu');
   assert.equal(sovSpine.size, 3, 'bore >= 10 gives Sovereign tier 3 (giant) spinal');
   assert.equal(sovSpine.dmg, SPINAL_GUNS[3].dmg);
+});
+
+test('every faction 24-ship fleet has 1 DN, 3 BC (incl. carrier), 8 Cr, 12 Fr and optRange uses guns only', () => {
+  for (const f of Object.keys(ROSTER)) {
+    const { list } = buildFleet(f);
+    assert.equal(list.length, 24, `${f} fleet must have 24 ships`);
+    const counts = { 2: 0, 3: 0, 4: 0, 5: 0 };
+    for (const bp of list) counts[bp.cls] = (counts[bp.cls] || 0) + 1;
+    assert.deepEqual(counts, { 2: 12, 3: 8, 4: 3, 5: 1 }, `${f} fleet class mix mismatch`);
+  }
+  const exuCarrier = buildFleet('exu').list.find((b) => b.fighters > 0);
+  const nmbCarrier = buildFleet('nmb').list.find((b) => b.fighters > 0);
+  assert.equal(exuCarrier.cls, 4);
+  assert.equal(exuCarrier.maxHp, nmbCarrier.maxHp);
+
+  // optRange depends on guns only, never torpedoes
+  for (const s of SHIPS) {
+    assert.equal(
+      shipBlueprint(s, { noTorps: false }).optRange,
+      shipBlueprint(s, { noTorps: true }).optRange,
+      `${s.id} optRange must not change when torpedoes are disabled`,
+    );
+  }
+});
+
+test('engine rules: blind PD stops 0 torpedoes, single-target spread has 0 penalty, stranded fighters end fight', () => {
+  const mk = (id, len, guns = [], cells = 0) => ({ id, name: id, fleet: 'test', len, cells, guns });
+  const gun = (kind, bore, free = ALL_FREE) => ({ kind, bore, barrels: 1, turn: kind !== 'spine', free, d: [1, 0, 0] });
+
+  // Blind guard mounts (free = 0) must never stop torpedoes; clear mounts do
+  const torpBoat = mk('torp-boat', 400, [], 64); // 8 torpedoes
+  const blindDef = mk('blind-def', 1500, Array.from({ length: 12 }, () => gun('guard', 0.2, 0)));
+  const clearDef = mk('clear-def', 1500, Array.from({ length: 12 }, () => gun('guard', 0.2, ALL_FREE)));
+  const rBlind = fight([torpBoat], [blindDef], { seed: 7, startDist: 4000, noMove: true, noTurn: true, maxSeconds: 30 });
+  const rClear = fight([torpBoat], [clearDef], { seed: 7, startDist: 4000, noMove: true, noTurn: true, maxSeconds: 30 });
+  assert.ok(rBlind.sides[0].torpsFired > 0);
+  assert.equal(rBlind.sides[1].torpsStopped, 0, 'blind guard mounts must stop 0 torpedoes');
+  assert.ok(rClear.sides[1].torpsStopped > 0, 'unobstructed guard mounts must stop torpedoes');
+
+  // Spread penalty applies only to distinct engaged targets, not listed out-of-range enemies
+  const dn = mk('dn-spinal', 1500, [gun('spine', 6.0, ALL_FREE)]);
+  const targets = [
+    mk('t0', 1500, []),
+    mk('t1', 1500, []),
+    mk('t2', 1500, []),
+    mk('t3', 1500, []),
+  ];
+  // With only 1 spinal gun, at most 1 target is engaged per tick even with 4 enemies listed
+  const rFocus = fight([dn], targets, { seed: 11, startDist: 10000, noMove: true, noTurn: true, fireMode: 'focus', maxSeconds: 400 });
+  const rSpread = fight([dn], targets, { seed: 11, startDist: 10000, noMove: true, noTurn: true, fireMode: 'spread', maxSeconds: 400 });
+  assert.equal(rSpread.sides[0].hits, rFocus.sides[0].hits, 'single-gun ship in spread mode must take zero spread penalty');
+
+  // Stranded fighters end the battle immediately once their carrier/warships die
+  const fBps = { exu: shipBlueprint(BY_ID['exu-P-fighter1']) };
+  const carrier = shipBlueprint(BY_ID['exu-P-role7'], { clsOverride: 4 });
+  const killer = mk('killer', 3000, Array.from({ length: 8 }, () => gun('spine', 16.0, ALL_FREE)));
+  const rStranded = fight([carrier], [killer], { seed: 3, startDist: 6000, noMove: true, noTurn: true, fighterBps: fBps });
+  assert.equal(rStranded.winner, 1);
+  assert.ok(rStranded.seconds < 120, `battle should end when carrier dies, got ${rStranded.seconds}s`);
+  assert.equal(rStranded.sides[0].fightersLost, rStranded.sides[0].fightersLaunched);
 });
 
 test('Proof 1: same seed gives the exact same result byte for byte on two runs', () => {
@@ -169,20 +230,31 @@ test('Proof 4: a Fighter alone and a Cruiser with guns alone never beat a Dreadn
   assert.equal(cWins, 0, `Cruiser (guns only) beat Dreadnought ${cWins}/200 times`);
 });
 
-test('Proof 5: damage conservation holds within 0.1% across fleet combat with fighters and torpedoes', () => {
+test('Proof 5: damage conservation holds within 0.1% against actual ship HP and shield states', () => {
+  // Independent check with full penetration & no 1/3 hull cap: hits * gun.dmg === actual state loss + overkill
+  const shooter = { id: 'cons-a', name: 'cons-a', fleet: 'test', len: 200, cells: 0, guns: [{ kind: 'rail', bore: 0.5, barrels: 1, turn: true, free: ALL_FREE, d: [1, 0, 0] }] };
+  const target = { id: 'cons-b', name: 'cons-b', fleet: 'test', len: 18, cells: 0, guns: [] };
+  const rRaw = fight([shooter], [target], { seed: 1, startDist: 1000, noMove: true, noTurn: true });
+  const rawByHits = rRaw.sides[0].hits * TURRET_GUNS[0].dmg;
+  const defRaw = rRaw.sides[1];
+  const stateRecvRaw = (defRaw.startShield + defRaw.shieldRegen - defRaw.shieldExpired - defRaw.endShield)
+    + (defRaw.startHp - defRaw.endHp) + defRaw.overkill;
+  assert.ok(Math.abs(rawByHits - stateRecvRaw) < 1e-9, `hits*dmg=${rawByHits} vs stateRecv=${stateRecvRaw}`);
+
+  // Full fleet combat with fighters, shield regen, fighter shield expiry, armor, caps, and torpedoes
   const fBps = {
     exu: shipBlueprint(BY_ID['exu-P-fighter1']),
     jsn: shipBlueprint(BY_ID['jsn-P-fighter1']),
   };
   const sideA = [
     shipBlueprint(BY_ID['exu-P-ship3']),
-    shipBlueprint(BY_ID['exu-P-role7']),
+    shipBlueprint(BY_ID['exu-P-role7'], { clsOverride: 4 }),
     shipBlueprint(BY_ID['exu-P-role5']),
     shipBlueprint(BY_ID['exu-P-role5']),
   ];
   const sideB = [
     shipBlueprint(BY_ID['jsn-B-ship3']),
-    shipBlueprint(BY_ID['jsn-R-role7']),
+    shipBlueprint(BY_ID['jsn-R-role7'], { clsOverride: 4 }),
     shipBlueprint(BY_ID['jsn-A-ship2']),
     shipBlueprint(BY_ID['jsn-P-ship2']),
   ];
@@ -192,7 +264,10 @@ test('Proof 5: damage conservation holds within 0.1% across fleet combat with fi
       const r = fight(sideA, sideB, { seed, fighterBps: fBps, fireMode: mode });
       for (let s = 0; s < 2; s++) {
         const dealt = r.sides[s].damageDealt;
-        const recv = r.sides[1 - s].shieldLost + r.sides[1 - s].hullLost + r.sides[1 - s].overkill;
+        const d = r.sides[1 - s];
+        const actualHullLost = d.startHp - d.endHp;
+        const actualShieldLost = d.startShield + d.shieldRegen - d.shieldExpired - d.endShield;
+        const recv = actualShieldLost + actualHullLost + d.overkill;
         const diff = Math.abs(dealt - recv);
         const rel = dealt > 0 ? diff / dealt : diff;
         assert.ok(rel <= 0.001, `mode=${mode} seed=${seed} side=${s}: dealt=${dealt} recv=${recv} rel=${rel}`);

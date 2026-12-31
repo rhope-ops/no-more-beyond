@@ -8,7 +8,7 @@ import { cpus } from 'node:os';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { SHIPS } from './gun-list.js';
 import { CLASSES, CARRIERS, FLEET_MIX } from './fleet-rules.js';
-import { shipBlueprint, fight } from './fleet-fight.js';
+import { classOf, shipBlueprint, fight } from './fleet-fight.js';
 
 const THIS_FILE = fileURLToPath(import.meta.url);
 const BY_ID = Object.fromEntries(SHIPS.map((s) => [s.id, s]));
@@ -149,9 +149,16 @@ FIGHTER_BPS[CARRIERS.fallbackFighter] = shipBlueprint(BY_ID[CARRIERS.fallbackFig
 export function slotBlueprint(fleet, clsName, { isCarrier = false, noTorps = false } = {}) {
   const r = ROSTER[fleet];
   if (isCarrier) {
-    if (r.carrier) return { bp: shipBlueprint(BY_ID[r.carrier], { noTorps }), sub: null };
+    if (r.carrier) {
+      const hull = BY_ID[r.carrier];
+      const lenCls = classOf(hull.len);
+      return {
+        bp: shipBlueprint(hull, { clsOverride: 4, noTorps }),
+        sub: lenCls !== 4 ? `${r.carrier}[Battlecruiser]` : null,
+      };
+    }
     const fb = UNION_SLOT_FALLBACK.Carrier;
-    return { bp: shipBlueprint(BY_ID[fb.id], { clsOverride: fb.clsOverride, noTorps }), sub: fb.id };
+    return { bp: shipBlueprint(BY_ID[fb.id], { clsOverride: fb.clsOverride, noTorps }), sub: `${fb.id}[Battlecruiser]` };
   }
   const ownId = r[clsName];
   if (ownId) return { bp: shipBlueprint(BY_ID[ownId], { noTorps }), sub: null };

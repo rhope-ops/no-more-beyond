@@ -135,7 +135,7 @@ export function gunProfile(gun, shipCls, fleet) {
 }
 
 const COS_SPINAL = Math.cos(SIM.spinalConeDeg * DEG);
-const PROBE_RANGES = [2500, 4500, 7500, 11500, 16000];
+const TURRET_AIM_RAD = SIM.turretAimDeg * DEG;
 const PROBE_BEARINGS = [0, Math.PI / 4, -Math.PI / 4, Math.PI / 2, -Math.PI / 2, 3 * Math.PI / 4, -3 * Math.PI / 4, Math.PI];
 
 // Precompute combat blueprint for a ship entry from gun-list.js.
@@ -154,32 +154,31 @@ export function shipBlueprint(shipData, { clsOverride = null, noTorps = false } 
   const torps = noTorps ? 0 : Math.floor((shipData.cells || 0) / TORPEDO.cellsPerTorp);
   const fighters = CARRIERS.counts[shipData.id] || 0;
 
-  // Optimal range: distance at which own weapons deal the most raw DPS (Part B.11).
-  // Prefer the farthest distance that reaches >= 95% of peak DPS so spinal/heavy ships hold range.
+  // Optimal range: distance at which own guns deal the most raw DPS (Part B.11).
+  // Prefer the farthest distance that reaches >= SIM.optRangeDpsShare of peak gun DPS so spinal/heavy ships hold range.
   const dpsAt = (dist) => {
     let total = 0;
     for (const w of weapons) {
       if (w.free === 0 || dist > w.reach) continue;
       total += (w.dmg * w.barrels) / w.reload;
     }
-    if (torps > 0 && dist <= TORPEDO.reach) {
-      // Modest burst weight so torpedo boats close to 4.5 km when torpedoes rival guns
-      total += (Math.min(torps, 12) * TORPEDO.dmg) / 60;
-    }
     return total;
   };
   let bestDps = 0;
-  for (const r of PROBE_RANGES) {
+  for (const r of SIM.probeRanges) {
     const d = dpsAt(r);
     if (d > bestDps) bestDps = d;
   }
-  let optRange = 4500;
+  let optRange = SIM.probeRanges[1];
   if (bestDps > 0) {
-    for (let i = PROBE_RANGES.length - 1; i >= 0; i--) {
-      if (dpsAt(PROBE_RANGES[i]) >= bestDps * 0.95) { optRange = PROBE_RANGES[i]; break; }
+    for (let i = SIM.probeRanges.length - 1; i >= 0; i--) {
+      if (dpsAt(SIM.probeRanges[i]) >= bestDps * SIM.optRangeDpsShare) {
+        optRange = SIM.probeRanges[i];
+        break;
+      }
     }
   } else if (cls === 0) {
-    optRange = 2500;
+    optRange = SIM.probeRanges[0];
   }
 
   // Best side to turn toward target at optRange (Part B.11).
@@ -396,11 +395,11 @@ export function fight(listA, listB, opts = {}) {
   const sovDiedAt = [-1, -1];
 
   const stats = [
-    { damageDealt: 0, shieldLost: 0, hullLost: 0, overkill: 0, shots: 0, hits: 0, torpsFired: 0, torpsStopped: 0, fightersLaunched: 0 },
-    { damageDealt: 0, shieldLost: 0, hullLost: 0, overkill: 0, shots: 0, hits: 0, torpsFired: 0, torpsStopped: 0, fightersLaunched: 0 },
+    { damageDealt: 0, overkill: 0, shieldRegen: 0, shieldExpired: 0, shots: 0, hits: 0, torpsFired: 0, torpsStopped: 0, fightersLaunched: 0 },
+    { damageDealt: 0, overkill: 0, shieldRegen: 0, shieldExpired: 0, shots: 0, hits: 0, torpsFired: 0, torpsStopped: 0, fightersLaunched: 0 },
   ];
 
-  const torpedoes = []; // { side, target, x, z, vx, vz, arriveAt, dmg, alive }
+  const torpedoes = []; // { side, shooterCls, target, x, z, dmg, alive, arrived }
   let t = 0;
   let winner = -1;
 
@@ -409,9 +408,10 @@ export function fight(listA, listB, opts = {}) {
     return fighterBps[fleet] || fighterBps[CARRIERS.fallbackFighter] || fighterBps.exu || null;
   };
 
-  // Apply one hit with exact damage conservation (Part B.2, B.5, B.7, Proof #5).
-  const applyDamage = (attackerSide, shooterCls, target, rawDmg, depth, isSpinal, ignoresArmor) => {
-    if (rawDmg <= 0) return;
+  // Apply one hit to target's real shield and hull state (Part B.2, B.5, B.7).
+  // Returns effective damage dealt and overkill beyond target's remaining hull; caller books stats.
+  const applyDamage = (shooterCls, target, rawDmg, depth, isSpinal, ignoresArmor) => {
+    if (rawDmg <= 0) return { dealt: 0, overkill: 0 };
     const shieldHit = Math.min(target.shield, rawDmg);
     if (shieldHit > 0) {
       target.shield -= shieldHit;
@@ -428,15 +428,9 @@ export function fight(listA, listB, opts = {}) {
       }
       if (target.isFighter && target.fighterHitAt < 0) target.fighterHitAt = t;
     }
-    const applied = shieldHit + hullDmg;
     const hullHit = Math.min(target.hp, hullDmg);
-    const over = hullDmg - hullHit;
     target.hp -= hullHit;
-
-    stats[attackerSide].damageDealt += applied;
-    stats[target.side].shieldLost += shieldHit;
-    stats[target.side].hullLost += hullHit;
-    stats[target.side].overkill += over;
+    return { dealt: shieldHit + hullDmg, overkill: hullDmg - hullHit };
   };
 
   const maxSteps = Math.ceil(maxSeconds / dt);
@@ -453,43 +447,13 @@ export function fight(listA, listB, opts = {}) {
       else aliveWar[s.side].push(s);
     }
 
-    if (alive[0].length === 0 || alive[1].length === 0) {
-      winner = alive[0].length > 0 ? 0 : alive[1].length > 0 ? 1 : -1;
+    // Part B.13: fighters with nobody to pick them up are lost. A side that started with warships loses as soon as
+    // its last warship is gone; standalone fighter sides fight until all their fighters are destroyed.
+    const active0 = initialWarships[0] > 0 ? aliveWar[0].length : alive[0].length;
+    const active1 = initialWarships[1] > 0 ? aliveWar[1].length : alive[1].length;
+    if (active0 === 0 || active1 === 0) {
+      winner = active0 > 0 ? 0 : active1 > 0 ? 1 : -1;
       break;
-    }
-
-    // Part B.13: if a warship side has lost all warships (and carriers), its stranded fighters have nobody to
-    // pick them up; if they also cannot damage/break any surviving enemy warship (no torps & DPS <= regen), the side has lost.
-    if (torpedoes.length === 0) {
-      let strandedLoser = -1;
-      for (let side = 0; side < 2; side++) {
-        if (initialWarships[side] > 0 && aliveWar[side].length === 0 && aliveWar[1 - side].length > 0) {
-          let canHurt = false;
-          for (const f of aliveFighters[side]) {
-            if (f.torpsLeft > 0) { canHurt = true; break; }
-          }
-          if (!canHurt) {
-            let maxFtrDps = 0;
-            for (const f of aliveFighters[side]) {
-              for (const w of f.weapons) {
-                if (w.free === 0) continue;
-                for (const foe of aliveWar[1 - side]) {
-                  const pen = penetration(w.depth, foe.armor);
-                  if (pen > 0) { maxFtrDps += (w.dmg * w.barrels * pen) / w.reload; break; }
-                }
-              }
-            }
-            const minRegen = noShieldRegen ? 0 : Math.min(...aliveWar[1 - side].map((foe) => foe.maxShield / SHIELD.regenSeconds));
-            if (maxFtrDps <= minRegen) canHurt = false;
-            else canHurt = true;
-          }
-          if (!canHurt) { strandedLoser = side; break; }
-        }
-      }
-      if (strandedLoser >= 0) {
-        winner = 1 - strandedLoser;
-        break;
-      }
     }
 
     // Track Sovereign escort loss timestamps
@@ -513,11 +477,14 @@ export function fight(listA, listB, opts = {}) {
             c.launchAcc -= 1;
             c.fightersLeft--;
             const rng = rngs[side];
-            const ang = (rng() - 0.5) * 0.6;
-            const f = makeShipInstance(fBp, side, nextId++, c.x + Math.cos(c.yaw + ang) * 50, c.z + Math.sin(c.yaw + ang) * 50, c.yaw, {
-              noTurn,
-              initialCooldownShare,
-            });
+            const ang = (rng() - 0.5) * SIM.fighterSpawnSpreadRad;
+            const f = makeShipInstance(
+              fBp, side, nextId++,
+              c.x + Math.cos(c.yaw + ang) * SIM.fighterSpawnOffset,
+              c.z + Math.sin(c.yaw + ang) * SIM.fighterSpawnOffset,
+              c.yaw,
+              { noTurn, initialCooldownShare },
+            );
             if (noTorps) f.torpsLeft = 0;
             ships.push(f);
             alive[side].push(f);
@@ -528,15 +495,18 @@ export function fight(listA, listB, opts = {}) {
       }
     }
 
-    // 2. Shield regen & fighter shield expiry (Part B.2)
+    // 2. Shield regen & fighter shield expiry (Part B.2), tracking exact state deltas for conservation checks
     for (let side = 0; side < 2; side++) {
       for (const s of alive[side]) {
         if (s.isFighter) {
-          if (s.fighterHitAt >= 0 && t - s.fighterHitAt >= SHIELD.fighterHoldSeconds - 1e-9) {
+          if (s.shield > 0 && s.fighterHitAt >= 0 && t - s.fighterHitAt >= SHIELD.fighterHoldSeconds - 1e-9) {
+            stats[side].shieldExpired += s.shield;
             s.shield = 0;
           }
         } else if (!noShieldRegen && s.shield < s.maxShield) {
+          const before = s.shield;
           s.shield = Math.min(s.maxShield, s.shield + (s.maxShield / SHIELD.regenSeconds) * dt);
+          stats[side].shieldRegen += s.shield - before;
         }
       }
     }
@@ -560,10 +530,10 @@ export function fight(listA, listB, opts = {}) {
       const [gcx, gcz] = centroids[side];
 
       for (const s of alive[side]) {
-        // Choose target priority list (refreshed every 4 ticks = 1 s, or immediately if a target died)
+        // Choose target priority list (refreshed every SIM.targetRefreshTicks, or immediately if a target died)
         const maxT = 1 + s.bp.extraTargets;
         let picked = s.targets;
-        let stale = !picked || picked.length === 0 || step - s.targetTick >= 4;
+        let stale = !picked || picked.length === 0 || step - s.targetTick >= SIM.targetRefreshTicks;
         if (!stale) {
           for (let i = 0; i < picked.length; i++) {
             const q = picked[i];
@@ -575,7 +545,7 @@ export function fight(listA, listB, opts = {}) {
           picked = [];
           const primaryPool = foeWars.length ? foeWars : foes;
           pickNearest(s, primaryPool, maxT, picked);
-          if (picked.length < maxT && !s.isFighter && aliveFighters[1 - side].length) {
+          if (picked.length < maxT && !s.isFighter && foeWars.length > 0 && aliveFighters[1 - side].length > 0) {
             pickNearest(s, aliveFighters[1 - side], maxT - picked.length, picked);
           }
           s.targets = picked;
@@ -594,15 +564,14 @@ export function fight(listA, listB, opts = {}) {
 
           // Desired velocity vector: close or back off toward optRange, orbit gently near optRange
           let vx = 0, vz = 0;
-          if (dist > opt * 1.05) {
+          if (dist > opt * SIM.rangeCloseMult) {
             vx = ux; vz = uz;
-          } else if (dist < opt * 0.85) {
-            vx = -ux * 0.7 - uz * 0.5;
-            vz = -uz * 0.7 + ux * 0.5;
+          } else if (dist < opt * SIM.rangeBackMult) {
+            vx = -ux * SIM.backoffBack - uz * SIM.backoffSide;
+            vz = -uz * SIM.backoffBack + ux * SIM.backoffSide;
           } else {
-            // Hold optimal range with slight tangent drift
-            vx = -uz * 0.4;
-            vz = ux * 0.4;
+            vx = -uz * SIM.orbitSide;
+            vz = ux * SIM.orbitSide;
           }
 
           // Group cohesion for warships with multiple groupmates
@@ -610,7 +579,7 @@ export function fight(listA, listB, opts = {}) {
             const cdx = gcx - s.x, cdz = gcz - s.z;
             const cd = Math.hypot(cdx, cdz);
             if (cd > SIM.cohesionDist) {
-              const pull = Math.min(0.65, (cd - SIM.cohesionDist) / SIM.cohesionDist);
+              const pull = Math.min(SIM.maxCohesionPull, (cd - SIM.cohesionDist) / SIM.cohesionDist);
               vx = vx * (1 - pull) + (cdx / cd) * pull;
               vz = vz * (1 - pull) + (cdz / cd) * pull;
             }
@@ -643,7 +612,7 @@ export function fight(listA, listB, opts = {}) {
     // 4. Advance torpedoes, run Point Defense, and queue torpedo hits
     const pendingHits = []; // { side, shooterCls, target, dmg, depth, isSpinal, ignoresArmor }
 
-    // Update existing torpedoes
+    // Update existing torpedoes (keep incoming bearing vector when arriving so PD arc check sees true direction)
     for (const tp of torpedoes) {
       if (!tp.alive) continue;
       if (!tp.target.alive) { tp.alive = false; continue; }
@@ -651,8 +620,11 @@ export function fight(listA, listB, opts = {}) {
       const d = Math.hypot(dx, dz);
       const stepD = TORPEDO.speed * dt;
       if (d <= stepD) {
-        tp.x = tp.target.x;
-        tp.z = tp.target.z;
+        if (d > 1e-6) {
+          const eps = Math.min(d, 1);
+          tp.x = tp.target.x - (dx / d) * eps;
+          tp.z = tp.target.z - (dz / d) * eps;
+        }
         tp.arrived = true;
       } else {
         tp.x += (dx / d) * stepD;
@@ -660,7 +632,7 @@ export function fight(listA, listB, opts = {}) {
       }
     }
 
-    // Point defense fires at incoming enemy torpedoes first, else nearest enemy fighter in reach (Part B.9)
+    // Point defense fires at incoming enemy torpedoes first, else nearest enemy fighter in reach & free arc (Part B.9, B.12)
     for (let side = 0; side < 2; side++) {
       const rng = rngs[side];
       const enemyTorps = torpedoes.filter((tp) => tp.alive && tp.side !== side);
@@ -669,14 +641,16 @@ export function fight(listA, listB, opts = {}) {
         for (const pd of s.pds) {
           pd.cd -= dt;
           if (pd.cd > 1e-9) continue;
-          // Look for an incoming torpedo within PD reach (preferring one aimed at self or closest)
+          // Look for an incoming torpedo within PD reach and free directions (preferring one aimed at self or closest)
           let bestTorp = null, bestTd = Infinity;
           for (const tp of enemyTorps) {
             if (!tp.alive) continue;
             const d = Math.hypot(tp.x - s.x, tp.z - s.z);
             if (d > pd.reach) continue;
-            const score = tp.target === s ? d * 0.5 : d;
-            if (score < bestTd) { bestTd = score; bestTorp = tp; }
+            const score = tp.target === s ? d * SIM.pdSelfTorpBias : d;
+            if (score >= bestTd) continue;
+            if (!gunCanSee(s, pd, tp, d)) continue;
+            bestTd = score; bestTorp = tp;
           }
           if (bestTorp) {
             pd.cd += pd.reload;
@@ -758,19 +732,12 @@ export function fight(listA, listB, opts = {}) {
           }
         }
 
-        // Fire guns (Part B.3, B.4, B.6, B.7, B.12)
+        // Pass 1: assign each gun a visible target and count distinct engaged targets (Part B.12)
         const nWeapons = s.weapons.length;
-        // Count how many further targets exist in spread mode
-        const spreadFurther = mode === 'spread' ? Math.max(0, targets.length - 1) : 0;
-        const spreadMult = spreadFurther > 0
-          ? Math.max(SIM.minSpreadHitMult, 1 - s.bp.spreadPenalty * spreadFurther)
-          : 1;
-
+        const chosenList = new Array(nWeapons);
+        const engaged = mode === 'spread' ? new Set() : null;
         for (let wi = 0; wi < nWeapons; wi++) {
           const g = s.weapons[wi];
-          g.cd -= dt;
-
-          // Select target for this gun according to focus vs spread (Part B.12)
           let chosen = null;
           if (mode === 'spread' && targets.length > 1) {
             // Share guns round-robin across targets, falling back to any visible target
@@ -786,13 +753,27 @@ export function fight(listA, listB, opts = {}) {
               if (gunCanSee(s, g, cand.f, cand.d)) { chosen = cand; break; }
             }
           }
+          chosenList[wi] = chosen;
+          if (engaged && chosen) engaged.add(chosen.f);
+        }
+
+        // Spread penalty applies only for further targets actually engaged by this ship's guns (Part B.12)
+        const spreadFurther = engaged ? Math.max(0, engaged.size - 1) : 0;
+        const spreadMult = spreadFurther > 0
+          ? Math.max(SIM.minSpreadHitMult, 1 - s.bp.spreadPenalty * spreadFurther)
+          : 1;
+
+        // Pass 2: track turrets, reload, and queue hits (Part B.3, B.4, B.6, B.7)
+        for (let wi = 0; wi < nWeapons; wi++) {
+          const g = s.weapons[wi];
+          g.cd -= dt;
+          const chosen = chosenList[wi];
 
           if (!chosen) {
             if (g.cd < 0) g.cd = 0;
             continue;
           }
 
-          // Turret tracking at gun's turn rate (Part B.3)
           if (g.role === 'turret' && !noTurn) {
             const want = localAngleTo(s, chosen.f);
             const diff = wrapAngle(want - g.aimYaw);
@@ -801,7 +782,7 @@ export function fight(listA, listB, opts = {}) {
               g.aimYaw = want;
             } else {
               g.aimYaw = wrapAngle(g.aimYaw + Math.sign(diff) * maxStep);
-              if (Math.abs(wrapAngle(want - g.aimYaw)) > 15 * DEG) {
+              if (Math.abs(wrapAngle(want - g.aimYaw)) > TURRET_AIM_RAD) {
                 if (g.cd < 0) g.cd = 0;
                 continue;
               }
@@ -848,7 +829,9 @@ export function fight(listA, listB, opts = {}) {
 
     for (let i = 0; i < pendingHits.length; i++) {
       const h = pendingHits[i];
-      applyDamage(h.side, h.shooterCls, h.target, h.dmg, h.depth, h.isSpinal, h.ignoresArmor);
+      const { dealt, overkill } = applyDamage(h.shooterCls, h.target, h.dmg, h.depth, h.isSpinal, h.ignoresArmor);
+      stats[h.side].damageDealt += dealt;
+      stats[h.target.side].overkill += overkill;
     }
 
     t += dt;
@@ -866,13 +849,16 @@ export function fight(listA, listB, opts = {}) {
 
   // Final check if battle ended on the last step
   if (winner === -1) {
-    const a0 = ships.some((s) => s.side === 0 && s.alive);
-    const a1 = ships.some((s) => s.side === 1 && s.alive);
+    const sideAlive = (side) => (initialWarships[side] > 0
+      ? ships.some((s) => s.side === side && !s.isFighter && s.alive)
+      : ships.some((s) => s.side === side && s.alive));
+    const a0 = sideAlive(0);
+    const a1 = sideAlive(1);
     if (a0 && !a1) winner = 0;
     else if (a1 && !a0) winner = 1;
   }
 
-  // Summarize both sides
+  // Summarize both sides from actual final ship states
   const sideOut = [0, 1].map((side) => {
     const all = ships.filter((s) => s.side === side);
     const wars = all.filter((s) => !s.isFighter);
@@ -885,8 +871,12 @@ export function fight(listA, listB, opts = {}) {
     const hullBase = wars.length ? wars : all;
     const sumHp = hullBase.reduce((n, s) => n + s.hp, 0);
     const sumMaxHp = hullBase.reduce((n, s) => n + s.maxHp, 0);
-    const allHp = all.reduce((n, s) => n + s.hp, 0);
-    const allMaxHp = all.reduce((n, s) => n + s.maxHp, 0);
+    const startHp = all.reduce((n, s) => n + s.maxHp, 0);
+    const endHp = all.reduce((n, s) => n + s.hp, 0);
+    const startShield = all.reduce((n, s) => n + s.maxShield, 0);
+    const endShield = all.reduce((n, s) => n + s.shield, 0);
+    const hullLost = startHp - endHp;
+    const shieldLost = startShield + stats[side].shieldRegen - stats[side].shieldExpired - endShield;
 
     let sovSoloSeconds = null;
     if (hasSov[side] && hadEscorts[side]) {
@@ -905,10 +895,16 @@ export function fight(listA, listB, opts = {}) {
       fightersLaunched: stats[side].fightersLaunched,
       fightersLost,
       hullLeft: sumMaxHp > 0 ? sumHp / sumMaxHp : 0,
-      hullLeftAll: allMaxHp > 0 ? allHp / allMaxHp : 0,
+      hullLeftAll: startHp > 0 ? endHp / startHp : 0,
+      startHp,
+      endHp,
+      startShield,
+      endShield,
+      shieldRegen: stats[side].shieldRegen,
+      shieldExpired: stats[side].shieldExpired,
       damageDealt: stats[side].damageDealt,
-      shieldLost: stats[side].shieldLost,
-      hullLost: stats[side].hullLost,
+      shieldLost,
+      hullLost,
       overkill: stats[side].overkill,
       shots: stats[side].shots,
       hits: stats[side].hits,
