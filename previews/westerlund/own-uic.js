@@ -96,9 +96,9 @@ const tender = (k) => {
   k.loft([[-15.4, 2.2, 2], [-14.4, 3, 2.7], [-11.4, 3, 2.7], [-10.6, 2.2, 2]], oct(.45), 'hull', CER); for (const x of [-14.2, -11.6]) k.loft([[x - .1, 3.06, 2.76], [x + .1, 3.06, 2.76]], oct(.45), 'hull2', M.bare); k.loft([[-13.2, 3.05, 2.75], [-12.9, 3.05, 2.75]], oct(.45), 'trim', SM); for (const e of [-1, 1]) { k.loft([[-16.2, 1.05, 1.05, 0, e * 1.2], [-15.2, .95, .95, 0, e * 1.2]], oct(.5), 'hull2', M.bare); k.bell(-15.6, 0, e * 1.2, .85, { len: 1.9 }); }
   k.mir((q) => { if (!k.still) { fork(q, [-12.6, .2, 2.6], [-12.6, .5, 3.7], .42); q.track(-12.6, .5, 4.2, (g) => pod(g, .5), { amp: .5, slow: true }); fork(q, [9.4, -1.0, 2.5], [9.2, -1.3, 3.5], .4); q.track(9.2, -1.3, 3.95, (g) => pod(g, .42), { amp: .5, slow: true }); } q.at(-12.8, 2.5, 1, (g) => { g.plate([[1.2, 0], [-1.2, 0], [-2, 3.4], [-.4, 3.4]], .08, '#15181c', CARB); g.strut([1.2, 0, 0], [-.4, 0, 3.4], .06, 'hull', CER, 5); }, -.8); q.box(-13, -.4, 3.02, 1.5, 1.1, .1, 'hull2', M.bare, B0); }); k.mod('radiator', 'Radiator', -13, 4, 1.6, 1.6); k.mod('reactor', 'Reactor', -13, 0, 0, 2); k.marks.reactor = [-13, 0, 0]; k.sensor?.(9, 2.7, 0, .6);
 };
-export const uic = { o2: ['Standard Deviation', 'Fighter: one pilot between two tall shields. It stands in the way of a shot that was meant for you, and it stuns more than it kills', fighter] };
+export const uic = { o2: ['Gauss', 'Fighter: one pilot between two tall shields. It stands in the way of a shot that was meant for you, and it stuns more than it kills', fighter] };
 export const uic2 = {
-  o13: ['House Call', 'Hospital ship: both sides are open and the lamps are on. It asks who is hurt, and not who shot first', hospital],
-  o14: ['Sample Size', 'Sample tender: one find in one round vault, hung in springs. If what is inside wakes up, the ship throws the vault away', tender],
+  o13: ['Avicenna', 'Hospital ship: both sides are open and the lamps are on. It asks who is hurt, and not who shot first', hospital],
+  o14: ['Wegener', 'Sample tender: one find in one round vault, hung in springs. If what is inside wakes up, the ship throws the vault away', tender],
 };
 export { plates, pod, blade, sitter, fork, CER, SM, CARB, COIL, GLASS, HEX, oct }; // for the refined versions (refined.js)

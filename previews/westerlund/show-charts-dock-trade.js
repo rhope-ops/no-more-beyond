@@ -18,13 +18,13 @@ const GROUPS = {
   Rare: ['Nevenite dust,Nevenite crystal,Nevenite core,Gate splinter,Unknown alloy,Paintings,Earth soil,Earth wood,Old coins,Antique watches,Pearls,Diamonds,Live bees,Live fish,Seed vault,Tree saplings,Race horses frozen,Ship logs,War medals,Letters,Meteor iron,Amber,Perfume,Silk,Ivory-free keys,Black glass,Sealed box,Songbirds,Ice from Vane,Bones of a whale,Church bell,Family archive,Ice wine,Hand-made paper,Violins,Sea salt'.split(','), 9000, 240000],
 };
 let base = 0;
-const rnd = rng(77), PLACES = ['Meridian', 'Corrie', 'Lantern', 'Commons', 'Old Arsenal', 'Tern', 'Phobos Yard', 'North Shoal'];
+const rnd = rng(77), PLACES = ['Meridian', 'Corrie', 'Lantern', 'Isfahan Exchange', 'Iapetus Arsenal', 'Tern', 'Phobos Yard', 'North Shoal'];
 const GOODS = Object.entries(GROUPS).flatMap(([g, [names, a, b]]) => names.map((n) => { if (g === 'Metal' && n.endsWith('ore')) base = a * (b / a) ** (rnd() ** 1.4); const p = Math.round((g === 'Metal' ? base * (n.endsWith('ore') ? .5 : n.endsWith('bars') ? 1.1 : 1.6) : a * (b / a) ** (rnd() ** 1.4)) / 10) * 10, dev = Math.round((rnd() + rnd() - 1) * 46); return { n, g, low: n.toLowerCase(), p: Math.max(20, Math.round(p * (1 + dev / 100) / 10) * 10), dev, st: Math.floor(rnd() ** 2 * 90), me: 0, to: PLACES[Math.floor(rnd() * 8)], up: 1.08 + rnd() * .7, days: 2 + Math.floor(rnd() * 14) }; })).slice(0, 300);
 for (const [n, k] of [['Seed vault', 2], ['Water ice', 9], ['Titanium plate', 6], ['Vaccines', 3], ['Pumps', 4], ['Coffee', 5]]) { const g = GOODS.find((x) => x.n === n); if (g) g.me = k; }
 const OTHER = {
   Repair: [['Left radiator, small leak', '1 day', '2,400'], ['Drive 2, worn bell', '4 days', '11,800'], ['Six armor plates, bow', '3 days', '9,600'], ['Railgun 1, new rails', '2 days', '14,000'], ['Shield emitter 3, weak', '1 day', '5,200']],
   Hire: [['Noor, interfacer', 'Guns and Folder engines', '900 a week'], ['Pell, a machine', 'Night watch and cargo', '260 a week'], ['Two gunners from Tern', 'They stay together', '1,100 a week'], ['Ship doctor', 'Leaves in 40 days', '1,400 a week']],
-  Work: [['Take a family to Corrie', '5 seats, 11 days', '8,000'], ['Find the Long Credit', 'Last heard 19 days ago', '30,000 or a share'], ['Fly ore to Meridian', '120 t, through the front', '14,500'], ['Medicine to Lantern', '6 containers, 19 days', '22,000'], ['Guard a tug to Old Arsenal', '9 days', '17,500']],
+  Work: [['Take a family to Corrie', '5 seats, 11 days', '8,000'], ['Find the Canton', 'Last heard 19 days ago', '30,000 or a share'], ['Fly ore to Meridian', '120 t, through the front', '14,500'], ['Medicine to Lantern', '6 containers, 19 days', '22,000'], ['Guard a tug to Iapetus Arsenal', '9 days', '17,500']],
   Salvage: [['The bow that you tow', 'They want the railgun', '46,000'], ['Keep the railgun', 'Mount it here in 6 days', '9,000 to pay'], ['Eleven armor plates', 'Good for your own bow', '6,600']] };
 const ROW = 52, SHOWN = 13, HOLD = 60, TABS = ['Trade', ...Object.keys(OTHER)], COLS = [['n', 'Goods'], ['me', 'You have'], ['st', 'In stock'], ['p', 'Price'], ['dev', 'Against usual']];
 

@@ -50,6 +50,6 @@ const foundry = (k) => {
   for (const [x, y] of [[-250, 66], [-90, 66]]) k.at(0, 0, 0, (q) => { q.box(x, y - 4, 0, 14, 4, 14, 'hull2', M.bare); q.guard(x, y - 2, 0, 6); }); };
 
 export const spc = {
-  o11: ['Just Borrowing', 'Thief: two cutting lasers, one claw and three stolen engines. It takes one module and it is gone', thief],
-  o12: ['Family Business', 'Foundry ship: pieces of rock go in at the sides, and shells and plates come out behind. Nine hundred people live on board', foundry],
+  o11: ['Shamal', 'Thief: two cutting lasers, one claw and three stolen engines. It takes one module and it is gone', thief],
+  o12: ['Damascus', 'Foundry ship: pieces of rock go in at the sides, and shells and plates come out behind. Nine hundred people live on board', foundry],
 };

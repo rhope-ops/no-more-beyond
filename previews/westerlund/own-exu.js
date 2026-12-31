@@ -80,9 +80,9 @@ const runner = (k) => {
 };
 
 export const exu = {
-  o4: ['Warm Welcome', 'Anchor ship: four anchors through your plate, then the ramp goes down and the marines walk over', welcome],
-  o5: ['Due Process', 'Destroyer: three slim hulls. It runs ahead of the line and kills whatever is small', destroyer],
-  o6: ['Public Works', 'Construction ship: girders grow out of its bow, and it leaves a station behind', works],
-  o7: ['By Force of Law', 'Battlecruiser: the guns and the engines of a flagship, and none of the armour', runner],
+  o4: ['Kourou', 'Anchor ship: four anchors through your plate, then the ramp goes down and the marines walk over', welcome],
+  o5: ['Chryse Planitia', 'Destroyer: three slim hulls. It runs ahead of the line and kills whatever is small', destroyer],
+  o6: ['Constructor 6', 'Construction ship: girders grow out of its bow, and it leaves a station behind', works],
+  o7: ['Acidalia Planitia', 'Battlecruiser: the guns and the engines of a flagship, and none of the armour', runner],
 };
 export { swivel };

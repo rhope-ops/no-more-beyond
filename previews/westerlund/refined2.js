@@ -58,10 +58,10 @@ const purse = (k) => { const t = .46, S = [[7.4, 5.2, 3.3], [13, 3.9, 2.5], [21.
   atop(k, S, 10.6, 1, (p) => array(p, .8), .1); for (const e of [1, -1]) atop(k, R, -15.6, e, (p) => foot(p, 2, 1.8, .2, (v) => v.guard(0, 0, 0, .75))); k.mir((q) => { for (let i = 0; i < 3; i++) q.box(11 + i * 1.5, .5 - i * .06, 4.24 - i * .58, .9, .3, .1, 'window', M.glow, B0); }); for (const z of [-2.6, 0, 2.6]) vent(k, -20.4, 0, z, 1.15, 1.3); k.marks.bridge = [11, 0, 0]; k.marks.reactor = [-16, 0, 0]; k.mod('reactor', 'Reactor', -16, 1, 0, 2); };
 
 export const refined2 = {
-  r6: ['Sunk Trap', 'Antigravity’s ASI trap, drawn again: no jaws. The ship splits along its length, and what hangs between the two blades would keep you from folding away. That is only an idea: no rule stops a fold today, and it needs your Yes', trapShip],
-  r8: ['Second Motion', 'Antigravity’s Congress relay, drawn again under a new name, because Quorum is their listening world. Cut it, and many minds can no longer fly as one', relay],
-  r9: ['Paydirt', 'Antigravity’s Guild miner, drawn again: two arms with lasers cut the vein out from both sides, and the cage under the bow brings it home', (k) => { k.at(0, 0, 0, paydirt, 0, 0, 0, .84); for (const m of ['reactor', 'bridge']) k.marks[m] = [].concat(k.marks[m].toArray?.() ?? k.marks[m]).map((v) => v * .84); for (const m of k.mods) m.r *= .84; }],
-  r11: ['Bonded Courier', 'Antigravity’s courier, drawn again: the band in the middle is a sealed vault, and the tail holds three real engines', bonded],
-  r13: ['Privy Purse', 'Antigravity’s Federation tender, drawn again: the pay of the fleet, in four strongrooms that lie like coins in a roll', purse],
-  r15: ['Heat Ledger', 'Antigravity’s Congress tender, drawn again: four open slits full of cold mass, white with frost, for a fleet that pays for each fight with heat', cold],
+  r6: ['Boundary Condition', 'Antigravity’s ASI trap, drawn again: no jaws. The ship splits along its length, and what hangs between the two blades would keep you from folding away. That is only an idea: no rule stops a fold today, and it needs your Yes', trapShip],
+  r8: ['Convener', 'Antigravity’s Congress relay, drawn again under a new name, because Quorum is their listening world. Cut it, and many minds can no longer fly as one', relay],
+  r9: ['Meltemi', 'Antigravity’s Guild miner, drawn again: two arms with lasers cut the vein out from both sides, and the cage under the bow brings it home', (k) => { k.at(0, 0, 0, paydirt, 0, 0, 0, .84); for (const m of ['reactor', 'bridge']) k.marks[m] = [].concat(k.marks[m].toArray?.() ?? k.marks[m]).map((v) => v * .84); for (const m of k.mods) m.r *= .84; }],
+  r11: ['Indium', 'Antigravity’s courier, drawn again: the band in the middle is a sealed vault, and the tail holds three real engines', bonded],
+  r13: ['Exchequer', 'Antigravity’s Federation tender, drawn again: the pay of the fleet, in four strongrooms that lie like coins in a roll', purse],
+  r15: ['Treasurer', 'Antigravity’s Congress tender, drawn again: four open slits full of cold mass, white with frost, for a fleet that pays for each fight with heat', cold],
 };

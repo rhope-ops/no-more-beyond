@@ -63,8 +63,8 @@ export const craft = CRAFT;
 export const langs = { P: lang };
 export const models = { P: {
   ...hulls, ...roles, ...small,
-  fighter1: ['Side Hustle', 'Fighter: a dock tug with one seat, one gun out of a wreck, and four rockets in a fruit crate', fighter],
-  carrier1: ['Full House', 'Carrier: a hauler with racks for twenty-two tugs, a ring for the families, and still some cargo', carrier],
+  fighter1: ['Sirocco', 'Fighter: a dock tug with one seat, one gun out of a wreck, and four rockets in a fruit crate', fighter],
+  carrier1: ['Antwerp', 'Carrier: a hauler with racks for twenty-two tugs, a ring for the families, and still some cargo', carrier],
 } };
 gunFits('spc', models);
 // the length of each model in metres: details too small to see at that size cost no triangles (lean.js)

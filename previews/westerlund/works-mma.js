@@ -14,7 +14,7 @@ const bone = (k, P, r0, r1, n = 12) => { const f = along(P); k.tube(Array.from({
 export const inSlip = { yard1: { set: 'A', key: 'ship1', done: .68 } };
 
 export const yards = {
-  yard1: ['First Breath', 'Small shipyard: a frame with muscles, that closes round the ship and opens again', (k) => {
+  yard1: ['Refectory', 'Small shipyard: a frame with muscles, that closes round the ship and opens again', (k) => {
     // Six pairs of ribs stand on a steel keel. Muscle moves them: they close on the hull to hold it, and lie open when a plate must pass
     slip(k, [10, 0, 0], [1, 0, 0], [0, 1, 0], 188, 40, 80); const F = -62;
     k.radial(1, () => 0); for (const [y, z] of [[F, -16], [F, 16], [F - 22, 0]]) k.strut([-112, y, z], [112, y, z], 3, 'hull2', M.bare, 6); row(11, -108, 108, (x, i) => { const p = [[x, F, -16], [x, F, 16], [x, F - 22, 0]]; for (let j = 0; j < 3; j++) { k.strut(p[j], p[(j + 1) % 3], 1.5, 'truss', M.bare, 4); if (i < 10) k.strut(p[j], [x + 21.6, p[(j + 1) % 3][1], p[(j + 1) % 3][2]], 1.1, 'truss', M.bare, 4); } });
@@ -39,7 +39,7 @@ export const yards = {
 };
 
 export const defences = {
-  def1: ['Come Closer', 'Catch pin: tendons 700 m long take hold of a ship and pull it up to the lasers', (k) => upright(k, (k) => {
+  def1: ['Sanctuary Battery', 'Catch pin: tendons 700 m long take hold of a ship and pull it up to the lasers', (k) => upright(k, (k) => {
     // The planet pulls on everything that hangs, so the tendons stay straight and need no power. A shoe that touches a hull holds it. Then the winches pull it up, to where the short lasers cannot miss
     const H = 90, n = 6;
     // the needle: steel, with sleeves of shell. In the gaps the feeding tissue shows

@@ -56,8 +56,8 @@ const miner = (k) => { const S = [[-12, 18, 0, 13, 9], [34, 15, 0, 11, 10], [88,
   k.sec('Drive block', [-36, 0, 0], [-1, 0, -.2], (q) => { q.torn(-37, 10, 10); stern(q, D, { d, big: 1, top: [-94, 41.5], side: [-91, 37] }); }, { weak: 1, dist: 50 }); k.hold(-25.5, 33, 2, 2.8); };
 
 export const small = {
-  craft1: ['Lobby', 'Crew shuttle: fourteen seats and a contract to sign', shuttle],
-  craft2: ['Gross Margin', 'Mining ship: four lasers under one white point, and an open mouth for what they cut', miner],
-  craft3: ['Errand', 'Tug: one pilot. It never touches the load. A gravity well between three tail blades makes the rock follow in the wake of the ship', tug],
+  craft1: ['Bismuth', 'Crew shuttle: fourteen seats and a contract to sign', shuttle],
+  craft2: ['Beryl', 'Mining ship: four lasers under one white point, and an open mouth for what they cut', miner],
+  craft3: ['Lodestone', 'Tug: one pilot. It never touches the load. A gravity well between three tail blades makes the rock follow in the wake of the ship', tug],
 };
 export { stern, core, visor, eyes, jet, drive }; // for the courier of the own list (own-nmb.js)

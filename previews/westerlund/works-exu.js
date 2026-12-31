@@ -89,7 +89,7 @@ export const inSlip = { yard1: { set: 'B', key: 'ship1', done: .7 } };
 
 export const yards = {
   yard3: big.yard3,
-  yard1: ['By the Numbers', 'Small shipyard: four lattice gantries on rails, and a ship that moves from one to the next', (k) => {
+  yard1: ['Clavius Yard', 'Small shipyard: four lattice gantries on rails, and a ship that moves from one to the next', (k) => {
     const Z = 70, Y = 56; slip(k, [40, 0, 0], [1, 0, 0], [0, 1, 0], 196, 61, 105);
     // a gantry ring: four lattice girders round the free place. Triangles carry the load, so most of it is open and the ship stays in view. Pipes for gas and current run on the outer side, lamps on the inner side. It rides on the four corner rails
     const ring = (q, x, i, w, t) => { const big = t > 24; q.mod('crane', 'Gantry', x, Y + t / 2, 0, t); [[0, Y, Z], [U / 4, Z, Y], [U / 2, Y, Z], [-U / 4, Z, Y]].forEach(([a, h, H]) => q.at(0, 0, 0, (p) => { const E = [-1, 1], n = Math.round(H / 13), s = H * 2 / n;
@@ -114,7 +114,7 @@ export const yards = {
 };
 
 export const defences = {
-  def1: ['Right of Reply', 'Orbital pin: a railgun 1.3 km long, with a fort round its middle', (k) => upright(k, (k) => {
+  def1: ['Korolev Battery', 'Orbital pin: a railgun 1.3 km long, with a fort round its middle', (k) => upright(k, (k) => {
     // The planet pulls more on the low end, so the pin stands upright and needs no fuel for it. The needle is the accelerator. The reactor hangs at the low end, far from the crew
     const lo = -1010, hi = 190, n = 24, tri = (x) => 9.5 + 3.5 * Math.min(1, Math.max(0, (x - lo) / 900));
     // the needle: three armored rails, tied by coil yokes, and wedge plates over the lower third where the shots start slow

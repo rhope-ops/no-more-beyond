@@ -84,7 +84,7 @@ const unhatched = (k) => { whole(); const R = line([[-640, 150], [-460, 300], [-
   k.marks.anchor = [150, -330, 0]; traffic(k, [[1200, -100, 200], [-300, -460, 120], [180, 100, 160]], 36, { s: 2.4, time: 80 }); };
 
 export const colonies = {
-  colony1: ['The Answer', 'Three shells of bone close round a moon that is half eaten. Three million minds lie in the walls', answer],
-  colony2: ['The Listening House', 'One sail of living skin, 21 km wide, hears every signal round a world. A million minds lie in the spine and listen', listen],
-  colony3: ['Unhatched', 'A young city eats its rock. The roots hold and the heart works, but the bone has only begun', unhatched],
+  colony1: ['Tabernacle', 'Three shells of bone close round a moon that is half eaten. Three million minds lie in the walls', answer],
+  colony2: ['Oratory', 'One sail of living skin, 21 km wide, hears every signal round a world. A million minds lie in the spine and listen', listen],
+  colony3: ['Crypt', 'A young city eats its rock. The roots hold and the heart works, but the bone has only begun', unhatched],
 };

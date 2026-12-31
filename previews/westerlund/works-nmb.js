@@ -28,7 +28,7 @@ const joint = (k, p, r) => { k.cyl(p[0] - r * 1.1, p[0] + r * 1.1, r, r, p[1], p
 export const inSlip = { yard1: { set: 'A', key: 'ship1', done: .66 } };
 
 const oldYards = {
-  yard1: ['Clean Handover', 'Small shipyard: ten arms, a floor of light, and no people in the room', (k) => {
+  yard1: ['Pyrite Yard', 'Small shipyard: ten arms, a floor of light, and no people in the room', (k) => {
     // the ship hangs free between ten arms. Machines do the work, so there is no air, no floor and no scaffold
     slip(k, [6, 0, 0], [1, 0, 0], [0, 1, 0], 108, 31.4, 58);
     // the keel of the yard: a white wedge under the ship. The arms ride on two rails along its edges
@@ -49,7 +49,7 @@ const oldYards = {
 };
 
 const oldDefences = {
-  def1: ['Burden of Proof', 'Beam spire: a needle that is open in the middle. What hangs there bends the beam', (k) => upright(k, (k) => {
+  def1: ['Basalt Battery', 'Beam spire: a needle that is open in the middle. What hangs there bends the beam', (k) => upright(k, (k) => {
     // The beam runs up the needle and meets a core so heavy that light bends round it. Coils hold the core and shift it by a hand's width, and the beam leaves to any side, with no gun that moves. The idea came from a Xenoform wreck
     k.info.free = 2; const X = 40;
     k.mod('gun', 'Spine beam', X, 0, 0, 30, 0); k.mouth('gravity', X + 20, 0, 0, 8); k.loft(Array.from({ length: 13 }, (_, i) => { const a = i / 12 * Math.PI; return [X - Math.cos(a) * 12, Math.max(.05, Math.sin(a) * 12), Math.max(.05, Math.sin(a) * 12)]; }), 'round', '#020203', [1, 0, 0, 0]); k.ring(X, 15, .16, 5.4, '#6a4fc0', [.7, 0, .3, 0], { n: 48 }); k.ring(X, 12.3, .5, .5, 'nev', NEV, { n: 48 }); k.at(X, 0, 0, (q) => q.ring(0, 12.4, .5, .6, 'nev', NEV, { n: 48 }), 0, U / 4 - .5);

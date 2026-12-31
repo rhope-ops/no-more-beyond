@@ -179,9 +179,9 @@ const MOODS = {
   a1: { world: { kind: 3, lift: false, near: true, low: .25, side: 1.4, seed: 2.0, hue: .8 }, sky: { a: '#0a0b08', b: '#6b5632', c: '#2b2c2a', dust: .6 }, sun: ['#ffd9b8', 4.8], fill: ['#8fb0a4', 1.4], under: ['#a88a5c', 1.5], cam: [1.02, .2, 5900, [1000, -120, 0]], still: 26, flame: '#ffcb98' },
 };
 const PLACES = {
-  l1: { colony: ['The Diadem', 'Capital of the ring worlds. Nine million people, one band of land'], harbour: ['State harbour', 'Eighteen berths. A ship comes in every seven seconds'], ring: ['Ring yard', 'A new station, section by section'], hull: ['Royal yard', 'A Sovereign gets its plates'], ref: ['Assay works', 'Rock and gas go in, plates come out'], town: ['Capital Roads', 'The city station'], gate: ['Precursor Gate', 'It was here first. Nobody built it'] },
-  c1: { colony: ['No Fixed Address', 'Head office of No More Beyond. Seven million people, no flag'], harbour: ['Goods in, goods out', 'Eighteen berths. A ship comes in every seven seconds'], ring: ['Assembly 2', 'A new station, on time'], hull: ['Assembly 1', 'A Sovereign gets its plates'], ref: ['Raw materials', 'Rock and gas go in, plates come out'], town: ['Head Office annex', 'The city station'] },
-  a1: { colony: ['The Answer', 'Three million minds lie in the walls and wait'], harbour: ['The open hand', 'Eighteen berths. Nobody checks the lamps'], ring: ['Second skin', 'A new station. The bones go up first'], hull: ['The nursery', 'A Sovereign gets its plates'], ref: ['The mill', 'Rock and gas go in, plates come out'], town: ['The Working Copy', 'The city station'], gate: ['Precursor Gate', 'They pray to it. It does not answer'] },
+  l1: { colony: ['Titan Regia', 'Capital of the ring worlds. Nine million people, one band of land'], harbour: ['State harbour', 'Eighteen berths. A ship comes in every seven seconds'], ring: ['Ring yard', 'A new station, section by section'], hull: ['Royal yard', 'A Sovereign gets its plates'], ref: ['Assay works', 'Rock and gas go in, plates come out'], town: ['Enceladus Anchorage', 'The city station'], gate: ['Precursor Gate', 'It was here first. Nobody built it'] },
+  c1: { colony: ['Chalcedony', 'Head office of No More Beyond. Seven million people, no flag'], harbour: ['Goods in, goods out', 'Eighteen berths. A ship comes in every seven seconds'], ring: ['Assembly 2', 'A new station, on time'], hull: ['Assembly 1', 'A Sovereign gets its plates'], ref: ['Raw materials', 'Rock and gas go in, plates come out'], town: ['Head Office annex', 'The city station'] },
+  a1: { colony: ['Tabernacle', 'Three million minds lie in the walls and wait'], harbour: ['The open hand', 'Eighteen berths. Nobody checks the lamps'], ring: ['Second skin', 'A new station. The bones go up first'], hull: ['The nursery', 'A Sovereign gets its plates'], ref: ['The mill', 'Rock and gas go in, plates come out'], town: ['Basilica', 'The city station'], gate: ['Precursor Gate', 'They pray to it. It does not answer'] },
 };
 
 async function make(ctx, id) {
@@ -276,7 +276,7 @@ export const capital = {
   dirs: { c: 'No More Beyond', l: 'Golden Federation', a: 'Perdition’s Reach' },
   versions: {
     c1: ['Cold storage', 'A white ball over an ice moon. Three hundred and forty ships, and every one is on time.', (ctx) => make(ctx, 'c1')],
-    l1: ['The empire at dusk', 'The Diadem over an ocean world. All the wealth of the rings comes through one harbour.', (ctx) => make(ctx, 'l1')],
+    l1: ['The empire at dusk', 'Titan Regia over an ocean world. All the wealth of the rings comes through one harbour.', (ctx) => make(ctx, 'l1')],
     a1: ['Waiting for an answer', 'Three shells of bone close against the light. They build fast, badly, and all the time.', (ctx) => make(ctx, 'a1')],
   },
 };

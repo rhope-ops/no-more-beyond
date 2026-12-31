@@ -20,7 +20,7 @@ const TRADE = {
   // yard builders: a slip with a boat in it. It is the next home of somebody
   Castellane: ['teal', (k) => { const y = HUB + R; for (const x of [170, 280, 390, 500, 610]) { for (const e of [-1, 1]) { k.strut([x, y - 26, e * 60], [x, y + 74, e * 60], 5, 'truss', M.bare, 5); if (x < 600) k.strut([x, y + (e > 0 ? 70 : -10), 60], [x + 110, y + (e > 0 ? -10 : 70), 60], 3, 'truss', M.bare, 4), k.strut([x, y + (e > 0 ? 70 : -10), -60], [x + 110, y + (e > 0 ? -10 : 70), -60], 3, 'truss', M.bare, 4); } k.strut([x, y + 74, -60], [x, y + 74, 60], 5, 'truss', M.bare, 5); } for (const e of [-1, 1]) k.strut([170, y + 74, e * 60], [610, y + 74, e * 60], 6, 'trim', M.haz, 5); can(k, 410, y + 34, 0, 250, 32, 'bone'); k.cyl(240, 290, 24, 32, y + 34, 0, 'hull2', M.bare); for (const x of [300, 390, 500]) k.box(x, y, 0, 14, 22, 50, 'hull2', M.bare); houses(k, 1.15, [[240, 130, 32, 'teal'], [430, 120, 32, 'hull'], [590, 90, 28, 'teal']]); houses(k, -1.15, [[330, 140, 34, 'bone'], [540, 120, 30, 'teal']]); }],
 };
-export const sovereign = ['Everybody Home', 'Sovereign: the halls of the four families round one garden, and two rings where they all live', (k) => {
+export const sovereign = ['Alexandria', 'Sovereign: the halls of the four families round one garden, and two rings where they all live', (k) => {
   // the street: one round tube from the drive to the bow. Everything hangs on it
   k.cyl(-790, 860, 70, 70, 0, 0, 'hull2', M.win); k.cyl(-1010, -780, 92, 92, 0, 0, 'hull2', M.bare); for (const x of [-840, -888, -936]) k.folder(x, 0, 0, 176);
   // the four halls

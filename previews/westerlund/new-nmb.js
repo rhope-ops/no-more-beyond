@@ -86,10 +86,10 @@ const ship4 = keel({ u: .25, m: .6, d: 13, blade: 24, lift: 4, W: 212, H: 74, R:
 
 export const langs = { C: ['Scaled Arrow', 'A white arrowhead in scales. Some of the scales are not ours.'] };
 export const models = { C: {
-  ship1: ['Due Diligence', 'Picket: a crew of nine and two guns that belong on a cruiser', ship1],
-  ship2: ['Limited Liability', 'Cruiser: eighty people, a needle with two guns in the split, and nobody to blame', ship2],
-  ship4: ['Economies of Scale', 'Cruiser: one beam gun in a flat wedge, a low fin, and seven fighters in two slots below. A larger ship is cheaper for each dead enemy', ship4],
-  ship3: ['Force Majeure', 'Sovereign: a beam gun with a hull closed round it. Two hundred crew', ship3],
+  ship1: ['Zirconium', 'Picket: a crew of nine and two guns that belong on a cruiser', ship1],
+  ship2: ['Ruthenium', 'Cruiser: eighty people, a needle with two guns in the split, and nobody to blame', ship2],
+  ship4: ['Rhenium', 'Cruiser: one beam gun in a flat wedge, a low fin, and seven fighters in two slots below. A larger ship is cheaper for each dead enemy', ship4],
+  ship3: ['Iridium', 'Sovereign: a beam gun with a hull closed round it. Two hundred crew', ship3],
 } };
 // the hulls with the keel take the place of the old ones, with the same weapons
 const SAY = { ship4: 'Cruiser: one beam gun in a flat wedge, a keel that stands under the stern like a rudder, and seven fighters in two slots in its sides. A larger ship is cheaper for each dead enemy', role3: 'Lance frigate: a needle round one gun, and three long blades that run straight back. It fires once, and then it is gone', role5: 'Cruiser: one armoured point, made again and again until it was a ship. Each step has larger guns than the last', role9: 'Salvage ship: it takes what is left of you in the arm of its keel, and sends the bill', ship3: 'Dreadnought: a beam gun with a hull closed round it. Two hundred crew', ship2: 'Frigate: eighty people, a dagger under a needle, two long guns in its sides, and nobody to blame', role8: 'Siege ship: one beam gun in an axe. There is no counter-offer', role10: 'Sovereign: one wide deck over one sharp keel, and two long guns in each valley. It brings its own terms' };

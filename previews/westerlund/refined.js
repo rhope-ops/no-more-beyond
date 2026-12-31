@@ -106,12 +106,12 @@ const mast = (k) => { const A = [[-262, 42, 18], [-248, 50, 24], [-150, 60, 29],
   k.mir((q) => { vane(q, -214, 0, 46, [-34, 34], [-42, 14], 42); seat(q, F, CH, 0, 60, .5, (w) => w.guard(0, 0, 0, 3.8)); seat(q, F, CH, 0, -60, .55, (w) => w.guard(0, 0, 0, 3.8)); seat(q, A, CH, 0, -160, .5, (w) => w.laser(0, 0, 0, 5)); jets(q, -252, 16, 26, 3.2); jets(q, 224, 8, 9, 2.6); ports(q, F, CH, 0, -80, 20, .8, 26); ports(q, F, CH, 0, -80, 0, .68, 20); }); k.at(0, 0, 0, (q) => { q.cells(40, low(F, 40) + .4, 0, 8, 4, 5); q.rail(150, low(F, 150), 0, 6); }, U / 2); k.folder(-121, 0, 0, 21); };
 
 export const refined1 = {
-  r1: ['First Mother', 'Antigravity’s mothership, drawn again: 18 km now, so the sons in her flanks are real ships. The bow opens when she eats', mother],
-  r2: ['Peer Guard', 'Antigravity’s UIC fighter, drawn again: no wings, and its two shields are blades that turn. One of them can cover a friend', guard],
-  r3: ['Blind Eye', 'Antigravity’s Navy jammer, drawn again: the slabs still part, but three great slots do the work, and each one blinds another kind of eye', blind],
+  r1: ['Abbess', 'Antigravity’s mothership, drawn again: 18 km now, so the sons in her flanks are real ships. The bow opens when she eats', mother],
+  r2: ['Faraday', 'Antigravity’s UIC fighter, drawn again: no wings, and its two shields are blades that turn. One of them can cover a friend', guard],
+  r3: ['Erinome', 'Antigravity’s Navy jammer, drawn again: the slabs still part, but three great slots do the work, and each one blinds another kind of eye', blind],
   r4: ['Monitor 44', 'Antigravity’s Union gunship, drawn again under its own number, because Monitor 31 is yours. One long gun lies between her two prongs', monitor],
-  r5: ['Signal Mast', 'Antigravity’s Union jammer, drawn again: six flat panels stand in its back, and each one leans to the ship it has to blind', mast],
-  r10: ['Silent Watch', 'Antigravity’s Navy tender, drawn again: no windows, because light gives a hidden ship away. The belly slides open to drop the load', silent],
-  r12: ['Sample Return', 'Antigravity’s UIC tender, drawn again: each vault is made for another kind of find, and one of them for a thing that nobody may touch', samples],
-  r14: ['Wet Nurse', 'Antigravity’s Reach feeder, drawn again: four sacs press against bars of bone, and a hose with teeth empties them', nurse],
+  r5: ['Isidis Planitia', 'Antigravity’s Union jammer, drawn again: six flat panels stand in its back, and each one leans to the ship it has to blind', mast],
+  r10: ['Herse', 'Antigravity’s Navy tender, drawn again: no windows, because light gives a hidden ship away. The belly slides open to drop the load', silent],
+  r12: ['Lyell', 'Antigravity’s UIC tender, drawn again: each vault is made for another kind of find, and one of them for a thing that nobody may touch', samples],
+  r14: ['Viaticum', 'Antigravity’s Reach feeder, drawn again: four sacs press against bars of bone, and a hose with teeth empties them', nurse],
 };

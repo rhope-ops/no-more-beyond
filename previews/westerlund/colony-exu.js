@@ -36,5 +36,5 @@ const yard = (k) => { const R = 2.6 * KM, L = 1300, x0 = -L / 2, A = .3; // one 
   const S = []; for (let i = 0; i < 26; i++) { const x = k.rand(0, 600), a = k.rand(.36, .68), r = R + 6; S.push([x, r * Math.cos(a * TAU), r * Math.sin(a * TAU)]); } for (let i = 0; i < 7; i++) spoke(k, .37 + i * .045, R + 8, (q) => lift(q, x0 + L * (.55 + i % 3 * .1), 0, 0, 90, k.r() * 6, { col: SHOW[i % 4] })); for (let i = 0; i < 34; i++) { const x = k.rand(-100, 760), a = k.r() * TAU, r = k.rand(60, 390); boat(k, x, Math.cos(a) * r, Math.sin(a) * r, k.rand(12, 36), { ry: k.r() * 6 }); } sparks(k, S, 13); k.marks.anchor = [x0 - 235, -38, 0]; traffic(k, [[x0 - 200, 0, 0], [420, 0, 0], [60, 90, 90]], 60, { s: 2.6, time: 80 }); };
 
 export const colonies = {
-  colony1: ['Two Rivers', 'Capital of the four worlds: twin cylinders of 32 km, home to twelve million', pair], colony2: ['Line of Four', 'Four drums, one for each world that paid, home to a million', train], colony3: ['Yard Nine', 'A cylinder with a third of its shell; 250,000 people build it', yard],
+  colony1: ['Olympia', 'Capital of the four worlds: twin cylinders of 32 km, home to twelve million', pair], colony2: ['Noachis', 'Four drums, one for each world that paid, home to a million', train], colony3: ['Sinus Medii', 'A cylinder with a third of its shell; 250,000 people build it', yard],
 };

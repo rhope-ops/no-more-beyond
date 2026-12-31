@@ -63,7 +63,7 @@ const seed = (k) => { // an ice rock. The first garden goes in, and its glass is
   const Z = []; for (let i = 0; i < 22; i++) { const a = k.rand(.5, .85) * TAU, x = k.rand(570, 850); Z.push([x, Math.cos(a) * 226, Math.sin(a) * 226]); } sparks(k, Z, 12); for (let i = 0; i < 34; i++) { const a = k.r() * TAU, d = k.rand(290, 480), x = k.rand(420, 1200); (i % 4 ? boat : hulk)(k, x, Math.cos(a) * d, Math.sin(a) * d, k.rand(16, 38), { ry: k.r() * 6 }); } k.marks.anchor = [1130, -26, 0]; traffic(k, [[1090, 0, 0], [500, 330, 0], [60, 90, 200]], 60, { s: 2.6, time: 80 }); };
 
 export const colonies = {
-  colony1: ['The Gathering', 'Nine garden drums and hundreds of old hulls on one crooked street. Two million came, and nobody planned it', gathering], colony2: ['Slow Water', 'A wheel of old hulls and glass houses. A million people, and most of the ships still have a name', slow], colony3: ['Seedling', 'A garden goes into a rock of ice. 200,000 people grow it as fast as they build it', seed],
+  colony1: ['Ctesiphon', 'Nine garden drums and hundreds of old hulls on one crooked street. Two million came, and nobody planned it', gathering], colony2: ['Zeugma', 'A wheel of old hulls and glass houses. A million people, and most of the ships still have a name', slow], colony3: ['Antioch', 'A garden goes into a rock of ice. 200,000 people grow it as fast as they build it', seed],
 };
 // the length of each model in metres: details too small to see at that size cost no triangles (lean.js)
 lean({ K: colonies }, { Kcolony1: 3774 });

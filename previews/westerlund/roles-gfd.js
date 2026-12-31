@@ -58,14 +58,14 @@ const mount = (g, name, x, y, z, size, s, o, h, hit = [0, 0, 0]) => { g.at(x, y,
 const CUTTER = { n: 1, l: 5, r: .25, hot: true, kind: 'cut' }, CLOSE = { n: 2, l: 3.4, r: .13, kind: 'guard' }, BATTERY = { n: 2, l: 4.6, r: .2, kind: 'rail' };
 
 export const roles = {
-  role1: ['Petty Sessions', 'Gunboat: a cruiser gun on a small arrowhead that is built round it', (k) => {
+  role1: ['Magistrate', 'Gunboat: a cruiser gun on a small arrowhead that is built round it', (k) => {
     const t = .5, S = [[-38, 33, 12.5], [64, 2.6, 2.1]];
     neck(k, t, -56.4, -38.2, 32, 12, [-47], 1, .5, 4.6); k.folder(-47, 0, 0, 9.8, { col: 'hull2' });
     k.sec('Gun deck', [-36, 0, 0], [1, .1, .2], (q) => { q.torn(-38.4, 12, 7, -1); dirk(q, S, t, { th: .35, r: .84, n: 7, tip: 78, from: 9 }); relief(q, S, t, -34, 56, 14, 2, .56); q.mir((p) => { for (const x of [-25, -12, 1]) slope(p, S, t, x, 0, (g) => g.at(0, 0, .1, (v) => broad(v, 1.05, 5.4, 3))); p.mirY((w) => slope(w, S, t, 24, .5, (g) => { bx(g, 0, .1, 0, 4.4, 1.2, 4, 'hull2'); g.guard(0, .7, 0, 1.6); }, 1)); });
       atop(q, S, -14, 1, (p) => { bx(p, 0, 0, 0, 15, 1.4, 13, 'hull2'); p.rail(0, .7, 0, 7.4, { amp: .4 }); }); atop(q, S, 34, 1, (p) => brow(p, 0, .3, 1.5)); atop(q, S, 47, 1, (p) => array(p, 1.5), .3); atop(q, S, -22, -1, (p) => p.cells(0, 0, 0, 5, 3, 2.4), .3); atop(q, S, 12, -1, (p) => { bx(p, 0, 0, 0, 6, 1.2, 6, 'hull2'); p.laser(0, .6, 0, 2.6); }); }, { weak: 1, dist: 50 });
     k.sec('Drive block', [-56, 0, 0], [-1, 0, -.2], (q) => { const T = [[-77, 21, 8.2], [-71, 29, 11], [-56.6, 33, 12.5]]; q.torn(-57, 12, 7); dirk(q, T, t, { th: .35, r: .84, n: 2 }); relief(q, T, t, -70, -60, 4, 2, .56); q.marks.reactor = [-66, 0, 0]; q.mod('reactor', 'Reactor', -66, 4, 0, 7); q.box(-64, 11.6, 0, 14, 1.6, 5.6, 'hull2', M.hull, { bevel: .2 }); q.hold(-64, 12.6, 1, 2.8); atop(q, T, -64, -1, (p) => { bx(p, 0, 0, 0, 5, 1.2, 5, 'hull2'); p.guard(0, .6, 0, 1.8); }); q.mir((p) => fan(p, [[-57.4, 32.7], [-79, 52], [-88, 52], [-75.4, 20]], .38)); for (const z of [-12.4, 0, 12.4]) vent(q, -77, 0, z, 5.2, 4.4); }, { weak: 1, dist: 50 }); }],
 
-  role2: ['Writ of Entry', 'Gunship: a thin, tall knife with three rows of guns behind shutters on each side', (k) => {
+  role2: ['Bailiff', 'Gunship: a thin, tall knife with three rows of guns behind shutters on each side', (k) => {
     const t = .5, S = [[-36, 11, 22], [66, 1.5, 3.2]];
     neck(k, t, -57.4, -36.2, 10.4, 21, [-46], .9, .4, 4.4); k.folder(-46, 0, 0, 8.2, { col: 'hull2' });
     k.sec('Gun hull', [-35, 0, 0], [1, .1, .1], (q) => { q.torn(-36.4, 5, 12, -1); dirk(q, S, t, { th: .35, r: .9, n: 7, tip: 80, from: 12 }); relief(q, S, t, 10, 56, 8, 1.8, .56);
@@ -73,7 +73,7 @@ export const roles = {
       for (const x of [-24, 0]) for (const e of [-1, 1]) atop(q, S, x, e, (p) => p.rail(0, 0, 0, 3.3, { amp: .5 }), .3); atop(q, S, 27, 1, (p) => brow(p, 0, .3, 1.4, { w: 1.1 })); atop(q, S, 44, 1, (p) => array(p, 1.5), .3); atop(q, S, 24, -1, (p) => p.laser(0, 0, 0, 2.4), .3); atop(q, S, 42, -1, (p) => p.guard(0, 0, 0, 1.5), .3); }, { weak: 1, dist: 55 });
     k.sec('Drive block', [-57, 0, 0], [-1, 0, -.1], (q) => { const T = [[-78, 7, 13], [-71, 9.8, 19.4], [-57.6, 11, 22]]; q.torn(-58, 5, 12); dirk(q, T, t, { th: .35, r: .9, n: 2 }); relief(q, T, t, -70, -61, 5, 1.8, .56); q.marks.reactor = [-66, 0, 0]; q.mod('reactor', 'Reactor', -66, 7, 0, 8); q.box(-65, 20.6, 0, 14, 1.6, 5.4, 'hull2', M.hull, { bevel: .2 }); q.hold(-65, 21.8, 1, 2.8); atop(q, T, -65, -1, (p) => p.cells(0, 0, 0, 3, 3, 2.4), .3); q.mir((p) => fan(p, [[-58.6, 10.8], [-79, 30], [-88, 30], [-76.4, 6.8]], .38)); q.mir((p) => p.mirY((w) => slope(w, T, t, -65, .5, (g) => { bx(g, 0, .1, 0, 4.6, 1.2, 4.2, 'hull2'); g.guard(0, .7, 0, 1.6); }, 1))); for (const y of [-7.6, 0, 7.6]) vent(q, -78, y, 0, 4, 3.6); }, { weak: 1, dist: 55 }); }],
 
-  role3: ['Stylus', 'Frigate: one needle gun, and two thin blades of armour that cross behind it', (k) => {
+  role3: ['Lictor', 'Frigate: one needle gun, and two thin blades of armour that cross behind it', (k) => {
     const L = 158, C = [[-9, 7.2, 7.2], [22, 6, 6], [73, 3.2, 3.2]], R = [[-70, 5, 5], [-63, 7, 7], [-20, 7.2, 7.2]], S = [[-9, 24, 1.7], [54, 3.6, .8]], T = [[-68, 15, 1], [-56, 26, 1.7], [-20, 25, 1.7]], A = .62, t = .7, core = (q, P) => armour(q, P, OCTA, { n: () => 5, t: .3, ...skin(GOLDEN) });
     k.cyl(-21, -8, 3.6, 3.6, 0, 0, 'dark', M.bare, 'oct'); for (const [a, b] of [[-20.4, -15.2], [-13.8, -8.6]]) { k.loft([[a, 6.5, 6.5], [b, 6.5, 6.5]], OCTA, 'hull2', M.hull, { smooth: false }); for (const e of [-1, 1]) k.at(0, 0, 0, (q) => q.loft([[a, 23.4, 1.2], [b, 23.4, 1.2]], HEXA(t), 'hull2', M.hull, { smooth: false }), e * A); } k.folder(-14.5, 0, 0, 5.6, { col: 'hull2' });
     // one arm of the cross, in its own plane: the arm points to +z
@@ -82,7 +82,7 @@ export const roles = {
       arms(q, (p, i) => { const e = i % 2 ? 1 : -1; on(p, S, 2, 14, e, 7.4, 5.4, (g) => g.cells(0, 0, 0, 3, 2, 2)); on(p, S, 15, 11, e, 4.4, 4, (g) => g.guard(0, 0, 0, 1.6)); }); q.at(8, 6.6, 0, (p) => brow(p, 0, 0, 1.45, { w: 1.1 }), 0, 0, -.04); q.at(28, 5.7, 0, (p) => array(p, 2.2), 0, 0, -.05); }, { dist: 58, weak: 1 });
     k.sec('Reactor hull', [-20, 0, 0], [-1, 0, -.1], (q) => { q.torn(-20.6, 5, 5); core(q, R); for (const e of [-1, 1]) q.at(0, 0, 0, (p) => dirk(p, T, t, { th: .26, n: 4, r: .6 }), e * A); q.marks.reactor = [-46, 0, 0]; q.mod('reactor', 'Reactor', -46, 5, 0, 6); arms(q, (p, i) => { const e = i % 2 ? 1 : -1; fan(p, [[-34, 25], [-66, 38], [-77, 38], [-66, 16]], .36, { twin: i > 1 }); on(p, T, -44, 15, e, 6, 5, (g) => (i === 1 ? g.laser(0, 0, 0, 2.4) : g.guard(0, 0, 0, 1.6))); vent(p, -67, 0, 11.4, 3.4, 2); }); q.box(-42, 6.6, 0, 11, 1.6, 5, 'hull2', M.hull, { bevel: .2 }); q.hold(-42, 7.6, 1, 2.8); vent(q, -70, 0, 0, 3.6, 3.6); }, { dist: 58, weak: 1 }); }],
 
-  role4: ['State Salute', 'Missile ship: sixteen launch terraces on the slopes of one broad kite', (k) => {
+  role4: ['Master of Ordnance', 'Missile ship: sixteen launch terraces on the slopes of one broad kite', (k) => {
     const L = 566, W = .17, C = .24, F = cutA(L, [[.21, .024], [.3, .022], [.445, .009]]), D = cutA(L, [[-.17, .026], [.2, .025]]), A = cutA(L, [[-.46, .022], [-.43, .028], [-.265, .03]]);
     k.cyl(-.28 * L, -.16 * L, 13, 13, 0, 0, 'dark', M.bare, 'oct'); for (const u of [-.226, -.206]) k.folder(u * L, 0, 0, .062 * L, { col: 'hull2' }); k.mir((q) => { for (const y of [-1, 1]) bx(q, -.217 * L, y * 12, .062 * L, .1 * L, 9, 8, 'hull2'); });
     k.sec('Launch deck', [-.17 * L, 0, 0], [1, .05, .1], (q) => { q.torn(-.172 * L, 16, 34, -1); blade(q, D, { prof: KEEN, gild: 1, nose: 0, trim: 5, bays: 12, t: 1.2, rib: .8, types: 'nnnnnn' }); for (const e of [-1, 1]) back(q, L, -.075, e, (p) => p.cells(0, 0, 0, 14, 3, 5));
@@ -95,7 +95,7 @@ export const roles = {
       q.mir((p, s) => { const e = (u, b) => [u * L, (b - .02) / 2 * L, .047 * L, 0, (b + .02) / 2 * L]; armour(p, [e(-.445, .052), e(-.27, .165)], RIDGE, { n: (j) => (j === 4 ? 0 : 5), t: 1.2, ...skin(EDGE), lean: .4 }); gilt(p, L, [[-.44, .0012, .055], [-.275, .0012, .163]]); p.sec(s > 0 ? 'Starboard radiator' : 'Port radiator', [-.35 * L, 0, .07 * L], [-.2, 0, 1], (w) => { for (const y of [1, -1]) wings(w, -.35 * L, .024 * L * y, .062 * L, [-40, 34], [-20, 34], 50, { rx: .6 * y, twin: y < 0 }); }, { tear: 1, dist: 90, ang: 1.6 }); });
       back(q, L, -.305, 1, (p) => p.rail(0, 0, 0, 7.4, { ry: Math.PI, amp: .4 })); back(q, L, -.305, -1, (p) => p.rail(0, 0, 0, 7.4, { ry: Math.PI, amp: .4 })); for (const e of [-1, 1]) back(q, L, -.42, e, (p) => p.guard(0, 0, 0, 3.8)); column(q, -.46 * L, 13, 33, 0, 3, 10); }, { dist: 60 }); }],
 
-  role5: ['High Assize', 'Cruiser: a tall knife set in a broad, flat one. The deck guns stand on the flat blade, the broadside in its edges', (k) => {
+  role5: ['Lord Justice', 'Cruiser: a tall knife set in a broad, flat one. The deck guns stand on the flat blade, the broadside in its edges', (k) => {
     const t = .5, u = .45, S = [[-70, 34, 46], [236, 3.6, 5]], F = [[-70, 100, 15], [198, 5.4, 2.6]], gun = (g, l, w, fn) => { bx(g, 0, 0, 0, l, 2.4, w, 'hull2'); g.at(0, 1.2, 0, fn); };
     neck(k, t, -112.6, -70.4, 32, 43, [-99, -84], 1.6, 0, 12); neck(k, u, -112.6, -70.4, 97, 14, [-99, -84], 1.6, 1.2, 0); for (const x of [-84, -99]) k.folder(x, 0, 0, 27, { col: 'hull2' });
     k.sec('Bow', [-66, 0, 0], [1, .06, .1], (q) => { q.torn(-71, 16, 30, -1); dirk(q, F, u, { th: 1, n: 7, side: .27 }); dirk(q, S, t, { th: 1, n: 7, tip: 274 }); relief(q, S, t, -60, 210, 12, 5, 1.6);
@@ -105,7 +105,7 @@ export const roles = {
       q.mir((p, m) => { p.sec(m > 0 ? 'Starboard radiator' : 'Port radiator', [-150, 0, 95], [-.2, 0, 1], (w) => fan(w, [[-122, 98.6], [-222, 152], [-250, 152], [-206, 82]], 1.1), { tear: 1, dist: 90, ang: 1.6 }); p.mirY((w) => slope(w, B, u, -160, .47, (g) => g.at(0, 0, 0, (v) => v.cells(0, 0, 0, 10, 3, 5)), 1)); vent(p, -218, 0, 47, 12, 6.4); });
       for (const e of [-1, 1]) { atop(q, T, -136, e, (p) => gun(p, 20, 18, (v) => v.rail(0, 0, 0, 7.2, { ry: Math.PI, amp: .4 }))); atop(q, T, -202, e, (p) => gun(p, 9, 9, (v) => v.guard(0, 0, 0, 3.4))); } q.box(-172, 43.4, 0, 30, 4, 12, 'hull2', M.hull, { bevel: .4 }); q.hold(-172, 45.6, 1, 5.6); atop(q, T, -172, -1, (p) => p.cells(0, 0, 0, 5, 3, 5), .6); for (const y of [-17, 0, 17]) vent(q, -226, y, 0, 13, 7.4); }, { dist: 60 }); }],
 
-  role6: ['Ways and Means', 'Freighter: a closed wedge with two sunk cargo decks in its back, one behind the other. Robots load it; the few people live in a wheel inside the waist, behind armour', (k) => {
+  role6: ['High Steward', 'Freighter: a closed wedge with two sunk cargo decks in its back, one behind the other. Robots load it; the few people live in a wheel inside the waist, behind armour', (k) => {
     const t = .55, S = [[-160, 74, 44], [286, 6.2, 5.2]], at = (x) => [x, ...wide(S, x)], top = (x) => wide(S, x)[1], on = (g, x, e, fn) => { const go = (p) => p.at(x, top(x), 0, fn, 0, 0, -.087); e > 0 ? go(g) : g.at(0, 0, 0, go, Math.PI); };
     // the waist: wheel and folder turn inside the armour, each behind one slit
     neck(k, t, -227.4, -160.6, 72, 42, [-212, -181], 2, 1.4, 10); drum(k, -181, 34, 34, .35, 1, { plain: 1, cage: 0 }); k.folder(-212, 0, 0, 30, { col: 'hull2' });
@@ -114,7 +114,7 @@ export const roles = {
     k.sec('Command hull', [112, 0, 0], [1, .06, .1], (g) => { dirk(g, [at(112), S[1]], t, { th: 1, n: 5, tip: 326 }); g.box(141, 16.8, 0, 32, 5, 13, 'hull2', M.hull, { bevel: .4 }); g.hold(141, 19.4, 1, 5.6); on(g, 210, 1, (p) => brow(p, 0, .6, 5.6)); on(g, 168, 1, (p) => array(p, 3.4)); for (const [x, e] of [[190, -1], [130, -1]]) on(g, x, e, (p) => { bx(p, 0, 0, 0, 9, 2, 9, 'hull2'); p.guard(0, 1, 0, 3.4); }); }, { weak: 1, dist: 60 });
     k.sec('Drive block', [-226, 0, 0], [-1, 0, -.1], (q) => { const T = [[-288, 50, 30], [-270, 66, 39], [-228, 74, 44]]; q.collar(-227, 11); dirk(q, T, t, { th: 1, n: 2 }); q.marks.reactor = [-256, 0, 0]; q.mod('reactor', 'Reactor', -256, 12, 0, 18); q.mir((p) => fan(p, [[-231, 73], [-300, 122], [-324, 122], [-284, 48]], 1.1)); for (const e of [0, Math.PI]) q.at(0, 0, 0, (p) => { bx(p, -250, 42.4, 0, 11, 3, 11, 'hull2'); p.guard(-250, 43.6, 0, 3.4); }, e); for (const z of [-27, 0, 27]) vent(q, -288, 0, z, 12, 13); }, { weak: 1, dist: 60 }); }],
 
-  role7: ['Grand Levee', 'Escort carrier: a flat, very broad triangle with a sunk flight deck above and below. Robot fighters stand on both, and eight launch slots open in the edges', (k) => {
+  role7: ['Castellan', 'Escort carrier: a flat, very broad triangle with a sunk flight deck above and below. Robot fighters stand on both, and eight launch slots open in the edges', (k) => {
     const t = .7, S = [[-140, 150, 20], [178, 5, 3.4]], T = [[-206, 132, 13], [-194, 148, 18], [-173, 150, 20]], at = (x) => [x, ...wide(S, x)], A = -70, Z = 40;
     neck(k, t, -174, -139, 143, 18, [-156], 1.6, .8, 9); k.folder(-156, 0, 0, 15, { col: 'hull2' });
     k.sec('Flight decks', [-139, 0, 0], [1, 0, .1], (q) => { q.torn(-141, 30, 12, -1); dirk(q, [at(-140), at(A)], t, { th: .8, r: .8, ridge: .9, n: 3, side: .34 }); trough(q, S, t, A, Z, 40, 2.4, { r: .8, n: 6, seams: 5, both: 1 }); dirk(q, [at(Z), at(80)], t, { th: .8, r: .8, ridge: .9, n: 2 }); relief(q, S, t, -132, 74, 22, 4, 1.3);
@@ -134,7 +134,7 @@ export const roles = {
       tail: (q) => { q.hold(-.36 * L, .0745 * L, 3, 8.4); q.at(0, 0, 0, (p) => p.cells(-.36 * L, .0745 * L, 0, 8, 5, 9), Math.PI); q.mir((p, m) => { p.sec(m > 0 ? 'Starboard radiator' : 'Port radiator', [-.36 * L, 0, .07 * L], [-.2, 0, 1], (w) => { for (const y of [1, -1]) wings(w, -.35 * L, y * .058 * L, .052 * L, [-90, 100], [20, 100], 100, { rx: .8 * y, twin: y < 0 }); }, { tear: 1, dist: 210, ang: 1.6 }); }); } });
     const L2 = 800; k.mir((q, m) => q.sec(m > 0 ? 'Starboard hull' : 'Port hull', [-.2 * L, 0, .16 * L], [0, 0, 1], (p) => p.at(-.185 * L, 0, .182 * L, (w) => { knife(w, L2, .036, { n: 3, from: .1 }); for (const u of [-.015, .1]) w.sec('Deck gun mount', [u * L2, TOPA(u) * L2, 0], [.1, 1, .2], (g) => back(g, L2, u, 1, (v) => v.rail(0, 0, 0, 13.5, { amp: .5 })), { tear: 1, dist: 210, ang: 2 }); back(w, L2, .04, -1, (g) => g.rail(0, 0, 0, 13.5, { amp: .5 })); for (const e of [-1, 1]) { back(w, L2, -.13, e, (g) => g.cells(0, 0, 0, 13, 4, 9)); back(w, L2, -.3, e, (g) => g.guard(0, 0, 0, 7)); back(w, L2, .2, e, (g) => g.guard(0, 0, 0, 7)); } for (let i = 0; i < 6; i++) w.at((-.36 + i * .085) * L2, 0, (i < 3 ? .0462 : .0462 - (i - 2) * .0028) * L2, (v) => broad(v, 11, 42, 1.4)); }), { dist: 210 })); }],
 
-  role9: ['Receiver of Wreck', 'Salvage ship: a wedge that opens along its middle. The two armoured halves of the bow hold the dead hull, and robots cut it up', (k) => {
+  role9: ['Quaestor', 'Salvage ship: a wedge that opens along its middle. The two armoured halves of the bow hold the dead hull, and robots cut it up', (k) => {
     const t = .62, S = [[-40, 85.3, 39.4], [40, 74, 32]], at = (x) => [x, ...wide(S, x)], Y = (x) => 32 - (x - 40) * .0931, JAW = [[1, 0], [-.17, 1], [-1, 1], [-1, -1], [-.17, -1]];
     k.cyl(-126, -36, 12, 12, 0, 0, 'dark', M.bare, 'oct'); drum(k, -96, 40, 34, .35, 1, { plain: 1, cage: 0 }); k.folder(-58, 0, 0, 31, { col: 'hull2' }); k.mir((q) => { q.loft([[-124, 17, 20, 0, 67.6], [-38, 17, 20, 0, 67.6]], HEXA(.4), 'hull', M.hull, { smooth: false }); q.strut([-124, 0, 85], [-38, 0, 85], 1.3, 'gold', G1, 4); });
     k.sec('Workshop', [-38, 0, 0], [1, .05, .1], (q) => { q.torn(-39, 28, 22, -1); dirk(q, [at(-40), at(-31)], t, { th: 1, n: 1 }); trough(q, S, t, -31, 30, 19, 7, { r: 1, n: 4, seams: 2 }); dirk(q, [at(30), at(40)], t, { th: 1, n: 1 }); q.box(40.6, 0, 0, 1.6, 54, 51, 'hull3', M.hull); for (const z of [-11, 11]) q.at(0, 0, z, (p) => stow(p, -28.6, 2, 11, 8.4, 2, 1, .04));
@@ -149,7 +149,7 @@ export const roles = {
     k.sec('Stern', [-122, 0, 0], [-1, 0, -.1], (q) => { const T = [[-262, 58, 27], [-242, 76, 35], [-124, 85.3, 39.4]], top = (x) => wide(T, x)[1]; q.torn(-123, 28, 24); dirk(q, T, t, { th: 1, n: 5 }); q.marks.reactor = [-205, 0, 0]; q.mod('reactor', 'Reactor', -205, 12, 0, 20); q.mir((p, s) => { p.sec(s > 0 ? 'Starboard radiator' : 'Port radiator', [-200, 0, 78], [-.2, .1, 1], (w) => fan(w, [[-170, 80], [-262, 132], [-290, 132], [-246, 70]], 1.1), { tear: 1, dist: 90, ang: 1.6 }); });
       q.at(-158, top(-158) + .6, 0, (p) => brow(p, 0, 0, 6), 0, 0, .037); q.box(-216, top(-216) - .6, 0, 30, 4, 13, 'hull2', M.hull, { bevel: .4 }); q.hold(-216, top(-216) + 1.6, 1, 5.6); q.sensor(-196, -top(-196), 0, -7); q.at(0, 0, 0, (p) => { mount(p, 'Railgun', -160, top(-160), 0, 6.4, 6.6, { ry: Math.PI, amp: .4 }, BATTERY, [0, 1.4, 0]); }, Math.PI); for (const e of [0, Math.PI]) q.at(0, 0, 0, (p) => p.mir((w) => { mount(w, 'Point defence', -238, 35.3, 25, 3.4, 3, { amp: 2.4 }, CLOSE, [0, .5, 0]); }), e); for (const z of [-32, 0, 32]) vent(q, -262, 0, z, 14, 12); }, { dist: 60 }); }],
 
-  role10: ['Divine Right', 'Sovereign: one beam, and eight battle hulls in echelon beside it, four on each side', (k) => {
+  role10: ['Lord Protector', 'Sovereign: one beam, and eight battle hulls in echelon beside it, four on each side', (k) => {
     const L = 2900, Q = [[.103, .67, .037], [.158, .57, .036], [.211, .47, .036], [.263, .37, .036]]; // each battle hull: its place, its length (parts of L), its half width (part of its own length)
     lance(k, L, { fore: 'Bastion', wide: 'Yoke', aft: 'Drive block', beam: 1, r: .021, m: .027, h: .066, c: .1, b: .068, ba: .25, th: .02, N: [U / 4, -U / 4], folder: [-.128, -.105], fr: .054, dist: 420,
       top: (q, box) => { for (const e of [1, -1]) q.at(0, 0, 0, (p) => { for (const u of [.02, .1, .18]) p.at(u * L, box(u) * L, 0, (g) => { bx(g, 0, 0, 0, 100, 16, 90, 'hull2'); g.rail(0, 8, 0, 30, { amp: .5 }); }); for (const u of [.24, .3]) p.at(u * L, box(u) * L, 0, (g) => { bx(g, 0, 0, 0, 60, 10, 50, 'hull2'); g.at(0, 5, 0, (w) => (u > .28 ? w.guard(0, 0, 0, 13) : e > 0 ? array(w, 26) : w.laser(0, 0, 0, 20))); }); p.mir((w) => w.at(-.02 * L, .054 * L, .045 * L, (g) => g.shield(0, 0, 0, 22), .78)); }, e > 0 ? 0 : Math.PI); },
@@ -159,11 +159,11 @@ export const roles = {
       if (i === 3) for (let j = 0; j < 7; j++) v.at((-.38 + j * .08) * N, 0, (j < 3 ? 1.28 : 1.28 - (j - 2) * .077) * w * N, (f) => broad(f, 14, 58, 1.4)); }), { dist: 420 }); }));
     k.marks.bridge = [.24 * L, .05 * L, 0]; }],
 
-  role11: ['Pages of Honour', 'Drones: sixteen darts with gold points in parade order, each 9 m long. A machine mind flies them', (k) => {
+  role11: ['Cadet Corps', 'Drones: sixteen darts with gold points in parade order, each 9 m long. A machine mind flies them', (k) => {
     let n = 0; for (let i = 0; i < 4; i++) for (const s of i ? [-1, 1] : [0]) for (const y of [-1, 1]) { page(k, 26 - i * 13 + (y > 0 ? 4 : 0), y * 5, s * i * 9); n++; } for (const y of [-5, 5]) { page(k, -16, y, 0); n++; }
     k.info.free = n; k.at(25, -5.3, 0, (q) => array(q, .3), Math.PI); }],
 
-  role12: ['Full Dress', 'Mining suit: one of the crew, 2.3 m tall, in state armour with a hand laser', (k) => {
+  role12: ['Yeoman', 'Mining suit: one of the crew, 2.3 m tall, in state armour with a hand laser', (k) => {
     const from = k.pos.length / 9;
     k.mod('gun', 'Sensor', .19, 1.89, 0, .1); // the dark face plate
     const H = M.hull, up = (q, x, y, z, fn) => q.at(x, y, z, fn, 0, 0, U / 4), mix = (a, b, t) => a.map((q, i) => q + (b[i] - q) * t), band = (q, a, b, t, r, col = 'brass', w = .016) => { const l = Math.hypot(...b.map((c, i) => c - a[i])); limb(q, mix(a, b, t - w / l), mix(a, b, t + w / l), [[0, r, r], [1, r, r]], 'round', col, B); };
@@ -193,7 +193,7 @@ export const roles = {
     k.marks.reactor = [-.3, 1.4, 0]; k.mod('reactor', 'Power pack', -.3, 1.4, 0, .2); k.marks.bridge = [.1, 1.9, 0]; medals(k, from); veteran(k, from); }],
 
   // a telescope with a drive: the barrel is the ship, and everything else hangs on its brass rings
-  role13: ['Court Circular', 'Probe: a robot telescope in a blade. The edge opens on each side into a long eye that watches a world', (k) => {
+  role13: ['Herald', 'Probe: a robot telescope in a blade. The edge opens on each side into a long eye that watches a world', (k) => {
     // half width and half height of the blade at x, and half of the opening between the lids
     const X0 = -2.7, X1 = 4.9, f = (x) => (X1 - x) / (X1 - X0), W = (x) => .03 + 1.32 * f(x), H = (x) => .035 + .68 * f(x), A = -1.7, Z = 2.5, gap = (x) => (x <= A || x >= Z ? 0 : .23 * Math.sin(Math.PI * ((x - A) / (Z - A)) ** .85));
     const XS = [X0, A, ...Array.from({ length: 9 }, (_, i) => A + (Z - A) * (i + 1) / 10), Z, 3.6], P = (x, y, z) => V(k, x, y, z), lip = (x, e, c = 0) => [x, e * (gap(x) + c), W(x) - .2 * W(x) * gap(x) / H(x) + c * .3];

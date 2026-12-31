@@ -1,8 +1,14 @@
 // node --test previews/westerlund/names.test.mjs   Each ship has a name of its own, and it keeps it
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { SAID, FIRST, LAST, STYLES, twice, shared, spare, all, called, named, token, said, sort } from './ship-names.js';
+import { SAID, FIRST, LAST, STYLES, BEFORE as SHIP_BEFORE, twice, shared, spare, all, called, named, token, said, sort } from './ship-names.js';
 import { HULLS, NAMES } from './intel-data.js';
+import { HULLS as REAL_HULLS } from './intel-hulls.js';
+import { CONTENT } from './content.js';
+import { NAMES as PORT_NAMES, MINER_NAMES, BEFORE as PORT_BEFORE } from './port-data.js';
+import { VTOL_POD_SPECS } from './agf-pods.js';
+import { KILO } from './kilo-data.js';
+import { MODEL_BEFORE, NAME_BEFORE, beforeOf, findByBefore } from './before-names.js';
 import { create, open } from './game-systems.js';
 const LEAST = 150, LIVING = 5000; // names for each style. LIVING: numbers of the world in more than 20 years
 const calm = (g, days) => { while (g.w.day < days) { g.w.sys.me.meet = null; if (g.w.fight) g.auto(); g.days(10); } return g; };
@@ -10,7 +16,7 @@ const calm = (g, days) => { while (g.w.day < days) { g.w.sys.me.meet = null; if 
 test('a style for each faction and for pirates, at least 150 names in it, and none two times', () => { for (const f of [...Object.keys(NAMES).filter((k) => k !== 'xft'), 'pir']) { assert.ok(STYLES.includes(f), f); const l = all(f); assert.ok(l.length >= LEAST, `${f} ${l.length}`); assert.equal(new Set(l).size, l.length, f); for (const n of [...SAID[f], ...FIRST[f], ...LAST[f]]) assert.ok(n && n === n.trim() && n[0] === n[0].toUpperCase(), n); } });
 test('no word stands two times in a list', () => { for (const f of STYLES) for (const T of [SAID, FIRST, LAST]) assert.equal(new Set(T[f]).size, T[f].length, `${f}: ${T[f].filter((n, i) => T[f].indexOf(n) !== i)}`); });
 test('no pair says one word two times', () => { assert.ok(twice('Recorded Record') && !twice('Open Record')); for (const f of STYLES) assert.deepEqual(all(f).filter(twice), [], f); });
-test('names that are in use for the ships of a faction stay, and only a Sovereign has the name of its class', () => { for (const h of Object.values(HULLS)) { if (!SAID[h.fleet]) continue; assert.equal(all(h.fleet).includes(h.name), h.cls !== 3, `${h.fleet} ${h.name}`); } assert.equal(called(1, 's9', 'gfd', true), 'Perpetual Union'); for (const f of STYLES) assert.ok(!all(f).includes('Second Shift'), 'the ship of the player'); });
+test('names that are in use for the ships of a faction stay, and only a Sovereign has the name of its class', () => { for (const h of Object.values(HULLS)) { if (!SAID[h.fleet]) continue; assert.equal(all(h.fleet).includes(h.name), h.cls !== 3, `${h.fleet} ${h.name}`); } assert.equal(called(1, 's9', 'gfd', true), 'Throne of Saturn'); for (const f of STYLES) assert.ok(!all(f).includes('Second Shift'), 'the ship of the player'); });
 test('two numbers of one faction never share a name, in any world', () => { for (const seed of [1, 2, 77]) for (const f of STYLES) { const s = new Set(); for (let i = 0; i < LIVING; i++) s.add(called(seed, `s${i}`, f)); assert.equal(s.size, LIVING, `${seed} ${f}`); } });
 test('the same world gives the same name, another world another one', () => { for (const f of STYLES) { assert.equal(called(5, 's40', f), called(5, 's40', f)); let n = 0; for (let i = 0; i < 100; i++) n += called(5, `s${i}`, f) === called(6, `s${i}`, f); assert.ok(n < 25, `${f} ${n}`); } });
 test('in worlds of 300 days: no name two times among the living ships of a faction, nobody is called Convoy, and the names cost nothing of the world', () => { for (const seed of [1, 2, 3]) { const g = calm(create({ seed }), 300), was = g.save(), by = {}; for (const id in g.w.ships) { const S = g.w.ships[id]; if (S.state === 'wreck') continue; const n = named(g.w, id); assert.ok(!['Convoy', 'Salvager', 'Charter', 'A ship'].includes(n), n); assert.ok(!(by[S.own] ??= new Set()).has(n), `${S.own} ${n}`); by[S.own].add(n); assert.match(sort(S), /class/); } assert.equal(g.save(), was); } });
@@ -26,4 +32,42 @@ test('the page shows names: ships at a port are not two times the same, none is 
   for (const seed of [1, 2, 3]) { const g = create({ seed }), w = g.w; for (let i = 0; i < 6; i++) { calm(g, w.day + 10); const l = g.view().me.here?.ships || [], k = l.map((s) => `${s.f}|${s.name}`); seen += l.length; assert.equal(new Set(k).size, k.length, k.join(', ')); assert.ok(!l.some((s) => s.name === 'Convoy')); } }
   assert.ok(seen > 0, 'no ship seen at a port');
   const g = create({ seed: 1 }), w = g.w, first = w.me.ship, foe = Object.keys(w.ships).find((s) => w.ships[s].own === 'pir'); g.x('test').fight({ sides: [[first], [foe]], place: w.me.at }); g.end({ won: 1, lost: [first] }); assert.ok(g.act('rescue', 'wait').ok); assert.notEqual(w.me.ship, first); assert.equal(named(w, w.me.ship), called(w.seed, w.me.ship, w.me.faction)); assert.notEqual(named(w, w.me.ship), 'Second Shift');
+});
+test('no name appears twice across content, intel hulls, ports, kilo structures and SAID, and kept names stay unchanged', () => {
+  // 1. All 390 CONTENT models have globally unique names
+  const cSeen = new Map();
+  for (const [id, name] of CONTENT) { assert.ok(!cSeen.has(name), `duplicate in content.js: ${name} (${cSeen.get(name)} and ${id})`); cSeen.set(name, id); }
+  // 2. All 55 real intel HULLS have globally unique names
+  const hSeen = new Map();
+  for (const h of REAL_HULLS) { assert.ok(!hSeen.has(h.name), `duplicate in intel-hulls.js: ${h.name} (${hSeen.get(h.name)} and ${h.id})`); hSeen.set(h.name, h.id); }
+  // 3. All port freighters, miners, and kilo structures are globally unique and never collide with CONTENT, HULLS, or ship-names banks
+  const pSeen = new Map();
+  const bankAll = new Set(STYLES.flatMap(all));
+  for (const [f, list] of Object.entries(PORT_NAMES)) for (const n of list) { assert.ok(!pSeen.has(n), `dup port freighter ${n}`); assert.ok(!cSeen.has(n), `port freighter ${n} collides with content`); assert.ok(!hSeen.has(n), `port freighter ${n} collides with hull`); assert.ok(!bankAll.has(n), `port freighter ${n} collides with ship-names`); pSeen.set(n, `port:${f}`); }
+  for (const [f, list] of Object.entries(MINER_NAMES)) for (const n of list) { assert.ok(!pSeen.has(n), `dup port miner ${n}`); assert.ok(!cSeen.has(n), `port miner ${n} collides with content`); assert.ok(!hSeen.has(n), `port miner ${n} collides with hull`); assert.ok(!bankAll.has(n), `port miner ${n} collides with ship-names`); pSeen.set(n, `miner:${f}`); }
+  for (const [f, q] of Object.entries(KILO)) { assert.ok(!pSeen.has(q.name), `dup kilo ${q.name}`); assert.ok(!cSeen.has(q.name), `kilo ${q.name} collides with content`); assert.ok(!hSeen.has(q.name), `kilo ${q.name} collides with hull`); assert.ok(!bankAll.has(q.name), `kilo ${q.name} collides with ship-names`); pSeen.set(q.name, `kilo:${f}`); }
+  // 4. Kept names stay unchanged; numbers only appear in Extrasolar Union ship names
+  assert.equal(CONTENT.find(([id]) => id === 'jsn/A/ship4')?.[1], 'Zeus');
+  assert.ok(SAID.exu.includes('Monitor 44'));
+  assert.ok(SAID.jsn.includes('Pasithee'));
+  for (const f of STYLES) if (f !== 'exu') for (const n of all(f)) assert.doesNotMatch(n, /\d/, `number outside exu: ${f} ${n}`);
+  for (const [id, name] of CONTENT) if (!id.startsWith('exu/') && !id.startsWith('xft/')) assert.doesNotMatch(name, /\d/, `number in content outside exu: ${id} ${name}`);
+});
+test('every old joke name is gone from active names and stays findable as before', () => {
+  const BANNED = ['Cash Only', 'Tea at Four', 'Due Diligence', 'Hostile Takeover', 'Unpaid Intern', 'Loud Uncle', 'Not Today', 'Big Ask', 'Petty Sessions', 'First Impression', 'Full Disclosure', 'Almost Perfect', 'Paid in Teeth', 'The Old Captain’s Fault', 'Second Mortgage', 'Synergy', 'Pay Dirt', 'Rust Bucket', 'The Crown', 'The Due Date'];
+  const active = new Set([...CONTENT.map((c) => c[1]), ...Object.values(HULLS).map((h) => h.name), ...STYLES.flatMap(all), ...Object.values(PORT_NAMES).flat(), ...Object.values(MINER_NAMES).flat(), ...Object.values(KILO).map((k) => k.name), ...VTOL_POD_SPECS.map((v) => v.name)]);
+  for (const b of BANNED) {
+    assert.ok(!active.has(b), `banned joke name still active: ${b}`);
+    assert.ok(findByBefore(b).length > 0, `old name not findable via before: ${b}`);
+  }
+  assert.equal(beforeOf('nmb-P-ship1'), 'Due Diligence');
+  assert.equal(beforeOf('fleet2-nmb-P-ship1'), 'Due Diligence');
+  assert.equal(beforeOf('Zanzibar'), 'Cash Only');
+  assert.equal(beforeOf('Mendeleev'), 'Tea at Four');
+  assert.equal(PORT_BEFORE.Zanzibar, 'Cash Only');
+  assert.equal(SHIP_BEFORE.Zirconium, 'Due Diligence');
+  for (const v of VTOL_POD_SPECS) assert.ok(v.before && v.before !== v.name, `agf-pods ${v.id} missing before`);
+  for (const [f, q] of Object.entries(KILO)) if (f !== 'cng') assert.ok(q.before, `kilo ${f} missing before`);
+  assert.ok(Object.keys(MODEL_BEFORE).length >= 340);
+  assert.ok(Object.keys(NAME_BEFORE).length >= 500);
 });

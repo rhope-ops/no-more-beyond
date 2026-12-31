@@ -53,7 +53,7 @@ const upright = (k, fn) => k.at(0, 0, 0, fn, -U / 4);                           
 export const langs = { P: ['Naval Yard, roles', 'Flat hulls of sloped plate. Each job has its own outline, so you know the ship before you see a mark on it.'] };
 const role = {
   // two knives and a short hull between them. Each knife is the armour of one long gun, and the guns stand far apart: one hit cannot stop both
-  role1: ['Jackal', 'Gunboat: two blades, and a railgun inside each of them', (k) => {
+  role1: ['Hellas Planitia', 'Gunboat: two blades, and a railgun inside each of them', (k) => {
     const F = [[-7, 8, 5], [-1, 10, 6.2], [47, 1.6, 1.1]], A = [[-54, 8.6, 5], [-48, 10, 6], [-24, 10, 6], [-20, 8, 5]];
     k.cyl(-22, -4, 2.6, 2.6, 0, 0, 'dark', M.bare, 'oct'); k.folder(-13.5, 0, 0, 8.4); k.radial(4, (q) => q.capsule(-13, 4.6, 0, 1.8, 8), U / 8);
     chisel(k, F, { t: .34, n: [5, 4, 4] }); conn(k, 5, 5.5, 2.8, -.1); k.rail(18, top(F, 18) - .3, 0, 3.4, { amp: .4 }); under(k, (q) => q.cells(12, low(F, 12) - .3, 0, 4, 3, 2.3));
@@ -116,7 +116,7 @@ const role = {
     k.sec('Drive block', [-212, 0, 0], [-1, 0, -.1], (q) => { q.collar(-211, 9); chisel(q, A, { t: 1.1, n: [3, 3, 3] }); q.marks.reactor = [-240, 0, 0]; q.mod('reactor', 'Reactor', -240, 14, 0, 17); drives(q, -264, 41, 15, 4, 20); for (const f of [(n) => n(q), (n) => under(q, n)]) f((p) => p.guard(-236, 20, 0, 3.4)); q.mir((p) => { vane(p, -236, 0, 41, [-20, 24], [-16, 8], 44); jets(p, -254, 14, 26, 2.8, .7); }); }, { weak: 1, dist: 60 }); }],
 
   // a delta: the deck is as wide as the ship. Fighters start from the bays along both edges and land from behind on the deck. Two lifts take them down. All fighters have their true size
-  role7: ['Home Fleet', 'Fighter carrier: a delta with one wide deck and twelve launch bays', (k) => {
+  role7: ['Amazonis Planitia', 'Fighter carrier: a delta with one wide deck and twelve launch bays', (k) => {
     const D = [[-476, 226, 52], [-440, 232, 52], [204, 132, 52]], B = [[326, 116, 50], [350, 113, 50], [752, 16, 12], [790, 10, 8]], A = [[-640, 138, 44], [-606, 148, 52], [-484, 176, 52], [-470, 170, 48]], G = [[-640, 95], [-440, 158], [198, 90]], dk = 55;
     k.cyl(-480, 340, 8, 8, 0, 0, 'dark', M.bare, 'oct'); k.mir((q, m) => q.at(0, 0, 50, (p) => { tanks(p, 252, 72, 40); p.cyl(196, 334, 9, 9, 0, 0, 'dark', M.bare, 'oct'); p.folder(304, 0, 0, 40); })); k.mir((q) => cheek(q, [[198, 130, 1], [332, 115, 1]], 96, 38, { t: 2.4, n: 4 })); louvre(k, 202, 328, 50, 52, 97, 12, 6, { sweep: 22 });
     k.sec('Bow', [330, 0, 0], [1, .04, .1], (q) => { q.torn(332, 90, 38, -1); chisel(q, B, { t: 2.6, n: [7, 6, 6], band: 'earth', at: [0, 1] }); conn(q, 376, 46, 17, -.09); [440, 515, 590].forEach((x) => q.sec('Deck gun mount', [x, top(B, x) + 4, 0], [.1, 1, .2], (p) => p.rail(x, top(B, x) - 1.6, 0, 14, { amp: .4 }), { tear: 1, dist: 210, ang: 2 })); q.sensor(340, 49, 0, 14);
@@ -132,7 +132,7 @@ const role = {
       q.mir((p, m) => { p.sec(m > 0 ? 'Starboard radiator' : 'Port radiator', [-556, 0, 160], [-.2, .1, 1], (w) => vane(w, -560, 0, 146, [-64, 60], [-50, 34], 96), { tear: 1, dist: 210, ang: 1.6 }); p.strut([-634, dk + .3, 88], [-480, dk + .3, 118], .9, 'white', M.plain, 4); jets(p, -618, 20, 134, 8, .7); }); }, { dist: 130 }); }],
 
   // a knife that stands on its edge: from ahead there is almost nothing to hit. The gun lies in a slot along the middle, so its coils can cool and a crew can reach each one
-  role8: ['The Long Knife', 'Siege ship: a blade on its edge, with a gun as long as the hull', (k) => upright(k, (k) => {
+  role8: ['Canaveral', 'Siege ship: a blade on its edge, with a gun as long as the hull', (k) => upright(k, (k) => {
     const B = [[-150, 128, 60], [-110, 136, 64], [610, 56, 31]], N = [[600, 57, 31.4], [816, 16, 11], [842, 10, 8]], A = [[-604, 84, 46], [-570, 98, 54], [-400, 132, 62], [-352, 122, 58]], sx = (x) => 64 - (x + 110) * 33 / 720, sw = (x) => 136 - (x + 110) / 9;
     k.cyl(-356, -140, 22, 22, 0, 0, 'dark', M.bare, 'oct'); tanks(k, -222, 100, 50); for (const x of [-300, -324]) k.folder(x, 0, 0, 56); k.mir((q) => cheek(q, [[-360, 122, 1], [-146, 130, 1]], 72, 52, { t: 2.8, n: 5 }));
     k.sec('Blade', [-146, 0, 0], [1, .04, .06], (q) => { q.torn(-146, 50, 46, -1); bar(q, -152, -112, 0, 0, 100, 100, 'hull', M.hull); q.mir((p, m) => prong(p, B, 34, { t: 2.8, n: 8 })); sheath(q, N, 20, 15, { t: 2.2, n: 3, back: 690, slots: 4 });
@@ -144,7 +144,7 @@ const role = {
       for (const s of [1, -1]) { for (const e of [1, -1]) q.at(0, 0, 0, (p) => p.sec(`Radiator ${(s + 1) + (e + 3) / 2}`, [-500, 52, e * 50], [0, 1, 0], (w) => w.at(0, 0, e * 44, (v) => vane(v, -520, 0, 44, [-52, 56], [-44, 22], 84), -U / 4), { tear: 1, dist: 210, ang: 1.6 }), 0, 0, 0, [1, s, 1]); q.at(0, 0, 0, (p) => { for (const x of [-440, -580]) p.guard(x, x > -500 ? 58 : 50, x > -500 ? 28 : 0, 7); }, 0, 0, 0, [1, -s, 1]); } q.mir((p) => jets(p, -584, 28, 66, 7, .7)); }, { dist: 130 }); })],
 
   // two arms and a workshop. The arms are triangles all the way, open ahead and above: a wreck comes in from the front, and the cranes reach all of it. One person in an armoured post works each crane and each cutter
-  role9: ['Leading Hand', 'Salvage ship: a workshop with two long arms that hold a wreck', (k) => {
+  role9: ['Argyre Planitia', 'Salvage ship: a workshop with two long arms that hold a wreck', (k) => {
     const S = [[-34, 60, 30], [-20, 66, 34], [34, 80, 34], [50, 78, 31]], A = [[-244, 46, 20], [-230, 50, 25], [-140, 62, 30], [-122, 58, 28]];
     k.cyl(-126, -28, 10, 10, 0, 0, 'dark', M.bare, 'oct'); gyro(k, -92, 44, 26, .3, 1, 'mars'); for (const x of [-56, -48]) k.folder(x, 0, 0, 27); k.mir((q) => cheek(q, [[-126, 58, 1], [-30, 60, 1]], 38, 24, { t: 1.3, n: 4 }));
     k.sec('Workshop', [-32, 0, 0], [1, .05, .1], (q) => { q.torn(-32, 46, 24, -1); decked(q, S, { t: 1.4, n: [4, 4, 4], band: 'mars', at: 0 }); conn(q, 26, 33.4, 7, 0); q.sensor(-20, 33.6, 0, 7); q.hold(0, 33.8, 2, 5.6, -30, 1); q.bin(0, 40, 30, 38, 11, 15); q.mir((p) => seat(p, S, DK, 0, 24, .5, (w) => w.laser(0, -.5, 0, 5))); under(q, (p) => { p.cells(0, 32.6, 0, 4, 4, 5); p.guard(28, 32.6, 0, 3.6); }); q.row(5, -34, 34, (z) => q.box(50.6, 4, z, 1, 14, 11, 'bay', LIT, { bevel: .1 }));
@@ -159,7 +159,7 @@ const role = {
       q.mir((p, m) => { p.sec(m > 0 ? 'Starboard radiator' : 'Port radiator', [-190, 0, 54], [-.2, .1, 1], (w) => vane(w, -196, 0, 50, [-32, 36], [-24, 18], 56), { tear: 1, dist: 90, ang: 1.6 }); seat(p, A, DK, 0, -152, .5, (w) => w.guard(0, 0, 0, 4)); jets(p, -234, 12, 44, 3.4, .7); }); }, { dist: 60 }); }],
 
   // a broad arrow. The two wings sweep back from the great gun, and each battery stands farther out and farther back than the one before it: all of them can fire ahead at the same time
-  role10: ['Pax Solaris', 'Sovereign: one great gun, and two swept wings of batteries', (k) => {
+  role10: ['Caloris', 'Sovereign: one great gun, and two swept wings of batteries', (k) => {
     const D = [[-300, 246, 146], [-190, 262, 158], [1140, 92, 72]], P = [[1100, 99, 76], [1770, 27, 26], [1840, 17, 15]], A = [[-1440, 196, 112], [-1380, 216, 134], [-900, 262, 160], [-800, 250, 146]];
     const G = [[-1250, 800, 851, 24], [-1130, 640, 806, 44], [-640, 345, 621, 82], [-220, 240, 462, 100], [560, 150, 168, 40]], g = (x) => { let i = 0; while (i < G.length - 2 && x > G[i + 1][0]) i++; const a = G[i], b = G[i + 1], t = (x - a[0]) / (b[0] - a[0]); return a.map((v, n) => v + (b[n] - v) * t); };
     k.cyl(-810, -290, 40, 40, 0, 0, 'dark', M.bare, 'oct'); for (const x of [-704, -520]) tanks(k, x, 158, 128); for (const x of [-396, -340]) k.folder(x, 0, 0, 122); k.mir((q) => cheek(q, [[-806, 252, 1], [-294, 250, 1]], 150, 84, { t: 6, n: 6 })); louvre(k, -798, -302, 146, 84, 151, 60, 8, { sweep: 36 });
@@ -176,7 +176,7 @@ const role = {
       q.mir((p, s) => { p.sec(s > 0 ? 'Starboard radiator' : 'Port radiator', [-1150, 0, 236], [-.2, .1, 1], (w) => { vane(w, -1270, 0, 214, [-100, 110], [-74, 50], 170); vane(w, -1000, 0, 240, [-110, 110], [-80, 50], 170); }, { tear: 1, dist: 420, ang: 1.6 }); for (const x of [-860, -1120, -1360]) seat(p, A, CH, 0, x, .5, (w) => w.guard(0, 0, 0, 13)); jets(p, -1400, 60, 150, 14, .7); }); }, { dist: 420 }); }],
 
   // the Union trusts people, not machines: no drone flies for it. Each boat carries two torpedoes that a fighter is too small for
-  role11: ['Ratings', 'Attack boats: fourteen, each with one pilot and two torpedoes, 26 m long', (k) => {
+  role11: ['Torpedo Group 6', 'Attack boats: fourteen, each with one pilot and two torpedoes, 26 m long', (k) => {
     let n = 0; for (let i = 0; i < 7; i++) for (const s of [-1, 1]) { k.at(108 - i * 36 + (s > 0 ? 15 : 0) + k.rand(-2, 2), (i % 2 ? 9 : -9) + k.rand(-1.4, 1.4), s * (13 + (i % 3) * 15), (q) => {
       const D = [[-11.4, 3, 1.6], [-9.6, 3.6, 2], [1.5, 3.2, 1.8]], N = [[1.3, 3.22, 1.82], [12.6, .9, .5]], b = W[n % 4]; chisel(q, D, { t: .09, n: [3, 2, 2], band: b, at: [1, 0] }); chisel(q, N, { t: .09, n: [3, 2, 2] }); drives(q, -11.6, 3, 1.3, 2, 2);
       cab(q, 2.6, 1.32, 0, 1); q.loft([[-4.4, .5, .1, 1.95], [-1, .72, .5, 2], [.8, .7, .5, 2.1]], SQU, 'hull', M.hull, { smooth: false }); bar(q, -8.4, -4.8, 2.02, 0, .16, 1.6); q.strut([-5, 2, .4], [-6, 3.4, .5], .03, 'dark', M.bare, 3);
@@ -192,6 +192,6 @@ const role = {
       vane(q, -.55, 0, .7, [-.5, .5], [-.4, .3], .5); }); k.sensor(-.5, .4, 0, .5); k.at(.45, .385, 0, (q) => bay(q, .62, .34, 1), 0, 0, -.05); k.at(-1.1, .42, 0, (q) => fins(q, .4, .36, 7, .1)); k.mir((q) => { tank(q, -.35, 0, .84, .13, .8, 'trim', M.foil); pipe(q, [[.1, 0, .84], [.5, .1, .66], [.9, .12, .5]], .022); pipe(q, [[-1.35, .2, .52], [-.3, .3, .5], [.8, .24, .42]], .018, 'mars'); }); k.at(1.35, .3, 0, (q) => small(q, () => { q.strut([0, 0, 0], [0, .3, 0], .03, 'hull2', M.bare, 5); q.at(0, .34, 0, (p) => { p.cyl(-.06, .06, .05, .26, 0, 0, 'white', M.hull, 'oct'); p.strut([.02, 0, 0], [.22, 0, 0], .015, 'dark', M.bare, 4); }, 0, 0, .5); })); under(k, (q) => { q.at(.4, .38, 0, (p) => bay(p, .7, .4, 0)); q.strut([-.4, .36, 0], [-.8, 1.5, 0], .025, 'hull', M.hull, 5); q.box(-.8, 1.5, 0, .18, .1, .1, 'white', M.hull, { bevel: .01 }); }); }],
 
   // one pilot in an armoured pod over the breech of the gun. The carrier takes it with it: it has no Folder engine
-  fighter1: ['Lamplighter', 'Fighter: one pilot, one railgun and six small missiles', (k) => fighter(k, 0, 0, 0, 'mars')],
+  fighter1: ['Picket 14', 'Fighter: one pilot, one railgun and six small missiles', (k) => fighter(k, 0, 0, 0, 'mars')],
 };
 export const models = { P: role };

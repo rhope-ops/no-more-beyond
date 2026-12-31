@@ -45,9 +45,9 @@ export const models = { A: {
     for (const [a, b, y, z, w, sd, go] of [[-2500, 1300, -150, -250, 60, 2, [-200, -70, -120]], [-2300, 300, 170, 230, 46, 8, [150, 90, 90]], [-1900, 900, -170, 150, 40, 4, [240, -90, 40]], [-2620, -500, 150, -190, 38, 6, [-90, 80, -70]]]) flank(k, hone(sliver(a, b, w, w * 1.5, w * 1.7, w, { tip: [w * .2, -w * .3], at: [.6, .4, .3, .5] }), w * .4, sd).map((f) => ({ ...f, p: f.p.map((p) => [p[0], p[1] + y, p[2] + z]) })), r, { to: [y * .1, z * .1], x: [a + (b - a) * .28, a + (b - a) * .5], w: w * .1, go });
     splinters(k, B, [0, 40], Array.from({ length: 22 }, (_, i) => [-2150 + (i * 677) % 1500, i * 2.399, 520 + (i * 311) % 900, 20 + (i * 13) % 26]), r, { lift: 130 }); })],
   // the warhead is the fighter
-  fighter1: ['Sunk Cost', 'Fighter: a blade with a warhead in the middle. It does not have to come back', (k) => blade(k)],
+  fighter1: ['Unit Impulse', 'Fighter: a blade with a warhead in the middle. It does not have to come back', (k) => blade(k)],
   // no hull: the fighters are the hull
-  carrier1: ['Divide and Conquer', 'Carrier: 56 fighters hold on to one thin spine. When they leave, the ship is almost gone', (k) => roll(k, .3, (k) => {
+  carrier1: ['Set Cover', 'Carrier: 56 fighters hold on to one thin spine. When they leave, the ship is almost gone', (k) => roll(k, .3, (k) => {
     const S = hone(sliver(-430, 470, 15, 20, 17, 12, { tip: [4, 6], at: [.5, .3, .4, .5], st: .5 }), 5, 6), r = .2, G = line, [F, B] = cut(S, unit([1, .2, .4]), 180, .5); split(k, B, [[unit([1, .1, .3]), -210], [unit([1, -.3, -.1]), -20]], r, { pit: [prism(-380, 190, rect(4.5, 4.5, ...G))] }); mind(k, -330, ...G, 3.2); mind(k, -250, ...G, 2.4, { name: 'Second mind' }); heart(k, -290, ...G, 3.4); slit(k, -430.4, [4, -4], [-1, 7], 1, 12);
     lance(k, -120, 330, ...G, 4, 2, { n: 34 }); jaw(k, F, G, [-1.7, .4, 2.3], r, { turn: [.12, .2, .09], pit: prism(100, 360, rect(4.6, 4.6, ...G), rect(2.2, 2.2, ...G)), tips: [90, 0, 40] });
     for (let i = 0; i < 56; i++) { const a = i * 2.39996, x = -350 + i * 8.9, d = depth(S, [x, ...G], [0, cos(a), sin(a)]) + .3; k.mod('hangar', 'Blade berths', x, G[0] + cos(a) * d, G[1] + sin(a) * d, 5); k.at(x, G[0] + cos(a) * d, G[1] + sin(a) * d, (p) => p.berth('fighter1', [0, 1, 0], (b) => blade(b, true)), a); }

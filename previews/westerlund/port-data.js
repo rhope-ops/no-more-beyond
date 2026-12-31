@@ -48,7 +48,15 @@ export const DRIVEN = { exu: ['lifter with a driver', 'lifters with a driver'], 
 export const MINES = { spc: 'ore', exu: 'ore', jsn: 'ore', nmb: 'ore', uic: 'ore', gfd: 'ore', mma: 'ore' };
 // Which fleets trade at a station of this fleet. The Union and the Federation are enemies, the Combine gives and sells to all of them, and Perdition's Reach and the Xenoforms trade with nobody
 export const GUESTS = { spc: ['exu', 'uic'], exu: ['spc', 'uic'], jsn: ['spc', 'exu'], nmb: ['spc', 'gfd'], uic: ['spc', 'gfd'], gfd: ['uic', 'spc'], mma: [] };
-export const MINER_NAMES = { spc: ['Pay Dirt', 'Rust Bucket', 'Hard Luck', 'Gravel Tooth'], exu: ['Anorthite', 'Olivine', 'Basalt', 'Troilite'], jsn: ['Adrastea', 'Harpalyke', 'Euporie', 'Kore'], nmb: ['Cost Centre', 'Yield Curve', 'Raw Input', 'Write-Off'], uic: ['Thin Section', 'Bedding Plane', 'Hand Lens', 'Type Specimen'], gfd: ['Good Hope', 'Old Reliable', 'Saint Barbara', 'Deep Vein'], mma: ['Marrow', 'First Tooth', 'Appetite', 'Soft Tissue'] };
+export const MINER_NAMES = {
+  spc: ['Foehn', 'Chinook', 'Ghibli', 'Sharav'],
+  exu: ['Sapper 3', 'Sapper 5', 'Sapper 8', 'Sapper 14'],
+  jsn: ['Kale', 'Sponde', 'Aoede', 'Chaldene'],
+  nmb: ['Galena', 'Cinnabar', 'Fluorite', 'Siderite'],
+  uic: ['Hutton', 'Cuvier', 'Murchison', 'Sedgwick'],
+  gfd: ['Assayer', 'Factor', 'Bursar', 'Warden'],
+  mma: ['Sexton', 'Sacristan', 'Censer', 'Paten'],
+};
 
 // What a station makes and uses, in loads per minute, times pace of the size
 export const WORK = {
@@ -64,11 +72,41 @@ export const WORK = {
 export const HABIT = { spc: ['ore', 'water', 'supplies'], exu: ['parts', 'food', 'supplies'], jsn: ['fuel', 'parts'], nmb: ['parts', 'supplies'], uic: ['supplies', 'food', 'parts'], gfd: ['food', 'supplies', 'fuel'], mma: ['parts', 'ore'] };
 
 export const NAMES = {
-  spc: ['Second Mortgage', 'Plenty Left', 'Aunt Sela', 'Good Neighbour', 'Late Again', 'Six Cousins', 'Cash Only', 'Warm Kettle', 'Long Way Round', 'No Refunds', 'Patchwork', 'Half Share'],
-  exu: ['Valles', 'Tranquility', 'Caloris', 'Daedalia', 'Meridiani', 'Procellarum', 'Atacama', 'Baikal', 'Rembrandt Basin', 'Aonia', 'Serenity', 'Ganges'],
-  jsn: ['Thebe', 'Leda', 'Elara', 'Carme', 'Ananke', 'Sinope', 'Lysithea', 'Pasiphae', 'Themisto', 'Iocaste', 'Kalyke', 'Megaclite'],
-  nmb: ['Synergy', 'Market Share', 'Second Quarter', 'Best Practice', 'Preferred Stock', 'Core Values', 'Hostile Bid', 'Net Present', 'Golden Handshake', 'Fine Print', 'Going Concern', 'Key Account'],
-  uic: ['Second Opinion', 'Good Evidence', 'Curiosity', 'Clear Method', 'Long Table', 'Open Window', 'Margin Notes', 'Kind Question', 'Big Picture', 'Fair Sample', 'Common Ground', 'Tea at Four'],
-  gfd: ['Concord', 'Lord Protector', 'Fidelity', 'Old Guard', 'Jubilee', 'Queen of May', 'Steadfast', 'Coronet', 'Long Memory', 'Evensong', 'Laurel', 'High Chancellor'],
-  mma: ['Second Draft', 'Almost There', 'No Longer Us', 'Better Hands', 'Borrowed Face', 'Upgrade Path', 'Dear Teacher', 'Last Birthday', 'New Grammar', 'Quiet Mirror', 'Shed Coat', 'Homework'],
+  spc: ['Bruges', 'Marseille', 'Thessalonica', 'Acapulco', 'Macau', 'Nagasaki', 'Zanzibar', 'Mombasa', 'Jeddah', 'Syracuse', 'Massalia', 'Otranto'],
+  exu: ['Coprates', 'Mare Fecunditatis', 'Sobkou Planitia', 'Daedalia Planum', 'Sinus Meridiani', 'Mare Nubium', 'Utopia Planitia', 'Vastitas Borealis', 'Rembrandt Basin', 'Aonia Terra', 'Mare Humorum', 'Ganges Chasma'],
+  jsn: ['Pasiphae', 'Callirrhoe', 'Euanthe', 'Thyone', 'Eupheme', 'Eurydome', 'Juno', 'Minerva', 'Victoria', 'Fides', 'Honos', 'Virtus'],
+  nmb: ['Scheelite', 'Cassiterite', 'Spodumene', 'Azurite', 'Apatite', 'Zircon', 'Rhodonite', 'Kyanite', 'Staurolite', 'Epidote', 'Wulfenite', 'Bornite'],
+  uic: ['Galileo', 'Archimedes', 'Euclid', 'Mendel', 'Curie', 'Boltzmann', 'Planck', 'Bohr', 'Dirac', 'Ramanujan', 'Lovelace', 'Mendeleev'],
+  gfd: ['Tribune', 'Proconsul', 'Legate', 'Prefect', 'Constable', 'Provost', 'Justiciar', 'Aedile', 'Censor', 'Praetor', 'Archon', 'Exarch'],
+  mma: ['Lauds', 'Compline', 'Vigil', 'Requiem', 'Offertory', 'Doxology', 'Introit', 'Homily', 'Penance', 'Novena', 'Chalice', 'Crosier'],
+};
+
+export const BEFORE = {
+  Foehn: 'Pay Dirt', Chinook: 'Rust Bucket', Ghibli: 'Hard Luck', Sharav: 'Gravel Tooth',
+  'Sapper 3': 'Anorthite', 'Sapper 5': 'Olivine', 'Sapper 8': 'Basalt', 'Sapper 14': 'Troilite',
+  Kale: 'Adrastea', Sponde: 'Harpalyke', Aoede: 'Euporie', Chaldene: 'Kore',
+  Galena: 'Cost Centre', Cinnabar: 'Yield Curve', Fluorite: 'Raw Input', Siderite: 'Write-Off',
+  Hutton: 'Thin Section', Cuvier: 'Bedding Plane', Murchison: 'Hand Lens', Sedgwick: 'Type Specimen',
+  Assayer: 'Good Hope', Factor: 'Old Reliable', Bursar: 'Saint Barbara', Warden: 'Deep Vein',
+  Sexton: 'Marrow', Sacristan: 'First Tooth', Censer: 'Appetite', Paten: 'Soft Tissue',
+  Bruges: 'Second Mortgage', Marseille: 'Plenty Left', Thessalonica: 'Aunt Sela', Acapulco: 'Good Neighbour',
+  Macau: 'Late Again', Nagasaki: 'Six Cousins', Zanzibar: 'Cash Only', Mombasa: 'Warm Kettle',
+  Jeddah: 'Long Way Round', Syracuse: 'No Refunds', Massalia: 'Patchwork', Otranto: 'Half Share',
+  Coprates: 'Valles', 'Mare Fecunditatis': 'Tranquility', 'Sobkou Planitia': 'Caloris', 'Daedalia Planum': 'Daedalia',
+  'Sinus Meridiani': 'Meridiani', 'Mare Nubium': 'Procellarum', 'Utopia Planitia': 'Atacama', 'Vastitas Borealis': 'Baikal',
+  'Aonia Terra': 'Aonia', 'Mare Humorum': 'Serenity', 'Ganges Chasma': 'Ganges',
+  Callirrhoe: 'Leda', Euanthe: 'Elara', Thyone: 'Carme', Eupheme: 'Ananke', Eurydome: 'Sinope',
+  Juno: 'Lysithea', Minerva: 'Thebe', Victoria: 'Themisto', Fides: 'Iocaste', Honos: 'Kalyke', Virtus: 'Megaclite',
+  Scheelite: 'Synergy', Cassiterite: 'Market Share', Spodumene: 'Second Quarter', Azurite: 'Best Practice',
+  Apatite: 'Preferred Stock', Zircon: 'Core Values', Rhodonite: 'Hostile Bid', Kyanite: 'Net Present',
+  Staurolite: 'Golden Handshake', Epidote: 'Fine Print', Wulfenite: 'Going Concern', Bornite: 'Key Account',
+  Galileo: 'Second Opinion', Archimedes: 'Good Evidence', Euclid: 'Curiosity', Mendel: 'Clear Method',
+  Curie: 'Long Table', Boltzmann: 'Open Window', Planck: 'Margin Notes', Bohr: 'Kind Question',
+  Dirac: 'Big Picture', Ramanujan: 'Fair Sample', Lovelace: 'Common Ground', Mendeleev: 'Tea at Four',
+  Tribune: 'Concord', Proconsul: 'Lord Protector', Legate: 'Fidelity', Prefect: 'Old Guard',
+  Constable: 'Jubilee', Provost: 'Queen of May', Justiciar: 'Steadfast', Aedile: 'Coronet',
+  Censor: 'Long Memory', Praetor: 'Evensong', Archon: 'Laurel', Exarch: 'High Chancellor',
+  Lauds: 'Second Draft', Compline: 'Almost There', Vigil: 'No Longer Us', Requiem: 'Better Hands',
+  Offertory: 'Borrowed Face', Doxology: 'Upgrade Path', Introit: 'Dear Teacher', Homily: 'Last Birthday',
+  Penance: 'New Grammar', Novena: 'Quiet Mirror', Chalice: 'Shed Coat', Crosier: 'Homework',
 };

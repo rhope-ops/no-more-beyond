@@ -96,7 +96,7 @@ const ground = (nu, nv, r = R, w = WIDE) => { const P = [], U = [], I = []; for 
 function* ringA(m) { yield* hoop(m, 200); yield* laurel(m, 3, 80, { sides: [1, -1], over: 1.25, rise: 900, wide: 480 }); yield* towns(m, CITIES.a, 90, 77); const nu = 240, nv = 6, w = WIDE - 200; for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { const q = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]]; m.quad(...q.map(([a, b]) => on(a / nu * TAU, R, mix(-w, w, b / nv))), q.map(([a, b]) => [a / nu, b / nv, 0]), on((i + .5) / nu * TAU, -1), 20, 0, q.map(([a]) => on(a / nu * TAU, -1))); } }
 export { ringA, towerA };
 
-export const NAMES = { a: 'Invisible Hand', b: 'Commanding Heights', c: 'Rising Tide' };
+export const NAMES = { a: 'Peridot Station', b: 'Tourmaline Station', c: 'Jasper Station' };
 // one station. still: parts that stand still while the ring turns (only the Keep of A, and the crescents). far: the model for a great distance and for small pictures
 function* parts(v, far) { const ring = new Mesh(), still = new Mesh(), W = v === 'c' ? WIDE + 60 : WIDE;
   if (v === 'c') { yield* shore(ring, far); yield* belt(ring, far); } else { yield* hoop(ring, far ? 48 : 200); yield; yield* laurel(ring, 3, far ? 20 : 80, { sides: v === 'a' ? [1, -1] : [-1], over: 1.25, rise: 900, wide: 480 }); yield; if (v === 'a') yield* towerA(still, far); else yield* crown(ring, far); }

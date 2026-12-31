@@ -6,7 +6,7 @@ import { craft } from './new-exu-craft.js';
 import { stamp } from './carrier-bay.js';
 const tug = (k) => { k.haul = () => k; craft.craft3[2](k); }; // the tug of the fleet, parked: without its load and its lines
 export const mine = {
-  craft2: ['Ilmenite', 'Mining ship: warship lasers for hard rock, and a crew that sees what it cuts', (k) => {
+  craft2: ['Sapper 12', 'Mining ship: warship lasers for hard rock, and a crew that sees what it cuts', (k) => {
     const A = [[-76, 16, 9], [-70, 19, 11], [-40, 23, 13], [-34, 21, 12]], D = [[-22, 24, 13], [-16, 27, 15], [32, 27, 15]], N = [[24, 17, 5, 11.4], [33, 17.6, 5.6, 11.4], [66, 4.4, 1.7, 9.2], [71, 2.8, 1.1, 9]], G = [[20, 6, 6, 0, 21], [36, 7, 6.6, 0, 21.6], [72, 2.6, 2.2, 0, 18.4], [77, 1.3, 1.1, 0, 18]], R = { x0: -8, x1: 32, y0: -10, y1: 8, z: 15.4 };
     k.cyl(-38, -18, 5, 5, 0, 0, 'dark', M.bare, 'oct'); k.folder(-28, 0, 0, 10); k.marks.folder = [-28, 0, 0]; k.mir((q) => cheek(q, [[-37, 21.6, 1], [-19, 23.6, 1]], 13, 8, { t: .5, n: 3 }));
     chisel(k, D, { t: .55, n: [5, 4, 4], band: 'mars', at: [1, 0] });

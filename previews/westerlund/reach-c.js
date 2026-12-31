@@ -9,7 +9,7 @@ export const cord = (k, a, b, r) => { const m = a.map((v, i) => (v + b[i]) / 2);
 export const motor = (k) => { k.mod('reactor', 'Reactor', -6, 0, 0, .9); k.cyl(-9, -4, .5, .5, 0, 0, 'dark', M.bare, 'hex'); k.cyl(-7, -5.2, .95, .95, 0, 0, 'hull2', M.bare, 'oct'); for (const s of [1, -1]) { k.mod('tank', 'Tank', -5.8, -.4, s * 1.55, .55); k.loft([[-7.6, .2, .2, -.4, s * 1.5], [-7.1, .55, .55, -.4, s * 1.5], [-4.5, .55, .55, -.4, s * 1.6], [-4, .2, .2, -.4, s * 1.6]], 'hex', '#5d5a50', M.hull); k.box(-5.8, -.3, s * .95, .5, .4, .9, 'hull2', M.bare); cord(k, [-7.2, .1, s * 1], [-9.6, 0, s * .62], .16); } k.box(-7.4, 0, 0, .5, 1.5, 2.6, ...STEEL); k.bell(-8.6, 0, 0, .95, { len: 2, prof: 'oct' }); };
 // the core of a small body: the same thing as in the large ones, just enough for one mind
 export const small = (k, id, x, y, s) => k.part('core', { name: 'Core', at: [x, y, 0], dir: [0, 1, 0], mind: id }, (q) => { q.mod('core', 'Core', x, y, 0, .9 * s); q.loft([[-2.5, .3], [-1.9, .8], [1.7, .8], [2.3, .3]].map(([u, v]) => [x + u * s, v * s, v * .94 * s, y]), 'hex', '#8b8067', BONE); for (const u of [-1.4, 1.2]) q.cyl(x + (u - .12) * s, x + (u + .12) * s, .86 * s, .82 * s, y, 0, 'hull2', M.bare, 'hex'); });
-const fighter1 = ['Small Mercy', 'One mind in one small body. No cockpit: the pilot is the craft, grown round a single rail gun', (k) => {
+const fighter1 = ['Flagellant', 'One mind in one small body. No cockpit: the pilot is the craft, grown round a single rail gun', (k) => {
   fineness(0, k); const id = k.mind ?? 21, r = rng(id * 131 + 5);
   under(k, F, [-4.8, -1.6, 1.6, 4.6], 8, (x, a) => x < 1.6 && Math.abs(a) < 1.2); coat(k, F, -4.4, 4.4, { r, S: 1.5, th: .22, pitch: () => 1.8, gap: .3, top: (x) => x < 2 ? .84 : .3, slots: [] });
   small(k, id, -1.1, .3, 1); for (const s of [1, -1]) k.part('hatch', { name: 'Back plate', at: F(-1.4, s * .84, 0), axis: [s, 0, 0], ang: 1.9 }, (q) => { plate(q, F, -4.3, 1.9, s * .02, s * .88, s * .5, .34, THICK[0], { nu: 3, bow: 0 }); if (s > 0) mark(q, id, (u, v) => F(-3.8 + 1.6 * u, .16 + .36 * v, .36), .06); });
@@ -28,7 +28,7 @@ export const asleep = (k, c = 0, g = 1) => { const z = .45 + .55 * g, P = [[1, 0
 // ---- the carrier. Long open galleries on both sides, three rows high, under a roof of bone. Every body hangs on two tendons, a hose feeds it, and it leaves straight out to the side. In the rear places the next ones still grow
 const C = mk([[-330, 104], [-250, 150], [214, 152], [262, 118], [450, 26]], [[-330, 50], [-250, 64], [214, 66], [262, 52], [450, 14]], [[-330, 44], [-250, 54], [214, 56], [262, 46], [450, 14]], 1.3);
 const G0 = -226, G1 = 198, ROWS = [22, 0, -22], COL = 35, BAYS = COL / 5, WIDE = (G1 - G0 - 6) / BAYS;
-const carrier1 = ['Foster Children', 'Carrier: 210 places in open galleries. It grows its young, feeds them and lets them go all at once', (k) => {
+const carrier1 = ['Congregation', 'Carrier: 210 places in open galleries. It grows its young, feeds them and lets them go all at once', (k) => {
   fineness(.5, k); const id = k.mind ?? 14, r = rng(id * 131 + 5), open = (x, a) => x > G0 && x < G1 && Math.abs(Math.abs(a) - 1.5) < .4, hole = (x, a) => x > -64 && x < -16 && Math.abs(a) < .22;
   const o = { r, S: 60, th: 4.6, pitch: () => 25, gap: .1, top: (x) => x > -80 && x < 0 ? .5 : .28, slots: [[G0 + 30, G1 + 26, 1.5, .37], larderAt(-140, 2.5, 7, .22), larderAt(90, 2.5, 7, .22)], old: (x, s) => s > 0 && x > 40 && x < 120 };
   under(k, C, [-300, G0, -150, -64, -16, 90, G1, 262], 32, (x, a) => hole(x, a) || open(x, a)); coat(k, C, -290, 236, o); cradle(k, C, id, { x: -40, y: 34, w: 8.8, ha: .19, l: 46, th: 7 }); for (const s of [1, -1]) plate(k, C, -68, -12, s * .21, s * .6, 0, 9, THICK[1]); mark(k, id, (u, v) => C(-130 + 40 * u, .14 + .3 * v, 9), 1.2); keel(k, C, -290, -72, 73, 7.5, .27); keel(k, C, 0, 250, 62, 7.5, .27);
@@ -43,7 +43,7 @@ const carrier1 = ['Foster Children', 'Carrier: 210 places in open galleries. It 
 
 // ---- the taker, 40 m. It comes after the fight. Living lines draw people and pods into the bay in its belly; each one goes into a closed cell, where it is kept alive on the way to the biomass
 const K = mk([[-13, 4], [-7, 7.2], [8, 7.2], [20, 1.9]], [[-13, 2.8], [-7, 4.2], [8, 4], [20, 1.3]], [[-13, 2.4], [-7, 3.6], [8, 3.6], [20, 1.2]], 1.3);
-const taker1 = ['Open Door', 'Taker: living lines draw people and pods into its belly. Eighteen cells keep them alive on the way', (k) => {
+const taker1 = ['Supplicant', 'Taker: living lines draw people and pods into its belly. Eighteen cells keep them alive on the way', (k) => {
   fineness(0, k); const id = k.mind ?? 23, r = rng(id * 131 + 5), bay = (x, a) => x > -7 && x < 9 && Math.abs(a) > 2.2;
   under(k, K, [-12, -7, 1, 9, 19.6], 14, (x, a) => bay(x, a) || (x > -7 && x < 9 && Math.abs(a) < .9)); coat(k, K, -11.4, 12.4, { r, S: 3, th: .42, pitch: () => 2.6, gap: .2, top: (x) => x < 6 ? .52 : .3, slots: [[-6, 10, 2.86, .66]], end: 3.1, old: (x, s) => s > 0 && x < -2 });
   small(k, id, -3, 1.6, 1.5); for (const s of [1, -1]) k.part('hatch', { name: 'Back plate', at: K(-3, s * .52, 0), axis: [s, 0, 0], ang: 1.9 }, (q) => { plate(q, K, -8.6, 2.6, s * .015, s * .56, s * .6, .6, THICK[0], { nu: 4, bow: 0 }); if (s > 0) mark(q, id, (u, v) => K(-7.6 + 3 * u, .12 + .3 * v, .64), .09); }); keel(k, K, 3, 16, 5, .55, .4); keel(k, K, -11.6, -8.8, 3, .5, .4);

@@ -10,7 +10,8 @@ export const TICK = .1, FAR = 14000;
 // seconds in each state. free and work are chosen again for each visit
 export const TIME = { approach: 90, slide: 45, open: 5, close: 5, back: 45, leave: 90 }, STATE = { approach: 'on approach', slide: 'moving into its place', open: 'opening', work: 'bodies cross', close: 'closing', back: 'moving out', leave: 'leaving', wait: 'waiting outside' };
 const NEXT = { free: 'approach', approach: 'slide', slide: 'open', open: 'work', work: 'close', close: 'back', back: 'leave', leave: 'free' }, OUTSIDE = { free: 'approach', approach: 'wait', wait: 'open', open: 'work', work: 'close', close: 'leave', leave: 'free' };
-const NAMES = { ship1: 'Point of Order', ship2: 'Casting Vote', ship3: 'Joint Session', ship4: 'Plenary', heavy: 'Second Reading', carrier: 'Delegation' };
+const NAMES = { ship1: 'Amendment', ship2: 'Casting Vote', ship3: 'Joint Session', ship4: 'Plenary', heavy: 'Resolution', carrier: 'Legislature' };
+export const BEFORE = { Amendment: 'Point of Order', Resolution: 'Second Reading', Legislature: 'Delegation' };
 // a group: 3 by 6 bodies. SPEED: metres per second. GAP: seconds between two groups. BEAT: seconds for one block from one body to the next. LINK: metres between two bodies of the chain
 export const GROUP = { wide: 3, long: 6, side: 4.6, step: 5.4 }, SPEED = 4.5, GAP = 13, BEAT = 1.7, LINK = 8;
 export class Dock {

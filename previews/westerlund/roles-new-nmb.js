@@ -37,13 +37,13 @@ const limb = (k, P, r, e = .5) => { for (let i = 0; i + 1 < P.length; i++) { con
 
 export const roles = {
   // 130 m. The hull is only the handle
-  role1: ['Small Print', 'Gunboat: a crew of six behind one gun that is longer than the ship. Read it before you sign', (k) => {
+  role1: ['Hafnium', 'Gunboat: a crew of six behind one gun that is longer than the ship. Read it before you sign', (k) => {
     const S = [[-1, 9.4, 1], [13, 8, 2.2], [31, 2.4, 3]], D = [[-39, 8.2, 0], [-25, 11, 0], [-15, 9.2, 0]]; mid(k, -15, 0, 9.2, 1);
     k.sec('Gun hull', [0, 0, 0], [1, .05, .1], (q) => { q.torn(1, 7, 7, -1); halves(q, S, { d: 3, put: [deck(4, 7, .66, 7, 1), door(4, 6, .3), deck(4, 17, .5, 6, 1), flak(2, 8, .5, 1.7)] }); q.spine(-6, 0, 0, 82, 2.5); for (const x of [8, 18, 27]) q.box(x, 0, 0, 2, 3.6, 9 - x * .1, 'hull', CER, { bevel: .3 }); q.marks.bridge = [12, 5, 0]; q.sensor(4, 15.6, 0, 2.6);
       q.radial(3, (p) => { p.strut([24, 4.4, 0], [47, 2.7, 0], .32, 'hull2', M.bare, 4); bar(p, 47, 2.6, 0, 1.6, .5, 1.2, 'hull2', M.bare); }, U / 6); }, { dist: 40 });
     tail(k, D, { d: 3, pts: [[-55, 25, 2], [-49, 21, 2]], put: [dish(5, -19.6, .5, 1.6)] }); }],
   // 235 m. A right angle: flat below, and the back rises to the drives. Six guns go through the hull from side to side
-  role2: ['Penalty Clause', 'Gunship: six long guns in one white wall. It turns its side to you, and that is the message', (k) => {
+  role2: ['Niobium', 'Gunship: six long guns in one white wall. It turns its side to you, and that is the message', (k) => {
     const y = -14, W = [[-62, 21, 0, 27, y + 27], [-20, 19, 0, 21.5, y + 21.5], [104, 2, 0, 2.4, y + 2.4]], G = [-48, -30, -12, 6, 24, 42], h = (x) => (x < -20 ? 27 - (x + 62) * 5.5 / 42 : 21.5 - (x + 20) * 19.1 / 124), D = [[-92, 15, 0, 16, 1], [-74, 21, 0, 27, y + 27], [-61, 20, 0, 26, y + 26]];
     k.sec('Gun wall', [-60, 0, 0], [1, 0, .2], (q) => { q.torn(-60, 14, 14, -1); const at = (x) => y + h(x) * .92;
       shell(q, W, { d: 6, odd: 1, line: 1, x1: 103, mask: G.flatMap((x) => [[5, [x - 6, x + 6, .24, .66]], [1, [x - 6, x + 6, .34, .76]]]), put: [deck(5, -39, .12, 24, 1), deck(5, 60, .5, 20, 1), deck(5, 78, .5, 10, 1), door(5, 0, .1), deck(1, 62, .5, 20, 1), cells(3, -20, .5, 6, 3, 4.4), flak(3, 40, .5, 3.4, .5)] });
@@ -51,13 +51,13 @@ export const roles = {
       q.loft([[100, 2.9, 3.2, y + 2.6], [116, .2, .2, y + .9]], T, 'hull', SM, { smooth: false }); q.marks.bridge = [66, -6, 0]; q.mod('folder', 'Folder engine', -30, 0, 0, 14); q.marks.folder = [-30, 0, 0]; q.sensor(-56, y + 27 * 2.72, 0, 7); }, { dist: 70 });
     tail(k, D, { d: 6, pts: [[-128, 70, 3], [-122, 44, 2]] }); }],
   // 310 m. From the side a line. From above two blades with a gun between them
-  role3: ['Needle', 'Lance frigate: two thin hulls that close on one gun. It fires once, and then it is gone', (k) => {
+  role3: ['Spinel', 'Lance frigate: two thin hulls that close on one gun. It fires once, and then it is gone', (k) => {
     const S = [[-60, 8.6, 3.4], [-10, 9.6, 4.6], [70, 6.6, 5.6], [176, .7, 4.4]], D = [[-104, 7.6, 0], [-84, 10.6, 0], [-59, 9.4, 0]];
     k.sec('Two blades', [-60, 0, 0], [1, .03, .1], (q) => { q.torn(-59, 7, 7, -1); halves(q, S, { d: 4.6, put: [gun(4, -34, .5, 2.9, { amp: .05 }), deck(4, 0, .5, 18, 1), deck(4, 28, .5, 14, 1), door(4, -12, .5), deck(4, 74, .5, 12, 1), door(2, -40, .5), flak(2, 6, .5, 1.9, .4)] }); q.spine(-52, 0, 0, 226, 2.9); for (const x of [-46, -6, 34, 74, 112, 146]) q.box(x, 0, 0, 3, 5, 11, 'hull', CER, { bevel: .4 }); q.mir((p) => { for (const x of [-26, 14, 54, 93]) bar(p, x, 0, 4.6 + (x > 40 ? .6 : 0), 22, .5, .4, 'nev', NEV); });
       q.marks.bridge = [20, 4, 8]; q.mod('folder', 'Folder engine', -44, 0, 0, 8); q.marks.folder = [-44, 0, 0]; }, { dist: 60 });
     tail(k, D, { d: 4.6, pts: [[-142, 22.4, 3], [-150, 24, 3]], put: [dish(5, -70, .5, 2.2)] }); }],
   // 390 m. Four leaves stand open behind the point like the feathers of a dart. The missiles leave them forward and outward, so no missile crosses another leaf
-  role4: ['Volume Discount', 'Missile ship: 72 missiles, each as long as a fighter, on four open leaves. The price falls with each launch', (k) => {
+  role4: ['Antimony', 'Missile ship: 72 missiles, each as long as a fighter, on four open leaves. The price falls with each launch', (k) => {
     const S = [[24, 23, 0], [70, 17, 0], [168, 1, 0]], D = [[-150, 15, 0], [-118, 19, 0], [-92, 16, 0]]; mid(k, -92, 26, 17.4, 3);
     k.sec('Armour bow', [26, 0, 0], [1, .05, .1], (q) => { q.torn(27, 15, 15, -1); shell(q, S, { d: 7.4, line: 1, put: [deck(5, 60, .5, 26, 2), deck(5, 96, .5, 18, 1), door(5, 44, .3), door(5, 80, .3), beamer(5, 42, .66, 5, .4), deck(3, 60, .5, 16, 1), flak(3, 84, .5, 3, .5)] }); q.loft([[150, 4.6, 4.6], [172, .4, .4]], T, 'hull', SM, { smooth: false }); q.marks.bridge = [92, 6, 0]; q.sensor(34, 38, 0, 8); }, { dist: 90 });
     const Lf = [[-134, 5, 0, .8], [-112, 22, 0, 2.6], [-20, 25, 0, 3.4], [0, 13, 0, 3]];
@@ -65,7 +65,7 @@ export const roles = {
     k.radial(4, (q) => { q.strut([-62, 15, 0], [-46, 55, 0], 2, 'hull2', M.bare, 5); q.strut([-22, 15, 0], [-44, 53, 0], 1.4, 'dark', M.bare, 5); }, U / 8);
     tail(k, D, { d: 7.4, pts: [[-222, 46, 3], [-216, 42, 2]], put: [deck(5, -104, .5, 12, 1)] }); }],
   // 560 m. The same arrowhead, five times. Each one covers the joint behind the one in front, so a shot from ahead finds no gap
-  role5: ['Compound Interest', 'Cruiser: one armoured point, made again and again until it was a ship. Each ring has larger guns than the last', (k) => {
+  role5: ['Tantalum', 'Cruiser: one armoured point, made again and again until it was a ship. Each ring has larger guns than the last', (k) => {
     const N = [[196, 118, 14], [118, 96, 22], [36, 104, 30], [-52, 112, 37], [-146, 120, 44]]; k.cyl(-170, 220, 11, 9, 0, 0, 'dark', M.bare, 'oct'); k.marks.folder = [-60, 0, 0]; for (const x of [-20, -110]) k.mod('folder', 'Folder engine', x, 12, 0, 22); 
     N.forEach(([x, l, R], i) => { const S = [[x, R, 0], [x + l * .3, R * .9, 0], [x + l, R * (i ? .3 : .03), 0]], s = R * .15, d = 6 + i * 1.2;
       const body = (q) => { shell(q, S, { d, line: 1, x1: x + l * (i ? .93 : .98), put: [...(i > 1 ? [gun(5, x + l * .28, .5, s * 1.45, { amp: .06, up: .24 })] : []), deck(5, x + l * (i > 1 ? .56 : .3), i > 1 ? .3 : .5, R * .9, i > 2 ? 2 : 1), ...(i > 1 ? [deck(5, x + l * .56, .72, R * .8, 1)] : []), door(5, x + l * .14, .84), ...(i === 3 ? [cells(3, x + 34, .5, 6, 4, 6)] : i === 4 ? [cells(3, x + 34, .5, 7, 4, 6)] : i ? [flak(3, x + l * .3, .5, 3 + i, .4, .34)] : [])] });
@@ -74,7 +74,7 @@ export const roles = {
     for (const x of [172, 98, 14, -76]) waist(k, x, 26, x > 150 ? 10 : 14);
     tail(k, [[-226, 33, 0], [-186, 42, 0], [-146, 34, 0]], { d: 10, jets: 3, pts: [[-330, 98, 3], [-346, 104, 3]], put: [gun(5, -164, .5, 5.4, { back: 1, amp: .05 })] }); }],
   // 640 m. A pointed head, a long roof, and the cargo hangs under it. The doors in the roof are the short way to the best goods
-  role6: ['Carriage Paid', 'Freighter: 96 containers under one armoured roof, and a gun that pays for the insurance', (k) => {
+  role6: ['Palladium', 'Freighter: 96 containers under one armoured roof, and a gun that pays for the insurance', (k) => {
     const S = [[176, 30, 0, 30, -15], [226, 22, 0, 22, -14], [330, 1.4, 0, 1.4, -16]], R0 = [[-196, 26, 0, 8, 30], [-180, 36, 0, 11, 30], [150, 36, 0, 11, 30], [180, 24, 0, 9, 30]], D = [[-268, 27, 0], [-232, 33, 0], [-196, 27, 0]], Cc = ['c1', 'c2', 'c5', 'c1', 'c3', 'c2', 'c4'];
     k.box(-8, 2, 0, 380, 38, 10, 'dark', M.dark, { bevel: 1 }); k.box(-8, -17, 0, 372, 5, 40, 'hull2', M.bare, { bevel: 1 }); k.mod('folder', 'Folder engine', 120, 4, 0, 18); k.marks.folder = [120, 0, 0];
     shell(k, R0, { P: FLAT, d: 13, faces: [2, 3, 4], edges: [] }); F.scales(k, R0, FLAT, 0, 100, 178, { d: 13, w: 15, t: 1.2, glow: .1, mat: SM, mask: [free(R0, FLAT, 0, 128, .5, 40, 14)] }); F.scales(k, R0, FLAT, 0, -194, -104, { d: 13, w: 15, t: 1.2, glow: .1, mat: SM, mask: [free(R0, FLAT, 0, -140, .5, 40, 14)] }); k.box(-2, 41.2, 0, 206, 1, 56, 'hull', CER, { bevel: .3 }); for (const z of [-15, 15]) k.hold(-2, 41.6, 6, 8.4, z);
@@ -86,13 +86,13 @@ export const roles = {
     k.at(30, 0, 0, () => k.sec('Crew head', [178, 0, 0], [1, .05, .1], (q) => { q.torn(178, 20, 20, -1); shell(q, S, { d: 9, line: 1, put: [deck(5, 214, .5, 40, 3), deck(5, 254, .5, 26, 2), door(5, 196, .24), door(5, 196, .8), dish(5, 188, .5, 4.4), flak(3, 230, .5, 4.6, .5)] }); q.loft([[308, 6.4, 6.4, -15.5], [334, .5, .5, -16.2]], T, 'hull', SM, { smooth: false }); q.marks.bridge = [280, -7, 0]; q.sensor(190, 33, 0, 7); }, { dist: 110 }));
     tail(k, D, { d: 10, jets: 3, pts: [[-318, 76, 2], [-326, 78, 2]], put: [deck(5, -212, .5, 20, 2)] }); }],
   // 1000 m. The three claws hold the field that narrows the beam. The beam runs free between them, and its charge gathers where their points meet
-  role8: ['Final Offer', 'Siege ship: three claws round one beam. There is no counter-offer', (k) => {
+  role8: ['Thorium', 'Siege ship: three claws round one beam. There is no counter-offer', (k) => {
     const D = [[-330, 92, 0], [-190, 118, 0], [-60, 98, 0]], A = [[-40, 44, 0, 34, 62], [70, 52, 0, 42, 118], [210, 44, 0, 36, 146], [400, 22, 0, 19, 112], [560, 2, 0, 2, 58]]; mid(k, -64, 56, 92, 1); k.cyl(20, 60, 74, 66, 0, 0, 'hull2', M.bare, 'hex'); k.spine(-20, 0, 0, 236, 38, { beam: 1 });
     k.radial(3, (q) => { q.box(70, 60, 0, 40, 56, 20, 'hull', CER, { bevel: 4 }); q.box(160, 74, 0, 24, 64, 14, 'hull', CER, { bevel: 3 }); });
     k.radial(3, (q, i) => q.sec(['Upper claw', 'Starboard claw', 'Port claw'][i], [30, 100, 0], [.3, 1, 0], (p) => { const a = p.r; shell(p, A, { d: 21, line: 1, put: [gun(5, 118, .42, 15, { amp: .05 }), deck(5, 216, .5, 60, 3), deck(5, 290, .5, 44, 2), door(5, 40, .4), door(5, 180, .24), deck(5, 26, .5, 40, 3), ...(i ? [] : [])] }); p.loft([[520, 9, 8, 71], [574, .6, .6, 53]], T, 'hull', SM, { smooth: false }); for (const x of [250, 330, 410, 480]) { const y = x < 400 ? 146 - (x - 210) * .179 - (36 - (x - 210) * .0895) : 112 - (x - 400) * .3375 - (19 - (x - 400) * .106); p.box(x, y - 1, 0, 30, 5, 13 - (x - 250) * .03, 'hull2', M.bare, { bevel: 1 }); bar(p, x, y - 4, 0, 24, 1.4, 5, 'nev', NEV); } if (!i) p.marks.bridge = [230, 170, 0]; }, { tear: 1, dist: 200 }));
     tail(k, D, { d: 23, jets: 3, pts: [[-470, 330, 3], [-500, 300, 3]], put: [gun(5, -126, .27, 14, { back: 1, amp: .06 }), deck(5, -120, .56, 50, 3), dish(5, -160, .74, 10), deck(5, -120, .9, 40, 2), cells(3, -124, .5, 9, 5, 11)] }); }],
   // 370 m. The head looks over the work, and two arms from below close on it. Robots do the work outside
-  role9: ['Asset Recovery', 'Salvage ship: it opens its lower jaw, takes what is left of you, and sends the bill', (k) => {
+  role9: ['Scandium', 'Salvage ship: it opens its lower jaw, takes what is left of you, and sends the bill', (k) => {
     const S = [[-20, 21, 0, 17, 22], [36, 20, 0, 15, 26], [104, 12, 0, 9, 27], [186, .8, 0, .8, 21]], D = [[-104, 19, 0], [-76, 25, 0], [-50, 21, 0]]; mid(k, -50, -18, 21, 1); k.box(-14, 8, 0, 26, 34, 26, 'hull2', M.hull, { bevel: 2 });
     k.sec('Head', [-16, 20, 0], [1, .4, .1], (q) => { q.torn(-17, 14, 12, -1); shell(q, S, { d: 7.4, line: 1, faces: [1, 3, 5], put: [gun(5, 6, .5, 4.4, { amp: .06 }), deck(5, 48, .5, 26, 2), deck(5, 84, .5, 18, 1), door(5, 28, .3), door(5, 66, .3)] }); q.marks.bridge = [92, 28, 0]; q.sensor(-10, 51, 0, 8);
       q.at(0, 0, 0, (p) => { for (const [x, z, a] of [[34, 9, .3], [34, -9, -.3]]) p.cutter(x, -10.4, z, 3.4, { ry: a * .4, amp: .16 }); }, U / 2); }, { dist: 80 });
@@ -101,7 +101,7 @@ export const roles = {
     k.sec('The find', [70, -16, 0], [1, -.6, 0], (q) => { q.at(68, -15, 0, (p) => F.shard(p, 96, 11), .4); q.mir((p) => { for (const x of [27, 67, 107]) p.strut([x, x === 27 ? -13 : -18, 13], [x + 2, -15, 5], 1.1, 'hull2', M.bare, 5); }); q.strut([20, 10, 0], [34, -10, 0], 2, 'hull2', M.bare, 6); }, { weak: 1, dist: 60 });
     tail(k, D, { d: 7.4, jets: 3, pts: [[-150, 58, 2], [-144, 56, 2]], put: [dish(5, -62, .5, 4), cells(3, -62, .5, 4, 3, 4)] }); }],
   // 2000 m. Two prows, one over the other. The upper one is longer. Between them four guns look forward, and each gun is a frigate long
-  role10: ['Hostile Takeover', 'Sovereign: two prows, and four long guns between them. It brings its own terms', (k) => {
+  role10: ['Osmium', 'Sovereign: two prows, and four long guns between them. It brings its own terms', (k) => {
     const g = 60, up = [[-60, 196, 0, 118, g + 118], [240, 190, 0, 112, g + 112], [700, 92, 0, 56, g + 56], [1120, 4, 0, 3, g + 6]], lo = [[-60, 190, 0, 96, g + 96], [220, 180, 0, 88, g + 88], [560, 86, 0, 44, g + 44], [830, 4, 0, 3, g + 5]], D = [[-480, 150, 0], [-300, 190, 0], [-140, 160, 0]]; mid(k, -146, -50, 158, 1);
     k.box(60, 0, 0, 250, 128, 330, 'hull2', M.hull, { bevel: 8 }); for (const z of [-108, -36, 36, 108]) k.spine(60, 0, z, 560 + (Math.abs(z) < 40 ? 150 : 0), 24); for (const [x, w] of [[260, 300], [400, 250], [530, 190]]) k.box(x, 0, 0, 26, 124, w, 'hull', CER, { bevel: 6 }); for (const x of [-120, -80]) k.mod('folder', 'Folder engine', x, 60, 0, 90); k.mir((q) => { for (const [x, z] of [[260, 150], [400, 125], [530, 95]]) bar(q, x, 0, z, 14, 70, 3, 'nev', NEV); });
     const deckList = (L, big) => [gun(5, 60, .3, 26, { amp: .05 }), gun(5, 60, .68, 26, { amp: .05 }), ...(big ? [gun(5, 300, .5, 25, { amp: .05 })] : []), deck(5, 180, .5, 100, 4), deck(5, 420, .5, 90, 3), deck(5, 560, .5, 60, 2), deck(5, -20, .5, 70, 4), door(5, 140, .2), door(5, 240, .8), door(5, 500, .3), deck(5, 180, .9, 80, 2), deck(5, 180, .1, 80, 2), flak(5, 370, .8, 10, .5)];
@@ -109,7 +109,7 @@ export const roles = {
     k.at(0, 0, 0, (q) => q.sec('Lower prow', [-40, 110, 0], [.4, 1, 0], (p) => { p.torn(-50, 90, 60, -1); shell(p, lo, { d: 40, line: 1, put: deckList(lo, 0) }); p.loft([[760, 22, 14, g + 14], [850, 1.4, 1.4, g + 5]], T, 'hull', SM, { smooth: false }); }, { dist: 260 }), U / 2);
     tail(k, D, { d: 38, jets: 3, pts: [[-800, 470, 3], [-880, 520, 3]], put: [gun(5, -222, .27, 22, { back: 1, amp: .05 }), gun(5, -222, .73, 22, { back: 1, amp: .05 }), deck(5, -210, .5, 80, 4), deck(5, -262, .5, 24, 3), cells(3, -218, .3, 6, 5, 16), cells(3, -218, .7, 6, 5, 16), dish(5, -168, .5, 14)] , more: (q) => q.radial(3, (p) => F.point(p, [[-250, 196], [-690, 330]], [[-220, -520, 90], [-380, -690, 76]], 14, 5, CER), U / 6) }); }],
   // nine robots of 15 m. Each one is a gun, a reactor and three points, and the AI of a carrier says where they look
-  role11: ['Temporary Staff', 'Drone swarm: nine robots, one gun each. No pay, no leave, no return', (k) => {
+  role11: ['Selenium', 'Drone swarm: nine robots, one gun each. No pay, no leave, no return', (k) => {
     const S = [[-4.6, 1.02, 0], [-1.8, 1.16, 0], [2.6, .5, 0]], staff = (q) => { F.hull(q, S, T); for (const j of [1, 5]) F.scales(q, S, T, j, -4.6, 2.5, { d: 1.5, w: 1.7, t: .12, glow: .5, mat: CER, tone: (x, v) => (x < -2.4 ? XEN : null) }); F.scales(q, S, T, 3, -4.6, 2.5, { d: 2.4, w: 3, t: .1, mat: SM }); for (const e of [0, 2, 4]) F.ridge(q, S, T, e, -4.4, 2.2, { d: 2.2, t: .07, w: .4 });
       for (const e of [-1, 1]) q.loft([[-1, .22, .1, e * .17], [8.6, .13, .08, e * .13]], SQ, 'dark', M.bare); q.loft([[1.6, .62, .62], [2.8, .5, .5], [4.4, .32, .34]], T, 'hull', SM, { smooth: false }); for (const x of [5.4, 6.8]) bar(q, x, 0, 0, .3, .56, .44, 'hull2', M.bare); bar(q, 5, 0, 0, 5.6, .06, .16, 'nev', NEV); bar(q, 8.45, 0, 0, .4, .5, .4, 'hull2', M.bare); bar(q, 8.66, 0, 0, .02, .16, .2, 'void', M.void);
       q.loft([[.6, .16, .12, 1.36], [1.9, .13, .1, .98]], SQ, 'glassy', M.glass); bar(q, 1.3, 1.3, 0, .3, .05, .2, 'nev', [1, 0, 1, 0]); q.radial(3, (p, i) => F.point(p, [[-1.6, 1.96], [-6.6, i ? 3.3 : 2.9]], [[-1, -4.6, .9], [-2.8, -6.6, .8]], .15, .05, CER));
@@ -117,7 +117,7 @@ export const roles = {
     const P = [[22, 0, 0], [6, 5, 14], [6, 5, -14], [2, -10, 8], [2, -10, -8], [-14, 11, 26], [-14, 11, -26], [-18, -6, 22], [-18, -6, -22]]; k.info.free = P.length; k.marks.reactor = [19, 0, 0];
     P.forEach(([x, y, z], i) => { const f = (q) => q.at(x, y, z, (p) => { stamp(p, staff); p.mod('gun', 'Spine railgun', 3, 0, 0, 1); p.mouth('spine', 8.7, 0, 0, .1, { in: 3 }); p.exhaust(-5.2, 0, 0, .72); }); i ? k.sec(`Drone ${i + 1}`, [x, y, z], [-.2, y / 12, z / 12], f, { tear: 1, dist: 14 }) : f(k); }); }],
   // 9 m. A closed seed: three covers over one eye. The seal is whole, so nobody has used it
-  role13: ['Cold Call', 'Probe: a sealed point for one use. It does not come back, and it does not say who sent it', (k) => {
+  role13: ['Cerium', 'Probe: a sealed point for one use. It does not come back, and it does not say who sent it', (k) => {
     const S = [[-2.6, .62, 0], [-.6, .86, 0], [1.2, .74, 0]]; F.hull(k, S, T); for (const j of [1, 3, 5]) F.scales(k, S, T, j, -2.6, -.2, { d: .8, w: .9, t: .07, glow: .6, mat: CER, tone: (x, v) => (Math.abs(v - .5) < .2 ? XEN : null) }); for (const e of [0, 2, 4]) F.ridge(k, S, T, e, -2.6, 1, { d: 1.2, t: .05, w: .26 });
     clamp(k, T); k.at(-.06, 1.62, 0, (q) => { bar(q, 0, 0, 0, .34, .16, .2, 'hull2', M.bare); bar(q, 0, .09, 0, .18, .03, .1, 'dark', M.dark); });
     k.loft([[1.1, .5, .5], [2, .46, .46], [2.7, .3, .3], [3, .08, .08]], OCT, 'glassy', M.glass, { smooth: true }); k.radial(3, (q) => { q.loft([[-.12, .5, .07, .9], [1.3, .5, .07, .95], [2.6, .3, .06, .62], [3.9, .04, .04, .16]], [[1, -.6], [.5, 1], [-.5, 1], [-1, -.6]], 'hull', CER, { smooth: false }); bar(q, .8, .99, 0, .5, .06, .06, 'nev', NEV); q.at(-1.5, .8, 0, (p) => { p.box(0, 0, 0, .5, .1, .3, 'hull2', M.bare, { bevel: .02 }); for (const e of [-1, 1]) bar(p, e * .14, .06, 0, .1, .04, .2, 'dark', M.hot); }); }, U / 6); // three covers over the eye: they open one time

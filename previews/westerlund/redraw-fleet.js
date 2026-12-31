@@ -135,11 +135,11 @@ const stylus = (k) => {
     k.sec('Reactor hull', [-20, 0, 0], [-1, 0, -.1], (q) => { q.torn(-20.6, 5, 5); core(q, R); for (const e of [-1, 1]) q.at(0, 0, 0, (p) => dirk(p, T, t, { th: .26, n: 4, r: .6 }), e * A); q.marks.reactor = [-65, 0, 0]; q.mod('reactor', 'Reactor', -65, 0, 0, 5); q.marks.bridge = [-28, 0, 0]; q.at(-28, 7.4, 0, (p) => brow(p, 0, 0, 1.45, { w: 1.1 })); deep(q, 'tank', 'Tank', -46, 0, 0, 4); arms(q, (p, i) => { const e = i % 2 ? 1 : -1; fan(p, [[-52, 25], [-84, 38], [-95, 38], [-84, 16]], .36, { twin: i > 1 }); on(p, T, -58, 15, e, 6, 5, (g) => (i === 1 ? g.laser(0, 0, 0, 2.4) : g.guard(0, 0, 0, 1.6))); vent(p, -85, 0, 11.4, 3.4, 2); }); q.box(-46, 7, 0, 11, 1.6, 5, 'hull2', M.hull, { bevel: .2 }); q.hold(-46, 8, 1, 2.8); vent(q, -88, 0, 0, 3.6, 3.6); }, { dist: 58, weak: 1 }); };
 // id of the ship of today: [name, what changed, model]
 export const REDRAW = {
-  'spc-P-role8': ['Past Due', 'Siege ship: nearly sixteen hundred metres of ship round a mining sling of nine hundred and sixty. It was made to throw ore home', pastDue],
-  'own-A-o6': ['Public Works', 'Construction ship: girders grow out of its bow, and it leaves a station behind. Its bridge stands where the work is', publicWorks],
-  'jsn-A-craft2': ['Undertow', 'Mining ship: a black blade that parts along a seam, takes the rock between its two leaves and closes again', undertow],
+  'spc-P-role8': ['Petra', 'Siege ship: nearly sixteen hundred metres of ship round a mining sling of nine hundred and sixty. It was made to throw ore home', pastDue],
+  'own-A-o6': ['Constructor 6', 'Construction ship: girders grow out of its bow, and it leaves a station behind. Its bridge stands where the work is', publicWorks],
+  'jsn-A-craft2': ['Sinope', 'Mining ship: a black blade that parts along a seam, takes the rock between its two leaves and closes again', undertow],
   'asi-R-role3': ['Hidden Variable', 'Scout: a plate, 8 m thick, and half of it is ear. It has been here for a month', hiddenVariable],
-  'gfd-R-role3': ['Stylus', 'Frigate: one needle gun, and two thin blades of armour that cross behind it', stylus],
+  'gfd-R-role3': ['Lictor', 'Frigate: one needle gun, and two thin blades of armour that cross behind it', stylus],
   'gfd-B-ship2': ['Proclamation', 'Lance cruiser: a sword. The gun is in the blade, the guard sweeps back so that each side gun has a free view, and the drives are in the grip', proclamation],
 };
 export const models = { A: {} }, from = {};

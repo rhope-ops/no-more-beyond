@@ -76,7 +76,7 @@ function build(k) {
 }
 
 export const yards = {
-  yard3: ['The Long Quay', 'Large shipyard: a harbor of sixteen kilometers. Five docks for capital ships, six slips for cruisers, one flow from raw metal to a ship that leaves', (k) => {
+  yard3: ['Lunar Fleet Yard', 'Large shipyard: a harbor of sixteen kilometers. Five docks for capital ships, six slips for cruisers, one flow from raw metal to a ship that leaves', (k) => {
     const b = build(k), { port, stand, DK5, SL, way } = b, I = k.info, ship = (h, p, x, y) => { (I.hulls ??= []).push({ h, p, x, y }); };
     k.mod('crew', 'Crew rings', ...add(b.C, [0, 835, 0]), 330); k.mod('reactor', 'Yard reactor', ...add(b.C, [0, -1880, 0]), 110); k.marks.bridge = add(b.C, [0, 1080, 0]);
     // the stages of the work, from left to right

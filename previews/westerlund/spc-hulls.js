@@ -50,7 +50,7 @@ export const wing = (k, a, b, wa, wb, h, n, r) => { for (const e of [-1, 1]) war
 
 export const hulls = {
   // a kite: the prow and the two engines are the corners, and a three-sided truss joins them. Each side of the truss carries one thing: cargo, garden, tanks
-  ship1: ['Fair Share', 'Family trader: one garden, one row of cargo and a gun for the bad days', (k) => {
+  ship1: ['Genoa', 'Family trader: one garden, one row of cargo and a gun for the bad days', (k) => {
     tripod(k, -62, 26, 8, 8, 8, .55, 'truss', 0); k.cyl(-60, 24, 1.6, 1.6, 0, 0, 'hull2', M.bare, 'hex'); k.folder(12, 0, 0, 12.4);
     k.at(0, 0, 0, (q) => { for (const x of [-36, -14]) q.box(x, 4.6, 0, 2, 2, 6, 'hull2', M.bare); garden(q, -25, 8, 0, 30, 5, 6.4, { col: 'teal' }); }, U / 6); k.at(0, 0, 0, (q) => row(q, -42.6, 3, 6.2, 4.8, 0), -U / 6);
     under(k, (q) => { q.capsule(-10, 7.6, 0, 3.4, 10, 'foil', M.foil); q.capsule(-27, 7.2, 0, 3, 11, 'rust', M.hull); for (const x of [-32, -22, -14, -6]) q.box(x, 4.4, 0, 1.1, 2.6, 5, 'hull2', M.bare); });
@@ -65,7 +65,7 @@ export const hulls = {
       q.mir((p, s) => { wing(p, [-54, 0, 5], [-58, 0, 25], 9, 5, 3.2, 3, .42); p.sec(s > 0 ? 'Starboard motor' : 'Port motor', [-58, 0, 24], [0, 0, 1], (w) => { motor(w, -60, 0, 30, 25, 5.4, s > 0 ? 'rust' : 'teal', { s: s > 0 ? 0 : 2, home: 1 }); w.heat(-60, 4, 33.6, 13, 17, { rx: -.5, n: 3 }); }, { weak: 1, dist: 50 }); p.capsule(-46, 0, 9.6, 2.6, 8, s > 0 ? 'foil' : 'tank', s > 0 ? M.foil : M.hull); }); }, { weak: 1, dist: 60 }); }],
 
   // an arrowhead of cargo. The rows get shorter to the outside, so each container has a free way up, and a small rock from ahead meets the prow or a corner, not a flat wall
-  ship2: ['Even Keel', 'Bulk hauler: an arrowhead of containers, a street that turns, and a round cabin with the lamps on', (k) => {
+  ship2: ['Malacca', 'Bulk hauler: an arrowhead of containers, a street that turns, and a round cabin with the lamps on', (k) => {
     const s = 17, l = LEN(s), X = -196, Y = 9, Z = (i) => 9.6 + i * 19, N = (i) => 6 - i;
     tripod(k, -210, 112, 16, 16, 12, 1.2, 'truss', U / 2); k.cyl(108, 174, 10, 10, 0, 0, 'bone', M.win, 'hex', { smooth: false }); k.cyl(-206, 110, 7, 7, 0, 0, 'hull2', M.bare, 'hex'); for (const x of [92, 101]) k.folder(x, 0, 0, 30); ring(k, 142, 72, 16, 9, .45);
     k.sec('Cargo deck', [90, 0, 0], [0, .8, .6], (q) => { q.mir((p, m) => { for (let i = 0; i < 4; i++) { row(p, X, N(i), s, Y, Z(i), { group: i ? 1 : 2 }); const e = X + N(i) * l; for (const z of [Z(i) - 7, Z(i) + 7]) bar(p, X - 6, e + 3, Y - 1.8, z, 2.6, 1.6, 'truss', M.bare); p.box(e + 3, Y + 1, Z(i), 2.6, 5, 16, i % 2 ? 'trim' : 'hull2', i % 2 ? M.haz : M.bare); if (i < 3) p.strut([e + 3, Y - 1.6, Z(i) + 8], [e + 3 - l, Y - 1.6, Z(i) + 27], 1.2, 'truss', M.bare, 5); }
@@ -79,7 +79,7 @@ export const hulls = {
     k.sec('Drive frame', [-204, 0, 0], [-1, .1, -.2], (q) => { q.collar(-204, 12); q.drum(-222, 17, 26); q.marks.reactor = [-222, 0, 0]; motor(q, -254, 0, 0, 46, 15, 'ochre', { s: 1, home: 1 }); q.mir((p, m) => { wing(p, [-218, 0, 12], [-228, 0, 44], 13, 9, 7, 3, 1.1); motor(p, -238, 0, 56, 54, 13.4, m > 0 ? 'rust' : 'teal', { s: m > 0 ? 4 : 9, home: 1 }); p.heat(-230, 6, 68, 36, 46, { rx: -.35 }); }); }, { weak: 1, dist: 150 }); }],
 
   // three keels: the town and the gun in the middle, and a garden as long as a street on each side
-  ship3: ['Hundred Cousins', 'Clan ship: a town between two gardens, built round one long gun', (k) => {
+  ship3: ['Venice', 'Clan ship: a town between two gardens, built round one long gun', (k) => {
     const s = 22, l = LEN(s);
     tripod(k, -480, 320, 52, 52, 14, 4, 'truss', U / 2); k.cyl(312, 556, 32, 32, 0, 0, 'bone', M.win, 'hex', { smooth: false }); k.cyl(-470, 316, 17, 17, 0, 0, 'hull2', M.win, 'hex'); for (const x of [250, 274, 298]) k.folder(x, 0, 0, 92); ring(k, 372, 186, 24, 20, .6, 1, 4); ring(k, 468, 186, 24, 20, .6, -1, 4);
     k.mir((q, m) => q.sec(m > 0 ? 'Starboard garden' : 'Port garden', [-60, 0, 120], [0, .2, 1], (p) => { garden(p, -90, -4, 176, 470, 40, 46, { col: m > 0 ? 'teal' : 'rust', leaf: 9 }); for (const x of [-290, -90, 110]) wing(p, [x, -8, 40], [x, -12, 138], 40, 26, 14, 4, 2.6); for (const [i, x] of [-255, -165, -75, 15, 85].entries()) cell(p, x, -36, 176, 82, 15, ['bone', 'hull', 'ochre', 'hull', 'teal'][i]); }, { dist: 300 }));
@@ -92,7 +92,7 @@ export const hulls = {
     k.sec('Drive frame', [-470, 0, 0], [-1, .05, -.2], (q) => { q.collar(-470, 42); q.drum(-530, 54, 80); q.marks.reactor = [-530, 0, 0]; motor(q, -636, 0, 0, 130, 44, 'ochre', { n: 5, s: 6, home: 1 }); q.mir((p, m) => { wing(p, [-510, 0, 40], [-540, 0, 150], 40, 26, 22, 4, 3.4); motor(p, -580, 0, 110, 130, 33, m > 0 ? 'teal' : 'olive', { s: 2, home: 1 }); motor(p, -556, 0, 186, 120, 29, m > 0 ? 'rust' : 'navy', { s: 8, home: 1 }); for (const x of [-432, -378]) p.capsule(x, 0, 78, 24, 14, x < -400 ? 'foil' : 'tank', x < -400 ? M.foil : M.hull); p.strut([-440, 0, 30], [-440, 0, 60], 5, 'hull2', M.bare); p.strut([-378, 0, 30], [-378, 0, 60], 5, 'hull2', M.bare); p.heat(-540, 14, 212, 96, 130, { rx: -.3 }); }); }, { weak: 1, dist: 400 }); }],
 
   // one arrowhead from four gun hulls. The two inner guns make the point, the two outer ones stand back at the shoulders, so all four have a clear line ahead. It is built only for war and has no ring
-  ship4: ['Paid in Full', 'Sovereign: four long guns, one from each family that could pay for one', (k) => {
+  ship4: ['Carthage', 'Sovereign: four long guns, one from each family that could pay for one', (k) => {
     const G = [['rust', 'bone', 236, -140, 0], ['teal', 'hull2', 72, 0, 1], ['ochre', 'hull2', -72, 0, 0], ['navy', 'bone', -236, -140, 1]], A = [[-800, 300, 110], [-740, 330, 124], [-240, 350, 112], [-180, 336, 98]];
     for (const [i, [own, two, z, dx, beam]] of G.entries()) k.sec(['First gun', 'Second gun', 'Third gun', 'Fourth gun'][i], [-150 + dx, 0, z], [1, 0, z / 600], (q) => q.at(dx, 0, z, (p) => { const out = dx < 0, D = out ? [[-60, 90, 72], [0, 100, 82], [560, 56, 50]] : [[-190, 70, 88], [-130, 76, 98], [900, 56, 62]]; hull(p, D, GB, { t: 4, n: (j) => [8, 5, 8, 6, 6, 6][j], col: patch(own, two, i * 3), lean: .6 }); blade(p, out ? [[550, 57, 51], [960, 25, 22], [1020, 16, 14]] : [[890, 57, 63], [1560, 27, 25], [1640, 17, 15]], 30, 21, { t: 3.4, n: out ? 3 : 5, back: out ? 440 : 760, own, two, beam, s: i, slots: 8 });
       p.rail(250, roof(D, 250) - 3, 0, 27, { amp: .4 }); p.rail(out ? 440 : 560, roof(D, out ? 440 : 560) - 3, 0, 24, { amp: .4 }); p.guard(out ? 110 : 760, roof(D, out ? 110 : 760) - 2, 0, 13); under(p, (w) => { w.guard(out ? 480 : 640, floor(D, out ? 480 : 640) - 2, 0, 13); if (i < 3) w.cells(300, floor(D, 300) - 4, 0, 15, 5, 12); }); }), { dist: 420 });

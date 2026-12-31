@@ -108,9 +108,9 @@ import * as THREE from 'three';
 const S = make(THREE);
 export const models = { P: {
   station1: ['Upper House', 'Station and shipyard: a flat roof in the form of a star, on one long point. Ships dock under two arms and grow under the other two', S.table],
-  station2: ['Ayes and Noes', 'Station: one tall diamond with a split down its middle. Ships stand between the halves', S.split],
-  station3: ['Vacant Seat', 'Station: a diamond, thin like a sheet. Each opening is cut for one kind of ship', S.sheet],
-  station4: ['Point of Information', 'Outpost: a relay for minds and messages. A needle with one eye, and a ship stands in the eye', S.relay],
+  station2: ['Forum', 'Station: one tall diamond with a split down its middle. Ships stand between the halves', S.split],
+  station3: ['Secretariat', 'Station: a diamond, thin like a sheet. Each opening is cut for one kind of ship', S.sheet],
+  station4: ['Registry', 'Outpost: a relay for minds and messages. A needle with one eye, and a ship stands in the eye', S.relay],
 } };
 
 // the tools for flat solids with openings, for the colonies (colony-cng.js)

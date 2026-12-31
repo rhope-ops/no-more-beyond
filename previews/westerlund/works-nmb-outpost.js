@@ -1,10 +1,10 @@
-// The outpost of No More Beyond, Free Float: shapes only (the test counts them). 1 unit = 1 metre, y = up. One needle, and a ribbon of garden and water that winds round it. Family: Invisible Hand (works-nmb-ring.js), whose Keep, blades and steps are used here at the size of people
+// The outpost of No More Beyond, Feldspar Station: shapes only (the test counts them). 1 unit = 1 metre, y = up. One needle, and a ribbon of garden and water that winds round it. Family: Invisible Hand (works-nmb-ring.js), whose Keep, blades and steps are used here at the size of people
 // The film: show-nmb-outpost.js. The live model with docks and guns: station-nmb.js.
 import { rnd, fb } from './noise.js';
 import { Mesh, turn, blade, keep, stand, mix, clamp, soft, add, sub, dot, cross, len, unit, lerp, on, TAU, K as KR } from './works-nmb-ring.js';
 
 export const K = { ...KR, garden: 8, lamp: 11, tree: 12, gun: 13, land: 14, pad: 16 }, FAR = 1e5;
-export const NAMES = { a: 'Free Float' };
+export const NAMES = { a: 'Feldspar Station' };
 export const UP = [0, 1, 0];
 // a small body with eight faces: a lamp in space, a tree
 export const gem = (m, p, x, y, z, a, b, c, kind, id) => { const X = [add(p, x, a), add(p, z, c), add(p, x, -a), add(p, z, -c)], T = add(p, y, b), B = add(p, y, -b); for (let i = 0; i < 4; i++) { const q = X[i], r = X[(i + 1) % 4]; for (const [t, s] of [[T, 1], [B, -1]]) { const n = [q, r, t].map((v) => unit(sub(v, p))); m.tri(s > 0 ? [r, q, t] : [q, r, t], [[0, 0, FAR], [a, 0, FAR], [a / 2, b, FAR]], s > 0 ? [n[1], n[0], n[2]] : n, kind, id); } } };

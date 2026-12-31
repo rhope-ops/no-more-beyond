@@ -70,7 +70,7 @@ export const langs = { P: ['Echelon', 'Square slabs, each a step from the next. 
 export const models = { P: {
   ...wing,
   carrier1: ['Kallichore', 'Carrier: twenty pilots behind four rows of closed doors. You see them when it is too late', (k) => carrier(k, { G, merged, hatch, nose, slit, stack, side, deck, rail, pins })],
-  ship1: ['Aitne', 'Scout: two slabs, one step', scout],
+  ship1: ['Taygete', 'Scout: two slabs, one step', scout],
   ship2: ['Eukelade', 'Guard cruiser: three slabs on edge', cruiser],
   ship3: ['Hegemone', 'Capital ship: four slabs in a stair, and a long gun in each', capital],
   ship4: ['Pax Iovis', 'Sovereign: four slabs stand ahead of one beam', sovereign],

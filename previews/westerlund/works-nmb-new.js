@@ -105,9 +105,9 @@ function fort(k) { const q = start(k, { far: 2300, fine: 90, win: .6, tug: 20, b
   on(k, [0, 2390, 0], UP, V(0, 1), (g) => g.sensor(0, 0, 0, 40)); k.info.guns = 6; k.mod('crew', 'Crew quarters', 0, -360, 0, 130); k.marks.bridge = [0, 60, 0]; k.mod('reactor', 'Reactor', 0, -2550, 0, 90); k.marks.reactor = [0, -2550, 0]; }
 
 export const yards = {
-  yard5: ['Lead Time', 'Small shipyard: two blades of 1.9 km, like the two halves of a bow. One frigate grows between them, and the machines do not sleep', small],
-  yard6: ['Work in Progress', 'Medium shipyard: three blades of 5 km as steps round one capital ship. Two cruisers hang at the walls', medium],
-  yard7: ['Economies of Scope', 'Large shipyard: six blades turn round one mast of 11 km. Five ships are made at one time, one over the other', large],
-  yard8: ['Critical Path', 'Sovereign shipyard: six blades, the longest of 20 km. The ship climbs while it grows, and it leaves at the top, once', sovereign],
+  yard5: ['Olivine Yard', 'Small shipyard: two blades of 1.9 km, like the two halves of a bow. One frigate grows between them, and the machines do not sleep', small],
+  yard6: ['Magnetite Yard', 'Medium shipyard: three blades of 5 km as steps round one capital ship. Two cruisers hang at the walls', medium],
+  yard7: ['Hematite Yard', 'Large shipyard: six blades turn round one mast of 11 km. Five ships are made at one time, one over the other', large],
+  yard8: ['Wolframite Yard', 'Sovereign shipyard: six blades, the longest of 20 km. The ship climbs while it grows, and it leaves at the top, once', sovereign],
 };
-export const defences = { def5: ['Exclusion Clause', 'Fort: a crown of twelve loose scales on a needle of 5.7 km. Six railguns, six groups of missiles, and a part that nobody here built', fort] };
+export const defences = { def5: ['Obsidian Battery', 'Fort: a crown of twelve loose scales on a needle of 5.7 km. Six railguns, six groups of missiles, and a part that nobody here built', fort] };

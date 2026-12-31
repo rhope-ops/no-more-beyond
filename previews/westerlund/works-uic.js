@@ -87,6 +87,6 @@ function spireUIC(k) { const q = kitOf(k), { L, lamps, welds, HUL, STEEL, DARK, 
   const a = hull(pal, fleet.A.ship4[2], { small: 22 }), b = hull(pal, fleet.A.ship2[2], { small: 4 }); I.hulls.push({ h: a, p: [-1900, -760, 200], x: unit([.8, 0, .6]), y: UP }, { h: b, p: [560, -520, 640], x: unit([.7, 0, .7]), y: UP }, { h: b, p: [840, -640, 420], x: unit([.7, 0, .7]), y: UP });
   Object.assign(I, { arc: [0, 0], fine: 80, win: .6, deep: 1.75, dots: L, lampsAll: lamps, welds, finish, lanes: { box: (r) => [2, (i) => [V(1 + i, 700, -1200), [0, 1, 0]]], tug: (r) => [26, () => { const a = r() * U; return [V(a, 520 + r() * 700, -300 + (r() - .5) * 700), [Math.cos(a), 0, -Math.sin(a)]]; }] } });
 }
-export const yards = { yard3: ['Common Knowledge', 'Large shipyard: a core of nine kilometers with four terraces. Twelve graving docks are cut into them, and what is learned here is free for everybody', yardUIC] };
-export const defences = { def1: ['Safe Distance', 'Shield spire: a needle of 5.6 km. Its leaves cover every ship behind it', spireUIC] };
+export const yards = { yard3: ['Brunel Yard', 'Large shipyard: a core of nine kilometers with four terraces. Twelve graving docks are cut into them, and what is learned here is free for everybody', yardUIC] };
+export const defences = { def1: ['Maxwell Battery', 'Shield spire: a needle of 5.6 km. Its leaves cover every ship behind it', spireUIC] };
 export { look, finish };

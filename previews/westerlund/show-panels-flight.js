@@ -6,8 +6,8 @@ import { place } from './show-place.js';
 import { JOVE, CLOUDS } from './fx-planet.js';
 import { panel, world, rocks, Glow, THREE, V, btn, clamp, ease } from './show-panels-kit.js';
 const C = {
-  gate: { name: 'Europa Gate', what: 'Jovian naval base', dist: 412, brg: 42, lines: ['Closing at 1.9 km/s', 'A berth is free. It costs 300 credits'], act: 'Set course', done: 'Course set. You arrive in 3 min 40 s' },
-  aid: { name: 'Mutual Aid', what: 'Spacer convoy ship', dist: 88, brg: 334, lines: ['Same course as you, a little slower', 'It carries food. No weapons are out'], act: 'Call them', done: 'They say good evening. They want to trade' },
+  gate: { name: 'Europa Station', what: 'Jovian naval base', dist: 412, brg: 42, lines: ['Closing at 1.9 km/s', 'A berth is free. It costs 300 credits'], act: 'Set course', done: 'Course set. You arrive in 3 min 40 s' },
+  aid: { name: 'Valparaiso', what: 'Spacer convoy ship', dist: 88, brg: 334, lines: ['Same course as you, a little slower', 'It carries food. No weapons are out'], act: 'Call them', done: 'They say good evening. They want to trade' },
   rock: { name: 'Rock 31', what: '400 m across', dist: 12, brg: 12, lines: ['Turns once in 9 min', 'Violet traces: nevenite, perhaps 40 t'], act: 'Match speed', done: 'You match its speed in 2 min 10 s' },
   odd: { name: 'No name', what: 'No heat, no engines', dist: null, brg: 71, lines: ['The instruments do not agree on it', 'It was not there one minute ago'], act: 'Keep away', done: 'You turn away. It keeps the same bearing' },
 };

@@ -63,7 +63,7 @@ const free = (S, j, x, v, l, w) => { const h = w * .7 / span(S, j, x); return [x
 const pan = (k, S, j, x, v, l, w, t, fn) => F.seat(k, S, F.TRI, j, x, v, (q) => { q.loft([[-l * .5 - w * .35, w * .34, t * .8, t * .5], [-l * .5, w * .66, t, t * .8], [l * .5, w * .66, t, t * .8], [l * .5 + w * .35, w * .34, t * .8, t * .5]], [[1, -1], [.93, 1], [-.93, 1], [-1, -1]], 'hull', CER); q.at(0, t * 1.74, 0, fn); });
 export const craft = CRAFT, robotCraft = ROBOT;
 export const wing = {
-  fighter1: ['Zero Hours', 'Fighter: one xenohuman pilot, two railguns, and a contract that ends each evening', fighter],
-  drone1: ['Unpaid Intern', 'Escort: a robot without a cockpit. It flies ahead of the pilot and takes the first shot', escort],
-  carrier1: ['Human Resources', 'Carrier: five pilots and ten robots, and an AI that guides every salvo. It counts the machines first', carrier],
+  fighter1: ['Vanadium', 'Fighter: one xenohuman pilot, two railguns, and a contract that ends each evening', fighter],
+  drone1: ['Thallium', 'Escort: a robot without a cockpit. It flies ahead of the pilot and takes the first shot', escort],
+  carrier1: ['Lanthanum', 'Carrier: five pilots and ten robots, and an AI that guides every salvo. It counts the machines first', carrier],
 };

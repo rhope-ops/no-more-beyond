@@ -84,7 +84,7 @@ const first = (k) => { const PIN = 34, quarter = (a, b) => { const at = (x, y, z
   groups(k, around([[900, -190, 680], [820, -480, -700]]), 38); };
 
 export const colonies = {
-  colony1: ['Committee of the Whole', 'Capital: one closed ball with four tall cuts. Nine million minds sit in it, and each of them has a voice', ball],
+  colony1: ['General Assembly', 'Capital: one closed ball with four tall cuts. Nine million minds sit in it, and each of them has a voice', ball],
   colony2: ['Lower House', 'An inverted pyramid in steps, with a flat top. A million minds live in it, and each level hangs over the next', lower],
-  colony3: ['First Reading', 'Four quarters of an inverted pyramid grow round one column. 300,000 minds pull them out of the melt until they meet', first],
+  colony3: ['Constituent Assembly', 'Four quarters of an inverted pyramid grow round one column. 300,000 minds pull them out of the melt until they meet', first],
 };

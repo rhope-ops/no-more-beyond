@@ -35,7 +35,7 @@ const order = (k) => { const R = 520, D = (a, b, m, r = R) => dome(0, r, a, b, m
   k.marks.anchor = [-880, -26, 0]; traffic(k, [[740, 0, 0], [0, 0, 0], [80, 100, 200]], 60, { s: 2.6, time: 80 }); };
 
 export const colonies = {
-  colony1: ['No Fixed Address', 'A sealed ball of 20 km on a black spine. Seven million people, no flag', clean], colony2: ['Five Climates', 'Five sealed balls, each with its own weather. A million live there', five], colony3: ['On Order', 'The ball is half tiled. 300,000 people build it, on time', order],
+  colony1: ['Chalcedony', 'A sealed ball of 20 km on a black spine. Seven million people, no flag', clean], colony2: ['Malachite', 'Five sealed balls, each with its own weather. A million live there', five], colony3: ['Carnelian', 'The ball is half tiled. 300,000 people build it, on time', order],
 };
 // the length of each model in metres: details too small to see at that size cost no triangles (lean.js)
 lean({ K: colonies }, { Kcolony2: 1150 });

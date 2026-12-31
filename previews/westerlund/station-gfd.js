@@ -35,7 +35,7 @@ const arm = (k, x, y0, l, w0, r) => k.at(x, 0, 0, (q) => { q.loft([[y0 * .8, w0 
 const onDisc = (k, n, a0, x, y, slope, s, fn) => k.radial(n, (q, i) => q.at(x, y, 0, (w) => { bx(w, 0, 0, 0, s * 2.4, s * .5, s * 2.4, 'hull2'); fn(w, s * .25, i); }, 0, 0, slope), a0);
 
 export const spires = ({ array, stow }) => ({
-  station1: ['Toll House', 'Customs post: a dark needle with its guard low. Friends pay, others do not leave', (k) => {
+  station1: ['Rhea Customs Post', 'Customs post: a dark needle with its guard low. Friends pay, others do not leave', (k) => {
     up(k, -34, (q) => {
       const A = [[-98, .5], [-80, 4.4], [-58, 9.6], [-30, 12], [-6, 11], [4, 15]], Z = [[17, 15.5], [27, 10.4], [98, 7.2], [136, 3.4], [176, .4]];
       const a = spire(q, A, 9, .45, (i) => i < 1), z = spire(q, Z, 9, .4, (i) => i > 2); lines(q, A, a, -80, -6, .34); lines(q, Z, z, 27, 136, .28);
@@ -48,7 +48,7 @@ export const spires = ({ array, stow }) => ({
       q.at(60, 8.9, 0, (w) => array(w, 3)); q.at(114, 0, 0, (w) => w.shield(0, 5.6, 0, 3.4), U / 2 - .8);
     }); k.marks.reactor = [0, -92, 0]; k.marks.bridge = [0, -3.5, 0]; }],
 
-  station2: ['Old Arsenal', 'Fleet base: a trident of armour, with a dry dock in each fork and gun halls over them', (k) => {
+  station2: ['Iapetus Arsenal', 'Fleet base: a trident of armour, with a dry dock in each fork and gun halls over them', (k) => {
     up(k, -20, (q) => {
       const A = [[-640, 1], [-560, 20], [-430, 44], [-250, 54], [150, 50], [236, 74]], Z = [[306, 76], [346, 48], [500, 29], [596, 13], [716, 1]];
       const a = spire(q, A, 12, 2, (i) => i < 1), z = spire(q, Z, 8, 1.7, (i) => i > 2); lines(q, A, a, -560, 150, 1.5); lines(q, Z, z, 346, 596, 1.2);
@@ -72,7 +72,7 @@ export const spires = ({ array, stow }) => ({
       bx(q, -20, 55, 0, 136, 22, 66, 'hull2'); q.cells(-20, 67, 0, 8, 4, 13); q.at(440, 35, 0, (w) => array(w, 13), 0, 0, -.12);
     }); k.marks.reactor = [0, -500, 0]; k.marks.bridge = [0, 338, 0]; }],
 
-  station3: ['Capital Roads', 'City: one broad disc on a needle 3.4 km high. The fleets of the rings lie in the roads below it', (k) => {
+  station3: ['Enceladus Anchorage', 'City: one broad disc on a needle 3.4 km high. The fleets of the rings lie in the roads below it', (k) => {
     const f = 5.27; up(k, 33 * f, (q) => {
       const A = [[-352, .8], [-312, 7.1], [-262, 15], [-196, 21], [-34, 17], [14, 30]].map((p) => p.map((v) => v * f)), Z = [[62, 31], [84, 20], [150, 13], [226, 6.1], [286, .7]].map((p) => p.map((v) => v * f));
       const a = spire(q, A, 16, 3.4, (i) => i < 1), z = spire(q, Z, 12, 3, (i) => i > 2); lines(q, A, a, -262 * f, -34 * f, 3); lines(q, Z, z, 84 * f, 226 * f, 2.6);

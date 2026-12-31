@@ -47,7 +47,7 @@ const cruiser = (k) => { const t = .42, S = [[-250, 34, 62], [150, 30, 54], [462
   k.spine(-236, 0, 0, 640, 11, { beam: 1 }); k.cyl(-236, 372, 11.6, 9.4, 0, 0, 'gun', M.bare, 'oct'); for (let i = 0; i < 9; i++) { const x = 176 + i * 24, r = 14.6 - i * .5; k.loft([[x - 3, r, r], [x + 3, r, r]], 'oct', i % 2 ? 'hull3' : 'gold2', i % 2 ? M.bare : G2, { smooth: false }); } k.loft([[372, 14, 14], [398, 16.5, 16.5], [404, 16, 16]], 'oct', 'gold', G1, { open: true, smooth: false }); k.loft([[404, 14.4, 14.4], [380, 9, 9]], 'oct', 'dark', M.dark, { open: true, smooth: false }); for (const [y, z] of [[-13, -7], [-13, 7]]) k.strut([-230, y, z], [160, y, z], 2, 'tank', M.bare, 6); k.marks.bridge = [-300, 50, 0]; };
 const slopeOut = (g, S, t, x, s) => slope(g, S, t, x, 0, (v) => v.at(0, 0, .3, (u) => broad(u, s, 26, 1)));
 export const gfd = {
-  o18: ['Long Live', 'Assault ship: ten rams along its shoulders. They leave in the same second, and they do not come back for anybody', assault],
-  o19: ['Silver Service', 'Supply tender: robots carry, a human signs, and nothing on the tray ever moves', tender],
-  o20: ['Royal Warrant', 'Battlecruiser: two blades with the great gun between them. It comes straight at you', (k) => { k.at(0, 0, 0, cruiser, 0, 0, 0, .94); for (const m of ['reactor', 'bridge']) k.marks[m] = [].concat(k.marks[m].toArray?.() ?? k.marks[m]).map((v) => v * .94); for (const m of k.mods) m.r *= .94; }],
+  o18: ['Centurion', 'Assault ship: ten rams along its shoulders. They leave in the same second, and they do not come back for anybody', assault],
+  o19: ['Chamberlain', 'Supply tender: robots carry, a human signs, and nothing on the tray ever moves', tender],
+  o20: ['Viceroy', 'Battlecruiser: two blades with the great gun between them. It comes straight at you', (k) => { k.at(0, 0, 0, cruiser, 0, 0, 0, .94); for (const m of ['reactor', 'bridge']) k.marks[m] = [].concat(k.marks[m].toArray?.() ?? k.marks[m]).map((v) => v * .94); for (const m of k.mods) m.r *= .94; }],
 };

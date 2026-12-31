@@ -9,7 +9,8 @@ export const TICK = .1, FAR = 12000;
 // seconds in each state. free and feed are chosen again for each visit
 export const TIME = { approach: 70, sink: 34, close: 18, grow: 22, part: 14, open: 14, rise: 30, leave: 60 }, STATE = { approach: 'comes in', sink: 'sinks into the nest', close: 'the lips close', grow: 'lines grow to it', feed: 'is fed', part: 'the lines let go', open: 'the lips open', rise: 'rises', leave: 'leaves' };
 const NEXT = { free: 'approach', approach: 'sink', sink: 'close', close: 'grow', grow: 'feed', feed: 'part', part: 'open', open: 'rise', rise: 'leave', leave: 'free' };
-const NAMES = { ship1: 'First Impression', ship2: 'Second Wind', ship3: 'Power of Attorney', ship5: 'Trial Skin', ship6: 'Loan Word', taker1: 'Taker' };
+const NAMES = { ship1: 'Postulant', ship2: 'Litany', ship3: 'Apostle', ship5: 'Confessor', ship6: 'Catechism', taker1: 'Supplicant' };
+export const BEFORE = { Postulant: 'First Impression', Litany: 'Second Wind', Apostle: 'Power of Attorney', Confessor: 'Trial Skin', Catechism: 'Loan Word', Supplicant: 'Open Door' };
 export const FOOD = { ship1: 6, ship2: 60, ship3: 900, ship5: 8, ship6: 110, taker1: .4 }; // tons of water and food in one visit
 export const MIND = 26; // seconds that a mind needs from the ship to the station
 export class Care {

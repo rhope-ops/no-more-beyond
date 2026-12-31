@@ -64,7 +64,7 @@ const feeder = (k) => { fineness(.5, k);
 
 const sized = (fn, s) => (k) => { k.at(0, 0, 0, fn, 0, 0, 0, s); for (const m of ['reactor', 'bridge']) k.marks[m] = k.marks[m].map((v) => v * s); for (const m of k.mods) m.r *= s; }; // the studies are about 180 m and 430 m long, with the arms and the drive
 export const mma = {
-  o8: ['Laying On', 'The hand: eight arms and a mouth. It holds on to your ship, and it eats a way in to you', sized(hand, .81)],
-  o9: ['Daily Bread', 'The belly: its ribs are the jaw. It closes round a ship and breaks its back', sized(belly, .88)],
-  o10: ['Grace Before', 'Feeder: one great sack under plates of bone. A mother eats, and this one brings it', feeder],
+  o8: ['Unction', 'The hand: eight arms and a mouth. It holds on to your ship, and it eats a way in to you', sized(hand, .81)],
+  o9: ['Ossuary', 'The belly: its ribs are the jaw. It closes round a ship and breaks its back', sized(belly, .88)],
+  o10: ['Almoner', 'Feeder: one great sack under plates of bone. A mother eats, and this one brings it', feeder],
 };

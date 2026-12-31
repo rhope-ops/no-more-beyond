@@ -15,7 +15,7 @@ const SQ = [[1, 1], [-1, 1], [-1, -1], [1, -1]];
 export const yards = {};
 
 export const defences = {
-  def1: ['Light Sleeper', 'Laser fort: one beam, made in a shaft 1 km long and turned by a mirror at the top', (k) => upright(k, (k) => {
+  def1: ['Thelxinoe Battery', 'Laser fort: one beam, made in a shaft 1 km long and turned by a mirror at the top', (k) => upright(k, (k) => {
     // The longer the shaft, the stronger the beam. So the shaft is the fort, and all other parts are as small as they can be. It hangs upright, because the planet pulls more on the low end
     const black = (S) => k.loft(S.map(([x, r]) => [x, r * .71, r * .71]), SQ, 'hull', S0, { smooth: false });
     // the shaft: closed blocks of black plate. In the gaps the coils show, and a crew can cut a dead block out there

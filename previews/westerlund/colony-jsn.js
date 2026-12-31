@@ -33,5 +33,5 @@ const unnamed = (k) => { const L = 1250, r = 300, w = 236, t = 34; // two of six
   const Z = []; for (let i = 0; i < 24; i++) { const a = [0, 1, 5][i % 3] / 6 * TAU, x = k.rand(-560, 300); Z.push([x, Math.cos(a) * (r + t), Math.sin(a) * (r + t)]); } sparks(k, Z, 12); for (let i = 0; i < 26; i++) { const a = k.r() * TAU, d = k.rand(60, 460); boat(k, k.rand(-560, 640), Math.cos(a) * d, Math.sin(a) * d, k.rand(14, 38), { ry: k.r() * 6 }); } k.marks.anchor = [L / 2 + 230, -40, 0]; traffic(k, [[L / 2 + 190, 0, 0], [-300, 260, 0], [40, 60, 200]], 60, { s: 2.6, time: 80 }); };
 
 export const colonies = {
-  colony1: ['The Long Table', 'Six black slabs of 43 km round one axis. Eight million live on the inner faces', table], colony2: ['Still Water', 'One slab, one slot, one drum that turns in it. A million live there', still], colony3: ['Not Yet Named', 'Two slabs of six are in place. 200,000 people wait for the third', unnamed],
+  colony1: ['Eirene', 'Six black slabs of 43 km round one axis. Eight million live on the inner faces', table], colony2: ['Euporie', 'One slab, one slot, one drum that turns in it. A million live there', still], colony3: ['Pandia', 'Two slabs of six are in place. 200,000 people wait for the third', unnamed],
 };

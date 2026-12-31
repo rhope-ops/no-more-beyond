@@ -1,10 +1,10 @@
-// The middle station of No More Beyond, Comparative Advantage, 7 km: shapes only (the test counts them). 1 unit = 1 metre, y = up. A bow of land hangs round the sun, and the tower of Invisible Hand (works-nmb-ring.js) is its arrow
+// The middle station of No More Beyond, Andesite Station, 7 km: shapes only (the test counts them). 1 unit = 1 metre, y = up. A bow of land hangs round the sun, and the tower of Invisible Hand (works-nmb-ring.js) is its arrow
 // The film: show-nmb-outpost.js. The live model with docks and guns: station-nmb.js.
 import { rnd, fb } from './noise.js';
 import { Mesh, turn, blade, keep, mix, clamp, soft, add, sub, dot, cross, len, unit, lerp, on, TAU } from './works-nmb-ring.js';
 import { K, FAR, UP, gem, way, gun, drain, drainSlow } from './works-nmb-outpost.js';
 
-export const NAMES = { c: 'Comparative Advantage' };
+export const NAMES = { c: 'Andesite Station' };
 // ---------- the tower: a Keep in two halves with an open heart, and three long blades that hold them. c = the place of the heart
 const wide = (o, s, h) => { const u = clamp((s - o.gap) / (h - o.gap)); return o.wide * (.03 + .55 * (1 - u) ** 2 + .42 * (1 - u)); };
 export function* tower(m, o, far) { const c = o.c ?? [0, 0, 0], at = (y) => add(c, UP, y); for (const [sg, h, n] of [[1, o.up, far ? 8 : o.n?.[0] ?? 46], [-1, o.down, far ? 5 : o.n?.[1] ?? 30]]) { m.cut(sg > 0 ? 'Upper tower' : 'Lower tower'); yield* keep(m, { path: (s) => ({ p: at(sg * s), y: [0, sg, 0], x: [1, 0, 0], z: [0, 0, 1] }), s0: o.gap, s1: h, r: (s) => wide(o, s, h), n, seed: (o.seed ?? 5) + sg, foot: 0, sectors: far ? 5 : 9 }); const r = wide(o, o.gap, h) * 1.04, y = o.gap - 8, d = new Mesh(); yield* turn(d, [[r, sg * y, K.roof], [r * .86, sg * y, K.wall], [r * .86, sg * (y + 26), K.roof], [r * .70, sg * (y + 26), K.wall], [r * .70, sg * (y + 44), sg < 0 ? K.garden : K.roof], [.5, sg * (y + 44)]], far ? 8 : 36, [r * 1.2, sg * (y + 900)], null, r); put(m, d, (p, k) => (k ? add(p, c) : p), (u, p, kind) => (kind === K.garden ? [p[0], p[2], r * .7] : u)); }

@@ -35,7 +35,7 @@ const tether = (k, a, b, r = 1, n = 4) => { const A = new k.V(...a), B = new k.V
 export const inSlip = { yard1: { set: 'B', key: 'ship1', done: .62 } };
 
 export const yards = {
-  yard1: ['Between Jobs', 'Small shipyard: a ring of old hulls, tied round the job', (k) => {
+  yard1: ['Basra Yard', 'Small shipyard: a ring of old hulls, tied round the job', (k) => {
     // five hulls that will never fly again and one rock hold each other in a ring. Struts in triangles keep them apart. The side to starboard and above is open: plate comes in there
     slip(k, [8, 0, 0], [1, 0, 0], [0, 1, 0], 172, 64, 76); const R = 92, at = (a, r = R) => [Math.cos(a) * r, Math.sin(a) * r], H = [[2.35, 150, 16, 'teal', 4], [3.15, 176, 19, 'rust', -6], [3.95, 140, 15, 'bone', 14], [4.75, 160, 17, 'hull', -2], [5.6, 132, 14, 'ochre', 8]];
     H.forEach(([a, l, r, col, x], i) => k.at(0, 0, 0, (q) => q.at(0, R, 0, (p) => { can(p, x, 0, 0, l, r, col, 12); for (const f of [-.3, .3]) webs(p, x + l * f, 0, 0, r * 1.04, 1.8); if (i < 3) { p.cyl(x - l / 2 - 16, x - l / 2 + 2, r * .5, r * .42, 0, 0, 'hull2', M.bare, 'oct'); p.ring(x - l / 2 - 17, r * .56, 1.2, 2, 'dark', M.bare, { n: 20 }); } if (i === 1) { p.bridge(x + l * .34, r * .9, 0, 6, { mast: 0 }); p.sensor(x + l * .2, r, 0, 9); } if (i === 0 || i === 3) green(p, x - 10, r * .86, 0, 58, 10); }), a));
@@ -55,7 +55,7 @@ export const yards = {
 };
 
 export const defences = { ...forts,
-  def1: ['Neighbourhood Watch', 'Tether web: thirteen knots across the lane, and a gun at each one', (k) => {
+  def1: ['Sidon Battery', 'Tether web: thirteen knots across the lane, and a gun at each one', (k) => {
     // Cables are cheap and rocks are free. A web 1 km wide has no heart that one shot can hit, and a ship that wants to pass must cut its way through the guns. People live at the knots, so somebody is always awake
     const K = [[0, 0, 0]], n = 5, m = 7; for (let i = 0; i < n; i++) { const a = .3 + i / n * U, r = 205 + (i % 2) * 34; K.push([k.rand(-46, 20), Math.cos(a) * r, Math.sin(a) * r]); } for (let i = 0; i < m; i++) { const a = .05 + i / m * U, r = 430 + (i * 3 % 5) * 26; K.push([k.rand(-90, 30), Math.cos(a) * r, Math.sin(a) * r]); }
     const T = (i, j, r) => tether(k, K[i], K[j], r, 3); for (let i = 1; i <= n; i++) { T(0, i, 1.6); T(i, i % n + 1, 1.2); } for (let i = 0; i < m; i++) { const p = K[6 + i]; T(6 + i, 6 + (i + 1) % m, 1.2); const near = [1, 2, 3, 4, 5].sort((a, b) => Math.hypot(K[a][1] - p[1], K[a][2] - p[2]) - Math.hypot(K[b][1] - p[1], K[b][2] - p[2])); T(6 + i, near[0], 1.5); if (i % 2 === 0) T(6 + i, near[1], 1); }
