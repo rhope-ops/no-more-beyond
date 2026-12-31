@@ -17,27 +17,33 @@ import westerlund_calm as C  # takes --bank out of the command line
 import westerlund_factions as F
 import westerlund_factions_cold as cold
 import westerlund_orchestra as O
+import westerlund_players as P
 import westerlund_quiet as Q  # adds flute, oboe and bassoon to the tables of players
 import westerlund_score as W
+import westerlund_storm_score as S
+import westerlund_war as WAR
 from westerlund_calm import F32, SR, V, stretch
-from westerlund_orchestra import FLOOR, HELD, NEW, OLD, SILK, SPAN, TREM, Band, beside, between, drum, held, kettles, placed, shifted, short, slide, stroke, swell
+from westerlund_orchestra import FLOOR, HELD, NEW, OLD, SHORT, SILK, SPAN, TREM, Band, beside, between, drum, held, kettles, placed, shifted, short, slide, stroke, swell
 from westerlund_score import near, voices
 
 PIECES = {}
 STRICT = dict(attack=.006, release=.03, glide=.001, dip=0, swell=0)  # a machine: on, off
 FIRM = dict(attack=.03, release=.18, glide=.01, dip=.12, swell=.10)
 
-HELD.update(muted='Brass/Trumpet/straightM-sus', organ='organ', pedal='pedal')
-SPAN.update(muted=(56, 84), organ=(36, 96), pedal=(24, 54))
-FLOOR.update(muted=150, organ=60, pedal=26)
+HELD.update(muted='Brass/Trumpet/straightM-sus', organ='organ', pedal='pedal', fiddle='Strings/Solo Violin/Arco Vib', mutedhorn='Brass/F Horn/mute')
+SHORT.update(fiddle='Strings/Solo Violin/spic', mutedhorn='Brass/F Horn/stac')
+SPAN.update(muted=(56, 84), organ=(36, 96), pedal=(24, 54), fiddle=(55, 93), mutedhorn=(35, 74))
+FLOOR.update(muted=150, organ=60, pedal=26, fiddle=180, mutedhorn=70)
 
 
 # ================================================================ more players
-def organ():
-    """The library numbers the organ by its keys: manual 1 is C2, pedal 1 is C1."""
+def shelf():
+    """Players whose files carry other names. The library numbers the organ by its keys: manual 1 is C2, pedal 1 is C1."""
     for who, stop, zero, hall in (('organ', 'Man3Open', 35, 'Loud'), ('pedal', 'Pedal', 23, 'Loud')):
         if who not in C.MEMORY:
             C.MEMORY[who] = [(zero + int(re.search(r'_(\d+)\.wav', f.name)[1]), 1, f) for f in sorted((C.BANK / 'Keys/Organ' / hall).glob(f'Rode_{stop}_*.wav'))]
+    if HELD['fiddle'] not in C.MEMORY:  # one violin; its octaves are written as they are, and its layers are called p and f
+        C.MEMORY[HELD['fiddle']] = [(C.KEYS[f.name.split('_')[2][0]] + 12 * int(f.name.split('_')[2][-1]) + 12, 1 + f.stem.endswith('_f'), f) for f in sorted((C.BANK / HELD['fiddle']).glob('*.wav'))]
 
 
 def piano(dark=5000, ring=.5):
@@ -81,8 +87,10 @@ def recorded(fn):
 
 def song(name, title, idea, key=None, **kw):
     """The song as it is, and an empty band with its tempo, bars, chords and breaths."""
-    organ()
-    old = (F.PIECES.get(name) or getattr(W, name.replace('-', '_')))()
+    shelf()
+    P.shelf()
+    here = name.replace('-', '_')
+    old = (F.PIECES.get(name) or next(getattr(m, here) for m in (W, S, WAR) if hasattr(m, here)))()
     p = Band(name, title + ', recorded', old.bpm, old.bars, key or old.key, old.scale, idea, old.combat, beats=old.bar, target=kw.pop('target', min(old.target, -16.0)), air=kw.pop('air', 3.0))
     p.harm, p.stops = old.harm, old.cuts
     return p, (lambda t: sorted(old.tracks[t]['notes'])), (lambda t: [sorted(ln) for ln in old.tracks[t]['split']]), old

@@ -321,7 +321,7 @@ def score(p):
             g = abs(m1 - m2)
             if g % 12 in (1, 11) and g < 26 and not (m1 % 12 in cs and m2 % 12 in cs) and (t, m1 % 12, m2 % 12) not in seen:
                 seen.add((t, m1 % 12, m2 % 12)); seen.add((t, m2 % 12, m1 % 12))
-                rub.append(f'{int(t // p.bar)}.{t % p.bar + 1:g}:{k1}/{NAMES[m1 % 12]}{m1 // 12 - 1}-{k2}/{NAMES[m2 % 12]}{m2 // 12 - 1}')
+                rub.append(f'{int(t // p.bar)}.{t % p.bar + 1:g}:{k1}/{NAMES[int(m1) % 12]}{int(m1) // 12 - 1}-{k2}/{NAMES[int(m2) % 12]}{int(m2) // 12 - 1}')
     out = [f'{int(b // p.bar)}.{b % p.bar + 1:g}:{NAMES[m % 12]}{m // 12 - 1}' for b, _, m, _ in mel if not p.in_scale(b, m)]
     strong = [m % 12 in at(b) for b, d, m, _ in mel if abs(b % (p.bar / 2 if p.bar == 4 else p.bar)) < .01]
     leap = 0
