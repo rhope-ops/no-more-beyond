@@ -15,10 +15,25 @@ export function jobOf(S) {
   return 'warship';
 }
 
-export function shipCard(w, id) {
+export function shipCard(w, id, y = 'y1') {
   const S = w.ships[id];
   if (!S) return null;
   const placeName = (k) => (k && w.places[k] ? w.places[k].name : null);
+  let way = null;
+  if (S.from && S.to) {
+    const full = routeHexes(w, S.from, S.to);
+    const local = [];
+    let started = false;
+    for (const hk of full) {
+      if (parse(hk).y === y) {
+        started = true;
+        local.push(hk);
+      } else if (started) {
+        break;
+      }
+    }
+    if (local.length >= 2) way = local;
+  }
   return {
     id,
     name: named(w, id),
@@ -33,6 +48,7 @@ export function shipCard(w, id) {
     toName: placeName(S.to),
     due: S.due ?? null,
     h1: S.h1 || 0,
+    ...(way ? { route: way } : {}),
   };
 }
 
@@ -125,13 +141,18 @@ export function dayStep(g, y = 'y1', { all = true, includeZero = false, seenMeta
     const hMeta = {};
     let hasMeta = false;
     for (const s of tr.ships) {
-      const c = shipCard(g.w, s.id);
+      const c = shipCard(g.w, s.id, y);
       if (!c) continue;
       const sig = `${c.name}|${c.at}|${c.from}|${c.to}|${c.due}|${c.h1}`;
       if (!seenMeta || seenMeta.get(s.id) !== sig) {
         if (seenMeta) seenMeta.set(s.id, sig);
         hMeta[s.id] = c;
         hasMeta = true;
+      }
+    }
+    if (seenMeta) {
+      for (const e of hourEvents) {
+        if (e.kind === 'ship.lost') seenMeta.delete(e.ship);
       }
     }
     const f = hourFrame(g.w, y, tr, hourEvents);
@@ -159,15 +180,23 @@ export function dayStep(g, y = 'y1', { all = true, includeZero = false, seenMeta
     g.hear = prevHear;
   }
 
+  // Attach end-of-day places snapshot to the last hour so prefetched packs never reveal future ownership early
+  hours[hours.length - 1].places = placesOf(g.w, y);
+
   return {
     day: hours[0].day,
     hours,
-    places: placesOf(g.w, y),
   };
 }
 
-// Real discrete hex path between two places or hexes in the layout world (via war-way.js).
+// Real discrete hex path between two places or hexes (via war-way.js), guarded against missing endpoints.
 export function routeHexes(w, from, to) {
   if (!w || !from || !to) return [];
-  return route(w, from, to);
+  const hasEnd = (k) => (w.places && k in w.places) || (typeof k === 'string' && real(w, k));
+  if (!hasEnd(from) || !hasEnd(to)) return [];
+  try {
+    return route(w, from, to);
+  } catch {
+    return [];
+  }
 }

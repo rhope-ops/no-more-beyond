@@ -1353,25 +1353,28 @@ const berths = new Map();
 let renderedShips = [];
 let renderedBattles = [];
 
+let workerFailures = 0;
+
 function ingestPack(pack) {
-  if (pack.places) {
-    placesNow = pack.places;
-    if (layoutWorld) layoutWorld.places = placesNow;
-    syncPlaceColors(placesNow);
-  }
   for (const h of pack.hours) hourQueue.push(h);
 }
 
 function prefetchDays() {
+  if (workerFailures >= 2) return;
   while (hourQueue.length - Math.floor(clockH) + askedPacks * HOURS < 48) {
     askedPacks++;
     callWorker({}).then(({ pack }) => {
       askedPacks--;
+      workerFailures = 0;
       ingestPack(pack);
-      updateLegend();
     }).catch((err) => {
       askedPacks--;
+      workerFailures++;
       console.error('world step failed:', err);
+      if (workerFailures >= 2) {
+        running = false;
+        window.stopped(err?.message || 'the world worker stopped');
+      }
     });
   }
 }
@@ -1383,17 +1386,22 @@ function applyHourSideEffects(frame) {
   if (frame.meta) {
     for (const id in frame.meta) shipMeta.set(id, frame.meta[id]);
   }
+  if (frame.places) {
+    placesNow = frame.places;
+    if (layoutWorld) layoutWorld.places = placesNow;
+    syncPlaceColors(placesNow);
+  }
   if (frame.taken) {
     for (const t of frame.taken) {
       if (placesNow[t.place]) placesNow[t.place].own = t.own;
     }
     syncPlaceColors(placesNow);
-    updateLegend();
   }
   if (frame.lost) {
     for (const dead of frame.lost) {
       const prev = smoothShip.get(dead.id);
       const [bx, bz] = prev ? [prev.x, prev.z] : mapPoint3D(dead.hex, dead.point);
+      shipMeta.delete(dead.id);
       if (burstList.length >= MAX_BURSTS) burstList.shift();
       burstList.push({ id: dead.id, x: bx, z: bz, col: facCol(dead.owner), age: 0, dur: 0.85 });
     }
@@ -1458,9 +1466,11 @@ function updateCamera(dt) {
     terrainMat.opacity = mix(0.05, 0.10, smooth(2500, 480, camNow.dist));
   }
 
+  const yawDiff = Math.abs((((camTarget.yaw - layout.defaultYaw) % TAU) + TAU + Math.PI) % TAU - Math.PI);
   const moved = Math.abs(camTarget.dist - layout.defaultDist) > 40
     || Math.hypot(camTarget.tx - layout.defaultTarget[0], camTarget.tz - layout.defaultTarget[1]) > 25
-    || Math.abs(camTarget.pitch - 0.90) > 0.05;
+    || Math.abs(camTarget.pitch - 0.90) > 0.05
+    || yawDiff > 0.05;
   $('whole').hidden = !moved;
 }
 
@@ -1665,7 +1675,7 @@ function describeWant(s, meta, battle) {
 }
 
 function updateRouteLine(shipRec) {
-  if (!shipRec || !shipRec.s.moving || !shipRec.meta?.from || !shipRec.meta?.to) {
+  if (!shipRec || !shipRec.s.moving || (!shipRec.meta?.route && (!shipRec.meta?.from || !shipRec.meta?.to))) {
     if (lastRouteKey) { routeGeo.setDrawRange(0, 0); lastRouteKey = ''; }
     return;
   }
@@ -1673,7 +1683,7 @@ function updateRouteLine(shipRec) {
   if (key === lastRouteKey) return;
   lastRouteKey = key;
 
-  const hexes = routeHexes(layoutWorld, shipRec.meta.from, shipRec.meta.to);
+  const hexes = shipRec.meta.route || routeHexes(layoutWorld, shipRec.meta.from, shipRec.meta.to);
   if (hexes.length < 2) { routeGeo.setDrawRange(0, 0); return; }
   const sys = sysInfo.system;
   let startIdx = hexes.indexOf(shipRec.s.hex);
@@ -1937,11 +1947,8 @@ function updateDynamic(dt, realTime) {
   const battleCenters = [];
 
   tr.battles.forEach((b, bi) => {
-    const [rawBx, rawBz] = mapPoint3D(b.hex, b.point);
+    const [bx, bz] = mapPoint3D(b.hex, b.point);
     const bu = bodyU(b.hex);
-    // Offset station battles slightly off the station icon so firing lines cross open space cleanly
-    const bx = rawBx;
-    const bz = b.place ? rawBz + bu * 2.1 : rawBz;
     const maxSide = Math.max(b.sides[0] || 1, b.sides[1] || 1);
     const rowsCap = Math.min(4, Math.max(1, Math.ceil(Math.sqrt(maxSide))));
     const maxCols = Math.max(1, Math.ceil(maxSide / rowsCap));

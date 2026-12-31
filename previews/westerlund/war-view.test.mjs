@@ -1,18 +1,19 @@
 // War view tests: every ship across 30 days (720 real hours) matches asks.traffic, stands on a real hex,
-// moves in legal hex steps without crossing bodies, and standing battles / ship losses stay consistent.
+// advances along legal war-way.js steps without crossing bodies or teleporting, standing battles & losses stay consistent,
+// and cross-system/hidden routes never throw.
 // Run: node --test previews/westerlund/war-view.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { create } from './game-systems.js';
 import { whereabouts } from './game-map.js';
-import { parse, real, deep, bodyOf } from './game-hex.js';
+import { parse, real, deep, bodyOf, apart } from './game-hex.js';
 import { GROUND } from './game-stars.js';
 import { isStep } from './war-way.js';
-import { dayStep, routeHexes, systemInfo, HOURS } from './war-view-traffic.js';
+import { dayStep, routeHexes, shipCard, systemInfo, HOURS } from './war-view-traffic.js';
 import { world } from './war-view-world.js';
 import { HULL } from './war-view-hulls.js';
 
-test('30 days (720 hours): every ship matches asks.traffic and whereabouts on a real hex without crossing bodies', () => {
+test('30 days (720 hours): every ship matches asks.traffic and whereabouts on a real hex with legal steps and no body crossings', () => {
   const g = create({ seed: 7 });
   for (let d = 0; d < 5; d++) {
     g.days(1);
@@ -24,11 +25,13 @@ test('30 days (720 hours): every ship matches asks.traffic and whereabouts on a 
   let battleHours = 0;
   let escortSamples = 0;
   let foodSamples = 0;
-  const prevHex = new Map();
+  const prevState = new Map();
 
   for (let d = 0; d < 30; d++) {
     const pack = dayStep(g, 'y1', { all: true, includeZero: d === 0, seenMeta });
     assert.equal(pack.hours.length, HOURS);
+    assert.equal(pack.places, undefined, 'pack must not carry top-level end-of-day places');
+    assert.ok(pack.hours[HOURS - 1].places, 'places snapshot must be attached to final hour of pack');
     for (const h of pack.hours) {
       const tr = h.traffic;
       const ids = new Set();
@@ -48,18 +51,37 @@ test('30 days (720 hours): every ship matches asks.traffic and whereabouts on a 
           assert.ok(deep(s.hex) > GROUND[B.class], `${s.id} inside body at ${s.hex}`);
         }
 
-        // Legal step from prior hour (allowing same hex, neighbor, edge<->open, or gate)
-        const was = prevHex.get(s.id);
-        if (was && was !== s.hex) {
-          // A fast ship can advance >1 hex in 1h; check that its hex is still real and same star
-          assert.ok(real(g.w, was));
+        // Legal step from prior hour: either adjacent isStep, or within bounded hourly movement along legal route
+        const was = prevState.get(s.id);
+        if (was && was.hex !== s.hex) {
+          if (!isStep(g.w, was.hex, s.hex)) {
+            const p0 = parse(was.hex), p1 = parse(s.hex);
+            if (p0.f === p1.f) {
+              // Fast ship or battle-join move inside same field (or open space): distance bounded by field radius / speed
+              const maxHexes = Math.max(4, Math.ceil((s.speed || 12) / 4) + 2);
+              const dHex = apart(was.hex, s.hex);
+              assert.ok(dHex <= maxHexes || tr.battles.some((b) => b.hex === s.hex),
+                `illegal jump for ${s.id} from ${was.hex} to ${s.hex} (apart=${dHex}, speed=${s.speed})`);
+            } else {
+              // Cross-field transition in 1 hour: verify a legal war-way.js route connects them
+              const seg = routeHexes(g.w, was.hex, s.hex);
+              assert.ok(seg.length >= 2, `no legal route between ${was.hex} and ${s.hex}`);
+              for (let k = 1; k < seg.length; k++) {
+                assert.ok(isStep(g.w, seg[k - 1], seg[k]), `illegal sub-step ${seg[k - 1]} -> ${seg[k]}`);
+              }
+            }
+          }
         }
-        prevHex.set(s.id, s.hex);
+        prevState.set(s.id, { hex: s.hex, moving: s.moving });
 
         shipSamples++;
         if (s.moving) movingSamples++;
         if (s.order === 'escort') escortSamples++;
         if (s.order === 'food') foodSamples++;
+      }
+      // Verify lost ships are pruned from seenMeta
+      for (const dead of h.lost || []) {
+        assert.ok(!seenMeta.has(dead.id), `lost ship ${dead.id} leaked in seenMeta`);
       }
       if (tr.battles.length) battleHours++;
     }
@@ -121,15 +143,39 @@ test('war-view-world worker runner streams consecutive hours without gaps and re
   assert.ok(totalLost >= 1, `expected >=1 lost ship event, got ${totalLost}`);
 });
 
-test('routeHexes builds legal step-by-step paths between places in the system layout', () => {
+test('routeHexes and shipCard handle in-system, cross-system gate, and hidden/missing endpoints safely', () => {
   const g = create({ seed: 7 });
   const info = systemInfo(g.w, 'y1');
   const layoutWorld = { systems: info.systems, places: info.places };
   const ids = Object.keys(info.places);
   assert.ok(ids.length >= 4);
+
+  // In-system legal route
   const path = routeHexes(layoutWorld, ids[0], ids[ids.length - 1]);
   assert.ok(path.length >= 2);
   for (let i = 1; i < path.length; i++) {
     assert.ok(isStep(g.w, path[i - 1], path[i]), `illegal route step ${path[i - 1]} -> ${path[i]}`);
+  }
+
+  // Missing / hidden endpoint in layoutWorld must return [] and never throw
+  assert.deepEqual(routeHexes(layoutWorld, ids[0], 'nonexistent_hidden_place'), []);
+  assert.deepEqual(routeHexes(layoutWorld, 'nonexistent_from', ids[0]), []);
+
+  // Cross-system gate trip via full world produces valid y1 leg inside shipCard
+  const otherPlace = Object.keys(g.w.places).find((id) => g.w.places[id].system !== 'y1');
+  assert.ok(otherPlace, 'expected a place in another system');
+  const sampleShipId = Object.keys(g.w.ships).find((id) => g.w.ships[id].state !== 'wreck');
+  const saved = { from: g.w.ships[sampleShipId].from, to: g.w.ships[sampleShipId].to };
+  try {
+    g.w.ships[sampleShipId].from = ids[0];
+    g.w.ships[sampleShipId].to = otherPlace;
+    const card = shipCard(g.w, sampleShipId, 'y1');
+    assert.ok(card && Array.isArray(card.route) && card.route.length >= 2, 'cross-system shipCard should include y1 route to gate');
+    assert.ok(card.route.every((hk) => parse(hk).y === 'y1'), 'shipCard route must stay within y1');
+    // Calling routeHexes on y1-only layoutWorld with otherPlace must return [] instead of throwing
+    assert.deepEqual(routeHexes(layoutWorld, ids[0], otherPlace), []);
+  } finally {
+    g.w.ships[sampleShipId].from = saved.from;
+    g.w.ships[sampleShipId].to = saved.to;
   }
 });
