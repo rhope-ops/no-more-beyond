@@ -13,6 +13,7 @@ import { stow } from './space.js';
 import { gather } from './play-world.js';
 import { FOOD } from './war-supply.js';
 import { MINDS, carelessOf, spotLines, assignEscorts, distressCalls, chooseAction, escortFor } from './war-minds.js';
+import { exportFight, resolveJoinedBattle } from './war-join.js';
 // every number is a sample. KG: kg of plate for one unit of metal of intel-data.js: a ship of 60,000 t costs 60 units, so 60,000 t. NEVKG: kg of nevenite for one unit of a hop there (2.4 kg for 1,000 t, parts.js, and one unit for 60,000 t)
 export const KG = 1e6, NEVKG = 144, SHARE = { plate: .85, parts: .1, supplies: .05 };
 export const MINE = { plate: 1.2e6, parts: 2.8e5, fuel: 5e5, supplies: 2.5e5, nevenite: 520, most: 8, full: { plate: 1.2e9, parts: 1.6e8, fuel: 2e8, supplies: 1e8, nevenite: 4e5 } }; // kg in a day for one miner that works 1 day in 10 for the war (the rest of what build.js lets it dig feeds the towns). nevenite: for each unit of the place, by the whole station. full: a store that takes no more
@@ -589,31 +590,35 @@ class Staff { // what one step needs. It lives for one day and is never saved
         else my.count.station = (my.count.station || 0) + 1;
         this.applyFight(b.at, groups, live, b.was, e, [], b);
       }
-      // Resume any surviving en-route ships halted for this battle
-      const lostGroups = new Set();
-      if (e && e.won != null) for (const m of groups[1 - e.won]) lostGroups.add(m.id);
-      for (const s in b.resume || {}) {
-        const S = w.ships[s], r = b.resume[s];
-        if (!S || S.state !== 'fit' || S.at !== b.at) continue;
-        const m = Object.values(my.fleets).find((q) => q.ships.includes(s));
-        if (m && lostGroups.has(m.id) && m.f !== 'xft') {
-          if (b.place) { m.next = null; m.at = b.place; continue; }
-          const H = this.home(m.f);
-          if (H && H !== b.at) {
-            m.route = []; m.next = H; m.at = null; m.task = 'back'; m.goal = H; delete m.camp;
-            const daysBack = Math.max(1, this.hopsNear(b.at, H));
-            const targetH = (w.day + daysBack) * 24;
-            x.go(s, H, Math.max(1 / 24, (targetH - nowH) / 24));
-            continue;
-          }
-        }
-        if (r?.to) {
-          const targetH = Math.max(w.day + 1, Math.ceil((nowH + Math.max(1, r.leftH || 1)) / 24)) * 24;
-          x.go(s, r.to, Math.max(1 / 24, (targetH - nowH) / 24));
-        }
-      }
+      this.resumeAfterBattle(b, groups, e);
     }
     my.battles = keep;
+  }
+  resumeAfterBattle(b, groups, e) {
+    const { w, x, my } = this;
+    const nowH = w.day * 24 + (w.hour || 0);
+    const lostGroups = new Set();
+    if (e && e.won != null) for (const m of groups[1 - e.won]) lostGroups.add(m.id);
+    for (const s in b.resume || {}) {
+      const S = w.ships[s], r = b.resume[s];
+      if (!S || S.state !== 'fit' || S.at !== b.at) continue;
+      const m = Object.values(my.fleets).find((q) => q.ships.includes(s));
+      if (m && lostGroups.has(m.id) && m.f !== 'xft') {
+        if (b.place) { m.next = null; m.at = b.place; continue; }
+        const H = this.home(m.f);
+        if (H && H !== b.at) {
+          m.route = []; m.next = H; m.at = null; m.task = 'back'; m.goal = H; delete m.camp;
+          const daysBack = Math.max(1, this.hopsNear(b.at, H));
+          const targetH = (w.day + daysBack) * 24;
+          x.go(s, H, Math.max(1 / 24, (targetH - nowH) / 24));
+          continue;
+        }
+      }
+      if (r?.to) {
+        const targetH = Math.max(w.day + 1, Math.ceil((nowH + Math.max(1, r.leftH || 1)) / 24)) * 24;
+        x.go(s, r.to, Math.max(1 / 24, (targetH - nowH) / 24));
+      }
+    }
   }
   meetOnWay() {
     const { w, my } = this;
@@ -1109,6 +1114,7 @@ export default {
     drive: (w, my, { ship: s }) => { const m = Object.values(my.fleets).find((q) => q.f === 'xft' && q.ships.includes(s)); if (m) m.until = w.day; return !!m; }, // it was beaten off: it leaves
     berth: (w, my, { f }) => !!sovHull(f) && !Object.keys(w.ships).some((s) => w.ships[s].own === f && w.ships[s].state !== 'wreck' && isSov(w, s)) && !(my.jobs[f] || []).some((j) => j.what === 'sovereign'), // each faction has one Sovereign, so a second one finds no place
     battles: (w, my, { system = null, hex = null } = {}) => (my.battles || []).filter((b) => (!system || parse(b.hex).y === system) && (!hex || b.hex === hex)).map((b) => ({ id: b.id, hex: b.hex, place: b.place, at: b.at, sides: b.sides.map((l) => [...l]), factions: [...b.factions], startDay: b.startDay, startHour: b.startHour, endH: b.endH, dur: b.dur, enRoute: !!b.enRoute })),
+    fight: (w, my, { id } = {}) => exportFight(w, id),
     staffLog: (w, my, { f = null } = {}) => (my.staffLog || []).filter((q) => !f || q.f === f),
     seenLines: (w, my, { f } = {}) => (f ? my.seenLines?.[f] || [] : my.seenLines || {}),
     xenoStats: (w, my) => xenoStat.get(my) || { ms: 0, steps: 0 },
@@ -1125,4 +1131,21 @@ export default {
       return [f, my.ended?.[f] ? { name: HULLS[sh].name, state: 'lost', day: q.day, age: 0 } : { name: HULLS[sh].name, ...q, age: w.day - q.day }];
     }).filter(Boolean)),
   }),
+  joinStanding,
+  resolveStanding,
 };
+
+export function joinStanding(w, my, x, battleId) {
+  void x;
+  const b = (my.battles || []).find((q) => q.id === battleId);
+  if (!b) return null;
+  b.joined = true;
+  return exportFight(w, battleId);
+}
+
+export function resolveStanding(w, my, x, battleId, res) {
+  const S = new Staff(w, my, x);
+  const out = resolveJoinedBattle(S, battleId, res);
+  S.done();
+  return out;
+}
