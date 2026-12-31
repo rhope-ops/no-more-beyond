@@ -15,9 +15,10 @@ STOP = time.time() + float(os.environ.get("FILM_MINUTES", "15")) * 60  # the job
 # film: [(second, zoom, turn to the side, turn up)] at 1280 x 720
 STILLS = {
     "surge-l1": [(1.5, 1, 0, 0), (4.0, 1, 0, 0), (4.0, .45, 0, 0), (4.4, 1, 0, 0), (4.9, 1, 0, 0), (5.7, 1, 0, 0), (6.6, 1, 0, 0), (8.0, 1, 0, 0), (9.4, 1, 0, 0), (11.0, 1, 0, 0), (11.0, .5, 0, 0), (13.0, 1, .15, 0), (15.5, 1, 0, 0)],
+    "scales-c3": [(.3, 1, 0, 0), (.9, 1, 0, 0), (1.1, 1, 0, 0), (1.25, 1, 0, 0), (1.6, 1, 0, 0), (1.98, 1, 0, 0), (2.6, 1, 0, 0), (2.6, .45, 0, 0), (3.4, 1, 0, 0), (4.7, 1, 0, 0), (4.7, .4, 0, 0), (5.6, 1, 0, 0), (7.2, 1, 0, 0), (9.0, 1, 0, 0), (10.2, 1, 0, 0), (12.6, 1, 0, 0)],
 }
 # film: pictures in one second for a clip at 640 x 360
-CLIPS = {"surge-l1": 10}
+CLIPS = {"scales-c3": 10, "surge-l1": 10}
 OPEN = """async (name) => { const s = wl.show; wl.go?.('combat'); s.pictures = false; const g = s.grid; s.grid = () => {}; await s.open('combat'); s.frame = () => {}; s.grid = g;
   const i = name.lastIndexOf('-'), e = s.list.find((x) => x.id === name.slice(0, i)); if (!e) throw new Error('no film: ' + s.list.map((x) => x.id)); s.e = e; s.play = true; s.id = null; s.build(); s.id = name.slice(i + 1); await s.one(); const v = s.view; v.step(0, 0); return [v.loop, v.still]; }"""
 DRAW = """async ([t, W, H, zoom, yaw, pit, q]) => { const s = wl.show, v = s.view, a = performance.now(); v.zoom?.(zoom); v.drag?.(-yaw / 4, -pit / 3); for (let i = 6; i >= 0; i--) v.step(Math.max(0, t - i / 30), 1 / 30); s.draw(v, W, H, 1);
