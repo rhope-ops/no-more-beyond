@@ -42,7 +42,7 @@ export function arm(i, s, out, o) {
     if (!coil) { away += s.limp * .05 * ease(12, 4, rho) * (sin(f + away) < .25 ? 1 : 0); f += away; } // after the shot no point goes through the line: it bends away before
     const r = r0 * ((1 - u) ** .82 * (1 - tip / r0) + tip / r0) * (1 + .22 * exp(-(((u - .10) / .09) ** 2)) + .05 * sin(u * 34 - w * 5 + i) * s.load);
     if (coil) { x = mix(x0, -3.5 - 2.6 * j, ease(0, 1, u) * .35 + u * .65); th = th0 + turn * ease(.12, 1, u) * (1 - .06 * s.fire * sin(w * 23 + u * 9)); rho = mix(rho, OUT - .9 + r * .8 + (1 - s.gather * .3) * .3 + 1.1 * exp(-(((x + 5) / 4.4) ** 2)) + 6 * (1 - ease(.0, .24, u)), .35); }
-    else { x += cos(f) * h; rho += sin(f) * h; th = th0 + turn * u * u + (.05 + .16 * c) * sin(u * 5 - w * .9 + i * 2.7) * live; const k = OUT + 1.5 + r * 1.0, on = ease(3, -3, x); if (rho < k * on) rho += (k * on - rho) * .5; if (rho < .6) rho = .6; }
+    else { if (f < -2.6) f = -2.6; if (sin(f) < 0) f *= ease(.2, 12, rho) ** .8; /* near the line the arm turns to run along it, and never folds back */ x += cos(f) * h; rho += sin(f) * h; th = th0 + turn * u * u + (.05 + .16 * c) * sin(u * 5 - w * .9 + i * 2.7) * live; const k = OUT + 1.5 + r * 1.0, on = ease(3, -3, x); if (rho < k * on) rho += (k * on - rho) * .5; if (rho < .6) rho = .6; }
     pos[q * 5] = x; pos[q * 5 + 1] = cos(th) * rho; pos[q * 5 + 2] = sin(th) * rho; pos[q * 5 + 3] = r; pos[q * 5 + 4] = th;
   }
   for (let q = 0; q < RINGS; q++) {
