@@ -33,7 +33,7 @@ DRUMS.update(
 
 
 def note(name, up):
-    m = re.search(r'_([A-G])(#?)(-?\d)', name)
+    m = re.search(r'(?:^|_)([A-G])(#?)(-?\d)', name)
     return C.KEYS[m[1]] + len(m[2]) + 12 * int(m[3]) + up
 
 
@@ -53,7 +53,7 @@ def struck_keys(folder, up, layers, dark, ring, most=99):
     rows = []
     for f in sorted((C.BANK / folder).glob('*.wav')):
         k = next(i for i, s in enumerate(layers) if s in f.name) if any(s in f.name for s in layers) else None
-        if k is not None:
+        if k is not None and not f.name.startswith('b2_'):  # one file of the zither has its name in small letters; its neighbour does the work
             rows.append((note(f.name, up), k, f))
 
     def play(m, d, v, seed, **_):
@@ -84,6 +84,11 @@ def chimes(dark=5000, ring=5.0):
 def strum(dark=6000, ring=1.2):
     """A strumstick, plucked with the fingers: three strings on a stick."""
     return struck_keys(MORE + 'Chordophones/Composite Chordophones/Strumstick/Finger', 24, ('_vl1_', '_vl2_', '_vl3_'), dark, ring)
+
+
+def zither(dark=5200, ring=4.5):
+    """A dan tranh: sixteen steel strings on a hollow board."""
+    return struck_keys(KEYS + 'Dan Tranh/Normal', 24, ('_mf_', '_f_', '_ff_'), dark, ring)
 
 
 def tolls(dark=3500, ring=6.0):
