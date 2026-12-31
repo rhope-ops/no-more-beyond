@@ -5,7 +5,7 @@ import { create } from './game-systems.js';
 import { space } from './space.js';
 const calm = (g) => { if (g.w.fight) g.auto(); g.w.sys.me.meet = null; g.w.sys.pirates.talk = null; if (g.w.sys.life?.ask) g.w.sys.life.ask = null; };
 test('salvage ships: plate comes home into the stock of the faction, the same ship goes again, and a new ship costs plate and credits', () => {
-  let again = 0, homeKg = 0, made = 0; for (const seed of [1, 2]) {
+  let again = 0, homeKg = 0, made = 0; for (const seed of [2, 3]) {
     const g = create({ seed }), w = g.w, T = g.tools.get('salvage') || g.x('salvage'), books = {}, born = {}, cut = {}, home = {}, robbed = {}, trips = {}, maker = {}, taken = new Set() /* pirates sell the load of a ship that they took: it is not a ship of the faction any more */; const { make, move, ship, use, pay } = T; let plate = 0, credits = 0;
     T.make = (at, good, kg, why) => { const ok = make(at, good, kg, why); if (ok && why === 'wreck' && w.ships[at]?.own !== 'me') { cut[at] = (cut[at] || 0) + kg; maker[at] ??= w.ships[at].own; } return ok; };
     T.move = (a, b, good, kg) => { const own = w.ships[a]?.own, was = w.places[b]?.store[good] || 0, ok = move(a, b, good, kg); if (ok && cut[a] && w.places[b]) { assert.equal(w.places[b].own, own, 'it is the port of the own faction'); assert.ok(w.places[b].store[good] >= was + kg - 1e-3); home[a] = (home[a] || 0) + kg; trips[a] = (trips[a] || 0) + 1; } return ok; };
