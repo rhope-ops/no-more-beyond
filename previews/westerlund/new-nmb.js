@@ -92,10 +92,10 @@ export const models = { C: {
   ship3: ['Force Majeure', 'Sovereign: a beam gun with a hull closed round it. Two hundred crew', ship3],
 } };
 // the hulls with the keel take the place of the old ones, with the same weapons
-const SAY = { role3: 'Lance frigate: a needle round one gun, and three long blades that run straight back. It fires once, and then it is gone', role5: 'Cruiser: one armoured point, made again and again until it was a ship. Each step has larger guns than the last', role9: 'Salvage ship: it takes what is left of you in the arm of its keel, and sends the bill', ship2: 'Cruiser: eighty people, a dagger under a needle, two long guns in its sides, and nobody to blame', role8: 'Siege ship: one beam gun in an axe. There is no counter-offer', role10: 'Sovereign: one wide deck over one sharp keel, and two long guns in each valley. It brings its own terms' };
+const SAY = { role3: 'Lance frigate: a needle round one gun, and three long blades that run straight back. It fires once, and then it is gone', role5: 'Cruiser: one armoured point, made again and again until it was a ship. Each step has larger guns than the last', role9: 'Salvage ship: it takes what is left of you in the arm of its keel, and sends the bill', ship3: 'Dreadnought: a beam gun with a hull closed round it. Two hundred crew', ship2: 'Frigate: eighty people, a dagger under a needle, two long guns in its sides, and nobody to blame', role8: 'Siege ship: one beam gun in an axe. There is no counter-offer', role10: 'Sovereign: one wide deck over one sharp keel, and two long guns in each valley. It brings its own terms' };
 const KEEL = ['ship1', 'ship2', 'ship3', 'role1', 'role2', 'role3', 'role4', 'role5', 'role6', 'role8', 'role9', 'role10', 'role11', 'role13', 'carrier1', 'fighter1', 'drone1', 'craft1', 'craft2', 'craft3'];
 models.P = { ...models.C, ...wing, ...roles, ...small, ...stations(() => ({ pal, models: models.P })) }; // the page shows set P under New designs
-export const before = {}; // the hulls before the keel, only for the page that shows both (own-ships.js)
+export const before = {}; // the hulls before the keel, only for the page that shows both (the frame for the review of new ships)
 for (const key of KEEL) { const [name, say] = before[key] = models.P[key]; models.P[key] = [name, SAY[key] || say, keep(STATS[key], down[key])]; }
 gunFits('nmb', { P: models.P });
 // the length of each model in metres: details too small to see at that size cost no triangles (lean.js)
