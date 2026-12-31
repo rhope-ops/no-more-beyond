@@ -44,6 +44,8 @@ RING = """([what]) => { const S = window.lock, f = S.f, st = S.stage, draw = st.
   const ok = !!good(); if (what === 'away') for (let n = 40; n--;) window.__go(1); /* pictures that nobody waits for pile up without a graphics chip, and the screenshot stands behind all of them */ st.C.render = draw; window.__go(1); return { what, ok, t: +f.t.toFixed(2), score: score(), into: f.into, rail: f.rail, cur: S.hand.at, notes: S.hud.notes?.l.map((n) => n.id), weak: f.foes.filter((s) => f.weak(s.k)).length }; }"""
 # the same moment with the marks as they stood before: his numbers at his own ship, and no notes
 OLD = "([old]) => { const H = window.lock.hud; if (old) { window.__notes = H.notes; H.notes = false; } else H.notes = window.__notes; window.__go(1); window.__go(1); }"
+# the same moment with the names of the gun and the missiles at the ring
+FULL = "async ([full]) => { (await import('./lock-alerts.js')).GAUGE.lean = !full; window.__go(1); window.__go(1); }"
 CHAIN = "() => { const f = window.lock.f; return { into: f.into, chain: !!f.painting?.chain, painting: !!f.painting, u: f.u, kill: f.duo?.kill, words: window.lock.hud.words.map((w) => w.text) }; }"
 # a run of all battles with numbers that this test makes up
 MADE = """async () => { const { Run, LENGTH } = await import('./ladder-run.js'), c = new Run(), one = { theirs: .1, shooters: 4, volleys: { n: 8, shots: 20, hits: 9, slipped: 2 }, harm: [{ name: 'Lictor', ship: 'escort', hits: 2, hull: .1, shield: .5 }], off: [12, -20, 31, 8], best: 6, gun: 0, mostLocks: 2, told: { shake: [3, 2], chase: [1, 1] }, unused: ['burn'], kills: [['Ultimatum', 31]], end: null, view: { fps: 118 } };
@@ -165,6 +167,9 @@ def play(b, home, size, wrong):
                 p.evaluate(OLD, [True])
                 look(f"ring-{what}-before")
                 p.evaluate(OLD, [False])
+                p.evaluate(FULL, [True])
+                look(f"ring-{what}-names")
+                p.evaluate(FULL, [False])
             if what == "kill" and s["ok"]:
                 p.mouse.move(s["cur"]["x"], s["cur"]["y"])
                 was = p.evaluate(CHAIN)

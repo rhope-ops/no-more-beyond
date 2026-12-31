@@ -14,15 +14,17 @@ export function alarm(f) {
 // ---------- what his own ship says, over the ring: the newest in front, the one before it over it, smaller and dim, never more than two
 //   states(f) → [{ id, word, sub, tone }]: what holds now   new Notes().step(l, dt) → [{ …, place: 0 in front and 1 behind it, on, flash, slide }]
 export const NOTES = { ring: 'lock' /* where all of it stands, the notes, the alerts, his hull, shield, rounds and missiles: 'lock' round the ring on his target, where his eye is, or 'own' round his ship */, most: 2, slides: .2 /* s */, comes: .08, flash: .45, fades: .7, moves: 11.9 /* so fast one goes to its place, in a second */ };
+// lean: the ring says only what he can't know without it. A gun stands there only when it counts rounds and is the strongest that fires, or runs low, a small missile mark stands for the word, and SHIELD DOWN goes after its time, because the red 0 stays. false: every gun and missile by its name, and the word as long as it is true
+export const GAUGE = { lean: true };
 export const RAIL = { space: 'Space', face: 'face target', hot: 'guns are hot' };
 export function states(f) {
   const M = f.me, l = []; if (f.over || f.practice) return l; if (f.hotLock) l.push({ id: 'hot', word: 'OVERHEATED', tone: 'heat' }); if (f.wings?.spent) l.push({ id: 'spent', word: 'ENGINES HOT', tone: 'heat' });
-  if (M.hurt.includes('engines')) l.push({ id: 'engines', word: 'ENGINES DAMAGED', tone: 'harm' }); if (M.hurt.includes('guns')) l.push({ id: 'guns', word: 'GUNS DAMAGED', tone: 'harm' }); if (M.top > 0 && !(M.sh > 0)) l.push({ id: 'shield', word: 'SHIELD DOWN', tone: 'harm' }); if (f.rail) l.push({ id: 'rail', word: 'RAILGUN READY', sub: RAIL[f.rail], tone: 'fact' }); return l;
+  if (M.hurt.includes('engines')) l.push({ id: 'engines', word: 'ENGINES DAMAGED', tone: 'harm' }); if (M.hurt.includes('guns')) l.push({ id: 'guns', word: 'GUNS DAMAGED', tone: 'harm' }); if (M.top > 0 && !(M.sh > 0)) l.push({ id: 'shield', word: 'SHIELD DOWN', tone: 'harm', brief: GAUGE.lean }); if (f.rail) l.push({ id: 'rail', word: 'RAILGUN READY', sub: RAIL[f.rail], tone: 'fact' }); return l;
 }
 export class Notes {
-  constructor() { this.l = []; }
-  step(now, dt) {
-    const N = NOTES; for (const q of now) { const had = this.l.find((n) => n.id === q.id); if (had && had.live) Object.assign(had, q); else { this.l = this.l.filter((n) => n !== had); this.l.unshift({ ...q, live: true, age: 0, place: 0, gone: 0 }); } }
+  constructor() { this.l = []; this.told = new Set(); /* the brief ones that are over, and still true */ }
+  step(all, dt) {
+    const N = NOTES; for (const id of this.told) if (!all.some((q) => q.id === id)) this.told.delete(id); for (const n of this.l) if (n.brief && n.age >= STAY && n.live) this.told.add(n.id); const now = all.filter((q) => !this.told.has(q.id)); for (const q of now) { const had = this.l.find((n) => n.id === q.id); if (had && had.live) Object.assign(had, q); else { this.l = this.l.filter((n) => n !== had); this.l.unshift({ ...q, live: true, age: 0, place: 0, gone: 0 }); } }
     for (const n of this.l) { n.age += dt; n.live = now.some((q) => q.id === n.id); if (!n.live) n.sub = ''; /* no key that does nothing any more */ n.gone = n.live || n.age < STAY ? 0 : n.gone + dt; } this.l = this.l.filter((n) => n.gone < N.fades);
     const shown = this.l.slice(0, N.most); this.l.forEach((n, i) => { const seen = i < N.most; if (seen && !n.seen) n.place = i; n.seen = seen; n.place += (i - n.place) * (1 - Math.exp(-dt * N.moves)); n.in = seen ? Math.min(1, (n.in || 0) + dt / N.comes) : 0; });
     for (const n of shown) { n.on = n.in * (1 - n.gone / N.fades) * (1 - .55 * Math.min(1, n.place)); n.flash = Math.max(0, 1 - n.age / N.flash); n.slide = Math.max(0, 1 - n.age / N.slides); } return shown;
