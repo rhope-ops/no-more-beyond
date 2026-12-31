@@ -3,7 +3,7 @@
 //   person(c) -> the same thing that person() of start-union.js gives, and `captain`, the name. So every scene of the sandbox can take it
 //   A job brings its skills. Only 'custom' (Someone else) sets them: past(c, id), point(c, skill, n)
 import { SKILLS, PERSON, GOOD, BAD, POINTS, DESIGNS, PEOPLE, STIPEND, LIVES as OLD, opposite, design, priceOf, shop, add, take } from './start-union.js';
-import { PARTS } from './parts.js'; import { check, save, sheet } from './ship-rules.js';
+import { PARTS } from './parts.js'; import { SEATS, check, save, sheet } from './ship-rules.js';
 export { SKILLS, PERSON, POINTS, STIPEND, PARTS, opposite, design, priceOf, shop, add, take, sheet };
 
 // ---------- who asks. to: whom you tell your name. serve: how this faction asks for your job. Only the Union has jobs so far
@@ -116,5 +116,5 @@ export function mend(o) {
   let c = fresh(); if (!o || typeof o !== 'object') return c; const some = (l, n, T) => (Array.isArray(l) ? [...new Set(l)].filter((x) => T.includes(x)).slice(0, n) : []), pts = (p) => (p && SKILLS.every((k) => Number.isInteger(p[k]) && p[k] >= 0 && p[k] <= POINTS.one) && sum(p) <= POINTS.all ? dict(list(p)) : null);
   if (typeof o.captain === 'string') c = called(c, o.captain); for (const id of some(o.person, 2, Object.keys(LIKE))) c = trait(c, id); const m = o.mine; if (m && typeof m === 'object') c.mine = { good: some(m.good, 2, STRONG), bad: WEAK.includes(m.bad) ? m.bad : null, points: pts(m.points) || dict(LIVES.custom.points) };
   if (typeof o.life === 'string') c = live(c, o.life); if (Object.hasOwn(JOBS, String(o.job))) c.job = o.job; if (c.life && LIVES[c.life].ships.includes(o.ship)) c.ship = o.ship;
-  if (Array.isArray(o.design?.parts)) try { const d = { ...design('blank'), parts: o.design.parts.map(([id, x, t]) => [id, x, t]) }; if (d.parts.every(([id, x, t]) => shop(c).includes(id) && Number.isInteger(x) && Number.isInteger(t))) { sheet(d); c.design = d; } } catch { /* a new hull */ } return c;
+  if (Array.isArray(o.design?.parts)) try { const d = { ...design('blank'), parts: o.design.parts.map(([id, x, t]) => [id, x, t]) }; if (d.parts.every(([id, x, t]) => shop(c).includes(id) && Number.isInteger(x) && x >= 0 && x + SEATS[id].len <= d.n && Number.isInteger(t) && t >= 0 && t < 4)) { sheet(d); c.design = d; } } catch { /* a new hull */ } return c;
 }

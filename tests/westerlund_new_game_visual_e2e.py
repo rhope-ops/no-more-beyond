@@ -90,7 +90,9 @@ def main(argv=None):
             p.click(now + f'[data-do="life|{life}"]')
             p.wait_for_function(f"() => document.querySelector('.pic.here img')?.currentSrc.includes('{life}')")
             look(life)
-            drawn = p.evaluate("() => [...document.querySelectorAll('.berth canvas')].map((e) => { const o = document.createElement('canvas'); o.width = o.height = 40; const g = o.getContext('2d'); return new Promise((r) => requestAnimationFrame(() => { g.drawImage(e, 0, 0, 40, 40); r(g.getImageData(0, 0, 40, 40).data.filter((x, i) => i % 4 === 3 && x > 60).length); })); }).reduce(async (l, x) => [...await l, await x], [])")
+            # a slow computer draws one ship at a time, and a canvas can be read only in the frame that draws it: the best of eight frames counts
+            drawn = p.evaluate("""async () => { const l = [...document.querySelectorAll('.berth canvas')], best = l.map(() => 0), o = document.createElement('canvas'), g = o.getContext('2d', { willReadFrequently: true }); o.width = o.height = 40;
+              for (let n = 0; n < 8; n++) await new Promise((r) => requestAnimationFrame(() => { l.forEach((e, i) => { g.clearRect(0, 0, 40, 40); g.drawImage(e, 0, 0, 40, 40); best[i] = Math.max(best[i], g.getImageData(0, 0, 40, 40).data.filter((x, k) => k % 4 === 3 && x > 60).length); }); r(); })); return best; }""")
             check(f"{w}: {life}: both ships are there", len(drawn) == 2 and min(drawn) > 30, str(drawn))
             check(f"{w}: {life}: a ship is still to pick", not p.query_selector(now + '[data-do="start"]'))
             p.locator('.berth[data-side="1"] .ship').click()
