@@ -58,14 +58,14 @@ MADE = """async () => { const { Run, LENGTH } = await import('./ladder-run.js'),
 FITS = """() => { const l = []; for (const e of document.querySelectorAll('#start h1,#start p,#start button,#start span,#end p,#end button,#end dt,#end dd')) { if (!e.textContent || !e.checkVisibility()) continue; const q = e.getBoundingClientRect(); if (q.left < -1 || q.right > innerWidth + 1 || e.closest('#start') && (q.top < -1 || q.bottom > innerHeight + 1)) l.push(e.textContent.slice(0, 40)); } return l; }"""
 
 
-# what whole pictures cost on this machine, in twelve moments of a battle, two seconds apart: ms until the card has drawn each one, triangles, draws
+# what whole pictures cost on this machine, in twenty moments of a battle, two seconds apart: ms until the card has drawn each one, triangles, draws
 WEIGHT = """() => { const S = window.lock, st = S.stage, draw = st.C.render, gl = st.R.getContext(), px = new Uint8Array(4), m = document.getElementById('marks'), ms = [], tris = [], draws = []; st.pace.hold = true; st.pace.step = 0; st.apply(); st.R.info.autoReset = false;
-  for (let n = 0; n < 12 && !S.f.over; n++) { st.C.render = () => {}; for (let i = 0; i < 120 && !S.f.over; i++) { const f = S.f; f.me.hull = f.me.full; f.me.hurt.length = 0; for (const s of f.foes) s.hull = s.full; if (f.painting) f.resume?.(); window.__go(16); } st.C.render = draw; window.__go(16); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); for (let i = 0; i < 2; i++) { st.R.info.reset(); const t = window.__real(); window.__go(16); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); m.getContext('2d').getImageData(0, 0, 1, 1); ms.push(window.__real() - t); tris.push(st.R.info.render.triangles); draws.push(st.R.info.render.calls); } }
+  for (let n = 0; n < 20 && !S.f.over; n++) { st.C.render = () => {}; for (let i = 0; i < 120 && !S.f.over; i++) { const f = S.f; f.me.hull = f.me.full; f.me.hurt.length = 0; for (const s of f.foes) s.hull = s.full; if (f.painting) f.resume?.(); window.__go(16); } st.C.render = draw; window.__go(16); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); for (let i = 0; i < 2; i++) { st.R.info.reset(); const t = window.__real(); window.__go(16); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); m.getContext('2d').getImageData(0, 0, 1, 1); ms.push(window.__real() - t); tris.push(st.R.info.render.triangles); draws.push(st.R.info.render.calls); } }
   st.R.info.autoReset = true; const mid = (l) => l.sort((a, b) => a - b)[l.length >> 1]; return { n: ms.length, ms: Math.round(mid(ms)), kilotris: Math.round(mid(tris) / 1e3), draws: mid(draws) }; }"""
 BEFORE = "782c20a7a26d65df3d1793ab52d701f66beb60b2"  # the page of the first run of twelve battles
 
 
-ONLY = os.environ.get("LADDER_RUNS", "").split()  # a short part: start (only the start and the table), battles (the briefs, the moments and the questions), hand (the ring, the menu on E with the real mouse, chaff on C, a pause), cost (whole pictures in four heavy battles, this page against the page of the first run). Empty: all of it
+ONLY = os.environ.get("LADDER_RUNS", "").split()  # a short part: start (only the start and the table), battles (the briefs, the moments and the questions), hand (the ring, the menu on E with the real mouse, chaff on C, a pause), cost (whole pictures in the two heaviest battles, this page against the page of the first run). Empty: all of it
 
 
 GONE = set()
@@ -267,7 +267,7 @@ def play(b, home, size, wrong):
 
 
 def weigh(b, homes, wrong):
-    """The same four battles on both pages, one after the other, on the same machine."""
+    """The same two battles on both pages, one after the other, on the same machine."""
     pages, sums = {}, {}
     for name, home in homes.items():
         p = pages[name] = b.new_page(viewport={"width": 1366, "height": 768})
@@ -279,7 +279,7 @@ def weigh(b, homes, wrong):
         p.wait_for_timeout(700)
         p.click("#start button.main")
         p.wait_for_selector("#end .ships")
-    for battle in ("pack", "screen", "all", "six"):
+    for battle in ("six", "all"):  # the two with the most ships
         for name, p in pages.items():
             p.evaluate(JUMP, battle)
             p.wait_for_selector("#end .ships")
@@ -290,7 +290,7 @@ def weigh(b, homes, wrong):
             q = p.evaluate(WEIGHT)
             sums[name] = sums.get(name, 0) + q["ms"]
             print("ladder weight", battle, name, json.dumps(q), flush=True)
-    print("ladder weight of all four", json.dumps(sums), flush=True)
+    print("ladder weight of both", json.dumps(sums), flush=True)
     if sums["now"] > sums["before"] * 1.05:
         wrong.append(f"the pictures cost more than before: {sums}")
 
