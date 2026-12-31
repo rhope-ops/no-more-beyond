@@ -299,6 +299,7 @@ def dock(b, home, faults):
                     show(p, f"dock-{hull}", png=True)  # whole: a picture of the page is made of it
                 except Exception as e:  # the other one still counts
                     print("lock Error dock", hull, str(e)[:900], flush=True)
+                    faults.append(f"dock {hull}")
             p.close()
             continue
         try:
@@ -319,6 +320,7 @@ def dock(b, home, faults):
                 show(p, f"dock-{k}-{size}")
         except Exception as e:  # the other ships still count
             print("lock Error dock", k, str(e)[:900], flush=True)
+            faults.append(f"dock {k}")
         p.close()
 
 
