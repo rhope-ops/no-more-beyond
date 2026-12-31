@@ -2,9 +2,9 @@
 //   const s = new Score(ctx, out);  s.to('fight');  s.to('map', 'last-beacon')  go on with this piece;  s.to(null)  silence;  s.tick()  some times a second;  s.hold(true)  the page is hidden
 // The levels of all players together are never over 1: a change moves all of them in a straight line for the same seconds. A role that comes back goes on where it was, because a turn of a fight lasts only some seconds.
 // Only pieces of the second edition (tools/music/westerlund_score.py): own instruments and melodies, nothing from the first game, none refused.
-export const ROLES = { map: ['exploration.2', 'last-beacon', 'no-carrier'], plan: ['turn-planning.2'], fight: ['knife-range.2', 'every-engine-lit', 'knife-range', 'fleet-battle.2'], asi: ['battle-asi'], uic: ['battle-uic'], xeno: ['xenoform.3', 'theme-xenoform.2'] };
+export const ROLES = { map: ['exploration.2', 'last-beacon', 'no-carrier'], plan: ['turn-planning.2'], fight: ['knife-range.2', 'every-engine-lit', 'knife-range', 'fleet-battle.2'], asi: ['battle-asi'], uic: ['battle-uic'], xeno: ['xenoform.3', 'theme-xenoform.2'], menu: ['song-the-long-way-down'], demi: ['song-the-long-way-down'] }; // menu: before a game starts; demi: a ruin of the Demiurges is found, and as long as the ship is there
 export const PIECES = [...new Set(Object.values(ROLES).flat())];
-export const LEVEL = { map: .5, plan: .36, fight: .4, asi: .4, uic: .4, xeno: .55 }, FADE = { map: 4, plan: 1.5, fight: 1.5, asi: 1.5, uic: 1.5, xeno: 3, off: 1.5 }, REST = 25, TAIL = 3; // seconds: a fade into the role, a pause after a piece on the map, how long before the end the next piece starts
+export const LEVEL = { map: .5, plan: .36, fight: .4, asi: .4, uic: .4, xeno: .55, menu: .55, demi: .55 }, FADE = { map: 4, plan: 1.5, fight: 1.5, asi: 1.5, uic: 1.5, xeno: 3, menu: 3, demi: 4, off: 1.5 }, REST = 25, TAIL = 3; // seconds: a fade into the role, a pause after a piece on the map, how long before the end the next piece starts
 const dead = (d) => { d.dead = true; d.el.onerror = null; d.el.pause(); d.el.removeAttribute('src'); d.el.load(); d.src.disconnect(); d.g.disconnect(); };
 
 export class Score {
