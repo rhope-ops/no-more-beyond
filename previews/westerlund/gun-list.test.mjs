@@ -32,7 +32,10 @@ function pushBox(arr, tags, x0, x1, y0, y1, z0, z1, tag = -1) {
 }
 
 test('no page and no fight loads gun-list.js yet', () => {
-  const allowed = new Set(['gun-list.js', 'gun-list.mjs', 'gun-list.test.mjs']);
+  const allowed = new Set([
+    'gun-list.js', 'gun-list.mjs', 'gun-list.test.mjs',
+    'fleet-rules.js', 'fleet-fight.js', 'fleet-count.mjs', 'fleet-count.test.mjs',
+  ]);
   const hits = [];
   for (const name of readdirSync(HERE)) {
     if (allowed.has(name)) continue;

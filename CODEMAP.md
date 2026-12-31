@@ -104,7 +104,7 @@ One static three.js page. It does not change the game. State: `docs/status/weste
 | Tests (`node --test`) | `run-tests.test.mjs` `battle.test.mjs` `blueprint.test.mjs` `bow.test.mjs` `draft-heads.test.mjs` `bow-group.test.mjs` `bow-kit.mjs` `build.test.mjs` `collide.test.mjs` `deposit.test.mjs` `dock-asi.test.mjs` `dock-cng.test.mjs` `field.test.mjs` `game.test.mjs` `game-long.test.mjs` `port.test.mjs` `port-big.test.mjs` `port-cargo.test.mjs` `port-loads.test.mjs` `port-stores.test.mjs` `port-tank.test.mjs` `port-traffic.test.mjs` `port-look.mjs` `port-spec.mjs` `sim.test.mjs` `tags.test.mjs` | `scripts/check.sh` runs them |
 | Model checks (by hand, need three) | `aim-check.mjs` `build-fit.mjs` `clip.mjs` `connect.mjs` `dock-asi-fit.mjs` `dock-cng-fit.mjs` `port-fit.mjs` | Usage: the header of each file |
 | Gun list (waits for fights) | `gun-list.mjs` `gun-list.js` `gun-list.test.mjs` `cooling.test.mjs` | `gun-list.mjs` builds `gun-list.js` (every drawn gun, 26-dir field of fire, banks); no page or fight loads `gun-list.js` yet |
-| Fleet count (waits for fights) | `fleet-rules.js` `fleet-fight.js` `fleet-count.mjs` `fleet-count.test.mjs` | Pure headless fleet combat count (drawn guns, movement, carriers); no page or live fight loads them |
+| Fleet count (waits for fights) | `fleet-rules.js` `fleet-fight.js` `fleet-count.mjs` `fleet-count.test.mjs` | Pure headless fleet combat count (`RULES_1`/`RULES_2`, standard & drawn ships, turrets, crews, ambush, plans); no page or live fight loads them |
 
 ## Large files: don't read in full
 
