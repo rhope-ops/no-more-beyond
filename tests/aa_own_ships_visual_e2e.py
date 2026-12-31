@@ -18,7 +18,7 @@ LONG = {"Communion of Equals": 2822, "Second Wind": 432, "Lamplighter": 18, "Zer
 # one ship in each row: the new one, and the new one with its side engines turned (more3: both engines push to one side)
 FIVE = ("role10", "ship3", "role8", "ship2", "ship1", "ship4")  # shown beside the hulls before
 REST = ("role1", "role2", "role3", "role4", "role5", "role6", "role9", "carrier1", "craft2", "fighter1", "drone1", "role11", "role13", "craft1", "craft3", "o16", "r11", "flex", "exu5")
-ROWS = [*[f"{r}-{k}" for k in FIVE for r in ("keel", "then") if (r, k) != ("then", "ship4")], *[f"keel-{k}" for k in REST], *[f"pale-{k}" for k in FIVE[:5]]]  # the ships that changed in this round
+ROWS = [f"pale-{k}" for k in FIVE[:5]]  # the ships that changed in this round
 VIEWS = {"new": ("near", "beam", "back", "top"), "turn": ("near", "back"), "old": ("near",), "refjsn": ("near",), "was": ("near", "back"), "red": ("near", "back", "beam", "under"), "std": ("high",), "flex": ("high",), "keel": ("game", "near", "beam"), "then": ("game", "near"), "pale": ("game", "near")}
 MORE = {"flex1": ("near", "beam"), "flex3": ("beam",), "flex4": ("beam",), "flex6": ("beam",), "flex8": ("front",), "std8": ("front",), "new26": ("under", "front"), "new27": ("under", "front"), "new24": ("under", "front"), "new22": ("under", "front")}
 SOME = {"turn25": ("near",)}
