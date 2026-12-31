@@ -4,7 +4,7 @@ import { fits as gunFits } from './gun-fit.js';
 import { lean } from './lean.js';
 import { pal, look as base } from './fleet-nmb.js';
 import * as F from './scale-form.js';
-import { wing, craft } from './wing-nmb.js';
+import { wing } from './wing-nmb.js';
 import { CER, SM, NEV, XEN, BLADE, C3, C5, MID, bar, sink, waist, pan, slit, deckOf, lockOn, berthOn, free, beams, cowl } from './parts-nmb.js';
 import { roles } from './roles-new-nmb.js';
 import { carrierBay, bayBox } from './carrier-bay.js';
@@ -12,12 +12,12 @@ import { stations } from './station-nmb.js';
 import { gallery, lock, walk } from './true-size.js';
 import { small } from './new-nmb-craft.js';
 import { keel, keep, pairs, gun, flak, cells, deck, door, dish } from './keel-nmb.js';
-import { ships as down } from './keel-fleet-nmb.js';
+import { ships as down, DAGGER } from './keel-fleet-nmb.js';
 import { STATS } from './keel-stats.js';
 export { pal }; export const look = { ...base, sheen: 1 }; // sheen.js: the black pearl hull
 const U = Math.PI * 2, G = M.glass;
 
-const SLOT = { craft, cols: 4, rows: 1, doors: 'jaw', skin: { rim: 'hull', mat: CER, back: '#8d9290' } }, BOX = bayBox(SLOT);
+const SLOT = { craft: DAGGER, cols: 4, rows: 1, doors: 'jaw', skin: { rim: 'hull', mat: CER, back: '#8d9290' } }, BOX = bayBox(SLOT);
 
 const ship1 = (k) => {
   const H = [[6, 7.5, 0], [27, 4.1, .2], [38, 2.6, .9], [52, .6, .7]], D = [[-37, 7.4, 0], [-19.5, 9.2, 0], [-11, 6.7, 0]], B = [[-11, 6.7, 0], [-3, 6.45, 0], [7, 6.6, 0]], sc = { d: 2.8, w: 3.1, t: .28, glow: .1, mat: SM };
@@ -80,7 +80,7 @@ const ship2 = (k) => arrow(k, { u: .28, b: .76, d: 7.2, H: [[136, 80, 0], [330, 
 // 750 m: the flat wedge. The mouth of the beam gun lies in one smooth low roof, the fin is low, and the fighters start from two slots in the slopes below. The edges of the hull run on behind the drives as the wing points
 const ship4 = keel({ u: .25, m: .6, d: 13, blade: 24, lift: 4, W: 212, H: 74, R: [[-257.5, .56], [-200, .78], [-150, .91], [-100, 1], [-25, .86], [62.5, .68], [175, .43], [287.5, .19], [375, .004]], P: [[.05, 1], [-.05, 1], [-1, -.02], [-1, -.14], [-.34, -.74], [.34, -.74], [1, -.14], [1, -.02]], edges: [0, 2, 6], floors: [], skin: [1, 3, 4, 5, 7], cut: -26, folder: [60, 88], bridge: [128, 6, 0], reactor: [-168, 0, 0],
   put: [...pairs(8, [...[[-60, .3], [0, .3], [60, .32], [-52, .6], [30, .6]].map(([x, v]) => gun(1, x, v, 10)), deck(1, 4, .45, 42, 4), deck(1, 96, .42, 46, 4), deck(1, 160, .45, 36, 3), deck(1, 214, .5, 24, 2), flak(1, 130, .68, 4.2), dish(1, -84, .78, 9), door(1, 122, .3), door(1, 190, .6), cells(3, -70, .5, 9, 4, 4.6), cells(3, 92, .5, 8, 4, 4.6), flak(3, 126, .5, 4.2)]), gun(4, -56, .5, 10), gun(4, 70, .5, 10), flak(4, 10, .24, 4.2), [4, 122, .5, 12, 9, (q) => q.sensor(0, 0, 0, 9)],
-    ...[3, 5].map((j) => [j, 24, .5, BOX.W + 2, BOX.H + 1, (q) => q.at(0, .4, 0, (p) => p.at(0, 0, 0, (w) => carrierBay(w, { ...SLOT, back: j === 3 ? [0] : [] }), U / 4), 0, 0, U / 4)])],
+    ...[3, 5].map((j) => [j, 24, .5, BOX.W + 2, BOX.H + 1, (q) => q.at(0, .4, 0, (p) => p.at(0, 0, 0, (w) => carrierBay(w, { ...SLOT, back: j === 3 ? [0] : [] }), U / 4), 0, 0, U / 4), BOX.L + 1])],
   tails: [[0, 1, [-352, 112, 0], { deep: 60, th: 8 }], [1, -.08, [-375, -8, 314], { gold: 1.5, deep: 100 }], [-1, -.08, [-375, -8, -314], { gold: 1.5, deep: 100 }]], jets: [[4, 0, 25], [2, 50, 20], [2, -50, 20]],
   bow: (q) => { q.spine(0, 27, 0, 256, 9, { beam: 1 }); q.loft([[60, 3, 3, 22], [170, 12, 12, 26], [236, 11, 11, 27], [244, 9.6, 9.6, 27]], 'hex', 'hull', CER, { smooth: false }); } });
 
@@ -92,8 +92,8 @@ export const models = { C: {
   ship3: ['Force Majeure', 'Sovereign: a beam gun with a hull closed round it. Two hundred crew', ship3],
 } };
 // the hulls with the keel take the place of the old ones, with the same weapons
-const SAY = { ship2: 'Cruiser: eighty people, a dagger under a needle, two long guns in its sides, and nobody to blame', role8: 'Siege ship: one beam gun in an axe. There is no counter-offer', role10: 'Sovereign: one wide deck over one sharp keel, and two long guns in each valley. It brings its own terms' };
-const KEEL = ['ship1', 'ship2', 'ship3', 'role8', 'role10'];
+const SAY = { role3: 'Lance frigate: a needle round one gun, and three long blades that run straight back. It fires once, and then it is gone', role5: 'Cruiser: one armoured point, made again and again until it was a ship. Each step has larger guns than the last', role9: 'Salvage ship: it takes what is left of you in the arm of its keel, and sends the bill', ship2: 'Cruiser: eighty people, a dagger under a needle, two long guns in its sides, and nobody to blame', role8: 'Siege ship: one beam gun in an axe. There is no counter-offer', role10: 'Sovereign: one wide deck over one sharp keel, and two long guns in each valley. It brings its own terms' };
+const KEEL = ['ship1', 'ship2', 'ship3', 'role1', 'role2', 'role3', 'role4', 'role5', 'role6', 'role8', 'role9', 'role10', 'role11', 'role13', 'carrier1', 'fighter1', 'drone1', 'craft1', 'craft2', 'craft3'];
 models.P = { ...models.C, ...wing, ...roles, ...small, ...stations(() => ({ pal, models: models.P })) }; // the page shows set P under New designs
 export const before = {}; // the hulls before the keel, only for the page that shows both (own-ships.js)
 for (const key of KEEL) { const [name, say] = before[key] = models.P[key]; models.P[key] = [name, SAY[key] || say, keep(STATS[key], down[key])]; }
