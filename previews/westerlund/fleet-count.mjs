@@ -273,7 +273,7 @@ function materializeSide(spec, noTorps, rules) {
 
 // Run fixed-plan or Part D minimax best-plan matchup.
 export function runMatchup(job) {
-  const { specA, specB, n, seedBase = 1, opts = {}, plansA = null, plansB = null, screenN = 4 } = job;
+  const { specA, specB, n, seedBase = 1, opts = {}, plansA = null, plansB = null, screenN = 4, refineN = 0 } = job;
   const rules = getRules(opts.rulesName || 'RULES_1');
   const listA = materializeSide(specA, !!opts.noTorps, rules);
   const listB = materializeSide(specB, !!opts.noTorps, rules);
@@ -286,38 +286,44 @@ export function runMatchup(job) {
       chosenPlan = [plansA[0], plansB[0]];
     } else {
       const m = plansA.length, k = plansB.length;
-      const mat = Array.from({ length: m }, () => new Float64Array(k));
+      const sum = Array.from({ length: m }, () => new Float64Array(k));
+      const cnt = Array.from({ length: m }, () => new Int32Array(k));
       let sSeed = seedBase + 50000;
-      for (let i = 0; i < m; i++) {
-        for (let j = 0; j < k; j++) {
-          let sc = 0;
-          for (let q = 0; q < screenN; q++) {
-            sc += fight(listA, listB, { ...baseOpts, plan: [plansA[i], plansB[j]], seed: sSeed++ }).winScore;
-          }
-          mat[i][j] = sc / screenN;
+      const evalPair = (i, j, extra) => {
+        for (let q = 0; q < extra; q++) {
+          sum[i][j] += fight(listA, listB, { ...baseOpts, plan: [plansA[i], plansB[j]], seed: sSeed++ }).winScore;
+          cnt[i][j]++;
         }
-      }
-      // Side A maximizes min_j M[i][j] (tie-break highest row mean)
-      let bestA = 0, bestAMin = -1, bestAMean = -1;
+      };
       for (let i = 0; i < m; i++) {
+        for (let j = 0; j < k; j++) evalPair(i, j, screenN);
+      }
+      const rankRows = (rows, cols) => rows.map((i) => {
         let mn = 2, sm = 0;
-        for (let j = 0; j < k; j++) { if (mat[i][j] < mn) mn = mat[i][j]; sm += mat[i][j]; }
-        const avg = sm / k;
-        if (mn > bestAMin + 1e-9 || (Math.abs(mn - bestAMin) <= 1e-9 && avg > bestAMean + 1e-9)) {
-          bestA = i; bestAMin = mn; bestAMean = avg;
-        }
-      }
-      // Side B minimizes max_i M[i][j] (tie-break lowest col mean)
-      let bestB = 0, bestBMax = 2, bestBMean = 2;
-      for (let j = 0; j < k; j++) {
+        for (const j of cols) { const v = sum[i][j] / cnt[i][j]; if (v < mn) mn = v; sm += v; }
+        return { idx: i, mn, avg: sm / cols.length };
+      }).sort((a, b) => (Math.abs(b.mn - a.mn) > 1e-9 ? b.mn - a.mn : b.avg - a.avg));
+      const rankCols = (rows, cols) => cols.map((j) => {
         let mx = -1, sm = 0;
-        for (let i = 0; i < m; i++) { if (mat[i][j] > mx) mx = mat[i][j]; sm += mat[i][j]; }
-        const avg = sm / m;
-        if (mx < bestBMax - 1e-9 || (Math.abs(mx - bestBMax) <= 1e-9 && avg < bestBMean - 1e-9)) {
-          bestB = j; bestBMax = mx; bestBMean = avg;
+        for (const i of rows) { const v = sum[i][j] / cnt[i][j]; if (v > mx) mx = v; sm += v; }
+        return { idx: j, mx, avg: sm / rows.length };
+      }).sort((a, b) => (Math.abs(a.mx - b.mx) > 1e-9 ? a.mx - b.mx : a.avg - b.avg));
+
+      const allRows = Array.from({ length: m }, (_, i) => i);
+      const allCols = Array.from({ length: k }, (_, j) => j);
+      let candA = rankRows(allRows, allCols);
+      let candB = rankCols(allRows, allCols);
+
+      if (refineN > screenN) {
+        const topA = candA.slice(0, Math.min(2, m)).map((r) => r.idx);
+        const topB = candB.slice(0, Math.min(2, k)).map((c) => c.idx);
+        for (const i of topA) {
+          for (const j of topB) evalPair(i, j, refineN - cnt[i][j]);
         }
+        candA = rankRows(topA, topB);
+        candB = rankCols(topA, topB);
       }
-      chosenPlan = [plansA[bestA], plansB[bestB]];
+      chosenPlan = [plansA[candA[0].idx], plansB[candB[0].idx]];
     }
   }
 
@@ -422,6 +428,7 @@ if (!isMainThread && workerData?.__fleetCountWorker) {
       job.plansA = plans.A;
       job.plansB = plans.B;
       job.screenN = Math.max(1, Math.round((plans.screenN || 4) * scale));
+      job.refineN = plans.refineN ? Math.max(job.screenN, Math.round(plans.refineN * scale)) : 0;
     }
     jobs.push(job);
   };
@@ -509,9 +516,8 @@ if (!isMainThread && workerData?.__fleetCountWorker) {
   } else {
     // === Count 2 (RULES_2) Part E Tables 1-9: Standard ships first, then drawn ships ===
     const duelSearch = { A: DUEL_PLANS, B: DUEL_PLANS, screenN: 4 };
-    const sovSearch = { A: DUEL_PLANS, B: FLEET_PLANS, screenN: 2 };
-    const sovSearchFast = { A: DUEL_PLANS, B: FLEET_PLANS, screenN: 1 };
-    const fleetSearch = { A: FLEET_PLANS, B: FLEET_PLANS, screenN: 1 };
+    const sovSearchFast = { A: FLEET_PLANS, B: FLEET_PLANS, screenN: 1, refineN: 4 };
+    const fleetSearch = { A: FLEET_PLANS, B: FLEET_PLANS, screenN: 1, refineN: 4 };
 
     // Table 1: Steps with +-1 ship (standard first, then drawn exu, jsn, gfd, nmb)
     if (wanted.has(1)) {
@@ -657,7 +663,7 @@ if (!isMainThread && workerData?.__fleetCountWorker) {
         Dreadnought: std({ cls: 'Battlecruiser', n: 4 }),
         Sovereign: fleetSpec('std', 2),
       };
-      const duelSearch9 = { A: DUEL_PLANS, B: DUEL_PLANS, screenN: 2 };
+      const duelSearch9 = { A: DUEL_PLANS, B: DUEL_PLANS, screenN: 2, refineN: 4 };
       for (const clsName of ['Cruiser', 'Battlecruiser', 'Dreadnought', 'Sovereign']) {
         const clsIdx = CLASSES.indexOf(clsName);
         const list = SHIPS.filter((s) => classOf(s.len, RULES_2) === clsIdx);

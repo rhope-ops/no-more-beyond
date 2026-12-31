@@ -180,6 +180,26 @@ test('RULES_2 mechanics: shield break/delay, destructible turrets, crews/range/s
   assert.equal(rBlind.sides[1].torpsStopped, 0);
   assert.ok(rClear.sides[1].torpsStopped > 0);
 
+  // Single-gun ship in spread vs focus facing 2 targets must not suffer spread penalty (only 1 target engaged)
+  const oneGunCr = mk('one-gun-cr', 650, [gun('rail', 1.5, ALL_FREE)]);
+  const dummyFr = mk('dummy-fr', 400, []);
+  const rFoc1 = fight([oneGunCr], [dummyFr, dummyFr], { rules: RULES_2, seed: 3, startDist: 3000, noMove: true, noTurn: true, fireMode: 'focus', maxSeconds: 40 });
+  const rSpr1 = fight([oneGunCr], [dummyFr, dummyFr], { rules: RULES_2, seed: 3, startDist: 3000, noMove: true, noTurn: true, fireMode: 'spread', maxSeconds: 40 });
+  assert.equal(rSpr1.sides[0].hits, rFoc1.sides[0].hits, 'single-gun ship must not incur spread penalty');
+
+  // Stranded fighters: battle ends immediately once the carrier dies even while launched fighters remain alive
+  const carrierOnly = shipBlueprint(standardShipData('Carrier'), { rules: RULES_2 });
+  const killerSov = shipBlueprint(standardShipData('Sovereign'), { rules: RULES_2 });
+  const stdFtrBp = { std: shipBlueprint(standardShipData('Fighter'), { rules: RULES_2 }) };
+  const rCar = fight([carrierOnly], [killerSov], { rules: RULES_2, seed: 1, startDist: 6000, fighterBps: stdFtrBp, maxSeconds: 120 });
+  assert.equal(rCar.winner, 1, 'Sovereign must win as soon as the carrier dies');
+  assert.ok(rCar.sides[0].fightersLaunched > 0 && rCar.sides[0].fightersLost === rCar.sides[0].fightersLaunched, 'stranded fighters must all count as lost');
+
+  // Two great-gun Sovereigns (12 km reach, starting at 17 km) must close into range and fire
+  const greatSov = mk('great-sov', 3200, Array.from({ length: 8 }, () => gun('rail', 4.5, ALL_FREE)));
+  const rGreat = fight([greatSov], [greatSov], { rules: RULES_2, seed: 1, maxSeconds: 120 });
+  assert.ok(rGreat.sides[0].shots > 0 && rGreat.sides[1].shots > 0, 'great-gun Sovereigns must close from 17 km into 12 km reach and fire');
+
   const blockedSpineShip = mk('blocked-spine', 1800, [gun('spine', 6.0, 1 << 0), gun('rail', 3.0, ALL_FREE)]);
   assert.ok(shipBlueprint(blockedSpineShip, { rules: RULES_2 }).optRange <= 8000);
 
@@ -214,6 +234,40 @@ test('RULES_2 mechanics: shield break/delay, destructible turrets, crews/range/s
   const chaserSov = mk('chase-sov', 3200, [gun('rail', 4.5)]);
   const rCatch = fight([kiterFr], [chaserSov], { rules: RULES_2, seed: 1, startDist: 13000, plan: ['kite', 'charge'], maxSeconds: 300 });
   assert.equal(rCatch.winner, 1, '80 m/s charging Sovereign must catch 210/3 = 70 m/s kiting Frigate');
+
+  // 10. Echelon holds BC 1 km, Cr 3 km, Fr 4 km behind DN throughout the approach (even past 55 s where Fr would overtake DN)
+  const unarmedStd = (cls) => {
+    const d = standardShipData(cls);
+    return shipBlueprint({ ...d, cells: 0, guns: [] }, { rules: RULES_2, fightersOverride: 0 });
+  };
+  const echSide = [unarmedStd('Dreadnought'), unarmedStd('Battlecruiser'), unarmedStd('Cruiser'), unarmedStd('Frigate')];
+  const rEch = fight(echSide, [unarmedStd('Sovereign')], {
+    rules: RULES_2, seed: 1, startDist: 17000, plan: ['chargeBig', 'hold'], maxSeconds: 55, recordPositions: true,
+  });
+  const posByCls = Object.fromEntries(rEch.sides[0].positions.map((p) => [p.cls, p.x]));
+  const dBC = posByCls[5] - posByCls[4], dCr = posByCls[5] - posByCls[3], dFr = posByCls[5] - posByCls[2];
+  assert.ok(dBC >= 800 && dBC <= 1200, `BC echelon lag ${dBC.toFixed(0)} m must stay near 1000 m`);
+  assert.ok(dCr >= 2800 && dCr <= 3200, `Cr echelon lag ${dCr.toFixed(0)} m must stay near 3000 m`);
+  assert.ok(dFr >= 3800 && dFr <= 4200, `Fr echelon lag ${dFr.toFixed(0)} m must stay near 4000 m`);
+  const bsMirror = shipBlueprint(BY_ID['exu-P-ship3'], { rules: RULES_2 });
+  const rBsSym = fight([bsMirror], [bsMirror], { rules: RULES_2, seed: 1, plan: 'chargeBig', maxSeconds: 60, recordPositions: true });
+  assert.ok(Math.abs(rBsSym.sides[0].positions[0].x + rBsSym.sides[1].positions[0].x) < 1e-3, 'broadside mirror must advance symmetrically');
+
+  // 11. Broadside-heavy ship (bestBearing = -90 deg) on hitAndRun still aims its bow spinal, fires, and retreats past 20 km
+  const portBit = dirBit(0, 0, -1);
+  const broadsideSpinal = mk('bs-spinal', 1200, [
+    gun('spine', 6.0, 1 << bowBit),
+    ...Array.from({ length: 12 }, () => gun('rail', 3.0, 1 << portBit)),
+  ]);
+  const bsBp = shipBlueprint(broadsideSpinal, { rules: RULES_2 });
+  assert.ok(Math.abs(bsBp.bestBearing) > 0.5, 'test hull must have broadside bestBearing');
+  const rHR = fight([bsBp], [unarmedStd('Sovereign')], {
+    rules: RULES_2, seed: 1, startDist: 16000, plan: ['hitAndRun', 'hold'], maxSeconds: 140, recordPositions: true,
+  });
+  assert.ok(rHR.sides[0].shots > 0, 'broadside-heavy ship on hitAndRun must turn bow spinal onto target and fire');
+  const pA = rHR.sides[0].positions[0], pB = rHR.sides[1].positions[0];
+  const hrDist = Math.hypot(pB.x - pA.x, pB.z - pA.z);
+  assert.ok(pA.hrPhase === 'retreat' && hrDist > 20000, `ship must retreat after firing spinal (phase=${pA.hrPhase}, dist=${hrDist.toFixed(0)} m)`);
 });
 
 test('Proof 1: determinism and state-based damage conservation (<= 0.1%) hold under both RULES_1 and RULES_2', () => {

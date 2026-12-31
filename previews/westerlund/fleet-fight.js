@@ -195,7 +195,9 @@ export function shipBlueprint(shipData, { clsOverride = null, noTorps = false, r
     optRange = SIM.probeRanges[0];
   }
 
-  const hasWorkingSpinal = weapons.some((w) => w.role === 'spinal' && ((w.free >>> dirBit(w.d[0], 0, w.d[2])) & 1) !== 0);
+  const workingSpinal = weapons.find((w) => w.role === 'spinal' && ((w.free >>> dirBit(w.d[0], 0, w.d[2])) & 1) !== 0) || null;
+  const hasWorkingSpinal = workingSpinal !== null;
+  const spinalBearing = workingSpinal ? workingSpinal.restYaw : 0;
   let maxWeaponReach = 0;
   for (const w of weapons) if (w.free !== 0 && w.reach > maxWeaponReach) maxWeaponReach = w.reach;
 
@@ -204,7 +206,7 @@ export function shipBlueprint(shipData, { clsOverride = null, noTorps = false, r
     clsName: rules.CLASSES[cls], rulesName: rules.name, rawData: shipData, clsOverride, fightersOverride,
     maxHp: st.hp, maxShield: st.hp * rules.SHIELD.ratio, armor: st.armor,
     speed: st.speed, turn: st.turn * DEG, extraTargets: st.extraTargets, spreadPenalty: st.spreadPenalty,
-    weapons, pds, torps, fighters, optRange, bestBearing, hasWorkingSpinal, maxWeaponReach,
+    weapons, pds, torps, fighters, optRange, bestBearing, hasWorkingSpinal, spinalBearing, maxWeaponReach,
   };
 }
 
@@ -406,6 +408,28 @@ function stepTargetsAndMove(ctx, step, alive, aliveWar, aliveFighters, sleeping)
     const list = alive[side];
     const isSleep = sleeping[side];
     const warCount = aliveWar[side].length;
+    const isEchelon = pl.formation === 'echelon' && warCount > 1;
+    let minDepth = 0, leadX = gcx, leadZ = gcz, leadSpeed = Infinity, ax = side === 0 ? 1 : -1, az = 0;
+    if (isEchelon) {
+      minDepth = Infinity;
+      const wars = aliveWar[side];
+      for (let i = 0; i < warCount; i++) {
+        const d = SIM.echelonDepth[wars[i].cls] || 0;
+        if (d < minDepth) minDepth = d;
+      }
+      let lx = 0, lz = 0, lcnt = 0;
+      for (let i = 0; i < warCount; i++) {
+        const w = wars[i];
+        if ((SIM.echelonDepth[w.cls] || 0) === minDepth) {
+          lx += w.x; lz += w.z; lcnt++;
+          if (w.bp.speed < leadSpeed) leadSpeed = w.bp.speed;
+        }
+      }
+      leadX = lx / lcnt; leadZ = lz / lcnt;
+      const adx = cxs[1 - side] - leadX, adz = czs[1 - side] - leadZ;
+      const ad = Math.sqrt(adx * adx + adz * adz);
+      if (ad > 1e-6) { ax = adx / ad; az = adz / ad; }
+    }
 
     for (let i = 0; i < list.length; i++) {
       const s = list[i];
@@ -465,6 +489,7 @@ function stepTargetsAndMove(ctx, step, alive, aliveWar, aliveFighters, sleeping)
             wantYaw = Math.atan2(-dz, -dx);
             if (dist >= SIM.hitAndRunRetreatDist) { s.hrPhase = 'attack'; s.hrVolleyStart = -1; }
           } else {
+            if (s.bp.hasWorkingSpinal) wantYaw = wrapAngle(angTo - s.bp.spinalBearing);
             const attackDist = s.bp.hasWorkingSpinal ? probeLast : opt;
             if (dist > attackDist * SIM.rangeCloseMult) { vx = ux; vz = uz; }
             else {
@@ -483,7 +508,20 @@ function stepTargetsAndMove(ctx, step, alive, aliveWar, aliveFighters, sleeping)
           } else { vx = -uz * SIM.orbitSide; vz = ux * SIM.orbitSide; }
         }
 
-        if (!s.isFighter && warCount > 1 && !(moveMode === 'hitAndRun' && s.hrPhase === 'retreat')) {
+        // Maintain echelon depth behind lead class (BC 1 km, Cr 3 km, Fr 4 km) and exempt echelon from centroid cohesion pull
+        let speedCap = Infinity;
+        const myDepth = isEchelon && !s.isFighter ? ((SIM.echelonDepth[s.cls] || 0) - minDepth) : 0;
+        if (myDepth > 0 && moveMode !== 'kite' && !(moveMode === 'hitAndRun' && s.hrPhase === 'retreat')) {
+          const ahead = (s.x - leadX) * ax + (s.z - leadZ) * az;
+          const err = ahead + myDepth; // > 0 means ahead of assigned echelon depth behind lead
+          const fProj = vx * ax + vz * az;
+          if (err > 50) {
+            if (fProj > 0) { vx -= fProj * ax; vz -= fProj * az; }
+            if (err > 200) { vx -= ax * 0.35; vz -= az * 0.35; }
+          } else if (err >= -50 && fProj > 0) {
+            speedCap = leadSpeed * speedMult;
+          }
+        } else if (!isEchelon && !s.isFighter && warCount > 1 && !(moveMode === 'hitAndRun' && s.hrPhase === 'retreat')) {
           const cdx = gcx - s.x, cdz = gcz - s.z;
           const cd = Math.sqrt(cdx * cdx + cdz * cdz);
           if (cd > SIM.cohesionDist) {
@@ -496,9 +534,10 @@ function stepTargetsAndMove(ctx, step, alive, aliveWar, aliveFighters, sleeping)
 
         const vl = Math.sqrt(vx * vx + vz * vz);
         let effSpeed = s.bp.speed * speedMult;
+        if (effSpeed > speedCap) effSpeed = speedCap;
         if (vl > 1e-6 && SIM.reverseSpeedMult < 1) {
           const fdot = (vx / vl) * s.cosYaw + (vz / vl) * s.sinYaw;
-          if (fdot < 0) effSpeed *= SIM.reverseSpeedMult;
+          if (moveMode === 'kite' || fdot < -1e-6) effSpeed *= SIM.reverseSpeedMult;
         }
         const stepDist = effSpeed * dt;
         s.nx = vl > 1e-6 ? s.x + (vx / vl) * stepDist : s.x;
@@ -509,7 +548,9 @@ function stepTargetsAndMove(ctx, step, alive, aliveWar, aliveFighters, sleeping)
         s.hasNext = true;
       } else if (!noTurn) {
         const angTo = Math.atan2(main.f.z - s.z, main.f.x - s.x);
-        const wantYaw = wrapAngle(angTo - s.bp.bestBearing);
+        const wantYaw = (!s.isFighter && pl.move === 'hitAndRun' && s.bp.hasWorkingSpinal)
+          ? wrapAngle(angTo - s.bp.spinalBearing)
+          : wrapAngle(angTo - s.bp.bestBearing);
         const diff = wrapAngle(wantYaw - s.yaw);
         const maxTurn = s.bp.turn * dt;
         s.nx = s.x; s.nz = s.z;
@@ -1191,7 +1232,7 @@ export function fight(listA, listB, opts = {}) {
       }
     }
 
-    return {
+    const out = {
       shipsStart: initialWarships[side] || initialTotalShips[side],
       shipsLost: wars.length ? warshipsLost : fightersLost,
       warshipsLost,
@@ -1207,6 +1248,8 @@ export function fight(listA, listB, opts = {}) {
       torpsFired: stats[side].torpsFired, torpsStopped: stats[side].torpsStopped,
       sovSoloSeconds,
     };
+    if (opts.recordPositions) out.positions = wars.map((w) => ({ id: w.bp.id, cls: w.cls, x: w.x, z: w.z, alive: w.alive, hrPhase: w.hrPhase }));
+    return out;
   });
 
   return {
