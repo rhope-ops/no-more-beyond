@@ -13,8 +13,9 @@ sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tests")]
 import aa_lock_visual_e2e as L  # noqa: E402
 from browser import launch  # noqa: E402
 
-MAKERS = "cng exu gfd jsn nmb spc uic asi mma".split()
-END = 17.5 * 60  # s: the job stops at 20 minutes, and a picture that comes too late is lost
+MAKERS = os.environ.get("BLAST_MAKERS", "cng exu gfd jsn nmb spc uic asi mma").split()  # a part of them
+VIEWS = os.environ.get("BLAST_VIEWS", "seat near").split()
+END = 13 * 60  # s: the guard of the job stops it at 14 minutes, and a picture that comes too late is lost
 SETS = {"new": {"seat": [0.1, 0.5, 1, 2], "near": [0.5, 1.2, 3.2]}, "old": {"seat": [0.5, 1], "near": [1.2]}}
 # forward to x seconds after the ship breaks, without a picture on the way
 TO = "([x, near1]) => { " + L.HAND + """ return (() => { const S = window.lock, st = S.stage, draw = st.C.render; st.C.render = () => {}; let n = 0; const old = () => (st.wrecks[1] == null ? -9 : st.now2 - st.wrecks[1] - .62);
@@ -34,7 +35,7 @@ def main():
     with sync_playwright() as pw:
         b = launch(pw.chromium)
         for view, (wide, high) in (("seat", (2560, 1263)), ("near", (1366, 768))):
-            for m in MAKERS:
+            for m in MAKERS if view in VIEWS else []:
                 if time.time() - t0 > END:
                     left.append(f"{m}-{view}")
                     continue
