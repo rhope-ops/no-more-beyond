@@ -1,18 +1,18 @@
-// Your requests: one list of what the Maintainer asked for, and where each thing stands now. The tab Game now shows it. This file is the only home of the list: change a line here when its state changes.
+// Your requests: one list of what the Administrator asked for, and where each thing stands now. The tab Game now shows it. This file is the only home of the list: change a line here when its state changes.
 // [what you asked for, state, where it is or what is missing]. States: live, you (waits for your answer), work, next, later
 export const STATES = { you: 'Waits for your answer', work: 'In work now', next: 'Not started', live: 'You can see it now', later: 'Your list for later' };
-export const AS_OF = 'December 28, 6:20 AM Central';
+export const AS_OF = 'December 28, 8:50 AM Central';
 export const ORDERS = [
   ['The guided play and the new fight', [
     ['Your eight points of December 27, 1 to 6: camera, three windows, one line for each weapon, engines and trails, a shield for each faction, no lag', 'live', 'Game now, Guided play and The fight. How smoothly it runs on your laptop is not proven yet.'],
-    ['Points 7 and 8: the angled hex map, and flying that never stops', 'you', 'Game now, Two hex maps. Which one should the flying use?'],
+    ['Points 7 and 8: the angled hex map, and flying that never stops', 'next', 'You picked the hybrid, with smaller things inside it. Next comes the plan for the map and the flying.'],
     ['All text of the sandbox written like people talk', 'live', 'Game now, Guided play.'],
     ['Congress ships in the darker silver', 'live', 'Ships, The Congress. The stations keep their black glass.'],
     ['Waiting for a better strike has a price, and the enemy learns to read you', 'live', 'Game now, The fight.'],
   ]],
   ['Antigravity’s round of December 27', [
     ['Its speed work', 'live', 'Checked: the same results to the last digit, and damage takes about a fifth less time. This page runs on it.'],
-    ['Its 14 missing ships', 'you', 'Ships, the last shelf: Antigravity’s proposals. None of them is in the game.'],
+    ['Its 14 missing ships', 'you', 'Ships, New ships, side by side. Each one stands next to my own version of it. None of them is in the game.'],
     ['Its side thrusters for seven ships', 'you', 'The same shelf, size Small. Facing would count for less with them.'],
     ['Its firing solution in three looks', 'you', 'You decide in the chat. The new fight already does most of it. New in it: a lock that you earn, and a line that shows where to aim.'],
     ['Its battle of 300 ships', 'you', 'You decide in the chat. It is a second fight with its own rules: today it makes no difference there which way a ship faces.'],
@@ -21,11 +21,13 @@ export const ORDERS = [
     ['Five faults that it found in the sandbox', 'work', 'Repaired. They come with the next update of the guided play.'],
   ]],
   ['Ships and structures', [
+    ['My own ships for the gaps in each faction', 'you', 'Ships, New ships, side by side: 21 of mine, and 14 of Antigravity’s ideas the way I would build them. None of them is in the game.'],
+    ['Fixed places on each hull, and many hulls to choose from', 'you', 'The new tab Hulls shows each hull with its places and its variants, and the 13 that are missing. Say Yes, Maybe or No there.'],
     ['No More Beyond stations again, as a small ringworld', 'live', 'Structures, No More Beyond: the tower city “Invisible Hand” with its ring. It is in the game model too.'],
     ['A base of the Demiurges on a comet that goes round its star', 'next', 'You said Yes on December 25. The model is here, in World. It still has to go into the game.'],
     ['Colonies for No More Beyond: Market Depth', 'next', 'You said Yes on December 25. It still has to go into the game. The asteroid, the ice rock and the moon are out.'],
     ['New stations for No More Beyond, in three sizes', 'live', 'Structures: the ribbon (small), “Comparative Advantage” (middle) and “Invisible Hand” (large). The old ones are gone.'],
-    ['Perdition’s Reach more gruesome: teeth, mouths, a squid that eats through a hull', 'next', 'You said Yes to both studies, the hand and the belly. They still have to become real ships.'],
+    ['Perdition’s Reach more gruesome: teeth, mouths, a squid that eats through a hull', 'you', 'You said Yes to both studies. Now they are ships: Laying On (the hand) and Daily Bread (the belly), on the shelf New ships, side by side.'],
     ['Your notes on the films, 5:19 to 5:28 PM', 'you', 'All made again. You said Yes to Open bow, the Navy gun and The light that stays. The others are in Pending Approval. A few of them already have your mark in Combat, and that one counts.'],
     ['The inside of a Reach ship: the pilot is the ship, and there is no crew', 'work', 'It gets the picture Nerves of the ship hub in place of a bridge.'],
     ['Plain names: Xenoforms by their weapon, Demiurge ships by what people think they are for', 'live', 'Such as Heavy Lance, Quad Laser Base, Presumed Observatory.'],

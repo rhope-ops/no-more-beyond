@@ -5,7 +5,7 @@ export const DAY = 86400;
 export const GOODS = ['ore', 'ice', 'nevenite', 'plate', 'parts', 'supplies', 'fuel', 'slag'];
 export const NAMES = { ore: 'Ore', ice: 'Ice', nevenite: 'Nevenite', plate: 'Plate', parts: 'Machine parts', supplies: 'Supplies', fuel: 'Fuel', slag: 'Slag' };
 export const RECIPE = { ore: { plate: .5, parts: .12, slag: .38 }, ice: { fuel: .6, supplies: .3, slag: .1 } }; // ordinary ore has no nevenite in it: no recipe makes it
-// ---------- rocks. kg of a body, kg/m3. nevenite (the Maintainer, 2026-12-22): very rare, but large when found
+// ---------- rocks. kg of a body, kg/m3. nevenite (the Administrator, 2026-12-22): very rare, but large when found
 export const FIELD = { ore: { bodies: 6, kg: [2.5e7, 6e7], density: 3200, parts: { ore: 1 } }, ice: { bodies: 3, kg: [1.2e7, 2.5e7], density: 950, parts: { ice: 1 } } };
 export const NEVENITE = { chance: .004, kg: [4e8, 1.2e9], density: 5200, parts: { nevenite: .02, slag: .98 }, far: 9e6 }; // chance: for each rock that a miner opens. far: m from the base. One deposit gives 8,000 to 24,000 t
 export const LIGHT = 40e6;                                              // W of mining light at the rock: with .3 of it at work and 2,000 J/kg (deposit.js) that is 6 t/s

@@ -1,5 +1,5 @@
 # Plan: Xenoform behavior (no code yet, 2026-12-23)
-Status: draft for review before any code. Maintainer: "Worth making deeper: ... Xenoform behavior."
+Status: draft for review before any code. Administrator: "Worth making deeper: ... Xenoform behavior."
 **Hard limits.** Not playable. Nothing of theirs is installed on a ship; recovered pieces go to research only. Mystery is never solved (evidence fits all three ideas: Demiurge legacy, seekers of Demiurges, or something else). Equal-size combat target: five equal-size Union ships match one Xenoform ship; other factions keep their own strength ranks. Dread comes from the unknown, not warnings or dialogue.
 **Problem.** Today `game-war.js` `visit()` spawns one Xenoform ship every 48 days (`day % 48 === 30`) at the busiest place, fights for 2 days, then vanishes. There are no patterns to learn, no way to use their presence, no tension before arrival, and no lasting trace after they leave.
 **Designs (simplest first).**

@@ -8,8 +8,8 @@ else {
   // A head serves a target when its line is free and its barrel, from the middle of the head to the mouth, touches no part of the hull but its own foot
   // targets at 40 to 85 degrees off the bow, at each roll of the ship: there the rules shoot (95 % of the light), and a player can roll and turn
   const cone = Array.from({ length: 160 }, (_, i) => { const a = (40 + 45 * (i * .618 % 1)) * Math.PI / 180, r = i * 2.39996; return new THREE.Vector3(Math.cos(a), Math.sin(a) * Math.cos(r), Math.sin(a) * Math.sin(r)); });
-  // what the two heads of a gun must see together. The Final Offer hides its heads between the claws, so there a part of the targets stays without a free line
-  const LEAST = { 'nmb-P-role8': { Laser: .8, Beam: .95 } }, MORE = { 'asi-A-ship2': 1.25 };
+  // what the two heads of a gun must see together
+  const LEAST = {}, MORE = { 'asi-A-ship2': 1.25 };
   for (const id of [...Object.keys(HEADS), ...Object.keys(SLITS)]) test(`${id}: the rules see the same ship, each beam lies on the axis of its barrel, and each gun has a head with a free line`, async () => {
     const A = await build(id, false), B = await build(id, true), a = ship(id, A.userData), b = ship(id, B.userData); assert.ok(!A.userData.mouths.some((m) => m.part?.o?.head), 'without the switch there is no head'); assert.equal(JSON.stringify(b), JSON.stringify(a), 'parts, shares, places and cells');
     let turns = 0, hits = 0; const feet = new Set(B.userData.parts.filter((p) => p.o?.foot).map((p) => p.node)); const H = mouths(B).filter((m) => m.mount?.o.head), rc = new THREE.Raycaster(), all = []; B.traverse((o) => { if (o.isMesh && o.visible && !o.material.transparent) all.push(o); }); assert.equal(H.length, 4); const say = [];

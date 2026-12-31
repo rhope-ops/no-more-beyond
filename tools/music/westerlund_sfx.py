@@ -17,7 +17,7 @@ Original synthesis only: numpy and scipy, no samples, no numba (so it does not i
 banks with stiffened-plate mode ratios and per-mode damping, contact-force exciters, stick-slip friction trains,
 dispersive bending-wave paths, skewed jet noise, a glottal source with free formants, and noise
 impulse responses with frequency-dependent decay. Output is deterministic: each file has its own seed.
-No rattle (the Maintainer, 2026-12-22): no rain of small bouncing metal pieces behind a sound, no loose plates.
+No rattle (the Administrator, 2026-12-22): no rain of small bouncing metal pieces behind a sound, no loose plates.
 """
 import argparse, json, subprocess, sys, tempfile, zlib
 from concurrent.futures import ProcessPoolExecutor

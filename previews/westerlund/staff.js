@@ -7,8 +7,8 @@ import { KINDS } from './crew.js';
 import { Crew, KIND, DEPT, RARE, HAND, DEPUTY, LEADER, DEAD, GONE, hash, dice, need, GROW } from './people.js';
 import { sumOf } from './traits.js'; import { effects, expertOf, LINE } from './perks.js'; import { heart, refuse, deed } from './loyal.js'; import { seats as beside } from './crew-mix.js'; import { sense } from './neven-mind.js';
 
-// name: for the screen. in: who does its work on a ship that is too small for it. from: crew number at which it opens, with: and with this on the ship already at the smaller number (the Maintainer: a small ship has three, a capital ship all nine)
-// today: what a fight reads of it now. later: the place where battle.js can read its factor when the Maintainer wants more
+// name: for the screen. in: who does its work on a ship that is too small for it. from: crew number at which it opens, with: and with this on the ship already at the smaller number (the Administrator: a small ship has three, a capital ship all nine)
+// today: what a fight reads of it now. later: the place where battle.js can read its factor when the Administrator wants more
 export const DEPARTMENTS = {
   command: { name: 'Command', today: 'repairs at its station, defense against boarders', later: 'wit(): number and delay of the orders' },
   helm: { name: 'Helm', in: 'command', from: 20, today: 'the same', later: 'agile(): turn, roll and dodge' },
@@ -31,7 +31,7 @@ export function berths(ship) {
     if (!share.length) return 'engineering'; share.forEach(([, s], j) => { owe[j] += s; }); const j = owe.reduce((a, x, q) => (x > owe[a] + 1e-9 ? q : a), 0); owe[j] -= share.reduce((n, [, s]) => n + s, 0); return share[j][0]; });
 }
 
-// ---- how many people a leader can lead (the Maintainer: rank and skill set a number. Above it each extra person helps less, far above it the whole team gets worse. Deputies raise the number)
+// ---- how many people a leader can lead (the Administrator: rank and skill set a number. Above it each extra person helps less, far above it the whole team gets worse. Deputies raise the number)
 export const RANKS = ['Hand', 'Lead', 'Chief', 'Officer', 'Senior officer', 'Head'], SPAN = [2, 4, 8, 16, 40, 100], NEEDS = [1, 1, 3, 6, 10, 15]; // NEEDS: level for a rank on board. Who comes from a school has the rank already
 export const spanOf = (rank, skill) => SPAN[rank] * (.4 + .2 * skill);               // skill 3 is 1
 export const HALF = .5;                                                              // a deputy adds this share of the own span, and a leader can use as many deputies as the own rank
@@ -94,7 +94,7 @@ export const able = (crew, i, dept, E) => { const N = nature(crew, i); return Ma
 // what perks change on the ship itself
 export function gear(ship, E) { const fit = { ...ship.fit }; for (const k in E.fit) if (fit[k] != null) fit[k] *= E.fit[k]; for (const k in E.more) if (fit[k] != null) fit[k] += E.more[k]; return { fit, ...(ship.board && { board: { ...ship.board, men: Math.round(ship.board.men * E.men) } }) }; }
 
-// ---- after the fight. The Maintainer: death is final, many are only wounded and come back
+// ---- after the fight. The Administrator: death is final, many are only wounded and come back
 export const SAVED = .5, WARD = { hurt: [5, 15], down: [15, 45], saved: [40, 120] }; // SAVED: share of those who fell in the fight and are still alive when a medic comes, for an average medic. WARD: days in bed
 export const DOSE = 100;                                                              // Gy, for a baseline human: above it nobody can help. The medicine of 2447: today 10 Gy is the end
 // members: Side.crew of the battle. from: place of this ship in a joined group. lost: nothing = the ship is ours. 'left': who could act is in the pods. 'taken': who lives is a prisoner. 'destroyed': only who got out in time lives

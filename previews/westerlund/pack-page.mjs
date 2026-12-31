@@ -7,7 +7,7 @@
 // How it groups: the file names stay the same from one build to the next, so a publish names only what changed.
 //   core: what the start needs (core-sim: the part that a worker needs too, with no three). sim: more for a worker.
 //   f-<faction>, show-<part>, plans, bodies, data-*: what only that one "door" needs, so a faction loads when it is opened.
-//   data-hulls: two large tables (1.4 MB) that only some films need. f-newcomers: the six directions for the new alien faction.
+//   data-hulls: two large tables (1.4 MB) that only some films need. hulls-tab: the tab Hulls and its data. f-newcomers: the six directions for the new alien faction.
 //   shared-<factions>: what those factions need together (shared-many: MANY or more, and a small module that imports nothing which only they need). shared-show, shared: of no
 //   faction. A module in a shared file imports only modules that
 //   the same factions or more need, so no two files can import each other in a ring.
@@ -48,7 +48,7 @@ const plain = {
 
 // the group that a file belongs to, by its name alone: a faction, a part of the show room, or a kind of plain data
 const owner = (file) => {
-  const own = [[/^plan-/, 'plans'], [/^(battle-ships|intel-hulls)\./, 'data-hulls']].find(([r]) => r.test(file));
+  const own = [[/^plan-/, 'plans'], [/^(battle-ships|intel-hulls)\./, 'data-hulls'], [/^hull-(view|data|ideas|more)\./, 'hulls-tab']].find(([r]) => r.test(file));
   if (own) return own[1];
   let m = file.match(/^body-(\w+)\.js$/);
   if (m) return `b-${m[1]}`;
@@ -79,6 +79,7 @@ function group(id, { getModuleInfo, getModuleIds }) {
     // a small module of two or three factions needs no file of its own when all that it imports is in the start, the worker part, shared-many, or as small as it is
     const wide = (x) => { const d = [...doors.get(x) ?? []]; return d.includes(MAIN) || d.some((q) => WORKERS.includes(q)) || d.filter((q) => /^[fb]-/.test(q)).length >= MANY; };
     const light = (x, seen = new Set()) => { if (seen.has(x)) return true; seen.add(x); return getModuleInfo(x).code.length < 4000 && getModuleInfo(x).importedIds.every((i) => getModuleInfo(i).isExternal || wide(i) || light(i, seen)); };
+    for (const set of doors.values()) if (set.size > 1) set.delete('f-agf'); // the shelf of new ships borrows from every faction: what it shares stays in the file of that faction, so the shelf makes no more files
     for (const [x, set] of doors) {
       if (getModuleInfo(x).isEntry) continue;
       const worker = WORKERS.some((q) => set.has(q)), one = set.size === 1 && [...set][0], fans = [...set].filter((d) => /^[fb]-/.test(d)).map((d) => (d[0] === 'b' ? `${d.slice(2)}.body` : d.slice(2))).sort();
@@ -88,7 +89,7 @@ function group(id, { getModuleInfo, getModuleIds }) {
       else if (/^(battle-ships|intel-hulls)\./.test(name(x))) key = 'data-hulls';
       else if (/^fleet-mi\d\./.test(name(x))) key = 'f-newcomers';
       else if (low(x) && [...set].some((d) => later.has(d))) key = 'later';
-      else if (one) key = one.startsWith('b-') ? 'bodies' : /^(f-|show-|data-|human-body-|plans$)/.test(one) ? one : 'extra';
+      else if (one) key = one.startsWith('b-') ? 'bodies' : /^(f-|show-|data-|human-body-|plans$|hulls-tab$)/.test(one) ? one : 'extra';
       else if (fans.length) key = fans.length >= MANY || light(x) ? 'shared-many' : `shared-${fans.join('-')}`;
       else key = [...set].every((d) => d.startsWith('show-')) ? 'shared-show' : 'shared';
       // a page of its own: a start file over the size limit goes in parts. A part holds only modules whose imports are all in it or in a deeper part, so no two files import each other

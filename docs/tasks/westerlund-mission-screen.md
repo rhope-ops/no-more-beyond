@@ -16,4 +16,4 @@
 **Keys.** 1 to 5 choose, Enter confirms, Esc folds the panel, T sets the course to the place of the mission.
 **What can go wrong.** Long rows (the longest option with its price is the test) · the price hides the words (words first, price dimmer) · two panels at one time (a fight has the right side, this panel the left).
 **Test.** All missions in a browser at 1080p and 4K: no overflow, no `{`, contrast 4.5 to 1; the price on the screen equals what is paid (exists: `join-story.test.mjs`); one campaign played with keys only.
-**Files.** `show-mission.js` (drawing) and `mission-words.js` (price as text, pure, tested). **Open for the Maintainer:** hide or show that an option counts for the claim (REC: hide, and show the new number after it).
+**Files.** `show-mission.js` (drawing) and `mission-words.js` (price as text, pure, tested). **Open for the Administrator:** hide or show that an option counts for the claim (REC: hide, and show the new number after it).

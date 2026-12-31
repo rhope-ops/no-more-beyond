@@ -1,6 +1,6 @@
 name: browser
 # Headless-browser checks (Playwright + Chromium): the visual end-to-end tests in tests/*_visual_e2e.py.
-# Pull requests and manual runs only, never on push (AGENTS.md "Project rules": GitHub Actions; the repo is public).
+# Pull requests and manual runs only, never on push (the repo is public).
 on:
   pull_request:
   workflow_dispatch:
@@ -8,9 +8,13 @@ permissions:
   contents: read
 jobs:
   visual:
-    name: browser
+    name: browser ${{ matrix.part }} of 2
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false  # each part says what it found, also when the other one fails
+      matrix:
+        part: [1, 2]  # all tests together need more than the 20 minutes (2026-12-28)
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -20,9 +24,15 @@ jobs:
           pip install playwright==1.63.0 pillow==13.0.0
           python3 -m playwright install --with-deps chromium
       - name: Visual end-to-end tests (server target)
+        env:
+          PART: ${{ matrix.part }}
         run: |
           set -e
+          export LC_ALL=C
           for t in tests/*_visual_e2e.py; do
+            # part 2: from westerlund_l to the end of the alphabet. Part 1: every other test
+            part=1; [[ "$t" > "tests/westerlund_l" ]] && part=2
+            [ "$part" = "$PART" ] || continue
             echo "::group::$t"
             python3 "$t" --target server --out-dir "/tmp/visual/$(basename "$t" .py)"
             echo "::endgroup::"

@@ -4,7 +4,7 @@
 //   more: { sand, decoy, pods: pieces more }   fit: { dv, loop, roll, turn, push: times }   the numbers of the ship that battle.js reads      men: times, people in each boarding craft
 //   gives: a timed ability (abilities.js) that the player can order without a leader who knows it. A perk should change what the player can do, not only a number (the coordinator, 2026-12-23)
 //   heal, learn, wage, hire, fee: times (hire: price of a new hand, fee: what a market takes, for eco.js)      mood: steps for everybody      income: times, jobs and captains      talk: chance more in a talk      save: share more of the fallen who live      ships: more ships in the fleet
-export const LINES = { gunnery: 'Gunnery', helm: 'Helm', engineering: 'Engineering', command: 'Command', trade: 'Trade and industry', science: 'Salvage and science', diplomacy: 'Diplomacy' }; // the seven of the Maintainer, 2026-12-23
+export const LINES = { gunnery: 'Gunnery', helm: 'Helm', engineering: 'Engineering', command: 'Command', trade: 'Trade and industry', science: 'Salvage and science', diplomacy: 'Diplomacy' }; // the seven of the Administrator, 2026-12-23
 export const LINE = { gunnery: 'gunnery', helm: 'helm', engineering: 'engineering', control: 'engineering', command: 'command', marines: 'command', medical: 'science', sensors: 'science', deck: 'trade' }; // which line of the player a department belongs to
 const p = (name, line, need, say, does) => ({ name, line, need, say, ...does });
 // need: skill of the player in that line

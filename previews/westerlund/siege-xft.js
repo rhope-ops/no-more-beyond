@@ -1,4 +1,4 @@
-// Three new forms for the siege ship of the Xenoforms (xft-R-role8). The Maintainer, 2026-12-24: "i dislike this XFT model." (two smooth arcs with rings of light round a ball). Drafts for a choice on the tab Pending Approval, not in the catalog.
+// Three new forms for the siege ship of the Xenoforms (xft-R-role8). The Administrator, 2026-12-24: "i dislike this XFT model." (two smooth arcs with rings of light round a ball). Drafts for a choice on the tab Pending Approval, not in the catalog.
 // All three: one gun along the axis and no other sign of what they are. Grown dark stone, worn pale at the edges, no tube, no ring, no line of light. About 1,400 m long.
 // a: a closed body that is cut from end to end; the cut is the gun. b: blades on one side of a long spine, closed like a fan. c: some hundred shards that keep an empty line free, and nothing holds them.
 import { ST, DK, rule, slab } from './arms-xft.js';

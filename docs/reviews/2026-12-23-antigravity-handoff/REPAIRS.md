@@ -77,7 +77,7 @@ Correct one line in `REPORT.md`: the red test 1 of `hub.test.mjs` is not older t
 Change the plan `docs/tasks/westerlund-xenoforms.md`. Write no code for it yet.
 - Five equal-size Union ships match one Xenoform ship. The other factions have their own ranks. "80 to 86 % against each faction" is not the decision.
 - Add: factions attack Xenoforms to get their technology.
-- Take out "Lure hostile fleets" until the Maintainer answers.
+- Take out "Lure hostile fleets" until the Administrator answers.
 
 ## 4. The world, the war and your changes to old tests
 

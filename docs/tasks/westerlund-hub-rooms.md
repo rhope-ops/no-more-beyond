@@ -2,10 +2,10 @@
 
 Branch `claude/westerlund-hub`. Files: `hub-rooms.js`, `hub-works.js`, `hub-view.js`, `hub.css`, `hub-play.mjs`, new `hub-room-*.js`, a bake tool in `tools/`. Not touched: `hub-people.js`, `body.js`, `body-move.js`, and the calls to `Staff` and `bodiesFor`.
 
-**Problem.** The Maintainer refused the rooms: bland, ugly, old. Three causes, seen in the pictures. (1) One `shell()` makes each room: same wall, desk, door, lamps. (2) The camera stands 26 m away, in front of a doll house. (3) The light is two spots with no shadow on the laptop level, so nothing touches the floor and all forms are flat. New furniture alone does not repair (2) and (3).
+**Problem.** The Administrator refused the rooms: bland, ugly, old. Three causes, seen in the pictures. (1) One `shell()` makes each room: same wall, desk, door, lamps. (2) The camera stands 26 m away, in front of a doll house. (3) The light is two spots with no shadow on the laptop level, so nothing touches the floor and all forms are flat. New furniture alone does not repair (2) and (3).
 
 **Designs, simplest first**
-- A. New forms with the present light. Cheap, but still flat on the laptop, which is the computer the Maintainer uses.
+- A. New forms with the present light. Cheap, but still flat on the laptop, which is the computer the Administrator uses.
 - B. New forms, and light in a coarse 3D grid that the page calculates in the flight. No files, fits each load of the ship. Shadows are 10 cm soft, so small things float.
 - C (chosen). New forms, and light calculated before by a tool: a path tracer writes one light picture for each room. The shader reads it one time for each pixel, which costs less than the lights of today. Shadows under a cup and light from a wall are real.
 - Why C: it is the only one that gives true contact and dark corners at the light level. A stays the fallback while a light picture loads, or when it is missing.

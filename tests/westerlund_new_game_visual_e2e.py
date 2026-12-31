@@ -13,6 +13,7 @@ import functools
 import http.server
 import sys
 import threading
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -24,6 +25,9 @@ SLOW, PICTURE = 240_000, 120_000  # ms for a step and for a picture: a computer 
 # nothing comes or fades any more. What pulses for ever does not count
 CALM = """() => !document.querySelector('.step.off') && document.getAnimations().every((a) => a.playState !== 'running' || a.effect.getComputedTiming().iterations === Infinity)"""
 LIVES = ["officer", "volunteer", "surveyor", "tow", "delegate"]
+# a slow computer draws a ship only now and then, and its picture can be read only in the same frame: so this looks at each frame, for at most five seconds
+DRAWN = """() => Promise.all([...document.querySelectorAll('.berth canvas')].map((e) => { const o = document.createElement('canvas'); o.width = o.height = 40; const g = o.getContext('2d', { willReadFrequently: true }), end = performance.now() + 5000;
+  return new Promise((r) => { const f = () => requestAnimationFrame(() => { g.clearRect(0, 0, 40, 40); g.drawImage(e, 0, 0, 40, 40); const n = g.getImageData(0, 0, 40, 40).data.filter((x, i) => i % 4 === 3 && x > 60).length; if (n > 30 || performance.now() > end) r(n); else f(); }); f(); }); }))"""
 LOOK = """() => {
   const root = document.querySelector('#new'), bad = [], words = [], walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   while (walk.nextNode()) { const t = walk.currentNode, p = t.parentElement; if (!t.data.trim() || p.closest('title') || !p.getClientRects().length) continue; const s = getComputedStyle(p); if (s.visibility === 'hidden' || p.closest('.step.off') || (root.classList.contains('busy') && !p.closest('.yard'))) continue;
@@ -74,7 +78,9 @@ def main(argv=None):
             bad = p.evaluate(LOOK)
             check(f"{w}: {name}: words and pictures", not bad, "; ".join(bad[:6]))
             if args.out_dir:
-                p.screenshot(path=str(Path(args.out_dir) / f"{name}-{w}.png"), timeout=PICTURE)
+                t = time.monotonic()
+                p.screenshot(path=str(Path(args.out_dir) / f"{name}-{w}.png"), timeout=PICTURE)  # without a graphics chip the hall takes long to draw
+                check(f"{w}: {name}: the picture comes in time", time.monotonic() - t < 40, f"{time.monotonic() - t:.1f} s")
 
         now = ".step:not(.off) "
         captain = lambda k: p.evaluate(f"() => newGame.c.{k}")  # noqa: E731
@@ -82,23 +88,30 @@ def main(argv=None):
         p.fill(now + "input", "Mara Voss")
         look("name")
         p.keyboard.press("Enter")
-        p.wait_for_timeout(700)  # a new step takes no press while it comes
+        p.wait_for_timeout(1300)  # a new step takes no press while it comes
         p.click(now + '[data-id="curious"]', force=True)
         p.mouse.move(w * .4, h * .7)
         look("self")
         check(f"{w}: one trait, and the line waits for the second", captain("person") == ["curious"] and p.evaluate("() => newGame.step") == "self")
+        if w == 1280:  # the graphics driver starts again in the middle of a step: the page goes on
+            p.evaluate("() => { globalThis.gl = [...document.querySelectorAll('.berth canvas')].map((e) => e.getContext('webgl2')?.getExtension('WEBGL_lose_context')); for (const e of gl) e?.loseContext(); }")
+            p.wait_for_timeout(500)
+            p.evaluate("() => { for (const e of gl) e?.restoreContext(); }")
+            p.wait_for_timeout(1500)
+            where = "() => [globalThis.gl.filter(Boolean).length, document.querySelector('.step:not(.off) .word').style.transform]"
+            was = p.evaluate(where)
+            p.wait_for_timeout(1500)
+            check(f"{w}: the words still move after the graphics driver started again", was[0] == 2 and p.evaluate(where)[1] != was[1], str(was))
         p.click(now + '[data-id="kind"]', force=True)
-        p.wait_for_function("() => newGame.step === 'job'")
+        p.wait_for_function("() => newGame.step === 'job'", polling=200)
         p.wait_for_timeout(1200)  # a new step takes no press while it comes
         look("job")
         check(f"{w}: no ship before the job", not p.is_visible(".berths"))
         for life in LIVES:
             p.click(now + f'[data-do="life|{life}"]')
-            p.wait_for_function(f"() => document.querySelector('.pic.here img')?.currentSrc.includes('{life}')")
+            p.wait_for_function(f"() => document.querySelector('.pic.here img')?.currentSrc.includes('{life}')", polling=200)
             look(life)
-            # a slow computer draws one ship at a time, and a canvas can be read only in the frame that draws it: the best of eight frames counts
-            drawn = p.evaluate("""async () => { const l = [...document.querySelectorAll('.berth canvas')], best = l.map(() => 0), o = document.createElement('canvas'), g = o.getContext('2d', { willReadFrequently: true }); o.width = o.height = 40;
-              for (let n = 0; n < 8; n++) await new Promise((r) => requestAnimationFrame(() => { l.forEach((e, i) => { g.clearRect(0, 0, 40, 40); g.drawImage(e, 0, 0, 40, 40); best[i] = Math.max(best[i], g.getImageData(0, 0, 40, 40).data.filter((x, k) => k % 4 === 3 && x > 60).length); }); r(); })); return best; }""")
+            drawn = p.evaluate(DRAWN)
             check(f"{w}: {life}: both ships are there", len(drawn) == 2 and min(drawn) > 30, str(drawn))
             check(f"{w}: {life}: a ship is still to pick", not p.query_selector(now + '[data-do="start"]'))
             p.locator('.berth[data-side="1"] .ship').click()
@@ -108,14 +121,14 @@ def main(argv=None):
         check(f"{w}: the jobs with the keys", captain("life") == "volunteer")
         # somebody else: two strengths, a burden, the skills, and a hull from the yard
         p.click(now + '[data-do="life|custom"]')
-        p.wait_for_timeout(600)
+        p.wait_for_timeout(1300)  # a new step takes no press while it comes
         p.click(now + '[data-id="intel"]', force=True)
         look("good")
         p.click(now + '[data-id="assembly"]', force=True)
-        p.wait_for_function("() => newGame.step === 'bad'")
+        p.wait_for_function("() => newGame.step === 'bad'", polling=200)
         look("bad")
         p.click(now + '[data-id="enemy"]', force=True)
-        p.wait_for_function("() => newGame.step === 'skills'")
+        p.wait_for_function("() => newGame.step === 'skills'", polling=200)
         look("skills")
         points = lambda: captain("points")  # noqa: E731
         check(f"{w}: the points are free at first", sum(points().values()) == 0 and p.is_disabled(now + '[data-do="skilled"]'))
@@ -151,7 +164,7 @@ def main(argv=None):
         p.click(now + '[data-do="skilled"]')
         look("custom")
         p.click('[data-do="other|1"]')
-        check(f"{w}: the next ready ship", p.inner_text('.berth[data-side="0"] b') == "Long Haul")
+        check(f"{w}: the next ready ship", p.inner_text('.berth[data-side="0"] b') == "Hauler 40")
         p.click('[data-do="ship|blank"]')
         p.wait_for_selector(".yard")
         for part in ("drive2", "reactor1", "bridge1", "folder1", "berths", "berths", "berths", "rad2", "rad2", "rail"):
@@ -161,6 +174,12 @@ def main(argv=None):
         check(f"{w}: the ship from the yard can fly", p.is_enabled(now + '[data-do="start"]') and p.evaluate("() => newGame.person().ship.id") == "blank")
         # Back out of the questions of "Someone else": nothing is lost
         kept, past = captain("points"), captain("good")
+        p.click(now + '[data-do="again|good"]')
+        p.wait_for_timeout(600)
+        p.reload()
+        p.wait_for_selector(".pic.here")
+        check(f"{w}: a reload in the middle of the questions keeps the captain from before them", captain("points") == kept and captain("good") == past and captain("ship") == "blank")
+        p.wait_for_timeout(1200)
         p.click(now + '[data-do="again|good"]')
         p.wait_for_timeout(600)
         p.click('[data-do="back"]')
@@ -205,11 +224,11 @@ def main(argv=None):
         f.press("input", "Enter")
         for sel in ('[data-id="curious"]', '[data-id="kind"]', '[data-do="life|officer"]', '[data-do="ship|jackal"]', '[data-do="start"]'):
             if "life" in sel:
-                f.wait_for_function("() => newGame.step === 'job'")
+                f.wait_for_selector(".step.job:not(.off)")  # the hall comes a moment after the second trait
             p.wait_for_timeout(1300)  # a new step takes no press while it comes
-            f.locator(f".step:not(.off) {sel}, .berths {sel}").click(force=True)
-        p.wait_for_function("() => globalThis.got")
-        check("the page around it gets the captain", p.evaluate("() => got.start.ok && got.start.captain + ', ' + got.start.ship.name") == "Mara Voss, Jackal")
+            f.locator(f".step:not(.off) {sel}, .berths {sel}").click(timeout=12_000, force=True)
+        p.wait_for_function("() => globalThis.got", polling=200)
+        check("the page around it gets the captain", p.evaluate("() => got.start.ok && got.start.captain + ', ' + got.start.ship.name") == "Mara Voss, Hellas Planitia")
         p.close()
 
     with sync_playwright() as pw:

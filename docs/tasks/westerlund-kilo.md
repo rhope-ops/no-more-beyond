@@ -1,4 +1,4 @@
-# The kilo structures (plan; order of the Maintainer, 2026-12-23)
+# The kilo structures (plan; order of the Administrator, 2026-12-23)
 
 **Problem.** Every faction wants the home world of the Demiurges, but the war and the economy have no first goal yet, and the search (`run.js`) belongs to the player alone.
 **Done.** `join-kilo.js` in the real core, with the economy: 20 seeds, 20 years, no player: 7 to 10 seeds finish at least one structure (first light; the table also shows the finds), none before year 3, at least 4 different factions are first, none is first in more than half of them. A player who helps: clearly sooner. Under 1 ms for a day. Save and load give one game. Books in balance. No kg and no ship from nothing.
@@ -30,11 +30,11 @@
 **What can go wrong.** It eats the war: reserve, and the 5-year test with it. One faction is always first: bills are tuned one by one, by measured income. All depends on ore that ends in about 10 years: then nobody finishes late; the table shows it. Fleets stuck in `away`: a test counts them. A leak in `view`: tests read it.
 **Test.** `join-kilo.test.mjs`: one seed one game, save in the middle, guard mode, books, cost, each act and each refusal, strike, theft, fall and rebuild, secrecy; `kilo-long.mjs`: the table of 20 seeds, with and without a helper.
 
-**Questions for the Maintainer** (built as REC)
+**Questions for the Administrator** (built as REC)
 1. A faction finds the home world before the player. A: it waits at the closed gate and wants the keys of the player (REC). B: the game ends for the player. C: it goes through and is gone from the war.
 2. Can a structure also find the keys? A: no, only knowledge (REC). B: yes, everything.
 3. How often does somebody finish without the player? A: a third to a half of the games in 20 years (REC, as ordered). B: almost always, a real race against time. C: almost never.
-4. Names of the seven structures: A: as in the table (REC). B: the Maintainer gives others.
+4. Names of the seven structures: A: as in the table (REC). B: the Administrator gives others.
 
 **Measured** (2026-12-23, `kilo-long.mjs`, the whole game with all systems of `3036d6fb`)
 | | Seeds 1 to 20, 20 years, no player | Seeds 21 to 40, 20 years, no player | Seeds 1 to 20, 8 years, a player helps No More Beyond |

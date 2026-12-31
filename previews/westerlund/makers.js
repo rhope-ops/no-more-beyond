@@ -1,4 +1,4 @@
-// Who made a module, and how good it is. The order of the Maintainer, 2026-12-23: factions make better modules of some kinds, by how they fight, and research opens levels with new effects. The plan: docs/tasks/westerlund-makers.md. Data and pure functions, no drawing. Test: makers.test.mjs
+// Who made a module, and how good it is. The order of the Administrator, 2026-12-23: factions make better modules of some kinds, by how they fight, and research opens levels with new effects. The plan: docs/tasks/westerlund-makers.md. Data and pure functions, no drawing. Test: makers.test.mjs
 // A part of a ship: { part, maker, grade: 1 to 4, perk: 'a' or 'b' at grade 3 and more, level }. level is the force: what its builder gets out of each tonne (levelOf() in strength.js, measured). Without a maker: a plain part, exactly the numbers of parts.js
 // What a part gives = table x force x shape (maker and family) x grade. The order of strength of the factions is measured with all of it in place: node strength.mjs
 // Every number is a sample

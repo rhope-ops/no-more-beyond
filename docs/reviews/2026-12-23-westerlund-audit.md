@@ -1,6 +1,6 @@
 # Westerlund: the audit of all models (2026-12-23)
 
-Asked by the coordinator for the Maintainer: which models still look like a toy, and which geometry is there for nothing. No live model is changed. The drafts wait for the Maintainer's yes.
+Asked by the coordinator for the Administrator: which models still look like a toy, and which geometry is there for nothing. No live model is changed. The drafts wait for the Administrator's yes.
 
 ## The look: models with a doubt
 
@@ -167,7 +167,7 @@ The last five. Same switch and same rules. Code: `draft-more.js` and `slab` in `
 
 ## Drafts of the smooth bodies: The Congress and the ASI
 
-Asked by the Maintainer through the coordinator on 2026-12-23: proposals also for approved ships. Same switch. Only the shader changes (`draft-glass.js`): no triangle more, the same forms, the same dark skins. Pictures: `stills/pending/`.
+Asked by the Administrator through the coordinator on 2026-12-23: proposals also for approved ships. Same switch. Only the shader changes (`draft-glass.js`): no triangle more, the same forms, the same dark skins. Pictures: `stills/pending/`.
 
 - **The Congress** (Line Item, Seconder, Cooling-Off Period, Good Offices, Upper House, Ayes and Noes): closed needle seats in the glass, in few upright rows. A seat is 2.5 m tall on the two larger ships, 1.8 m on Line Item, 1.4 m on Seconder and 21 m on a station. They are mirrored left and right, top and bottom, front and back. About one in nine has a weak warm light. No paint, no text, no parts at the sides.
 - **The ASI** (Fixed Point, Steady State, Global Optimum): the layers of the hull have one real thickness, 1.6 m, on all three. Some end early and leave a black gap with a thin cold lip.
@@ -178,7 +178,7 @@ Asked by the Maintainer through the coordinator on 2026-12-23: proposals also fo
 
 ## Drafts of the Precursor gates
 
-The coordinator says that the Maintainer refused these gates (2026-12-23, 04:20 UTC) and takes them off the page. So these drafts are not in the list of proposals; the record stays.
+The coordinator says that the Administrator refused these gates (2026-12-23, 04:20 UTC) and takes them off the page. So these drafts are not in the list of proposals; the record stays.
 
 Six gates of the table above (`gates-a1`, `a2`, `c1`, `l1`, `l2`, `l3`) have a draft behind the same switch, `?draft`. The metal lies in bundles of long strips with slanted ends; some strips lie deep, some have fine ribs. No doors, windows or bricks: people did not build the gates. The change is only in the shader (`draft-gate.js`), so there are no more triangles and the forms stay. From far the strips fade out softly; the aperture keeps fine rays also from far.
 
