@@ -18,8 +18,8 @@ LONG = {"Communion of Equals": 2822, "Second Wind": 432, "Lamplighter": 18, "Zer
 # one ship in each row: the new one, and the new one with its side engines turned (more3: both engines push to one side)
 FIVE = ("role10", "ship3", "role8", "ship2", "ship1", "ship4")  # shown beside the hulls before
 REST = ("role1", "role2", "role3", "role4", "role5", "role6", "role9", "carrier1", "craft2", "fighter1", "drone1", "role11", "role13", "craft1", "craft3", "o16", "r11", "flex", "exu5")
-ROWS = ["keel-ship4", "half-ship4", "then-ship4"]  # the ships that changed in this round
-VIEWS = {"new": ("near", "beam", "back", "top"), "turn": ("near", "back"), "old": ("near",), "refjsn": ("near",), "was": ("near", "back"), "red": ("near", "back", "beam", "under"), "std": ("high",), "flex": ("high",), "keel": ("game", "near", "beam"), "then": ("game", "near"), "pale": ("game", "near"), "half": ("game", "near")}
+ROWS = [f"keel-{k}" for k in ("role10", "ship3", "role8", "ship4", "ship2", "ship1", "role5", "role6", "role2", "role4", "role9", "role3", "role1", "carrier1", "craft2", "craft3", "craft1", "role13", "fighter1", "drone1", "o16", "r11", "flex")]  # the ships that changed in this round
+VIEWS = {"new": ("near", "beam", "back", "top"), "turn": ("near", "back"), "old": ("near",), "refjsn": ("near",), "was": ("near", "back"), "red": ("near", "back", "beam", "under"), "std": ("high",), "flex": ("high",), "keel": ("near", "beam"), "then": ("game", "near"), "pale": ("game", "near"), "dark": ("near",)}
 MORE = {"flex1": ("near", "beam"), "flex3": ("beam",), "flex4": ("beam",), "flex6": ("beam",), "flex8": ("front",), "std8": ("front",), "new26": ("under", "front"), "new27": ("under", "front"), "new24": ("under", "front"), "new22": ("under", "front")}
 SOME = {"turn25": ("near",)}
 DRAW = """async ([r, v, n]) => { window.row ??= {}; const o = row[r] ??= await own.open(r); o.size(1600, 900); o.place(v, n); await o.sharp(n); o.draw(); o.draw();
