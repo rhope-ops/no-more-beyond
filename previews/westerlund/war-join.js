@@ -165,7 +165,7 @@ export function resolveJoinedBattle(S, battleId, res = {}) {
       && !takenSet.has(id)
     )));
     if (live[0].length && live[1].length) {
-      const rem = x.clash(live, b.at);
+      const rem = S.clash ? S.clash(live, b.at, { ships: shipsMeta }) : x.clash(live, b.at);
       for (const id of rem.lost || []) lostSet.add(id);
       for (const id of rem.fled || []) fledSet.add(id);
       for (const [id, dw] of Object.entries(rem.hurt || {})) hurtMap[id] = Math.round(((hurtMap[id] || 0) + dw) * 1000) / 1000;

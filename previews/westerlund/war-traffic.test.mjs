@@ -39,6 +39,14 @@ test('asks.traffic returns every required ship & battle field, enforces all:fals
     }
   }
 
+  // Open space (y1.o): a friendly NPC ship crossing open space must NOT reveal a distant foreign ship in y1.o
+  const x = g.x('test');
+  const openFriend = x.ship({ hull: g.w.ships[g.w.me.ship].hull, own: meFac, at: 'y1.o:10,0', crew: 5, tags: ['role:trader'] });
+  const openEnemy = x.ship({ hull: g.w.ships[g.w.me.ship].hull, own: 'mma', at: 'y1.o:45,-20', crew: 5, tags: ['can:fight'] });
+  const openView = g.ask('war', 'traffic', { system: 'y1', all: false });
+  assert.ok(openView.ships.some((s) => s.id === openFriend), 'own faction ship in open space is visible');
+  assert.ok(!openView.ships.some((s) => s.id === openEnemy), 'distant foreign ship in open space must stay hidden under all:false');
+
   // Hour parameter works for arbitrary hour 0..23
   const h12 = g.ask('war', 'traffic', { system: 'y1', hour: 12, all: true });
   assert.equal(h12.hour, 12);

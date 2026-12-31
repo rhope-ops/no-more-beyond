@@ -185,25 +185,31 @@ const buildRefShip = (x, f, at) => {
   return x.ship({ hull, own: f, at, crew: 4, name: 'Refugees', tags: ['role:refugee', 'job:refugee'] });
 };
 
+const CAPITAL_FARM = new Set(['spc', 'mma', 'uic']);
+
 function pickFoodWorld(w, my, f, x) {
   const H = my.home[f];
-  // 1. Existing capital or owned farm (Guild, Reach, UIC)
-  const existingFarm = my.src.find((q) => q.farm && w.places[q.p]?.own === f);
-  if (existingFarm) return { p: existingFarm.p, added: false };
-  // 2. Existing owned ocean/sea food source (prefer non-capital station if present)
+  // 1. Exempt factions (Guild, Reach, UIC) keep their existing capital farm
+  if (CAPITAL_FARM.has(f)) {
+    const existingFarm = my.src.find((q) => q.farm && w.places[q.p]?.own === f);
+    if (existingFarm) return { p: existingFarm.p, added: false };
+    return H ? { p: H, added: true } : { p: null, added: false };
+  }
+  // 2. Non-exempt factions: prefer existing owned non-capital ocean/sea food source
   const ownedFood = my.src.filter((q) => q.g === 'food' && !q.wreck && w.places[q.p]?.own === f);
   const nonCapSea = ownedFood.find((q) => !q.dome && q.p !== H);
   if (nonCapSea) return { p: nonCapSea.p, added: false };
-  const capSea = ownedFood.find((q) => !q.dome);
-  if (capSea) return { p: capSea.p, added: false };
-  const capDome = ownedFood.find((q) => q.dome);
-  if (capDome) return { p: capDome.p, added: false };
-  // 3. Owned non-capital station in faction's own reach (e.g. Corrie for jsn, Sable for gfd)
+  // 3. Owned non-capital station in faction's own reach (e.g. Corrie for jsn, Sable for gfd, Meridian for exu)
   const stations = Object.keys(w.places)
     .filter((p) => w.places[p].own === f && p !== H && w.places[p].kind !== 'gate')
     .sort((a, b) => hops(w, x, H, a) - hops(w, x, H, b) || gap(w, H, a) - gap(w, H, b) || (a < b ? -1 : 1));
   if (stations.length) return { p: stations[0], added: true };
-  // 4. Capital itself if faction owns only its capital on day 0 (never invented in enemy space)
+  // 4. Faction owns only its capital on day 0: found a loseable food station in its own body field (own reach, never enemy space)
+  if (H && w.places[H]) {
+    const name = `${w.places[H].name} Farms`;
+    const p = x.place({ name, kind: 'station', near: H, own: f, tags: ['food:world'] });
+    if (p) return { p, added: true };
+  }
   return H ? { p: H, added: true } : { p: null, added: false };
 }
 
@@ -444,9 +450,13 @@ export function stepFood(w, my, x, { blocked, doors } = {}) {
       if (S.wear > 0) x.mend(s, .05);
       if (blocked && blocked(w, my, x, loadAt, f)) continue;
 
-      // Dock crowding from refugees slows loading turnaround
-      if (dockSlow(my, loadAt) > 1.05) {
-        if ((F.dockWait[s] || 0) < w.day) { F.dockWait[s] = w.day; continue; }
+      // Dock crowding from refugees slows loading turnaround (delay once, then depart)
+      const slow = dockSlow(my, loadAt);
+      if (slow > 1.05) {
+        if (F.dockWait[s] == null) { F.dockWait[s] = w.day + Math.max(1, Math.round(slow - 1)); continue; }
+        if (w.day < F.dockWait[s]) continue;
+        delete F.dockWait[s];
+      } else if (F.dockWait[s] != null) {
         delete F.dockWait[s];
       }
 

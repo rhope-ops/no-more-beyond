@@ -310,7 +310,10 @@ export function whereHex(w, ship, hour = null) {
   const nowH = hour == null ? (w.day || 0) * 24 + (w.hour || 0) : (hour >= 0 && hour < 24 ? (w.day || 0) * 24 + hour : hour);
   const K = len - 1;
   const elapsed = nowH <= sinceH ? 0 : nowH >= dueH ? span : nowH - sinceH;
-  return list[Math.min(K, Math.floor((elapsed * K) / span))];
+  const pos = (elapsed * K) / span;
+  const idx = Math.min(K, Math.floor(pos));
+  const frac = idx < K ? pos - idx : 0;
+  return list[frac >= 0.5 && idx < K ? idx + 1 : idx];
 }
 
 // Look up a ship's fleet membership and formation slot.
@@ -345,25 +348,31 @@ export function where(w, ship, hour = null, slotInfo = undefined) {
   if (!t) return null;
   const { shipId, moving, path: list, idx, frac } = t;
   const K = list.length - 1;
-  const hex = list[idx];
-  const next = moving && idx < K ? list[idx + 1] : null;
-  const P0 = centre(w, hex);
+  const h0 = list[idx];
+  const h1 = moving && idx < K ? list[idx + 1] : null;
+  const P0 = centre(w, h0);
   let base = [P0[0], 0, P0[2]];
   let heading = 0;
 
-  if (next) {
-    const sameStar = parse(hex).y === parse(next).y;
+  if (h1) {
+    const sameStar = parse(h0).y === parse(h1).y;
     if (sameStar) {
-      const P1 = centre(w, next);
+      const P1 = centre(w, h1);
       const dx = P1[0] - P0[0], dz = P1[2] - P0[2];
       base = [P0[0] + dx * frac, 0, P0[2] + dz * frac];
       if (dx || dz) heading = Math.atan2(dz, dx);
     }
-  } else if (moving && idx > 0 && parse(list[idx - 1]).y === parse(hex).y) {
+  } else if (moving && idx > 0 && parse(list[idx - 1]).y === parse(h0).y) {
     const Pm = centre(w, list[idx - 1]);
     const dx = P0[0] - Pm[0], dz = P0[2] - Pm[2];
     if (dx || dz) heading = Math.atan2(dz, dx);
   }
+
+  // Nearest node owns the interpolated point (switch at frac >= 0.5 when same star)
+  const sameStarStep = h1 && parse(h0).y === parse(h1).y;
+  const ownIdx = (sameStarStep && frac >= 0.5) ? idx + 1 : idx;
+  const hex = list[ownIdx];
+  const next = moving && ownIdx < K ? list[ownIdx + 1] : null;
 
   const fs = slotInfo === undefined ? fleetSlot(w, shipId) : slotInfo;
   const point = fs ? formationPoint(base, heading, fs.slot, fs.count) : base;
@@ -375,7 +384,7 @@ export function where(w, ship, hour = null, slotInfo = undefined) {
     moving,
     fleet: fs?.fleet ?? null,
     slot: fs?.slot ?? 0,
-    step: idx,
+    step: ownIdx,
     steps: K,
   };
 }
@@ -384,8 +393,16 @@ export function where(w, ship, hour = null, slotInfo = undefined) {
 export function swept(w, ship, h0, h1) {
   const t0 = shipTrip(w, ship, h0), t1 = shipTrip(w, ship, h1);
   if (!t1) return [];
-  if (!t0 || t0.path !== t1.path) return [t1.path[t1.idx]];
-  const a = Math.min(t0.idx, t1.idx), b = Math.max(t0.idx, t1.idx);
+  const ownOf = (t) => {
+    const K = t.path.length - 1;
+    const h0k = t.path[t.idx], h1k = t.idx < K ? t.path[t.idx + 1] : null;
+    const sameStar = h1k && parse(h0k).y === parse(h1k).y;
+    return (sameStar && t.frac >= 0.5) ? t.idx + 1 : t.idx;
+  };
+  const i1 = ownOf(t1);
+  if (!t0 || t0.path !== t1.path) return [t1.path[i1]];
+  const i0 = ownOf(t0);
+  const a = Math.min(i0, i1), b = Math.max(i0, i1);
   return t1.path.slice(a, b + 1);
 }
 

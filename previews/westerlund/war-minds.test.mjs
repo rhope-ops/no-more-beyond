@@ -23,19 +23,23 @@ test('escorts detach real warships to fly WITH freighters, leave plain reason lo
 
   let sawEscortFlying = false;
   let sawEscortNearFreighter = false;
+  let sawLoadedNonCapFoodEscort = false;
   for (let d = 0; d < 60; d++) {
     days(g, 1);
     for (const m of Object.values(w.sys.war.fleets)) {
       if (m.task === 'escort' && m.protect && w.ships[m.protect]?.at == null) {
         sawEscortFlying = true;
+        const fr = w.ships[m.protect];
         const fh = hexAt(w, m.protect);
         const eh = m.ships[0] && hexAt(w, m.ships[0]);
         if (fh && eh && hexApart(fh, eh) <= 1) sawEscortNearFreighter = true;
+        if ((fr.hold?.food || 0) > 0 && fr.from && fr.from !== w.sys.war.home[m.f]) sawLoadedNonCapFoodEscort = true;
       }
     }
   }
   assert.ok(sawEscortFlying, 'expected real warship escorts detached to fly with freighters');
   assert.ok(sawEscortNearFreighter, 'expected escort warships to fly within 1 hex of their freighter');
+  assert.ok(sawLoadedNonCapFoodEscort, 'expected a loaded food freighter leaving a non-capital food world to be escorted');
   assert.ok(choices.length > 20, `expected staff decision reason lines, got ${choices.length}`);
 
   // Check plain structured reason log (what, why, against what) and bounded size

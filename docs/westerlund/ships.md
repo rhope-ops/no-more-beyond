@@ -57,6 +57,11 @@ Settled rulings. Dates are of 2026.
 ## Also approved
 - Monitor 44 in its new form (Dec 30). The six redrawn ships of Dec 29. Pasithee stays exactly as it is (Dec 29). The look with the keel for all ships of No More Beyond (Dec 30).
 
+## Dec 31 rulings
+- Carriers carry fighters from Battlecruiser up (~1,200 m): Quiet Sun, Divide and Conquer and Field Season grow to ~1,200 m; Kallichore, Grand Levee, Human Resources and Rhenium lose their fighters (doors become missile cells or point defense); No More Beyond gets a 1,100 to 1,250 m carrier with keel and point ahead named after a metal (Dec 31).
+- Union triple barrels thinner, counted one size smaller; Osmium counts all six long guns; Thorium mouth smaller (Dec 31).
+- Reactor and folder engine are the deepest, best protected parts of every hull (Dec 31).
+
 ## Proposed
 - Lengths: Fighter to 60 m, Corvette 250, Frigate 500, Cruiser 800, Battlecruiser 1,300, Dreadnought about 2,500 or 3,400, Sovereign by rank.
 - Two Corvettes for one Frigate. The table of the fewest weapons for each role; five guard ships that are still to draw; the numbers of customizable and test hulls.

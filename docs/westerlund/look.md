@@ -44,5 +44,11 @@ Settled rulings. Dates are of 2026.
 - Every open question on ships, names, songs and story is a card of its own under Pending Approval (Dec 30).
 - Seven class names, one Sovereign for each faction, outdated things in an archive with their marks kept (Dec 29).
 
+## Dec 31 rulings
+- Clean and minimal: "the ui is close to being too busy", "alerts should be extremely concise", "ensure you check for toys, legos, blocks, and unrealistic design elements" (Dec 31).
+- No pointer lock, ever: the player keeps his own mouse (Dec 31).
+- Molten strands and tendrils on ship break-apart by maker: Union, Guild and Federation molten metal; Navy lightning; Reach sinew; No More Beyond violet threads; none for Congress, ASI, UIC. UIC explosion uses the foam form; lighten all nine explosions without a visible change (Dec 31).
+- Bridges: every crew member operates a real station with a clear task and real object in each hand, uniform variety; Navy drops the sunken row (Dec 31).
+
 ## Proposed
 - Brighter and richer skies: the background is too bland (his note, Dec 29); pictures come first.

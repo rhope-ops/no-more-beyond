@@ -58,6 +58,12 @@ Settled rulings. Dates are of 2026. Raise no question about the lore until the A
 ## Open
 - What replaces the Navy's painless capture, which he refused (Dec 26). The signature technology of each faction (Dec 26). Which way paired gates work (Dec 26).
 
+## Dec 31 rulings
+- Ships move and fight on real hexes; stations are places on them (Dec 31).
+- Food logistics: "factions all have a world that can grow food. they just need to ship it. if they don't protect their logistics, they struggle." Farthest ports starve first; relief runs pay ~4x normal; after two months near empty a non-capital port joins the nearest faction that can feed it; Guild and larger stations grow half of their own food; destroyed stations send refugees on real ships (Dec 31).
+- XFTs are the dynamic chaos force driving faction planning; factions hold rim home systems and push into the denser Nevenite/resource core while fighting XFTs and rivals; a faction struggles if the player does not get involved (Dec 31, replaces all capitals around one star).
+- Opening mission (Dec 31, replaces "Nobody answered"): player is part of an expeditionary force jumping through a Gate near Mercury, arrives late to a colossal XFT annihilating the fleet, fights and is crippled (cannot win, cannot die), glimpses the Demi homeworld in the XFT's fold wake, and wakes to a rescue hail from the chosen faction.
+
 ## Proposed
 - The Congress ship of the first order: it made seven dying people digital and guards them while they vote. His answer comes as a card under Pending Approval.
 - The names, trades and colors of the four Guild families.

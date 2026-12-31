@@ -98,11 +98,10 @@ test('lone freighter caught on the way stands for 1 hour; fleets stand 2..6 hour
   };
   const m1 = mkFleet('exu', [hullOf('exu', 1), hullOf('exu', 1)], 'patrol');
   const m2 = mkFleet('gfd', [hullOf('gfd', 1), hullOf('gfd', 1)], 'raid');
-  const m3 = mkFleet('exu', [hullOf('exu', 1)], 'patrol');
   for (const s of [...m1.ships, ...m2.ships]) x2.go(s, p1, 3);
   m1.at = null; m1.next = p1; m2.at = null; m2.next = p1;
-  // Hold m3 one hex away so it can join once battle opens
-  let battle = null, joined = false;
+  // Once the standing battle opens, bring a passing exu patrol fleet into its hex and verify it joins the exu side
+  let battle = null, m3 = null, joined = false;
   for (let h = 0; h < 72; h++) {
     g2.hours(1);
     const active = g2.ask('war', 'battles', {}).find((q) => q.sides.flat().includes(m1.ships[0]));
@@ -110,17 +109,20 @@ test('lone freighter caught on the way stands for 1 hour; fleets stand 2..6 hour
       if (!battle) {
         battle = active;
         assert.ok(battle.dur >= MEET.fleetMinHours && battle.dur <= MEET.fleetMaxHours, `fleet dur ${battle.dur}`);
-        // Place m3 in same hex to test joining
-        if (m3.ships[0] && w2.ships[m3.ships[0]]) {
-          x2.halt(m3.ships[0], active.at);
-          m3.at = active.at;
+        const rawB = my2.battles.find((q) => q.id === active.id);
+        if (rawB) rawB.endH = Math.max(rawB.endH, w2.day * 24 + (w2.hour || 0) + 12);
+        const s3 = x2.ship({ hull: hullOf('exu', 1), own: 'exu', at: active.at, crew: 20, tags: ['can:fight'] });
+        const id3 = `f${++my2.n}`;
+        m3 = my2.fleets[id3] = { id: id3, f: 'exu', ships: [s3], at: active.at, spot: [0, 0], route: [], until: w2.day + 5, task: 'patrol', mask: null, goal: p1, prey: null, ready: 0, met: false, seen: [], fresh: false, next: null, fought: -1 };
+      } else if (m3) {
+        const exuSide = active.factions.indexOf('exu');
+        if (exuSide >= 0 && active.sides[exuSide].includes(m3.ships[0])) {
+          joined = true;
+          break;
         }
-      } else if (active.sides.flat().includes(m3.ships[0])) {
-        joined = true;
-        break;
       }
     }
   }
   assert.ok(battle, 'fleet en-route battle opened');
-  assert.ok(joined || apart(hexAt(w2, m3.ships[0]), battle.hex) <= 1, 'passing fleet eligible/joined standing battle');
+  assert.equal(joined, true, 'passing fleet must actually join the exu side of the standing battle');
 });

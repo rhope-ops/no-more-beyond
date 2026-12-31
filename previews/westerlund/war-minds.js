@@ -166,17 +166,52 @@ export function assignEscorts(S, f) {
   freighters.sort((a, b) => (b.isFood ? 1 : 0) - (a.isFood ? 1 : 0) || (a.s < b.s ? -1 : 1));
 
   let assigned = 0;
+  const H = S.home(f);
   for (const fr of freighters) {
-    // Look for an idle fleet of f at fr.sh.from (or home) with enough warships to spare an escort
-    const pool = S.of(f).filter((m) => !m.sov && m.task === 'home' && m.at === fr.sh.from && m.ships.length > MINDS.escortKeepHome && m.ships.every((id) => w.ships[id]?.state === 'fit'));
-    if (!pool.length) continue;
+    // Look for an idle or guard fleet of f at fr.sh.from (never one currently in battle)
+    const pool = S.of(f).filter((m) => (
+      !m.sov
+      && !S.inBattle(m.id)
+      && m.at === fr.sh.from
+      && (m.task === 'home' || m.task === 'guard_line' || m.task === 'patrol')
+      && m.ships.length > (m.at === H ? MINDS.escortKeepHome : 0)
+      && m.ships.every((id) => w.ships[id]?.state === 'fit')
+    ));
+    if (!pool.length) {
+      // Loaded food freighter leaving an outlying food world with no local guard yet: dispatch a guard detachment from home
+      if (fr.isFood && fr.sh.from !== H && H && !S.of(f).some((q) => !q.sov && (q.goal === fr.sh.from || q.at === fr.sh.from) && (q.task === 'guard_line' || q.task === 'patrol' || q.task === 'escort'))) {
+        const homePool = S.of(f).filter((m) => !m.sov && !S.inBattle(m.id) && m.task === 'home' && m.at === H && m.ships.length > MINDS.escortKeepHome && m.ships.every((id) => w.ships[id]?.state === 'fit'));
+        if (homePool.length) {
+          const donor = homePool[0];
+          const takeN = Math.min(MINDS.escortMax, donor.ships.length - MINDS.escortKeepHome);
+          if (takeN >= MINDS.escortMin) {
+            const sorted = [...donor.ships].sort((a, b) => (HULLS[w.ships[a]?.hull]?.cls || 0) - (HULLS[w.ships[b]?.hull]?.cls || 0));
+            const escShips = sorted.slice(0, takeN);
+            donor.ships = donor.ships.filter((id) => !escShips.includes(id));
+            const gm = S.fleet(f, escShips, H);
+            S.send(gm, fr.sh.from, 'guard_line', { rounds: 0, guardLine: true, stayUntil: w.day + 6 });
+            logChoice(w, my, x, {
+              f,
+              act: 'guard_line',
+              target: fr.sh.from,
+              why: `station escort garrison (${takeN} ships) at food world ${fr.sh.from}`,
+              vs: 'hold',
+              score: MINDS.guardWorth * MINDS.foodWorldBonus,
+            });
+          }
+        }
+      }
+      continue;
+    }
     const donor = pool[0];
-    const takeN = Math.min(fr.isFood ? MINDS.escortMax : MINDS.escortMin, donor.ships.length - MINDS.escortKeepHome);
+    const keepMin = donor.at === H ? MINDS.escortKeepHome : 0;
+    const takeN = Math.min(fr.isFood ? MINDS.escortMax : MINDS.escortMin, donor.ships.length - keepMin);
     if (takeN < MINDS.escortMin) continue;
     // Detach real warships (smallest first) from donor fleet — they are now missing elsewhere
     const sorted = [...donor.ships].sort((a, b) => (HULLS[w.ships[a]?.hull]?.cls || 0) - (HULLS[w.ships[b]?.hull]?.cls || 0));
     const escShips = sorted.slice(0, takeN);
     donor.ships = donor.ships.filter((id) => !escShips.includes(id));
+    if (!donor.ships.length) delete my.fleets[donor.id];
 
     const em = S.fleet(f, escShips, fr.sh.from);
     em.task = 'escort';

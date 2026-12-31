@@ -129,7 +129,11 @@ test('leaving in the middle (partial: true) decides the rest from that moment, a
   }
   assert.ok(g.ask('war', 'battles', {}).some((q) => q.id === target.id), 'joined battle must wait for applyResult');
 
-  // Player leaves in the middle: 1 ship of side 1 already lost, 1 ship of side 0 heavily worn, 1 ship of side 1 taken
+  // Player leaves in the middle: include player ship on side 0 so join-fight.js records part damage in w.sys.damage.ships
+  const myShip = g.w.me.ship;
+  const rawBattle = g.w.sys.war.battles.find((q) => q.id === target.id);
+  rawBattle.sides[0].push(myShip);
+  g.w.ships[myShip].at = target.at;
   const s0a = snap.sides[0][0].id;
   const s1a = snap.sides[1][0].id;
   const s1b = snap.sides[1][1].id;
@@ -137,15 +141,19 @@ test('leaving in the middle (partial: true) decides the rest from that moment, a
     partial: true,
     lost: [s1a],
     taken: [s1b],
-    state: { wear: { [s0a]: .65 } },
+    state: { wear: { [s0a]: .65, [myShip]: .2 } },
     dead: { [s0a]: 3 },
-    damaged: { [s0a]: [[0, .4]] },
+    damaged: { [myShip]: [[0, .4]] },
   });
   assert.equal(out.ok, true);
   assert.equal(out.partial, true);
   assert.equal(g.w.ships[s1a].state, 'wreck');
   assert.equal(g.w.ships[s1b].own, snap.factions[0]);
   assert.ok(g.w.ships[s0a].wear >= .64 || g.w.ships[s0a].state === 'wreck');
+  if (g.w.ships[myShip].state !== 'wreck') {
+    const rec = g.w.sys.damage?.ships?.[myShip];
+    assert.ok(rec && Array.isArray(rec.parts) && rec.parts.some(([i, h]) => i === 0 && h >= .4), `expected part 0 damage recorded in w.sys.damage.ships[${myShip}], got ${JSON.stringify(rec)}`);
+  }
   assert.ok(!g.ask('war', 'battles', {}).some((q) => q.id === target.id));
 
   // Save/load determinism after partial exit

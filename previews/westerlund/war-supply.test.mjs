@@ -17,23 +17,32 @@ test('every faction has a loseable food world in its own reach and food flies on
   const g = create({ seed: 1, guard: true });
   const w = g.w, tr = w.sys.trade;
 
-  // Every faction in trade.fs has a food world owned by it at start
+  // Every faction in trade.fs has a food world owned by it at start;
+  // non-exempt factions (all except spc, mma, uic) have a loseable non-capital food world
+  const capExempt = new Set(['spc', 'mma', 'uic']);
   for (const f of tr.fs) {
     const fw = g.ask('trade', 'foodWorld', { f });
     assert.ok(fw && w.places[fw], `${f} has no food world`);
     assert.equal(w.places[fw].own, f, `${f} food world ${fw} is owned by ${w.places[fw].own}`);
     assert.ok(tr.src.some((q) => q.p === fw && q.g === 'food'), `${f} food world ${fw} has a food source`);
+    if (!capExempt.has(f)) {
+      assert.notEqual(fw, tr.home[f], `${f} food world ${fw} must be a loseable non-capital place`);
+    }
   }
 
-  // Test nearest-first delivery when supply is tight: two hungry stations at different distances, 1 freighter
+  // Test nearest-first delivery when supply is tight: two hungry stations at different distances from exu's food world, 1 freighter
   const exuFw = g.ask('trade', 'foodWorld', { f: 'exu' });
-  const mer0 = Object.keys(w.places).find((p) => w.places[p].name === 'Meridian');
+  const nearSite = Object.keys(w.places).find((p) => w.places[p].own === 'exu' && p !== exuFw && p !== tr.home.exu && w.places[p].kind !== 'gate');
   const farSite = Object.keys(w.places).find((p) => !w.places[p].own && w.places[p].system === 'y1' && w.places[p].kind === 'field');
+  assert.ok(nearSite && farSite && nearSite !== exuFw);
   const gN = create({ seed: 1 });
   const wN = gN.w, xN = gN.x('test');
+  // Keep exu capital well fed and exuFw stocked so nearest-first compares the two outlying stations cleanly
+  xN.make(wN.sys.trade.home.exu, 'food', 2e7, 'test');
+  xN.make(exuFw, 'food', 5e7, 'test');
   xN.give(farSite, 'exu');
   wN.sys.war.works[farSite] = { miners: 2, fort: 0, hp: 1, last: 0 };
-  xN.use(mer0, 'food', wN.places[mer0].store.food || 0, 'test');
+  xN.use(nearSite, 'food', wN.places[nearSite].store.food || 0, 'test');
   if (wN.places[farSite].store.food) xN.use(farSite, 'food', wN.places[farSite].store.food, 'test');
   // Limit exu to 1 food freighter so nearest gets loaded first
   wN.sys.trade.food.ships.exu = wN.sys.trade.food.ships.exu.slice(0, 1);
@@ -41,11 +50,11 @@ test('every faction has a loseable food world in its own reach and food flies on
   days(gN, 1);
   const firstTrip = gN.ask('trade', 'foodTraffic', {}).find((q) => q.own === 'exu' && !q.back);
   assert.ok(firstTrip, 'single exu food freighter should dispatch');
-  const dMer = gN.ask('war', 'hops', { from: exuFw, to: mer0 });
+  const dNear = gN.ask('war', 'hops', { from: exuFw, to: nearSite });
   const dFar = gN.ask('war', 'hops', { from: exuFw, to: farSite });
   const dist = (a, b) => Math.hypot(wN.places[a].pos[0] - wN.places[b].pos[0], wN.places[a].pos[2] - wN.places[b].pos[2]);
-  assert.ok(dMer < dFar || (dMer === dFar && dist(exuFw, mer0) < dist(exuFw, farSite)), `Meridian should be nearer than ${farSite}`);
-  assert.equal(firstTrip.to, mer0, 'nearest hungry port must get loaded first');
+  const nearestTarget = (dNear < dFar || (dNear === dFar && dist(exuFw, nearSite) < dist(exuFw, farSite))) ? nearSite : farSite;
+  assert.equal(firstTrip.to, nearestTarget, 'nearest hungry port must get loaded first');
 
   // Run 30 days and observe real food freighters in transit
   let seenFoodTrip = 0;
@@ -107,8 +116,8 @@ test('self-growing for Guild and large stations, hunger slows mining/repair, and
   const gFlip = create({ seed: 2 });
   const xF = gFlip.x('test');
   const exuCap = gFlip.w.sys.trade.home.exu;
-  const starvStation = Object.keys(gFlip.w.places).find((p) => gFlip.w.places[p].name === 'Meridian');
-  // Stop exu food freighters and keep Meridian & exuCap near empty for 65 days
+  const starvStation = Object.keys(gFlip.w.places).find((p) => gFlip.w.places[p].name === 'Vane');
+  // Stop exu food freighters and keep Vane & exuCap near empty for 65 days
   gFlip.w.sys.trade.food.ships.exu = [];
   gFlip.w.sys.trade.food.next.exu = 9999;
   let flippedEvent = null;
@@ -127,37 +136,42 @@ test('self-growing for Guild and large stations, hunger slows mining/repair, and
   assert.equal(gFlip.w.places[exuCap].own, 'exu', 'capital must never flip from starvation');
 });
 
-test('destroyed station launches real refugee ships over days that eat, slow docks, and settle after ~90 days', () => {
+test('destroyed station launches real refugee ships over days that eat, slow docks, still allow freighters to depart, and settle after ~90 days', () => {
   const g = create({ seed: 1 });
   const w = g.w, x = g.x('test');
-  const mer = Object.keys(w.places).find((p) => w.places[p].name === 'Meridian');
-  assert.ok(mer && w.places[mer].own === 'exu');
+  const vane = Object.keys(w.places).find((p) => w.places[p].name === 'Vane');
+  assert.ok(vane && w.places[vane].own === 'exu');
 
-  x.raze(mer, 'test raid');
+  x.raze(vane, 'test raid');
   g.drain();
 
-  let sawRefShip = false, sawArrived = false;
-  g.hear = (e) => { if (e.kind === 'refugees.arrived' && e.from === mer) sawArrived = true; };
+  let sawRefShip = false, sawArrived = false, departedWhileCrowded = false;
+  g.hear = (e) => { if (e.kind === 'refugees.arrived' && e.from === vane) sawArrived = true; };
   let crowdedPort = null, maxDockSlow = 1;
   for (let d = 0; d < 30; d++) {
     days(g, 1);
     if (Object.values(w.ships).some((s) => s.tags?.includes('role:refugee'))) sawRefShip = true;
     for (const p in w.places) {
       const pf = g.ask('trade', 'placeFood', { at: p });
-      if (pf && pf.refugees > 0 && w.sys.trade.food.places[p]?.refugees?.some((r) => r.from === mer)) {
+      if (pf && pf.refugees > 0 && w.sys.trade.food.places[p]?.refugees?.some((r) => r.from === vane)) {
         crowdedPort = p;
         maxDockSlow = Math.max(maxDockSlow, pf.dockSlow);
       }
+    }
+    if (crowdedPort) {
+      const ft = g.ask('trade', 'foodTraffic', {});
+      if (ft.some((q) => q.own === 'exu' && !q.back && q.kg > 0)) departedWhileCrowded = true;
     }
   }
   assert.ok(sawRefShip, 'destroyed station must launch real refugee ships');
   assert.ok(sawArrived && crowdedPort, 'refugees must arrive at nearest friendly place');
   assert.ok(maxDockSlow > 1.05, `refugees must crowd docks (dockSlow=${maxDockSlow})`);
+  assert.ok(departedWhileCrowded, 'food freighters must still depart after loading delay at a refugee-crowded source');
 
-  // After ~95 more days, Meridian's refugee cohorts have all settled
+  // After ~95 more days, Vane's refugee cohorts have all settled
   days(g, 95);
-  const merLeft = (w.sys.trade.food.places[crowdedPort]?.refugees || []).filter((r) => r.from === mer);
-  assert.equal(merLeft.length, 0, 'refugees from Meridian should settle after ~90 days');
+  const vaneLeft = (w.sys.trade.food.places[crowdedPort]?.refugees || []).filter((r) => r.from === vane);
+  assert.equal(vaneLeft.length, 0, 'refugees from Vane should settle after ~90 days');
   assert.ok(g.balance() < 1e-9);
 });
 

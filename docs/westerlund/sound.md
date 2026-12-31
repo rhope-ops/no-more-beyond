@@ -24,6 +24,11 @@ Settled rulings. Dates are of 2026.
 - Original melodies only. Nothing from the older game (Dec 22).
 - Recorded samples only when they are CC0 or public domain. His own recordings and any sample file stay out of the repository and off the pages.
 
+## Dec 31 rulings
+- Present No More Beyond theme becomes the Guild's (old Guild theme dropped: "corny"); new theme for No More Beyond ("elite human faction with peerless technology") (Dec 31).
+- Rewrite Heavy Advance, Hiding when seen, and the neutral victory sound; revise Reach theme, Do Not Answer, Someone Kept the Lights On, Residual, Bombardment, Nothing Between Us, Close Range Duel, and two ASI battle songs without beeps (Dec 31).
+- Victory readout plays on notes of the victory call across three Combat Efficiency grades (Dec 31).
+
 ## Proposed
 Songs written, waiting for his verdict: ASI, Navy, Union. Not written: Guild, No More Beyond, UIC, Federation, Reach, Xenoforms. What makes each one known at once:
 

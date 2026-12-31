@@ -119,7 +119,8 @@ if (!isMainThread) {
       assert.ok(Number.isFinite(loc.heading));
       assert.ok(loc.next == null || isStep(w, loc.hex, loc.next));
       const c = centre(w, loc.hex);
-      assert.ok(Math.hypot(loc.point[0] - c[0], loc.point[2] - c[2]) <= WIDE * 1.1);
+      const maxD = i === 0 ? WIDE * 0.55 : WIDE * 0.9;
+      assert.ok(Math.hypot(loc.point[0] - c[0], loc.point[2] - c[2]) <= maxD, `ship ${i} outside hex ${loc.hex}`);
     }
     const d01 = Math.hypot(locs[0].point[0] - locs[1].point[0], locs[0].point[2] - locs[1].point[2]);
     const d12 = Math.hypot(locs[1].point[0] - locs[2].point[0], locs[1].point[2] - locs[2].point[2]);

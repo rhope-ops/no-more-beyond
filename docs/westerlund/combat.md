@@ -75,8 +75,18 @@ Settled rulings. Dates are of 2026. Names: the circle that fills is the **Soluti
 - Fly to each wreck, crew cut modules out and bring them aboard, repairs run in time lapse with crew at work, and MOVE ON is always visible. The longer you stay, the likelier somebody finds you (Dec 29). The hologram of the wrecks: pictures before any code.
 - Some crew die, more are wounded; a loyal crew forgives one bad call. Everything can run out. After every three fights a port is offered; the faction pays for each kill (Dec 29).
 
+## Dec 31 rulings
+- "a skilled player shouldnt need anything but a beam to win most fights at equal ship count." From 3 enemies on he needs missiles, wingmen or tactics; a top pilot can take 3 to 5 (Dec 31).
+- One combat engine everywhere (`ladder*.js`, `lock*.js`); every fight anywhere uses it, never a second one (Dec 31).
+- "each weapon needs to be real and counted." "battlecruisers and dreadnoughts should put out withering damage." A ship's fire is the sum of its drawn guns that bear and are not blocked by its own hull; no fixed damage pool by size, no hidden gun (Dec 31, replaces shared damage pool).
+- Guns of one size and view form banks (up to 4 Cruiser, 6 Battlecruiser, 8 Dreadnought, 16 Sovereign; max 8 choices for the player); extra auto-locks by class: Cruiser 2, Battlecruiser 3, Dreadnought 5, Sovereign 8; ship fights by itself at full damage ("the greatest ship of a faction should be able to win while I watch") (Dec 31).
+- One hit takes a third of the hull at most, except a spinal gun of a larger class; turrets have their own hull and can be shot off; only Battlecruisers and larger repair in battle (Dec 31).
+- Missiles: player picks four before each battle (Breaker, Torpedo, Pulse, Disruptor); never explain missile kinds or chaff in the fight ("thats on me to learn"). Hull damage carries over between battles; shield starts full again (Dec 31).
+- Shields: modular vs encompassing (two layers on largest); no shared shield between ships (refused: "insanely stupid"). The Reach has a very weak shield and cracking bone/armor that opens on repeat hits (Dec 31).
+- Nevenium Lance (turreted beam, 270 to 360 degrees, mount can be shot off) and Nevenium Cannon (spinal beam), both announced and dodged by double right click; railgun stays flat 170 spinal (Dec 31).
+
 ## Refused
-A fire window filled with color, chevrons and large arcs under ships, a magenta ring, a row of LOCKED text, more enemy hull points as difficulty, a long glide to a kill without an explosion (Dec 29).
+A fire window filled with color, chevrons and large arcs under ships, a magenta ring, a row of LOCKED text, more enemy hull points as difficulty, a long glide to a kill without an explosion (Dec 29), shared shields between ships (Dec 31).
 
 ## Proposed
 - Start values: fighter shield 3 s; railgun 8, then 6, then 5 perfect acts; no window sooner than 0.19 s.
