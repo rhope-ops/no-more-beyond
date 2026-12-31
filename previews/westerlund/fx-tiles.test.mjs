@@ -59,5 +59,5 @@ else {
     assert.ok(Number.isNaN(tanh(200)) && Math.abs(slice(-9, 9, 0, .1) - .1 * .886 * 2 / 18) < 1e-6, 'as thin as it is, all of it is met'); for (const w of [.004, .02, .1]) for (let l = -3; l <= 3; l += .37) for (let a = -3; a <= 3; a += .41) for (const c of [-1, 0, .7]) assert.ok(slice(l, a, c, w) >= 0, [l, a, c, w].join());
     const keep = /vec4 keep\(vec4 c\)\{.*/.exec(src('./fx-tiles.js'))[0]; assert.ok(keep.indexOf('isnan(c)') > 0 && keep.indexOf('isnan(c)') < keep.indexOf('min('));
   });
-  test('crystals and slivers are drawn from any distance: the way to them has no limit of a few radii', () => { const m = /float t0=(-?[\de.]+),t1=([\de.]+),turn/.exec(NOVA_F(2)); assert.ok(m && +m[1] <= -1e5 && +m[2] >= 1e5, m?.[0]); });
+  test('crystals and slivers are drawn from any distance: the way to them has no limit of a few radii', () => { const m = /float t0=(-?[\de.]+),t1=([\de.]+),turn/.exec(NOVA_F(2)); assert.ok(m && +m[1] <= -1e5 && +m[2] >= 1e5, m?.[0]); assert.ok(NOVA_F(2).includes('if(t0>=t1||t0<0.)return -1.;')); for (const k of [2, 8]) assert.equal(NOVA_F(k).split('at*=min(1.,(.99-L)/length(at));').length, 3, 'and none reaches out of the ball'); });
 }
