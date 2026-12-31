@@ -180,9 +180,15 @@ else {
     const origRender = s.C.render;
     s.C.render = () => { seenVis.push(s.canvas.style.visibility); origRender(); };
 
-    const rngBefore = Math.random;
-    await s.warm((what, k) => tolds.push([what, k]));
-    assert.equal(Math.random, rngBefore);
+    const origRand = Math.random;
+    const nonUuidRand = [];
+    Math.random = () => {
+      const caller = (new Error().stack || '').split('\n')[2] || '';
+      if (!/generateUUID\b.*three\.(core|module)\.js/.test(caller)) nonUuidRand.push(caller.trim());
+      return origRand();
+    };
+    try { await s.warm((what, k) => tolds.push([what, k])); } finally { Math.random = origRand; }
+    assert.deepEqual(nonUuidRand, [], 'warm-up game code must not draw from Math.random');
 
     // 1. Drew small (8x8), hid canvas, cleared warm-up shadow map, and restored full size + visibility
     assert.ok(sizes.some(([w, h]) => w === 8 && h === 8), 'warm-up must draw small (8x8)');
@@ -372,21 +378,37 @@ else {
     assert.ok(steps.every(([from, to, free, over]) => free || over || to > from), 'no step up while in a fight');
   });
 
-  test('same seed gives the same battle before and after warm-up (no RNG drift)', async () => {
+  test('same seed gives the same battle and Fleet state with and without warm-up (no RNG or table drift)', async () => {
     const { rn, seedFx } = await import('./fx-core.js');
-    const run = () => { const w = new War({ seed: 5 }); for (let t = .5; t <= 30; t += .5) w.run(t); return w.ships.map((s) => [s.p.map(Math.round), Math.round(s.hull)]); };
-    seedFx(77);
-    const fxBefore = Array.from({ length: 8 }, () => rn());
-    const a = run();
-    const models = new Map([['exuPship1', await mould(idOf('exuPship1'))]]);
-    const { R } = fakeRenderer();
-    const { s } = makeStage(R, models);
-    await s.warm();
-    const fxAfter = Array.from({ length: 8 }, () => rn());
-    const b = run();
-    s.free();
-    assert.deepEqual(a, b, 'same seed must give the same battle after warm-up');
-    assert.deepEqual(fxAfter, fxBefore, 'fx RNG must be reset to its initial seed after warm-up');
+    const allIds = [...new Set([...Object.values(KINDS).map((k) => k.model), 'exuProle9', 'exuProle6'])];
+    const models = new Map();
+    for (const id of allIds) models.set(id, await mould(idOf(id)));
+    const runOnStage = async (doWarm) => {
+      const { R } = fakeRenderer();
+      const { s } = makeStage(R, models);
+      seedFx(77);
+      if (doWarm) await s.warm();
+      const war = new War({ seed: 5, hand: true }), melee = new Melee(war);
+      await s.start(war, melee);
+      const foe = war.ships.find((x) => x.side === 1);
+      s.hear({ kind: 'hit', s: foe.id, from: war.me.p, held: 0, bite: 40 }, 'war');
+      s.hear({ kind: 'lost', s: foe.id }, 'war');
+      let clock = 1000;
+      for (let i = 0; i < 6; i++) { clock += 33; war.run(war.t + 1 / 30); melee.step(1 / 30); s.frame(1 / 30, clock); }
+      const snap = {
+        war: war.ships.map((x) => [x.p.map(Math.round), Math.round(x.hull)]),
+        fleets: s.fleets.map((F) => ({
+          ids: F.ids, tick: F.tick, cellTop: F.cellTop,
+          ships: F.ships.map((x) => [x.id, x.base, x.hits, x.count, x.broken, Math.round(x.p.x), Math.round(x.p.z)]),
+        })),
+        rn: Array.from({ length: 8 }, () => rn()),
+      };
+      s.free();
+      return snap;
+    };
+    const cold = await runOnStage(false);
+    const warm = await runOnStage(true);
+    assert.deepEqual(warm, cold, 'warmed stage must produce identical War, Fleet (ids/cells/damage/pieces), and rn() state as cold stage');
     void [STEPS, LEVEL];
   });
 }
