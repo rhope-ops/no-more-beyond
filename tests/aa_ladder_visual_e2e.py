@@ -33,6 +33,12 @@ CHASE = """([what]) => { const S = window.lock, f = S.f, st = S.stage, draw = st
   const good = () => { const t = f.hand; if (!calm()) return false; switch (what) { case 'far': return f.tip && f.tip.id === 'chase' && held > .5; case 'behind': return f.t > 1.2 && f.foes.some((s) => W.behind(s, f.me) > .3); case 'begins': return f.t > 1; case 'burn': return Z.at != null && t - Z.at > 1; case 'catch': return Z.at != null && t - Z.at > 4; case 'dodge': return f.foes.some((s) => f.t - (s.evaded ?? -9) > .8 && f.t - s.evaded < 1.3 && s.k === f.cur); case 'edge': return f.t > 6 && (away().length >= 2 || away().some((a) => a.locks || a.cur || a.back)); case 'shake': return f.tip && f.tip.id === 'shake' && held > .35; case 'brake': return Z.s && t - Z.b > .9; case 'past': return Z.s && along(Z.s) > 350 && t - Z.b > 1.5; case 'damaged': case 'destroyed': return i > 40; case 'salvo': return !!f.mix.wants && away().length > 0 && f.mix.air.hit - f.t < 3; case 'aimed': return !!f.mix.aimed && away().length > 0 && f.mix.siege.hit - f.t < 1; } return true; };
   while (i++ < 12000 && !S.over && !f.over && !good()) { f.me.hull = f.me.full; if (what !== 'damaged' && what !== 'destroyed') f.me.hurt.length = f.me.dead.length = 0; if (what !== 'burn' && what !== 'catch') f.me.heat = Math.min(f.me.heat, 50); for (const s of f.foes) { s.hull = s.full; s.hurt.length = 0; } if (what === 'burn' && Z.at == null && calm() && W.sees(f.me, f.s[f.cur]).on > .9 && W.sees(f.me, f.s[f.cur]).l > 2200) { f.steers('push'); Z.at = f.hand; Z.d0 = W.sees(f.me, f.s[f.cur]).l; } if (what === 'brake' && !Z.s && calm() && !f.mix?.air) { const s = trapped(); if (s) { f.steers('away'); Z.s = s; Z.b = f.hand; if (!s.past) { f.steers(null); Z.s = null; } } } if (what === 'dodge' && calm() && f.line.length && !(f.band && f.band.in) && f.into == null && Math.abs(f.pass.mid - f.u) < f.half * .8) S.press('fire'); const h = f.threat; if (h && h.flare.hit - f.t < .02) S.press('dodge'); if (f.mix) { if (f.mix.wants && f.mix.air.hit - f.t < 1.6) f.mix.drops(); if (f.mix.aimed && f.mix.siege.hit - f.t < .2 && what !== 'aimed') f.burn(); } const id = f.tip && f.tip.id; held = id && id === keys ? held + .016 : 0; keys = id; const c = st.see(f.mark(f.cur)); S.cur = { x: c.x, y: c.y }; window.__go(16); }
   const ok = !!good(); st.C.render = draw; window.__go(1); if (what === 'past') { f.steers(null); Z.s = null; } if (what === 'catch') f.steers(null); return { what, ok, t: +f.t.toFixed(2), tip: f.tip && [f.tip.key, f.tip.why], away: away().map((a) => [f.s[a.k].name, a.x | 0, a.y | 0, a.cur ? 'target' : '', a.locks ? 'lock' : '', a.back ? 'behind' : '']), km: +f.s[f.cur].far.toFixed(2), closing: Math.round(W.closing), won: Z.d0 ? Math.round(Z.d0 - W.sees(f.me, f.s[f.cur]).l) : undefined, fire: +W.fire.toFixed(2), fov: +st.api.cam.fov.toFixed(1), me: Math.round(st.px(f.me.len, f.at(0))), words: S.hud.words.map((w) => w.text), drawn: st.reel.ships.filter((A) => A.g.visible).length - 1, ships: f.foes.length, over: !!S.over }; }"""
+# on until the moment of one strong missile stands under the ring: its word, live. first, the target gets what the moment needs, and every ship stays whole. spinal: the Pulse that stops a spinal gun
+MOMENT = """([id, word]) => { const S = window.lock, f = S.f, st = S.stage, draw = st.C.render; st.C.render = () => {}; const sh = (s, x) => { s.sh = s.top * x; if (s.walls) for (const q of Object.keys(s.walls)) s.walls[q] = s.top * x; }, now = () => S.hud.alerts?.now, good = () => { const n = now(); if (f.painting || st.take || f.rate < .5 || !n || !n.live || !n.own || n.word !== word || n.on < .9) return false; const m = st.see(f.mark(f.cur)); return m.front && m.x > innerWidth * .2 && m.x < innerWidth * .8 && m.y > innerHeight * .2 && m.y < innerHeight * .72 && (id !== 'spinal' || f.few.tip?.great); };
+  let i = 0; while (i++ < 14000 && !S.over && !f.over && !good()) { f.me.hull = f.me.full; f.me.hurt.length = f.me.dead.length = 0; f.me.heat = Math.min(f.me.heat, 50); if (id === 'spinal' && f.mix?.siege && !f.painting) f.cur = f.mix.siege.k; for (const s of f.foes) { s.hull = s.full; if (s.gone) continue; const t = s.k === f.cur; s.hurt = id === 'torpedo' && t && f.t > 2 ? ['engines'] : []; if (id === 'disruptor' && t && f.t > 2) sh(s, .2); else if (id !== 'spinal' || !t) sh(s, 1); } if (id === 'breaker' && i % 900 === 899) f.few.stood = {}; const h = f.threat; if (h && h.flare.hit - f.t < .02) S.press('dodge'); if (f.mix?.wants && f.mix.air.hit - f.t < 1.6) f.mix.drops(); if (f.mix?.aimed && f.mix.siege.hit - f.t < .2) f.burn(); const c = st.see(f.mark(f.cur)); S.cur = { x: c.x, y: c.y }; window.__go(16); }
+  const ok = !!good(); st.C.render = draw; window.__go(1); const s = f.s[f.cur], n = now(); window.__at = s.k; return { id, ok, t: +f.t.toFixed(1), word: n?.word, key: n?.key, left: { ...f.tubes.left }, ship: s.name, shield: +(s.sh / s.top).toFixed(2), T: +(s.T || 0).toFixed(2), phase: s.phase, foes: f.foes.length, over: !!S.over }; }"""
+# his key was pressed: on until the missile is there, and a little more. What became of the ship
+STRUCK = """([more]) => { const S = window.lock, f = S.f, st = S.stage, draw = st.C.render, s = f.s[window.__at]; st.C.render = () => {}; const sent = f.few.air.length; for (let i = 0; i < 1500 && f.few.air.length && !S.over; i++) { f.me.hull = f.me.full; window.__go(16); } for (let i = 0; i < more; i++) window.__go(16); st.C.render = draw; window.__go(1); return { sent, left: { ...f.tubes.left }, gone: !!s.gone, shield: +(s.sh / s.top).toFixed(2), dark: s.dark > f.t, stun: s.stun > f.t, siege: !!f.mix?.siege, words: S.hud.words.map((w) => w.text), alert: S.hud.alerts?.now?.word }; }"""
 HAND = """() => { const S = window.lock, c = S.stage.see(S.f.mark(S.f.cur)); return { cur: [S.cur.x, S.cur.y], ship: [c.x, c.y], locks: window.__locks || 0, cursor: getComputedStyle(document.getElementById('marks')).cursor.slice(-20), hot: S.menu ? S.menu.hot : undefined, ghost: S.hand.ghost, kind: S.f.kind.id, rate: +S.f.rate.toFixed(3), paused: S.paused }; }"""
 # what the marks cost on this machine, in the same moment, on a canvas of their own: nothing drawn, the marks as they stood before, the marks now. ms for one picture
 COST = """() => { const S = window.lock, H = S.hud, draw = H.draw; let a = null; H.draw = function (...x) { a = x; return draw.apply(this, x); }; window.__go(1); H.draw = draw; const m = document.getElementById('marks'), c = document.createElement('canvas'); c.width = m.width; c.height = m.height; const g = c.getContext('2d', { willReadFrequently: true }), n = H.notes, out = {}, one = (yes) => { const t = window.__real(); for (let i = 0; i < 12; i++) { g.clearRect(0, 0, c.width, c.height); if (yes) draw.call(H, g, a[1], { ...a[2], dt: .001 }); g.getImageData(0, 0, 1, 1); } return (window.__real() - t) / 12; }; for (let k = 0; k < 3; k++) for (const [name, notes, yes] of [['none', n, 0], ['before', false, 1], ['now', n, 1]]) { H.notes = notes; (out[name] ??= []).push(+one(yes).toFixed(2)); } H.notes = n; window.__go(1); for (const k in out) out[k] = out[k].sort((x, y) => x - y)[1]; return out; }"""
@@ -65,7 +71,7 @@ WEIGHT = """() => { const S = window.lock, st = S.stage, draw = st.C.render, gl 
 BEFORE = "782c20a7a26d65df3d1793ab52d701f66beb60b2"  # the page of the first run of twelve battles
 
 
-ONLY = os.environ.get("LADDER_RUNS", "").split()  # a short part: start (only the start and the table), battles (the briefs, the moments and the questions), hand (the ring, the menu on E with the real mouse, chaff on C, a pause), cost (whole pictures in the two heaviest battles, this page against the page of the first run). Empty: all of it
+ONLY = os.environ.get("LADDER_RUNS", "").split()  # a short part: start (only the start and the table), battles (the briefs, the moments and the questions), hand (the choice of four missiles and their moments, the ring, the menu on E with the real mouse, chaff on C, a pause), cost (whole pictures in the two heaviest battles, this page against the page of the first run). Empty: all of it
 
 
 GONE = set()
@@ -142,14 +148,14 @@ def play(b, home, size, wrong):
                 look(f"{name}-{what}")
                 if not s["ok"] or s["drawn"] < s["ships"]:
                     wrong.append(f"{name} {what}: {s}")
-                if what == "salvo":  # one press, and all four are gone
+                if what == "salvo":  # one press, and the missile is gone
                     was = p.evaluate("() => window.lock.f.mix.chaff.left")
                     p.keyboard.press("c")
                     p.evaluate("() => { for (let i = 0; i < 30; i++) window.__go(16); }")
-                    c = p.evaluate("([was]) => { const M = window.lock.f.mix; return { was, left: M.chaff.left, gone: M.air ? M.air.pulled : 4, alert: window.lock.hud.alerts?.now?.word }; }", [was])
+                    c = p.evaluate("([was]) => { const M = window.lock.f.mix; return { was, left: M.chaff.left, gone: M.air ? M.air.pulled : 1, alert: window.lock.hud.alerts?.now?.word }; }", [was])
                     print("ladder chaff", json.dumps(c), flush=True)
                     look("all-chaff")
-                    if c["left"] != was - 1 or c["gone"] < 4:
+                    if c["left"] != was - 1 or c["gone"] < 1:
                         wrong.append(f"chaff: {c}")
             if name != "elite":
                 continue
@@ -176,6 +182,38 @@ def play(b, home, size, wrong):
             kept = p.evaluate("() => (JSON.parse(localStorage.getItem('nmb-battles'))?.fights || []).map((q) => [q.word, q.hard, q.fair, q.note])")
             print("ladder answers", json.dumps(kept), flush=True)
             p.click("#end .questions button.main")
+    if "hand" in ONLY or not ONLY:  # the choice of four missiles, by key and by mouse, and the moment of each one
+        look("choice")
+        kit = lambda: p.evaluate("() => window.ladder.kit.join(' ')")  # noqa: E731
+        if p.locator("#end .kit .kinds button").count() != 4 or kit() != "breaker torpedo pulse disruptor":
+            wrong.append(f"the choice begins with {kit()}")
+        for key in "221":
+            p.keyboard.press(key)
+        if kit() != "disruptor torpedo torpedo breaker":
+            wrong.append(f"after the keys 2, 2 and 1 he has {kit()}")
+        look("choice-changed")
+        low = p.evaluate("() => { const b = document.querySelector('#end button.main').getBoundingClientRect(); return [b.bottom | 0, innerHeight]; }")
+        print("ladder choice: the button to start ends at", json.dumps(low), flush=True)
+        for i in range(4):
+            p.locator("#end .kit .kinds button").nth(i).click()
+        if kit() != "breaker torpedo pulse disruptor":
+            wrong.append(f"after four clicks he has {kit()}")
+        for name, moments in (("pack", (("breaker", "BREAKER", "1"), ("disruptor", "DISRUPTOR", "4"), ("pulse", "PULSE", "3"), ("torpedo", "TORPEDO", "2"))), ("spinal", (("spinal", "PULSE", "3"),))):
+            begin(name)
+            for what, word, key in moments:
+                s = p.evaluate(MOMENT, [what, word])
+                print("ladder moment", json.dumps(s), flush=True)
+                look(f"moment-{what}")
+                if not s["ok"] or s["key"] != key:
+                    wrong.append(f"moment {what}: {s}")
+                    continue
+                p.keyboard.press(key)
+                q = p.evaluate(STRUCK, [14])
+                print("ladder struck", what, json.dumps(q), flush=True)
+                look(f"moment-{what}-hits")
+                right = {"breaker": q["shield"] <= 0.01, "disruptor": q["stun"] and q["shield"] <= 0.01, "pulse": q["dark"], "torpedo": q["gone"], "spinal": q["dark"] and not q["siege"]}[what]
+                if q["sent"] != 1 or not right:
+                    wrong.append(f"the missile {what} did not do its work: {q}")
     if "hand" in ONLY or not ONLY:  # what stands round the ring of his target, before and after, and one real click in the kill window
         begin("pack")
         for what in ("quiet", "busy", "weak", "kill", "space", "away"):
