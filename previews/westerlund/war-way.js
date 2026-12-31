@@ -286,9 +286,10 @@ function shipTrip(w, ship, hour = null) {
   const dueH = (S.due ?? S.since ?? w.day ?? 0) * 24 + (S.h1 || 0);
   const span = dueH - sinceH;
   const nowH = absHour(w, hour);
-  const u = span > 0 ? clip((nowH - sinceH) / span, 0, 1) : 1;
   const K = list.length - 1;
-  const f = u * K;
+  if (span <= 0) return { S, shipId, moving: true, path: list, idx: K, frac: 0 };
+  const elapsed = nowH <= sinceH ? 0 : nowH >= dueH ? span : nowH - sinceH;
+  const f = (elapsed * K) / span;
   const idx = Math.min(K, Math.floor(f));
   return { S, shipId, moving: true, path: list, idx, frac: idx < K ? f - idx : 0 };
 }
@@ -307,9 +308,9 @@ export function whereHex(w, ship, hour = null) {
   const span = dueH - sinceH;
   if (span <= 0) return list[len - 1];
   const nowH = hour == null ? (w.day || 0) * 24 + (w.hour || 0) : (hour >= 0 && hour < 24 ? (w.day || 0) * 24 + hour : hour);
-  const u = nowH <= sinceH ? 0 : nowH >= dueH ? 1 : (nowH - sinceH) / span;
   const K = len - 1;
-  return list[Math.min(K, Math.floor(u * K))];
+  const elapsed = nowH <= sinceH ? 0 : nowH >= dueH ? span : nowH - sinceH;
+  return list[Math.min(K, Math.floor((elapsed * K) / span))];
 }
 
 // Look up a ship's fleet membership and formation slot.
