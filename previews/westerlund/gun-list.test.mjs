@@ -1,13 +1,15 @@
 // Tests of the gun list (gun-list.mjs and gun-list.js): reference ship mouth counts, Osmium 66 non-PD guns,
-// made-up hull field of fire, bilateral mirror symmetry, bank/schema integrity, size limit, and isolation from fights/pages.
-// Run: node --test previews/westerlund/gun-list.test.mjs
+// made-up hull field of fire (including twin-barrel real muzzles), bilateral mirror symmetry, bank/schema integrity,
+// size limit, live generator agreement + determinism, and isolation from fights/pages.
+// Run: THREE_DIR=/path/to/three node --test previews/westerlund/gun-list.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { registerHooks } from 'node:module';
 import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { SHIPS, DIRS, LIMITS } from './gun-list.js';
-import { buildBVH, fieldOfFire, mirrorMask, GUN_KINDS, LIMITS as TOOL_LIMITS } from './gun-list.mjs';
+import { buildBVH, fieldOfFire, mirrorMask, extractShipGuns, GUN_KINDS, LIMITS as TOOL_LIMITS } from './gun-list.mjs';
 import { FLEETS, catalog } from './data.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -125,7 +127,9 @@ test('nmb-P-role10 (Osmium) carries 66 non-PD guns: 18 real and 48 drawn', () =>
   assert.equal(nonPd.length, 66);
 });
 
-test('field of fire on made-up hulls: top of box sees up not down; gun in slot sees only out of slot', () => {
+test('field of fire on made-up hulls: top of box, slot, self-exclusion, and twin-barrel real muzzles', () => {
+  const plusX = DIRS.findIndex((d) => d[0] === 1 && d[1] === 0 && d[2] === 0);
+
   // 1. Box [-5..5, -2..2, -5..5] with gun on top at (0, 2.05, 0) pointing +x
   {
     const arr = [], tags = [];
@@ -148,7 +152,6 @@ test('field of fire on made-up hulls: top of box sees up not down; gun in slot s
     pushBox(arr, tags, -5, 30, -3, 3, -3, -0.5, -1);// left wall (-z)
     const bvh = buildBVH(new Float64Array(arr), null, new Int32Array(tags));
     const f = fieldOfFire(bvh, [0, 0, 0], [1, 0, 0]);
-    const plusX = DIRS.findIndex((d) => d[0] === 1 && d[1] === 0 && d[2] === 0);
     assert.equal(f.free, 1 << plusX, 'sees only straight out of the +x slot');
     assert.equal(f.blockedRest, false);
     assert.equal(f.blind, false);
@@ -162,12 +165,32 @@ test('field of fire on made-up hulls: top of box sees up not down; gun in slot s
   // 3. Self-exclusion: own barrel directly in front of muzzle is ignored when skipGunTag matches
   {
     const arr = [], tags = [];
-    pushBox(arr, tags, 0.5, 2, -0.5, 0.5, -0.5, 0.5, 7); // own barrel tagged 7
+    pushBox(arr, tags, 0.5, 2, -0.5, 0.5, -0.5, 0.5, 7);
     const bvh = buildBVH(new Float64Array(arr), null, new Int32Array(tags));
     const withOwn = fieldOfFire(bvh, [0, 0, 0], [1, 0, 0], { skipGunTag: 7 });
     const withoutSkip = fieldOfFire(bvh, [0, 0, 0], [1, 0, 0], { skipGunTag: -1 });
     assert.equal(withOwn.blockedRest, false, 'own barrel is excluded');
     assert.equal(withoutSkip.blockedRest, true, 'untagged obstacle blocks');
+  }
+
+  // 4. Twin-barrel real muzzles: casts from each barrel, never from the empty midpoint between them
+  {
+    const muzzles = [[0, 0, -1], [0, 0, 1]];
+    // 4a. Obstacle blocks only the +z barrel while leaving midpoint [0, 0, 0] clear
+    const arrA = [], tagsA = [];
+    pushBox(arrA, tagsA, 2, 3, -0.4, 0.4, 0.7, 1.3, -1);
+    const bvhA = buildBVH(new Float64Array(arrA), null, new Int32Array(tagsA));
+    const fA = fieldOfFire(bvhA, muzzles, [1, 0, 0]);
+    assert.equal(fA.blockedRest, true, 'blocking one real barrel marks blockedRest');
+    assert.equal((fA.free >>> plusX) & 1, 0, 'blocking one real barrel clears +x bit');
+
+    // 4b. Thin post blocks only the midpoint [0, 0, 0], leaving both real barrels clear
+    const arrB = [], tagsB = [];
+    pushBox(arrB, tagsB, 2, 3, -0.4, 0.4, -0.2, 0.2, -1);
+    const bvhB = buildBVH(new Float64Array(arrB), null, new Int32Array(tagsB));
+    const fB = fieldOfFire(bvhB, muzzles, [1, 0, 0]);
+    assert.equal(fB.blockedRest, false, 'post between twin barrels does not block either real muzzle');
+    assert.equal((fB.free >>> plusX) & 1, 1, '+x stays clear for both real barrels');
   }
 });
 
@@ -188,7 +211,7 @@ test('mirror test on bilateral symmetric ships: left gun and right twin have mir
       for (let j = 0; j < s.guns.length; j++) {
         if (j === i || used.has(j)) continue;
         const b = s.guns[j];
-        if (b.kind !== a.kind || !!b.drawn !== !!a.drawn) continue;
+        if (b.kind !== a.kind) continue;
         const dd = Math.hypot(a.p[0] - b.p[0], a.p[1] - b.p[1], a.p[2] + b.p[2]);
         if (dd < bestD) { bestD = dd; best = j; }
       }
@@ -203,8 +226,8 @@ test('mirror test on bilateral symmetric ships: left gun and right twin have mir
   };
   const symFails = [];
   for (const s of symShips) {
-    const { bad } = checkShip(s);
-    if (bad > 0) symFails.push(`${s.id}(${bad})`);
+    const { bad, unpaired } = checkShip(s);
+    if (bad > 0 || unpaired > 0) symFails.push(`${s.id}(bad=${bad},unpaired=${unpaired})`);
   }
   const pairedFails = [];
   let pairedCount = 0;
@@ -219,6 +242,44 @@ test('mirror test on bilateral symmetric ships: left gun and right twin have mir
   console.log(`# bilateral hulls: ${symShips.length} (diffs: ${symFails.length}: ${symFails.join(', ')})`);
   console.log(`# paired-gun hulls: ${pairedCount} (diffs: ${pairedFails.length}: ${pairedFails.join(', ')})`);
   for (const id of ['nmb-P-role10', 'nmb-P-ship3', 'jsn-P-ship3', 'gfd-A-ship2']) {
-    assert.equal(checkShip(BY_ID[id]).bad, 0, `${id} failed mirror symmetry`);
+    const r = checkShip(BY_ID[id]);
+    assert.equal(r.bad, 0, `${id} failed mirror symmetry`);
+    assert.equal(r.unpaired, 0, `${id} had unpaired off-center guns`);
+    assert.ok(r.paired > 0, `${id} must have paired side guns`);
+  }
+});
+
+test('live generator agrees byte-for-byte with stored gun-list.js on the five reference ships and is deterministic', { skip: !process.env.THREE_DIR }, async () => {
+  const threeDir = process.env.THREE_DIR;
+  registerHooks({
+    resolve: (specifier, context, next) => next(
+      specifier === 'three' ? pathToFileURL(resolve(threeDir, 'build/three.module.js')).href : specifier,
+      context,
+    ),
+  });
+  const THREE = await import('three');
+  const { Yard, assemble, motionTo } = await import('./yard.js');
+  const { fleet } = await import('./game-models.js');
+  const refs = [
+    ['nmb', 'P', 'role10'],
+    ['nmb', 'P', 'ship3'],
+    ['jsn', 'P', 'ship3'],
+    ['gfd', 'A', 'ship2'],
+    ['spc', 'R', 'role6'],
+  ];
+  for (const [f, set, key] of refs) {
+    const id = `${f}-${set}-${key}`;
+    const m = await fleet(f, set);
+    const entry = m.models[set][key];
+    const run1 = JSON.stringify(extractShipGuns({
+      id, name: entry[0], fleet: f, set, key, pal: m.pal, look: m.look, buildFn: entry[2],
+    }, { Yard, assemble, motionTo, THREE }));
+    assert.equal(run1, JSON.stringify(BY_ID[id]), `live generator diverged from stored gun-list.js on ${id}`);
+    if (id === 'nmb-P-role10' || id === 'spc-R-role6') {
+      const run2 = JSON.stringify(extractShipGuns({
+        id, name: entry[0], fleet: f, set, key, pal: m.pal, look: m.look, buildFn: entry[2],
+      }, { Yard, assemble, motionTo, THREE }));
+      assert.equal(run1, run2, `live generator not deterministic on ${id}`);
+    }
   }
 });

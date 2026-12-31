@@ -21,6 +21,7 @@ export const LIMITS = {
   rayEps: 0.01,        // minimum hit distance in metres
   pitchLow: -0.12,     // turret pitch depression limit from mouths.js (rad)
   pitchHigh: 1.25,     // turret pitch elevation limit from mouths.js (rad)
+  multiBarrelRule: 'all', // a direction is free only when clear from every barrel muzzle; blockedRest if any barrel is blocked
 };
 
 export const GUN_KINDS = new Set(['rail', 'spine', 'laser', 'beam', 'guard']);
@@ -209,16 +210,27 @@ export function rayHits(bvh, ox, oy, oz, dx, dy, dz, tMin = LIMITS.rayEps, skipP
   return false;
 }
 
-export function fieldOfFire(bvh, origin, restDir, { tMin = LIMITS.rayEps, skipParts = null, skipGunTag = -2, muzzleShift = 0 } = {}) {
-  const ox = origin[0] + restDir[0] * muzzleShift;
-  const oy = origin[1] + restDir[1] * muzzleShift;
-  const oz = origin[2] + restDir[2] * muzzleShift;
-  let mask = 0;
-  for (let i = 0; i < DIRS.length; i++) {
-    const d = DIRS[i];
-    if (!rayHits(bvh, ox, oy, oz, d[0], d[1], d[2], tMin, skipParts, skipGunTag)) mask |= 1 << i;
+// origins: single [x, y, z] muzzle or array of real barrel muzzles [[x, y, z], ...].
+// Multi-barrel rule (LIMITS.multiBarrelRule === 'all'): a direction is free only when clear from every barrel,
+// and blockedRest is true if any barrel looks into the hull at rest.
+export function fieldOfFire(bvh, origins, restDir, { tMin = LIMITS.rayEps, skipParts = null, skipGunTag = -2, muzzleShift = 0 } = {}) {
+  const list = Array.isArray(origins[0]) ? origins : [origins];
+  let mask = (1 << DIRS.length) - 1;
+  let blockedRest = false;
+  for (const origin of list) {
+    const ox = origin[0] + restDir[0] * muzzleShift;
+    const oy = origin[1] + restDir[1] * muzzleShift;
+    const oz = origin[2] + restDir[2] * muzzleShift;
+    let m = 0;
+    for (let i = 0; i < DIRS.length; i++) {
+      const d = DIRS[i];
+      if (!rayHits(bvh, ox, oy, oz, d[0], d[1], d[2], tMin, skipParts, skipGunTag)) m |= 1 << i;
+    }
+    mask &= m;
+    if (!blockedRest && rayHits(bvh, ox, oy, oz, restDir[0], restDir[1], restDir[2], tMin, skipParts, skipGunTag)) {
+      blockedRest = true;
+    }
   }
-  const blockedRest = rayHits(bvh, ox, oy, oz, restDir[0], restDir[1], restDir[2], tMin, skipParts, skipGunTag);
   mask = mask >>> 0;
   return { free: mask, share: sectorShares(mask), blockedRest, blind: mask === 0 };
 }
@@ -689,7 +701,7 @@ export function extractShipGuns({ id, name, fleet, set, key, pal, look, buildFn 
     const skipGunTag = e.mount ? -2 : gi;
     // Slight forward nudge along barrel axis keeps fixed muzzles flush with hull skin from self-clipping their own mouth face
     const muzzleShift = e.mount ? 0 : Math.max(0.02, e.r * 0.15);
-    const fof = fieldOfFire(bvh, e.p, e.d, { tMin: LIMITS.rayEps, skipParts, skipGunTag, muzzleShift });
+    const fof = fieldOfFire(bvh, e.muzzles, e.d, { tMin: LIMITS.rayEps, skipParts, skipGunTag, muzzleShift });
     const row = {
       ship: id,
       kind: e.kind,
