@@ -9,7 +9,7 @@ export const FEW = {
   // what they do to a ship. out: s until its shield comes back. dark: s that the gun is dead after a Pulse. stuns: s without engines and guns. leaves: of the hull of a ship that is larger than his own (own: times his length), as with his railgun. A ship up to his own size is gone, and so is a larger one that has `ends` of its hull or less
   out: 15, dark: 8, stuns: 5, own: SPINE.own, leaves: SPINE.leaves, ends: .6,
   // the alert: s that one kind stands there for the same ship, and s until it comes again. A spinal gun that charges is an exception: there it stands as long as it charges
-  shows: 4 /* counted only while the word is really on his screen: a danger can stand there in its place */, again: 12, rests: 6 /* s of quiet after one word before the next one. The Torpedo does not wait: engines come back soon */,
+  shows: 4 /* counted only while the word is really on his screen: a danger can stand there in its place */, again: 12, rests: 6 /* s of quiet after one word before the next one, unless its missile hit. The Torpedo does not wait: engines come back soon */,
   // the alert speaks only when the missile is worth more than his beams, or he spends it on a ship that a few more shots end anyway. hull: share that a Torpedo still finds. size: with fewer missiles left than ships, a ship that holds less than so much of what the strongest one there holds is none for them: a small ship beside a large one, never one of three equal ones
   worth: { hull: .4, size: .6 },
   // what a missile ship has on board and what its missiles do to him. No kind takes more than `most` of his whole hull, and only the Torpedo takes hull at all. gap: s after one until it loads the next. solved: the best of his solutions makes a Pulse worth it, and keep: so much of all of them is left. hurry: after a Disruptor each of their ships has solved him at least so far, so their shots come soon, one after another as always. held: s. His dodge, his emergency burn and his chaff work always
@@ -39,7 +39,7 @@ export class Few {
     return f.mix?.siege?.k === s.k || !(s.dark > t) && !off && s.phase !== 'off' && (s.flare ? !s.flare.fake && !s.flare.lost && s.flare.hit - t > FEW.late : s.T >= FEW.charges && !s.fall);
   }
   // is it worth one of four missiles? Only the alert asks: the moment counts without it
-  worth(id, s) { const W = FEW.worth, holds = (q) => q.full + q.top; if (this.f.mix?.siege?.k !== s.k && this.left < this.f.foes.length && holds(s) < W.size * Math.max(...this.f.foes.map(holds))) return false; return id !== 'torpedo' || s.hull >= s.full * W.hull; }
+  worth(id, s) { if (id === 'torpedo' && s.stun > this.f.t) return true; /* his own Disruptor holds it: the second half of one plan */ const W = FEW.worth, holds = (q) => q.full + q.top; if (this.f.mix?.siege?.k !== s.k && this.left < this.f.foes.length && holds(s) < W.size * Math.max(...this.f.foes.map(holds))) return false; return id !== 'torpedo' || s.hull >= s.full * W.hull; }
   // why it can't leave at all: nothing is lost then. null: it goes
   bars(m, s) { const Q = this.f.tubes; return !Q.left[m.id] ? (this.left ? 'none' : 'all') : this.f.wings?.beyond(s) ? 'range' : s.L < m.need ? 'lock' : this.air.some((a) => a.k === s.k) ? 'way' : null; }
   fires(id) {
@@ -50,7 +50,7 @@ export class Few {
   }
   // what it does to a ship of theirs
   does(id, s, good) {
-    const { f } = this, { t } = f; if (!good) { f.say('nofit', { k: s.k, id }); if (id !== 'torpedo') f.hurt(s.k, 0, 'pulse'); return; } const dark = (secs) => { loses(f, s, 'dark'); s.T = 0; s.flare = null; s.rest = Math.max(s.rest || 0, secs); s.dark = Math.max(s.dark || 0, t + secs); if (s.steps) { s.steps = 0; f.say('step', { k: s.k, n: 0 }); } };
+    const { f } = this, { t } = f; if (!good) { f.say('nofit', { k: s.k, id }); if (id !== 'torpedo') f.hurt(s.k, 0, 'pulse'); return; } this.last = null; /* it hit: the next word can follow at once, a Breaker, a Disruptor and a Torpedo are one plan */ const dark = (secs) => { loses(f, s, 'dark'); s.T = 0; s.flare = null; s.rest = Math.max(s.rest || 0, secs); s.dark = Math.max(s.dark || 0, t + secs); if (s.steps) { s.steps = 0; f.say('step', { k: s.k, n: 0 }); } };
     if (id === 'breaker') { const till = t + FEW.out; if (s.walls) for (const q of SIDES) { s.walls[q] = 0; s.downs[q] = till; } else { s.sh = 0; s.down = till; if (s.ace) s.gap = till; } s.bared = t; f.say('broke', { k: s.k, side: s.walls && s.facing }); f.hurt(s.k, 0, 'pulse'); return; }
     if (id === 'torpedo') { const larger = s.len > f.me.len * FEW.own && s.hull > s.full * FEW.ends; f.hurt(s.k, s.sh + (larger ? Math.max(0, s.hull - s.full * FEW.leaves) : s.hull + 1), 'missile'); return; }
     if (id === 'pulse') { dark(FEW.dark); f.say('dark', { k: s.k }); f.hurt(s.k, 0, 'pulse'); return; }
