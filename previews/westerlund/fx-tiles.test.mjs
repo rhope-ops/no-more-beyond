@@ -67,7 +67,7 @@ else {
       for (const soft of [0, .4, 1]) for (const ph of [0, 1]) { const p = x - (ph + .5) * .5, i = Math.floor(p), sum = [0, 1].reduce((s, j) => s + l(Math.abs(p - i - j) * 2, soft), 0); assert.ok(Math.abs(sum - 1) < 1e-9, `store ${x} ${soft} ${sum}`); }
       const even = [0, 0], i = Math.floor(x + .5); for (let k = -1; k < 2; k++) even[(i + k + 2) % 2] += w(x, i + k); assert.ok(Math.abs(even[0] - .5) < 1e-9 && Math.abs(even[1] - .5) < 1e-9, `small ${x} ${even}`);
     }
-    assert.ok(/float b=wide\?l\.x\*l\.y:\.25[/;]/.test(tiles)); const { DITHER } = await import('./fx-nova.js'); assert.ok(!/floor/.test(DITHER), 'all squares of two by two are the same');
+    assert.ok(/float b=wide\?l\.x\*l\.y:\.25[/;]/.test(tiles)); const { DITHER } = await import('./fx-nova.js'); assert.ok(!/floor/.test(DITHER), 'all squares of two by two are the same'); for (const k of [1, 6]) assert.match(NOVA_F(k), /if\(none>0\.&&t0>0\.&&!\(FORM==6&&dt>12\.\*Px\)\)/, 'round the eye no place is left out');
   });
   test('a fire round the eye keeps enough steps: its picture gets smaller first', async () => { const { plan, stepsOf, NEAR, SIZES, WORK } = await import('./fx-nova.js'); for (const [W, H] of [[1366, 768], [1920, 1080], [2560, 1440]]) { const n = stepsOf(2 * W, 'spc'), p = plan([[W * H, n, NEAR]]); assert.ok(n * p.less > NEAR - .5, `${W}: ${n * p.less}`); assert.ok(W > 2000 || W * H * n * p.less * SIZES[p.size] ** 2 * .66 <= WORK * 1.01, `${W} costs too much`); } });
 }
