@@ -100,17 +100,6 @@ class Flock {
 }
 const ONEX = V(1, 0, 0), NONE = new Qt();
 
-<<<<<<< HEAD
-// the slug of a railgun: a long plain rod of heavy metal, hot from the gun. It has no engine and no fins. eat: metres that the front has lost, wide: 0 to 1, how far the front is pressed flat and the rod is bent, hot: 0 to 1.2
-const BURST = { n: 40, v: 62, w: .5, life: 1.5, wide: .95, tail: .09, seed: 40, gain: 1.6 };
-const DART = [[0, 0], [0, 2.2], [.9, 3.1], [30, 3.1], [55.2, 3.1], [56, 2.5], [56, 0]], LONG = 56;
-class Slug {
-  constructor(api, parent) {
-    const S = this.S = 40, P = this.P = []; for (let i = 0; i + 1 < DART.length; i++) { const [a, r] = DART[i], [b, s] = DART[i + 1], n = Math.max(1, Math.ceil((b - a) / 1.1)); for (let k = 0; k < n; k++) P.push([mix(a, b, k / n), mix(r, s, k / n)]); } P.push(DART.at(-1));
-    const g = this.g = new THREE.BufferGeometry(), I = []; this.p = new Float32Array(P.length * S * 3); this.h = new Float32Array(P.length * S); for (let i = 0; i + 1 < P.length; i++) for (let j = 0; j < S; j++) { const a = i * S + j, b = i * S + (j + 1) % S; I.push(a, b, a + S, b, b + S, a + S); }
-    g.setIndex(I); g.setAttribute('position', new THREE.BufferAttribute(this.p, 3).setUsage(THREE.DynamicDrawUsage)); g.setAttribute('aH', new THREE.BufferAttribute(this.h, 1).setUsage(THREE.DynamicDrawUsage));
-    const m = new THREE.MeshStandardMaterial({ color: '#565a62', metalness: .85, roughness: .46, envMapIntensity: 1.4, side: THREE.DoubleSide }); m.customProgramCacheKey = () => 'scales-slug'; m.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float aH;varying float vH;varying vec3 vO;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvH=aH;vO=position;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vH;varying vec3 vO;float s1(vec3 p){return fract(sin(dot(p,vec3(12.99,78.23,37.72)))*43758.55);}float sn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(s1(i),s1(i+vec3(1,0,0)),f.x),mix(s1(i+vec3(0,1,0)),s1(i+vec3(1,1,0)),f.x),f.y),mix(mix(s1(i+vec3(0,0,1)),s1(i+vec3(1,0,1)),f.x),mix(s1(i+vec3(0,1,1)),s1(i+1.),f.x),f.y),f.z);}').replace('#include <color_fragment>', '#include <color_fragment>\nfloat scar=sn(vec3(vO.x*.07,vO.yz*2.9))*.6+sn(vec3(vO.x*.2,vO.yz*7.))*.4,spot=sn(vO*.45)*.5+sn(vO*1.3)*.3+sn(vO*3.7)*.2;diffuseColor.rgb*=(.28+.95*scar*scar+.25*spot)*mix(1.,.5,smoothstep(.3,.8,vH));').replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+.55*(.5-scar)+.2*(spot-.5),.22,.9);').replace('#include <emissivemap_fragment>', 'float hh=vH*(.62+.42*spot+.10*scar);/* dull red first, then orange, and yellow only at the hottest place */totalEmissiveRadiance+=vec3(1.7,.27,.03)*hh*hh+vec3(1.3,.72,.22)*pow(max(0.,hh-.55),2.)*3.;'); };
-=======
 // the slug of a railgun: a short, thick rod of heavy steel, almost black, hot only at the front. It has no engine and no fins. eat: metres that the front has lost, wide: 0 to 1, how far the front is pressed to a solid lump, hot: 0 to 1.3
 const BURST = { n: 40, v: 62, w: .5, life: 1.5, wide: .95, tail: .09, seed: 40, gain: 1.6 };
 const LONG = 44, THICK = 3.7, CRACK = [[.5, .055, 1.7], [1.5, .04, 1.1], [2.75, .06, 2.1], [4.4, .045, 1.5]];
@@ -123,17 +112,10 @@ class Slug {
     const chip = this.chip = (x, n) => { const i = Math.floor(x); return mix(rnd(i % n + n * 3), rnd((i + 1) % n + n * 3), ease((x - i - .3) / .4)); };
     this.a = Array.from({ length: S }, (_, j) => { const a = j / S * TAU; return { c: Math.cos(a), s: Math.sin(a), a, wide: 2.3 * (1 + .8 * Math.cos(a - .9) + .12 * Math.sin(a * 3 + 1.3)) + 1.5 * (chip(a * 17 / TAU, 17) - .5) + .5 * (chip(a * 41 / TAU, 41) - .5), cut: CRACK.reduce((x, [b, w, deep]) => { const d = Math.atan2(Math.sin(a - b), Math.cos(a - b)); return x + deep * Math.exp(-((d / w) ** 2)); }, 0) }; });
     const m = new THREE.MeshStandardMaterial({ color: '#4a4e56', metalness: .85, roughness: .44, envMapIntensity: 1.3, side: THREE.DoubleSide }); m.customProgramCacheKey = () => 'scales-slug'; m.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float aH;varying float vH;varying vec3 vO;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvH=aH;vO=position;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vH;varying vec3 vO;float s1(vec3 p){return fract(sin(dot(p,vec3(12.99,78.23,37.72)))*43758.55);}float sn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(s1(i),s1(i+vec3(1,0,0)),f.x),mix(s1(i+vec3(0,1,0)),s1(i+vec3(1,1,0)),f.x),f.y),mix(mix(s1(i+vec3(0,0,1)),s1(i+vec3(1,0,1)),f.x),mix(s1(i+vec3(0,1,1)),s1(i+1.),f.x),f.y),f.z);}').replace('#include <color_fragment>', '#include <color_fragment>\n/* scratches along the rod from the rails, and burnt patches */float scar=sn(vec3(vO.x*.09,vO.yz*3.1))*.55+sn(vec3(vO.x*.3,vO.yz*8.))*.45,spot=sn(vO*.3)*.6+sn(vO*.9)*.3+sn(vO*2.6)*.1,cutl=smoothstep(.66,.8,scar);diffuseColor.rgb*=(.32+.5*scar)*mix(.35,1.15,smoothstep(.32,.62,spot))+1.5*cutl;').replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+.5*(.5-spot)-.15*cutl,.24,.9);').replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n{vec3 dx=dFdx(-vViewPosition),dy=dFdy(-vViewPosition),r1=cross(dy,normal),r2=cross(normal,dx);float bh=(spot-.3*cutl)*.3,dt=dot(dx,r1);normal=normalize(abs(dt)*normal-sign(dt)*(dFdx(bh)*r1+dFdy(bh)*r2));}').replace('#include <emissivemap_fragment>', 'float hh=vH*(.7+.55*spot)*mix(smoothstep(.36,.62,spot),1.,smoothstep(.25,.6,vH));/* dull red, then orange, and white only at the hottest place */totalEmissiveRadiance+=vec3(1.25,.11,.012)*hh*hh*smoothstep(.03,.3,hh)+vec3(6.,2.1,.35)*pow(max(0.,hh-.42),2.)+vec3(5.,6.,5.5)*pow(max(0.,hh-.8),2.);'); };
->>>>>>> claude/nmb-films
     this.m = new THREE.Mesh(g, m); this.m.frustumCulled = false; this.m.castShadow = this.m.receiveShadow = true; parent.add(this.m);
     api.keep({ dispose: () => { this.m.removeFromParent(); g.dispose(); m.dispose(); } });
   }
   pose(x, eat, wide, hot, turn) {
-<<<<<<< HEAD
-    const { S, P, p, h } = this; let o = 0; P.forEach(([s, r], i) => { const d = Math.max(0, s - eat), face = s <= eat; for (let j = 0; j < S; j++) { const a = j / S * TAU, n = Math.sin(a * 3 + 1.3) * .5 + Math.sin(a * 5 + .4) * .35 + Math.sin(a * 11) * .15, b = wide * (d / (LONG - eat)) ** 1.7; let R = r; if (face) R = eat > .3 ? sat(s / eat) * (this.lip(eat) + wide * (3.4 + 1.3 * n)) : r; else if (i) R = r + wide * (3.4 + 1.3 * n) * Math.exp(-d / 3) + wide * .5 * Math.exp(-(((d - 7) / 2.2) ** 2)); p[o * 3] = d + (face ? wide * .5 * n * sat(s / (eat + .01)) : -wide * .5 * n * Math.exp(-d / 2)); p[o * 3 + 1] = Math.cos(a) * R + 7 * b; p[o * 3 + 2] = Math.sin(a) * R + 3 * b; h[o++] = hot * (.24 + .76 * Math.exp(-d / (4 + 8 * hot))); } });
-    this.g.attributes.position.needsUpdate = this.g.attributes.aH.needsUpdate = true; this.g.computeVertexNormals(); this.m.position.set(x, 0, 0); this.m.rotation.set(turn * .8, turn * .35, turn * .5);
-  }
-  lip(e) { for (let i = 1; i < DART.length; i++) if (DART[i][0] >= e) return mix(DART[i - 1][1], DART[i][1], (e - DART[i - 1][0]) / Math.max(.01, DART[i][0] - DART[i - 1][0])); return 4; }
-=======
     const { P, p, h, a, chip } = this, L = LONG - eat, W = wide; let o = 0;
     for (const [part, k] of P) {
       const d = part === 2 ? L : part * k * L, back = LONG - 7, step = THICK * (part === 2 ? 1 : d > back - eat ? .84 : 1) * (part && d > L - .7 ? .93 : 1), soft = d < 1 ? .86 + .14 * Math.sqrt(1 - (1 - d) ** 2) : 1;
@@ -160,7 +142,6 @@ class Mounts {
     const k = this.m = new THREE.InstancedMesh(g, m, spots.length), q = new Qt(), s = V(); k.frustumCulled = false; k.castShadow = k.receiveShadow = true; spots.forEach((o, i) => { q.copy(frame(o.u, o.n)); k.setMatrixAt(i, m4.compose(o.p, q, s.setScalar(.8 + .55 * rnd(i * 3 + 8)))); }); parent.add(k); api.keep({ dispose() { k.removeFromParent(); k.dispose(); g.dispose(); m.dispose(); } });
   }
   set(on, heat) { this.m.visible = on; this.u.uHeat.value = heat; }
->>>>>>> claude/nmb-films
 }
 
 const versions = {
@@ -228,11 +209,8 @@ const versions = {
     for (let k = 0, at = 0; k < K; k++) { const l = spots.filter((o) => o.k === K - 1 - k && !o.lost).sort((a, b) => turnOf(a.y, a.z) - turnOf(b.y, b.z)), t = rest.slice(at, at + l.length).sort((a, b) => turnOf(a.s.c.y, a.s.c.z) - turnOf(b.s.c.y, b.s.c.z)); at += l.length; t.forEach((o, i) => Object.assign(o, l[i])); }
     for (const o of T) { const { s, i } = o; o.t0 = -1.75 + (236 - s.c.x) / 300 * .4 + .2 * rnd(i); o.fly = 1.9 + .4 * rnd(i + 2); o.back = 7.6 + .8 * rnd(i + 3) + (K - o.k) * .1; o.wave = .4 * rnd(i * 3); o.lift = V(0, 0, 1).applyQuaternion(s.q); o.q = frame(U, V(1, o.y / 190, o.z / 190).normalize()).multiply(s.q.clone().invert()); o.touch = when((K - 1 - o.k) * GAP); o.dead = o.lost ? Math.min(o.touch, 90) + .015 + o.d * .006 : 99; o.tip = ax.set(0, o.z, -o.y).lengthSq() > 1 ? ax.clone().normalize() : V(0, 0, 1); }
     const hits = T.filter((o) => o.lost && o.touch < 50).sort((a, b) => a.dead - b.dead), LAYER = Array.from({ length: 4 }, (_, j) => when(j * GAP)), WAKE = [1.1, .5, .16], lamp = new THREE.PointLight('#ffb27a', 0, 170, 1.4); A.g.add(lamp);
-<<<<<<< HEAD
-=======
     // where a scale is gone for good and its neighbour is still there, the torn mounts show the edge of the bare place
     const lostAt = new Set(T.filter((o) => o.lost).map((o) => o.i)), torn = []; for (const i of lostAt) { const a = F.l[i]; F.l.forEach((b, j) => { if (lostAt.has(j) || a.n.dot(b.n) < .7 || a.c.distanceTo(b.c) > (a.len + b.len) * .6) return; const p = a.c.clone().lerp(b.c, .4).addScaledVector(a.n, -.5); if (torn.every((o) => o.p.distanceTo(p) > 5)) torn.push({ p, n: a.n, u: a.c.clone().sub(b.c).normalize() }); }); } const mounts = new Mounts(api, A.g, torn.slice(0, 60));
->>>>>>> claude/nmb-films
     return (t) => {
       const push = t > TC ? 7 * (1 - Math.exp(-(t - TC) * .8)) : 0; A.g.position.x = -push; A.step(t, .3); B.step(t, .5); A.g.updateMatrixWorld(true); const nx = nose(t), deep = t < TC ? 0 : (X(K - 1) - nose(Math.min(t, 6))) / D;
       for (const o of T) { const { s, i } = o, a = t - o.t0; if (t > o.dead) { F.put(i, s.c, NONE, 0); continue; }
@@ -246,14 +224,6 @@ const versions = {
       // the shot: the flash at the gun, and a line of light that stays for a moment on the way of the slug
       const a0 = t - T0; w.set(-1, 0, 0); fx.muzzle(src, w, a0, 15); if (t < T0) { const c = ramp(t, .2, T0); fx.glow(src, 10 + 14 * c, COLD, .8 * c * c); }
       if (a0 > 0 && t < TS + .02) { fx.line(src.x, 0, 0, nx, 0, 0, .8, 1.8, 1.6, 1.1, .6, 0, 1); fx.line(Math.min(src.x, nx + LONG), 0, 0, nx, 0, 0, 5, 5.4, 2.9, 1.5, .55); p.set(nx + 10, 0, 0); fx.glow(p, 12, HOT, .5); }
-<<<<<<< HEAD
-      const hot = t < TC ? .62 : (.62 + .5 * sat(deep * 1.3)) * Math.exp(-Math.max(0, t - TC - 1.6) * .16); slug.pose(t < TS ? 1e5 : nx + push, 17 * sat(deep * 1.05), sat(deep * 1.4), hot, t < 6 ? 0 : (t - 6) * .14);
-      if (t >= TS && t < 5.1) { const v = t < TC ? 1 : 1 - deep; if (v > .03) { w.set(nx + push + LONG - 1, 0, 0).applyMatrix4(L2W); fx.line(w.x + 80 * v, 0, 0, w.x, 0, 0, .3, 2.2, WAKE[0] * v, WAKE[1] * v, WAKE[2] * v, 0, 1); } }
-      // each scale that breaks goes to pieces, and each layer gives a flash and a burst of sparks. The film is slow here, so the pieces are slow too
-      hits.forEach((o, n) => { const a = t - o.dead; if (a < 0 || a > 7) return; w.set(X(o.k) - 2, o.y, o.z).applyMatrix4(L2W); SHARD.n = 9; SHARD.s = 5.5; SHARD.v = 17; SHARD.seed = o.i; fx.plates(w, off.set(-.8, o.y * .09, o.z * .09).normalize(), a, SHARD); SHARD.n = 16; if (a < .5) fx.glow(w, 4.5, HOT, Math.exp(-a * 12)); });
-      LAYER.forEach((T1, j) => { const a = t - T1; if (a < 0 || a > 3.5) return; w.set(X(K - 1 - j) - 1, 0, 0).applyMatrix4(L2W); if (a < .8) { fx.glow(w, 12, HOT, 1.3 * Math.exp(-a * 11)); fx.glow(w, 4, WHITE, 5 * Math.exp(-a * 15), 3); } BURST.seed = 40 + j; fx.sparks(w, N, a, BURST); BURST.seed = 50 + j; fx.sparks(w, off.set(-1, 0, 0), a, BURST); DUST.v = 13; DUST.s = 3; DUST.grow = 6; DUST.seed = 9 + j; DUST.n = 6; DUST.wide = 1.4; DUST.gain = .1; fx.gas(w, N, a, DUST); DUST.gain = 1; DUST.n = 14; DUST.wide = .8; if (a < .5) api.shake = Math.max(api.shake, (j ? .0016 : .003) * (1 - a / .5)); });
-            lamp.position.set(nx + push - 9, 5, 8); lamp.intensity = t < TS ? 0 : 900 * hot * hot * (1 - ramp(t, 6, 8));
-=======
       const eat = 13 * sat(deep * 1.05), hot = (.74 + .36 * LAYER.reduce((m, T1) => (t < T1 ? m : Math.max(m, Math.exp(-(t - T1) * 1.7))), 0)) * Math.exp(-Math.max(0, t - TC - 1.6) * .17); slug.pose(t < TS ? 1e5 : nx + push, eat, sat(deep * 1.4), hot, t < 6 ? 0 : (t - 6) * .14);
       const ember = ramp(t, 7.4, 8.6) * (1 - .25 * ramp(t, 10.5, 13)); mounts.set(t > 5, ember); if (ember > 0) for (let i = 0; i < torn.length && i < 60; i += 2) { w.copy(torn[i].p).addScaledVector(torn[i].n, 2.4).applyMatrix4(L2W); fx.glow(w, 4.5, HOT, .22 * ember * (.8 + .2 * Math.sin(t * 5 + i * 2.1))); }
       if (t >= TS && t < 5.1) { const v = Math.exp(-(t - TS) * 2.2); if (v > .03) { w.set(nx + push + LONG - eat - 1, 0, 0).applyMatrix4(L2W); fx.line(w.x + 80 * v, 0, 0, w.x, 0, 0, .3, 2.2, WAKE[0] * v, WAKE[1] * v, WAKE[2] * v, 0, 1); } }
@@ -261,7 +231,6 @@ const versions = {
       hits.forEach((o, n) => { const a = t - o.dead; if (a < 0 || a > 7) return; w.set(X(o.k) - 2, o.y, o.z).applyMatrix4(L2W); SHARD.n = 9; SHARD.s = 5.5; SHARD.v = 17; SHARD.seed = o.i; fx.plates(w, off.set(-.8, o.y * .09, o.z * .09).normalize(), a, SHARD); SHARD.n = 16; if (a < .5) fx.glow(w, 4.5, HOT, Math.exp(-a * 12)); });
       LAYER.forEach((T1, j) => { const a = t - T1; if (a < 0 || a > 3.5) return; w.set(X(K - 1 - j) - 1, 0, 0).applyMatrix4(L2W); if (a < .8) { fx.glow(w, 12, HOT, 1.3 * Math.exp(-a * 11)); fx.glow(w, 4, WHITE, 5 * Math.exp(-a * 15), 3); } BURST.seed = 40 + j; fx.sparks(w, N, a, BURST); BURST.seed = 50 + j; fx.sparks(w, off.set(-1, 0, 0), a, BURST); DUST.v = 13; DUST.s = 3; DUST.grow = 6; DUST.seed = 9 + j; DUST.n = 6; DUST.wide = 1.4; DUST.gain = .1; fx.gas(w, N, a, DUST); DUST.gain = 1; DUST.n = 14; DUST.wide = .8; if (a < .5) api.shake = Math.max(api.shake, (j ? .0016 : .003) * (1 - a / .5)); });
             lamp.position.set(nx + push - 9, 5, 8); lamp.intensity = t < TS ? 0 : 700 * hot * hot * (1 - ramp(t, 6, 8));
->>>>>>> claude/nmb-films
     }; })],
 
   // ================= Perdition's Reach: living tissue on a steel frame
