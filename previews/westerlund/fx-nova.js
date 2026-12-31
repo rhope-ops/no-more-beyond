@@ -4,20 +4,20 @@
 //   Blasts.now(p, r, age, { form: 'cng', d, seed, hit, slim }) hands a blast to this file. A picture follows from the time alone. hit: from the middle of the ship to the place where the last shot came in. slim: 0 for a hull as wide as long, .5 for a needle
 import { THREE, V, NOISE, SAFE, OVER, volume, quality } from './fx-core.js';
 import { COVER } from './fx-gas.js';
-import { TILE_V, TILE_F, Tiles, cell, SMALL, SHARP } from './fx-tiles.js';
+import { TILE_V, TILE_F, LIT, Tiles, cell, SMALL, SHARP } from './fx-tiles.js';
 
 // hot, mid, cool: the colors from the first light to the last. They are floors: only the light goes out, no gas ends in a warning red or in the blue of the own marks
-// dust: dark matter in front of the light. glow: how much light the gas gives. last: how slowly it cools
+// shine: how bright it stands beside the others. dust: dark matter in front of the light. glow: how much light the gas gives. last: how slowly it cools
 export const FORMS = {
   mma: { id: 0, size: 1, hot: [1, .9, .75], mid: [1, .5, .16], cool: [.8, .2, .05], dust: 1, glow: 1, last: 1 }, // the Reach: the old body as it was, only sharp
-  exu: { size: 1.80, id: 1, hot: [1, .86, .62], mid: [1, .42, .10], cool: [.62, .20, .05], dust: 1.5, glow: 1.9, last: 1.8, soot: [.26, .23, .21] },
+  exu: { size: 1.80, id: 1, hot: [1, .86, .62], mid: [1, .42, .10], cool: [.62, .20, .05], dust: 1.5, glow: 1.9, last: 1.8, shine: 1.15, soot: [.26, .23, .21] },
   cng: { id: 2, size: 1.52, hot: [1, .98, .94], mid: [.78, .87, 1], cool: [.42, .46, .62], dust: 1.4, glow: .66, last: 1.6, soot: [.46, .48, .54] },
-  gfd: { size: 1.66, id: 3, hot: [1, .93, .70], mid: [1, .64, .16], cool: [.80, .36, .06], dust: .35, glow: .86, last: 1.6 },
-  jsn: { size: 1.70, id: 4, hot: [.90, .95, 1], mid: [.55, .66, 1], cool: [.30, .32, .62], dust: 1.0, glow: 1.05, last: 1.5, soot: [.22, .24, .30] },
-  nmb: { size: 1.86, id: 5, hot: [1, .88, 1], mid: [.62, .28, 1], cool: [.34, .13, .72], dust: .7, glow: .8, last: 1.4 },
-  spc: { id: 6, hot: [1, .84, .50], mid: [1, .40, .10], cool: [.46, .15, .05], dust: 1.7, glow: .20, last: 1.5, size: 1.95, soot: [.20, .17, .15] },
+  gfd: { size: 1.66, id: 3, hot: [1, .93, .70], mid: [1, .64, .16], cool: [.80, .36, .06], dust: .35, glow: .86, last: 1.6, shine: 1.1 },
+  jsn: { size: 1.70, id: 4, hot: [.90, .95, 1], mid: [.55, .66, 1], cool: [.30, .32, .62], dust: 1.0, glow: 1.05, last: 1.5, shine: 1.6, soot: [.22, .24, .30] },
+  nmb: { size: 1.86, id: 5, hot: [1, .88, 1], mid: [.62, .28, 1], cool: [.34, .13, .72], dust: .7, glow: .8, last: 1.4, shine: 2 },
+  spc: { id: 6, hot: [1, .84, .50], mid: [1, .40, .10], cool: [.46, .15, .05], dust: 1.7, glow: .20, last: 1.5, shine: 1.6, size: 1.95, soot: [.20, .17, .15] },
   uic: { id: 7, size: 1.60, hot: [.97, 1, .95], mid: [.70, 1, .78], cool: [.34, .60, .44], dust: .08, glow: .72, last: 1.5 },
-  asi: { id: 8, size: 1.48, hot: [.92, 1, 1], mid: [.60, .90, .94], cool: [.20, .34, .38], dust: 1.1, glow: 1.0, last: 1.5, soot: [.16, .19, .20] },
+  asi: { id: 8, size: 1.48, hot: [.92, 1, 1], mid: [.60, .90, .94], cool: [.20, .34, .38], dust: 1.1, glow: 1.0, last: 1.5, shine: 1.3, soot: [.16, .19, .20] },
 };
 for (const f of Object.values(FORMS)) f.soot ??= [.42, .37, .33];
 const LIST = Object.values(FORMS), arr = (k) => `const vec3 ${k.toUpperCase()}[9]=vec3[9](${LIST.map((f) => `vec3(${f[k].map((x) => x.toFixed(3)).join()})`).join()});`;
@@ -27,11 +27,11 @@ export const NOVA_V = `uniform mat4 uV,uP;
 #define projectionMatrix uP
 uniform vec3 uEye;attribute vec4 iO,iN,iT,iG;varying vec3 vR;flat varying vec4 gO,gN,gT,gG;${COVER}${TILE_V}void main(){gA=iA;vS=vec4(0.);vK=position.xy;gO=iO;gN=iN;gT=iT;gG=iG;vR=vec3(0.);gl_Position=iO.w<=0.?vec4(0.,0.,9.,1.):iA.z>0.?tile(iO,position.xy,vR):cover(iO.xyz,iO.w,position.xy,vR);}`;
 // iO: middle, outer radius now. iN: plane of the break (its length: 1 and how slim the hull is), seed. iT: age s, age 0 to 1, heat, light. iG: where the shot came in (z), dust, steps, where it came in (angle; 9: not known, then chance leans it)
-export const CALL = [null, 'lumps(p)', 'glare(p,r,n)', 'threads(p,r,n)', 'storm(p,r,n)', 'lobes(p,r,n)', 'fits(p)', 'films(p,r,n)', 'glare(p,r,n)'];
+export const CALL = [null, 'lumps(p)', 'glare(p,r,n)', 'threads(p,r,n)', 'storm(p,r,n)', 'lobes(p,r,n)', 'fits(p)', /[?&]plates/.test(globalThis.location?.search || '') ? 'plates(p,r,n)' : 'films(p,r,n)' /* the choice goes when the Maintainer has chosen */, 'glare(p,r,n)'];
 // where a ray begins: other for each point of a square of two by two, and other from square to square. In the store all squares are the same, so any four neighbors on the screen see four depths, evenly apart
 export const DITHER = `fract((TILED?.12:52.9829189*fract(dot(floor(PT*.5),vec2(.06711056,.00583715))))+dot(mod(PT,2.),vec2(.5,.25)))`;
 // what two neighbors see is shared before it is shown, as bright as the eye takes it, so one hot point does not win. A true edge is wider than the pattern and stays
-export const SHARE = `void main(){vec4 c=look();if(TILED){gl_FragColor=keep(c);${SAFE}return;}c.rgb/=1.+max(c.r,max(c.g,c.b));vec2 s=1.-2.*mod(floor(gl_FragCoord.xy),2.);vec4 h=c+.5*s.x*dFdx(c);h=h+.5*s.y*dFdy(h);c=mix(c,h,.85);c.rgb/=max(.016,1.-max(c.r,max(c.g,c.b)));gl_FragColor=c;${SAFE}}`;
+export const SHARE = `${LIT}void main(){vec4 c=look();if(TILED){gl_FragColor=keep(c);${SAFE}return;}c.rgb/=1.+max(c.r,max(c.g,c.b));vec2 s=1.-2.*mod(floor(gl_FragCoord.xy),2.);vec4 h=c+.5*s.x*dFdx(c);h=h+.5*s.y*dFdy(h);c=mix(c,h,.85);c.rgb/=max(.016,1.-max(c.r,max(c.g,c.b)));gl_FragColor=lit(c,gO.w/max(1e-3,length(uEye-gO.xyz)));${SAFE}}`;
 export const NOVA_F = (id) => `#define FORM ${id}
 #define BODY ${CALL[id]}
 varying vec3 vR;flat varying vec4 gO,gN,gT,gG;uniform vec3 uEye,uSun,uSunC;uniform float uPx,uK;uniform highp sampler2D uZ;uniform vec2 uNF;uniform vec3 uFwd;
@@ -39,6 +39,7 @@ ${TILE_F}// how far the ray may go before it meets the scene, one point to the s
 float wall(vec3 d,vec2 at){float z=texelFetch(uZ,clamp(ivec2(SCR(uK)+at*(TILED?1.:uK)),ivec2(0),textureSize(uZ,0)-1),0).r;return z>=1.?1e9:uNF.x*uNF.y/(uNF.y-z*(uNF.y-uNF.x))/max(.05,dot(d,uFwd));}
 ${NOISE.replace('texture(uN,p)', 'textureLod(uN,p,0.)') /* no look at the neighbors inside a loop: some drivers would unroll it */}
 ${arr('hot')}${arr('mid')}${arr('cool')}${arr('soot')}
+const float SHINE[9]=float[9](${LIST.map((f) => (f.shine ?? 1).toFixed(2)).join()});
 float h11(float x){return fract(sin(x*127.1+3.7)*43758.5453);}
 vec3 rdir(float s){float z=h11(s)*2.-1.,a=h11(s+.37)*6.2832;return vec3(sqrt(1.-z*z)*vec2(cos(a),sin(a)),z);}
 float Px;vec3 LEAN,N0,U0,W0,S0;float A,Q,sd,SLIM;
@@ -55,7 +56,7 @@ float heart(vec3 p,float r,float k,float s){if(r*r*k>4.6)return 0.;float e=veins
 // a skin much thinner than a step: its light between the last place on the ray and this one, exact as long as the field changes evenly. So thin things stay thin and whole, with few steps. l: the field at the last place, a: now, c: where the skin lies, w: how thick
 float slice(float l,float a,float c,float w){float k=a-l;return abs(k)<w*.35?exp(-sq((a-c)/w)):w*.886*abs(tanh(1.2*(a-c)/w)-tanh(1.2*(l-c)/w))/abs(k);}
 float F1,F2,F3,R0[6];int I1,I2;bool on0;
-void ready(int f){on0=false;int n=f==1?9:f==2?30:f==8?34:f==4?9:f==6?9:0;for(int i=0;i<n;i++){float s=sd*31.+float(i)*1.71;M[i]=rdir(s);R1[i]=h11(s+.5);}}
+void ready(int f){on0=false;int n=f==1?9:f==2?30:f==8?34:f==4?9:f==6?9:f==7?6:0;for(int i=0;i<n;i++){float s=sd*31.+float(i)*1.71;M[i]=rdir(s);R1[i]=h11(s+.5);}}
 #if FORM==2||FORM==8
 float GROW;vec3 FIRE;
 // a long solid with flat faces and a point at each end: C faces around, L half its length, W half its width, flat: how much thinner it is in one direction. k: from the eye to its middle, z: its long axis. → the place where the ray meets it, or -1. Nn, Nb: the face in front and the one behind, both in the world. ed: how far it is to the next edge
@@ -129,6 +130,16 @@ B films(vec3 p,float r,vec3 n){ // UIC. The field tears like foam: open cells wi
   vec3 pp=p;p=bent(p,r,.30,.0);n=normalize(p);float tn=dot(n,LEAN),r1=pow(max(r,1e-3),.8);vec3 q=n*r1*.205+sd*2.;float a=T(q).b*.80+.20*T(q*2.1+.3).b,f=grain(p*.6+sd,.7),e=veins(p*.9+sd,1.),x=r/(.74+.24*tn+.55*(T(n*.9+p*.3+sd).r-.5));if(x>1.){on0=false;return B(0.,0.,0.);}
   float w=.0085,l=on0?F1:a,s1=slice(l,a,.40,w),s2=slice(l,a,.50,w*.8),s3=slice(l,a,.61,w),gone=A*1.5-.35-.55*tn,hole=smoothstep(gone,gone+.12,f),sh=smoothstep(.05,.30,x)*smoothstep(1.,.72,x);F1=a;on0=true;
   return B((s1+s2*.7+s3)*3.0*hole*sh*(.35+1.8*sq(smoothstep(.45,.8,e)))+.5*sq(smoothstep(.60,.86,e))*sq(1.-x)+heart(pp,r,60.,1.4),0.,1.12-.32*x+.3*exp(-r*6.));}
+B plates(vec3 p,float r,vec3 n){ // UIC, another try (?plates). The field that held the ship together breaks like a shell: a hard small sun in the middle, and round it bent plates of light, each torn along its rim, that fly apart
+  float g=0.,d=0.,rim=0.,cr=.13*(1.-smoothstep(.12,.55,A)),c=length(p+(T(p*2.6+sd).rga-.5)*.16)-cr,cl=on0?F1:c;F1=c;float seam=veins(normalize(p)*.9+sd*4.,.9/max(r,.1));
+  g+=smoothstep(.012,-.012,c)*9.*step(.004,cr)*(.12+1.6*sq(smoothstep(.45,.8,seam)))+slice(cl,c,.0,.010)*4.*step(.004,cr)+exp(-max(c,0.)*20.)*.5*step(.004,cr);/* the core has an edge, and seams of light in it */
+  vec3 pb=bent(p,r,.10,.05);
+  for(int i=0;i<6;i++){vec3 m=M[i];float h=R1[i],a0=.36+.56*fract(h*7.+float(i)*.17),cu=.26+.50*fract(h*13.);/* where the plate stands, and how strongly it is bent */vec3 o=m*(a0-cu);vec3 v=pb-o;float q=length(v),a=q-cu,l=on0?R0[i]:a;R0[i]=a;if(min(abs(a),abs(l))>.09&&a*l>0.)continue;vec3 u=v/q;float t=dot(u,m);vec3 k=u*(.55+.5*cu)+m*float(i)*.37+sd*3.;
+    float f=T(k*.62).r,f2=T(k*2.1).r,wide=.56+.26*fract(h*23.),e=t-wide+(f-.5)*1.15+(f2-.5)*.34-.22*A;/* more than 0: inside its torn rim */if(e<=-.04)continue;
+    float ed=exp(-abs(e)/.030),ve=sq(smoothstep(.60,.86,T(k*1.15+.3).a*.62+T(k*3.3).a*.38)),hole=smoothstep(.33,.40,T(k*1.7+.6).g+.10*(1.-A)),sk=slice(l,a,0.,.0065);
+    g+=sk*smoothstep(-.02,.01,e)*hole*(1.0+8.0*ve+13.*ed)*(1.25-.5*a0);rim+=sk*ed;d+=exp(-sq(a/.03))*smoothstep(0.,.06,e)*hole*.9;}
+  float w=sq(smoothstep(.62,.88,veins(n*1.2+p*.3+sd,1.2/max(r,.2))))*smoothstep(.9,.3,r)*smoothstep(.10,.22,r)*.5;on0=true;/* a few thin rays, no fog */
+  return B(g*2.3+w,d,1.10-.30*r+.35*min(rim,1.)+.5*smoothstep(.02,-.02,c));}
 #endif
 #if FORM==8
 // ASI. A true fire first, white and cold. Then the hull: close to where it stood it comes apart in rows, all along its three axes, each sliver as far from the next. Farther out the long needles of its frame turn over, large ones and small ones. All of it is black: it stands dark before the fire, and only its edges and its inner sides take the light
@@ -165,8 +176,9 @@ p*=1.27/(1.+.24*dot(n,LEAN)+.11*dot(n,rdir(sd*17.+.3))*.7);p+=N0*dot(p,N0)*SLIM;
 #if FORM==2
  {vec3 v=spray(o,d,min(wl,2.*length(o)+2.));s+=FIRE*(1.+.13*cos(6.2832*(v.z*2.+vec3(0.,.33,.67))))*(v.x+v.y*(1.-al))*2.0*near;}
 #endif
+float open=SHINE[f]*(1.+3.6*smoothstep(.12,1.1,gT.x));s*=open;/* the gas cools to a tenth of its light in a second, and the eye opens as it does: the fire stays a fire until it goes out */
 #if FORM==2||FORM==8
- if(so.a>0.){s+=(1.-al)*so.rgb;al+=(1.-al)*so.a;}
+ if(so.a>0.){s+=(1.-al)*so.rgb*(FORM==2?open:1.);al+=(1.-al)*so.a;}
 #endif
 return vec4(s,al*.9)*cov;/* a shot in front of the fire is drawn before it. It must shine through */}
 ${SHARE}`;
@@ -211,7 +223,7 @@ export class Nova {
     for (const [f, at] of WANT) if (at > this.since) this.form(f); if (this.sun) { this.u.uSun.value.copy(this.sun.position).sub(this.sun.target.position).normalize(); const c = this.sun.color, k = this.sun.intensity * .13; this.u.uSunC.value.set(c.r * k, c.g * k, c.b * k); }
     const { eye, rt } = this.pane, { tiles } = this, W = rt.width, H = rt.height, e = eye.matrixWorld.elements, f = H * eye.projectionMatrix.elements[5] / 2, q0 = quality.value, l = this.balls ??= [], some = this.some ??= []; E0.set(e[12], e[13], e[14]);
     for (const F of Object.values(this.forms)) F.n = F.T.n = F.R.n = 0; for (let i = 1; i < this.n; i++) for (let j = i; j > 0 && this.l[j].s.R < this.l[j - 1].s.R; j--) { const q = this.l[j]; this.l[j] = this.l[j - 1]; this.l[j - 1] = q; } /* small ones first: the large fire goes round them, and their soot is no black ball in front of it */
-    l.length = some.length = 0; tiles.turns.begin(E0); tiles.turns.sharp = q0 < .75 ? 512 : SHARP; SEES.setFromProjectionMatrix(VP.multiplyMatrices(eye.projectionMatrix, VP.copy(eye.matrixWorld).invert())); const t1 = performance.now(), pace = Math.max(.4, Math.min(2, (t1 - (this.t0 ?? t1)) * .06)) /* of a sixtieth of a second */; this.t0 = t1; let round = false, top = 0;
+    l.length = some.length = 0; if (tiles.due && !tiles.off) tiles.turns.lose(); tiles.turns.begin(E0); tiles.turns.sharp = q0 < .75 ? 512 : SHARP; SEES.setFromProjectionMatrix(VP.multiplyMatrices(eye.projectionMatrix, VP.copy(eye.matrixWorld).invert())); const t1 = performance.now(), pace = Math.max(.4, Math.min(2, (t1 - (this.t0 ?? t1)) * .06)) /* of a sixtieth of a second */; this.t0 = t1; let round = false, top = 0;
     const far = this.far ??= []; far.length = 0; for (let i = 0; i < this.n; i++) { const q = this.l[i], R = q.s.R, d = q.p.distanceTo(E0), x = d > R * 1.05 ? f * R / Math.sqrt(d * d - R * R) : W; q.R = R; q.wide = 2 * x; q.at = null; q.full = q.wide * Math.max(1, q.most / R); q.key = `${q.f}${q.seed.toFixed(4)}${q.r.toFixed(1)}`; q.out = !SEES.intersectsSphere(BALL.set(q.p, R * 1.2)); q.near = d <= R * 1.2; if (!q.out) top = Math.max(top, q.wide); if (q.wide > SMALL && !q.near && !tiles.off) far.push(q); }
     tiles.turns.share(far); for (let i = far.length - 1; i >= 0; i--) { const q = far[i]; if (q.out) { q.at = tiles.turns.hold(q); continue; } q.steps = Math.max(LEAST - 6, Math.round(stepsOf(Math.min(SHARP, q.wide), q.f) * (q.f === 'nmb' ? 1 : .7))) /* four neighbors see four depths. The whirl is the only thin sheet that a step can miss */; q.at = tiles.turns.add(q, E0); }
     for (let i = 0; i < this.n; i++) { const q = this.l[i]; if (q.at || q.out) continue; /* nobody sees it */ if (q.near) round = true; q.steps = stepsOf(q.wide, q.f); l.push([Math.min(W * H, .7854 * q.wide * q.wide), q.steps]); some.push(q); }
