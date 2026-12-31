@@ -11,7 +11,7 @@ import threading
 import time
 from pathlib import Path
 
-SIZE = "2560"
+SIZE = "rest"
 ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tests")]
 STILL = "(ms) => { const l = document.getAnimations().filter((a) => a.effect.getComputedTiming().iterations !== Infinity); l.forEach((a) => { a.pause(); a.currentTime = ms; }); return l.length; }"
