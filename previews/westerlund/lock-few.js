@@ -17,10 +17,10 @@ export const FEW = {
 };
 // key: it fires this kind, always the same one. short: what it does, when: its moment, both for the choice before a battle. need: so much of the solution. fly: s to arrive, and s more for each km
 export const STRONG = [
-  { id: 'breaker', name: 'Breaker', key: '1', short: 'Takes their whole shield', when: 'While more than half of the shield is left', need: .5, load: .5, harm: 0, fly: [.6, .16], reach: 6.5, heat: 3, volley: 1, sound: 'missile-a' },
-  { id: 'torpedo', name: 'Torpedo', key: '2', short: 'Destroys the ship, or most of a very large one', when: 'When the engines are out', need: .5, load: .5, harm: 0, fly: [1.1, .3], reach: 6.5, heat: 4, volley: 1, sound: 'missile-exu' },
-  { id: 'pulse', name: 'Pulse', key: '3', short: `Cancels their shot, and their guns stay off for ${FEW.dark} seconds`, when: 'When they are about to fire', need: .3, load: .5, harm: 0, fly: [.45, .1], reach: 6.5, heat: 2, volley: 1, sound: 'missile-c' },
-  { id: 'disruptor', name: 'Disruptor', key: '4', short: `Stops engines and guns for ${FEW.stuns} seconds`, when: 'While less than half of the shield is left', need: .5, load: .5, harm: 0, fly: [.6, .16], reach: 6.5, heat: 3, volley: 1, sound: 'missile-b' },
+  { id: 'breaker', name: 'Breaker', key: '1', short: 'Takes their whole shield', when: 'While more than half of the shield is left', need: .5, load: 0 /* no wait: two presses are two missiles, each judged at its own press */, harm: 0, fly: [.6, .16], reach: 6.5, heat: 3, volley: 1, sound: 'missile-a' },
+  { id: 'torpedo', name: 'Torpedo', key: '2', short: 'Destroys the ship, or most of a very large one', when: 'When the engines are out', need: .5, load: 0, harm: 0, fly: [1.1, .3], reach: 6.5, heat: 4, volley: 1, sound: 'missile-exu' },
+  { id: 'pulse', name: 'Pulse', key: '3', short: `Cancels their shot, and their guns stay off for ${FEW.dark} seconds`, when: 'When they are about to fire', need: .3, load: 0, harm: 0, fly: [.45, .1], reach: 6.5, heat: 2, volley: 1, sound: 'missile-c' },
+  { id: 'disruptor', name: 'Disruptor', key: '4', short: `Stops engines and guns for ${FEW.stuns} seconds`, when: 'While less than half of the shield is left', need: .5, load: 0, harm: 0, fly: [.6, .16], reach: 6.5, heat: 3, volley: 1, sound: 'missile-b' },
 ];
 export const strong = (id) => STRONG.find((m) => m.id === id) || null;
 // a load as it may come from an old run: only kinds that exist, FEW.most at most
@@ -43,7 +43,7 @@ export class Few {
   // why it can't leave at all: nothing is lost then. null: it goes
   bars(m, s) { const Q = this.f.tubes; return !Q.left[m.id] ? (this.left ? 'none' : 'all') : this.f.wings?.beyond(s) ? 'range' : s.L < m.need ? 'lock' : this.air.some((a) => a.k === s.k) ? 'way' : null; }
   fires(id) {
-    const { f } = this, m = strong(id), s = f.s[f.cur], Q = f.tubes; if (!m || f.over || f.painting || f.paused || s.gone) return false; if (f.t < Q.ready) { const k = s.k; if (!this.next) { this.next = true; f.later.push({ t: Q.ready + .001, do: () => { this.next = false; if (f.cur === k) this.fires(id); } }); } return false; /* two presses one after the other: the second one waits for the tube */ } const why = this.bars(m, s); if (why) { f.say('nomissiles', { why, id }); return false; }
+    const { f } = this, m = strong(id), s = f.s[f.cur], Q = f.tubes; if (!m || f.over || f.painting || f.paused || s.gone) return false; const why = this.bars(m, s); if (why) { f.say('nomissiles', { why, id }); return false; }
     const w = this.was[id], good = this.moment(id, s) || !!w && w.k === s.k && f.hand - w.t < FEW.grace; Q.id = id; Q.left[id]--; Q.ready = f.t + m.load; Q.last = f.t; f.me.heat += m.heat; const land = f.t + m.fly[0] + m.fly[1] * s.far, a = { id, k: s.k, good, land }, miss = !good && id === 'torpedo'; this.air.push(a);
     f.say('shot', { k: 0, to: s.k, gun: 'tubes', what: 'missile', type: id, sound: m.sound, j: 0, n: f.n0 = (f.n0 || 0) + 1, go: f.t, land, miss, off: miss ? [2.2, 1.4] : [0, 0], part: 'engines' }); f.say('missiles', { k: s.k, part: 'engines', id, few: true }); f.say('strong', { k: s.k, id, good, left: Q.left[id], told: this.seen === id || !!w && w.told && good });
     f.later.push({ t: land, do: () => { this.air = this.air.filter((x) => x !== a); if (!s.gone && !f.over) this.does(id, s, good); } }); return true;
@@ -62,6 +62,8 @@ export class Few {
   }
   // a good Pulse is on its way to this ship: its shot is cancelled, so it can't cost him anything any more
   stops(s) { return this.air.some((a) => a.id === 'pulse' && a.good && a.k === s.k); }
+  // the kind that the alert asks for, also in the moment after it: R fires it
+  get asks() { const { f } = this; return this.seen || STRONG.find((m) => { const w = this.was[m.id]; return w?.told && w.k === f.cur && f.hand - w.t < FEW.grace && f.tubes.left[m.id] > 0; })?.id || null; }
   // which kind counts now, for his target
   tells() {
     const { f } = this, { t } = f, s = f.s[f.cur], dt = Math.min(.1, t - (this.t0 ?? t)); this.t0 = t; this.tip = this.seen = null; if (!s || s.gone || f.over || f.painting) return; const many = f.foes.length > f.mates.length + 1;
