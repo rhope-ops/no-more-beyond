@@ -93,4 +93,22 @@ test('class 1-3 cold stores and radiator ships keep exact cooling properties', (
   assert.equal(b1.sides[0].cold.full, b1.sides[0].cold.p.T.sink * jsn1.parts.find((p) => p.kind === 'cold').share * 1e6);
   assert.equal(b1.sides[1].cold, null);
   assert.ok(b1.sides[1].rads.length > 0);
+
+  // Class 1+ ship without radiators that has a real cold store AND an extra leading sink stays untouched
+  const raw1 = structuredClone(HULLS['jsn-A-ship2']);
+  assert.equal(raw1.cls, 1);
+  assert.ok(!raw1.parts.some((p) => p.kind === 'radiator'));
+  const sinkPart = { part: 'sink', kind: 'sink', name: 'Aux sink', p: [0, 0, 0], r: 3, share: 1, run: '', seats: 0, plate: null };
+  const withSink = { ...raw1, parts: [sinkPart, ...raw1.parts] };
+  const armedBase = armed(structuredClone(raw1), HABIT.jsn);
+  const bBase = new Battle([armedBase, dress('exu-P-role5', [], null, null, 'jsn')], { seed: 5, sims: false });
+  const armedWithSink = armed(withSink, HABIT.jsn);
+  assert.equal(armedWithSink.parts[0].kind, 'sink', 'armed() leaves extra sink untouched on class-1 cold-store ship');
+  assert.equal(armedWithSink.parts[0].share, 1, 'armed() does not multiply extra sink by D.cold on class-1 ship');
+  const bWithSink = new Battle([armedWithSink, dress('exu-P-role5', [], null, null, 'jsn')], { seed: 5, sims: false });
+  assert.equal(bWithSink.sides[0].cold.p.part, 'cold', 'Battle uses the real cold store, not the leading sink');
+  assert.equal(bWithSink.sides[0].cold.full, bBase.sides[0].cold.full, 'cold store capacity is identical');
+  const joinedWithSink = join([armedWithSink, armedBase]);
+  const bJoined = new Battle([joinedWithSink, dress('exu-P-role5', [], null, null, 'jsn')], { seed: 5, sims: false });
+  assert.equal(bJoined.sides[0].cold.full, bBase.sides[0].cold.full * 2, 'join() does not add extra sink to class-1 cold store');
 });
