@@ -33,6 +33,12 @@ CHASE = """([what]) => { const S = window.lock, f = S.f, st = S.stage, draw = st
   const good = () => { const t = f.hand; if (!calm()) return false; switch (what) { case 'far': return f.tip && f.tip.id === 'chase' && held > .5; case 'behind': return f.t > 1.2 && f.foes.some((s) => W.behind(s, f.me) > .3); case 'begins': return f.t > 1; case 'burn': return Z.at != null && t - Z.at > 1; case 'catch': return Z.at != null && t - Z.at > 4; case 'dodge': return f.foes.some((s) => f.t - (s.evaded ?? -9) > .8 && f.t - s.evaded < 1.3 && s.k === f.cur); case 'edge': return f.t > 6 && (away().length >= 2 || away().some((a) => a.locks || a.cur || a.back)); case 'shake': return f.tip && f.tip.id === 'shake' && held > .35; case 'brake': return Z.s && t - Z.b > .9; case 'past': return Z.s && along(Z.s) > 350 && t - Z.b > 1.5; case 'damaged': case 'destroyed': return i > 40; case 'salvo': return !!f.mix.wants && away().length > 0 && f.mix.air.hit - f.t < 3; case 'aimed': return !!f.mix.aimed && away().length > 0 && f.mix.siege.hit - f.t < 1; } return true; };
   while (i++ < 12000 && !S.over && !f.over && !good()) { f.me.hull = f.me.full; if (what !== 'damaged' && what !== 'destroyed') f.me.hurt.length = f.me.dead.length = 0; if (what !== 'burn' && what !== 'catch') f.me.heat = Math.min(f.me.heat, 50); for (const s of f.foes) { s.hull = s.full; s.hurt.length = 0; } if (what === 'burn' && Z.at == null && calm() && W.sees(f.me, f.s[f.cur]).on > .9 && W.sees(f.me, f.s[f.cur]).l > 2200) { f.steers('push'); Z.at = f.hand; Z.d0 = W.sees(f.me, f.s[f.cur]).l; } if (what === 'brake' && !Z.s && calm() && !f.mix?.air) { const s = trapped(); if (s) { f.steers('away'); Z.s = s; Z.b = f.hand; if (!s.past) { f.steers(null); Z.s = null; } } } if (what === 'dodge' && calm() && f.line.length && !(f.band && f.band.in) && f.into == null && Math.abs(f.pass.mid - f.u) < f.half * .8) S.press('fire'); const h = f.threat; if (h && h.flare.hit - f.t < .02) S.press('dodge'); if (f.mix) { if (f.mix.wants && f.mix.air.hit - f.t < 1.6) f.mix.drops(); if (f.mix.aimed && f.mix.siege.hit - f.t < .2 && what !== 'aimed') f.burn(); } const id = f.tip && f.tip.id; held = id && id === keys ? held + .016 : 0; keys = id; const c = st.see(f.mark(f.cur)); S.cur = { x: c.x, y: c.y }; window.__go(16); }
   const ok = !!good(); st.C.render = draw; window.__go(1); if (what === 'past') { f.steers(null); Z.s = null; } if (what === 'catch') f.steers(null); return { what, ok, t: +f.t.toFixed(2), tip: f.tip && [f.tip.key, f.tip.why], away: away().map((a) => [f.s[a.k].name, a.x | 0, a.y | 0, a.cur ? 'target' : '', a.locks ? 'lock' : '', a.back ? 'behind' : '']), km: +f.s[f.cur].far.toFixed(2), closing: Math.round(W.closing), won: Z.d0 ? Math.round(Z.d0 - W.sees(f.me, f.s[f.cur]).l) : undefined, fire: +W.fire.toFixed(2), fov: +st.api.cam.fov.toFixed(1), me: Math.round(st.px(f.me.len, f.at(0))), words: S.hud.words.map((w) => w.text), drawn: st.reel.ships.filter((A) => A.g.visible).length - 1, ships: f.foes.length, over: !!S.over }; }"""
+# on until the moment of one strong missile stands under the ring: its word, live. first, the target gets what the moment needs, and every ship stays whole. spinal: the Pulse that stops a spinal gun
+MOMENT = """([id, word]) => { const S = window.lock, f = S.f, st = S.stage, draw = st.C.render; st.C.render = () => {}; const sh = (s, x) => { s.sh = s.top * x; if (s.walls) for (const q of Object.keys(s.walls)) s.walls[q] = s.top * x; }, now = () => S.hud.alerts?.now, good = () => { const n = now(); if (f.painting || st.take || f.rate < .5 || !n || !n.live || !n.own || n.word !== word || n.on < .9) return false; const m = st.see(f.mark(f.cur)); return m.front && m.x > innerWidth * .2 && m.x < innerWidth * .8 && m.y > innerHeight * .2 && m.y < innerHeight * .72 && (id !== 'spinal' || f.few.tip?.great); };
+  let i = 0; while (i++ < 14000 && !S.over && !f.over && !good()) { f.me.hull = f.me.full; f.me.hurt.length = f.me.dead.length = 0; f.me.heat = Math.min(f.me.heat, 50); if (id === 'spinal' && f.mix?.siege && !f.painting) f.cur = f.mix.siege.k; if (id === 'breaker' && !f.painting) f.cur = f.foes.reduce((a, b) => (b.top > a.top ? b : a)).k; for (const s of f.foes) { s.hull = s.full; if (s.gone) continue; const t = s.k === f.cur; s.hurt = id === 'torpedo' && t && f.t > 2 ? ['engines'] : []; if (id === 'disruptor' && t && f.t > 2) sh(s, 0); else if (id !== 'spinal' || !t) sh(s, 1); if (id === 'pulse' && f.t > 2) { s.T = .75; s.flare = null; } } if (f.me.walls) for (const q of Object.keys(f.me.walls)) f.me.walls[q] = f.me.top; f.me.sh = f.me.top; if (i % 400 === 399) { f.few.stood = {}; f.few.last = null; } /* the word may come again: this picture needs it while his target is in the middle */ const h = f.threat; if (h && h.flare.hit - f.t < .02) S.press('dodge'); if (f.mix?.wants && f.mix.air.hit - f.t < 1.6) f.mix.drops(); if (f.mix?.aimed && f.mix.siege.hit - f.t < .2) f.burn(); const c = st.see(f.mark(f.cur)); S.cur = { x: c.x, y: c.y }; window.__go(16); }
+  const ok = !!good(); st.C.render = draw; window.__go(1); const s = f.s[f.cur], n = now(); window.__at = s.k; return { id, ok, t: +f.t.toFixed(1), word: n?.word, key: n?.key, left: { ...f.tubes.left }, ship: s.name, shield: +(s.sh / s.top).toFixed(2), T: +(s.T || 0).toFixed(2), phase: s.phase, foes: f.foes.length, over: !!S.over }; }"""
+# his key was pressed: on until the missile is there, and a little more. What became of the ship
+STRUCK = """([more]) => { const S = window.lock, f = S.f, st = S.stage, draw = st.C.render, s = f.s[window.__at]; st.C.render = () => {}; const sent = f.few.air.length; for (let i = 0; i < 1500 && f.few.air.length && !S.over; i++) { f.me.hull = f.me.full; window.__go(16); } for (let i = 0; i < more; i++) window.__go(16); st.C.render = draw; window.__go(1); return { sent, left: { ...f.tubes.left }, gone: !!s.gone, shield: +(s.sh / s.top).toFixed(2), dark: s.dark > f.t, all: f.foes.every((e) => e.dark > f.t), engines: s.hurt.includes('engines'), hull: +(s.hull / s.full).toFixed(2), stun: s.stun > f.t, siege: !!f.mix?.siege, words: S.hud.words.map((w) => w.text), alert: S.hud.alerts?.now?.word }; }"""
 HAND = """() => { const S = window.lock, c = S.stage.see(S.f.mark(S.f.cur)); return { cur: [S.cur.x, S.cur.y], ship: [c.x, c.y], locks: window.__locks || 0, cursor: getComputedStyle(document.getElementById('marks')).cursor.slice(-20), hot: S.menu ? S.menu.hot : undefined, ghost: S.hand.ghost, kind: S.f.kind.id, rate: +S.f.rate.toFixed(3), paused: S.paused }; }"""
 # what the marks cost on this machine, in the same moment, on a canvas of their own: nothing drawn, the marks as they stood before, the marks now. ms for one picture
 COST = """() => { const S = window.lock, H = S.hud, draw = H.draw; let a = null; H.draw = function (...x) { a = x; return draw.apply(this, x); }; window.__go(1); H.draw = draw; const m = document.getElementById('marks'), c = document.createElement('canvas'); c.width = m.width; c.height = m.height; const g = c.getContext('2d', { willReadFrequently: true }), n = H.notes, out = {}, one = (yes) => { const t = window.__real(); for (let i = 0; i < 12; i++) { g.clearRect(0, 0, c.width, c.height); if (yes) draw.call(H, g, a[1], { ...a[2], dt: .001 }); g.getImageData(0, 0, 1, 1); } return (window.__real() - t) / 12; }; for (let k = 0; k < 3; k++) for (const [name, notes, yes] of [['none', n, 0], ['before', false, 1], ['now', n, 1]]) { H.notes = notes; (out[name] ??= []).push(+one(yes).toFixed(2)); } H.notes = n; window.__go(1); for (const k in out) out[k] = out[k].sort((x, y) => x - y)[1]; return out; }"""
@@ -52,7 +58,7 @@ OLD = "([old]) => { const H = window.lock.hud; if (old) { window.__notes = H.not
 FULL = "async ([full]) => { (await import('./lock-alerts.js')).GAUGE.lean = !full; window.__go(1); window.__go(1); }"
 CHAIN = "() => { const f = window.lock.f; return { into: f.into, chain: !!f.painting?.chain, painting: !!f.painting, u: f.u, kill: f.duo?.kill, words: window.lock.hud.words.map((w) => w.text) }; }"
 # a run of all battles with numbers that this test makes up
-MADE = """async () => { const { Run, LENGTH } = await import('./ladder-run.js'), c = new Run(), one = { theirs: .1, shooters: 4, volleys: { n: 8, shots: 20, hits: 9, slipped: 2 }, harm: [{ name: 'Lictor', ship: 'escort', hits: 2, hull: .1, shield: .5 }], off: [12, -20, 31, 8], best: 6, gun: 0, mostLocks: 2, told: { shake: [3, 2], chase: [1, 1] }, unused: ['burn'], kills: [['Ultimatum', 31]], end: null, view: { fps: 118 } };
+MADE = """async () => { const { Run, LENGTH } = await import('./ladder-run.js'), c = new Run(), one = { kit: ['breaker', 'torpedo', 'pulse', 'disruptor'], strong: [['disruptor', 1, 12], ['torpedo', 1, 15], ['pulse', 0, 20]], theirs: .1, shooters: 4, volleys: { n: 8, shots: 20, hits: 9, slipped: 2 }, harm: [{ name: 'Lictor', ship: 'escort', hits: 2, hull: .1, shield: .5 }], off: [12, -20, 31, 8], best: 6, gun: 0, mostLocks: 2, told: { shake: [3, 2], chase: [1, 1] }, unused: ['burn'], kills: [['Ultimatum', 31]], end: null, view: { fps: 118 } };
   for (let n = 0; n < LENGTH; n++) { const i = n % 5, q = c.done({ ...one, salvos: n === 2 || n === 8 ? [[4, .5], [3, .9]] : [], sent: 2, spinal: n === 3 || n === 8 ? [['evaded', .7], ['hit', null]] : [], warned: 2, won: i !== 3, hull: [.9, .7, .5, 0, .3][i], left: [.9, .7, .5, 0, .3][i], secs: [31, 42, 57, 63, 48][i], perMin: [12, 18, 24, 30, 26][i], took: { full: [1, 2, 3, 6, 4][i], grazes: 1 }, dodges: { perfect: [4, 6, 8, 7, 9][i], close: 1, early: 0, missed: 1 }, shots: { all: [7, 9, 11, 8, 10][i], perfect: 4 }, flight: { behind: .3, breaks: i + 2, jinks: 3, driven: 1, repairs: [0, 1, 0], spoiled: 1, torn: 2, burn: 6, brakes: 1, past: 1, saw: 0, evades: 2, clean: 1, chase: { held: 11, closes: 172, without: 40, far: 14 }, tails: [[6.2, 'A'], [3.1, 'S'], [2, 'escort'], [4, 'none']] }, windows: { shown: 2, clicked: 1, kill: 1, spare: 0, beside: 0, passed: 1, ended: {} } }); q.word = 'yes'; q.fair = 'partly'; if (q.id === 'elite') c.picks('Gunboat'); if (q.id === 'captain') c.picks('Not sure'); }
   localStorage.setItem('nmb-battles', JSON.stringify({ v: 1, rules: '@RULES@', kind: 'battles', id: 'battles-e2e', when: new Date().toISOString(), level: 'normal', seed: 1, done: true, stopped: false, fps: 118, fights: c.fights })); }"""
 FITS = """() => { const l = []; for (const e of document.querySelectorAll('#start h1,#start p,#start button,#start span,#end p,#end button,#end dt,#end dd')) { if (!e.textContent || !e.checkVisibility()) continue; const q = e.getBoundingClientRect(); if (q.left < -1 || q.right > innerWidth + 1 || e.closest('#start') && (q.top < -1 || q.bottom > innerHeight + 1)) l.push(e.textContent.slice(0, 40)); } return l; }"""
@@ -65,7 +71,11 @@ WEIGHT = """() => { const S = window.lock, st = S.stage, draw = st.C.render, gl 
 BEFORE = "782c20a7a26d65df3d1793ab52d701f66beb60b2"  # the page of the first run of twelve battles
 
 
-ONLY = os.environ.get("LADDER_RUNS", "").split()  # a short part: start (only the start and the table), battles (the briefs, the moments and the questions), hand (the ring, the menu on E with the real mouse, chaff on C, a pause), cost (whole pictures in the two heaviest battles, this page against the page of the first run). Empty: all of it
+# the comparison of the explosions (lock-compare.js): on to second x of turn i. Only the last pictures before it are drawn: a fire makes its picture anew a quarter at a time
+COMPARE = """([i, x]) => { const S = window.lock, st = S.stage, draw = st.C.render; st.C.render = () => {}; let n = 0; const b = S.bench, to = (y) => { while (n++ < 9000 && S.bench && (b.i < i || b.i === i && b.t < y)) window.__go(16); }; to(x - .2); st.C.render = draw; to(x); return { turn: b.now, t: +b.t.toFixed(2), part: b.part, left: b.left, beat: b.beat, stands: b.seen.at(-1)?.[2], gone: S.f?.s.filter((s) => s.gone).map((s) => s.k), fires: [...new Set((st.api.fx.vfx?.blasts?.nova?.tiles?.turns?.l || []).map((e) => e.key.slice(0, 3)))].sort(), words: document.getElementById('where').textContent, n }; }"""
+COMPARED = """() => { const S = window.lock, st = S.stage; st.C.render = () => {}; let n = 0; while (n++ < 9000 && S.bench) window.__go(16); return { n, hidden: document.getElementById('end').hidden, f: !!S.f, run: window.ladder.run?.fights.length ?? null }; }"""
+
+ONLY = os.environ.get("LADDER_RUNS", "").split()  # a short part: start (only the start and the table), battles (the briefs, the moments and the questions), hand (the choice of four missiles and their moments, the ring, the menu on E with the real mouse, chaff on C, a pause), cost (whole pictures in the two heaviest battles, this page against the page of the first run). compare (the comparison of the explosions, and a battle after it). Empty: all of it
 
 
 GONE = set()
@@ -116,6 +126,47 @@ def play(b, home, size, wrong):
         p.evaluate("() => { const st = window.lock.stage; if (!st.pace) st.tune(16); st.pace.hold = true; st.pace.step = 0; st.apply(); }")
 
     look("start")
+    if "compare" in ONLY:
+        p.click("text=Compare the explosions")
+        p.wait_for_function("() => window.lock?.bench && !window.lock.busy", polling=300)
+        for turn, x in ((0, 2.8), (1, 2.8), (1, 6.8), (1, 10.8), (2, 2.8), (2, 6.8), (2, 10.8), (3, 10.8), (5, 2.8), (5, 4.6), (6, 2.8), (6, 4.6)):
+            q = p.evaluate(COMPARE, [turn, x])
+            print("ladder compare", json.dumps(q), flush=True)
+            if q["turn"] != ["load", *["old", "new", "new", "old"] * 2][turn] or abs(q["t"] - x) > .1:
+                wrong.append(f"the comparison stands at {q['turn']} {q['t']}, not at {turn} {x}")
+            if x == 2.8 and turn and q["fires"] != {1: [], 2: ["gfd"], 5: [], 6: ["spc"]}[turn]:
+                wrong.append(f"the fires of turn {turn} are {q['fires']}")
+            show(p, f"{tag}-compare-{turn}-{x:g}")
+        print("ladder compare over", json.dumps(p.evaluate(COMPARED)), flush=True)
+        p.wait_for_timeout(300)
+        look("compared")
+        docs = p.evaluate("() => window.__docs || {}")
+        print("ladder compare saved", json.dumps(docs)[:3000], flush=True)
+        if [d.get("kind") for d in docs.values()] != ["blasts"] or "Saved." not in p.inner_text("#end"):
+            wrong.append(f"the comparison is not saved as it should be: {list(docs)}")
+        p.click("text=Back to the start")
+        p.wait_for_selector("#start h1")
+        p.click("text=Compare the explosions")  # and once more, stopped in the middle
+        p.wait_for_function("() => window.lock?.bench && !window.lock.busy", polling=300)
+        p.evaluate(COMPARE, [0, 1])
+        p.keyboard.press("Escape")
+        if not p.is_visible("#start h1") or p.evaluate("async () => !!window.lock.bench || (await import('./lock-ends.js')).LOOK.old"):
+            wrong.append("Esc does not stop the comparison")
+        p.click("#start button.main")
+        p.wait_for_selector("#end .ships")
+        begin("six")
+        q = p.evaluate("() => { for (let i = 0; i < 60; i++) window.__go(16); const S = window.lock; return [S.f.t, S.over, !!S.bench]; }")
+        print("ladder compare then a battle", q, flush=True)
+        if not q[0] > .3 or q[1] or q[2]:
+            wrong.append(f"no battle runs after the comparison: {q}")
+        p.evaluate(ENDS, [True])  # and from there back to the comparison: the battle must not be drawn while the screen is measured
+        p.evaluate("() => { document.getElementById('end').hidden = true; window.LADDER.setup(); }")
+        p.click("text=Compare the explosions")
+        if p.evaluate("() => !!window.lock.f"):
+            wrong.append("the battle before the comparison is still drawn")
+        p.wait_for_function("() => window.lock?.bench && !window.lock.busy", polling=300)
+        p.close()
+        return
     if "hand" not in ONLY:  # the table first: it costs nothing, and a runner that dies later does not take it along
         p.evaluate(MADE.replace("@RULES@", rules()))
         p.goto(home)
@@ -125,6 +176,8 @@ def play(b, home, size, wrong):
         look("table")
         if p.locator("#end .battles tbody tr").count() != 12:
             wrong.append(f"the table has {p.locator('#end .battles tbody tr').count()} rows")
+        if "You fired 36, and 24 at the right moment." not in p.inner_text("#end"):
+            wrong.append("the results do not say how his missiles did")
         p.evaluate("() => localStorage.removeItem('nmb-battles')")
         p.goto(home)
         p.wait_for_selector("#start h1")
@@ -142,14 +195,14 @@ def play(b, home, size, wrong):
                 look(f"{name}-{what}")
                 if not s["ok"] or s["drawn"] < s["ships"]:
                     wrong.append(f"{name} {what}: {s}")
-                if what == "salvo":  # one press, and all four are gone
+                if what == "salvo":  # one press, and the missile is gone
                     was = p.evaluate("() => window.lock.f.mix.chaff.left")
                     p.keyboard.press("c")
-                    p.evaluate("() => { for (let i = 0; i < 30; i++) window.__go(16); }")
-                    c = p.evaluate("([was]) => { const M = window.lock.f.mix; return { was, left: M.chaff.left, gone: M.air ? M.air.pulled : 4, alert: window.lock.hud.alerts?.now?.word }; }", [was])
+                    p.evaluate("() => { const st = window.lock.stage, draw = st.C.render; st.C.render = () => {}; for (let i = 0; i < 29; i++) window.__go(16); st.C.render = draw; window.__go(16); }")  # only the last picture is drawn: 30 of them stood before the screenshot, and at 2560 that took longer than its time limit
+                    c = p.evaluate("([was]) => { const M = window.lock.f.mix; return { was, left: M.chaff.left, gone: M.air ? M.air.pulled : 1, alert: window.lock.hud.alerts?.now?.word }; }", [was])
                     print("ladder chaff", json.dumps(c), flush=True)
                     look("all-chaff")
-                    if c["left"] != was - 1 or c["gone"] < 4:
+                    if c["left"] != was - 1 or c["gone"] < 1:
                         wrong.append(f"chaff: {c}")
             if name != "elite":
                 continue
@@ -176,6 +229,42 @@ def play(b, home, size, wrong):
             kept = p.evaluate("() => (JSON.parse(localStorage.getItem('nmb-battles'))?.fights || []).map((q) => [q.word, q.hard, q.fair, q.note])")
             print("ladder answers", json.dumps(kept), flush=True)
             p.click("#end .questions button.main")
+    if "hand" in ONLY or not ONLY:  # the choice of four missiles, by key and by mouse, and the moment of each one
+        if battles:  # the battles before have left the first page of this run
+            p.evaluate(JUMP, "runner")
+            p.wait_for_selector("#end .kit .kinds button")
+            p.wait_for_timeout(200)
+        look("choice")
+        kit = lambda: p.evaluate("() => window.ladder.kit.join(' ')")  # noqa: E731
+        if p.locator("#end .kit .kinds button").count() != 4 or kit() != "breaker torpedo pulse disruptor":
+            wrong.append(f"the choice begins with {kit()}")
+        for key in "221":
+            p.keyboard.press(key)
+        if kit() != "disruptor torpedo torpedo breaker":
+            wrong.append(f"after the keys 2, 2 and 1 he has {kit()}")
+        look("choice-changed")
+        low = p.evaluate("() => { const b = document.querySelector('#end button.main').getBoundingClientRect(); return [b.bottom | 0, innerHeight]; }")
+        print("ladder choice: the button to start ends at", json.dumps(low), flush=True)
+        for i in range(4):
+            p.locator("#end .kit .kinds button").nth(i).click()
+        if kit() != "breaker torpedo pulse disruptor":
+            wrong.append(f"after four clicks he has {kit()}")
+        for name, moments in (("screen", (("breaker", "BREAKER", "1"),)), ("pack", (("disruptor", "DISRUPTOR", "4"), ("pulse", "PULSE", "3"), ("torpedo", "TORPEDO", "2"))), ("spinal", (("spinal", "PULSE", "3"),))):
+            begin(name)
+            for what, word, key in moments:
+                s = p.evaluate(MOMENT, [what, word])
+                print("ladder moment", json.dumps(s), flush=True)
+                look(f"moment-{what}")
+                if not s["ok"] or s["key"] != key:
+                    wrong.append(f"moment {what}: {s}")
+                    continue
+                p.keyboard.press(key)
+                q = p.evaluate(STRUCK, [14])
+                print("ladder struck", what, json.dumps(q), flush=True)
+                look(f"moment-{what}-hits")
+                right = {"breaker": q["shield"] <= 0.01 and q["engines"], "disruptor": q["stun"] and q["shield"] <= 0.01, "pulse": q["dark"] and q["all"], "torpedo": q["gone"], "spinal": q["dark"] and not q["siege"] and q["hull"] < 0.75}[what]
+                if q["sent"] != 1 or not right:
+                    wrong.append(f"the missile {what} did not do its work: {q}")
     if "hand" in ONLY or not ONLY:  # what stands round the ring of his target, before and after, and one real click in the kill window
         begin("pack")
         for what in ("quiet", "busy", "weak", "kill", "space", "away"):

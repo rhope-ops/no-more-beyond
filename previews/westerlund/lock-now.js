@@ -8,7 +8,7 @@ const calm = (f) => !f.foes.some((s) => s.flare || s.grasp || s.T > .6), far = (
 // what broke in the last seconds and is not yet in the hands of the crew
 const torn = (f) => (f.crew && !f.crew.now ? ['engines', 'guns'].find((q) => f.crew.needs(q) && f.t - (f.me.since[q] ?? -99) < 8) : null);
 export const TWICE = (f) => (f.how.twice ? 'Right click twice' : 'Hold X');
-const moves = (f) => !!f.wings && !f.me.dead.includes('engines');
+const free = (f) => !(f.few?.held > f.t) /* their Disruptor holds his engines (lock-few.js): no turn and no thrust */, moves = (f) => !!f.wings && !f.me.dead.includes('engines') && free(f);
 export const TELLS = [
   // the emergency burn, large (the Maintainer, 2026-12-29: "obvious when using it is important. i didnt know double-right clicking was even a thing"). Three ships have locked him, or two and his shield is nearly gone. Counted, 100 fights with a hand like his against five ships: it stands there about once in a fight, and it was there within the last 8 s of 38 of 52 lost ones (the old rule: 19). Only while it is free: the second one within a minute costs hull
   // in a battle of several types (lock-mix.js): the aim of a spinal gun stands, or missiles come in. Nothing else counts then. Without chaff on board no key stands there
@@ -23,11 +23,11 @@ export const TELLS = [
   // a part broke that the crew can mend: once for each time that it breaks
   { id: 'repair', does: 'order', saves: true, key: () => 'Hold E', why: (f) => `repair ${torn(f)}`, when: (f) => !!torn(f) },
   // the shield of a ship with one shield in front mends only while the bow is turned away. Nobody knew: in his first difficulty test it broke in every fight that he lost, and he never turned
-  { id: 'mend', does: 'turn', saves: true, key: (f) => KEY[better(f)], why: () => 'turn to restore shield', when: (f, held) => !f.me.round && !f.me.walls && f.me.side === 'bow' && low(f) < (held ? .45 : .18) },
-  { id: 'back', does: 'turn', saves: true, key: () => 'W', calm: true /* good news, so not red */, why: () => 'shield restored', when: (f, held) => !f.me.round && !f.me.walls && f.me.side !== 'bow' && f.me.sh > f.me.top * (held ? .55 : .7) },
-  { id: 'fresh', does: 'turn', saves: true, key: (f) => KEY[fresh(f)], why: () => 'turn an undamaged side', when: (f, held) => !!f.me.walls && low(f) < (held ? .3 : .08) && f.me.walls[fresh(f)] > f.me.top * (held ? .4 : .6) },
-  { id: 'missiles', does: 'missiles', each: true /* again for the next ship */, key: () => 'R', why: () => 'shield down', when: (f) => { const s = target(f), m = f.kind; return !!m && m.id !== 'pulse' && !s.gone && s.sh <= 1 && s.far <= m.reach && !f.bars(m, s); } },
-  { id: 'broadside', does: 'turn', key: (f) => KEY[better(f)], why: () => 'broadside ready', when: (f, held) => { const s = target(f), g = side(f, better(f)); return !!g && !f.silent?.(g) && !(g.clock && f.guns.some((o) => o.clock === g.clock && f.turns(o, f.cur))) /* the same guns look ahead already */ && f.me.side === 'bow' && s.L > (held ? .5 : .75) && s.far <= g.reach && f.stock(g) > 0 && g.ready <= f.u && !f.turns(g, f.cur) && f.foes.length < 3 && calm(f); } },
+  { id: 'mend', does: 'turn', saves: true, key: (f) => KEY[better(f)], why: () => 'turn to restore shield', when: (f, held) => free(f) && !f.me.round && !f.me.walls && f.me.side === 'bow' && low(f) < (held ? .45 : .18) },
+  { id: 'back', does: 'turn', saves: true, key: () => 'W', calm: true /* good news, so not red */, why: () => 'shield restored', when: (f, held) => free(f) && !f.me.round && !f.me.walls && f.me.side !== 'bow' && f.me.sh > f.me.top * (held ? .55 : .7) },
+  { id: 'fresh', does: 'turn', saves: true, key: (f) => KEY[fresh(f)], why: () => 'turn an undamaged side', when: (f, held) => free(f) && !!f.me.walls && low(f) < (held ? .3 : .08) && f.me.walls[fresh(f)] > f.me.top * (held ? .4 : .6) },
+  { id: 'missiles', does: 'missiles', each: true /* again for the next ship */, key: () => 'R', why: () => 'shield down', when: (f) => { const s = target(f), m = f.kind; return !f.few /* there each kind has a moment of its own */ && !!m && m.id !== 'pulse' && !s.gone && s.sh <= 1 && s.far <= m.reach && !f.bars(m, s); } },
+  { id: 'broadside', does: 'turn', key: (f) => KEY[better(f)], why: () => 'broadside ready', when: (f, held) => { if (!free(f)) return false; const s = target(f), g = side(f, better(f)); return !!g && !f.silent?.(g) && !(g.clock && f.guns.some((o) => o.clock === g.clock && f.turns(o, f.cur))) /* the same guns look ahead already */ && f.me.side === 'bow' && s.L > (held ? .5 : .75) && s.far <= g.reach && f.stock(g) > 0 && g.ready <= f.u && !f.turns(g, f.cur) && f.foes.length < 3 && calm(f); } },
   { id: 'closer', does: 'distance', key: () => 'Hold W', why: (f) => `${(far(f, true)?.tag || 'more guns').toLowerCase()} reach`, when: (f, held) => !f.wings /* there his pilot keeps the distance */ && f.range !== 'near' && f.me.hull > f.me.full * .5 && low(f) > (held ? .3 : .5) && f.foes.length < 3 && !!far(f, held) },
 ];
 // the first spinal shot waits for his two clicks: this stands there on every level, with its reason
