@@ -23,3 +23,8 @@ export class Crew {
     const M = f.me; this.now = null; this.did[N.id]++; if (N.id === 'shield') { M.gap = 0; if (M.walls) for (const q of Object.keys(M.walls)) M.walls[q] = Math.min(M.top, M.walls[q] + CREW.back * M.top); else M.sh = Math.min(M.top, Math.max(0, M.sh) + CREW.back * M.top); } else { M.hurt = M.hurt.filter((p) => p !== N.id); delete M.since[N.id]; M.x = factors({ ...M.has, hurt: M.hurt }); } f.say('mended', { id: N.id });
   }
 }
+// What a spectacular end does for his crew: for some seconds they solve and reload faster (the Maintainer, 2026-12-31: a boost to crew morale for such a kill, "starting only with 3 hits (low boost)", moderate with 6, huge with 8 or 9, and a disabled ship gives a low one). Samples, all in this one table. hits: from so many hits of the kill chain on. x: so much faster. secs: s of the player. They never add up: the stronger one counts
+export const MORALE = [{ id: 'small', hits: 3, x: .1, secs: 15 }, { id: 'moderate', hits: 6, x: .2, secs: 30 }, { id: 'huge', hits: 8, x: .4, secs: 45 }];
+export const moraleOf = (hits) => MORALE.findLast((m) => hits >= m.hits) || null;
+// m: a row of the table. An equal one begins anew, a weaker one changes nothing while a stronger one lasts
+export function lifts(f, m) { if (!m || f.practice || !f.law?.morale || f.morale && f.morale.x > m.x) return false; f.morale = { ...m, left: m.secs }; f.say('morale', { id: m.id, x: m.x, secs: m.secs }); return true; }

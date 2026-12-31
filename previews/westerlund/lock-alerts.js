@@ -20,7 +20,7 @@ export const PARTS = [['engines', 'ENGINES'], ['guns', 'GUNS'], ['sensors', 'SEN
 export const RAIL = { space: 'Space', face: 'face target', hot: 'guns are hot' };
 export function states(f) {
   const M = f.me, l = []; if (f.over || f.practice) return l; if (f.hotLock) l.push({ id: 'hot', word: 'OVERHEATED', tone: 'heat' }); if (f.wings?.spent) l.push({ id: 'spent', word: 'ENGINES HOT', tone: 'heat' });
-  for (const [id, word] of f.how.scars ? PARTS : PARTS.slice(0, 2)) if (M.hurt.includes(id)) { const dead = M.dead.includes(id); l.push({ id: dead ? `${id}0` : id, word: `${word} ${dead ? 'DESTROYED' : 'DAMAGED'}`, tone: 'harm', brief: !!f.how.scars /* it stays true for the rest of the battle, so a mark at the ring stays and the word goes */ }); } if (M.top > 0 && !(M.sh > 0)) l.push({ id: 'shield', word: 'SHIELD DOWN', tone: 'harm', brief: GAUGE.lean }); if (f.rail) l.push({ id: 'rail', word: 'RAILGUN READY', sub: RAIL[f.rail], tone: 'fact' }); return l;
+  for (const [id, word] of f.how.scars ? PARTS : PARTS.slice(0, 2)) if (M.hurt.includes(id)) { const dead = M.dead.includes(id); l.push({ id: dead ? `${id}0` : id, word: `${word} ${dead ? 'DESTROYED' : 'DAMAGED'}`, tone: 'harm', brief: !!f.how.scars /* it stays true for the rest of the battle, so a mark at the ring stays and the word goes */ }); } if (M.top > 0 && !(M.sh > 0)) l.push({ id: 'shield', word: 'SHIELD DOWN', tone: 'harm', brief: GAUGE.lean }); if (f.rail && !f.law?.lines /* there the sign under his ship says it */) l.push({ id: 'rail', word: 'RAILGUN READY', sub: RAIL[f.rail], tone: 'fact' }); return l;
 }
 export class Notes {
   constructor() { this.l = []; this.told = new Set(); /* the brief ones that are over, and still true */ }

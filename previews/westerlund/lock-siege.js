@@ -1,7 +1,7 @@
 // Draws what only a battle of several types has (lock-mix.js): the great gun of a siege ship that charges, its shot, missiles on their way and the decoys that draw them off
 //   const s = new Siege(stage)   s.start(f)   s.hear(e): true: the stage draws nothing of its own for this   s.draw(t) once for each picture, between pack.begin() and pack.end()
 // Red is what comes at the player, whoever fires it. The charge looks like that of his own great gun (lock-great.js): light runs together at the mouth. A line goes from there to his ship: thin while it charges, bright and restless when the aim stands
-import { V, WHITE, bang, rnd, sat } from './duel-fx.js'; import { flame, way } from './show-weapons-kit.js'; import { MIX, SHOT as FLY, strayed, strays } from './lock-mix.js';
+import { V, WHITE, bang, rnd, sat } from './duel-fx.js'; import { flame, way } from './show-weapons-kit.js'; import { MIX, SHOT as FLY, wayOf, strayed, strays } from './lock-mix.js';
 const RED = [2.1, .5, .28], HOT = [2.4, 1.15, .5], FLARE = [2.2, 1.6, .9], P = V(), Q = V(), D = V(), A = V(), B = V(), U = V(), S3 = (x) => ((x = sat(x)), x * x * (3 - 2 * x)), TAU = Math.PI * 2;
 export const SHOT = { ...FLY, beside: 90 /* m before it is level with him when time stops */, trail: .9, wide: 0 /* m between a shot that misses and his hull */ };
 export class Siege {
@@ -37,7 +37,7 @@ export class Siege {
   // where missile j is when x of the way is done. They wind round their way, so they never stand still, also when they have to come round once more
   at(q, j, x, t, me, o) { const c = this.st.reel.ships[q.k], m = q.m[j], a = A.copy(m.p).applyMatrix4(c.g.matrixWorld), d = B.copy(m.d).transformDirection(c.g.matrixWorld), n = U.copy(me).sub(a), far = n.length(), s = j - 1.5; n.divideScalar(far || 1); const r = V(n.z, 0, -n.x).normalize(), u = V().crossVectors(r, n), w = [a.clone(), a.clone().addScaledVector(d, far * .16).addScaledVector(n, far * .1), me.clone().addScaledVector(n, -far * .42).addScaledVector(r, s * far * .13).addScaledVector(u, far * (.1 + .05 * (j % 2))), me.clone()]; way(w, S3(x) * .35 + x * .65, o, D); const y = 42 * sat(x * 5) * sat((1 - x) * 4 + .25), z = t * 4.2 + j * 1.7; return o.addScaledVector(r, y * Math.cos(z)).addScaledVector(u, y * Math.sin(z)); }
   salvo(q, t, fx, me) {
-    const { A: S } = q, x = (s) => sat(1 - (S.hit - s) / MIX.salvo.fly), late = q.end == null ? 0 : t - q.end;
+    const { A: S } = q, x = (s) => sat(wayOf(S, s)), late = q.end == null ? 0 : t - q.end;
     for (let j = 0; j < MIX.salvo.n; j++) { const off = S.lost[j], z = off == null ? 0 : t - off, d = off == null ? null : (q.was[j] ??= { from: this.at(q, j, x(off), off, me, V()), me: me.clone(), to: V(rnd(j + 3) - .5, -.5 - .4 * rnd(j + 4), rnd(j + 5) - .5).normalize() });
       if (off == null && q.free) { this.stray(q, j, t, fx, me); continue; }
       if (off == null) { if (q.end != null) { if (late < 1.6) bang(fx, this.at(q, j, .999, q.end, me, P), D.set(0, 1, 0), late - j * .07, 1.1, 31 + j); continue; } const p = this.at(q, j, x(t), t, me, V()), p2 = this.at(q, j, sat(x(t) + .004), t + .02, me, V()), v = p2.sub(p).normalize(); this.fly(p, v, j, fx); for (let i = 0; i < 9; i++) { const b = t - i * .05, e = this.at(q, j, sat(x(t) - i * .05 / MIX.salvo.fly), b, me, P), g = this.at(q, j, sat(x(t) - (i + 1) * .05 / MIX.salvo.fly), b - .05, me, Q), n = (1 - i / 9) ** 2 * .5; fx.line(g.x, g.y, g.z, e.x, e.y, e.z, 3 + i * .8, 3 + (i - 1) * .8, RED[0] * n, RED[1] * n, RED[2] * n, .3 * n); } continue; }
@@ -48,7 +48,7 @@ export class Siege {
   }
   // a missile that nobody guides any more (strayed in lock-mix.js says where it is). All places are measured from the ship, which drifts on. The piece of the wreck that it flies to moves too
   stray(q, j, t, fx, me) {
-    const F = q.free, o = F.l[j]; if (!o) return; const st = this.st, O = st.base(V()), T = o.at - F.t; if (!o.way) { const p = (s) => this.at(q, j, sat(1 - (q.A.hit - s) / MIX.salvo.fly), s, me, V()).sub(O).toArray(); o.way = strays(p(F.t), p(F.t + .02), .02, { T, j, hit: o.hit, L: st.reel.ships[0].len }); } if (o.hit && t < o.at) { const l = st.ruins?.[0]?.l, R = l?.length && l[j % l.length].ruin; if (R) o.way.b = [...R.p]; }
+    const F = q.free, o = F.l[j]; if (!o) return; const st = this.st, O = st.base(V()), T = o.at - F.t; if (!o.way) { const p = (s) => this.at(q, j, sat(wayOf(q.A, s)), s, me, V()).sub(O).toArray(); o.way = strays(p(F.t), p(F.t + .02), .02, { T, j, hit: o.hit, L: st.reel.ships[0].len }); } if (o.hit && t < o.at) { const l = st.ruins?.[0]?.l, R = l?.length && l[j % l.length].ruin; if (R) o.way.b = [...R.p]; }
     const at = (s, p) => p.set(...strayed(o.way, Math.max(0, s - F.t))).add(O), end = o.at + (o.hit ? 0 : MIX.stray.past); if (t >= end) { if (t - end < 1.6) bang(fx, at(end, P), D.set(...o.way.vb).normalize().multiplyScalar(o.hit ? -1 : 1), t - end, o.hit ? 1.7 : 1.4, 91 + j); return; }
     const p = at(t, V()), v = at(t + .02, V()).sub(p).normalize(); this.fly(p, v, j, fx); for (let i = 0; i < 9; i++) { const s0 = t - i * .05, e = at(s0, P), g = at(s0 - .05, Q), n = (1 - i / 9) ** 2 * .5; fx.line(g.x, g.y, g.z, e.x, e.y, e.z, 3 + i * .8, 3 + (i - 1) * .8, RED[0] * n, RED[1] * n, RED[2] * n, .3 * n); }
   }
