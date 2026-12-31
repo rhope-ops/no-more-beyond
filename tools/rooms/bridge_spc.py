@@ -37,7 +37,7 @@ def windows(rng):
         else:
             q = np.array([(-w / 2, h / 2), (w / 2, h / 2), (w / 2, -h / 2), (-w / 2, -h / 2)])
         # round corners
-        n, r, res = len(q), min(w, h) * rng.uniform(.06, .20), []
+        n, r, res = len(q), min(w, h) * min(rng.uniform(.06, .20), .175 if k == 'six' else 1), []  # two round corners of a six share a short side
         for i in range(n):
             p, a, b = q[i], q[i - 1] - q[i], q[(i + 1) % n] - q[i]
             a, b = a / np.linalg.norm(a) * r, b / np.linalg.norm(b) * r
@@ -340,5 +340,5 @@ def on(a, r, turn=0., ahead=0.):
 
 
 HELM = (-.13, 6.95)
-SHOTS = {'b-spc': dict(cam=((-6.45, .95, 1.60), (-.85, 7.9, 2.02), 26, 3.2, (-1.2, 6.8, 1.4)), helm=HELM, lamp=.25, prey_at=(32., 47, 10.), prey_turn=(14, -6, 158), prey_sun=(.66, .07, -.75),
-                       people=[('q-rail', *on(-.62, 7.28), 0, dict(jacket=(.07, .032, .018))), ('q-helm', *on(HELM[0], HELM[1] - .42), 0, dict(jacket=(.045, .055, .035))), ('q-sight', *on(.10, 7.20, 14), 0, dict(jacket=(.09, .055, .022))), ('q-point', *on(.36, 7.25, 10), 0, dict(jacket=(.06, .08, .08)))], expo=.3)}
+SHOTS = {'b-spc': dict(cam=((-6.45, .95, 1.60), (-.85, 7.9, 2.02), 26, 3.2, (-1.2, 6.8, 1.4)), near='q-rail', helm=HELM, lamp=.25, prey_at=(32., 47, 10.), prey_turn=(14, -6, 158), prey_sun=(.66, .07, -.75),
+                       people=[('q-rail', *on(-.62, 7.28), 0, dict(jacket=(.07, .032, .018), snug=True)), ('q-helm', *on(HELM[0], HELM[1] - .42), 0, dict(jacket=(.045, .055, .035))), ('q-sight', *on(.10, 7.20, 14), 0, dict(jacket=(.09, .055, .022))), ('q-point', *on(.36, 7.25, 10), 0, dict(jacket=(.06, .08, .08)))], expo=.3)}

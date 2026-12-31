@@ -26,6 +26,24 @@ def heights(work, name):
     return {k: float(d['H'][ix[b]][1]) for k, b in (('top', 'neck'), ('hip', 'thighL'), ('knee', 'shinL'), ('belt', 'spineA'))}
 
 
+def parts(me):
+    """the loose parts of a mesh, as sets of corner numbers in order"""
+    up = list(range(len(me.vertices)))
+
+    def root(i):
+        while up[i] != i:
+            up[i] = up[up[i]]
+            i = up[i]
+        return i
+    for e in me.edges:
+        i, j = map(root, e.vertices)
+        up[max(i, j)] = min(i, j)
+    out = {}
+    for i in range(len(up)):
+        out.setdefault(root(i), []).append(i)
+    return [out[k] for k in sorted(out)]
+
+
 def fetch(work, name, at=None, turn=0., far=False, wear=None):
     """a person from DIR/cast. at: where the soles stand"""
     path = work / 'cast' / f'{name}.blend'
@@ -49,6 +67,16 @@ def fetch(work, name, at=None, turn=0., far=False, wear=None):
                 s.material = mat.leather((.016, .013, .012))
         if far and 'fine' in o.modifiers:  # a person who is small in the picture needs a quarter of the cloth
             o.modifiers.remove(o.modifiers['fine'])
+    if (wear or {}).get('snug'):  # the rolled edge of the cap lies close to the head. The edge is the last part of the mesh, in rings of 12
+        o = next(o for o in b.objects if o.name.split('.')[0].endswith('-cap'))
+        v = np.array([p.co for p in o.data.vertices])
+        e = max(len(q) for q in parts(o.data)[1:]) if len(parts(o.data)) > 1 else 0
+        q = v[-e:].reshape(-1, 12, 3)
+        c = q.mean(1, keepdims=True)
+        mid = c.mean(0, keepdims=True)
+        v[:-e, :2] = (v[:-e, :2] - mid[0, 0, :2]) * .955 + mid[0, 0, :2]
+        v[-e:] = ((c - mid) * [.90, .90, 1] + mid + (q - c) * .5).reshape(-1, 3)
+        o.data.vertices.foreach_set('co', v.ravel().astype('f'))
     if (wear or {}).get('ghost'):
         g = mat.ghost(wear['ghost'])
         for o in b.objects:
