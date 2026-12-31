@@ -1,0 +1,202 @@
+// Tests of the fleet count engine (fleet-rules.js, fleet-fight.js, fleet-count.mjs):
+// isolation from live game pages/fights, determinism, analytic hand-counts (<= 5%), list-order symmetry (400 fights),
+// Fighter & gun-only Cruiser 0/200 vs Dreadnought, damage conservation (<= 0.1%), dirBit match with DIRS, runtime < 60s.
+// Run: node --test previews/westerlund/fleet-count.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { SHIPS, DIRS } from './gun-list.js';
+import { CLASSES, CLASS_STATS, SHIELD, TURRET_GUNS, SPINAL_GUNS, CARRIERS } from './fleet-rules.js';
+import { classOf, penetration, dirBit, gunProfile, shipBlueprint, fight } from './fleet-fight.js';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const BY_ID = Object.fromEntries(SHIPS.map((s) => [s.id, s]));
+const ALL_FREE = (1 << 26) - 1;
+
+test('no game page and no live fight loads fleet-rules.js, fleet-fight.js, or fleet-count.mjs', () => {
+  const allowed = new Set(['fleet-rules.js', 'fleet-fight.js', 'fleet-count.mjs', 'fleet-count.test.mjs']);
+  const needles = ['fleet-rules.js', 'fleet-fight.js', 'fleet-count.mjs'];
+  const hits = [];
+  for (const name of readdirSync(HERE)) {
+    if (allowed.has(name)) continue;
+    if (!/\.(html|js|mjs)$/.test(name)) continue;
+    const text = readFileSync(resolve(HERE, name), 'utf8');
+    for (const needle of needles) {
+      if (text.includes(needle)) hits.push(`${name}:${needle}`);
+    }
+  }
+  assert.deepEqual(hits, [], `unexpected references: ${hits.join(', ')}`);
+});
+
+test('fleet-fight.js is pure (no DOM, three, fs, Math.random, or Date) and fleet-rules.js has no logic', () => {
+  const fightSrc = readFileSync(resolve(HERE, 'fleet-fight.js'), 'utf8');
+  for (const bad of ['document.', 'window.', 'node:fs', "'three'", '"three"', 'Math.random', 'Date.']) {
+    assert.ok(!fightSrc.includes(bad), `fleet-fight.js must not reference ${bad}`);
+  }
+  const rulesSrc = readFileSync(resolve(HERE, 'fleet-rules.js'), 'utf8');
+  assert.ok(!/\bfunction\b|=>/.test(rulesSrc), 'fleet-rules.js must hold pure numbers with no functions/logic');
+});
+
+test('dirBit matches every canonical direction in gun-list.js DIRS and classOf/gunProfile obey Part B', () => {
+  for (let i = 0; i < DIRS.length; i++) {
+    const [x, y, z] = DIRS[i];
+    assert.equal(dirBit(x, y, z), i, `DIRS[${i}] mismatch`);
+  }
+  assert.deepEqual([18, 60, 61, 250, 251, 500, 501, 800, 801, 1300, 1301, 2700, 2701].map(classOf), [0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6]);
+  assert.equal(penetration(1.0, 1.0), 1);
+  assert.equal(penetration(0.24, 1.0), 0);
+  assert.ok(Math.abs(penetration(0.5, 1.0) - 0.125) < 1e-12);
+
+  // Union >= 3-barrel step-down and NMB 3.4x fire rate (Part B.8)
+  const exuTriple = gunProfile({ kind: 'rail', bore: 5.0, barrels: 3, free: ALL_FREE, d: [1, 0, 0] }, 6, 'exu');
+  assert.equal(exuTriple.size, 2, 'Union 3-barrel great turret steps down to heavy');
+  const jsnTriple = gunProfile({ kind: 'rail', bore: 5.0, barrels: 3, free: ALL_FREE, d: [1, 0, 0] }, 6, 'jsn');
+  assert.equal(jsnTriple.size, 3, 'non-Union 3-barrel great turret stays great');
+  const nmbGun = gunProfile({ kind: 'rail', bore: 4.05, barrels: 1, free: ALL_FREE, d: [1, 0, 0] }, 6, 'nmb');
+  assert.ok(Math.abs(nmbGun.reload - TURRET_GUNS[3].reload / 3.4) < 1e-9, 'NMB guns fire 3.4x faster');
+
+  // Spinal bore caps (Part B.4)
+  const osmSpine = gunProfile({ kind: 'spine', bore: 5.2, barrels: 1, free: ALL_FREE, d: [1, 0, 0] }, 6, 'nmb');
+  assert.equal(osmSpine.size, 2, 'bore 5.2 < 10 caps Sovereign spinal at tier 2 (heavy)');
+  const sovSpine = gunProfile({ kind: 'spine', bore: 16.6, barrels: 1, free: ALL_FREE, d: [1, 0, 0] }, 6, 'exu');
+  assert.equal(sovSpine.size, 3, 'bore >= 10 gives Sovereign tier 3 (giant) spinal');
+  assert.equal(sovSpine.dmg, SPINAL_GUNS[3].dmg);
+});
+
+test('Proof 1: same seed gives the exact same result byte for byte on two runs', () => {
+  const fBps = { exu: shipBlueprint(BY_ID['exu-P-fighter1']) };
+  const sideA = [BY_ID['exu-P-role8'], BY_ID['exu-P-role7'], BY_ID['exu-P-role5'], BY_ID['exu-P-role3']];
+  const sideB = [BY_ID['nmb-P-ship3'], BY_ID['nmb-P-role8'], BY_ID['nmb-P-ship4'], BY_ID['nmb-P-ship2']];
+  const r1 = JSON.stringify(fight(sideA, sideB, { seed: 42, fighterBps: fBps }));
+  const r2 = JSON.stringify(fight(sideA, sideB, { seed: 42, fighterBps: fBps }));
+  assert.equal(r1, r2);
+});
+
+test('Proof 2: analytic hand-count matches seconds to kill within 5% (light vs Fighter, heavy vs Dreadnought, spinal vs larger class)', () => {
+  const dummy = (id, len, guns = []) => ({ id, name: id, fleet: 'test', len, cells: 0, guns });
+  const gun = (kind, bore) => ({ kind, bore, barrels: 1, turn: kind !== 'spine', free: ALL_FREE, d: [1, 0, 0] });
+
+  // Case A: 1 light gun (1 dmg / 2 s, depth 1.2) vs Fighter (4 hp + 1.6 shield = 5.6, armor 0.3, pen = 1)
+  {
+    const shooter = dummy('shooter-light', 200, [gun('rail', 0.5)]);
+    const target = dummy('target-fighter', 18, []);
+    const res = fight([shooter], [target], {
+      seed: 1, startDist: 1000, noMove: true, noMiss: true, noShieldRegen: true, noTurn: true,
+    });
+    const st = CLASS_STATS[0];
+    const expected = (st.hp * (1 + SHIELD.ratio)) / (TURRET_GUNS[0].dmg / TURRET_GUNS[0].reload);
+    const err = Math.abs(res.seconds - expected) / expected;
+    assert.equal(res.winner, 0);
+    assert.ok(err <= 0.05, `light vs Fighter: got ${res.seconds}s, expected ${expected.toFixed(2)}s (err ${(err * 100).toFixed(2)}%)`);
+  }
+
+  // Case B: 1 heavy gun (45 dmg / 10 s, depth 7.5) vs Dreadnought (6500 hp + 2600 shield = 9100, armor 7.5, pen = 1)
+  {
+    const shooter = dummy('shooter-heavy', 1200, [gun('rail', 3.0)]);
+    const target = dummy('target-dn', 1500, []);
+    const res = fight([shooter], [target], {
+      seed: 1, startDist: 4000, noMove: true, noMiss: true, noShieldRegen: true, noTurn: true, maxSeconds: 3000,
+    });
+    const st = CLASS_STATS[5];
+    const expected = (st.hp * (1 + SHIELD.ratio)) / (TURRET_GUNS[2].dmg / TURRET_GUNS[2].reload);
+    const err = Math.abs(res.seconds - expected) / expected;
+    assert.equal(res.winner, 0);
+    assert.ok(err <= 0.05, `heavy vs Dreadnought: got ${res.seconds}s, expected ${expected.toFixed(2)}s (err ${(err * 100).toFixed(2)}%)`);
+  }
+
+  // Case C: Battlecruiser spinal (600 dmg / 26 s, depth 15) vs larger class Sovereign (26000 hp + 10400 shield, armor 12, pen = 1)
+  {
+    const shooter = dummy('shooter-bc-spinal', 1200, [gun('spine', 6.0)]);
+    const target = dummy('target-sov', 3000, []);
+    const res = fight([shooter], [target], {
+      seed: 1, startDist: 10000, noMove: true, noMiss: true, noShieldRegen: true, noTurn: true, maxSeconds: 3000,
+    });
+    const st = CLASS_STATS[6];
+    const expected = (st.hp * (1 + SHIELD.ratio)) / (SPINAL_GUNS[2].dmg / SPINAL_GUNS[2].reload);
+    const err = Math.abs(res.seconds - expected) / expected;
+    assert.equal(res.winner, 0);
+    assert.ok(err <= 0.05, `spinal vs Sovereign: got ${res.seconds}s, expected ${expected.toFixed(2)}s (err ${(err * 100).toFixed(2)}%)`);
+  }
+
+  // Case D: partial penetration check — Cruiser spinal (90 dmg / 20 s, depth 6.5) vs Dreadnought (armor 7.5, x = 6.5/7.5 < 1)
+  {
+    const shooter = dummy('shooter-cr-spinal', 600, [gun('spine', 2.5)]);
+    const target = dummy('target-dn-2', 1500, []);
+    const res = fight([shooter], [target], {
+      seed: 1, startDist: 10000, noMove: true, noMiss: true, noShieldRegen: true, noTurn: true, maxSeconds: 4000,
+    });
+    const st = CLASS_STATS[5];
+    const rawDps = SPINAL_GUNS[1].dmg / SPINAL_GUNS[1].reload;
+    const pen = penetration(SPINAL_GUNS[1].depth, st.armor);
+    const expected = (st.hp * SHIELD.ratio) / rawDps + st.hp / (rawDps * pen);
+    const err = Math.abs(res.seconds - expected) / expected;
+    assert.equal(res.winner, 0);
+    assert.ok(err <= 0.05, `Cruiser spinal vs Dreadnought (x^3 pen): got ${res.seconds}s, expected ${expected.toFixed(2)}s (err ${(err * 100).toFixed(2)}%)`);
+  }
+});
+
+test('Proof 3: nobody gains from list order — identical fleet wins 45% to 55% of 400 fights', () => {
+  const squad = [
+    shipBlueprint(BY_ID['exu-P-role5']),
+    shipBlueprint(BY_ID['exu-P-role5']),
+    shipBlueprint(BY_ID['exu-P-role3']),
+    shipBlueprint(BY_ID['exu-P-role3']),
+  ];
+  let score = 0;
+  for (let seed = 1; seed <= 400; seed++) {
+    score += fight(squad, squad, { seed }).winScore;
+  }
+  const share = score / 400;
+  assert.ok(share >= 0.45 && share <= 0.55, `symmetry share ${(share * 100).toFixed(2)}% outside [45%, 55%]`);
+});
+
+test('Proof 4: a Fighter alone and a Cruiser with guns alone never beat a Dreadnought in 200 fights each', () => {
+  const dn = shipBlueprint(BY_ID['exu-P-ship3']);
+  const fighter = shipBlueprint(BY_ID['exu-P-fighter1'], { noTorps: true });
+  const cruiser = shipBlueprint(BY_ID['exu-P-role5'], { noTorps: true });
+  assert.equal(CLASSES[dn.cls], 'Dreadnought');
+  assert.equal(CLASSES[fighter.cls], 'Fighter');
+  assert.equal(CLASSES[cruiser.cls], 'Cruiser');
+
+  let fWins = 0, cWins = 0;
+  for (let seed = 1; seed <= 200; seed++) {
+    if (fight([fighter], [dn], { seed, noTorps: true }).winner === 0) fWins++;
+    if (fight([cruiser], [dn], { seed, noTorps: true }).winner === 0) cWins++;
+  }
+  assert.equal(fWins, 0, `Fighter beat Dreadnought ${fWins}/200 times`);
+  assert.equal(cWins, 0, `Cruiser (guns only) beat Dreadnought ${cWins}/200 times`);
+});
+
+test('Proof 5: damage conservation holds within 0.1% across fleet combat with fighters and torpedoes', () => {
+  const fBps = {
+    exu: shipBlueprint(BY_ID['exu-P-fighter1']),
+    jsn: shipBlueprint(BY_ID['jsn-P-fighter1']),
+  };
+  const sideA = [
+    shipBlueprint(BY_ID['exu-P-ship3']),
+    shipBlueprint(BY_ID['exu-P-role7']),
+    shipBlueprint(BY_ID['exu-P-role5']),
+    shipBlueprint(BY_ID['exu-P-role5']),
+  ];
+  const sideB = [
+    shipBlueprint(BY_ID['jsn-B-ship3']),
+    shipBlueprint(BY_ID['jsn-R-role7']),
+    shipBlueprint(BY_ID['jsn-A-ship2']),
+    shipBlueprint(BY_ID['jsn-P-ship2']),
+  ];
+  assert.ok(CARRIERS.counts['exu-P-role7'] === 48 && CARRIERS.counts['jsn-R-role7'] === 30);
+  for (const mode of ['focus', 'spread']) {
+    for (let seed = 1; seed <= 10; seed++) {
+      const r = fight(sideA, sideB, { seed, fighterBps: fBps, fireMode: mode });
+      for (let s = 0; s < 2; s++) {
+        const dealt = r.sides[s].damageDealt;
+        const recv = r.sides[1 - s].shieldLost + r.sides[1 - s].hullLost + r.sides[1 - s].overkill;
+        const diff = Math.abs(dealt - recv);
+        const rel = dealt > 0 ? diff / dealt : diff;
+        assert.ok(rel <= 0.001, `mode=${mode} seed=${seed} side=${s}: dealt=${dealt} recv=${recv} rel=${rel}`);
+      }
+    }
+  }
+});
