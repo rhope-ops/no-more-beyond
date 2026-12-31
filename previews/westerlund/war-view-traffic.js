@@ -141,10 +141,12 @@ export function dayStep(g, y = 'y1', { all = true, includeZero = false, seenMeta
     const hMeta = {};
     let hasMeta = false;
     for (const s of tr.ships) {
-      const c = shipCard(g.w, s.id, y);
-      if (!c) continue;
-      const sig = `${c.name}|${c.at}|${c.from}|${c.to}|${c.due}|${c.h1}`;
+      const S = g.w.ships[s.id];
+      if (!S) continue;
+      const sig = `${S.at ?? ''}|${S.from ?? ''}|${S.to ?? ''}|${S.due ?? ''}|${S.h1 || 0}`;
       if (!seenMeta || seenMeta.get(s.id) !== sig) {
+        const c = shipCard(g.w, s.id, y);
+        if (!c) continue;
         if (seenMeta) seenMeta.set(s.id, sig);
         hMeta[s.id] = c;
         hasMeta = true;

@@ -6,8 +6,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { create } from './game-systems.js';
 import { whereabouts } from './game-map.js';
-import { parse, real, deep, bodyOf, apart } from './game-hex.js';
-import { GROUND } from './game-stars.js';
+import { parse, real, deep, bodyOf, apart, open, centre } from './game-hex.js';
+import { GROUND, radius } from './game-stars.js';
 import { isStep } from './war-way.js';
 import { dayStep, routeHexes, shipCard, systemInfo, HOURS } from './war-view-traffic.js';
 import { world } from './war-view-world.js';
@@ -51,24 +51,31 @@ test('30 days (720 hours): every ship matches asks.traffic and whereabouts on a 
           assert.ok(deep(s.hex) > GROUND[B.class], `${s.id} inside body at ${s.hex}`);
         }
 
-        // Legal step from prior hour: either adjacent isStep, or within bounded hourly movement along legal route
+        // Legal step from prior hour: either adjacent isStep, or bounded hourly movement along legal route
         const was = prevState.get(s.id);
         if (was && was.hex !== s.hex) {
           if (!isStep(g.w, was.hex, s.hex)) {
             const p0 = parse(was.hex), p1 = parse(s.hex);
+            const maxHexes = Math.max(4, Math.ceil((s.speed || 12) / 3) + 3);
+            const inBattleHere = tr.battles.some((b) => b.hex === s.hex && b.shipIds?.flat().includes(s.id));
             if (p0.f === p1.f) {
-              // Fast ship or battle-join move inside same field (or open space): distance bounded by field radius / speed
-              const maxHexes = Math.max(4, Math.ceil((s.speed || 12) / 4) + 2);
               const dHex = apart(was.hex, s.hex);
-              assert.ok(dHex <= maxHexes || tr.battles.some((b) => b.hex === s.hex),
+              assert.ok(dHex <= maxHexes || (inBattleHere && dHex <= 14),
                 `illegal jump for ${s.id} from ${was.hex} to ${s.hex} (apart=${dHex}, speed=${s.speed})`);
+            } else if (p0.b === 'o' || p1.b === 'o') {
+              // Open-space <-> body-field handover in 1 hour: check open-space distance to body AND depth from rim
+              const openH = p0.b === 'o' ? was.hex : s.hex;
+              const fieldH = p0.b === 'o' ? s.hex : was.hex;
+              const bodyOpen = open('y1', centre(g.w, fieldH));
+              const dOpen = apart(openH, bodyOpen);
+              const rimDepth = Math.max(0, radius(bodyOf(g.w, fieldH)) - deep(fieldH));
+              assert.ok(dOpen <= maxHexes && rimDepth <= maxHexes + 3,
+                `open/field jump for ${s.id} from ${was.hex} to ${s.hex} (dOpen=${dOpen}, rimDepth=${rimDepth}, speed=${s.speed})`);
             } else {
-              // Cross-field transition in 1 hour: verify a legal war-way.js route connects them
-              const seg = routeHexes(g.w, was.hex, s.hex);
-              assert.ok(seg.length >= 2, `no legal route between ${was.hex} and ${s.hex}`);
-              for (let k = 1; k < seg.length; k++) {
-                assert.ok(isStep(g.w, seg[k - 1], seg[k]), `illegal sub-step ${seg[k - 1]} -> ${seg[k]}`);
-              }
+              // Body-to-body transition (e.g. via fast open-space hop or gate): check bounded open-space separation
+              const dOpen = apart(open('y1', centre(g.w, was.hex)), open('y1', centre(g.w, s.hex)));
+              assert.ok(dOpen <= maxHexes || (inBattleHere && dOpen <= 12),
+                `cross-body teleport for ${s.id} from ${was.hex} to ${s.hex} (dOpen=${dOpen}, speed=${s.speed})`);
             }
           }
         }

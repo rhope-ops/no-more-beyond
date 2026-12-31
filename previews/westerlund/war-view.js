@@ -831,12 +831,15 @@ function mapPoint3D(hexKey, point, fallbackDir = null) {
     const edgeR = B.rDisc + 6;
     if (d < edgeR) {
       let nx, nz;
-      if (fallbackDir != null && Number.isFinite(fallbackDir)) {
+      if (d > 2.0) {
+        nx = dx / d;
+        nz = dz / d;
+      } else if (fallbackDir != null && Number.isFinite(fallbackDir)) {
         nx = Math.cos(fallbackDir);
         nz = Math.sin(fallbackDir);
       } else {
-        nx = d > 1e-3 ? dx / d : 1;
-        nz = d > 1e-3 ? dz / d : 0;
+        nx = 1;
+        nz = 0;
       }
       sx = B.sx + nx * edgeR;
       sz = B.sz + nz * edgeR;
@@ -1687,7 +1690,16 @@ function updateRouteLine(shipRec) {
   if (hexes.length < 2) { routeGeo.setDrawRange(0, 0); return; }
   const sys = sysInfo.system;
   let startIdx = hexes.indexOf(shipRec.s.hex);
-  if (startIdx < 0) startIdx = 0;
+  if (startIdx < 0) {
+    let bestD = Infinity;
+    startIdx = 0;
+    for (let i = 0; i < hexes.length; i++) {
+      if (parse(hexes[i]).y !== sys) break;
+      const [hx, hz] = hexCenter3D(hexes[i]);
+      const d = Math.hypot(hx - shipRec.x, hz - shipRec.z);
+      if (d < bestD) { bestD = d; startIdx = i; }
+    }
+  }
   let n = 0;
   routePos[0] = shipRec.x; routePos[1] = 1.1; routePos[2] = shipRec.z; n++;
   for (let i = startIdx + 1; i < hexes.length && n < MAX_ROUTE_PTS; i++) {
@@ -1922,8 +1934,8 @@ function updateLegend(curTraffic = null) {
   $('who').replaceChildren(...kids);
 }
 
-// ---- Per-frame dynamic update
-function updateDynamic(dt, realTime) {
+// ---- Per-frame dynamic update (fxDt & fxTime freeze while paused)
+function updateDynamic(dt, fxDt, fxTime) {
   const idx = Math.floor(clockH);
   const cur = hourQueue[idx];
   const nxt = hourQueue[idx + 1] || cur;
@@ -2002,15 +2014,16 @@ function updateDynamic(dt, realTime) {
 
     let tx, tz, heading, len, yPos = 2.8, targetAlpha = 0.97;
     if (bInfo) {
-      const sway = Math.sin(realTime * 2.2 + bInfo.i * 1.7 + bInfo.side) * (0.9 * shipScaleFactor);
+      const sway = Math.sin(fxTime * 2.2 + bInfo.i * 1.7 + bInfo.side) * (0.9 * shipScaleFactor);
       tx = bInfo.bx + bInfo.ox + sway * 0.4;
       tz = bInfo.bz + bInfo.oz + sway;
       heading = bInfo.side === 0 ? 0 : Math.PI;
       len = Math.max(bInfo.bu * 1.45, Math.min(LONG[clamp(s.class, 0, 3)] * shipScaleFactor * 0.92, bInfo.bu * (1.45 + clamp(s.class, 0, 3) * 0.28)));
       yPos = 3.8;
     } else if (s.moving) {
-      const [x0, z0] = mapPoint3D(s.hex, s.point, s.heading);
       const sn = nextShips.get(s.id);
+      const arrivingDir = sn && parse(s.hex).b === 'o' && parse(sn.hex).b !== 'o' ? s.heading + Math.PI : s.heading;
+      const [x0, z0] = mapPoint3D(s.hex, s.point, arrivingDir);
       if (sn && sn.moving) {
         const [x1, z1] = mapPoint3D(sn.hex, sn.point, sn.heading);
         const stepD = Math.hypot(x1 - x0, z1 - z0);
@@ -2025,17 +2038,15 @@ function updateDynamic(dt, realTime) {
         tx = x0; tz = z0; heading = s.heading;
       }
       len = Math.max(overviewMode ? 22 : 10, LONG[clamp(s.class, 0, 3)] * shipScaleFactor);
-      // Keep moving ships strictly clear of planet spheres so hulls never clip into planets
+      // Keep every moving ship (body-field or open-space) strictly clear of planet spheres
       const pHex = parse(s.hex);
-      if (pHex.b !== 'o') {
-        const B = layout.bodies.get(pHex.f);
-        if (B) {
-          const dx = tx - B.sx, dz = tz - B.sz, d = Math.hypot(dx, dz);
-          const minClear = (B.pRad || 8) + len * 0.58;
-          if (d < minClear && d > 1e-3) {
-            tx = B.sx + (dx / d) * minClear;
-            tz = B.sz + (dz / d) * minClear;
-          }
+      const checkBodies = pHex.b !== 'o' ? [layout.bodies.get(pHex.f)].filter(Boolean) : layout.bodyList;
+      for (const B of checkBodies) {
+        const dx = tx - B.sx, dz = tz - B.sz, d = Math.hypot(dx, dz);
+        const minClear = (B.pRad || 8) + len * 0.58;
+        if (d < minClear && d > 1e-3) {
+          tx = B.sx + (dx / d) * minClear;
+          tz = B.sz + (dz / d) * minClear;
         }
       }
       yPos = isSel ? 4.4 : 3.0;
@@ -2142,21 +2153,21 @@ function updateDynamic(dt, realTime) {
     unitHexGeo.attributes.aAlpha.needsUpdate = true;
   }
 
-  // Battle rings + travelling weapon pulses + muzzle & impact glow flashes
+  // Battle rings + travelling weapon pulses + muzzle & impact glow flashes (frozen while paused)
   let beamN = 0;
   for (let i = 0; i < battleCenters.length; i++) {
     const bc = battleCenters[i];
-    const pulse = 1 + 0.03 * Math.sin(realTime * 5 + i);
-    const gain = 0.72 + 0.22 * Math.sin(realTime * 6 + i);
+    const pulse = 1 + 0.03 * Math.sin(fxTime * 5 + i);
+    const gain = 0.72 + 0.22 * Math.sin(fxTime * 6 + i);
     pushDynRing(bc.x, 0.75, bc.z, bc.r * pulse, '#ff6f61', gain);
 
     const A = bc.sidePos[0], B = bc.sidePos[1];
     if (A.length && B.length) {
       for (let k = 0; k < 8 && beamN < MAX_BEAMS; k++) {
         const rate = 1.6 + (k % 3) * 0.45;
-        const phase = realTime * rate + hash(`${bc.b.id}/p${k}`) * 10;
+        const phase = fxTime * rate + hash(`${bc.b.id}/p${k}`) * 10;
         const cycle = Math.floor(phase);
-        const frac = phase - cycle; // 0..1 travelling pulse along shot
+        const frac = phase - cycle;
         const key = `${bc.b.id}/${k}/${cycle}`;
         const fromA = (k % 2 === 0);
         const shooters = fromA ? A : B;
@@ -2168,7 +2179,6 @@ function updateDynamic(dt, realTime) {
         const hitX = t0.x + (hash(key + 'x') - 0.5) * t0.len * 0.35;
         const hitZ = t0.z + (hash(key + 'z') - 0.5) * t0.len * 0.35;
 
-        // Travelling luminous bolt segment (head at t1, tail at t0)
         const tHead = Math.min(1, frac * 1.35);
         const tTail = Math.max(0, tHead - 0.34);
         if (tHead > tTail && frac < 0.88) {
@@ -2180,13 +2190,11 @@ function updateDynamic(dt, realTime) {
           beamPos[off + 4] = t0.y + 0.3;
           beamPos[off + 5] = mix(bowZ, hitZ, tHead);
           tmpColor.set(s0.col);
-          // Tail in faction hue, bright white-hot leading tip
           beamCol[off] = tmpColor.r * 0.55; beamCol[off + 1] = tmpColor.g * 0.55; beamCol[off + 2] = tmpColor.b * 0.55;
           beamCol[off + 3] = mix(tmpColor.r, 1, 0.7); beamCol[off + 4] = mix(tmpColor.g, 1, 0.7); beamCol[off + 5] = mix(tmpColor.b, 1, 0.7);
           beamN++;
         }
 
-        // Muzzle flash at shooter bow on launch
         if (frac < 0.25 && plumeCount < MAX_PLUMES) {
           const flash = (1 - frac / 0.25) * s0.len * 0.55;
           dummy.position.set(bowX, s0.y + 0.35, bowZ);
@@ -2198,7 +2206,6 @@ function updateDynamic(dt, realTime) {
           plumeCount++;
         }
 
-        // Impact flash on target hull on hit
         if (frac > 0.65 && plumeCount < MAX_PLUMES) {
           const imp = Math.sin(((frac - 0.65) / 0.35) * Math.PI) * t0.len * 0.85;
           dummy.position.set(hitX, t0.y + 0.4, hitZ);
@@ -2226,10 +2233,10 @@ function updateDynamic(dt, realTime) {
     if (plumeMesh.instanceColor) plumeMesh.instanceColor.needsUpdate = true;
   }
 
-  // Ship death bursts (merged into dynRingLines + sparkPts)
+  // Ship death bursts (age only while running)
   let sparkN = 0;
   for (let i = burstList.length - 1; i >= 0; i--) {
-    burstList[i].age += dt;
+    burstList[i].age += fxDt;
     if (burstList[i].age >= burstList[i].dur) burstList.splice(i, 1);
   }
   for (const b of burstList) {
@@ -2420,12 +2427,15 @@ const cpuSamples = [];
 const frameSamples = [];
 const rafSamples = [];
 let prevT = 0;
+let fxTime = 0;
 
 function frame(now) {
   const t0 = performance.now();
   const rawDt = prevT ? Math.max(0, (now - prevT) / 1000) : 0;
   const dt = Math.min(0.05, rawDt);
   const simDt = Math.min(0.25, rawDt);
+  const fxDt = running ? dt : 0;
+  if (running) fxTime += fxDt;
   if (prevT) {
     rafSamples.push(now - prevT);
     if (rafSamples.length > 120) rafSamples.shift();
@@ -2448,7 +2458,7 @@ function frame(now) {
   }
 
   updateCamera(dt);
-  const tr = updateDynamic(dt, now / 1000);
+  const tr = updateDynamic(dt, fxDt, fxTime);
   if (pointer && !canvas.classList.contains('drag')) {
     hovered = pickAt(pointer[0], pointer[1]);
     canvas.classList.toggle('on', !!hovered);
