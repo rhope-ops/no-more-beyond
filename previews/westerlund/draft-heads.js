@@ -38,7 +38,6 @@ function up(k, fn) { return k.at(0, 0, 0, fn, 0, 0, Math.PI / 2); } // round the
 export const HEADS = {
   'asi-A-ship2': [['Laser', -264, -6.4, 11.3, [-.22, -.37, .9], 8, 1.6], ['Laser', -260.2, 0, -4.3, [0, -.31, -.95], 8, 1.6], ['Beam', -224, -6, 19, [-.22, -.37, .9], 8, 1.6], ['Beam', -203.1, 2.3, -8.8, [-.05, .41, -.91], 8, 1.6]],
   // the laser at the mouth of the great barrel. The others hang on the inner edges of the three claws, inside the outline of the ship. So the laser does not see all around
-  'nmb-P-role8': [['Laser', 236, 0, 0, [1, 0, 0], 19, 34], ['Laser', 500, 68, 0, [0, -1, 0], 7.5, 11], ['Beam', 500, -34, 58.9, [0, .5, -.866], 7.5, 11], ['Beam', 500, -34, -58.9, [0, .5, .866], 7.5, 11]],
   'spc-B-ship3': [['Laser', -672, 85, 0, [0, 1, 0], 19, 29], ['Laser', -672, -85, 0, [0, -1, 0], 19, 29], ['Beam', 570, 106, 36, [0, 0, 1], 13, 20], ['Beam', 570, 106, -36, [0, 0, -1], 13, 20]],
 };
 // The Congress shows no gun. Its hulls have gun slits in the front edges that are closed in rest, and nothing is added to the skin. When a gun charges, the leaves of the slit nearest to the target go under the skin. A dark mirror stands deep inside, and the light starts in the middle of the slit and goes straight to the target: there is no barrel that can point another way.
