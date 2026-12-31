@@ -168,7 +168,7 @@ export const SHIPS = {
   "nmb-P-role6":["Palladium","Carries 96 containers under an armored roof. 2 railguns, 1 point defense gun, 2 shield generators.","Carriage Paid"],
   "nmb-P-role8":["Thorium","Attacks stations from long range. One beam gun in a narrow, deep hull. 8 railguns, 1 beam gun, 1 missile battery, 2 shield generators.","Final Offer"],
   "nmb-P-ship3":["Iridium","Heavy warship with one beam gun inside a closed hull. Crew of two hundred. 18 railguns, 1 beam gun, 5 missile batteries, 5 point defense guns, 4 shield generators.","Force Majeure"],
-  "nmb-P-role10":["Osmium","Sovereign of No More Beyond. One wide deck over a deep keel, with two long guns in each of its three valleys. 18 railguns, 2 missile batteries, 4 point defense guns, 2 shield generators.","Hostile Takeover"],
+  "nmb-P-role10":["Osmium","Sovereign of No More Beyond. One wide deck over a deep keel. Long guns lie in its three valleys. 18 railguns, 2 missile batteries, 4 point defense guns, 2 shield generators.","Hostile Takeover"],
   "nmb-P-station1":["Feldspar Station","Outpost, 2 km high. A split tower with an artificial sun and a ring of gardens.","Free Float"],
   "nmb-Y-yard5":["Olivine Yard","Small shipyard, 1.9 km. It builds one frigate at a time without a crew.","Lead Time"],
   "nmb-P-station2":["Andesite Station","Base, 6 to 7 km. A strip of land with a sea and six towns below a tower.","Comparative Advantage"],
