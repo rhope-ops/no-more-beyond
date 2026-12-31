@@ -4,11 +4,11 @@
 import { danger } from './lock-now.js';
 export const STAY = 2.5 /* s that a key is there at least, by the clock of the hand */, DIM = .38, FADE = .6 /* s until it is gone */;
 // word: what stands there. tips: the keys of lock-now.js that belong to it, so they stand nowhere else
-export const ALERTS = [{ id: 'great', word: 'EVADE', tips: ['spine'] }, { id: 'missiles', word: 'MISSILES', tips: ['decoys'] }, { id: 'locked', word: 'EVADE', tips: ['burn'] }, { id: 'behind', word: 'BEHIND', tips: ['over', 'shake'] }, { id: 'range', word: 'RANGE', tips: ['chase'], calm: true }];
+export const ALERTS = [{ id: 'great', word: 'EVADE', tips: ['spine'] }, { id: 'missiles', word: 'MISSILES', tips: ['chaff'] }, { id: 'locked', word: 'EVADE', tips: ['burn'] }, { id: 'behind', word: 'BEHIND', tips: ['over', 'shake'] }, { id: 'range', word: 'RANGE', tips: ['chase'], calm: true }];
 export const OURS = new Set(ALERTS.flatMap((a) => a.tips)), short = (key) => (key === 'Right click twice' ? '2× right click' : key.replace(/^Hold/, 'hold'));
 export const beyond = (f) => !f.over && !f.painting && !f.choosing && !f.practice && !f.s[f.cur].gone && !!f.wings?.beyond(f.s[f.cur]);
 export function alarm(f) {
-  const D = danger(f), tip = f.tip, has = { great: D?.great, missiles: D && !D.great, range: beyond(f) }, rank = ALERTS.findIndex((a) => has[a.id] || a.tips.includes(tip?.id)), a = ALERTS[rank]; if (!a) return null;
+  const D = danger(f), tip = f.tip, has = { great: D?.great, missiles: D && !D.great && !f.mix?.air?.chaff /* the chaff is out: this one is answered */, range: beyond(f) }, rank = ALERTS.findIndex((a) => has[a.id] || a.tips.includes(tip?.id)), a = ALERTS[rank]; if (!a) return null;
   return { id: a.id, rank, word: a.word, calm: !!a.calm, key: a.tips.includes(tip?.id) ? short(tip.key) : '', dim: a.id === 'great' && f.mix?.comes?.what === 'great' && f.mix.siege?.hit == null && tip?.id !== 'spine' /* the gun still charges, and an evade is lost on it: not yet */ };
 }
 // ---------- what his own ship says, over the ring: the newest in front, the one before it over it, smaller and dim, never more than two
@@ -16,10 +16,11 @@ export function alarm(f) {
 export const NOTES = { ring: 'lock' /* where all of it stands, the notes, the alerts, his hull, shield, rounds and missiles: 'lock' round the ring on his target, where his eye is, or 'own' round his ship */, most: 2, slides: .2 /* s */, comes: .08, flash: .45, fades: .7, moves: 11.9 /* so fast one goes to its place, in a second */ };
 // lean: the ring says only what he can't know without it. A gun stands there only when it counts rounds and is the strongest that fires, or runs low, a small missile mark stands for the word, and SHIELD DOWN goes after its time, because the red 0 stays. false: every gun and missile by its name, and the word as long as it is true
 export const GAUGE = { lean: true };
+export const PARTS = [['engines', 'ENGINES'], ['guns', 'GUNS'], ['sensors', 'SENSORS'], ['radiators', 'RADIATORS']];
 export const RAIL = { space: 'Space', face: 'face target', hot: 'guns are hot' };
 export function states(f) {
   const M = f.me, l = []; if (f.over || f.practice) return l; if (f.hotLock) l.push({ id: 'hot', word: 'OVERHEATED', tone: 'heat' }); if (f.wings?.spent) l.push({ id: 'spent', word: 'ENGINES HOT', tone: 'heat' });
-  if (M.hurt.includes('engines')) l.push({ id: 'engines', word: 'ENGINES DAMAGED', tone: 'harm' }); if (M.hurt.includes('guns')) l.push({ id: 'guns', word: 'GUNS DAMAGED', tone: 'harm' }); if (M.top > 0 && !(M.sh > 0)) l.push({ id: 'shield', word: 'SHIELD DOWN', tone: 'harm', brief: GAUGE.lean }); if (f.rail) l.push({ id: 'rail', word: 'RAILGUN READY', sub: RAIL[f.rail], tone: 'fact' }); return l;
+  for (const [id, word] of f.how.scars ? PARTS : PARTS.slice(0, 2)) if (M.hurt.includes(id)) { const dead = M.dead.includes(id); l.push({ id: dead ? `${id}0` : id, word: `${word} ${dead ? 'DESTROYED' : 'DAMAGED'}`, tone: 'harm', brief: !!f.how.scars /* it stays true for the rest of the battle, so a mark at the ring stays and the word goes */ }); } if (M.top > 0 && !(M.sh > 0)) l.push({ id: 'shield', word: 'SHIELD DOWN', tone: 'harm', brief: GAUGE.lean }); if (f.rail) l.push({ id: 'rail', word: 'RAILGUN READY', sub: RAIL[f.rail], tone: 'fact' }); return l;
 }
 export class Notes {
   constructor() { this.l = []; this.told = new Set(); /* the brief ones that are over, and still true */ }

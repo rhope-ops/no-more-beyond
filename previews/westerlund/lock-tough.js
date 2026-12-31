@@ -3,16 +3,16 @@
 //   f.law: the numbers of this fight, from lawOf()   f.tricks: null or new Tricks(f)
 // Without them everything is as before: PLAIN holds the old rules
 // The hull plan sets these numbers for each class of ship later. A hit on the core counts only when the shield is down and the hull is worn, so armor for each side can stand before it later
-export const PLAIN = { hull: 1, shield: 1, holds: 0, worn: 1, weak: .6, bare: false, part: .2, great: 1, narrow: 1, kill: 1 /* their ships and the rules of a kill */, press: 1, back: 1, joins: 0, gap: 1, harm: 1, full: 1, three: null /* how they attack */, cover: 0, wing: 1, guard: 1 /* what his wingmen do */ };
+export const PLAIN = { hull: 1, shield: 1, holds: 0, worn: 1, weak: .6, bare: false, part: .2, great: 1, narrow: 1, kill: 1 /* their ships and the rules of a kill */, press: 1, back: 1, joins: 0, gap: 1, harm: 1, full: 1, most: 0, three: null /* how they attack */, cover: 0, wing: 1, guard: 1 /* what his wingmen do */ };
 // hull, shield: times the usual. holds: so much of its whole shield a perfect volley takes at most (0: all of it). worn: broken parts and hits on the core end a ship only below this share of its hull, with the shield down. weak: below this share both windows open, and bare: only with the shield down
-// press: so much sooner they aim at him. back: times the usual pause after a shot. joins: so often a second ship fires right behind the first. gap: times the usual time between two shots from two sides. harm: what a close dodge costs, and full: what a full hit costs at most. three: what changes when they are two or more ships more than his side
+// press: so much sooner they aim at him. back: times the usual pause after a shot. joins: so often a second ship fires right behind the first. gap: times the usual time between two shots from two sides. harm: what a close dodge costs, and full: what a full hit costs at most, as a share of the usual limit. most: so much of his whole hull goes at most in one moment, whatever hits him: a shot, a salvo, a spinal gun, or two shots that come together (0: no such limit). three: what changes when they are two or more ships more than his side
 // cover: so much of press, back, joins, gap and harm goes when each of the others has a wingman to watch. wing: times the harm of a wingman's shot. guard: so much of a hit a wingman takes
 // part: of its hull that goes with a broken part. great: so much of its hull the great gun takes from a ship that is hardly hurt; a worn one it ends, as before. narrow: the perfect strip and the counter window against the usual width. kill: the window of the kill chain against its usual width. It stays narrower than the perfect strip, and that one narrower than the disable
 const NARROW = { narrow: .84 /* 81 ms → 68, the counter 84 → 70 */, kill: 1 /* it stays 74 ms: only the way there is harder */, weak: .4, bare: true };
-// swift: short and deadly fights. A little more shield and hull, and the danger comes from how they attack. crowd: four ships or more, where only the kill rules and the windows change
-const RULES = { ...NARROW, holds: .55, worn: .45, part: .1, great: .55 };
+// swift: a little more shield and hull, and no hit that costs more than a third of his. They attack as often and as hard as they do without these numbers: twice as many attacks and shots that took half of his hull left him nothing to do (run of 2026-12-30, 3 of 12 won). crowd: four ships or more, where only the kill rules and the windows change
+const RULES = { ...NARROW, holds: .55, worn: .45, part: .1, great: .55, most: 1 / 3 };
 export const TOUGH = {
-  swift: { ...PLAIN, ...RULES, hull: 1.2, shield: 1.3, press: 2.2, back: .4, joins: .8, gap: .7, harm: 1.5, three: null, cover: 1, wing: 3, guard: .25 },
+  swift: { ...PLAIN, ...RULES, hull: 1.2, shield: 1.3, wing: 3, guard: .25 },
   crowd: { ...PLAIN, ...RULES, hull: .7, wing: 3, guard: .25 },
 };
 // the numbers of this moment. A wingman draws their attention: with as many own ships as theirs, they attack him less (cover). Two or more ships more than his own side work together, and three changes

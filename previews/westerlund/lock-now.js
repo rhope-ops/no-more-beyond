@@ -7,19 +7,19 @@ const better = (f) => { const v = (k) => (side(f, k) && f.stock(side(f, k)) > 0 
 const calm = (f) => !f.foes.some((s) => s.flare || s.grasp || s.T > .6), far = (f, held) => f.arms.filter((q) => !q.good && !q.spine && q.left !== 0 && q.reach >= target(f).far * .66 / f.reach * (held ? .92 : 1)).sort((a, b) => f.hard(b) - f.hard(a))[0];
 // what broke in the last seconds and is not yet in the hands of the crew
 const torn = (f) => (f.crew && !f.crew.now ? ['engines', 'guns'].find((q) => f.crew.needs(q) && f.t - (f.me.since[q] ?? -99) < 8) : null);
-const NUMBER = ['', 'one', 'two', 'three', 'four'];
 export const TWICE = (f) => (f.how.twice ? 'Right click twice' : 'Hold X');
+const moves = (f) => !!f.wings && !f.me.dead.includes('engines');
 export const TELLS = [
   // the emergency burn, large (the Maintainer, 2026-12-29: "obvious when using it is important. i didnt know double-right clicking was even a thing"). Three ships have locked him, or two and his shield is nearly gone. Counted, 100 fights with a hand like his against five ships: it stands there about once in a fight, and it was there within the last 8 s of 38 of 52 lost ones (the old rule: 19). Only while it is free: the second one within a minute costs hull
-  // in a battle of several types (lock-mix.js): the aim of a spinal gun stands, or missiles come in. Nothing else counts then
+  // in a battle of several types (lock-mix.js): the aim of a spinal gun stands, or missiles come in. Nothing else counts then. Without chaff on board no key stands there
   { id: 'spine', does: 'burn', saves: true, big: true, top: true, key: (f) => TWICE(f), why: () => 'evades the spinal gun', when: (f) => !!f.mix?.aimed },
-  { id: 'decoys', does: 'weave', saves: true, big: true, top: true /* the key for all locks can stand there already, and it does not stop a missile */, key: () => 'Hold right click', why: (f) => { const n = f.mix?.air ? 4 - Math.floor(f.mix.air.pulled + 1e-6) : 0; return n && `decoys draw off ${n === 1 ? 'the last missile' : `${NUMBER[n] || n} missiles`}`; }, when: (f) => !!f.mix?.holds },
+  { id: 'chaff', does: 'chaff', saves: true, big: true, top: true /* the key for all locks can stand there already, and it does not stop a missile */, key: () => 'C', why: () => 'chaff draws off all missiles', when: (f) => !!f.mix?.wants },
   { id: 'burn', does: 'burn', saves: true, big: true, key: (f) => TWICE(f), why: () => 'breaks all locks', when: (f, held) => !f.mix?.siege /* he needs it for the great gun */ && f.t >= f.burnRest && f.free && (grips(f) >= (held ? 2 : 3) || grips(f) === 2 && low(f) < .3) && (!f.duo || f.doomed) /* the windows of a kill chain are open: then only when their next shots would end him */ },
   // a ship sits on his tail (lock-wings.js). Its solution is young, and it is too near to stop: S throws it past him. Only with a pilot who falls for it for certain, and while nobody else is about to fire: he stands almost still then
-  { id: 'over', does: 'slow', saves: true, soon: true, key: () => 'Hold S', why: () => 'it flies past you', when: (f, held) => { const s = f.wings?.trap; return !!s && s.post.pilot <= 5 && s.T < (held ? .6 : .5) && !f.foes.some((o) => o !== s && (o.flare || o.grasp || o.T > .5)); } },
+  { id: 'over', does: 'slow', saves: true, soon: true, key: () => 'Hold S', why: () => 'it flies past you', when: (f, held) => { const s = moves(f) && f.wings.trap; return !!s && s.post.pilot <= 5 && s.T < (held ? .6 : .5) && !f.foes.some((o) => o !== s && (o.flare || o.grasp || o.T > .5)); } },
   // it begins to solve him: the safe way out, early enough for his hand
-  { id: 'chase', does: 'distance', key: () => 'Hold W', why: () => 'gets you into range', when: (f) => !!f.wings && f.wings.beyond(target(f)) && f.wings.order !== 'push' && !f.wings.spent },
-  { id: 'shake', does: 'break', saves: true, soon: true /* a repair can wait, this can not */, key: () => 'A or D', why: () => 'breaks away', when: (f, held) => !!f.wings && f.t - f.me.broke >= 2.5 && !(f.crew?.turn < 1) && f.foes.some((s) => !s.flare && !s.past && s.T > (held ? .1 : .25) && f.wings.behind(s, f.me) > (held ? .15 : .3) && f.wings.sees(s, f.me).on > .5) },
+  { id: 'chase', does: 'distance', key: () => 'Hold W', why: () => 'gets you into range', when: (f) => moves(f) && f.wings.beyond(target(f)) && f.wings.order !== 'push' && !f.wings.spent },
+  { id: 'shake', does: 'break', saves: true, soon: true /* a repair can wait, this can not */, key: () => 'A or D', why: () => 'breaks away', when: (f, held) => moves(f) && f.t - f.me.broke >= 2.5 && !(f.crew?.turn < 1) && f.foes.some((s) => !s.flare && !s.past && s.T > (held ? .1 : .25) && f.wings.behind(s, f.me) > (held ? .15 : .3) && f.wings.sees(s, f.me).on > .5) },
   // a part broke that the crew can mend: once for each time that it breaks
   { id: 'repair', does: 'order', saves: true, key: () => 'Hold E', why: (f) => `repair ${torn(f)}`, when: (f) => !!torn(f) },
   // the shield of a ship with one shield in front mends only while the bow is turned away. Nobody knew: in his first difficulty test it broke in every fight that he lost, and he never turned

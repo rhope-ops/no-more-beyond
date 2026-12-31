@@ -1,5 +1,5 @@
 {
- "version": 26,
+ "version": 27,
  "marks": {
   "arms": "text",
   "bound": "line 238.240.241 1",
@@ -16,7 +16,6 @@
   "circle": "line 112.188.255 1; line 112.188.255 3",
   "circle-away": "line 112.188.255 1; line 112.188.255 3",
   "crescent": "line 112.188.255 1; line 238.240.241 1; line 238.240.241 3; line 244.111.98 1; line 255.104.84 3",
-  "cursor": "line 238.240.241 2",
   "dodge": "line 190.255.232 3; line 190.255.232 6; line 238.240.241 1",
   "fires": "line 255.104.84 2",
   "fixed": "fill 112.188.255; line 112.188.255 3",
@@ -27,7 +26,7 @@
   "hint": "text",
   "hull": "line 238.240.241 1; line 238.240.241 3; line 255.104.84 3",
   "key": "text",
-  "key-burn": "line 255.104.84 3; text",
+  "key-burn": "line 0.0.0 9; line 255.104.84 3; text",
   "key-saves": "text",
   "kill": "fill 244.84.170; fill 6.8.12",
   "kill-name": "text",

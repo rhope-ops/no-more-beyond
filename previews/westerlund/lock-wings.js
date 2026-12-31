@@ -8,6 +8,7 @@ import { cross, dot, len, mul, add, sub, unit } from './duel-law.js'; import { S
 export const SIDEWAYS = { asi: .6, cng: .6, mma: .6, gfd: .35, jsn: .35 }, SMALL = 250 /* m */;
 export const sideOf4 = (fleet, L) => SIDEWAYS[fleet] ?? (L < SMALL ? .35 : .12);
 export const flies = (L, side = .3) => ({ L, turn: 1.05 * (160 / L) ** .8 /* rad/s */, soft: .35 * (L / 160) ** .5 /* s until it turns that fast */, speed: 420 * (160 / L) ** .45, push: 260 * (160 / L) ** .7, side });
+export const HURT = { half: .5, dead: .12 /* it can still turn a little: the jets of a dodge do that */ }; // of the push and the turns of his own ship: engines damaged, engines destroyed
 export const POSTS = ['captain', 'pilot', 'gunner', 'engineer'], OWN = 5 /* his own crew in this test */;
 export const pilotOf = (l) => ({ l, sees: 1.1 - .095 * l /* s until he answers what changed */, wrong: .2 - .018 * l /* how far his nose is off, as a share of the distance */, breaks: l < 4 ? 1.02 : l < 7 ? .82 : .7 /* so far the solution on him is when he breaks: a green one is too late */, rest: 8 - .4 * l /* s between two breaks */, throws: .3 + .045 * l /* of the solution */ });
 // what a good engineer does: shields come back sooner and faster, and a ship that was knocked out flies again sooner. 5: as in every other fight
@@ -93,15 +94,15 @@ export class Wings {
   }
   lead(T) { const { f } = this, p = this.p(T), D = len(sub(p, f.me.p)); return unit(sub(add(p, this.v(T), Math.min(.8, D / 3000)), f.me.p)); }
   // W and S. S begins with the brake, once for each press
-  orders(what) { const was = this.order; this.order = what || null; if (what === 'away' && was !== 'away') this.brakes(); }
+  orders(what) { const was = this.order; if (what && this.f.me.dead.includes('engines')) what = null; /* nothing is left to push with */ this.order = what || null; if (what === 'away' && was !== 'away') this.brakes(); }
   // does the main drive burn now? It cools down before it burns again
-  get burns() { return this.order === 'push' && !this.spent && !this.f.over && this.f.t >= this.until; }
+  get burns() { return this.order === 'push' && !this.spent && !this.f.me.dead.includes('engines') && !this.f.over && this.f.t >= this.until; }
   // a ship that really runs (s.bolts) and is still out of range of his guns
   beyond(s) { return !!s.bolts && s.far > WING.range; }
   // how fast he comes nearer to his target, m/s. Below 0: farther away
   get closing() { const { f } = this, s = f.s[f.cur]; if (!s || s.gone) return 0; const d = sub(this.p(s), this.p(f.me)), l = len(d) || 1; return dot(sub(this.v(f.me), this.v(s)), d) / l; }
   // A or D: hard to that side. Whoever sits behind him or has nearly solved him starts again, by how hard this hull can push. His own solution pays for it (face() in lock.js)
-  breaks(way) { const { f } = this, M = f.me, z = way === 'port' ? -1 : 1, T = f.s[f.cur], u = this.sees(M, T).u, X = unit(cross(u, FLAT(u))), d = mul(X, z); if (f.t - M.broke < WING.rest * .5 || f.crew?.turn < 1 /* the crew has the guns open: no hard break now */) return false; M.broke = f.t; this.until = f.t + WING.hard; this.hard = { n: d, side: d }; const k = WING.shake * (.6 + M.fit.side); for (const s of f.foes) if (!s.flare) s.T *= 1 - k * (.6 + .4 * this.behind(s, M)); f.say('breaks', { side: way, dir: d }); return true; }
+  breaks(way) { if (this.f.me.dead.includes('engines')) return false; const { f } = this, M = f.me, z = way === 'port' ? -1 : 1, T = f.s[f.cur], u = this.sees(M, T).u, X = unit(cross(u, FLAT(u))), d = mul(X, z); if (f.t - M.broke < WING.rest * .5 || f.crew?.turn < 1 /* the crew has the guns open: no hard break now */) return false; M.broke = f.t; this.until = f.t + WING.hard; this.hard = { n: d, side: d }; const k = WING.shake * (.6 + M.fit.side); for (const s of f.foes) if (!s.flare) s.T *= 1 - k * (.6 + .4 * this.behind(s, M)); f.say('breaks', { side: way, dir: d }); return true; }
   // an enemy breaks: it throws his solution back, by how hard the hull can push and by how well that is timed. A green pilot breaks when he is solved already, a good one before that, and one of 7 and more waits until his line is about to stand in the window. So a shot is lost only when the pilot earned it, and between two breaks there is time for the next one
   shakes(s) {
     const { f } = this, P = pilotOf(s.post.pilot), l = P.l; if (s.L < Math.min(.97, P.breaks) || f.t - s.broke < P.rest + (s.len > 1000 ? 4 : 0) || s.flare || s.hurt.includes('engines') || s.held0 > f.t || s.stun > f.t || f.mix?.steady(s) || s.past /* it flies past him and can't turn away */ || f.opens || f.saves || f.pass.duo) return false;
@@ -109,7 +110,7 @@ export class Wings {
     s.broke = f.t; const u = this.sees(s, f.me).u, X = unit(cross(u, FLAT(u))), z = l >= 4 ? (f.r() < .5 ? -1 : 1) : s.side || 1, d = unit(add(mul(X, z), [0, 1, 0], .5 * (f.r() - .4))); s.L *= 1 - P.throws * (.65 + s.fit.side); s.solid = 0; s.wish = { n: d, go: 1, side: d }; s.thinks = f.t + WING.hard; s.side = z; if (s.len < 400) s.helm.roll(f.t, 2 * Math.PI * z, WING.hard); f.say('jink', { k: s.k, dir: d }); return true;
   }
   one(s, w, dt) {
-    const H = s.fit, M = s.k ? null : this.f.me, lame = s.hurt.includes('engines') ? .35 : 1; s.helm.lame = lame * (M && this.f.crew ? this.f.crew.turn : 1) * (w.turn || 1); const turn = cross(s.helm.n, w.n), up = w.up || add([0, 1, 0], turn.map((x) => x * .7) && cross(turn, s.helm.n), s.len < 400 ? -.9 : -.25); s.helm.step(dt, w.n, up);
+    const H = s.fit, M = s.k ? null : this.f.me, lame = !s.hurt.includes('engines') ? 1 : M && this.f.how.scars ? (M.dead.includes('engines') ? HURT.dead : HURT.half) : .35; s.helm.lame = lame * (M && this.f.crew ? this.f.crew.turn : 1) * (w.turn || 1); const turn = cross(s.helm.n, w.n), up = w.up || add([0, 1, 0], turn.map((x) => x * .7) && cross(turn, s.helm.n), s.len < 400 ? -.9 : -.25); s.helm.step(dt, w.n, up);
     const n = s.helm.n, stun = s.stun > this.f.t || s.held0 > this.f.t ? 0 : 1, go = w.back ? w.go : w.go < 0 ? WING.brake : Math.max(WING.brake, w.go), K = w.quick || 1; let a = mul(n, H.push * K * go * lame * stun); if (w.side) a = add(a, w.side, H.push * H.side * lame * stun); const v0 = s.k ? s.way.v : this.f.me.v, v = add(add(v0, a, dt), v0, -H.push * K / H.speed * dt); if (M) { M.v = v; M.p = add(M.p, v, dt); } else { s.way.v = v; s.way.p = add(s.way.p, v, dt); }
   }
   step(dt) {

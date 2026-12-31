@@ -12,6 +12,8 @@ export const TRAITS = {
   jets: { none: { weave: .7, throw: .75 }, some: {}, heavy: { weave: 1.4, throw: 1.35 } }, // engines that swivel. How many ships carry them differs from faction to faction
   // what is broken on a ship
   hurt: { engines: { hide: .8, weave: .6, throw: .5, steady: .7 }, sensors: { grow: .55, keep: .7, mark: .8 }, guns: { load: .6 }, radiators: { cool: .5 }, crew: { grow: .85, crew: .7, load: .85 } },
+  // his own part after a second break (how.scars). Broken engines and guns do nothing any more (lock-wings.js, Fight.bears), and this comes on top of what the first break costs
+  dead: { engines: { hide: .8, weave: .6, throw: .5 }, sensors: { grow: .5, keep: .7 }, guns: {}, radiators: { cool: .4 } },
 };
 // ---------- the two moments: how long the lock is open for a strike, and how long a dodge is perfect. Each is a live comparison: the points of what counts on this ship against the points of what counts on the other one (the Maintainer, 2026-12-28)
 export const POINTS = { sensors: { poor: 2, fair: 4, sharp: 6 }, counter: { none: 0, some: 2, strong: 4 }, crew: { green: 2, steady: 4, veteran: 6 }, jets: { none: 0, some: 2, heavy: 4 }, ship: { fighter: 5, escort: 3, cruiser: 1, capital: -2 }, guns: 3, engines: 3, hands: 2 /* what a hurt crew costs */ };
@@ -30,7 +32,7 @@ export function points(s, what, t) { const h = s.has, P = POINTS, left = (part, 
 // kind: 'strike' or 'dodge'. me: who strikes or dodges. more: { mine: { name: points }, theirs } → { mine: [[name, points]], theirs, secs }
 export function match(kind, me, it, t, more = {}) { const M = MATCH[kind], list = (s, l, x = {}) => [...l.map((w) => [w, points(s, w, t)]), ...Object.entries(x)], mine = list(me, M.mine, more.mine), theirs = list(it, M.theirs, more.theirs), sum = (l) => l.reduce((n, x) => n + x[1], 0); return { mine, theirs, secs: Math.max(MATCH.least, Math.min(MATCH.most, MATCH.secs * 2 ** ((sum(mine) - sum(theirs) + M.even) / MATCH.twice))) }; }
 // all factors of a ship. has: { crew: 'green', sensors: 'fair', …, hurt: ['engines'] }
-export function factors(has) { const f = Object.fromEntries(Object.keys(ELEMENTS).map((k) => [k, 1])), put = (t) => { for (const [k, x] of Object.entries(t || {})) f[k] *= x; }; for (const k of ['crew', 'sensors', 'counter', 'ship', 'jets']) put(TRAITS[k][has[k]]); for (const h of has.hurt || []) put(TRAITS.hurt[h]); return f; }
+export function factors(has) { const f = Object.fromEntries(Object.keys(ELEMENTS).map((k) => [k, 1])), put = (t) => { for (const [k, x] of Object.entries(t || {})) f[k] *= x; }; for (const k of ['crew', 'sensors', 'counter', 'ship', 'jets']) put(TRAITS[k][has[k]]); for (const h of has.hurt || []) put(TRAITS.hurt[h]); for (const h of has.dead || []) put(TRAITS.dead[h]); return f; }
 // the guns of the own ship. yaw: degrees to the right of the nose, arc: how far beside that they reach, harm: of one volley, reach: km at which half of it is left, load: seconds, n: slugs, heat
 // left: volleys on board. mag: guns that take from one magazine. tag: its short name on the line of the distance. A beam has no stock, only heat limits it
 export const GUNS = [
@@ -92,7 +94,7 @@ export const KIND = {
 // the enemy of a fight one on one, in three sizes. sly: alone it fights with its head: its shield takes the whole first perfect shot, and so often it burns away while the shield is down, when it is crippled or when you are one hit from the spinal gun, and comes back. Gravity holds it
 export const ALONE = { small: [['escort', '', { hull: 230, shield: 45, speed: .4, harm: 24, sly: 3 }]], cruiser: [['cruiser', '', { hull: 320, shield: 75, speed: .3, harm: 54, sly: 3 }]], capital: [['flag', '', { sly: 2 }]] };
 // what you fly. A capital ship brings escorts and fights from farther away
-export const SHIPS = { small: { name: 'Escort', says: 'Very agile. Short range.' }, own: { name: 'Cruiser', says: 'Balanced.' }, capital: { name: 'Capital ship', says: "Slow. Very heavy guns.", wide: 1.75, mates: [['watch', 'Tranquility', -38], ['watch', 'Kourou', 34]] } };
+export const SHIPS = { small: { name: 'Escort', says: 'Very agile. Short range.' }, own: { name: 'Cruiser', says: 'Balanced.' }, capital: { name: 'Capital ship', says: "Slow. Very heavy guns.", mends: true /* only battlecruisers, dreadnoughts and sovereigns have the crew to repair in a battle */, wide: 1.75, mates: [['watch', 'Tranquility', -38], ['watch', 'Kourou', 34]] } };
 export const FIGHTS = [
   { id: 'one', name: 'One on one', says: 'One enemy ship.', foes: ALONE.small },
   { id: 'three', name: 'Three at once', says: 'A cruiser and two escorts. While you break one lock, the next ship attacks.', small: 'Three escorts, one of them built tougher. While you break one lock, the next ship attacks.', foes: [['cruiser', 'Casting Vote'], ['escort', 'Amendment'], ['escort', 'Proxy']] },
