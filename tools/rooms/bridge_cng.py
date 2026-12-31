@@ -35,11 +35,11 @@ def metals():
                 rod=m('rod', (.55, .55, .56), rough=.12, wear=.2, paint=False, dirt=.1), cable=m('cable', (.014, .014, .015), rough=.58, wear=.1), lens=t.end(t.bsdf(Base_Color=(.004, .005, .010), Roughness=.05, Coat_Weight=1., Coat_Roughness=.02)))
 
 
-def machine(pose, M, seed, kind, tall=1.84):
+def machine(pose, M, seed, kind, lean=0., tall=1.84):
     """one body in its pose with the work it holds (bridge_cng_body.py)"""
     _, H = crew.figure(D(seed=seed, tall=tall, shape=D(sex=1, age=30, muscle=.60, weight=.36, race=(.33, .33, .34))))
     G, N = solve(H, POSES[pose])
-    return stand(H, G, N, M, seed, kind)
+    return stand(H, G, N, M, seed, kind, lean)
 
 
 def stone(points, seed, squash):
@@ -50,6 +50,12 @@ def stone(points, seed, squash):
     P = P / np.linalg.norm(P, axis=1, keepdims=True) * np.asarray(squash)
     h = ConvexHull(P)
     return P, h.simplices, h.equations
+
+
+def basis(n):
+    u = np.cross(n, [0, 0, 1.])
+    u /= np.linalg.norm(u)
+    return u, np.cross(n, u), n
 
 
 def build(shot, opt):
@@ -108,6 +114,7 @@ def build(shot, opt):
     for i in range(6):
         a = p[int(i * 2.4) % len(p)]
         c, n, _ = faces[(i * 7 + 2) % len(faces)]
+        c = c + shot['ends'].get(i, (0, 0, 0)) @ np.array(basis(n))  # an end can move on its face, so that no arm runs over a body
         s.rod(a * .98, c + n * .05, .014, .030, n=12)
         s.lathe(c, n, [(0, .16), (.05, .16), (.07, .06)], 24)
     s.make('arms', M['steel'], smooth=True)
@@ -133,7 +140,7 @@ def build(shot, opt):
         a = np.radians(turn)
         fwd = u * np.cos(a) + v * np.sin(a)  # it looks along the face
         left = np.cross(n, fwd)
-        parts = machine(pose, shell, 11 + j, 'module' if pose in ('bend', 'kneel') else 'lever')
+        parts = machine(pose, shell, 11 + j, 'module' if pose in ('bend', 'kneel') else 'lever', shot['lean'].get(j, 0.))
         # the body looks to -y, up is z, its left is +x
         R = mathutils.Matrix(np.stack([left, -fwd, n], 1).tolist())
         at = c + n * .04 + u * off[0] + v * off[1]
@@ -149,7 +156,7 @@ def build(shot, opt):
             kit.area('edge', c + (cam - c) * .30 + right * 1.3, c - upw * .1, (.3, .3), 26 * g('pieces'), tint[1], 34).visible_glossy = False
         d = c / np.linalg.norm(c)
         at = d * .95
-        kit.area(f'piece{i}', at, c, (.05, .05), 50 * g('pieces') * (np.linalg.norm(c) / 3) ** 2, tint[i % 7], 70)
+        kit.area(f'piece{i}', at, c, (.05, .05), (27 if i == 0 else 50) * g('pieces') * (np.linalg.norm(c) / 3) ** 2, tint[i % 7], 70)
         r = np.random.default_rng(40 + i)
         u = np.cross(d, [0, 0, 1.])
         u /= np.linalg.norm(u)
@@ -168,6 +175,6 @@ def build(shot, opt):
 
 
 SHOTS = {'b-cng': dict(cam=((.75, -5.0, .45), (-.05, 0, .05), 23, 4., (0, 0, 0)), roll=24, people=[], expo=.5, **{'from': (2.4, -2.6, 2.6)},
-                       bodies=[(7, 'stand', 20, (0, 0)), (11, 'reach', 150, (0, 0)), (16, 'kneel', 200, (0, 0)), (15, 'reach', 100, (-.3, 0)), (3, 'bend', 0, (-.45, .1)), (1, 'kneel', 40, (-.26, -.35)), (0, 'bend', 200, (0, 0)), (19, 'bend', 330, (-.2, 0))])}
+                       lean={3: .75}, ends={0: (0, .45, 0), 4: (0, .42, 0)}, bodies=[(7, 'stand', 20, (0, 0)), (11, 'reach', 150, (0, 0)), (16, 'kneel', 200, (0, 0)), (15, 'reach', 100, (-.3, 0)), (3, 'bend', 0, (-.45, .1)), (1, 'kneel', 40, (-.26, -.35)), (0, 'bend', 200, (0, 0)), (19, 'bend', 330, (-.2, 0))])}
 
 __all__ = ['SHOTS', 'build']

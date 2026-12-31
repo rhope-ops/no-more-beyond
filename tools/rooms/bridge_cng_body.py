@@ -265,8 +265,8 @@ def limb(B, a, e, w, h, r, wide, lines, leg=False):
         lines.append(([a + o * .8 + d0 * .05, a + d0 * np.linalg.norm(e - a) * .55 + o, e + o * 1.25 + c0 * r[1] * .9, e + d1 * long * .35 + o, w - d1 * .03 + o * .45], q))
 
 
-def station(kind, work, M, rng):
-    """what the hands hold: it stands on the face, so that each body has a job. kind: lever, module or line"""
+def station(kind, work, M, rng, lean=0.):
+    """what the hands hold: it stands on the face, so that each body has a job. kind: lever or module. lean: how far the posts lean to the left of the body"""
     b, s, k = kit.Bag(), kit.Bag(), kit.Bag()
     lines = []
     for i, (g, d, bar) in enumerate(work):
@@ -276,11 +276,11 @@ def station(kind, work, M, rng):
             s.rod(g + bar * e * .080, root + bar * e * .060, .009, n=12)
         v = np.cross(d, bar)
         block(b, root + d * .035, bar, v, d, [(-.045, .070, .040, -.040, .012), (-.030, .092, .056, -.056, .016), (.045, .092, .056, -.056, .016), (.060, .070, .040, -.040, .012)])
-        g0 = np.array([root[0], root[1], 0.]) + d * [1, 1, 0] * .10
+        g0 = np.array([root[0], root[1], 0.]) + d * [1, 1, 0] * .50 + [lean, 0, 0]
         p = root + d * .040
         b.rod(g0, p, .030, .024, n=8)
         b.lathe(g0, (0, 0, 1), [(0, .095), (.025, .095), (.040, .050)], 8)
-        lines.append(([p + d * .02, p + d * .12 + [0, 0, -.05], g0 + d * [1, 1, 0] * .16 + [0, 0, .20], g0 + d * [1, 1, 0] * .24 + [0, 0, -.02]], .013))
+        lines.append(([p + d * .02, p + d * .12 + [0, 0, -.05], g0 + d * [1, 1, 0] * .10 + [0, 0, .30], g0 + d * [1, 1, 0] * .22 + [0, 0, -.02]], .013))
     a, c = work[0][0] + work[0][1] * .20, work[1][0] + work[1][1] * .20
     if kind == 'module':  # an open drawer of the ship between the hands: ribs, a row of cells, a cover that hangs on its hinge
         m, u = (a + c) / 2, unit(across([0, 0, 1], a - c))
@@ -305,11 +305,11 @@ def slab(c, l, f, u, w, t, h):
     return np.array(P), [[3, 2, 1, 0], [4, 5, 6, 7]] + [[i, (i + 1) % 4, 4 + (i + 1) % 4, 4 + i] for i in range(4)]
 
 
-def stand(H, G, N, M, seed, kind):
+def stand(H, G, N, M, seed, kind, lean=0.):
     """the body and its work as objects; the caller sets their place"""
     rng = np.random.default_rng(100 + seed)
     B, lines, work = make(H, G, N, M, seed)
-    b, s, k, more = station(kind, work, M, rng)
+    b, s, k, more = station(kind, work, M, rng, lean)
     out = []
     for name, bag, m, bev, smooth in (('core', B['core'], 'core', .0025, False), ('joint', B['steel'], 'joint', .0015, False), ('rod', B['rod'], 'rod', None, True), ('guard', B['plate'], 'plate', .0030, False), ('lens', B['lens'], 'lens', None, True), ('post', b, 'core', .004, False), ('grips', s, 'joint', .0015, False), ('cell', k, 'joint', None, True)):
         if bag.n:
