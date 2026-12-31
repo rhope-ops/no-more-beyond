@@ -185,6 +185,10 @@ def play(b, home, size, wrong):
             print("ladder answers", json.dumps(kept), flush=True)
             p.click("#end .questions button.main")
     if "hand" in ONLY or not ONLY:  # the choice of four missiles, by key and by mouse, and the moment of each one
+        if battles:  # the battles before have left the first page of this run
+            p.evaluate(JUMP, "runner")
+            p.wait_for_selector("#end .kit .kinds button")
+            p.wait_for_timeout(200)
         look("choice")
         kit = lambda: p.evaluate("() => window.ladder.kit.join(' ')")  # noqa: E731
         if p.locator("#end .kit .kinds button").count() != 4 or kit() != "breaker torpedo pulse disruptor":
