@@ -11,9 +11,13 @@ import { carrierBay, bayBox } from './carrier-bay.js';
 import { stations } from './station-nmb.js';
 import { gallery, lock, walk } from './true-size.js';
 import { small } from './new-nmb-craft.js';
-import { withHeads } from './draft-heads.js';
+import { keel, keep, pairs, gun, flak, cells, deck, door, dish } from './keel-nmb.js';
+import { ships as down } from './keel-fleet-nmb.js';
+import { STATS } from './keel-stats.js';
 export { pal }; export const look = { ...base, sheen: 1 }; // sheen.js: the black pearl hull
 const U = Math.PI * 2, G = M.glass;
+
+const SLOT = { craft, cols: 4, rows: 1, doors: 'jaw', skin: { rim: 'hull', mat: CER, back: '#8d9290' } }, BOX = bayBox(SLOT);
 
 const ship1 = (k) => {
   const H = [[6, 7.5, 0], [27, 4.1, .2], [38, 2.6, .9], [52, .6, .7]], D = [[-37, 7.4, 0], [-19.5, 9.2, 0], [-11, 6.7, 0]], B = [[-11, 6.7, 0], [-3, 6.45, 0], [7, 6.6, 0]], sc = { d: 2.8, w: 3.1, t: .28, glow: .1, mat: SM };
@@ -73,22 +77,26 @@ const arrow = (k, o) => { const u = o.u, b = u * (o.b ?? 1), by = (S) => S.map((
 // 470 m: the needle. The bow is two thirds of the ship, and the back is flat: from the side there is almost nothing to hit. Two railguns lie one over the other in the split
 const ship2 = (k) => arrow(k, { u: .28, b: .76, d: 7.2, H: [[136, 80, 0], [330, 66, 13], [700, 35, 20], [965, 4, 19]], D: [[-370, 78, 0], [-236, 93, 0], [-116, 74, 0]], bridge: 270, guns: [[240, .32, 5.4], [370, .7, 5.4], [500, .36, 5]], cells: [[230, .4, 7, 3, 2.4], [370, .42, 6, 3, 2.4]], decks: [[305, .5, 22, 2], [300, .84, 16, 1], [435, .5, 18, 1], [600, .5, 26, 1], [700, .5, 16, 1]], locks: [[4, 180, .5], [4, 410, .24], [2, 180, .4], [2, 470, .45]], craft: [[300, .42]], walk: 24, g: 2.2, spine: [[20, 10], [-13, 10]], long: 695, split: (x) => 22,
   back: [[-182, .5, 5.2]], rear: [[-215, .5, 14, 2]], belly: [8, 4, 2.4], cols: C3, top: [-640, 182, [[-190, -420, 70], [-300, -540, 66], [-420, -640, 52]]], side: [-700, 206, [[-190, -430, 70], [-320, -580, 66], [-460, -700, 54]]], one: 1 });
-// 750 m: the jaw. A short deep bow, a beam gun in the split, a high fin, and under the chin a block with seven fighters
-const ship4 = (k) => { const u = .6, W4 = { craft, cols: 4, rows: 2, back: [1], doors: 'jaw', skin: { rim: 'hull', mat: CER, back: '#8d9290' } }, { W, H, L } = bayBox(W4), X = 165 * u, Y = -140 * u - H / 2 - 3;
-  arrow(k, { u, b: 1.12, d: 13, H: [[136, 136, 0], [280, 116, 26], [460, 66, 42], [610, 8, 40]], D: [[-400, 116, 0], [-236, 142, 0], [-116, 109, 0]], bridge: 262, guns: [[232, .3, 10.6], [232, .7, 10.6], [350, .3, 10], [350, .7, 10]], cells: [[230, .36, 8, 4, 4.6], [340, .4, 9, 4, 4.6]], decks: [[290, .5, 50, 3], [212, .5, 40, 3], [350, .5, 34, 2], [440, .5, 46, 3], [232, .92, 34, 2], [232, .1, 34, 2]], locks: [[4, 180, .5], [4, 410, .3], [4, 410, .7], [4, 500, .4], [2, 180, .3], [2, 470, .5]], craft: [[410, .3], [410, .62]], walk: 45, g: 4.2, spine: [[0, 21]], beam: 1, long: 336, split: (x) => 14 + (x - 200) * .09,
-    back: [[-182, .27, 10], [-182, .73, 9]], rear: [[-215, .5, 26, 3], [-165, .1, 30, 1], [-165, .9, 30, 1]], cols: C5, top: [-500, 440, [[-190, -400, 120], [-290, -500, 104]]], side: [-620, 300, [[-190, -430, 104], [-330, -620, 92]]] });
-  k.sec('Carrier bay', [0, Y, 0], [.1, -1, 0], (q) => { q.at(X, Y, 0, (w) => carrierBay(w, W4)); q.box(X - L / 2 - 4, -128 * u, 0, L + 10, 34 * u, W * .7, 'hull2', M.hull, { bevel: 1 }); q.loft([[-330 * u, 4 * u, 3 * u, -142 * u], [-190 * u, W * .34, 20 * u, -146 * u], [X - L - 6, W * .44, H * .42, Y + 1]], [[1, .7], [.9, 1], [-.9, 1], [-1, .7], [-1, -.7], [-.9, -1], [.9, -1], [1, -.7]], 'hull', CER, { smooth: false });
-    q.loft([[X - L - 62, W * .1, 1, Y + H * .4], [X - L, W / 2 + 1.2, H / 2 + 1.2, Y], [X - 8, W / 2 + 1.6, H / 2 + 1.4, Y], [X - .4, W / 2 + .7, H / 2 + .7, Y]], [[1, .7], [.9, 1], [-.9, 1], [-1, .7], [-1, -.7], [-.9, -1], [.9, -1], [1, -.7]], 'hull', CER, { smooth: false, open: true }); q.mir((p) => { bar(p, X - L / 2, Y, W / 2 + 1.7, L * .8, .5, .3, 'trim'); p.at(X - 14, Y - H * .2, W / 2 + 1.7, (w) => w.at(0, 0, 0, (v) => gallery(v, 14, 1), U / 4)); p.at(X - 26, Y - H * .2, W / 2 + 1.7, (w) => w.at(0, 0, 0, (v) => lock(v), U / 4)); }); }, { dist: 90 }); };
+// 750 m: the flat wedge. The mouth of the beam gun lies in one smooth low roof, the fin is low, and the fighters start from two slots in the slopes below. The edges of the hull run on behind the drives as the wing points
+const ship4 = keel({ u: .25, m: .6, d: 13, blade: 24, lift: 4, W: 212, H: 74, R: [[-257.5, .56], [-200, .78], [-150, .91], [-100, 1], [-25, .86], [62.5, .68], [175, .43], [287.5, .19], [375, .004]], P: [[.05, 1], [-.05, 1], [-1, -.02], [-1, -.14], [-.34, -.74], [.34, -.74], [1, -.14], [1, -.02]], edges: [0, 2, 6], floors: [], skin: [1, 3, 4, 5, 7], cut: -26, folder: [60, 88], bridge: [128, 6, 0], reactor: [-168, 0, 0],
+  put: [...pairs(8, [...[[-60, .3], [0, .3], [60, .32], [-52, .6], [30, .6]].map(([x, v]) => gun(1, x, v, 10)), deck(1, 4, .45, 42, 4), deck(1, 96, .42, 46, 4), deck(1, 160, .45, 36, 3), deck(1, 214, .5, 24, 2), flak(1, 130, .68, 4.2), dish(1, -84, .78, 9), door(1, 122, .3), door(1, 190, .6), cells(3, -70, .5, 9, 4, 4.6), cells(3, 92, .5, 8, 4, 4.6), flak(3, 126, .5, 4.2)]), gun(4, -56, .5, 10), gun(4, 70, .5, 10), flak(4, 10, .24, 4.2), [4, 122, .5, 12, 9, (q) => q.sensor(0, 0, 0, 9)],
+    ...[3, 5].map((j) => [j, 24, .5, BOX.W + 2, BOX.H + 1, (q) => q.at(0, .4, 0, (p) => p.at(0, 0, 0, (w) => carrierBay(w, { ...SLOT, back: j === 3 ? [0] : [] }), U / 4), 0, 0, U / 4)])],
+  tails: [[0, 1, [-352, 112, 0], { deep: 60, th: 8 }], [1, -.08, [-375, -8, 314], { gold: 1.5, deep: 100 }], [-1, -.08, [-375, -8, -314], { gold: 1.5, deep: 100 }]], jets: [[4, 0, 25], [2, 50, 20], [2, -50, 20]],
+  bow: (q) => { q.spine(0, 27, 0, 256, 9, { beam: 1 }); q.loft([[60, 3, 3, 22], [170, 12, 12, 26], [236, 11, 11, 27], [244, 9.6, 9.6, 27]], 'hex', 'hull', CER, { smooth: false }); } });
 
 export const langs = { C: ['Scaled Arrow', 'A white arrowhead in scales. Some of the scales are not ours.'] };
 export const models = { C: {
   ship1: ['Due Diligence', 'Picket: a crew of nine and two guns that belong on a cruiser', ship1],
   ship2: ['Limited Liability', 'Cruiser: eighty people, a needle with two guns in the split, and nobody to blame', ship2],
-  ship4: ['Economies of Scale', 'Capital ship: one beam gun, a high fin, and seven fighters under the chin. A larger ship is cheaper for each dead enemy', ship4],
+  ship4: ['Economies of Scale', 'Cruiser: one beam gun in a flat wedge, a low fin, and seven fighters in two slots below. A larger ship is cheaper for each dead enemy', ship4],
   ship3: ['Force Majeure', 'Sovereign: a beam gun with a hull closed round it. Two hundred crew', ship3],
 } };
+// the hulls with the keel take the place of the old ones, with the same weapons
+const SAY = { ship2: 'Cruiser: eighty people, a dagger under a needle, two long guns in its sides, and nobody to blame', role8: 'Siege ship: one beam gun in an axe. There is no counter-offer', role10: 'Sovereign: one wide deck over one sharp keel, and two long guns in each valley. It brings its own terms' };
+const KEEL = ['ship1', 'ship2', 'ship3', 'role8', 'role10'];
 models.P = { ...models.C, ...wing, ...roles, ...small, ...stations(() => ({ pal, models: models.P })) }; // the page shows set P under New designs
+export const before = {}; // the hulls before the keel, only for the page that shows both (own-ships.js)
+for (const key of KEEL) { const [name, say] = before[key] = models.P[key]; models.P[key] = [name, SAY[key] || say, keep(STATS[key], down[key])]; }
 gunFits('nmb', { P: models.P });
 // the length of each model in metres: details too small to see at that size cost no triangles (lean.js)
-lean(models, { Pship1: 105, Pship2: 472, Pship4: 748, Pship3: 1488, Pfighter1: 19, Pdrone1: 7, Pcarrier1: 244, Prole1: 131, Prole2: 244, Prole3: 326, Prole4: 394, Prole5: 660, Prole6: 690, Prole8: 1074, Prole9: 336, Prole10: 2020, Prole11: 58, Prole13: 10, Pcraft1: 20, Pcraft2: 184, Pcraft3: 19 });
-withHeads(models, ['nmb-P-role8']);
+lean(models, { Pship1: 105, Pship2: 472, Pship4: 748, Pship3: 1488, Pfighter1: 19, Pdrone1: 7, Pcarrier1: 244, Prole1: 131, Prole2: 244, Prole3: 326, Prole4: 394, Prole5: 660, Prole6: 690, Prole8: 1074, Prole9: 336, Prole10: 3000, Prole11: 58, Prole13: 10, Pcraft1: 20, Pcraft2: 184, Pcraft3: 19 });
