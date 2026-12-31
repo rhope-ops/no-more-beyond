@@ -56,7 +56,7 @@ float heart(vec3 p,float r,float k,float s){if(r*r*k>4.6)return 0.;float e=veins
 // a skin much thinner than a step: its light between the last place on the ray and this one, exact as long as the field changes evenly. So thin things stay thin and whole, with few steps. l: the field at the last place, a: now, c: where the skin lies, w: how thick
 float slice(float l,float a,float c,float w){float k=a-l;return abs(k)<w*.35?exp(-sq((a-c)/w)):w*.886*abs(tanh(clamp(1.2*(a-c)/w,-9.,9.))-tanh(clamp(1.2*(l-c)/w,-9.,9.)))/abs(k);/* some cards make tanh from exp, and that is no number any more far from the skin */}
 float F1,F2,F3,R0[5];int I1,I2;bool on0;
-void ready(int f){on0=false;int n=f==1?9:f==2?30:f==8?34:f==4?9:f==6?9:f==7?6:0;for(int i=0;i<n;i++){float s=sd*31.+float(i)*1.71;M[i]=rdir(s);R1[i]=h11(s+.5);}}
+void ready(int f){on0=false;int n=f==1?9:f==2?30:f==8?34:f==4?9:f==6?9:0;for(int i=0;i<n;i++){float s=sd*31.+float(i)*1.71;M[i]=rdir(s);R1[i]=h11(s+.5);}}
 #if FORM==2||FORM==8
 float GROW;vec3 FIRE;
 // a long solid with flat faces and a point at each end: C faces around, L half its length, W half its width, flat: how much thinner it is in one direction. k: from the eye to its middle, z: its long axis. → the place where the ray meets it, or -1. Nn, Nb: the face in front and the one behind, both in the world. ed: how far it is to the next edge
