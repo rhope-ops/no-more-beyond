@@ -27,7 +27,7 @@ export const NOVA_V = `uniform mat4 uV,uP;
 #define projectionMatrix uP
 uniform vec3 uEye;attribute vec4 iO,iN,iT,iG;varying vec3 vR;flat varying vec4 gO,gN,gT,gG;${COVER}${TILE_V}void main(){gA=iA;vS=vec4(0.);vK=position.xy;gO=iO;gN=iN;gT=iT;gG=iG;vR=vec3(0.);gl_Position=iO.w<=0.?vec4(0.,0.,9.,1.):iA.z>0.?tile(iO,position.xy,vR):cover(iO.xyz,iO.w,position.xy,vR);}`;
 // iO: middle, outer radius now. iN: plane of the break (its length: 1 and how slim the hull is), seed. iT: age s, age 0 to 1, heat, light. iG: where the shot came in (z), dust, steps, where it came in (angle; 9: not known, then chance leans it)
-export const CALL = [null, 'lumps(p)', 'glare(p,r,n)', 'threads(p,r,n)', 'storm(p,r,n)', 'lobes(p,r,n)', 'fits(p)', /[?&]plates/.test(globalThis.location?.search || '') ? 'plates(p,r,n)' : 'films(p,r,n)' /* the choice goes when the Maintainer has chosen */, 'glare(p,r,n)'];
+export const CALL = [null, 'lumps(p)', 'glare(p,r,n)', 'threads(p,r,n)', 'storm(p,r,n)', 'lobes(p,r,n)', 'fits(p)', 'films(p,r,n)', 'glare(p,r,n)'];
 // where a ray begins: other for each point of a square of two by two. All squares are the same, so any four neighbors see four depths, evenly apart, and their mean shows no pattern. (Squares that differ left a net of dots in a fire round the eye)
 export const DITHER = `(.12+dot(mod(PT,2.),vec2(.5,.25)))`;
 // what two neighbors see is shared before it is shown, as bright as the eye takes it, so one hot point does not win. A true edge is wider than the pattern and stays
@@ -55,7 +55,7 @@ vec3 bent(vec3 p,float r,float a,float b){a*=.8+.5*A;return p+((T(p*.30+sd*3.+A*
 float heart(vec3 p,float r,float k,float s){if(r*r*k>4.6)return 0.;float e=veins(p*1.5+sd*4.,1.5),q=veins(p*4.1+sd,4.1);float a=smoothstep(.02,.40,A);return exp(-r*r*k*(1.-.35*a))*s*mix(1.,.16,a)*(mix(.30,0.,a)+3.4*sq(smoothstep(.52,.82,e*.65+q*.35)));}
 // a skin much thinner than a step: its light between the last place on the ray and this one, exact as long as the field changes evenly. So thin things stay thin and whole, with few steps. l: the field at the last place, a: now, c: where the skin lies, w: how thick
 float slice(float l,float a,float c,float w){float k=a-l;return abs(k)<w*.35?exp(-sq((a-c)/w)):w*.886*abs(tanh(clamp(1.2*(a-c)/w,-9.,9.))-tanh(clamp(1.2*(l-c)/w,-9.,9.)))/abs(k);/* some cards make tanh from exp, and that is no number any more far from the skin */}
-float F1,F2,F3,R0[6];int I1,I2;bool on0;
+float F1,F2,F3,R0[5];int I1,I2;bool on0;
 void ready(int f){on0=false;int n=f==1?9:f==2?30:f==8?34:f==4?9:f==6?9:f==7?6:0;for(int i=0;i<n;i++){float s=sd*31.+float(i)*1.71;M[i]=rdir(s);R1[i]=h11(s+.5);}}
 #if FORM==2||FORM==8
 float GROW;vec3 FIRE;
@@ -130,16 +130,6 @@ B films(vec3 p,float r,vec3 n){ // UIC. The field tears like foam: open cells wi
   vec3 pp=p;p=bent(p,r,.30,.0);n=normalize(p);float tn=dot(n,LEAN),r1=pow(max(r,1e-3),.8);vec3 q=n*r1*.205+sd*2.;q+=(T(p*.85+sd).agr-.5)*.022;/* else the grid of the noise shows as straight lines in the skins */float a=T(q).b*.80+.20*T(q*2.1+.3).b,f=grain(p*.6+sd,.7),e=veins(p*.9+sd,1.),x=r/(.74+.24*tn+.55*(T(n*.9+p*.3+sd).r-.5));if(x>1.){on0=false;return B(0.,0.,0.);}
   float w=.0085,l=on0?F1:a,s1=slice(l,a,.40,w),s2=slice(l,a,.50,w*.8),s3=slice(l,a,.61,w),gone=A*1.5-.35-.55*tn,hole=smoothstep(gone,gone+.12,f),sh=smoothstep(.05,.30,x)*smoothstep(1.,.72,x);F1=a;on0=true;
   return B((s1+s2*.7+s3)*3.0*hole*sh*(.35+1.8*sq(smoothstep(.45,.8,e)))+.5*sq(smoothstep(.60,.86,e))*sq(1.-x)+heart(pp,r,60.,1.4),0.,1.12-.32*x+.3*exp(-r*6.));}
-B plates(vec3 p,float r,vec3 n){ // UIC, another try (?plates). The field that held the ship together breaks like a shell: a hard small sun in the middle, and round it bent plates of light, each torn along its rim, that fly apart
-  float g=0.,d=0.,rim=0.,cr=.13*(1.-smoothstep(.12,.55,A)),c=length(p+(T(p*2.6+sd).rga-.5)*.16)-cr,cl=on0?F1:c;F1=c;float seam=veins(normalize(p)*.9+sd*4.,.9/max(r,.1));
-  g+=smoothstep(.012,-.012,c)*9.*step(.004,cr)*(.12+1.6*sq(smoothstep(.45,.8,seam)))+slice(cl,c,.0,.010)*4.*step(.004,cr)+exp(-max(c,0.)*20.)*.5*step(.004,cr);/* the core has an edge, and seams of light in it */
-  vec3 pb=bent(p,r,.10,.05);
-  for(int i=0;i<6;i++){vec3 m=M[i];float h=R1[i],a0=.36+.56*fract(h*7.+float(i)*.17),cu=.26+.50*fract(h*13.);/* where the plate stands, and how strongly it is bent */vec3 o=m*(a0-cu);vec3 v=pb-o;float q=length(v),a=q-cu,l=on0?R0[i]:a;R0[i]=a;if(min(abs(a),abs(l))>.09&&a*l>0.)continue;vec3 u=v/q;float t=dot(u,m);vec3 k=u*(.55+.5*cu)+m*float(i)*.37+sd*3.;
-    float f=T(k*.62).r,f2=T(k*2.1).r,wide=.56+.26*fract(h*23.),e=t-wide+(f-.5)*1.15+(f2-.5)*.34-.22*A;/* more than 0: inside its torn rim */if(e<=-.04)continue;
-    float ed=exp(-abs(e)/.030),ve=sq(smoothstep(.60,.86,T(k*1.15+.3).a*.62+T(k*3.3).a*.38)),hole=smoothstep(.33,.40,T(k*1.7+.6).g+.10*(1.-A)),sk=slice(l,a,0.,.0065);
-    g+=sk*smoothstep(-.02,.01,e)*hole*(1.0+8.0*ve+13.*ed)*(1.25-.5*a0);rim+=sk*ed;d+=exp(-sq(a/.03))*smoothstep(0.,.06,e)*hole*.9;}
-  float w=sq(smoothstep(.62,.88,veins(n*1.2+p*.3+sd,1.2/max(r,.2))))*smoothstep(.9,.3,r)*smoothstep(.10,.22,r)*.5;on0=true;/* a few thin rays, no fog */
-  return B(g*2.3+w,d,1.10-.30*r+.35*min(rim,1.)+.5*smoothstep(.02,-.02,c));}
 #endif
 #if FORM==8
 // ASI. A true fire first, white and cold. Then the hull: close to where it stood it comes apart in rows, all along its three axes, each sliver as far from the next. Farther out the long needles of its frame turn over, large ones and small ones. All of it is black: it stands dark before the fire, and only its edges and its inner sides take the light

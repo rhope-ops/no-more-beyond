@@ -1,4 +1,4 @@
-"""Pictures of the end of a ship of each maker (previews/westerlund/fx-nova.js): from the seat and near, the new blast or, with ?oldblast, the one before it. TEMPORARY, not a check: it goes when the Maintainer has chosen. BLAST_RUNS: new, old or plates"""
+"""Pictures of the end of a ship of each maker (previews/westerlund/fx-nova.js): from the seat and near, the new blast or, with ?oldblast, the one before it. Not a check: only a manual run, and it stops the job on purpose. BLAST_RUNS: new or old"""
 import functools
 import http.server
 import os
@@ -16,7 +16,7 @@ from browser import launch  # noqa: E402
 MAKERS = os.environ.get("BLAST_MAKERS", "cng exu gfd jsn nmb spc uic asi mma").split()  # a part of them
 VIEWS = os.environ.get("BLAST_VIEWS", "seat near").split()
 END = 13 * 60  # s: a picture that comes after the end of the job is lost. BLAST_MAKERS and BLAST_VIEWS make parts of it
-LOOK = {"old": "&oldblast", "plates": "&plates"}  # plates: another try for UIC, only for BLAST_MAKERS=uic
+LOOK = {"old": "&oldblast"}
 SETS = {"new": {"seat": [0.1, 0.5, 1, 2], "near": [0.5, 1.2, 2, 3.2]}, "old": {"seat": [0.5, 1, 2], "near": [1.2]}}
 # forward to x seconds after the ship breaks. Nothing is drawn on the way, but the last sixth of a second is drawn picture for picture: a fire keeps its picture and makes a quarter of it new at a time, so it needs some pictures before it stands as a player sees it
 TO = "([x, near1]) => { " + L.HAND + """ return (() => { const S = window.lock, st = S.stage, draw = st.C.render; st.C.render = () => {}; let n = 0; const old = () => (st.wrecks[1] == null ? -9 : st.now2 - st.wrecks[1] - .62);

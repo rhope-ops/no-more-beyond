@@ -65,6 +65,7 @@ const REACH = { ...BASE, stays: 2.8 /* until its fire is out by itself, not a mo
 // what holds the pieces together while they part (lock-strands.js). It comes with whatever else a maker has. o.st: the stage; without it there are no strands
 const held = (X, f) => (STRANDS[f] ? { ...X, more(o) { X.more?.(o); if (o.st) strands({ ...o, kind: STRANDS[f], great: o.st.last?.[o.k]?.what === 'great' }); } } : X);
 const MADE = { ...Object.fromEntries(Object.entries(ENDS).map(([f, X]) => [f, held(plus(X, f), f)])), mma: held(REACH, 'mma') };
-// ?oldblast: as it was until then, for a picture beside the new one. It goes when he has chosen
-const OLD = /[?&]oldblast/.test(globalThis.location?.search || ''), was = (X, f) => { const { was: size, burns } = FULL[f] || {}, own = X.cores.map((C) => ({ ...C, blast: null, glow: C.glow.map((q) => q * .5), flash: Math.min(.6, C.flash) })); return { ...X, row, pop: null, ...(burns ? { burns } : {}), cores: [size ? core({ size }) : CORE, ...own] }; }, WAS = OLD && Object.fromEntries(Object.entries(ENDS).map(([f, X]) => [f, { ...(['exu', 'gfd'].includes(f) ? X : was(X, f)), stays: 3.6 }]));
-export const endOf = (fleet) => { if (OLD) return WAS[fleet] || BASE; wants(MADE[fleet] ? fleet : 'mma'); return MADE[fleet] || REACH; };
+// LOOK.old: every blast as it was before these fires, to compare the two in one battle, or with ?oldblast for pictures. It may change between two blasts. It goes when the cost is known
+export const LOOK = { old: /[?&]oldblast/.test(globalThis.location?.search || '') };
+const was = (X, f) => { const { was: size, burns } = FULL[f] || {}, own = X.cores.map((C) => ({ ...C, blast: null, glow: C.glow.map((q) => q * .5), flash: Math.min(.6, C.flash) })); return { ...X, row, pop: null, ...(burns ? { burns } : {}), cores: [size ? core({ size }) : CORE, ...own] }; }, WAS = Object.fromEntries(Object.entries(ENDS).map(([f, X]) => [f, { ...(['exu', 'gfd'].includes(f) ? X : was(X, f)), stays: 3.6 }]));
+export const endOf = (fleet) => { if (LOOK.old) return WAS[fleet] || BASE; wants(MADE[fleet] ? fleet : 'mma'); return MADE[fleet] || REACH; };
