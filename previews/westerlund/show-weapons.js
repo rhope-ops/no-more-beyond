@@ -2,7 +2,7 @@
 import { guns } from './show-weapons-guns9.js';
 import { missiles } from './show-weapons-missiles.js';
 import { shields } from './show-weapons-shields.js';
-import { scales } from './show-xeno-scales.js';
+import { rocks, scales } from './show-xeno-scales.js';
 import { disable } from './show-arms-disable.js';
 import { gravity } from './show-xeno-gravity.js';
 import { board } from './show-arms-board.js';
@@ -40,5 +40,5 @@ export const ELEMENTS = [
   anchors,
   neven,
   surge,
-  minds, vanguard, vanguardOld,
+  minds, vanguard, vanguardOld, rocks,
 ];

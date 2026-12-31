@@ -4,7 +4,7 @@ export const FILMS = {
   combat: [['Guns and missiles', 'guns missiles heat surge'], ['Shields', 'shields scales'], ['Gravity, neven and mines', 'gravity neven mines strike'], ['Disable or hold a ship', 'disable pulse hold anchors'], ['Destroy a ship', 'smash blasts modules'], ['Boarding and the Reach', 'board raid reach'], ['Camera', 'camera']],
   world: [['Space and planets', 'sky planets capital wild'], ['Demiurges', 'gates ring sleepers ruins dem-comet'], ['No More Beyond', 'nmb-ring nmb-outpost nmb-middle nmb-colony'], ['Innumerable Vanguard', 'vanguard'], ['Mining and building', 'mining dig works'], ['Maps and stories', 'map intel campaign']],
   interface: [['Start and flight', 'menu flight combat'], ['Your ship and crew', 'build research crew'], ['Your fleet', 'fleet choice']],
-  archive: [['Innumerable Vanguard: refused designs', 'vanguard-old minds'], ['The old turn fight and the old flat grid', 'field hex'], ['First screens of the hub and the dock', 'hub dock']],
+  archive: [['Innumerable Vanguard: refused designs', 'vanguard-old minds'], ['The old turn fight and the old flat grid', 'field hex'], ['First screens of the hub and the dock', 'hub dock'], ['Films with a thrown rock', 'rocks']],
 };
 const LIST = Object.fromEntries(Object.entries(FILMS).map(([t, l]) => [t, l.map(([h, ids]) => [h, ids.split(' ')])])), HOME = new Map(Object.entries(LIST).flatMap(([t, l]) => l.flatMap(([, ids]) => ids.map((i) => [i, t]))));
 // e: an element { id, group }
