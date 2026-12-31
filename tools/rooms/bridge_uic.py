@@ -8,6 +8,7 @@ import hall
 import kit
 import mat
 import nmb
+import stations as st
 from fac_uic import lime
 
 TOP, LEAN = .95, np.radians(9)
@@ -51,6 +52,7 @@ def build(shot, opt):
     m = mat.metal
     M = dict(steel=m('steel', (.34, .33, .31), rough=.34, wear=.5, paint=False), frame=m('frame', (.12, .12, .115), rough=.42, wear=.8, dirt=.8), screen=mat.screen(power=.6), rubber=m('rubber', (.03, .03, .03), rough=.55, wear=.1), pad=mat.leather((.20, .18, .15)), web=m('web', (.2, .18, .15), rough=.9), brass=m('brass', (.36, .26, .13), rough=.30, wear=.7, paint=False))
     white, floor, pale = lime('lime', (.60, .59, .56), cracks=0.), lime('floor', (.30, .30, .29), cracks=0.), m('pale', (.42, .41, .385), bare=(.3, .29, .27), rough=.46, wear=.7, dirt=1., scale=.6)
+    pale0 = pale
     # ---- the slab and its picture
     P = [on(-L, 0), on(L, 0), on(L, D), on(-L, D)]
     n = 60
@@ -100,6 +102,13 @@ def build(shot, opt):
         k = np.arctan2(*(w[-1] - w[-2])[::-1])
         X = np.stack([P_[:, 0] * np.cos(k) - P_[:, 1] * np.sin(k), P_[:, 0] * np.sin(k) + P_[:, 1] * np.cos(k)], 1) + w[-1]
         kit.mesh('shadow', on(0, 0) + X[:, :1] * [1, 0, 0] + X[:, 1:] * dirs + nrm * (.004 + (P_[:, 2:] + .02) * .05), F_, m('shadow', (.001, .001, .001), rough=1., wear=0, dirt=0))
+    posts = {p[0]: st.Post(*p[:4]) for p in shot['people']}
+    M['pencil'] = m('pencil', (.30, .055, .030), rough=.5, wear=.1, dirt=.1)
+    slab = st.Plane(posts['c-pen'], .27, TOP, .27 + D * np.cos(LEAN), TOP + D * np.sin(LEAN), L)
+    for p in ('c-pen', 'c-mark'):  # a mark is just made under each pencil
+        h_ = posts[p].hand['R']
+        t_ = slab.foot(h_[1] + posts[p].f * .02 - posts[p].r * .01, -nrm)
+        st.pencil(M, h_, t_ + nrm * .003, .17, .0048)
     ink.make('ink', m('ink', (.010, .012, .02), rough=.8, wear=0, dirt=0))
     for x_, a in ((-1.05, .06), (1.95, -.04)):
         c = on(x_, D / 2, .022)
@@ -117,7 +126,7 @@ def build(shot, opt):
         for x_ in np.arange(-L + .1, L, .85):
             s.rod(on(x_, d_, -.10), on(x_, d_ * .0 + (0 if d_ < 0 else D), -.10), .010, n=8)
     s.make('rail', M['steel'], smooth=True)
-    for x_, d_ in ((-.55, -.10), (.72, -.10), (2.05, -.10), (.2, D + .10)):  # each has a line from the belt to the rail
+    for x_, d_ in ((-.72, -.10), (.72, -.10), (2.05, -.10), (.2, D + .10)):  # each has a line from the belt to the rail
         p = on(x_ + .22, d_, -.10)
         y_ = -.42 if d_ < 0 else 2.2
         kit.hang('line', p, (x_ + .10, y_, .99), .16, .006, M['web'])
@@ -125,6 +134,18 @@ def build(shot, opt):
     for x_, d_, a in ((-2.75, .55, .2), (-2.6, .75, -.15), (2.85, .5, .1), (2.70, 1.2, .5)):
         b.box(on(x_, d_, .003 + rng.random() * .003), (.30, .21, .0015), (LEAN, 0, a))
     b.make('sheets', m('sheet', (.55, .53, .47), rough=.8, wear=0, dirt=.2))
+    q = posts['c-phone']  # the wall telephone beside the door: a box, a cradle, a lamp with a hood
+    bx = kit.Bag()
+    w_ = q.p(.66, .16, 1.42)
+    bx.box(w_, (.16, .24, .36))
+    bx.box(w_ - [.09, 0, -.10], (.02, .15, .06))
+    bx.make('telephone', pale0, .014, 3)
+    st.handset(M, q, 'R', w_ + [-.08, 0, -.17])
+    kit.area('phone lamp', w_ + [-.30, 0, .62], w_ + [-.25, .0, -.3], (.16, .10), 5. * g('phone'), (1., .86, .66), 110).visible_glossy = False
+    bx = kit.Bag()
+    bx.lathe(w_ + [-.30, 0, .64], (0, 0, 1), [(-.02, .12), (.0, .12), (.06, .05), (.09, .03)], 24, lids=False)
+    bx.rod(w_ + [-.30, 0, .72], w_ + [.06, 0, .72], .010, n=10)
+    bx.make('phone shade', M['frame'], smooth=True)
     # ---- the room: a low shell of pale leaves that lie over each other, worn; the throat of the lens above
     ys = np.linspace(0, 1, 60)
     for k in range(-5, 6):
@@ -199,8 +220,6 @@ def build(shot, opt):
     return M
 
 
-PALE = dict(jacket=(.24, .23, .21), trousers=(.12, .115, .105), rub=.05)
-TAN = dict(jacket=(.17, .14, .10), trousers=(.09, .085, .075), rub=.05)
 SHOTS = {'b-uic': dict(cam=((-3.55, -1.95, 2.02), (.35, 1.0, .98), 27, 2.8, (-.3, .3, 1.2)),
                        ways=[((-1.0, .30), (.70, 1.02), .10, '03174228'), ((1.75, 1.62), (.95, .78), -.06, '51604419'), ((-.95, 1.52), (.05, 1.45), .10, '22183507')],
-                       people=[('hand', .72, -.27, 180, 0, PALE), ('lead', -.55, -.27, 180, 0, TAN), ('slate', 2.05, -.34, 172, 0, PALE), ('q-write2', .20, 2.30, 4, 0, PALE), ('wait', 1.55, 2.45, -10, 0, TAN), ('walk', 4.6, 1.2, -70, 0, PALE)], expo=.3)}
+                       people=[('c-lead', -.72, -.27, 180), ('c-pen', .72, -.27, 180), ('c-slate', 2.05, -.34, 172), ('c-mark', .20, 2.24, 4), ('c-watch', 1.55, 2.43, 0), ('c-phone', 7.12, .30, 88)], expo=.3)}

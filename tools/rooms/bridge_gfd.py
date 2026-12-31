@@ -1,5 +1,6 @@
 """The bridge of the Golden Federation, a long narrow room under the ridge of the spine. On one side the officers sit upright, each with one black machine arm
-that hangs from the ridge. An officer speaks and points and touches nothing; the arm pulls and sets the cells of the ship's nerve in the wall across.
+that hangs from the ridge. An officer never touches the ship: the hands lie on two small master arms and a board of hexagon keys, and the large arm pulls and
+sets the cells of the ship's nerve in the wall across as they say.
 The nearest arm carries the only lamp. Dark metal; gold is an edge, never a surface. y: along the room. Metres."""
 import numpy as np
 
@@ -7,6 +8,7 @@ import bridge_kit as bk
 import hall
 import kit
 import mat
+import stations as st
 
 STEP = 1.55
 RIDGE = 3.35
@@ -69,6 +71,35 @@ def arm(M, base, elbow, wrist, tool, lamp=False, k=1.):
     s.make('arm steel', M['steel'], smooth=True)
     gd.make('arm gold', M['gold'], smooth=True)
     return wrist, d, side
+
+
+def console(M, q, i, plate, g):
+    """the place of one officer: a narrow foot, a board of keys in the order of the wall, a pane with the number of the cell, a small arm for each hand that steers"""
+    b, gd = kit.Bag(), kit.Bag()
+    out = [(.385, .815), (.375, .842), (.625, .965), (.650, .960), (.700, 1.150), (.728, 1.150), (.735, .93), (.700, .80), (.660, .40), (.720, .06), (.720, .0), (.46, .0), (.46, .05), (.575, .10), (.545, .40), (.560, .74)]
+    st.prism(b, q, out, -.075, .075)  # the spine of the foot
+    st.prism(b, q, [(.385, .815), (.375, .842), (.625, .965), (.668, .955), (.690, .84), (.600, .800)], -.275, .275)
+    for e in (-1, 1):
+        st.prism(b, q, [(.372, .812), (.360, .848), (.622, .980), (.655, .985), (.700, 1.165), (.735, 1.165), (.742, .92), (.700, .795), (.600, .785)], e * .275, e * .298)
+        gd.rod(q.p(.362, e * .2865, .851), q.p(.622, e * .2865, .982), .0032, n=6)
+        gd.rod(q.p(.656, e * .2865, .987), q.p(.700, e * .2865, 1.167), .0032, n=6)
+        st.prism(b, q, [(.62, .86), (.62, .93), (.72, .97), (.80, .95), (.80, .88), (.70, .84)], e * .29, e * .375)  # the shoulder that carries the master arm
+    b.make('console', plate, .006, 3)
+    gd.make('console gold', M['gold'], smooth=True)
+    top = st.Plane(q, .375, .836, .625, .959, .27)
+    st.hexboard(M, top, 10, 6, .046, .032, 30 + i)
+    pn = st.Plane(q, .652, .968, .698, 1.146, .25)
+    st.pane(M, pn, .255, .012, .172, 60 + i)
+    for h, v in q.hand.items():
+        e = -1 if h == 'L' else 1
+        if v[0] == 'stick':
+            st.master(M, q, v, (.735, e * .335, .935), (.80, e * .30, 1.20))
+        elif v[0] == 'bar':
+            x, y = st.bar(M, [v], (.070, .070), .014)
+            st.rods(M, [(x, q.p(.70, e * .16, .97)), (y, q.p(.72, e * .32, .95))], .008)
+        elif v[0] == 'knob':
+            st.knob(M, v, top, .022)
+    kit.area('answer', pn.at(0, .09, .02), q.p(.05, 0, 1.25), (.5, .16), 6.5 * g('answer'), (1., .72, .38), 150).visible_glossy = False
 
 
 def build(shot, opt):
@@ -174,31 +205,24 @@ def build(shot, opt):
         r.make('held rings', M['gold'], smooth=True)
     for p, x, y, t_, *_ in shot['people']:
         bk.seat(M, x, y, t_, high=.80, wide=.46, lean=6)
-    b, q = kit.Bag(), kit.Bag()  # a rest for each arm: the hands that give no order lie on it
-    for p, x, y, t_, z, wear, *more in shot['people']:
-        for X_, Y_, t in [(x, y, t_)] + [(c_[0], c_[1], c_[3]) for c_ in (more[0] if more else ())]:
-            a = np.radians(t)
-            f, r_ = np.array([np.sin(a), -np.cos(a), 0]), np.array([-np.cos(a), -np.sin(a), 0])
-            for e in (-1, 1):
-                o_ = np.array([X_, Y_, 0]) + r_ * e * .33
-                q.box(o_ + f * .19 + [0, 0, .688], (.075, .44, .030), (0, 0, a))
-                b.box(o_ + f * .19 + [0, 0, .660], (.050, .42, .030), (0, 0, a))
-                b.box(o_ + f * .02 + [0, 0, .34], (.045, .070, .64), (0, 0, a))
-    b.make('rests', M['frame'], .006)
-    q.make('rest pads', M['pad'], .012, 3)
+    M.update(key=m('key', (.018, .018, .021), bare=(.24, .22, .18), rough=.26, wear=.5, dirt=.3), keylit=mat.light('keylit', (1., .62, .22), 1.5 * g('lines')), pane=m('pane', (.005, .005, .006), rough=.06, wear=0, dirt=.1),
+             line=mat.light('line', (1., .66, .28), 2.2 * g('lines')), linehot=mat.light('linehot', (1., .86, .58), 7. * g('lines')))
+    for i, (p, x, y, t_, *_) in enumerate(shot['people']):
+        console(M, st.Post(p, x, y, t_), i, plate, g)
     for i in range(7):
         kit.tube(f'line{i}', [(-.50 - .07 * i, y, RIDGE - .10 - .20 * i + .015 * np.sin(y * 2 + i)) for y in np.linspace(y0, y1, 30)], rng.choice([.010, .016, .024]), M['rubber'])
     # ---- the far end stays a little lighter, so that the row can be counted
     kit.area('end', (.4, y1 - .3, 2.2), (0, 6, .8), (.5, 1.6), 95 * g('end'), (.55, .66, .95), 120)
     kit.area('ridge', (-.2, 5, RIDGE - .02), (.4, 5, 0), (.06, 16), 160 * g('fill'), (.60, .70, 1.), 160)
+    kit.area('row', (.30, 4.2, 2.45), (-.62, 4.2, .95), (.10, 9.5), 34 * g('row'), (1., .84, .62), 95).visible_glossy = False  # a line of light that belongs to the desks
+    kit.area('front', (.55, -.75, 2.05), (-.62, .45, 1.05), (.30, .30), 9 * g('front'), (1., .84, .62), 75).visible_glossy = False
     hall.haze((-2.1, y0, 0), (2.5, y1, RIDGE + .3), g('haze', .014), g=.4)
     return M
 
 
-GF = dict(jacket=(.026, .030, .055), trousers=(.02, .022, .032))
 Y = lambda i: .35 + i * STEP
-SHOTS = {'b-gfd': dict(cam=((-.50, -1.95, 1.80), (.48, 3.0, 1.45), 26, 2.8, (.1, 1.0, 1.4)), headset=('q-send',), out=[(23, 4), (29, 5), (34, 2), (41, 3)],
+SHOTS = {'b-gfd': dict(cam=((-.50, -1.95, 1.80), (.48, 3.0, 1.45), 26, 2.8, (.1, 1.0, 1.4)), headset=('f-hex',), out=[(23, 4), (29, 5), (34, 2), (41, 3)],
                        lamp_at=(.30, 1.05, 2.28), lamp_to=(1.45, 2.3, 1.25),
                        arms=[(Y(0) + 1.35, (-.12, Y(0) + .35, 2.42), (.62, Y(0) + 1.15, 1.70), (.95, Y(0) + 1.42, 1.56), 1), (Y(1) + .75, (.10, Y(1) + .15, 2.35), (1.0, Y(1) + .95, 1.92), (1.30, Y(1) + 1.05, 1.80), 0),
                              (Y(2) + .75, (.35, Y(2) + 1.2, 2.40), (.75, Y(2) + .75, 1.62), (1.05, Y(2) + .70, 1.40), 1), (Y(3) + .7, (.05, Y(3) + .2, 2.4), (.70, Y(3) + .5, 1.75), (1.0, Y(3) + .6, 1.6), 0), (Y(4) + .7, (.3, Y(4) + 1.1, 2.4), (.6, Y(4) + .6, 1.8), (.95, Y(4) + .6, 1.6), 1), (Y(5) + .7, (.1, Y(5) + .2, 2.4), (.6, Y(5) + .6, 1.7), (.95, Y(5) + .6, 1.5), 0)],
-                       people=[('q-send', -.74, Y(0), 118, 0, dict(GF, cuff=True), [(-.74, Y(3), 0, 112)]), ('q-slab', -.74, Y(1), 114, 0, GF, [(-.74, Y(4), 0, 118)]), ('q-slab3', -.74, Y(2), 118, 0, GF, [(-.74, Y(5), 0, 116)])], expo=.5)}
+                       people=[('f-twin', -.74, Y(0), 116), ('f-hex', -.74, Y(1), 112), ('f-sel', -.74, Y(2), 118), ('f-wide', -.74, Y(3), 113), ('f-hex', -.74, Y(4), 0 + 117, 0, dict(jacket=(.024, .028, .058))), ('f-sel', -.74, Y(5), 114, 0, dict(jacket=(.024, .028, .058), vest=(.020, .022, .040)))], expo=.5)}

@@ -1,5 +1,5 @@
-"""The bridge of the Jovian Systems Navy, sunk into the black hull: one trench as wide as one person. Eight cybernetic sailors sit one behind the other, their
-hands on slabs; the ship speaks through the slabs, so there is no screen. Two lids of black plate, two metres thick, close over them before the fight, and
+"""The bridge of the Jovian Systems Navy, sunk into the black hull: one trench as wide as one person. Eight cybernetic sailors sit one behind the other, each at
+a desk of black slabs with light in the joints, a lever or a slide for the hand, and a pane that answers. The deck beside them carries the plot of all. Two lids of black plate, two metres thick, close over them before the fight, and
 the last light falls through the gap. The captain sits in the line like all others. y: ahead. Metres."""
 import bpy
 import numpy as np
@@ -8,9 +8,83 @@ import bridge_kit as bk
 import hall
 import kit
 import mat
+import stations as st
 
 W, STEP = .60, 1.34  # half the width of the trench; from seat to seat
 DECK = 1.02
+
+
+def station(M, q, i, slab, g):
+    """one desk across the trench: slabs in steps, keys, a pane that leans back"""
+    b = kit.Bag()
+    w = W - .025
+    st.prism(b, q, [(.315, .770), (.305, .800), (.325, .838), (.565, .858), (.575, .880), (.660, .880), (.690, .800), (.690, .60), (.655, .50), (.655, .0), (.600, .0), (.600, .52), (.560, .700), (.36, .745)], -w, w)
+    for e in (-1, 1):  # the cheeks stand a little higher and carry the ends of the pane
+        st.prism(b, q, [(.40, .78), (.42, .872), (.56, .885), (.592, .915), (.626, 1.120), (.665, 1.120), (.690, .90), (.690, .72)], e * (w - .10), e * (w - .135))
+    b.make('desk', slab, .007, 3)
+    top = st.Plane(q, .325, .838, .565, .858, w)
+    pn = st.Plane(q, .588, .905, .652, 1.275, w - .14)
+    st.pane(M, pn, w - .145, .012, .212, 50 + i)
+    kinds = {h: v[0] for h, v in q.hand.items()}
+    free = {'L': (-.36, -.03), 'R': (.03, .36)}
+    for h, (a0, a1) in free.items():
+        e = -1 if h == 'L' else 1
+        if kinds[h] in ('keys', 'flat', 'touch'):
+            st.slabkeys(M, top, a0 - (.10 if h == 'L' else 0), a1 + (.10 if h == 'R' else 0), .045, .205, 10, 3, 9 * i + e + 1)
+        elif kinds[h] == 'stick':
+            a, y = st.lever(M, q.hand[h], top, head='rubber', slot=.17, w=.06)
+            for d in (-1, 1):  # keys beside the lever
+                lo, hi = (a - .235, a - .075) if d < 0 else (a + .075, a + .235)
+                lo, hi = max(lo, -.46 if h == 'L' else .02), min(hi, -.02 if h == 'L' else .46)
+                if hi - lo > .08:
+                    st.slabkeys(M, top, lo, hi, .045, .205, max(2, int((hi - lo) / .042)), 3, 7 * i + d + 1)
+    if kinds['L'] == kinds['R'] == 'bar':  # a slide on two rails: one move for the whole ship
+        x, y = st.bar(M, [q.hand['L'], q.hand['R']], (.10, .10), .014)
+        r = kit.Bag()
+        for p in (x, y):
+            f = q.local(p)
+            r.rod(p, q.p(f[0], f[1], .868), .009, n=14)
+            r.rod(q.p(.345, f[1], .862), q.p(.560, f[1], .880), .008, n=12)
+            r.box(q.p(f[0], f[1], .874), (.040, .060, .022), q.euler())
+        r.make('slide', M['steel'], .002)
+        st.slabkeys(M, top, -.20, .20, .045, .205, 10, 3, 70 + i)
+    kit.area('answer', pn.at(0, .11, .02), q.p(.1, 0, .95), (.7, .18), 6. * g('answer'), (.55, .78, 1.), 150).visible_glossy = False
+
+
+def plot(M, g):
+    """the plot of the whole row, set flush in the deck at their left hand: orbits, tracks, the names as marks"""
+    rng = np.random.default_rng(14)
+    m, h = kit.Bag(), kit.Bag()
+    z = DECK + .0022
+    c = np.array([-2.15, 3.1])
+    inside = lambda p: -3.35 < p[0] < -.78 and -1.2 < p[1] < 9.4
+    seg = lambda bag, p, q, r: bag.box(((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, z), (np.hypot(*(q - p)) + r * .2, r, .0012), (0, 0, np.arctan2(*(q - p)[::-1]))) if inside(p) and inside(q) else None
+    for r, w in ((.42, .004), (.95, .004), (1.7, .005), (2.7, .005), (4.1, .006)):
+        t = np.linspace(0, 2 * np.pi, 180)
+        P = c + np.stack([np.cos(t) * r * .62, np.sin(t) * r], 1)
+        for p, q in zip(P[:-1], P[1:]):
+            seg(m, p, q, w)
+    for y in np.arange(-1.1, 9.4, .5):
+        for x in (-3.3, -.83):
+            seg(m, np.array([x - .02, y]), np.array([x + .02, y]), .004)
+    for i in range(9):  # tracks: a line of dashes, a bright head, marks beside it
+        p = np.array([rng.uniform(-3.1, -1.1), rng.uniform(-.7, 7.6)])
+        a = rng.uniform(.9, 2.2)
+        for _ in range(8):
+            d = np.array([np.cos(a), np.sin(a)]) * .11
+            seg(m, p, p + d * .7, .0065)
+            p, a = p + d, a + rng.normal() * .07
+        for e in (-1, 1):
+            n = np.array([np.cos(a + e * 2.5), np.sin(a + e * 2.5)]) * .075
+            seg(h, p, p + n, .009)
+        for r in range(3):
+            x = p + [.08, -.02 - r * .034]
+            for _ in range(rng.integers(2, 5)):
+                d = rng.choice([.014, .028, .042])
+                seg(m, x, x + [d, 0], .009)
+                x = x + [d + .012, 0]
+    m.make('plot', M['plot'])
+    h.make('plot hot', M['plothot'])
 
 
 def build(shot, opt):
@@ -43,20 +117,11 @@ def build(shot, opt):
         for x in (-.2, 0, .2):
             b.box((x, y + STEP / 2, .004), (.05, STEP - .2, .012))
     b.make('floor', deck, .004)
-    # ---- the slabs under the hands: polished by them, with a thin raised grain that a finger can read
-    b, k = kit.Bag(), kit.Bag()
-    for i in range(-3, 10):
-        y = i * STEP
-        for e in (-1, 1):
-            b.box((e * (W - .235), y + .30, .640), (.30, .66, .090), (.03, 0, 0))
-            b.box((e * (W - .10), y + .25, .52), (.12, .30, .20))
-            for r in range(26):
-                yy = y + .12 + r * .019
-                for x in (-.075, -.02, .035, .085):
-                    if rng.random() < .55:
-                        k.box((e * (W - .235) + x, yy, .6865 + (yy - y - .30) * .03), (rng.uniform(.012, .042), .006, .004), (.03, 0, 0))
-    b.make('hand slabs', slab, .012, 3)
-    k.make('grain', M['steel'])
+    M.update(key=m('key', (.016, .017, .020), bare=(.12, .13, .14), rough=.22, wear=.4, dirt=.3), under=mat.light('under', (.42, .68, 1.), 1.5 * g('lines')), keylit=mat.light('keylit', (.55, .78, 1.), .8 * g('lines')), pane=m('pane', (.004, .005, .007), rough=.06, wear=0, dirt=.1),
+             line=mat.light('line', (.55, .78, 1.), 1.9 * g('lines')), linehot=mat.light('linehot', (.92, .97, 1.), 6. * g('lines')), plot=mat.light('plot', (.45, .70, 1.), .34 * g('lines')), plothot=mat.light('plothot', (.85, .94, 1.), 1.5 * g('lines')))
+    for i, (p, x, y, t_, *_) in enumerate(shot['people']):
+        station(M, st.Post(p, x, y, t_), i, slab, g)
+    plot(M, g)
     # ---- the lids: thick, in steps like a safe, with teeth that grip each other; the gap runs ahead and gets narrow
     z0 = 3.05
     b = kit.Bag()
@@ -94,7 +159,7 @@ def build(shot, opt):
     return M
 
 
-L = lambda i, dx=0., t=0.: (dx, i * STEP, 180 + t)
-CO = dict(jacket=(.022, .026, .034), trousers=(.016, .018, .022))
-SHOTS = {'b-jsn': dict(cam=((-2.35, -2.35, 2.22), (.34, 3.0, 1.22), 29, 2.8, (0, 1.4, 1.2)), gap=1.1, worn='implant', headset=('q-slab', 'q-slab2', 'q-slab3', 'q-order', 'q-lever'), near='q-slab',
-                       people=[('q-slab', *L(0), 0, CO), ('q-slab2', *L(1), 0, CO), ('q-slab3', *L(2), 0, CO, [(*L(5)[:2], 0, 181), (*L(7)[:2], 0, 178)]), ('q-order', *L(3), 0, CO), ('q-lever', *L(4), 0, CO, [(*L(6)[:2], 0, 180)])], expo=.7)}
+L = lambda i, t=0.: (0, i * STEP, 180 + t)
+SHOTS = {'b-jsn': dict(cam=((-1.95, -2.25, 2.66), (.20, 3.0, 1.20), 28, 4., (0, 1.4, 1.1)), gap=1.1, worn='implant', headset=('j-keys', 'j-lever', 'j-touch', 'j-two', 'j-lean'), near='j-keys',
+                       people=[('j-keys', *L(0)), ('j-touch', *L(1)), ('j-lever', *L(2)), ('j-lean', *L(3)), ('j-two', *L(4)), ('j-touch', *L(5), 0, dict(jacket=(.050, .058, .072), vest=(.018, .021, .028))),
+                               ('j-keys', *L(6), 0, dict(jacket=(.070, .082, .10), yoke=None, rank=None)), ('j-lean', *L(7), 0, dict(jacket=(.020, .024, .032)))], expo=.7)}

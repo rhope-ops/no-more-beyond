@@ -1,5 +1,5 @@
-"""The bridge of No More Beyond, deep in the hull: a room so low that a tall person bends. The pilot has both arms in a tilted basin of black liquid metal and
-feels the ship through it; two gunners hold the enemies in it. Light comes down one deep shaft as thin as a line. Violet only where the metal is pulled.
+"""The bridge of No More Beyond, deep in the hull: a room so low that a tall person bends. In the middle lies a tilted basin of black liquid metal. The pilot
+and two gunners draw in it: each hand holds a rod that hangs in a ring on the rim, and the metal climbs the rod and carries the ship along. Light comes down one deep shaft as thin as a line. Violet only where the metal is pulled.
 y: over the basin. The basin has its own axes: u across, v up the slope. Metres."""
 import bpy
 import mathutils
@@ -10,6 +10,7 @@ import hall
 import kit
 import mat
 import nmb
+import stations as st
 
 sm = nmb.sm
 TILT = np.radians(24)
@@ -58,7 +59,7 @@ def basin(M, shot, bank):
     spike = np.maximum(0, 1 - best / .56) ** 1.5 * ring * (.008 + .040 * f)
     h = .012 + .080 * f ** 2.2 + spike
     h = h + .0035 * np.sin(u * 5 + v * 7) + .0022 * np.sin(u * 13 - v * 9)
-    for q in shot['arms']:  # the metal climbs the arms that are in it, and rings run out from them
+    for q in ends(shot):  # the metal climbs the arms that are in it, and rings run out from them
         d = np.hypot(u - q[0], v - q[1])
         h = h + .055 * np.exp(-(d / .075) ** 1.5) + .0055 * np.sin(d * 46) * np.exp(-d * 3.2)
     P = put(u.ravel(), v.ravel(), (h * rim).ravel())
@@ -167,6 +168,60 @@ def shell(M, rng):
 SLOT = (0, 1.15)
 
 
+def lift(p):
+    """height of a point over the plane of the liquid, and its place there (u, v)"""
+    d = np.asarray(p, float) - LIP
+    return float(d @ N), (float(d @ U), float(d @ V))
+
+
+def wand(M, q, hand):
+    """a drawing rod: a grip, a ring with two pins on an arm from the rim, the rod down into the metal"""
+    c, ax = hand[1], hand[2]
+    ax = ax if ax[2] > 0 else -ax
+    d = st.unit(-ax + q.f * .35)  # the rod leans in, away from the person
+    h, _ = lift(c)
+    t = (h - .015) / -(d @ N)
+    low = c + d * t
+    s, g, b, l = kit.Bag(), kit.Bag(), kit.Bag(), kit.Bag()
+    s.rod(c - ax * .05, low, .0085, .0045, n=16)
+    g.lathe(c - ax * .070, ax, [(0, .010), (.006, .0150), (.05, .0178), (.09, .0165), (.130, .0185), (.142, .014), (.146, .004)], 24)
+    r = c + d * t * .52
+    s.lathe(r - d * .010, d, [(0, .030), (0, .024), (.020, .024), (.020, .030)], 28, lids=False)
+    b.lathe(r - d * .006, d, [(0, .052), (0, .044), (.012, .044), (.012, .052), (0, .052)], 32, lids=False)
+    for e in (-1, 1):
+        s.rod(r + q.r * e * .026, r + q.r * e * .046, .004, n=8)
+    root = None  # the arm goes back to the rim: the first place under the person's side where the liquid ends
+    for k in np.arange(0, .8, .01):
+        p = low - q.f * k
+        _, (u, v) = lift(p)
+        if v < .0 or abs(u) > edge(np.clip(v, .001, WV)) - .01:
+            root = p - q.f * .045 + N * .045
+            break
+    if root is not None:
+        kit.tube('arm', [root, root + N * .06, r - q.f * .09 + N * .01, r - q.f * .050], .0095, M['steel'])
+        b.lathe(root - N * .012, N, [(0, .034), (.014, .034), (.022, .018)], 24)
+    for x in np.linspace(.12, .95, 14):  # what climbs the rod
+        l.rod(low - d * .11 * x, low - d * .11 * (x - .07), .0046 + .020 * (1 - x) ** 3, n=12) if x < .9 else None
+    s.make('wand', M['steel'], smooth=True)
+    g.make('wand grip', M['rubber'], smooth=True)
+    b.make('wand ring', M['frame'], smooth=True)
+    l.make('wand metal', M['liquid'], smooth=True)
+
+
+def ends(shot):
+    """where the rods stand in the liquid (u, v): the metal rises there"""
+    out = []
+    for p, x, y, t_, z_, *_ in shot['people']:
+        q = st.Post(p, x, y, t_, z_)
+        for v in q.hand.values():
+            if v[0] == 'stick':
+                ax = v[2] if v[2][2] > 0 else -v[2]
+                d = st.unit(-ax + q.f * .35)
+                h, _ = lift(v[1])
+                out.append(lift(v[1] + d * (h - .015) / -(d @ N))[1])
+    return out
+
+
 def build(shot, opt):
     g = lambda k, d=1.: float(opt.get(k, shot.get(k, d)))
     rng = np.random.default_rng(3)
@@ -180,9 +235,14 @@ def build(shot, opt):
     M['sheen'] = t.end(s)
     shell(M, rng)
     basin(M, shot, g('bank', -15.))
-    for p, x, y, t_, *_ in shot['people']:
-        if p[:2] == 'q-' and p not in ('q-bar',):
-            bk.seat(M, x, y, t_, high=.74, wide=.46, lean=16 if p == 'q-bowl' else 8)
+    M['pencil'] = M['steel']
+    for p, x, y, t_, z_, *_ in shot['people']:
+        q = st.Post(p, x, y, t_, z_)
+        if p in ('n-draw', 'n-tune'):
+            bk.seat(M, x, y, t_, z=z_, high=.50, wide=.46, lean=14 if p == 'n-draw' else 8)
+        for h, v in q.hand.items():
+            if v[0] == 'stick':
+                wand(M, q, v)
     # what stands on the floor behind: cases, a coil; cables from the basin to the wall
     for e in (-1, 1):
         bk.bundle('feed', [(e * .9, 2.2, .35), (e * 1.7, 2.9, .06), (e * 2.6, 3.0, .05), (e * 3.2, 3.4, .5)], 9, .018, M['rubber'], rng, .045)
@@ -223,6 +283,5 @@ def build(shot, opt):
     return M
 
 
-SHOTS = {'b-nmb': dict(cam=((-1.05, -2.05, 1.70), (.30, 1.55, 1.0), 24, 2.6, (0, .9, 1.)), arms=[(-.17, .10), (.17, .10), (-1.78, .95), (-1.80, 1.22), (1.72, .60), (1.80, .80)], headset=(),
-                       people=[('q-bowl', 0, -.02, 180, 0, dict(jacket=(.040, .038, .048), trousers=(.02, .02, .024))), ('q-lever', -2.38, 1.10, -108, 0, dict(jacket=(.05, .05, .055))), ('q-lever', 2.30, .55, 112, 0, dict(jacket=(.045, .045, .055))),
-                               ('q-order', 2.42, 1.72, 88, 0, dict(jacket=(.05, .05, .06)))], expo=.6)}
+SHOTS = {'b-nmb': dict(cam=((-1.05, -2.05, 1.70), (.30, 1.55, 1.0), 24, 3.6, (0, .9, 1.)), headset=(),
+                       people=[('n-draw', 0, -.02, 180, 0), ('n-tune', 2.52, .86, 262, .06), ('n-stand', 2.66, 1.78, 272, 0), ('n-slate', 1.62, -.72, 214, 0)], expo=.6)}

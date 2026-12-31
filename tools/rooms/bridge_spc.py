@@ -8,6 +8,7 @@ import bridge_kit as bk
 import hall
 import kit
 import mat
+import stations as st
 
 R, LOW, HIGH = 9.2, -.9, 6.4
 MIDZ = 1.6  # the height of the middle of the ball
@@ -292,11 +293,25 @@ def build(shot, opt):
     b.lathe(h, (0, 0, 1), [(0, .24), (.03, .24), (.05, .14), (.62, .10), (.66, .19), (.80, .21), (.84, .18)], 32)
     b.make('column', M['frame'], smooth=True)
     b, k = kit.Bag(), kit.Bag()
-    for e, lean in ((-.07, .34), (.07, .06)):
-        d_ = np.array([0, 0, 1]) * np.cos(lean) - n * np.sin(lean)
-        a0 = h + t * e + [0, 0, .78]
-        b.rod(a0, a0 + d_ * .62, .012, n=12)
-        k.lathe(a0 + d_ * .52, d_, [(0, .012), (.01, .020), (.12, .022), (.14, .016), (.142, .001)], 18)
+    posts = {p[0]: st.Post(*p[:4]) for p in shot['people']}
+    for e, side in ((-.07, 'L'), (.07, 'R')):  # each lever ends in the hand that has it
+        a0, c = h + t * e + [0, 0, .78], posts['s-helm'].hand[side][1]
+        d_ = st.unit(c - a0)
+        b.rod(a0, c, .012, n=12)
+        k.lathe(c - d_ * .062, d_, [(0, .012), (.01, .018), (.12, .019), (.14, .016), (.142, .001)], 18)
+    glass(M, posts['s-glass'], pol, r1)
+    sextant(M, posts['s-sext'])
+    q = posts['s-radio']
+    box = q.p(.34, -.42, .78)
+    st.handset(M, q, 'L', box + [0, 0, .10])
+    c_ = kit.Bag()  # the field telephone hangs on the rail
+    c_.box(box, (.15, .30, .22), (0, 0, np.radians(q.turn - 90)))
+    c_.make('telephone', fam[2], .014, 3)
+    c_ = kit.Bag()
+    c_.box(box + [0, 0, .118], (.10, .20, .018), (0, 0, np.radians(q.turn - 90)))
+    for e in (-1, 1):
+        c_.rod(box + q.r * e * .10 + [0, 0, .11], box + q.r * e * .10 + [0, 0, .27] + q.f * .08, .006, n=8)
+    c_.make('telephone steel', M['steel'], .003)
     for e in (-.115, 0., .115):
         ar = [h + t * e + [0, 0, .80] + (np.array([0, 0, 1]) * np.cos(u) + n * -np.sin(u)) * .27 for u in np.linspace(-.7, .8, 14)]
         kit.tube('arc', ar, .007, M['brass'])
@@ -334,11 +349,52 @@ def build(shot, opt):
     return M
 
 
+def glass(M, q, pol, r1):
+    """a brass telescope on a fork that is clamped to the rail; it runs from the eye through the hand that carries it"""
+    e, f, u, half = q.eye
+    eye = e + half * .55
+    c = q.hand['L'][1] + q.u * .034
+    d = st.unit(c - eye - f * .0)
+    a = eye + d * .030
+    b, r, s = kit.Bag(), kit.Bag(), kit.Bag()
+    b.lathe(a, d, [(0, .012), (.004, .017), (.022, .017), (.028, .013), (.10, .013), (.104, .019), (.26, .019), (.264, .026), (.52, .026), (.524, .034), (.84, .034), (.848, .039), (.90, .040), (.905, .036), (.88, .034), (.88, .001)], 32)
+    k = q.hand['R'][1]
+    p = a + d * float((k - a) @ d)
+    r.lathe(p, st.unit(k - p), [(0, .010), (np.linalg.norm(k - p) - .008, .010), (np.linalg.norm(k - p) - .006, .017), (np.linalg.norm(k - p) + .008, .017), (np.linalg.norm(k - p) + .010, .001)], 20)
+    m = a + d * .60
+    az = np.arctan2(m[0], m[1])
+    foot = pol(az, r1 - .04, 1.02)
+    for g in (-1, 1):
+        s.rod(m + q.r * g * .046, m + q.r * g * .046 - [0, 0, .09], .007, n=10)
+        s.rod(m + q.r * g * .046 - [0, 0, .09], (m * [1, 1, 0] + foot * [1, 1, 0]) / 2 + [0, 0, m[2] - .16], .007, n=10)
+        s.rod(m + q.r * g * .034, m + q.r * g * .054, .010, n=12)
+    s.rod(foot, (m * [1, 1, 0] + foot * [1, 1, 0]) / 2 + [0, 0, m[2] - .155], .013, n=14)
+    s.lathe(foot - [0, 0, .045], (0, 0, 1), [(0, .030), (.004, .036), (.085, .036), (.09, .026)], 20)
+    b.make('telescope', M['brass'], smooth=True)
+    r.make('focus', M['steel'], smooth=True)
+    s.make('fork', M['steel'], smooth=True)
+
+
+def sextant(M, q):
+    """a pair of heavy field glasses, held with both hands"""
+    e, f, u, half = q.eye
+    b, r = kit.Bag(), kit.Bag()
+    for g in (-1, 1):
+        a = e + half * g + f * .022
+        b.lathe(a, f, [(0, .010), (.004, .017), (.018, .017), (.022, .013), (.050, .015), (.056, .024), (.085, .025), (.10, .027), (.185, .036), (.198, .037), (.200, .033), (.180, .031), (.180, .001)], 28)
+    m = e + f * .075
+    r.rod(m - half * .8, m + half * .8, .008, n=12)
+    r.rod(m - half * .8 + f * .05, m + half * .8 + f * .05, .008, n=12)
+    r.lathe(m - u * .012 - f * .01, f, [(0, .009), (.06, .009)], 14)
+    b.make('field glasses', M['frame'], smooth=True)
+    r.make('bridge', M['brass'], smooth=True)
+
+
 def on(a, r, turn=0., ahead=0.):
     """a person on the balcony at angle a who looks out"""
     return float(np.sin(a) * r), float(np.cos(a) * r), float(180 - np.degrees(a) + turn)
 
 
 HELM = (-.13, 6.95)
-SHOTS = {'b-spc': dict(cam=((-6.45, .95, 1.60), (-.85, 7.9, 2.02), 26, 3.2, (-1.2, 6.8, 1.4)), near='q-rail', helm=HELM, lamp=.25, prey_at=(32., 47, 10.), prey_turn=(14, -6, 158), prey_sun=(.66, .07, -.75),
-                       people=[('q-rail', *on(-.62, 7.28), 0, dict(jacket=(.07, .032, .018), snug=True)), ('q-helm', *on(HELM[0], HELM[1] - .42), 0, dict(jacket=(.045, .055, .035))), ('q-sight', *on(.10, 7.20, 14), 0, dict(jacket=(.09, .055, .022))), ('q-point', *on(.36, 7.25, 10), 0, dict(jacket=(.06, .08, .08)))], expo=.3)}
+SHOTS = {'b-spc': dict(cam=((-6.45, .95, 1.60), (-.85, 7.9, 2.02), 26, 3.2, (-1.2, 6.8, 1.4)), near='s-glass', helm=HELM, lamp=.25, prey_at=(32., 47, 10.), prey_turn=(14, -6, 158), prey_sun=(.66, .07, -.75),
+                       people=[('s-glass', *on(-.62, 7.18, 6)), ('s-helm', *on(HELM[0], HELM[1] - .42)), ('s-sext', *on(.10, 7.20, 14)), ('s-radio', *on(.36, 7.25, 10))], expo=.3)}

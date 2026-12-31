@@ -192,3 +192,6 @@ CREW['q-slab2'] = (as_('hand', 1.76), D(CREW['q-slab'][1], hips=(4, 0, -4), back
                    handL=((.36, .72, -.33), (.95, -.02, .25), (0, -1, 0), (-.5, .3, -1)), handR=((.22, .72, .33), (.98, -.02, -.16), (0, -1, 0), (-.6, -.1, 1))), D(UNI, plain=True))
 CREW['q-slab3'] = (as_('slate', 1.68), D(CREW['q-slab'][1], hips=(0, 0, 3), back=(8, 10, 6), head=(6, 26, 3),
                    handL=((.20, .72, -.33), (.9, -.02, .3), (0, -1, 0), (-.6, .1, -1)), handR=((.40, .72, .33), (.98, -.02, -.1), (0, -1, 0), (-.5, .4, 1))), D(UNI, plain=True))
+import crew_bridge  # noqa: E402  the crews of the bridges, each with the hands on a real thing
+CREW.update(crew_bridge.CREW)
+HOLD.update({'n-slate': 'slate', 'c-slate': 'slate'})

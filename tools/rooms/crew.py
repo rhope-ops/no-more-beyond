@@ -18,7 +18,8 @@ import view
 from body import B, BONES, WT
 from cloth import pos, sel, sm
 from head import fbm, noise3
-from pose import between, solve
+from grips import ear, settle
+from pose import between
 
 SOLE = .026
 
@@ -243,14 +244,15 @@ def make(name, spec, pose, out, wear, div=2, quick=False):
     log = lambda *a: print(f'{name} {time.time() - t0:6.1f}', *a, flush=True)
     rng = np.random.default_rng(spec.get('seed', 1))
     Q, H = figure(spec)
-    G, N = solve(H, pose)
+    G, N, hold = settle(H, pose)
+    short = wear.get('sleeve', 2.02)  # where the sleeve ends: 1 at the elbow, 2 at the wrist
     put = lambda P, W: body.skin(P, W, H, G, N)
     objs = {}
     # ---- skin
     K = head.Head(Q, H, spec['look'])
     arm, leg = cloth.coords(Q, WT, H)
     top = H[B['neck']][1]
-    keep = (leg < -.5) & ((arm > 1.7) | (arm < 0) & (Q[:, 1] > top - .06) & (np.abs(Q[:, 2]) < .11))
+    keep = (leg < -.5) & ((arm > short - .32) | (arm < 0) & (Q[:, 1] > top - .06) & (np.abs(Q[:, 2]) < .11))
     bag = np.zeros(len(Q), bool)
     for fc, t in zip(mh.G['body'], mh.GT['body']):
         u = mh.VT[t].mean(0)
@@ -300,12 +302,14 @@ def make(name, spec, pose, out, wear, div=2, quick=False):
     n, look = spec['look'].get('n', 30000) // (3 if quick else 1), spec['look']
     if look.get('style'):
         path, r = strands(K, near, rng, n)
-        if wear.get('cap'):  # what the wool covers isn't there
-            on = brim(K, path[:, 0]) < -.002
+        if wear.get('cap') or wear.get('fieldcap'):  # what the wool covers isn't there
+            on = (brim(K, path[:, 0]) if wear.get('cap') else band_at(K, path[:, 0])) < -.002
             path, r = path[on], r[on]
         objs['hair'] = curves('hair', onhead(path).reshape(path.shape), r, mat.hair(look), rng.random(len(path)))
     if wear.get('cap'):
         objs['cap'] = cap(K, skin, W, put, wear['cap'])
+    if wear.get('fieldcap'):
+        objs['fieldcap'] = fieldcap(K, put, wear['fieldcap'])
     if wear.get('scarf'):
         objs['scarf'] = scarf(H, put, wear['scarf'], rng)
     path, r = brows(K, near, rng)
@@ -334,8 +338,8 @@ def make(name, spec, pose, out, wear, div=2, quick=False):
     top_cut = lambda P: P[:, 1] - (top + .022) + .22 * np.maximum(P[:, 0] - H[B['neck']][0], 0)
     slack = wear.get('slack', 0)
     o = cloth.garment('jacket', S, lambda s: (s.arm < 2.4) & (s.leg < .5),
-                      lambda s: .020 + slack * .5 + (.022 + slack) * sm(top - .05, top - .28, s.P[:, 1]) * (s.arm < 0) + (.014 + slack * .6) * sm(.0, .5, s.arm) - (.024 + slack * .6) * sm(1.55, 1.92, s.arm) - (.024 + slack) * np.exp(-((s.P[:, 1] - belt) / .035) ** 2) * (s.arm < 0),
-                      cuts=[lambda P, a, l: a - 2.02, lambda P, a, l: np.where(a < 0, hip + .015 - P[:, 1], -1), lambda P, a, l: np.where(a < .3, top_cut(P), -1)], div=dv)
+                      lambda s: .020 + slack * .5 + (.022 + slack) * sm(top - .05, top - .28, s.P[:, 1]) * (s.arm < 0) + (.014 + slack * .6) * sm(.0, .5, s.arm) - (.024 + slack * .6) * (sm(1.55, 1.92, s.arm) if short > 1.9 else .75 * sm(short - .30, short - .05, s.arm)) - (.024 + slack) * np.exp(-((s.P[:, 1] - belt) / .035) ** 2) * (s.arm < 0),
+                      cuts=[lambda P, a, l: a - short, lambda P, a, l: np.where(a < 0, hip + .015 - P[:, 1], -1), lambda P, a, l: np.where(a < .3, top_cut(P), -1)], div=dv)
     R, Wt = pos(o), weights(o)
     rings = sorted((r for r in boundary(o) if len(r) > 20), key=lambda r: R[r][:, 1].mean())
     waist = max((r for r in rings if abs(R[r][:, 1].mean() - hip) < .06), key=len)
@@ -369,7 +373,7 @@ def make(name, spec, pose, out, wear, div=2, quick=False):
     # the skirt of the jacket follows the hips more than the legs
     Wt[down_ & (a < 0)] *= .35
     Wt[down_ & (a < 0), B['hips']] += .65
-    pin = np.maximum.reduce([sm(top - .035, top + .005, R[:, 1] + .30 * np.maximum(R[:, 0] - H[B['neck']][0], 0)) * (a < .2), .8 * sm(1.93, 2.0, a), .02 * np.ones(len(R)), .10 * sm(top - .16, top - .08, R[:, 1]) * (a < .15), .55 * np.exp(-((R[:, 1] - belt) / .016) ** 2) * (a < 0)])
+    pin = np.maximum.reduce([sm(top - .035, top + .005, R[:, 1] + .30 * np.maximum(R[:, 0] - H[B['neck']][0], 0)) * (a < .2), .8 * sm(short - .09, short - .02, a), .02 * np.ones(len(R)), .10 * sm(top - .16, top - .08, R[:, 1]) * (a < .15), .55 * np.exp(-((R[:, 1] - belt) / .016) ** 2) * (a < 0)])
     dress(o, R, Wt, wall, wR, wW, H, G, N, pin, .0034, 'jacket', wear, objs, quick)
     log('jacket', len(R))
     if not wear.get('plain'):
@@ -418,7 +422,11 @@ def make(name, spec, pose, out, wear, div=2, quick=False):
     bpy.context.scene['tris'] = tris
     for ob in list(bpy.data.objects):
         ob.name = f'{name}-{ob.name}'
-    np.savez(os.path.splitext(out)[0] + '.npz', H=H, N=N, G=G, bones=BONES)
+    if short < 1.9:
+        objs['roll'] = roll(short, objs['jacket'])
+        objs['roll'].name = f'{name}-roll'
+    np.savez(os.path.splitext(out)[0] + '.npz', H=H, N=N, G=G, bones=BONES, **{f'hold{s}': np.stack([v[1], v[2], v[3]]) for s, v in hold.items()}, **{f'kind{s}': v[0] for s, v in hold.items()}, sight=np.stack([(N[B['eyeL']] + N[B['eyeR']]) / 2, G[B['head']] @ [1, 0, 0], G[B['head']] @ [0, 1, 0], (N[B['eyeR']] - N[B['eyeL']]) / 2]),
+             **{f'ear{s}': np.stack(ear(H, G, N, s)) for s, v in hold.items() if v[0] == 'ear'})
     bpy.context.preferences.filepaths.save_version = 0
     bpy.ops.wm.save_as_mainfile(filepath=out, compress=True)
     log('saved', out, 'triangles', tris)
@@ -475,6 +483,97 @@ def cap(K, skin, W, put, c):
     b_.ops.object.join()
     s = o.modifiers.new('fine', 'SUBSURF')
     s.levels = s.render_levels = 1
+    return o
+
+
+def band_at(K, P):
+    """height over the lower edge of a field cap: straight round the head, a little lower at the back"""
+    q = P - K.c
+    return q[:, 1] - .040 - .10 * q[:, 0]
+
+
+def fieldcap(K, put, c):
+    """a soft work cap with a stiff band, a low crown that has lost its form, and a short peak"""
+    import kit
+    n = 72
+    a = np.linspace(0, 2 * np.pi, n, endpoint=False)
+    q = K.P - K.c
+    h = band_at(K, K.P)
+    near = (h > -.004) & (h < .030) & (np.hypot(q[:, 0], q[:, 2]) < .14)
+    mid = np.array([(q[near, 0].max() + q[near, 0].min()) / 2, 0, 0])
+    ang, rad = np.arctan2(q[near, 2], q[near, 0] - mid[0]), np.hypot(q[near, 0] - mid[0], q[near, 2])
+    r0 = np.array([np.quantile(rad[np.abs((ang - x + np.pi) % (2 * np.pi) - np.pi) < .14], .9) for x in a])
+    for _ in range(6):
+        r0 = r0 * .5 + (np.roll(r0, 1) + np.roll(r0, -1)) * .25
+    r0 = r0 + .007
+    top = float(q[(np.hypot(q[:, 0] - mid[0], q[:, 2]) < .05), 1].max()) + .010
+    low = lambda x: .040 + .10 * x
+    wob = lambda k, s: 1 + s * np.sin(a * 3 + k) + s * .7 * np.sin(a * 5 + k * 2.3)
+    rows = [(1.0, 0., .0), (1.03, .002, 0.), (1.03, .034, 0.), (1.0, .036, .004), (1.03, .044, .006), (1.03, .054, .012), (.93, top - .040 - .026, .020), (.74, top - .040 - .010, .018), (.42, top - .040 - .004, .010), (.03, top - .040 - .004, 0)]
+    X = []
+    for i, (k, up, w) in enumerate(rows):
+        r = r0 * k * wob(i * .8, w * 1.4)
+        x, z = mid[0] + np.cos(a) * r, np.sin(a) * r
+        y = low(x) * (1 if up < .05 else .7) + (.012 if up >= .05 else 0) + up + w * .35 * np.sin(a * 2 + i)
+        X.append(np.stack([x, np.minimum(y, top + .02), z], 1))
+    P = np.concatenate(X) + K.c
+    m = len(rows)
+    F = [[i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j] for i in range(m - 1) for j in range(n)] + [[(m - 1) * n + j for j in range(n)]]
+    t = np.linspace(-1, 1, 25)
+    e = np.interp(t * 1.02, np.linspace(-np.pi, np.pi, n, endpoint=False), np.roll(r0, n // 2)) * 1.02
+    inner = np.stack([mid[0] + np.cos(t * 1.02) * e, 0 * t, np.sin(t * 1.02) * e], 1)
+    inner[:, 1] = low(inner[:, 0]) + .004
+    s = np.cos(t * np.pi / 2) ** .55
+    outer = inner + np.stack([.062 * s, -.030 * s - .006 * t ** 2, .010 * t * s], 1)
+    half = (inner + outer) / 2 + [0, .006, 0] * s[:, None]
+    Q = np.concatenate([inner, half, outer, outer - [0, .004, 0], half - [0, .004, 0], inner - [0, .004, 0]]) + K.c
+    b, k = len(P), len(t)
+    F += [[b + i * k + j, b + i * k + j + 1, b + (i + 1) * k + j + 1, b + (i + 1) * k + j] for i in range(5) for j in range(k - 1)]
+    P = np.concatenate([P, Q])
+    o, _ = view.mesh('fieldcap', P, F)
+    keep_rest(o, P)
+    w = np.zeros((len(P), len(BONES)))
+    w[:, B['head']] = 1
+    cloth.put(o, put(P, w))
+    o.data.materials.clear()
+    o.data.materials.append(mat.knit('capcloth', c, 2.4))
+    kit.recalc(o)
+    s_ = o.modifiers.new('fine', 'SUBSURF')
+    s_.levels = s_.render_levels = 1
+    return o
+
+
+def roll(at, jacket):
+    """the thick turned-up edge of a rolled sleeve, laid round the open end of the cloth"""
+    P = pos(jacket)
+    a = np.empty(len(P), np.float32)
+    jacket.data.attributes['arm'].data.foreach_get('value', a)
+    X, F, base = [], [], 0
+    for r in boundary(jacket):
+        if len(r) < 12 or np.mean(a[r]) < .5:
+            continue
+        E = P[r]
+        for _ in range(6):
+            E = E * .5 + (np.roll(E, 1, 0) + np.roll(E, -1, 0)) * .25
+        c = E.mean(0)
+        n = np.linalg.svd(E - c)[2][2]
+        s = np.sign((P[(a > at - .35) & (np.linalg.norm(P - c, axis=1) < .16)].mean(0) - c) @ n) or 1.
+        n = n * s  # up the arm
+        out = (E - c) - np.outer((E - c) @ n, n)
+        out /= np.linalg.norm(out, axis=1, keepdims=True)
+        prof = [(-.004, -.002), (-.006, .004), (.002, .009), (.024, .010), (.046, .009), (.052, .004), (.050, -.003)]
+        k = len(r)
+        X += [E + n * u + out * v for u, v in prof]
+        q = len(prof)
+        F += [[base + i * k + j, base + i * k + (j + 1) % k, base + ((i + 1) % q) * k + (j + 1) % k, base + ((i + 1) % q) * k + j] for i in range(q) for j in range(k)]
+        base += q * k
+    P = np.concatenate(X)
+    import kit
+    o, _ = view.mesh('roll', P, F)
+    keep_rest(o, P)
+    o.data.materials.clear()
+    o.data.materials.append(jacket.material_slots[0].material)
+    kit.recalc(o)
     return o
 
 
