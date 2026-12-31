@@ -95,13 +95,67 @@ def fewer(a, cell):
     b[:, :3] = m[i]
     t = i.reshape(-1, 3)
     ok = (t[:, 0] != t[:, 1]) & (t[:, 1] != t[:, 2]) & (t[:, 0] != t[:, 2])
-    b, t = b.reshape(-1, 3, 13)[ok], t[ok]
+    b, t = b.reshape(-1, 3, a.shape[1])[ok], t[ok]
     _, j = np.unique(np.c_[np.sort(t, 1), n.reshape(-1, 3)[ok][:, 0]], axis=0, return_index=True)
     b = b[np.sort(j)]
     g = np.cross(b[:, 1, :3] - b[:, 0, :3], b[:, 2, :3] - b[:, 0, :3])
     l = np.linalg.norm(g, axis=1)
     b = b[l > 1e-9]
-    return b.reshape(-1, 13)
+    return b.reshape(-1, a.shape[1])
+
+
+def skin(R=4000., L=32000., arc=.185 * 2 * np.pi, seed=4):
+    """the outside of one strip of land: a city wall of halls, tanks, trenches and rails, 15 to 90 m high. It lies round the x axis, its middle at the top (+y)"""
+    rnd, out, W = np.random.default_rng(seed), [], R * arc
+
+    def box(x0, x1, s0, s1, h0, h1, c, m=(.55, .35, 0, 1), slope=0., win=False):
+        c = np.asarray(c, 'f8')
+        a = [np.array([x, (R + h) * np.cos(s / R), (R + h) * np.sin(s / R)]) for x, s, h in ((x0, s0, h0), (x1, s0, h0), (x1, s1, h0), (x0, s1, h0), (x0 + slope, s0 + slope, h1), (x1 - slope, s0 + slope, h1), (x1 - slope, s1 - slope, h1), (x0 + slope, s1 - slope, h1))]
+        for f in ((4, 7, 6, 5), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)):
+            p = [a[i] for i in f]
+            n = np.cross(p[1] - p[0], p[2] - p[0])
+            n /= np.linalg.norm(n)
+            mid = sum(p) / 4 - sum(a) / 8
+            if n @ mid < 0:
+                n, p = -n, p[::-1]
+            for i in (0, 1, 2, 0, 2, 3):
+                out.append([*p[i], *n, *c, *m])
+
+    def split(x0, x1, s0, s1, d):
+        w, h = x1 - x0, s1 - s0
+        if d and (max(w, h) > 420 or (max(w, h) > 130 and rnd.random() < .72)):
+            f = rnd.uniform(.34, .66)
+            if w > h * rnd.uniform(.8, 1.25):
+                split(x0, x0 + w * f, s0, s1, d - 1), split(x0 + w * f, x1, s0, s1, d - 1)
+            else:
+                split(x0, x1, s0, s0 + h * f, d - 1), split(x0, x1, s0 + h * f, s1, d - 1)
+            return
+        k, g = rnd.random(), max(2.5, .03 * min(w, h))
+        if k < .10:
+            return  # a yard between the halls
+        v = rnd.normal(0, .016)
+        c = np.array([.225, .228, .222]) + v + (np.array([.07, .062, .045]) if k > .90 else np.array([-.09, -.085, -.075]) if k < .22 else 0)
+        H = rnd.choice([14, 20, 28, 40, 60], p=[.28, .3, .24, .13, .05]) * rnd.uniform(.8, 1.2)
+        box(x0 + g, x1 - g, s0 + g, s1 - g, 0, H, c, slope=H * .22 if k > .5 else 0)
+        if min(w, h) > 90 and rnd.random() < .55:  # what stands on the roof
+            u = rnd.uniform(.12, .3, 4)
+            box(x0 + w * u[0], x1 - w * u[1], s0 + h * u[2], s1 - h * u[3], H, H * 1.25 + 7, c * .82)
+        if rnd.random() < .20 and max(w, h) > 120:  # a lit row of windows along the roof edge
+            if w > h:
+                box(x0 + w * .2, x1 - w * .2, (s0 + s1) / 2 - 1.6, (s0 + s1) / 2 + 1.6, H, H * 1.25 + 9, (1, .76, .43), (.12, 0, .6, 7))
+            else:
+                box((x0 + x1) / 2 - 1.6, (x0 + x1) / 2 + 1.6, s0 + h * .2, s1 - h * .2, H, H * 1.25 + 9, (1, .76, .43), (.12, 0, .6, 7))
+    n = 20
+    for i in range(n):  # one street round the wall every 1.6 km, and two long ones
+        x0, x1 = -L / 2 + L * i / n + 22, -L / 2 + L * (i + 1) / n - 22
+        for j in range(3):
+            split(x0, x1, -W / 2 + W * j / 3 + 26, -W / 2 + W * (j + 1) / 3 - 26, 7)
+    for s in (-W / 6, W / 6):  # the rails of the wall, on low towers
+        box(-L / 2, L / 2, s - 7, s + 7, 6, 13, (.16, .16, .155), (.38, .9, 0, 1))
+    for e in (-1, 1):  # the thick edge beside the glass
+        for i in range(80):
+            box(-L / 2 + L * i / 80, -L / 2 + L * (i + 1) / 80 - 12, *sorted((e * (W / 2 - 34), e * (W / 2 - 4))), 0, 46, (.20, .20, .195), slope=6)
+    return np.array(out)
 
 
 def main(work, out, names):
@@ -109,12 +163,43 @@ def main(work, out, names):
     load = lambda n: np.fromfile(work / f'exu-{n}.f32', 'f4').reshape(-1, 13)
     if 'capital' in names:
         a, cut = load('K-colony1'), np.cumsum([0, *json.loads((work / 'exu-K-colony1-parts.json').read_text())]) * 3
-        s = sky(work, 'capital', a, 48)
+        f = work / 'capital-sky.npy'  # slow, so it is kept
+        s = np.load(f) if f.exists() else sky(work, 'capital', a, 48)
+        np.save(f, s)
         things = {}
         for i, n in enumerate(('frame', 'west', 'east')):
-            b, q = a[cut[i]:cut[i + 1]], s[cut[i]:cut[i + 1]]
+            b, q = a[cut[i]:cut[i + 1]].astype('f8'), s[cut[i]:cut[i + 1]]
+            if n == 'frame':  # the lids over the mouths of the two hubs go: there the tunnel is open
+                t = b.reshape(-1, 3, 13)
+                d = np.minimum(np.hypot(t[:, :, 1], t[:, :, 2] - 1500), np.hypot(t[:, :, 1], t[:, :, 2] + 1500))
+                x0, x1 = t[:, :, 0].min(1), t[:, :, 0].max(1)
+                ok = ~((d.max(1) < 90) & (((x0 > 1869) & (x1 < 1871)) | ((x0 > 1749) & (x1 < 1831) & ((d.max(1) < 41) | (x1 - x0 < 1)))))
+                b, q = t[ok].reshape(-1, 13), q.reshape(-1, 3)[ok].ravel()
+            else:  # the large plates of the model are 800 m wide: skin() is there in their place
+                t = b.reshape(-1, 3, 13)
+                r = np.hypot(t[:, :, 1], t[:, :, 2] - (-1500 if np.median(t[:, :, 2]) < 0 else 1500))
+                ok = ~((r.min(1) > 402.5) & (r.max(1) < 440) & (np.abs(t[:, :, 0]).max(1) < 1602) & ((t[:, 0, 12] == 2) | (t[:, 0, 11] > .5)))
+                b, q = t[ok].reshape(-1, 13), q.reshape(-1, 3)[ok].ravel()
+                print(n, 'plates out', (~ok).sum())
+            m = (np.abs(b[:, 9] - .24) < .01) & (np.abs(b[:, 10] - .55) < .01)  # the mirrors: calm, without glitter
+            b[m, 6:9], b[m, 9], b[m, 10] = (.30, .33, .37), .46, .3
+            k = (b[:, 11] < .05) & (np.abs(b[:, 5]) + np.abs(b[:, 4]) > .2)  # the shell is one city wall and no quilt: its colours come nearer to each other
+            b[k, 6:9] = b[k, 6:9] * .14 + np.median(b[k, 6:9], 0) * .86
             things[n] = pack(b, q, scale=10.)
+        a = skin()
+        things['skin'] = pack(a, sky(work, 'skin', a, 48), scale=1.)
         write(out, 'capital', things, 'Two Rivers, the capital of the Union, in metres')
+    if 'crew' in names:  # suits in a few poses each, shown one after another
+        things, k = {}, {'walk': ('magnetWalk', 8, ':{"stride":0.5,"hold":0.66,"up":0.055,"sec":1.75}'), 'drift': ('float', 4, ''), 'work': ('work', 4, '')}
+        for n, (pose, m, o) in k.items():
+            for i in range(m):
+                f = work / f'crew-{n}{i}.f32'
+                if not f.exists():
+                    subprocess.run(['node', HERE / 'export.mjs', work, sys.argv[-1], 'suit', f'crew-{n}{i}:exu:suit:{pose}:{i / m}{o}'], check=True)
+                a = np.fromfile(f, 'f4').reshape(-1, 13)
+                b = fewer(a, .034)
+                things[f'{n}{i}'] = pack(b, sky(work, 'crew', b, 32))
+        write(out, 'crew', things, 'Suits of the Union at work')
     if 'ships' in names:
         things = {}
         for n in ('role1', 'ship1', 'role3', 'craft2', 'craft3', 'craft4'):

@@ -50,6 +50,7 @@ class Place(Scene):
         m('green', (.07, .20, .13), 'paint', .5, .15)
         m('bare', (.42, .40, .37), 'plain', .32, .92)
         m('rubber', (.028, .028, .030), 'plain', .7, 0)
+        m('glass', (.035, .045, .055), 'plain', .10, .5)
         m('foil', (.62, .48, .24), 'cloth', .3, .9)
         m('brass', (.55, .40, .20), 'plain', .3, .9)
         m('haz', (.78, .52, .03), 'plain', .55, .1)
@@ -239,7 +240,7 @@ class Place(Scene):
         subprocess.run([alive.tool(self.work, 'trace'), d, '1', '1', str(spp), d / 'light.f32', '3', 'points', str(way)], check=True, stdout=subprocess.DEVNULL)
         return np.fromfile(d / 'light.f32', 'f4').reshape(-1, 4)
 
-    def finish(self, name, out, note, draft=False, least=1.2, most=20., extra=None):
+    def finish(self, name, out, note, draft=False, least=1.2, most=20., far=0., extra=None):
         d = self.work / f'place-{name}'
         self.cam = [0, 0, 50, 0, 0, 0, 0, 1, 0, 40, 0, 10]
         self.write(d)
@@ -316,6 +317,9 @@ class Place(Scene):
         room = k[M] == 7
         a[room, :, 11] = .6
         things = {name: alive.pack(a.reshape(-1, 13), E[..., 3].ravel(), E[..., :3].reshape(-1, 3))}
+        if far:  # the same with few triangles, for the view from space
+            z = alive.fewer(np.concatenate([a.reshape(-1, 13), E.reshape(-1, 4)], 1), far)
+            things[name + '-far'] = alive.pack(z[:, :13], z[:, 16], z[:, 13:16])
         for n, (b, at, R) in self.own.items():
             q = b[:, :3] @ R.T + at
             m = b[:, 3:6] @ R.T
@@ -687,6 +691,8 @@ def harbour(S):
             S.tag(u * (Rg - 3.4) + [0, 0, z], (1, .82, .55), .2, 0, 9, base=False)
     # the mast on the axis: a tube with frames, four glass galleries, collars
     S.pipe([(0, 0, -420), (0, 0, 330)], 6.4, 'white', 32)
+    S.truss((0, 0, 330), (0, 0, 1040), 11, 11, 'white', 16, .8)
+    S.pipe([(0, 0, 330), (0, 0, 1040)], 2.6, 'steel', 14)
     for z in np.arange(-414, 330, 12.):
         S.pipe([(0, 0, z - .5), (0, 0, z + .5)], 7.0, 'steel', 32)
     for z in np.arange(-396, 330, 48.):
@@ -707,7 +713,8 @@ def harbour(S):
             S.box(c - u * 1.62, (.1, 3.2, 11.6), 'deck', 0, R=R)
             S.box(c + u * 1.9, (.3, 4.2, 11.8), 'white', .06, R=R)
             for e in (-1, 1):
-                S.box(c + v * e * 2.5, (3.4, .12, 11.2), 'room', 0, R=R)
+                S.box(c + v * e * 2.5, (3.4, .12, 11.4), 'glass', 0, R=R)
+                S.box(c + v * e * 2.58 - u * 1.45, (.16, .06, 11.4), 'lampW', 0, R=R)
                 for j in range(4):
                     S.box(c + v * e * 2.62 + [0, 0, -4.5 + j * 3], (3.6, .2, .22), 'brass' if j == 0 else 'steel', 0, R=R)
     # the quays to the two ships: arms from the mast, closed bridges, hoses
@@ -719,9 +726,13 @@ def harbour(S):
                 continue
             if i in (1, 3):
                 q = A(e * 15, -6, z)
-                S.box(q, (9, 8, 9), 'white', .6)
-                S.box(q + [0, 0, 0], (9.2, 1.6, 9.2), 'brass', .05)
-                S.box(q + [0, 2.2, 0], (9.12, 1.5, 9.12), 'room', .0)
+                x = A(e, 0, 0)  # a round lock between the mast and the bridge
+                S.pipe([q - x * 6, q - x * 5, q + x * 3.4, q + x * 4.6], [2.6, 4.1, 4.1, 2.3], 'white', 28)
+                for u, r, m in ((-4.4, 4.45, 'steel'), (-1.6, 4.3, 'steel'), (1.2, 4.3, 'steel'), (2.9, 4.45, 'dark')):
+                    S.pipe([q + x * (u - .28), q + x * (u + .28)], r, m, 28)
+                for w in range(8):
+                    o = 2 * np.pi * (w + .5) / 8
+                    S.box(q + [-e * .2, np.cos(o) * 4.06, np.sin(o) * 4.06], (1.7, .5, .9), 'room', 0, R=rot((1, 0, 0), np.degrees(o)))
                 gangway(S, A(e * 19.5, -6, z), b, 3.0, seed=i)
             else:
                 clamp(S, root, b, i, 'white')
@@ -742,9 +753,9 @@ def harbour(S):
             z = -132 + i * 33
             if i % 3 == 1:
                 S.cabin(A(e * (Rg - 11.4), c[1] + 3.4, z), (5.5, 5, 12), m='white', rows=1, seed=i)
-            elif g.random() < .8:
-                for k in range(g.integers(1, 4)):
-                    S.crate(A(e * (Rg - 12), c[1] + 2.2, z - 6 + k * 3), m=('white', 'blue', 'grey')[g.integers(3)], R=turn(0), tone=.8)
+            elif g.random() < .55:
+                for k in range(g.integers(1, 3)):
+                    S.crate(A(e * (Rg - 12), c[1] + 2.2, z - 6 + k * 3), m=('grey', 'steel')[g.integers(2)], R=turn(0), tone=.7)
         for i in range(5):
             S.flood(A(e * (Rg - 16), c[1] + 8, -120 + i * 60), c + [0, 0, -90 + i * 45], (1, .88, .7), 2600, 70, .7)
 
@@ -819,12 +830,12 @@ def port(S):
             S.flood(at(r0 + 14, a, z + 26), at(r1, a, z), (1, .84, .6), 22000, 110, 3)
             S.bar(at(r0 + 14, a, z), at(r0 + 14, a, z + 26), 1, 'steel')
     # the arm with its berths
-    S.truss(at(700, 0, 10), at(1500, 0, 60), 34, 34, 'steel', 40, 2.4, up=(0, 0, 1))
+    S.truss(at(700, 0, 10), at(1500, 0, 60), 34, 34, 'steel', 50, 2.4, up=(0, 0, 1))
     S.box(at(1100, 0, 54), (30, 780, 3), 'deck', .3, R=rot((1, 0, 0), 3.6))
     for i, r in enumerate((900, 1060, 1220, 1380)):
         S.cabin(at(r, 0, 70 + i * 7), (26, 18, 26), m='white', rows=3, seed=i)
         for e in (-1, 1):
-            S.truss(at(r, 0, 44 + i * 9) + [e * 16, 0, 0], at(r, 0, 44 + i * 9) + [e * 95, 0, 10], 12, 12, 'steel', 14, 1)
+            S.truss(at(r, 0, 44 + i * 9) + [e * 16, 0, 0], at(r, 0, 44 + i * 9) + [e * 95, 0, 10], 12, 12, 'steel', 20, 1)
             S.tag(at(r, 0, 44 + i * 9) + [e * 97, 0, 12], (.15, 1, .55) if e > 0 else (1, .1, .05), 1.2, 0, 14)
             S.flood(at(r, 0, 80 + i * 9) + [e * 16, 0, 0], at(r, 0, 44 + i * 9) + [e * 70, 0, 0], (1, .84, .6), 15000, 100, 2.4)
     S.tag(at(1505, 0, 80), (1, .12, .05), 1.8, .35, 24)
@@ -846,4 +857,4 @@ if __name__ == '__main__':
             S.sun(-SUN[n], SUNC, .0047)
         if n in DAY:
             S.env = [*DAY[n][0], *DAY[n][1]]
-        S.finish(n, out, BUILD[n][1], '--draft' in sys.argv, **({'least': 5., 'most': 60.} if n in ('tunnel', 'port') else {}))
+        S.finish(n, out, BUILD[n][1], '--draft' in sys.argv, **({'least': 5., 'most': 60.} if n in ('tunnel', 'port') else {}), far=14. if n == 'port' else 0.)
