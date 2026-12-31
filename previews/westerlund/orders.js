@@ -34,7 +34,7 @@ export const ORDERS = [
     ['No More Beyond ships: heads that look bolted on, and ships that look too alike', 'work', 'All ships of No More Beyond have a new hull with one keel below, and keep the triangular shape with the tip forward. The check of some Navy ships is still open.'],
     ['The Congress line: diamonds first, then stars, and a Sovereign like a sword with the tip down', 'next', 'After the Sovereigns.'],
     ['Cruisers with swappable modules', 'you', 'Pending Approval, seven cards. No More Beyond and The Congress follow after their new drawings.'],
-    ['Four new ships: Herse, Helike, Erinome and Viaticum', 'you', 'Pending Approval, one card each.'],
+    ['Four new ships: Herse, Helike, Erinome and Viaticum', 'live', 'Approved; they stand with the Navy and the Reach.'],
     ['Depth of three Sovereigns', 'you', 'Pending Approval, one card each.'],
     ['The 15 new ships that you liked', 'live', 'Each one stands with its faction, marked “not in the game yet”.'],
     ['Six ships drawn again, so that their modules make sense', 'live', 'Ships and Hulls.'],

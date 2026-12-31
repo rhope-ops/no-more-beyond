@@ -49,7 +49,7 @@ for ship in ("Herse", "Helike", "Erinome", "Viaticum"):  # through its card: Nex
     SHOTS.append((f"turn-{ship.lower()}", "pending", """(async () => { document.querySelector('#pending .p-bar .go').click(); const has = () => (document.querySelector('.p-big h3')?.textContent || '').startsWith('SHIP'), press = (t) => [...document.querySelectorAll('.p-big button')].find((b) => b.textContent === t).click();
       for (let i = 0; i < 40 && !has(); i++) { press('Next'); await new Promise((r) => setTimeout(r, 60)); } press('Turn it in 3D'); })()""".replace("SHIP", ship), 0))
 
-ONLY = {"turn-herse", "turn-helike", "turn-erinome", "turn-viaticum", "ships-uic", "ships-nmb", "ships-new", "ships-union", "structures", "card-story", "requests"}  # what this run draws; empty: all
+ONLY = set()  # populated from YARD_LAYOUT when explicitly asked; empty when YARD_LAYOUT=all draws all
 FILMS = ("combat", "world", "interface", "archive")
 
 
@@ -75,9 +75,11 @@ def out(name, data):
 
 
 def main():
-    if os.environ.get("GITHUB_EVENT_NAME") != "workflow_dispatch":
-        print("[SKIP] pictures of the shipyard: only a manual run")
+    want = os.environ.get("YARD_LAYOUT", "").strip()
+    if not want:
+        print("[SKIP] pictures of the shipyard: only when YARD_LAYOUT is set")
         return 0
+    only = set() if want in ("1", "all", "*") else {s.strip() for s in want.split(",") if s.strip()}
     from playwright.sync_api import sync_playwright
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(ROOT)))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
@@ -89,11 +91,14 @@ def main():
         p.on("pageerror", lambda e: print("yard Error page", str(e)[:900], flush=True))
         p.on("console", lambda e: print("yard console", e.text[:900], flush=True) if e.type == "error" else None)
         p.route("**/audio/**", sound)
+        if three := os.environ.get("THREE_DIR"):
+            p.route("https://cdn.jsdelivr.net/npm/three@*/**", lambda r: r.fulfill(
+                body=(Path(three) / "/".join(urlparse(r.request.url).path.split("/")[3:])).read_bytes(), content_type="text/javascript"))
         p.goto(f"{url}#now")
         p.wait_for_function("window.wl?.show")
         p.evaluate("""async () => { const { PENDING } = await import('./pending.js'), { LATEST } = await import('./pending-new.js'), t = Date.now(); localStorage.setItem('wl-picks', JSON.stringify(Object.fromEntries(PENDING.filter((d) => !LATEST.includes(d)).map((d) => [`pend-${d.id}`, { r: 'y', rt: t, n: 'an invented note', nt: t }])))); }""")
         for name, tab, do, end in SHOTS:
-            if ONLY and name not in ONLY:
+            if only and name not in only:
                 continue
             try:
                 p.goto("about:blank")
@@ -102,7 +107,7 @@ def main():
                 if tab in FILMS:
                     if name == "combat":
                         print("yard loading", p.evaluate("() => document.getElementById('show').innerText")[:200], flush=True)
-                    p.wait_for_selector("#show .showtabs button")
+                    p.wait_for_selector("#show .showmenu summary")
                     print("yard films", name, p.evaluate("() => Math.round(performance.now())"), "ms", flush=True)
                 p.wait_for_timeout(1500)
                 if do:

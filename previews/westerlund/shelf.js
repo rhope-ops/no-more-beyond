@@ -6,8 +6,8 @@ import { SHIP_CLASS } from './ship-class.js';
 import { SHIPS } from './names.js';
 const words = (s) => s.trim().split(/\s+/), GUEST = 'agf'; // the shelf of the proposals in data.js
 export const CLASSES = ['Craft', 'Fighter', 'Corvette', 'Frigate', 'Cruiser', 'Battlecruiser', 'Dreadnought', 'Sovereign', 'Mothership'];
-// the ships that he said Yes to on 2026-12-28 and that no game page has yet: they stand in their factions. Monitor 44 (r4) followed on 2026-12-30. Without Helike (o15), Silent Watch (r10), Blind Eye (r3) and Wet Nurse (r14): they have cards in Pending Approval
-export const APPROVED = { jsn: 'o3', exu: 'o4 r4', mma: 'o8 o9 o10', spc: 'o11', uic: 'o2 r2 o14 r12', nmb: 'o16 r11', gfd: 'o18 o19 r13' };
+// the ships that he said Yes to on 2026-12-28 and that no game page has yet: they stand in their factions. Monitor 44 (r4) followed on 2026-12-30; Helike (o15), Herse (r10), Erinome (r3) and Viaticum (r14) on 2026-12-31
+export const APPROVED = { jsn: 'o3 o15 r10 r3', exu: 'o4 r4', mma: 'o8 o9 o10 r14', spc: 'o11', uic: 'o2 r2 o14 r12', nmb: 'o16 r11', gfd: 'o18 o19 r13' };
 const YES = new Set(Object.values(APPROVED).flatMap(words));
 // one Sovereign for each faction, his picks of 2026-12-29. The other great ships are Dreadnoughts now, and ship-class.js says so. null: none yet
 export const SOVEREIGNS = { spc: 'Aship4', exu: 'Pship5', jsn: 'Aship4', gfd: 'Aship4', mma: 'Prole10', cng: 'Aship4', asi: 'Aship4', nmb: 'Prole10', uic: 'Rrole10' };

@@ -14,7 +14,8 @@ from browser import launch  # noqa: E402
 
 # the hull, and how many ships stand in the picture
 WALK = [({"f": "exu", "size": "Corvette", "id": "exu-P-role1"}, 1), ({"id": "exu-P-role1", "special": "prototype"}, 2), ({"id": "exu-P-role1", "special": "production"}, 2),
-        ({"f": "uic", "size": "Craft", "pick": "Steno"}, 2), ({"f": "spc", "size": "Dreadnought", "pick": "Alexandria"}, 2), ({"f": "jsn", "size": "Cruiser"}, 1), ({"f": "mma", "size": "Frigate"}, 1), ({"f": "cng", "size": "Dreadnought", "beside": 1}, 2),
+        ({"f": "uic", "size": "Craft", "pick": "Steno"}, 2), ({"f": "spc", "size": "Dreadnought", "pick": "Alexandria"}, 2), ({"f": "jsn", "size": "Cruiser"}, 1), ({"f": "mma", "size": "Frigate"}, 1),
+        ({"f": "cng", "size": "Dreadnought", "id": "cng-O-carrier1"}, 1), ({"f": "cng", "size": "Dreadnought", "id": "cng-O-ship3", "beside": 1}, 2),
         ({"f": "gfd", "size": "Sovereign"}, 1)]
 GO = """async (q) => { const h = wl.hulls; if (q.f) await h.go({ f: q.f, size: q.size }); if (q.pick) { const x = h.row().find((r) => r.ships?.some((s) => s.name === q.pick)); await h.go({ id: x.id, ship: x.ships.findIndex((s) => s.name === q.pick) }); }
   else if (q.id) await h.go({ id: q.id, special: q.special || '' }); if (q.beside) { h.S.pair = true; await h.load(); } return h.hull.id; }"""
