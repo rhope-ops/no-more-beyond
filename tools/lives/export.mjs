@@ -21,7 +21,7 @@ if (what === 'ship') {
   for (const id of list) {
     const [f, l, k] = id.split('/'), m = l === 'K' ? { ...(await fleet(f, 'A')), models: { K: (await import(`${GAME}colony-${f}.js`)).colonies } } : await fleet(f, l), y = new Yard(m.pal, 'ABRKYD'.indexOf(l) * 31 + k.length * 7 + (+k.slice(-1) || 0) + 3), a = []; m.models[l][k][2](y);
     for (const p of y.all) for (let i = 0; i < p.pos.length / 3; i++) for (const [q, n] of [['pos', 3], ['nor', 3], ['col', 3], ['mat', 4]]) for (let j = 0; j < n; j++) a.push(p[q][i * n + j]);
-    const name = id.replace(/\//g, '-'); save(`${name}.f32`, a); fs.writeFileSync(`${out}/${name}.json`, JSON.stringify((y.info.extra || []).map(({ part, m, ...e }) => ({ ...e, m: m.elements })))); console.log(id, m.models[l][k][0], a.length / 39, 'triangles');
+    const name = id.replace(/\//g, '-'); save(`${name}.f32`, a); fs.writeFileSync(`${out}/${name}-parts.json`, JSON.stringify(y.all.map((p) => p.pos.length / 9))); fs.writeFileSync(`${out}/${name}.json`, JSON.stringify((y.info.extra || []).map(({ part, m, ...e }) => ({ ...e, m: m.elements })))); console.log(id, m.models[l][k][0], a.length / 39, 'triangles');
   }
 } else if (what === 'suit') {
   const { bake, Maker } = await import(GAME + 'body.js'), B = await import(GAME + 'body-move.js'), { Kit } = await import(GAME + 'kit.js'); Maker.prototype.build = function () { return this; }; // the unbent shape is enough
