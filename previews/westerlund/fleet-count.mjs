@@ -47,7 +47,7 @@ export const ROSTER = {
     Corvette: 'gfd-A-ship1',
     Frigate: 'gfd-R-role7',
     Cruiser: 'gfd-A-ship2',
-    Battlecruiser: 'gfd-B-carrier1',
+    Battlecruiser: null, // only 801-1300 m hull is gfd-B-carrier1; non-carrier BC slots use Union fallback
     Dreadnought: 'gfd-A-ship3',
     Sovereign: 'gfd-A-ship4',
     carrier: 'gfd-B-carrier1',
@@ -80,7 +80,7 @@ export const ROSTER = {
     Corvette: 'mma-P-ship5',
     Frigate: 'mma-P-ship2',
     Cruiser: 'mma-P-role5',
-    Battlecruiser: 'mma-P-carrier1',
+    Battlecruiser: null, // only 801-1300 m hull is mma-P-carrier1; non-carrier BC slots use Union fallback
     Dreadnought: 'mma-P-ship3',
     Sovereign: 'mma-P-role10',
     carrier: 'mma-P-carrier1',
@@ -214,12 +214,15 @@ export function runMatchup(job) {
   const { specA, specB, n, seedBase = 1, opts = {} } = job;
   const listA = materializeSide(specA, !!opts.noTorps);
   const listB = materializeSide(specB, !!opts.noTorps);
-  let winScore = 0, secSum = 0, hullA = 0, hullB = 0, lostA = 0, lostB = 0, fLostA = 0, fLostB = 0;
+  let winScore = 0, winScoreSq = 0, draws = 0;
+  let secSum = 0, hullA = 0, hullB = 0, lostA = 0, lostB = 0, fLostA = 0, fLostB = 0;
   let sovSoloSum = 0, sovSoloN = 0;
   const fOpts = { ...opts, fighterBps: FIGHTER_BPS };
   for (let i = 0; i < n; i++) {
     const r = fight(listA, listB, { ...fOpts, seed: seedBase + i });
     winScore += r.winScore;
+    winScoreSq += r.winScore * r.winScore;
+    if (r.winner === -1) draws++;
     secSum += r.seconds;
     hullA += r.sides[0].hullLeft;
     hullB += r.sides[1].hullLeft;
@@ -233,7 +236,8 @@ export function runMatchup(job) {
     }
   }
   const win = winScore / n;
-  const se = Math.sqrt(Math.max(0, win * (1 - win)) / n);
+  const variance = n > 1 ? Math.max(0, (winScoreSq - n * win * win) / (n - 1)) : 0;
+  const se = Math.sqrt(variance / n);
   return {
     id: job.id,
     table: job.table,
@@ -241,6 +245,7 @@ export function runMatchup(job) {
     n,
     win,
     se,
+    draws,
     sec: secSum / n,
     hullA: hullA / n,
     hullB: hullB / n,
@@ -427,7 +432,8 @@ if (!isMainThread && workerData?.__fleetCountWorker) {
     console.log(`\n=== TABLE ${tNum} ===`);
     for (const r of rows) {
       const solo = r.sovSolo != null ? ` | sovSolo=${f1(r.sovSolo)}s(${r.sovSoloN}/${r.n})` : '';
-      console.log(`${r.label.padEnd(46)} | N=${String(r.n).padStart(3)} | win=${pct(r.win).padStart(6)} ±${pct(r.se).padStart(5)} | ${f1(r.sec).padStart(6)}s | hull=${pct(r.hullA).padStart(5)}/${pct(r.hullB).padStart(5)} | lost=${f1(r.lostA).padStart(4)}/${f1(r.lostB).padStart(4)}${solo}`);
+      const drw = r.draws > 0 ? ` draws=${r.draws}` : '';
+      console.log(`${r.label.padEnd(46)} | N=${String(r.n).padStart(3)} | win=${pct(r.win).padStart(6)} ±${pct(r.se).padStart(5)}${drw} | ${f1(r.sec).padStart(6)}s | hull=${pct(r.hullA).padStart(5)}/${pct(r.hullB).padStart(5)} | lost=${f1(r.lostA).padStart(4)}/${f1(r.lostB).padStart(4)}${solo}`);
     }
   }
 }

@@ -115,7 +115,7 @@ export const SIM = {
   formationSpacing: 400,     // lateral/vertical spacing between ships at start (m)
   minSpreadHitMult: 0.05,    // floor on spread hit multiplier
   initialCooldownShare: 0.5, // start weapons at half reload so discrete kill time matches continuous average
-  probeRanges: [2500, 4500, 7500, 11500, 16000], // candidate optimal gun ranges (m)
+  probeRanges: [2500, 4500, 7500, 11000, 16000], // candidate optimal gun ranges (m; each * rangeCloseMult < gun reach)
   optRangeDpsShare: 0.95,    // pick farthest range reaching at least this share of peak gun DPS
   rangeCloseMult: 1.05,      // close toward target above optRange * rangeCloseMult
   rangeBackMult: 0.85,       // back off below optRange * rangeBackMult

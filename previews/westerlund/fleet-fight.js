@@ -154,49 +154,41 @@ export function shipBlueprint(shipData, { clsOverride = null, noTorps = false } 
   const torps = noTorps ? 0 : Math.floor((shipData.cells || 0) / TORPEDO.cellsPerTorp);
   const fighters = CARRIERS.counts[shipData.id] || 0;
 
-  // Optimal range: distance at which own guns deal the most raw DPS (Part B.11).
-  // Prefer the farthest distance that reaches >= SIM.optRangeDpsShare of peak gun DPS so spinal/heavy ships hold range.
-  const dpsAt = (dist) => {
-    let total = 0;
-    for (const w of weapons) {
-      if (w.free === 0 || dist > w.reach) continue;
-      total += (w.dmg * w.barrels) / w.reload;
+  // Optimal range & best bearing: compute achievable gun DPS jointly across range and bearing using the exact
+  // same free-bit and spinal-cone rules as gunCanSee() (Part B.11). Blocked guns never steer optRange.
+  const bestAtRange = (dist) => {
+    let topDps = 0, topBearing = 0;
+    for (const ang of PROBE_BEARINGS) {
+      const lx = Math.cos(ang), lz = Math.sin(ang);
+      const bit = dirBit(lx, 0, lz);
+      let dps = 0;
+      for (const w of weapons) {
+        if (dist > w.reach || ((w.free >>> bit) & 1) === 0) continue;
+        if (w.role === 'spinal') {
+          const dot = lx * w.d[0] + lz * w.d[2];
+          if (dot < COS_SPINAL) continue;
+        }
+        dps += (w.dmg * w.barrels) / w.reload;
+      }
+      if (dps > topDps + 1e-9) { topDps = dps; topBearing = ang; }
     }
-    return total;
+    return { dps: topDps, bearing: topBearing };
   };
+  const rangeEval = SIM.probeRanges.map((r) => ({ r, ...bestAtRange(r) }));
   let bestDps = 0;
-  for (const r of SIM.probeRanges) {
-    const d = dpsAt(r);
-    if (d > bestDps) bestDps = d;
-  }
+  for (const e of rangeEval) if (e.dps > bestDps) bestDps = e.dps;
   let optRange = SIM.probeRanges[1];
+  let bestBearing = 0;
   if (bestDps > 0) {
-    for (let i = SIM.probeRanges.length - 1; i >= 0; i--) {
-      if (dpsAt(SIM.probeRanges[i]) >= bestDps * SIM.optRangeDpsShare) {
-        optRange = SIM.probeRanges[i];
+    for (let i = rangeEval.length - 1; i >= 0; i--) {
+      if (rangeEval[i].dps >= bestDps * SIM.optRangeDpsShare) {
+        optRange = rangeEval[i].r;
+        bestBearing = rangeEval[i].bearing;
         break;
       }
     }
   } else if (cls === 0) {
     optRange = SIM.probeRanges[0];
-  }
-
-  // Best side to turn toward target at optRange (Part B.11).
-  let bestBearing = 0, bestSideDps = -1;
-  for (const ang of PROBE_BEARINGS) {
-    const lx = Math.cos(ang), lz = Math.sin(ang);
-    const bit = dirBit(lx, 0, lz);
-    let dps = 0;
-    for (const w of weapons) {
-      if (optRange > w.reach) continue;
-      if (((w.free >>> bit) & 1) === 0) continue;
-      if (w.role === 'spinal') {
-        const dot = lx * w.d[0] + lz * w.d[2];
-        if (dot < COS_SPINAL) continue;
-      }
-      dps += (w.dmg * w.barrels) / w.reload;
-    }
-    if (dps > bestSideDps + 1e-9) { bestSideDps = dps; bestBearing = ang; }
   }
 
   return {

@@ -66,13 +66,18 @@ test('dirBit matches every canonical direction in gun-list.js DIRS and classOf/g
   assert.equal(sovSpine.dmg, SPINAL_GUNS[3].dmg);
 });
 
-test('every faction 24-ship fleet has 1 DN, 3 BC (incl. carrier), 8 Cr, 12 Fr and optRange uses guns only', () => {
+test('every faction 24-ship fleet has 1 DN, 3 BC (exactly 1 carrier), 8 Cr, 12 Fr and optRange uses guns only', () => {
   for (const f of Object.keys(ROSTER)) {
     const { list } = buildFleet(f);
     assert.equal(list.length, 24, `${f} fleet must have 24 ships`);
     const counts = { 2: 0, 3: 0, 4: 0, 5: 0 };
-    for (const bp of list) counts[bp.cls] = (counts[bp.cls] || 0) + 1;
+    let carriers = 0;
+    for (const bp of list) {
+      counts[bp.cls] = (counts[bp.cls] || 0) + 1;
+      if (bp.fighters > 0) carriers++;
+    }
     assert.deepEqual(counts, { 2: 12, 3: 8, 4: 3, 5: 1 }, `${f} fleet class mix mismatch`);
+    assert.equal(carriers, 1, `${f} fleet must have exactly 1 carrier, got ${carriers}`);
   }
   const exuCarrier = buildFleet('exu').list.find((b) => b.fighters > 0);
   const nmbCarrier = buildFleet('nmb').list.find((b) => b.fighters > 0);
@@ -89,7 +94,7 @@ test('every faction 24-ship fleet has 1 DN, 3 BC (incl. carrier), 8 Cr, 12 Fr an
   }
 });
 
-test('engine rules: blind PD stops 0 torpedoes, single-target spread has 0 penalty, stranded fighters end fight', () => {
+test('engine rules: blind PD, single-target spread, stranded fighters, great-gun closing, and blocked-spinal optRange', () => {
   const mk = (id, len, guns = [], cells = 0) => ({ id, name: id, fleet: 'test', len, cells, guns });
   const gun = (kind, bore, free = ALL_FREE) => ({ kind, bore, barrels: 1, turn: kind !== 'spine', free, d: [1, 0, 0] });
 
@@ -111,7 +116,6 @@ test('engine rules: blind PD stops 0 torpedoes, single-target spread has 0 penal
     mk('t2', 1500, []),
     mk('t3', 1500, []),
   ];
-  // With only 1 spinal gun, at most 1 target is engaged per tick even with 4 enemies listed
   const rFocus = fight([dn], targets, { seed: 11, startDist: 10000, noMove: true, noTurn: true, fireMode: 'focus', maxSeconds: 400 });
   const rSpread = fight([dn], targets, { seed: 11, startDist: 10000, noMove: true, noTurn: true, fireMode: 'spread', maxSeconds: 400 });
   assert.equal(rSpread.sides[0].hits, rFocus.sides[0].hits, 'single-gun ship in spread mode must take zero spread penalty');
@@ -124,6 +128,20 @@ test('engine rules: blind PD stops 0 torpedoes, single-target spread has 0 penal
   assert.equal(rStranded.winner, 1);
   assert.ok(rStranded.seconds < 120, `battle should end when carrier dies, got ${rStranded.seconds}s`);
   assert.equal(rStranded.sides[0].fightersLost, rStranded.sides[0].fightersLaunched);
+
+  // Two great-gun Sovereigns must close inside 12 km great-gun reach and fire on each other
+  const greatSov = mk('great-sov', 3000, Array.from({ length: 12 }, () => gun('rail', 4.5, ALL_FREE)));
+  const rGreat = fight([greatSov], [greatSov], { seed: 5, startDist: 15000 });
+  assert.ok(rGreat.sides[0].shots > 0 && rGreat.sides[1].shots > 0, 'great-gun Sovereigns must close into reach and fire');
+  assert.ok(rGreat.seconds < 1800, `great-gun Sovereigns should kill before timeout, got ${rGreat.seconds}s`);
+
+  // A spinal whose own bow direction (+x, bit 21) is blocked must not steer optRange to 16 km
+  const blockedSpineShip = mk('blocked-spine', 1500, [
+    gun('spine', 6.0, 1 << 0), // only bit 0 (-x,-y,-z) free, bow bit 21 blocked
+    gun('rail', 3.0, ALL_FREE), // working heavy turret (8 km reach)
+  ]);
+  const blockedBp = shipBlueprint(blockedSpineShip);
+  assert.ok(blockedBp.optRange <= 8000, `blocked spinal must not set optRange to ${blockedBp.optRange}`);
 });
 
 test('Proof 1: same seed gives the exact same result byte for byte on two runs', () => {
