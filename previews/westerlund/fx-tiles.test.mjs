@@ -5,7 +5,7 @@ const DIR = process.env.THREE_DIR; if (!DIR) test('store', { skip: 'THREE_DIR is
 else {
   registerHooks({ resolve: (s, c, n) => n(s === 'three' ? pathToFileURL(`${DIR}/build/three.module.js`).href : s.startsWith('three/addons/') ? pathToFileURL(`${DIR}/examples/jsm/${s.slice(13)}`).href : s, c) });
   globalThis.document ??= { createElement: () => ({ getContext: () => new Proxy({}, { get: () => () => ({ data: [] }) }), style: {} }), addEventListener() {} }; globalThis.window ??= globalThis;
-  const THREE = await import('three'), { Squares, Turns, STORE, SHARP, SMALL, cell, round } = await import('./fx-tiles.js'), { Nova } = await import('./fx-nova.js'), V = (...a) => new THREE.Vector3(...a), eye = V(0, 0, 0), DT = 1 / 60;
+  const THREE = await import('three'), { Squares, Turns, STORE, SHARP, SMALL, cell, round } = await import('./fx-tiles.js'), { Nova, NOVA_F } = await import('./fx-nova.js'), V = (...a) => new THREE.Vector3(...a), eye = V(0, 0, 0), DT = 1 / 60;
   const ball = (o) => ({ key: 'exu1', a: 1, p: V(0, 0, -900), R: 100, wide: 200, steps: 24, ...o }), part = (j) => cell(j), over = ([x, y, s], [u, v, t]) => x < u + t && u < x + s && y < v + t && v < y + s;
   // n pictures of the same blasts: at(i, a) gives the blasts of picture i
   const play = (T, n, at, most = 1e9, each = () => {}) => { for (let i = 0; i < n; i++) { T.begin(eye); const l = at(i); T.share(l); const es = l.map((q) => (q.out ? T.hold(q) : T.add(q))), out = T.end(most); each(out, es, i); } };
@@ -59,4 +59,5 @@ else {
     assert.ok(Number.isNaN(tanh(200)) && Math.abs(slice(-9, 9, 0, .1) - .1 * .886 * 2 / 18) < 1e-6, 'as thin as it is, all of it is met'); for (const w of [.004, .02, .1]) for (let l = -3; l <= 3; l += .37) for (let a = -3; a <= 3; a += .41) for (const c of [-1, 0, .7]) assert.ok(slice(l, a, c, w) >= 0, [l, a, c, w].join());
     const keep = /vec4 keep\(vec4 c\)\{.*/.exec(src('./fx-tiles.js'))[0]; assert.ok(keep.indexOf('isnan(c)') > 0 && keep.indexOf('isnan(c)') < keep.indexOf('min('));
   });
+  test('crystals and slivers are drawn from any distance: the way to them has no limit of a few radii', () => { const m = /float t0=(-?[\de.]+),t1=([\de.]+),turn/.exec(NOVA_F(2)); assert.ok(m && +m[1] <= -1e5 && +m[2] >= 1e5, m?.[0]); });
 }
