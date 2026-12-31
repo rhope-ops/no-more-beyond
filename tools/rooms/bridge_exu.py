@@ -150,7 +150,7 @@ def build(shot, opt):
     hit = lambda pts, b_: any(b_[0] < u[0] < b_[1] and b_[2] < u[1] < b_[3] for u in pts)
     for k_ in range(10):
         for _ in range(4000):
-            p = c + np.array([pr.uniform(-1.42, 1.42), pr.uniform(-.55, .74)])
+            p = c + np.array([pr.uniform(-1.42, 1.42), pr.uniform(-.24, .74)])
             d = (c - p) * pr.uniform(.08, .16) + pr.normal(size=2) * .07
             pts = [p - d * j + pr.normal(size=2) * .012 for j in range(4)][::-1]
             fine = np.concatenate([np.linspace(a, e_, 12) for a, e_ in zip(pts[:-1], pts[1:])])

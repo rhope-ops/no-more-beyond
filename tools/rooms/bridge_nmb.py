@@ -202,6 +202,7 @@ def build(shot, opt):
             only.objects.link(o)
     a, b_, h = SHIPS[0][:3]
     kit.area('keel', put(a + .30, b_ - 1.0, .16), put(a, b_, h - .06), (1.0, .22), 6.5 * g('keel'), (.80, .82, 1.), 110).light_linking.receiver_collection = only
+    kit.area('keel edge', put(a - .55, b_ - .62, .10), put(a - .05, b_, h - .20), (.9, .03), 5. * g('keel'), (.86, .80, 1.), 60).light_linking.receiver_collection = only  # a thin low light along the lower edge of the keel
     b = kit.Bag()
     b.box((0, y, 2.338), (3.9, .10, .004))
     t = mat.Tree('sky')  # the strip as the liquid shows it: cross ribs, dust on the glass, darker to its ends

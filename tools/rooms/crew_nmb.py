@@ -157,6 +157,9 @@ CREW['q-slab'] = (as_('wait', 1.82), D(SEAT, shift=(0, -.44, 0), hips=(-5, 0, 0)
 # an officer who gives an order: one arm out to the work, the other on the rest
 CREW['q-order'] = (as_('wait', 1.80), D(SEAT, shift=(0, -.44, 0), hips=(2, 6, 0), back=(10, 10, 2), head=(4, 4, 0), shoulderR=(6, 10),
                    handL=((.24, .74, -.32), (.95, -.1, .15), (0, -1, 0), (-.6, -.3, -1)), handR=((.47, 1.08, .15), (.95, .08, -.10), (0, -.85, -.5), (-.1, -.9, 1)), curlL=REST, curlR=[(14, 20, 14), (6, 8, 6), (30, 36, 20), (40, 44, 24), (46, 48, 26)]), D(UNI, long=.10, collar=.070))
+# the same officer with the arm stretched out to the work: hand and forearm in one line, the first finger points
+CREW['q-send'] = (as_('wait', 1.80), D(SEAT, shift=(0, -.44, 0), hips=(2, 6, 0), back=(10, 10, 2), head=(4, 4, 0), shoulderR=(6, 10),
+                  handL=((.24, .74, -.32), (.95, -.1, .15), (0, -1, 0), (-.6, -.3, -1)), handR=((.535, 1.03, .17), (.93, .26, -.06), (0, -.9, -.4), (-.1, -.9, .6)), curlL=REST, curlR=[(14, 20, 14), (4, 6, 4), (34, 44, 26), (42, 50, 28), (46, 52, 28)]), D(UNI, long=.10, collar=.070))
 # lying on a couch: made as if she sat far back; the room tilts her (fetch, tilt)
 CREW['q-lie'] = (as_('slate', 1.70), D(footL=(.70, -.10, -10, .02, -10), footR=(.62, .12, 12, .10, -4), shift=(0, -.44, 0), hips=(-16, 0, 0), back=(0, 0, 0), head=(-2, 0, 0),
                  handL=((.20, .70, -.30), (.98, -.05, .1), (0, -1, 0), (-.6, -.3, -1)), handR=((.24, .74, .12), (.75, -.1, -.6), (0, -1, 0), (-.5, -.6, 1)), curlL=REST, curlR=REST), D(UNI, long=.12))

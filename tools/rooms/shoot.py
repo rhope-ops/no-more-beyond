@@ -218,6 +218,8 @@ def run(name, work, a):
         root = fetch(work, p, (x, y, z), turn, p != shot.get('near'), wear)
         if not (wear or {}).get('ghost'):
             held(work, p, root, M)
+        if (wear or {}).get('cuff'):
+            bridge_kit.cuff(root, p)
         if p in shot.get('headset', ()):
             bridge_kit.over(M, root, p, shot.get('worn', 'set'))
         hall.crowd(root, copies)

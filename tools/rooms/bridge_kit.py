@@ -122,6 +122,20 @@ def over(M, root, name, kind='set'):
         o.parent = root
 
 
+def cuff(root, name, side='R'):
+    """the long cuff of a shirt under the sleeve, for an arm that is stretched so far that the sleeve slides back"""
+    d = np.load(f'cast/{name}.npz')
+    ix = {b: i for i, b in enumerate(d['bones'])}
+    a, c = view.tob(d['N'][[ix['farm' + side], ix['hand' + side]]])
+    ax = (c - a) / np.linalg.norm(c - a)
+    long = np.linalg.norm(c - a)
+    rng = np.random.default_rng(3)
+    b = kit.Bag()
+    b.lathe(a + ax * long * .52, ax, [(long * t, r + rng.uniform(-.0012, .0012)) for t, r in zip(np.linspace(0, .37, 12), np.linspace(.043, .0335, 12))] + [(long * .375, .0315), (long * .36, .029)], 40, lids=False)
+    o = b.make('cuff', next(q for q in root.children if q.name.split('.')[0].endswith('jacket')).material_slots[0].material, smooth=True)
+    o.parent = root
+
+
 def levers(M, x, y, turn, z, n=5, gap=.055, long=.16, seed=0, box=True):
     """a bank of breaker levers in a slotted plate; each stands as it was left"""
     rng = np.random.default_rng(seed)
