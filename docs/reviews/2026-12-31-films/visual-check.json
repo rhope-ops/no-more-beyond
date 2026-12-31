@@ -1,0 +1,108 @@
+{
+  "mode": "visual",
+  "images": 6,
+  "effort": "medium",
+  "usage": {
+    "input_tokens": 10010,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 4155,
+    "output_tokens_details": {
+      "thinking_tokens": 1184
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "usd": 0.1231,
+  "totalUsd": 4.753,
+  "description": "1. Shipyard Combat page at 1000x720. It has a two-row header, a folded 'Energy weapons' bar and a large film area with narrow black side bars. In the film, a blue-white beam runs from a dark iridescent ship at the left edge through a long grey plated ship with a pronged bow. There is a white-hot impact, orange fireballs and loose fragments. Below are the title 'Heavy particle beam', the playback buttons, Yes/Maybe/No, Finish 1/2/3 and 'Details & note'. No buttons overlap. 2. The same page at 1707x960, with a one-row header and all controls in one bottom row. The film is at a slightly different moment, with more breakup at the bow. Text and buttons are clear of each other. 3. Ships grid at 1000x720, Jovian Systems Navy selected. A graphics acceleration notice and the faction list are on the left, with twelve cards on the right. Helike is marked Yes and Finish 3, Herse Yes and Finish 2, both with white outlines. The thumbnails are dark blue-grey ships, several of them plain boxes. Carme and Leda show what looks like the same chamfered box. Kore shows a mechanical suit that runs behind its text and buttons. 4. Music tab at 1000x720. 'No Quarter' is playing, with a progress line inside the track button and a separate skip bar below it, both about halfway. Rating buttons and a note field follow. 'Bombardment' is below with its skip bar at the start. 5. Nine film moments. A dark wedge-shaped gun housing with a short round muzzle sits on a teal and violet tiled hull, then charges with blue arcs. A blue-white beam cuts through a grey ship with a three-pronged bow. The ship breaks in two with fire and fragments. The muzzle then glows red and cools slightly. 6. Nine film moments. A pointed triangular iridescent ship with orange edge lines and one keel below gathers violet arcs and a dark, lens-like ring on its roof. A white-violet beam goes through a grey ship with six engine plumes and reaches a second target behind it. Both become a large cloud of fragments, a thin violet trail fades, and the firing ship is shown again with a small orange glow on the roof.",
+  "findings": [
+    {
+      "severity": "MAJOR",
+      "place": "Image 3, Kore card, top right of the grid",
+      "problem": "The suit picture runs behind 'Mining suit 1 \u00b7 5 m' and 'before: Diving Bell', and its legs run behind the Yes/Maybe/No and Finish buttons. The text is harder to read, and this breaks the rule that text never overlaps.",
+      "repair": "Scale the suit to fit the free band between the text and the buttons, as on the other cards."
+    },
+    {
+      "severity": "MAJOR",
+      "place": "Image 3, Carme card (row 1, column 1) and Leda card (row 2, column 1)",
+      "problem": "Both are labelled as 3 m suits, but both show what looks like the same chamfered box with panel lines. It reads as a crate or building block, not a suit, and the two subjects cannot be told apart.",
+      "repair": "Show the correct suit model for each card. If these are the real models, rebuild them with a readable body, limbs and visor."
+    },
+    {
+      "severity": "MAJOR",
+      "place": "Image 6, middle row frames 2 and 3, bottom row frames 1 and 2",
+      "problem": "The destroyed ships become a cloud of thin, flat flakes of similar size. It looks like paper confetti, with no recognisable hull sections, frames or engines, so the mass of the ships is lost.",
+      "repair": "Break the hull into a few large, thick sections with visible decks and ribs, then add medium and fine debris with a wide range of sizes."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Image 6, top row frame 3, side of the hull below the orange line, right of centre",
+      "problem": "A jagged pure black patch appears in the plating during charging. It reads as missing geometry or a hole, not as a deliberate effect.",
+      "repair": "Check the plates and shadows at this moment. Close the gap, or show lit structure beneath it if the plates are meant to open."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Image 5, middle row, and images 1 and 2, bow of the grey target ship",
+      "problem": "The bow ends in separate long prongs. The Extrasolar Union rule asks for a chisel wedge. No class code or number can be made out on the visible hull either.",
+      "repair": "Confirm that this is the current Extrasolar hull. If not, use the chisel wedge hull with the code and number on roof and belly."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Images 1 and 2, centre of the film, where the beam meets the hull",
+      "problem": "The white glow burns out the impact area, so the cut edge and the damage are hard to read.",
+      "repair": "Lower the bloom and exposure at the impact so that the molten edge and the broken plates stay visible."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Image 5, bottom left frame, fragments around the break",
+      "problem": "Several fragments are flat, sharp triangles and star shapes with little visible thickness. They look like cut card beside the detailed hull.",
+      "repair": "Give the larger fragments plate thickness, torn edges and some attached structure."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Image 3, all cards with a 'before:' line, for example Hermippe, Sinope and Dia",
+      "problem": "The 'before:' line sits so close under the type line that the letters almost touch.",
+      "repair": "Add about 4 px between the two lines."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Image 3, Helike and Herse cards, second line",
+      "problem": "The text is cut off at 'Navy tender 1, not ...' and 'Navy tender 2, not ...', so the meaning is lost.",
+      "repair": "Shorten the label or let it wrap to a second line."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Images 3 and 4, search field in the header",
+      "problem": "The placeholder is cut off at 'Find a name, old or'. Images 1 and 2 show the shorter 'Find a name', which fits.",
+      "repair": "Use 'Find a name' on every tab."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Image 3, ship thumbnails across the grid",
+      "problem": "The dark blue-grey ships on a near-black background lose their outline and surface detail, which makes them hard to judge. The button rows also touch or cover the lower edge of several ships.",
+      "repair": "Add a soft rim light or raise the exposure, and move the ships slightly up from the buttons."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Image 4, No Quarter, track button and skip bar",
+      "problem": "Two bars directly above each other show the same progress. This is needless clutter for a page that should be minimal.",
+      "repair": "Keep the skip bar and remove the progress line inside the track button."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Image 3, visible part of the grid",
+      "problem": "Erinome and Viaticum are not in the picture, so their approved marks cannot be confirmed. Only Helike and Herse are shown as approved.",
+      "repair": "Supply a picture of the cards for Erinome and Viaticum with their marks visible."
+    }
+  ],
+  "toy_or_impossible": "Yes, in places. In image 3, Carme and Leda look like crates, and Helike, Herse, Elara and Dia are also very boxy. Herse reads as two stacked blocks, although Helike and Herse are already marked Yes. In image 6, the debris looks like paper confetti, and some fragments in image 5 look like flat card. The large flat hull tiles in the close views of image 5 are slightly plastic but still acceptable. Beams visible from the side, smoke-like wisps and long engine plumes are not strictly realistic in a vacuum, but they read as normal film effects. The large ships in images 1, 2 and 5 otherwise look heavy and believable.",
+  "occlusions": "No interface element covers the beam or the target in images 1 and 2. The impact glow hides part of the damage, but the path of the attack stays clear. In images 5 and 6 the beams are also clear, although debris hides the far end of the beam in the middle row of image 6. For text, the Kore picture in image 3 runs behind two text lines and the buttons. No other text is covered, but the 'before:' lines are very tight, and some labels are cut off.",
+  "people": "No people are visible. Kore in image 3 is a mechanical mining suit with no visible wearer. Its arms seem to end in claws or grippers, and no separate tool can be made out in either one at this size.",
+  "likeness": "The dark ring with a bright bent halo in image 6, top row frame 3, recalls the black hole in Interstellar. The long triangular ship in image 6 has a faint likeness to a Star Destroyer from Star Wars, but the iridescent surface, the orange lines and the single keel set it apart. The beam cutting through capital ships is a common science fiction image and does not point to one source. No brand logos are visible."
+}
