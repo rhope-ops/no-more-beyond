@@ -59,13 +59,13 @@ Rules of 2026-12-23 (order of the coordinator, all in `battle.js`; `play-choice.
 
 | Place | By hand | Auto | Escape |
 |---|---|---|---|
-| open (c1), Dec 31 | 83 to 92% | 25 to 46% | 33 to 45% |
-| rocks (l1), Dec 31 | 100% | 10 to 45% | 78 to 84% |
-| ambush (a1), Dec 31 | 93 to 96% | 33 to 55% | 32 to 50% |
+| open (c1), Dec 31 | 80 to 92% | 25 to 46% | 30 to 48% |
+| rocks (l1), Dec 31 | 100% | 10 to 45% | 68 to 84% |
+| ambush (a1), Dec 31 | 75 to 100% | 33 to 55% | 32 to 50% |
 | start ship (yard1) | 76 to 81% | 24 to 28%, mean 25% | about 58% |
 | large ship (yard2) | 78 to 83%, mean 81% | 26 to 34%, mean 31% | about 50% |
 
-The three rows of Dec 31, 2026 are new counts, three or more sets of 20 to 40 fights with other seeds: `nmb-P-role5` was redrawn, its three engines lie open to the side, and the old numbers of the places did not hold any more. By hand is now easier than the goal; c1 and a1 are a little kinder to auto than the goal.
+The three rows of Dec 31, 2026 are new counts, five sets of 20 to 40 fights with other seeds (the rows without a date are the older, larger count): `nmb-P-role5` was redrawn, its three engines lie open to the side, and the old numbers of the places did not hold any more. By hand is now easier than the goal; c1 and a1 are a little kinder to auto than the goal.
 
 The start ship has one laser and, since 2026-12-23, a small shield. Its first enemy has a fifth of the usual arms, aims at the drives, sends no boarders and leaves early (`RAIDER`). Before the shield no enemy gave both goals. The enemy of yard2 flies the same way since `exu-P-role5` has two inner guns; it has 40% of the usual arms and leaves when a tenth of its power is gone. In a1 most fights that auto does not win are draws (about 70% of all), as before. The numbers of the shield, and why auto in yard2 was at 15 to 18% before, are in `westerlund-small-shield.md`. In the open and in both yard places the start distance changes by up to 25% (yard1 and yard2: 40%) from game to game (`vary`; the first game has the distance of the place), and the choice screen counts its trials at the distance of the fight that it shows. Reason: without it a small change of the enemy flipped most fights. It helps, but it does not cure: in c1 the result by hand still falls from 85 to 58% between a mass of 1.18 and 1.22, so count again after each change of a rule. At one fixed distance an escape is often all or nothing.
 - Price: the usual plan of a good captain wins 85% against the Federation and 81% against the Reach (47 and 53% before). Their own habits must get stronger, not their mass.
