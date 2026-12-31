@@ -18,7 +18,7 @@
 .face{position:relative;overflow:hidden;background:#050608;aspect-ratio:16/9;color:var(--ink);text-align:left;font-weight:400}.face>canvas{width:100%;height:100%;display:block}
 .face.big{aspect-ratio:auto;height:100%;min-height:240px;touch-action:none}.face.big>.showgl{position:absolute;width:auto;height:auto}
 .shot .cap{display:flex;justify-content:space-between;gap:12px;padding:8px 0 0;align-items:start}.shot .cap b{font:600 17px "Barlow Semi Condensed",sans-serif;margin-right:10px}.shot .cap span{font-size:14px}.shot .cap p{font-size:14px;color:#c3c6c9}
-.shot .rate{position:static;flex:none;width:190px}.shot .grade,.showcard .grade{margin-left:0}.showcard .rate{width:auto}
+.shot .rate{position:static;flex:none;width:190px}.shot .grade{margin-left:0}.showcard .grade{margin-left:12px}.showcard .rate{width:auto}
 @container (max-width:420px){.shot .cap{flex-direction:column;gap:6px}.shot .cap>*{width:100%}.shot .rate{width:auto}}
 .showstage.solo{display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:hidden}
 .showcard{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:8px 16px;background:var(--panel);border-top:1px solid var(--line)}

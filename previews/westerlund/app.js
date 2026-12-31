@@ -412,21 +412,25 @@ addEventListener('keydown', (e) => { if (!hulls() || /TEXTAREA|INPUT/.test(e.tar
   const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d && S.view !== 'nine') { const all = STEPS(), i = all.findIndex((q) => q.lang === S.lang && (!q.n || q.n === S.n)); go(all[(i + d + all.length) % all.length]); } if (e.key === 'Escape' && S.view !== 'nine' && !alone()) go({ view: 'nine' }); const r = { y: 'y', m: 'm', n: 'n' }[e.key], q = '123'.includes(e.key) && e.key; if ((r || q) && S.view === 'one') save(shipKey(S.f, S.lang, S.kind === 'port' ? `port${S.n}` : K3()), r ? { r } : { q }); });
 
 // ---------- audio
-const au = $('#au'); let on = null, skipBar = null, wantSeek = null; const stop = () => { if (on) { on.setAttribute('aria-pressed', 'false'); $('i', on).style.width = 0; } if (skipBar) skipBar.value = 0; on = null; skipBar = null; wantSeek = null; };
+const au = $('#au'); let on = null, skipBar = null, wantSeek = null, srcReady = false, dragging = false; const stop = () => { if (on) { on.setAttribute('aria-pressed', 'false'); $('i', on).style.width = 0; } if (skipBar) skipBar.value = 0; on = null; skipBar = null; wantSeek = null; srcReady = false; dragging = false; };
 const cut = (file) => { let u; return async () => (u ??= URL.createObjectURL(new Blob([await bytes(file)], { type: 'audio/mpeg' }))); }; // one version as an address for the player
 const inTurn = (l) => { const c = l.map(cut); let i = 0; return () => c[i++ % c.length](); }; // several versions of one sound: each press plays the next one
-const trackSrc = (url) => { let u; return async () => (u ??= fetch(url).then((r) => (r.ok ? r.blob() : Promise.reject())).then((b) => URL.createObjectURL(b)).catch(() => url)); };
+const trackCache = new Map(), trackSrc = (url) => async () => { if (trackCache.has(url)) { const u = trackCache.get(url); trackCache.delete(url); trackCache.set(url, u); return u; } try { const r = await fetch(url); if (!r.ok) return url; const u = URL.createObjectURL(await r.blob()); trackCache.set(url, u); if (trackCache.size > 6) { const old = trackCache.keys().next().value; URL.revokeObjectURL(trackCache.get(old)); trackCache.delete(old); } return u; } catch { return url; } };
 function player(file, label, right, name, withSkip = false) {
   const b = el('button', { className: 'play', attr: { 'aria-pressed': 'false', 'aria-label': `Play ${name}` } }, el('span', { textContent: label }), right ? el('span', { textContent: right }) : null, el('i'));
   const bar = withSkip ? el('input', { type: 'range', className: 'skip', min: 0, max: 1000, value: 0, attr: { 'aria-label': `Skip in ${name}` } }) : null;
   const load = withSkip && typeof file === 'string' ? trackSrc(file) : file;
-  const start = (frac = null) => { stop(); on = b; skipBar = bar; wantSeek = frac; b.setAttribute('aria-pressed', 'true'); Promise.resolve(load.call ? load() : load).then((src) => { if (on !== b) return null; au.src = src; return au.play(); }).catch((e) => { if (e.name !== 'AbortError') { stop(); status('That sound did not load. Reload the page and try again.'); } }); };
+  const start = (frac = null) => { au.pause(); stop(); on = b; skipBar = bar; wantSeek = frac; b.setAttribute('aria-pressed', 'true'); Promise.resolve(load.call ? load() : load).then((src) => { if (on !== b) return null; srcReady = false; au.src = src; return au.play(); }).catch((e) => { if (e.name !== 'AbortError') { stop(); status('That sound did not load. Reload the page and try again.'); } }); };
   b.onclick = () => { if (on === b) { au.pause(); stop(); return; } start(); };
-  if (bar) { bar.oninput = () => { const f = +bar.value / 1000; if (on !== b) { start(f); return; } if (Number.isFinite(au.duration) && au.duration > 0) { au.currentTime = f * au.duration; $('i', b).style.width = `${f * 100}%`; } else wantSeek = f; }; return el('div', { className: 'track' }, b, bar); }
+  if (bar) {
+    bar.onpointerdown = () => { dragging = true; }; bar.onpointerup = bar.onpointercancel = bar.onchange = () => { dragging = false; };
+    bar.oninput = () => { const f = +bar.value / 1000; if (on !== b) { start(f); return; } if (srcReady && Number.isFinite(au.duration) && au.duration > 0) { au.currentTime = f * au.duration; $('i', b).style.width = `${f * 100}%`; } else wantSeek = f; };
+    return el('div', { className: 'track' }, b, bar);
+  }
   return b;
 }
-au.addEventListener('loadedmetadata', () => { if (wantSeek != null && Number.isFinite(au.duration) && au.duration > 0) { au.currentTime = wantSeek * au.duration; wantSeek = null; } });
-au.addEventListener('timeupdate', () => { const p = au.currentTime / (au.duration || 1); if (on) $('i', on).style.width = `${p * 100}%`; if (skipBar && document.activeElement !== skipBar) skipBar.value = Math.round(p * 1000); }); au.addEventListener('ended', stop);
+au.addEventListener('loadedmetadata', () => { if (!on) return; srcReady = true; if (wantSeek != null && Number.isFinite(au.duration) && au.duration > 0) { au.currentTime = wantSeek * au.duration; $('i', on).style.width = `${wantSeek * 100}%`; if (skipBar && !dragging) skipBar.value = Math.round(wantSeek * 1000); wantSeek = null; } });
+au.addEventListener('timeupdate', () => { if (!on || !srcReady) return; const p = au.currentTime / (au.duration || 1); $('i', on).style.width = `${p * 100}%`; if (skipBar && !dragging) skipBar.value = Math.round(p * 1000); }); au.addEventListener('ended', stop);
 const secs = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
 // form: 'full' is a complete track, without it the piece is a sketch. version 2 was made after the notes on version 1, which stays beside it
 function piece(m, title, label, d) { const n = m.version > 1 && !m.part ? ` ${m.version}` : '', key = `music-${m.cue}-${d}${m.version > 1 ? `-${m.version}` : ''}`; return el('div', { className: 'piece' }, player(`audio/${m.file}`, label + n, secs(m.seconds), `${title}, ${label}${n}`, true), el('p', { textContent: `${SONGS[m.file]?.[1] || SONGS[m.cue]?.[1] || m.idea} ${m.bpm} beats per minute.` }), rate(key, `${title}, ${label}${n}`), noteBox(key, 'Note')); }

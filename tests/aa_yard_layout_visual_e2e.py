@@ -49,7 +49,6 @@ for ship in ("Herse", "Helike", "Erinome", "Viaticum"):  # through its card: Nex
     SHOTS.append((f"turn-{ship.lower()}", "pending", """(async () => { document.querySelector('#pending .p-bar .go').click(); const has = () => (document.querySelector('.p-big h3')?.textContent || '').startsWith('SHIP'), press = (t) => [...document.querySelectorAll('.p-big button')].find((b) => b.textContent === t).click();
       for (let i = 0; i < 40 && !has(); i++) { press('Next'); await new Promise((r) => setTimeout(r, 60)); } press('Turn it in 3D'); })()""".replace("SHIP", ship), 0))
 
-ONLY = set()  # populated from YARD_LAYOUT when explicitly asked; empty when YARD_LAYOUT=all draws all
 FILMS = ("combat", "world", "interface", "archive")
 
 
