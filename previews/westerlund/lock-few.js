@@ -5,22 +5,23 @@
 // The moment counts when the missile leaves, so what the alert says is true when he presses. A missile at the wrong moment is lost, and nothing happens
 import { SPINE, TUBES } from './lock-ships.js'; import { SIDES } from './lock-walls.js'; import { loses } from './lock-holds.js'; import { tech } from './lock-wings.js'; import { alarm } from './lock-alerts.js';
 export const FEW = {
-  most: 4 /* he takes with him */, half: .5 /* of a shield: above it is the moment of a Breaker, below it the one of a Disruptor */, charges: .6 /* so far a ship has solved him when its gun counts as charging */, late: .1 /* s before its shot nothing stops it any more */, grace: .4 /* s of his hand: so long after the moment a press still counts */,
+  most: 4 /* he takes with him */, up: 1 /* points of a shield: with more it stands, and a Breaker fits. With less it is down, and a Disruptor fits. Both show on the screen, so no alert tells how much of it is left */, half: .5 /* of his own shield: above it they fire a Breaker, below it a Disruptor */, charges: .6 /* so far a ship has solved him when its gun counts as charging */, late: .1 /* s before its shot nothing stops it any more */, grace: .4 /* s of his hand: so long after the moment a press still counts */,
   // what they do to a ship. out: s until its shield comes back. dark: s that the gun is dead after a Pulse. stuns: s without engines and guns. leaves: of the hull of a ship that is larger than his own (own: times his length), as with his railgun. A ship up to his own size is gone, and so is a larger one that has `ends` of its hull or less
   out: 15, dark: 8, stuns: 5, own: SPINE.own, leaves: SPINE.leaves, ends: .6,
   // the alert: s that one kind stands there for the same ship, and s until it comes again. A spinal gun that charges is an exception: there it stands as long as it charges
   shows: 4 /* counted only while the word is really on his screen: a danger can stand there in its place */, again: 12, rests: 6 /* s of quiet after one word before the next one, unless its missile hit. The Torpedo does not wait: engines come back soon */,
   // the alert speaks only when the missile is worth more than his beams, or he spends it on a ship that a few more shots end anyway. hull: share that a Torpedo still finds. size: with fewer missiles left than ships, a ship that holds less than so much of what the strongest one there holds is none for them: a small ship beside a large one, never one of three equal ones
-  worth: { hull: .4, size: .6 },
+  // full: of the shield for the word BREAKER: only one that nobody has hit yet
+  worth: { hull: .4, size: .6, full: .98 },
   // what a missile ship has on board and what its missiles do to him. No kind takes more than `most` of his whole hull, and only the Torpedo takes hull at all. gap: s after one until it loads the next. solved: the best of his solutions makes a Pulse worth it, and keep: so much of all of them is left. hurry: after a Disruptor each of their ships has solved him at least so far, so their shots come soon, one after another as always. held: s. His dodge, his emergency burn and his chaff work always
   theirs: { load: { breaker: 3, torpedo: 3, pulse: 3, disruptor: 3 }, order: ['torpedo', 'pulse', 'disruptor', 'breaker'], gap: 1.5, most: 1 / 3, solved: .8, keep: .3, hurry: .5, held: 3 },
 };
 // key: it fires this kind, always the same one. short: what it does, when: its moment, both for the choice before a battle. need: so much of the solution. fly: s to arrive, and s more for each km
 export const STRONG = [
-  { id: 'breaker', name: 'Breaker', key: '1', short: 'Takes their whole shield', when: 'While more than half of the shield is left', need: .5, load: 0 /* no wait: two presses are two missiles, each judged at its own press */, harm: 0, fly: [.6, .16], reach: 6.5, heat: 3, volley: 1, sound: 'missile-a' },
+  { id: 'breaker', name: 'Breaker', key: '1', short: 'Takes their whole shield', when: 'While their shield is up', need: .5, load: 0 /* no wait: two presses are two missiles, each judged at its own press */, harm: 0, fly: [.6, .16], reach: 6.5, heat: 3, volley: 1, sound: 'missile-a' },
   { id: 'torpedo', name: 'Torpedo', key: '2', short: 'Destroys the ship, or most of a very large one', when: 'When the engines are out', need: .5, load: 0, harm: 0, fly: [1.1, .3], reach: 6.5, heat: 4, volley: 1, sound: 'missile-exu' },
   { id: 'pulse', name: 'Pulse', key: '3', short: `Cancels their shot, and their guns stay off for ${FEW.dark} seconds`, when: 'When they are about to fire', need: .3, load: 0, harm: 0, fly: [.45, .1], reach: 6.5, heat: 2, volley: 1, sound: 'missile-c' },
-  { id: 'disruptor', name: 'Disruptor', key: '4', short: `Stops engines and guns for ${FEW.stuns} seconds`, when: 'While less than half of the shield is left', need: .5, load: 0, harm: 0, fly: [.6, .16], reach: 6.5, heat: 3, volley: 1, sound: 'missile-b' },
+  { id: 'disruptor', name: 'Disruptor', key: '4', short: `Stops engines and guns for ${FEW.stuns} seconds`, when: 'While their shield is down', need: .5, load: 0, harm: 0, fly: [.6, .16], reach: 6.5, heat: 3, volley: 1, sound: 'missile-b' },
 ];
 export const strong = (id) => STRONG.find((m) => m.id === id) || null;
 // a load as it may come from an old run: only kinds that exist, FEW.most at most
@@ -34,12 +35,12 @@ export class Few {
   get left() { return Object.values(this.f.tubes.left).reduce((a, b) => a + b, 0); }
   // ---------- when each kind is worth it
   moment(id, s) {
-    const { f } = this, { t } = f; if (!s || s.gone || s.mate) return false; const off = s.held0 > t || s.stun > t; if (id === 'breaker') return share(s) >= FEW.half; if (id === 'torpedo') return s.hurt.includes('engines') || off;
-    if (id === 'disruptor') return share(s) < FEW.half && !off && !(s.proof > t) && !(s.hurt.includes('engines') && s.hurt.includes('guns'));
+    const { f } = this, { t } = f; if (!s || s.gone || s.mate) return false; const off = s.held0 > t || s.stun > t; if (id === 'breaker') return s.sh > FEW.up; if (id === 'torpedo') return s.hurt.includes('engines') || off;
+    if (id === 'disruptor') return s.sh <= FEW.up && !off && !(s.proof > t) && !(s.hurt.includes('engines') && s.hurt.includes('guns'));
     return f.mix?.siege?.k === s.k || !(s.dark > t) && !off && s.phase !== 'off' && (s.flare ? !s.flare.fake && !s.flare.lost && s.flare.hit - t > FEW.late : s.T >= FEW.charges && !s.fall);
   }
   // is it worth one of four missiles? Only the alert asks: the moment counts without it
-  worth(id, s) { if (id === 'torpedo' && s.stun > this.f.t) return true; /* his own Disruptor holds it: the second half of one plan */ const W = FEW.worth, holds = (q) => q.full + q.top; if (this.f.mix?.siege?.k !== s.k && this.left < this.f.foes.length && holds(s) < W.size * Math.max(...this.f.foes.map(holds))) return false; return id !== 'torpedo' || s.hull >= s.full * W.hull; }
+  worth(id, s) { if (id === 'torpedo' && s.stun > this.f.t) return true; /* his own Disruptor holds it: the second half of one plan */ const W = FEW.worth, holds = (q) => q.full + q.top; if (this.f.mix?.siege?.k !== s.k && this.left < this.f.foes.length && holds(s) < W.size * Math.max(...this.f.foes.map(holds))) return false; return id === 'breaker' ? share(s) >= W.full : id !== 'torpedo' || s.hull >= s.full * W.hull; }
   // why it can't leave at all: nothing is lost then. null: it goes
   bars(m, s) { const Q = this.f.tubes; return !Q.left[m.id] ? (this.left ? 'none' : 'all') : this.f.wings?.beyond(s) ? 'range' : s.L < m.need ? 'lock' : this.air.some((a) => a.k === s.k) ? 'way' : null; }
   fires(id) {
