@@ -11,6 +11,7 @@ import { fieldOf, hexAt, apart as hexApart, content, parse } from './game-hex.js
 import { pace } from './game-map.js';
 import { stow } from './space.js';
 import { gather } from './play-world.js';
+import { FOOD } from './war-supply.js';
 // every number is a sample. KG: kg of plate for one unit of metal of intel-data.js: a ship of 60,000 t costs 60 units, so 60,000 t. NEVKG: kg of nevenite for one unit of a hop there (2.4 kg for 1,000 t, parts.js, and one unit for 60,000 t)
 export const KG = 1e6, NEVKG = 144, SHARE = { plate: .85, parts: .1, supplies: .05 };
 export const MINE = { plate: 1.2e6, parts: 2.8e5, fuel: 5e5, supplies: 2.5e5, nevenite: 520, most: 8, full: { plate: 1.2e9, parts: 1.6e8, fuel: 2e8, supplies: 1e8, nevenite: 4e5 } }; // kg in a day for one miner that works 1 day in 10 for the war (the rest of what build.js lets it dig feeds the towns). nevenite: for each unit of the place, by the whole station. full: a store that takes no more
@@ -142,12 +143,12 @@ class Staff { // what one step needs. It lives for one day and is never saved
 
   // ---- goods
   dig() {
-    const { w, x, my } = this; for (const p in my.works) { const W = my.works[p], P = w.places[p], s = P.store; if (!P.own) continue; if (P.kind === 'gate') { if (W.hp < 1 && W.last + 5 < w.day && this.alive(P.own) && x.use(this.home(P.own), 'plate', OUTPOST * SCARS, 'repair')) W.hp = Math.min(1, W.hp + SCARS * 2); continue; } const k = W.miners * clip(W.hp * 1.4, 0, 1) * (P.metal / 14);
-      const take = (rock, l) => { const want = l.filter(([g]) => (s[g] || 0) < MINE.full[g]), kg = sum(want, ([g, q]) => MINE[g] * q); if (!kg) return; const got = x.dig(p, rock, kg / .62) * .62 / kg; if (got > 0) for (const [g, q] of want) x.make(p, g, MINE[g] * q * got, 'mine'); }; take('ore', [['plate', k], ['parts', k]]); take('ice', [['fuel', W.miners * W.hp], ['supplies', W.miners * W.hp]]);
-      if ((s.nevenite || 0) < MINE.full.nevenite && !(my.xeno?.sealed?.[p] > w.day)) { const n = x.dig(p, 'nevenite', P.nev * MINE.nevenite * W.hp); if (n) x.make(p, 'nevenite', n, 'mine'); }
-      if (W.hp < 1 && W.last + 5 < w.day && !my.sieges?.[p]) { const plate = OUTPOST * SCARS; if (x.use(p, 'plate', plate, 'repair')) W.hp = Math.min(1, W.hp + SCARS * (STYLE[P.own]?.fast || 1)); } if (W.hp >= .999) W.hp = 1; }
+    const { w, x, my } = this; for (const p in my.works) { const W = my.works[p], P = w.places[p], s = P.store; if (!P.own) continue; const pf = x.ask('trade', 'placeFood', { at: p }), hMine = pf?.hungry ? (p === this.home(P.own) ? .75 : FOOD.hungryMine) : 1, hRep = (pf?.hungry ? FOOD.hungryRepair : 1) / (pf?.dockSlow || 1); if (P.kind === 'gate') { if (W.hp < 1 && W.last + 5 < w.day && this.alive(P.own) && x.use(this.home(P.own), 'plate', OUTPOST * SCARS, 'repair')) W.hp = Math.min(1, W.hp + SCARS * 2 * hRep); continue; } const k = W.miners * clip(W.hp * 1.4, 0, 1) * (P.metal / 14) * hMine;
+      const take = (rock, l) => { const want = l.filter(([g]) => (s[g] || 0) < MINE.full[g]), kg = sum(want, ([g, q]) => MINE[g] * q); if (!kg) return; const got = x.dig(p, rock, kg / .62) * .62 / kg; if (got > 0) for (const [g, q] of want) x.make(p, g, MINE[g] * q * got, 'mine'); }; take('ore', [['plate', k], ['parts', k]]); take('ice', [['fuel', W.miners * W.hp * hMine], ['supplies', W.miners * W.hp * hMine]]);
+      if ((s.nevenite || 0) < MINE.full.nevenite && !(my.xeno?.sealed?.[p] > w.day)) { const n = x.dig(p, 'nevenite', P.nev * MINE.nevenite * W.hp * hMine); if (n) x.make(p, 'nevenite', n, 'mine'); }
+      if (W.hp < 1 && W.last + 5 < w.day && !my.sieges?.[p]) { const plate = OUTPOST * SCARS; if (x.use(p, 'plate', plate, 'repair')) W.hp = Math.min(1, W.hp + SCARS * (STYLE[P.own]?.fast || 1) * hRep); } if (W.hp >= .999) W.hp = 1; }
     // convoys bring what an outpost has to the capital, one trip for each 4 days and hop. Enemies on the road or a siege stop them
-    if (w.day % 4 === 0) for (const p in my.works) { const f = w.places[p].own, H = f && this.home(f); if (!f || !this.alive(f) || p === H || my.sieges?.[p] || my.sieges?.[H]) continue; const route = this.path(p, H); if (!route) continue; let shut = false; for (let i = 1; i < route.length; i++) { const q = route[i]; if (w.places[q].link === route[i - 1] && w.places[q].own && rel(w, f, w.places[q].own) === 'war') { shut = true; break; } if (i < route.length - 1 && this.block(q, f)) { shut = true; break; } } if (shut) continue; let room = CARRY / Math.max(1, route.length - 1); /* plate would fill the convoy for years: a capital with less than one load of supplies, which its farms need, gets them first */ for (const g of (w.places[H].store.supplies || 0) < CARRY ? ['nevenite', 'supplies', 'parts', 'plate', 'fuel'] : ['nevenite', 'parts', 'plate', 'supplies', 'fuel']) { const kg = Math.min(room, (w.places[p].store[g] || 0) * .8); if (kg > 1) { x.move(p, H, g, kg); room -= kg; } } }
+    if (w.day % 4 === 0) for (const p in my.works) { const f = w.places[p].own, H = f && this.home(f); if (!f || !this.alive(f) || p === H || my.sieges?.[p] || my.sieges?.[H]) continue; const route = this.path(p, H); if (!route) continue; let shut = false; for (let i = 1; i < route.length; i++) { const q = route[i]; if (w.places[q].link === route[i - 1] && w.places[q].own && rel(w, f, w.places[q].own) === 'war') { shut = true; break; } if (i < route.length - 1 && this.block(q, f)) { shut = true; break; } } if (shut) continue; const isFarm = !!x.ask('trade', 'foodWorld', { at: p }); let room = CARRY / Math.max(1, route.length - 1); /* plate would fill the convoy for years: a capital with less than one load of supplies, which its farms need, gets them first */ for (const g of (w.places[H].store.supplies || 0) < CARRY ? ['nevenite', 'supplies', 'parts', 'plate', 'fuel'] : ['nevenite', 'parts', 'plate', 'supplies', 'fuel']) { const keep = g === 'supplies' && isFarm ? 1.5e7 : 0; const kg = Math.min(room, Math.max(0, (w.places[p].store[g] || 0) - keep) * .8); if (kg > 1) { x.move(p, H, g, kg); room -= kg; } } }
   }
   // does the player, or somebody who tells the player, see this place now? The same field, an own place or ship there, and the stations of the own faction
   sees(p, ships = true) { // ships: also look where the own ships are, which goes through all ships of the world
@@ -404,18 +405,21 @@ class Staff { // what one step needs. It lives for one day and is never saved
     for (const b of this.my.battles || []) for (const l of b.sides) for (const s of l) set.add(s);
     return set;
   }
+  isFreighter(S) {
+    return !!(S?.tags && (S.tags.includes('role:trader') || S.tags.includes('role:food')));
+  }
   speedOf(ships) {
     let low = Infinity;
     for (const s of ships) {
       const S = this.w.ships[s];
       if (!S) continue;
-      const v = pace(S) * (S.tags?.includes('role:trader') ? .85 : 1);
+      const v = pace(S) * (this.isFreighter(S) ? .85 : 1);
       if (v < low) low = v;
     }
     return Number.isFinite(low) ? low : 8;
   }
   battleHours(sides) {
-    const traderOnly = (l) => l.length === 1 && this.w.ships[l[0]]?.tags?.includes('role:trader');
+    const traderOnly = (l) => l.length === 1 && this.isFreighter(this.w.ships[l[0]]);
     if (traderOnly(sides[0]) || traderOnly(sides[1])) return MEET.freighterHours;
     const total = sides[0].length + sides[1].length;
     return clip(Math.round(MEET.fleetMinHours + Math.sqrt(Math.max(1, total)) * .7), MEET.fleetMinHours, MEET.fleetMaxHours);
@@ -627,15 +631,23 @@ class Staff { // what one step needs. It lives for one day and is never saved
       fleetCount++;
     }
     if (!fleetCount) return;
-    for (const s in w.ships) {
-      const S = w.ships[s];
-      if (!S || S.at != null || S.state !== 'fit' || !S.tags?.includes('role:trader') || !STYLE[S.own] || !HULLS[S.hull]) continue;
-      if (busyShips?.has(s)) continue;
-      const h = hexAt(w, s);
-      if (!h) continue;
-      const l = byField.get(fieldOf(h));
-      if (!l) continue;
-      l.push({ id: s, f: S.own, m: null, ships: [s], hex: h, field: fieldOf(h), moving: true, trader: true, mask: null });
+    const activeFactions = new Set();
+    for (const l of byField.values()) for (const q of l) activeFactions.add(q.f);
+    const foeOfActive = new Set();
+    for (const f of my.fs) {
+      for (const a of activeFactions) if (this.enemy(f, a)) { foeOfActive.add(f); break; }
+    }
+    if (foeOfActive.size) {
+      for (const s in w.ships) {
+        const S = w.ships[s];
+        if (!S || S.at != null || S.state !== 'fit' || !foeOfActive.has(S.own) || !this.isFreighter(S) || !HULLS[S.hull]) continue;
+        if (busyShips?.has(s)) continue;
+        const h = hexAt(w, s);
+        if (!h) continue;
+        const l = byField.get(fieldOf(h));
+        if (!l) continue;
+        l.push({ id: s, f: S.own, m: null, ships: [s], hex: h, field: fieldOf(h), moving: true, trader: true, mask: null });
+      }
     }
     let taken = null;
     for (const list of byField.values()) {
@@ -736,7 +748,7 @@ class Staff { // what one step needs. It lives for one day and is never saved
       if (H) {
         for (const s of sides[1 - e.won]) {
           const S = w.ships[s];
-          if (S?.tags?.includes('role:trader') && S.hold) {
+          if (this.isFreighter(S) && S.hold) {
             for (const g of Object.keys(S.hold)) {
               const kg = (S.hold[g] || 0) * MEET.raidLoot;
               if (kg > 1) stow(w, x, s, m.ships, g, kg);
