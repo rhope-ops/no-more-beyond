@@ -65,7 +65,7 @@ export function skin(sides = SIDES) {
 export const ARM_V = `uniform sampler2D uTe;attribute vec4 aH;varying vec4 vA;varying vec3 vB;
 void armAt(float ring,float arm,out vec4 a,out vec4 b,out vec4 c){float q=clamp(ring,0.,${RINGS - 1}.),i=min(floor(q),${RINGS - 2}.),f=q-i;int x=int(i)*3,y=int(arm+.5);a=mix(texelFetch(uTe,ivec2(x,y),0),texelFetch(uTe,ivec2(x+3,y),0),f);b=mix(texelFetch(uTe,ivec2(x+1,y),0),texelFetch(uTe,ivec2(x+4,y),0),f);c=mix(texelFetch(uTe,ivec2(x+2,y),0),texelFetch(uTe,ivec2(x+5,y),0),f);}
 // the form of a cut through the arm: round on the back, flat with a groove on the inner side, two thick muscles beside it
-float cutAt(float g,float u){float i=max(0.,-cos(g));return 1.+.05*cos(g*2.)-.24*i*i*i*i+.10*exp(-pow((abs(g-3.14159)-.95)/.42,2.))-.02*cos(g*7.+u*9.)*(1.-u);}
+float cutAt(float g,float u){float i=max(0.,-cos(g)),m=(abs(g-3.14159)-.95)/.42;return 1.+.05*cos(g*2.)-.24*i*i*i*i+.10*exp(-m*m)-.02*cos(g*7.+u*9.)*(1.-u);}
 void armSkin(vec3 q,out vec3 P,out vec3 N){vec4 a,b,c;armAt(q.y,q.z,a,b,c);vec3 t=normalize(c.xyz),n=normalize(b.xyz-t*dot(b.xyz,t)),s=cross(t,n);float g=q.x,u=q.y/${RINGS - 1}.,r=a.w,k=cutAt(g,u),dk=(cutAt(g+.02,u)-cutAt(g-.02,u))/.04;vec3 o=n*cos(g)+s*sin(g),e=-n*sin(g)+s*cos(g);
  vA=vec4(g,u,r,b.w);vB=vec3(q.z,c.w,0.);
  if(aH.w>.5){float l=aH.x,m=aH.y,z=r*aH.z;vec3 f=a.xyz+o*r*k*.92,d=o*1.9*l+t*(-1.5*l*l),w=normalize(cross(o,t));vec3 v=normalize(o*1.9-t*3.*l),z1=w,z2=cross(v,w);float h=.36*pow(1.-l,.75)+.004;P=f+(d+(z1*cos(m)+z2*sin(m))*h)*z;N=normalize(z1*cos(m)+z2*sin(m)+v*.2);vB.z=1.+l;return;}
@@ -103,5 +103,5 @@ void tubeLook(out vec3 col,out float ro,out float me,out float bump,out vec3 glo
  if(in1>.5){float dp=vK.y,coil=step(1.5,k)*step(k,2.5),src=step(2.5,k);col*=.55;col=mix(col,vec3(.20,.115,.055)*(.7+.6*b),coil);ro=mix(ro,.36,coil);
   // the coils take light one after the other, from the deep to the end
   float run=smoothstep(1.08-load*1.15,1.0-load*1.15+.16,dp),fl=.75+.25*sin(uGun.w*31.+dp*17.);glow+=light*load*(run*fl*(coil*.85+(1.-coil)*.30*b*b)+src*(1.6+1.2*load))+light*load*.08*dp;glow+=light*.05*dp*step(.001,load);}
- float h=max(0.,hot*(.30+.45*c+.55*smoothstep(.62,.30,b))*(1.-.3*worn)*(in1>.5?1.05:mix(1.25,.55,smoothstep(8.8,12.2,rr))));glow+=vec3(1.,.27*h,.07*h*h)*h*h*1.3;}
+ float h=max(0.,hot*(.30+.45*c+.55*(1.-smoothstep(.30,.62,b)))*(1.-.3*worn)*(in1>.5?1.05:mix(1.25,.55,smoothstep(8.8,12.2,rr))));glow+=vec3(1.,.27*h,.07*h*h)*h*h*1.3;}
 `;

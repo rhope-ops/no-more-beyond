@@ -129,7 +129,7 @@ export const PENDING = [...LATEST, ...DESIGNS.filter((d) => ![R, S].includes(d.g
 export const drafted = new Set(DRAFTS.map((d) => d.key));
 
 export class PendingPage {
-  // el, pick(key), save(key, change), said(key): the note of a mark, note(key, label), open(tab), turn(key): show this model in 3D, song(words, file) and sound(words, name): a button that plays it, hush(): stop it, state: S, keep
+  // el, pick(key), save(key, change), said(key): the note of a mark, older(key): that note is about the version before, note(key, label), open(tab), turn(key): show this model in 3D, song(words, file) and sound(words, name): a button that plays it, hush(): stop it, state: S, keep
   constructor(o) { Object.assign(this, o); this.S = o.state.pend ??= { g: '', open: true }; this.at = -1; this.build(); }
   key(d) { return d.mark || `pend-${d.id}`; } // mark: the answer belongs to the ship or the song itself, so it shows there too
   // answers can come from the database or from another tab at any time: then the counts and the button for all must follow
@@ -138,7 +138,7 @@ export class PendingPage {
   ans(d) { return this.pick(this.key(d)) || (d.more ? this.pick(`el-${d.id}`) : ''); }
   left(l = PENDING) { return l.filter((d) => !this.ans(d)); }
   // his own words on the film itself, for a card that was answered there
-  words(d) { const n = d.more && this.said(`el-${d.id}`); return n ? this.el('p', { className: 'p-his', textContent: `Your note on the film: “${n.trim()}”` }) : ''; }
+  words(d) { const n = d.more && this.said(`el-${d.id}`); return n ? this.el('p', { className: 'p-his', textContent: `Your note on the film${this.older?.(`el-${d.id}`) ? ' before this version' : ''}: “${n.trim()}”` }) : ''; }
   link(d) { return d.link ? this.el('a', { className: 'p-link', href: d.link[0], target: '_blank', rel: 'noopener', textContent: d.link[1] }) : null; }
   listen(d) { const l = [...(d.songs || []).map(([t, f]) => this.song(t, f)), ...(d.sounds || []).map(([t, s]) => this.sound(t, s))]; return l.length ? this.el('div', { className: 'p-play' }, ...l) : ''; }
   // the two shelves: what waits for him, and what he answered. A card that he answers now stays where it is until he comes back

@@ -60,6 +60,8 @@ const OTHER = {
 };
 export const ARCHIVE = { nmb: /^([ABR](ship|craft|role)|[AB]station|Yyard[1-4]|Ddef[1-4])/, mma: /^[ABR](ship|craft|role)/, exu: /^[ABCR](ship|craft|role)/ }; // old ships, stations, yards and forts that the owner took off the page. The models stay in their files
 // Ships that went to another faction: the pick of the new key starts as the pick of the old one. The white ships of No More Beyond belong to the UIC now
+// a film that has a new key since its old key went to a new film: what he said about it before AGAIN is under the old key
+export const MOVED = { 'el-rocks-c1': 'el-scales-c3' };
 export const wasKey = (k) => (/^fleet2-uic-[ABR]-(ship|craft|role)/.test(k) ? k.replace('-uic-', '-nmb-') : '');
 export const NEW_ONLY = ['agf', 'cng', 'asi', 'dem', 'mi1', 'mi2', 'mi3', 'mi4', 'mi5', 'mi6']; // a faction that has only new designs
 const seq = (set, key, n) => Array.from({ length: n }, (_, i) => [set, `${key}${i + 1}`]), shelf = {};
