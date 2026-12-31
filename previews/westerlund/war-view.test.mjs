@@ -1,0 +1,16 @@
+// The page that shows the war: the ships it draws are those of the world, at the hexes that the game gives them, without jumps. node --test war-view.test.mjs
+import test from 'node:test'; import assert from 'node:assert/strict';
+import { create } from './game-systems.js'; import { whereabouts } from './game-map.js'; import { parse, fieldOf, flat, bodyOf } from './game-hex.js'; import { GROUND } from './game-stars.js';
+import { shot, traffic, where, bend } from './war-view-traffic.js'; import { world } from './war-view-world.js'; import { HULL } from './war-view-hulls.js';
+const spot = (w, q) => (q.f ? [q.x, q.z] : null);
+test('30 days: every living ship of the system is there once, and its hex is that of the game', () => {
+  const g = create({ seed: 7 }); let n = 0, same = 0, off = 0; for (let d = 0; d < 30; d++) { g.days(1); if (g.w.fight) g.auto(); const s = shot(g.w, 'y1'), T = traffic(s, { hour: 0 }), ids = new Set(T.ships.map((q) => q.id)); assert.equal(ids.size, T.ships.length);
+    for (const id in g.w.ships) { const S = g.w.ships[id]; if (S.state === 'wreck') continue; const k = whereabouts(g.w, id); if (k && parse(k).y === 'y1') assert.ok(ids.has(id), `${id} is missing on day ${g.w.day}`); }
+    for (const q of T.ships) { const S = g.w.ships[q.id]; assert.equal(q.own, S.own); assert.ok(HULL[q.hull] || q.own === 'me', q.hull); if (!q.moves || q.point.gate) continue; n++; const k = whereabouts(g.w, q.id); if (k === q.hex) same++; else { assert.equal(fieldOf(k), fieldOf(q.hex)); off = Math.max(off, Math.hypot(flat(k)[0] - flat(q.hex)[0], flat(k)[1] - flat(q.hex)[1])); } } }
+  assert.ok(n > 500); assert.ok(same / n > .9, `${same} of ${n}`); assert.ok(off < 5, `${off} hexes away`);
+});
+test('no ship jumps between two hours, and none flies through a world', () => {
+  const g = create({ seed: 7 }); let n = 0; for (let d = 0; d < 20; d++) { g.days(1); if (g.w.fight) g.auto(); const s = shot(g.w, 'y1'); for (const id in s.ships) { const S = s.ships[id]; if (S.at != null) continue; let old = null; for (let h = 0; h <= 96; h++) { const q = where(s, S, S.since + (S.due - S.since) * h / 96), p = spot(s, q); if (q.f && !q.f.endsWith('.o')) assert.ok(Math.hypot(...p) > GROUND[bodyOf(s, `${q.f}:0,0`).class] + .4, `${id} is inside a world`); if (p && old?.f === q.f) assert.ok(Math.hypot(p[0] - old.x, p[1] - old.z) < 8, `${id} jumps`); old = q; n++; } } } assert.ok(n > 1000);
+});
+test('the way round a circle begins and ends where it should', () => { for (const [p, q] of [[[-9, .2], [9, 0]], [[-9, -.2], [9, 0]], [[0, 5], [4, 0]]]) { assert.ok(Math.hypot(bend(p, q, 3, 0)[0] - p[0], bend(p, q, 3, 0)[1] - p[1]) < 1e-6); assert.ok(Math.hypot(bend(p, q, 3, 1)[0] - q[0], bend(p, q, 3, 1)[1] - q[1]) < 1e-6); for (let u = 0; u <= 1; u += .02) assert.ok(Math.hypot(...bend(p, q, 3, u)) > 2.98); } });
+test('fights: the ships that the game counts, and who is lost is gone on the next day', () => { const run = world(); run({ seed: 7, skip: 4 }); let n = 0; for (let d = 0; d < 20; d++) { const s = run({}); for (const f of s.fights) { n++; assert.ok(f.sides[0].length && f.sides[1].length); for (const id of f.lost) { assert.ok(f.sides.flat().some((q) => q.id === id)); assert.ok(!s.ships[id]); } } } assert.ok(n >= 6, `${n} fights`); });
