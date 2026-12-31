@@ -230,6 +230,7 @@ else {
     assert.ok(draws.some((d) => d.obj === s.vfx.motes.m), 'vfx motes');
     assert.ok(draws.some((d) => d.obj === s.shields.q.m), 'shields');
     assert.ok(draws.some((d) => d.obj === s.far.jets.m), 'far jets');
+    assert.ok(draws.some((d) => d.obj === s.far.marks.m), 'far quiet markers');
     for (const q of s.far.kinds.values()) assert.ok(draws.some((d) => d.obj === q.m), 'far ship kind');
     for (const o of s.fleets[0].people.all) assert.ok(draws.some((d) => d.obj === o), 'people draw object');
     assert.ok(draws.some((d) => d.obj === s.world) && draws.some((d) => d.obj === s.moon), 'planet and moon');
@@ -259,6 +260,7 @@ else {
     assert.ok(s.vfx.lamps.l.every((l) => l.intensity === 0), 'lamps dark');
     assert.equal(s.fx.ns + s.fx.np + s.fx.nb, 0, 'fx cleared');
     assert.equal(s.far.jets.n, 0);
+    assert.equal(s.far.marks.n, 0);
     assert.equal(s.shields.q.n, 0);
     assert.equal(s.world.frustumCulled, true);
     assert.equal(s.moon.frustumCulled, true);
