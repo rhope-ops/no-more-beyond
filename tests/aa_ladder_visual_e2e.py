@@ -157,6 +157,12 @@ def play(b, home, size, wrong):
         print("ladder compare then a battle", q, flush=True)
         if not q[0] > .3 or q[1] or q[2]:
             wrong.append(f"no battle runs after the comparison: {q}")
+        p.evaluate(ENDS, [True])  # and from there back to the comparison: the battle must not be drawn while the screen is measured
+        p.evaluate("() => { document.getElementById('end').hidden = true; window.LADDER.setup(); }")
+        p.click("text=Compare the explosions")
+        if p.evaluate("() => !!window.lock.f"):
+            wrong.append("the battle before the comparison is still drawn")
+        p.wait_for_function("() => window.lock?.bench && !window.lock.busy", polling=300)
         p.close()
         return
     if "hand" not in ONLY:  # the table first: it costs nothing, and a runner that dies later does not take it along
