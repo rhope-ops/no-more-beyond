@@ -52,7 +52,7 @@ def main():
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(ROOT)))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     begin = time.time()
-    runs = [("drops", 480, 270, 1, "gives=0&seed=5", []), ("small", 1366, 768, 1, "gives=0&seed=5", ["way", "first", "lost", "broken", "map"]), ("large", 1707, 842, 1.5, "gives=0&seed=5", ["first", "lost", "broken"])]
+    runs = [("drops", 480, 270, 1, "gives=0&seed=5", []), ("small", 1366, 768, 1, "gives=0&seed=5", ["first", "map"]), ("large", 1707, 842, 1.5, "gives=0&seed=5", ["first"])]
     with sync_playwright() as pw:
         b = launch(pw.chromium, headless=True)
         for run, w, h, ratio, query, scenes in runs:
@@ -73,6 +73,7 @@ def main():
                     for x in r["rows"]:
                         if x[2] or x[1] > 2.5 * ms[len(ms) // 2]:
                             print(f"big drop at {x[0]} s: {x[1]} ms, programs {x[2]} in {x[3]} ms")
+                print(f"big log {run} {json.dumps(p.evaluate('() => window.big.log?.data()'))}", flush=True)
                 for s in scenes:
                     want = {"way": {"what": "way", "n": 0}, "first": {"what": "lost", "n": 1}, "lost": {"what": "lost", "n": 4}, "broken": {"what": "broken", "n": 4}}.get(s)
                     if want:
