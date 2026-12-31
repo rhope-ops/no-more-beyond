@@ -28,6 +28,9 @@ COST = """() => { const S = window.lock, st = S.stage, gl = st.R.getContext(), p
 
 
 def main():
+    if os.environ.get("GITHUB_EVENT_NAME") != "workflow_dispatch":
+        print("[SKIP] pictures of the explosions: only a manual run")
+        return
     from playwright.sync_api import sync_playwright
     run, t0, faults, left = os.environ.get("BLAST_RUNS") or "new", time.time(), [], []
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(L.Quiet, directory=str(ROOT)))
