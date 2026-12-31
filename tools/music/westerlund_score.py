@@ -860,31 +860,48 @@ def theme_union():
 
 @piece
 def theme_federation():
-    """Golden Federation: mass. One trumpet walks in alone, in three; at each return the number of players doubles, and they enter one bar after
-    another, as ships of a fleet. Minor on the way, gold at each cadence."""
-    p = Piece('theme-federation', 'Golden Federation', 80, 64, 'G minor, gilded to G major', [(0, 'free', '')], beats=3,
-              idea='One voice enters a hall. At each return there are twice as many, until the hall is full and every cadence turns to gold.', air=2)
-    A_ = 'Gm:3 | Dm/F:3 | Eb:3 | Bb/D:3 | Cm:3 | Gm/Bb:3 | Dsus4:3 | D:3'
-    G_ = 'Gm:3 | F:3 | Eb:3 | Bb/D:3 | Cm:3 | Eb:3 | Dsus4:3 | G:3'
-    H = p.harmony(A_, 4) + p.harmony(G_, 12) + p.harmony(A_, 20) + p.harmony(G_, 28); HM = p.harmony('Eb:6 | Bb/D:6 | Cm7:6 | D:6', 36); H2 = p.harmony(G_, 44) + p.harmony('C:3 | G/B:3 | Am7:3 | D/F#:3 | G:3 | C/E:3 | Dsus4:3 | G:3', 52); p.harmony('G:12', 60); p.harmony('Gm:12', 0)
-    T = 'D5:2 G4:1 | A4:2 F4:1 | G4:1 Bb4:1 Eb5:1 | D5:3 | Eb5:2 C5:1 | D5:2 Bb4:1 | A4:1 G4:1 A4:1 | F#4:2 r:1'
-    U = 'D5:2 G4:1 | A4:2 C5:1 | Bb4:1 Eb5:1 G5:1 | F5:3 | G5:2 Eb5:1 | G5:2 Bb5:1 | A5:1 G5:1 A5:1 | B5:2 r:1'
-    V_ = 'E5:2 G5:1 | D5:2 B4:1 | C5:1 E5:1 A5:1 | F#5:3 | G5:2 B5:1 | C6:2 G5:1 | A5:1 G5:1 A5:1 | B5:2 r:1'
-    br = dict(attack=.06, release=.4, glide=.03, dip=.45, swell=.25)
-    t1, t2, t3, t4, t5, t6 = tune(T, 4, .7, beats=3), tune(U, 12, .75, beats=3), tune(T, 20, .85, beats=3), tune(U, 28, .9, beats=3), tune(U, 44, 1, beats=3), tune(V_, 52, 1, beats=3)
-    p.track('one', -21, V.horns, .1, 'nave', -7, melody=True, players=1, formant=1100, bright=.8, bend=br); p.play('one', t1 + tune('D5:2 G4:1 | A4:3', 61, .5, beats=3))
-    p.track('two', -19, V.horns, 0, 'nave', -8, melody=True, players=2, formant=1000, bright=.85, bend=br); p.play('two', t2)
-    p.track('four', -17, V.horns, -.1, 'nave', -8, melody=True, players=4, formant=900, bright=.9, bend=br); p.play('four', t3 + t4)
-    p.track('all', -15, V.horns, .1, 'nave', -8, melody=True, players=8, formant=900, bright=1.05, bend=br); p.play('all', t5 + t6)
-    p.track('violins', -17, V.strings, -.2, 'hall', -8, melody=True, players=12, bright=1.0, bend=dict(attack=.14, release=.6, glide=.05)); p.play('violins', t4 + t5 + t6 + tune('G4:4 Bb4:2 | D5:4 F5:2 | Eb5:3 G5:3 | F#5:5 r:1', 36, .75, beats=3))
-    mel = t1 + t2 + t3 + t4 + t5 + t6
-    p.track('choir', -20, V.choir, 0, 'nave', -7, vowel='oh', to='ah', players=14, bend=dict(attack=.35, release=1.2, glide=.12, dip=.15), auto=[(12, -4), (28, 0), (36, 2), (44, 2)]); p.parts('choir', voices(H[8:] + HM + H2, 54, 72, 4, mel))
-    p.track('strings', -22, V.strings, 0, 'hall', -8, players=9, bright=.6, bend=dict(attack=.4, release=1.2, glide=.08, dip=.2), auto=[(12, -6), (20, 0), (44, 2)]); p.parts('strings', voices(H[8:] + HM + H2, 50, 69, 4, mel))
-    p.track('basses', -20, V.strings, 0, 'hall', -10, players=6, bright=.6, vib=4, bend=dict(attack=.2, release=.9), auto=[(4, -4), (20, 0), (44, 2)]); p.play('basses', bass(H + HM + H2, 36))
-    p.track('low', -19.5, V.horns, -.2, 'nave', -9, players=4, formant=560, bright=.85, bend=dict(attack=.1, release=.6, dip=.4, swell=.3)); p.play('low', bass(H[16:] + H2, 43))
-    p.track('bell', -24, V.bronze, .2, 'void', -5, drum=True, hard=.5); p.play('bell', [(b * 3, 3, m, v) for b, m, v in ((0, 43, .7), (4, 43, .5), (12, 43, .6), (19, 55, .7), (20, 43, .7), (28, 43, .8), (35, 55, .9), (44, 43, 1), (51, 55, 1), (52, 48, .9), (59, 55, 1), (60, 43, .8))])
-    p.track('step', -18, V.drum, 0, 'nave', -8, drum=True, length=1.5, skin=.2, auto=[(0, -3), (20, 0), (44, 2)]); p.steps('step', [*range(0, 36), *range(44, 62)], 'X.o', 31, 1, 1); p.steps('step', [*range(28, 36), *range(44, 60)], '...x.x', 36, .7, 2); p.steps('step', range(36, 44, 2), 'X..', 31, 1, 1)
-    p.track('gold', -26, V.pluck, .3, 'nave', -5, cut=6, dec=.3, res=.1, auto=[(28, -3), (44, 1)]); p.play('gold', run(H[24:] + H2, (0, 2, 4, 5, 4, 2), .5, 62, 86, (.9, .6, .7, .6, .7, .6)))
+    """Golden Federation: mass, and it has already won. A gong and a call of the whole brass open the hall, and everything is said twice, the second time
+    with twice as many. G major with the great chords of the lowered steps (F, E flat, B flat). The middle part gathers on one low D; then the
+    march comes home one step higher, in A, with everybody."""
+    from westerlund_war import brass, skins
+    p = Piece('theme-federation', 'Golden Federation', 88, 48, 'G major, then A major', [(0, 'free', '')],
+              'A gong, and the whole hall stands. Everything is said twice, the second time with twice as many, and the march comes home one step higher.', air=2)
+    HF = p.harmony('G:4 | F/G:2 C/G:2 | G:4 | Eb:2 F:2', 0); A_ = 'G:4 | F:4 | C/E:4 | G/D:4 | Em:4 | C:4 | Dsus4:2 D:2 | G:4'; HA, HB = p.harmony(A_, 4), p.harmony(A_, 12)
+    HM = p.harmony('Eb:4 | Bb/D:4 | C:4 | F:4 | Eb:4 | Bb:4 | Dsus4:4 | D:2 E:2', 20); B_ = 'A:4 | G:4 | D/F#:4 | A/E:4 | F#m:4 | D:4 | Esus4:2 E:2 | A:4'
+    HC = p.harmony(B_, 28); HD = p.harmony('F:4 | G:4 | A/C#:4 | D:4 | F#m:4 | Bm:2 D:2 | Esus4:4 | E:4', 36); HE = p.harmony('A:2 F:1 G:1 | A:8 D5:4', 44)
+    call = 'G4:1.5 G4:.5 D5:2 | C5:1.5 A4:.5 G4:2'; back = 'D4:1.5 G4:.5 B4:2 | Bb4:2 C5:2'
+    T = 'D5:2.5 G4:.5 A4:1 | C5:3 A4:1 | G4:1.5 C5:.5 E5:2 | D5:3 G4:1 | E5:1.5 F#5:.5 G5:2 | E5:1 G5:2 E5:1 | D5:1 G5:1 F#5:2 | G5:3 r:1'
+    U = 'D5:2.5 G4:.5 A4:1 | C5:3 A4:1 | G4:1.5 C5:.5 E5:2 | D5:3 G4:1 | E5:1.5 F#5:.5 G5:2 | E5:1 G5:1 A5:2 | G5:1 A5:1 F#5:2 | G5:3 r:1'
+    M = 'G4:3 Bb4:1 | F4:3 Bb4:1 | E4:2 G4:1 C5:1 | A4:3 C5:1 | Bb4:2 G4:1 Bb4:1 | D5:3 Bb4:1 | G4:2 A4:2 | A4:2 B4:2'
+    Z = 'C5:1.5 F5:.5 A5:2 | B5:2 G5:1 D5:1 | E5:1.5 A5:.5 C#6:2 | D6:2 A5:2 | C#6:2 A5:1 F#5:1 | F#5:1 B5:1 A5:2 | B5:3 A5:1 | G#5:2 B5:2'
+    end_ = 'C#6:2 C6:1 B5:1 | A5:4 | r:4 | r:4'
+    c0, a1, a2, m1, u1, z1, e1 = tune(call + ' | ' + back, 0, .95), tune(T, 4, .9), tune(U, 12, 1), tune(M, 20, .85), tune(U, 28, 1, 2), tune(Z, 36, 1), tune(end_, 44, 1)
+    low8 = lambda x, w=1.0: [(b, d, m - 12, v * w) for b, d, m, v in x]; top = a2 + u1 + z1 + e1; mel = c0 + a1 + a2 + m1 + u1 + z1 + e1; every = HF + HA + HB + HM + HC + HD + HE
+    br = dict(attack=.035, release=.35, glide=.02, dip=.5, swell=.18)
+    p.track('trumpets', -13, brass, .12, 'nave', -9, melody=True, kind='trumpets', players=6, blaze=.85, eq=[('peak', 3200, -3, .7), ('hs', 6500, -3)], bend=br); p.play('trumpets', c0 + a1 + top)
+    p.track('horns', -13, V.horns, -.15, 'nave', -8, melody=True, players=8, bright=1.05, formant=430, bend=dict(attack=.05, release=.5, glide=.03, dip=.4, swell=.25)); p.play('horns', low8(c0 + a1 + a2) + m1 + low8(u1 + z1 + e1))
+    p.track('violins', -16, V.strings, -.25, 'hall', -8, melody=True, players=16, bright=1.1, bend=dict(attack=.1, release=.5, glide=.04, dip=.4, swell=.2)); p.play('violins', top)
+    ch = lambda H, lo, hi, n: voices(H, lo, hi, n, mel)
+    p.track('bones', -21.5, brass, -.1, 'nave', -10, kind='bones', players=6, blaze=.8, bend=dict(attack=.03, release=.3, glide=.01, dip=.6, swell=.1))
+    beat = lambda H, says: [[(b + o, min(l, d - o), m, v) for b, d, m, _ in ln for k in range(0, int(d), 4) for o, l, v in ((k + x, y, z) for x, y, z in says) if o < d] for ln in ch(H, 46, 65, 3)]
+    p.parts('bones', beat(HF, ((0, 1.4, 1), (1.5, .45, .8), (2, 1.8, 1))) + beat(HA, ((0, 2.6, .8), (3, .9, .7))) + beat(HB + HC + HD, ((0, 1.4, 1), (1.5, .45, .85), (2, .9, .9), (3, .9, .95))) + [[(b, d * .96, m, .7) for b, d, m, _ in ln] for ln in ch(HM, 43, 60, 3)] + [[(b, d, m, 1) for b, d, m, _ in ln] for ln in ch(HE[:4], 45, 64, 3)])
+    p.track('tuba', -17.5, brass, 0, 'hall', -12, kind='tuba', bend=dict(attack=.03, release=.25, glide=.01, dip=.5, swell=.1)); p.play('tuba', bass(HF + HA + HB + HC + HD, 33, 2, .9) + bass(HM + HE[:4], 33))
+    men = dict(attack=.12, release=.8, glide=.05, dip=.3, swell=.2)
+    p.track('men', -21, V.choir, 0, 'nave', -7, vowel='oh', to='ah', players=16, size=1.15, vib=9, air=.03, bend=men); p.parts('men', ch(every[:-1], 43, 62, 4))
+    p.track('choir', -22.5, V.choir, 0, 'nave', -7, vowel='ah', players=18, vib=13, air=.04, bend=men); p.parts('choir', ch(HB + HC + HD + HE[:4], 60, 77, 4))
+    p.track('strings', -25, V.strings, .1, 'hall', -8, players=14, bright=.8, bend=dict(attack=.2, release=.9, glide=.06, dip=.25)); p.parts('strings', ch(every[:-1], 52, 71, 4))
+    p.track('basses', -18.5, V.strings, 0, 'hall', -11, players=8, bright=.6, vib=4, bend=dict(attack=.08, release=.6)); p.play('basses', bass(every[:-1], 36, 4, .97)); p.track('floor', -17, V.sub, 0, 'cabin', None, warm=.5, bend=dict(attack=.03, release=.3, glide=.03, dip=.2, swell=0)); p.play('floor', bass(every[:-1], 31, 4, .95))
+    p.track('gong', -19, V.bronze, 0, 'void', -5, drum=True, tail=11, hard=.45); p.play('gong', [(b * 4, 6, m, v) for b, m, v in ((0, 31, 1), (4, 43, .7), (12, 31, .9), (20, 27, .9), (28, 33, 1), (36, 29, .8), (44, 33, .9), (45, 33, 1))])
+    p.track('bells', -27, V.bronze, .3, 'nave', -6, drum=True, tail=4.5, hard=.75, ratios=(.5, 1, 1.2, 1.5, 2, 2.6, 3.0)); p.play('bells', [(b + k, 2, near(c[3][i], 62), v) for c in HC + HD + HE[:4] for b in (c[0],) for k, i, v in ((0, 0, 1), (2, 2, .7)) if k < c[1]])
+    p.track('great', -13.5, skins, 0, 'nave', -11, drum=True, players=8, length=1.0, stick=.8); on = [*range(4, 20), *range(28, 44)]
+    p.steps('great', on, ['X.....x.X.......', 'X.....x.X...x.x.'], 33); p.play('great', [(b, 1, 33, v) for b, v in ((0, 1), (2, .8), (3.5, .7), (4, 1), (6, .8), (8, 1), (10, .8), (11.5, .7), (12, 1), (14, 1), (15, .8), (15.5, .9), (176, 1), (178, .9), (179, 1), (180, 1))] + [(80 + 4 * i, 1, 31, .6 + .05 * i) for i in range(8)])
+    p.track('field', -23.5, V.snare, .1, 'nave', -9, drum=True, length=.10, body_=.5, crack=.75, loose=.005); march = ('x..xx.x.x..xxxxx', 'x..xx.x.xoxoxxXX'); p.steps('field', range(4, 12), march, 56, .7); p.steps('field', [*range(12, 20), *range(28, 44)], march, 56); p.steps('field', [3], 'ooooxxxxxxxxXXXX', 56, .9); p.steps('field', [24, 25, 26, 27], ('o...o...o...o.o.', 'o.o.o.o.o.o.oooo', 'oooooooooooooooo', 'ooooxxxxxxxxXXXX'), 56)
+    p.track('crash', -23, V.crash, -.1, 'nave', -8, drum=True, length=2.2); p.play('crash', [(b * 4, 1, 60, v) for b, v in ((0, 1), (4, .7), (12, 1), (16, .6), (28, 1), (32, .7), (36, 1), (40, .7), (44, 1), (45, 1))])
+    p.track('climb', -21, None, 0, 'nave', -8)
+    for i, m in enumerate((45, 52, 57)): p.raw('climb', 104, lambda s, m=m: V.rise(m, 8 * p.sec, .8, s, 1.0, 5200))
+    p.track('gold', -30, V.pluck, .3, 'nave', -5, cut=6, dec=.3, res=.1); p.play('gold', run(HC + HD, (0, 2, 4, 5, 4, 2, 3, 1), .5, 57, 80, (.9, .6, .7, .6)))
+    hall = [(0, 0), (3.95, 0), (4, -7), (11.9, -5), (12, -2.5), (19.9, -2), (20, -5), (26, -3.5), (27.9, 0), (28, 1), (36, 2), (44, 3), (46, 2), (48, 0)]  # few, twice as many, one low note, everybody
+    for t in p.tracks.values(): t['auto'] = hall
     return p
 
 
@@ -1421,32 +1438,38 @@ def exact(m, d, v, seed, cut=6.0, dec=.05):
 def theme_asi():
     """Aggregated Synthetic Intelligence: a machine that removes. It starts with sixteen notes in each bar and takes away one after another, until only the
     necessary one is left. In the middle it makes an offer: eight bars of perfect, friendly music, cut off when it stops being useful. Then it
-    strikes at 8, 4, 2, 1, a half and a quarter beat, and nothing is left. No player here is ever late, and no note has vibrato."""
+    strikes at 8, 4, 2, 1, a half and a quarter beat, and nothing is left. No player here is ever late, and no note has vibrato. The count is played by a cut bass and
+    by short low bows inside one octave: bare oscillators that leap about are heard as an old computer, not as something that thinks."""
     p = Piece('theme-asi', 'Aggregated Synthetic Intelligence', 120, 64, 'none; an octave cut in four equal parts', [(0, 'free', '')],
               'It plays sixteen notes and removes each one that it does not need. It makes you a friendly offer. Then it has finished with you.', kind='the-aberrant', air=2)
     gen = np.random.default_rng(16)
     order = [int(k) for k in gen.permutation(np.arange(1, 16))]  # the order in which the notes are found to be useless
-    cell = (0, 6, 3, 9, 12, 6, 15, 9, 3, 18, 12, 6, 9, 15, 3, 21)
-    p.track('grid', -19, exact, .1, 'cabin', -18, loose=0, auto=[(0, -4), (24, 2), (27.9, 2), (36, 0), (64, -4)])
+    cell = (0, 6, 3, 9, 12, 6, 3, 9, 3, 6, 12, 6, 9, 3, 3, 9)
+    cut_ = dict(attack=.004, release=.012, glide=.004, dip=.95, swell=0, vib_wait=99)
+    p.track('grid', -15.5, V.reese, 0, 'cabin', -20, loose=0, cut=1000, move=1.1, rate=8.0, cents=9, sat=1.9, eq=[('hs', 1800, 7)], bend=cut_, auto=[(0, -5), (12, 0), (24, 2), (27.9, 2), (36, 0), (64, -4)])
+    p.track('bows', -18, V.spicc, .1, 'room', -13, loose=0, bright=1.8, eq=[('hs', 1800, 7)], auto=[(0, -3), (12, 0), (24, 2), (27.9, 2), (36, 0)])
+    p.track('edge', -35, V.snare, -.1, 'cabin', -16, drum=True, loose=0, body_=0, length=.03, eq=[('lp', 7000), ('hs', 5000, -4)], auto=[(0, -6), (12, 0), (24, 2), (36, 1)])  # a slice of noise on each note, so that you hear which one is gone
+    p.track('mass', -22, V.drone, 0, 'void', -10, dark=1.4, beat=.3, bend=dict(attack=1.5, release=1.5, glide=.004, swell=0), auto=[(0, -6), (8, -2), (24, 2), (28, -3), (36, 0)]); p.play('mass', [(0, 111, 36, .8)] + [(144 + 16 * i, 15.5, 36 + 3 * i, .9) for i in range(4)])
     for bar in [*range(0, 28), *range(36, 52)]:
         gone = set(order[:max(0, (bar - 3) * 15 // 24)]) if bar < 28 else set(order[:8 + (bar - 36) // 3])
         up = 0 if bar < 28 else 3 * ((bar - 36) // 4)
-        p.play('grid', [(bar * 4 + k / 4, .11, 48 + cell[k] + up, 1 if k == 0 else .62) for k in range(16) if k not in gone])
-    p.track('second', -24, exact, -.6, 'cabin', -16, loose=0, cut=9, dec=.02); p.play('second', [(48 + k * 5 / 4, .05, 84 + 6 * (k % 2), .8) for k in range(51)] + [(144 + k * 5 / 4, .05, 84 + 3 * (k % 4), .8) for k in range(51)])
-    p.track('floor', -20, V.sub, 0, 'cabin', None, warm=.3, bend=dict(attack=.004, release=.02, glide=.001, dip=0, swell=0, vib_wait=99))
+        left = [k for k in range(16) if k not in gone]
+        p.play('grid', [(bar * 4 + k / 4, .2, 36 + cell[k] + up, 1 if k == 0 else .72) for k in left]); p.play('bows', [(bar * 4 + k / 4, .14, 48 + cell[k] + up, 1 if k == 0 else .66) for k in left]); p.play('edge', [(bar * 4 + k / 4, .05, 60, 1 if k == 0 else .6) for k in left])
+    p.track('second', -38, V.hat, -.6, 'room', -10, drum=True, loose=0, length=.03, eq=[('lp', 9000)]); p.play('second', [(a + k * 5 / 4, .05, 60, .9 if k % 4 == 0 else .6) for a in (48, 144) for k in range(51)])
+    p.track('floor', -16, V.sub, 0, 'cabin', None, warm=.5, bend=dict(attack=.004, release=.02, glide=.001, dip=0, swell=0, vib_wait=99))
     p.play('floor', [(b * 4, 2, 24, .8) for b in range(8, 28, 2)] + [(b * 4, 3.5, 24 + 3 * ((b - 36) // 4 % 4), .9) for b in range(36, 52)])
     offer = p.harmony('Eb:4 | Bb/D:4 | Cm7:4 | Abmaj7:4 | Eb/G:4 | Ab:4 | Fm7:4 | Bb:4', 28)
     line = tune('G4:2 Bb4:2 | F5:3 D5:1 | Eb5:2 G5:2 | C5:3 Eb5:1 | Bb4:2 Eb5:2 | C5:3 Ab5:1 | Ab5:2 F5:2 | D5:4', 28, .8)
     still = dict(attack=.02, release=.05, glide=.001, dip=.3, swell=0, vib_wait=99)
-    p.track('offer', -16, V.choir, 0, 'hall', -10, melody=True, vowel='ah', players=6, cents=0, vib=0, air=0, bend=still); p.play('offer', line)
-    p.track('smile', -22, V.pad, 0, 'hall', -10, voices=3, cents=3, cut=1500, bend=still); p.parts('smile', voices(offer, 51, 69, 4, line))
+    p.track('offer', -13, V.choir, 0, 'nave', -8, melody=True, vowel='ah', to='oh', players=9, cents=4, vib=0, air=.01, bend=still); p.play('offer', line)
+    p.track('smile', -18, V.pad, 0, 'hall', -10, voices=5, cents=6, cut=1900, bend=still); p.parts('smile', voices(offer, 51, 69, 4, line))
     strike = [208 + x for x in (0, 8, 12, 14, 15, 15.5, 15.75)]
-    p.track('strike', -13.5, V.stab, 0, 'room', -14, drum=True, loose=0, voices=7, cents=3, cut=14, dec=.09); p.play('strike', [(b, .35, m, 1) for b in strike for m in (36, 42, 48, 57, 63, 78)])
+    p.track('strike', -13.5, V.stab, 0, 'hall', -12, drum=True, loose=0, voices=7, cents=6, cut=7, dec=.16); p.play('strike', [(b, .35, m, 1) for b in strike for m in (36, 42, 48, 54, 57, 63)])
     p.track('blow', -13, V.kick, 0, 'cabin', -20, drum=True, loose=0, length=.4, click=.8); p.play('blow', [(b, .3, 31, 1) for b in strike] + [(b * 4, .3, 31, .8) for b in range(36, 52)])
     p.track('dive', -17, None, 0, 'room', -14)  # it sends a part of itself down, and the part does not come back
     for b, d in ((104, 7.8), (200, 7.8)):
-        p.raw('dive', b, lambda s, d=d: V.spectrum(36, 96, d * .5, s, (1, 2, 4), a=d * .45, r=.004, tilt=.5, width=.3, v=.9))
-    p.track('left', -24, exact, 0, 'void', -4, loose=0, cut=1); p.play('left', [(b, .1, 60, .9) for b in range(232, 256, 8)])
+        p.raw('dive', b, lambda s, d=d: V.rise(36, d * .5, .9, s, 1.0, 3200) + V.rise(43, d * .5, .7, s + 1, 1.0, 3200))
+    p.track('left', -20, V.spicc, 0, 'void', -5, loose=0, bright=.6); p.play('left', [(b, .14, m, .9) for b in range(232, 256, 8) for m in (36, 48)])
     p.track('dark', -20, V.boom, 0, 'void', -6, drum=True, length=4.5); p.play('dark', [(224, 1, 24, 1)])
     p.cuts = [(27.98, 28.0), (35.375, 36.0), (56.06, 56.5)]
     return p

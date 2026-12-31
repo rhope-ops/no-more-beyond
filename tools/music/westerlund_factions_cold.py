@@ -2,7 +2,7 @@
 import numpy as np
 from westerlund_score import V, Piece, bass, dnb, drum_kit, tune, voices
 from westerlund_factions import FREE, GATE, QUIET, SAYS, SNAP, drops, low_end, song, talk
-from westerlund_war import brass, hull, skins
+from westerlund_war import brass, chop, hull, skins
 
 SR = V.SR
 COLD = dict(attack=.012, release=.22, glide=.05, dip=.3, swell=.1)
@@ -39,15 +39,23 @@ def razor(m, d, v, seed):
     n = int(max(d, .01) * SR); return V.fade(V.eq(V.RNG(seed).standard_normal((2, n)).astype(np.float32), ('hp', 6200), ('lp', 12000)) * (.4 * v), .0005, .001)
 
 
-def machine(p, db=-17.0, mass=-24.0, auto=None):
-    for n, pan in (('left', -.9), ('right', .9), ('mid', 0)): p.track(n, db - (4 if n != 'mid' else 2), square, pan, None, None, duck=.2, loose=0, eq=[('hp', 90), ('peak', 2600, -7, .7), ('hs', 5000, -8)], auto=auto)
+def machine(p, db=-17.0, mass=-24.0, auto=None, low=False):
+    """low: the count is said by a cut bass, one octave down, with short hard bows on each start. Where the count stands alone, a bare square sounds like an old computer; under a melody it does not."""
+    p.low = low
+    if low:
+        for n, pan in (('left', -.6), ('right', .6), ('mid', 0)): p.track(n, db - (2.5 if n != 'mid' else 3), V.reese, pan, 'cabin', -20, duck=.2, loose=0, cut=950, move=1.1, rate=7.25, cents=9, sat=1.9, eq=QUIET, bend=GATE, auto=auto)
+        p.track('bite', db - 4, chop, 0, 'room', -14, duck=.2, loose=0, players=8, bright=1.2, eq=[('peak', 2600, -4, .7)], auto=auto)
+    else:
+        for n, pan in (('left', -.9), ('right', .9), ('mid', 0)): p.track(n, db - (4 if n != 'mid' else 2), square, pan, None, None, duck=.2, loose=0, eq=[('hp', 90), ('peak', 2600, -7, .7), ('hs', 5000, -8)], auto=auto)
     p.track('razor', -27, razor, 0, None, None, drum=True, loose=0); p.track('fall', -15, fall, 0, 'cabin', -24, drum=True, loose=0); p.track('mass', mass, V.drone, 0, 'void', -10, dark=1.4, beat=.3, bend=dict(attack=.8, release=1.5, swell=0))
 
 
 def steps(p, at, ms, unit=.25, v=1.0, back=False, track=None, gate=.55, only=7):
     """The count: seven steps, each one unit shorter than the last. back: each one longer. ms: the notes, in turn. They change sides."""
     s = [28 - x - (7 - i) for i, x in enumerate(COUNT)][::-1] if back else COUNT; ends = [*s[1:], 28]
-    for i, (a, b) in enumerate(list(zip(s, ends))[:only]): p.play(track or ('left', 'right')[i % 2], [(at + a * unit, max(.06, (b - a) * unit * gate), ms[i % len(ms)], v * (.8 + .2 * i / 6))])
+    for i, (a, b) in enumerate(list(zip(s, ends))[:only]):
+        t, d, m, q = at + a * unit, max(.06, (b - a) * unit * gate), ms[i % len(ms)] - 12 * p.low, v * (.8 + .2 * i / 6); p.play(track or ('left', 'right')[i % 2], [(t, max(d, .16) if p.low else d, m, q)])
+        if p.low and not track: p.play('bite', [(t, min(d, .3), m, q)])
     return [at + a * unit for a in s[:only]]
 
 
@@ -60,7 +68,7 @@ def counted(p, bars, fills=()):
 def sample_size():
     """It takes seven steps toward you, each one shorter, and stops. Then it does it again, with what it learned."""
     p = Piece('sample-size', 'Sample Size', 174, 32, 'E minor', FREE, 'Seven steps toward you, each one shorter than the last, then a stop. Then again, with what it learned.', True, target=-16.5)
-    p.harmony('Em:16 | Em:16 | F:16 | Em:16 | F:16 | Em:16 | Em:16 | Em:16'.replace(' | ', '\n').replace('\n', ' | '), 0); machine(p, -13.5, -22, [(0, 2), (4, 0), (20, 2), (24, 0)]); drum_kit(p, -13, -15, -32)
+    p.harmony('Em:16 | Em:16 | F:16 | Em:16 | F:16 | Em:16 | Em:16 | Em:16'.replace(' | ', '\n').replace('\n', ' | '), 0); machine(p, -13.5, -22, [(0, 2), (4, 0), (20, 2), (24, 0)], True); drum_kit(p, -13, -15, -32)
     for i, r in enumerate((52, 52, 53, 52, 53)):
         at = 16 * i; t = steps(p, at, (r, r + 7), .5, .9); steps(p, at + 8, (r + 12,), .25, .5, track='mid', only=6) if i >= 2 else None; p.play('fall', [(at + 14, 1.6, r - 24, .8 + .05 * i)]); p.play('mass', [(at, 13.5, r - 12, .8)])
         if i: p.play('kick', [(b, .3, 28, 1) for b in t]); p.play('snare', [(at + 14, .3, 52, 1)])
@@ -78,7 +86,7 @@ def recalculating():
     """The count runs through everything: the bass says it, the squares say it from both sides, and it ends on the snare. Every eight bars it tries another rate."""
     p = Piece('recalculating', 'Recalculating', 174, 48, 'E minor', FREE, 'A count that gets one step shorter each time runs through bass and drums, and ends on the snare. Every few bars it tries another rate.', True, target=-14.8)
     I = p.harmony('Em:16', 0); A = p.harmony('Em:16 | F:8 | Em:8'.replace(' | ', ' | '), 4); B = p.harmony('Em:16 | G:8 | F:8', 12); H = p.harmony('Em:16', 20); C = p.harmony('Em:16 | F:8 | Em:8 | C:8 | D:8 | Em:16 | F:8 | G:8 | Em:16', 24)
-    machine(p, -17, -24, [(0, 5), (3.9, 5), (4, 0), (19.9, 0), (20, 5), (23.9, 5), (24, 0), (40, 1)]); drum_kit(p, -12.2, -14, -31); p.track('sub', -14, V.sub, 0, None, None, duck=.6, warm=.6, bend=GATE)
+    machine(p, -17, -24, [(0, 5), (3.9, 5), (4, 0), (19.9, 0), (20, 5), (23.9, 5), (24, 0), (40, 1)], low=True); drum_kit(p, -12.2, -14, -31); p.track('sub', -14, V.sub, 0, None, None, duck=.6, warm=.6, bend=GATE)
     p.track('talk', -15.5, V.reese, 0, 'cabin', -24, duck=.4, cut=620, move=1.3, rate=7.25, cents=6, sat=2.2, eq=QUIET, bend=GATE, auto=[(0, -30), (3.9, -30), (4, 0), (20, -30), (24, 1)])
     root = lambda b: next(c[2] for c in A + B + H + C + I if c[0] <= b < c[0] + c[1]); near = lambda pc, m: min((pc + 12 * o for o in range(10)), key=lambda x: abs(x - m))
     for b in (0, 8): steps(p, b, (52, 59)); p.play('fall', [(b + 7, 1.2, 28, .9)]); p.play('razor', [(b + k / 4, .05, 60, .7) for k in range(28)])
@@ -89,7 +97,7 @@ def recalculating():
         else: steps(p, b, (r + 12, r + 13), .25, .9, back=True)  # the other way round
         p.play('fall', [(b + 7, 1.0, r - 12, .8 if b % 16 else .55)]); p.play('razor', [(b + k / 4, .05, 60, .45 + .55 * (k in COUNT)) for k in range(28)]); p.play('mass', [(b, 7.8, r, .7)])
     counted(p, [*range(4, 20), *range(24, 47)], (19, 39)); p.play('hats', [(b + k / 2, .1, 60, .5) for b in range(128, 186, 2) for k in (1, 3)])
-    for i, n in enumerate((0, 6, 10, 13)): p.play(('left', 'right')[i % 2], [(80 + n, .3 + .5 * (i == 0), 52 - i, .9)])  # it waits for the result
+    for i, n in enumerate((0, 6, 10, 13)): p.play(('left', 'right')[i % 2], [(80 + n, .3 + .5 * (i == 0), 40 - i, .9)]); p.play('bite', [(80 + n, .3, 40 - i, .9)])  # it waits for the result
     p.play('mass', [(80, 14, 28, 1)]); L = [(160 + a / 4 + 8 * i, (b - a) / 4 * .9, m, 1) for i, ms in enumerate(((71, 76, 74, 71, 67, 66, 64), (72, 76, 74, 72, 69, 67, 65), (74, 79, 76, 74, 71, 67, 66))) for a, b, m in zip(COUNT, (*COUNT[1:], 28), ms)]
     p.track('cold', -16, V.lead, 0, 'room', -14, melody=True, cut=3.2, bite=.4, square=1.0, res=.12, vib=0, eq=[('peak', 2600, -5, .6)], bend=dict(attack=.004, release=.05, glide=.004, dip=.6, swell=0)); p.play('cold', L)
     drops(p, ((4, .9), (24, 1), (40, .8))); p.tracks['drop']['room'] = 'cabin'; p.cuts = [(3.78, 3.99), (23.7, 23.99), (47.52, 47.99)]; return p
@@ -122,22 +130,24 @@ def slam(m, d, v, seed):
 def doors(p, at, two=1.5, v=1.0): p.play('slam', [(at, .5, 40, v), (at + two, .5, 38, v * .92)])
 
 
-def bolt(m, d, v, seed):
-    """One bolt of the lock falls into its place: small, dry, on this side of the door."""
-    r = V.RNG(seed); n = int(.12 * SR); t = np.arange(n) / SR; f = np.array([212, 347, 561, 803, 1190, 1610]) * r.uniform(.94, 1.06, 6); x = sum(np.sin(2 * np.pi * q * t + i) * np.exp(-t / (.030 / (1 + .5 * i))) for i, q in enumerate(f)) / 3; z = V.eq(r.standard_normal((2, n)).astype(np.float32), ('hp', 1500), ('lp', 6500)) * np.exp(-t / .006).astype(np.float32); return V.fade((np.stack([x, x]) * v).astype(np.float32) + z * .5 * v, .0004, .01)
+def rivets(p, bars, db=-30.0, pattern=('..x...x..x......', '..x...x.....x.xx')):
+    """What runs between the blows. Noise only: a small steel tone with a pitch, struck this often, is heard as a machine that beeps."""
+    p.tracks['hats']['db'] = db; p.steps('hats', bars, pattern, 60)
 
 
-def bolts(p, bars, db=-24.0, pattern=('..x...x..x......', '..x...x.....x.xx')):
-    p.track('bolt', db, bolt, .3, 'room', -12, drum=True, loose=.001); p.steps('bolt', bars, pattern, 60)
+def hidden(p, bars, wall, lift=900, beats=((2, .9),)):
+    """The fight behind the steel. A snare through a low-pass loses its noise and leaves a bare tone, so nothing with a shell goes through the wall: only the foot, a row of very large drums and the bass, which keeps its growl."""
+    behind(p, ('kick',), wall); behind(p, ('talk',), [(b, max(f, lift)) for b, f in wall])
+    p.track('wall', -15.5, skins, 0, 'hall', -10, drum=True, length=.8, players=7, stick=.5, eq=[('lp', 900)]); p.play('wall', [(b * 4 + o, 1, 31, v) for b in bars for o, v in beats])
 
 
 def guard(p, bars, fills=(), v=1.0, quick=False):
-    """The drums of the Navy: half as fast as everybody else's, one blow of the snare in each bar, and the bolts run."""
+    """The drums of the Navy: half as fast as everybody else's, one blow of the snare in each bar, and the hat runs."""
     bars = list(bars); p.steps('kick', bars, ['X..X......X..X..', 'X.....X...X.....'] if not quick else ['X..X..X...X..X..', 'X..X..X.X.X.....'], 29, v); p.steps('snare', [b for b in bars if b not in fills], '........X.......', 50, v); p.steps('snare', [b for b in bars if b in fills], '........X..XX.XX', 50, v); p.steps('ghost', bars, ['....-........-..', '......-......-.-'], 53, v)
 
 
 def navy(p, sub=-13.8, talks=-15.5, auto=None):
-    p.track('slam', -11.5, slam, 0, 'hall', -17, drum=True, loose=0); low_end(p, sub, talks, 480, 3.6, auto)
+    p.track('slam', -11.5, slam, 0, 'hall', -17, drum=True, loose=0); low_end(p, sub, talks, 520, 2.9, auto); p.tracks['talk'].update(bend=SNAP, sat=1.6); p.tracks['talk']['kw'].update(cents=15, move=1.0)
     p.track('men', -23, V.choir, 0, 'nave', -7, duck=.2, vowel='mm', to='oh', players=8, size=1.3, vib=5, air=.01, eq=[('hp', 90), ('peak', 2600, -8, .6), ('hs', 4000, -8)], bend=dict(attack=.05, release=.12, glide=.03, dip=.4, swell=0))
 
 
@@ -145,11 +155,11 @@ def navy(p, sub=-13.8, talks=-15.5, auto=None):
 def bulkhead():
     """A door slams twice. Then nothing, real nothing. Then something walks behind the steel. Each time, the wall is thinner."""
     p = Piece('bulkhead', 'Bulkhead', 174, 32, 'F minor', FREE, 'A door slams twice, then real silence. Something walks behind the steel, and each time the wall is thinner.', True, target=-16.5)
-    ch = p.harmony('Fm:16 | Dbmaj7:16 | Fm:16 | Bbm:16 | Fm:16 | Db:8 | C7sus4:8 | Fm:16 | Fm:16'.replace(' | ', ' | '), 0); navy(p, -14, -14.5); p.tracks['men']['db'] = -17.5; drum_kit(p, -12.5, -13, -29); wall = [(0, 420), (8, 600), (16, 1100), (20, 420), (24, 2200), (31, 6000), (32, 420)]; bolts(p, [b for b in range(4, 32) if b % 4 and not 20 <= b < 24])
+    ch = p.harmony('Fm:16 | Dbmaj7:16 | Fm:16 | Bbm:16 | Fm:16 | Db:8 | C7sus4:8 | Fm:16 | Fm:16'.replace(' | ', ' | '), 0); navy(p, -14, -16.5); p.tracks['men']['db'] = -17.5; drum_kit(p, -12.5, -13, -29); p.tracks['ghost']['db'] = -31; wall = [(0, 420), (8, 600), (16, 1100), (20, 420), (24, 2200), (31, 6000), (32, 420)]; rivets(p, [b for b in range(4, 32) if b % 4 and not 20 <= b < 24], -29)
     for b in range(0, 128, 16): doors(p, b, 1.5, 1 if b % 32 == 0 else .9); p.play('slam', [(b + 15, .5, 36, .6)]) if b >= 32 else None
-    walk = ((4, .7, 1), (7, .5, .8), (8, .7, 1), (11.5, .3, .7), (12, 1.2, 1)); p.play('sub', [(b + o, d, m, v) for b, l, m, _ in bass(ch, 29) for o, d, v in walk if o < l and b < 80 or o < min(l, 8) and b >= 80]); p.play('talk', [(b + o, d, m, v) for b, l, m, _ in bass(ch, 41) if b >= 16 for o, d, v in ((5.5, .4, .7), (6.5, .3, .9), (9.5, .4, .7), (10.25, .2, .8), (10.5, .6, 1), (13.5, .3, .8)) if o < l])
-    p.steps('kick', [b for b in range(32) if b % 4 and not 20 <= b < 24], 'X.........x.....', 29); p.steps('snare', [b for b in range(8, 32) if b % 4 and not 20 <= b < 24], '........X.......', 50, .9); p.steps('ghost', [b for b in range(8, 32) if b % 4 and not 20 <= b < 24], ['...-......-..-..', '..-....-....-.-.'], 53); p.steps('hats', [b for b in range(16, 32) if b % 4 and not 20 <= b < 24], 'x...x...x...x...', 60, .7)
-    behind(p, ('kick', 'snare', 'ghost', 'hats', 'talk'), wall); p.parts('men', [[(b + o, d, m, v) for b, l, m, _ in ln if b >= 32 for o, d, v in ((4, 3.4, .8), (8, 3.4, .9), (12, 2.4, 1)) if o < l] for ln in voices(ch, 41, 60, 3)]); behind(p, ('men',), [(0, 700), (16, 1200), (24, 3000), (32, 700)])
+    walk = ((4, .7, 1), (7, .5, .8), (8, .7, 1), (11.5, .3, .7), (12, 1.2, 1)); p.play('sub', [(b + o, d, m, v) for b, l, m, _ in bass(ch, 29) for o, d, v in walk if o < l and b < 80 or o < min(l, 8) and b >= 80]); p.play('talk', [(b + o, d, m, v) for b, l, m, _ in bass(ch, 41) if b >= 16 for o, d, v in ((5.5, .95, .7), (6.5, .9, .9), (9.5, .7, .7), (10.25, 1.2, 1), (13.5, .8, .8)) if o < l])
+    p.steps('kick', [b for b in range(32) if b % 4 and not 20 <= b < 24], 'X.........x.....', 29); p.steps('snare', [b for b in range(24, 32) if b % 4], '........X.......', 50, .9); p.steps('ghost', [b for b in range(24, 32) if b % 4], ['...-......-..-..', '..-....-....-.-.'], 53); p.steps('hats', [b for b in range(16, 32) if b % 4 and not 20 <= b < 24], 'x...x...x...x...', 60, .7)
+    hidden(p, [b for b in range(8, 20) if b % 4], wall, 1400); p.parts('men', [[(b + o, d, m, v) for b, l, m, _ in ln if b >= 32 for o, d, v in ((4, 3.4, .8), (8, 3.4, .9), (12, 2.4, 1)) if o < l] for ln in voices(ch, 41, 60, 3)]); behind(p, ('men',), [(0, 700), (16, 1200), (24, 3000), (32, 700)])
     p.cuts = [(4 * i + .62, 4 * i + .985) for i in range(8)] + [(4 * i + 3.86, 4 * i + 3.985) for i in range(2, 8)]; return p
 
 
@@ -158,12 +168,12 @@ def blast_doors():
     """Two slams, silence, and behind the door the engine room. When the door opens, all of it is there; when it slams, all of it is gone."""
     p = Piece('blast-doors', 'Blast Doors', 174, 48, 'F minor', FREE, 'Two slams, silence, and a fight behind the steel. When the door opens all of it is there, and when it slams all of it is gone.', True, target=-14.8)
     I = p.harmony('Fm9:16', 0); A = p.harmony('Fm9:8 | Dbmaj7:8 | Bbm9:8 | C7sus4:8', 4); B = p.harmony('Fm9:8 | Dbmaj7:8 | Ab:8 | Eb6:8', 12); H = p.harmony('Fm9:16', 20); C = p.harmony('Fm9:8 | Dbmaj7:8 | Bbm9:8 | C7sus4:8 | Fm9:8 | Dbmaj7:8 | Ab:8 | Eb6:8 | Bbm9:8 | C7sus4:8 | Fm9:16', 24)
-    navy(p, -14, -15.5, auto=[(0, -4), (4, 0), (20, -30), (24, 1)]); drum_kit(p, -12, -13.8, -30); every = [*range(0, 80, 16), 80, 88, *range(96, 192, 16)]
+    navy(p, -14, -15.5, auto=[(0, -4), (4, 0), (20, -30), (24, 1)]); drum_kit(p, -12, -13.8, -30); p.tracks['ghost']['db'] = -30; every = [*range(0, 80, 16), 80, 88, *range(96, 192, 16)]
     for b in every: doors(p, b, 1.5, 1 if b >= 96 or b == 0 else .9)
     says = ((2.75, .3, .8), (3.5, .3, .9), (4.5, .4, .9), (5.25, .2, .7), (5.5, .5, 1), (6.75, .3, .9), (7.5, .3, 1)); full = ((0, .5, .9), (1.5, .4, .8)) + says; hush = lambda b: any(e <= b < e + 3.9 for e in every)
     p.play('sub', [(b + o, d, m, v) for b, l, m, _ in bass(A + B + C, 29) for k in range(0, int(l), 8) for o, d, v in ((k, .6, 1), (k + 1.5, .4, .8), (k + 4.5, .8, 1), (k + 6, 1.2, 1)) if o < l and not hush(b + o)]); p.play('talk', [(b, d, m, v) for b, d, m, v in talk(A + B + C, 41, full) if not hush(b)]); p.play('sub', [(b, 1.2, 29, .8) for b in (4, 8, 11.5, 12)])
-    beat = [b for b in [*range(4, 20), *range(24, 47)] if b % 4]; guard(p, beat, (11, 19, 31, 39, 43)); bolts(p, beat, -25, ('x.xx..x.x.xx..x.', 'x.xx..x.x.x.xxxx')); p.steps('kick', [1, 2, 3], 'X.........x.....', 29, .8); p.steps('snare', [23], '........oxoxXXXX', 51)
-    behind(p, ('kick', 'snare', 'ghost', 'hats', 'talk'), [(0, 240), (3.9, 420), (4, 700), (8, 900), (11.9, 2200), (12, 16000), (19.9, 16000), (20, 300), (23.9, 900), (24, 16000), (48, 16000)])
+    beat = [b for b in [*range(4, 20), *range(24, 47)] if b % 4]; guard(p, [b for b in beat if b >= 12], (19, 31, 39, 43)); rivets(p, beat, -30, ('x.xx..x.x.xx..x.', 'x.xx..x.x.x.xxxx')); p.steps('kick', [1, 2, 3], 'X.........x.....', 29, .8); p.steps('kick', [b for b in beat if b < 12], ['X..X......X..X..', 'X.....X...X.....'], 29); p.steps('snare', [23], '........oxoxXXXX', 51)
+    hidden(p, [1, 2, 3, *[b for b in beat if b < 12]], [(0, 240), (3.9, 420), (4, 700), (8, 900), (11.9, 2200), (12, 16000), (19.9, 16000), (20, 300), (23.9, 900), (24, 16000), (48, 16000)])
     line = 'r:2 C5:2 | Ab4:1.5 F4:2.5 | r:2 Db5:2 | C5:1.5 Ab4:2.5 | r:2 F5:2 | Eb5:1.5 Db5:2.5 | C5:4 |'; L = [x for x in tune(line + 'Bb4:4 | r:2 C5:2 | Ab4:1.5 F4:2.5 | r:2 Db5:2 | F5:1.5 Ab4:2.5 | r:2 Eb5:2 | C5:1.5 Bb4:2.5 | G4:2 Bb4:2 | r:4 | r:2 F5:2 | Db5:1.5 Bb4:2.5 | G4:2 C5:2 | Bb4:4 | r:2 Ab4:2 | F4:4 | r:4', 24, 1)]
     p.track('cold', -14.8, V.horns, 0, 'nave', -8, melody=True, players=6, bright=.8, formant=380, edge=1.5, eq=[('peak', 2600, -5, .6)], bend=dict(attack=.03, release=.25, glide=.04, dip=.35, swell=.15)); p.play('cold', L); p.track('under', -20.5, V.strings, 0, 'hall', -10, players=9, bright=.7, vib=4, eq=QUIET, bend=dict(attack=.03, release=.2, glide=.04, dip=.4, swell=.1)); p.play('under', [(b, d, m - 12, v) for b, d, m, v in L])
     p.parts('men', [[(b + o + k, d, m, v) for b, l, m, _ in ln for k in range(0, int(l), 16) for o, d, v in ((4, .9, .9), (5.5, .4, .8), (6, 1.8, 1), (12, .9, .9), (13.5, .4, .8), (14, 1.6, 1)) if o + k < l] for ln in voices(B + H + C, 41, 60, 3, L)])
@@ -178,7 +188,7 @@ def no_second_warning():
     navy(p, -14, -16, auto=[(0, -6), (4, 0), (20, -30), (24, 1)]); drum_kit(p, -12, -13.8, -30)
     for b in [*range(0, 16, 4), *range(16, 80, 8), *range(96, 188, 8)]: doors(p, b, .75 if b >= 16 else 1.5, 1 if b % 16 == 0 else .85)
     p.play('slam', [(80 + x, .5, 40 - i, .7 + .05 * i) for i, x in enumerate((0, 4, 8, 10, 12, 13, 14, 14.5))]); under(p, A + C, 29, ((0, .4, 1), (.75, .4, 1), (2.5, .5, .9), (4.5, .4, .8), (5.25, .4, .8), (6, 1.3, 1))); p.play('talk', talk(A + C, 41, ((1.5, .3, .8), (1.75, .2, .7), (2.5, .5, 1), (3.5, .3, .9), (4.5, .3, .9), (4.75, .2, .7), (5.5, .4, 1), (6.5, .2, .9), (6.75, .2, .9), (7.25, .5, 1))))
-    guard(p, [*range(4, 20), *range(24, 47)], (11, 19, 31, 39, 43), 1, True); bolts(p, [*range(4, 20), *range(24, 47)], -24, ('xxxx.xx.xxxx.xx.', 'xxxx.xx.xxx.xxxx')); p.steps('snare', [2, 3], ['........X.......', '....X...x.xxXXXX'], 51); behind(p, ('kick', 'snare', 'ghost', 'talk'), [(0, 400), (4, 16000), (19.9, 16000), (20, 400), (23.9, 1200), (24, 16000), (48, 16000)])
+    guard(p, [*range(4, 20), *range(24, 47)], (11, 19, 31, 39, 43), 1, True); rivets(p, [*range(4, 20), *range(24, 47)], -29, ('x-x-.xx.x-x-.xx.', 'x-x-.xx.x-x.xxxx')); p.steps('snare', [3], '....x...x.xxXXXX', 51); hidden(p, (1, 2), [(0, 400), (4, 16000), (19.9, 16000), (20, 400), (23.9, 1200), (24, 16000), (48, 16000)])
     line = 'F4:1.5 C5:2.5 | Ab4:4 | Eb5:1.5 C5:2.5 | Bb4:4 | F5:1.5 Db5:2.5 | Ab4:4 | G4:1.5 Bb4:2.5 | Eb5:4 |'; L = tune(line + 'C5:1.5 F5:2.5 | Ab4:4 | Eb5:1.5 C5:2.5 | Ab4:4 | Db5:1.5 F5:2.5 | Bb4:4 | C5:4 | r:4', 4, .9) + tune(line + 'C5:1.5 F5:2.5 | Ab5:4 | Eb5:1.5 C5:2.5 | Ab4:4 | Db5:1.5 F5:2.5 | Bb4:4 | G4:1.5 C5:2.5 | F5:4 | Ab5:1.5 F5:2.5 | Db5:4 | G5:1.5 Eb5:2.5 | Bb4:4 | C5:1.5 Ab4:2.5 | F4:4 | r:4 | r:4', 24, 1)
     p.track('cold', -15.5, brass, 0, 'nave', -8, melody=True, kind='bones', blaze=.8, players=5, eq=[('peak', 2600, -4, .6)], bend=dict(attack=.02, release=.22, glide=.03, dip=.35, swell=.12)); p.play('cold', L); p.track('under', -18.5, V.horns, 0, 'nave', -8, players=7, bright=.7, formant=360, edge=1.3, eq=QUIET, bend=dict(attack=.04, release=.25, glide=.04, dip=.3, swell=.1)); p.play('under', [(b, d, m - 12, v) for b, d, m, v in L])
     p.parts('men', [[(b + o, d, m, v) for b, l, m, _ in ln for k in range(0, int(l), 8) for o, d, v in ((k, .5, 1), (k + .75, .5, 1), (k + 4, 3.4, .8)) if o < l] for ln in voices(A + H + C, 41, 60, 3, L)]); drops(p, ((4, 1), (20, .9), (24, 1), (32, .9), (40, 1))); p.cuts = [(3.85, 3.985), (23.72, 23.985), (47.25, 47.99)]; return p
