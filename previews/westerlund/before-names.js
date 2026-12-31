@@ -352,7 +352,63 @@ export const MODEL_BEFORE = {
   "cng-R-role6": "Cooling-Off Period",
   "cng-O-ship3": "Joint Session",
   "cng-O-carrier1": "Delegation",
-  "cng-O-role8": "Last Word"
+  "cng-O-role8": "Last Word",
+  "mma-A-ship1": "First Impression",
+  "mma-A-ship2": "Sincerest Form",
+  "mma-A-ship3": "Power of Attorney",
+  "mma-A-ship4": "Communion of Equals",
+  "mma-A-craft1": "Polite Knock",
+  "mma-A-craft2": "Borrowed Teeth",
+  "mma-A-craft3": "Apprentice",
+  "mma-B-ship1": "Trial Skin",
+  "mma-B-ship2": "Loan Word",
+  "mma-B-ship3": "Naturalized",
+  "mma-B-ship4": "What We Will Be",
+  "mma-B-craft1": "Glove",
+  "mma-B-craft2": "Soft Hands",
+  "mma-B-craft3": "Hangnail",
+  "mma-R-role12": "Good Fit",
+  "mma-R-role13": "First Impression",
+  "nmb-A-ship1": "Due Diligence",
+  "nmb-A-ship2": "Limited Liability",
+  "nmb-A-ship3": "Economies of Scale",
+  "nmb-A-ship4": "Force Majeure",
+  "nmb-A-craft1": "Lobby",
+  "nmb-A-craft2": "Gross Margin",
+  "nmb-A-craft3": "Errand",
+  "nmb-A-station1": "Branch Office",
+  "nmb-A-station2": "Regional Headquarters",
+  "nmb-A-station3": "The Atrium",
+  "nmb-B-ship1": "Advance Notice",
+  "nmb-B-ship2": "Forward Contract",
+  "nmb-B-ship3": "Long Position",
+  "nmb-B-ship4": "Terms of Surrender",
+  "nmb-B-craft1": "Business Class",
+  "nmb-B-craft2": "Net Extraction",
+  "nmb-B-craft3": "Retainer",
+  "nmb-B-station1": "Field Office",
+  "nmb-B-station2": "Clearing House",
+  "nmb-B-station3": "Head Office",
+  "nmb-R-role7": "Outsourcing",
+  "nmb-R-role12": "Overtime",
+  "exu-A-ship2": "Resolution",
+  "exu-A-ship3": "Inner Planets",
+  "exu-A-ship4": "Sol Invictus",
+  "exu-A-craft2": "Ilmenite",
+  "exu-B-ship1": "Lunar Mail",
+  "exu-B-ship3": "Concord",
+  "exu-B-ship4": "First Light",
+  "exu-B-craft1": "Swallow",
+  "exu-B-craft2": "Regolith",
+  "exu-B-craft3": "Sherpa",
+  "exu-C-ship3": "Meridian Line",
+  "nmb-Y-yard1": "Clean Handover",
+  "nmb-D-def1": "Burden of Proof",
+  "exu-Y-yard1": "By the Numbers",
+  "spc-Y-yard1": "Between Jobs",
+  "spc-D-def1": "Neighbourhood Watch",
+  "mma-Y-yard1": "First Breath",
+  "mma-D-def1": "Come Closer"
 };
 
 export const NAME_BEFORE = {
@@ -790,6 +846,22 @@ export const NAME_BEFORE = {
   "Refectory": "First Breath",
   "Sanctuary Battery": "Come Closer",
   "Philophrosyne": "Thebe",
+  "Acolyte": "Apprentice",
+  "Deacon": "Glove",
+  "Subdeacon": "Soft Hands",
+  "Quartz Station": "Branch Office",
+  "Garnet Station": "Regional Headquarters",
+  "Topaz Station": "The Atrium",
+  "Onyx": "Business Class",
+  "Agate": "Net Extraction",
+  "Flint": "Retainer",
+  "Calcite Station": "Field Office",
+  "Barite Station": "Clearing House",
+  "Chromite Station": "Head Office",
+  "Courier 4": "Swallow",
+  "Sapper 9": "Regolith",
+  "Tug 11": "Sherpa",
+  "Abbess, first drawing": "First Mother",
   "Muziris Post": "Way Post",
   "Berbera Dock": "Breakwater",
   "Tabriz Market": "Tally",
@@ -881,7 +953,6 @@ export const NAME_BEFORE = {
   "Erinome, first drawing": "Blind Eye",
   "Isidis Planitia, first drawing": "Signal Mast",
   "Boundary Condition, first drawing": "Sunk Trap",
-  "Genetrix, first drawing": "First Mother",
   "Hellas Planitia with side thrusters": "Jackal with side thrusters",
   "Zirconium with side thrusters": "Due Diligence with side thrusters",
   "Ragusa with side thrusters": "Big Ask with side thrusters",
@@ -890,6 +961,8 @@ export const NAME_BEFORE = {
   "Postulant with side thrusters": "First Impression with side thrusters",
   "Amendment with side thrusters": "Point of Order with side thrusters"
 };
+
+export const ALSO_BEFORE = [["Litany","Sincerest Form"],["Gleaner","Borrowed Teeth"]];
 
 export const beforeOf = (keyOrName) => {
   if (!keyOrName) return null;
@@ -901,6 +974,7 @@ export const beforeOf = (keyOrName) => {
 const INDEX = (() => {
   const out = [];
   for (const [name, before] of Object.entries(NAME_BEFORE)) out.push({ key: null, name, before, low: before.toLowerCase() });
+  for (const [name, before] of ALSO_BEFORE) out.push({ key: null, name, before, low: before.toLowerCase() });
   for (const [key, before] of Object.entries(MODEL_BEFORE)) out.push({ key, name: null, before, low: before.toLowerCase() });
   return out;
 })();

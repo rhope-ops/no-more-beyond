@@ -68,6 +68,27 @@ test('every old joke name is gone from active names and stays findable as before
   assert.equal(SHIP_BEFORE.Zirconium, 'Due Diligence');
   for (const v of VTOL_POD_SPECS) assert.ok(v.before && v.before !== v.name, `agf-pods ${v.id} missing before`);
   for (const [f, q] of Object.entries(KILO)) if (f !== 'cng') assert.ok(q.before, `kilo ${f} missing before`);
-  assert.ok(Object.keys(MODEL_BEFORE).length >= 340);
-  assert.ok(Object.keys(NAME_BEFORE).length >= 500);
+  assert.ok(Object.keys(MODEL_BEFORE).length >= 400);
+  assert.ok(Object.keys(NAME_BEFORE).length >= 540);
+  // Archived fleet renames from fleet-mma, fleet-nmb, fleet-exu are all findable as before
+  for (const old of ['Sincerest Form', 'Borrowed Teeth', 'Apprentice', 'Glove', 'Branch Office', 'Regional Headquarters', 'The Atrium', 'Business Class', 'Net Extraction', 'Retainer', 'Field Office', 'Clearing House', 'Head Office', 'Swallow', 'Regolith', 'Sherpa']) {
+    assert.ok(findByBefore(old).length > 0, `archived old name not findable: ${old}`);
+  }
+  assert.equal(beforeOf('Subdeacon'), 'Soft Hands');
+  assert.equal(beforeOf('Abbess, first drawing'), 'First Mother');
+  assert.equal(beforeOf('agf-A-p1'), 'First Mother');
+});
+test('shipyard grid filters null before-lines and dock-cng names match diamond vs star forms', async () => {
+  const { readFileSync } = await import('node:fs');
+  const appSrc = readFileSync(new URL('./app.js', import.meta.url), 'utf8');
+  assert.match(appSrc, /c\.append\(\.\.\.\[[^\n]*was\(key\)[^\n]*\]\.filter\(Boolean\)\)/, 'grid cards must filter out null was(key)');
+  assert.equal(beforeOf('fleet2-jsn-A-ship4'), null, 'Zeus has no old name');
+  const { Dock } = await import('./dock-cng.js');
+  const d = new Dock([{ ship: 'ship1A', path: 20 }, { ship: 'ship1B', path: 20 }, { ship: 'ship4A', path: 20 }, { ship: 'ship4B', path: 20 }], 1);
+  for (const q of d.seats) d.set(q, 'open');
+  const texts = d.log.map((e) => e.text);
+  assert.ok(texts.some((t) => t.startsWith('Amendment:')), texts.join(' | '));
+  assert.ok(texts.some((t) => t.startsWith('Motion:')), texts.join(' | '));
+  assert.ok(texts.some((t) => t.startsWith('Plenary:')), texts.join(' | '));
+  assert.ok(texts.some((t) => t.startsWith('Parliament:')), texts.join(' | '));
 });

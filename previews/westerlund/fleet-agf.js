@@ -5,7 +5,7 @@ import { VTOL_POD_SPECS as PODS } from './agf-pods.js';
 import { models as own, from as ownFrom, unit } from './fleet-own.js';
 // id, fleet, set of the colors, name, what it would do, what speaks against it or has to be known
 const SHIPS = [
-  ['mma-firstmother', 'mma', 'P', 'Genetrix, first drawing', 'Reach mothership, 2.8 km. It grows six ships in its flanks', 'It’s smaller than the Reach’s biggest warship, which is 3 km'],
+  ['mma-firstmother', 'mma', 'P', 'Abbess, first drawing', 'Reach mothership, 2.8 km. It grows six ships in its flanks', 'It’s smaller than the Reach’s biggest warship, which is 3 km'],
   ['uic-peerguard', 'uic', 'A', 'Faraday, first drawing', 'UIC fighter with a pilot, 19 m. It shields others and stuns, and carries no missiles', 'The UIC has no fighter today'],
   ['jsn-blindeye', 'jsn', 'P', 'Erinome, first drawing', 'Navy jammer, 480 m. Its slabs part and show 30 emitters', 'The Navy has no jammer today'],
   ['exu-monitor31', 'exu', 'P', 'Monitor 44, first drawing', 'Union gunship, 165 m. Two prongs with one railgun between them', 'You approved Monitor 31 on December 22. This is a new design'],
