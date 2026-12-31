@@ -33,7 +33,7 @@ Settled rulings. Dates are of 2026.
 | Spacers Guild | rounded old bows, patchwork, charm; not militant (Dec 22) | colors of four families; the Sovereign wears all four (Dec 22); marks for robbed ships (Dec 22) | an aggressive military look |
 | Extrasolar Union | chisel wedge, thick plate, guns in the spine (Dec 22) | class code and number on roof and belly, same size (Dec 22) | a comical gun on top |
 | Jovian Systems Navy | black square monoliths, closed (Dec 21); a few ships may differ, but never look like ASI (Dec 29) | geometric signs (Dec 22) | the look of ASI (Dec 28) |
-| No More Beyond | a triangle with the tip to the front, at every size (Dec 30); an aggressive stern (Dec 22) | iridescent (Dec 22) | a head bolted onto another body (Dec 30) |
+| No More Beyond | a triangle with the tip to the front, at every size (Dec 30); one keel below on all its ships, also on Rhenium (Dec 30, 31); an aggressive stern (Dec 22) | iridescent (Dec 22); the keel halfway between the black pearl and a white one (Dec 31) | a head bolted onto another body (Dec 30) |
 | UIC | the smooth former shapes of No More Beyond (Dec 22) | white (Dec 22) | - |
 | Golden Federation | a wedge with its point at mid-height (Dec 22) | dark hull, gold as an accent (Dec 22); painted designs (Dec 22) | a forehead, beak or chin; too much gold |
 | Perdition's Reach | the pilot is the ship: machine, living tissue, ribs like bone over it (Dec 22); no windows, no bridge | war paint only after confirmed kills (Dec 22) | skeletons, animal figures, cartoon horror |
@@ -50,12 +50,12 @@ Settled rulings. Dates are of 2026.
 | Perdition's Reach | Apotheosis (before: Almost Perfect), chosen Dec 29 |
 | Jovian Systems Navy | Zeus, approved Dec 30 |
 | UIC | Copernicus (before: Full Disclosure), 3,032 m, approved Dec 30 |
-| No More Beyond | Osmium (before: Hostile Takeover); three versions refused, new rough shapes come first (Dec 30) |
+| No More Beyond | Osmium (before: Hostile Takeover), 3,000 m, the version with the keel, chosen Dec 30 |
 | The Congress | a massive ship like a sword, tip down (Dec 30); no picture yet |
 | Innumerable Vanguard | look C, an empty middle (Dec 29) |
 
 ## Also approved
-- Monitor 44 in its new form (Dec 30). The six redrawn ships of Dec 29. Pasithee stays exactly as it is (Dec 29).
+- Monitor 44 in its new form (Dec 30). The six redrawn ships of Dec 29. Pasithee stays exactly as it is (Dec 29). The look with the keel for all ships of No More Beyond (Dec 30).
 
 ## Proposed
 - Lengths: Fighter to 60 m, Corvette 250, Frigate 500, Cruiser 800, Battlecruiser 1,300, Dreadnought about 2,500 or 3,400, Sovereign by rank.
