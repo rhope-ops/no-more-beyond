@@ -27,7 +27,7 @@ export const BATTLES = {
 export const SERIES = { tough: 'swift', tricks: false, scars: true, few: true };
 export const NEWS = [['', 'You take four strong missiles into each battle, and pick them here. At the right moment, one can turn the battle.'], ['', 'At the wrong moment a missile does nothing. When the moment is there, its name and key stand under the ring. The largest ships are worth them most.']];
 // what he can see of a ship before the battle, so that the pick is a real one
-export const FACTS = { Gunboat: 'weak shield', Gunship: 'weak shield', Cruiser: 'strong shield', Flagship: 'strong shield, very large', 'Missile ship': 'strong shield, missiles', 'Siege ship': 'strongest shield, very large' };
+export const FACTS = { Gunboat: 'small shield', Gunship: 'small shield', Cruiser: 'large shield', Flagship: 'large shield, very large ship', 'Missile ship': 'large shield, missiles', 'Siege ship': 'largest shield, very large ship' };
 export const ORDER = Object.keys(BATTLES), LENGTH = ORDER.length + AGAIN, WAITS = 'The first shot waits until you do it.';
 // ---------- the ships of a battle, as he can name them
 export const pilotsOf = (id) => BATTLES[id].l.map((s) => ({ ship: CLASSES[s.c][1], name: KINDS[s.c.replace(/\d$/, '')], model: CLASSES[s.c][2].model, level: s.post?.pilot ?? s.level })), bestOf = (id) => [...pilotsOf(id)].sort((a, b) => b.level - a.level)[0];

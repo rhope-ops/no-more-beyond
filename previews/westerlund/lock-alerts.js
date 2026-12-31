@@ -37,7 +37,7 @@ export class Stay {
   constructor() { this.now = null; }
   step(q, dt) {
     let n = this.now; const go = (a, to) => (to > a ? Math.min(to, a + dt / .1) : Math.max(to, a - dt * (a > DIM ? 1 / .15 : DIM / FADE))) /* first dim, and that fast, then slowly out */;
-    if (n?.quick && q?.id !== n.id) n.age = n.keyAge = STAY; /* its moment is over */ if (q && (!n || q.id !== n.id && (q.rank < n.rank || n.age >= STAY || q.quick && n.live === false))) n = this.now = { ...q, age: 0, on: n?.on > .5 ? .5 : 0, keyOn: 0, keyAge: 0 }; if (!n) return null; const live = q?.id === n.id; n.age += dt; if (live) Object.assign(n, { word: q.word, why: q.why, calm: q.calm, dim: q.dim, own: q.own });
+    if (n?.quick && q?.id !== n.id) n.age = n.keyAge = STAY; /* its moment is over */ if (q && (!n || q.id !== n.id && (q.rank < n.rank || n.age >= STAY || q.quick && n.live === false))) n = this.now = { ...q, age: 0, on: n?.on > .5 ? .5 : 0, keyOn: 0, keyAge: 0 }; if (!n) return null; const live = q?.id === n.id; n.age += dt; if (live && !q.own !== !n.own) n.key = '', n.keyOn = 0; /* the key of the other word is wrong beside this one */ if (live) Object.assign(n, { word: q.word, why: q.why, calm: q.calm, dim: q.dim, own: q.own });
     const key = live && q.key; if (key) { if (key !== n.key || !n.keyLive && n.keyOn <= 0) n.keyAge = 0; n.key = key; } n.keyLive = !!key; n.keyAge += dt; n.live = live;
     n.on = go(n.on, live ? (n.dim ? DIM : 1) : n.age < STAY ? DIM : 0); n.keyOn = go(n.keyOn, key ? 1 : n.key && n.keyAge < STAY ? DIM : 0); if (!live && n.on <= 0) this.now = null; return this.now;
   }
