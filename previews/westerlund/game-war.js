@@ -7,12 +7,13 @@ import { PARTS } from './parts.js';
 import { rel, pair } from './game-core.js';
 import { EDGE } from './game-stars.js';
 import { linked } from './game-gates.js';
-import { fieldOf, hexAt, apart as hexApart, content, parse } from './game-hex.js';
+import { fieldOf, hexAt, apart as hexApart, content, parse, centre } from './game-hex.js';
 import { pace } from './game-map.js';
 import { stow } from './space.js';
 import { gather } from './play-world.js';
+import { where } from './war-way.js';
 import { FOOD } from './war-supply.js';
-import { MINDS, carelessOf, spotLines, assignEscorts, distressCalls, chooseAction, escortFor } from './war-minds.js';
+import { MINDS, carelessOf, spotLines, assignEscorts, distressCalls, chooseAction } from './war-minds.js';
 import { exportFight, resolveJoinedBattle } from './war-join.js';
 // every number is a sample. KG: kg of plate for one unit of metal of intel-data.js: a ship of 60,000 t costs 60 units, so 60,000 t. NEVKG: kg of nevenite for one unit of a hop there (2.4 kg for 1,000 t, parts.js, and one unit for 60,000 t)
 export const KG = 1e6, NEVKG = 144, SHARE = { plate: .85, parts: .1, supplies: .05 };
@@ -81,7 +82,7 @@ const isSov = (w, s) => !!(w.ships[s] && HULLS[w.ships[s].hull]?.cls === 3);
 const fields = new Map(), sea = (w, p) => { const k = `${w.seed}:${p.site}`; if (!fields.has(k)) fields.set(k, rocks(p.tags.includes('hide:place') ? 7 : 2, w.seed * 20 + (p.site ?? 77))); return fields.get(k); }; // the rocks of a place follow from the seed
 // the knowledge of a staff is plain in the save. The functions of intel.js want a Map and a Set
 const wake = (K) => ({ ...K, fleets: new Map(K.fleets), heard: new Set(K.heard) });
-const sleep = (K, day) => ({ f: K.f, about: Object.fromEntries(Object.entries(K.about).map(([g, l]) => [g, l.slice(-16)])), missing: [], fleets: [...K.fleets].filter(([, q]) => day - q.d < 20), heard: [...K.heard].slice(-80), last: K.last ?? 0 });
+const sleep = (K, day, live = null) => ({ f: K.f, about: Object.fromEntries(Object.entries(K.about).map(([g, l]) => [g, l.slice(-16)])), missing: [], fleets: [...K.fleets].filter(([id, q]) => day - q.d < 20 && (!live || live[id])), heard: [...K.heard].slice(-80), last: K.last ?? 0 });
 const ship = (w, id) => ({ id, hull: w.ships[id].hull, packs: w.ships[id].mods, wear: w.ships[id].wear });
 const crewOf = (hull) => HULLS[hull].crew?.length || 0;
 
@@ -93,7 +94,7 @@ class Staff { // what one step needs. It lives for one day and is never saved
   style(f) { const o = this.order(f), S = STYLE[f]; return { ...S, ...(o.peace != null && { peace: o.peace }), ...(o.likes && { likes: { ...S.likes, ...o.likes } }) }; }
   bound(a, b) { return !!this.order(a).led || !!this.order(b).led || !!this.x.ask('leaders', 'treaty', { a, b }); } // chance starts no war here: the leaders do
   mind(f) { return this.K[f] ??= wake(this.my.K[f]); }
-  done() { for (const f in this.K) this.my.K[f] = sleep(this.K[f], this.w.day); }
+  done() { for (const f in this.K) this.my.K[f] = sleep(this.K[f], this.w.day, this.my.fleets); }
   foes(f) { return this.fs.filter((g) => g !== f && rel(this.w, f, g) === 'war'); }
   enemy(a, b) { return a !== b && (a === 'xft' || b === 'xft' || rel(this.w, a, b) === 'war'); }
   of(f) { const out = [], F = this.my.fleets; for (const id in F) if (F[id].f === f) out.push(F[id]); return out; }
@@ -629,13 +630,13 @@ class Staff { // what one step needs. It lives for one day and is never saved
     const busyShips = hasBattles ? this.battleShips() : null;
     const byField = new Map();
     let fleetCount = 0;
-    const boundEscorts = new Set();
+    const escortByFreighter = new Map();
     for (const id in my.fleets) {
       const m = my.fleets[id];
       if (!m.ships.length || m.f === 'xft' || m.task === 'home' || (hasBattles && this.inBattle(id))) continue;
       if (m.sov && m.task !== 'campaign') continue;
       if (m.task === 'escort' && m.protect && w.ships[m.protect]?.at == null && w.ships[m.protect]?.state === 'fit') {
-        boundEscorts.add(id);
+        escortByFreighter.set(m.protect, m);
         continue;
       }
       const fit = busyShips ? m.ships.filter((s) => w.ships[s]?.state === 'fit' && !busyShips.has(s)) : m.ships.filter((s) => w.ships[s]?.state === 'fit');
@@ -663,13 +664,20 @@ class Staff { // what one step needs. It lives for one day and is never saved
         if (busyShips?.has(s)) continue;
         const h = hexAt(w, s);
         if (!h) continue;
-        const l = byField.get(fieldOf(h));
+        const f = fieldOf(h);
+        const l = byField.get(f);
         if (!l) continue;
-        const esc = boundEscorts.size ? escortFor(this, s, h, S.own) : null;
-        if (esc) {
-          l.push({ id: s, f: S.own, m: esc.m, ships: [s, ...esc.ships], hex: h, field: fieldOf(h), moving: true, trader: false, escorted: true, mask: esc.m.mask });
+        const em = escortByFreighter.get(s);
+        let escShips = null;
+        if (em && em.f === S.own) {
+          const fit = em.ships.filter((id) => w.ships[id]?.state === 'fit');
+          const eh = fit.length ? hexAt(w, fit[0]) : null;
+          if (eh && fieldOf(eh) === f && hexApart(eh, h) <= 1) escShips = fit;
+        }
+        if (escShips) {
+          l.push({ id: s, f: S.own, m: em, ships: [s, ...escShips], hex: h, field: f, moving: true, trader: false, escorted: true, mask: em.mask });
         } else {
-          l.push({ id: s, f: S.own, m: null, ships: [s], hex: h, field: fieldOf(h), moving: true, trader: true, mask: null });
+          l.push({ id: s, f: S.own, m: null, ships: [s], hex: h, field: f, moving: true, trader: true, mask: null });
         }
       }
     }
@@ -1114,6 +1122,7 @@ export default {
     drive: (w, my, { ship: s }) => { const m = Object.values(my.fleets).find((q) => q.f === 'xft' && q.ships.includes(s)); if (m) m.until = w.day; return !!m; }, // it was beaten off: it leaves
     berth: (w, my, { f }) => !!sovHull(f) && !Object.keys(w.ships).some((s) => w.ships[s].own === f && w.ships[s].state !== 'wreck' && isSov(w, s)) && !(my.jobs[f] || []).some((j) => j.what === 'sovereign'), // each faction has one Sovereign, so a second one finds no place
     battles: (w, my, { system = null, hex = null } = {}) => (my.battles || []).filter((b) => (!system || parse(b.hex).y === system) && (!hex || b.hex === hex)).map((b) => ({ id: b.id, hex: b.hex, place: b.place, at: b.at, sides: b.sides.map((l) => [...l]), factions: [...b.factions], startDay: b.startDay, startHour: b.startHour, endH: b.endH, dur: b.dur, enRoute: !!b.enRoute })),
+    traffic: (w, my, q = {}) => trafficView(w, my, q),
     fight: (w, my, { id } = {}) => exportFight(w, id),
     staffLog: (w, my, { f = null } = {}) => (my.staffLog || []).filter((q) => !f || q.f === f),
     seenLines: (w, my, { f } = {}) => (f ? my.seenLines?.[f] || [] : my.seenLines || {}),
@@ -1134,6 +1143,114 @@ export default {
   joinStanding,
   resolveStanding,
 };
+
+function trafficView(w, my, { system = null, hour = null, all = false } = {}) {
+  const sys = system || (w.me?.at && w.places[w.me.at]?.system) || 'y1';
+  const fleetByShip = new Map();
+  for (const id in my.fleets) {
+    const m = my.fleets[id];
+    const n = m.ships.length;
+    for (let i = 0; i < n; i++) fleetByShip.set(m.ships[i], { fleet: id, slot: i, count: n, task: m.task });
+  }
+
+  let knownFields = null, myHexes = null;
+  const meFac = w.me?.faction || null;
+  if (!all) {
+    knownFields = new Set();
+    myHexes = [];
+    const meAt = w.me?.at && hexAt(w, w.me.at);
+    if (meAt && (!sys || parse(meAt).y === sys)) { knownFields.add(fieldOf(meAt)); myHexes.push(meAt); }
+    for (const p in w.places) {
+      const P = w.places[p];
+      if (sys && P.system !== sys) continue;
+      if (P.hex && (P.own === 'me' || (meFac && P.own === meFac))) knownFields.add(fieldOf(P.hex));
+    }
+    for (const id in w.ships) {
+      const S = w.ships[id];
+      if (S.state === 'wreck' || (S.own !== 'me' && (!meFac || S.own !== meFac))) continue;
+      if (sys && S.at != null) {
+        const atSys = w.places[S.at]?.system;
+        if (atSys && atSys !== sys) continue;
+      }
+      const h = hexAt(w, id);
+      if (h && (!sys || parse(h).y === sys)) { knownFields.add(fieldOf(h)); if (S.own === 'me') myHexes.push(h); }
+    }
+  }
+  const canSeeHex = (h, own) => {
+    if (all || own === 'me' || (meFac && own === meFac)) return true;
+    const f = fieldOf(h);
+    if (knownFields.has(f)) return true;
+    for (let i = 0; i < myHexes.length; i++) if (hexApart(myHexes[i], h) <= 1) return true;
+    return false;
+  };
+
+  const ships = [];
+  for (const id in w.ships) {
+    const S = w.ships[id];
+    if (!S || S.state === 'wreck') continue;
+    if (sys) {
+      if (S.at != null) {
+        const atSys = w.places[S.at]?.system;
+        if (atSys && atSys !== sys) continue;
+      } else {
+        const fromSys = w.places[S.from]?.system;
+        const toSys = w.places[S.to]?.system;
+        if (fromSys && toSys && fromSys === toSys && fromSys !== sys) continue;
+      }
+    }
+    const fs = fleetByShip.get(id) || null;
+    const loc = where(w, id, hour, fs);
+    if (!loc || !loc.hex) continue;
+    if (sys && parse(loc.hex).y !== sys) continue;
+    if (!canSeeHex(loc.hex, S.own)) continue;
+    const ownKnown = all || S.own === 'me' || (meFac && S.own === meFac);
+    const carries = ownKnown ? Object.fromEntries(Object.entries(S.hold || {}).filter(([, v]) => v > 0)) : null;
+    let order = null;
+    if (ownKnown) {
+      if (fs) order = fs.task;
+      else if (S.tags?.includes('role:food')) order = 'food';
+      else if (S.tags?.includes('role:trader')) order = 'trade';
+      else if (S.tags?.includes('role:refugee')) order = 'refugee';
+      else if (S.at == null) order = 'travel';
+      else order = 'docked';
+    }
+    ships.push({
+      id,
+      owner: S.own,
+      class: HULLS[S.hull]?.cls ?? 0,
+      hull: S.hull,
+      carries,
+      hex: loc.hex,
+      point: [Math.round(loc.point[0]), 0, Math.round(loc.point[2])],
+      heading: Math.round(loc.heading * 1000) / 1000,
+      speed: loc.moving ? Math.round(pace(S) * 100) / 100 : 0,
+      moving: loc.moving,
+      fleet: fs ? fs.fleet : null,
+      order,
+    });
+  }
+
+  const battles = [];
+  for (const b of my.battles || []) {
+    if (sys && parse(b.hex).y !== sys) continue;
+    if (!all && !b.factions.includes(meFac) && !canSeeHex(b.hex, null)) continue;
+    const pt = centre(w, b.hex);
+    battles.push({
+      id: b.id,
+      hex: b.hex,
+      place: b.place || null,
+      point: [Math.round(pt[0]), 0, Math.round(pt[2])],
+      factions: [...b.factions],
+      sides: b.sides.map((l) => l.length),
+      shipIds: all ? b.sides.map((l) => [...l]) : undefined,
+      dur: b.dur,
+      endH: b.endH,
+      enRoute: !!b.enRoute,
+    });
+  }
+
+  return { system: sys, day: w.day, hour: hour == null ? (w.hour || 0) : hour, ships, battles };
+}
 
 export function joinStanding(w, my, x, battleId) {
   void x;

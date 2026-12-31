@@ -283,7 +283,8 @@ function nearestFeeder(w, my, x, p, curOwn, needDay) {
 }
 
 function canPass(w, x, doorsFn, my, a, b, f) {
-  if (w.places[a]?.system === w.places[b]?.system) return true;
+  if (!w.places[a] || !w.places[b]) return false;
+  if (w.places[a].system === w.places[b].system) return true;
   if (doorsFn) return !!doorsFn(w, my, x, a, b, f);
   return true;
 }

@@ -8,9 +8,9 @@ import { linked } from './game-gates.js';
 import { fieldOf, hexAt, apart as hexApart } from './game-hex.js';
 
 export const MINDS = {
-  lineTTL: 25,           // sample: days a seen enemy convoy/food line stays in staff memory
-  maxLines: 24,          // sample: max seen enemy lines kept per faction
-  maxLog: 80,            // sample: plain staff decision lines retained in world state
+  lineTTL: 15,           // sample: days a seen enemy convoy/food line stays in staff memory
+  maxLines: 6,           // sample: max seen enemy lines kept per faction
+  maxLog: 12,            // sample: plain staff decision lines retained in world state
   escortMin: 1,          // sample: min warships detached to escort a freighter
   escortMax: 2,          // sample: max warships detached to escort a freighter
   escortKeepHome: 2,     // sample: warships kept in pool before detaching an escort
@@ -18,10 +18,11 @@ export const MINDS = {
   huntWorth: 1.15,       // sample: base worth for hunting a seen enemy food/trade line
   gateWorth: 1.0,        // sample: base worth for holding a strategic gate
   raidWorth: 1.1,        // sample: base worth for raiding an enemy station
+  capitalRaidPenalty: .45, // sample: capitals have strong forts and cannot be razed; prefer outlying stations
   foodWorldBonus: 1.65,  // sample: extra worth multiplier for raiding/guarding a food world
   holdFloor: .32,        // sample: score floor below which a careful staff holds still
-  distressMaxHops: 3,    // sample: max hops for a fleet to answer a station distress call
-  distressMinOdds: .42,  // sample: minimum odds to answer a station distress call
+  distressMaxHops: 2,    // sample: max hops for a fleet to answer a station distress call
+  distressMinOdds: .48,  // sample: minimum odds to answer a station distress call
   carelessAttack: .15,   // sample: reckless attack odds threshold when careless about odds
   huntPatrolDays: 5,     // sample: days a line-hunter lingers on an enemy food route
 };
@@ -351,7 +352,9 @@ export function chooseAction(S, f, m) {
       if (!care.odds && odds < bar) continue;
       const isEnemyFw = x.ask('trade', 'foodWorld', { f: own }) === p;
       const ecoVal = x.ask('trade', 'worth', { f, place: p }) || 0;
-      const worth = MINDS.raidWorth * (aimed(p) ? 1.6 : 1) * (isEnemyFw ? MINDS.foodWorldBonus : 1) * (1 + Math.min(.5, ecoVal / 5e5));
+      const capPen = w.places[p].kind === 'capital' ? MINDS.capitalRaidPenalty : 1;
+      const dupPen = S.of(f).some((q) => q !== m && q.goal === p && q.task === 'raid') ? .55 : 1;
+      const worth = MINDS.raidWorth * capPen * dupPen * (aimed(p) ? 1.6 : 1) * (isEnemyFw ? MINDS.foodWorldBonus : 1) * (1 + Math.min(.5, ecoVal / 5e5));
       const effOdds = care.odds ? 1 : odds;
       const score = (worth * effOdds / way) * W.raid_station;
       options.push({ act: 'raid_station', target: p, score, worth, odds, way, task: 'raid', extra: { rounds: 0 } });

@@ -17,6 +17,9 @@ const DO = {
   load: ({ text }) => { g = open(text); news = []; hear(); return state(); },
   save: () => g.save(), view: () => state(), ask: ({ id, what, q }) => g.ask(id, what, q),
   act: ({ id, name, o }) => { const a = g.act(id, name, o); return { a, ...state() }; },
+  hours: ({ n = 1 } = {}) => { const a = g.hours(n); return { a, ...state() }; },
+  day: ({ view = true } = {}) => { g.day(); return view ? state() : { day: g.w.day, hour: g.w.hour || 0, fight: g.w.fight }; },
+  traffic: (q = {}) => g.ask('war', 'traffic', q),
   hub: () => { const now = state(), v = now.view, id = v.hub?.ship?.id; return { ...now, radar: shipRadar(g.w, v), hub: v.hub, people: v.crew?.crew?.people || null, screen: id && g.w.ships[id] ? screenOf(g.w.ships[id]) : null }; },
   radar: () => shipRadar(g.w, g.view()),
   // the word before a choice: what the powers will think of an act that is not done yet

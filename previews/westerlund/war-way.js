@@ -340,7 +340,7 @@ export function formationPoint(base, heading, slot, count) {
 }
 
 // Pure location of a ship at `hour`: { hex, point, heading, next, moving, fleet, slot, step, steps }.
-export function where(w, ship, hour = null) {
+export function where(w, ship, hour = null, slotInfo = undefined) {
   const t = shipTrip(w, ship, hour);
   if (!t) return null;
   const { shipId, moving, path: list, idx, frac } = t;
@@ -365,7 +365,7 @@ export function where(w, ship, hour = null) {
     if (dx || dz) heading = Math.atan2(dz, dx);
   }
 
-  const fs = fleetSlot(w, shipId);
+  const fs = slotInfo === undefined ? fleetSlot(w, shipId) : slotInfo;
   const point = fs ? formationPoint(base, heading, fs.slot, fs.count) : base;
   return {
     hex,
