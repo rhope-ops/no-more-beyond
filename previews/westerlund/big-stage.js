@@ -16,18 +16,76 @@ export class BigStage {
     const scene = s.scene = new THREE.Scene(); s.sky = makeSky(R, scene, { size: soft ? 512 : 1024 }); s.sun = addLights(scene, soft ? 1024 : 2048).sun; const cam = s.cam = new THREE.PerspectiveCamera(46, 16 / 9, 14, 6e5); s.fx = new Fx(scene, { streaks: 9000, puffs: 4000, bits: 260 }); s.vfx = new FX(scene, cam, { sun: s.sun, motes: soft ? 5000 : 12000, scrap: soft ? 400 : 900 });
     s.world = giant(scene, [0, 0, 0], 1.3e5, '#5b3d2c', '#c9a27a', { bands: 1.1, size: soft ? 384 : 768, lum: 1.5, air: '#7c8fb0', tilt: .3 }); s.moon = giant(scene, [0, 0, 0], 9e3, '#4a4d52', '#8c8f92', { bands: .3, size: 256, lum: 1.5, order: -4 });
     const c = s.C = new EffectComposer(R, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType })); c.addPass(new RenderPass(s.vfx.pane.scene, s.vfx.pane.cam)); c.addPass(new UnrealBloomPass(new THREE.Vector2(4, 4), .32, .55, .82)); c.addPass(new OutputPass()); c.setPixelRatio(1); EASE.step = () => {}; EASE.value = 1; s.fleets = Array.from({ length: threads }, () => new Fleet({ scene, cam, renderer: R, vfx: s.vfx, threads: 1 })); s.shields = new Shields(scene, 64); for (const F of s.fleets) for (const o of [F.people.far, F.people.lamps, F.people.frost]) { const M = o.material; M.vertexShader = M.vertexShader.replace(/\}\s*$/, 'if(gl_Position.w>5200.)gl_Position=vec4(2.,2.,2.,1.);}'); } /* people in the void are points of two pixels at least: far off they would be a snow */
-    const ids = Object.values(KINDS).map((k) => k.model); void war; s.yardIds = ['exuProle9', 'exuProle6']; s.models = new Map(); const all = [...new Set([...ids, ...s.yardIds])]; let n = 0; for (const id of all) { s.models.set(id, await mould(idOf(id))); told('ships', ++n / all.length); await new Promise((r) => setTimeout(r)); } s.far = new Far(scene, s.models, 260); s.most = GIVES[at].hulls; s.step(at, true); s.fit(); return s;
+    const ids = Object.values(KINDS).map((k) => k.model); void war; s.yardIds = ['exuProle9', 'exuProle6']; s.models = new Map(); const all = [...new Set([...ids, ...s.yardIds])]; let n = 0; for (const id of all) { s.models.set(id, await mould(idOf(id))); told('ships', ++n / all.length); await new Promise((r) => setTimeout(r)); } s.far = new Far(scene, s.models, 260); s.most = GIVES[at].hulls; s.step(at, true); s.fit(); await s.warm(told); return s;
+  }
+  // build every program that a battle can need (full set and light set) at 8 x 8 before the battle opens, then leave nothing behind
+  pin() { for (const x of this.R.info.programs || []) if (!x.stays) { x.stays = true; x.usedTimes++; } }
+  async warm(told = () => {}) {
+    const at = this.gives, F0 = this.fleets[0], cam = this.cam, v = this.vfx, p0 = [0, 0, 0], x1 = [1, 0, 0], y1 = [0, 1, 0];
+    const wasVis = this.canvas?.style?.visibility, liteAt = GIVES.findIndex((g) => STEPS[g.look].lite), temp = [];
+    this.kept ??= [];
+    if (this.canvas?.style) this.canvas.style.visibility = 'hidden';
+    try {
+      this.R.setSize(8, 8, false); this.C.setSize(8, 8); for (const p of this.C.passes) if (p.materialHighPassFilter) p.setSize(8, 8);
+      cam.aspect = 1; cam.fov = 46; cam.position.set(0, 0, 600); cam.up.set(0, 1, 0); cam.lookAt(0, 0, 0); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); cam.matrixWorldInverse.copy(cam.matrixWorld).invert();
+      fitSun(this.sun, 1100); this.sun.position.copy(SUN).multiplyScalar(3300); this.sun.target.position.set(0, 0, 0); this.sun.target.updateMatrixWorld();
+      this.world.frustumCulled = this.moon.frustumCulled = false; this.world.position.set(0, 0, -2e5); this.moon.position.set(0, 0, -2e4);
+      // one ship of every model in one Fleet: all Fleets share this WebGLRenderer and its program cache
+      for (const id of this.models.keys()) temp.push(await F0.add(idOf(id), { p: V(0, 0, 0), seed: 1 }));
+      const stageOn = () => {
+        this.fx.begin(); this.fx.line(0, 0, 0, 10, 0, 0, 1, 1, 1, 1, 1); this.fx.puff(0, 0, 0, 10, 1, 1, 1, 0, 0); this.fx.bit(0, 0, 0, 5, 1, 0); this.fx.end();
+        this.far.begin(); for (const id of this.far.kinds.keys()) this.far.ship(id, p0, x1, y1, 1, 1); this.far.jet(p0, 10, 1); this.far.end(8);
+        this.shields.begin(); this.shields.add(p0, x1, y1, [50, 20, 20], [[[50, 0, 0], 0]], [1, 1, 1], .1); this.shields.end();
+        for (const s of temp) if (s.sheet) { s.sheet.visible = true; s.sheet.frustumCulled = false; }
+        const q = F0.people; q.fig.geometry.instanceCount = q.things.geometry.instanceCount = 1; q.far.geometry.setDrawRange(0, 1); q.frost.geometry.setDrawRange(0, 1); q.lines.geometry.setDrawRange(0, 2); for (const o of q.all) o.visible = true;
+      };
+      this.step(0, true); stageOn(); this.R.shadowMap.needsUpdate = false; this.C.render(0); this.C.render(0); // populate nested renderCallDepth=1 renderState lights before first shadow pass
+      let shadowDone = false;
+      const drawFull = () => { if (!shadowDone) { shadowDone = true; this.R.shadowMap.needsUpdate = true; } this.C.render(0); };
+      v.warm(drawFull); told('warm', .3);
+      shadowDone = false; stageOn(); await F0.warm(drawFull, false); told('warm', .65);
+      if (liteAt >= 0) {
+        for (const s of temp) for (const m of [s.E.material, s.sheet?.material]) if (m) m.needsUpdate = true;
+        for (const m of [F0.flame.m.material, ...F0.people.all.map((o) => o.material)]) if (m) m.needsUpdate = true;
+        this.step(liteAt, true); stageOn(); const drawLite = () => { this.C.render(0); }; v.warm(drawLite); told('warm', .8); stageOn(); await F0.warm(drawLite, true);
+      }
+      // keep warm-up materials registered in three.js shader + program caches across F.remove() and second battles; free() disposes them
+      for (const s of temp) for (const m of [...s.mats, s.E.material, s.M.customDepthMaterial, s.sheet?.material]) if (m) { const d = m.dispose.bind(m); m.dispose = () => {}; this.kept.push(d); }
+      this.pin();
+      const gl = this.R.getContext(); gl?.readPixels?.(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+      told('warm', .95);
+    } finally {
+      for (const s of temp) F0.remove(s);
+      for (const T of F0.threads) F0.tell(T, { k: 'clear' });
+      for (const from = now0(); now0() - from < 2000 && F0.threads.some((T) => T.w && (T.busy || T.list.length));) { F0.send(0); await new Promise((r) => setTimeout(r)); }
+      if (!F0.threads[0]?.w) F0.send(0);
+      F0.people.clear(); F0.t = F0.now = F0.tick = F0.ids = F0.cellTop = 0; F0.holes.length = 0; F0.stats = { ms: 0, late: 0, wait: 0, packets: 0 };
+      v.clear(); v.clock.value = 0; v.step(0); this.fx.begin(); this.fx.end(); this.far.begin(); this.far.end(this.H || innerHeight); this.shields.begin(); this.shields.end();
+      this.world.frustumCulled = this.moon.frustumCulled = true; this.world.position.set(0, 0, 0); this.moon.position.set(0, 0, 0);
+      this.step(at, true); this.fit(true); this.R.shadowMap.needsUpdate = false; this.R.setRenderTarget(null); this.R.clear(); this.R.info.reset();
+      if (this.canvas?.style) this.canvas.style.visibility = wasVis;
+      told('warm', 1);
+    }
   }
   // ---------- how good the picture is
-  step(i, quiet) { this.gives = i; const G = GIVES[i], o = STEPS[G.look]; this.most = this.soft ? Math.min(G.hulls, 10) : G.hulls; this.dark = !!o.lite; this.every = o.shadow; LEVEL.value = o.level; LEVEL.lite = this.dark; LEVEL.samples = o.samples ?? 4; for (const F of this.fleets) { F.bias = o.bias; F.light = this.dark; } this.sun.castShadow = !this.dark; this.scale = G.scale; if (!quiet) this.fit(true); this.ms.length = 0; this.wait = 40; }
+  step(i, quiet) { const wasDark = this.dark; this.gives = i; const G = GIVES[i], o = STEPS[G.look]; this.most = this.soft ? Math.min(G.hulls, 10) : G.hulls; this.dark = !!o.lite; this.every = o.shadow; LEVEL.value = o.level; LEVEL.lite = this.dark; LEVEL.samples = o.samples ?? 4; for (const F of this.fleets) { F.bias = o.bias; F.light = this.dark; } this.sun.castShadow = !this.dark; if (wasDark && !this.dark) this.shadowWait = true; this.scale = G.scale; if (!quiet) this.fit(true); this.ms.length = 0; this.wait = 40; }
   fit(force) { const W = innerWidth, H = innerHeight, ratio = Math.min(1.5, devicePixelRatio || 1) * this.scale; if (!force && this.W === W && this.H === H && this.ratio === ratio) return; this.W = W; this.H = H; this.ratio = ratio; const w = this.w = Math.max(320, Math.round(W * ratio)), h = this.h = Math.max(200, Math.round(H * ratio)); this.R.setSize(w, h, false); this.C.setSize(w, h); const k = this.dark ? 2 : 1; for (const p of this.C.passes) if (p.materialHighPassFilter) p.setSize(w / k, h / k); this.cam.aspect = W / H; this.cam.updateProjectionMatrix(); for (const F of [this.vfx, ...this.fleets]) F.tall = H; }
-  // pictures come too slowly: something gives. They come fast for a long time: one step back, but not to one that was too slow before
-  govern(ms) { if (this.held || ms > 400) return; if (this.wait-- > 0) return; this.ms.push(ms); if (this.ms.length < 45) return; const l = [...this.ms].sort((a, b) => a - b), m = l[27]; this.mid = m; this.ms.length = 0; if (now0() - (this.slowAt || 0) > 60000) this.slow = null; if (this.cap && m < this.cap * 1.1) return; this.cap = 0; if (this.fell && m > this.fell.ms * .94) { if (++this.fell.n >= 2 && m < 36) { this.cap = m; const to = this.fell.from; this.fell = null; this.step(to); return; } } else this.fell = null; /* two steps down brought nothing: the screen or the browser sets the time, so the good picture comes back */ if (m > 18.4 && this.gives < GIVES.length - 1) { this.fell ??= { ms: m, from: this.gives, n: 0 }; this.slow = this.gives; this.slowAt = now0(); this.good = 0; this.step(Math.min(GIVES.length - 1, this.gives + (m > 34 ? 2 : 1))); } else if (m < 17.2) { this.good = (this.good || 0) + 1; if (this.good > 14 && this.gives > 0 && this.gives - 1 !== this.slow) { this.good = 0; this.step(this.gives - 1); } } }
+  // pictures come too slowly: something gives. In a fight (m.free is false), at most one step down and never a step up; other steps wait until the ship flies free or the battle is over
+  govern(ms) {
+    if (this.held) return;
+    const fight = !!this.m && !this.m.free && !this.war?.over;
+    if (fight !== !!this.inFight) { this.inFight = fight; this.fightDown = false; if (!fight && this.want != null) { const to = this.want; this.want = null; if (to !== this.gives) { this.step(to); return; } } }
+    if (ms > 400 || this.wait-- > 0) return; this.ms.push(ms); if (this.ms.length < 45) return; const l = [...this.ms].sort((a, b) => a - b), m = l[27]; this.mid = m; this.ms.length = 0; if (now0() - (this.slowAt || 0) > 60000) this.slow = null; if (this.cap && m < this.cap * 1.1) return; this.cap = 0;
+    const move = (to) => { if (to === this.gives) return; if (!fight) { this.want = null; this.step(to); return; } if (to < this.gives) { this.want = to; return; } if (!this.fightDown) { this.fightDown = true; const one = this.gives + 1; this.want = to > one ? to : null; this.step(one); } else this.want = Math.max(this.want ?? 0, to); };
+    if (this.fell && this.fell.at !== this.gives) { this.fell.at = this.gives; if (m > this.fell.ms * .94) { if (++this.fell.n >= 2 && m < 36) { this.cap = m; const to = this.fell.from; this.fell = null; move(to); return; } } else this.fell = null; } else if (this.fell && m <= this.fell.ms * .94) this.fell = null;
+    if (m > 18.4) { this.good = 0; if (this.want != null && this.want < this.gives) this.want = null; if (this.gives < GIVES.length - 1) { this.fell ??= { ms: m, from: this.gives, n: 0, at: this.gives }; this.slow = this.gives; this.slowAt = now0(); move(Math.min(GIVES.length - 1, this.gives + (m > 34 ? 2 : 1))); } }
+    else if (m < 17.2) { this.good = (this.good || 0) + 1; if (this.good > 14 && this.gives > 0 && this.gives - 1 !== this.slow) { this.good = 0; move(this.gives - 1); } }
+  }
   stats() { const g = this.R.getContext(), x = g.getExtension('WEBGL_debug_renderer_info'); return { pictures: this.mid ? Math.round(1000 / this.mid) : null, step: GIVES[this.gives].name, size: `${this.w} × ${this.h}`, hulls: this.ships.filter((q) => q.f).length, far: this.ships.filter((q) => !q.f && !q.hid).length, triangles: this.R.info.render.triangles, draws: this.R.info.render.calls, script: +(this.script || 0).toFixed(1), card: x ? g.getParameter(x.UNMASKED_RENDERER_WEBGL) : '?' }; }
   // ---------- a battle
   async start(war, m) {
     for (const F of this.fleets) { const p = F.people; p.rows.length = p.ends.length = p.shot.length = p.order.length = 0; p.n = p.nThing = p.nFrost = p.tick = 0; p.far.geometry.setDrawRange(0, 0); p.frost.geometry.setDrawRange(0, 0); p.lines.geometry.setDrawRange(0, 0); p.things.geometry.instanceCount = p.fig.geometry.instanceCount = 0; } // nobody of the last battle floats in the next one
-    for (const q of this.ships) if (q.f) q.F.remove(q.f); for (const q of this.yard || []) q.F.remove(q.f); this.vfx.clear(); this.war = war; this.m = m; this.shots = []; this.marks = []; this.kicks.clear(); this.eye = new BigEye(); this.mapped = 0; this.ships = war.ships.map((s) => { const C1 = this.models.get(s.model), b = C1.box, half = [(b.max.x - b.min.x) / 2, (b.max.y - b.min.y) / 2, (b.max.z - b.min.z) / 2]; return { s, id: s.model, C: C1, half, mid: [(b.max.x + b.min.x) / 2, (b.max.y + b.min.y) / 2, (b.max.z + b.min.z) / 2], len: C1.len, p: [...s.p], n: [...s.n], up: [0, 1, 0], hits: [], px: 0, k: s.id % this.fleets.length, burn: 0 }; });
+    for (const q of this.ships) if (q.f) q.F.remove(q.f); for (const q of this.yard || []) q.F.remove(q.f); this.vfx.clear(); this.war = war; this.m = m; this.shots = []; this.marks = []; this.kicks.clear(); this.eye = new BigEye(); this.mapped = 0; this.last = null; this.inFight = false; this.fightDown = false; this.want = null; this.fell = null; this.good = 0; this.ms.length = 0; this.wait = 40; this.ships = war.ships.map((s) => { const C1 = this.models.get(s.model), b = C1.box, half = [(b.max.x - b.min.x) / 2, (b.max.y - b.min.y) / 2, (b.max.z - b.min.z) / 2]; return { s, id: s.model, C: C1, half, mid: [(b.max.x + b.min.x) / 2, (b.max.y + b.min.y) / 2, (b.max.z + b.min.z) / 2], len: C1.len, p: [...s.p], n: [...s.n], up: [0, 1, 0], hits: [], px: 0, k: s.id % this.fleets.length, burn: 0 }; });
     this.yard = []; const y = war.yard.p; for (const [i, [id, o, a]] of [[this.yardIds[0], [0, 0, 0], .4], [this.yardIds[1], [500, -260, -1100], 1.2], [this.yardIds[1], [-900, 180, 900], 2.4], [this.yardIds[1], [900, 320, 900], 3.7]].entries()) { const F = this.fleets[i % this.fleets.length], n = V(Math.cos(a), 0, Math.sin(a)); this.yard.push({ F, f: await F.add(idOf(id), { p: V(y[0] + o[0], o[1], y[2] + o[2]), turn: new THREE.Quaternion().setFromUnitVectors(V(1, 0, 0), n), seed: 800 + i }) }); }
     this.look(0); this.poses(0); this.cam.updateMatrixWorld(); this.rank(); for (const q of this.ships) if (q.want) await this.full(q); this.was = null; this.t = m.t;
   }
@@ -39,7 +97,7 @@ export class BigStage {
   // ---------- one picture
   frame(dt, now, { map = 0, cur = null } = {}) {
     const t0 = performance.now(); if (this.last != null) this.govern(now - this.last); this.last = now; this.fit(); this.R.info.reset(); const m = this.m, w = this.war, t = m.t, step = Math.max(0, Math.min(.12, t - this.t)); this.t = t; this.dt = dt; this.now = now / 1000; this.tick++; void w; void cur; if (map) this.shut = false; else if (!this.shut && this.mapped > .5) { this.shut = true; this.eye = new BigEye(); } /* back from the map the eye stands where it belongs at once */ this.poses(step); this.mapped += ((map ? 1 : 0) - this.mapped) * (1 - Math.exp(-dt * 7)); this.look(dt); if (this.tick % 6 === 0) { this.rank(); this.swap(); }
-    this.fx.begin(); this.draws(t, step); this.fx.end(); this.shieldsOf(t); this.far.end(this.H); for (const F of this.fleets) F.step(step); const v = this.vfx; v.tick(step); v.step(v.w); const me = this.ships[0].p, Rr = 1100; if (!this.dark) { fitSun(this.sun, Rr); this.sun.position.copy(SUN).multiplyScalar(Rr * 3).add(A.set(...me)); this.sun.target.position.set(...me); this.sun.target.updateMatrixWorld(); if (this.tick % this.every === 0) this.R.shadowMap.needsUpdate = true; } if (this.fleets.some((F) => F.failed)) this.failed ??= 'A part of the page that breaks the ships has stopped'; this.script = (this.script || 5) * .95 + (performance.now() - t0) * .05; this.C.render(0);
+    this.fx.begin(); this.draws(t, step); this.fx.end(); this.shieldsOf(t); this.far.end(this.H); for (const F of this.fleets) F.step(step); const v = this.vfx; v.tick(step); v.step(v.w); const me = this.ships[0].p, Rr = 1100; if (!this.dark) { fitSun(this.sun, Rr); this.sun.position.copy(SUN).multiplyScalar(Rr * 3).add(A.set(...me)); this.sun.target.position.set(...me); this.sun.target.updateMatrixWorld(); if (this.shadowWait) this.shadowWait = false; else if (this.tick % this.every === 0) this.R.shadowMap.needsUpdate = true; } if (this.fleets.some((F) => F.failed)) this.failed ??= 'A part of the page that breaks the ships has stopped'; this.script = (this.script || 5) * .95 + (performance.now() - t0) * .05; this.C.render(0);
   }
   // where every ship is now: the ones of the own fight by its clock, the others a little ahead of the last step of the war
   poses(dt) {
@@ -107,5 +165,5 @@ export class BigStage {
   motes(c) { const { fx } = this, v = this.m.velocity(), sp = Math.hypot(...v), box = 1800 + Math.min(5200, sp * 1.7), q = .035 * Math.max(.15, this.m.rate), near = (i, x) => { const z = (rnd(i) * box - x) % box; return x + (z < 0 ? z + box : z) - box / 2; }, g = 1 + sp / 1500; for (let i = 0; i < 130; i++) { const x = near(i * 3, c[0]), y = near(i * 3 + 1, c[1]), z = near(i * 3 + 2, c[2]), k = .22 * g * (.5 + rnd(i + 900)); fx.line(x, y, z, x - v[0] * q, y - v[1] * q, z - v[2] * q, .2 * g, .2 * g, .5 * k, .55 * k, .65 * k); } }
   // the dust in which a group can lie
   clouds(w) { const { fx } = this, e = this.cam.position; for (const [j, h] of w.dust.entries()) { const p = placeOf(h); for (let i = 0; i < 26; i++) { const s = j * 97 + i * 5, a = rnd(s) * 6.283, r = Math.sqrt(rnd(s + 1)) * 10500, x = p[0] + Math.cos(a) * r, y = (rnd(s + 2) - .5) * 4200, z = p[2] + Math.sin(a) * r, d = Math.hypot(x - e.x, y - e.y, z - e.z), size = 3200 + 3400 * rnd(s + 3), k = .03 * sat((d - size * .55) / (size * .8)); if (k > .002) fx.puff(x, y, z, size, .40 * k, .30 * k, .25 * k, k, 1, rnd(s + 4)); } } }
-  free() { for (const F of this.fleets) F.free?.(); this.R.dispose(); this.R.forceContextLoss?.(); }
+  free() { for (const x of [...(this.R.info.programs || [])]) if (x.stays) { x.stays = false; if (--x.usedTimes <= 0) x.destroy?.(); } for (const d of this.kept || []) d(); this.kept = []; for (const F of this.fleets) F.free?.(); this.R.dispose(); this.R.forceContextLoss?.(); }
 }
