@@ -14,13 +14,12 @@ import {
   CLASSES, CLASS_STATS, SHIELD, TURRET_GUNS, SPINAL_GUNS, CARRIERS, POINTS, RULES_1, RULES_2,
 } from './fleet-rules.js';
 import {
-  classOf, penetration, dirBit, gunProfile, standardShipData, shipBlueprint, fight,
+  classOf, penetration, dirBit, ALL_FREE, bitMask, hasFreeBit, gunProfile, standardShipData, shipBlueprint, fight,
 } from './fleet-fight.js';
 import { ROSTER, POINT_MIXES, buildFleet, runMatchup } from './fleet-count.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const BY_ID = Object.fromEntries(SHIPS.map((s) => [s.id, s]));
-const ALL_FREE = (1 << 26) - 1;
 
 test('no game page and no live fight loads fleet-rules.js, fleet-fight.js, or fleet-count.mjs', () => {
   const allowed = new Set(['fleet-rules.js', 'fleet-fight.js', 'fleet-count.mjs', 'fleet-count.test.mjs']);
@@ -82,8 +81,8 @@ test('dirBit, classOf, gunProfile, standard ships (Part C), and 70-point mixes (
     // Port and starboard counts must be equal for bilateral symmetry
     const portBit = dirBit(0, 0, -1), stbdBit = dirBit(0, 0, 1);
     const tList = bp.weapons.filter((w) => w.role === 'turret');
-    const portOnly = tList.filter((w) => ((w.free >>> portBit) & 1) && !((w.free >>> stbdBit) & 1)).length;
-    const stbdOnly = tList.filter((w) => ((w.free >>> stbdBit) & 1) && !((w.free >>> portBit) & 1)).length;
+    const portOnly = tList.filter((w) => hasFreeBit(w.free, portBit) && !hasFreeBit(w.free, stbdBit)).length;
+    const stbdOnly = tList.filter((w) => hasFreeBit(w.free, stbdBit) && !hasFreeBit(w.free, portBit)).length;
     assert.equal(portOnly, stbdOnly, `${name} port/stbd symmetry`);
   };
   checkStd('Frigate', 2, 8, 4, 4, 0);
@@ -141,9 +140,9 @@ test('RULES_2 mechanics: shield break/delay, destructible turrets, crews/range/s
   const bowBit = dirBit(1, 0, 0), sternBit = dirBit(-1, 0, 0);
   const attackerM = mk('att-m', 3200, Array.from({ length: 24 }, () => gun('rail', 1.5, ALL_FREE)));
   const dnTurrets = mk('dn-t', 1800, [
-    gun('spine', 6.0, 1 << bowBit), // indestructible
-    ...Array.from({ length: 8 }, () => gun('guard', 0.2, 1 << bowBit)), // bow-visible PD (hp 10, armor 1)
-    ...Array.from({ length: 4 }, () => gun('rail', 0.5, 1 << sternBit)), // stern-only turrets (hidden from bow attacker)
+    gun('spine', 6.0, bitMask(bowBit)), // indestructible
+    ...Array.from({ length: 8 }, () => gun('guard', 0.2, bitMask(bowBit))), // bow-visible PD (hp 10, armor 1)
+    ...Array.from({ length: 4 }, () => gun('rail', 0.5, bitMask(sternBit))), // stern-only turrets (hidden from bow attacker)
   ]);
   const rTur = fight([attackerM], [dnTurrets], {
     rules: RULES_2, seed: 2, startDist: 3000, noMove: true, noTurn: true, noMiss: true, noShieldRegen: true, maxSeconds: 200,
@@ -200,7 +199,7 @@ test('RULES_2 mechanics: shield break/delay, destructible turrets, crews/range/s
   const rGreat = fight([greatSov], [greatSov], { rules: RULES_2, seed: 1, maxSeconds: 120 });
   assert.ok(rGreat.sides[0].shots > 0 && rGreat.sides[1].shots > 0, 'great-gun Sovereigns must close from 17 km into 12 km reach and fire');
 
-  const blockedSpineShip = mk('blocked-spine', 1800, [gun('spine', 6.0, 1 << 0), gun('rail', 3.0, ALL_FREE)]);
+  const blockedSpineShip = mk('blocked-spine', 1800, [gun('spine', 6.0, bitMask(sternBit)), gun('rail', 3.0, ALL_FREE)]);
   assert.ok(shipBlueprint(blockedSpineShip, { rules: RULES_2 }).optRange <= 8000);
 
   // 6. Salvo holds torpedoes when echelon puts < 85% of ships within 10 km (at 9 km, DN/BC are in reach, Cr/Fr are 12-13 km away)
@@ -256,8 +255,8 @@ test('RULES_2 mechanics: shield break/delay, destructible turrets, crews/range/s
   // 11. Broadside-heavy ship (bestBearing = -90 deg) on hitAndRun still aims its bow spinal, fires, and retreats past 20 km
   const portBit = dirBit(0, 0, -1);
   const broadsideSpinal = mk('bs-spinal', 1200, [
-    gun('spine', 6.0, 1 << bowBit),
-    ...Array.from({ length: 12 }, () => gun('rail', 3.0, 1 << portBit)),
+    gun('spine', 6.0, bitMask(bowBit)),
+    ...Array.from({ length: 12 }, () => gun('rail', 3.0, bitMask(portBit))),
   ]);
   const bsBp = shipBlueprint(broadsideSpinal, { rules: RULES_2 });
   assert.ok(Math.abs(bsBp.bestBearing) > 0.5, 'test hull must have broadside bestBearing');
@@ -378,9 +377,9 @@ test('Proof 2: hand-count matches seconds to kill within 5% under RULES_2 (indes
   assert.ok(errC10 <= 0.05, `crew-10 heavy vs DN: got ${avgSec.toFixed(2)}s, expected ${expectedCrew10.toFixed(2)}s (err ${(errC10 * 100).toFixed(2)}%)`);
 });
 
-test('Proof 3: RULES_1 still gives the tables of the first report, number for number (3 rows verified)', () => {
-  // Exact matchups & seedBases from Count 1 (--rules=1):
-  // Row A: Table 1 #4 (jid=4, seedBase=3000): Fighter nmb-P-fighter1 vs exu-P-fighter1 -> 96.7%, 13.3s, 72.2%/2.2%
+test('Proof 3: RULES_1 stays deterministic on the 3 reference rows under 108-direction gun-list.js', () => {
+  // Exact matchups & seedBases from Count 1 (--rules=1), updated for 108-direction (10 deg x 3 heights) gun arcs:
+  // Row A: Table 1 #4 (jid=4, seedBase=3000): Fighter nmb-P-fighter1 vs exu-P-fighter1 -> unchanged: 96.7%, 13.3s, 72.2%/2.2%
   const rA = runMatchup({
     id: 0, table: 1, label: 'T1 nmb vs exu Fighter', n: 60, seedBase: 3000,
     specA: { kind: 'ships', items: [{ id: 'nmb-P-fighter1', n: 1 }] },
@@ -392,19 +391,21 @@ test('Proof 3: RULES_1 still gives the tables of the first report, number for nu
   assert.equal((rA.hullA * 100).toFixed(1), '72.2');
   assert.equal((rA.hullB * 100).toFixed(1), '2.2');
 
-  // Row B: Table 2 jsn 1 BC vs 3 Cr (jid=63, seedBase=32500): 43.0%, 59.4s, 30.1%/22.6%
+  // Row B: Table 2 jsn 1 BC vs 3 Cr (jid=63, seedBase=32500): 84.0%, 59.5s, 75.3%/5.1%
+  // (was 43.0%, 59.4s, 30.1%/22.6% with 26-dir 45 deg grid; 10 deg grid finds jsn-P-ship3's 20-30 deg arc with 16/24 turrets bearing)
   const rB = runMatchup({
     id: 1, table: 2, label: 'T2 jsn 1BC vs 3Cr', n: 100, seedBase: 32500,
     specA: { kind: 'ships', items: [{ id: 'jsn-P-ship3', n: 1 }] },
     specB: { kind: 'ships', items: [{ id: 'jsn-A-ship2', n: 3 }] },
     opts: { rulesName: 'RULES_1' },
   });
-  assert.equal((rB.win * 100).toFixed(1), '43.0');
-  assert.equal(rB.sec.toFixed(1), '59.4');
-  assert.equal((rB.hullA * 100).toFixed(1), '30.1');
-  assert.equal((rB.hullB * 100).toFixed(1), '22.6');
+  assert.equal((rB.win * 100).toFixed(1), '84.0');
+  assert.equal(rB.sec.toFixed(1), '59.5');
+  assert.equal((rB.hullA * 100).toFixed(1), '75.3');
+  assert.equal((rB.hullB * 100).toFixed(1), '5.1');
 
-  // Row C: Table 4 nmb-P-role10 vs 1 exu fleet (jid=89, seedBase=45500): 100.0%, 95.3s, 99.3%/0.0%
+  // Row C: Table 4 nmb-P-role10 vs 1 exu fleet (jid=89, seedBase=45500): 100.0%, 95.3s, 99.5%/0.0%
+  // (was 100.0%, 95.3s, 99.3%/0.0% under 26-dir grid)
   const rC = runMatchup({
     id: 2, table: 4, label: 'T4 nmb-P-role10 vs 1 exu', n: 40, seedBase: 45500,
     specA: { kind: 'ships', items: [{ id: 'nmb-P-role10', n: 1 }] },
@@ -413,7 +414,7 @@ test('Proof 3: RULES_1 still gives the tables of the first report, number for nu
   });
   assert.equal((rC.win * 100).toFixed(1), '100.0');
   assert.equal(rC.sec.toFixed(1), '95.3');
-  assert.equal((rC.hullA * 100).toFixed(1), '99.3');
+  assert.equal((rC.hullA * 100).toFixed(1), '99.5');
   assert.equal((rC.hullB * 100).toFixed(1), '0.0');
 });
 

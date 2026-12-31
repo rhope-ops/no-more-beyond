@@ -1,6 +1,7 @@
 // Gun catalog generator for No More Beyond: builds every ship model from game-models.js with Yard and assemble(),
-// reads real userData.mouths plus drawn-only guns (keel-nmb.js sham() and keep()-removed mouths), casts 26-direction
-// fields of fire against the deployed ship hull at rest, groups guns into banks, and writes previews/westerlund/gun-list.js.
+// reads real userData.mouths plus drawn-only guns (keel-nmb.js sham() and keep()-removed mouths), casts 108-direction
+// fields of fire (36 azimuths every 10 deg x 3 heights: 0, +30, -30 deg) against the deployed ship hull at rest,
+// groups guns into banks, and writes previews/westerlund/gun-list.js.
 // Usage: node previews/westerlund/gun-list.mjs [path/to/three]   (or set THREE_DIR)
 import { registerHooks } from 'node:module';
 import { pathToFileURL, fileURLToPath } from 'node:url';
@@ -16,8 +17,10 @@ export const LIMITS = {
   togetherMin: 25,     // minimum "together" radius in metres for small ships
   maxBankSpan: 0.55,   // max total span of one bank (folded across z = 0), as a share of ship length
   sameWayDot: 0.70,    // minimum cosine between folded rest directions
-  sameFieldIoU: 0.50,  // minimum Jaccard overlap of mirrored 26-direction fields of fire
-  rayDirs: 26,         // 26 unit directions from {-1, 0, 1}^3 \ {0} (level, up and down)
+  sameFieldIoU: 0.50,  // minimum Jaccard overlap of mirrored 108-direction fields of fire
+  rayDirs: 108,        // 36 azimuths (0..350 deg, step 10 deg) x 3 heights (0, +30, -30 deg)
+  azStepDeg: 10,       // azimuth spacing in degrees
+  elevDegs: [0, 30, -30], // level, up (+30 deg), down (-30 deg)
   rayEps: 0.01,        // minimum hit distance in metres
   pitchLow: -0.12,     // turret pitch depression limit from mouths.js (rad)
   pitchHigh: 1.25,     // turret pitch elevation limit from mouths.js (rad)
@@ -25,6 +28,11 @@ export const LIMITS = {
 };
 
 export const GUN_KINDS = new Set(['rail', 'spine', 'laser', 'beam', 'guard']);
+export const AZ_COUNT = 36;
+export const FREE_HEX_LEN = 27; // 108 bits = 27 lowercase hex chars (3 rings x 9 hex chars)
+export const FREE_ZERO = '0'.repeat(FREE_HEX_LEN);
+export const FREE_ALL = 'f'.repeat(FREE_HEX_LEN);
+const ALL_MASK_BI = (1n << 108n) - 1n;
 
 const clean = (v, d = 2) => {
   const f = 10 ** d;
@@ -32,50 +40,102 @@ const clean = (v, d = 2) => {
   return Object.is(r, -0) ? 0 : r;
 };
 
-// 26 canonical unit directions: all nonzero (x, y, z) in {-1, 0, 1}^3, normalized.
-// +x = ahead (bow), +y = above (dorsal), +z = right (starboard), -z = left (port).
+// 108 canonical unit directions: 3 heights (0, +30, -30 deg) x 36 azimuths (0, 10, ..., 350 deg).
+// Index = elevBand * 36 + azIdx (0..35 level, 36..71 up, 72..107 down).
+// +x = ahead (bow, az 0), +y = above (dorsal), +z = right (starboard, az 90), -z = left (port, az 270).
+// Built symmetrically across x = 0 and z = 0 so port/starboard rays have zero ULP drift.
 export const DIRS = [];
-const DIR_RAW = [];
-for (let x = -1; x <= 1; x++) {
-  for (let y = -1; y <= 1; y++) {
-    for (let z = -1; z <= 1; z++) {
-      if (!x && !y && !z) continue;
-      const l = Math.hypot(x, y, z);
-      DIR_RAW.push([x, y, z]);
-      DIRS.push([x / l, y / l, z / l]);
+{
+  const DEG = Math.PI / 180;
+  const qCos = Array.from({ length: 10 }, (_, a) => (a === 0 ? 1 : a === 9 ? 0 : Math.cos(a * 10 * DEG)));
+  const qSin = Array.from({ length: 10 }, (_, a) => (a === 0 ? 0 : a === 9 ? 1 : Math.sin(a * 10 * DEG)));
+  const azCos = new Float64Array(AZ_COUNT);
+  const azSin = new Float64Array(AZ_COUNT);
+  for (let a = 0; a <= 9; a++) { azCos[a] = qCos[a]; azSin[a] = qSin[a]; }
+  for (let a = 10; a <= 18; a++) { azCos[a] = -qCos[18 - a]; azSin[a] = qSin[18 - a]; }
+  for (let a = 19; a < AZ_COUNT; a++) { azCos[a] = azCos[AZ_COUNT - a]; azSin[a] = -azSin[AZ_COUNT - a]; }
+
+  for (const elevDeg of LIMITS.elevDegs) {
+    const ce = elevDeg === 0 ? 1 : Math.cos(Math.abs(elevDeg) * DEG);
+    const se = elevDeg === 0 ? 0 : Math.sign(elevDeg) * Math.sin(Math.abs(elevDeg) * DEG);
+    for (let a = 0; a < AZ_COUNT; a++) {
+      const dx = ce * azCos[a];
+      const dz = ce * azSin[a];
+      DIRS.push([
+        Object.is(dx, -0) ? 0 : dx,
+        Object.is(se, -0) ? 0 : se,
+        Object.is(dz, -0) ? 0 : dz,
+      ]);
     }
   }
 }
 
-const MIRROR_IDX = DIR_RAW.map(([x, y, z]) => DIR_RAW.findIndex(([a, b, c]) => a === x && b === y && c === -z));
+const MIRROR_IDX = DIRS.map((_, i) => {
+  const band = Math.floor(i / AZ_COUNT);
+  const a = i % AZ_COUNT;
+  return band * AZ_COUNT + ((AZ_COUNT - a) % AZ_COUNT);
+});
+
 const SECTORS = {
-  ahead: DIR_RAW.map((d, i) => (d[0] > 0 ? i : -1)).filter((i) => i >= 0),
-  astern: DIR_RAW.map((d, i) => (d[0] < 0 ? i : -1)).filter((i) => i >= 0),
-  above: DIR_RAW.map((d, i) => (d[1] > 0 ? i : -1)).filter((i) => i >= 0),
-  below: DIR_RAW.map((d, i) => (d[1] < 0 ? i : -1)).filter((i) => i >= 0),
-  right: DIR_RAW.map((d, i) => (d[2] > 0 ? i : -1)).filter((i) => i >= 0),
-  left: DIR_RAW.map((d, i) => (d[2] < 0 ? i : -1)).filter((i) => i >= 0),
+  ahead: DIRS.map((d, i) => (d[0] > 1e-9 ? i : -1)).filter((i) => i >= 0),
+  astern: DIRS.map((d, i) => (d[0] < -1e-9 ? i : -1)).filter((i) => i >= 0),
+  above: DIRS.map((d, i) => (d[1] > 1e-9 ? i : -1)).filter((i) => i >= 0),
+  below: DIRS.map((d, i) => (d[1] < -1e-9 ? i : -1)).filter((i) => i >= 0),
+  right: DIRS.map((d, i) => (d[2] > 1e-9 ? i : -1)).filter((i) => i >= 0),
+  left: DIRS.map((d, i) => (d[2] < -1e-9 ? i : -1)).filter((i) => i >= 0),
 };
 
-export function mirrorMask(mask) {
-  let out = 0;
-  for (let i = 0; i < DIRS.length; i++) if ((mask >>> i) & 1) out |= 1 << MIRROR_IDX[i];
-  return out >>> 0;
+export function toMask(free) {
+  if (typeof free === 'bigint') return free & ALL_MASK_BI;
+  if (typeof free === 'string') return BigInt(`0x${free || '0'}`) & ALL_MASK_BI;
+  return BigInt(free >>> 0);
 }
 
-export function sectorShares(mask) {
+export function fromMask(mask) {
+  return (mask & ALL_MASK_BI).toString(16).padStart(FREE_HEX_LEN, '0');
+}
+
+export function hasDir(free, idx) {
+  if (typeof free === 'string') {
+    const ch = free.charCodeAt(FREE_HEX_LEN - 1 - (idx >> 2));
+    const nib = ch >= 97 ? ch - 87 : ch >= 65 ? ch - 55 : ch - 48;
+    return ((nib >>> (idx & 3)) & 1) !== 0;
+  }
+  return ((toMask(free) >> BigInt(idx)) & 1n) !== 0n;
+}
+
+export function mirrorMask(free) {
+  const m = toMask(free);
+  let out = 0n;
+  for (let i = 0; i < DIRS.length; i++) {
+    if ((m >> BigInt(i)) & 1n) out |= 1n << BigInt(MIRROR_IDX[i]);
+  }
+  return typeof free === 'bigint' ? out : fromMask(out);
+}
+
+export function sectorShares(free) {
+  const m = toMask(free);
   const out = {};
   for (const [name, idxs] of Object.entries(SECTORS)) {
     let n = 0;
-    for (const i of idxs) if ((mask >>> i) & 1) n++;
+    for (const i of idxs) if ((m >> BigInt(i)) & 1n) n++;
     out[name] = clean(n / idxs.length, 3);
   }
   return out;
 }
 
-export function popcount(mask) {
-  let x = mask >>> 0, c = 0;
-  while (x) { x &= x - 1; c++; }
+const NIB_POP = [0, 1, 1, 2, 1, 2, 2, 3, 1, 2, 2, 3, 2, 3, 3, 4];
+export function popcount(free) {
+  if (typeof free === 'string') {
+    let c = 0;
+    for (let i = 0; i < free.length; i++) {
+      const ch = free.charCodeAt(i);
+      c += NIB_POP[ch >= 97 ? ch - 87 : ch >= 65 ? ch - 55 : ch - 48];
+    }
+    return c;
+  }
+  let x = toMask(free), c = 0;
+  while (x) { x &= x - 1n; c++; }
   return c;
 }
 
@@ -215,39 +275,39 @@ export function rayHits(bvh, ox, oy, oz, dx, dy, dz, tMin = LIMITS.rayEps, skipP
 // and blockedRest is true if any barrel looks into the hull at rest.
 export function fieldOfFire(bvh, origins, restDir, { tMin = LIMITS.rayEps, skipParts = null, skipGunTag = -2, muzzleShift = 0 } = {}) {
   const list = Array.isArray(origins[0]) ? origins : [origins];
-  let mask = (1 << DIRS.length) - 1;
+  let mask = ALL_MASK_BI;
   let blockedRest = false;
   for (const origin of list) {
     const ox = origin[0] + restDir[0] * muzzleShift;
     const oy = origin[1] + restDir[1] * muzzleShift;
     const oz = origin[2] + restDir[2] * muzzleShift;
-    let m = 0;
+    let m = 0n;
     for (let i = 0; i < DIRS.length; i++) {
       const d = DIRS[i];
-      if (!rayHits(bvh, ox, oy, oz, d[0], d[1], d[2], tMin, skipParts, skipGunTag)) m |= 1 << i;
+      if (!rayHits(bvh, ox, oy, oz, d[0], d[1], d[2], tMin, skipParts, skipGunTag)) m |= 1n << BigInt(i);
     }
     mask &= m;
     if (!blockedRest && rayHits(bvh, ox, oy, oz, restDir[0], restDir[1], restDir[2], tMin, skipParts, skipGunTag)) {
       blockedRest = true;
     }
   }
-  mask = mask >>> 0;
-  return { free: mask, share: sectorShares(mask), blockedRest, blind: mask === 0 };
+  return { free: fromMask(mask), share: sectorShares(mask), blockedRest, blind: mask === 0n };
 }
 
 // ---------- Bank grouping ----------
 function foldGun(g) {
   const flip = g.p[2] < -1e-3;
+  const raw = toMask(g.free);
   return {
     p: [g.p[0], g.p[1], flip ? -g.p[2] : g.p[2]],
     d: [g.d[0], g.d[1], flip ? -g.d[2] : g.d[2]],
-    mask: flip ? mirrorMask(g.free) : g.free,
+    mask: flip ? mirrorMask(raw) : raw,
   };
 }
 
 function fieldIoU(a, b) {
-  const uni = popcount((a | b) >>> 0);
-  return uni === 0 ? 1 : popcount((a & b) >>> 0) / uni;
+  const uni = popcount(a | b);
+  return uni === 0 ? 1 : popcount(a & b) / uni;
 }
 
 function nameBank(guns, shipLen) {
@@ -320,8 +380,8 @@ export function groupBanks(guns, shipLen) {
     const barrels = list.reduce((s, g) => s + g.barrels, 0);
     const drawn = list.filter((g) => g.drawn).length;
     const bore = clean(list.reduce((s, g) => s + g.bore * g.barrels, 0) / barrels, 3);
-    let unionMask = 0;
-    for (const g of list) unionMask = (unionMask | g.free) >>> 0;
+    let unionMask = 0n;
+    for (const g of list) unionMask |= toMask(g.free);
     return {
       name: nameBank(list, shipLen),
       kind: list[0].kind,
@@ -788,7 +848,7 @@ if (!isMainThread && workerData?.__gunListWorker) {
 
   const outPath = resolve(dirname(THIS_FILE), 'gun-list.js');
   const dirsRounded = DIRS.map((d) => d.map((v) => clean(v, 5)));
-  const header = `// Written by gun-list.mjs. Do not change it by hand. Every drawn gun on every ship model, with 26-direction fields of fire and banks.\n`;
+  const header = `// Written by gun-list.mjs. Do not change it by hand. Every drawn gun on every ship model, with 108-direction fields of fire (36 azimuths x 3 heights) and banks.\n`;
   const body = `${header}export const LIMITS = ${JSON.stringify(LIMITS)};\nexport const DIRS = ${JSON.stringify(dirsRounded)};\nexport const SHIPS = [\n${ships.map((s) => JSON.stringify(s)).join(',\n')}\n];\n`;
   writeFileSync(outPath, body);
   const kb = (Buffer.byteLength(body, 'utf8') / 1024).toFixed(1);
