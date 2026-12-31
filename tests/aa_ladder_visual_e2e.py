@@ -72,7 +72,7 @@ BEFORE = "782c20a7a26d65df3d1793ab52d701f66beb60b2"  # the page of the first run
 
 
 # the comparison of the explosions (lock-compare.js): on to second x of turn i. Only the last pictures before it are drawn: a fire makes its picture anew a quarter at a time
-COMPARE = """([i, x]) => { const S = window.lock, st = S.stage, draw = st.C.render; st.C.render = () => {}; let n = 0; const b = S.bench, to = (y) => { while (n++ < 9000 && S.bench && (b.i < i || b.i === i && b.t < y)) window.__go(16); }; to(x - .2); st.C.render = draw; to(x); return { turn: b.now, t: +b.t.toFixed(2), part: b.part, left: b.left, beat: b.beat, stands: b.seen.at(-1)?.[2], gone: S.f?.s.filter((s) => s.gone).map((s) => s.k), fires: st.api.fx.vfx?.blasts?.nova?.n, words: document.getElementById('where').textContent, n }; }"""
+COMPARE = """([i, x]) => { const S = window.lock, st = S.stage, draw = st.C.render; st.C.render = () => {}; let n = 0; const b = S.bench, to = (y) => { while (n++ < 9000 && S.bench && (b.i < i || b.i === i && b.t < y)) window.__go(16); }; to(x - .2); st.C.render = draw; to(x); return { turn: b.now, t: +b.t.toFixed(2), part: b.part, left: b.left, beat: b.beat, stands: b.seen.at(-1)?.[2], gone: S.f?.s.filter((s) => s.gone).map((s) => s.k), fires: st.api.fx.vfx?.blasts?.nova?.tiles?.turns?.l.length, words: document.getElementById('where').textContent, n }; }"""
 COMPARED = """() => { const S = window.lock, st = S.stage; st.C.render = () => {}; let n = 0; while (n++ < 9000 && S.bench) window.__go(16); return { n, hidden: document.getElementById('end').hidden, f: !!S.f, run: window.ladder.run?.fights.length ?? null }; }"""
 
 ONLY = os.environ.get("LADDER_RUNS", "").split()  # a short part: start (only the start and the table), battles (the briefs, the moments and the questions), hand (the choice of four missiles and their moments, the ring, the menu on E with the real mouse, chaff on C, a pause), cost (whole pictures in the two heaviest battles, this page against the page of the first run). compare (the comparison of the explosions, and a battle after it). Empty: all of it
@@ -130,7 +130,10 @@ def play(b, home, size, wrong):
         p.click("text=Compare the explosions")
         p.wait_for_function("() => window.lock?.bench && !window.lock.busy", polling=300)
         for turn, x in ((0, 2.8), (1, 2.8), (1, 6.8), (1, 10.8), (2, 2.8), (2, 6.8), (2, 10.8), (3, 10.8)):
-            print("ladder compare", json.dumps(p.evaluate(COMPARE, [turn, x])), flush=True)
+            q = p.evaluate(COMPARE, [turn, x])
+            print("ladder compare", json.dumps(q), flush=True)
+            if q["turn"] != ["load", "old", "new", "new", "old"][turn] or abs(q["t"] - x) > .1:
+                wrong.append(f"the comparison stands at {q['turn']} {q['t']}, not at {turn} {x}")
             show(p, f"{tag}-compare-{turn}-{x:g}")
         print("ladder compare over", json.dumps(p.evaluate(COMPARED)), flush=True)
         p.wait_for_timeout(300)
@@ -150,7 +153,10 @@ def play(b, home, size, wrong):
         p.click("#start button.main")
         p.wait_for_selector("#end .ships")
         begin("six")
-        print("ladder compare then a battle", p.evaluate("() => { for (let i = 0; i < 60; i++) window.__go(16); const S = window.lock; return [S.f.t, S.over, !!S.bench]; }"), flush=True)
+        q = p.evaluate("() => { for (let i = 0; i < 60; i++) window.__go(16); const S = window.lock; return [S.f.t, S.over, !!S.bench]; }")
+        print("ladder compare then a battle", q, flush=True)
+        if not q[0] > .3 or q[1] or q[2]:
+            wrong.append(f"no battle runs after the comparison: {q}")
         p.close()
         return
     if "hand" not in ONLY:  # the table first: it costs nothing, and a runner that dies later does not take it along
