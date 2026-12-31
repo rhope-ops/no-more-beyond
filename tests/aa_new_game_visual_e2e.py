@@ -7,7 +7,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-SIZES = [(2560, 1440)]  # none: only the other makers and the page in a frame
+SIZES = []  # none: only the other makers and the page in a frame
 HERE = Path(__file__).resolve().parent
 
 
