@@ -14,8 +14,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # quick, ladder, ladder-wide (the large screen), ladder-hand (the menu on E with the real mouse): only on a manual run. The pictures of the firing solution and of the difficulty test, each short enough for the time limit, so their result can be read after some minutes. full: every test
-        part: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["quick","ladder","ladder-wide","ladder-hand","full"]' || '["full"]') }}
+        # quick, ladder, ladder-wide (the large screen), ladder-hand (the menu on E with the real mouse), ladder-cost (what a picture costs, against the page of the first run): only on a manual run. The pictures of the firing solution and of the difficulty test, each short enough for the time limit, so their result can be read after some minutes. full: every test
+        part: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["quick","ladder","ladder-wide","ladder-hand","ladder-cost","full"]' || '["full"]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -37,6 +37,7 @@ jobs:
             export LADDER_RUNS='battles' LADDER_SIZES=1366
             [ "$PART" != ladder-wide ] || export LADDER_SIZES=2560
             [ "$PART" != ladder-hand ] || export LADDER_RUNS='hand'
+            [ "$PART" != ladder-cost ] || export LADDER_RUNS='cost'
             guard='timeout -k 20 840'  # a job that GitHub has to kill leaves no log (run 1141)
             set -- tests/aa_ladder_visual_e2e.py
           else

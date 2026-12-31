@@ -17,6 +17,7 @@ sys.path.insert(0, str(ROOT / "tests"))
 from aa_lock_visual_e2e import BLACK, CLOCK, Quiet, heard, show  # noqa: E402
 from browser import launch  # noqa: E402
 
+REAL = "window.__real = performance.now.bind(performance);"  # the clock of the machine: CLOCK takes the other one
 STORE = "window.claude = { use: async (n) => (n === 'db' ? { doc: (p) => ({ set: async (d) => { (window.__docs ??= {})[p] = JSON.parse(JSON.stringify(d)); } }) } : null) };"
 
 
@@ -34,7 +35,7 @@ CHASE = """([what]) => { const S = window.lock, f = S.f, st = S.stage, draw = st
   const ok = !!good(); st.C.render = draw; window.__go(1); if (what === 'past') { f.steers(null); Z.s = null; } if (what === 'catch') f.steers(null); return { what, ok, t: +f.t.toFixed(2), tip: f.tip && [f.tip.key, f.tip.why], away: away().map((a) => [f.s[a.k].name, a.x | 0, a.y | 0, a.cur ? 'target' : '', a.locks ? 'lock' : '', a.back ? 'behind' : '']), km: +f.s[f.cur].far.toFixed(2), closing: Math.round(W.closing), won: Z.d0 ? Math.round(Z.d0 - W.sees(f.me, f.s[f.cur]).l) : undefined, fire: +W.fire.toFixed(2), fov: +st.api.cam.fov.toFixed(1), me: Math.round(st.px(f.me.len, f.at(0))), words: S.hud.words.map((w) => w.text), drawn: st.reel.ships.filter((A) => A.g.visible).length - 1, ships: f.foes.length, over: !!S.over }; }"""
 HAND = """() => { const S = window.lock, c = S.stage.see(S.f.mark(S.f.cur)); return { cur: [S.cur.x, S.cur.y], ship: [c.x, c.y], locks: window.__locks || 0, cursor: getComputedStyle(document.getElementById('marks')).cursor.slice(-20), hot: S.menu ? S.menu.hot : undefined, ghost: S.hand.ghost, kind: S.f.kind.id, rate: +S.f.rate.toFixed(3), paused: S.paused }; }"""
 # what the marks cost on this machine, in the same moment, on a canvas of their own: nothing drawn, the marks as they stood before, the marks now. ms for one picture
-COST = """() => { const S = window.lock, H = S.hud, draw = H.draw; let a = null; H.draw = function (...x) { a = x; return draw.apply(this, x); }; window.__go(1); H.draw = draw; const m = document.getElementById('marks'), c = document.createElement('canvas'); c.width = m.width; c.height = m.height; const g = c.getContext('2d', { willReadFrequently: true }), n = H.notes, out = {}, one = (yes) => { const t = performance.now(); for (let i = 0; i < 12; i++) { g.clearRect(0, 0, c.width, c.height); if (yes) draw.call(H, g, a[1], { ...a[2], dt: .001 }); g.getImageData(0, 0, 1, 1); } return (performance.now() - t) / 12; }; for (let k = 0; k < 3; k++) for (const [name, notes, yes] of [['none', n, 0], ['before', false, 1], ['now', n, 1]]) { H.notes = notes; (out[name] ??= []).push(+one(yes).toFixed(2)); } H.notes = n; window.__go(1); for (const k in out) out[k] = out[k].sort((x, y) => x - y)[1]; return out; }"""
+COST = """() => { const S = window.lock, H = S.hud, draw = H.draw; let a = null; H.draw = function (...x) { a = x; return draw.apply(this, x); }; window.__go(1); H.draw = draw; const m = document.getElementById('marks'), c = document.createElement('canvas'); c.width = m.width; c.height = m.height; const g = c.getContext('2d', { willReadFrequently: true }), n = H.notes, out = {}, one = (yes) => { const t = window.__real(); for (let i = 0; i < 12; i++) { g.clearRect(0, 0, c.width, c.height); if (yes) draw.call(H, g, a[1], { ...a[2], dt: .001 }); g.getImageData(0, 0, 1, 1); } return (window.__real() - t) / 12; }; for (let k = 0; k < 3; k++) for (const [name, notes, yes] of [['none', n, 0], ['before', false, 1], ['now', n, 1]]) { H.notes = notes; (out[name] ??= []).push(+one(yes).toFixed(2)); } H.notes = n; window.__go(1); for (const k in out) out[k] = out[k].sort((x, y) => x - y)[1]; return out; }"""
 # straight on to one battle: he reads what is new in it, as before every battle
 JUMP = """async (id) => { const { ORDER, battle } = await import('./ladder-run.js'), S = window.lock, T = window.ladder; if (S.f) S.over = true; window.__chase = {}; T.run.now = { i: ORDER.indexOf(id), ...battle(id) }; T.read = null; T.next(); }"""
 # the battle is over in this moment, and the page asks
@@ -43,7 +44,7 @@ ENDS = """([won]) => { const S = window.lock, f = S.f; if (f.painting) f.resume(
 RING = """([what]) => { const S = window.lock, f = S.f, st = S.stage, draw = st.C.render, d = window.__ring ??= { best: 0 }; st.C.render = () => {}; const at = () => st.see(f.mark(f.cur)), seen = () => { const m = at(); return m && m.front && m.x > innerWidth * .24 && m.x < innerWidth * .76 && m.y > innerHeight * .27 && m.y < innerHeight * .68; }, calm = () => !f.painting && !st.take && f.rate > .5 && !f.choosing;
   const score = () => f.incoming.filter((q) => q.way > .3 && q.way < .9).length * 3 + (f.duo ? 4 : 0) + (S.hud.notes?.l.length || 0) * 2 + (S.hud.alerts?.now ? 2 : 0) + (f.mix?.comes ? 2 : 0); if (what === 'space' && f.spine) { const Q = f.spine; Q.n = f.needs; Q.k = f.cur; Q.g.ready = 0; f.faces?.('bow'); }
   const good = () => { const s = f.s[f.cur], m = at(); if (!calm()) return false; switch (what) { case 'quiet': return f.t > 3 && seen() && !f.incoming.length && !S.hud.alerts?.now; case 'weak': return seen() && f.foes.filter((q) => { const v = st.see(f.mark(q.k)); return v.front && v.x > 60 && v.x < innerWidth - 60 && v.y > 60 && v.y < innerHeight - 60; }).length >= 3; case 'kill': return m && m.front && m.x > innerWidth * .14 && m.x < innerWidth * .86 && m.y > innerHeight * .12 && m.y < innerHeight * .8 && f.into === 'kill'; case 'space': return seen() && f.rail === 'space'; case 'busy': return seen() && score() >= (d.want ?? 12); case 'away': return !m.front || m.x < -40 || m.x > innerWidth + 40 || m.y < -40 || m.y > innerHeight + 40; } };
-  let i = 0; while (i++ < 9000 && !S.over && !f.over && !good()) { if (what === 'busy') { d.want = i < 3000 ? 12 : i < 6000 ? 9 : 6; if (i % 240 === 0) f.me.sh = 0, f.me.walls && Object.keys(f.me.walls).forEach((q) => { f.me.walls[q] = 0; }); } f.me.hull = f.me.full * (what === 'quiet' ? 1 : .62); f.me.hurt.length = f.me.dead.length = 0; if (what === 'busy') { f.me.hurt.push('engines', 'guns'); f.me.dead.push('guns'); } f.me.heat = Math.min(f.me.heat, 50); f.foes.forEach((s, n) => { const low = what === 'kill' || what === 'busy' ? s.k === f.cur : what === 'weak' && n === 1; s.hull = low ? s.full * .3 : s.full; if (low) s.sh = 0; if (what === 'quiet' || what === 'kill' || what === 'space') { s.flare = null; s.T = Math.min(s.T, .5); } }); if (f.threat && f.threat.flare.hit - f.t < .03) S.press('dodge', performance.now()); const m = at(); if (m?.front && what !== 'away') { S.hand.at.x = m.x; S.hand.at.y = m.y; } else if (what === 'away' && i === 1) { S.hand.at.x = innerWidth * .52; S.hand.at.y = innerHeight * .7; f.fix?.(f.foes.map((s) => [s.k, st.see(f.mark(s.k))]).sort((a, b) => (a[1].front ? Math.hypot(a[1].x - innerWidth / 2, a[1].y - innerHeight / 2) : 1e6) - (b[1].front ? Math.hypot(b[1].x - innerWidth / 2, b[1].y - innerHeight / 2) : 1e6)).at(-1)[0]); } window.__go(what === 'kill' ? 8 : 16); }
+  let i = 0; while (i++ < 9000 && !S.over && !f.over && !good()) { if (what === 'busy') { d.want = i < 3000 ? 12 : i < 6000 ? 9 : 6; if (i % 240 === 0) f.me.sh = 0, f.me.walls && Object.keys(f.me.walls).forEach((q) => { f.me.walls[q] = 0; }); } f.me.hull = f.me.full * (what === 'quiet' ? 1 : .62); f.me.hurt.length = f.me.dead.length = 0; if (what === 'busy') { f.me.hurt.push('engines', 'guns'); f.me.dead.push('engines'); } f.me.heat = Math.min(f.me.heat, 50); f.foes.forEach((s, n) => { const low = what === 'kill' || what === 'busy' ? s.k === f.cur : what === 'weak' && n === 1; s.hull = low ? s.full * .3 : s.full; if (low) s.sh = 0; if (what === 'quiet' || what === 'kill' || what === 'space') { s.flare = null; s.T = Math.min(s.T, .5); } }); if (f.threat && f.threat.flare.hit - f.t < .03) S.press('dodge', performance.now()); const m = at(); if (m?.front && what !== 'away') { S.hand.at.x = m.x; S.hand.at.y = m.y; } else if (what === 'away' && i === 1) { S.hand.at.x = innerWidth * .52; S.hand.at.y = innerHeight * .7; f.fix?.(f.foes.map((s) => [s.k, st.see(f.mark(s.k))]).sort((a, b) => (a[1].front ? Math.hypot(a[1].x - innerWidth / 2, a[1].y - innerHeight / 2) : 1e6) - (b[1].front ? Math.hypot(b[1].x - innerWidth / 2, b[1].y - innerHeight / 2) : 1e6)).at(-1)[0]); } window.__go(what === 'kill' ? 8 : 16); }
   const ok = !!good(); if (what === 'away') for (let n = 40; n--;) window.__go(1); /* pictures that nobody waits for pile up without a graphics chip, and the screenshot stands behind all of them */ st.C.render = draw; window.__go(1); return { what, ok, t: +f.t.toFixed(2), score: score(), into: f.into, rail: f.rail, cur: S.hand.at, notes: S.hud.notes?.l.map((n) => n.id), weak: f.foes.filter((s) => f.weak(s.k)).length }; }"""
 # the same moment with the marks as they stood before: his numbers at his own ship, and no notes
 OLD = "([old]) => { const H = window.lock.hud; if (old) { window.__notes = H.notes; H.notes = false; } else H.notes = window.__notes; window.__go(1); window.__go(1); }"
@@ -57,7 +58,14 @@ MADE = """async () => { const { Run, LENGTH } = await import('./ladder-run.js'),
 FITS = """() => { const l = []; for (const e of document.querySelectorAll('#start h1,#start p,#start button,#start span,#end p,#end button,#end dt,#end dd')) { if (!e.textContent || !e.checkVisibility()) continue; const q = e.getBoundingClientRect(); if (q.left < -1 || q.right > innerWidth + 1 || e.closest('#start') && (q.top < -1 || q.bottom > innerHeight + 1)) l.push(e.textContent.slice(0, 40)); } return l; }"""
 
 
-ONLY = os.environ.get("LADDER_RUNS", "").split()  # a short part: start (only the start and the table), battles (the briefs, the moments and the questions), hand (the ring, the menu on E with the real mouse, chaff on C, a pause). Empty: all of it
+# what whole pictures cost on this machine, in twelve moments of a battle, two seconds apart: ms until the card has drawn each one, triangles, draws
+WEIGHT = """() => { const S = window.lock, st = S.stage, draw = st.C.render, gl = st.R.getContext(), px = new Uint8Array(4), m = document.getElementById('marks'), ms = [], tris = [], draws = []; st.pace.hold = true; st.pace.step = 0; st.apply(); st.R.info.autoReset = false;
+  for (let n = 0; n < 12 && !S.f.over; n++) { st.C.render = () => {}; for (let i = 0; i < 120 && !S.f.over; i++) { const f = S.f; f.me.hull = f.me.full; f.me.hurt.length = 0; for (const s of f.foes) s.hull = s.full; if (f.painting) f.resume?.(); window.__go(16); } st.C.render = draw; window.__go(16); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); for (let i = 0; i < 2; i++) { st.R.info.reset(); const t = window.__real(); window.__go(16); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); m.getContext('2d').getImageData(0, 0, 1, 1); ms.push(window.__real() - t); tris.push(st.R.info.render.triangles); draws.push(st.R.info.render.calls); } }
+  st.R.info.autoReset = true; const mid = (l) => l.sort((a, b) => a - b)[l.length >> 1]; return { n: ms.length, ms: Math.round(mid(ms)), kilotris: Math.round(mid(tris) / 1e3), draws: mid(draws) }; }"""
+BEFORE = "782c20a7a26d65df3d1793ab52d701f66beb60b2"  # the page of the first run of twelve battles
+
+
+ONLY = os.environ.get("LADDER_RUNS", "").split()  # a short part: start (only the start and the table), battles (the briefs, the moments and the questions), hand (the ring, the menu on E with the real mouse, chaff on C, a pause), cost (whole pictures in four heavy battles, this page against the page of the first run). Empty: all of it
 
 
 GONE = set()
@@ -79,6 +87,7 @@ def play(b, home, size, wrong):
     tag, t0 = f"ladder-{size[0]}", time.time()
     p = b.new_page(viewport={"width": size[0], "height": size[1]})
     p.set_default_timeout(150_000)
+    p.add_init_script(REAL)
     p.add_init_script(CLOCK)
     p.add_init_script(STORE)
     p.add_init_script("Element.prototype.requestPointerLock = function () { window.__locks = (window.__locks || 0) + 1; return Promise.resolve(); }")
@@ -257,7 +266,46 @@ def play(b, home, size, wrong):
     p.close()
 
 
+def weigh(b, homes, wrong):
+    """The same four battles on both pages, one after the other, on the same machine."""
+    pages, sums = {}, {}
+    for name, home in homes.items():
+        p = pages[name] = b.new_page(viewport={"width": 1366, "height": 768})
+        p.set_default_timeout(150_000)
+        for script in (REAL, CLOCK, STORE, "Element.prototype.requestPointerLock = () => Promise.resolve();"):
+            p.add_init_script(script)
+        p.goto(home)
+        p.wait_for_selector("#start h1")
+        p.wait_for_timeout(700)
+        p.click("#start button.main")
+        p.wait_for_selector("#end .ships")
+    for battle in ("pack", "screen", "all", "six"):
+        for name, p in pages.items():
+            p.evaluate(JUMP, battle)
+            p.wait_for_selector("#end .ships")
+            p.wait_for_timeout(200)
+            p.click("text=Start the battle")
+            p.wait_for_function("() => window.lock?.f?.wings && window.lock.stage && !window.lock.over && !window.lock.busy", polling=300)
+            p.evaluate("() => { const st = window.lock.stage; if (!st.pace) st.tune(16); }")
+            q = p.evaluate(WEIGHT)
+            sums[name] = sums.get(name, 0) + q["ms"]
+            print("ladder weight", battle, name, json.dumps(q), flush=True)
+    print("ladder weight of all four", json.dumps(sums), flush=True)
+    if sums["now"] > sums["before"] * 1.05:
+        wrong.append(f"the pictures cost more than before: {sums}")
+
+
 SIZES = [s for s in ((1366, 768), (2560, 1263)) if str(s[0]) in os.environ.get("LADDER_SIZES", "1366 2560").split()]
+
+
+def serve(root):
+    """The page as page.cjs of that tree builds it, on a server of its own. → its address. fine: the full picture without a graphics chip; without it there is no st.pace"""
+    out = Path(tempfile.mkdtemp()) / "page"
+    made = subprocess.run(["node", "--expose-internals", str(root / "previews" / "westerlund" / "page.cjs"), str(out), "ladder"], capture_output=True, text=True, timeout=120, check=False)
+    print("ladder", (made.stdout + made.stderr).strip()[:900], flush=True)
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(out)))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    return f"http://127.0.0.1:{srv.server_address[1]}/index.html?fine"
 
 
 def main():
@@ -265,21 +313,21 @@ def main():
         print("[SKIP] the difficulty test: only a manual run")
         return 0
     from playwright.sync_api import sync_playwright
-    out = Path(tempfile.mkdtemp()) / "page"
-    made = subprocess.run(["node", "--expose-internals", str(ROOT / "previews" / "westerlund" / "page.cjs"), str(out), "ladder"], capture_output=True, text=True, timeout=120, check=False)
-    print("ladder", (made.stdout + made.stderr).strip()[:900], flush=True)
-    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(out)))
-    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    home = serve(ROOT)
     wrong = []
     with sync_playwright() as pw:
         b = launch(pw.chromium, headless=True)
-        for size in SIZES if "hand" not in ONLY else [(1366, 768), (2560, 1263)]:
+        if "cost" in ONLY:
+            old = Path(tempfile.mkdtemp()) / "old"
+            for args in (["fetch", "--quiet", "--depth", "1", "origin", BEFORE], ["worktree", "add", "--quiet", "--detach", str(old), BEFORE]):
+                subprocess.run(["git", "-C", str(ROOT), *args], check=True, timeout=300)
+            weigh(b, {"before": serve(old), "now": home}, wrong)
+        for size in [] if "cost" in ONLY else [(1366, 768), (2560, 1263)] if "hand" in ONLY else SIZES:
             try:
-                play(b, f"http://127.0.0.1:{srv.server_address[1]}/index.html?fine", size, wrong)  # fine: the full picture without a graphics chip; without it there is no st.pace
+                play(b, home, size, wrong)
             except Exception as e:  # the other size still counts
                 wrong.append(f"{size[0]} {str(e)[:900]}")
         b.close()
-    srv.shutdown()
     print("ladder sounds that only the served page has:", sum("/sounds/" in n for n in GONE), flush=True)
     print("ladder FAULTS", (wrong + [f"black: {n}" for n in BLACK]) or "none", flush=True)
     print("the job stops here on purpose")
