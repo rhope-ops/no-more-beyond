@@ -53,4 +53,10 @@ else {
     for (const L of [157, 1677]) B.now(V(), L * .17 * C.size, 1, C.blast); assert.ok(got[0] > 157 * .17 * 1.7 && got[1] < 1677 * .17 * 1.1, got.join());
     B.now(V(), 400, 1, endOf('uic').cores[0].blast); assert.equal(got[2], 400, 'the others have no limit');
   });
+  test('the plates give a number also on a card that makes tanh from exp, and the store takes nothing else', async () => {
+    const { readFileSync } = await import('node:fs'), src = (n) => readFileSync(new URL(n, import.meta.url), 'utf8'), f = Math.fround, body = /float slice\(float l,float a,float c,float w\)\{(.*?)\}/.exec(src('./fx-nova.js'))[1].replace(/\/\*.*?\*\//g, '').replace('float k', 'const k');
+    const tanh = (x) => { const a = f(Math.exp(x)), b = f(Math.exp(-x)); return f(a - b) / f(a + b); }, slice = new Function('abs', 'exp', 'sq', 'tanh', 'clamp', 'l', 'a', 'c', 'w', body).bind(null, Math.abs, Math.exp, (x) => x * x, tanh, (x, l, h) => Math.min(h, Math.max(l, x)));
+    assert.ok(Number.isNaN(tanh(200)) && Math.abs(slice(-9, 9, 0, .1) - .1 * .886 * 2 / 18) < 1e-6, 'as thin as it is, all of it is met'); for (const w of [.004, .02, .1]) for (let l = -3; l <= 3; l += .37) for (let a = -3; a <= 3; a += .41) for (const c of [-1, 0, .7]) assert.ok(slice(l, a, c, w) >= 0, [l, a, c, w].join());
+    const keep = /vec4 keep\(vec4 c\)\{.*/.exec(src('./fx-tiles.js'))[0]; assert.ok(keep.indexOf('isnan(c)') > 0 && keep.indexOf('isnan(c)') < keep.indexOf('min('));
+  });
 }
