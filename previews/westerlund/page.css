@@ -31,7 +31,7 @@ aside h2{margin-top:16px}aside h2:first-child{margin-top:0}#typebox h2{margin-to
 .cell .open{pointer-events:auto;border:0;padding:0;min-height:24px;text-align:left;font-size:18px;font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cell .open:hover{text-decoration:underline}
 .cell .idea{font-size:14px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
-.cell .rate{position:absolute;left:12px;right:12px;bottom:10px;justify-content:flex-end}
+.cell .rate{position:absolute;right:12px;bottom:10px;max-width:calc(100% - 24px);justify-content:flex-end}
 .cell .sub{position:absolute;left:14px;bottom:12px;font-size:14px;color:#c3c6c9;text-shadow:0 0 6px #000;right:176px}
 .cell{container-type:size}.cell .sub{bottom:52px;right:14px}@container (max-width:340px){.cell .sub{bottom:84px}}@container (max-height:290px){.cell .sub{display:none}}
 #grid.many .top{flex-direction:column;align-items:flex-start;gap:0}#grid.many .open{font-size:16px}@media(max-height:1300px),(max-width:1900px){#grid.many .sub{display:none}}
@@ -78,7 +78,7 @@ label{font-size:14px;color:var(--dim);display:grid;gap:4px}
 .cue{display:grid;grid-template-columns:200px repeat(3,minmax(0,1fr));gap:16px;padding:18px 0;border-top:1px solid var(--line)}
 .cue p,.cue .note{color:var(--dim);font-size:14px}
 .piece{display:grid;gap:8px;align-content:start}.piece .play{width:100%;text-align:left;display:flex;justify-content:space-between;position:relative;overflow:hidden;min-height:40px;align-items:center}
-.track{display:grid;gap:4px}.skip{width:100%;height:18px;margin:0;accent-color:var(--ink);cursor:pointer}
+.track{display:grid;gap:4px}.track .play i{display:none}.skip{width:100%;height:18px;margin:0;accent-color:var(--ink);cursor:pointer}
 /* what plays says so: a triangle, and two bars while it sounds */.play::before{content:"";display:inline-block;flex:none;box-sizing:border-box;width:10px;height:12px;border:solid transparent;border-width:6px 0 6px 10px;border-left-color:currentColor;margin-right:10px;vertical-align:-1px}.play[aria-pressed=true]::before{border:solid currentColor;border-width:0 3px}.piece .play>span:first-of-type{margin-right:auto}
 .play i{position:absolute;left:0;bottom:0;height:3px;background:currentColor;width:0}.play[aria-pressed=true]{background:#2a2e33;color:var(--ink)}
 .fx{display:grid;grid-template-columns:minmax(220px,1.4fr) repeat(2,minmax(150px,1fr)) auto;gap:20px;padding:14px 0;border-top:1px solid var(--line);align-items:start}
