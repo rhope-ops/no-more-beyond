@@ -28,18 +28,18 @@ export const MODULES_BY_FACTION = {
   spc: ['rail', 'salvage_pod'],
 };
 
-// Per-barrel turret tiers (bore <= 1.0 light, <= 2.0 medium, <= 3.6 heavy, > 3.6 great)
+// Per-barrel turret tiers (bore <= 1.0 light, <= 2.0 medium, <= 3.6 heavy, > 3.6 great) — calibrated for 1.0x full real-gun damage
 export const TURRET_TIERS = [
-  { name: 'light',  maxBore: 1.0,      dmg: 1.0,  reload: 1.35, depth: 1.2, reach: 4.5,  turn: 60 },
-  { name: 'medium', maxBore: 2.0,      dmg: 3.6,  reload: 3.2,  depth: 3.2, reach: 6.0,  turn: 30 },
-  { name: 'heavy',  maxBore: 3.6,      dmg: 12.0, reload: 5.8,  depth: 7.5, reach: 8.5,  turn: 12 },
-  { name: 'great',  maxBore: Infinity, dmg: 34.0, reload: 4.0,  depth: 14,  reach: 12.0, turn: 5 },
+  { name: 'light',  maxBore: 1.0,      dmg: 0.45, reload: 1.35, depth: 1.2, reach: 4.5,  turn: 60 },
+  { name: 'medium', maxBore: 2.0,      dmg: 1.40, reload: 3.2,  depth: 3.2, reach: 6.0,  turn: 30 },
+  { name: 'heavy',  maxBore: 3.6,      dmg: 3.60, reload: 5.8,  depth: 7.5, reach: 8.5,  turn: 12 },
+  { name: 'great',  maxBore: Infinity, dmg: 28.0, reload: 4.0,  depth: 14,  reach: 12.0, turn: 5 },
 ];
 export const SPINAL_TIERS = [
-  { name: 'small',  maxBore: 1.6,      dmg: 14,  reload: 8,  depth: 3.0, reach: 14 },
-  { name: 'medium', maxBore: 3.6,      dmg: 38,  reload: 13, depth: 6.5, reach: 15 },
-  { name: 'large',  maxBore: 10.0,     dmg: 110, reload: 17, depth: 15,  reach: 17 },
-  { name: 'giant',  maxBore: Infinity, dmg: 260, reload: 26, depth: 26,  reach: 17 },
+  { name: 'small',  maxBore: 1.6,      dmg: 12,  reload: 8,  depth: 3.0, reach: 14 },
+  { name: 'medium', maxBore: 3.6,      dmg: 32,  reload: 13, depth: 6.5, reach: 15 },
+  { name: 'large',  maxBore: 10.0,     dmg: 95,  reload: 17, depth: 15,  reach: 17 },
+  { name: 'giant',  maxBore: Infinity, dmg: 240, reload: 26, depth: 26,  reach: 17 },
 ];
 export const TURRET_HP = [
   { hp: 6, armor: .5 },
@@ -53,12 +53,26 @@ export const classOfLen = (len) => {
   for (let i = 0; i < CLASS_MAX_LEN.length; i++) if (len <= CLASS_MAX_LEN[i]) return i;
   return CLASS_MAX_LEN.length - 1;
 };
-export const canRepairInBattle = (ship) => !!ship && (classOfLen(ship.len || 0) >= REPAIR_MIN_CLASS || !!ship.mends);
+// Strictly Battlecruiser (len > 800m, class >= 4) and larger repair in battle
+export const canRepairInBattle = (ship) => !!ship && classOfLen(ship.len || 0) >= REPAIR_MIN_CLASS;
 export const modulesOf = (fleet) => MODULES_BY_FACTION[fleet] || MODULES_BY_FACTION.exu;
 export const modelToGunId = (model) => (!model ? null : model.includes('-') ? model : model.replace(/^([a-z]{3})([A-Z])(.+)$/, '$1-$2-$3'));
 export const gunDataOf = (model) => BY_ID[modelToGunId(model)] || null;
 
 export const wrapDeg = (a) => { let r = (a + 180) % 360; if (r < 0) r += 360; return r - 180; };
+
+// Orthonormal basis for a turret's mount plane (u0 forward in mount plane, v0 lateral in mount plane, ax mount normal)
+export function mountBasis(axis, restDir) {
+  const ax = axis || [0, 1, 0];
+  const d = restDir || [1, 0, 0];
+  const dn = dot(d, ax);
+  let ux = d[0] - ax[0] * dn, uy = d[1] - ax[1] * dn, uz = d[2] - ax[2] * dn;
+  let ul = Math.hypot(ux, uy, uz);
+  if (ul < 1e-6) { ux = 1 - ax[0] * ax[0]; uy = -ax[0] * ax[1]; uz = -ax[0] * ax[2]; ul = Math.hypot(ux, uy, uz) || 1; }
+  const u0 = [ux / ul, uy / ul, uz / ul];
+  const v0 = cross(ax, u0); // right-handed lateral axis in mount plane
+  return { ax, u0, v0 };
+}
 
 // Map ship-local unit direction (+x bow, +y up, +z starboard) to 108-direction index (0..107)
 export function dirBit(lx, ly, lz) {
@@ -171,7 +185,10 @@ export function initRealGuns(ship) {
   const len = ship.len || data?.len || 600;
   const cls = classOfLen(len);
   const fleet = data?.fleet || ship.fleet || 'exu';
-  const nmbRate = fleet === 'nmb' ? 2.4 : 1;
+  const mods = modulesOf(fleet);
+  // Advanced faction modules grant real live effects: overclock/capacitor faster reload, sensor_array better extra locks
+  const modLoad = (mods.includes('overclock') || mods.includes('capacitor')) ? 1.08 : 1.0;
+  const nmbRate = (fleet === 'nmb' ? 2.4 : 1) * modLoad;
   const rawGuns = data ? data.guns : [];
   const guns = rawGuns.map((g, idx) => {
     const isPD = g.kind === 'guard', isSpine = g.kind === 'spine' || (!g.turn && g.kind === 'beam');
@@ -179,12 +196,13 @@ export function initRealGuns(ship) {
     const tier = isPD ? 0 : tierOf(g.bore, table, fleet, g.barrels, g.kind);
     const spec = table[tier];
     const hpSpec = isPD ? PD_HP : TURRET_HP[tier];
-    const restYaw = Math.atan2(g.d[2], g.d[0]) / DEG;
-    const restPitch = Math.asin(Math.max(-1, Math.min(1, g.d[1]))) / DEG;
+    const axis = g.axis ? [...g.axis] : [0, 1, 0];
+    const basis = mountBasis(axis, g.d);
+    const restPitch = Math.asin(Math.max(-1, Math.min(1, dot(g.d, axis)))) / DEG;
     return {
       idx, kind: g.kind, p: [...g.p], d: [...g.d], bore: g.bore, barrels: g.barrels,
       turn: !!g.turn, amp: g.amp || 0, pitch: g.pitch ? [...g.pitch] : [-.12, 1.25],
-      axis: g.axis ? [...g.axis] : [0, 1, 0], free: g.free, blind: !!g.blind,
+      axis, basis, free: g.free, blind: !!g.blind,
       tier, view: viewOf(g),
       dmg: isPD ? 1 : spec.dmg * g.barrels,
       reload: (isPD ? 2.0 : spec.reload) / nmbRate,
@@ -193,7 +211,8 @@ export function initRealGuns(ship) {
       turnRate: isPD ? 90 : (spec.turn || 0),
       hp: hpSpec.hp, maxHp: hpSpec.hp, armor: hpSpec.armor,
       hurt: 0, // 0 = intact, 1 = half strength, 2 = destroyed
-      yaw: restYaw, pitchNow: restPitch, wantYaw: restYaw, wantPitch: restPitch,
+      // yaw is stored in the mount's own plane (0 = rest direction u0); yawShip is absolute ship-frame heading for telemetry
+      yaw: 0, yawShip: Math.atan2(g.d[2], g.d[0]) / DEG, pitchNow: restPitch, wantYaw: 0, wantPitch: restPitch,
       cool: (idx % 5) * .22, target: -1, bearing: false, bankId: -1, choiceId: -1,
     };
   });
@@ -202,7 +221,7 @@ export function initRealGuns(ship) {
   ship.real = {
     id: data?.id || null, cls, clsName: CLASS_NAMES[cls], fleet,
     guns, banks, choices, pd,
-    modules: modulesOf(fleet),
+    modules: mods,
     extraLocks: EXTRA_LOCKS[cls],
     spreadKeep: SPREAD_KEEP[cls],
     spread: false, // false = Focus (always stronger per target), true = Spread
@@ -216,7 +235,19 @@ export function initRealGuns(ship) {
 export function extraLockQuality(ship) {
   const skill = ship.post?.gunner ?? ship.crewLevel ?? ({ green: 3, steady: 6, veteran: 9 }[ship.has?.crew] ?? 6);
   const lvl = Math.max(1, Math.min(10, skill));
-  return .40 + .06 * lvl;
+  const sensorBonus = ship.real?.modules?.includes('sensor_array') ? .06 : 0;
+  return Math.min(1, .40 + .06 * lvl + sensorBonus);
+}
+
+// Reconstruct ship-local barrel unit vector from mount-plane (g.yaw, g.pitchNow) — works identically for deck, keel, and side-axis mounts!
+export function gunAimDir(g) {
+  const { ax, u0, v0 } = g.basis || mountBasis(g.axis, g.d);
+  const yR = g.yaw * DEG, pR = g.pitchNow * DEG, cP = Math.cos(pR), sP = Math.sin(pR), cY = Math.cos(yR), sY = Math.sin(yR);
+  return [
+    cP * (u0[0] * cY + v0[0] * sY) + ax[0] * sP,
+    cP * (u0[1] * cY + v0[1] * sY) + ax[1] * sP,
+    cP * (u0[2] * cY + v0[2] * sY) + ax[2] * sP,
+  ];
 }
 
 // Compute live lock list (primary ring target + up to EXTRA_LOCKS[cls] nearest enemies) and per-gun target assignment
@@ -232,11 +263,7 @@ export function assignRealLocks(ship, primaryK, candidates, distTo, dirTo, cache
   for (const k of R.locks) {
     if (localBits.has(k)) continue;
     const ld = toLocalDir(ship.helm, dirTo(k));
-    localBits.set(k, {
-      ld, bit: dirBit(ld[0], ld[1], ld[2]), dist: distTo(k),
-      wantYaw: Math.atan2(ld[2], ld[0]) / DEG,
-      wantPitch: Math.asin(Math.max(-1, Math.min(1, ld[1]))) / DEG,
-    });
+    localBits.set(k, { ld, bit: dirBit(ld[0], ld[1], ld[2]), dist: distTo(k) });
   }
   const canSee = (g, k) => {
     const info = localBits.get(k);
@@ -270,10 +297,11 @@ export function assignRealLocks(ship, primaryK, candidates, distTo, dirTo, cache
   return R.locks;
 }
 
-// Step smooth turret turning and autonomous full-damage firing for all real guns on a ship
+// Step smooth mount-plane turret turning and autonomous 100% full-damage firing for all real guns on a ship
 export function stepRealGuns(ship, dt, primaryK, candidates, dirTo, distTo, opts = {}) {
   const R = ship.real; if (!R || ship.gone) return [];
   const fire = opts.fire !== false && R.auto && !ship.dead?.includes('guns') && !(ship.stun > (opts.t || 0));
+  const canFireAt = opts.canFireAt || (() => true);
   const crewQ = extraLockQuality(ship);
   const loadMult = (ship.x?.load || 1) * (ship.hurt?.includes('guns') ? .5 : 1);
   const cache = new Map();
@@ -286,30 +314,32 @@ export function stepRealGuns(ship, dt, primaryK, candidates, dirTo, distTo, opts
     if (g.target < 0) { g.bearing = false; continue; }
     const info = cache.get(g.target);
     if (!info) { g.bearing = false; continue; }
-    const { bit, dist, wantYaw, wantPitch } = info;
+    const { ld, bit, dist } = info;
     const clear = hasFreeBit(g.free, bit);
-    g.wantYaw = wantYaw; g.wantPitch = wantPitch;
+    const { ax, u0, v0 } = g.basis || mountBasis(g.axis, g.d);
+    const axDot = Math.max(-1, Math.min(1, dot(ld, ax)));
+    const mountPitch = Math.asin(axDot) / DEG;
+    const mountYaw = Math.atan2(dot(ld, v0), dot(ld, u0)) / DEG;
+    g.wantYaw = mountYaw; g.wantPitch = mountPitch;
 
     if (g.turn) {
       const rate = g.turnRate * (g.hurt === 1 ? .5 : 1) * dt;
-      const dy = wrapDeg(wantYaw - g.yaw);
+      const dy = wrapDeg(mountYaw - g.yaw);
       g.yaw = wrapDeg(g.yaw + Math.max(-rate, Math.min(rate, dy)));
-      // Compute pitch in the mount's own frame using g.axis (so keel/side turrets elevate relative to their deck normal!)
-      const axDot = Math.max(-1, Math.min(1, dot(info.ld, g.axis)));
-      const mountPitch = Math.asin(axDot) / DEG;
-      g.wantPitch = mountPitch;
-      const dp = mountPitch - g.pitchNow;
       const pLo = g.pitch[0] / DEG, pHi = g.pitch[1] / DEG;
+      const dp = mountPitch - g.pitchNow;
       g.pitchNow = Math.max(pLo, Math.min(pHi, g.pitchNow + Math.max(-rate, Math.min(rate, dp))));
+      const aimD = gunAimDir(g);
+      g.yawShip = Math.atan2(aimD[2], aimD[0]) / DEG;
       const pitchOk = Math.abs(mountPitch - g.pitchNow) <= 15 && mountPitch >= pLo - 5 && mountPitch <= pHi + 5;
-      g.bearing = clear && Math.abs(wrapDeg(wantYaw - g.yaw)) <= 15 && pitchOk && dist <= g.reach;
+      g.bearing = clear && Math.abs(wrapDeg(mountYaw - g.yaw)) <= 15 && pitchOk && dist <= g.reach;
     } else {
-      // Fixed / spinal gun: must point within narrow forward cone and clear own hull
       const cone = g.kind === 'beam' ? 18 : 12;
-      g.bearing = clear && Math.abs(wrapDeg(wantYaw - g.yaw)) <= cone && Math.abs(wantPitch - g.pitchNow) <= cone && dist <= g.reach;
+      const ang = Math.acos(Math.max(-1, Math.min(1, dot(ld, g.d)))) / DEG;
+      g.bearing = clear && ang <= cone && dist <= g.reach;
     }
 
-    if (fire && g.bearing && g.cool <= 0 && (opts.includeSpinal || g.kind !== 'spine')) {
+    if (fire && g.bearing && g.cool <= 0 && (opts.includeSpinal || g.kind !== 'spine') && canFireAt(g.target)) {
       const isPrimary = g.target === primaryK;
       const spreadMult = R.spread && R.locks.length > 1 ? R.spreadKeep : 1;
       const lockMult = isPrimary ? 1 : crewQ;
@@ -333,7 +363,6 @@ export function hitRealTurret(ship, dmg, localDir = [1, 0, 0], targetIdx = null)
     const exposed = R.guns.filter((x) => x.hurt < 2 && x.turn && hasFreeBit(x.free, bit));
     const pool = exposed.length ? exposed : R.guns.filter((x) => x.hurt < 2 && x.turn);
     if (!pool.length) return null;
-    // Prefer already-damaged turret or largest exposed turret
     g = pool.sort((a, b) => (b.hurt - a.hurt) || (b.tier - a.tier))[0];
   }
   const pen = g.armor > 0 ? Math.min(1, Math.max(.2, dmg / (g.armor * 6))) : 1;
@@ -382,7 +411,14 @@ export function bearingSummary(ship) {
   return { guns, barrels, dps, maxDps, live, broken, hurt };
 }
 
-// Fraction of a ship's real non-PD turret DPS still operational (used so breaking/destroying enemy turrets lowers enemy fire)
+// Fraction of a ship's real non-PD gun DPS currently bearing on its target (0 when all guns are masked by hull or destroyed!)
+export function realBearingRatio(ship) {
+  const R = ship.real; if (!R || !R.guns.some((g) => g.kind !== 'guard')) return 1;
+  const s = bearingSummary(ship);
+  return s.maxDps > 0 ? s.dps / s.maxDps : 0;
+}
+
+// Fraction of a ship's real non-PD gun DPS still operational (independent of current angle)
 export function realLiveRatio(ship) {
   const R = ship.real; if (!R) return 1;
   let total = 0, active = 0;

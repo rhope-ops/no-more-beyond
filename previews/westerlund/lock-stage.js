@@ -247,40 +247,67 @@ export class LockStage extends PassStage {
   hear(e) {
     if (this.siege?.hear(e)) return; /* missiles, and the shot of a siege ship */
     if (e.kind === 'shot') { const s = { ...e, id: this.nth = (this.nth || 0) + 1 }; if (e.k && !this.f.s[e.k].mate) { if (this.cast[e.k].hides) this.doors[e.k] = { x: 1, till: e.go + 1.6 }; const slow = e.what === 'slug' ? .14 : 0 /* s that a slug is seen on its way */; this.fires1(e.k).slice(0, e.small ? 2 : 9).forEach((o, i) => this.ready({ ...s, ...o, go: e.go + i * .05, land: e.land + slow + i * .05, loud: !i })); } else this.ready(s); }
-    if (e.kind === 'realshot') { const what = e.gunKind === 'beam' || e.gunKind === 'laser' ? 'beam' : 'slug'; this.ready({ k: e.k, to: e.to, gun: e.tier >= 2 ? 'port' : 'light', what, j: e.idx || 0, go: e.go, land: e.land, off: [0, 0], p0: e.p, id: this.nth = (this.nth || 0) + 1 }); }
+    if (e.kind === 'realshot') { const what = e.gunKind === 'beam' || e.gunKind === 'laser' ? 'beam' : 'slug'; this.ready({ k: e.k, to: e.to, gun: e.tier >= 2 ? 'port' : 'light', what, j: e.idx || 0, realIdx: e.idx, go: e.go, land: e.land, off: [0, 0], id: this.nth = (this.nth || 0) + 1 }); }
     if (e.kind === 'turretoff') this.popTurret(e.k, e.p || [0, 0, 0], e.idx || 0);
     if (e.kind === 'hit') { const s = !e.by && this.shots.find((q) => !q.k && q.to === e.k && !q.miss && !q.res && Math.abs(q.land - e.t) < .06); if (s) s.res = e; } if (e.kind === 'beaten' || e.kind === 'mate') ((this.last ??= {})[e.k] = this.blow(e.k, e.t), e.adrift ? this.adrift : this.wrecks)[e.k] = Math.max(e.t + this.late, this.f.frozen ? this.now2 || 0 : 0); if (e.kind === 'part') this.lose(e.k, e.part); if (e.kind === 'heavy') { this.heavy = 1; this.quake = e.k ? .008 : .022; } if (e.kind === 'chain') { if (this.run1) this.run1.chained = true; this.volley({ i: -1, ...e }); this.rain = new Rain(this, e); } if (e.kind === 'strike') { this.rain?.hit(e, this.sec); if (e.hits > 3) this.plain(e.k, true); } if (e.kind === 'slip') this.rain?.slip(this.sec); if (e.kind === 'dying') this.fall(e); if (['perfect', 'good', 'early', 'burn', 'jink', 'leaves', 'weaves', 'evades'].includes(e.kind) && e.dir) { const k = ['jink', 'leaves', 'weaves', 'evades'].includes(e.kind) ? e.k : 0; if (this.f.s[k].len >= HEAVY && e.kind !== 'burn' && e.kind !== 'weaves') this.push2(k, e.dir, e.t, { good: .7, early: .5 }[e.kind] || 1); else this.kicks[k] = { k, dir: V(...e.dir), t: e.t, secs: k ? .5 : e.kind === 'burn' ? 1 : .6, hard: k ? .7 : e.kind === 'early' ? .6 : 1 }; }
     if (e.kind === 'close') { this.took = false; this.spot1 = e.k; const A = this.reel.ships[e.k]; A.hits = A.hits.map((h) => Object.assign([h[0], h[1], h[2] - 5, h[3]], { n: h.n, keep: h.keep, bone: h.bone, crack: h.crack })); /* what glows there is cold by now */ } if (e.kind === 'lost') { this.wrecks[0] = e.t + this.late; this.quake = .02; } if (e.kind === 'aim') this.aim(e);
   }
-  // Shot-off turret breaks apart into physical tumbling barrels, armor plates, and base ring propelled by hit force (shared geometries/materials, 8s lifetime)
+  // Shot-off turret breaks apart into hull-matched tumbling barrels, armor plates, broken base ring, and a scorched well crater (shared geometries/materials, 8s lifetime)
   popTurret(k, localP, idx = 0) {
     const A = this.reel?.ships?.[k]; if (!A) return;
-    const hit = this.blow(k), info = this.arms?.[k]?.pop(localP) || { pos: V(...localP).applyMatrix4(A.g.matrixWorld), norm: V(0, 1, 0).transformDirection(A.g.matrixWorld).normalize(), scale: Math.max(8, A.len * .022), barrels: 2 };
-    const { pos, norm, scale: S, barrels } = info, seed = idx * 37 + k * 11 + 19;
-    const pushDir = hit?.dir ? hit.dir.clone().normalize().multiplyScalar(.65).addScaledVector(norm, .75).normalize() : norm.clone();
-    const sh = this._turShared ??= {
-      bGeo: new THREE.CylinderGeometry(.09, .11, 1.45, 8),
-      pGeo: new THREE.BoxGeometry(.72, .14, .55),
-      rGeo: new THREE.TorusGeometry(.52, .11, 8, 18, Math.PI * 1.65),
-      bMat: new THREE.MeshStandardMaterial({ color: 0x3b424d, metalness: .72, roughness: .42 }),
-      pMat: new THREE.MeshStandardMaterial({ color: 0x8d95a0, metalness: .55, roughness: .48, emissive: 0x551806, emissiveIntensity: .6 }),
-      rMat: new THREE.MeshStandardMaterial({ color: 0x626b78, metalness: .8, roughness: .35, emissive: 0x441204, emissiveIntensity: .4 }),
-    };
+    const hit = this.blow(k), info = this.arms?.[k]?.pop(localP) || { pos: V(...localP).applyMatrix4(A.g.matrixWorld), norm: V(0, 1, 0).transformDirection(A.g.matrixWorld).normalize(), scale: Math.max(8, A.len * .014), barrels: 2 };
+    const { pos, norm, barrels } = info, S = Math.max(8, Math.min(info.scale * 1.4, A.len * .0145)), seed = idx * 37 + k * 11 + 19;
+    const pushDir = hit?.dir ? hit.dir.clone().normalize().multiplyScalar(.45).addScaledVector(norm, .88).normalize() : norm.clone();
+    const tang1 = V(1, 0, 0).cross(norm); if (tang1.lengthSq() < 1e-4) tang1.set(0, 0, 1).cross(norm); tang1.normalize();
+    const tang2 = V().crossVectors(norm, tang1).normalize();
+    const sh = this._turShared ??= (() => {
+      const mkShard = (pts, depth) => {
+        const s = new THREE.Shape();
+        pts.forEach(([x, y], i) => (i ? s.lineTo(x, y) : s.moveTo(x, y)));
+        s.closePath();
+        return new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: true, bevelThickness: .025, bevelSize: .02, bevelSegments: 1 });
+      };
+      return {
+        bGeo: new THREE.CylinderGeometry(.065, .085, 1.85, 8),
+        collarGeo: new THREE.BoxGeometry(.22, .36, .22),
+        pGeo: mkShard([[-.42, -.28], [.12, -.34], [.44, -.06], [.26, .31], [-.18, .24], [-.46, .04]], .09),
+        hGeo: mkShard([[-.48, -.32], [.34, -.26], [.50, .14], [.06, .38], [-.38, .22]], .22),
+        rGeo: new THREE.TorusGeometry(.56, .095, 8, 18, Math.PI * 1.35),
+        cGeo: new THREE.CylinderGeometry(.52, .62, .08, 10),
+        bMat: new THREE.MeshStandardMaterial({ color: 0x262b33, metalness: .82, roughness: .36 }),
+        pMat: new THREE.MeshStandardMaterial({ color: 0x7b838f, metalness: .52, roughness: .54, emissive: 0x2a0c03, emissiveIntensity: .26 }),
+        rMat: new THREE.MeshStandardMaterial({ color: 0x454d58, metalness: .84, roughness: .34, emissive: 0x240902, emissiveIntensity: .22 }),
+        cMat: new THREE.MeshStandardMaterial({ color: 0x151618, metalness: .4, roughness: .92, emissive: 0x521804, emissiveIntensity: .48 }),
+      };
+    })();
     const list = this.turretDebris ??= [];
-    const spawn = (geo, mat, kind, velScale, spinScale, sOff) => {
-      const mesh = new THREE.Mesh(geo, mat);
-      mesh.scale.setScalar(S);
-      mesh.position.copy(pos).addScaledVector(norm, S * .25);
-      mesh.rotation.set(rnd(seed + sOff) * 6, rnd(seed + sOff + 1) * 6, rnd(seed + sOff + 2) * 6);
-      this.api.scene.add(mesh);
-      const jitter = V(rnd(seed + sOff + 3) - .5, rnd(seed + sOff + 4) - .5, rnd(seed + sOff + 5) - .5).multiplyScalar(.55);
-      const v = pushDir.clone().add(jitter).normalize().multiplyScalar(S * velScale);
+    const crater = new THREE.Mesh(sh.cGeo, sh.cMat);
+    crater.scale.setScalar(S * .82);
+    crater.position.copy(pos).addScaledVector(norm, S * .05);
+    crater.quaternion.setFromUnitVectors(V(0, 1, 0), norm);
+    this.api.scene.add(crater);
+    list.push({ mesh: crater, kind: 'crater', v: V(0, 0, 0), w: V(0, 0, 0), t0: this.now2 || 0, pos0: pos.clone(), norm: norm.clone(), S, seed });
+    const spawn = (obj, kind, velScale, spinScale, ang, rad, lift, sOff) => {
+      obj.scale.setScalar(S);
+      const radial = tang1.clone().multiplyScalar(Math.cos(ang)).addScaledVector(tang2, Math.sin(ang));
+      obj.position.copy(pos).addScaledVector(norm, S * lift).addScaledVector(radial, S * rad);
+      obj.rotation.set(rnd(seed + sOff) * 6, rnd(seed + sOff + 1) * 6, rnd(seed + sOff + 2) * 6);
+      this.api.scene.add(obj);
+      const v = pushDir.clone().multiplyScalar(.72).addScaledVector(radial, .68).normalize().multiplyScalar(S * velScale);
       const w = V(rnd(seed + sOff + 6) - .5, rnd(seed + sOff + 7) - .5, rnd(seed + sOff + 8) - .5).normalize().multiplyScalar(spinScale);
-      list.push({ mesh, kind, v, w, t0: this.now2 || 0, pos0: pos.clone(), norm: norm.clone(), S, seed: seed + sOff });
+      list.push({ mesh: obj, kind, v, w, t0: this.now2 || 0, pos0: pos.clone(), norm: norm.clone(), S, seed: seed + sOff });
     };
-    for (let i = 0; i < Math.min(3, Math.max(2, barrels)); i++) spawn(sh.bGeo, sh.bMat, 'barrel', 5.2 + i * 1.4, 3.8 + i, i * 10);
-    for (let i = 0; i < 3; i++) spawn(sh.pGeo, sh.pMat, 'plate', 4.0 + i * 1.3, 4.4 + i, 40 + i * 10);
-    spawn(sh.rGeo, sh.rMat, 'ring', 2.8, 2.6, 80);
+    const nb = Math.min(3, Math.max(2, barrels));
+    for (let i = 0; i < nb; i++) {
+      const grp = new THREE.Group();
+      grp.add(new THREE.Mesh(sh.bGeo, sh.bMat));
+      const c1 = new THREE.Mesh(sh.collarGeo, sh.rMat); c1.position.y = -.45; grp.add(c1);
+      const c2 = new THREE.Mesh(sh.collarGeo, sh.rMat); c2.position.y = .35; grp.add(c2);
+      spawn(grp, 'barrel', 4.8 + i * .9, 3.0 + i, .3 + i * 2.4, .55, .45 + i * .15, i * 10);
+    }
+    spawn(new THREE.Mesh(sh.hGeo, sh.pMat), 'plate', 3.4, 2.6, 1.5, .45, .55, 35);
+    for (let i = 0; i < 3; i++) spawn(new THREE.Mesh(sh.pGeo, sh.pMat), 'plate', 4.0 + i * .7, 3.8 + i, 2.6 + i * 1.9, .62, .35 + i * .12, 45 + i * 10);
+    spawn(new THREE.Mesh(sh.rGeo, sh.rMat), 'ring', 2.4, 2.2, 4.9, .38, .32, 85);
   }
   clearTurretBits(disposeShared = false) {
     if (this.turretDebris) { for (const b of this.turretDebris) this.api?.scene?.remove(b.mesh); this.turretDebris = []; }
@@ -306,7 +333,9 @@ export class LockStage extends PassStage {
   }
   // 'all': what an enemy fires with. A star that is ours fires from its points too, a broadside from the one at that side
   mouth(s) {
-    const a = this.arms?.[s.k], F = this.reel.ships[s.to]; if (a && F && s.tip == null) { const g = s.gun === 'all' ? this.slot(s.k) : GUN[s.gun] || 'light1', key = `${g}${s.j || 0}`, H = this.held[s.k], to = s.p ? this.goal(s, V()) : F.g.position, p = s.pick = s.a && s.what === 'slug' && s.pick || a.pick(BARREL[g], s.j || 0, to, s.pick || H[key]); /* the flash stays at the barrel that fired */ if (p) { H[key] = p; return { ...a.aims(p, to), pick: p }; } }
+    const a = this.arms?.[s.k], F = this.reel.ships[s.to];
+    if (s.realIdx != null && a) { const rm = a.muzzleOf(s.realIdx, this.f?.s?.[s.k]?.real); if (rm) return rm; }
+    if (a && F && s.tip == null) { const g = s.gun === 'all' ? this.slot(s.k) : GUN[s.gun] || 'light1', key = `${g}${s.j || 0}`, H = this.held[s.k], to = s.p ? this.goal(s, V()) : F.g.position, p = s.pick = s.a && s.what === 'slug' && s.pick || a.pick(BARREL[g], s.j || 0, to, s.pick || H[key]); /* the flash stays at the barrel that fired */ if (p) { H[key] = p; return { ...a.aims(p, to), pick: p }; } }
     const star = this.reel.kin.s[s.k].star, j = s.j || 0, tip = s.tip ?? (star && s.gun !== 'lance' && s.gun !== 'all' ? { port: 3, star: 1, beam: j % 2 * 2 }[s.gun] ?? j % 4 : undefined); return this.reel.mouth(s.k, { k: s.k, to: s.to, gun: s.gun === 'all' ? this.slot(s.k) : GUN[s.gun] || 'light1', tip }, j); }
   slot(k) { return FLEETS[this.cast[k].f].arms === 'slug' ? 'slug2' : 'light1'; }
   // from where a shot leaves, and where it goes in: a place on the hull that the shooter sees

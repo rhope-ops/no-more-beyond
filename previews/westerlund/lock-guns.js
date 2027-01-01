@@ -6,7 +6,7 @@
 //   a.cell(j, to) → { p, d }                the cell or tube that missile j leaves. a.tube(j, to): the same in the metres of the ship
 //   new Solid(actor).meets(a, b, skip) → m  the first metal between two places of the ship, or Infinity
 // All of it is counted in the metres of the ship itself, so a roll can be tried without moving anything
-import { THREE, V } from './duel-fx.js'; import { guns, mouths } from './mouths.js';
+import { THREE, V } from './duel-fx.js'; import { guns, mouths } from './mouths.js'; import { gunAimDir } from './lock-real.js';
 export const ARMS = { low: -.12, high: 1.5 /* rad: so far a barrel lifts */, fixed: .15 /* so far beside its axis a gun without a mount can still hit */, steps: 24 /* tries for half a roll */, cells: 72 /* in the length of the ship */, off: .35 /* m in front of the opening, where its own rim ends */ };
 const A = V(), B = V(), C = V(), D = V(), S = V(), X = V(), M = new THREE.Matrix4(), N = new THREE.Matrix4(), Q = new THREE.Quaternion(), Q1 = new THREE.Quaternion(), I = new THREE.Matrix4(), ONE = V(1, 1, 1), solids = new WeakMap(), arms = new WeakMap();
 // all metal of a ship in a box of cells, so a line is tested against the few triangles near it. One for each model
@@ -49,10 +49,10 @@ export class Arms {
   free(o, j, l) { const q = this.turns(o, j, l); if (q.over > .02) return { ...q, free: false }; const m = D.copy(l).sub(B).normalize(), a = C.copy(B).addScaledVector(m, ARMS.off); if (this.solid.meets(a, l, o.mount) < Infinity) return { ...q, free: false }; if (q.wide > 0 && o.node) { X.copy(o.at).addScaledVector(o.c, S.copy(B).sub(o.at).dot(o.c)); if (this.solid.meets(X, B, o.mount) < Infinity) return { ...q, free: false }; } return { ...q, free: true }; }
   local(to) { return to.clone().applyMatrix4(M.copy(this.x.g.matrixWorld).invert()); }
   pick(kinds, j, to, was = null) {
-    const l = this.local(to); if (was?.free && this.free(was.g, was.m, l).free) return was; let worst = null; for (const kind of kinds) { const L = this.guns[kind]; if (!L?.length) continue; const ok = []; for (const g of L) { const q = this.free(g, 0, l); if (q.free) ok.push({ g, w: q.wide }); else if (!worst || q.over < worst.over) worst = { g, m: j, free: false, over: q.over }; } if (!ok.length) continue; ok.sort((a, b) => a.w - b.w); /* the shots of a volley leave from different guns, those first that stand best. A second round takes the next barrel */ const near = ok.filter((q) => q.w <= ok[Math.min(ok.length, 4) - 1].w + 1e-6), { g } = near[j % near.length]; for (let i = 0; i < g.l.length; i++) { const m = (Math.floor(j / near.length) + i) % g.l.length; if (this.free(g, m, l).free) return { g, m, free: true, over: 0 }; } } return worst;
+    const l = this.local(to); if (was?.free && (!was.g.node || was.g.node.visible) && this.free(was.g, was.m, l).free) return was; let worst = null; for (const kind of kinds) { const L = this.guns[kind]; if (!L?.length) continue; const ok = []; for (const g of L) { if (g.node && !g.node.visible) continue; const q = this.free(g, 0, l); if (q.free) ok.push({ g, w: q.wide }); else if (!worst || q.over < worst.over) worst = { g, m: j, free: false, over: q.over }; } if (!ok.length) continue; ok.sort((a, b) => a.w - b.w); /* the shots of a volley leave from different guns, those first that stand best. A second round takes the next barrel */ const near = ok.filter((q) => q.w <= ok[Math.min(ok.length, 4) - 1].w + 1e-6), { g } = near[j % near.length]; for (let i = 0; i < g.l.length; i++) { const m = (Math.floor(j / near.length) + i) % g.l.length; if (this.free(g, m, l).free) return { g, m, free: true, over: 0 }; } } return worst;
   }
-  aims(p, to) { const l = this.local(to); this.turns(p.g, p.m, l); const o = p.g, W = this.x.g.matrixWorld, muzzle = B.clone().applyMatrix4(W), dir = o.l[p.m % o.l.length].d.clone().applyQuaternion(Q).transformDirection(W); if (o.node) { /* the same turn in the frame of the mount */ Q1.setFromRotationMatrix(o.up); const q = Q1.clone().invert().multiply(Q).multiply(Q1), t = o.t.at; o.node.matrix = N.compose(t, q, ONE).multiply(M.makeTranslation(-t.x, -t.y, -t.z)).clone(); o.node.matrixWorldNeedsUpdate = true; o.node.updateWorldMatrix(true, true); } return { muzzle, dir }; }
-  roll(sets, to, from = 0) { const l = this.local(to), y = l.y, z = l.z, test = (r) => { r += from; l.y = y * Math.cos(r) + z * Math.sin(r); l.z = z * Math.cos(r) - y * Math.sin(r); return sets.every((kinds) => kinds.some((k) => this.guns[k]?.some((g) => this.free(g, 0, l).free))); }; if (test(0)) return 0; for (let i = 1; i <= ARMS.steps; i++) for (const s of [1, -1]) if (test(s * i * Math.PI / ARMS.steps)) return s * i * Math.PI / ARMS.steps; return null; }
+  aims(p, to) { const l = this.local(to); this.turns(p.g, p.m, l); const o = p.g, W = this.x.g.matrixWorld, muzzle = B.clone().applyMatrix4(W), dir = o.l[p.m % o.l.length].d.clone().applyQuaternion(Q).transformDirection(W); if (o.node && o.realIdx == null) { /* non-real mounts turn directly; real mounts are driven smoothly by slew() */ Q1.setFromRotationMatrix(o.up); const q = Q1.clone().invert().multiply(Q).multiply(Q1), t = o.t.at; o.node.matrix = N.compose(t, q, ONE).multiply(M.makeTranslation(-t.x, -t.y, -t.z)).clone(); o.node.matrixWorldNeedsUpdate = true; o.node.updateWorldMatrix(true, true); } return { muzzle, dir }; }
+  roll(sets, to, from = 0) { const l = this.local(to), y = l.y, z = l.z, test = (r) => { r += from; l.y = y * Math.cos(r) + z * Math.sin(r); l.z = z * Math.cos(r) - y * Math.sin(r); return sets.every((kinds) => kinds.some((k) => this.guns[k]?.some((g) => (!g.node || g.node.visible) && this.free(g, 0, l).free))); }; if (test(0)) return 0; for (let i = 1; i <= ARMS.steps; i++) for (const s of [1, -1]) if (test(s * i * Math.PI / ARMS.steps)) return s * i * Math.PI / ARMS.steps; return null; }
   // bind each 3D turning mount to its matching real gun in real.guns (once) and slew smoothly every frame
   bindReal(real) {
     if (this._bound === real || !real?.guns?.length) return;
@@ -78,21 +78,24 @@ export class Arms {
       const g = real.guns[o.realIdx]; if (!g) continue;
       if (g.hurt >= 2) { o.node.visible = false; continue; }
       o.node.visible = true;
-      const yawRad = g.yaw * Math.PI / 180, elevRad = g.pitchNow * Math.PI / 180;
       o.curYaw = g.yaw; o.curPitch = g.pitchNow;
-      // Construct exact ship-local direction (+x bow, +z starboard, elevated along mount axis o.c) and reuse Arms.turns()
-      const c = o.c, cosE = Math.cos(elevRad), sinE = Math.sin(elevRad);
-      const hx = Math.cos(yawRad), hz = Math.sin(yawRad);
-      // Project horizontal heading onto the plane perpendicular to mount axis o.c, then lift along o.c
-      L.set(hx, 0, hz).addScaledVector(c, -(hx * c.x + hz * c.z));
-      if (L.lengthSq() < 1e-6) L.set(1, 0, 0); else L.normalize();
-      L.multiplyScalar(cosE).addScaledVector(c, sinE).multiplyScalar(1000).add(o.at);
+      const ad = gunAimDir(g);
+      L.set(ad[0], ad[1], ad[2]).multiplyScalar(1000).add(o.at);
       this.turns(o, 0, L);
       Q1.setFromRotationMatrix(o.up);
       const q = Q1.clone().invert().multiply(Q).multiply(Q1), t = o.t.at;
       o.node.matrix = N.compose(t, q, ONE).multiply(M.makeTranslation(-t.x, -t.y, -t.z)).clone();
       o.node.matrixWorldNeedsUpdate = true;
     }
+  }
+  // Exact world muzzle & barrel direction of a specific real gun using its current smoothly-slewed pose (no snapping)
+  muzzleOf(realIdx, real) {
+    const g = real?.guns?.[realIdx]; if (!g || g.hurt >= 2) return null;
+    const W = this.x.g.matrixWorld, ad = gunAimDir(g);
+    const o = Object.values(this.guns).flat().find((x) => x.realIdx === realIdx && (!x.node || x.node.visible));
+    const muzzle = (o ? o.at.clone() : V(g.p[0], g.p[1], g.p[2])).applyMatrix4(W);
+    const dir = V(ad[0], ad[1], ad[2]).transformDirection(W).normalize();
+    return { muzzle, dir };
   }
   pop(localP) {
     const W = this.x.g.matrixWorld, pL = V(localP[0], localP[1], localP[2]);

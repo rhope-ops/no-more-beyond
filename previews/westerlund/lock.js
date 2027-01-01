@@ -5,7 +5,7 @@
 // Time: f.t are seconds of the fight, f.u seconds of the pass clock of the guns. The fight can run slower than the player (f.rate); each moment then lasts longer for the hand
 import * as Ring from './lock-ring.js'; import { RING } from './lock-ring.js'; import { add, angle, cross, dot, len, mul, sub, unit } from './duel-law.js'; import { HEAVY, Helm, Way, about, ease, heave, shows } from './lock-fly.js'; import { ALONE, BITES, FIGHTS, GUNS, KIND, MATCH, MISSILES, MOVES, NEAR, PARTS, PILOT, PRESS, SHIPS, SPINE, TUBES, STOCK, arrives, factors, hullOf, match, near, strays, through } from './lock-ships.js'; import { HOLD, again, grabs, gripping, loses } from './lock-holds.js'; import { Style } from './lock-styles.js'; import { FALL, falling, falls } from './lock-falls.js'; import { FLEETS, few, fleetOf, foesOf, modelOf, shieldOf } from './lock-fleets.js'; import { SIDES, WALL, YAW, better, hitOuter, layered, seenFrom, sideOf, walled, whole } from './lock-walls.js';
 import { boned, boneHit, wholeBone } from './lock-bone.js'; import { NEVEN, hitMount, initMount, isNeven, relYaw, slewMount, wrapDeg } from './lock-neven.js';
-import { initRealGuns, stepRealGuns, hitRealTurret, toLocalDir, canRepairInBattle, bearingSummary, realLiveRatio } from './lock-real.js';
+import { initRealGuns, stepRealGuns, hitRealTurret, toLocalDir, canRepairInBattle, bearingSummary, realBearingRatio, realLiveRatio } from './lock-real.js';
 import { Now, spineSign } from './lock-now.js'; import { Mix } from './lock-mix.js'; import { PLAIN, Tricks, lawNow, lawOf } from './lock-tough.js'; import { FEW, Few, STRONG, strong } from './lock-few.js'; import { Wings, HUNTS, tech } from './lock-wings.js'; import { Crew, MORALE, lifts, moraleOf } from './lock-crew.js'; import { TAKE } from './lock-shot.js'; import { CALL, DUEL, SQUAD, call, captains, credit, duel, muster, spot, wing } from './lock-captains.js';
 // A weakened ship has two windows on its ring, always on opposite sides (the Maintainer, 2026-12-29: "there's another firing window that appears on the ring for disabling the ship"). One starts the kill chain. The green one takes out the engines and hurts the hull ("manually triggering disable with a green shot still damages the ship"), and the ship drifts out of the fight, whole enough to salvage. Which of them the guns reach first changes from pass to pass
 export const TORN = { hull: .2 /* of its whole hull goes with each part that breaks on an enemy, so that its hull says how badly it is hurt. 0 takes this rule out (the Maintainer, 2026-12-29: "sure, try 60%") */, keeps: .12 /* this alone never finishes a ship */ };
@@ -441,19 +441,18 @@ export class Fight {
     else if (M.round) { if (t - M.hit > WALL.rest) { if (M.layers === 2) { M.inner = Math.min(M.innerTop, M.inner + WALL.mends * dt); if (t > (M.outerDown || 0) && M.inner >= M.innerTop) M.outer = Math.min(M.outerTop, M.outer + WALL.mends * dt); } else M.sh = Math.min(M.top, M.sh + WALL.mends * dt); } }
     else if (M.side !== 'bow' && t - this.turned > 1.5) M.sh = Math.min(M.top, M.sh + 6.5 * dt); /* the shield mends only while the bow is turned away */ for (const s of this.foes) if (s.walls) { for (const q of SIDES) if (t > s.downs[q] && t - (s.hit ?? -9) > 5) { s.walls[q] = Math.min(s.each, s.walls[q] + WALL.theirs2 * dt * tech(s)); if (s.outerWalls && t > s.outerDowns[q] && s.walls[q] >= s.each) s.outerWalls[q] = Math.min(s.outerEach, s.outerWalls[q] + WALL.theirs2 * dt * tech(s)); } } else if (t > s.down && t - (s.hit ?? -9) > 5 / tech(s)) { if (s.layers === 2) { s.inner = Math.min(s.innerTop, s.inner + 1.6 * dt * tech(s)); if (t > (s.outerDown || 0) && s.inner >= s.innerTop) s.outer = Math.min(s.outerTop, s.outer + 1.6 * dt * tech(s)); } else s.sh = Math.min(s.top, s.sh + 1.6 * dt * tech(s)); } for (const s of this.s) if (s.gap && t > s.gap && !s.gone) { s.gap = 0; s.sh = Math.max(s.sh, s.top * s.ace.whole); this.say('returns', { k: s.k }); } if (this.duels) for (const s of this.mates) if (t > s.down && t - (s.hit ?? -9) > 5) s.sh = Math.min(s.top, s.sh + 1.6 * dt);
     if (this.spine && !this.spine.k && this.primed && this.me.dead.includes('guns') && !this.s[this.cur].gone) this.marked(this.cur); /* without guns there is no perfect hit: the data of his dodges is enough, for the ship that he looks at */ if (this.spine?.k) { const Q = this.spine; if (this.s[Q.k].gone) this.unmark('gone'); else if (this.cur !== Q.k) { if ((Q.away += h) > SPINE.idle) this.unmark('other'); } else Q.away = 0; if (Q.k) { const why = !Q.wants ? null : this.me.side !== 'bow' || this.me.ref !== Q.k ? 'turned' : this.cur !== Q.k ? 'other' : t - Q.since > SPINE.waits ? 'long' : null; if (why) { Q.wants = false; this.say('railoff', { why }); } /* he turned it away, looks elsewhere, or it took too long: then it waits for the next press */ this.rouse(); if (Q.wants && this.spun && !this.locked && !this.painting && this.turns(Q.g, Q.k)) this.great(); } }
-    // Real counted guns: smooth turret slewing, 108-dir hull arcs, multi-lock focus/spread, and full-damage autonomous fire (20 Hz)
+    // Real counted guns: smooth turret slewing, 108-dir hull arcs, multi-lock focus/spread, and 100% full-damage autonomous fire (20 Hz)
     this._realDt = (this._realDt ?? .05) + dt;
     if (this._realDt >= .05) {
       const rDt = Math.min(.2, this._realDt), liveFoes = this.foes.map((s) => s.k);
       this._realDt = 0;
       if (M.real && liveFoes.length) {
         const autoFire = !!this.how.realGuns && !this.practice && !this.over;
-        const dmgScale = M.real.cls >= 6 ? 1.0 : M.real.cls >= 4 ? .20 : .14;
-        const canFire = autoFire && (M.real.cls >= 4 || !!this.how.watch || this.foes.some((s) => s.L >= LOCK.fires));
-        const myShots = stepRealGuns(M, rDt, this.cur, liveFoes, (k) => unit(this.to(k)), (k) => this.away(k), { fire: canFire, t, includeSpinal: M.real.cls >= 6, dmgScale });
+        const solvedAny = M.real.cls >= 4 || !!this.how.watch || this.foes.some((s) => s.L >= LOCK.fires);
+        const canFireAt = (k) => M.real.cls >= 4 || !!this.how.watch || solvedAny;
+        const myShots = stepRealGuns(M, rDt, this.cur, liveFoes, (k) => unit(this.to(k)), (k) => this.away(k), { fire: autoFire && solvedAny, canFireAt, t, includeSpinal: M.real.cls >= 6, dmgScale: 1 });
         for (const sh of myShots) {
           if (this.over || this.s[sh.to]?.gone) continue;
-          if (M.real.cls < 4 && !this.how.watch && (this.s[sh.to]?.L || 0) < LOCK.fires) continue;
           const what = sh.kind === 'beam' || sh.kind === 'laser' ? 'beam' : 'slug';
           this.hurt(sh.to, sh.dmg, what);
           this.say('realshot', { k: 0, to: sh.to, idx: sh.idx, gunKind: sh.kind, tier: sh.tier, barrels: sh.barrels, dmg: sh.dmg, focus: sh.focus, p: sh.p, go: t, land: t + (what === 'beam' ? .12 : .34) });
@@ -469,7 +468,15 @@ export class Fight {
         for (const s of this.mates) {
           if (!s.real) continue;
           const mT = this.duels ? s.on : this.cur;
-          if (mT && !this.s[mT]?.gone) stepRealGuns(s, rDt, mT, liveFoes, (k) => unit(sub(this.at(k), this.at(s.k))), (k) => len(sub(this.at(k), this.at(s.k))) / this.big / 1000, { fire: false, t });
+          if (mT && !this.s[mT]?.gone) {
+            const mShots = stepRealGuns(s, rDt, mT, liveFoes, (k) => unit(sub(this.at(k), this.at(s.k))), (k) => len(sub(this.at(k), this.at(s.k))) / this.big / 1000, { fire: autoFire && solvedAny && !this.duels && !this.wings, t });
+            for (const sh of mShots) {
+              if (this.over || this.s[sh.to]?.gone) continue;
+              const what = sh.kind === 'beam' || sh.kind === 'laser' ? 'beam' : 'slug';
+              this.from = s.k; this.hurt(sh.to, sh.dmg, what); this.from = null;
+              this.say('realshot', { k: s.k, to: sh.to, idx: sh.idx, gunKind: sh.kind, tier: sh.tier, barrels: sh.barrels, dmg: sh.dmg, focus: sh.focus, p: sh.p, go: t, land: t + .34 });
+            }
+          }
         }
       }
     }
@@ -517,7 +524,7 @@ export class Fight {
     if (!by && this.few?.stops(s)) return;
     const great = !!s.flare?.great, nev = isNeven(by), takes = by === 'nevenium_lance' ? NEVEN.lance.takes : by === 'nevenium_cannon' ? NEVEN.cannon.takes : SPINE.theirs.takes;
     if (share >= 1) this.streak = 0; /* a graze keeps it */ if (s.flare) this.landed0 = Math.max(this.landed0, s.flare.hit); if (SPINE.theirs.kinds.includes(s.kind) && !this.practice && !this.mix /* there the siege ship has the great shot, and nobody else */) { s.steps = great ? 0 : Math.min(SPINE.theirs.marks, (s.steps || 0) + 1); this.say('step', { k: s.k, n: s.steps }); }
-    const M = this.me, u = unit(this.to(s.k)), a = angle(M.helm.n, u), wall = a < 52 ? 'bow' : a > 128 ? 'stern' : 'side', plate = wall !== 'side' ? wall : dot(cross(M.helm.n, M.helm.up), u) > 0 ? 'star' : 'port', liveTur = by ? 1 : realLiveRatio(s), bite = (this.call?.saves === 0 ? CALL.takes : 1) * (great ? Math.min(M.full * takes * (share < 1 ? .5 : 1), Math.max(1, M.hull - 1) + (M.hull < M.full * .95 ? 1e9 : 0)) : Math.min((s.ace?.most || PRESS.most * (share < 1 ? this.law.harm : this.law.full)) * M.full * share, s.harm * liveTur * share * PRESS.harm * this.law.harm * (by ? 1 : arrives(s.far, PRESS.reach) / arrives(3.5, PRESS.reach)) * (this.how.sides ? 1 + .25 * Math.min(3, this.wounds[plate]) : 1) * (s.hurt.includes('guns') ? .55 : 1) * { bow: 1, side: .92, stern: 1.35 }[wall])), bypass = by === 'siege' || nev || by === 'torpedo', most = (this.law.most || (by === 'torpedo' ? FEW.theirs.most : 0)) * M.full;
+    const M = this.me, u = unit(this.to(s.k)), a = angle(M.helm.n, u), wall = a < 52 ? 'bow' : a > 128 ? 'stern' : 'side', plate = wall !== 'side' ? wall : dot(cross(M.helm.n, M.helm.up), u) > 0 ? 'star' : 'port', liveTur = by ? 1 : (this.t > .05 && s.real?.guns?.some((g) => g.kind !== 'guard') ? realBearingRatio(s) : realLiveRatio(s)), bite = (this.call?.saves === 0 ? CALL.takes : 1) * (great ? Math.min(M.full * takes * (share < 1 ? .5 : 1), Math.max(1, M.hull - 1) + (M.hull < M.full * .95 ? 1e9 : 0)) : Math.min((s.ace?.most || PRESS.most * (share < 1 ? this.law.harm : this.law.full)) * M.full * share, s.harm * liveTur * share * PRESS.harm * this.law.harm * (by ? 1 : arrives(s.far, PRESS.reach) / arrives(3.5, PRESS.reach)) * (this.how.sides ? 1 + .25 * Math.min(3, this.wounds[plate]) : 1) * (s.hurt.includes('guns') ? .55 : 1) * { bow: 1, side: .92, stern: 1.35 }[wall])), bypass = by === 'siege' || nev || by === 'torpedo', most = (this.law.most || (by === 'torpedo' ? FEW.theirs.most : 0)) * M.full;
     let held = 0, raw = bite;
     if (!bypass) {
       const o = seenFrom(M, plate, () => hitOuter(M, bite, this.t, 1, false));
