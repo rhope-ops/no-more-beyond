@@ -25,7 +25,7 @@ export class Siege {
     if (e.kind === 'passes') { const q = this.shots.at(-1); if (q) q.level = e.t; } if (e.kind !== 'shot') return false; if (e.by4 === 'salvo' || e.by4 === 'torpedo') return true;
     const weapon = isNeven(e.gun) ? e.gun : isNeven(e.by4) ? e.by4 : (e.gun === 'siege' || e.by4 === 'siege') ? 'railgun' : null;
     if (!weapon) return false;
-    this.shots.push({ k: e.k, weapon, go: e.go, miss: !!e.miss, was: e.was, level: null }); if (!e.miss) st.quake = .03; return !!e.miss || isNeven(weapon);
+    this.shots.push({ k: e.k, weapon, go: e.go, miss: !!e.miss, was: e.was, lost: e.lost || 0, bone: e.bone, level: null, holed: false }); if (!e.miss) st.quake = .03; return !!e.miss || isNeven(weapon);
   }
   draw(t) {
     const { f, st } = this; if (!f?.mix) return; const { fx, cam } = { fx: st.api.fx, cam: st.cam.position }, me = st.reel.ships[0].g.position, thick = (p) => p.distanceTo(cam) * .0011; const C = f.mix.siege, k = C?.k ?? this.k, weapon = C?.weapon ?? this.weapon ?? 'railgun', want = C ? (C.hit == null ? .7 * sat(f.s[C.k].T) : .7 + .3 * sat(1 - (C.hit - f.t) / MIX.siege.aim)) : 0, dt = Math.min(.1, st.dt || 0); if (C) { this.k = C.k; this.weapon = C.weapon; } this.g += (want - this.g) * (1 - Math.exp(-dt * (want < this.g ? 9 : 5)));
@@ -51,6 +51,11 @@ export class Siege {
     const a = t - s.go, { st } = this; if (a < 0) return;
     if (!s.a) { s.a = this.mouth(s.k, s.weapon).muzzle.clone(); s.b = s.miss ? st.base(V()).add(V(...s.was)) : st.reel.ships[0].g.position.clone(); s.d = s.b.clone().sub(s.a); if (s.miss) { this.clears(s); s.d.copy(s.b).sub(s.a); } s.far = s.d.length(); s.d.divideScalar(s.far || 1); }
     if (isNeven(s.weapon)) {
+      if (!s.miss && !s.holed && a >= SHOT.fly) {
+        s.holed = true;
+        const F0 = st.reel.ships[0], q = st.reel.kin.hull[0].find(s.a, s.b), localP = F0.g.worldToLocal(q.p.clone());
+        st.hole(F0, localP, st.wide(0, s.lost || .45), t + st.late, false, q.n, s.bone != null ? (s.bone >= 2 ? 1 : .5) : null);
+      }
       const life = s.weapon === 'nevenium_cannon' ? 1.15 : .95, fade = sat(a * 16) * (1 - sat((a - life * .65) / (life * .45)));
       if (fade <= .01) return;
       const reach = s.miss ? s.far + 9000 : s.far, H = P.copy(s.a).addScaledVector(s.d, reach), scale = s.weapon === 'nevenium_cannon' ? 1.35 : 1.0, beat = .88 + .12 * Math.sin(st.sec * 48);

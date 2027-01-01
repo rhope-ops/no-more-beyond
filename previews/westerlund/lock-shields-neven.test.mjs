@@ -191,6 +191,7 @@ test('4: Nevenium Lance turns slowly 270-360 deg, hits less hard than railgun, c
   f3.hurt(1, s3.mount.maxHp + 10, 'aimed', 'mount');
   const evOff = f3.take();
   assert.equal(s3.mount.gone, true, 'mount shot off');
+  assert.ok(!s3.hurt.includes('mount'), 'wreck(mount) never leaks bogus mount entry into s.hurt');
   assert.ok(evOff.some((e) => e.kind === 'mountoff' && e.k === 1));
   assert.equal(f3.mix.siege, null, 'active Lance charge cancelled when mount shot off');
   for (let i = 0; i < 60 * 12; i++) { f3.me.hull = f3.me.full; f3.step(DT, {}); }
@@ -223,14 +224,18 @@ test('5: Nevenium Cannon is spinal (bow must point at target), announced & dodge
   f.burn();
   assert.ok(f.take().some((e) => e.kind === 'siegeends' && e.how === 'evaded' && e.weapon === 'nevenium_cannon'));
 
-  // Player railgun stays unchanged: flat 170, bow on target; player Nevenium Lance hits less hard (115) across 320 deg
-  const fRail = new Fight({ fight: 0, fleet: 'exu', ship: 'own', foe: 'cng', size: 'capital', how: { tough: 'swift' } });
+  // Player railgun stays unchanged: flat 170 even through a 1-HP outer layer on a 2-layer ship!
+  const fRail = new Fight({ fight: 0, fleet: 'exu', ship: 'own', foe: 'uic', size: 'capital', how: { tough: 'swift' } });
   assert.equal(fRail.law.great, 170);
   assert.equal(fRail.spine.g.arc, 17);
-  fRail.spine.n = fRail.needs; fRail.spine.k = 1; fRail.s[1].sh = 0;
-  const rh0 = fRail.s[1].hull;
+  const u = fRail.s[1];
+  u.outer = 1; u.inner = 10; // only 11 total shield left across both layers
+  const rh0 = u.hull;
+  fRail.spine.n = fRail.needs; fRail.spine.k = 1;
   fRail.great(); fRail.land();
-  assert.equal(rh0 - fRail.s[1].hull, 170, 'railgun stays flat 170');
+  assert.equal(u.outer, 0);
+  assert.equal(u.inner, 0);
+  assert.equal(rh0 - u.hull, 170 - 11, 'railgun carries full flat 170 through 1-HP outer + 10-HP inner layers');
 
   const fLance = new Fight({ fight: 0, fleet: 'exu', ship: 'own', foe: 'cng', size: 'capital', great: 'nevenium_lance', how: { tough: 'swift' } });
   assert.equal(fLance.spine.g.arc, NEVEN.lance.arc * .5);
@@ -259,3 +264,39 @@ test('6: ladder showcase battles expose encompassing, 2-layer, Reach bone, Neven
   assert.ok(f10.s[2].bone, 'Battle 10 has Reach cruiser with bone armor');
   assert.equal(f10.s[1].layers, 2);
 });
+
+test('7: player Reach bone armor, modular cruiser flank bypass, and player Nevenium Lance slow slew & shoot-off', () => {
+  // Modular cruiser flank bypass agrees with forward-arc visual
+  const fMod = new Fight({ fight: 0, fleet: 'exu', ship: 'own', foe: 'exu', size: 'cruiser', seed: 6 });
+  const mc = fMod.s[1];
+  assert.equal(mc.shieldKind, 'modular');
+  assert.equal(mc.walls, undefined);
+  const sh0 = mc.sh, h0 = mc.hull;
+  fMod.hurt(1, 20, 'slug', null, 'port');
+  assert.equal(mc.sh, sh0, 'flank hit bypasses modular cruiser forward-arc shield');
+  assert.equal(mc.hull, h0 - 20);
+
+  // Player flying Perdition Reach gets bone armor in strikes(): Hit 1 cracks (30%), Hit 2 opens!
+  const fMeReach = new Fight({ fight: 0, fleet: 'mma', ship: 'own', foe: 'exu', size: 'cruiser', seed: 8 });
+  assert.ok(fMeReach.me.bone);
+  fMeReach.me.sh = 0;
+  fMeReach.strikes(fMeReach.s[1], 1);
+  const e1 = fMeReach.take();
+  assert.ok(e1.some((e) => e.kind === 'bonecrack' && e.k === 0), 'player Reach bone cracks on hit 1');
+  fMeReach.strikes(fMeReach.s[1], 1);
+  const e2 = fMeReach.take();
+  assert.ok(e2.some((e) => e.kind === 'boneopen' && e.k === 0), 'player Reach bone opens on hit 2');
+
+  // Player Nevenium Lance slews slowly and can be shot off by enemy hull damage
+  const fMeLance = new Fight({ fight: 0, fleet: 'exu', ship: 'own', foe: 'cng', size: 'cruiser', great: 'nevenium_lance', seed: 12 });
+  fMeLance.me.mount.yaw = -90; // barrel pointing port while target is at bow (rel ~ 0)
+  assert.equal(fMeLance.turns(fMeLance.spine.g, 1), false, 'player Lance cannot fire before slow turret slews onto target');
+  for (let i = 0; i < 60 * 5; i++) { fMeLance.me.hull = fMeLance.me.full; fMeLance.step(DT, {}); }
+  assert.equal(fMeLance.turns(fMeLance.spine.g, 1), true, 'player Lance bears once slow turret finishes slewing');
+  fMeLance.me.sh = 0;
+  fMeLance.me.mount.hp = 1;
+  fMeLance.strikes(fMeLance.s[1], 1);
+  assert.equal(fMeLance.me.mount.gone, true, 'enemy hull damage can shoot off player Nevenium Lance mount');
+  assert.equal(fMeLance.turns(fMeLance.spine.g, 1), false);
+});
+

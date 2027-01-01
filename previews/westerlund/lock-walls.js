@@ -54,15 +54,18 @@ export function layered(s, total) {
   }
   return s;
 }
-// absorb a hit on a 2-layer ship's outer layer first; returns { held, brokeLayer, rem }
-export function hitOuter(s, bite, t, soft = 1) {
-  if (s.layers !== 2 || bite <= 0) return { held: 0, brokeLayer: false, rem: bite };
-  if (t < (s.outerDown || 0) || !(s.outer > 0)) return { held: 0, brokeLayer: false, rem: bite };
+// absorb a hit on a 2-layer ship's outer layer first; returns { held, removed, brokeLayer, rem }
+// carry: true for great weapons (railgun stays flat 170 through a weakened outer layer); false for ordinary volleys (breaking blow shatters outer layer without bleeding into inner layer)
+export function hitOuter(s, bite, t, soft = 1, carry = false) {
+  if (s.layers !== 2 || bite <= 0) return { held: 0, removed: 0, brokeLayer: false, rem: bite };
+  if (t < (s.outerDown || 0) || !(s.outer > 0)) return { held: 0, removed: 0, brokeLayer: false, rem: bite };
   const eff = bite * soft;
-  if (eff < s.outer) { s.outer -= eff; return { held: bite, brokeLayer: false, rem: 0 }; }
-  // breaking blow shatters the outer layer and is fully absorbed by the layer break (no instant inner bleed-through)
+  if (eff < s.outer) { s.outer -= eff; return { held: bite, removed: eff, brokeLayer: false, rem: 0 }; }
+  const removed = s.outer;
   s.outer = 0; s.outerDown = t + WALL.outerDown;
-  return { held: bite, brokeLayer: true, rem: 0 };
+  if (carry) return { held: removed / soft, removed, brokeLayer: true, rem: Math.max(0, bite - removed / soft) };
+  // ordinary breaking blow shatters the outer layer without bleeding into the inner layer
+  return { held: removed / soft, removed, brokeLayer: true, rem: 0 };
 }
 // what happens at another side than the one that looks at the enemy: missiles go round
 export const seenFrom = (s, side, act) => { if (!s.walls || !side) return act(); const was = s.facing; s.facing = side; try { return act(); } finally { s.facing = was; } };
