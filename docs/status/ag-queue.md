@@ -1,6 +1,6 @@
 # Antigravity Queue — No More Beyond (Westerlund)
 
-Running API cost: `$26.65` / `$60.00` cap (tracked in `../nmb-review/cost-log.jsonl`).
+Running API cost: `$27.58` / `$60.00` cap (tracked in `../nmb-review/cost-log.jsonl`).
 
 | Job | State | Branch | Head | How to open | Not proved |
 |---|---|---|---|---|---|
@@ -12,9 +12,9 @@ Running API cost: `$26.65` / `$60.00` cap (tracked in `../nmb-review/cost-log.js
 | 5. Real guns | done (`test: none (Westerlund lock-real/crew/shields/mix/gun-list/fleet-count tests)`) | `ag/combat` | `032fcd9d` | `http://localhost:8000/previews/westerlund/ladder.html` | Real-GPU FPS (JS 1.04-1.48 ms/f), 3rd code/visual pass on 032fcd9d, full GH browser workflow, human Alt+1..8 feel |
 | 6. Fly into the war | done (`test: none (Westerlund 57/57 war-play/lock/join tests + 11 Chrome battles)`) | `ag/war-play` | `0827acdd` | `http://localhost:8000/previews/westerlund/war-view.html` | Real-GPU FPS, optional sounds/*.mp3, 3rd code pass on 0827acdd, pre-existing game.test:43 & shared-VM war-traffic |
 | 7. Firing solution test | done (`test: none (Westerlund lock-roster/real/crew/shields/lesson tests + Chrome E2E)`) | `ag/combat` | `aa1b919f` | `http://localhost:8000/previews/westerlund/lock.html` | Real-GPU FPS, optional untracked sounds/*.mp3, 3rd code review pass on aa1b919f, full GH browser workflow |
-| 8. Logistics, factions, XFTs | in_progress | `ag/war-minds` | `0827acdd` | `http://localhost:8000/previews/westerlund/game.html` | Worker starting |
+| 8. Logistics, factions, XFTs | in_progress | `ag/war-minds` | `0827acdd` | `http://localhost:8000/previews/westerlund/game.html` | Worker running |
 | 9. Start screen | done (`test: none (Westerlund 60/60 new-game E2E + 43/43 node tests)`) | `ag/new-game` | `7491e9fe` | `http://localhost:8000/previews/westerlund/new-game.html` | Real-GPU ms, human listening to Deep Transit MP3, 3rd code review pass, full 8-part sim & GH browser workflow |
-| 10. Opening mission | queued (ready; waits for slot) | `ag/opening` | — | `http://localhost:8000/previews/westerlund/game.html` | Not started |
+| 10. Opening mission | in_progress | `ag/opening` | `0827acdd` | `http://localhost:8000/previews/westerlund/game.html` | Worker starting |
 | 11. Ships | done (`test: none (Westerlund 113/113 ship/solid/cooling/gun-list/fleet-count tests + Congress/Field Season redesign)`) | `ag/ships` | `be93c345` | `http://localhost:8000/previews/westerlund/shipyard.html` | Real-GPU ms, 3rd code pass on be93c345, 5th visual check after R2 geometry tweaks, pre-existing field-stage nmb-P-role8 |
 | 12. Films and shipyard | done (`test: none (Westerlund fx-surge/names-yard/hulls/shipyard tests)`) | `ag/films` | `9fe8272f` | `http://localhost:8000/previews/westerlund/shipyard.html` | Pre-existing model/film visual minors outside Job 12 scope noted in report |
 | 13. Names and text | done (`test: none (Westerlund names/tags/game/battle tests)`) | `ag/names` | `4e0c9a74` | `http://localhost:8000/previews/westerlund/shipyard.html` | Browser load not manually opened; all 400+ node tests + Review 2 (0 MAJOR) pass |
@@ -22,4 +22,4 @@ Running API cost: `$26.65` / `$60.00` cap (tracked in `../nmb-review/cost-log.js
 | 15. Bridges | done (`test: none (Westerlund 56/56 guild tests + 6/6 bar Chromium + 9 Blender bridges)`) | `ag/bridges` | `246b8044` | `http://localhost:8000/previews/westerlund/guild.html?bar` | Real-GPU `guild.html?work`, full 3-viewport guild e2e, human sign-off on `?bar` default; 3 pre-existing R4 visual items noted |
 | 16. Rest of combat plan | in_progress (steps 1-7,9-11 at `79701463`; step 8 running on `ag/modules`) | `ag/combat` (+`ag/modules`) | `79701463` | `http://localhost:8000/previews/westerlund/lock.html` | Step 8 `ag/modules` worker running; steps 1-7,9-11 pushed (real-GPU FPS, 3rd code pass, 3D prompt meshes not proved) |
 | 17. After the fight | in_progress | `ag/aftermath` | `79701463` | `http://localhost:8000/previews/westerlund/lock.html` | Worker running |
-| 18. System battle | in_progress | `ag/big-battle` | `69a28523` | `http://localhost:8000/previews/westerlund/big.html` | Worker starting |
+| 18. System battle | done (`test: none (Westerlund big-shared/distance/warm/log/lock-ears + Chrome 0-shader fleet)`) | `ag/big-battle` | `e3047a8b` | `http://localhost:8000/previews/westerlund/big.html` | Full 18-battle big.test play() robot, live .mp3 audio, re-screenshot after 2 UI tweaks, real-GPU FPS, GH browser CI |
