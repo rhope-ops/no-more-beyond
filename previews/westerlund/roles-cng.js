@@ -69,7 +69,6 @@ export const roles = {
       blades: [{ yTop: .46, yMid: .30, yBot: .08, yTip: .24, zTip: 1.0, rootIn: .42, thick: 26, collarFrac: .34 }],
       shells: [{ yTop: .42, yMid: .24, yBot: -.34, zIn: .54, zOut: .98, xOff: .11, thick: .09, tipTop: .52, tipBot: -.44, col: 'hull3', ribStep: .18 }],
       ribs: { yTop: .64, yBot: -.58, step: 28, depth: .26, wFrac: .76, thick: 4.5 },
-      shroudFins: [{ yTop: -.10, yBot: -.68, zFrac: .86, outFrac: .06, xFrac: .22, thick: 8 }],
     }), t = trim(C, 3.2, .78);
     hull(k, C, 1.9, {
       front: [{ kind: 'gun', a: [-640, 0], b: [820, 0], w: 14, deep: 84, taper: .20, n: 16, name: 'Hull blade' }, ...t.jets],

@@ -14,17 +14,17 @@ export const cngFlex = (k) => {
     creases: [.66, .38, .16, -.12, -.46, -.76],
     belt: .16 * 306,
     shells: [{ yTop: .38, yMid: .14, yBot: -.40, zIn: .66, zOut: 1.0, xOff: .11, thick: .085, tipTop: .46, tipBot: -.48, col: 'hull3', ribStep: .24 }],
-    shroudFins: [{ yTop: -.12, yBot: -.66, zFrac: .88, outFrac: .04, xFrac: .20, thick: 4 }],
   });
   const t = trim(C, 1.1, .84), Y = [38, 100];
-  // Outer flank keystones sit dead-center on the wide flat inner facet (y = 12..56, lip = 15.5 m, bevel = 36..40 m -> z = ±27.5 m, W = 7.5 m!) — ZERO crease straddling!
+  // Upper flank keystones sit inside y=12..56 (lip=15.1..15.5 m, bevel=33.1..37.2 m -> ZF=25.0, WF=7.0);
+  // lower flank keystones sit inside y=-26..-2 (lip=15.5 m, bevel=26.4..30.6 m -> ZFL=21.0, WFL=4.8, LL=24) — ZERO crease straddling!
   const bay = (a, b, w = W) => ({ kind: 'bay', bare: 1, a, b, w, deep: 13, taper: .49, name: 'Sealed vault' });
-  const ZF = 27.5, WF = 7.5;
+  const ZF = 25.0, WF = 7.0, ZFL = 21.0, WFL = 4.8, LL = 24;
   hull(k, C, .68, {
     front: [
       ...Y.flatMap((y) => [bay([y, 0], [y + L, 0]), bay([-y - L, 0], [-y, 0])]),
       bay([12, ZF], [12 + L, ZF], WF),
-      bay([-12 - L, ZF], [-12, ZF], WF),
+      bay([-2 - LL, ZFL], [-2, ZFL], WFL),
       ...t.jets,
     ],
     back: [
@@ -34,8 +34,8 @@ export const cngFlex = (k) => {
       ...t.jets,
     ],
   });
-  const stone = (zOff, s, u0, kind, wLoc = W) => {
-    const at = (u, v) => [s * (u0 + u * L), zOff + v];
+  const stone = (zOff, s, u0, kind, wLoc = W, lLoc = L) => {
+    const at = (u, v) => [s * (u0 + u * lLoc), zOff + v];
     const P = (u, v, d) => { const [y, z] = at(u, v); return V(k, C.X(y, z) - d, y, z); };
     const wide = (u) => wLoc * Math.min(u, 1 - u) * 2;
     let q = k;
@@ -66,6 +66,6 @@ export const cngFlex = (k) => {
     }, { tear: 1, dist: 60 });
   };
   stone(0, 1, Y[0], 'cells'); stone(0, 1, Y[1], 'blade'); stone(0, -1, Y[0], 'cold'); stone(0, -1, Y[1], 'blade');
-  stone(ZF, 1, 12, null, WF); stone(ZF, -1, 12, 'ray', WF); stone(-ZF, 1, 12, 'shield', WF); stone(-ZF, -1, 12, 'cells', WF);
+  stone(ZF, 1, 12, null, WF, L); stone(ZFL, -1, 2, 'ray', WFL, LL); stone(-ZF, 1, 12, 'shield', WF, L); stone(-ZFL, -1, 2, 'cells', WFL, LL);
   put(k, [['bridge', 'Mind core', 12, 48, 16], ['reactor', 'Reactor', -16, 48, 18]]);
 };

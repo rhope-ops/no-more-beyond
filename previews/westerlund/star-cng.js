@@ -76,10 +76,6 @@ export function sword(H, W, D) {
     ],
     // Fine monumental rib-bulkheads seated deep inside the centerline canyon (~44 m cadence)
     ribs: { yTop: .56, yBot: -.72, step: 44, depth: .22, wFrac: .72, thick: 7.5 },
-    // Knife-thin lower stabilizing shroud fins hugging the concave lower bevels
-    shroudFins: [
-      { yTop: -.04, yBot: -.62, zFrac: .88, outFrac: .04, xFrac: .18, thick: 9 },
-    ],
   });
 }
 
@@ -263,9 +259,8 @@ export function faceted(H, W, D, rawStations, o = {}) {
   C.shells = o.shells || null;
   C.ribs = o.ribs || null;
   C.blades = o.blades || null;
-  C.shroudFins = o.shroudFins || null;
-  C.collarFins = o.collarFins || null;
   C.diagSpikes = o.diagSpikes || null;
+  C.collarFins = o.collarFins || null;
   C.splitCanyon = o.splitCanyon || null;
   if (ful && ful.glow) C.fullerGlow = { yTop: (ful.yTop - (ful.taper ?? .08) * .55) * H, yBot: (ful.yBot + (ful.taper ?? .08) * .55) * H };
   C.bevel = (y) => {
@@ -496,11 +491,13 @@ function emitShell(k, C, sh, r) {
     // Back face embedded solidly into the core hull so side profile reads as a continuous solid terraced armor step (zero detached hook shards!)
     const inBack = inPts.map(([x, y, z]) => [sx * max(0, xSurf(y, abs(z)) - max(2, xTh * .55)), y, z]);
     const outBack = outPts.map(([x, y, z]) => [sx * max(0, xSurf(y, min(C.half(y) * .96, abs(z))) - max(2, xTh * .55)), y, z]);
-    // Raked needle top & bottom extensions
-    const zTipTop = zAt(yT, sh.zIn + (sh.zOut - sh.zIn) * .28);
-    const zTipBot = zAt(yB, sh.zIn + (sh.zOut - sh.zIn) * .28);
-    const tipTop = [sx * (xSurf(sh.tipTop * C.H, zTipTop) + xTh * .12), sh.tipTop * C.H, ez * zTipTop];
-    const tipBot = [sx * (xSurf(sh.tipBot * C.H, zTipBot) + xTh * .12), sh.tipBot * C.H, ez * zTipBot];
+    // Raked needle top & bottom extensions (computed at the tip's own Y so tips never overshoot outside the hull!)
+    const yTipTop = sh.tipTop * C.H, yTipBot = sh.tipBot * C.H;
+    const tipFrac = sh.zIn + (sh.zOut - sh.zIn) * .28;
+    const zTipTop = min(C.half(yTipTop) * .96, zAt(yTipTop, tipFrac));
+    const zTipBot = min(C.half(yTipBot) * .96, zAt(yTipBot, tipFrac));
+    const tipTop = [sx * (xSurf(yTipTop, zTipTop) + xTh * .12), yTipTop, ez * zTipTop];
+    const tipBot = [sx * (xSurf(yTipBot, zTipBot) + xTh * .12), yTipBot, ez * zTipBot];
     // Outer armored plate face (faceted across yM)
     flatQuad(k, inPts[0], outPts[0], outPts[1], inPts[1], colFront, sx > 0 ? SKIN : BACK, [sx, .15, ez * .25]);
     flatQuad(k, inPts[1], outPts[1], outPts[2], inPts[2], colFront, sx > 0 ? SKIN : BACK, [sx, -.15, ez * .25]);
@@ -540,29 +537,6 @@ function emitShell(k, C, sh, r) {
   void mat;
 }
 
-// Knife-thin stabilizing shroud fins hugging concave bevels inside overall hull width
-function emitShroudFin(k, C, f, r) {
-  const yT = f.yTop * C.H, yB = f.yBot * C.H, yM = (yT + yB) * .5;
-  const xBase = f.thick * .5;
-  for (const ez of [1, -1]) {
-    const zT = max(0, C.half(yT) * f.zFrac), zM = max(0, C.half(yM) * (f.zFrac + f.outFrac)), zB = max(0, C.half(yB) * f.zFrac);
-    const zIn = max(0, C.half(yM) * (f.zFrac * .52));
-    for (const sx of [1, -1]) {
-      const xM = max(0, C.X(yM, zIn) * (f.xFrac ?? .35));
-      const pT = [sx * max(0, C.X(yT, zT) * .4), yT, ez * zT];
-      const pM = [sx * (xM + xBase), yM, ez * zIn];
-      const pO = [0, yM, ez * zM];
-      const pB = [sx * max(0, C.X(yB, zB) * .4), yB, ez * zB];
-      flatTri(k, pT, pO, pM, 'hull3', sx > 0 ? SKIN : BACK, [sx, .2, ez * .2]);
-      flatTri(k, pM, pO, pB, 'cer', sx > 0 ? SKIN : BACK, [sx, -.2, ez * .2]);
-      if (r > 0) {
-        k.strut(pT, pO, r * .46, 'edge', EDGE, 4);
-        k.strut(pO, pB, r * .46, 'edge', EDGE, 4);
-      }
-    }
-  }
-}
-
 // Swept angular collar fins on Point of Order (zero hourglass, strictly inside hull width)
 function emitCollarFin(k, C, f, r) {
   const yT = f.yTop * C.H, yB = f.yBot * C.H;
@@ -587,24 +561,33 @@ function emitCollarFin(k, C, f, r) {
 }
 
 // Fine structural rib-bulkheads inside the recessed axial canyon (for monumental 5 km scale!).
-// Strictly recessed inside the canyon floor (never obstructs weapon slit muzzles!).
-function emitCanyonRibs(k, C, rb) {
+// Skips any rib whose (y, [-rz..+rz]) span intersects an open slit polygon (plus margin) on that face so zero bars cross any gun muzzle!
+function emitCanyonRibs(k, C, rb, allSlits = []) {
   const y0 = rb.yBot * C.H, y1 = rb.yTop * C.H;
   const step = rb.step;
   const count = min(140, max(4, Math.floor((y1 - y0) / step)));
-  for (const sx of [1, -1]) {
+  for (const [sx, slits] of (allSlits.length ? allSlits : [[1, []], [-1, []]])) {
     for (let i = 1; i < count; i++) {
       const y = y0 + (y1 - y0) * i / count;
       const lipZ = C.lip ? C.lip(y) : 0;
       if (lipZ < rb.thick * 1.4) continue;
+      const rz = lipZ * (rb.wFrac ?? .94);
+      const margin = rb.thick * .8;
+      // Skip rib if it overlaps any slit cutout polygon on this face
+      let blocked = false;
+      for (const q of slits) {
+        const P = q.n.poly;
+        let yMin = Infinity, yMax = -Infinity, zMin = Infinity, zMax = -Infinity;
+        for (const p of P) { if (p[0] < yMin) yMin = p[0]; if (p[0] > yMax) yMax = p[0]; if (p[1] < zMin) zMin = p[1]; if (p[1] > zMax) zMax = p[1]; }
+        if (y >= yMin - margin && y <= yMax + margin && rz >= zMin - margin && -rz <= zMax + margin) { blocked = true; break; }
+      }
+      if (blocked) continue;
       const xFloor = C.X(y, 0);
       const xLip = C.spineX ? C.spineX(y) : C.X(y, lipZ);
       const d = xLip - xFloor;
       if (d < rb.thick * .6) continue;
       const rx = xFloor + min(d * (rb.depth ?? .32), d - rb.thick * .6);
-      const rz = lipZ * (rb.wFrac ?? .94);
       k.strut([sx * rx, y, -rz], [sx * rx, y, rz], rb.thick * .5, 'cer', CER, 4);
-      // Small side buttress struts climbing slightly up the dark canyon walls
       k.strut([sx * rx, y, rz], [sx * (xFloor + d * .78), y, lipZ * .98], rb.thick * .38, 'cer2', CER, 4);
       k.strut([sx * rx, y, -rz], [sx * (xFloor + d * .78), y, -lipZ * .98], rb.thick * .38, 'cer2', CER, 4);
     }
@@ -759,12 +742,11 @@ export function hull(k, C, r, o = {}) {
     for (const [e, g] of fl) for (let i = 1; i < C.Q.length; i++) lines.push([[0, C.Q[i - 1][0] * e, C.Q[i - 1][1] * g], [0, C.Q[i][0] * e, C.Q[i][1] * g], r * .88]);
     for (const [a, b, w] of lines) k.strut(a, b, w, 'edge', EDGE, 4);
   }
-  // Emit brutalist v2 layered architecture (stepped obsidian shells, canyon rib-bulkheads, swept razor blades, shroud/collar fins)
+  // Emit brutalist v2 layered architecture (stepped obsidian shells, canyon rib-bulkheads, swept razor blades, collar fins)
   if (C.shells) for (const sh of C.shells) emitShell(k, C, sh, r);
-  if (C.ribs) emitCanyonRibs(k, C, C.ribs);
+  if (C.ribs) emitCanyonRibs(k, C, C.ribs, all);
   if (C.blades) for (const b of C.blades) emitBlade(k, C, b, r);
   if (C.diagSpikes) for (const ds of C.diagSpikes) emitDiagSpike(k, C, ds, r);
-  if (C.shroudFins) for (const sf of C.shroudFins) emitShroudFin(k, C, sf, r);
   if (C.collarFins) for (const cf of C.collarFins) emitCollarFin(k, C, cf, r);
 }
 
@@ -916,10 +898,10 @@ export const mini = (k, H, W, D, c = [.2, .24], col = 'hull') => {
   }
 };
 
-// The real Congress fighter (Proxy) in a carrier launch canyon: exact 16 m splinter twin-dagger scale (H=8, W=1.4, D=1.0).
-// Bright cold titanium-silver inner faces + dark steel chamfers + icy-silver spine sliver so EVERY fighter silhouette pops cleanly inside dark bays!
-export const proxy = (k, H = 8, W = 1.4, D = 1.0) => {
-  const C = kunai(H, W, D, { at: .42, atBot: -.26, botW: .68, mid: .26, dmid: .38, fuller: false, blades: [] });
+// The real Congress fighter (Proxy) in a carrier launch canyon: exact 16 m splinter twin-dagger scale matching fighter1 (H=8, W=1.2, D=.80).
+// Dark brushed metallic silver inner faces + gunmetal chamfers + icy-silver spine sliver so EVERY fighter silhouette pops cleanly inside dark bays!
+export const proxy = (k, H = 8, W = 1.2, D = .80) => {
+  const C = kunai(H, W, D, { at: .42, atBot: -.26, botW: .66, mid: .24, dmid: .36, fuller: false, blades: [] });
   for (const s of [1, -1]) for (const f of C.faces) for (const [e, g] of [[1, 1], [1, -1]]) {
     const vs = f.P.map(([y, z]) => V(k, s * max(0, f.x0 + f.gy * y + f.gz * z), y * e, z * g));
     const n = V(k, s, -f.gy * e, -f.gz * g).normalize();
