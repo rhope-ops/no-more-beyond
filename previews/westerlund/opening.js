@@ -141,7 +141,7 @@ export const OPENING_ORDERS = [
   { id: 'turn', control: 'face', key: 'A / D', who: 'Flight Lead', text: 'Hold A or D. Turn an intact side toward it.' },
   { id: 'burn', control: 'burn', key: 'Double right-click', who: 'Sensor Deck', text: 'Heavy sweep incoming. Double right-click to burn clear.' },
   { id: 'missile', control: 'missile', key: '1', who: 'Flight Lead', text: 'Guns are not holding it. Press 1 to launch a missile.' },
-  { id: 'hold', control: 'hold', key: '', who: 'Fleet Command', text: 'Escorts are down. Keep your fire on the contact.' },
+  { id: 'hold', control: 'hold', key: '', who: 'Fleet Command', text: 'Keep your fire on the contact.' },
 ];
 
 // Timing in seconds for non-combat beats (glimpse is intentionally brief and unexplained).

@@ -165,6 +165,7 @@ export function openOpening(container, {
   let disposed = false;
   let doneSent = false;
   let fightSec = 0;
+  let gateWait = 0;
 
   root.append(veil, capEl, skipBtn, orderEl, facEl, wakeEl);
   container.replaceChildren(root);
@@ -336,7 +337,14 @@ export function openOpening(container, {
       } else {
         await stage.warm(() => {});
       }
-      if (disposed) { stage.free(); stage = null; return; }
+      if (disposed || stage !== s || mission.phase !== 'fight') {
+        if (stage === s) { s.free(); stage = null; }
+        myFightCanvas?.remove();
+        myMarks?.remove();
+        if (fightCanvas === myFightCanvas) fightCanvas = null;
+        if (marks === myMarks) { marks = null; ctx2d = null; }
+        return;
+      }
 
       hand.starts(innerWidth / 2, innerHeight / 2);
       cur = hand.at;
@@ -350,7 +358,7 @@ export function openOpening(container, {
       myMarks?.remove();
       if (fightCanvas === myFightCanvas) fightCanvas = null;
       if (marks === myMarks) { marks = null; ctx2d = null; }
-      if (!disposed) {
+      if (!disposed && (mission.phase === 'arrive' || mission.phase === 'fight')) {
         mission.setPhase('crippled');
         syncPhase();
       }
@@ -387,6 +395,7 @@ export function openOpening(container, {
       capEl.hidden = true;
       tearDownFight();
     } else if (p === 'gate') {
+      gateWait = 0;
       capEl.hidden = false;
       capEl.replaceChildren(el('b', '', 'Mercury Gate'), document.createTextNode(' — Joint expeditionary force'));
       ensureCine().setMode('gate');
@@ -487,7 +496,12 @@ export function openOpening(container, {
     lastNow = now;
     totalT += dt;
 
-    mission.step(dt, { fightReady: fightStarted });
+    if (mission.phase === 'gate' && cine && !cine.gateReady && gateWait < 4.0) {
+      gateWait += dt;
+      mission.step(0, { fightReady: fightStarted });
+    } else {
+      mission.step(dt, { fightReady: fightStarted });
+    }
     syncPhase();
 
     if (cine && ['gate', 'arrive', 'fold', 'glimpse', 'blackout'].includes(mission.phase)) {

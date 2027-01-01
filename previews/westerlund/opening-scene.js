@@ -546,6 +546,7 @@ export class OpeningScene {
   async loadGateModels() {
     if (this.gateLoaded || this.disposed) return;
     this.gateLoaded = true;
+    this.gateReady = false;
     // Larger, closer 9-ship joint expeditionary convoy diving toward the Demiurge Gate
     const specs = [
       ['exu', 'P', 'ship2', V(-210, 90, -520), 0.72, 0x8cc8ff],
@@ -558,32 +559,35 @@ export class OpeningScene {
       ['uic', 'A', 'ship1', V(-270, 210, -1380), 0.78, 0x72f0d2],
       ['jsn', 'P', 'ship1', V(520, 40, -1320), 0.82, 0x6ea8ff],
     ];
-    for (let i = 0; i < specs.length; i++) {
-      if (this.disposed) return;
-      const [f, l, k, pos, sc, plumeCol] = specs[i];
-      try {
-        const s = await loadShip(f, l, k);
-        if (this.disposed) return;
-        const g = s.g;
-        g.scale.setScalar(sc);
-        g.position.copy(pos);
-        g.lookAt(this.gate.position);
-        g.rotateY(-Math.PI / 2);
-        const plume = addPlume(g, plumeCol, 150, 16);
-        this._owned.push(plume.geometry, plume.material);
-        this.gateGroup.add(g);
-        this.fleet.push({ g, base: pos.clone(), sc, tFold: 0.55 + i * 0.25 });
-      } catch { /* skip missing model gracefully */ }
-    }
-    try {
-      const p = await loadShip('exu', 'P', 'ship2');
-      if (this.disposed) return;
-      p.g.scale.setScalar(0.55);
-      const plume = addPlume(p.g, 0x80d0ff, 120, 14);
-      this._owned.push(plume.geometry, plume.material);
-      this.gateGroup.add(p.g);
-      this.playerCraft = p.g;
-    } catch { /* optional */ }
+    await Promise.allSettled([
+      ...specs.map(async ([f, l, k, pos, sc, plumeCol], i) => {
+        try {
+          const s = await loadShip(f, l, k);
+          if (this.disposed) return;
+          const g = s.g;
+          g.scale.setScalar(sc);
+          g.position.copy(pos);
+          g.lookAt(this.gate.position);
+          g.rotateY(-Math.PI / 2);
+          const plume = addPlume(g, plumeCol, 150, 16);
+          this._owned.push(plume.geometry, plume.material);
+          this.gateGroup.add(g);
+          this.fleet.push({ g, base: pos.clone(), sc, tFold: 0.55 + i * 0.25 });
+        } catch { /* skip missing model gracefully */ }
+      }),
+      (async () => {
+        try {
+          const p = await loadShip('exu', 'P', 'ship2');
+          if (this.disposed) return;
+          p.g.scale.setScalar(0.55);
+          const plume = addPlume(p.g, 0x80d0ff, 120, 14);
+          this._owned.push(plume.geometry, plume.material);
+          this.gateGroup.add(p.g);
+          this.playerCraft = p.g;
+        } catch { /* optional */ }
+      })(),
+    ]);
+    this.gateReady = true;
   }
 
   async loadFoldModels() {
@@ -628,11 +632,11 @@ export class OpeningScene {
 
   setMode(mode) {
     this.mode = mode;
-    this.gateGroup.visible = mode === 'gate' || mode === 'arrive';
-    this.foldGroup.visible = mode === 'fold' || mode === 'glimpse' || mode === 'blackout';
+    this.gateGroup.visible = mode === 'gate';
+    this.foldGroup.visible = mode === 'arrive' || mode === 'fold' || mode === 'glimpse' || mode === 'blackout';
     this.canvas.style.display = mode === 'idle' ? 'none' : 'block';
-    if (mode === 'gate' || mode === 'arrive') void this.loadGateModels();
-    if (mode === 'fold' || mode === 'glimpse') void this.loadFoldModels();
+    if (mode === 'gate') void this.loadGateModels();
+    if (mode === 'arrive' || mode === 'fold' || mode === 'glimpse') void this.loadFoldModels();
   }
 
   render(mode, phaseTime, totalTime) {
@@ -645,13 +649,12 @@ export class OpeningScene {
     this.wakeMat.uniforms.uWorld.value = 0;
     this.wakeMat.uniforms.uBlack.value = 0;
 
-    if (mode === 'gate' || mode === 'arrive') {
+    if (mode === 'gate') {
       const p = clamp(phaseTime / 6.0);
       this.gate.userData.apMat.uniforms.uT.value = totalTime;
       this.gate.userData.apMat.uniforms.uOpen.value = 0.72 + 0.28 * Math.sin(totalTime * 1.4);
 
       for (const s of this.fleet) {
-        if (mode === 'arrive') { s.g.visible = false; continue; }
         const u = clamp((phaseTime - s.tFold) / 1.1);
         const pull = u * u * u;
         s.g.position.lerpVectors(s.base, this.gate.position, pull);
@@ -660,7 +663,7 @@ export class OpeningScene {
       }
 
       if (this.playerCraft) {
-        this.playerCraft.visible = mode === 'gate';
+        this.playerCraft.visible = true;
         const late = smooth(0.62, 0.98, p);
         this.playerCraft.position.set(
           mix(-220, this.gate.position.x, late),
@@ -676,11 +679,26 @@ export class OpeningScene {
       this.cam.position.set(mix(-960, -280, p), mix(-110, 40, p), mix(460, -580, p));
       this.cam.lookAt(this.gate.position.x * 0.65, this.gate.position.y * 0.55, this.gate.position.z);
 
-      if (mode === 'arrive' || p > 0.86) {
-        const flash = mode === 'arrive' ? (1 - smooth(0, 1.3, phaseTime)) : smooth(0.86, 1.0, p);
-        this.wakeMat.uniforms.uOpen.value = flash * 0.95;
+      if (p > 0.86) {
+        this.wakeMat.uniforms.uOpen.value = smooth(0.86, 1.0, p) * 0.95;
         this.wakeMat.uniforms.uWorld.value = 0;
       }
+    } else if (mode === 'arrive') {
+      // Exit side of the fold: deep space, debris, and the distant colossal XFT (never back at Mercury Gate)
+      const p = clamp(phaseTime / 1.6);
+      if (this.xft) {
+        this.xft.visible = true;
+        this.xft.position.set(160, 80, mix(-5200, -3900, smooth(0, 1, p)));
+        this.xft.scale.setScalar(1.0);
+        this.xft.rotation.set(0.08, -0.52, 0.14);
+      }
+      this.cam.fov = mix(62, 50, smooth(0, 1, p));
+      this.cam.updateProjectionMatrix();
+      this.cam.position.set(0, 60, mix(1100, 640, p));
+      this.cam.lookAt(140, 60, -3900);
+
+      this.wakeMat.uniforms.uOpen.value = (1 - smooth(0, 0.85, p)) * 0.95;
+      this.wakeMat.uniforms.uWorld.value = 0;
     } else if (mode === 'fold') {
       const p = clamp(phaseTime / 3.4);
       if (this.xft) {
