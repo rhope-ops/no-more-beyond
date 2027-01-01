@@ -173,9 +173,9 @@ def someone_kept_the_lights_on():
     big = dict(AIR, attack=.05, release=.30)
     alone(p, 'horns', 'horns', -16, horn + full, .25, curve=big, room='hall', wet=-8, players=2)
     alone(p, 'clarinet', 'clarinet', -17, [(b, d, m - 12 if m > 77 else m, v * .9) for b, d, m, v in wind] + after, .05, room='hall', wet=-8)
-    alone(p, 'flute', 'flute', -18, wind + full[-4:], -.15, room='hall', wet=-8)
-    alone(p, 'violins', 'violins', -18, [n for n in wind if n[0] >= 64] + full, -.45, curve=BOW, room='hall', wet=-8)
-    alone(p, 'cellos sing', 'cellos', -18, [(b, d, m - 12, v) for b, d, m, v in full], .30, curve=BOW, room='hall', wet=-8)
+    alone(p, 'flute', 'flute', -19.0, wind + full[-4:], -.15, room='hall', wet=-8, eq=[('hs', 3800, -4)])
+    alone(p, 'violins', 'violins', -18.5, [n for n in wind if n[0] >= 64] + full, -.45, curve=BOW, room='hall', wet=-8, eq=[('hs', 3500, -4)])
+    alone(p, 'cellos sing', 'cellos', -17.5, [(b, d, m - 12, v) for b, d, m, v in full], .30, curve=BOW, room='hall', wet=-8)
     # the run: violas, then second violins with them; three, three and two
     beat = (1, .55, .62, .92, .55, .62, .88, .6)
     left, right = [], []
@@ -188,10 +188,10 @@ def someone_kept_the_lights_on():
             right.append((b + k / 2, .4, (hi[2], hi[1], hi[0], hi[3], hi[1], hi[0], hi[2], hi[1])[k % 8], .74 * beat[k % 8]))
     run = [(0, -7), (4, -4), (11, -3), (12, -4), (19, -1), (20, 0), (29, 0), (30, -4), (34, -9), (40, -9)]
     p.bows('violas run', 'violas', -17.5, left, .35, 'hall', -10, ring=.12, auto=run)
-    p.bows('violins run', 'violins', -21, [n for n in right if n[0] >= 48 and n[0] < 120], -.65, 'hall', -10, ring=.12, auto=run)
-    # ground
+    p.bows('violins run', 'violins', -21.5, [n for n in right if n[0] >= 48 and n[0] < 120], -.65, 'hall', -10, ring=.12, auto=run, eq=[('hs', 3500, -4)])
+    # ground (avoid semitone rub against clarinet G4 at bar 18.3)
     chords = I + A + B + D + E
-    picked(p, 'cellos picked', 'cellos', -18.5, [(b + k, 1, near(r, 43), .72 if k == 0 else .55) for b, d, r, *_ in chords if b < 80 or b >= 120 for k in ((0, 1.5, 3) if d == 4 else (0,))], .40)
+    picked(p, 'cellos picked', 'cellos', -18.5, [(b + k, 1, near(r, 43), .72 if k == 0 else .55) for b, d, r, *_ in chords if b < 80 or b >= 120 for k in ((0, 1.5, 3) if d == 4 else (0,)) if not (b == 72 and k == 3)], .40)
     picked(p, 'basses picked', 'basses', -18, [(b + k, 1, near(r, 33), .74 if k == 0 else .5) for b, d, r, *_ in chords for k in ((0, 3) if d == 4 else (0,))], .20)
     strings(p, 'cellos', 'cellos', -19, voices(D, 46, 62, 2, full), .45, wet=-9, curve=dict(SLOW, attack=.12, release=.5))
     strings(p, 'low bows', 'basses', -20, [[(b, d, near(r, 33), .75) for b, d, r, *_ in D]], .2, wet=-9, curve=dict(SLOW, attack=.10, release=.4))

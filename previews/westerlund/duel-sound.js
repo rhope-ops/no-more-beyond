@@ -18,7 +18,16 @@ export const slim = (f) => { const m = /^(heavy-([a-z0-9]+)\.B\.)(\d+)$/.exec(f)
 export class DuelSound extends Sound {
   constructor(fleets, km) { const S = {}; try { S.sound = localStorage.getItem(KEY) !== '0'; } catch { /* sound is on */ } super(S, () => { try { localStorage.setItem(KEY, S.sound ? '1' : '0'); } catch { /* not kept */ } }); this.fleets = fleets; this.km = km; this.at0 = new Map(); this._vt = 0; this.vict = null; }
   names() { const other = this.fleets[1] === 'xft' ? /^cng/ : /^(heat|dark)$/; return NAMES.filter((n) => !other.test(n)); }
-  load() { if (this.ctx && this.on) for (const n of this.names()) this.fetchAll(one(n)[0], true); }
+  load() {
+    if (!this.ctx || !this.on) return;
+    for (const n of this.names()) this.fetchAll(one(n)[0], true);
+    const f0 = this.fleets?.[0] || 'neutral';
+    for (const eff of [40, 75, 95]) {
+      const c = victoryCue(f0, eff);
+      this.get?.(c.file);
+      if (c.fallback !== c.file) this.get?.(c.fallback);
+    }
+  }
   get(f) { return super.get(slim(f)); }
   hear(e) { const q = cueOf(e, this.fleets); if (!q || !this.ctx || !this.on) return; const t = performance.now() / 1000, id = `${e.k} ${q[0]}`; if (t - (this.at0.get(id) ?? -9) < (REST[q[0]] ?? .12)) return; this.at0.set(id, t); const own = e.k === 0; this.say(q[0], q[1], own ? -.12 : .28, own ? 0 : Math.min(.85, .3 + this.km() / 400)); }
   stopVictory() {

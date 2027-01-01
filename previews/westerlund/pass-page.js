@@ -106,20 +106,21 @@ function finish() {
   $('end').innerHTML = `<h2>${esc(e.title)}</h2><p>${esc(e.text)}</p>${statsHtml}<p>${esc(best(rows))}</p><div class="bar">${set.hex ? '<button class="main" data-act="leave">Continue</button>' : `<button class="main" data-act="next">Next fight</button><button data-act="same">Run it again</button>`}</div>`; $('end').hidden = false; fit(); $('end').querySelector('button').focus({ preventScroll: true }); head();
   if (eff) {
     let kicked = false, guard = null;
-    const kick = (played) => {
+    const kick = (played, fromGuard = false) => {
       if (kicked || my !== tried) return;
       kicked = true;
       if (guard) { clearTimeout(guard); guard = null; }
+      if (fromGuard) ears?.stopVictory?.();
       const timed = victoryLines(eff, played?.who || faction);
       stopStats = scheduleVictoryLines(timed, (_, i) => { $('end').querySelector(`[data-vi="${i}"]`)?.classList.add('on'); }, { immediate: still });
     };
     if (ears?.victory) {
-      guard = setTimeout(() => kick(null), 500);
+      guard = setTimeout(() => kick(null, true), 500);
       stopStats = () => { kicked = true; if (guard) { clearTimeout(guard); guard = null; } };
-      void ears.victory(faction, eff.efficiency, kick);
+      void ears.victory(faction, eff.efficiency, (played) => kick(played, false));
     } else {
       ears?.say('victory', .6);
-      kick(null);
+      kick(null, false);
     }
   }
   if (set.hex) leave(true);

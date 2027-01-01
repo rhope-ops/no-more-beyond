@@ -303,6 +303,7 @@ function renderTabs() {
     b.textContent = g.label;
     b.setAttribute('aria-selected', String(g.id === activeGroup));
     b.addEventListener('click', () => {
+      stopAudio();
       activeGroup = g.id;
       renderTabs();
       renderCards();
@@ -349,14 +350,23 @@ function playVictoryDemo() {
   stopAudio();
   const { cue, lines } = renderVictoryPreview(false);
   const url = resolveUrl(cue.file, 'after');
+  const startTimers = () => {
+    stopVictoryTimers = scheduleVictoryLines(lines, (_, idx) => {
+      $('vReadout').querySelector(`[data-vi="${idx}"]`)?.classList.add('on');
+    });
+  };
   if (url) {
-    victoryAudio = new Audio(url);
-    victoryAudio.volume = volume;
-    victoryAudio.play().catch(() => {});
+    const audio = new Audio(url);
+    audio.volume = volume;
+    victoryAudio = audio;
+    audio.play().then(() => {
+      if (victoryAudio === audio) startTimers();
+    }).catch(() => {
+      if (victoryAudio === audio) startTimers();
+    });
+  } else {
+    startTimers();
   }
-  stopVictoryTimers = scheduleVictoryLines(lines, (_, idx) => {
-    $('vReadout').querySelector(`[data-vi="${idx}"]`)?.classList.add('on');
-  });
 }
 
 // ---- Export ----
@@ -402,6 +412,7 @@ async function init() {
     if (victoryAudio) victoryAudio.volume = volume;
   });
   $('dirPicker').addEventListener('change', (e) => {
+    stopAudio();
     for (const url of localFiles.values()) URL.revokeObjectURL(url);
     localFiles.clear();
     for (const f of e.target.files || []) {

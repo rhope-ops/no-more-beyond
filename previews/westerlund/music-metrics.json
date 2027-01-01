@@ -161,15 +161,15 @@
   "knife-range-recorded": {
     "after": {
       "seconds": 69.66,
-      "lufs": -16.03,
-      "rms_db": -19.05,
-      "tp_db": -2.28,
+      "lufs": -16.04,
+      "rms_db": -19.17,
+      "tp_db": -2.47,
       "clicks": 0,
-      "dc": 8e-06,
-      "harsh_db": -18.41,
-      "peak_hf_db": -31.56,
-      "beep_db": 23.53,
-      "seam": 0.072
+      "dc": 6e-06,
+      "harsh_db": -18.97,
+      "peak_hf_db": -32.91,
+      "beep_db": 24.28,
+      "seam": 0.13
     },
     "before": {
       "seconds": 145.12,
@@ -266,28 +266,28 @@
     "after": {
       "seconds": 86.1,
       "lufs": -18.53,
-      "rms_db": -21.62,
-      "tp_db": -5.82,
+      "rms_db": -21.59,
+      "tp_db": -5.74,
       "clicks": 0,
-      "dc": 4e-06,
-      "harsh_db": -18.98,
-      "peak_hf_db": -33.29,
-      "beep_db": 35.8,
-      "seam": 0.171
+      "dc": 7e-06,
+      "harsh_db": -20.04,
+      "peak_hf_db": -34.46,
+      "beep_db": 35.93,
+      "seam": 0.301
     },
     "before": {
-      "seconds": 86.1,
-      "lufs": -18.53,
-      "rms_db": -21.62,
-      "tp_db": -5.82,
+      "seconds": 73.47,
+      "lufs": -18.04,
+      "rms_db": -21.19,
+      "tp_db": -5.38,
       "clicks": 0,
-      "dc": 5e-06,
-      "harsh_db": -18.98,
-      "peak_hf_db": -33.25,
-      "beep_db": 35.62,
-      "seam": 0.171
+      "dc": 7e-06,
+      "harsh_db": -17.74,
+      "peak_hf_db": -32.18,
+      "beep_db": 35.17,
+      "seam": 0.138
     },
-    "likeness": 100.0
+    "likeness": 98.2
   },
   "residual-recorded": {
     "after": {

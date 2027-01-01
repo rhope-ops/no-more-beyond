@@ -247,22 +247,25 @@ def knife_range():
     H1 = p.harmony('F#m:8 | G/F#:8 | Em/F#:8 | C#5:8', 4)
     H2 = p.harmony('F#m:8 | D:8 | Bm:8 | C#5:8', 12)
     H3 = p.harmony('D:8 | Bm:8 | G:8 | C#5:8', 20)
-    H4 = p.harmony('F#m:8 | G/F#:8 | D:8 | C#5:8 | Bm:8 | D:8 | G:8 | C#5:8', 28)
+    H4 = p.harmony('F#m:4 | G/F#:4 | D:4 | C#5:4 | Bm:4 | D:4 | G:4 | C#5:4', 28)
+    H4b = p.harmony('F#m:4 | D:4 | G:4 | C#5:4 | Bm:4 | G:4 | C#5:4 | F#m:4', 36)
     H5 = p.harmony('F#m:16', 44)
-    H = H0 + H1 + H2 + H3 + H4 + H5
+    H = H0 + H1 + H2 + H3 + H4 + H4b + H5
     p.stops = [(3.75, 3.98), (27.72, 27.98)]
-    p.shape = [(0, -4), (4, -2), (12, -1), (20, 0), (27.6, 0), (28, .8), (36, 1.3), (44, -2), (48, -5)]
-    # Two serious opposing duel voices: player (horns/violas) vs foe (trombones/cellos/bassoon)
+    p.shape = [(0, -4), (4, -2), (12, -1), (20, 0), (27.6, 0), (28, .8), (36, 1.3), (43.8, 1.4), (44, -2), (48, -5)]
+    # Two serious opposing duel voices: player (horns/violas) vs foe (trombones/cellos/bassoon), locking together bars 28-44
     you = (O.W.tune('F#4:1.5 G4:.5 A4:2 | F#4:2 C#4:2 | E4:1.5 D4:.5 C#4:2 | C#4:3 r:1', 4, .92) +
            O.W.tune('A4:1.5 G4:.5 F#4:2 | D4:2 B3:2 | E4:1.5 F#4:.5 G4:2 | C#4:3 r:1', 12, .95) +
            O.W.tune('F#4:1.5 A4:.5 G4:2 | C#4:3 r:1', 20, .95) +
            O.W.tune('B4:1.5 G4:.5 A4:2 | D4:3 r:1', 24, .95) +
-           O.W.tune('F#4:1.5 C#5:.5 A4:2 | G4:2 E4:2 | D4:1.5 F#4:.5 A4:2 | G#4:2 C#4:2 | B4:1.5 G4:.5 F#4:2 | D4:2 A4:2 | G4:2 E4:2 | F#4:3 r:1', 28, 1.0))
+           O.W.tune('F#4:1.5 C#5:.5 A4:2 | G4:2 D4:2 | F#4:1.5 A4:.5 D4:2 | G#4:2 C#4:2 | B4:1.5 F#4:.5 D4:2 | A4:2 F#4:2 | G4:2 B4:2 | G#4:3 r:1', 28, 1.0) +
+           O.W.tune('C#5:1.5 A4:.5 F#4:2 | A4:2 D4:2 | B4:1.5 G4:.5 D4:2 | G#4:2 C#4:2 | D5:1.5 B4:.5 F#4:2 | B4:2 G4:2 | G#4:2 C#5:2 | F#4:3 r:1', 36, 1.0))
     foe = (O.W.tune('C#3:1.5 D3:.5 C#3:2 | A2:2 F#2:2 | G2:1.5 A2:.5 B2:2 | G#2:3 r:1', 8, .92) +
            O.W.tune('F#3:1.5 D3:.5 B2:2 | A2:2 G2:2 | B2:1.5 A2:.5 G2:2 | G#2:3 r:1', 16, .95) +
            O.W.tune('D3:1.5 B2:.5 A2:2 | G#2:3 r:1', 22, .95) +
            O.W.tune('G3:1.5 E3:.5 D3:2 | C#3:3 r:1', 26, .95) +
-           O.W.tune('F#3:1.5 D3:.5 C#3:2 | B2:2 G2:2 | A2:1.5 D3:.5 C#3:2 | G#2:2 C#3:2 | D3:1.5 B2:.5 A2:2 | F#2:2 D3:2 | B2:2 G2:2 | C#3:3 r:1', 28, .98))
+           O.W.tune('F#3:1.5 A2:.5 C#3:2 | B2:2 G2:2 | D3:1.5 A2:.5 F#2:2 | C#3:2 G#2:2 | D3:1.5 B2:.5 F#2:2 | F#2:2 A2:2 | B2:2 G2:2 | C#3:3 r:1', 28, .98) +
+           O.W.tune('F#2:1.5 A2:.5 C#3:2 | D3:2 F#2:2 | G2:1.5 B2:.5 D3:2 | C#3:2 G#2:2 | B2:1.5 D3:.5 F#3:2 | G2:2 B2:2 | C#3:2 G#2:2 | F#2:3 r:1', 36, 1.0))
     mel = you + foe
     p.sing('you horns', 'horns', -11.5, you, -.25, 'hall', -8, players=3, melody=True, bite=-2, curve=FIRM)
     p.sing('you violas', 'violas', -15.5, you, -.45, 'hall', -8, players=2, melody=True, bite=-4, curve=FIRM, eq=SILK)
@@ -271,12 +274,12 @@ def knife_range():
     p.sing('foe bassoon', 'bassoon', -17.5, shifted(foe, 12, .85), .15, 'room', -9, players=1, bite=-3, curve=FIRM)
     p.sing('climax violins', 'violins', -16.5, [(b, d, m, v * .88) for b, d, m, v in you if b >= 112], -.50, 'hall', -8, players=3, melody=True, bite=-4, curve=FIRM, eq=SILK)
     # Taut relentless low bow motor
-    motor = [(b + k * .5, .28, near(r, 42) + (0, 0, 1, 0, 0, 3, 0, 1)[k % 8], .92 if k % 4 == 0 else .62) for b, d, r, *_ in H1 + H2 + H3 + H4 for k in range(int(d * 2))]
+    motor = [(b + k * .5, .28, near(r, 42) + (0, 0, 1, 0, 0, 3, 0, 1)[k % 8], .92 if k % 4 == 0 else .62) for b, d, r, *_ in H1 + H2 + H3 + H4 + H4b for k in range(int(d * 2))]
     p.bows('motor cellos', 'cellos', -14.5, motor, .25, 'room', -11, players=3, ring=.07)
     p.bows('motor basses', 'basses', -15.0, shifted([n for n in motor if round(n[0] * 2) % 2 == 0], -12), -.10, 'room', -12, players=3, ring=.10, eq=[('ls', 85, 4)])
     turns(p, 'motor high', shifted([n for n in motor if n[0] >= 48], 12), -19.5, ('violas', 'violins'), .60, ring=.06)
     P.low(p, [(b, min(d, 4), near(r, 30), .9) for b, d, r, *_ in H], db=-0.5)
-    P.kettle(p, [(b, .6, near(r, 42), .85) for b, d, r, *_ in H1 + H2 + H3 + H4], -17.0)
+    P.kettle(p, [(b, .6, near(r, 42), .85) for b, d, r, *_ in H1 + H2 + H3 + H4 + H4b], -17.0)
     # Serious tight combat percussion (no bright rattle)
     on = list(range(4, 44))
     p.struck('foot', 'foot', -12.5, [], 0, 'room', -13, length=.8, eq=[('ls', 75, 5)])
