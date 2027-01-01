@@ -101,7 +101,72 @@ export class Hud {
     if (hint && live) this.mark('hint', null, () => { g.font = `500 ${Math.round(SMALL * U)}px ${FONT}`; g.fillStyle = rgb(WHITE, .96); const at = (i) => [.5, .27, .73][i] * W, ok = (i) => { const b = this.box(g, hint, at(i), 50 * U); return b.x0 > 12 && b.x1 < W - 12 && !this.hits(b) && !this.onNote(b); }; this.ask?.(); if (this.hintAt == null || !ok(this.hintAt)) this.hintAt = [0, 1, 2].find(ok) ?? this.hintAt ?? 0; this.ink(g, hint, at(this.hintAt), 50 * U); }); else this.hintAt = null; /* the same quiet place, and beside it only while a ship stands there */ g.shadowBlur = 0;
     if (live && !plain && this.notes) { this.says(g, f, own, Ro, this.spots[f.cur]?.m, this.size[f.cur] || r, U, dt); this.misses(g, f, U, dt); } else this.noted = null;
     if (live && !plain && (f.wings || f.mix)) { this.named(g, f, f.s[f.cur], see, px, U); this.away(g, f, own, see, U, dt, still); }
-    if (live && !plain) this.works(g, f, work || own, U); if (live && !plain) this.menu(g, f, f.choosing ? menu || this.plainMenu(f) : null, dt, W, H); if (live && !plain && f.how.realGuns && !f.practice) this.autoLocks(g, f, U); if (live && cur && !plain && !f.choosing) { this.mark('cursor', cur, () => {}); /* the browser draws it (lock.css) */ if (ghost) this.mark('ghost', ghost, () => this.ghost(g, ghost, U, .8)); } g.restore();
+    if (live && !plain) this.works(g, f, work || own, U); if (live && !plain) this.menu(g, f, menu || (f.choosing ? this.plainMenu(f) : null), dt, W, H); if (live && !plain && f.how.realGuns && !f.practice) this.autoLocks(g, f, U); if (live && !plain && f.plan && !f.practice) this.planHud(g, f, own, Ro, W, H, U); if (live && cur && !plain && !f.choosing && !menu) { this.mark('cursor', cur, () => {}); /* the browser draws it (lock.css) */ if (ghost) this.mark('ghost', ghost, () => this.ghost(g, ghost, U, .8)); } g.restore();
+  }
+  // Job 16 Combat Plan HUD: single approaching prompt object in the look of the ring + clean compact status & mercy hail
+  planHud(g, f, own, Ro, W, H, U) {
+    const P = f.plan; if (!P) return;
+    this.mark('hint', null, () => {
+      const tw = (t, fs) => g.measureText?.(t)?.width ?? t.length * fs * .56;
+      const parts = [];
+      if (P.slug && P.slug !== 'standard') parts.push(`SLUGS ${P.slug.toUpperCase()}`);
+      if (f.mates.length) parts.push(`ESCORTS ${P.order.toUpperCase()} [Q]`);
+      if (P.fighters) parts.push(P.fighters.carrierLost ? 'CARRIER DOWN · FIGHTERS SCATTERED' : `FIGHTERS ${P.fighters.alive.length} (${P.fighters.aliveGroups.length} GRPS)`);
+      if (P.chase) parts.push(`${P.chase.mode === 'flee' ? 'OWN' : 'TARGET'} FOLDER ${Math.round(P.chase.progress * 100)}% (${Math.max(0, Math.ceil(P.chase.spoolTotal - P.chase.spool))}s)`);
+      if (P.goal) {
+        const left = Math.max(0, Math.ceil(P.goal.cfg.targetTime - P.goal.elapsed));
+        if (P.goal.kind === 'convoy') parts.push(`CONVOY ${P.goal.convoy.filter((c) => c.alive).length}/${P.goal.convoy.length} · ${left}s`);
+        else if (P.goal.kind === 'courier') parts.push(`COURIER FOLD ${left}s`);
+        else parts.push(`HOLD OUT ${left}s`);
+      }
+      if (P.terrain.kind !== 'open') parts.push(P.terrain.inCover ? 'ROCKS COVER' : P.terrain.inGas ? 'GAS NEBULA' : 'ASTEROID BELT');
+      if (P.reach.state !== 'idle') parts.push(`REACH ${P.reach.state.toUpperCase()} · DODGE/BURN TO BREAK`);
+      if (parts.length) {
+        const fs = Math.max(12, Math.round(13 * U)), txt = parts.join('  ·  ');
+        g.save(); g.font = `600 ${fs}px ${FONT}`; g.textAlign = 'right'; g.textBaseline = 'middle';
+        const w = tw(txt, fs) + 20 * U, h = Math.max(24, 24 * U), x0 = W - 20 * U - w, y0 = 20 * U;
+        g.fillStyle = 'rgba(6,10,16,.8)'; g.fillRect(x0, y0, w, h);
+        stroke(g, P.reach.state !== 'idle' ? RED : BLUE, .7, 1.2 * U); g.strokeRect(x0, y0, w, h);
+        g.fillStyle = rgb(P.reach.state !== 'idle' ? RED : WHITE, .95); g.fillText(txt, x0 + w - 10 * U, y0 + h * .5);
+        g.restore();
+      }
+      // Strictly ONE active prompt object at a time, moving along an incoming vector toward own ring in the look of the ring
+      if (P.prompt && own?.front) {
+        const pr = P.prompt, prog = pr.progress, rad = Math.max(58 * U, (Ro || 70 * U) + 18 * U);
+        const startR = rad + 150 * U, curR = startR + (rad - startR) * prog, ang = -Math.PI * 0.25;
+        const ox = own.x + Math.cos(ang) * curR, oy = own.y + Math.sin(ang) * curR;
+        const tx = own.x + Math.cos(ang) * rad, ty = own.y + Math.sin(ang) * rad;
+        g.save();
+        stroke(g, GOLD, .85, 1.6 * U);
+        g.beginPath(); g.moveTo(ox, oy); g.lineTo(tx, ty); g.stroke();
+        // Approaching physical object dot + ring crescent closing onto the own-ship ring
+        g.fillStyle = rgb(pr.kind === 'reachgrab' || pr.kind === 'boarding' ? RED : GOLD, .96);
+        g.beginPath(); g.arc(ox, oy, 5.5 * U, 0, Math.PI * 2); g.fill();
+        stroke(g, pr.kind === 'reachgrab' || pr.kind === 'boarding' ? RED : GOLD, .92, 2.2 * U);
+        g.beginPath(); g.arc(own.x, own.y, curR, ang - .22, ang + .22); g.stroke();
+        // Green counter arc on the own ring
+        stroke(g, [142, 240, 200], .92, 2.6 * U);
+        g.beginPath(); g.arc(own.x, own.y, rad, ang - .24, ang + .24); g.stroke();
+        const lfs = Math.max(12, Math.round(13 * U)), lbl = `${pr.label} [${pr.key}]`;
+        g.font = `600 ${lfs}px ${FONT}`; g.textAlign = 'left'; g.textBaseline = 'middle';
+        const lw = tw(lbl, lfs) + 14 * U, lh = lfs + 8 * U;
+        g.fillStyle = 'rgba(6,10,16,.86)'; g.fillRect(ox + 10 * U, oy - lh * .5, lw, lh);
+        stroke(g, GOLD, .7, 1 * U); g.strokeRect(ox + 10 * U, oy - lh * .5, lw, lh);
+        g.fillStyle = rgb(WHITE, .96); g.fillText(lbl, ox + 17 * U, oy);
+        g.restore();
+      }
+      // Step 3: Mercy hail banner (Accept [Y] · Take offer [G] · Refuse [N])
+      if (P.mercy.hail) {
+        const h = P.mercy.hail, fs = Math.max(13, Math.round(14 * U));
+        const txt = `HAIL FROM ${h.name.toUpperCase()}: "${h.offer.label}"   [Y] Accept   [G] Take offer   [N] Refuse`;
+        g.save(); g.font = `600 ${fs}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+        const bw = tw(txt, fs) + 28 * U, bh = Math.max(30, 30 * U), bx = W * .5 - bw * .5, by = 64 * U;
+        g.fillStyle = 'rgba(8,14,22,.88)'; g.fillRect(bx, by, bw, bh);
+        stroke(g, GOLD, .85, 1.4 * U); g.strokeRect(bx, by, bw, bh);
+        g.fillStyle = rgb(GOLD, .98); g.fillText(txt, W * .5, by + bh * .5);
+        g.restore();
+      }
+    });
   }
   // Extra auto-lock markers around secondary locked ships (collision-avoided dark-backed AUTO pill) + Focus/Spread & <= 8 bank choices
   autoLocks(g, f, U) {

@@ -134,12 +134,33 @@ export function traitsOf(r) {
   return out;
 }
 
+export const PLAN_SCENARIOS = {
+  standard: { name: 'Standard skirmish', flags: {} },
+  fighters: { name: 'Fighters & carrier', flags: { fighters: true }, preset: () => ({ own: { model: 'exuPship2', level: 6, great: 'auto' }, escorts: [{ model: 'exuPship1', level: 6 }], foes: [{ model: 'gfdAship3', level: 5, does: 'attack' }, { model: 'gfdAship2', level: 5, does: 'flanks' }] }) },
+  chase_hunt: { name: 'Chase (hunt)', flags: { chase: 'hunt' }, preset: () => ({ own: { model: 'exuPship2', level: 6, great: 'auto' }, escorts: [], foes: [{ model: 'jsnPship1', level: 6, does: 'runs' }] }) },
+  chase_flee: { name: 'Chase (flee)', flags: { chase: 'flee' }, preset: () => ({ own: { model: 'exuPship1', level: 6, great: 'auto' }, escorts: [], foes: [{ model: 'gfdAship3', level: 6, does: 'attack' }, { model: 'gfdAship2', level: 6, does: 'flanks' }] }) },
+  boarding: { name: 'Boarding clash', flags: { plan: true }, preset: () => ({ own: { model: 'exuPship2', level: 6, great: 'auto' }, escorts: [{ model: 'exuPship1', level: 6 }], foes: [{ model: 'gfdAship2', level: 5, does: 'attack' }, { model: 'gfdRrole1', level: 5, does: 'flanks' }] }) },
+  reach: { name: 'Reach grab & bite', flags: { plan: true }, preset: () => ({ own: { model: 'exuPship2', level: 6, great: 'auto' }, escorts: [{ model: 'uicAship1', level: 6 }], foes: [{ model: 'mmaPship3', level: 5, does: 'attack' }, { model: 'mmaPship2', level: 5, does: 'flanks' }] }) },
+  cutters: { name: 'Guild cutters', flags: { plan: true }, preset: () => ({ own: { model: 'exuPship2', level: 6, great: 'auto' }, escorts: [], foes: [{ model: 'spcPship3', level: 5, does: 'attack' }, { model: 'spcPship1', level: 5, does: 'flanks' }] }) },
+  convoy: { name: 'Guard a convoy', flags: { goal: 'convoy' }, preset: () => ({ own: { model: 'exuPship2', level: 6, great: 'auto' }, escorts: [{ model: 'exuPship1', level: 6 }], foes: [{ model: 'spcPship1', level: 5, does: 'flanks' }, { model: 'gfdAship2', level: 5, does: 'attack' }] }) },
+  courier: { name: 'Stop a courier', flags: { goal: 'courier' }, preset: () => ({ own: { model: 'exuPship2', level: 6, great: 'auto' }, escorts: [], foes: [{ model: 'jsnPship1', level: 6, does: 'runs' }, { model: 'jsnPship2', level: 5, does: 'attack' }] }) },
+  holdout: { name: 'Hold out', flags: { goal: 'holdout' }, preset: () => ({ own: { model: 'exuPship3', level: 6, great: 'auto' }, escorts: [{ model: 'exuPship1', level: 6 }], foes: [{ model: 'gfdAship2', level: 5, does: 'attack' }, { model: 'cngAship2', level: 5, does: 'attack' }, { model: 'mmaPship2', level: 5, does: 'flanks' }] }) },
+};
+
 // Build exact Fight constructor options for either custom "any ship vs any ship" or quick presets,
 // using the settled difficulty-test rules in live combat and matching the exact same ships in the practice lesson.
 export function buildFightSpec(set, { seed = 1, practice = false, urlOver = {} } = {}) {
   const settled = set.settled !== false;
   const custom = set.custom || defaultCustom();
-  const baseHow = { ...(set.how || {}), ...(settled ? SETTLED_HOW : {}), ...(urlOver || {}) };
+  const scen = PLAN_SCENARIOS[set.scenario] || PLAN_SCENARIOS.standard;
+  const planHow = practice ? {} : {
+    plan: true,
+    slug: set.slug || 'standard',
+    terrain: set.terrain || 'open',
+    ...scen.flags,
+    ...(set.hullCarry > 0 && set.hullCarry < 1 ? { hull: set.hullCarry } : {}),
+  };
+  const baseHow = { ...(set.how || {}), ...(settled ? SETTLED_HOW : {}), ...planHow, ...(urlOver || {}) };
 
   if (set.mode !== 'custom') {
     const isAce = !!FLEETS[set.foe]?.ace;
