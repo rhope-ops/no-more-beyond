@@ -25,7 +25,8 @@ const CSS = `
 .lp-where{position:fixed;left:50%;top:48%;transform:translate(-50%,-50%);z-index:4;margin:0;font-size:calc(24*var(--lp));color:#c3ccd2;text-shadow:0 0 8px #000}
 .lp-keys{position:fixed;right:calc(20*var(--lp));bottom:calc(14*var(--lp));z-index:3;margin:0;padding:calc(4*var(--lp)) calc(12*var(--lp));border-radius:calc(5*var(--lp));background:rgba(5,8,14,.72);color:#dfe6e9;font-size:calc(16*var(--lp));text-shadow:0 0 4px #000;pointer-events:none;display:flex;flex-wrap:wrap;gap:calc(16*var(--lp))}
 .lp-keys span{color:rgba(223,230,233,.8)}.lp-keys b{font-weight:500;color:#fff}.lp-keys i{font-style:normal}.lp-keys .torn b{color:#ff6854}.lp-keys .on b{border-bottom:2px solid #fff}
-.lp-panel{position:fixed;inset:0;z-index:5;overflow:auto;padding:min(6vh,calc(56*var(--lp))) max(calc(28*var(--lp)),6vw);background:linear-gradient(95deg,#04070bf5 0,#04070be0 52%,#04070b70 100%);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:calc(14*var(--lp));user-select:text}
+.lp-panel{position:fixed;inset:0;z-index:5;overflow:auto;padding:min(6vh,calc(56*var(--lp))) max(calc(28*var(--lp)),8vw);background:linear-gradient(95deg,#04070bf5 0,#04070be0 58%,#04070b88 100%);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:calc(14*var(--lp));user-select:text;text-align:left}
+.lp-panel>*{width:min(100%,calc(780*var(--lp)))}
 .lp-panel h1{margin:0;font-size:calc(44*var(--lp));font-weight:500;line-height:1.04;color:#fff}
 .lp-panel h2{margin:calc(10*var(--lp)) 0 calc(2*var(--lp));font-size:calc(20*var(--lp));font-weight:500;color:#fff}
 .lp-panel p{margin:0;max-width:calc(680*var(--lp));font-size:calc(19*var(--lp));color:#c3ccd2}
@@ -237,11 +238,12 @@ export function openLockPlay(container, opts) {
     });
 
     function refreshKit() {
-      fourEl.replaceChildren(el('span', '', 'Four missiles:'), ...kit.map((id) => el('b', '', strong(id).name)));
-      const have = countOf(kit);
+      const counts = countOf(kit);
+      const total = kit.length;
+      fourEl.replaceChildren(el('span', '', `Loadout (${total}/${FEW.most}) · click a card or press 1–4:`));
       for (const { m, cnt, b } of cards) {
-        cnt.textContent = have[m.id] ? `×${have[m.id]}` : '';
-        b.classList.toggle('on', have[m.id] > 0);
+        cnt.textContent = counts[m.id] ? `×${counts[m.id]}` : '';
+        b.classList.toggle('on', counts[m.id] > 0);
       }
     }
     refreshKit();
@@ -365,8 +367,8 @@ export function openLockPlay(container, opts) {
 
       say('');
       marks.classList.add('live');
+      marks.style.visibility = '';
       keysOf();
-      S.hud.word(opts.title || 'Battle joined', [214, 226, 240], 'own');
       document.activeElement?.blur?.();
     } catch (e) {
       console.error('lock-play startBattle error:', e);
@@ -602,12 +604,17 @@ export function openLockPlay(container, opts) {
 
   function setPaused(yes) {
     if (!S.f || S.over || S.disposed) return;
+    if (S.f.over) {
+      finishBattle({ partial: false });
+      return;
+    }
     if (yes) until(performance.now());
     S.paused = S.f.paused = yes;
     S.mode = yes ? 'paused' : 'live';
     S.weave = !yes && !!(S.right || S.shift);
     S.held = S.steer = S.wAt = null;
     S.f.steers?.(null);
+    marks.style.visibility = yes ? 'hidden' : '';
     if (yes) renderPause();
     pauseEl.hidden = !yes;
     keysOf();
@@ -629,16 +636,12 @@ export function openLockPlay(container, opts) {
     const leaveBtn = el('button', 'lp-btn warn', opts.leaveLabel || (meta.kind === 'war' ? 'Leave fight (resolve rest)' : 'Break off and flee'));
     leaveBtn.type = 'button';
     leaveBtn.dataset.lpAct = 'leave';
-    leaveBtn.onclick = () => finishBattle({ partial: true, fled: meta.kind === 'sandbox' });
+    leaveBtn.onclick = () => {
+      if (f.over) finishBattle({ partial: false });
+      else finishBattle({ partial: true, fled: meta.kind === 'sandbox' });
+    };
 
     const kids = [resumeBtn, leaveBtn];
-    if (opts.onAuto && meta.kind === 'sandbox') {
-      const autoBtn = el('button', 'lp-btn', 'Let crew finish (auto)');
-      autoBtn.type = 'button';
-      autoBtn.dataset.lpAct = 'auto';
-      autoBtn.onclick = () => { dispose(); opts.onAuto(); };
-      kids.push(autoBtn);
-    }
 
     const note = meta.kind === 'war'
       ? 'Leaving now decides the rest of the battle from every ship’s current damage and losses.'
@@ -811,7 +814,7 @@ export function openLockPlay(container, opts) {
       const m = /^(Digit|Numpad)([1-4])$/.exec(e.code);
       if (m && !e.repeat) { e.preventDefault(); S.pickKey?.(Number(m[2]) - 1); return; }
       if (e.code === 'Escape' && opts.onCancel) { e.preventDefault(); dispose(); opts.onCancel(); return; }
-      if (e.code === 'Enter' && !e.repeat) { e.preventDefault(); void startBattle(); return; }
+      if (e.code === 'Enter' && !e.repeat && !e.target?.closest?.('button')) { e.preventDefault(); void startBattle(); return; }
       return;
     }
     if (S.mode === 'end') {
@@ -868,12 +871,26 @@ export function openLockPlay(container, opts) {
     if (document.hidden && S.mode === 'live') setPaused(true);
   }, { signal: sig });
 
+  function silenceEars() {
+    try {
+      for (const v of [...(ears.voices || [])]) ears.end?.(v, 0.04);
+      if (ears.music) { try { ears.end?.(ears.music, 0.08); } catch { /* ignore */ } ears.music = null; }
+      ears.want = null;
+      ears.mood = null;
+      ears.playing = false;
+      ears.coming = false;
+      ears.turns = (ears.turns || 0) + 1;
+      ears.c?.suspend?.()?.catch?.(() => 0);
+    } catch { /* ignore */ }
+  }
+
   function dispose() {
     if (S.disposed) return;
     S.disposed = true;
     S.mode = 'disposed';
     if (S.rafId) cancelAnimationFrame(S.rafId);
     ac.abort();
+    silenceEars();
     S.stage?.free();
     S.stage = null;
     S.f = null;

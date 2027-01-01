@@ -1746,11 +1746,47 @@ function showAftermathToast(text) {
   }
 }
 
-function renderBattleActions(b, defaultSide = chosenSide) {
+let lastDefaultSideKey = '';
+
+function applyPackNow(pack, { clearMeta = false } = {}) {
+  if (!pack?.hours?.length) return false;
+  hourQueue.length = 0;
+  ingestPack(pack);
+  clockH = 0;
+  baseAbsH = hourQueue[0].day * HOURS + hourQueue[0].hour;
+  lastAppliedAbsH = -1;
+  if (clearMeta) shipMeta.clear();
+  applyHourSideEffects(hourQueue[0]);
+  return true;
+}
+
+async function resyncFromWorker(battleId) {
+  packEpoch++;
+  try {
+    const restored = await callWorker({ cmd: 'cancel', battleId });
+    if (restored?.ok && restored.pack?.hours?.length) {
+      applyPackNow(restored.pack);
+      if (restored.places) {
+        placesNow = restored.places;
+        if (layoutWorld) layoutWorld.places = placesNow;
+        syncPlaceColors(placesNow);
+      }
+    }
+  } catch (err) {
+    console.error('worker resync failed:', err);
+  }
+}
+
+function renderBattleActions(b, defaultSide = null, defaultKey = '') {
   const box = $('card-actions');
   if (!box) return;
-  if (!b) { box.hidden = true; box.replaceChildren(); return; }
-  if (defaultSide === 0 || defaultSide === 1) chosenSide = defaultSide;
+  if (!b) { box.hidden = true; box.replaceChildren(); lastDefaultSideKey = ''; return; }
+  if (defaultKey && defaultKey !== lastDefaultSideKey) {
+    lastDefaultSideKey = defaultKey;
+    if (defaultSide === 0 || defaultSide === 1) chosenSide = defaultSide;
+  } else if (defaultSide === 0 || defaultSide === 1) {
+    if (!defaultKey) chosenSide = defaultSide;
+  }
   const f0 = facName(b.factions[0]);
   const f1 = facName(b.factions[1]);
   const sidesRow = document.createElement('div');
@@ -1781,6 +1817,22 @@ function renderBattleActions(b, defaultSide = chosenSide) {
   box.hidden = false;
 }
 
+function summarizeBattleOutcome(snap, res, applied) {
+  const nameOf = {};
+  for (const side of snap.sides || []) {
+    for (const s of side || []) nameOf[s.id] = s.name || s.id;
+  }
+  const lostIds = applied?.lost || [];
+  const takenIds = applied?.taken || [];
+  const parts = [];
+  if (lostIds.length === 1) parts.push(`${nameOf[lostIds[0]] || '1 ship'} destroyed`);
+  else if (lostIds.length > 1) parts.push(`${lostIds.length} lost`);
+  if (takenIds.length === 1) parts.push(`${nameOf[takenIds[0]] || '1 ship'} captured`);
+  else if (takenIds.length > 1) parts.push(`${takenIds.length} captured`);
+  if (res.playerLost) parts.push('Your ship lost');
+  return parts.length ? parts.join(', ') : 'No losses';
+}
+
 async function joinSelectedBattle(battleId, side = chosenSide, { skipBrief = false } = {}) {
   if (activeBattle) return false;
   const idx = Math.floor(clockH);
@@ -1795,6 +1847,7 @@ async function joinSelectedBattle(battleId, side = chosenSide, { skipBrief = fal
   const overlay = $('battle-overlay');
   overlay.hidden = false;
   $('hover-tip').hidden = true;
+  let joinedOk = false;
 
   try {
     const [joined, { buildWarFight }, { openLockPlay }] = await Promise.all([
@@ -1804,6 +1857,7 @@ async function joinSelectedBattle(battleId, side = chosenSide, { skipBrief = fal
     ]);
 
     if (!joined?.ok || !joined.fight) {
+      await resyncFromWorker(battleId);
       activeBattle = null;
       overlay.hidden = true;
       showAftermathToast(joined?.why || 'That battle has already ended.');
@@ -1811,6 +1865,7 @@ async function joinSelectedBattle(battleId, side = chosenSide, { skipBrief = fal
       prefetchDays();
       return false;
     }
+    joinedOk = true;
 
     const snap = joined.fight;
     const player = joined.player || null;
@@ -1827,16 +1882,7 @@ async function joinSelectedBattle(battleId, side = chosenSide, { skipBrief = fal
       buildConfig: (kit) => buildWarFight(snap, { side, player, load: kit }),
       onCancel: async () => {
         try {
-          packEpoch++;
-          const restored = await callWorker({ cmd: 'cancel', battleId });
-          if (restored?.ok && restored.pack?.hours?.length) {
-            hourQueue.length = 0;
-            ingestPack(restored.pack);
-            clockH = 0;
-            baseAbsH = hourQueue[0].day * HOURS + hourQueue[0].hour;
-            lastAppliedAbsH = -1;
-            applyHourSideEffects(hourQueue[0]);
-          }
+          await resyncFromWorker(battleId);
         } finally {
           activeBattle = null;
           overlay.hidden = true;
@@ -1853,16 +1899,11 @@ async function joinSelectedBattle(battleId, side = chosenSide, { skipBrief = fal
             battleId,
             res,
             playerWear: res.playerWear,
+            playerLost: !!res.playerLost,
             battleShipIds: meta.allBattleIds,
           });
           if (resolved?.ok && resolved.pack?.hours?.length) {
-            hourQueue.length = 0;
-            ingestPack(resolved.pack);
-            clockH = 0;
-            baseAbsH = hourQueue[0].day * HOURS + hourQueue[0].hour;
-            lastAppliedAbsH = -1;
-            shipMeta.clear();
-            applyHourSideEffects(hourQueue[0]);
+            applyPackNow(resolved.pack, { clearMeta: true });
             if (resolved.places) {
               placesNow = resolved.places;
               if (layoutWorld) layoutWorld.places = placesNow;
@@ -1888,14 +1929,17 @@ async function joinSelectedBattle(battleId, side = chosenSide, { skipBrief = fal
               player: resolved.player,
               balance: resolved.balance,
             };
-            const lostN = resolved.applied?.lost?.length || 0;
-            const takenN = resolved.applied?.taken?.length || 0;
             const winFac = resolved.applied?.won != null ? facName(snap.factions[resolved.applied.won]) : 'Draw';
             const tag = res.partial ? 'Settled after exit' : `${winFac} won`;
-            showAftermathToast(`${placeTitle}: ${tag} · ${lostN} lost${takenN ? `, ${takenN} taken` : ''}.`);
+            const detail = summarizeBattleOutcome(snap, res, resolved.applied);
+            showAftermathToast(`${placeTitle}: ${tag}. ${detail}.`);
+          } else {
+            await resyncFromWorker(battleId);
+            showAftermathToast(resolved?.why || 'Could not record battle result.');
           }
         } catch (err) {
           console.error('battle resolve failed:', err);
+          await resyncFromWorker(battleId);
           showAftermathToast(`Could not record battle result: ${err?.message || err}`);
         } finally {
           selected = null;
@@ -1912,6 +1956,7 @@ async function joinSelectedBattle(battleId, side = chosenSide, { skipBrief = fal
     return true;
   } catch (err) {
     console.error('join battle failed:', err);
+    if (joinedOk || activeBattle) await resyncFromWorker(battleId);
     activeBattle = null;
     overlay.hidden = true;
     showAftermathToast(`Could not enter battle: ${err?.message || err}`);
@@ -1962,7 +2007,7 @@ function renderInspector(curTraffic) {
         return row;
       }));
       const shipSide = inBattle ? (inBattle.shipIds?.[1]?.includes(s.id) ? 1 : 0) : null;
-      renderBattleActions(inBattle, shipSide);
+      renderBattleActions(inBattle, shipSide, inBattle ? `S:${s.id}:${inBattle.id}` : '');
       card.hidden = false;
     }
     pushDynRing(selShip.x, 4.6, selShip.z, Math.max(selShip.len * 0.78, 7), '#ffffff', 1.0);

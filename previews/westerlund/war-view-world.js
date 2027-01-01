@@ -132,19 +132,24 @@ export function world() {
     }
 
     if (cmd === 'resolve') {
-      const { battleId, res, playerWear, battleShipIds = [] } = msg;
+      const { battleId, res, playerWear, playerLost = false, battleShipIds = [] } = msg;
       const applied = applyResult(g, battleId, res);
       if (!applied?.ok) {
         return { ok: false, why: applied?.why || 'Could not apply battle result.' };
       }
-      // Carry over player's ship wear (clamped below wreck so the player can keep entering war battles)
+      // Carry over player's ship loss or surviving wear (never leave a destroyed ship fit)
       const meId = g.w.me?.ship;
       const meS = meId && g.w.ships[meId];
-      if (meS && meS.state !== 'wreck' && !battleShipIds.includes(meId) && Number.isFinite(playerWear)) {
-        const targetWear = Math.min(0.92, Math.max(meS.wear || 0, playerWear));
-        const dw = targetWear - (meS.wear || 0);
-        if (dw > 0.001) g.x('me').harm(meId, dw);
-        g.drain();
+      if (meS && meS.state !== 'wreck' && !battleShipIds.includes(meId)) {
+        if (playerLost) {
+          g.x('me').lose(meId, 'a fight', { pods: true });
+          g.drain();
+        } else if (Number.isFinite(playerWear)) {
+          const targetWear = Math.min(0.92, Math.max(meS.wear || 0, playerWear));
+          const dw = targetWear - (meS.wear || 0);
+          if (dw > 0.001) g.x('me').harm(meId, dw);
+          g.drain();
+        }
       }
 
       const nowH = absH(g);
@@ -152,7 +157,8 @@ export function world() {
       saveCheckpoint(g);
       seenMeta.clear();
 
-      const ids = battleShipIds.length ? battleShipIds : [...new Set([...(applied.lost || []), ...(applied.fled || []), ...(applied.taken || [])])];
+      const baseIds = battleShipIds.length ? battleShipIds : [...new Set([...(applied.lost || []), ...(applied.fled || []), ...(applied.taken || [])])];
+      const ids = meId && !baseIds.includes(meId) ? [...baseIds, meId] : baseIds;
       const shipsAfter = shipStates(ids);
       const balance = g.balance();
       const rem = Math.max(HOURS, HOURS - (g.w.hour || 0));
@@ -164,6 +170,7 @@ export function world() {
         places: placesOf(g.w, sys),
         shipsAfter,
         player: playerSnapshot(),
+        playerLost: !!playerLost,
         balance,
       };
     }

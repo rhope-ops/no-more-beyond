@@ -256,3 +256,61 @@ test('sandbox fights use ag/combat (no show-field.js), apply losses/damage/flee 
   assert.equal(g2.w.ships[me2].state, 'fit');
   assert.ok(g2.balance() < 1e-9);
 });
+
+test('code-review R1 locks: flee ignored after over/death, playerLost wrecks player ship, no fake damaged indices', () => {
+  // 1. Sandbox flee=true ignored when fight.over is set or player hull <= 0
+  const g = create({ seed: 6, guard: true });
+  const me = g.w.me.ship;
+  const foe = Object.keys(g.w.ships).find((id) => g.w.ships[id].own === 'pir' && g.w.ships[id].state === 'fit');
+  assert.ok(g.x('test').fight({ sides: [[me], [foe]], place: g.w.me.at }));
+  const setup = g.setup(fighter);
+  const { config, meta } = buildSandboxFight(setup);
+
+  const fDead = new Fight(config);
+  fDead.me.hull = 0;
+  fDead.dead('hull');
+  const rDead = extractSandboxResult(fDead, meta, { fled: true });
+  assert.ok(rDead.lost.includes(me), 'destroyed ship must stay lost even when fled:true');
+  assert.ok(!rDead.fled.includes(me));
+  assert.equal(rDead.won, 1);
+
+  const fWon = new Fight(config);
+  for (const e of [...fWon.foes]) fWon.ends(e, 'hull');
+  const rWon = extractSandboxResult(fWon, meta, { fled: true });
+  assert.equal(rWon.won, 0, 'won fight must stay won even when fled:true');
+  assert.ok(!rWon.fled.includes(me));
+
+  // 2. playerLost wrecks player ship in war-view-world.js when player is outside b.sides
+  const run = world();
+  const boot = run({ seed: 7, skip: 5, system: 'y1', all: true });
+  let found = null;
+  for (let i = 0; i < 6 && !found; i++) {
+    const pack = i === 0 ? boot.pack : run({}).pack;
+    for (const h of pack.hours) {
+      if (h.traffic.battles.length) {
+        found = { day: h.day, hour: h.hour, battle: h.traffic.battles[0] };
+        break;
+      }
+    }
+  }
+  assert.ok(found, 'expected a standing battle');
+  const j = run({ cmd: 'join', battleId: found.battle.id, day: found.day, hour: found.hour });
+  assert.equal(j.ok, true);
+  assert.ok(j.player?.id, 'expected living player ship');
+  const { config: wc, meta: wm } = buildWarFight(j.fight, { side: 0, player: j.player });
+  const wf = new Fight(wc);
+  wf.me.hurt.push('engines');
+  wf.s[1].hurt.push('guns');
+  wf.me.hull = 0;
+  wf.dead('hull');
+  const wr = extractWarResult(wf, wm, { partial: false });
+  assert.equal(wr.playerLost, true);
+  // Without partsById, damaged must NOT fabricate fake part index 0
+  assert.deepEqual(wr.damaged, {});
+  const res = run({ cmd: 'resolve', battleId: found.battle.id, res: wr, playerWear: wr.playerWear, playerLost: wr.playerLost, battleShipIds: wm.allBattleIds });
+  assert.equal(res.ok, true, res.why);
+  assert.equal(res.player, null, 'lost player ship must no longer be returned as active');
+  assert.equal(res.shipsAfter[j.player.id]?.state, 'wreck', 'player ship must be wreck after playerLost');
+  assert.ok(res.balance < 1e-9);
+});
+

@@ -319,9 +319,8 @@ export function extractWarResult(fight, meta, { partial = false } = {}) {
     wear[id] = d.wearNow;
     if (d.deltaWear > 0.001) hurt[id] = d.deltaWear;
     if (d.dead > 0) dead[id] = d.dead;
-    if (Array.isArray(s.hurt) && s.hurt.length) {
-      damaged[id] = s.hurt.map((part, idx) => [idx, s.dead?.includes(part) ? 1 : 0.5]);
-    }
+    const mapped = mapDamagedParts(s, meta.partsById?.[id]);
+    if (mapped.length) damaged[id] = mapped;
   };
 
   // Player ship (only counts in war battle arrays if it is one of b.sides)
@@ -336,9 +335,8 @@ export function extractWarResult(fight, meta, { partial = false } = {}) {
       const d = shipDamageSummary(fight.me);
       wear[meta.playerWorldId] = d.wearNow;
       if (d.deltaWear > 0.001) hurt[meta.playerWorldId] = d.deltaWear;
-      if (Array.isArray(fight.me.hurt) && fight.me.hurt.length) {
-        damaged[meta.playerWorldId] = fight.me.hurt.map((part, idx) => [idx, fight.me.dead?.includes(part) ? 1 : 0.5]);
-      }
+      const mappedMe = mapDamagedParts(fight.me, meta.partsById?.[meta.playerWorldId]);
+      if (mappedMe.length) damaged[meta.playerWorldId] = mappedMe;
     }
   }
 
@@ -557,12 +555,13 @@ export function extractSandboxResult(fight, meta, { fled = false } = {}) {
   const left = [];
 
   const meId = meta.meId;
-  const meDead = !fled && (fight.me.hull <= 0 || fight.over?.won === false);
+  const canFlee = !!fled && !fight.over && (fight.me.hull || 0) > 0;
+  const meDead = !canFlee && ((fight.me.hull || 0) <= 0 || fight.over?.won === false);
   if (meDead) {
     lost.push(meId);
     left.push({ kind: 'wreck', id: meId, hull: meta.ownHull, pos: [0, 0, 0], yaw: 0, len: fight.me.len || 200 });
   } else {
-    if (fled) fledList.push(meId);
+    if (canFlee) fledList.push(meId);
     const d = shipDamageSummary({ ...fight.me, crew0: meta.ownCrew0 });
     if (d.deltaWear > 0.001) hurt[meId] = d.deltaWear;
     if (d.dead > 0) dead[meId] = d.dead;
@@ -600,18 +599,18 @@ export function extractSandboxResult(fight, meta, { fled = false } = {}) {
       const d = shipDamageSummary(s);
       if (d.deltaWear > 0.001) hurt[id] = d.deltaWear;
       if (d.dead > 0) dead[id] = d.dead;
-      if (fled && s.mate) fledList.push(id);
+      if (canFlee && s.mate) fledList.push(id);
     }
   }
 
-  const won = fled ? 1 : fight.over?.won === true ? 0 : fight.over?.won === false ? 1 : null;
-  const how = fled
+  const won = canFlee ? 1 : fight.over?.won === true ? 0 : fight.over?.won === false ? 1 : null;
+  const how = canFlee
     ? 'breaks off'
     : won === 0
       ? (taken.length && !lost.some((id) => id !== meId) ? 'capture' : 'hull')
       : won === 1 ? 'hull' : 'time';
 
-  const trick = fled
+  const trick = canFlee
     ? 'flee'
     : (fight.few && (fight.few.left ?? (meta.initialMissiles || 4)) < (meta.initialMissiles || 4)) ? 'missiles'
     : fight.spine?.shots > 0 ? 'railguns'
@@ -629,6 +628,6 @@ export function extractSandboxResult(fight, meta, { fled = false } = {}) {
     left,
     trick,
     ...(meta.absent?.length && { absent: [...meta.absent] }),
-    ...(fled && { nevenite: 15 }),
+    ...(canFlee && { nevenite: 15 }),
   };
 }
