@@ -1,0 +1,103 @@
+{
+  "mode": "visual",
+  "images": 5,
+  "model": "claude-opus-5-6",
+  "effort": "medium",
+  "usage": {
+    "input_tokens": 21817,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 6424,
+    "output_tokens_details": {
+      "thinking_tokens": 2780
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "usd": 0.2157,
+  "totalUsd": 21.4782,
+  "description": "Image 1 (Plenary): The BEFORE panels show a dark dagger with a handle block and a wide crossguard. The AFTER panels show one tall faceted spindle, widest about a third of the way down, tapering to a point at top and bottom. A black vertical slot runs down the front, faint warm glow strips sit along the rear edge, and the facets are grey to blue-grey with thin panel lines and dark oval or slit marks. There is no crossguard, hilt or pommel. Image 2 (Set O), AFTER panels: Point of Order is two faceted points joined by a thick, continuous pinched waist. Casting Vote is a rounded, many-faceted lantern shape with pointed ends and a front slot. Second Reading is a similar faceted spindle with a pyramid spike on each flank. Joint Session is a four-point star from the front and a pointed almond from the side. Delegation is a spindle with a wide middle and three amber-lit horizontal galleries on each side of the front slot, holding small black diamond silhouettes. Image 3 (Sets A/C), AFTER panels: Point of Order A is a slightly wider twin-point hull with a continuous waist. Casting Vote A and Second Reading C are four-point stars. Joint Session A is an eight-point star with four long and four short arms. Delegation C is a wide horizontal faceted wing hull with three amber galleries per side. Image 4, AFTER panels: Last Word is a slim slotted spindle. Good Offices is a broad gem with black slits. Cooling-Off Period is a fat faceted ovoid. Filibuster is a slim twin-point blade with a continuous waist. Flex Cruiser is a wide faceted lantern with a dark vertical band and a cross of small diamond-shaped modules. Image 5 (Field Season): The BEFORE panel shows a white ship with an open shelf block amidships. The AFTER panels show a long white panelled hull with blue trim and a pointed bow, flanked by two long side pods. Each pod has an open trench with rows of small white craft and a blue-framed rectangular mouth at the front. There is also a low dorsal structure with a blue window strip, a mast, two dark stern panels, blue engine plumes and small mounts around the hull.",
+  "findings": [
+    {
+      "severity": "MINOR",
+      "place": "Image 4, Flex Cruiser, AFTER Front (left and right tips), AFTER Side (centre) and AFTER Detail (far left tip)",
+      "problem": "This is the weakest Congress hull and the closest to a MAJOR. The side tips look like small pyramids pushed into the body: there is a visible step or notch in the outline, and the side view shows a four-sided pyramid sitting on the flank. This breaks the seamless rule. With the large flat facets, the hull reads as a low-poly lantern.",
+      "repair": "Blend the side tips into the main hull with shared edge loops so the outline runs unbroken to the point. Add secondary bevels on the largest facets."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Images 2 and 3, Delegation (O) and Delegation (C), AFTER Detail",
+      "problem": "The galleries are clean and lit, but the Proxy fighters appear only as flat black diamond silhouettes on flat amber plates. They look like cut-outs or film perforations rather than parked craft, and little bay depth is visible. About 7 silhouettes per gallery and 6 galleries are visible from the front, or roughly 42, so the captioned 84 cannot be confirmed from these views.",
+      "repair": "Light the fighters from the front or side so their metal hulls and edges show. Deepen the bays, add cradles or rails, and include a rear view or a count overlay that proves all 84."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Images 2 and 4, front and 3/4 views of Casting Vote (O), Good Offices, Cooling-Off Period and Flex Cruiser; also the blue centre facet in Second Reading (O) AFTER Detail",
+      "problem": "Single facets jump abruptly from dark grey to pale blue beside near-identical neighbours. This creates a patchwork that looks like painted tiles or flat-shaded low-poly geometry. It also makes symmetric hulls look asymmetric, most clearly with the single blue panel left of the slot on Good Offices.",
+      "repair": "Soften the reflection contrast between facets with a smoother environment map, slightly higher roughness and small edge bevels. Use a visible directional brushed-metal grain so the facets read as one material."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Image 2, Second Reading (O), AFTER Front and AFTER Side",
+      "problem": "The two flank spikes look like separate pyramids attached to a finished ovoid hull. The side view shows a hard diamond-shaped junction with one bright facet, so the intended diamond-to-star transition is not seamless.",
+      "repair": "Start the flank points from the main shoulder facets and carry the facet lines through into the spikes."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Images 2 and 3, Joint Session (O), Casting Vote (A) and Second Reading (C), AFTER Front and 3/4",
+      "problem": "The three ships share almost the same four-point star design, with the same bright triangular facet near the centre. At 601 m, 1,100 m and 1,901 m they are hard to tell apart without captions, which weakens both the class progression and the 'not all stars' rule.",
+      "repair": "Keep the full star for the largest class. Move Casting Vote (A) closer to a diamond and give each class its own arm ratio, centre treatment or slot layout."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Image 1, Shoulder & Fuller Detail and Lower Facet Detail; Image 4, Good Offices and Cooling-Off Period AFTER Detail",
+      "problem": "Semi-transparent dark ovals and streaks on the facets look like smudges or stains. They do not read as ports, hatches or weapon recesses, which weakens the sense of scale on a 5,202 m ship.",
+      "repair": "Replace them with real recessed geometry that has crisp edges and interior shading, or remove them. Add finer detail at Plenary's scale."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Image 1, AFTER Side Profile (left edge) and Lower Facet Detail (left edge); similar on other Congress side views",
+      "problem": "The drive glow appears as a soft rectangular haze with fine comb-like horizontal lines. It looks like a stack of transparent sheets, not exhaust from a defined emitter.",
+      "repair": "Smooth the glow falloff to remove the line banding, and anchor it to a visible recessed emitter slit."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Image 5, AFTER Front Elevation and Hangar & Launch Corridor Detail, front ends of both side pods below the launch mouths",
+      "problem": "The pods end in blunt, nearly flat rounded caps under the blue-framed mouths. They look sliced off and unfinished beside the tapered bow, and they undercut the streamlined shape.",
+      "repair": "Taper or fair the lower pod noses into the launch mouth frames, or give the blunt face a purpose such as doors, sensors or a recovery aperture."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Image 5, AFTER Side Profile, thin plates above and below the hull; AFTER Top Plan View, small mounts outside the pods",
+      "problem": "Several defensive mounts appear as thin plates standing slightly off the hull with little visible support. At this size they look nearly detached. I cannot confirm an actual gap from these views.",
+      "repair": "Seat the mounts on visible barbettes or faired bases that clearly meet the hull, then check them in a close-up."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Image 5, AFTER 3/4 Bow Hero View and Hangar & Launch Corridor Detail, open trench on the near side",
+      "problem": "The docked craft are clear in the top plan view, but from the hero angle the trench shows mainly a row of dark square openings that look like windows. The carrier role is less obvious from the most important angle.",
+      "repair": "Raise or angle the docked probes, light the trench more strongly, and place one or two craft on the rails or leaving the launch mouth."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Image 5, AFTER Front Elevation and Hangar & Launch Corridor Detail, forward end of the dorsal deck",
+      "problem": "The flat dorsal deck ends as a hard slab overhanging the rounded bow, so it looks laid on top of the hull.",
+      "repair": "Fair the front edge of the deck into the bow with a curved transition."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Image 4, sheet title 'ROLES, FLEX & CRAFT'",
+      "problem": "The title promises craft, but the sheet has no craft row. The Proxy fighter is never shown up close, so its design cannot be judged.",
+      "repair": "Add a Proxy fighter row with 3/4, front, side and detail views, or correct the title."
+    }
+  ],
+  "toy_or_impossible": "No AFTER ship reaches MAJOR for toy, lego or block geometry. Plenary no longer has a crossguard or hilt, Casting Vote (O) is no longer a bare octahedron, and Point of Order and Filibuster have continuous waists instead of sticks. The closest to a toy look are Flex Cruiser, Casting Vote (O) and Cooling-Off Period, whose large flat facets and patchwork shading suggest low-poly lanterns. Flex Cruiser's stepped side tips make it the worst case. Field Season looks like a plausible carrier, with side launch corridors, visible docked craft, forward mouths, a mast, drives and stern panels. Its blunt pod ends and thin stand-off mounts are the least convincing parts. I see nothing clearly physically impossible and no definite z-fighting, though still images cannot rule out flicker in motion.",
+  "occlusions": "No incoming attacks are shown in these sheets, so attack occlusion cannot be judged. No text is covered: titles, dimensions and panel labels are readable and do not overlap the ships. Some detail panels crop the hull at the frame edge, which looks like deliberate close-up framing.",
+  "people": "No people are visible in any of the five images, so there are no jobs or hand-held items to report.",
+  "likeness": "Nothing looks like a direct copy, and no brand marks are visible. There are some loose associations. The four-point stars (Joint Session O, Casting Vote A, Second Reading C) recall a compass rose, the NATO emblem or a common 'sparkle' icon, and the eight-point Joint Session A also resembles a compass rose. Field Season's twin flank pods with launch corridors loosely recall the Battlestar Galactica layout, although its white ceramic hull, blue trim and pointed bow set it apart. Plenary suggests a spearhead or cut gem rather than a specific known ship."
+}

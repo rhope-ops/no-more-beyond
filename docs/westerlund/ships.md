@@ -1,5 +1,5 @@
 # Ships and hulls
-Settled rulings. Dates are of 2026.
+Settled rulings. Dates are of 2026 unless marked 2027.
 
 ## Classes
 - Seven: Fighter, Corvette, Frigate, Cruiser, Battlecruiser, Dreadnought, Sovereign (Dec 29).
@@ -34,10 +34,10 @@ Settled rulings. Dates are of 2026.
 | Extrasolar Union | chisel wedge, thick plate, guns in the spine (Dec 22) | class code and number on roof and belly, same size (Dec 22) | a comical gun on top |
 | Jovian Systems Navy | black square monoliths, closed (Dec 21); a few ships may differ, but never look like ASI (Dec 29) | geometric signs (Dec 22) | the look of ASI (Dec 28) |
 | No More Beyond | a triangle with the tip to the front, at every size (Dec 30); one keel below on all its ships, also on Rhenium (Dec 30, 31); an aggressive stern (Dec 22) | iridescent (Dec 22); the keel halfway between the black pearl and a white one (Dec 31) | a head bolted onto another body (Dec 30) |
-| UIC | the smooth former shapes of No More Beyond (Dec 22) | white (Dec 22) | - |
+| UIC | the smooth former shapes of No More Beyond (Dec 22). **2027-01-01 Field Season (`uic-R-role7`) ruling** (replaces Dec 31 open cubicle shelf block): *"Field Season doesn't look plausible as a Carrier."* Streamlined ~1,200 m carrier hull with pressurized launch/recovery corridors, electromagnetic rails, integrated telemetry overlook, docked probes, and stern radiators | white (Dec 22) | open shelf-block carrier hull |
 | Golden Federation | a wedge with its point at mid-height (Dec 22) | dark hull, gold as an accent (Dec 22); painted designs (Dec 22) | a forehead, beak or chin; too much gold |
 | Perdition's Reach | the pilot is the ship: machine, living tissue, ribs like bone over it (Dec 22); no windows, no bridge | war paint only after confirmed kills (Dec 22) | skeletons, animal figures, cartoon horror |
-| The Congress | small ships are diamonds, like two blades that share a handle; larger ones become stars; not all stars (Dec 30, replaces stars for warships and diamonds for working ships). Upright, seamless, exactly symmetrical (Dec 22) | darker silver (Dec 26), no paint | rings, parts at the sides, thin spikes, curves |
+| The Congress | small ships are diamonds, like two blades that share a handle; larger ones become stars; not all stars (Dec 30, replaces stars for warships and diamonds for working ships). Upright, seamless, exactly symmetrical (Dec 22). **2027-01-01 rework ruling** (replaces earlier Congress shapes from Dec 31): *"I dislike every shape you made for Congress vessels."* Sculpted multi-bevel faceted diamond/kunai/star-diamond architecture, no bare primitive octahedrons, no barbell sticks, no literal sword crossguards/hilts | darker silver (Dec 26), no paint | rings, parts at the sides, thin spikes, curves, literal crossguard/hilt/pommel, bare octahedrons, barbell sticks |
 | ASI | thin dark slivers, closed, no lamp or window | slightly blacker than dark, not the blackest (Dec 22) | - |
 | Xenoforms | unknown, and changing | - | human parts |
 
@@ -51,7 +51,7 @@ Settled rulings. Dates are of 2026.
 | Jovian Systems Navy | Zeus, approved Dec 30 |
 | UIC | Copernicus (before: Full Disclosure), 3,032 m, approved Dec 30 |
 | No More Beyond | Osmium (before: Hostile Takeover), 3,000 m, the version with the keel, chosen Dec 30 |
-| The Congress | a massive ship like a sword, tip down (Dec 30); no picture yet |
+| The Congress | **Plenary** — **2027-01-01 ruling** (replaces Dec 31 literal sword with crossguard/hilt/pommel): *"the sword you made, Plenary, is too literal. ... it's supposed to remind me of a sword shape, like an huge diamond 💎 but narrower on top and bottom."* Monumental elongated faceted diamond, tip down, evoking a sword through sculpted diamond geometry only |
 | Innumerable Vanguard | look C, an empty middle (Dec 29) |
 
 ## Also approved

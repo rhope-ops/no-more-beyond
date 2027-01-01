@@ -1,5 +1,5 @@
 // Written by tag-models.mjs. Do not change it by hand. [id, name, tags]; a tag with ? is hidden from the player
-export const SOURCE = '04026ec415b22fbd';
+export const SOURCE = 'cd6e6cd1bf864484';
 export const CONTENT = [
   ["spc/P/fighter1","Side Hustle","arms:missiles arms:rail can:fight faction:spc kind:ship role:fighter size:tiny"],
   ["spc/R/role11","The Neighbours' Kids","arms:rail can:fight faction:spc kind:ship role:drones size:tiny"],
@@ -202,7 +202,7 @@ export const CONTENT = [
   ["uic/B/ship3","Long Study","arms:flak arms:laser arms:missiles arms:rail can:carry can:fight cargo:containers faction:uic has:folder has:habitat has:sensors has:shield kind:ship role:freighter size:large"],
   ["uic/R/role6","Free of Charge","arms:flak arms:laser arms:rail can:carry can:fight cargo:containers faction:uic has:folder has:habitat has:sensors has:shield kind:ship role:freighter size:large"],
   ["uic/R/role9","Open Case","arms:flak arms:laser arms:missiles arms:rail can:carry can:fight can:salvage can:tow cargo:hold faction:uic has:crane has:cutter has:folder has:habitat has:sensors kind:ship role:salvage size:large story:relic"],
-  ["uic/R/role7","Field Season","arms:flak arms:laser arms:missiles arms:rail can:carry can:fight can:launch cargo:hold faction:uic has:folder has:habitat has:sensors has:shield kind:ship role:carrier size:capital"],
+  ["uic/R/role7","Field Season","arms:flak arms:laser arms:missiles arms:rail can:carry can:fight can:launch cargo:hold faction:uic has:folder has:sensors kind:ship role:carrier size:capital"],
   ["uic/R/role8","Proof by Force","arms:beam arms:flak arms:laser arms:missiles arms:rail can:carry can:fight cargo:hold faction:uic has:folder has:habitat has:shield kind:ship role:siege size:capital"],
   ["uic/A/ship4","Last Resort","arms:beam arms:flak arms:missiles arms:rail can:fight faction:uic has:folder has:habitat has:sensors has:shield kind:ship role:sovereign size:sovereign"],
   ["uic/B/ship4","Unless Provoked","arms:flak arms:laser arms:missiles arms:rail can:fight faction:uic has:folder has:habitat has:sensors has:shield kind:ship role:sovereign size:sovereign"],
