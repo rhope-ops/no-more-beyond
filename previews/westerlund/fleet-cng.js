@@ -4,8 +4,8 @@
 import { SKIN, skinOff } from './skin.js'; import { seats } from './draft-glass.js';
 import { M, CER, DK, COP, BD } from './hull-cng.js';
 import { star, kunai, sword, radiantStar, faceted, innerAt, hull, mini, proxy, trim, up, side, on, engine, row, put } from './star-cng.js';
-export const pal = { arms: 'cng', hull: '#68737b', hullChamfer: '#748088', hull3: '#4c555d', bayBack: '#e2a35a', ember: '#e07a32', hull2: '#464e54', dark: '#0d1014', trim: '#8a6a4a', rad: '#242628', tank: '#747a7f', truss: '#3f4347', window: '#c9c4b4', engine: '#a8d4ff', fold: '#ffae5c', beacon: '#c9c4b4', lens: '#14191e', hot: '#3a2a20', cop: '#a98156', cer: '#20242a', cer2: '#15191e', rim: '#8d9398', edge: '#a8b4bd', body: '#666b6f', body2: '#24272a' };
-export const look = { wear: .01, haz: '#4d5054', iri: '#1a1e22', plume: '#fff0d2', panel: 9 };
+export const pal = { arms: 'cng', hull: '#383f47', hullChamfer: '#525b66', hull3: '#23282e', bayBack: '#1d2d3f', ember: '#a2cde9', hull2: '#262c33', dark: '#030406', trim: '#5f6975', rad: '#15181c', tank: '#505862', truss: '#282e35', window: '#ccd8e2', engine: '#d8e8f4', fold: '#b8d6ea', beacon: '#dde6ee', lens: '#090c10', hot: '#181e26', cop: '#606b76', cer: '#10141a', cer2: '#07090d', rim: '#8b96a2', edge: '#d4dce4', body: '#58606a', body2: '#1b1f25' };
+export const look = { wear: .004, haz: '#3a4048', iri: '#0c1015', plume: '#d4e6f4', panel: 9 };
 const U = Math.PI * 2, { cos, sin, max, hypot } = Math, RIM = [.46, .8, 0, 0], MARGIN = [.42, .66, 0, 0];
 const poly = (n, r = 0) => Array.from({ length: n }, (_, i) => [cos(r + i / n * U), sin(r + i / n * U)]), SQ = [[1, 1], [-1, 1], [-1, -1], [1, -1]], C8 = poly(8), C12 = poly(12);
 const br = (k, x, y, z, l, h, w, col = 'hull2', mat = DK) => k.loft([[x - l / 2, w / 2, h / 2, y, z], [x + l / 2, w / 2, h / 2, y, z]], SQ, col, mat);
@@ -33,212 +33,260 @@ export const bodies = {
   loader(q, near) { q.at(0, 2.3, 0, (p) => { trunk(p, 4, 1.15, .6, near); for (const e of [-1, 1]) { for (const x of [-1.4, 1.2]) limb(p, [[x, 0, e * 1.1], [x * 1.4, 1.1, e * 2.3], [x * 1.7, -1.5, e * 2.7]], .3, near); limb(p, [[1.9, -.1, e * .6], [3, .7, e * 1], [4, -.4, e * .7]], .26, near); } }); },
 };
 
-// ---- the Congress hulls: multi-bevel sculpted faceted diamonds and twin-kunai evolving into architectural star-diamonds, culminating in Plenary (a monumental elongated narrow-top/narrow-bottom diamond evoking a sword tip-down). Seamless, symmetrical, darker brushed silver.
 const gun = (a, b, w, deep, name, more) => ({ kind: 'gun', a: Array.isArray(a) ? a : [a, 0], b: Array.isArray(b) ? b : [b, 0], w, deep, name, ...more });
 const pd = (a, b, w, deep, barrels = 2, more) => ({ kind: 'pd', a, b, w, deep, barrels, ...more });
-export const langs = { O: ['The Diamond', 'Sculpted multi-bevel kunai-diamonds and star-gems, culminating in the elongated diamond Sovereign. Nobody sees a door until it opens.'], A: ['The Star', 'Sculpted multi-bevel kunai and star-diamonds, culminating in the elongated diamond Sovereign. Nobody sees a door until it opens.'], C: ['The Star', 'More ships of the same family.'] };
+export const langs = { O: ['The Blade', 'Razor-faceted hollow-ground obsidian-silver monoliths and predatory cruciform flagships, culminating in Plenary.'], A: ['The Cruciform', 'Towering tiered double-blade monoliths and unequal twin-dagger darts, culminating in Plenary.'], C: ['The Cruciform', 'More ships of the same lineage.'] };
 
-// Shared faceted hull curves for Set A / C (stations also exported as `stars` for station-cng.js compatibility)
-const A_SHIP1 = () => kunai(160, 52, 28, { at: .52, mid: .46, dmid: .58 });
-const A_SHIP2 = () => radiantStar(300, 210, 108, [[1, 0], [.28, .28], [0, 1]], { t1: .48, d1: .76, t2: .76, d2: .38 });
-const C_HEAVY = () => radiantStar(550, 340, 152, [[1, 0], [.22, .22], [0, 1]], { t1: .46, d1: .74, t2: .74, d2: .36 });
-const A_SHIP3 = () => radiantStar(950, 640, 360, [[1, 0], [.30, .15], [.54, .60], [.16, .30], [0, 1]], { t1: .44, d1: .74, t2: .74, d2: .36 });
-const C_CARRIER = () => faceted(540, 963, 280, [
-  [1, 0, 0, 0, 0], [.64, .18, .36, .11, .22], [.36, .52, .78, .35, .52], [.16, .86, .95, .62, .67],
-  [0, 1.0, 1.0, .72, .70], [-.16, .86, .95, .62, .67], [-.36, .52, .78, .35, .52], [-.64, .18, .36, .11, .22], [-1, 0, 0, 0, 0],
+// Shared brutalist hollow-ground hull definitions for Sets A / C (exported as `stars` for external compatibility)
+const A_SHIP1 = () => kunai(160, 26, 14, {
+  at: .42, atBot: -.26, botW: .66, mid: .24, dmid: .36,
+  fuller: { yTop: .66, yBot: -.60, w: .18, d: .26, taper: .08, glow: true },
+  blades: [
+    { yTop: .58, yMid: .42, yBot: .16, yTip: .20, zTip: 1.0, rootIn: .40, thick: 9, collar: false },
+    { yTop: -.12, yMid: -.26, yBot: -.48, yTip: -.38, zTip: .66, rootIn: .40, thick: 7.5, collar: false },
+  ],
+});
+// Casting Vote (A): high-swept single razor blade cruiser (600 × 196 × 106 m — 3.06:1, distinct from Second Reading & Joint Session!)
+const A_SHIP2 = () => faceted(300, 98, 53, [
+  [1, 0, 0, 0, 0], [.66, .11, .16, .05, .07], [.36, .24, .44, .11, .19], [.18, .50, 1.0, .23, .42],
+  [-.10, .28, .56, .13, .23], [-.44, .14, .30, .065, .13], [-.74, .05, .10, .023, .042], [-1, 0, 0, 0, 0],
 ], {
-  fuller: { yTop: .52, yBot: -.52, w: .042, d: .16, taper: .09, glow: true },
-  creases: [.64, .36, .16, 0, -.16, -.36, -.64],
-  belt: 0,
+  fuller: { yTop: .61, yBot: -.66, w: .18, d: .28, taper: .08, glow: true },
+  creases: [.66, .36, .18, -.10, -.44, -.74],
+  belt: .18 * 300,
+  blades: [{ yTop: .36, yMid: .18, yBot: -.08, yTip: .12, zTip: 1.0, rootIn: .38, thick: 13, collarFrac: .38 }],
+  shells: [{ yTop: .44, yMid: .16, yBot: -.34, zIn: .62, zOut: .96, xOff: .08, thick: .065, tipTop: .50, tipBot: -.42, col: 'hull3', ribStep: .26 }],
+  ribs: { yTop: .56, yBot: -.60, step: 14, depth: .26, wFrac: .78, thick: 1.4 },
+});
+// Second Reading (C): low-swept heavy halberd monolith (1,100 × 384 × 178 m — 2.86:1, distinct low down-swept blades!)
+const C_HEAVY = () => faceted(550, 192, 89, [
+  [1, 0, 0, 0, 0], [.62, .08, .19, .037, .08], [.30, .18, .44, .083, .185], [-.06, .44, 1.0, .202, .42],
+  [-.26, .26, .58, .12, .24], [-.52, .12, .28, .055, .12], [-.78, .045, .10, .021, .042], [-1, 0, 0, 0, 0],
+], {
+  fuller: { yTop: .59, yBot: -.68, w: .15, d: .28, taper: .08, glow: true },
+  creases: [.62, .30, -.06, -.26, -.52, -.78],
+  belt: -.06 * 550,
+  blades: [{ yTop: .16, yMid: -.08, yBot: -.38, yTip: -.24, zTip: 1.0, rootIn: .40, thick: 18, collarFrac: .34 }],
+  shells: [{ yTop: .42, yMid: .04, yBot: -.40, zIn: .62, zOut: .96, xOff: .08, thick: .065, tipTop: .48, tipBot: -.48, col: 'hull3', ribStep: .22 }],
+  ribs: { yTop: .55, yBot: -.62, step: 18, depth: .26, wFrac: .76, thick: 2.2 },
+});
+// Joint Session (A): towering 2.97:1 predatory double-blade monolith (1,900 × 640 × 310 m) — dominant cross-blade + steeply swept, varied-length dark diagonal spikes!
+const A_SHIP3 = () => faceted(950, 320, 155, [
+  [1, 0, 0, 0, 0], [.64, .085, .18, .039, .076], [.32, .21, .45, .097, .189], [.10, .46, 1.0, .212, .42],
+  [-.16, .28, .61, .129, .256], [-.46, .14, .30, .064, .126], [-.76, .05, .10, .023, .042], [-1, 0, 0, 0, 0],
+], {
+  fuller: { yTop: .63, yBot: -.70, w: .14, d: .28, taper: .08, glow: true },
+  creases: [.64, .32, .10, -.16, -.46, -.76],
+  belt: .10 * 950,
+  blades: [{ yTop: .22, yMid: .02, yBot: -.24, yTip: -.02, zTip: 1.0, rootIn: .40, thick: 30, collarFrac: .34 }],
+  // Distinct upper (shorter, steeper) and lower (longer, wider) dark recessed diagonal spikes with thick stepped roots
+  diagSpikes: [
+    { ys: [1], yRoot: .26, rootHalfY: .09, yTip: .62, zTip: .38, thick: 24 },
+    { ys: [-1], yRoot: .18, rootHalfY: .10, yTip: .46, zTip: .54, thick: 24 },
+  ],
+  shells: [
+    { yTop: .44, yMid: .12, yBot: -.38, zIn: .62, zOut: .96, xOff: .08, thick: .065, tipTop: .52, tipBot: -.48, col: 'hull3', ribStep: .18 },
+    { yTop: .56, yMid: .34, yBot: -.12, zIn: .72, zOut: 1.02, xOff: .045, thick: .045, tipTop: .62, tipBot: -.20, col: 'hull', ribStep: .24 },
+  ],
+  ribs: { yTop: .58, yBot: -.64, step: 26, depth: .24, wFrac: .76, thick: 3.8 },
+});
+// Delegation (C): ultra-sleek razor-thin sweeping twin-blade dreadnought carrier (580 m tall × 1,926 m span × ~160 m deep = 3.32:1!) — ZERO spinning-top slab, ZERO stray seams!
+const C_CARRIER = () => faceted(290, 963, 78, [
+  [1, 0, 0, 0, 0], [.58, .06, .18, .028, .076], [.26, .20, .54, .092, .23], [.04, 1.0, 1.0, .44, .40],
+  [-.14, .56, .66, .25, .28], [-.44, .18, .26, .082, .11], [-.74, .06, .08, .028, .034], [-1, 0, 0, 0, 0],
+], {
+  fuller: { yTop: .58, yBot: -.58, w: .042, d: .24, taper: .08, glow: true },
+  creases: [.58, .26, .04, -.14, -.44, -.74],
+  belt: .04 * 290,
+  ribs: { yTop: .50, yBot: -.50, step: 20, depth: .26, wFrac: .74, thick: 2.2 },
 });
 export const stars = { ship1: A_SHIP1(), ship2: A_SHIP2(), ship3: A_SHIP3(), heavy: C_HEAVY(), carrier: C_CARRIER() };
 
-// Shared Sovereign builder: Plenary — monumental elongated vertical faceted diamond (5,200 m tall, 1,680 m wide, 1,040 m deep),
-// narrower on top and bottom with bevelled upper-mid shoulders and recessed axial fuller evoking a sword tip-down (ZERO crossguard/hilt/pommel).
+// Shared Sovereign builder: Plenary — terrifyingly slender 5,200 m obsidian-steel blade monolith (1,092 m wide = 21% H, ~640 m deep = 12.3% H),
+// acute needle apexes (< 10°), high sharp angular shoulders (ZERO crossguard!), hollow-ground concave blade, stepped outer armor sheaths, deep shadowed canyon with 44 m ribs.
 export const plenarySword = (k) => {
-  const C = sword(2600, 840, 520);
+  const C = sword(2600, 546, 252);
   const front = [
-    // 12 main blade guns: central axial fuller + upper spire + 5 paired inner-facet blade batteries parallel to the bevel ridge
-    gun([-1680, 0], [1160, 0], 28, 170, 'Center blade', { n: 16 }),
-    gun([1540, 0], [2160, 0], 18, 86, 'Upper and lower blade', { n: 6 }),
-    gun(innerAt(C, .34, 960), innerAt(C, .34, 440), 18, 128, 'Upper and lower blade', { n: 8 }),
-    gun(innerAt(C, .40, 300), innerAt(C, .40, -280), 18, 128, 'Blade gun', { n: 8 }),
-    gun(innerAt(C, .40, -420), innerAt(C, .40, -1000), 16, 112, 'Upper and lower blade', { n: 8 }),
-    gun(innerAt(C, .40, -1140), innerAt(C, .40, -1660), 14, 90, 'Upper and lower blade', { n: 6 }),
-    gun(innerAt(C, .76, 860), innerAt(C, .76, 300), 16, 108, 'Blade gun', { n: 6 }),
-    // 6 paired missile cells strictly inside the upper shoulder inner facets (crisp narrow slits, zero oval smudge)
-    { kind: 'cell', w: 7.5, deep: 56, taper: .14, row: row(6, (i) => { const y = 1480 - i * 74; return [innerAt(C, .54, y), innerAt(C, .54, y - 46)]; }) },
-    // 16 front paired PD slits (8 definitions x 2 L/R = 16 slits x 2 barrels = 32 front PD barrels)
-    pd(innerAt(C, .76, 1780), innerAt(C, .76, 1680), 6.5, 34, 2),
-    pd(innerAt(C, .80, 1240), innerAt(C, .80, 1140), 6.5, 34, 2),
-    pd(innerAt(C, .80, 180), innerAt(C, .80, 80), 6.5, 34, 2),
-    pd(innerAt(C, .80, -160), innerAt(C, .80, -260), 6.5, 34, 2),
-    pd(innerAt(C, .80, -520), innerAt(C, .80, -620), 6.5, 34, 2),
-    pd(innerAt(C, .80, -880), innerAt(C, .80, -980), 6.5, 34, 2),
-    pd(innerAt(C, .80, -1260), innerAt(C, .80, -1360), 6.5, 34, 2),
-    pd(innerAt(C, .76, -1780), innerAt(C, .76, -1880), 6.5, 34, 2),
-    // Recessed architectural detail slits along the outer bevel terrace
-    { kind: 'pane', a: innerAt(C, .56, 200), b: innerAt(C, .56, -860), w: 5.5, t: 9, n: 12 },
-    { kind: 'pane', a: innerAt(C, .56, -1040), b: innerAt(C, .56, -1680), w: 4.5, t: 8, n: 8 },
-    { kind: 'jet', w: 10, deep: 30, a: [2320, 42], b: [2420, 22] },
-    { kind: 'jet', w: 10, deep: 30, a: [-2260, 42], b: [-2380, 22] },
+    // 12 main blade guns: central axial fuller + upper spire + 5 paired inner-facet blade batteries (strictly clear of outer shells!)
+    gun([-1680, 0], [1160, 0], 20, 86, 'Center blade', { n: 16 }),
+    gun([1540, 0], [2160, 0], 12, 42, 'Upper and lower blade', { n: 6 }),
+    gun(innerAt(C, .30, 980), innerAt(C, .30, 440), 14, 64, 'Upper and lower blade', { n: 8 }),
+    gun(innerAt(C, .34, 300), innerAt(C, .34, -280), 13, 58, 'Blade gun', { n: 8 }),
+    gun(innerAt(C, .34, -420), innerAt(C, .34, -1000), 11, 50, 'Upper and lower blade', { n: 8 }),
+    gun(innerAt(C, .34, -1140), innerAt(C, .34, -1660), 8.5, 38, 'Upper and lower blade', { n: 6 }),
+    gun(innerAt(C, .72, 920), innerAt(C, .72, 340), 12, 54, 'Blade gun', { n: 6 }),
+    // 6 paired missile cells strictly inside upper shoulder inner facets (12 total)
+    { kind: 'cell', w: 6.0, deep: 34, taper: .14, row: row(6, (i) => { const y = 1480 - i * 74; return [innerAt(C, .52, y), innerAt(C, .52, y - 46)]; }) },
+    // 16 front paired PD slits (8 definitions x 2 L/R x 2 barrels = 32 front PD barrels)
+    pd(innerAt(C, .68, 1780), innerAt(C, .68, 1680), 4.6, 20, 2),
+    pd(innerAt(C, .72, 1260), innerAt(C, .72, 1160), 5.0, 22, 2),
+    pd(innerAt(C, .72, 180), innerAt(C, .72, 80), 5.0, 22, 2),
+    pd(innerAt(C, .72, -160), innerAt(C, .72, -260), 4.8, 20, 2),
+    pd(innerAt(C, .72, -520), innerAt(C, .72, -620), 4.6, 20, 2),
+    pd(innerAt(C, .72, -880), innerAt(C, .72, -980), 4.4, 18, 2),
+    pd(innerAt(C, .72, -1260), innerAt(C, .72, -1360), 4.0, 16, 2),
+    pd(innerAt(C, .68, -1780), innerAt(C, .68, -1880), 3.6, 14, 2),
+    // Crisp recessed architectural detail seams inside outer bevel terrace
+    { kind: 'pane', a: innerAt(C, .56, 200), b: innerAt(C, .56, -860), w: 4.0, t: 7, n: 12 },
+    { kind: 'pane', a: innerAt(C, .56, -1040), b: innerAt(C, .56, -1680), w: 3.2, t: 6, n: 8 },
+    { kind: 'jet', w: 7, deep: 20, a: [2320, 26], b: [2420, 14] },
+    { kind: 'jet', w: 7, deep: 20, a: [-2260, 26], b: [-2380, 14] },
   ];
   const back = [
-    // Matching parallel drive slits in the -X inner facets
-    engine(innerAt(C, .36, 1140), innerAt(C, .36, 420), 16, 108, 1020),
-    engine(innerAt(C, .42, 280), innerAt(C, .42, -460), 16, 108, 1080),
-    engine(innerAt(C, .42, -600), innerAt(C, .42, -1480), 14, 96, 980),
-    engine(innerAt(C, .74, 860), innerAt(C, .74, 260), 14, 96, 960),
-    engine([1560, 48], [2080, 26], 11, 74, 720),
-    // 4 rear paired PD slits (2 definitions x 2 L/R = 4 slits x 2 barrels = 8 rear PD -> 40 PD barrels total)
-    pd(innerAt(C, .78, -60), innerAt(C, .78, -160), 6.5, 34, 2),
-    pd(innerAt(C, .78, -960), innerAt(C, .78, -1060), 6.5, 34, 2),
-    { kind: 'jet', w: 10, deep: 30, a: [2320, 42], b: [2420, 22] },
-    { kind: 'jet', w: 10, deep: 30, a: [-2260, 42], b: [-2380, 22] },
+    engine(innerAt(C, .32, 1140), innerAt(C, .32, 420), 12, 54, 620),
+    engine(innerAt(C, .36, 280), innerAt(C, .36, -460), 12, 54, 660),
+    engine(innerAt(C, .36, -600), innerAt(C, .36, -1480), 10, 48, 560),
+    engine(innerAt(C, .70, 900), innerAt(C, .70, 300), 10, 48, 560),
+    engine([1560, 28], [2080, 16], 8, 38, 420),
+    // 4 rear paired PD slits (2 definitions x 2 L/R x 2 barrels = 8 rear PD -> 40 PD barrels total)
+    pd(innerAt(C, .70, -60), innerAt(C, .70, -160), 4.8, 20, 2),
+    pd(innerAt(C, .70, -960), innerAt(C, .70, -1060), 4.4, 18, 2),
+    { kind: 'jet', w: 7, deep: 20, a: [2320, 26], b: [2420, 14] },
+    { kind: 'jet', w: 7, deep: 20, a: [-2260, 26], b: [-2380, 14] },
   ];
-  hull(k, C, 4.2, { front, back });
-  put(k, [['bridge', 'Mind core', 110, 720, 150], ['bridge', 'Second mind core', 110, 40, 140], ['reactor', 'Reactor', -120, 560, 165]]);
+  hull(k, C, 3.6, { front, back });
+  // Seated solidly inside the slender ~640 m deep spine
+  put(k, [['bridge', 'Mind core', 62, 780, 74], ['bridge', 'Second mind core', 58, 220, 66], ['reactor', 'Reactor', -66, 620, 82]]);
 };
 
 export const models = { A: {
-  // Sculpted twin-kunai with broad continuous chamfered diamond waist (320 m tall)
-  ship1: ['Point of Order', 'Escort: one mind. Sculpted twin kunai joined by a chamfered spine, 320 m tall', (k) => {
-    const C = stars.ship1, t = trim(C, .55);
-    hull(k, C, .28, {
-      front: [gun(-104, 104, 2.4, 11, 'Blade gun', { n: 10 }), ...t.jets],
-      back: [engine(innerAt(C, .46, 112), innerAt(C, .46, 26), 1.6, 8, 62), engine(innerAt(C, .46, -26), innerAt(C, .46, -112), 1.6, 8, 62), ...t.jets],
+  // Razor twin-dagger dart (320 × 52 × 28 m, ZERO bowling-pin bulge)
+  ship1: ['Point of Order', 'Escort: one mind. Razor twin-dagger dart fused along a recessed obsidian spine, 320 m tall', (k) => {
+    const C = stars.ship1, t = trim(C, .38);
+    hull(k, C, .22, {
+      front: [gun(-104, 104, 1.6, 6.2, 'Blade gun', { n: 10 }), ...t.jets],
+      back: [engine(innerAt(C, .44, 112), innerAt(C, .44, 26), 1.1, 4.5, 36), engine(innerAt(C, .44, -26), innerAt(C, .44, -112), 1.1, 4.5, 36), ...t.jets],
     });
-    put(k, [['bridge', 'Mind core', 6, 46, 9], ['reactor', 'Reactor', -8, -46, 9]]);
+    put(k, [['bridge', 'Mind core', 3.0, 58, 4.5], ['reactor', 'Reactor', -3.8, -48, 4.5]]);
   }],
-  // Sculpted radiating 4-point star-diamond cruiser (600 m tall, 4 blade guns + 4 PD, 0 blind guns)
-  ship2: ['Casting Vote', 'Cruiser: three minds, 700 bodies. A sculpted four-point star-diamond cruiser, 600 m tall', (k) => {
-    const C = stars.ship2, t = trim(C, 1.5);
-    hull(k, C, .85, {
+  // High-swept razor blade cruiser (600 × 196 × 106 m — 3.06:1, 4 blade guns + 4 PD, 0 blind)
+  ship2: ['Casting Vote', 'Cruiser: three minds, 700 bodies. A tall predatory cruciform blade cruiser, 600 m tall', (k) => {
+    const C = stars.ship2, t = trim(C, 1.1);
+    hull(k, C, .72, {
       front: [
-        gun(42, 206, 6.2, 42, 'Upper and lower blade'),
-        gun([0, 48], [0, 152], 5.2, 34, 'Blade gun'),
-        pd([82, 38], [108, 38], 2.2, 12, 1),
+        gun(42, 198, 4.2, 22, 'Upper and lower blade', { mirrorY: 1 }),
+        gun(innerAt(C, .38, 62), innerAt(C, .38, -62), 3.6, 16, 'Blade gun'),
+        pd(innerAt(C, .54, 108), innerAt(C, .54, 80), 1.8, 8, 1),
+        pd(innerAt(C, .44, -36), innerAt(C, .44, -64), 1.8, 8, 1),
         ...t.jets,
       ],
       back: [
-        engine(up(C, .34, 72), up(C, .34, 218), 3.6, 20, 155),
-        engine(side(C, .46, 62), side(C, .46, 162), 3.4, 20, 130),
+        engine(innerAt(C, .42, 190), innerAt(C, .42, 66), 2.6, 13, 95, { mirrorY: 1 }),
+        engine(innerAt(C, .42, 56), innerAt(C, .42, -56), 2.6, 11, 82),
         ...t.jets,
       ],
     });
-    put(k, [['bridge', 'Mind core', 24, 18, 28], ['reactor', 'Reactor', -32, 0, 32]]);
+    put(k, [['bridge', 'Mind core', 12, 32, 16], ['reactor', 'Reactor', -16, 10, 18]]);
   }],
-  // Sculpted radiating 8-point double-star capital (1,900 m tall, 9 blade guns + cells + 20 PD, 0 blind guns)
-  ship3: ['Joint Session', 'Capital ship: five minds, 4,000 bodies. A sculpted eight-point radiating double-star, 1,900 m tall', (k) => {
-    const C = stars.ship3, t = trim(C, 3.6), d = C.Q[2];
-    hull(k, C, 2.0, {
-      front: [
-        gun(-380, 380, 16, 120, 'Center blade', { n: 12 }),
-        gun(460, 770, 10, 72, 'Upper and lower blade', { n: 6 }),
-        gun([0, 210], [0, 495], 10, 68, 'Blade gun', { n: 6 }),
-        gun([d[0] * .34, d[1] * .34], [d[0] * .76, d[1] * .76], 8.5, 56, 'Blade gun', { n: 6 }),
-        { kind: 'cell', w: 6, deep: 34, row: row(4, (i) => [up(C, .42, 310 + i * 62), up(C, .42, 352 + i * 62)]) },
-        pd([155, 62], [215, 62], 4.0, 22, 2),
-        pd([55, 195], [55, 255], 4.0, 22, 2),
-        ...t.jets,
-      ],
-      back: [
-        engine(up(C, .44, 290), up(C, .44, 710), 7, 48, 420),
-        engine(side(C, .46, 190), side(C, .46, 480), 7.5, 44, 360),
-        engine([d[0] * .34, d[1] * .34], [d[0] * .78, d[1] * .78], 7.5, 44, 360),
-        pd([155, 62], [215, 62], 4.0, 22, 1),
-        ...t.jets,
-      ],
-    });
-    put(k, [['bridge', 'Mind core', 70, 170, 56], ['bridge', 'Second mind core', 70, -170, 56], ['reactor', 'Reactor', -95, 0, 72]]);
-  }],
-  ship4: ['Plenary', 'Sovereign: nine minds, 20,000 bodies. A monumental elongated faceted diamond evoking a sword tip down, 5,200 m tall', plenarySword],
-}, C: {
-  // Sculpted radiating 4-point heavy cruiser (1,100 m tall, 5 blade guns + cells + 12 PD, 0 blind guns)
-  ship1: ['Second Reading', 'Heavy cruiser: four minds, 1,500 bodies. A sculpted four-point radiating star cruiser, 1,100 m tall', (k) => {
-    const C = stars.heavy, t = trim(C, 1.7);
-    hull(k, C, 1.1, {
-      front: [
-        gun(-280, 280, 7.2, 60, 'Long blade', { n: 12 }),
-        gun(320, 468, 5.4, 42, 'Upper and lower blade', { n: 6 }),
-        gun([0, 98], [0, 260], 5.6, 40, 'Blade gun', { n: 6 }),
-        { kind: 'cell', w: 3.6, deep: 22, row: row(3, (i) => [side(C, .46, 74 + i * 44), side(C, .46, 104 + i * 44)]) },
-        pd([126, 40], [166, 40], 2.8, 16, 2),
-        pd([28, 212], [28, 248], 2.8, 16, 1),
-        ...t.jets,
-      ],
-      back: [
-        engine(up(C, .46, 140), up(C, .46, 430), 4.6, 28, 230),
-        engine(side(C, .46, 86), side(C, .46, 255), 4.8, 26, 190),
-        ...t.jets,
-      ],
-    });
-    put(k, [['bridge', 'Mind core', 26, 60, 24], ['reactor', 'Reactor', -38, -28, 28]]);
-  }],
-  // Sculpted twin-kunai fighter (16 m)
-  fighter1: ['Proxy', 'Fighter: one body of one mind. Sculpted twin kunai with a chamfered waist', (k) => {
-    const C = kunai(8, 2.6, 1.8, { at: .44, grip: .14, mid: .54, dmid: .64, fuller: { yTop: .56, yBot: -.56, w: .12, d: .18, taper: .10, glow: true } }), t = trim(C, .05);
-    hull(k, C, .022, { front: [gun(-4.4, 4.4, .16, .7, 'Blade gun', { n: 4 }), ...t.jets], back: [engine(innerAt(C, .45, 4.8), innerAt(C, .45, 1.0), .13, .45, 4.6), engine(innerAt(C, .45, -1.0), innerAt(C, .45, -4.8), .13, .45, 4.6), ...t.jets] });
-    put(k, [['bridge', 'Mind core', .3, 1.2, .5], ['reactor', 'Reactor', -.4, -1.2, .5]]);
-  }],
-  // Broad faceted diamond-wing carrier with 12 horizontal lit launch galleries (6 front + 6 back x 7 = 84 visible Proxy fighters)
-  carrier1: ['Delegation', 'Carrier: six minds, 84 Proxy fighters. Lit recessed launch galleries along broad diamond aprons', (k) => {
-    const C = stars.carrier, t = trim(C, 3.0);
-    const galleries = [74, 0, -74].map((y) => ({ kind: 'gallery', hold: 1, bare: 1, count: 7, a: [y, 82], b: [y, 500], w: 22, deep: 42, t: 2.2, taper: .04, n: 6, name: 'Fighter slits', load: (q) => proxy(q) }));
+  // Towering tiered double-blade monolith (1,900 × 640 × 310 m — 2.97:1, dominant cross-blade + varied-length steeped dark diagonal spikes, 9 blade guns + 16 cells + 20 PD, 0 blind)
+  ship3: ['Joint Session', 'Capital ship: five minds, 4,000 bodies. A towering double-blade monolith, 1,900 m tall', (k) => {
+    const C = stars.ship3, t = trim(C, 2.6);
     hull(k, C, 1.6, {
       front: [
-        gun(190, 425, 9.5, 68, 'Upper and lower blade', { n: 6 }),
-        gun(-425, -190, 9.5, 68, 'Upper and lower blade', { n: 6 }),
-        gun([0, 565], [0, 815], 9.0, 60, 'Blade gun', { n: 6 }),
+        gun(-380, 380, 11, 62, 'Center blade', { n: 12 }),
+        gun(450, 770, 7.0, 38, 'Upper and lower blade', { n: 6, mirrorY: 1 }),
+        gun(innerAt(C, .34, 150), innerAt(C, .34, -150), 6.5, 32, 'Blade gun', { n: 6 }),
+        gun(innerAt(C, .38, 220), innerAt(C, .38, 420), 6.0, 34, 'Blade gun', { n: 6, mirrorY: 1 }),
+        { kind: 'cell', w: 4.2, deep: 20, mirrorY: 1, row: row(4, (i) => [innerAt(C, .52, 495 + i * 52), innerAt(C, .52, 530 + i * 52)]) },
+        pd(innerAt(C, .70, 190), innerAt(C, .70, 130), 2.8, 15, 2, { mirrorY: 1 }),
+        pd(innerAt(C, .70, 40), innerAt(C, .70, -20), 2.8, 15, 2, { mirrorY: 1 }),
+        ...t.jets,
+      ],
+      back: [
+        engine(innerAt(C, .42, 700), innerAt(C, .42, 260), 5.2, 28, 270, { mirrorY: 1 }),
+        engine(innerAt(C, .42, 160), innerAt(C, .42, -160), 5.0, 22, 220),
+        pd(innerAt(C, .70, 190), innerAt(C, .70, 130), 2.8, 15, 1, { mirrorY: 1 }),
+        ...t.jets,
+      ],
+    });
+    put(k, [['bridge', 'Mind core', 34, 120, 38], ['bridge', 'Second mind core', 34, -120, 36], ['reactor', 'Reactor', -42, 0, 44]]);
+  }],
+  ship4: ['Plenary', 'Sovereign: nine minds, 20,000 bodies. A razor-slender 5,200 m obsidian-steel blade monolith evoking a sword tip down', plenarySword],
+}, C: {
+  // Low-swept heavy halberd monolith (1,100 × 384 × 178 m — 2.86:1, 5 blade guns + 12 cells + 12 PD, 0 blind)
+  ship1: ['Second Reading', 'Heavy cruiser: four minds, 1,500 bodies. A low-swept halberd blade cruiser, 1,100 m tall', (k) => {
+    const C = stars.heavy, t = trim(C, 1.3);
+    hull(k, C, .90, {
+      front: [
+        gun(-280, 280, 5.0, 32, 'Long blade', { n: 12 }),
+        gun(320, 468, 3.8, 22, 'Upper and lower blade', { n: 6, mirrorY: 1 }),
+        gun(innerAt(C, .36, 95), innerAt(C, .36, -95), 4.0, 18, 'Blade gun', { n: 6 }),
+        { kind: 'cell', w: 2.6, deep: 13, mirrorY: 1, row: row(3, (i) => [innerAt(C, .54, 145 + i * 42), innerAt(C, .54, 174 + i * 42)]) },
+        pd(innerAt(C, .70, 96), innerAt(C, .70, 62), 2.0, 10, 2, { mirrorY: 1 }),
+        pd(innerAt(C, .72, 245), innerAt(C, .72, 212), 2.0, 10, 1, { mirrorY: 1 }),
+        ...t.jets,
+      ],
+      back: [
+        engine(innerAt(C, .42, 420), innerAt(C, .42, 130), 3.4, 16, 150, { mirrorY: 1 }),
+        engine(innerAt(C, .42, 95), innerAt(C, .42, -95), 3.2, 14, 125),
+        ...t.jets,
+      ],
+    });
+    put(k, [['bridge', 'Mind core', 16, 56, 18], ['reactor', 'Reactor', -20, -24, 22]]);
+  }],
+  // Hyper-acute double-dagger splinter fighter (16 × 2.4 × 1.6 m)
+  fighter1: ['Proxy', 'Fighter: one body of one mind. Hyper-acute twin-dagger splinter', (k) => {
+    const C = kunai(8, 1.2, .80, { at: .42, atBot: -.26, botW: .66, mid: .24, dmid: .36, fuller: { yTop: .60, yBot: -.56, w: .18, d: .24, taper: .08, glow: true } }), t = trim(C, .035);
+    hull(k, C, .018, { front: [gun(-4.4, 4.4, .10, .38, 'Blade gun', { n: 4 }), ...t.jets], back: [engine(innerAt(C, .44, 4.8), innerAt(C, .44, 1.0), .09, .26, 2.8), engine(innerAt(C, .44, -1.0), innerAt(C, .44, -4.8), .09, .26, 2.8), ...t.jets] });
+    put(k, [['bridge', 'Mind core', .15, 1.4, .30], ['reactor', 'Reactor', -.2, -1.4, .30]]);
+  }],
+  // Razor twin-blade dreadnought carrier with shadowed horizontal launch canyons (12 galleries × 7 = 84 visible Proxy fighters)
+  carrier1: ['Delegation', 'Carrier: six minds, 84 Proxy fighters. Deep shadowed launch canyons inside razor twin-blade sheaths', (k) => {
+    const C = stars.carrier, t = trim(C, 2.0);
+    const galleries = [32, 0, -32].map((y) => ({ kind: 'gallery', hold: 1, bare: 1, count: 7, a: [y, 110], b: [y, 490], w: 12.5, deep: 20, t: 1.6, taper: .02, n: 6, name: 'Fighter slits', load: (q) => proxy(q) }));
+    hull(k, C, 1.2, {
+      front: [
+        gun(82, 200, 4.8, 20, 'Upper and lower blade', { n: 6 }),
+        gun(-200, -82, 4.8, 20, 'Upper and lower blade', { n: 6 }),
+        gun([0, 520], [0, 625], 4.6, 18, 'Blade gun', { n: 6 }),
         ...galleries,
-        pd(innerAt(C, .66, 265), innerAt(C, .66, 205), 4.0, 20, 2),
-        pd(innerAt(C, .66, -205), innerAt(C, .66, -265), 4.0, 20, 2),
-        pd([56, 600], [56, 655], 4.0, 20, 2),
-        pd([-56, 600], [-56, 655], 4.0, 20, 2),
+        pd(innerAt(C, .34, 148), innerAt(C, .34, 118), 2.2, 10, 2),
+        pd(innerAt(C, .34, -118), innerAt(C, .34, -148), 2.2, 10, 2),
+        pd([22, 525], [22, 565], 2.2, 10, 2),
+        pd([-22, 525], [-22, 565], 2.2, 10, 2),
         ...t.jets,
       ],
       back: [
         ...galleries,
-        engine(innerAt(C, .46, 405), innerAt(C, .46, 185), 6.5, 38, 320),
-        engine(innerAt(C, .46, -185), innerAt(C, .46, -405), 6.5, 38, 320),
-        engine([0, 570], [0, 800], 7.0, 38, 320),
+        engine(innerAt(C, .42, 195), innerAt(C, .42, 82), 3.6, 14, 150),
+        engine(innerAt(C, .42, -82), innerAt(C, .42, -195), 3.6, 14, 150),
+        engine([0, 520], [0, 610], 3.8, 14, 150),
         ...t.jets,
       ],
     });
-    put(k, [['bridge', 'Mind core', 44, 130, 44], ['bridge', 'Second mind core', 44, -130, 44], ['reactor', 'Reactor', -65, 0, 56]]);
+    put(k, [['bridge', 'Mind core', 14, 52, 20], ['bridge', 'Second mind core', 14, -52, 20], ['reactor', 'Reactor', -22, 0, 22]]);
   }],
 } };
 
 // ---- what the shared files need for this fleet. Until they have it, dress(group) adds it from outside
 // The skin of a ship is darker brushed silver (the Administrator, 2026-12-26..2027-01-01). Stations and colonies keep black glass (glass: true).
-// SILVER: crisp multi-bevel darker brushed silver with neutral brushed highlights and lifted lower-hemisphere reflection floor.
-const ship = { blocks: ['136.', '34.', '8.5', '1.7'], tall: '3.47', unit: '1.', rib: '26.', rough: '.36', lean: '.018', threads: '.30', mirror: '.88', step: '.18', fade: '5.,60.', place: '', lit: '', glint: 'vec3(0.)' };
+// SILVER: cold high-contrast obsidian-gunmetal to brushed titanium-silver (dark troughs, crisp razor specular glint, vertical brushed grain, ZERO warm peach bands).
+const ship = { blocks: ['136.', '34.', '8.5', '1.7'], tall: '3.47', unit: '1.', rib: '26.', rough: '.24', lean: '.012', threads: '.26', mirror: '.96', step: '.16', fade: '5.,60.', place: '', lit: '', glint: 'vec3(0.)' };
 const GLASS = `vec3 sky=vec3(.40,.57,.66)*up*up*1.9+vec3(.50,.60,.66)*hz*(.12+.88*smoothstep(-.35,.95,W.x+W.z*.55))+vec3(.42,.22,.12)*smoothstep(.1,-.9,W.y)*.16+vec3(.012,.02,.025);`;
-const SILVER = `vec3 K=normalize(W+(T*q0.x+B*(q0.y-(uLo.y+m*.5)*B.y))/m*1.05+T*tilt.x*1.0+B*tilt.y*1.0);float hh=K.y,gs=max(dot(K,normalize(vec3(-.50,.74,.45))),0.),br=(texture(uN,vec3(q0.x*16.0/m,q0.y*.20/m,.3)).r-.5)*.11;
- vec3 sky=vec3(.88,.90,.92)*(.08+.44*exp(-pow((hh-.12)*3.0,2.))+.34*smoothstep(.12,.95,hh)*smoothstep(-.6,.9,K.z*.5-K.x*.6)+.28*pow(gs,5.))+vec3(.84,.86,.89)*.34*exp(-pow((hh+.44)*2.8,2.));sky*=1.+br*1.6;sky=sky/(vec3(1.)+sky*.68)*.32*vec3(.98,.99,1.00);`;
+const SILVER = `vec3 K=normalize(W+(T*q0.x+B*(q0.y-(uLo.y+m*.5)*B.y))/m*1.08+T*tilt.x+B*tilt.y);float hh=K.y,gs=max(dot(K,normalize(vec3(-.48,.76,.44))),0.),gs2=max(dot(K,normalize(vec3(.62,-.18,-.76))),0.),br=(texture(uN,vec3(q0.x*22.0/m,q0.y*.16/m,.3)).r-.5)*.16;
+ vec3 sky=vec3(.022,.026,.032)+vec3(.80,.84,.89)*(.60*exp(-pow((hh-.14)*3.4,2.))+.48*smoothstep(.10,.96,hh)*smoothstep(-.5,.95,K.z*.55-K.x*.55)+.72*pow(gs,12.)+.40*pow(gs2,16.))+vec3(.38,.42,.47)*.28*exp(-pow((hh+.42)*3.0,2.));sky*=1.+br*1.8;sky=sky/(vec3(1.)+sky*.50)*.52*vec3(.96,.98,1.00);`;
 const mineral = (o) => `if(face){vec3 E=normalize(vE),N=normalize(vON);float c=clamp(abs(dot(N,E)),0.,1.),m=uSz.y,mm=m*${o.unit},hy=(vO.y-uLo.y)/m-.5;vec3 T=abs(N.y)>.98?vec3(0.,0.,1.):normalize(cross(vec3(0.,1.,0.),N)),B=cross(N,T);vec2 q0=vec2(dot(vO,T),dot(vO,B)),tilt=vec2(0.);${o.place}q0*=${o.unit};vec3 light=vec3(0.);float jo=0.,tone=0.;
  float pj=max(length(vec2(dFdx(q0.x),dFdy(q0.x))),length(vec2(dFdx(q0.y),dFdy(q0.y))));
  if(cell<2.5)for(int i=0;i<4;i++){float S=i==0?${o.blocks[0]}:i==1?${o.blocks[1]}:i==2?${o.blocks[2]}:${o.blocks[3]};if(i==0&&mm<2200.)continue;float see=i<2?smoothstep(${o.fade},S/pj):smoothstep(5.,24.,S/pj);if(see<=0.)continue;float fi=float(i);float has=i==0||i==1&&mm<2200.?1.:i==1?step(.62,h12(floor(q0/vec2(${o.blocks[0]},${o.blocks[0]}*${o.tall}))+uSeed)):step(i==2?.70:.82,h12(floor(q0/vec2(${o.blocks[1]},${o.blocks[1]}*${o.tall}))+fi*5.+uSeed));if(has<=0.)continue;float col=floor(q0.x/S);vec2 g=vec2(q0.x/S,q0.y/(S*${o.tall})+h12(vec2(col+311.,fi+uSeed))*7.),id=vec2(col,floor(g.y)),e=min(fract(g),1.-fract(g))*vec2(S,S*${o.tall});
-  float h=h12(id+fi*13.+uSeed),w=S*(i==3?.012:i==2?.007:.005),k=min(1.,w*1.4/pj+.10);vec2 l=1.-smoothstep(vec2(w*.5),vec2(w*.5+pj),e);${o.lit}jo=max(jo,max(l.x,l.y)*see*k*(i<2?.9:.55));tilt+=(fract(h*vec2(37.31,91.77))-.5)*see*(i<2?${o.lean}:.004);tone+=(h-.5)*see*(i<2?.18:.05);}
+  float h=h12(id+fi*13.+uSeed),w=S*(i==3?.012:i==2?.007:.005),k=min(1.,w*1.4/pj+.10);vec2 l=1.-smoothstep(vec2(w*.5),vec2(w*.5+pj),e);${o.lit}jo=max(jo,max(l.x,l.y)*see*k*(i<2?.9:.55));tilt+=(fract(h*vec2(37.31,91.77))-.5)*see*(i<2?${o.lean}:.004);tone+=(h-.5)*see*(i<2?.16:.05);}
  float r0=min(mm*.010,7.)/${o.unit},r1=min(mm*.034,26.)/${o.unit},dc=1./(c+.28);vec3 d1=vO-E*r0*dc,d2=vO-E*r1*dc,p=vO/m;float f=fbm(d2/m*vec3(5.,1.3,5.)+uSeed),g=texture(uN,(d1/m*vec3(17.,3.1,17.)+f*2.2+3.)/12.).b*1.12,s=vn(p*vec3(3.2,1.1,3.2)*1.7+7.)*.8+.1,v=smoothstep(.035,0.,abs(g-.5))*smoothstep(.47,.64,f);
  float R=mm<90.?2.6:${o.rib},pr=pj/R,ri=0.;if(cell<2.5&&pr<.35){float u=abs(fract(dot(d2,T)*${o.unit}/R)-.5);ri=(1.-smoothstep(.0,.10+pr*1.4,u))*smoothstep(.35,.08,pr)*smoothstep(.2,.85,c)*smoothstep(.34,.70,f);}
- gA=${o.glass ? 'mix(vec3(.010,.013,.0155),vec3(.052,.060,.064),f*f)*(1.+tone*.5)' : 'vColor.rgb*.54*(1.+tone*.18)'}*(cell>1.5?.84:1.);gA*=1.-.72*jo;gR=clamp(${o.rough}+.10*(s-.35)+.04*tone,.14,.85);gM=${o.glass ? '.12' : '.94'};gB=${o.glint};gOcc=mix(gOcc,1.,.55);
- vec3 Vv=normalize(vViewPosition),Rf=reflect(-Vv,normalize(vNormal)),W=(vec4(Rf,0.)*viewMatrix).xyz;W=normalize(W+T*tilt.x+B*tilt.y+vec3((s-.5)*.10,hy*.24+(f-.5)*.08,(g-.5)*.04));float fr=${o.glass ? '.10+.90*pow(1.-c,4.)' : '.52+.48*pow(1.-c,3.)'},hz=exp(-pow((W.y-.06)*4.6,2.)),up=smoothstep(-.05,1.,W.y);
+ gA=${o.glass ? 'mix(vec3(.010,.013,.0155),vec3(.052,.060,.064),f*f)*(1.+tone*.5)' : 'vColor.rgb*.60*(1.+tone*.16)'}*(cell>1.5?.72:1.);gA*=1.-.80*jo;gR=clamp(${o.rough}+.09*(s-.35)+.04*tone,.14,.85);gM=${o.glass ? '.12' : '.95'};gB=${o.glint};gOcc=mix(gOcc,1.,.65);
+ vec3 Vv=normalize(vViewPosition),Rf=reflect(-Vv,normalize(vNormal)),W=(vec4(Rf,0.)*viewMatrix).xyz;W=normalize(W+T*tilt.x+B*tilt.y+vec3((s-.5)*.08,hy*.20+(f-.5)*.06,(g-.5)*.03));float fr=${o.glass ? '.10+.90*pow(max(0.,1.-c),4.)' : '.36+.64*pow(max(0.,1.-c),3.2)'},hz=exp(-pow((W.y-.06)*4.8,2.)),up=smoothstep(-.05,1.,W.y);
  ${o.glass ? GLASS : SILVER}
- if(cell>2.5){gA=${o.glass ? 'vec3(.62,.67,.70)' : 'vec3(.38,.42,.46)'};gR=.22;gM=1.;gE+=sky*(.45+.95*hz);gE+=vec3(1.,.30,.09)*uHeat*uHeat*(.7+.6*f)*1.6;}
- else{gE+=sky*fr*(1.-${o.glass ? '.8' : '.52'}*jo)*(1.+tone*${o.step})*${o.mirror}${o.glass ? `+vec3(.075,.115,.125)*v*${o.threads}+vec3(.020,.031,.036)*ri` : ''}+light+vec3(1.,.28,.09)*uHeat*uHeat*(jo*.55+pow(f,3.)*.12);}}`;
+ if(cell>2.5){gA=${o.glass ? 'vec3(.62,.67,.70)' : 'vec3(.64,.68,.73)'};gR=.16;gM=1.;gE+=sky*(.90+1.40*hz)+vec3(.16,.18,.21)*pow(max(0.,1.-c),2.0);}
+ else{gE+=sky*fr*(1.-${o.glass ? '.8' : '.68'}*jo)*(1.+tone*${o.step})*${o.mirror}${o.glass ? `+vec3(.075,.115,.125)*v*${o.threads}+vec3(.020,.031,.036)*ri` : ''}+light+vec3(.32,.68,1.)*uHeat*uHeat*(jo*.45+pow(max(0.,f),3.)*.12);}}`;
 const WAVE = 1.4;
 const faces = (src, o) => src.replace('uniform vec3 uRim;', 'uniform vec3 uRim;uniform float uHeat;varying vec3 vE;').replace('float det=vMat.w;', 'float det=vMat.w;bool face=det>9.;float cell=det-10.;if(face)det=0.;').replace(' if(vMat.z>0.){gE+=', mineral({ ...ship, ...o }) + '\n if(vMat.z>0.){gE+=');
 // on: { key, uniforms, head, ...what `mineral` takes } for a hull that is not a ship
-export function dress(THREE, G, on = {}) { const heat = { value: 0 }, done = new Set(), L = G.userData, u = L.info?.fine; if (u) on = { ...on, key: `${on.key || ''}-fine${u}`, lit: (on.lit || '') + seats(u) }; L.shard = shardForm; const skin = () => { G.traverse((o) => one(o.material)); for (const p of L.parts || []) one(p.home?.mat); }, one = (m) => { if (!m?.userData?.u || done.has(m)) return; done.add(m); const was = m.onBeforeCompile; m.onBeforeCompile = (s) => { was(s); s.uniforms.uHeat = heat; Object.assign(s.uniforms, on.uniforms); s.vertexShader = s.vertexShader.replace('varying vec4 vMat;', 'varying vec4 vMat;varying vec3 vE;').replace('vON=normal;', 'vON=normal;\n#ifdef USE_INSTANCING\nvE=(inverse(modelViewMatrix*instanceMatrix)*vec4(0.,0.,0.,1.)).xyz-position;\n#else\nvE=(inverse(modelViewMatrix)*vec4(0.,0.,0.,1.)).xyz-position;\n#endif\n'); s.fragmentShader = faces(s.fragmentShader, on).replace('uniform float uHeat;', 'uniform float uHeat;' + (on.head || '')); }; m.customProgramCacheKey = () => 'burn-cng6' + (on.key || ''); m.needsUpdate = true; }; skin();
+export function dress(THREE, G, on = {}) { const heat = { value: 0 }, done = new Set(), L = G.userData, u = L.info?.fine; if (u) on = { ...on, key: `${on.key || ''}-fine${u}`, lit: (on.lit || '') + seats(u) }; L.shard = shardForm; const skin = () => { G.traverse((o) => one(o.material)); for (const p of L.parts || []) one(p.home?.mat); }, one = (m) => { if (!m?.userData?.u || done.has(m)) return; done.add(m); const was = m.onBeforeCompile; m.onBeforeCompile = (s) => { was(s); s.uniforms.uHeat = heat; Object.assign(s.uniforms, on.uniforms); s.vertexShader = s.vertexShader.replace('varying vec4 vMat;', 'varying vec4 vMat;varying vec3 vE;').replace('vON=normal;', 'vON=normal;\n#ifdef USE_INSTANCING\nvE=(inverse(modelViewMatrix*instanceMatrix)*vec4(0.,0.,0.,1.)).xyz-position;\n#else\nvE=(inverse(modelViewMatrix)*vec4(0.,0.,0.,1.)).xyz-position;\n#endif\n'); s.fragmentShader = faces(s.fragmentShader, on).replace('uniform float uHeat;', 'uniform float uHeat;' + (on.head || '')); }; m.customProgramCacheKey = () => 'burn-cng8' + (on.key || ''); m.needsUpdate = true; }; skin();
   const list = G.userData.info?.slits; let jet = null, tied = false, hot = null; for (const f of ['arm', 'step']) { const was = L[f]; if (was) L[f] = (...a) => { const v = was(...a); if (f === 'arm' || L.sim?.hits) { skin(); if (jet && !tied) tied = bind(THREE, jet, list, L); hot ??= shards(THREE, G); if (hot && L.sim) hot.value = Math.exp(-max(0, L.sim.t - (L.sim.struck ?? -99)) / 3.5); } return v; }; } // the damage model makes new materials: at arm() and when a piece breaks off
   if (list) { G.add(jet = drive(THREE, list)); tied = bind(THREE, jet, list, L); } L.heat = (v) => { heat.value = v; if (jet) jet.material.uniforms.uH.value = v; }; // the weapon slits: a long slit is a row of leaves in pairs, and it opens from its middle to both points (WAVE: how late the last pair starts); and "Weapons out" opens all of them. A shot opens only its own: Mouth.open(0 to 1). L.slits says that no part comes out, so nobody must wait for the others
   if (L.mouths?.length && L.lid && !L.slits) { const one = L.lid, step = L.step, want = new Map(), rows = new Map((L.info.waves || []).flatMap((w) => w.map(([i]) => [i, w]))), late = new Map((L.info.waves || []).flat()), row = (i) => rows.get(i)?.map(([j]) => j) || [i], all = [...new Set(L.mouths.filter((m) => m.lid != null).flatMap((m) => row(m.lid)))]; let last = 0; const put = (i) => { const e = max(want.get(i) || 0, last), d = late.get(i) || 0, x = Math.min(1, max(0, e * (1 + WAVE) - d * WAVE)); one(i, x * x * (3 - 2 * x)); }; L.slits = L.hides = true; if (L.info.fighters) L.kit = [`${L.info.fighters} fighters`, ...(L.kit || [])]; L.lid = (i, e) => { for (const j of row(i)) { want.set(j, e); put(j); } }; L.step = (...a) => { const v = step(...a), e = L.st.open; if (e !== last || a[2]) { last = e; all.forEach(put); } return v; }; }
   L.step?.(0, false, true); return { heat, jet }; } // the step gives an armed hull its first pose
-// the exhaust: one flat sheet out of each slit, as tall as the slit. It starts at the bottom of the slit. One mesh and one draw call for a ship. Each sheet is a row of short strips, and bind() ties each strip to the cell of the hull behind it (skin.js):
-// so the light goes with a piece that breaks off, it goes out when the piece has no power, and it is gone when the cell is gone
-export function drive(THREE, list) { const P = [], T = [], I = [], m = 6; list.forEach(({ p, d }, j) => { const n = p.length - 1, at = (i) => { for (let q = 0; q <= m; q++) { const x = q / m, c = p[n >> 1], v = p[i].clone().addScaledVector(d, x); v.lerp(c.clone().addScaledVector(d, x), x * .16); P.push(v.x, v.y, v.z); T.push(x, i / n + j * 2); } }; for (let i = 0; i < n; i++) { const o = P.length / 3; at(i); at(i + 1); for (let q = 0; q < m; q++) I.push(o + q, o + q + m + 1, o + q + 1, o + q + 1, o + q + m + 1, o + q + m + 2); } }); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(T, 2)); g.setIndex(I);
-  const w = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { uG: { value: 1 }, uH: { value: 0 }, ...skinOff() }, vertexShader: SKIN + 'varying vec2 vU;varying float vF,vOn;void main(){skin();vOn=kL;vU=uv;vF=abs(normalize((inverse(modelViewMatrix)*vec4(0.,0.,0.,1.)).xyz-position).z);gl_Position=projectionMatrix*modelViewMatrix*vec4(skinP(position),1.);}', fragmentShader: 'varying vec2 vU;varying float vF,vOn;uniform float uG,uH;void main(){float x=clamp(vU.x,0.,1.),y=fract(vU.y*.5)*2.,e=smoothstep(0.,.16,y)*smoothstep(1.,.84,y),k=.72+.28*sin(y*163.)*sin(vU.y*23.+1.),a=(exp(-x*22.)*2.1+exp(-x*(2.9-1.2*uH))*(.20+.3*uH)*k)*(1.-x)*e*uG*vOn*smoothstep(.03,.16,vF);gl_FragColor=vec4(mix(vec3(1.,.52-.22*uH,.22-.12*uH),vec3(1.,.93,.78),exp(-x*3.5))*a,1.);}' })); w.renderOrder = 2; w.frustumCulled = false; return w; }
+// the exhaust: one sleek cold icy-blue/white slit sheet anchored flush inside each rear emitter slit (ZERO fuzzy peach haze, ZERO horizontal comb lines).
+export function drive(THREE, list) { const P = [], T = [], I = [], m = 6; list.forEach(({ p, d }, j) => { const n = p.length - 1, dShort = d.clone().multiplyScalar(.36), at = (i) => { for (let q = 0; q <= m; q++) { const x = q / m, c = p[n >> 1], v = p[i].clone().addScaledVector(dShort, x); v.lerp(c.clone().addScaledVector(dShort, x), x * .24); P.push(v.x, v.y, v.z); T.push(x, i / n + j * 2); } }; for (let i = 0; i < n; i++) { const o = P.length / 3; at(i); at(i + 1); for (let q = 0; q < m; q++) I.push(o + q, o + q + m + 1, o + q + 1, o + q + 1, o + q + m + 1, o + q + m + 2); } }); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(T, 2)); g.setIndex(I);
+  const w = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { uG: { value: 1 }, uH: { value: 0 }, ...skinOff() }, vertexShader: SKIN + 'varying vec2 vU;varying float vF,vOn;void main(){skin();vOn=kL;vU=uv;vF=abs(normalize((inverse(modelViewMatrix)*vec4(0.,0.,0.,1.)).xyz-position).z);gl_Position=projectionMatrix*modelViewMatrix*vec4(skinP(position),1.);}', fragmentShader: 'varying vec2 vU;varying float vF,vOn;uniform float uG,uH;void main(){float x=clamp(vU.x,0.,1.),y=fract(vU.y*.5)*2.,e=smoothstep(0.,.22,y)*smoothstep(1.,.78,y),a=(exp(-x*20.)*1.05+exp(-x*(5.8-1.8*uH))*(.08+.14*uH))*(1.-x)*e*uG*vOn*smoothstep(.12,.30,vF);gl_FragColor=vec4(mix(vec3(.50,.68,.84),vec3(.92,.96,1.),exp(-x*4.4))*a,1.);}' })); w.renderOrder = 2; w.frustumCulled = false; return w; }
 function bind(THREE, jet, list, L) { const hull = (L.parts || []).filter((p) => p.geo?.attributes.cid), u = hull.flatMap((p) => (p.mesh || []).map((x) => x.material?.userData.u)).find((q) => q?.uCell?.value); if (!u) return false; Object.assign(jet.material.uniforms, { uSkin: u.uSkin, uCell: u.uCell, uPiece: u.uPiece });
   const m = jet.geometry.attributes.position.count / list.reduce((s, q) => s + q.p.length - 1, 0), id = []; for (const { p } of list) for (let i = 0; i + 1 < p.length; i++) { const x = (p[i].x + p[i + 1].x) / 2, y = (p[i].y + p[i + 1].y) / 2, z = (p[i].z + p[i + 1].z) / 2; let best = Infinity, c = 0; for (const { geo } of hull) { const a = geo.attributes.position.array, ids = geo.attributes.cid.array; for (let j = 0; j < a.length; j += 9) { const d = (a[j] - x) ** 2 + (a[j + 1] - y) ** 2 + (a[j + 2] - z) ** 2; if (d < best) { best = d; c = ids[j / 3]; } } } for (let j = 0; j < m; j++) id.push(c); }
   jet.geometry.setAttribute('cid', new THREE.Float32BufferAttribute(id, 1)); return true; }

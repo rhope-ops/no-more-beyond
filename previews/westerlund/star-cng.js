@@ -1,9 +1,10 @@
-// The Congress: the tools that build its hulls — multi-bevel faceted diamonds, twin-kunai, star-diamonds and carriers.
-// A hull is one closed body with flat faces and hard edges, seamlessly symmetrical left/right and front/back.
-// Units: metres. x = the way the ship flies, y up, z across. A place on a face is [y, z], because each face looks to the front or to the back.
+// The Congress: hull geometry tools — brutalist hollow-ground monoliths, razor twin-daggers, predatory cruciform blades, and split-monolith carriers.
+// Hard planar faces and split normals only. Seamless, exact X/Z bilateral symmetry, no bolted rounded parts, cold obsidian-gunmetal & brushed titanium-silver.
+// Units: metres. x = forward, y = up, z = across. A place on a face is [y, z], because each face looks front (+X) or back (-X).
 import { M, V, SKIN, BACK, CER, DK, COP, BD, EDGE } from './hull-cng.js';
-// LIT: bronze in the weak light behind an open slit
-const { min, max, abs, hypot, sign } = Math, LIT = [.6, .5, .12, 0], EPS = 1e-7;
+const { min, max, abs, hypot, sign } = Math;
+// LIT: cold recessed steel inside an open weapon canyon
+const LIT = [.32, .48, .08, 0], EPS = 1e-7;
 const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t), flips = [[1, 1], [1, -1], [-1, 1], [-1, -1]];
 
 // ---- legacy builders kept exported for stations, colonies, and external references
@@ -18,45 +19,6 @@ export function diamond(H, W, D, o) {
   if (!o) return form(H, W, D, [[H, 0], [0, W]], [[[D, 0, 0], [0, H, 0], [0, 0, W]]], [[[0, 0], [H, 0]], [[0, 0], [0, W]]]);
   const y = o.at * H, { wide: a, mid: b } = o; return { ...form(H, W, D, [[H, 0], [y, a * W], [0, b * W]], [[[a * D, y, 0], [0, H, 0], [0, y, a * W]], [[b * D, 0, 0], [a * D, y, 0], [0, y, a * W], [0, 0, b * W]]], [[[0, 0], [y, 0], [H, 0]], ...(b > a ? [[[0, 0], [0, b * W]]] : [])]), belt: y };
 }
-// sculpted twin-kunai with a continuous concave multi-ring chamfered waist (never a skinny barbell stick)
-export function kunai(H, W, D, o = {}) {
-  const s = o.at ?? .48, m = o.mid ?? .52, dm = o.dmid ?? .64;
-  const st = [
-    [1, 0, 0, 0, 0],
-    [s, 1.0, 1.0, .60, .62],
-    [s * .68, m + (1 - m) * .68, dm + (1 - dm) * .70, (m + (1 - m) * .68) * .62, (dm + (1 - dm) * .70) * .64],
-    [s * .34, m + (1 - m) * .20, dm + (1 - dm) * .24, (m + (1 - m) * .20) * .65, (dm + (1 - dm) * .24) * .66],
-    [0, m, dm, m * .66, dm * .66],
-    [-s * .34, m + (1 - m) * .20, dm + (1 - dm) * .24, (m + (1 - m) * .20) * .65, (dm + (1 - dm) * .24) * .66],
-    [-s * .68, m + (1 - m) * .68, dm + (1 - dm) * .70, (m + (1 - m) * .68) * .62, (dm + (1 - dm) * .70) * .64],
-    [-s, 1.0, 1.0, .60, .62],
-    [-1, 0, 0, 0, 0],
-  ];
-  return faceted(H, W, D, st, {
-    fuller: o.fuller === false ? null : (o.fuller || { yTop: .68, yBot: -.68, w: .12, d: .18, taper: .10, glow: true }),
-    creases: [s, 0, -s],
-    belt: s * H,
-  });
-}
-// Plenary Sovereign: monumental elongated faceted diamond evoking a sword tip-down (ZERO literal crossguard, hilt, or pommel)
-export function sword(H, W, D) {
-  const st = [
-    [1, 0, 0, 0, 0],
-    [.80, .24, .26, .14, .16],
-    [.56, .58, .60, .34, .37],
-    [.40, .88, .90, .54, .56],
-    [.28, 1.00, 1.00, .62, .63],
-    [.06, .84, .86, .51, .54],
-    [-.36, .58, .62, .35, .39],
-    [-.76, .27, .31, .16, .19],
-    [-1, 0, 0, 0, 0],
-  ];
-  return faceted(H, W, D, st, {
-    fuller: { yTop: .52, yBot: -.72, w: .105, d: .24, taper: .10, glow: true },
-    creases: [.80, .56, .40, .28, .06, -.36, -.76],
-    belt: .28 * H,
-  });
-}
 export function gem(H, W, D, L, t = .5, b = .66) {
   const Q = L.map(([y, z]) => [y * H, z * W]), F = [], I = Q.map((p) => p.map((v) => v * t));
   for (let i = 1; i < Q.length; i++) F.push([[D, 0, 0], [b * D, ...I[i - 1]], [b * D, ...I[i]]], [[b * D, ...I[i - 1]], [0, ...Q[i - 1]], [0, ...Q[i]], [b * D, ...I[i]]]);
@@ -64,10 +26,66 @@ export function gem(H, W, D, L, t = .5, b = .66) {
   return { ...form(H, W, D, Q, F, tips.map((p) => [[0, 0], p.map((v) => v * t), p])), tips, belt: H * .5 };
 }
 
-// Multi-bevel concentric radiating star-crystal: all points radiate cleanly from one shared center [D, 0, 0]
-// through 3 stepped architectural bevel rings (exact mathematically coplanar quads — zero stuck-on spikes, zero pagoda tiers, zero diagonal shading split!).
+// ---- v2 brutalist razor twin-dagger dart (ZERO bowling-pin bulge / ZERO tubular column: continuous knife-straight & concave double-blade taper)
+export function kunai(H, W, D, o = {}) {
+  const s = o.at ?? .42, sBot = o.atBot ?? -.26, botW = o.botW ?? .68, m = o.mid ?? .26, dm = o.dmid ?? .38;
+  const st = [
+    [1, 0, 0, 0, 0],
+    [.68, .28, .32, .12, .13],
+    [s, 1.0, 1.0, .44, .40],
+    [.24, .56, .66, .24, .27],
+    [.02, m, dm, m * .44, dm * .40],
+    [sBot, botW, min(1, botW + .08), botW * .44, min(1, botW + .08) * .40],
+    [-.60, .22, .26, .095, .11],
+    [-1, 0, 0, 0, 0],
+  ];
+  return faceted(H, W, D, st, {
+    fuller: o.fuller === false ? null : (o.fuller || { yTop: .66, yBot: -.60, w: .18, d: .26, taper: .08, glow: true }),
+    creases: [s, .02, sBot],
+    belt: s * H,
+    shells: o.shells ?? null,
+    ribs: o.ribs ?? null,
+    blades: o.blades ?? [
+      { yTop: .56, yMid: .40, yBot: .18, yTip: .24, zTip: 1.0, rootIn: .42, thick: D * .52, collar: false },
+      { yTop: -.14, yMid: -.26, yBot: -.44, yTip: -.36, zTip: botW, rootIn: .42, thick: D * .42, collar: false },
+    ],
+    collarFins: o.collarFins ?? null,
+  });
+}
+
+// ---- v2 Plenary Sovereign: razor-slender 5,200 m obsidian-steel blade monolith (width ~21% H, depth ~12.4% H, < 10° needle tips, hollow-ground concave taper)
+export function sword(H, W, D) {
+  const st = [
+    [1, 0, 0, 0, 0],
+    [.72, .105, .14, .048, .059],
+    [.58, .27, .32, .124, .134],
+    [.38, 1.00, 1.00, .46, .42],
+    [0, .50, .56, .23, .235],
+    [-.40, .25, .30, .115, .126],
+    [-.75, .082, .10, .038, .042],
+    [-1, 0, 0, 0, 0],
+  ];
+  return faceted(H, W, D, st, {
+    fuller: { yTop: .60, yBot: -.76, w: .16, d: .30, taper: .09, glow: true },
+    creases: [.72, .58, .38, 0, -.40, -.75],
+    belt: .38 * H,
+    // Overhanging outer obsidian armor sheaths flanking the recessed centerline weapon canyon (depth ~12.4% D/H!)
+    shells: [
+      { yTop: .38, yMid: .12, yBot: -.38, zIn: .54, zOut: .98, xOff: .038, thick: .038, tipTop: .44, tipBot: -.48, col: 'hull3', ribStep: .14 },
+      { yTop: .52, yMid: .34, yBot: -.18, zIn: .68, zOut: 1.03, xOff: .024, thick: .028, tipTop: .58, tipBot: -.26, col: 'hull', ribStep: .18 },
+    ],
+    // Fine monumental rib-bulkheads seated deep inside the centerline canyon (~44 m cadence)
+    ribs: { yTop: .56, yBot: -.72, step: 44, depth: .22, wFrac: .72, thick: 7.5 },
+    // Knife-thin lower stabilizing shroud fins hugging the concave lower bevels
+    shroudFins: [
+      { yTop: -.04, yBot: -.62, zFrac: .88, outFrac: .04, xFrac: .18, thick: 9 },
+    ],
+  });
+}
+
+// ---- legacy radiantStar kept compatible if ever imported, upgraded with hard razor facets and steeper hollow profile
 export function radiantStar(H, W, D, L, o = {}) {
-  const t1 = o.t1 ?? .44, d1 = o.d1 ?? .74, t2 = o.t2 ?? .74, d2 = o.d2 ?? .36;
+  const t1 = o.t1 ?? .42, d1 = o.d1 ?? .72, t2 = o.t2 ?? .74, d2 = o.d2 ?? .34;
   const Q = L.map(([y, z]) => [y * H, z * W]);
   const R1 = Q.map((p) => [d1 * D, p[0] * t1, p[1] * t1]);
   const R2 = Q.map((p) => [d2 * D, p[0] * t2, p[1] * t2]);
@@ -86,10 +104,9 @@ export function radiantStar(H, W, D, L, o = {}) {
   return C;
 }
 
-// ---- multi-bevel faceted diamond architectural hull builder
+// ---- multi-bevel hollow-ground brutalist faceted architectural hull builder
 // stations: ordered from y=+1 down to y=-1, each [y_frac, z_edge, x_spine, z_bevel, x_bevel].
-// Generates an 8-to-10-sided chamfered diamond section (fuller floor -> fuller lip -> inner facet -> chamfer -> razor edge),
-// mirrored in X and Z, with optional welded tapered diamond wing-fins (`o.wings`) and recessed axial fuller (`o.fuller`).
+// Straight segments only between stations (ZERO splines, ZERO convex bulges).
 export function faceted(H, W, D, rawStations, o = {}) {
   const interp = (list, y) => {
     for (let i = 1; i < list.length; i++) {
@@ -101,7 +118,6 @@ export function faceted(H, W, D, rawStations, o = {}) {
     }
     return list[0];
   };
-  // Collect all required Y break stations (raw + fuller endpoints + wing roots)
   const ys = rawStations.map((s) => s[0]);
   const ful = o.fuller || null;
   if (ful) {
@@ -125,12 +141,12 @@ export function faceted(H, W, D, rawStations, o = {}) {
     return [f * ful.w, f * ful.d];
   };
 
-  // Compute 4 cross-section vertices per station in +X/+Z half-space: F (fuller floor), L (fuller lip), B (bevel ridge), E (razor edge)
+  // Hollow-ground 4-vertex cross-section in +X/+Z half-space: F (canyon floor), L (canyon lip), B (concave bevel crease), E (razor lateral edge)
   const pts = S.map(([yf, ze, xs, zb, xb]) => {
     const y = yf * H;
     const [fw, fd] = fullerAt(yf);
-    const zf = min(fw * W, zb * W * .62);
-    const df = min(fd * D, xs * D * .62);
+    const zf = min(fw * W, zb * W * .72);
+    const df = min(fd * D, xs * D * .72);
     const fPt = [max(0, xs * D - df), y, 0];
     const lPt = [xs * D, y, zf];
     const bPt = [xb * D, y, zb * W];
@@ -140,7 +156,6 @@ export function faceted(H, W, D, rawStations, o = {}) {
 
   const F = [];
   const pushTri = (a, b, c, tag, qn = null) => {
-    // Reject degenerate triangles in (y, z) projection
     const ar = (b[1] - a[1]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[1] - a[1]);
     if (abs(ar) < 1e-4 * max(1, H * W * 1e-6)) return;
     const t = [a, b, c];
@@ -160,7 +175,6 @@ export function faceted(H, W, D, rawStations, o = {}) {
     if (dTop && dBot) return;
     if (dTop) { pushTri(a0, b0, b1, tag); return; }
     if (dBot) { pushTri(a0, b0, a1, tag); return; }
-    // Share ONE unified flat-panel normal across both triangles of each quad so flat facets never split diagonally in specular light
     const n1 = triN(a0, b0, b1), n2 = triN(a0, b1, a1);
     const n = [n1[0] + n2[0], n1[1] + n2[1], n1[2] + n2[2]];
     const l = hypot(...n) || 1;
@@ -169,8 +183,7 @@ export function faceted(H, W, D, rawStations, o = {}) {
     pushTri(a0, b1, a1, tag, qn);
   };
 
-  // Precompute welded tapered diamond wing-fins and give interior root stations REAL positive thickness
-  // BEFORE emitting core strips, so core chamfers and wing faces share the exact same thick welded edge (zero knife-edge pinch!).
+  // Precompute optional welded razor wings (kept for smooth topology compatibility)
   const wingRidges = [];
   const wingBands = [];
   for (const w of wings) {
@@ -211,7 +224,6 @@ export function faceted(H, W, D, rawStations, o = {}) {
     wingRidges.push([[midPt.y, zMid], [R[1], R[2]], [T[1], T[2]]]);
   }
 
-  // Build silhouette outline Q (following wing tips where wings attach)
   const Q = [];
   for (let i = 0; i < pts.length; i++) {
     const wb = wingBands.find((b) => i > b.i0 && i < b.i1);
@@ -222,11 +234,9 @@ export function faceted(H, W, D, rawStations, o = {}) {
     Q.push([pts[i].y, pts[i].ePt[2]]);
   }
 
-  // Crisp architectural ridge lines: vertical bevel ridge, fuller lips, spine above/below fuller, horizontal shoulder creases, wing ridges
+  // Razor vertical dihedral ridge lines (soft creases kept subtle so panels read as monolith planes, not wireframes)
   const ridges = [];
-  // Primary vertical bevel ridge B (top to bottom)
   ridges.push(pts.map((p) => [p.y, p.bPt[2]]));
-  // Fuller lip ridge (or central spine where no fuller)
   if (ful) {
     const upper = pts.filter((p) => p.yf >= ful.yTop - 1e-4).map((p) => [p.y, 0]);
     const lower = pts.filter((p) => p.yf <= ful.yBot + 1e-4).map((p) => [p.y, 0]);
@@ -237,7 +247,6 @@ export function faceted(H, W, D, rawStations, o = {}) {
   } else {
     ridges.push(pts.map((p) => [p.y, 0]));
   }
-  // Subtle horizontal architectural creases across shoulder/girdle breaks
   const creases = o.creases || [];
   for (const cy of creases) {
     const p = pts.find((q) => abs(q.yf - cy) <= 1e-4);
@@ -251,6 +260,13 @@ export function faceted(H, W, D, rawStations, o = {}) {
   const belt = o.belt ?? (pts.reduce((best, p) => (p.ePt[2] > best.ePt[2] ? p : best), pts[0]).y);
   const C = asymForm(H, W, D, Q, F, ridges, belt);
   C.faceted = true;
+  C.shells = o.shells || null;
+  C.ribs = o.ribs || null;
+  C.blades = o.blades || null;
+  C.shroudFins = o.shroudFins || null;
+  C.collarFins = o.collarFins || null;
+  C.diagSpikes = o.diagSpikes || null;
+  C.splitCanyon = o.splitCanyon || null;
   if (ful && ful.glow) C.fullerGlow = { yTop: (ful.yTop - (ful.taper ?? .08) * .55) * H, yBot: (ful.yBot + (ful.taper ?? .08) * .55) * H };
   C.bevel = (y) => {
     for (let i = 1; i < pts.length; i++) {
@@ -272,13 +288,23 @@ export function faceted(H, W, D, rawStations, o = {}) {
     }
     return 0;
   };
+  C.spineX = (y) => {
+    for (let i = 1; i < pts.length; i++) {
+      const a = pts[i - 1], b = pts[i];
+      if (y <= a.y + EPS && y >= b.y - EPS) {
+        const t = abs(a.y - b.y) < EPS ? 0 : (a.y - y) / (a.y - b.y);
+        return a.lPt[0] + (b.lPt[0] - a.lPt[0]) * t;
+      }
+    }
+    return 0;
+  };
   return C;
 }
 
 export const on = (C, u, y) => [y, u * C.half(y)];
-// Place strictly on the flat inner facet between fuller lip and bevel ridge (u in 0..1)
+// Place strictly on the flat inner facet between canyon lip and bevel ridge (u in 0..1)
 export const innerAt = (C, u, y) => {
-  const z0 = C.lip ? C.lip(y) : 0, z1 = C.bevel ? C.bevel(y) : C.half(y) * .6;
+  const z0 = C.lip ? C.lip(y) : 0, z1 = C.bevel ? C.bevel(y) : C.half(y) * .46;
   return [y, z0 + (z1 - z0) * u];
 };
 
@@ -313,6 +339,277 @@ export const side = (C, u, z) => {
   if (C.faceted) return [0, z];
   const q = C.Q.at(-2); return [u * q[0] * (C.W - z) / (C.W - q[1]), z];
 };
+
+// ---- razor-faceted closed prism/plate helper (hard split normals on every face, exact winding)
+function flatQuad(k, a, b, c, d, col, mat, outHint) {
+  const colv = k.c(col);
+  const A = V(k, ...a), B = V(k, ...b), C = V(k, ...c), D = V(k, ...d);
+  const n = B.clone().sub(A).cross(C.clone().sub(A));
+  if (n.lengthSq() < 1e-10) return;
+  n.normalize();
+  if (outHint) {
+    const oh = V(k, ...outHint);
+    if (n.dot(oh) < 0) n.negate();
+  }
+  const orig = B.clone().sub(A).cross(C.clone().sub(A));
+  if (orig.dot(n) >= 0) {
+    k.tri(A, B, C, colv, mat, n, n, n);
+    k.tri(A, C, D, colv, mat, n, n, n);
+  } else {
+    k.tri(A, C, B, colv, mat, n, n, n);
+    k.tri(A, D, C, colv, mat, n, n, n);
+  }
+}
+function flatTri(k, a, b, c, col, mat, outHint) {
+  const colv = k.c(col);
+  const A = V(k, ...a), B = V(k, ...b), C = V(k, ...c);
+  const n = B.clone().sub(A).cross(C.clone().sub(A));
+  if (n.lengthSq() < 1e-10) return;
+  n.normalize();
+  if (outHint) {
+    const oh = V(k, ...outHint);
+    if (n.dot(oh) < 0) n.negate();
+  }
+  const orig = B.clone().sub(A).cross(C.clone().sub(A));
+  if (orig.dot(n) >= 0) k.tri(A, B, C, colv, mat, n, n, n);
+  else k.tri(A, C, B, colv, mat, n, n, n);
+}
+
+// Solid closed razor-edged blade fin mirrored symmetrically across X=0 and Z=0.
+// Root penetrates deep inside the core hull spine (zRoot <= 0.42 * half(y)) so there is ZERO gap or floating look.
+function emitBlade(k, C, b, r) {
+  const yTop = b.yTop * C.H, yMid = b.yMid * C.H, yBot = b.yBot * C.H;
+  const yTip = b.yTip * C.H, zTip = b.zTip * C.W;
+  const zRootTop = max(0, C.half(yTop) * (b.rootIn ?? .42));
+  const zRootMid = max(0, C.half(yMid) * (b.rootIn ?? .38));
+  const zRootBot = max(0, C.half(yBot) * (b.rootIn ?? .42));
+  const xBase = b.thick * .5;
+  // Optional stepped armor shoulder midway out the blade for brutalist multi-tier menacing silhouette
+  const hasCollar = b.collar !== false && zTip > C.half(yMid) * 1.15;
+  const zCol = zRootMid + (zTip - zRootMid) * (b.collarFrac ?? .36);
+  const xCol = xBase * (b.collarThick ?? .78);
+  const yColTop = yMid + (yTop - yMid) * .48;
+  const yColBot = yMid + (yBot - yMid) * .48;
+  const colFace = b.col || 'hull';
+  const colDark = 'cer';
+  const colEdge = 'edge';
+
+  for (const ez of [1, -1]) {
+    // Tip point (razor thin X=0!)
+    const T = [0, yTip, ez * zTip];
+    for (const sx of [1, -1]) {
+      const mat = sx > 0 ? SKIN : BACK;
+      // Core ridge points on the hull-penetrating blade root
+      const rT = [sx * xBase * .35, yTop, ez * zRootTop];
+      const rM = [sx * xBase, yMid, ez * zRootMid];
+      const rB = [sx * xBase * .35, yBot, ez * zRootBot];
+      // Razor edge spine points at X=0
+      const eT = [0, yTop, ez * max(zRootTop, C.half(yTop) * .96)];
+      const eB = [0, yBot, ez * max(zRootBot, C.half(yBot) * .96)];
+      // Upper sweeping blade facet
+      const cM = [sx * xCol, yMid, ez * zCol];
+      flatTri(k, rM, rT, cM, colFace, mat, [sx, .2, 0]);
+      flatTri(k, rT, T, cM, colFace, mat, [sx, .35, ez * .2]);
+      flatTri(k, rT, eT, T, 'hull3', mat, [sx, .45, ez * .2]);
+      // Lower hollow-ground blade facet
+      flatTri(k, rM, cM, rB, colDark, mat, [sx, -.2, 0]);
+      flatTri(k, rB, cM, T, colFace, mat, [sx, -.35, ez * .2]);
+      flatTri(k, rB, T, eB, 'hull3', mat, [sx, -.45, ez * .2]);
+      // Optional dark recessed blade root cleave collar plate overhanging the inner root for shadow contrast
+      if (hasCollar && r > 0) {
+        const xS = xBase * 1.32;
+        const s0 = [sx * xS, yColTop, ez * (zRootMid * .95)];
+        const s1 = [sx * xS * .82, yMid, ez * (zRootMid + (zTip - zRootMid) * .28)];
+        const s2 = [sx * xS, yColBot, ez * (zRootMid * .95)];
+        const s0b = [sx * xBase * .6, yColTop, ez * (zRootMid * .95)];
+        const s1b = [sx * xBase * .4, yMid, ez * (zRootMid + (zTip - zRootMid) * .28)];
+        const s2b = [sx * xBase * .6, yColBot, ez * (zRootMid * .95)];
+        flatTri(k, s0, s1, s2, 'hull3', mat, [sx, 0, ez * .15]);
+        flatQuad(k, s0, s0b, s1b, s1, colDark, CER, [0, 1, ez * .3]);
+        flatQuad(k, s1, s1b, s2b, s2, colDark, CER, [0, -1, ez * .3]);
+        k.strut(s0, s1, r * .48, colEdge, EDGE, 4);
+        k.strut(s1, s2, r * .48, colEdge, EDGE, 4);
+      }
+      // Razor highlight creases along blade spine and leading/trailing edges
+      if (r > 0) {
+        k.strut(rM, cM, r * .52, colEdge, EDGE, 4);
+        k.strut(cM, T, r * .48, colEdge, EDGE, 4);
+      }
+    }
+    if (r > 0) {
+      const eT = [0, yTop, ez * max(zRootTop, C.half(yTop) * .96)];
+      const eB = [0, yBot, ez * max(zRootBot, C.half(yBot) * .96)];
+      k.strut(eT, T, r * .72, colEdge, EDGE, 4);
+      k.strut(T, eB, r * .72, colEdge, EDGE, 4);
+    }
+  }
+}
+
+// Recessed dark steel diagonal spike (Joint Session Set A double-blade — steeply swept, varied length, thick stepped obsidian roots)
+function emitDiagSpike(k, C, s, r) {
+  const zRoot = max(0, C.half(s.yRoot * C.H) * .45);
+  const yRoot = s.yRoot * C.H;
+  const tipY = s.yTip * C.H, tipZ = s.zTip * C.W;
+  const xBase = s.thick * .5;
+  for (const ey of (s.ys || [1, -1])) for (const ez of [1, -1]) {
+    const T = [0, ey * tipY, ez * tipZ];
+    const spreadY = s.rootHalfY * C.H;
+    const pA = [0, ey * (yRoot + spreadY), ez * max(0, C.half(ey * (yRoot + spreadY)) * .52)];
+    const pB = [0, ey * (yRoot - spreadY), ez * max(0, C.half(ey * (yRoot - spreadY)) * .52)];
+    for (const sx of [1, -1]) {
+      const mat = sx > 0 ? SKIN : BACK;
+      const R = [sx * xBase, ey * yRoot, ez * zRoot];
+      flatTri(k, R, pA, T, 'cer', mat, [sx, ey * .2, ez * .2]);
+      flatTri(k, R, T, pB, 'hull3', mat, [sx, -ey * .2, ez * .2]);
+      if (r > 0) k.strut(R, T, r * .40, 'edge', EDGE, 4);
+    }
+    if (r > 0) {
+      k.strut(pA, T, r * .55, 'edge', EDGE, 4);
+      k.strut(T, pB, r * .55, 'edge', EDGE, 4);
+    }
+  }
+}
+
+// Nested stepped obsidian-steel armor sheath hovering slightly outside the core hull bevel over a deep pitch-black shadow gap,
+// physically anchored inside the core hull with dark spacer bulkheads (ZERO floating parts, ZERO gun occlusion!).
+function emitShell(k, C, sh, r) {
+  const yT = sh.yTop * C.H, yM = sh.yMid * C.H, yB = sh.yBot * C.H;
+  const ys = [yT, yM, yB];
+  const xGap = sh.xOff * C.D * .48, xTh = sh.thick * C.D * .78;
+  const mat = sh.col === 'hull' ? SKIN : CER;
+  const colFront = sh.col || 'hull3';
+  const zAt = (y, f) => max(0, C.half(y) * f);
+  const xSurf = (y, z) => max(0, C.X(y, z));
+  for (const ez of [1, -1]) for (const sx of [1, -1]) {
+    // Inner lip (facing canyon) & outer razor edge (overhanging lateral edge)
+    const inPts = ys.map((y, i) => {
+      const z = zAt(y, sh.zIn);
+      const t = i === 1 ? 1 : .28;
+      return [sx * (xSurf(y, z) + xGap * t + xTh * t), y, ez * z];
+    });
+    const outPts = ys.map((y, i) => {
+      const z = zAt(y, i === 1 ? sh.zOut : (sh.zIn + (sh.zOut - sh.zIn) * .55));
+      const base = xSurf(y, min(C.half(y) * .96, z));
+      const t = i === 1 ? 1 : .22;
+      return [sx * (base + xGap * t * .45 + xTh * t * .55), y, ez * z];
+    });
+    // Back face embedded solidly into the core hull so side profile reads as a continuous solid terraced armor step (zero detached hook shards!)
+    const inBack = inPts.map(([x, y, z]) => [sx * max(0, xSurf(y, abs(z)) - max(2, xTh * .55)), y, z]);
+    const outBack = outPts.map(([x, y, z]) => [sx * max(0, xSurf(y, min(C.half(y) * .96, abs(z))) - max(2, xTh * .55)), y, z]);
+    // Raked needle top & bottom extensions
+    const zTipTop = zAt(yT, sh.zIn + (sh.zOut - sh.zIn) * .28);
+    const zTipBot = zAt(yB, sh.zIn + (sh.zOut - sh.zIn) * .28);
+    const tipTop = [sx * (xSurf(sh.tipTop * C.H, zTipTop) + xTh * .12), sh.tipTop * C.H, ez * zTipTop];
+    const tipBot = [sx * (xSurf(sh.tipBot * C.H, zTipBot) + xTh * .12), sh.tipBot * C.H, ez * zTipBot];
+    // Outer armored plate face (faceted across yM)
+    flatQuad(k, inPts[0], outPts[0], outPts[1], inPts[1], colFront, sx > 0 ? SKIN : BACK, [sx, .15, ez * .25]);
+    flatQuad(k, inPts[1], outPts[1], outPts[2], inPts[2], colFront, sx > 0 ? SKIN : BACK, [sx, -.15, ez * .25]);
+    flatTri(k, tipTop, outPts[0], inPts[0], 'hull3', sx > 0 ? SKIN : BACK, [sx, .4, ez * .2]);
+    flatTri(k, inPts[2], outPts[2], tipBot, 'hull3', sx > 0 ? SKIN : BACK, [sx, -.4, ez * .2]);
+    // Solid terraced gunmetal inner & outer side walls returning cleanly into the spine (visible connection from EVERY angle!)
+    flatQuad(k, inPts[0], inPts[1], inBack[1], inBack[0], 'hull2', CER, [0, 0, -ez]);
+    flatQuad(k, inPts[1], inPts[2], inBack[2], inBack[1], 'hull2', CER, [0, 0, -ez]);
+    flatTri(k, tipTop, inPts[0], inBack[0], 'hull2', CER, [0, 0, -ez]);
+    flatTri(k, inPts[2], tipBot, inBack[2], 'hull2', CER, [0, 0, -ez]);
+    flatQuad(k, outPts[0], outBack[0], outBack[1], outPts[1], 'hull2', sx > 0 ? SKIN : BACK, [0, 0, ez]);
+    flatQuad(k, outPts[1], outBack[1], outBack[2], outPts[2], 'hull2', sx > 0 ? SKIN : BACK, [0, 0, ez]);
+    flatTri(k, tipTop, outBack[0], outPts[0], 'hull2', sx > 0 ? SKIN : BACK, [0, 0, ez]);
+    flatTri(k, outPts[2], outBack[2], tipBot, 'hull2', sx > 0 ? SKIN : BACK, [0, 0, ez]);
+    // Razor silver edge glints along inner canyon lip and outer blade edge
+    if (r > 0) {
+      k.strut(tipTop, inPts[0], r * .46, 'edge', EDGE, 4);
+      k.strut(inPts[0], inPts[1], r * .55, 'edge', EDGE, 4);
+      k.strut(inPts[1], inPts[2], r * .55, 'edge', EDGE, 4);
+      k.strut(inPts[2], tipBot, r * .46, 'edge', EDGE, 4);
+      k.strut(tipTop, outPts[0], r * .48, 'edge', EDGE, 4);
+      k.strut(outPts[0], outPts[1], r * .62, 'edge', EDGE, 4);
+      k.strut(outPts[1], outPts[2], r * .62, 'edge', EDGE, 4);
+      k.strut(outPts[2], tipBot, r * .48, 'edge', EDGE, 4);
+    }
+    // Structural dark spacer bulkheads anchoring the shell deep inside the black shadow gap (every step)
+    const step = sh.ribStep ?? .22;
+    for (let f = step; f < 1 - step * .5; f += step) {
+      const y = yB + (yT - yB) * f;
+      const zI = zAt(y, sh.zIn * 1.03);
+      const zO = zAt(y, sh.zIn + (sh.zOut - sh.zIn) * .5);
+      const xB = xSurf(y, zI);
+      k.strut([sx * max(0, xB - 1), y, ez * zI], [sx * (xB + xGap * .85), y, ez * zI], max(.6, xTh * .22), 'cer', CER, 4);
+      k.strut([sx * (xB + xGap * .5), y, ez * zI], [sx * (xSurf(y, zO) + xGap * .35), y, ez * zO], max(.6, xTh * .18), 'cer2', CER, 4);
+    }
+  }
+  void mat;
+}
+
+// Knife-thin stabilizing shroud fins hugging concave bevels inside overall hull width
+function emitShroudFin(k, C, f, r) {
+  const yT = f.yTop * C.H, yB = f.yBot * C.H, yM = (yT + yB) * .5;
+  const xBase = f.thick * .5;
+  for (const ez of [1, -1]) {
+    const zT = max(0, C.half(yT) * f.zFrac), zM = max(0, C.half(yM) * (f.zFrac + f.outFrac)), zB = max(0, C.half(yB) * f.zFrac);
+    const zIn = max(0, C.half(yM) * (f.zFrac * .52));
+    for (const sx of [1, -1]) {
+      const xM = max(0, C.X(yM, zIn) * (f.xFrac ?? .35));
+      const pT = [sx * max(0, C.X(yT, zT) * .4), yT, ez * zT];
+      const pM = [sx * (xM + xBase), yM, ez * zIn];
+      const pO = [0, yM, ez * zM];
+      const pB = [sx * max(0, C.X(yB, zB) * .4), yB, ez * zB];
+      flatTri(k, pT, pO, pM, 'hull3', sx > 0 ? SKIN : BACK, [sx, .2, ez * .2]);
+      flatTri(k, pM, pO, pB, 'cer', sx > 0 ? SKIN : BACK, [sx, -.2, ez * .2]);
+      if (r > 0) {
+        k.strut(pT, pO, r * .46, 'edge', EDGE, 4);
+        k.strut(pO, pB, r * .46, 'edge', EDGE, 4);
+      }
+    }
+  }
+}
+
+// Swept angular collar fins on Point of Order (zero hourglass, strictly inside hull width)
+function emitCollarFin(k, C, f, r) {
+  const yT = f.yTop * C.H, yB = f.yBot * C.H;
+  const xTh = f.thick * .5;
+  for (const ez of [1, -1]) {
+    const zRoot = C.half(yT) * .88;
+    const zTip = zRoot + f.outFrac * C.W;
+    for (const sx of [1, -1]) {
+      const xT = max(0, C.X(yT, zRoot * .7) * .65);
+      const p0 = [sx * xT, yT, ez * zRoot * .62];
+      const p1 = [sx * (xT * .5), yT - (yT - yB) * .18, ez * zRoot];
+      const p2 = [0, yB, ez * zTip];
+      const p3 = [sx * xTh, yB + (yT - yB) * .32, ez * (C.half(yB) * .85)];
+      flatTri(k, p0, p1, p2, 'hull3', sx > 0 ? SKIN : BACK, [sx, .1, ez * .3]);
+      flatTri(k, p0, p2, p3, 'cer', sx > 0 ? SKIN : BACK, [sx, -.1, ez * .2]);
+      if (r > 0) {
+        k.strut(p1, p2, r * .48, 'edge', EDGE, 4);
+        k.strut(p2, p3, r * .40, 'edge', EDGE, 4);
+      }
+    }
+  }
+}
+
+// Fine structural rib-bulkheads inside the recessed axial canyon (for monumental 5 km scale!).
+// Strictly recessed inside the canyon floor (never obstructs weapon slit muzzles!).
+function emitCanyonRibs(k, C, rb) {
+  const y0 = rb.yBot * C.H, y1 = rb.yTop * C.H;
+  const step = rb.step;
+  const count = min(140, max(4, Math.floor((y1 - y0) / step)));
+  for (const sx of [1, -1]) {
+    for (let i = 1; i < count; i++) {
+      const y = y0 + (y1 - y0) * i / count;
+      const lipZ = C.lip ? C.lip(y) : 0;
+      if (lipZ < rb.thick * 1.4) continue;
+      const xFloor = C.X(y, 0);
+      const xLip = C.spineX ? C.spineX(y) : C.X(y, lipZ);
+      const d = xLip - xFloor;
+      if (d < rb.thick * .6) continue;
+      const rx = xFloor + min(d * (rb.depth ?? .32), d - rb.thick * .6);
+      const rz = lipZ * (rb.wFrac ?? .94);
+      k.strut([sx * rx, y, -rz], [sx * rx, y, rz], rb.thick * .5, 'cer', CER, 4);
+      // Small side buttress struts climbing slightly up the dark canyon walls
+      k.strut([sx * rx, y, rz], [sx * (xFloor + d * .78), y, lipZ * .98], rb.thick * .38, 'cer2', CER, 4);
+      k.strut([sx * rx, y, -rz], [sx * (xFloor + d * .78), y, -lipZ * .98], rb.thick * .38, 'cer2', CER, 4);
+    }
+  }
+}
 
 // ---- slits
 const needle = (q, n = 5, C) => {
@@ -372,7 +669,7 @@ export function hull(k, C, r, o = {}) {
       }
     }
     for (const q of L) slit(k, C, q, s, r);
-    // Subtle recessed glowing spine line deep inside the axial fuller (clipped cleanly against on-axis AND z=0 crossing slits)
+    // Razor-thin cold icy-silver spine sliver recessed deep inside the axial canyon (clipped cleanly against on-axis AND z=0 crossing slits)
     if (C.fullerGlow && r) {
       const lo = min(C.fullerGlow.yTop, C.fullerGlow.yBot), hi = max(C.fullerGlow.yTop, C.fullerGlow.yBot);
       const cuts = [];
@@ -393,16 +690,16 @@ export function hull(k, C, r, o = {}) {
           const nSeg = max(1, Math.round((c0 - from) / (span / 18)));
           for (let i = 0; i < nSeg; i++) {
             const ya = from + (c0 - from) * i / nSeg, yb = from + (c0 - from) * (i + 1) / nSeg;
-            const xa = s * (C.X(ya, 0) + r * .35), xb = s * (C.X(yb, 0) + r * .35);
-            k.strut([xa, ya, 0], [xb, yb, 0], r * (s > 0 ? .58 : .42), s > 0 ? 'fold' : 'engine', M.glow, 4);
+            const xa = s * (C.X(ya, 0) + r * .18), xb = s * (C.X(yb, 0) + r * .18);
+            k.strut([xa, ya, 0], [xb, yb, 0], r * (s > 0 ? .26 : .20), s > 0 ? 'fold' : 'engine', M.glow, 4);
           }
         }
         from = max(from, c1);
       }
     }
-    // Crisp architectural ridges, clipped wherever a slit opens
+    // Crisp razor edge glints along primary vertical bevel ridges (soft horizontal creases very subtle)
     if (r) for (const R of C.ridges) {
-      const rw = R.soft ? r * .42 : r * .62;
+      const rw = R.soft ? r * .24 : r * .60;
       if (C.asym) {
         const seen = new Set();
         for (const [e, g] of fl) {
@@ -412,9 +709,29 @@ export function hull(k, C, r, o = {}) {
             const a = pts[i - 1], b = pts[i], dy = b[0] - a[0], dz = b[1] - a[1], segL = hypot(dy, dz);
             if (segL < EPS) continue;
             const uy = dy / segL, uz = dz / segL;
-            const onSeg = (c) => abs((c[0] - a[0]) * uz - (c[1] - a[1]) * uy) < max(2, segL * .005);
-            const proj = (c) => (c[0] - a[0]) * uy + (c[1] - a[1]) * uz;
-            const cut = L.filter((q) => onSeg(q.a) && onSeg(q.b)).map((q) => [proj(q.a), proj(q.b)].sort((x, y) => x - y)).filter((q) => q[1] > 0 && q[0] < segL).map(([x, y]) => [max(0, x), min(segL, y)]).sort((x, y) => x[0] - y[0]);
+            const cut = [];
+            for (const q of L) {
+              const P = q.n.poly, o = sign(area(P));
+              let t0 = 0, t1 = segL;
+              let hit = true;
+              for (let j = 0; j < P.length; j++) {
+                const p0 = P[j], p1 = P[(j + 1) % P.length];
+                const ex = p1[0] - p0[0], ez = p1[1] - p0[1];
+                // Half-plane inward normal * o
+                const nx = -ez * o, nz = ex * o;
+                const d0 = (a[0] - p0[0]) * nx + (a[1] - p0[1]) * nz;
+                const dd = dy * nx + dz * nz;
+                if (abs(dd) < 1e-9) { if (d0 < 0) { hit = false; break; } }
+                else {
+                  const t = -d0 / dd * segL;
+                  if (dd > 0) t0 = max(t0, t);
+                  else t1 = min(t1, t);
+                  if (t0 >= t1) { hit = false; break; }
+                }
+              }
+              if (hit && t1 - t0 > 1e-3) cut.push([max(0, t0), min(segL, t1)]);
+            }
+            cut.sort((x, y) => x[0] - y[0]);
             let from = 0;
             for (const [t0, t1] of [...cut, [segL, segL]]) {
               if (t0 - from > segL * .004) {
@@ -439,16 +756,23 @@ export function hull(k, C, r, o = {}) {
     }
   }
   if (r) {
-    for (const [e, g] of fl) for (let i = 1; i < C.Q.length; i++) lines.push([[0, C.Q[i - 1][0] * e, C.Q[i - 1][1] * g], [0, C.Q[i][0] * e, C.Q[i][1] * g], r * .85]);
+    for (const [e, g] of fl) for (let i = 1; i < C.Q.length; i++) lines.push([[0, C.Q[i - 1][0] * e, C.Q[i - 1][1] * g], [0, C.Q[i][0] * e, C.Q[i][1] * g], r * .88]);
     for (const [a, b, w] of lines) k.strut(a, b, w, 'edge', EDGE, 4);
   }
+  // Emit brutalist v2 layered architecture (stepped obsidian shells, canyon rib-bulkheads, swept razor blades, shroud/collar fins)
+  if (C.shells) for (const sh of C.shells) emitShell(k, C, sh, r);
+  if (C.ribs) emitCanyonRibs(k, C, C.ribs);
+  if (C.blades) for (const b of C.blades) emitBlade(k, C, b, r);
+  if (C.diagSpikes) for (const ds of C.diagSpikes) emitDiagSpike(k, C, ds, r);
+  if (C.shroudFins) for (const sf of C.shroudFins) emitShroudFin(k, C, sf, r);
+  if (C.collarFins) for (const cf of C.collarFins) emitCollarFin(k, C, cf, r);
 }
 
 function slit(k, C, q, s, r) {
   const fl = C.asym ? [[1, 1], [1, -1]] : flips;
   const { ts, v, p, wide } = q.n, F = V(k, s, 0, 0), mid = mix(q.a, q.b, .5), Z = C.X(...mid), deep = min(q.deep, max(q.w * .6, Z * .82)), t = q.t ?? q.w * .3, skin = { gun: 1, pd: 1, cell: 1, bay: 1, ray: 1 }[q.kind];
   const P = (e, h) => ts.map((x) => { const c = p(x, e); return V(k, s * max(0, C.X(...c) - h), ...c); });
-  const bed = (e, d = 1) => ts.map((x) => { const c = p(x, e), m = C.X(...p(x, 0)); return V(k, s * max(m * .16, m - max(t * 1.7, deep * d * min(1, wide(x) / q.w * 1.6))), ...c); });
+  const bed = (e, d = 1) => ts.map((x) => { const c = p(x, e), m = C.X(...p(x, 0)); return V(k, s * max(m * .14, m - max(t * 1.7, deep * d * min(1, wide(x) / q.w * 1.6))), ...c); });
   const axis = mix(q.a, q.b, .5), to = (c) => { const d = V(k, 0, axis[0] - c.y, axis[1] - c.z), l = V(k, 0, ...q.n.u); return d.addScaledVector(l, -d.dot(l)).addScaledVector(F, .02); };
   const vanes = (step, most, half, a, b, col, hole = 0, mat = CER) => {
     const n = min(most, max(2, Math.round(q.n.L * .8 / step))), c = k.c(col), l = V(k, 0, ...q.n.u);
@@ -462,39 +786,39 @@ function slit(k, C, q, s, r) {
       }
     }
   };
-  // Wide horizontal recessed lit carrier launch gallery (Delegation): holds q.count Proxy fighters clearly silhouetted against a warm backlit hangar wall
+  // Deep shadowed obsidian carrier launch canyon (Delegation v2): NO yellow plates! Subtle cold icy-silver guidance strips illuminating crisp metallic Proxy fighters!
   if (q.kind === 'gallery') {
     for (const e of [1, -1]) {
-      strip(k, P(e, 0), P(e, t * .9), to, 'cer2', CER);
-      strip(k, P(e, t * .9), bed(e * .88, 1), to, 'dark', DK);
+      strip(k, P(e, 0), P(e, t * 1.1), to, 'cer2', CER);
+      strip(k, P(e, t * 1.1), bed(e * .88, 1), to, 'dark', DK);
     }
     strip(k, bed(.88, 1), bed(-.88, 1), F, 'dark', DK);
-    // Warm softly backlit hangar bulkhead strip behind the fighters so every dark-silver twin-kunai Proxy silhouette pops cleanly
-    strip(k, bed(.52, .96), bed(-.52, .96), F, 'bayBack', [.4, .1, .72, 0]);
-    // Warm amber continuous overhead & floor guide strips recessed inside the gallery lip
+    // Cool rimlit deep steel strip behind fighters so every 16 m metallic Proxy twin-dagger silhouette pops clearly inside the dark shadowed canyon
+    strip(k, bed(.62, .94), bed(-.62, .94), F, 'bayBack', [.38, .50, .34, 0]);
+    // Thin cold icy-silver recessed runway guidance rails along both canyon lips
     const topSign = v[0] >= 0 ? 1 : -1;
     for (const e of [topSign * .78, -topSign * .78]) {
-      const g0 = p(.07, e), g1 = p(.93, e);
-      const x0 = s * max(C.X(...g0) * .25, C.X(...g0) - deep * .35);
-      const x1 = s * max(C.X(...g1) * .25, C.X(...g1) - deep * .35);
-      k.strut([x0, g0[0], g0[1]], [x1, g1[0], g1[1]], q.w * .08, 'fold', M.glow, 4);
+      const g0 = p(.03, e), g1 = p(.97, e);
+      const x0 = s * max(C.X(...g0) * .20, C.X(...g0) - deep * .22);
+      const x1 = s * max(C.X(...g1) * .20, C.X(...g1) - deep * .22);
+      k.strut([x0, g0[0], g0[1]], [x1, g1[0], g1[1]], max(.48, q.w * .045), 'fold', M.glow, 4);
     }
-    // Crisp dark architectural bay stall ribs between fighters
+    // Fine dark structural stall ribs between berthed fighters
     const cnt = q.count || 7;
     for (let i = 1; i < cnt; i++) {
-      const xf = .07 + .86 * i / cnt;
-      const cA = p(xf, -.86), cB = p(xf, .86), mX = C.X(...p(xf, 0));
-      const dX = s * max(mX * .2, mX - deep * .88), fX = s * max(mX * .2, mX - t * 1.4);
-      k.strut([dX, cA[0], cA[1]], [dX, cB[0], cB[1]], q.w * .05, 'dark', DK, 4);
-      k.strut([fX, cA[0], cA[1]], [dX, cA[0], cA[1]], q.w * .045, 'cer', CER, 4);
-      k.strut([fX, cB[0], cB[1]], [dX, cB[0], cB[1]], q.w * .045, 'cer', CER, 4);
+      const xf = .04 + .92 * i / cnt;
+      const cA = p(xf, -.88), cB = p(xf, .88), mX = C.X(...p(xf, 0));
+      const dX = s * max(mX * .18, mX - deep * .90), fX = s * max(mX * .18, mX - t * 1.2);
+      k.strut([dX, cA[0], cA[1]], [dX, cB[0], cB[1]], max(.4, q.w * .038), 'cer', CER, 4);
+      k.strut([fX, cA[0], cA[1]], [dX, cA[0], cA[1]], max(.4, q.w * .038), 'cer2', CER, 4);
+      k.strut([fX, cB[0], cB[1]], [dX, cB[0], cB[1]], max(.4, q.w * .038), 'cer2', CER, 4);
     }
-    // Berth real sculpted twin-kunai Proxy fighters upright in the forward half of the recessed gallery, sharply silhouetted against the lit back wall
+    // Berth real sculpted metallic silver Proxy fighters cleanly in the recessed shadowed canyon, facing outward
     for (let i = 0; i < cnt; i++) {
-      const xf = .07 + .86 * (i + .5) / cnt;
+      const xf = .04 + .92 * (i + .5) / cnt;
       const [fy, fz] = p(xf, 0);
       const mX = C.X(fy, fz);
-      const bx = s * max(mX * .25, mX - deep * .36);
+      const bx = s * max(mX * .28, mX - deep * .20);
       k.at(bx, fy, fz, (g) => {
         if (q.hold) k.info.fighters = (k.info.fighters || 0) + 1;
         q.hold && g.berth ? g.berth('fighter1', [s, 0, 0], (c) => q.load(c, q)) : q.load(g, q);
@@ -503,9 +827,9 @@ function slit(k, C, q, s, r) {
     if (q.first) k.mod('store', q.name || 'Fighter slits', s * max(Z * .25, Z - deep * .5), mid[0], mid[1], max(deep * .5, q.w));
     return;
   }
-  if (q.kind === 'pane') { strip(k, P(1, 0), P(1, t), to, 'dark', DK); strip(k, P(-1, 0), P(-1, t), to, 'dark', DK); strip(k, P(1, t), P(-1, t), F, 'lens', [.12, .3, 0, 0]); return; }
+  if (q.kind === 'pane') { strip(k, P(1, 0), P(1, t), to, 'dark', DK); strip(k, P(-1, 0), P(-1, t), to, 'dark', DK); strip(k, P(1, t), P(-1, t), F, 'lens', [.10, .42, 0, 0]); return; }
   if (!skin) {
-    for (const e of [1, -1]) { strip(k, P(e, 0), bed(e * .8, .6), to, 'dark', DK); strip(k, bed(e * .8, .6), bed(e * .62, .84), to, 'cop', COP); strip(k, bed(e * .62, .84), bed(e * .5), to, 'ember', q.kind === 'drive' ? [.6, .4, .5, 0] : COP); }
+    for (const e of [1, -1]) { strip(k, P(e, 0), bed(e * .8, .6), to, 'dark', DK); strip(k, bed(e * .8, .6), bed(e * .62, .84), to, 'cer', CER); strip(k, bed(e * .62, .84), bed(e * .5), to, 'ember', q.kind === 'drive' ? [.5, .3, .45, 0] : COP); }
     strip(k, bed(.5), bed(-.5), F, q.kind === 'drive' ? 'engine' : 'ember', M.glow);
     if (q.kind === 'drive') vanes(q.w * 3.4, 26, .82, .3, .72, 'dark');
     if (q.kind === 'drive' && s < 0) (k.info.slits ??= []).push({ p: Array.from({ length: 21 }, (_, i) => { const x = i / 20, c = p(x, 0), m = C.X(...c); return V(k, -max(m * .3, m - deep * .8), ...c).applyMatrix4(k.m); }), d: V(k, -1, 0, 0).transformDirection(k.m).multiplyScalar((q.jet || q.w * 40) * k.m.getMaxScaleOnAxis()) });
@@ -551,7 +875,7 @@ function slit(k, C, q, s, r) {
     const I = ts.map((x, i) => [x, i]).filter(([x]) => wide(x) > q.w * .6), base = I.map(([, i]) => i), B = bed(0), tip = base.map((i) => { const b = B[i]; return V(k, b.x + s * deep * .45, b.y, b.z); });
     for (const e of [1, -1]) strip(k, base.map((i) => bed(e * .3)[i]), tip, V(k, s * .02, v[0] * e, v[1] * e), 'cer', CER);
     const c = tip.map((a) => a.toArray());
-    for (let i = 1; i < c.length; i++) k.strut(c[i - 1], c[i], max(q.w * .07, r * .3), 'fold', M.glow, 4);
+    for (let i = 1; i < c.length; i++) k.strut(c[i - 1], c[i], max(q.w * .06, r * .28), 'fold', M.glow, 4);
     const m = c[c.length >> 1];
     const lean = abs(c.at(-1)[0] - m[0]) / max(1e-6, hypot(c.at(-1)[1] - m[1], c.at(-1)[2] - m[2]));
     k.mod('gun', q.name || 'Blade gun', m[0], m[1], m[2], min(deep * .5, q.w * 3)).mouth('beam', s * (C.X(m[1], m[2]) + q.w * (.26 + .24 * lean)), m[1], m[2], q.w * .3, { in: 0, d: dir, lid: wave[mean * 2][0] });
@@ -561,7 +885,7 @@ function slit(k, C, q, s, r) {
   if (q.kind === 'pd') {
     k.strut([X, y, z], [X + s * deep * .35, y, z], w * .45, 'cop', COP, 5);
     k.strut([X + s * deep * .35, ...a], [X + s * deep * .35, ...b], w * .34, 'cer', CER, 4);
-    k.strut([X + s * (deep * .35 + w * .3), ...a], [X + s * (deep * .35 + w * .3), ...b], w * .12, 'fold', M.glow, 4);
+    k.strut([X + s * (deep * .35 + w * .3), ...a], [X + s * (deep * .35 + w * .3), ...b], w * .10, 'fold', M.glow, 4);
     const lid = leaf(-go, go);
     const cnt = q.barrels || 2;
     k.mod('gun', 'Point defence', x0, y, z, max(deep * .3, w * 1.4));
@@ -574,16 +898,16 @@ function slit(k, C, q, s, r) {
   }
   if (q.first) { k.mod({ cell: 'missiles', ray: 'gun' }[q.kind] || 'store', q.name || 'Missile slits', X + s * deep * .4, y, z, max(deep / 2, w)); if (q.kind === 'cell') k.mods.at(-1).n = q.first; }
   if (q.kind === 'cell') { k.strut([X, y, z], [X + s * deep * .5, y, z], w * .5, 'body', BD, 5); k.strut([X + s * deep * .5, y, z], [X + s * deep * .58, y, z], w * .28, 'cop', COP, 5); }
-  else if (q.kind === 'ray') { k.strut([X, y, z], [X + s * deep * .3, y, z], w * .5, 'cop', COP, 5); k.strut([X + s * deep * .3, ...a], [X + s * deep * .3, ...b], w * .45, 'cer', CER, 5); k.strut([X + s * (deep * .3 + w * .4), ...a], [X + s * (deep * .3 + w * .4), ...b], w * .13, 'fold', M.glow, 4); }
+  else if (q.kind === 'ray') { k.strut([X, y, z], [X + s * deep * .3, y, z], w * .5, 'cop', COP, 5); k.strut([X + s * deep * .3, ...a], [X + s * deep * .3, ...b], w * .45, 'cer', CER, 5); k.strut([X + s * (deep * .3 + w * .4), ...a], [X + s * (deep * .3 + w * .4), ...b], w * .11, 'fold', M.glow, 4); }
   else if (q.load) k.at(X + s * deep * .4, y, z, (g) => { if (q.hold) k.info.fighters = (k.info.fighters || 0) + 1; q.hold && g.berth ? g.berth('fighter1', [s, 0, 0], (c) => q.load(c, q)) : q.load(g, q); });
   if (q.bare) return;
   const lid = leaf(-go, go);
   k.mouth({ cell: 'cell', ray: 'laser', bay: 'bay' }[q.kind], q.kind === 'ray' ? s * (C.X(y, z) + w * .2) : x0, y, z, w * .6, { in: q.kind === 'ray' ? 0 : deep * .4, d: dir, lid });
 }
 
-// a small closed faceted diamond for darts/cargo in bays
-export const mini = (k, H, W, D, c = [.2, .24], col = 'hull3') => {
-  const C = faceted(H, W, D, [[1, 0, 0, 0, 0], [.35, 1, 1, .6, .62], [-.35, 1, 1, .6, .62], [-1, 0, 0, 0, 0]]);
+// a small closed razor faceted diamond for darts/cargo in bays
+export const mini = (k, H, W, D, c = [.2, .24], col = 'hull') => {
+  const C = faceted(H, W, D, [[1, 0, 0, 0, 0], [.35, 1, 1, .46, .42], [-.35, 1, 1, .46, .42], [-1, 0, 0, 0, 0]]);
   for (const s of [1, -1]) for (const f of C.faces) for (const [e, g] of [[1, 1], [1, -1]]) {
     const vs = f.P.map(([y, z]) => V(k, s * max(0, f.x0 + f.gy * y + f.gz * z), y * e, z * g));
     const n = V(k, s, -f.gy * e, -f.gz * g).normalize();
@@ -592,19 +916,20 @@ export const mini = (k, H, W, D, c = [.2, .24], col = 'hull3') => {
   }
 };
 
-// the real Congress fighter (Proxy) in a carrier gallery: exact fighter1 dimensions (16 m tall: H=8, W=2.6, D=1.8), silhouetted against lit gallery back wall
-export const proxy = (k, H = 8, W = 2.6, D = 1.8) => {
-  const C = kunai(H, W, D, { at: .44, mid: .54, dmid: .64, fuller: false });
+// The real Congress fighter (Proxy) in a carrier launch canyon: exact 16 m splinter twin-dagger scale (H=8, W=1.4, D=1.0).
+// Bright cold titanium-silver inner faces + dark steel chamfers + icy-silver spine sliver so EVERY fighter silhouette pops cleanly inside dark bays!
+export const proxy = (k, H = 8, W = 1.4, D = 1.0) => {
+  const C = kunai(H, W, D, { at: .42, atBot: -.26, botW: .68, mid: .26, dmid: .38, fuller: false, blades: [] });
   for (const s of [1, -1]) for (const f of C.faces) for (const [e, g] of [[1, 1], [1, -1]]) {
     const vs = f.P.map(([y, z]) => V(k, s * max(0, f.x0 + f.gy * y + f.gz * z), y * e, z * g));
     const n = V(k, s, -f.gy * e, -f.gz * g).normalize();
     const upN = area(f.P.map(([y, z]) => [y * e, z * g])) * s > 0;
-    const col = f.tag === 'chamfer' ? 'cer' : 'dark';
+    const col = f.tag === 'chamfer' ? 'hullChamfer' : 'rim';
     for (let i = 2; i < vs.length; i++) upN ? k.tri(vs[0], vs[i - 1], vs[i], k.c(col), BD, n, n, n) : k.tri(vs[0], vs[i], vs[i - 1], k.c(col), BD, n, n, n);
   }
-  const ys = [-H * .60, -H * .44, -H * .22, 0, H * .22, H * .44, H * .60];
+  const ys = [-H * .62, -H * .26, .02 * H, .42 * H, H * .70];
   for (let i = 1; i < ys.length; i++) {
-    k.strut([C.X(ys[i - 1], 0) + .08, ys[i - 1], 0], [C.X(ys[i], 0) + .08, ys[i], 0], .18, 'fold', M.glow, 4);
+    k.strut([C.X(ys[i - 1], 0) + .08, ys[i - 1], 0], [C.X(ys[i], 0) + .08, ys[i], 0], .14, 'fold', M.glow, 4);
   }
 };
 
@@ -613,8 +938,8 @@ export function trim(C, w, at = .8) {
   const j = { kind: 'jet', w, deep: w * 3 };
   if (C.faceted) {
     const yt = C.H * at, yb = -C.H * at;
-    const j1 = { ...j, a: [yt - C.H * .035, C.half(yt - C.H * .035) * .36], b: [yt + C.H * .035, C.half(yt + C.H * .035) * .36] };
-    const j2 = { ...j, a: [yb + C.H * .035, C.half(yb + C.H * .035) * .36], b: [yb - C.H * .035, C.half(yb - C.H * .035) * .36] };
+    const j1 = { ...j, a: [yt - C.H * .03, C.half(yt - C.H * .03) * .36], b: [yt + C.H * .03, C.half(yt + C.H * .03) * .36] };
+    const j2 = { ...j, a: [yb + C.H * .03, C.half(yb + C.H * .03) * .36], b: [yb - C.H * .03, C.half(yb - C.H * .03) * .36] };
     return { jets: [j1, j2] };
   }
   const jets = [{ ...j, a: up(C, .45, C.H * (at - .035)), b: up(C, .45, C.H * (at + .035)) }, C.belt ? { ...j, a: [C.belt * .3, .84 * C.half(C.belt * .3)], b: [C.belt * .62, .84 * C.half(C.belt * .62)] } : { ...j, a: side(C, .45, C.W * (at - .05)), b: side(C, .45, C.W * (at + .05)) }];
