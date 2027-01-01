@@ -203,7 +203,10 @@ export const proxy = (k, H = 8, W = 2.6, D = 2.8) => {
     const up = area(f.P.map(([y, z]) => [y * e, z * g])) * s > 0;
     for (let i = 2; i < v.length; i++) up ? k.tri(v[0], v[i - 1], v[i], k.c('hull'), SKIN, n, n, n) : k.tri(v[0], v[i], v[i - 1], k.c('hull'), SKIN, n, n, n);
   }
-  k.strut([D * .9, -H * .32, 0], [D * .9, H * .32, 0], .12, 'fold', M.glow, 4);
+  for (const e of [-1, 1]) {
+    const y0 = .44 * H, y1 = .88 * H;
+    k.strut([C.X(y0, 0) + .08, e * y0, 0], [C.X(y1, 0) + .08, e * y1, 0], .12, 'fold', M.glow, 4);
+  }
 };
 // one engine slit in the back, from a to b. jet: length of its exhaust. row: n places
 export const engine = (a, b, w, deep, jet) => ({ kind: 'drive', a, b, w, deep, jet }), row = (n, f) => Array.from({ length: n }, (_, i) => f(i));

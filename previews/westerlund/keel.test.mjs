@@ -31,12 +31,16 @@ else {
     role10: { 'bridge|Bridge': 1, 'folder|Folder engine': 3, 'gun|Spine railgun': 6, 'gun|Railgun': 14, 'gun|Point defence': 20, 'gun|Sensor': 1, 'missiles|Missile cells': 2, 'gun|Shield emitter': 2, 'reactor|Reactor': 1, 'tank|Tank': 3, 'radiator|Radiator': 2 },
     carrier1: { 'bridge|Bridge': 1, 'folder|Folder engine': 1, 'gun|Railgun': 2, 'missiles|Missile cells': 5, 'gun|Sensor': 1, 'gun|Point defence': 8, 'gun|Laser': 2, 'reactor|Reactor': 1, 'radiator|Radiator': 2 },
   };
+  const CHANGED = new Set(['gun|Railgun', 'gun|Point defence', 'gun|Spine railgun', 'gun|Spine beam', 'gun|Laser', 'missiles|Missile cells']);
   for (const key of Object.keys(before)) test(`nmb-P-${key}`, () => {
     const { k, u } = build(models.P[key][2]), old = build(before[key][2]), a = kit(old.k), b = kit(k); assert.ok(STATS[key]);
     if (REARMED[key]) {
       const want = REARMED[key];
       assert.deepEqual([...b.keys()].sort(), Object.keys(want).sort(), `${key}: exact module kinds`);
-      for (const [t, n] of Object.entries(want)) assert.equal(b.get(t).length, n, `${key} ${t} count`);
+      for (const [t, n] of Object.entries(want)) {
+        assert.equal(b.get(t).length, n, `${key} ${t} count`);
+        if (!CHANGED.has(t) && a.has(t)) { same(b.get(t).map((m) => m.r), a.get(t).map((m) => m.r), `${key} ${t}, size`); same(b.get(t).map((m) => m.n || 0), a.get(t).map((m) => m.n || 0), `${key} ${t}, cells`); }
+      }
     } else {
       assert.deepEqual([...b.keys()].sort(), [...a.keys()].sort(), 'the kinds of module');
       for (const [t, l] of a) { same(b.get(t).map((m) => m.r), l.map((m) => m.r), `${t}, size`); same(b.get(t).map((m) => m.n || 0), l.map((m) => m.n || 0), `${t}, cells`); }

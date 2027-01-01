@@ -170,7 +170,7 @@ ships.role10 = box({ u: 1, d: 50, blade: 80, lift: 12, H: 660, T: undefined, K: 
 const HC = { craft: DAGGER, cols: 6, rows: 3, back: [2, 11], doors: 'jaw', skin: SKIN };
 const carrierHangar = (k) => k.mir((q, s) => q.sec(s > 0 ? 'Starboard bay' : 'Port bay', [-60, -40, 110], [.1, -.2, 1], (p) => {
   const b = bayBox(HC);
-  p.at(-40, -52, 92, (w) => carrierBay(w, { ...HC, empty: s > 0 ? [4, 15] : [7] }), 0, -U / 4);
+  p.at(-40, -52, 92, (w) => carrierBay(w, HC), 0, -U / 4);
   p.box(-40, -52 + b.H / 2 + 2.5, 92, b.W + 10, 4, b.L + 8, 'hull', CER, { bevel: 1 });
   p.box(-40, -52 - b.H / 2 - 2.5, 92, b.W + 10, 4, b.L + 8, 'hull2', M.hull, { bevel: 1 });
 }, { dist: 160 }));

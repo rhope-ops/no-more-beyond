@@ -55,9 +55,9 @@ export const models = { A: {
       [-480, 155, -195, 16], [-1520, 155, -195, 16],
       [1400, 180, 80, 18], [1400, -155, 80, 18], [400, 210, 80, 18], [-800, 220, 80, 18],
     ]) graser(k, x, y, z, s, s * 10, { kind: 'laser', n: 9 });
-    // 40 point-defense graser emitters distributed over all 4 flanks, hull spine, and stern (clear of hull & flanks)
+    // 40 point-defense graser emitters seated directly on the sliver surface via depth(S, ...)
     for (let i = 0; i < 40; i++) {
-      const a = i * 2.39996, x = -2300 + i * 95, rad = x > 600 ? 360 : x < -1400 ? 340 : 445;
+      const a = i * 2.39996, x = -2250 + i * 92, rad = depth(S, [x, 12, 80], [0, cos(a), sin(a)]) + 2.5;
       graser(k, x, 12 + cos(a) * rad, 80 + sin(a) * rad, 5.4, 34, { name: 'Point defence', kind: 'guard', n: 5 });
     }
     splinters(k, B, [0, 40], Array.from({ length: 22 }, (_, i) => [-2150 + (i * 677) % 1500, i * 2.399, 520 + (i * 311) % 900, 20 + (i * 13) % 26]), r, { lift: 130 }); })],

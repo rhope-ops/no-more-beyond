@@ -25,8 +25,8 @@ export const jsnFlex = (k) => {
     // visible recessed forward sensor emitter gallery inside the split bow
     for (const z of [-36, -12, 12, 36]) { q.box(236, 0, z, 28, 7.2, 14, 'dark', M.bare, { bevel: .4 }); q.box(250, 0, z, 1.5, 5.2, 10, 'lens', M.glass, B0); }
     slab(q, -174, 104, y1, h2, S * 2);
-    q.box(152, h2 + 2.2, 0, 92, 4.2, W * .72, '#222934', OWN, { bevel: 1.1 });
-    for (const x of [-120, -40, 40, 118, 206]) q.box(x, h2 + 1.0, 0, 8, 2.8, x > 95 ? W * .88 : S * 2.1, '#394250', EDGE, { bevel: .4 });
+    q.mir((p) => p.box(152, h2 + 1.8, 36, 88, 3.2, 24, '#222934', OWN, { bevel: .9 }));
+    for (const x of [-120, -40, 40, 118, 212]) q.box(x, h2 + 1.0, 0, 8, 2.4, x > 95 ? W * .88 : S * 2.1, '#394250', EDGE, { bevel: .4 });
     q.mir((p) => { for (const x of [126, 150, 174, 198, 222]) p.box(x, 16, z2 + .4, 6, 1.8, .4, 'window', [.2, 0, .85, 0], B0); groove(p, 104, 248, 24, z2 + .2); groove(p, 104, 248, -14, z2 + .2); });
     q.marks.bridge = [160, 6, 0]; q.mod('gun', 'Sensor', 204, 0, 0, 9);
     for (const e of [-1, 1]) { hatch(q, 176, e * h2, 0, 62, 30, 18, (p) => p.rail(-8, 0, 0, 9, { wait: 1 }), { rx: e > 0 ? 0 : U / 2, from: .3 }); hatch(q, 230, e * h2, 0, 20, 20, 13, (p) => p.guard(0, 0, 0, 5, { wait: 1 }), { rx: e > 0 ? 0 : U / 2, from: .1 }); }
