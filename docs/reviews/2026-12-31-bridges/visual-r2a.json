@@ -1,0 +1,132 @@
+{
+  "mode": "visual",
+  "images": 6,
+  "effort": "medium",
+  "usage": {
+    "input_tokens": 12986,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 5872,
+    "output_tokens_details": {
+      "thinking_tokens": 1552
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "usd": 0.1694,
+  "totalUsd": 16.3776,
+  "description": "1. Extrasolar Union: a dark, sepia-lit low room with ceiling beams and sloped, ribbed side walls. A large board at the back carries polar rings, chalk tracks, X marks, white and red numbers, and a column of figures with some rows struck out. Eight or nine people are visible: two writing at the board, one seated in the centre gripping a large hoop, one drawing on a paper chart at front left, two seated at a console with a round dial at left, one standing in shadow at right, one at a panel of knife switches, and one seated at a gauge console at lower right. 2. Jovian Systems Navy: a near-black room with cold blue-white light. Three line-drawn displays hang on the back wall (two with rows of dashes and a fan grid, one with rings and arrows). An angular plotting table stands in the centre with a standing officer in a long coat leaning over it. Six seated operators work at separate consoles around it. Small metallic pieces are visible on several heads. The floor is flat, with no sunken row. 3. Golden Federation: a tall, narrow corridor with slanted dark ribs edged in thin gold. At least five crew sit in a receding row on the left, each at a console. Large mechanical arms hang from above, and the nearest holds a hexagonal block in front of a long rack of hexagonal cells on the right. 4. No More Beyond: a very dark curved room with one long thin line of light and a pale panel at upper right. A huge black basin holds one iridescent winged ship form and three smaller grey hull forms, each above a glowing violet textured patch. White liquid-like swirls lie near the front edge. Three seated people hold pale upright grips. 5. Spacers Guild: a curved balcony with timber planks and metal grating inside a wall of mismatched windows. A blue planet and a long pale ship are visible outside. Four people stand along the rail: one at a long tube, one at a lit pedestal, one pulling a line, and one with a hand at the ear and the other at a green box. A thick column wrapped in cables fills the right side. 6. UIC: a grey-blue ribbed vault with a very long pale table, lit by an oval pool of light. Dark ship silhouettes, inked tracks and brass straightedges lie on it. Five people work around the table and a sixth writes or reads at a lit sheet on the far wall beside a panelled door.",
+  "findings": [
+    {
+      "severity": "MAJOR",
+      "place": "Picture 1, centre, seated man at the hoop (about x 800, y 490-600)",
+      "problem": "The back of his head smears into a pale vertical streak down his neck and back. It reads as a melted head or a long beard worn backwards, and it sits at the focal point of the picture.",
+      "repair": "Rebuild the head, neck and collar as separate clean forms with a clear hairline and collar edge, and remove the pale streak."
+    },
+    {
+      "severity": "MAJOR",
+      "place": "Picture 4, two crew at right (faces about x 1240, y 275 and x 1435, y 365)",
+      "problem": "Both faces are smeared, with reddish blotches where the eyes, nose and mouth should be. They look damaged rather than shadowed.",
+      "repair": "Re-render both heads with readable facial structure, or turn them into a clean profile or true shadow."
+    },
+    {
+      "severity": "MAJOR",
+      "place": "Picture 4, basin, four ship forms (about x 340-1045, y 210-475)",
+      "problem": "The ships stand on rows of thin dark posts above purple pads, so they read as tabletop miniatures on display stands. This breaks the no-toys rule and weakens the liquid metal idea.",
+      "repair": "Remove the posts and let the shapes rise out of the liquid metal itself, with connected menisci, ripples and matching reflections."
+    },
+    {
+      "severity": "MAJOR",
+      "place": "Picture 3, rack on the right (about x 920-1600, y 100-900)",
+      "problem": "The repeated chunky hexagons with central holes look like oversized hardware nuts or toy blocks. Their scale and function are unclear, and some sit unevenly in the rack.",
+      "repair": "Make them recognisable stores or munitions cells with latches, rails, handling lugs, wear and markings, seated consistently in their slots."
+    },
+    {
+      "severity": "MAJOR",
+      "place": "Picture 1, plotting board (about x 780-975, y 310-430, and the column at x 1030-1110)",
+      "problem": "Several numbers are malformed or crossed by lines. The labels near 435, 749 and 027 are hard to read, and the right-hand column contains broken digits.",
+      "repair": "Composite real, legible handwritten digits after the paint pass, offset from rings and tracks. Keep strike-throughs only where the digits remain readable."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Picture 3, nearest operator at lower left (about x 400, y 630)",
+      "problem": "The smooth face and cap-like hair look like a mannequin, which stands out because he is the closest and brightest person.",
+      "repair": "Add skin variation, a natural hairline, ear and eye detail, and softer light on the cheek."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Picture 3, crew row on the left (about x 340-680, y 410-870)",
+      "problem": "Everyone now has a console, but the crew still sit in one line in similar poses. The farther hands and controls merge into clutter, so the owner's complaint is only partly answered.",
+      "repair": "Vary the tasks and poses, separate the stations, and light each pair of hands and its control clearly."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Picture 3, right of the walkway (about x 1085, y 510-680) and the floor below it",
+      "problem": "A dark smudge covers part of the rack and floor. It could be a figure, smoke or a render fault.",
+      "repair": "Remove it or turn it into a clearly defined object."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Picture 1, front left man at the chart table (about x 225, y 620)",
+      "problem": "The bald head is waxy and overexposed, with almost no skin detail.",
+      "repair": "Lower the highlight and add pores, stubble and tonal variation."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Picture 1, standing figure at right (about x 1205, y 420-830)",
+      "problem": "The figure is almost a silhouette. The task and the object held near the chest cannot be identified.",
+      "repair": "Add a weak rim or lamp light on the hands and show a clear object such as a handset or clipboard."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Picture 2, standing officer at the plotting table (about x 790, y 525)",
+      "problem": "The hands meet the table edge in a dark, blurred area. No tool or control is readable, so the requirement of something real in each hand is not clearly met.",
+      "repair": "Show both hands separately, for example one on a plotting cursor and one on a bearing dial."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Picture 2, walls and ceiling around the displays",
+      "problem": "The room falls to near black, so the displays appear to float and there is little sense of being recessed inside a thick hull.",
+      "repair": "Add faint edge light on square wall panels, display mounts and a heavy closed bulkhead."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Picture 4, seated man at far right, lower leg and foot (about x 1350, y 590-680)",
+      "problem": "The lower leg changes from pale cloth to a brown smear and dissolves into the seat base.",
+      "repair": "Rebuild the trouser leg and boot with a clear contact point on the floor or footrest."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Picture 5, man at the long tube (about x 285-560, y 480-620)",
+      "problem": "In silhouette the tube can be mistaken for a rifle. Its support is very thin and his grip on it is unclear.",
+      "repair": "Add a visible eyepiece, a larger objective lens and a solid rail mount, with one hand on the tube and one on a focus or elevation control."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Picture 6, back of the table, man with the long rod (about x 755, y 280)",
+      "problem": "The dark rod crosses his face and the face is blurred, so the action looks awkward.",
+      "repair": "Lower the rod clear of the face and show both hands guiding it toward a mark on the chart."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Picture 6, floor and feet under the near table edge (about x 600-980, y 730-900)",
+      "problem": "The shadow contains noisy, leaf-like texture, and the front figure's feet are lost in it.",
+      "repair": "Clean the shadow, continue the floor tiles under the table and show the boots touching the floor."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Picture 6, walls and far door (about x 1140-1430, y 120-450)",
+      "problem": "The grey-blue walls and panelled door look like an ordinary house or cellar. The white stone and shell identity is weak.",
+      "repair": "Use paler stone or shell surfaces and a smooth, curved pressure door that matches the vault."
+    }
+  ],
+  "toy_or_impossible": "Yes, in places. Picture 4 is the strongest case: the ships look like miniatures on stands. In Picture 3 the hexagonal cells look like giant nuts or blocks, and the nearest operator looks like a mannequin. In Picture 1 the central man's head and back are fused in a way that is anatomically impossible, and the front left head looks waxy. In Picture 4 the two smeared faces and one dissolving lower leg are also physically wrong. Pictures 2, 5 and 6 do not read as toys overall, though they have soft, painted-looking areas and are not fully photoreal. No bridge appears as a cab on a roof.",
+  "occlusions": "No incoming attack can be identified in any picture, so none is visibly covered. In Picture 1, rings and track lines cross some board numbers, the central hoop overlaps the lower end of a track, and the plotters' raised hands partly cover the figures they are writing. In Picture 2, the standing officer's head slightly overlaps the lower right corner of the left display, but no readable text is lost because the displays use dashes instead of words. Pictures 3 to 6 show no readable text that is covered.",
+  "people": "Jobs are inferred from pose and equipment. Picture 1: left board plotter, writing hand raised to the board, other hand not visible; right board plotter, one hand writing and the other at the ear, probably with a handset; central helmsman, both hands on the large hoop; front left chart navigator, one hand drawing a red line with a small pencil, the other flat on the paper; two left console operators, hands near the controls but individual objects unclear; standing officer at right, something small held near the chest but unidentifiable; switch operator, one hand at a knife switch, other hand not visible; lower right gauge operator, hands at a row of small levers or knobs. Picture 2: standing officer, plotting at the table, hands at its edge with no clear tool; front left operator, one hand on a knob and the other on the key panel; second left operator, visible hand on the console, other hidden; back left operator, hands hidden; back right operator, one hand raised near a small control, other unclear; middle right operator, one hand holding a small upright control, other arm resting on the console; front right operator, both hands on a horizontal bar. Picture 3: nearest operator, probably controlling a loading arm, one hand on each of two grips; the operators behind appear to do the same job, but their individual hands are not all readable. Picture 4: front operator, one pale upright grip in each hand, apparently shaping or steering the basin display; the two operators at right also hold pale grips, but the second hand of each is less clear. Picture 5: lookout at the long tube, one hand near its support and the other unclear; person at the pedestal, hands over or beside the lit top, with no clear object; line handler, one hand high on a vertical line and the other lower, near it; signaller, one hand at the ear, probably with a handset, and the other at a green box. Picture 6: front figure, one hand on the brass straightedge slider, other hidden; man in the cap, both hands over the chart with no clear tool; man at the back, holding a long rod, second hand unclear; middle right figure, one hand with a thin pointer or pen and the other open above the table; far right figure, hands near the table edge, object unclear; person at the far wall, hands raised to a lit sheet, tool unclear. Uniforms vary well between factions, and some vary within a crew, most clearly in Picture 5.",
+  "likeness": "No direct copy of a specific film, game or brand is evident. Picture 1 strongly recalls Second World War operations rooms and submarine films in general. Picture 2 recalls a generic Cold War or science fiction war room; the sunken row is gone and it no longer reads as a Star Wars bridge trench. Picture 3 has a general industrial science fiction look without a clear single source. Picture 4 loosely suggests a tabletop miniature game because of the ships on stands. Picture 5 has a general Jules Verne or steampunk observatory feeling. Picture 6 recalls a historical naval plotting room or drafting office. No logos or brand marks are visible."
+}

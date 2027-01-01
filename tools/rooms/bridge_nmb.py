@@ -18,7 +18,7 @@ LIP = np.array([0, .36, .70])  # the middle of the near edge
 WU, WV = 2.35, 2.75  # half width, depth up the slope
 U, V, N = np.array([1., 0, 0]), np.array([0, np.cos(TILT), np.sin(TILT)]), np.array([0, -np.sin(TILT), np.cos(TILT)])
 # u, v, height, length, turn on the slope, kind
-SHIPS = [(-.62, 1.02, .36, 1.35, 28, 'own'), (1.02, 1.62, .24, .95, 196, 'foe'), (-1.02, 2.22, .19, .66, 236, 'foe'), (.18, 2.30, .18, .60, 214, 'foe')]
+SHIPS = [(-.62, 1.02, .22, 1.35, 28, 'own'), (1.02, 1.62, .14, .95, 196, 'foe'), (-1.02, 2.22, .12, .66, 236, 'foe'), (.18, 2.30, .11, .60, 214, 'foe')]
 
 
 def put(u, v, h=0.):
@@ -56,9 +56,10 @@ def basin(M, shot, bank):
         for c in (c0, c0 + 1):
             best = np.minimum(best, np.hypot(a - (c + off), (b_ - r) * (3 ** .5 / 2)))
     ring = sm(.12, .38, f) * sm(.97, .60, f)
-    spike = np.maximum(0, 1 - best / .56) ** 1.5 * ring * (.008 + .040 * f)
-    h = .012 + .080 * f ** 2.2 + spike
-    h = h + .0035 * np.sin(u * 5 + v * 7) + .0022 * np.sin(u * 13 - v * 9)
+    spike = np.maximum(0, 1 - best / .56) ** 1.5 * ring * (.008 + .038 * f)
+    # rising liquid metal crest swells directly up into each hull's underside (no posts or stands)
+    h = .012 + .165 * f ** 1.55 + spike
+    h = h + .0045 * np.sin(u * 5 + v * 7) + .0028 * np.sin(u * 13 - v * 9)
     for q in ends(shot):  # the metal climbs the arms that are in it, and rings run out from them
         d = np.hypot(u - q[0], v - q[1])
         h = h + .055 * np.exp(-(d / .075) ** 1.5) + .0055 * np.sin(d * 46) * np.exp(-d * 3.2)
@@ -92,19 +93,6 @@ def basin(M, shot, bank):
         o, P = bk.game_hull('iridium' if own else 'writ-of-sol', M['cast'] if own else M['foe'], l)  # hulls of the game itself
         q = mathutils.Matrix(np.stack([U, V, N], 1).tolist()) @ mathutils.Euler((0, 0, np.radians(t))).to_matrix() @ mathutils.Euler((np.radians(bank if own else 0), np.radians(-3), 0)).to_matrix()
         o.location, o.rotation_euler = put(a, b_, h), q.to_euler()
-        g = kit.Bag()
-        rng = np.random.default_rng(i)
-        c, s = np.cos(np.radians(t)), np.sin(np.radians(t))
-        for z in np.linspace(-.33, .30, 11 if kind == 'own' else 7):
-            z += rng.uniform(-.02, .02)
-            w = rng.uniform(-.03, .03) * l
-            low = P[(np.abs(P[:, 0] - z * l) < .02 * l) & (np.abs(P[:, 1] - w) < .02 * l)][:, 2]  # up to the plate over it, and not through the ship
-            if not len(low):
-                continue
-            top = h + low.min() + .006
-            pr = [(e_, (.0028 + .017 * ((1 - e_ / top) ** 5 + .55 * (e_ / top) ** 6)) * (l ** .5)) for e_ in np.linspace(0, top, 14)]
-            g.lathe(put(a + z * l * c - w * s, b_ + z * l * s + w * c, .03), N, pr, 14)
-        g.make(f'thread{i}', M['liquid'], smooth=True)
 
 
 def shell(M, rng):
@@ -227,7 +215,7 @@ def build(shot, opt):
     rng = np.random.default_rng(3)
     M = nmb.materials()
     m = mat.metal
-    M.update(pad=mat.leather((.020, .018, .020)), web=m('web', (.045, .042, .050), rough=.9, wear=.1), grip=M['rubber'], shell=m('basin', (.020, .020, .023), rough=.26, wear=.8, dirt=.5), liquid=mat.liquid(.05), cast=bk.wet_hull(1.), foe=bk.wet_hull(0.))
+    M.update(pad=mat.leather((.020, .018, .020)), web=m('web', (.045, .042, .050), rough=.9, wear=.1), grip=M['rubber'], shell=m('basin', (.020, .020, .023), rough=.26, wear=.8, dirt=.5), liquid=mat.liquid(.018), cast=bk.wet_hull(1.), foe=bk.wet_hull(0.))
     t = mat.Tree('sheen')  # a skin of the outside hull that came in: it shines like dust in space
     w = t.n('NewGeometry', 0)
     n = t.noise(w, 5., 6, .6)
@@ -239,7 +227,7 @@ def build(shot, opt):
     for p, x, y, t_, z_, *_ in shot['people']:
         q = st.Post(p, x, y, t_, z_)
         if p in ('n-draw', 'n-tune'):
-            bk.seat(M, x, y, t_, z=z_, high=.50, wide=.46, lean=14 if p == 'n-draw' else 8)
+            bk.seat(M, x, y, t_, z=z_, high=.52, wide=.46, lean=14 if p == 'n-draw' else 8)
         if z_ > .05:  # a low step under the seat
             b = kit.Bag()
             b.box((*(q.o + q.f * .12)[:2], z_ / 2), (.62, .95, z_), q.euler())
@@ -265,7 +253,8 @@ def build(shot, opt):
             tools.objects.link(o)
     for a in ((-1.6, -.9, 1.5), (1.2, -.6, 1.9), (.6, 2.2, 2.1)):
         kit.area('rods', a, (.9, .7, .95), (.25, .5), 30 * g('rods'), (.86, .88, 1.), 150).light_linking.receiver_collection = tools
-    kit.area('gunners', (1.05, .95, 1.95), (2.6, 1.25, 1.2), (.10, .9), 16 * g('gunners'), (.72, .72, 1.), 100).visible_glossy = False
+    kit.area('gunners', (1.15, .65, 1.95), (2.7, 1.15, 1.05), (.16, 1.1), 28 * g('gunners'), (.78, .82, 1.), 110).visible_glossy = False
+    kit.area('gunner-lower', (1.95, -.55, 1.25), (2.68, 1.10, .62), (.50, .45), 24 * g('gunners'), (.70, .76, .95), 95).visible_glossy = False  # illuminates the right-rim chairs, legs and solid torsos behind the rim
     h_ = [st.Post(*p[:5]) for p in shot['people'] if p[0] == 'n-draw'][0].hand['R'][1]
     kit.area('pilot hand', h_ + [.10, -.62, .42], h_, (.10, .10), 3.5 * g('gunners'), (.80, .84, 1.), 40).visible_glossy = False
     x, y = SLOT
@@ -297,12 +286,12 @@ def build(shot, opt):
         v = kit.area('under', p, p + N, (l * .7, l * .20), 3.2 * l * l * g('under'), (.50, .26, 1.), None)
         v.visible_glossy = False
     bk_ = kit.area('back', (-2.9, -2.8, 1.9), (.2, 1.2, .9), (.5, 1.2), 120 * g('back'), (.50, .62, .95), 120)
-    s_ = kit.area('side', (3.1, .2, 1.95), (1.6, 1.4, .8), (.12, 1.6), 60 * g('back'), (.60, .70, .95), 130)
+    s_ = kit.area('side', (3.1, .2, 1.95), (1.6, 1.4, .8), (.12, 1.6), 70 * g('back'), (.60, .70, .95), 130)
     s_.visible_glossy = False
     bk_.visible_glossy = False
-    hall.haze((-3.6, -4, 0), (3.6, 5.6, 3.1), g('haze', .011), g=.3)
+    hall.haze((-3.6, -4, 0), (3.6, 5.6, 3.1), g('haze', .0065), g=.3)
     return M
 
 
-SHOTS = {'b-nmb': dict(cam=((-1.05, -2.05, 1.70), (.30, 1.55, 1.0), 24, 3.6, (0, .9, 1.)), headset=(),
-                       people=[('n-draw', 0, -.02, 180, 0), ('n-tune', 2.50, .86, 262, .15), ('n-stand', 2.66, 1.78, 272, 0)], expo=.6)}
+SHOTS = {'b-nmb': dict(cam=((-1.05, -2.05, 1.70), (.30, 1.55, 1.0), 24, 4.5, (0, .9, 1.)), headset=(), near='n-draw',
+                       people=[('n-draw', 0, -.02, 180, 0), ('n-tune', 2.60, .78, 258, .15), ('n-stand', 2.74, 1.70, 270, 0)], expo=.65)}

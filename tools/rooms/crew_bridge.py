@@ -36,10 +36,10 @@ def add(name, body, pose, wear):
 EXU = D(long=.05, collar=.045, slack=.014, sheen=.30, rib=430, trousers=(.045, .036, .024))
 add('u-write', who(101, 0, 31, 1.70, 'olive', 'black', 'tied', race=(.2, .5, .3)),
     D(STAND, shift=(.02, -.01, -.03), hips=(3, 0, -3), back=(3, 4, 5), head=(-14, 8, 3), shoulderR=(15, 6), holdR=('chalk', (.47, 1.70, .16)), holdL=('bar', (.43, 1.00, -.24))),
-    D(EXU, jacket=(.20, .165, .115), sleeve=1.22, long=.03, collar=.030, headset=1))
+    D(EXU, jacket=(.14, .115, .080), trousers=(.022, .018, .014), sleeve=1.22, long=.03, collar=.030, headset=1))
 add('u-write2', who(102, 1, 45, 1.83, 'dark', 'black', 'curly', grey=.25, weight=.58, race=(.9, .05, .05)),
     D(STAND, shift=(.0, -.03, .02), hips=(5, 0, 3), back=(8, 6, -4), head=(4, 8, -8), shoulderR=(5, 8), shoulderL=(4, 6), holdR=('chalk', (.47, 1.56, .44)), holdL=('ear', None)),
-    D(EXU, jacket=(.075, .070, .040), vest=(.20, .17, .12), long=.06, plain=True))
+    D(EXU, jacket=(.055, .050, .032), trousers=(.020, .016, .012), vest=(.15, .13, .09), long=.06, plain=True))
 add('u-scope', who(103, 0, 26, 1.66, 'pale', 'red', 'tied', weight=.44, race=(0, .05, .95)),
     D(SIT, hips=(10, 0, 0), back=(24, -3, 2), head=(6, 0, 2), holdR=('knob', (.52, .822, .23)), holdL=('bar', (.52, .95, -.22))),
     D(EXU, jacket=(.125, .115, .065), collar=.060, scarf=(.16, .055, .025), headset=1))
@@ -65,7 +65,7 @@ add('u-boss', who(109, 0, 57, 1.76, 'fair', 'ash', 'tied', grey=.7, tired=.7, we
 JSN = D(long=.05, collar=.060, slack=.012, sheen=.2, rib=620, trousers=(.016, .018, .022), plain=True)
 add('j-keys', who(121, 1, 58, 1.82, 'fair', 'ash', 'crop', grey=.95, weight=.52, race=(0, .1, .9)),
     D(SIT, hips=(1, 0, 0), back=(9, 0, 0), head=(12, 0, 0), holdL=('keys', (.47, .868, -.17)), holdR=('keys', (.47, .868, .16))),
-    D(JSN, jacket=(.016, .019, .026), collar=.080, long=.16, rank=(4, (.42, .50, .60)), yoke=(.080, .094, .118)))
+    D(JSN, jacket=(.016, .019, .026), collar=.080, long=.16, rank=(2, (.42, .50, .60)), yoke=(.080, .094, .118)))
 add('j-lever', who(122, 0, 34, 1.71, 'brown', 'black', 'tied', race=(.7, .1, .2)),
     D(SIT, hips=(4, 0, 0), back=(13, -5, -2), head=(8, -10, 0), holdL=('stick', (.47, .975, -.16)), holdR=('keys', (.47, .868, .17))),
     D(JSN, jacket=(.15, .17, .20), sleeve=1.20, collar=.035))
@@ -77,7 +77,10 @@ add('j-two', who(124, 0, 27, 1.68, 'pale', 'sand', 'tied', weight=.45, race=(0, 
     D(JSN, jacket=(.030, .036, .050), yoke=(.16, .185, .22), band=(.45, .53, .62)))
 add('j-lean', who(125, 1, 33, 1.80, 'dark', 'black', 'crop', muscle=.62, race=(1, 0, 0)),
     D(SIT, hips=(9, 0, 0), back=(24, -4, 0), head=(6, -8, 0), holdL=('keys', (.52, .868, -.14)), holdR=('stick', (.49, .975, .16))),
-    D(JSN, jacket=(.040, .046, .056), collar=.045, slack=.020))
+    D(JSN, jacket=(.040, .046, .056), collar=.045, slack=.020, cap=(.020, .024, .034)))
+add('j-cmd', who(126, 0, 52, 1.78, 'olive', 'black', 'tied', grey=.35, weight=.48, race=(.2, .3, .5), extra=face(rect=.25, lean=.2)),
+    D(STAND, shift=(-.04, -.03, .02), hips=(10, 0, 2), back=(16, 4, -2), head=(14, 4, 0), holdL=('bar', (.44, 1.00, -.24)), holdR=('pen', (.50, 1.04, .14))),
+    D(JSN, jacket=(.014, .017, .024), long=.34, collar=.082, slack=.016, yoke=(.095, .110, .135), rank=(2, (.46, .56, .68))))
 # ---- the Federation: dark blue and black with thin gold; the long coat is rank, the bare arm is the hand that steers
 GFD = D(long=.10, collar=.070, slack=.013, sheen=.25, rib=560, trousers=(.020, .021, .030))
 GOLD = (.52, .34, .11)
@@ -94,19 +97,19 @@ add('f-wide', who(144, 0, 50, 1.73, 'tan', 'black', 'part', grey=.35, weight=.62
     D(SIT, hips=(3, 0, 0), back=(10, 5, 0), head=(4, 12, 0), holdL=('bar', (.49, 1.00, -.15)), holdR=('knob', (.52, .97, .15))),
     D(GFD, jacket=(.030, .024, .022), coif=(.026, .029, .050), band=GOLD, long=.16))
 
-# ---- No More Beyond: dark, close, each their own coat; a violet thread is all that they share
+# ---- No More Beyond: dark, close, each their own coat; pearl-grey trim so violet stays only where the metal is pulled
 NMB = D(long=.12, collar=.055, slack=.014, sheen=.3, rib=520, trousers=(.022, .021, .026))
-VIO = (.075, .038, .155)
+PEARL = (.14, .14, .15)
 LOWARM = D(elbow=(-.45, -1, .25))  # the elbow hangs beside the body
 add('n-draw', who(161, 1, 36, 1.77, 'olive', 'black', 'tied', race=(.1, .6, .3)),
     D(footL=(.68, -.12, -8, .02, -14), footR=(.62, .13, 10, .02, -14), shift=(-.02, -.44, 0), hips=(-8, 0, 0), back=(8, 0, 0), head=(12, 2, 0), holdL=('stick', (.47, .97, -.18)), holdR=('stick', (.46, 1.22, .46))),
-    D(NMB, jacket=(.040, .038, .050), yoke=(.095, .090, .115), band=VIO, sleeve=1.45))
+    D(NMB, jacket=(.040, .038, .050), yoke=(.095, .090, .115), band=PEARL, sleeve=1.45))
 add('n-tune', who(162, 0, 44, 1.72, 'dark', 'black', 'curly', grey=.2, race=(.95, 0, .05)),
     D(SIT, hips=(0, 0, 0), back=(5, -3, 0), head=(12, -4, 0), holdL=('stick', (.48, .95, -.25), LOWARM), holdR=('stick', (.50, .97, .18), LOWARM)),
-    D(NMB, jacket=(.055, .040, .040), vest=(.13, .125, .14), collar=.070, sleeve=1.40, plain=True))
+    D(NMB, jacket=(.055, .048, .050), vest=(.082, .080, .092), collar=.070, sleeve=1.40, plain=True))
 add('n-stand', who(163, 1, 59, 1.85, 'light', 'ash', 'back', grey=.8, stubble=1., race=(0, .3, .7)),
     D(STAND, shift=(-.02, -.02, .02), hips=(8, 0, 2), back=(16, 4, 0), head=(4, 6, 0), holdL=('stick', (.55, 1.42, -.33)), holdR=('stick', (.57, 1.42, .20))),
-    D(NMB, jacket=(.070, .070, .078), long=.36, scarf=(.055, .030, .110), slack=.020))
+    D(NMB, jacket=(.062, .062, .070), long=.36, scarf=(.075, .075, .082), slack=.020))
 # ---- the Guild: a family ship. Nothing matches, all of it is mended
 SPC = D(long=.12, collar=.040, slack=.020, sheen=.35, rib=400, trousers=(.040, .036, .032))
 HOLDTUBE = D(fingers=(.30, .30, -.90), palm=(-.10, .97, .10), elbow=(-.1, -1, .4), curl=[(20, 24, 16), (26, 34, 20), (28, 36, 22), (30, 38, 24), (34, 40, 26)])

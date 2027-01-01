@@ -7,13 +7,36 @@ import hall
 import kit
 import mat
 
-LONG = 11.5  # the enemy in the mould
+LONG = 12.6  # the enemy Union warship in the mould
 
 
 def form(x):
-    """upper and lower outline of a warship of the Union seen from its side: x from -1 (stern) to 1 (bow)"""
+    """asymmetric side silhouette of a Union battleship (bow to +1, stern to -1): tall stepped dorsal citadel, gun turrets, sharp chisel wedge bow with long protruding spinal railgun barrel, recessed engine block stern, flat ventral belly"""
     x = np.asarray(x, float)
-    P = [(-1.0, .10, .10), (-.985, .29, .27), (-.80, .31, .30), (-.78, .22, .24), (-.60, .22, .25), (-.585, .36, .26), (-.47, .37, .30), (-.455, .54, .30), (-.24, .55, .34), (-.225, .40, .34), (-.08, .39, .33), (-.06, .29, .26), (.16, .27, .24), (.38, .23, .20), (.56, .17, .15), (.64, .11, .09), (.655, .045, .03), (1.0, .040, .028)]
+    # (x, dorsal_top_height, ventral_bottom_depth) — sharply asymmetric top vs bottom so it NEVER reads as a reflection
+    P = [
+        (-1.00, .06, .06),
+        (-.97, .24, .18),   # recessed main drive nozzle block
+        (-.88, .25, .19),
+        (-.85, .16, .12),   # stern engine waist
+        (-.74, .28, .22),   # aft armored hull shoulder
+        (-.62, .29, .22),
+        (-.59, .42, .21),   # aft dorsal turret / deckhouse step
+        (-.47, .43, .21),
+        (-.44, .64, .20),   # tall armored bridge citadel / conning block (dorsal ONLY)
+        (-.24, .64, .20),
+        (-.21, .47, .20),   # forward citadel mast step
+        (-.10, .46, .19),
+        (-.07, .33, .19),   # midships gun deck
+        (.06, .33, .24),    # forward ventral keel armor chin
+        (.10, .40, .24),    # forward dorsal heavy turret
+        (.22, .40, .23),
+        (.25, .28, .21),    # sloped chisel wedge foredeck
+        (.46, .20, .15),
+        (.64, .13, .08),    # sharp chisel bow nose
+        (.67, .055, .020),  # protruding spinal railgun barrel (asymmetric offset above center)
+        (1.00, .050, .012),
+    ]
     X, U, D = np.array(P).T
     return np.interp(x, X, U, 0, 0), -np.interp(x, X, D, 0, 0)
 
@@ -24,39 +47,40 @@ def build(shot, opt):
     M = dict(steel=mat.metal('steel', (.30, .29, .28), rough=.34, wear=.5, paint=False), frame=mat.metal('frame', (.02, .02, .022), rough=.4))
     dark = mat.metal('dark', (.046, .047, .051), rough=.37, wear=.18, paint=False, dirt=.2, grain=(1, 1, .04), scale=.5)
     fine = mat.metal('fine', (.085, .086, .092), rough=.30, wear=.1, paint=False, dirt=.1, grain=(1, 1, .04))
-    mid, y_form, half = 2.05, 13.6, 1.9
+    mid, y_form, half = 1.95, 13.6, 1.9
     k = LONG / 2
     a, b = kit.Bag(), kit.Bag()
     n = 0
     y = 1.1
     while y < 19:
-        deep = rng.uniform(.18, .50) * (1 + y * .02)
+        deep = rng.uniform(.18, .46) * (1 + y * .018)
         x = -13. - rng.random()
         while x < 13:
-            w = rng.choice([.07, .11, .16, .24, .36], p=[.22, .28, .26, .16, .08]) * (1 + y * .015)
+            in_ship = abs(x) < k * 1.06 and abs(y - y_form) < half + 1.2
+            w = rng.choice([.06, .09, .13, .19], p=[.28, .34, .24, .14]) if in_ship else rng.choice([.09, .14, .22, .34], p=[.24, .30, .28, .18]) * (1 + y * .015)
             cx = x + w / 2
             u, d = form(cx / k)
-            u, d = float(u) * k * .74, float(d) * k * .74
+            u, d = float(u) * k * .76, float(d) * k * .76
             t = np.clip((abs(y - y_form) - half) / 4.5, 0, 1)
             near = np.clip((y_form - half - y) / (y_form - half - 1), 0, 1)
             out = np.exp(-((cx) / (k * 1.02)) ** 8)
-            # round the form the tips lie close to it; towards us the gap opens; behind the form it stays open, so that light comes through
-            clear = .02 + abs(rng.normal()) * .03 + 2.1 * near ** 1.25 + .15 * t
-            if rng.random() < .10:
-                clear += rng.uniform(.2, 1.1)  # some are still on their way
-            slope = .16 * np.sin(cx * .55 + y * .3) * near
+            # razor-crisp ship mould at y_form; opens toward camera and behind
+            clear = .008 + abs(rng.normal()) * .012 + 2.1 * near ** 1.25 + .14 * t
+            if not in_ship and rng.random() < .10:
+                clear += rng.uniform(.2, 1.0)
+            slope = .14 * np.sin(cx * .55 + y * .3) * near
             for s, h in ((1, u), (-1, d)):
                 if y > y_form + half:
-                    tip = mid + s * (abs(h) + (.30 if out > .5 else .0) + clear * .6 + .25 * (y - y_form - half))
+                    tip = mid + s * (abs(h) + (.26 if out > .5 else .0) + clear * .6 + .25 * (y - y_form - half))
                 else:
-                    tip = mid + s * (abs(h) + clear + rng.uniform(0, .05)) + slope
+                    tip = mid + s * (abs(h) + clear + rng.uniform(0, .018 if in_ship else .05)) + slope
                 L = rng.uniform(5.5, 9)
-                e = rng.uniform(.10, .34)  # how thin the tip is
+                e = rng.uniform(.10, .30)
                 q = .94
                 X0, Y0 = w * q / 2, deep * q / 2
-                off = rng.uniform(-.25, .25, 2) * [w, deep]
+                off = rng.uniform(-.15, .15, 2) * [w, deep] if in_ship else rng.uniform(-.25, .25, 2) * [w, deep]
                 z1, z2 = tip + s * rng.uniform(.45, 1.4), tip + s * L
-                cut = s * deep * e * pr.uniform(.7, 2.2)  # the tip is cut at an angle and looks away from the light: a flat one shines like a lit window
+                cut = s * deep * e * pr.uniform(.7, 2.2)  # angled tips never flash like lit windows
                 P = [(cx + i * X0 * e + off[0], y + j * Y0 * e + off[1], tip + (cut if j < 0 else 0)) for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
                 P += [(cx + i * X0, y + j * Y0, z) for z in (z1, z2) for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
                 F = [[3, 2, 1, 0], [8, 9, 10, 11]] + [[c * 4 + i, c * 4 + (i + 1) % 4, (c + 1) * 4 + (i + 1) % 4, (c + 1) * 4 + i] for c in (0, 1) for i in range(4)]

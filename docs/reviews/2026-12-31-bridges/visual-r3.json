@@ -1,0 +1,132 @@
+{
+  "mode": "visual",
+  "images": 6,
+  "effort": "medium",
+  "usage": {
+    "input_tokens": 12375,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 5790,
+    "output_tokens_details": {
+      "thinking_tokens": 1489
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "usd": 0.1653,
+  "totalUsd": 17.3539,
+  "description": "1. Bridge (b-exu): A dim sepia room with sloped ribbed walls, ceiling beams and a tiled floor. A large brown plotting board carries orange range rings, chalk tracks, numbers and a column of figures with red ticks. I count nine people: one drawing on a chart at lower left, two at a left console with a round dial, two writing on the board, one seated at a large wheel in the centre, one standing at right, one at a knife-switch panel, and one seated at a right-hand gauge console. 2. Bridge (b-nmb): A very dark room with a wide tilted black basin. One large iridescent winged ship and three smaller grey hulls sit on violet honeycomb-textured patches. Bright white curling lines run along the near edge. Three people sit around the rim holding pale rods: one in blue seen from behind, two in pale clothes at right. 3. Bridge (b-gfd): A narrow, steeply sloped dark corridor with thin gold edge lines. About six people sit in a row at left behind control desks. Jointed mechanical arms hang from above, and the nearest grips a cylindrical canister. The right wall is a rack of many round-ended metal canisters, some with gold rings. 4. Bridge (b-mma): A red-brown organic tunnel with cracked, veined walls, thick curved rib-like arches, large flat oval plates, many root-like strands, a bright opening at the back and reflective dark liquid on the floor. No people are visible. 5. Bar: A dark curved-wall room with round windows, a plank floor, a long counter, a copper still with a coil over a glowing firebox, and bottle shelves. I count nine people: one slumped at the left table, three grouped around a small table, two standing at the far end of the counter, one standing in the centre, a bald bartender, and one seated on a stool in a blue jacket. 6. Before/after comparison: The underside of a large panelled ship, an orange open-frame cage full of grey metal pieces, and eight suited figures, four near the cage and four under the bow. The two frames are nearly the same. In AFTER, the open panel under the bow and some nearby brown surfaces are slightly brighter, while most of the recess stays near black.",
+  "findings": [
+    {
+      "severity": "MAJOR",
+      "place": "Picture 4, thick curved arches at left foreground (x 400-700, y 530-900), right (x 1130-1400, y 550-810) and around the bright opening at the back",
+      "problem": "The arches read directly as a ribcage, so the room looks like the inside of a skeleton. This conflicts with the 'no skeletons' rule.",
+      "repair": "Cover or merge the arches with muscle and overlapping armour plates, and break up their regular paired rib rhythm and smooth bone shape."
+    },
+    {
+      "severity": "MAJOR",
+      "place": "Picture 4, large oval plates at left centre (x 485-750, y 70-530) and right (x 1125-1565, y 165-540)",
+      "problem": "The plates look like thin flat leaves or cut discs hanging in space. They do not read as thick overlapping carapace armour, and the strands across them look stuck on or pushed through.",
+      "repair": "Give the plates real thickness, curvature and layered edges, root them in the wall tissue, overlap them like scales, and route the strands through visible sockets."
+    },
+    {
+      "severity": "MAJOR",
+      "place": "Picture 5, central standing man (x 730-895, y 300-840)",
+      "problem": "The most prominent figure has a smeared, waxy face and lumpy, swollen trouser legs with unclear knees. He reads as a mannequin, which breaks the 'people, not mannequins' rule.",
+      "repair": "Rebuild the face with clear eyes, skin detail and hair strands, and correct the leg anatomy and cloth folds."
+    },
+    {
+      "severity": "MAJOR",
+      "place": "Picture 6 AFTER, recess under the bow (approx. x 1380-1800, y 200-480)",
+      "problem": "The repair is barely visible. The open panel is a little brighter, but the surrounding recess is still near black with hard-edged black shapes, so the hull structure and the work are hard to read.",
+      "repair": "Strengthen the local work light, add soft fill or bounce on the surrounding hull, and confirm that the black wedges are shadows and not missing surfaces."
+    },
+    {
+      "severity": "MAJOR",
+      "place": "Picture 6, both frames, contents of the orange cage (BEFORE x 740-955, y 120-310; AFTER x 1700-1915, y 120-310)",
+      "problem": "The scrap is a pile of plain grey slabs and sticks with almost no surface detail, and it intersects or floats without clear support. It looks blocky and toy-like.",
+      "repair": "Replace it with bent, torn and varied hull plates with thickness, rivets, scorching and worn edges, and add straps or netting to hold it."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Picture 1, man writing at the right of the board, lower legs (x 880-940, y 545-695)",
+      "problem": "His legs fade into the background and look partly transparent, with only one dark foot readable.",
+      "repair": "Render the legs and both boots solidly, with a contact shadow on the floor."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Picture 1, man at the chart table, head (x 175-280, y 575-690)",
+      "problem": "The hair is a smooth pale cap with little strand detail, so the head looks like a mannequin's in a prominent foreground position.",
+      "repair": "Add hair strands, a natural hairline and skin texture, and lower the highlight on the scalp."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Picture 1, standing figure at right (x 1135-1250, y 420-840)",
+      "problem": "The figure is so dark that the object in the hands and the job cannot be identified.",
+      "repair": "Add a small rim or practical light on the hands and make the tool clear in silhouette."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Picture 2, violet patches beneath all four hulls",
+      "problem": "The violet areas look like honeycomb mats with soft edges. The hulls seem to rest on them or hover, and do not look pulled up out of liquid metal.",
+      "repair": "Add raised menisci, stretched metal strands and ripples joining the hull sides to the liquid, and limit violet to those stretched areas."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Picture 2, two far hulls (x 335-470, y 225-315 and x 640-760, y 225-290)",
+      "problem": "Their upper edges look cut off against the dark far area, so the shapes appear incomplete.",
+      "repair": "Move them down from the far edge or correct the clipping so that the whole silhouette is visible."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Picture 2, two crew at right (x 1160-1500, y 235-690)",
+      "problem": "The faces and clothes are pale, smooth and waxy, and they look pasted in against the dark room.",
+      "repair": "Match their exposure to the room, and add skin and fabric detail and light from the basin."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Picture 3, upper rack dividers (x 910-1260, y 190-500)",
+      "problem": "Several vertical slats look wavy and warped, which weakens the rigid metal construction and hides the canisters behind them.",
+      "repair": "Straighten the dividers, keep their spacing even and align them with the canister rows."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Picture 3, foreground officer's head (x 345-460, y 575-690)",
+      "problem": "The hair is a smooth painted-looking cap and the skin is plain, giving a slight mannequin look.",
+      "repair": "Add hair strands, a softer hairline, and skin pores and colour variation."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Picture 3, black ball near the top centre (x 765-835, y 155-225)",
+      "problem": "The glossy ball has no clear purpose or convincing mount and seems to float beside the arm.",
+      "repair": "Show its bracket and function clearly, or remove it."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Picture 4, loose strand ends at left (x 0-40, y 520-560) and right (x 1400-1450, y 585-625)",
+      "problem": "Strands end abruptly in mid-air and look like cut twigs or copper tubes. They do not read as glowing nerves.",
+      "repair": "Connect the ends to tissue and add a restrained internal glow along the nerves."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Picture 5, counter (x 670-1600, y 455-630)",
+      "problem": "The counter reads as a stone or plain slab. Nothing clearly identifies it as a ship's wing.",
+      "repair": "Show a wing profile with a leading edge, panel seams, rivets and worn paint."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Picture 5, floor in front of the firebox (x 830-1080, y 700-880)",
+      "problem": "The floor glow is blown out to near white and is brighter than the coals that appear to cause it.",
+      "repair": "Lower the intensity, shift it to orange and let it fall off naturally from the firebox."
+    }
+  ],
+  "toy_or_impossible": "Yes, in places. Picture 6 is the clearest case: the cage scrap looks like plain blocks and sticks, and its pieces float or intersect. Picture 5's central man looks like a mannequin, with a smeared face and swollen legs. Picture 4's plates look like flat cut-outs, and some strands end in mid-air. Milder problems are the smooth cap-like hair in pictures 1 and 3, the waxy right-hand crew in picture 2, the partly transparent legs in picture 1, the warped rack slats and unsupported-looking ball in picture 3, and hulls in picture 2 that seem to rest on violet mats. I see no literal lego bricks. The general room construction in pictures 1, 3 and 5 is serious and grounded.",
+  "occlusions": "No incoming attack is visible in any picture, so none is covered. In picture 6 the title, status line and skip prompt are readable and unobstructed in both frames. In picture 1 the main board numbers are readable. The small numbers being written near x 560, y 402 and x 950, y 423 are partly covered by the writers' hands, which is natural for the action, and the lowest figures in the right column sit over chalk smears but can still be read. Pictures 2 to 5 have no interface text.",
+  "people": "Jobs are inferred from pose and equipment. Picture 1, nine people: (1) chart plotter, lower left: a drawing tool in one hand, the other flat on the chart. (2) Front operator at left console: one hand at the dial controls, the other not clear. (3) Rear operator at left console: one hand at the lit panel, the other not clear. (4) Left board plotter: a raised hand writing with chalk or a marker, the other hidden. (5) Helmsman: both hands on the large wheel. (6) Right board plotter: one hand writing, the other at his ear, possibly holding a handset. (7) Standing officer at right: a dark object held at chest height, not identifiable. (8) Switchboard operator: one hand on a switch, the other not clear. (9) Seated right console operator: a hand at the controls, the other not clear. Tools in both hands are therefore not confirmed for all nine. Picture 2, three people shaping or steering with the basin: the front person holds a pale rod in each hand, and the two at right also appear to hold a rod in each hand, though the far one's are small and less clear. Picture 3, about six arm or console operators: the nearest grips a control handle in each hand. Those behind reach to similar controls, but their individual hands are too small or dark to confirm. Picture 4: no people visible. Picture 5, nine people: (1) patron slumped at left table: hands together near a bottle and cup. (2) Standing patron in cap: hands low and not clear. (3) Seated patron with back to us: one arm raised to the head, the other hidden. (4) Patron with head thrown back: one hand at the chest, possibly holding a cup, the other not clear. (5) Leaning patron: hands together around a small object, not clear. (6) Patron with back to us at the counter: hands hidden. (7) Central patron: a cup in one hand, the other resting on the counter. (8) Bartender: a metal cup in the hands, with the second hand's action not clear. (9) Seated patron in blue: arms on the counter, no held object clearly visible. Picture 6, eight suited workers, the same in both frames: four handle or guide scrap around the cage and four work around the open panel under the bow. Their hands are too small to identify any tools.",
+  "likeness": "No logo, named character or direct copy of a brand is visible. Picture 4 has a general resemblance to the biomechanical style of H. R. Giger and the Alien films, mainly through the ribbed organic tunnel. Picture 1 recalls Second World War plotting rooms and war films in general, not one specific title. Pictures 2, 3, 5 and 6 use familiar science-fiction or industrial imagery, but I see no specific film, game or brand in them."
+}

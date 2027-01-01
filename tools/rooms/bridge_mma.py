@@ -52,19 +52,51 @@ def plate(name, k0, a, tilt, r, wide, long, open_, m, seed):
     return o
 
 
+def nerve_glow():
+    """living nerve cable with restrained amber-crimson internal neural pulses"""
+    t = mat.Tree('nerve-glow')
+    w = t.n('NewGeometry', 0)
+    _, y, _ = t.xyz(w)
+    pulse = t.step(.58, .86, t.noise(t.scale(w, (.6, 1.8, .6)), 2.2, 4, .6))
+    col = t.mix(pulse, (.16, .045, .032), (.92, .42, .14))
+    return t.end(t.bsdf(Base_Color=col, Roughness=.22, Subsurface_Weight=.65, Coat_Weight=1., Coat_Roughness=.05,
+                        Emission_Color=(1., .46, .16), Emission_Strength=t.math('MULTIPLY', pulse, 2.4)))
+
+
 def build(shot, opt):
     M = fac_mma.build(dict(fac_mma.SHOTS['mma'], **{k: v for k, v in shot.items() if k not in ('cam', 'people')}), opt)
-    skin = tissue()
-    for o in bpy.data.objects:
+    ng = nerve_glow()
+    for idx, o in enumerate(list(bpy.data.objects)):
         if o.name.startswith('rib'):
+            # remove paired skeleton ribcage arches so the chamber reads as a living armored throat, never a skeleton
+            bpy.data.objects.remove(o)
+        elif o.name.startswith('nerve') and idx % 2 == 0:
             o.data.materials.clear()
-            o.data.materials.append(skin)
-    bone = fac_mma.flesh('plate', (.23, .120, .075), .34, wet=.45, deep=.016, size=2.6, veins=.22)
+            o.data.materials.append(ng)
+    # thick overlapping sculpted bone-armor carapace valves guarding the glowing central neural ganglion
+    armor = fac_mma.flesh('armor-plate', (.26, .145, .092), .28, wet=.55, deep=.018, size=2.4, veins=.26)
+    dark_plate = fac_mma.flesh('armor-dark', (.16, .080, .054), .34, wet=.50, deep=.016, size=2.8, veins=.30)
     k0 = fac_mma.axis(19.) + [0, 0, .25]
     for i, (a, tilt, r, w, l, op) in enumerate(shot['plates']):
-        plate(f'plate{i}', k0, np.radians(a), np.radians(tilt), r, w, l, op, bone, i + 2)
+        o_p = plate(f'knot-plate{i}', k0, np.radians(a), np.radians(tilt), r, w, l, op, armor if i % 2 == 0 else dark_plate, i + 2)
+        sol = o_p.modifiers.new('knot-thick', 'SOLIDIFY')
+        sol.thickness = .10
+    # outer ring of thick staggered carapace armor scales cupping the rear chamber wall around the ganglion (never blocking the camera)
+    for j, (a, tilt, r, w, l, op) in enumerate([
+        (-52, 12, 2.35, .56, 1.05, .36), (56, -12, 2.35, .56, 1.05, .36),
+        (-112, 8, 2.45, .58, 1.10, .32), (116, -8, 2.45, .58, 1.10, .32),
+    ]):
+        o_p = plate(f'outer-valve{j}', k0 + [0, -2.8, -.05], np.radians(a), np.radians(tilt), r, w, l, op, dark_plate if j % 2 == 0 else armor, 20 + j)
+        sol = o_p.modifiers.new('outer-thick', 'SOLIDIFY')
+        sol.thickness = .12
+    # warm wet side-rim lights along the throat so wall tissue, carapace armor valves, and glowing nerves read deeply
+    for idx_l, (lx, ly, lz, pwr) in enumerate([(-1.2, 8.5, 1.2, 140.), (1.2, 9.0, 1.2, 140.), (-1.0, 14.0, 1.1, 130.), (1.0, 14.4, 1.1, 130.)]):
+        ol, l_ = fac_mma.hall.lamp('POINT', f'throat-rim{idx_l}', pwr, (1., .54, .26))
+        ol.location, l_.shadow_soft_size = tuple(fac_mma.axis(ly) + [lx, 0, lz]), .55
+    o_l, l_ = fac_mma.hall.lamp('POINT', 'ganglion-pulse', 95., (1., .48, .22))
+    o_l.location, l_.shadow_soft_size = tuple(k0 + [0, -2.0, -.10]), .45
     return M
 
 
-SHOTS = {'b-mma': dict(cam=fac_mma.SHOTS['mma']['cam'], people=[], expo=.5, key=.40,
-                       plates=[(20, 0, 1.55, .50, .95, .5), (95, 0, 1.60, .46, .95, .6), (165, 0, 1.55, .52, .90, .5), (238, 0, 1.62, .48, .95, .6), (306, 0, 1.55, .46, .9, .5)])}
+SHOTS = {'b-mma': dict(cam=fac_mma.SHOTS['mma']['cam'], people=[], expo=.62, key=.36,
+                       plates=[(18, 8, 1.72, .50, .92, .48), (90, -6, 1.76, .48, .92, .54), (162, 8, 1.72, .50, .90, .48), (234, -8, 1.76, .48, .92, .54), (304, 6, 1.72, .48, .90, .48)])}

@@ -31,6 +31,7 @@ def main():
     p.add_argument('--work', default='.', help='folder for people, pictures and caches, outside the repo')
     p.add_argument('--makehuman', default=os.environ.get('PEOPLE_MAKEHUMAN'))
     p.add_argument('--quick', action='store_true', help='coarse cloth and few hairs, for a look at the pose')
+    p.add_argument('--fast-cloth', action='store_true', help='full skin, hair and stubble with faster cloth draping')
     p.add_argument('--clay', action='store_true', help='all surfaces grey: staging, form and light only')
     p.add_argument('--size', default='960x540')
     p.add_argument('--samples', type=int, default=64)
@@ -60,7 +61,7 @@ def main():
         import crew_nmb
         for n in a.names:
             spec, pose, wear = crew_nmb.CREW[n]
-            crew.make(n, spec, pose, str(work / 'cast' / f'{n}.blend'), wear, div=crew_nmb.DIV.get(n, 2) if not a.quick else 1, quick=a.quick)
+            crew.make(n, spec, pose, str(work / 'cast' / f'{n}.blend'), wear, div=crew_nmb.DIV.get(n, 2) if not a.quick else 1, quick=a.quick, fast_cloth=a.fast_cloth)
         return None
     import shoot
     for n in a.names:

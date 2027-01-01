@@ -103,13 +103,23 @@ def build(shot, opt):
                     s.rod(x0 + (x1 - x0) * f, x0 + (x1 - x0) * f + n * .15, .012, n=8)
     b.make('faces', face_m, .012, 2)
     s.make('sills', sill, .004)
-    # ---- the dark stone in the middle, in thin arms
-    p, t, e = stone(15, 3, (.46, .46, .82))
+    # ---- the dark crystal prism stone in the middle, in thin arms: visible faceted edges and internal refraction
+    p, t, e = stone(15, 3, (.50, .50, .88))
     f = [list(map(int, i if np.dot(np.cross(p[i[1]] - p[i[0]], p[i[2]] - p[i[0]]), eq[:3]) > 0 else i[::-1])) for i, eq in zip(t, e)]
     q = mat.Tree('gem')
-    gem = q.end(q.bsdf(Base_Color=(.012, .013, .017), Roughness=.035, Specular_IOR_Level=.9, Coat_Weight=1., Coat_Roughness=.02, Thin_Film_Thickness=420., Thin_Film_IOR=1.6))
+    gem = q.end(q.bsdf(Base_Color=(.16, .20, .26), Roughness=.08, IOR=1.68, Transmission_Weight=.62, Specular_IOR_Level=.95, Coat_Weight=1., Coat_Roughness=.02, Thin_Film_Thickness=440., Thin_Film_IOR=1.6))
     o = kit.mesh('gem', p, f, gem)
-    kit.bevel(o, .010, 2, .1)
+    kit.bevel(o, .016, 2, .1)
+    # thin machined silver-steel prism ribs along the stone edges so every facet silhouette reads cleanly
+    es = kit.Bag()
+    seen_e = set()
+    for tri in f:
+        for a_, b_ in ((tri[0], tri[1]), (tri[1], tri[2]), (tri[2], tri[0])):
+            key = (min(a_, b_), max(a_, b_))
+            if key not in seen_e:
+                seen_e.add(key)
+                es.rod(p[a_] * 1.005, p[b_] * 1.005, .0045, n=6)
+    es.make('gem-edges', M['steel'], smooth=True)
     s = kit.Bag()
     for i in range(6):
         a = p[int(i * 2.4) % len(p)]
@@ -147,9 +157,11 @@ def build(shot, opt):
         for o in parts:
             o.matrix_world = mathutils.Matrix.Translation(at.tolist()) @ R.to_4x4()
         bodies.append(at + n * .95)
-    # ---- light: one blade comes in from outside, the stone gives each body a piece
+    # ---- light: one controlled blade enters the prism stone without clipping white, and splits to each body
     src = np.array(shot['from'], float)
-    kit.area('blade', src, (0, 0, 0), (.10, 1.5), 900 * g('key'), (.95, .97, 1.), 9, roll=shot.get('roll', 20))
+    kit.area('blade', src, (0, 0, 0), (.12, 1.5), 240 * g('key'), (.92, .96, 1.), 16, roll=shot.get('roll', 20))
+    kit.area('prism-rim', (-2.0, -2.4, -1.6), (0, 0, 0), (.45, .45), 65 * g('key'), (.62, .78, 1.), 50)
+    kit.area('prism-core', (0, .25, .15), (0, -2, 0), (.16, .28), 32 * g('key'), (.82, .92, 1.), 120)
     tint = [(1., .93, .84), (.84, .92, 1.), (.94, .97, 1.), (1., .96, .90), (.82, .90, 1.), (.96, .97, 1.), (1., .92, .82)]
     for i, c in enumerate(bodies):  # each piece goes through a cut hole: a hard patch with straight edges, no round spot
         if i == 1:  # this one turns its dark side to us: a weak light from our side draws its edge
@@ -169,7 +181,7 @@ def build(shot, opt):
         ring = lambda q: at + d * .30 + q[:, :1] * u + q[:, 1:] * v
         o = kit.mesh(f'mask{i}', np.concatenate([ring(hole), ring(out)]), [[j, (j + 1) % 5, 5 + (j + 1) % 5, 5 + j] for j in range(5)], sill)
         o.visible_camera = o.visible_glossy = o.visible_diffuse = False
-    k = kit.area('fill', cam + to * .2 + [0, 0, .5], (0, 0, 0), (1.6, 1.6), 150 * g('fill'), (.45, .60, 1.), 170)
+    k = kit.area('fill', cam + to * .2 + [0, 0, .5], (0, 0, 0), (2.2, 2.2), 230 * g('fill'), (.45, .60, 1.), 170)
     k.visible_glossy = False
     return M
 

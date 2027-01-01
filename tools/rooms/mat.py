@@ -123,8 +123,8 @@ def skin(L, glove=None):
     rough = t.math('ADD', rough, t.math('MULTIPLY', hand, .08))
     rough = t.math('SUBTRACT', rough, t.math('ADD', t.math('MULTIPLY', lip, .13), t.math('MULTIPLY', nail, .22)))
     wet = t.math('MULTIPLY', t.step(.44, .66, t.noise(p, 26, 3)), .30)
-    s = t.bsdf(Base_Color=col, Roughness=rough, Specular_IOR_Level=.42, Subsurface_Weight=t.math('SUBTRACT', 1., t.math('MULTIPLY', ear, .0)),
-               Subsurface_Radius=(1., .46, .29), Subsurface_Scale=.0005 + .0021 * L['skin'][0], Normal=t.bump(h, .00022, .8), Coat_Weight=wet, Coat_Roughness=.30)
+    s = t.bsdf(Base_Color=col, Roughness=rough, Specular_IOR_Level=.42, Subsurface_Weight=.18,
+               Subsurface_Radius=(1., .46, .29), Subsurface_Scale=.0003 + .0008 * L['skin'][0], Normal=t.bump(h, .00028, .9), Coat_Weight=wet, Coat_Roughness=.32)
     if glove:
         q = t.noise(p, 420, 5)
         g = t.math('ADD', t.math('MULTIPLY', q, .5), t.step(0, .2, t.cells(p, 520, 'DISTANCE_TO_EDGE')))

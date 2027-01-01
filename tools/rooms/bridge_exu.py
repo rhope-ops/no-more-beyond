@@ -120,52 +120,51 @@ def build(shot, opt):
     clear = []
     ways = []
     hit = lambda pts, b_: any(b_[0] < u[0] < b_[1] and b_[2] < u[1] < b_[3] for u in pts)
-    for k_ in range(13):
+    for k_ in range(8):
         for _ in range(4000):
-            p = c + np.array([pr.uniform(-1.95, 1.60), pr.uniform(-.72, .72)])
-            d = (c - p) * pr.uniform(.08, .16) + pr.normal(size=2) * .07
-            pts = [p - d * j + pr.normal(size=2) * .012 for j in range(4)][::-1]
+            p = c + np.array([pr.uniform(-1.90, 1.45), pr.uniform(-.68, .68)])
+            d = (c - p) * pr.uniform(.08, .15) + pr.normal(size=2) * .06
+            pts = [p - d * j + pr.normal(size=2) * .010 for j in range(4)][::-1]
             fine = np.concatenate([np.linspace(a, e_, 12) for a, e_ in zip(pts[:-1], pts[1:])])
-            mine = (p[0] - .05, p[0] + .23, p[1] - .09, p[1] + .10)
-            text = (p[0] + .035, p[0] + .23, p[1] - .09, p[1] + .10)
+            mine = (p[0] - .06, p[0] + .30, p[1] - .07, p[1] + .13)
+            text = (p[0] + .055, p[0] + .30, p[1] - .05, p[1] + .13)
             apart = all(mine[1] < b_[0] or b_[1] < mine[0] or mine[3] < b_[2] or b_[3] < mine[2] for b_ in boxes + clear)
-            inside = G['x0'] + .06 < fine[:, 0].min() and G['z0'] + .06 < fine[:, 1].min() and fine[:, 1].max() < G['z1'] - .06 and mine[3] < G['z1'] - .04
+            inside = G['x0'] + .08 < fine[:, 0].min() and G['z0'] + .08 < fine[:, 1].min() and fine[:, 1].max() < G['z1'] - .08 and mine[3] < G['z1'] - .06
             if apart and inside and not hit(fine, text) and not any(hit(fine, b_) for b_ in boxes) and not any(hit(w, mine) for w in ways):
                 break
         else:
             continue
         boxes.append(mine)
         ways.append(fine)
-        line(ink, pts, .0022, .004)
+        line(ink, pts, .0024, .004)
         b_ = hot if k_ in (2, 5) else ink
         for q in pts[:-1]:
-            line(ink, [q + [-.013, 0], q + [.013, 0]], .0020, .004)
-        s_ = .030
-        line(b_, [p + [-s_, -s_], p + [s_, s_]], .0032, .004)
-        line(b_, [p + [-s_, s_], p + [s_, -s_]], .0032, .004)
-        for ln in bk.hand_text(''.join(pr.choice(list('0123456789'), 3)), p[0] + .05, p[1] + .015, .055, pr):
-            line(b_, ln, .0024, .004)
-        for ln in bk.hand_text(''.join(pr.choice(list('0123456789'), 2)) + '-' + pr.choice(list('123456789')), p[0] + .05, p[1] - .06, .042, pr):
-            line(ink, ln, .0019, .004)
-    for r in range(9):  # the table at the edge: rows of numbers, some struck out
-        z = 2.46 - r * .125
-        for q, n in ((1.10, 2), (1.30, 4)):
-            for ln in bk.hand_text(''.join(rng.choice(list('0123456789'), n)), q, z, .055, rng):
-                line(ink, ln, .0021, .004)
-        if r in (1, 2, 5):
-            line(ink, [(1.07, z + .03), (1.56, z + .024)], .0024, .004)
+            line(ink, [q + [-.013, 0], q + [.013, 0]], .0022, .004)
+        s_ = .032
+        line(b_, [p + [-s_, -s_], p + [s_, s_]], .0036, .004)
+        line(b_, [p + [-s_, s_], p + [s_, -s_]], .0036, .004)
+        for ln in bk.hand_text(''.join(pr.choice(list('0123456789'), 3)), p[0] + .070, p[1] + .020, .072, pr, slant=.04):
+            line(b_, ln, .0034, .004)
+    for r in range(5):  # the table at the edge: crisp upright rows of numbers with a checkmark tick beside cleared rows
+        z = 2.40 - r * .235
+        for q, n in ((1.08, 2), (1.30, 3)):
+            for ln in bk.hand_text(''.join(rng.choice(list('0123456789'), n)), q, z, .074, rng, slant=.03):
+                line(ink, ln, .0032, .004)
+        if r in (1, 3):
+            line(hot, [(1.60, z + .02), (1.63, z + .005), (1.68, z + .055)], .0032, .004)
     line(cut, [(1.02, 2.58), (1.02, 1.0)], .0016)
     amber = (1., .60, .22)
-    for bag, name, c_, p_ in ((cut, 'cut', (1., .52, .18), 1.1), (ink, 'ink', (1., .74, .40), 5.), (hot, 'hot', (1., .16, .05), 9.)):
+    for bag, name, c_, p_ in ((cut, 'cut', (1., .52, .18), .45), (ink, 'ink', (1., .78, .48), 5.8), (hot, 'hot', (1., .16, .05), 9.5)):
         o = bag.make(name, mat.light(name, c_, p_ * g('ink')))
         o.visible_shadow = False
     # ---- light: a lamp in the foot of the frame, one over the heads of the two who write
     mid, wide = (G['x0'] + G['x1']) / 2, G['x1'] - G['x0']
-    kit.area('lamp', (mid, G['y'] + .16, G['z0'] - .10), (mid, G['y'] + .28, 2.6), (wide * .9, .07), 90 * g('key'), amber, 170)
-    kit.area('sheet', (mid, G['y'] - .03, 1.80), (mid, 0, 1.2), (wide * .95, 1.5), 165 * g('sheet'), amber, 170)  # what the lit smears give to the room
+    kit.area('lamp', (mid, G['y'] + .16, G['z0'] - .10), (mid, G['y'] + .28, 2.6), (wide * .9, .07), 80 * g('key'), amber, 170)
+    kit.area('sheet', (mid, G['y'] - .03, 1.85), (mid, 0, 1.25), (wide * .95, 1.45), 110 * g('sheet'), amber, 165)  # what the lit smears give to the room
     for x in (-1.9, .35):
-        kit.area('over', (x, 2.35, top - .30), (x - .05, 3.2, 1.5), (.5, .12), 9 * g('over'), (1., .70, .36), 120)
-    kit.area('hatch', (1.7, y0 + .3, 2.4), (0, 1.5, .9), (.7, .9), 8 * g('back'), (.62, .72, 1.), 120).visible_glossy = False  # the open hatch behind us
+        kit.area('over', (x, 2.35, top - .30), (x - .05, 3.2, 1.5), (.5, .12), 16 * g('over'), (1., .74, .42), 110)
+    kit.area('plotter-legs', (-.55, 1.55, 1.35), (-.65, 3.05, .45), (1.2, .35), 22 * g('over'), (1., .78, .50), 100).visible_glossy = False  # keeps both plotters' dark legs and boots solid against the board glow
+    kit.area('hatch', (1.7, y0 + .3, 2.4), (0, 1.5, .9), (.7, .9), 12 * g('back'), (.62, .72, 1.), 120).visible_glossy = False  # the open hatch behind us
     b = kit.Bag()  # the ledge before the glass, for the pencils and for the free hand
     lp = posts['u-write'].hand['L'][1]
     b.rod((G['x0'] - .02, lp[1], lp[2]), (G['x1'] + .02, lp[1], lp[2]), .0135, n=18)
@@ -186,7 +185,7 @@ def build(shot, opt):
             b.make('box', paint, .010)
             bk.breakers(M, (x, y + .55, 1.45), -e * .38, e, .08, int(y * 10 + 50))
             bk.bundle('drop', [(x + e * .0, y + .4, 1.8), (x - e * .16, y + .4, 2.2), (x - e * .45, y + .42, 2.6)], 3, .011, M['rubber'], rng, .02)
-    hall.haze((-4, y0, 0), (4, y1, top), g('haze', .015), g=.35)
+    hall.haze((-4, y0, 0), (4, y1, top), g('haze', .0055), g=.35)
     return M
 
 
@@ -365,6 +364,6 @@ def crew(M, posts, g, rng, top, paint):
 
 
 T = 180
-SHOTS = {'b-exu': dict(cam=((-.32, -3.75, 2.06), (-.40, 3.5, 1.42), 25.5, 4., (0, 1.4, 1.2)), heads=((-1.92, .30, 1.78), (.28, .36, 1.92)), headset=('u-write', 'u-scope', 'u-helm', 'u-phone'), smear=3.2,
-                       people=[('u-write', -2.05, 3.05, T), ('u-write2', .18, 3.045, T), ('u-scope', -1.70, 1.12, 250), ('u-phone', -2.0, 2.55, 246), ('u-helm', -.40, 1.72, 176), ('u-gun', 1.38, -.05, 112),
+SHOTS = {'b-exu': dict(cam=((-.32, -3.75, 2.06), (-.40, 3.5, 1.42), 25.5, 6.3, (0, 2.1, 1.4)), heads=((-1.92, .30, 1.78), (.28, .36, 1.92)), headset=('u-write', 'u-scope', 'u-helm', 'u-phone'), smear=1.1,
+                       people=[('u-write', -2.05, 3.05, T), ('u-write2', .18, 3.045, T), ('u-scope', -1.70, 1.12, 250), ('u-phone', -2.0, 2.55, 246), ('u-helm', -.40, 1.72, 176, 0, dict(jacket=(.022, .028, .018), yoke=(.012, .014, .010))), ('u-gun', 1.38, -.05, 112),
                                ('u-break', 2.22, 1.80, 108), ('u-chart', -2.14, -1.08, 90), ('u-boss', 1.42, 1.02, 236)], expo=.5)}

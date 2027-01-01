@@ -83,9 +83,14 @@ def still(copper, steel, frame, g):
     b = kit.Bag()
     b.lathe(at + [0, 0, .62], (0, 0, 1), [(0, .30), (.02, .36), (.22, .42), (.46, .40), (.62, .30), (.72, .17), (.78, .125), (.80, .14), (.83, .14), (.85, .115), (1.10, .085), (1.30, .07)], 64)
     b.make('pot', copper, smooth=True)
-    kit.tube('neck', [at + [0, 0, 1.88], at + [.05, -.02, 2.12], at + [.32, -.05, 2.26], at + [.72, -.05, 2.18], at + [1.00, 0, 1.96]], .055, copper)
+    kit.tube('neck', [at + [0, 0, 1.88], at + [.05, -.02, 2.12], at + [.32, -.05, 2.26], at + [.72, -.05, 2.18], at + [1.02, 0, 2.04], at + [1.19, 0, 1.93]], .046, copper)
     t = np.linspace(0, 7 * 2 * np.pi, 220)
     kit.tube('coil', [(at[0] + 1.02 + .17 * np.cos(k), at[1] + .17 * np.sin(k), 1.93 - .105 * k / (2 * np.pi)) for k in t], .017, copper, 2)
+    b = kit.Bag()
+    b.rod(at + [1.02, .18, 1.02], at + [1.02, .18, 2.00], .014, n=12)
+    b.rod(at + [1.02, .18, 1.93], at + [1.19, 0, 1.93], .010, n=10)
+    b.rod(at + [1.02, .18, 1.24], at + [1.19, 0, 1.24], .010, n=10)
+    b.make('coil-stand', steel, smooth=True)
     kit.tube('drip', [(at[0] + 1.19, at[1], 1.19), (at[0] + 1.24, at[1] - .10, 1.12), (at[0] + 1.24, at[1] - .16, 1.02)], .013, copper)
     b = kit.Bag()
     for q, size in [((0, .35, .30), (.86, .08, .60)), ((-.37, .06, .30), (.12, .66, .60)), ((.37, .06, .30), (.12, .66, .60)), ((0, .06, .57), (.86, .66, .06)), ((0, .06, .05), (.86, .66, .10))]:
@@ -104,8 +109,8 @@ def still(copper, steel, frame, g):
         y = rng.uniform(-.24, .24)
         b.box(at + [x, y, .12 + rng.random() * (.17 - .8 * x * x) * (.6 + y)], rng.uniform(.035, .075, 3), rng.normal(size=3) * 1.5)
     b.make('embers', mat.embers(1.8), .009)
-    f = kit.area('fire', at + [0, -.36, .36], at + [.5, -2.4, 1.25], (.58, .34), 92 * g('fire'), (1., .50, .20), 165)
-    o, l = hall.lamp('POINT', 'on the copper', 34 * g('fire'), (1., .56, .26))
+    f = kit.area('fire', at + [0, -.36, .36], at + [.4, -2.4, .45], (.58, .34), 52 * g('fire'), (1., .44, .14), 145)
+    o, l = hall.lamp('POINT', 'on the copper', 26 * g('fire'), (1., .52, .22))
     o.location, l.shadow_soft_size = tuple(at + [.25, -.55, .75]), .10
     f.data.volume_factor = l.volume_factor = .12  # or the smoke right before the door is brighter than the fire in it
 
@@ -306,17 +311,18 @@ def build(shot, opt):
     for k, q in enumerate([(-5.1, .9, 2.7), (-5.0, -1.5, 1.2)]):  # the next room has its own lamps: the holes are not black
         o, l = hall.lamp('POINT', f'beyond{k}', 34 * g('cold'), (.30, .64, .74))
         o.location, l.shadow_soft_size = q, .25
-    kit.area('door', (4.6, -1.7, 2.3), (-.8, .2, 1.3), (.7, 1.5), 30 * g('fill'), (.46, .66, .78), 110)  # behind the eye, so that a back is not a hole
-    hall.haze((-6.3, -2.9, -.1), (5., 2.9, 3.9), g('haze', .010), g=.35)
+    kit.area('door', (4.6, -1.7, 2.3), (-.8, .2, 1.3), (.7, 1.5), 34 * g('fill'), (.46, .66, .78), 110)  # behind the eye, so that a back is not a hole
+    kit.area('corner-rim', (-4.2, -.4, 2.05), (-2.9, -.65, 1.05), (.6, .7), 18 * g('cold'), (.48, .74, .86), 100).visible_glossy = False  # cold window rim separating Koa and the corner group
+    hall.haze((-6.3, -2.9, -.1), (5., 2.9, 3.9), g('haze', .0045), g=.35)
     return M
 
 
-EYE = ((3.05, -2.25, 1.60), (-.62, .72, 1.20), 29, 2.4, (-.2, .6, 1.35))
+EYE = ((3.05, -2.25, 1.60), (-.62, .72, 1.20), 29, 5.6, (-.2, .55, 1.42))
 FOLK = [('b-gun', -2.74, .46, 82, 0, dict(jacket=(.034, .046, .036), trousers=(.030, .030, .028), dust=.16, rub=.25)),   # Tamune, over the counter to
         ('b-mate', -1.62, .46, 258, 0, dict(jacket=(.060, .034, .020), trousers=(.022, .022, .026), dust=.20, rub=.30)),     # one of her gunners, his back to us
-        ('b-raein', -.34, .42, 66, 0, dict(jacket=(.052, .036, .022), trousers=(.026, .026, .030), dust=.15, rub=.30)),     # Raein, who tells it
+        ('b-raein', -.34, .42, 98, 0, dict(jacket=(.052, .036, .022), trousers=(.026, .026, .030), dust=.15, rub=.30)),     # Raein in natural 3/4 profile toward Brenwyn
         ('b-dam', 1.27, .34, 196, 0, dict(jacket=(.020, .030, .044), trousers=(.024, .022, .022), dust=.14, rub=.30)),      # Brenwyn on her stool
-        ('b-keep', -.30, 1.82, 18, 0, dict(jacket=(.090, .080, .062), trousers=(.03, .03, .03), dust=.10, rub=.2)),
+        ('b-keep', -.30, 1.82, -34, 0, dict(jacket=(.090, .080, .062), trousers=(.03, .03, .03), dust=.10, rub=.2)),
         ('b-laugh', -3.52, .30, 40, 0, dict(jacket=(.040, .024, .020), trousers=(.02, .02, .02))),
         ('b-lean', -3.60, -.30, 112, 0, dict(jacket=(.026, .030, .026), trousers=(.02, .02, .02))),
         ('b-low', -2.72, -.36, 236, 0, dict(jacket=(.030, .030, .036), trousers=(.02, .02, .02)))]

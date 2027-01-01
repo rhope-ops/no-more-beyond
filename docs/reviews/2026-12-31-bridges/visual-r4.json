@@ -1,0 +1,96 @@
+{
+  "mode": "visual",
+  "images": 3,
+  "effort": "medium",
+  "usage": {
+    "input_tokens": 6460,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 4318,
+    "output_tokens_details": {
+      "thinking_tokens": 897
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "usd": 0.1122,
+  "totalUsd": 17.4661,
+  "description": "Picture 1: A reddish-brown organic tunnel whose walls are covered in dark, branching, crack-like veins. Many long glossy strands, like roots or sinews, radiate from a central cluster towards the camera and walls. The cluster has several large, curved, rust-brown plates, like seed husks or shells, around a pale, lumpy, poorly defined core with a small blue-white sliver near the centre. Very bright cream light burns through at the top and behind the right-hand plate. Dark liquid on the floor reflects the light, and a small copper-coloured cylindrical shape sits just above it. No ribcage and no crew are visible. Picture 2: A dark, vaulted bar with round windows showing dim teal light, plank flooring, a long counter, and shelves of bottles on the right. A copper pot still with a swan neck leads to a copper coil, with glowing coals in a firebox below. I count nine people: one seated at the far-left table, three around a small table by the large window, two standing close together at the far end of the counter, one standing in the centre foreground, one bald man in a pale coat behind the counter, and one seated from behind in a blue jacket at right. A garment hangs over a chair at bottom right. Picture 3: A side-by-side comparison of one game view, showing the underside of a large grey panelled ship with eight small suited figures. Four are near an orange frame filled with grey slabs, and four are around a dark recess with a loose angular panel. In BEFORE, the recess and nearby hull are almost black. In AFTER, they are lit in warm grey, and the recess edges, panel and hull plating can be read. The title, status line and skip prompt are present in both.",
+  "findings": [
+    {
+      "severity": "MAJOR",
+      "place": "Picture 2, centre standing man's face (about x 880, y 335) and right seated person's face (about x 1245, y 445)",
+      "problem": "The centre man's face is a smooth, pale, mask-like surface with little eye detail or skin texture, and a hard edge where it meets the hair. The seated person's visible cheek is a blank flat plane. These are the two most prominent figures, and they read as mannequins, which breaks the 'people, not mannequins' rule.",
+      "repair": "Replace or resculpt both heads with defined eye sockets, eyelids, nose, lips and ears, add skin texture and roughness variation, and blend the hairline. Alternatively, turn the seated head fully away."
+    },
+    {
+      "severity": "MAJOR",
+      "place": "Picture 1, strand ends at right (about x 1490, y 205; x 1345, y 510; x 1440, y 605) and left (about x 455, y 580; x 440, y 437)",
+      "problem": "Several thick strands stop in blunt or cut-off ends in open space without visibly joining the wall. They look like sawn branches or unfinished tubes, which undermines the idea of a living, connected nerve system.",
+      "repair": "Extend each strand into the wall with a flared, fleshy root, or taper it into fine branching filaments. Leave no open or blunt ends in view."
+    },
+    {
+      "severity": "MAJOR",
+      "place": "Picture 3, AFTER, orange cage contents (about x 1720-1910, y 155-305)",
+      "problem": "The salvage is a stack of plain, straight-edged grey slabs with almost no surface detail. It reads as loose blocks or planks, and several pieces extend past the cage frame with no visible restraint. The brighter light makes this more obvious.",
+      "repair": "Replace the slabs with torn, bent hull plates that have visible thickness, ribs, scorching and ragged edges. Keep them inside the frame or show straps holding them."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Picture 1, central plates (about x 640-770, y 320-600 and x 810-980, y 315-630)",
+      "problem": "The plates cup the centre, but they read as dry husks or thin wooden shells more than thick bone armour. The upper edge of the right plate is visibly angular, and little edge thickness can be seen.",
+      "repair": "Add a thick bevelled rim, layered bone ridges, pores and damp highlights, and smooth the angular outline."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Picture 1, top centre (about x 520-800, y 0-170) and behind the right plate (about x 850-1040, y 230-560)",
+      "problem": "The light is blown out to near white, losing wall detail and pulling attention from the central core, which stays muddy and hard to read.",
+      "repair": "Lower the backlight exposure and bloom, and put a modest, focused light on the core."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Picture 1, strands and walls throughout",
+      "problem": "The strands show surface highlights but little internal glow, so they look like polished roots rather than glowing nerves. The side walls look more like dry cracked earth than wet tissue.",
+      "repair": "Add restrained internal light pulses to selected strands, and give the walls wet highlights and soft translucency."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Picture 2, left third (about x 30-430, y 320-720)",
+      "problem": "The left-hand group sinks into shadow. Faces, hands and the overlap between the seated and standing figures are hard to separate.",
+      "repair": "Add a weak warm table lamp or a soft teal rim light from the windows to separate the silhouettes while keeping the dark mood."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Picture 2, floor in front of the counter (about x 850-1050, y 700-850)",
+      "problem": "The floor patch is nearly white and much brighter than the coals that seem to cause it, so it looks like a hidden spotlight.",
+      "repair": "Reduce the intensity, shift it towards amber, and soften the falloff to match the firebox."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Picture 2, lower legs of the centre man and the man with his back to us (about x 730-890, y 600-830 and x 540-665, y 520-725)",
+      "problem": "The trousers and boots look swollen and smooth, with few believable folds, adding to the modelled-figure look.",
+      "repair": "Slim the lower legs and add knee creases, cloth bunching at the boot, and scuffed leather detail."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Picture 3, AFTER, upper hull edge (about x 1440-1510, y 70-145)",
+      "problem": "The hull edge ends in large, clean, sawtooth-like triangles. They look like cut-out geometry rather than torn metal, and the added light exposes them.",
+      "repair": "Break up the outline with irregular tears, bent lips, plate thickness and exposed internal structure."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Picture 3, AFTER, status line at top right (about x 1795-1900, y 63)",
+      "problem": "The grey word 'Nevenite' has less contrast now that the hull behind it is brighter. It is still readable.",
+      "repair": "Use a lighter text colour or a slightly stronger dark gradient behind the top bar."
+    }
+  ],
+  "toy_or_impossible": "Yes, in part. Picture 1 does not look like a toy, but the strands that end in open space look physically wrong, and the central plates resemble dry husks. In Picture 2, the centre man and the right seated person have mannequin-like faces. The still, coil, bottles and floor look believable, and the still's neck visibly connects to the coil, though the coil's lower outlet cannot be confirmed because the seated person is in front of it. In Picture 3, the slabs in the orange cage look like plain blocks, and the sawtooth hull edge looks like cut-out geometry. The figures' varied orientations are plausible if they are weightless. The AFTER lighting does fix the darkness problem: the recess and under-bow hull are clearly legible, and dark shadows remain for contrast. The cage is still orange, though slightly paler than in BEFORE.",
+  "occlusions": "No incoming attack is visible in any picture, so none is covered. Pictures 1 and 2 contain no interface text. In Picture 3, the title, subtitle, status line and skip prompt are not covered or overlapping in either version. 'Nevenite' has somewhat weaker contrast in AFTER but remains readable.",
+  "people": "Picture 1: No people visible. Picture 2, jobs inferred from clothing and position: (1) Far-left seated patron in a cap, bent over the table: hands near a bottle and a metal cup, exact grip unclear. (2) Bearded standing patron in a dark cap by the large window: arms lowered, hands hidden or unclear. (3) Patron seated on a stool with back to us: one arm raised towards the head, possibly drinking, with no object clearly identifiable; other hand hidden. (4) Standing patron with head tilted back: one hand at the chest, possibly holding something small; other hand unclear. (5) Patron leaning in at the far end of the counter: hands close together at the waist near a small bright object, possibly a cup; the hands cannot be separated reliably. (6) Patron in a cap with back to us: both hands hidden. (7) Centre standing patron in work clothes with a belt: a metal cup in the hand nearer the middle of his body; the other hand rests empty on the counter. (8) Bald man in a pale coat behind the counter, apparently the bartender or distiller: a small metal cup held at the still; the second hand is close to it, but its grip is unclear. (9) Right seated patron in a blue jacket with a belt and holster-like pouch: both arms rest on the counter, and no held object is visible. Picture 3: Eight suited figures who appear to be repair or salvage workers, the same in both versions. Four are near the orange cage; the one at its upper centre seems to be handling a grey plate, and the others' hands are too small to read. Four are around the damaged recess; the one at the left edge of the loose panel seems to be touching or guiding it, and no tools or held objects can be confirmed for the other three.",
+  "likeness": "No exact copy, logo or real brand is visible. Picture 1 broadly recalls the biomechanical style of H. R. Giger and the Alien films, through its organic tunnel and sinewy strands. Picture 2 is a generic frontier or dieselpunk bar with no specific match. In Picture 3, the white backpacks and pale suits recall real NASA-style spacesuits, and the grey panelled hull is common to many science-fiction films and games, without pointing to one particular ship."
+}

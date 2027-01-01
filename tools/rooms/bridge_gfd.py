@@ -143,7 +143,7 @@ def build(shot, opt):
         for x, w in ((-1.15, .95), (-.10, 1.12), (1.0, .82)):
             b.box((x, y + STEP / 4, -.03 + rng.normal() * .0015), (w - .012, STEP / 2 - .012, .05))
     b.make('floor', m('floor', (.026, .027, .031), bare=(.22, .21, .19), rough=.26, wear=1., dirt=.8, scale=.6), .004)
-    # ---- the wall of cells: round black cartridges in a deep frame, each with a thin ring of gold and a bar to grip; some are out
+    # ---- the wall of cells: flush-seated cylindrical armored nerve-cartridge canisters in a heavy slotted rack, each with locking lugs, a thin gold collar, and a T-bar pull handle
     c, r, h, f, dark = kit.Bag(), kit.Bag(), kit.Bag(), kit.Bag(), kit.Bag()
     out = {tuple(k_) for k_ in shot['out']}
     pitch = .262
@@ -155,16 +155,22 @@ def build(shot, opt):
     for i in range(int((y1 - y0 - .4) / pitch)):
         for j in range(rows):
             p = place(i, j)
-            if (i, j) in out or rng.random() < .03:
-                dark.lathe(p + nr * .012, nr, [(0, .098), (.002, .098)], 6)
+            if (i, j) in out or rng.random() < .05:
+                dark.lathe(p + nr * .010, nr, [(0, .092), (.002, .092)], 16)
                 continue
-            d = rng.choice([0, 0, 0, 0, .02, .045])
-            c.lathe(p - nr * .06, nr, [(0, .122), (.09 + d, .122), (.112 + d, .104), (.112 + d, .060), (.080 + d, .052), (.080 + d, .001)], 6)
-            if rng.random() < .30:
-                r.lathe(p + nr * (.0515 + d), nr, [(0, .100), (.003, .100), (.003, .092), (0, .092)], 6, lids=False)
-            t = rng.choice([0, 0, 0, .6, 1.57])
-            q = np.array([0, np.cos(t), 0]) + up * np.sin(t)
-            h.rod(p + nr * (.020 + d) - q * .046, p + nr * (.020 + d) + q * .046, .010, n=8)
+            # cylindrical armored cartridge canister seated cleanly flush (only 1-2 actively unlocked sit slightly proud)
+            d = .012 if rng.random() < .08 else 0.
+            c.lathe(p - nr * .06, nr, [(0, .106), (.072 + d, .106), (.082 + d, .096), (.092 + d, .092), (.092 + d, .062), (.078 + d, .058), (.078 + d, .001)], 16)
+            # thin machined gold collar ring on active/armed canisters
+            if rng.random() < .42:
+                r.lathe(p + nr * (.028 + d), nr, [(0, .098), (.005, .098), (.005, .088), (0, .088)], 16, lids=False)
+            # twin horizontal locking lugs and recessed steel T-bar extraction handle
+            for e_ in (-1, 1):
+                h.box(p + nr * (.026 + d) + up * e_ * .078, (.014, .036, .014), (0, -.18, 0))
+            q = np.array([0., 1., 0.])
+            h.rod(p + nr * (.032 + d) - q * .044, p + nr * (.032 + d) + q * .044, .0085, n=10)
+            for e_ in (-.036, .036):
+                h.rod(p + nr * (.016 + d) + q * e_, p + nr * (.032 + d) + q * e_, .0065, n=8)
     for j in range(rows + 1):
         p = np.array([WALL, (y0 + y1) / 2, .42]) + up * (j - .5) * pitch
         f.box(p + nr * .0, (.09, y1 - y0, .030), (0, 0, 0))
@@ -173,19 +179,19 @@ def build(shot, opt):
         f.box(p, (.07, .024, rows * pitch), (0, -.30, 0))
     f.box((WALL + .16, (y0 + y1) / 2, 1.3), (.04, y1 - y0, 3.0), (0, -.17, 0))
     f.box((WALL + .02, (y0 + y1) / 2, .14), (.30, y1 - y0, .28))
-    c.make('cells', cell, smooth=False)
+    c.make('cells', cell, smooth=True)
     r.make('rings', M['gold'], smooth=True)
     h.make('bars', M['steel'], smooth=True)
     f.make('cell frame', M['frame'], .004)
     dark.make('holes', m('hole', (.003, .003, .003), rough=.8, wear=0))
-    # ---- arms, one for each officer; what they hold is a cell on its way
+    # ---- arms, one for each officer; what they hold is a cylindrical canister on its way
     c, r = kit.Bag(), kit.Bag()
     for i, (y, el, wr, to, holds) in enumerate(shot['arms']):
         w, d, side = arm(M, (0, y, RIDGE - .14), el, wr, to, i == 0)
         if holds:
             t = np.asarray(to, float)
-            c.lathe(t - d * .02, d, [(0, .066), (.012, .100), (.03, .122), (.42, .122), (.44, .100), (.44, .001)], 6)
-            r.lathe(t + d * .06, d, [(0, .1235), (.012, .1235)], 6, lids=False)
+            c.lathe(t - d * .02, d, [(0, .062), (.012, .094), (.03, .106), (.42, .106), (.44, .092), (.44, .001)], 16)
+            r.lathe(t + d * .06, d, [(0, .108), (.012, .108)], 16, lids=False)
         if i == 0:  # the lamp: a hood on the fore link
             L = np.asarray(shot['lamp_at'], float)
             to_ = np.asarray(shot['lamp_to'], float)
@@ -215,13 +221,13 @@ def build(shot, opt):
     kit.area('end', (.4, y1 - .3, 2.2), (0, 6, .8), (.5, 1.6), 95 * g('end'), (.55, .66, .95), 120)
     kit.area('ridge', (-.2, 5, RIDGE - .02), (.4, 5, 0), (.06, 16), 160 * g('fill'), (.60, .70, 1.), 160)
     kit.area('row', (.30, 4.2, 2.45), (-.62, 4.2, .95), (.10, 9.5), 34 * g('row'), (1., .84, .62), 95).visible_glossy = False  # a line of light that belongs to the desks
-    kit.area('front', (.55, -.75, 2.05), (-.62, .45, 1.05), (.30, .30), 9 * g('front'), (1., .84, .62), 75).visible_glossy = False
-    hall.haze((-2.1, y0, 0), (2.5, y1, RIDGE + .3), g('haze', .014), g=.4)
+    kit.area('front', (.62, -.45, 2.48), (-.68, .42, 1.15), (.18, .18), 4.2 * g('front'), (1., .82, .58), 55).visible_glossy = False  # high raking key so eye sockets and brow sculpt cleanly
+    hall.haze((-2.1, y0, 0), (2.5, y1, RIDGE + .3), g('haze', .009), g=.4)
     return M
 
 
 Y = lambda i: .35 + i * STEP
-SHOTS = {'b-gfd': dict(cam=((-.10, -2.05, 1.86), (.56, 3.0, 1.42), 26, 3.6, (.1, 1.0, 1.4)), headset=('f-hex',), out=[(23, 4), (29, 5), (34, 2), (41, 3)],
+SHOTS = {'b-gfd': dict(cam=((-.10, -2.05, 1.86), (.56, 3.0, 1.42), 26, 4.8, (-.5, .9, 1.25)), near='f-twin', headset=('f-hex',), out=[(23, 4), (29, 5), (34, 2), (41, 3)],
                        lamp_at=(.30, 1.05, 2.28), lamp_to=(1.45, 2.3, 1.25),
                        arms=[(Y(0) + 1.35, (-.12, Y(0) + .35, 2.42), (.62, Y(0) + 1.15, 1.70), (.95, Y(0) + 1.42, 1.56), 1), (Y(1) + .75, (.10, Y(1) + .15, 2.35), (1.0, Y(1) + .95, 1.92), (1.30, Y(1) + 1.05, 1.80), 0),
                              (Y(2) + .75, (.35, Y(2) + 1.2, 2.40), (.75, Y(2) + .75, 1.62), (1.05, Y(2) + .70, 1.40), 1), (Y(3) + .7, (.05, Y(3) + .2, 2.4), (.70, Y(3) + .5, 1.75), (1.0, Y(3) + .6, 1.6), 0), (Y(4) + .7, (.3, Y(4) + 1.1, 2.4), (.6, Y(4) + .6, 1.8), (.95, Y(4) + .6, 1.6), 1), (Y(5) + .7, (.1, Y(5) + .2, 2.4), (.6, Y(5) + .6, 1.7), (.95, Y(5) + .6, 1.5), 0)],

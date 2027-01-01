@@ -238,7 +238,7 @@ def figure(spec):
     return Q, H
 
 
-def make(name, spec, pose, out, wear, div=2, quick=False):
+def make(name, spec, pose, out, wear, div=2, quick=False, fast_cloth=False):
     view.scene()
     t0 = time.time()
     log = lambda *a: print(f'{name} {time.time() - t0:6.1f}', *a, flush=True)
@@ -327,13 +327,14 @@ def make(name, spec, pose, out, wear, div=2, quick=False):
     wR, wW = Q[wall_ids], WT[wall_ids]
     belt, hip = H[B['spineA']][1], H[B['thighL']][1]
     hz = abs(H[B['thighL']][2])
-    dv = 1 if quick else 2
+    cloth_q = quick or fast_cloth
+    dv = 1 if cloth_q else 2
     o = cloth.garment('trousers', S, lambda s: (s.leg > -.5) & (s.leg < 2.4) | (s.arm < -.5) & (s.P[:, 1] < S.waist + .08),
                       lambda s: .012 + .022 * sm(0, .5, s.leg) + .012 * sm(.9, 1.3, s.leg) - .040 * sm(1.48, 1.64, s.leg),  # full over the knee, tight in the boot
                       cuts=[lambda P, a, l: l - 1.74, lambda P, a, l: np.where(l < .2, P[:, 1] - (belt + .02), -1)], div=dv)
     R, Wt = pos(o), weights(o)
     _, l = cloth.coords(R, Wt, H)
-    dress(o, R, Wt, wall, wR, wW, H, G, N, np.maximum(sm(belt - .05, belt - .01, R[:, 1]), sm(1.56, 1.64, l)), .0022, 'trousers', wear, objs, quick)
+    dress(o, R, Wt, wall, wR, wW, H, G, N, np.maximum(sm(belt - .05, belt - .01, R[:, 1]), sm(1.56, 1.64, l)), .0022, 'trousers', wear, objs, cloth_q)
     log('trousers', len(R))
     top_cut = lambda P: P[:, 1] - (top + .022) + .22 * np.maximum(P[:, 0] - H[B['neck']][0], 0)
     slack = wear.get('slack', 0)
@@ -346,7 +347,7 @@ def make(name, spec, pose, out, wear, div=2, quick=False):
     neck = rings[-1]
     mid = R[waist].mean(0)
     long = wear.get('long', .20)
-    rows = 5 if quick else max(5, int(long / .013))
+    rows = 5 if cloth_q else max(5, int(long / .013))
 
     def skirt(k):
         def f(b):
@@ -374,7 +375,7 @@ def make(name, spec, pose, out, wear, div=2, quick=False):
     Wt[down_ & (a < 0)] *= .35
     Wt[down_ & (a < 0), B['hips']] += .65
     pin = np.maximum.reduce([sm(top - .035, top + .005, R[:, 1] + .30 * np.maximum(R[:, 0] - H[B['neck']][0], 0)) * (a < .2), .8 * sm(short - .09, short - .02, a), .02 * np.ones(len(R)), .10 * sm(top - .16, top - .08, R[:, 1]) * (a < .15), .55 * np.exp(-((R[:, 1] - belt) / .016) ** 2) * (a < 0)])
-    dress(o, R, Wt, wall, wR, wW, H, G, N, pin, .0034, 'jacket', wear, objs, quick)
+    dress(o, R, Wt, wall, wR, wW, H, G, N, pin, .0034, 'jacket', wear, objs, cloth_q)
     log('jacket', len(R))
     if not wear.get('plain'):
         harness(objs['jacket'], R, Wt, H, wear, rng)
