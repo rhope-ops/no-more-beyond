@@ -1,0 +1,59 @@
+{
+  "mode": "code",
+  "head": "a98d625cf79efa18cc72e52d366a42b5c95793ff",
+  "base": "79701463",
+  "effort": "medium",
+  "usd": 0.4318,
+  "totalUsd": 28.0128,
+  "summary": "The core flow is in place: wrecks, EVA, part-gated repair, eject, save/load, and no hologram widget. Three faults will be noticed by players. An arriving visitor forces a fight in under 2 s during time-lapse and strands the EVA crew. The one-off visitor fight conflicts with the tutorial. Aftermath crew changes are discarded outside Run mode. The rest are smaller edge cases. This is a review of the diff only; I ran nothing, and points that depend on code outside the diff are marked.",
+  "findings": [
+    {
+      "severity": "MAJOR",
+      "place": "previews/westerlund/lock-aftermath.js, AftermathState.advance() (visitor ETA countdown) and spawnVisitor() etaMin: 12; lock-page.js loop() visitor_forced -> engageVisitor(true)",
+      "problem": "The visitor's 12-minute ETA runs down at the time-lapse rate. While EVA, repair or help is active, that rate is 6.5 min/s, so the ETA expires in about 1.85 real seconds. Visitors mostly appear during such work. The player has almost no time to read the alert, recall the crew or press MOVE ON. The loop then calls engageVisitor(true), which marks every non-cyborg, non-machine EVA worker as permanently 'missing' without the confirm dialog, even if they are already returning. This defeats the Engage or MOVE ON choice and costs crew unfairly.",
+      "repair": "When a visitor is present, drop to the idle clock rate or count the ETA in real seconds (for example 20-25 s). Auto-recall the EVA team on arrival, or show the leave-crew confirm before a forced engage. Add a test that a visitor spawned mid-EVA leaves enough real time to recall."
+    },
+    {
+      "severity": "MAJOR",
+      "place": "previews/westerlund/lock-page.js, fightFor() S.oneOffFight branch, used by begin() after engageVisitor()",
+      "problem": "Outside Run mode, begin() first calls fightFor(seed, false), which consumes and clears S.oneOffFight and builds the stage from the visitor's ships. If the tutorial is not skipped (skipLesson defaults to false), it then calls fightFor(seed, true). That call ignores the one-off spec and builds the lesson from the normal `set`. The armed lesson therefore has different ships from the loaded stage. Any later fightFor call after the lesson also gets the normal setup, because the one-off spec is already null, so the visitor fight would be lost.",
+      "repair": "Skip the lesson when a one-off fight is pending. Keep the spec for the whole fight, including any rebuild after a lesson, and clear it in setup() or when a different fight starts."
+    },
+    {
+      "severity": "MAJOR",
+      "place": "previews/westerlund/lock-page.js, finishAftermath() / persistAftermathToRun()",
+      "problem": "Outside Run mode, moving on discards the aftermath crew. persistAftermathToRun() returns early when !S.afFromRun, and finishAftermath() never writes out.crew to S.lastBattleCrew, although engageVisitor() does. In custom mode, battle deaths and wounds carry into the next fight, but rescued survivors vanish, recovered crew are wounded again, and crew left outside reappear as fit. This breaks the requirement that rescued survivors join the crew.",
+      "repair": "In finishAftermath(), set S.lastBattleCrew = out.crew when !S.afFromRun, as engageVisitor() does."
+    },
+    {
+      "severity": "MINOR",
+      "place": "previews/westerlund/lock-page.js, renderAftermath() cut/strip buttons and the 'cut'/'strip' click handlers",
+      "problem": "With no fit crew, evaStart() returns { ok: false, why: 'no_crew' }, but the 'EVA cut' and 'Strip hull' buttons stay enabled and the handlers ignore the result. Clicking does nothing and gives no reason. Dead crew are never replaced except by rescued survivors, so a run or custom session can stay in this state. The repair label also says parts are needed when the real block is no_crew.",
+      "repair": "Disable these buttons when af.fitCrew.length === 0 and show 'No fit crew'. Show the no_crew reason in the repair label. Consider letting the port recruit replacements."
+    },
+    {
+      "severity": "MINOR",
+      "place": "previews/westerlund/lock-aftermath.js, repairCost() (missing < 0.01) versus canRepair() (hullFrac >= 0.995)",
+      "problem": "The thresholds disagree. For hullFrac above 0.99 and below 0.995, canRepair() returns ok with a cost of 0 plate and 0 parts and a gain of 0. The player can start free repairs repeatedly. Each one leaves the hull unchanged but can heal a wounded crew member on completion, which bypasses the strict parts gate.",
+      "repair": "Use one shared threshold. For example, have canRepair() return 'full' whenever repairCost().gain is 0."
+    },
+    {
+      "severity": "MINOR",
+      "place": "previews/westerlund/lock-aftermath-view.js, AftermathStage.render(), 'Pull camera closer on active EVA cutting' block",
+      "problem": "While cutting, goalTarget and goalDist are overwritten every frame, so the mouse wheel zoom has no lasting effect. When cutting ends nothing restores the earlier framing, so the camera stays close on the wreck during the carry to the own ship.",
+      "repair": "Set the close framing once when the phase changes to cutting, then call focus(selectedId) or restore the saved goal when it ends."
+    },
+    {
+      "severity": "MINOR",
+      "place": "previews/westerlund/lock-page.js, openAftermath() and openEject() catch blocks",
+      "problem": "`stage` is declared inside the try block and is assigned to S.afStage only after loading succeeds. If loadAftermath() or loadEject() throws, closeAftermath() sees S.afStage as null and the new WebGLRenderer and its scene are never freed. Repeated failures leak GPU contexts.",
+      "repair": "Declare `let stage = null` before the try block and call stage?.free() in the catch, including on the stale-loadId path."
+    },
+    {
+      "severity": "MINOR",
+      "place": "previews/westerlund/lock-page.js, openEject() 'Launch again' button and the #eject click handler (data-ej=\"again\")",
+      "problem": "'Launch again' is shown in Run mode even when the run is at a port stop, and it calls begin() directly. The end screen deliberately routes Run mode through setup ('Enter port') instead. This skips the port's repair and medical stop. It may also start from a port encounter with no `custom` fight data, since runBoard() avoids reading those fields at port; the nextFight() and fightFor() guards are not visible in the diff.",
+      "repair": "In Run mode, hide 'Launch again' or route it to setup() when S.run.atPort is true."
+    }
+  ]
+}

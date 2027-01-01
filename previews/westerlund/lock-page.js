@@ -91,6 +91,7 @@ ${R.history.length ? `<div class="subhead"><h3>Recent fights</h3></div><div clas
 }
 function setup() {
   if (S.menu) menu(null);
+  S.oneOffFight = null;
   closeAftermath();
   S.bench?.stops?.(); if (LAD) { S.over = true; S.f = S.bench = null; marks.classList.remove('live'); g.clearRect(0, 0, marks.width, marks.height); $('end').hidden = $('wait').hidden = $('keys').hidden = true; say(''); return LAD.setup(); }
   S.over = true; S.f = null; S.bench = null; S.lesson = null; $('teach').hidden = $('acts').hidden = true; marks.classList.remove('live'); g.clearRect(0, 0, marks.width, marks.height); $('end').hidden = $('wait').hidden = $('keys').hidden = true; const open = $('start').querySelector('.more')?.open; S.rest = $('start').querySelector('.rest')?.open; say('');
@@ -157,17 +158,13 @@ function fightFor(seed, practice = false) {
     const runSet = { ...set, mode: 'custom', custom: enc.custom, terrain: enc.terrain, scenario: enc.goal || 'standard', hullCarry: S.run.hullFrac };
     return new Fight(buildFightSpec(runSet, { seed, practice, urlOver: URL_OVER }));
   }
-  if (S.oneOffFight && !practice) {
-    const spec = S.oneOffFight;
-    S.oneOffFight = null;
-    return new Fight(buildFightSpec(spec, { seed, practice: false, urlOver: URL_OVER }));
-  }
+  if (S.oneOffFight && !practice) return new Fight(buildFightSpec(S.oneOffFight, { seed, practice: false, urlOver: URL_OVER }));
   return new Fight(buildFightSpec(set, { seed, practice, urlOver: URL_OVER }));
 }
 async function begin(seed = +(q.get('seed') || 0) || 1 + Math.floor(Math.random() * 9999), bench = false) {
   if (S.busy) return; closeAftermath(); S.halves?.stop(); S.halves = null; if (!bench) middle(); S.busy = true; try { S.f = null; /* the old fight must not run on the new stage */ $('start').hidden = $('end').hidden = $('wait').hidden = true; const by = bench === true ? Bench : bench /* or another scene to measure: lock-compare.js */, f = by ? by.fight(set) : fightFor(seed, false), heard = ears.needs(f) /* its sounds load while the picture does */, made = f.s.map((s) => `${s.model}${s.mate ? ':m' : ''}`).join(); if (S.made !== made) { S.made = S.fence = null; S.stage?.free(); const c = $('gl'), n = c.cloneNode(); c.replaceWith(n); say('Loading'); S.stage = null; const soft = !q.has('fine') && weak(); const s = await LockStage.open($('gl'), { b: { s: f.s }, cast: castOf(f), small: false, soft, look: { sky: soft ? SKY : FINER, world: WORLD }, say }); if (!s) return; S.stage = s; S.made = made; s.start(f); await s.warm(() => say('Loading')); }
   S.bench = null; if (by) { bare(f); while (document.hidden) await new Promise((r) => { setTimeout(r, 200); }); /* a hidden page sets no pace */ if (!S.stage.pace) S.stage.tune(16); if (S.stage.pace) { S.stage.pace.hold = true; S.stage.pace.step = 0; S.stage.pace.ratio = S.stage.pace.full; S.stage.apply(); } S.bench = new by(f, S.stage); S.made = null; /* a fight gets a stage of its own again */ return; }
-  S.seed = seed; const skipTut = LAD || q.has('nolesson') || !!set.skipLesson; const l = skipTut ? null : fightFor(seed, true); await Promise.race([heard, new Promise((r) => { setTimeout(r, 4000); })]); arm(l || f, LAD?.knows); if (l) learn(l); LAD?.begins(f);
+  S.seed = seed; const skipTut = LAD || q.has('nolesson') || !!set.skipLesson || !!S.oneOffFight; const l = skipTut ? null : fightFor(seed, true); await Promise.race([heard, new Promise((r) => { setTimeout(r, 4000); })]); arm(l || f, LAD?.knows); if (l) learn(l); LAD?.begins(f);
   } catch (e) { console.error(e); S.made = null; S.stage = null; setup(); fault(/dynamically imported module|module script failed/i.test(e?.message) ? "A ship couldn't be loaded. Reload the page and try again." : "The 3D picture didn't open. Try again, or use another browser."); } finally { S.busy = false; }
 }
 // 8 ships, always the same scene, at the best picture. What counts is the time that one picture takes with the graphics card, so a screen with 60 pictures in a second does not hide what is left
@@ -203,7 +200,7 @@ function toEar(e) { if (e.adrift && (e.kind === 'beaten' || e.kind === 'mate')) 
 function passing() { if (!S.passes?.length) return; S.passes = S.passes.filter((q) => { if (q.f !== S.f) return false; if (S.f.t < q.e.go) return true; ears.hear(q.e); return false; }); }
 function count(e) { const T = S.tally; if (['mark', 'primed', 'unmarked', 'spun', 'trust', 'call', 'mate'].includes(e.kind)) keysOf(); if (e.kind === 'fire' && e.great) { S.done.great = true; keysOf(); } if (e.kind === 'fire' && e.n) { T.strikes++; if (e.perfect) T.perfect++; S.done.fire = true; } if (e.kind === 'perfect') T.dodges++; if (e.kind === 'good') T.close++; if (e.kind === 'beaten' && e.adrift && !e.by) T.taken = (T.taken || 0) + 1; if (['perfect', 'good'].includes(e.kind)) S.done.dodge = (S.done.dodge || 0) + 1; if (e.kind === 'struck') { if (e.share === 1) T.struck++; keysOf(); } if (e.kind === 'face') { if (!e.self) S.done.face = true; keysOf(); } if (e.kind === 'range') S.done.range = true; if (e.kind === 'chain') { S.take?.link(); S.tally.chains++; for (const o of S.stage.run1?.guns || []) ears.hear({ kind: 'shot', what: o.what, gun: o.id, j: 0 }); } if (e.kind === 'chained') { S.take?.unlink(e.dies); S.done.chained = true; } if (e.kind === 'dying') { if (still) { S.stage.take = null; S.stage.zoom = 0; S.f.resume(); } else { S.take = S.stage.take; S.xDown = S.held != null; S.held = S.tap = null; $('keys').style.opacity = 0; } } if (e.kind === 'aim') { S.take = S.stage.take; S.xDown = S.held != null; S.held = S.tap = null; S.spot = null; $('keys').style.opacity = 0; } if (e.kind === 'close') S.brush = { from: performance.now(), way: [], down: false }; if (e.kind === 'missiles' || e.kind === 'burn') { S.done[e.kind] = true; keysOf(); } }
 function loop(now) {
-  requestAnimationFrame(loop); const began = Date.now(), c00 = performance.now(); ears.step(S); if (S.afStage && !document.hidden) { const adt = Math.min(.1, Math.max(0, (now - (S.afLast || now)) / 1000)); S.afLast = now; if (S.aftermath && !S.aftermath.ended && !S.afAskLeave) { const evs = S.aftermath.advance(adt); if (evs.some((e) => e.kind === 'visitor_forced')) { engageVisitor(true); return; } if (evs.length || (Math.floor(now / 250) !== Math.floor((now - adt * 1000) / 250))) renderAftermath(); } S.afStage.render(adt); return; } const { f, stage, hud } = S; if (!f || !stage || document.hidden) return; until(now); if (S.tabLater && !f.frozen && !S.paused) { S.tabLater = false; fixes(); } passing(); if (S.finished) { S.finished = false; return real(true); } const ms = now - (S.drawn || now), dt = S.bench?.beat || Math.min(.1, ms / 1000); S.drawn = now; if (ms > 2 && ms < 60) S.beat = (S.beat ?? ms / 1000) * .95 + .05 * ms / 1000; /* s from one picture to the next. What he sees is about two of them old */ if (S.brush && S.paused) for (const k of ['from', 'pressed', 'done']) { if (S.brush[k]) S.brush[k] += ms; } else if (S.brush) brushing(now); if (S.take && !S.paused) taking(dt); if (S.paused) whys(); else if ((f.t >= KEYS || f.over) && !$('keys').hidden) keysOf(); S.bench?.step(dt); /* what a picture costs, for the numbers of his run: the script before it, the space, the marks, and for each sixth picture the graphics card */ const c0 = performance.now(), card = LAD && !S.bench && (S.pics = (S.pics || 0) + 1) % 6 === 0 ? (stage.card ??= new Card(stage.R)) : null; card?.begin(); stage.frame(f, dt, now); card?.end(); if (card && !card.x) (S.fence ??= new Fence(stage.R.getContext())).ask(); /* this browser hides the timer of the card */ if (S.halves && !S.halves.step(ms)) { LAD?.card?.(S.halves.data); S.halves = null; } const c1 = performance.now(); if (S.bench) { const gl = stage.R.getContext(), px = S.px ??= new Uint8Array(4); if (gl.isContextLost?.()) { S.made = null; setup(); return say('The graphics card stopped. Try again.'); } gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); /* waits for the graphics card */ S.bench.cost(Date.now() - began, ms); say(`Measuring, ${S.bench.left} s. Esc stops it`); const f1 = S.bench.turn?.(); if (f1) bare(f1); if (S.bench.over) measured(); return; }
+  requestAnimationFrame(loop); const began = Date.now(), c00 = performance.now(); ears.step(S); if (S.afStage && !document.hidden) { const adt = Math.min(.1, Math.max(0, (now - (S.afLast || now)) / 1000)); S.afLast = now; if (S.aftermath && !S.aftermath.ended && !S.afAskLeave) { const evs = S.aftermath.advance(adt); if (evs.some((e) => e.kind === 'visitor_forced')) { engageVisitor(false, true); return; } if (evs.length || (Math.floor(now / 250) !== Math.floor((now - adt * 1000) / 250))) renderAftermath(); } S.afStage.render(adt); return; } const { f, stage, hud } = S; if (!f || !stage || document.hidden) return; until(now); if (S.tabLater && !f.frozen && !S.paused) { S.tabLater = false; fixes(); } passing(); if (S.finished) { S.finished = false; return real(true); } const ms = now - (S.drawn || now), dt = S.bench?.beat || Math.min(.1, ms / 1000); S.drawn = now; if (ms > 2 && ms < 60) S.beat = (S.beat ?? ms / 1000) * .95 + .05 * ms / 1000; /* s from one picture to the next. What he sees is about two of them old */ if (S.brush && S.paused) for (const k of ['from', 'pressed', 'done']) { if (S.brush[k]) S.brush[k] += ms; } else if (S.brush) brushing(now); if (S.take && !S.paused) taking(dt); if (S.paused) whys(); else if ((f.t >= KEYS || f.over) && !$('keys').hidden) keysOf(); S.bench?.step(dt); /* what a picture costs, for the numbers of his run: the script before it, the space, the marks, and for each sixth picture the graphics card */ const c0 = performance.now(), card = LAD && !S.bench && (S.pics = (S.pics || 0) + 1) % 6 === 0 ? (stage.card ??= new Card(stage.R)) : null; card?.begin(); stage.frame(f, dt, now); card?.end(); if (card && !card.x) (S.fence ??= new Fence(stage.R.getContext())).ask(); /* this browser hides the timer of the card */ if (S.halves && !S.halves.step(ms)) { LAD?.card?.(S.halves.data); S.halves = null; } const c1 = performance.now(); if (S.bench) { const gl = stage.R.getContext(), px = S.px ??= new Uint8Array(4); if (gl.isContextLost?.()) { S.made = null; setup(); return say('The graphics card stopped. Try again.'); } gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); /* waits for the graphics card */ S.bench.cost(Date.now() - began, ms); say(`Measuring, ${S.bench.left} s. Esc stops it`); const f1 = S.bench.turn?.(); if (f1) bare(f1); if (S.bench.over) measured(); return; }
   const r = Math.min(2, devicePixelRatio || 1), W = innerWidth, H = innerHeight; if (marks.width !== Math.round(W * r) || marks.height !== Math.round(H * r)) { marks.width = Math.round(W * r); marks.height = Math.round(H * r); } g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, W, H); if (S.menu || S.hand.ghost) { S.hand.rides(held(), dt); S.cur = S.hand.at; } /* the ghost stays with the ship that he holds */ if (now - (S.boxed ?? -1e9) > 120) { S.boxed = now; hud.page = boxes(); } $('keys').style.visibility = hud.alerts?.now && !S.paused ? 'hidden' : ''; hud.draw(g, f, { W, H, see: (p) => stage.see(p), px: (m, p) => stage.px(m, p), cur: S.over ? null : S.cur, ghost: S.menu ? null : S.hand.ghost, menu: menuNow(), work: atWork(), dt, still, hint: hint(), hull: stage.outline(), plain: stage.zoom > .3 || !!S.take?.great }); stage.ghosts(S.hud.behind || 0, dt); LAD?.sees?.(S.hud, dt, stage.pace, S.cost); S.cost = { script: c0 - c00, space: c1 - c0, marks: performance.now() - c1, card: stage.card?.x ? stage.card.ms : S.fence?.ms ?? null, last: stage.card?.x ? stage.card.ms : S.fence?.l.at(-1) ?? null /* of the newest picture alone */ }; marks.style.opacity = S.take?.great && S.take.phase !== 'home' ? (['turn', 'gather'].includes(S.take.phase) ? Math.max(0, 1 - S.take.age * 4) : S.take.phase === 'hit' ? Math.min(1, S.take.t * 3) : 0) : ''; if (S.brush) reticle(now, H / 810); if (S.take) aiming(dt); if (S.lesson) { teach(); hud.tags(g, S.lesson.tags, { W, H }); $('acts').classList.toggle('low', !!S.take); }
   const p = f.pass, near = f.line.length && p.mid - f.u < .02 && p.mid - f.u > -.1, key = `${p.u0} ${p.at4 ?? ''}`; if (near && S.ticked !== key) { S.ticked = key; ears.tick(p.all); } if (f.over && !S.over && (f.t > f.over.t + 5 + waits(f) || !S.take && !f.painting && stage.gone(f) > waits(f))) finish(); /* the words wait until the last ship has burnt out */ if (S.held && !S.paused && now - S.held > 300) { S.held = null; press('burn'); } if (S.wAt && !S.paused && now - S.wAt > 220) { S.wAt = null; if (f.wings) f.steers('push'); else ranges(-1); } /* W held: straight at them */ if (f.few) { if (f.few.held > f.t) S.off = true; else if (S.off) { S.off = false; if (S.steer && !S.wAt && f.wings && !S.paused) f.steers(S.steer === 'KeyS' || S.steer === 'ArrowDown' ? 'away' : 'push'); } } /* his key stayed down while their Disruptor held him: it counts again */ if (S.menu && !f.choosing) menu(null); /* a scene or the end has closed it */
 }
@@ -422,9 +419,10 @@ async function openAftermath(opts = null) {
   g.clearRect(0, 0, marks.width, marks.height);
   $('eject').hidden = true;
   say('Loading wrecks');
+  let stage = null;
   try {
     const c = resetCanvas();
-    const stage = new AftermathStage(c, { mode: 'aftermath', soft: !q.has('fine') && weak() });
+    stage = new AftermathStage(c, { mode: 'aftermath', soft: !q.has('fine') && weak() });
     await stage.loadAftermath(af);
     if (S.afLoading !== loadId) { stage.free?.(); return; }
     S.afStage = stage;
@@ -434,6 +432,7 @@ async function openAftermath(opts = null) {
     $('aftermath').hidden = false;
     renderAftermath(true);
   } catch (e) {
+    stage?.free?.();
     if (S.afLoading !== loadId) return;
     console.error(e);
     closeAftermath();
@@ -496,14 +495,13 @@ function patchAftermathLive(af) {
     if (bar) bar.style.width = pct;
   }
   if (af.visitor) {
-    setTxt('vis-eta', `${Math.max(0, Math.ceil(af.visitor.etaMin ?? 0))}m`);
+    setTxt('vis-eta', `${Math.max(0, Math.ceil(af.visitor.etaSec ?? af.visitor.etaMin ?? 0))}s`);
   }
 }
 function renderAftermath(force = false) {
   const af = S.aftermath;
   if (!af) return;
   const key = afStructKey(af);
-  // Only rebuild innerHTML when buttons/structure change — NEVER drop live button clicks during 250ms updates!
   if (!force && key === S.afUiKey) {
     patchAftermathLive(af);
     return;
@@ -526,8 +524,8 @@ function renderAftermath(force = false) {
 
   let workHtml = '';
   if (af.visitor) {
-    const eta = Math.max(0, Math.ceil(af.visitor.etaMin ?? 0));
-    workHtml += `<div class="af-alert"><span>${af.visitor.label} closing in (<b data-live="vis-eta">${eta}m</b>)</span><button data-af="engage">Engage</button></div>`;
+    const eta = Math.max(0, Math.ceil(af.visitor.etaSec ?? af.visitor.etaMin ?? 0));
+    workHtml += `<div class="af-alert"><span>${af.visitor.label} closing in (<b data-live="vis-eta">${eta}s</b>)</span><button data-af="engage">Engage</button></div>`;
   }
   if (af.eva) {
     const label = af.eva.phase === 'cutting' ? `EVA cutting: ${af.eva.label}` : af.eva.phase === 'carrying' ? `Carrying aboard: ${af.eva.label}` : 'EVA returning';
@@ -544,14 +542,15 @@ function renderAftermath(force = false) {
   const chk = af.canRepair();
   const need = repairCost(af.hullFrac, af.ownLen);
   const blockedByVis = !!af.visitor;
+  const noFit = af.fitCrew.length === 0;
   if (w) {
     const openSurv = w.survivors.filter((s) => !s.rescued).length;
-    const modRows = w.modules.map((m) => `<div class="af-mod-row"><span><b>${m.name}</b> <small>+${m.plate} plate, +${m.parts} parts</small></span><button data-af="cut" data-id="${w.id}" data-mod="${m.id}"${blockedByVis || m.taken || af.eva || af.repair ? ' disabled' : ''}>${m.taken ? 'Cut' : 'EVA cut'}</button></div>`).join('');
-    const repLabel = blockedByVis ? 'Engage or move on' : af.hullFrac >= 0.995 ? 'Hull intact' : chk.ok ? `Repair (${need.plate} plate, ${need.parts} parts)` : `Repair needs ${need.plate} plate, ${need.parts} parts`;
+    const modRows = w.modules.map((m) => `<div class="af-mod-row"><span><b>${m.name}</b> <small>+${m.plate} plate, +${m.parts} parts</small></span><button data-af="cut" data-id="${w.id}" data-mod="${m.id}"${noFit || blockedByVis || m.taken || af.eva || af.repair ? ' disabled' : ''}>${m.taken ? 'Cut' : noFit ? 'No fit crew' : 'EVA cut'}</button></div>`).join('');
+    const repLabel = blockedByVis ? 'Engage or move on' : noFit ? 'No fit crew' : af.hullFrac >= 0.99 || need.gain <= 0 ? 'Hull intact' : chk.ok ? `Repair (${need.plate} plate, ${need.parts} parts)` : `Repair needs ${need.plate} plate, ${need.parts} parts`;
     panelHtml = `<h2>${w.name} · ${FLEETS[w.fleet]?.short || w.fleet.toUpperCase()} ${w.disabled ? 'disabled hulk' : 'wreck'}</h2>
 <div class="af-mods">${modRows}</div>
 <div class="af-acts">
-  <button data-af="strip" data-id="${w.id}"${blockedByVis || w.stripped || af.eva || af.repair ? ' disabled' : ''}>Strip hull (+${Math.min(w.plateKg, AFTERMATH_CFG.stripKg.plate)} plate, +${Math.min(w.partsKg, AFTERMATH_CFG.stripKg.parts)} parts)</button>
+  <button data-af="strip" data-id="${w.id}"${noFit || blockedByVis || w.stripped || af.eva || af.repair ? ' disabled' : ''}>${noFit ? 'No fit crew' : `Strip hull (+${Math.min(w.plateKg, AFTERMATH_CFG.stripKg.plate)} plate, +${Math.min(w.partsKg, AFTERMATH_CFG.stripKg.parts)} parts)`}</button>
   ${openSurv ? `<button class="af-rescue" data-af="rescue" data-id="${w.id}"${blockedByVis ? ' disabled' : ''}>Rescue ${openSurv} survivor${openSurv > 1 ? 's' : ''}</button>` : ''}
   <button class="af-repair" data-af="repair"${blockedByVis || !chk.ok || af.eva || af.repair ? ' disabled' : ''}>${repLabel}</button>
 </div>
@@ -560,11 +559,11 @@ function renderAftermath(force = false) {
   <button data-af="help" data-kind="nearby"${blockedByVis || af.help || af.bounty < AFTERMATH_CFG.help.nearby.cost ? ' disabled' : ''}>Nearby ship (${AFTERMATH_CFG.help.nearby.cost} cr)</button>
 </div>`;
   } else {
-    const whyRep = blockedByVis ? 'Incoming contact — engage or move on.' : af.repair ? 'Crew working on hull in time-lapse.' : chk.ok ? `Ready: +${Math.round(need.gain * 100)}% hull in time-lapse.` : chk.why === 'full' ? 'Hull is intact.' : `Need ${need.plate} plate and ${need.parts} parts (have ${af.inv.plate}/${af.inv.parts}). Cut nearby wrecks or call for supply.`;
+    const whyRep = blockedByVis ? 'Incoming contact — engage or move on.' : noFit ? 'No fit crew available. Wounded recover over time or at port.' : af.repair ? 'Crew working on hull in time-lapse.' : chk.ok ? `Ready: +${Math.round(need.gain * 100)}% hull in time-lapse.` : chk.why === 'full' ? 'Hull is intact.' : `Need ${need.plate} plate and ${need.parts} parts (have ${af.inv.plate}/${af.inv.parts}). Cut nearby wrecks or call for supply.`;
     panelHtml = `<h2>${af.ownName} · Field repairs</h2>
 <p class="af-crew">${whyRep}</p>
 <div class="af-acts">
-  <button class="af-repair" data-af="repair"${blockedByVis || !chk.ok || af.eva || af.repair ? ' disabled' : ''}>${af.repair ? 'Repairing...' : chk.ok ? `Start repair (${need.plate} plate, ${need.parts} parts)` : 'Repair needs parts'}</button>
+  <button class="af-repair" data-af="repair"${blockedByVis || !chk.ok || af.eva || af.repair ? ' disabled' : ''}>${af.repair ? 'Repairing...' : noFit ? 'No fit crew' : chk.ok ? `Start repair (${need.plate} plate, ${need.parts} parts)` : 'Repair needs parts'}</button>
   <button data-af="help" data-kind="faction"${blockedByVis || af.help || af.bounty < AFTERMATH_CFG.help.faction.cost ? ' disabled' : ''}>Call faction (${AFTERMATH_CFG.help.faction.cost} cr)</button>
   <button data-af="help" data-kind="nearby"${blockedByVis || af.help || af.bounty < AFTERMATH_CFG.help.nearby.cost ? ' disabled' : ''}>Nearby ship (${AFTERMATH_CFG.help.nearby.cost} cr)</button>
 </div>`;
@@ -595,7 +594,10 @@ function renderAftermath(force = false) {
 </div>${confirmHtml}`;
 }
 function persistAftermathToRun(out) {
-  if (!S.afFromRun) return;
+  if (!S.afFromRun) {
+    S.lastBattleCrew = out.crew;
+    return;
+  }
   S.run.hullFrac = out.hullFrac;
   S.run.bounty = out.bounty;
   S.run.inv = out.inv;
@@ -610,10 +612,10 @@ function finishAftermath(leaveCrew = false) {
   closeAftermath();
   setup();
 }
-function engageVisitor(leaveCrew = false) {
+function engageVisitor(leaveCrew = false, autoRecall = false) {
   const af = S.aftermath;
   if (!af || !af.visitor) return;
-  if (af.crewOutside && !leaveCrew) {
+  if (af.crewOutside && !leaveCrew && !autoRecall) {
     S.afAskLeave = true;
     S.afAskAction = 'engage';
     renderAftermath(true);
@@ -621,10 +623,9 @@ function engageVisitor(leaveCrew = false) {
   }
   const v = af.visitor;
   const ownModel = af.ownModel;
-  const out = af.moveOn({ leaveCrew });
+  const out = af.moveOn({ leaveCrew: autoRecall ? false : leaveCrew });
   persistAftermathToRun(out);
   if (S.afFromRun) {
-    // Keep player inside the Run so finish() records hull, casualties, and bounty properly!
     S.runEnc = {
       fightNo: S.run.fightNo + 1,
       port: false,
@@ -636,8 +637,6 @@ function engageVisitor(leaveCrew = false) {
       custom: { own: { model: ownModel, level: 5, great: 'auto' }, escorts: [], foes: v.foes },
     };
   } else {
-    // Non-run visitor fight: use a one-off fight spec without mutating set.mode or set.custom!
-    S.lastBattleCrew = out.crew;
     S.oneOffFight = { ...set, mode: 'custom', custom: { own: { model: ownModel, level: 5, great: 'auto' }, escorts: [], foes: v.foes }, hullCarry: out.hullFrac };
   }
   closeAftermath();
@@ -646,7 +645,6 @@ function engageVisitor(leaveCrew = false) {
 function requestMoveOn() {
   const af = S.aftermath;
   if (!af) return;
-  // Never bypass an open confirm dialog with a second M press!
   if (S.afAskLeave) return;
   if (af.crewOutside) {
     S.afAskLeave = true;
@@ -708,9 +706,10 @@ async function openEject(opts = null) {
   marks.classList.remove('live');
   g.clearRect(0, 0, marks.width, marks.height);
   say('Ejecting escape pod');
+  let stage = null;
   try {
     const c = resetCanvas();
-    const stage = new AftermathStage(c, { mode: 'eject', soft: !q.has('fine') && weak() });
+    stage = new AftermathStage(c, { mode: 'eject', soft: !q.has('fine') && weak() });
     await stage.loadEject({ ownModel, ownFleet: ownMeta.fleet || 'exu', outcome: ej.outcome, byFleet: ej.byFleet, seed });
     if (S.afLoading !== loadId) { stage.free?.(); return; }
     S.afStage = stage;
@@ -719,15 +718,19 @@ async function openEject(opts = null) {
     const hurt = ej.crew.filter((m) => m.status === 'wounded').length;
     const dead = ej.crew.filter((m) => m.status === 'dead').length;
     const feeLine = ej.penaltyCredits ? `<p class="ej-crew">${ej.outcome === 'captured' ? 'Ransom' : 'Recovery fee'}: <b>${ej.penaltyCredits} cr</b></p>` : '';
+    const ejBtns = set.mode === 'run'
+      ? `<button class="main" data-ej="setup">${S.run.atPort ? 'Enter port' : 'Continue run'}</button>`
+      : `<button class="main" data-ej="setup">Change the setup</button><button class="main" data-ej="again">Launch again</button>`;
     $('eject').className = ej.outcome;
     $('eject').innerHTML = `<span class="ej-tag">Escape pod · ${ej.outcome}</span>
 <p class="big">${ej.outcome === 'rescued' ? 'Pod recovered' : 'Pod captured'}</p>
 <p>${ej.summary}</p>
 <p class="ej-crew">Picked up by <b>${ej.byName}</b><br>Crew: ${fit} fit · ${hurt} wounded · ${dead} dead</p>${feeLine}
-<div class="ej-acts"><button class="main" data-ej="setup">${set.mode === 'run' ? 'Continue run' : 'Change the setup'}</button><button class="main" data-ej="again">Launch again</button></div>`;
+<div class="ej-acts">${ejBtns}</div>`;
     $('eject').hidden = false;
     $('eject').querySelector('button')?.focus?.({ preventScroll: true });
   } catch (e) {
+    stage?.free?.();
     if (S.afLoading !== loadId) return;
     console.error(e);
     closeAftermath();

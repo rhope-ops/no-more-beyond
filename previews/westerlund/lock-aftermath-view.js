@@ -511,10 +511,15 @@ export class AftermathStage {
       // 3D suited EVA crew anchored directly on wreck piece surface + cutting spark contact + carrying crate to own ship
       const eva = this.af.eva;
       const evaW = eva && this.wreckObjs.find((q) => q.id === eva.wreckId);
-      // Pull camera closer on active EVA cutting so all 3 suited workers and cutting sparks read clearly!
-      if (eva && evaW && eva.phase === 'cutting') {
+      // Pull camera closer ONCE when cutting starts (never overwrites user wheel zoom every frame!)
+      const isCutting = !!(eva && evaW && eva.phase === 'cutting');
+      if (isCutting && this._evaZoomed !== eva.moduleId) {
+        this._evaZoomed = eva.moduleId;
         this.goalTarget.copy(evaW.root.position);
         this.goalDist = Math.max(evaW.len * 1.18, 420);
+      } else if (!isCutting && this._evaZoomed) {
+        this._evaZoomed = null;
+        this.focus(this.af.selectedId);
       }
       const speedMul = this.af.timeLapsing ? 3.2 : 1.0;
       for (let i = 0; i < this.evaObjs.length; i++) {

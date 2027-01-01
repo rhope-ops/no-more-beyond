@@ -1,0 +1,92 @@
+{
+  "mode": "visual",
+  "images": 3,
+  "effort": "medium",
+  "usd": 0.1166,
+  "totalUsd": 26.9005,
+  "description": "Picture 1 (Cutaway Scan): Dark nebula background. Two torn pieces of a dark blue and gold ship sit on the left: a large aft piece cropped by the left screen edge, and a smaller pointed bow piece near centre. On the right, a dense light-blue wireframe of a whole ship sits inside corner brackets, crossed by a red dashed vertical line labelled PRIMARY BREAK PLANE. Callouts read EVA Cut Entry, Turret Mount, Sensor Array, Drive Section and Survivor Beacon. There is a title block top left, a gold MOVE ON [M] button top right, and a status strip bottom left. Picture 2 (Module Inspection): The same two pieces, with the aft piece cropped much more heavily at the left edge. A gold, blue and red reticle sits on the bow piece with a CUT SEAM \u00b7 11 MIN label below it. A thin gold line leads to a dark panel, GFD TURRET MOUNT, with four data rows and the buttons CUT MODULE [EVA] and CANCEL. MOVE ON is visible. Picture 3 (Field Overview): A largely intact grey ship with an orange-red stripe, labelled Arsia Mons (Own), sits at lower centre. Around it are three wrecks, each in two pieces: Praetorian (blue and gold), Thebe (dark navy slabs) and Litany (cream with glowing orange torn edges). A thin red ellipse is labelled DISCOVERY RING \u00b7 34%. A gold line with a small dot and square is labelled EVA TEAM CARRYING (+140 kg). A red dot with a short line is labelled PATROL VECTOR \u00b7 ETA ~12 min. MOVE ON is visible.",
+  "findings": [
+    {
+      "severity": "MAJOR",
+      "place": "Picture 1, PRIMARY BREAK PLANE label, upper left of the hologram frame (about x 1095, y 325)",
+      "problem": "The gold Turret Mount leader line runs straight through the word PRIMARY. This breaks the zero-overlapping-text rule.",
+      "repair": "Move the Turret Mount callout to the right so its leader drops almost vertically, or move the break plane label to the bottom end of the dashed line."
+    },
+    {
+      "severity": "MAJOR",
+      "place": "Picture 3, Thebe wreck, top centre (about x 745-955, y 210-440)",
+      "problem": "The wreck reads as stacked rectangular slabs with flat faces, stepped blocks and almost no surface detail. It looks like toy blocks beside the far more detailed Praetorian, Litany and Arsia Mons. The torn edges show no decks, frames or thickness.",
+      "repair": "Replace or rework the model with hull plating, panel detail, weathering and a believable torn cross-section with decks and ribs, and light it to match the other ships."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Picture 2, reticle on the bow piece (centre about x 712, y 376)",
+      "problem": "The reticle is centred on hull plating below and left of the small turret (about x 720, y 366). The turret is tiny and not highlighted, so it is unclear what will be cut, although this is meant to be a focused module view.",
+      "repair": "Move the camera much closer, centre the reticle on the turret, and trace the module outline and actual cut seam in thin gold."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Picture 2, CUT SEAM \u00b7 11 MIN label (about x 638-799, y 444-471)",
+      "problem": "The label box covers the lower hull of the bow piece. It also repeats the 11 min already shown in the panel.",
+      "repair": "Move the label into empty space below the hull, or remove it and keep the time in the panel only."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Pictures 1 and 2, aft wreck piece at the left screen edge",
+      "problem": "The aft piece is cut off by the frame, most severely in Picture 2. The wreck cannot be read as one ship broken in two, and the real hull is hard to compare with the hologram.",
+      "repair": "Reframe so both pieces are fully visible in Picture 1. In Picture 2, either show the whole piece or leave it out of the close-up."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Picture 1, hologram wireframe (about x 958-1506, y 428-523)",
+      "problem": "The wireframe is uniformly dense and reads as a mesh overlay, not a cutaway. No rooms, decks or separate modules can be made out, and the named modules are not highlighted.",
+      "repair": "Thin out the mesh, keep the silhouette and main frames, show simple interior compartments, and highlight each salvageable module as a distinct shape."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Picture 1, break plane through the hologram (about x 1225)",
+      "problem": "The hologram shows an intact ship with only a straight dashed line, while the real hull is in two pieces with jagged tears. The link between scan and wreck is weak.",
+      "repair": "Separate the hologram into two parts at the break, or draw the actual jagged fracture contour in red."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Picture 1, EVA Cut Entry marker (about x 236, y 467)",
+      "problem": "The marker sits on the top edge of apparently intact hull. No hatch, opening or cut is visible there, although the text says access is clear.",
+      "repair": "Place the marker on a visible opening in the torn end, or show a cut outline or hatch at that point."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Picture 3, Thebe marker (about x 860, y 314)",
+      "problem": "The marker floats in empty space between the two pieces and its leader crosses in front of the upper piece. It does not identify a module or a hull point.",
+      "repair": "Anchor the marker to the piece that holds the remaining module and route the leader clear of the other piece."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Picture 3, upper left end of the EVA carry line (about x 404, y 400)",
+      "problem": "The line starts in empty space below the Praetorian bow piece and touches no wreck, so the origin of the carried module is unclear.",
+      "repair": "Start the line at the exact cut point on the wreck and end it at a visible airlock or cargo bay on the Arsia Mons."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Picture 3, discovery ring and patrol vector (ring across the field; patrol at about x 1395-1530, y 622-685)",
+      "problem": "The ring passes across wreck areas and looks like a physical range boundary, yet it is labelled with a percentage. The patrol line has no arrowhead, so its direction of travel is unclear.",
+      "repair": "Show discovery risk as one short status readout, or give the ring a clear distance meaning. Add a small arrowhead to the patrol line."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Picture 3, whole frame",
+      "problem": "Four ship callouts, three further labels, several leaders and a large ring compete for attention. This is close to the owner's 'too busy' limit.",
+      "repair": "Show ship names only by default and reveal details on selection. Keep only the active EVA task, survivors and patrol alert always visible."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Picture 2, Discovery risk row in the panel",
+      "problem": "The typed '->' looks like placeholder text, and '(+8% noise)' repeats what 18% to 26% already shows.",
+      "repair": "Use a proper arrow character and shorten the row to '18% \u2192 26%'."
+    }
+  ],
+  "toy_or_impossible": "Yes. The Thebe wreck in Picture 3 looks like toy blocks: plain stacked slabs with flat sides and little detail. The Praetorian, Litany and Arsia Mons do not look like toys. The Praetorian's torn edges look somewhat thin and sheet-like, with little visible internal structure. The Litany's torn edges still glow orange while the other wrecks look cold, which is plausible only if it was damaged more recently. Separated pieces drifting in space are physically plausible.",
+  "occlusions": "No incoming attack is shown in any picture, so none is covered. One text is crossed: in Picture 1 the Turret Mount leader line passes through PRIMARY BREAK PLANE. In Picture 2 the CUT SEAM label covers part of the hull, not text. In Picture 3 the EVA TEAM CARRYING label covers part of its own carry line and the DISCOVERY RING label covers part of the ring, but both texts stay readable. MOVE ON is clear and unobstructed in all three pictures.",
+  "people": "No people are visible in any picture, so no jobs or hand contents can be judged. The EVA team in Picture 3 is only a small pale blue dot with a gold square beside it, and survivors appear only as text and teal markers. The owner's wish to see crew cutting and carrying modules is not illustrated yet.",
+  "likeness": "No logo or direct copy of a known brand is visible. There are loose resemblances only. The Praetorian's dark blue and gold armoured look, together with the names Praetorian and Litany, may recall Warhammer 40,000, and its pointed wedge bow faintly recalls a Star Wars Star Destroyer. The Arsia Mons, a long grey armoured hull with side structures, mildly recalls Battlestar Galactica, and its worn grey plating with a painted stripe recalls Homeworld or The Expanse. These are general genre similarities, not clear copies."
+}

@@ -98,26 +98,26 @@ test('time-lapse repair strictly requires real parts (from wrecks OR faction/nea
   assert.ok(af.risk > riskBefore, 'calling faction raises discovery risk');
 
   let arrived = false;
-  for (let i = 0; i < 40 && !arrived; i++) {
+  for (let i = 0; i < 80 && !arrived; i++) {
     const evs = af.advance(0.5);
+    if (af.visitor) {
+      assert.equal(af.startRepair().why, 'visitor');
+      af.dismissVisitor();
+    }
     if (evs.some((e) => e.kind === 'help_arrived')) arrived = true;
   }
   assert.equal(arrived, true);
   assert.ok(af.inv.plate >= need.plate && af.inv.parts >= need.parts);
 
-  // If radio-call noise triggered a visitor during delivery, verify it blocks repair before resuming the repair assertion
-  if (af.visitor) {
-    assert.equal(af.startRepair().why, 'visitor');
-    af.dismissVisitor();
-  }
   // Now repair succeeds and advances hull in time-lapse
   const hullStart = af.hullFrac;
   const repRes = af.startRepair();
   assert.equal(repRes.ok, true);
   assert.ok(af.repair != null);
   let done = false;
-  for (let i = 0; i < 60 && !done; i++) {
+  for (let i = 0; i < 80 && !done; i++) {
     const evs = af.advance(0.5);
+    if (af.visitor) af.dismissVisitor();
     if (evs.some((e) => e.kind === 'repair_done')) done = true;
   }
   assert.equal(done, true);
@@ -144,13 +144,21 @@ test('discovery risk escalates monotonically and active visitor blocks work unti
   assert.equal(af.callHelp('faction').why, 'visitor', 'help call blocked while visitor approaches');
   assert.equal(af.rescueSurvivors(af.wrecks[0].id).why, 'visitor', 'rescue blocked while visitor approaches');
 
-  // Ignoring visitor counts down ETA and forces Engage
+  // Ignoring visitor counts down real seconds (leaves >= 20s even mid-EVA so time-lapse never rushes an ambush)
+  af.eva = { wreckId: af.wrecks[0].id, moduleId: 'm-test', label: 'test', phase: 'cutting', elapsedMin: 0, totalMin: 10, carryMin: 4, progress: 0, workers: [], isStrip: false };
+  af.advance(1.5);
+  assert.ok(af.visitor.etaSec >= 20 && !af.visitor.forced, 'visitor ETA stays in real seconds even during EVA');
   let forced = false;
   for (let i = 0; i < 60 && !forced; i++) {
     const evs = af.advance(0.8);
     if (evs.some((e) => e.kind === 'visitor_forced')) forced = true;
   }
   assert.equal(forced, true, 'ignored visitor reaches ship and emits visitor_forced');
+
+  // Shared threshold: hullFrac=0.992 must report full (no free 0-cost repair loop)
+  const afFull = new AftermathState({ seed: 20, hullFrac: 0.992, bounty: 100 });
+  assert.equal(afFull.canRepair().why, 'full');
+  assert.equal(afFull.startRepair().why, 'full');
 });
 
 test('MOVE ON is always available and strictly records left-behind crew vs recall', () => {

@@ -1,0 +1,86 @@
+{
+  "mode": "visual",
+  "images": 5,
+  "effort": "medium",
+  "usd": 0.13,
+  "totalUsd": 27.711,
+  "description": "1) Aftermath field, 1366x768: a long grey armoured ship lies at left centre, fully in frame, with orange-red scorched patches amidships and near the number '191'. To its right is a navy and gold ship broken into two pieces with a clear gap between them. The background is a dark green, blue and brown nebula with a few stars. The UI has an 'After the fight' stat strip at top left, a gold 'Move on M' button at top right, a 'Wrecks & Ship' list at bottom left and a large 'Praetorian \u00b7 Federation Wreck' panel at bottom right. No people are visible. 2) EVA, 1707x960: the same scene, closer. The grey ship is cut off by the left screen edge. A small bright white suited figure, or a tight cluster, sits on the broken end of the right-hand navy and gold piece. A top-centre bar reads 'EVA cutting: Federation Drive pod 54% Recall'. The EVA cut and Strip hull buttons are greyed out. 3) Repair, scaled to 1707 wide: the grey ship is centred with bright orange, ember-like patches. Three tiny pale figures stand on the hull, one aft, one at the midship damage and one at the forward damage. The navy and gold wreck is at upper right, with its front piece cut off by the screen edge. A red-framed alert reads 'Guild patrol closing in (10m) Engage', with 'Repairing hull 26%' below it. Discovery is 93% in red. No approaching patrol ship can be seen. 4) Rescued, 1707x960: the grey ship is broken into a small aft section and a long forward section marked roughly 'CLG8191', which runs off the right edge. A small grey cylinder with blue glows sits against the aft section. Two plain flat slabs float nearby. A dim grey ship is far off at upper centre. Text at left reads 'Pod recovered', with crew counts, a 189 cr fee and two choices. 5) Captured, 1366x768: almost the same composition as picture 4, with a red 'Escape pod \u00b7 captured' label, 'Pod captured' and a 189 cr ransom. The distant ship is now a small navy and gold one at upper right.",
+  "findings": [
+    {
+      "severity": "MAJOR",
+      "place": "Picture 2, white figure on the broken end of the right-hand wreck piece (about x 1036, y 403)",
+      "problem": "The EVA figure is far too large for the ship. It stands roughly a quarter to a third of the hull height at that point, so a capital ship reads as a small model. It is also a blown-out white shape with no readable limbs, tool or task.",
+      "repair": "Scale the crew to true size against the hull and show the work with a closer camera or inset. Lower the suit exposure so the body, tool and tether can be read."
+    },
+    {
+      "severity": "MAJOR",
+      "place": "Pictures 4 and 5, escape pod at the aft wreck section (about x 710, y 523 and x 568, y 417)",
+      "problem": "The pod is a plain banded cylinder that touches or overlaps the wreck in view, so it reads as a loose engine or a barrel stuck to the hull. Blue glow appears at both ends, which makes its thrust direction physically unclear. The key object of the scene is not recognisable as an escape pod.",
+      "repair": "Move the pod well clear of the wreck against dark space. Give it a hatch, windows, heat shield and small thrusters, with a single exhaust plume pointing away from its direction of travel."
+    },
+    {
+      "severity": "MAJOR",
+      "place": "Pictures 4 and 5, distant ships (about x 610, y 213 and x 1080, y 162)",
+      "problem": "The text says the pod was pulled aboard or secured, but the picture shows it still drifting by the wreck with the other ship tiny and far away. Apart from that small ship, the rescued and captured images are nearly identical, so the outcome is told only by text.",
+      "repair": "Bring the recovering or capturing ship close to the pod and show the act: an open bay or a line for rescue, and a patrol ship holding the pod under its lights for capture. Use a different camera angle for each."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Picture 2, cutting site on the right-hand wreck piece",
+      "problem": "The panel says 'EVA team (3)', but only one figure or one tight cluster can be made out. No cutting light, sparks, tether or loosened module is visible at 54% progress.",
+      "repair": "Separate the three crew visibly, add a small cutting light and tethers, and show the drive pod coming loose as progress rises."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Picture 3, orange patches amidships and forward on the grey ship (about x 795, y 480 and x 975, y 467)",
+      "problem": "The damage looks like a flat, blotchy lava or fire texture painted on the plating. There is little sense of depth, torn metal or exposed structure, and crew appear to stand in the glowing areas.",
+      "repair": "Use real breaches with bent plate, dark interior frames and small cooling edges. Reduce the glow and show new plates being fitted as the repair advances."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Picture 3, crew on the grey hull (about x 688, 787 and 968)",
+      "problem": "The three repair crew are only a few pixels tall, so their work cannot be read. Nothing visible in this still conveys time lapse or repair beyond the progress bar.",
+      "repair": "Move the camera closer to the work site and add work lights, welding points and plates in transit."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Pictures 1 and 2, bottom-right Praetorian panel",
+      "problem": "The panel is dense. It holds three module rows plus five more buttons, a crew line and a status line, all in similar outlined boxes. This goes against the owner's concern about a busy UI.",
+      "repair": "Show only the actions available now. Hide the unaffordable repair until it is possible, and fold the two call options into one 'Call for parts' action."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Picture 3, top strip, top-centre alert and bottom-right panel",
+      "problem": "The same threat is stated three times: 'Discovery 93%', 'Guild patrol closing in (10m)' and 'Incoming contact \u2014 engage or move on.' The patrol itself is not visible anywhere, and '10m' could be read as metres or minutes.",
+      "repair": "Keep the single red alert and remove the panel sentence. Write '10 min' and add a thin red edge marker showing the patrol's direction."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Picture 2, left edge, and picture 3, right edge",
+      "problem": "Ships are cropped by the frame. The stern of the grey ship is cut off in picture 2 and the bow of the navy and gold wreck in picture 3.",
+      "repair": "Adjust the camera framing so the selected object and the player's ship both sit fully inside the frame, clear of the panels."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Picture 1, field view against the 'Wrecks & Ship' list",
+      "problem": "The list names three wrecks and the panel says '3 drifting wrecks in sensor range', but only one broken ship is visible. Nothing marks where Litany and Thebe are.",
+      "repair": "Show the other wrecks at a distance, or add thin white edge markers with name and range."
+    },
+    {
+      "severity": "MINOR",
+      "place": "All pictures, hull edges and panel lines, strongest on the grey ship and the gold trim",
+      "problem": "Edges are jagged and the black panel lines are broken and stair-stepped. This gives a drawn-outline look that weakens the photoreal goal.",
+      "repair": "Improve anti-aliasing, fade panel lines with distance, and let lighting and surface detail define the plates in place of black outlines."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Pictures 4 and 5, hull number on the forward section (about x 1388, y 541 and x 1110, y 432)",
+      "problem": "The registration is partly broken up by hull detail, so the character before '191' is hard to read.",
+      "repair": "Move the marking to a clear flat plate or keep hull detail out of the lettering area."
+    }
+  ],
+  "toy_or_impossible": "Yes, in places. The worst case is the oversized white EVA figure in picture 2, which makes the wreck look like a tabletop model. The escape pod in pictures 4 and 5 is a simple banded cylinder that looks like a toy part, and its glow at both ends makes no clear physical sense. The floating debris in pictures 4 and 5 (about x 1163, y 430 and x 934, y 656 in picture 4) is plain flat slabs with no torn edges or thickness detail. The main ship hulls do not look like lego: they have believable plating, wear and turrets. However, hard black outlines and jagged edges give them a slightly model-kit look. The broken ships do leave tangible pieces, which fits the owner's rule.",
+  "occlusions": "No incoming attack is shown in any picture, so none is covered. No text overlaps other text, and no panel covers a ship. In picture 3 the alert and the repair bar are stacked closely but remain separate and readable. Small background stars show beside or through some text, for example after 'CAPTURED' in picture 5 and near the end of the 'Nearby ship (240 cr)' button in picture 3, where they can look like stray punctuation. The greyed-out buttons in pictures 2 and 3 are low contrast but legible. In pictures 4 and 5 the pod visually overlaps the aft wreck, which hides its shape.",
+  "people": "Picture 1: no people visible. Picture 2: one white suited figure, or a tight cluster, on the broken end of the right-hand wreck piece. The UI implies the job is cutting out the drive pod. What is in each hand cannot be made out, and no tool is identifiable. Picture 3: three tiny figures on the grey hull, one aft, one at the midship damage and one at the forward damage. The UI implies they are repairing the hull. Their hands and any tools are too small to make out. Pictures 4 and 5: no people visible; crew appear only as text counts.",
+  "likeness": "Nothing is a direct copy, and no real brand or logo is visible. The long grey armoured ship with ribbed gaps and worn plating loosely recalls the Battlestar Galactica. The navy and gold wedge-shaped hull faintly recalls a Star Wars Star Destroyer in outline, though its colours and trim differ. The painted hull number and nebula backdrop have a general Homeworld feel. These are broad genre resemblances."
+}

@@ -450,9 +450,9 @@ export class AftermathState {
 
   canRepair() {
     if (this.visitor) return { ok: false, why: 'visitor', need: { plate: 0, parts: 0 }, have: { ...this.inv }, gain: 0 };
-    if (this.hullFrac >= 0.995) return { ok: false, why: 'full', need: { plate: 0, parts: 0 }, have: { ...this.inv }, gain: 0 };
     if (!this.fitCrew.length) return { ok: false, why: 'no_crew', need: { plate: 0, parts: 0 }, have: { ...this.inv }, gain: 0 };
     const need = repairCost(this.hullFrac, this.ownLen);
+    if (need.gain <= 0) return { ok: false, why: 'full', need: { plate: 0, parts: 0 }, have: { ...this.inv }, gain: 0 };
     if (this.inv.plate < need.plate || this.inv.parts < need.parts) {
       return {
         ok: false,
@@ -507,7 +507,8 @@ export class AftermathState {
       : kind === 'scavengers'
         ? [{ model: 'spcPship1', level: 4, does: 'flanks' }]
         : [{ model: 'jsnPship2', level: 6, does: 'attack' }];
-    this.visitor = { kind, fleet, label, foes, arrivedAt: Math.round(this.minutes), etaMin: 12, forced: false };
+    // Real-second countdown (22 s) so time-lapse never rushes past the player before they can recall or MOVE ON
+    this.visitor = { kind, fleet, label, foes, arrivedAt: Math.round(this.minutes), etaSec: 22, etaMin: 22, forced: false };
     this.visitorsSeen++;
     this.pushLog(`Sensor alert: ${label} closing in.`);
     return this.visitor;
@@ -520,7 +521,8 @@ export class AftermathState {
   advance(dtSec = 0) {
     if (this.ended || !(dtSec > 0)) return [];
     const events = [];
-    const rate = this.timeLapsing ? AFTERMATH_CFG.timeLapseMinPerSec : AFTERMATH_CFG.idleMinPerSec;
+    // Drop to idle clock rate once a visitor is sighted so time-lapse never forces an instant ambush
+    const rate = this.visitor ? AFTERMATH_CFG.idleMinPerSec : (this.timeLapsing ? AFTERMATH_CFG.timeLapseMinPerSec : AFTERMATH_CFG.idleMinPerSec);
     const dMin = dtSec * rate;
     this.minutes += dMin;
     if (this.travel) {
@@ -528,10 +530,11 @@ export class AftermathState {
       if (this.travel.progress >= 1) this.travel = null;
     }
 
-    // Active visitor closes in until player either Moves On or is forced into Engage
+    // Active visitor closes in on real seconds (never starved by 6.5x time-lapse!)
     if (this.visitor && !this.visitor.forced) {
-      this.visitor.etaMin = Math.max(0, (this.visitor.etaMin ?? 12) - dMin);
-      if (this.visitor.etaMin <= 0) {
+      this.visitor.etaSec = Math.max(0, (this.visitor.etaSec ?? 22) - dtSec);
+      this.visitor.etaMin = Math.ceil(this.visitor.etaSec);
+      if (this.visitor.etaSec <= 0) {
         this.visitor.forced = true;
         events.push({ kind: 'visitor_forced', visitor: this.visitor });
       }

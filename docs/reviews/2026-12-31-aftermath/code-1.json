@@ -1,0 +1,89 @@
+{
+  "mode": "code",
+  "head": "11328ad44514224b2e4b35990941428ec838a8c2",
+  "base": "79701463",
+  "effort": "medium",
+  "usd": 0.3959,
+  "totalUsd": 27.581,
+  "summary": "The rules module is readable and the save/load fields are wired. However, the page code has several player-visible faults. The panel is rebuilt every 250 ms and drops button clicks, including Move on. Pressing M twice, or holding it, avoids leaving crew behind. Visitors have no consequence if ignored. Credits are topped up to 420 for free, non-run fights overwrite the saved run, Engage drops the player out of the run, and the eject sequence can be skipped. Some new test assertions can't fail. This is from reading the diff only; nothing was run.",
+  "findings": [
+    {
+      "severity": "MAJOR",
+      "place": "previews/westerlund/lock-page.js, loop() aftermath branch and renderAftermath()",
+      "problem": "renderAftermath() replaces the whole #aftermath innerHTML every 250 ms, even when nothing has changed. If a rebuild falls between mousedown and mouseup, the pressed button is gone. The click then lands on an ancestor, and `closest('button[data-af]')` returns null. A normal 80-120 ms press will often be lost on every button, including MOVE ON. Keyboard focus is also lost on each rebuild.",
+      "repair": "Build the DOM once and update only the text, bar widths and disabled states that change. At minimum, keep the Move on button and action buttons as stable nodes and rebuild a section only when its structure changes."
+    },
+    {
+      "severity": "MAJOR",
+      "place": "previews/westerlund/lock-page.js, requestMoveOn() and the KeyM branch in keydown; lock-aftermath.js moveOn()",
+      "problem": "With crew outside, the first M opens the confirm box. A second M skips it and calls finishAftermath(false). moveOn({leaveCrew:false}) clears the EVA and marks nobody missing, so the crew are back aboard instantly at no cost. The KeyM branch does not check e.repeat, so holding M does this and the dialog only flashes. The Engage button also calls moveOn({leaveCrew:false}) and has the same free recall.",
+      "repair": "Ignore e.repeat for KeyM. While afAskLeave is open, a second M should either do nothing or call finishAftermath(true). Make Engage require a recall or the same leave-behind confirmation when crewOutside is true."
+    },
+    {
+      "severity": "MAJOR",
+      "place": "previews/westerlund/lock-aftermath.js, advance() visitor check and spawnVisitor(); lock-page.js renderAftermath()",
+      "problem": "An arriving patrol, scavenger or rival never forces Engage or MOVE ON. The visitor only shows an alert with an optional Engage button, while EVA, repairs, stripping and supply calls continue as normal. Because rolls happen only when `!this.visitor`, ignoring the first visitor also stops all later ones. The escalating discovery risk therefore has no consequence.",
+      "repair": "Give the visitor an arrival countdown that ends in a forced fight or forced departure. Block new EVA, repair and help actions while a visitor is present, leaving only recall, Engage and Move on."
+    },
+    {
+      "severity": "MAJOR",
+      "place": "previews/westerlund/lock-page.js, openAftermath(): `bounty = opts?.bounty ?? Math.max(420, S.run.bounty || 420)`",
+      "problem": "The player's credits are raised to at least 420 on entering the aftermath, and finishAftermath() writes that balance back to S.run.bounty. A run with 0 credits gains 420 by opening and leaving the wreck field. This can be repeated after each win, so supply calls are effectively free and credits are not conserved.",
+      "repair": "Use the real balance, `opts?.bounty ?? S.run.bounty`, and keep the 420 default only for the `?aftermath` demo entry."
+    },
+    {
+      "severity": "MAJOR",
+      "place": "previews/westerlund/lock-page.js, finishAftermath() and the 'engage' handler",
+      "problem": "Both paths write hullFrac, bounty, inv and crew to S.run and call keepRun() without checking set.mode === 'run'. Surveying wrecks after a custom or quick fight, or opening the `?aftermath` demo, overwrites the saved run's hull with that other ship's hull and adds its salvage and survivors. In those modes finish() also discards the casualty crew list, so the log can report someone killed while the roster shows them fit.",
+      "repair": "Write back to S.run only in run mode, as openEject() does. For other modes, use a separate temporary crew and inventory, and pass it the casualty result."
+    },
+    {
+      "severity": "MAJOR",
+      "place": "previews/westerlund/lock-page.js, $('aftermath') click handler, act === 'engage'",
+      "problem": "Engaging a visitor during a run sets set.mode = 'custom' and replaces set.custom. The fight is then outside the run: finish() skips S.run.record, and hull damage, casualties and rewards are not saved. The end screen offers 'Again' instead of 'Continue run'. The player's ship comes from set.custom.own.model, not the aftermath's ownModel, so they can be put in a different ship. Their custom setup is overwritten, and set.hullCarry is never cleared in this diff.",
+      "repair": "Start the visitor fight as a run encounter when in run mode, using S.aftermath.ownModel and the current hull, so finish() records it. In other modes, pass a one-off fight spec without changing set.mode or set.custom."
+    },
+    {
+      "severity": "MAJOR",
+      "place": "previews/westerlund/lock-page.js, finish(): ejectBtn beside the 'setup' / 'again' buttons",
+      "problem": "After the ship is lost, the eject sequence is only an optional button. 'Continue run' and 'Change the setup' are still shown and go straight on, so openEject() never runs. The player avoids the ransom or recovery fee and the captured/rescued outcome by not pressing 'Eject pod'. The brief requires losing the ship to lead to the eject sequence and then an outcome.",
+      "repair": "When shipLost is true in a run, offer only 'Eject pod' or start the sequence automatically. Show 'Continue run' after the outcome has been applied."
+    },
+    {
+      "severity": "MINOR",
+      "place": "previews/westerlund/lock-page.js, openAftermath(): S.aftermath and S.afStage set before `await stage.loadAftermath(af)`",
+      "problem": "loop() advances the aftermath clock while the models are still loading, so time and discovery risk rise, and a visitor can spawn, before the player sees anything. KeyM is also live. Pressing it during loading returns to setup, but the pending load then resumes on the freed stage and unhides an empty #aftermath section over the setup screen.",
+      "repair": "Do not call advance() until loading has finished. After the await, return early if S.aftermath !== af or S.afStage !== stage."
+    },
+    {
+      "severity": "MINOR",
+      "place": "previews/westerlund/lock-aftermath.js, rescueSurvivors() and buildWrecksFromFight()",
+      "problem": "Survivor ids are built from the wreck index (`surv-w1-s1`), so they repeat after every fight and duplicates build up in the persistent crew. EVA workers are looked up by id with crew.find(), which returns the first match. An injury or 'left behind' result can then hit the wrong person, or nobody if the first match is dead. Salvaged module ids repeat in the same way.",
+      "repair": "Make ids unique across the run, for example with the fight number or a counter saved in CombatRun."
+    },
+    {
+      "severity": "MINOR",
+      "place": "previews/westerlund/lock-aftermath.js, canRepair() and the repair completion block in advance()",
+      "problem": "Wounded crew recover only when a repair completes, one person per repair. Repairs are refused when the hull is full or when nobody is fit. If all living crew are wounded, they can't recover, cut salvage or repair unless a survivor happens to be rescued. After an eject the hull is set to 1.0, so the wounded also can't heal until the ship is damaged again.",
+      "repair": "Add recovery that does not depend on a hull repair, such as healing over time, between fights or at port."
+    },
+    {
+      "severity": "MINOR",
+      "place": "previews/westerlund/lock-page.js, openEject(): `bounty: S.run.bounty || 420`",
+      "problem": "With 0 credits, the penalty is calculated from an invented 420. The screen then says a ransom or fee was deducted (189 cr when captured) although the balance was 0 and stays 0.",
+      "repair": "Pass S.run.bounty unchanged in run mode, and use the 420 default only for the demo entry."
+    },
+    {
+      "severity": "MINOR",
+      "place": "previews/westerlund/lock-aftermath.js buildWrecksFromFight() `pieces: disabled ? 1 : 4`; lock-aftermath-view.js _makeBrokenShip()",
+      "problem": "The rules data and its test say a destroyed ship becomes 4 drifting hull pieces, but the view always cuts it into 2 halves plus small generic plates and never reads `pieces`. The test confirms a number the player never sees.",
+      "repair": "Make the view build the number of pieces given in the data, or set the data and the test to 2."
+    },
+    {
+      "severity": "MINOR",
+      "place": "previews/westerlund/lock-aftermath.test.mjs, wreck test and MOVE ON test",
+      "problem": "Two assertions prove nothing. `w.survivors.length >= 0` is true for any array. `out2.leftBehind.length >= 1 || out2.crew.some((m) => m.status === 'fit')` passes even if nobody is left behind, because only 3 of the 6 crew go outside. The leave-behind rule is therefore untested.",
+      "repair": "Assert that the survivors field is an array. In the MOVE ON test, assert that leftBehind matches the EVA workers who should be lost and that each has status 'missing'. Add a case for leaveCrew: false with crew outside."
+    }
+  ]
+}
