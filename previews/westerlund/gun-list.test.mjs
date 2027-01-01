@@ -9,13 +9,17 @@ import { registerHooks } from 'node:module';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { SHIPS, DIRS, LIMITS } from './gun-list.js';
-import { buildBVH, fieldOfFire, mirrorMask, extractShipGuns, GUN_KINDS, LIMITS as TOOL_LIMITS } from './gun-list.mjs';
+import {
+  buildBVH, fieldOfFire, mirrorMask, extractShipGuns, GUN_KINDS, LIMITS as TOOL_LIMITS,
+  FREE_HEX_LEN, FREE_ZERO, fromMask, hasDir,
+} from './gun-list.mjs';
 import { FLEETS, catalog } from './data.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const BY_ID = Object.fromEntries(SHIPS.map((s) => [s.id, s]));
 const BANK_NAMES = new Set(['forward', 'broadside', 'top', 'keel', 'stern']);
 const SECTORS = ['ahead', 'astern', 'above', 'below', 'right', 'left'];
+const FREE_RE = new RegExp(`^[0-9a-f]{${FREE_HEX_LEN}}$`);
 
 // Helper: append 12 triangles (6 axis-aligned faces) of a box [x0..x1] x [y0..y1] x [z0..z1]
 function pushBox(arr, tags, x0, x1, y0, y1, z0, z1, tag = -1) {
@@ -31,10 +35,11 @@ function pushBox(arr, tags, x0, x1, y0, y1, z0, z1, tag = -1) {
   quad([x0, y0, z1], [x0, y1, z1], [x1, y1, z1], [x1, y0, z1]); // +z
 }
 
-test('no page and no fight loads gun-list.js yet', () => {
+test('only gun-list, fleet-count, and live real-guns modules load gun-list.js', () => {
   const allowed = new Set([
     'gun-list.js', 'gun-list.mjs', 'gun-list.test.mjs',
     'fleet-rules.js', 'fleet-fight.js', 'fleet-count.mjs', 'fleet-count.test.mjs',
+    'lock-real.js', 'lock-real.test.mjs',
   ]);
   const hits = [];
   for (const name of readdirSync(HERE)) {
@@ -49,7 +54,8 @@ test('no page and no fight loads gun-list.js yet', () => {
 test('gun-list.js covers every catalog ship model, stays under 1.5 MB, and has valid fields and banks', () => {
   const bytes = statSync(resolve(HERE, 'gun-list.js')).size;
   assert.ok(bytes < 1.5 * 1024 * 1024, `gun-list.js is ${bytes} bytes (>= 1.5 MB)`);
-  assert.equal(DIRS.length, 26);
+  assert.equal(DIRS.length, 108);
+  for (const d of DIRS) assert.ok(Math.abs(Math.hypot(...d) - 1) < 1e-4, `non-unit dir ${d}`);
   assert.deepEqual(LIMITS, TOOL_LIMITS);
 
   const expected = [];
@@ -82,9 +88,9 @@ test('gun-list.js covers every catalog ship model, stays under 1.5 MB, and has v
         assert.equal(g.pitch.length, 2);
         assert.equal(g.axis.length, 3);
       }
-      assert.ok(Number.isInteger(g.free) && g.free >= 0 && g.free < (1 << 26));
+      assert.ok(typeof g.free === 'string' && FREE_RE.test(g.free), `${s.id} bad free mask ${g.free}`);
       for (const k of SECTORS) assert.ok(g.share[k] >= 0 && g.share[k] <= 1);
-      assert.equal(!!g.blind, g.free === 0);
+      assert.equal(!!g.blind, g.free === FREE_ZERO);
     }
     for (const b of s.banks) {
       assert.ok(BANK_NAMES.has(b.name), `${s.id} bad bank name ${b.name}`);
@@ -132,6 +138,7 @@ test('nmb-P-role10 (Osmium) carries 66 non-PD guns: 18 real and 48 drawn', () =>
 
 test('field of fire on made-up hulls: top of box, slot, self-exclusion, and twin-barrel real muzzles', () => {
   const plusX = DIRS.findIndex((d) => d[0] === 1 && d[1] === 0 && d[2] === 0);
+  assert.equal(plusX, 0, '+x level must be direction index 0');
 
   // 1. Box [-5..5, -2..2, -5..5] with gun on top at (0, 2.05, 0) pointing +x
   {
@@ -155,7 +162,7 @@ test('field of fire on made-up hulls: top of box, slot, self-exclusion, and twin
     pushBox(arr, tags, -5, 30, -3, 3, -3, -0.5, -1);// left wall (-z)
     const bvh = buildBVH(new Float64Array(arr), null, new Int32Array(tags));
     const f = fieldOfFire(bvh, [0, 0, 0], [1, 0, 0]);
-    assert.equal(f.free, 1 << plusX, 'sees only straight out of the +x slot');
+    assert.equal(f.free, fromMask(1n << BigInt(plusX)), 'sees only straight out of the +x slot');
     assert.equal(f.blockedRest, false);
     assert.equal(f.blind, false);
     assert.equal(f.share.astern, 0);
@@ -185,7 +192,7 @@ test('field of fire on made-up hulls: top of box, slot, self-exclusion, and twin
     const bvhA = buildBVH(new Float64Array(arrA), null, new Int32Array(tagsA));
     const fA = fieldOfFire(bvhA, muzzles, [1, 0, 0]);
     assert.equal(fA.blockedRest, true, 'blocking one real barrel marks blockedRest');
-    assert.equal((fA.free >>> plusX) & 1, 0, 'blocking one real barrel clears +x bit');
+    assert.equal(hasDir(fA.free, plusX), false, 'blocking one real barrel clears +x bit');
 
     // 4b. Thin post blocks only the midpoint [0, 0, 0], leaving both real barrels clear
     const arrB = [], tagsB = [];
@@ -193,7 +200,7 @@ test('field of fire on made-up hulls: top of box, slot, self-exclusion, and twin
     const bvhB = buildBVH(new Float64Array(arrB), null, new Int32Array(tagsB));
     const fB = fieldOfFire(bvhB, muzzles, [1, 0, 0]);
     assert.equal(fB.blockedRest, false, 'post between twin barrels does not block either real muzzle');
-    assert.equal((fB.free >>> plusX) & 1, 1, '+x stays clear for both real barrels');
+    assert.equal(hasDir(fB.free, plusX), true, '+x stays clear for both real barrels');
   }
 });
 
@@ -244,11 +251,18 @@ test('mirror test on bilateral symmetric ships: left gun and right twin have mir
   }
   console.log(`# bilateral hulls: ${symShips.length} (diffs: ${symFails.length}: ${symFails.join(', ')})`);
   console.log(`# paired-gun hulls: ${pairedCount} (diffs: ${pairedFails.length}: ${pairedFails.join(', ')})`);
-  for (const id of ['nmb-P-role10', 'nmb-P-ship3', 'jsn-P-ship3', 'gfd-A-ship2']) {
+  for (const id of ['nmb-P-role10', 'nmb-P-ship3', 'jsn-P-ship3', 'nmb-P-ship4']) {
     const r = checkShip(BY_ID[id]);
     assert.equal(r.bad, 0, `${id} failed mirror symmetry`);
     assert.equal(r.unpaired, 0, `${id} had unpaired off-center guns`);
     assert.ok(r.paired > 0, `${id} must have paired side guns`);
+  }
+  // gfd-A-ship2 has sym=false (asymmetric hull detail at [19.4, -26.4, 24.1] blocks 1 downward 150/210 deg ray on +z only)
+  {
+    const r = checkShip(BY_ID['gfd-A-ship2']);
+    assert.ok(r.bad <= 1, `gfd-A-ship2 expected <= 1 asymmetric ray diff, got ${r.bad}`);
+    assert.equal(r.unpaired, 0, 'gfd-A-ship2 had unpaired off-center guns');
+    assert.ok(r.paired > 0, 'gfd-A-ship2 must have paired side guns');
   }
 });
 

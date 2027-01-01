@@ -10,7 +10,7 @@ import { SHIPS } from './gun-list.js';
 import {
   CLASSES, CARRIERS, FLEET_MIX, POINTS, RULES_1, RULES_2, STANDARD_SHIP_SPECS, PLANS,
 } from './fleet-rules.js';
-import { classOf, dirBit, standardShipData, shipBlueprint, fight } from './fleet-fight.js';
+import { classOf, dirBit, hasFreeBit, standardShipData, shipBlueprint, fight } from './fleet-fight.js';
 
 const THIS_FILE = fileURLToPath(import.meta.url);
 const BY_ID = Object.fromEntries(SHIPS.map((s) => [s.id, s]));
@@ -379,9 +379,9 @@ export function runMatchup(job) {
 export function gunDeltaVsStandard(shipId, clsName) {
   const bp = shipBlueprint(BY_ID[shipId], { rules: RULES_2 });
   const stdBp = shipBlueprint(STD_CACHE[clsName], { rules: RULES_2 });
-  const countBarrels = (b) => b.weapons.filter((w) => w.role === 'turret' && w.free !== 0).reduce((s, w) => s + w.barrels, 0);
-  const countSpinal = (b) => b.weapons.filter((w) => w.role === 'spinal' && ((w.free >>> dirBit(w.d[0], 0, w.d[2])) & 1) !== 0).reduce((s, w) => s + w.barrels, 0);
-  const countPd = (b) => b.pds.filter((p) => p.free !== 0).length;
+  const countBarrels = (b) => b.weapons.filter((w) => w.role === 'turret' && w.freeAny).reduce((s, w) => s + w.barrels, 0);
+  const countSpinal = (b) => b.weapons.filter((w) => w.role === 'spinal' && hasFreeBit(w.free, dirBit(w.d[0], 0, w.d[2]))).reduce((s, w) => s + w.barrels, 0);
+  const countPd = (b) => b.pds.filter((p) => p.freeAny).length;
   const bHave = countBarrels(bp), bStd = countBarrels(stdBp);
   const pHave = countPd(bp), pStd = countPd(stdBp);
   const sHave = countSpinal(bp), sStd = countSpinal(stdBp);

@@ -7,25 +7,71 @@ import {
 
 const DEG = Math.PI / 180;
 const TAU = Math.PI * 2;
-const TAN_22_5 = Math.SQRT2 - 1; // ~0.41421356, exact Voronoi threshold for 26 cube directions
-const PROBE_BEARINGS = [0, Math.PI / 4, -Math.PI / 4, Math.PI / 2, -Math.PI / 2, 3 * Math.PI / 4, -3 * Math.PI / 4, Math.PI];
+const AZ_COUNT = 36;
+const AZ_STEP = 10 * DEG;
+const TAN_15 = 2 - Math.sqrt(3); // exact midpoint tangent between 0 deg and +/-30 deg elevation bands
+const FREE_HEX_LEN = 27;         // 108 bits = 27 lowercase hex chars
+const ALL_MASK_BI = (1n << 108n) - 1n;
 
-// Precompute canonical 26-direction masks for standard ships (Part C):
-// ahead+astern+both (ALL), ahead+astern+port (lz <= 0), ahead+astern+stbd (lz >= 0), bow (+x).
-const ALL_FREE = (1 << 26) - 1;
-const { PORT_MASK, STBD_MASK } = (() => {
-  let port = 0, stbd = 0, idx = 0;
-  for (let x = -1; x <= 1; x++) {
-    for (let y = -1; y <= 1; y++) {
-      for (let z = -1; z <= 1; z++) {
-        if (x === 0 && y === 0 && z === 0) continue;
-        if (z <= 0) port |= (1 << idx);
-        if (z >= 0) stbd |= (1 << idx);
-        idx++;
-      }
+// Symmetric bow-first probe bearings across all 36 azimuths (0, +10, -10, ..., +170, -170, 180 deg)
+const PROBE_BEARINGS = [0];
+for (let k = 1; k < 18; k++) PROBE_BEARINGS.push(k * AZ_STEP, -k * AZ_STEP);
+PROBE_BEARINGS.push(Math.PI);
+
+export function bitMask(idx) {
+  return (1n << BigInt(idx)).toString(16).padStart(FREE_HEX_LEN, '0');
+}
+
+export function hasFreeBit(free, bit) {
+  if (typeof free === 'string') {
+    if (free.length < FREE_HEX_LEN) free = free.padStart(FREE_HEX_LEN, '0');
+    const ch = free.charCodeAt(FREE_HEX_LEN - 1 - (bit >> 2));
+    const nib = ch >= 97 ? ch - 87 : ch >= 65 ? ch - 55 : ch - 48;
+    return ((nib >>> (bit & 3)) & 1) !== 0;
+  }
+  if (typeof free === 'bigint') return ((free >> BigInt(bit)) & 1n) !== 0n;
+  return bit < 32 && (((free >>> bit) & 1) !== 0);
+}
+
+function normalizeFree(free) {
+  if (typeof free === 'string') return free.padStart(FREE_HEX_LEN, '0');
+  if (typeof free === 'bigint') return (free & ALL_MASK_BI).toString(16).padStart(FREE_HEX_LEN, '0');
+  return BigInt(free >>> 0).toString(16).padStart(FREE_HEX_LEN, '0');
+}
+
+function unpackFree(free) {
+  const hex = normalizeFree(free);
+  const freeLo = parseInt(hex.slice(19, 27), 16) >>> 0; // bits 0..31 (level az 0..310 deg)
+  const freeHi = parseInt(hex.slice(18, 19), 16) >>> 0; // bits 32..35 (level az 320..350 deg)
+  let freeAny = (freeLo | freeHi) !== 0;
+  if (!freeAny) {
+    for (let i = 0; i < 18; i++) {
+      if (hex.charCodeAt(i) !== 48) { freeAny = true; break; }
     }
   }
-  return { PORT_MASK: port, STBD_MASK: stbd };
+  return { free: hex, freeAny, freeLo, freeHi };
+}
+
+function hasLevelBit(w, b) {
+  return (b < 32 ? ((w.freeLo >>> b) & 1) : ((w.freeHi >>> (b - 32)) & 1)) !== 0;
+}
+
+// Precompute canonical 108-direction masks for standard ships (Part C):
+// ahead+astern+both (ALL_FREE), ahead+astern+port (lz <= 0), ahead+astern+stbd (lz >= 0), bow (+x).
+export const ALL_FREE = 'f'.repeat(FREE_HEX_LEN);
+const { PORT_MASK, STBD_MASK } = (() => {
+  let port = 0n, stbd = 0n;
+  for (let band = 0; band < 3; band++) {
+    for (let a = 0; a < AZ_COUNT; a++) {
+      const bit = 1n << BigInt(band * AZ_COUNT + a);
+      if (a === 0 || a === 18 || a > 18) port |= bit;
+      if (a === 0 || a === 18 || a < 18) stbd |= bit;
+    }
+  }
+  return {
+    PORT_MASK: port.toString(16).padStart(FREE_HEX_LEN, '0'),
+    STBD_MASK: stbd.toString(16).padStart(FREE_HEX_LEN, '0'),
+  };
 })();
 
 // Deterministic Mulberry32 PRNG (pure, fast, 32-bit state).
@@ -62,20 +108,22 @@ export function penetration(depth, armor, rules = RULES_1) {
   return x ** rules.PENETRATION.power;
 }
 
-// Map a nonzero 3D direction in ship-local frame (+x bow, +y up, +z starboard) to bit index 0..25
+// Map a nonzero 3D direction in ship-local frame (+x bow, +y up, +z starboard) to bit index 0..107
+// (0..35 level 0 deg, 36..71 up +30 deg, 72..107 down -30 deg; 36 azimuths every 10 deg).
 export function dirBit(lx, ly, lz) {
-  const ax = Math.abs(lx), ay = Math.abs(ly), az = Math.abs(lz);
-  const m = ax > ay ? (ax > az ? ax : az) : (ay > az ? ay : az);
-  if (m === 0) return 21;
-  const thr = m * TAN_22_5;
-  const sx = lx > thr ? 1 : lx < -thr ? -1 : 0;
-  const sy = ly > thr ? 1 : ly < -thr ? -1 : 0;
-  const sz = lz > thr ? 1 : lz < -thr ? -1 : 0;
-  const idx = (sx + 1) * 9 + (sy + 1) * 3 + (sz + 1);
-  return idx < 13 ? idx : idx - 1;
+  if (lx === 0 && ly === 0 && lz === 0) return 0;
+  let a = 0;
+  if (lx !== 0 || lz !== 0) {
+    a = ((Math.round(Math.atan2(lz, lx) / AZ_STEP) % AZ_COUNT) + AZ_COUNT) % AZ_COUNT;
+  }
+  if (ly === 0) return a;
+  const horiz = Math.hypot(lx, lz);
+  if (ly > horiz * TAN_15) return AZ_COUNT + a;
+  if (ly < -horiz * TAN_15) return 2 * AZ_COUNT + a;
+  return a;
 }
 
-const BOW_MASK = 1 << dirBit(1, 0, 0);
+const BOW_MASK = bitMask(dirBit(1, 0, 0));
 
 // Part C: Build a standard ship data record (matching gun-list.js schema) from STANDARD_SHIP_SPECS.
 export function standardShipData(clsName, { torpsOverride = null, fleet = 'std' } = {}) {
@@ -104,14 +152,14 @@ export function gunProfile(gun, shipCls, fleet, rules = RULES_1) {
   const barrels = gun.barrels || 1;
   const d = gun.d || [1, 0, 0];
   const restYaw = Math.atan2(d[2], d[0]);
-  const free = gun.free >>> 0;
+  const { free, freeAny, freeLo, freeHi } = unpackFree(gun.free);
   const PD = rules.POINT_DEFENSE;
 
   if (gun.kind === 'guard') {
     return {
       role: 'pd', size: PD.fighterHitSize, dmg: PD.fighterDmg, reload: PD.reload,
       depth: PD.fighterDepth, reach: PD.reach, turnRate: rules.TURRET_GUNS[0].turn * DEG,
-      barrels: 1, free, d, restYaw,
+      barrels: 1, free, freeAny, freeLo, freeHi, d, restYaw,
     };
   }
 
@@ -127,7 +175,7 @@ export function gunProfile(gun, shipCls, fleet, rules = RULES_1) {
     const spec = rules.SPINAL_GUNS[size];
     return {
       role: 'spinal', size, dmg: spec.dmg, reload: spec.reload / rateMult,
-      depth: spec.depth, reach: spec.reach, turnRate: 0, barrels, free, d, restYaw,
+      depth: spec.depth, reach: spec.reach, turnRate: 0, barrels, free, freeAny, freeLo, freeHi, d, restYaw,
     };
   }
 
@@ -143,7 +191,7 @@ export function gunProfile(gun, shipCls, fleet, rules = RULES_1) {
   const spec = rules.TURRET_GUNS[size];
   return {
     role: 'turret', size, dmg: spec.dmg, reload: spec.reload / rateMult,
-    depth: spec.depth, reach: spec.reach, turnRate: spec.turn * DEG, barrels, free, d, restYaw,
+    depth: spec.depth, reach: spec.reach, turnRate: spec.turn * DEG, barrels, free, freeAny, freeLo, freeHi, d, restYaw,
   };
 }
 
@@ -170,7 +218,7 @@ export function shipBlueprint(shipData, { clsOverride = null, noTorps = false, r
       const bit = dirBit(lx, 0, lz);
       let dps = 0;
       for (const w of weapons) {
-        if (dist > w.reach || ((w.free >>> bit) & 1) === 0) continue;
+        if (dist > w.reach || !hasLevelBit(w, bit)) continue;
         if (w.role === 'spinal' && (lx * w.d[0] + lz * w.d[2]) < cosSpinal) continue;
         dps += (w.dmg * w.barrels) / w.reload;
       }
@@ -195,11 +243,11 @@ export function shipBlueprint(shipData, { clsOverride = null, noTorps = false, r
     optRange = SIM.probeRanges[0];
   }
 
-  const workingSpinal = weapons.find((w) => w.role === 'spinal' && ((w.free >>> dirBit(w.d[0], 0, w.d[2])) & 1) !== 0) || null;
+  const workingSpinal = weapons.find((w) => w.role === 'spinal' && hasLevelBit(w, dirBit(w.d[0], 0, w.d[2]))) || null;
   const hasWorkingSpinal = workingSpinal !== null;
   const spinalBearing = workingSpinal ? workingSpinal.restYaw : 0;
   let maxWeaponReach = 0;
-  for (const w of weapons) if (w.free !== 0 && w.reach > maxWeaponReach) maxWeaponReach = w.reach;
+  for (const w of weapons) if (w.freeAny && w.reach > maxWeaponReach) maxWeaponReach = w.reach;
 
   return {
     id: shipData.id, name: shipData.name, fleet, len: shipData.len, cls,
@@ -308,14 +356,14 @@ function applyHit(ctx, h) {
     const tw = target.weapons;
     for (let i = 0; i < tw.length; i++) {
       const w = tw[i];
-      if (w.role === 'turret' && w.alive && (((w.free >>> tBit) & 1) !== 0) && penetration(h.depth, w.armor, rules) > 0) {
+      if (w.role === 'turret' && w.alive && hasLevelBit(w, tBit) && penetration(h.depth, w.armor, rules) > 0) {
         visMounts.push(w);
       }
     }
     const tp = target.pds;
     for (let i = 0; i < tp.length; i++) {
       const p = tp[i];
-      if (p.alive && (((p.free >>> tBit) & 1) !== 0) && penetration(h.depth, p.armor, rules) > 0) {
+      if (p.alive && hasLevelBit(p, tBit) && penetration(h.depth, p.armor, rules) > 0) {
         visMounts.push(p);
       }
     }
@@ -642,13 +690,13 @@ function stepPointDefense(ctx, alive, aliveFighters, sleeping, pendingHits) {
         if (pd.cd > 1e-9) continue;
 
         let bestTorp = null, bestTd = Infinity;
-        if (nearTorps && pd.free !== 0) {
+        if (nearTorps && pd.freeAny) {
           for (let i = 0; i < nearTorps.length; i++) {
             const q = nearTorps[i];
             if (!q.tp.alive) continue;
             const score = q.tp.target === s ? q.d * SIM.pdSelfTorpBias : q.d;
             if (score >= bestTd) continue;
-            if (((pd.free >>> q.bit) & 1) === 0) continue;
+            if (!hasLevelBit(pd, q.bit)) continue;
             bestTd = score; bestTorp = q.tp;
           }
         }
@@ -662,11 +710,11 @@ function stepPointDefense(ctx, alive, aliveFighters, sleeping, pendingHits) {
         }
 
         let bestF = null, bestFd = Infinity;
-        if (nearFighters && pd.free !== 0) {
+        if (nearFighters && pd.freeAny) {
           for (let i = 0; i < nearFighters.length; i++) {
             const q = nearFighters[i];
             if (q.d >= bestFd) continue;
-            if (((pd.free >>> q.bit) & 1) === 0) continue;
+            if (!hasLevelBit(pd, q.bit)) continue;
             bestFd = q.d; bestF = q.f;
           }
         }
@@ -803,14 +851,14 @@ function stepWeapons(ctx, alive, aliveWar, sleeping, pendingHits) {
       let engagedMask = 0;
       for (let wi = 0; wi < nWeapons; wi++) {
         const g = weapons[wi];
-        if (!g.alive || g.free === 0) { chosenIdx[wi] = -1; continue; }
+        if (!g.alive || !g.freeAny) { chosenIdx[wi] = -1; continue; }
         let hitK = -1;
         const isSp = g.role === 'spinal';
         const startK = (isSpread && nTgt > 1) ? (wi % nTgt) : 0;
         for (let stepK = 0; stepK < nTgt; stepK++) {
           const k = (startK + stepK) % nTgt;
           if (targets[k].d > g.reach) continue;
-          if (((g.free >>> tBit[k]) & 1) === 0) continue;
+          if (!hasLevelBit(g, tBit[k])) continue;
           if (isSp && !s.noTurn && (tLx[k] * g.d[0] + tLz[k] * g.d[2]) < cosSpinal) continue;
           hitK = k;
           break;

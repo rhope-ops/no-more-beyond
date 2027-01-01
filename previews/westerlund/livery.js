@@ -112,7 +112,7 @@ export async function marked(G, [fleet, set, key], s) { const kills = fleet === 
 export async function paintShip(G, o) {
   if (!FLEETS.has(o.fleet) || o.set === 'K') return null; const mod = await load(o.fleet);
   const L = G.userData, u = uniforms(G); if (!mod?.sheet || !u || !L.parts) return null; const raids = o.fleet === 'spc' ? o.raids || 0 : 0, kills = mod.earned ? o.kills || 0 : 0; if (mod.earned && !kills) { bare(G); return null; } const t0 = performance.now();
-  const seed = o.seed ?? 1, big = !!o.big, id = `${o.fleet}-${o.set}-${o.key}-${seed}-${big}-${kills}-${raids}`; if (L.paint?.id === id && u.uPaint.value) return L.paint;
+  const seed = o.seed ?? 1, big = !!o.big, id = `${o.fleet}-${o.set}-${o.key}-${seed}-${big}-${kills}-${raids}`; if (L.paint?.id === id && u.uPaint.value) { const i = LARGE.findIndex((x) => x.G === G); if (i >= 0) LARGE.push(...LARGE.splice(i, 1)); /* it is in use: not the oldest one any more */ return L.paint; }
   if (mod.dye) { mod.dye(L.parts, { key: o.key, seed: o.seed ?? 1 }); L.undye = () => mod.dye(L.parts, null); } const Q = (L.survey ??= survey(L.parts, mod.guns)), { T, mark, lo, hi, D, V, g } = Q, t1 = performance.now();
   if (!L.surveyed) { L.surveyed = true; for (const t of T) { const m = t.M.array; let hit = false; for (let i = 0; i < t.n; i++) if (mark[t.at + i]) { m[i * 12 + 2] = m[i * 12 + 6] = m[i * 12 + 10] = -1; hit = true; } if (hit) t.M.needsUpdate = true; } Q.T = Q.mark = null; }
   // the cells: right side, left side (only when it is drawn), top. Two ways to lay them out; the one with more pixels for a metre wins

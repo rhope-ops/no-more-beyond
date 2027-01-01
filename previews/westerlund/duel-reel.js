@@ -16,7 +16,7 @@ const SHADE = { xft: [.75, .4, 1.3], exu: [.45, .85, 1.35], cng: [1.2, 1.1, .95]
 const BOX = 1500, motes = (fx, c, v) => { const q = 1 / 30, near = (i, x) => { const b = rnd(i) * BOX, z = (b - x) % BOX; return x + (z < 0 ? z + BOX : z) - BOX / 2; }; for (let i = 0; i < 90; i++) { const x = near(i * 3, c.x), y = near(i * 3 + 1, c.y), z = near(i * 3 + 2, c.z), k = .20 * (.5 + rnd(i + 900)); fx.line(x, y, z, x - v.x * q, y - v.y * q, z - v.z * q, .16, .16, .5 * k, .55 * k, .65 * k); } };
 const REST = { a: [0, 0, 0], w: [0, 0, 0] };
 export const WARMS = 8;
-export const LETTER = 'ABCDE'; // the ships of the film: A is the own one
+export const LETTER = 'ABCDEFHIJK'; // the ships of the film: A is the own one, G is the shape of light of an order. Own ship and nine enemies: a ship without a letter shares the hull of another one
 export function reel(api, cast) { // cast: for each ship { f: fleet, arc: true, guns }
   const { fx } = api, ships = cast.map((_, k) => api.ships[LETTER[k]]), size = ships.map((a) => a.len / 160), kin = new Kin(api, cast, ships, size), shell = kin.s.map((q) => q.veil), pack = api.keep(new Swarm(api.scene, 16, 'slim', { hull: '#c9c2b0', hull2: '#7a2f22', trim: '#a2402c' }, { panel: 1 })), X = V(), Y = V(), D = V(), Z = V(), sun = api.scene.userData.lamps?.sun, s0 = sun?.position.clone(); let r = null, before = null, burnt = cast.map(() => []);
   // the way of a ship is asked for some times in each picture: the last answers are kept
