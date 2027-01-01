@@ -154,7 +154,7 @@ export function resolveEject({ ownFleet = 'exu', foeFleet = 'gfd', alliesPresent
   };
 }
 
-function makeModulesForWreck(wreckId, fleet, len, disabled, seed) {
+function makeModulesForWreck(wreckId, fleet, len, disabled, seed, idPrefix = '') {
   const r = makeRng(seed * 53 + wreckId.length * 11);
   const count = len >= 900 ? 4 : len >= 400 ? 3 : 2;
   const start = Math.floor(r() * MOD_KINDS.length);
@@ -165,7 +165,7 @@ function makeModulesForWreck(wreckId, fleet, len, disabled, seed) {
     const quality = ['nmb', 'uic'].includes(fleet) ? (r() < 0.55 ? 3 : 2) : (['exu', 'jsn', 'cng', 'asi'].includes(fleet) ? (r() < 0.45 ? 2 : 1) : 1);
     const hurt = disabled ? +(0.12 + r() * 0.28).toFixed(2) : +(0.28 + r() * 0.45).toFixed(2);
     chosen.push({
-      id: `${wreckId}-m${i + 1}`,
+      id: `${idPrefix}${wreckId}-m${i + 1}`,
       kind: base.kind,
       name: `${FLEETS[fleet]?.short || fleet.toUpperCase()} ${base.name}`,
       maker: fleet,
@@ -182,8 +182,9 @@ function makeModulesForWreck(wreckId, fleet, len, disabled, seed) {
   return chosen;
 }
 
-export function buildWrecksFromFight(f, { seed = 1 } = {}) {
+export function buildWrecksFromFight(f, { seed = 1, runTag = '' } = {}) {
   const r = makeRng(seed * 41 + 19);
+  const prefix = runTag ? `${runTag}-` : `s${Math.abs(Math.floor(seed)) % 100000}-`;
   const dead = (f?.s || []).filter((s) => s.k && s.gone && !s.absent && !s.escaped);
   const list = dead.length ? dead : [];
   return list.map((s, idx) => {
@@ -197,7 +198,7 @@ export function buildWrecksFromFight(f, { seed = 1 } = {}) {
     const hasSurvivors = fleet !== 'asi' && fleet !== 'cng' && (disabled || r() < 0.65);
     const survivors = hasSurvivors
       ? Array.from({ length: disabled ? 2 : 1 }, (_, j) => ({
-          id: `${id}-s${j + 1}`,
+          id: `${prefix}${id}-s${j + 1}`,
           name: CREW_NAMES[(Math.floor(seed) + idx * 5 + j * 2 + 1) % CREW_NAMES.length],
           role: CREW_ROLES[(idx + j + 2) % CREW_ROLES.length],
           kind: 'person',
@@ -215,14 +216,14 @@ export function buildWrecksFromFight(f, { seed = 1 } = {}) {
       len,
       kind: s.kind || 'cruiser',
       disabled,
-      pieces: disabled ? 1 : 4, // broken into 4 tangible drifting hull pieces, never vanished
+      pieces: disabled ? 1 : 2, // matches the 2 jagged drifting hull halves rendered in lock-aftermath-view.js
       pos,
       rot: [(r() - 0.5) * 0.4, r() * Math.PI * 2, (r() - 0.5) * 0.3],
       drift: [(r() - 0.5) * 2.2, (r() - 0.5) * 0.8, (r() - 0.5) * 2.2],
       spin: [0.008 + r() * 0.015, 0.01 + r() * 0.016, 0.005 + r() * 0.01],
       plateKg,
       partsKg,
-      modules: makeModulesForWreck(id, fleet, len, disabled, seed + idx * 7),
+      modules: makeModulesForWreck(id, fleet, len, disabled, seed + idx * 7, prefix),
       survivors,
       stripped: false,
     };
@@ -340,6 +341,7 @@ export class AftermathState {
 
   evaStart(wreckId = this.selectedId, moduleId = null) {
     if (this.ended) return { ok: false, why: 'ended' };
+    if (this.visitor) return { ok: false, why: 'visitor' };
     if (this.eva) return { ok: false, why: 'busy' };
     if (this.repair) return { ok: false, why: 'repairing' };
     const w = this.wrecks.find((q) => q.id === wreckId);
@@ -395,6 +397,7 @@ export class AftermathState {
 
   rescueSurvivors(wreckId = this.selectedId) {
     if (this.ended) return { ok: false, why: 'ended' };
+    if (this.visitor) return { ok: false, why: 'visitor' };
     const w = this.wrecks.find((q) => q.id === wreckId);
     if (!w) return { ok: false, why: 'no_wreck' };
     const open = (w.survivors || []).filter((s) => !s.rescued);
@@ -423,6 +426,7 @@ export class AftermathState {
 
   callHelp(kind = 'faction') {
     if (this.ended) return { ok: false, why: 'ended' };
+    if (this.visitor) return { ok: false, why: 'visitor' };
     if (this.help) return { ok: false, why: 'busy' };
     const cfg = AFTERMATH_CFG.help[kind];
     if (!cfg) return { ok: false, why: 'invalid' };
@@ -445,6 +449,7 @@ export class AftermathState {
   }
 
   canRepair() {
+    if (this.visitor) return { ok: false, why: 'visitor', need: { plate: 0, parts: 0 }, have: { ...this.inv }, gain: 0 };
     if (this.hullFrac >= 0.995) return { ok: false, why: 'full', need: { plate: 0, parts: 0 }, have: { ...this.inv }, gain: 0 };
     if (!this.fitCrew.length) return { ok: false, why: 'no_crew', need: { plate: 0, parts: 0 }, have: { ...this.inv }, gain: 0 };
     const need = repairCost(this.hullFrac, this.ownLen);
@@ -462,6 +467,7 @@ export class AftermathState {
 
   startRepair() {
     if (this.ended) return { ok: false, why: 'ended' };
+    if (this.visitor) return { ok: false, why: 'visitor' };
     if (this.repair) return { ok: false, why: 'busy' };
     if (this.crewOutside) return { ok: false, why: 'crew_outside' };
     const chk = this.canRepair();
@@ -501,7 +507,7 @@ export class AftermathState {
       : kind === 'scavengers'
         ? [{ model: 'spcPship1', level: 4, does: 'flanks' }]
         : [{ model: 'jsnPship2', level: 6, does: 'attack' }];
-    this.visitor = { kind, fleet, label, foes, arrivedAt: Math.round(this.minutes) };
+    this.visitor = { kind, fleet, label, foes, arrivedAt: Math.round(this.minutes), etaMin: 12, forced: false };
     this.visitorsSeen++;
     this.pushLog(`Sensor alert: ${label} closing in.`);
     return this.visitor;
@@ -520,6 +526,27 @@ export class AftermathState {
     if (this.travel) {
       this.travel.progress = Math.min(1, this.travel.progress + dtSec * 0.9);
       if (this.travel.progress >= 1) this.travel = null;
+    }
+
+    // Active visitor closes in until player either Moves On or is forced into Engage
+    if (this.visitor && !this.visitor.forced) {
+      this.visitor.etaMin = Math.max(0, (this.visitor.etaMin ?? 12) - dMin);
+      if (this.visitor.etaMin <= 0) {
+        this.visitor.forced = true;
+        events.push({ kind: 'visitor_forced', visitor: this.visitor });
+      }
+    }
+
+    // Gentle passive recovery for wounded crew over time (so a fully wounded crew can never soft-lock)
+    for (const m of this.crew) {
+      if (m.status === 'wounded') {
+        m.woundedAt = (m.woundedAt || 0) + dMin;
+        if (m.woundedAt >= 48) {
+          m.status = 'fit';
+          m.woundedAt = null;
+          this.pushLog(`${m.name} cleared for duty.`);
+        }
+      }
     }
 
     // EVA salvage cutting -> carrying aboard -> deposit

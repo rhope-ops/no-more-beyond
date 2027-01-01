@@ -286,9 +286,14 @@ export class CombatRun {
       spent = spend;
       this.hullFrac = Math.min(1.0, this.hullFrac + gain);
     }
+    // Port medical bay heals wounded crew even when hull is already full
+    let healed = 0;
+    for (const m of this.crew || []) {
+      if (m.status === 'wounded') { m.status = 'fit'; m.woundedAt = null; healed++; }
+    }
     this.portsVisited++;
     this.atPort = false;
-    return { ok: true, spent, hullFrac: this.hullFrac, bounty: this.bounty, portsVisited: this.portsVisited };
+    return { ok: true, spent, healed, hullFrac: this.hullFrac, bounty: this.bounty, portsVisited: this.portsVisited };
   }
 }
 

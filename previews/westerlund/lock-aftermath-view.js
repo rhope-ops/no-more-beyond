@@ -356,31 +356,32 @@ export class AftermathStage {
 
     const ownL = await loadPaintedShip(ownModel);
     const broken = this._makeBrokenShip(ownL, { disabled: false, fleet: ownFleet, seed, soot: 0.84 });
-    // Frame destroyed ship ruins cleanly on the right side of the frame (leaves left clear for minimal status text)
     broken.root.position.set(ownL.len * 0.24, -ownL.len * 0.04, -ownL.len * 0.28);
     broken.root.rotation.set(0.18, -0.45, 0.14);
     this.ownObj = broken;
 
     this.podObj.g.visible = true;
-    this.podObj.g.position.set(ownL.len * 0.08, ownL.len * 0.04, -ownL.len * 0.16);
+    this.podObj.g.position.set(ownL.len * 0.05, ownL.len * 0.05, ownL.len * 0.22);
     this.podObj.g.rotation.set(0.05, 2.35, -0.06);
 
+    // Real painted vessel of the picking-up faction (never a blurry placeholder orb!)
+    const pickerModel = FLEETS[byFleet]?.small?.[0] || (outcome === 'rescued' ? 'exuPship1' : 'gfdAship1');
+    const visL = await loadPaintedShip(pickerModel);
+    const visInst = visL.g.userData.instance();
+    visInst.burn?.(0.28, 0);
     const visRoot = new THREE.Group();
-    const col = outcome === 'rescued' ? 0x70bcff : 0xff6854;
-    const visLight = new THREE.Sprite(new THREE.SpriteMaterial({
-      map: this.dotTex, color: col, transparent: true, depthWrite: false, toneMapped: false, blending: THREE.AdditiveBlending,
-    }));
-    visLight.scale.setScalar(140);
-    visRoot.add(visLight);
-    visRoot.position.set(outcome === 'rescued' ? -ownL.len * 1.4 : ownL.len * 1.45, ownL.len * 0.42, -ownL.len * 1.9);
+    visRoot.add(visInst.g);
+    this.noise = clear(visInst.g, this.noise);
+    visRoot.position.set(outcome === 'rescued' ? -ownL.len * 0.42 : ownL.len * 0.56, ownL.len * 0.34, -ownL.len * 0.58);
+    visRoot.rotation.set(0.08, outcome === 'rescued' ? -0.45 : -2.35, 0.04);
     this.S.add(visRoot);
-    this.visitorObj = { root: visRoot, light: visLight, col };
+    this.visitorObj = { root: visRoot, inst: visInst, len: visL.len };
 
-    this.target.set(ownL.len * 0.04, 0, -ownL.len * 0.18);
+    this.target.set(ownL.len * 0.04, ownL.len * 0.04, -ownL.len * 0.14);
     this.goalTarget.copy(this.target);
-    this.eye.yaw = 0.26;
-    this.eye.pit = 0.16;
-    this.eye.d = this.goalDist = ownL.len * 1.45;
+    this.eye.yaw = 0.24;
+    this.eye.pit = 0.15;
+    this.eye.d = this.goalDist = ownL.len * 1.38;
   }
 
   focus(targetId, snap = false) {
@@ -479,7 +480,7 @@ export class AftermathStage {
         const [fx, fy, fz] = holeSpots[hi];
         const r = dmg > 0.08 + hi * 0.14 ? Lown * (0.042 + dmg * 0.032) : 0;
         this.ownObj.wear.u.uHit.value[hi].set(fx * Lown, fy * Lown, fz * Lown, r);
-        this.ownObj.wear.u.uAge.value[hi] = this.af.repair ? 0.35 : 6.0;
+        this.ownObj.wear.u.uAge.value[hi] = this.af.repair ? 3.8 : 8.5; // cool dark steel, subtle embers — never lava!
       }
 
       // Slowly drift & tumble every wreck in place — never vanishing
@@ -510,6 +511,11 @@ export class AftermathStage {
       // 3D suited EVA crew anchored directly on wreck piece surface + cutting spark contact + carrying crate to own ship
       const eva = this.af.eva;
       const evaW = eva && this.wreckObjs.find((q) => q.id === eva.wreckId);
+      // Pull camera closer on active EVA cutting so all 3 suited workers and cutting sparks read clearly!
+      if (eva && evaW && eva.phase === 'cutting') {
+        this.goalTarget.copy(evaW.root.position);
+        this.goalDist = Math.max(evaW.len * 1.18, 420);
+      }
       const speedMul = this.af.timeLapsing ? 3.2 : 1.0;
       for (let i = 0; i < this.evaObjs.length; i++) {
         const e = this.evaObjs[i];
@@ -525,20 +531,21 @@ export class AftermathStage {
         const piece = (i % 2 === 1 && evaW.pieces[1]) ? evaW.pieces[1] : evaW.pieces[0];
         const pCenter = piece.getWorldPosition(V());
         const ph = this.clock * speedMul + i * 1.7;
-        // Anchor cut point squarely onto the wreck piece hull (zero empty-space endpoints!)
-        const cutPt = pCenter.clone().add(V((i - 1) * evaW.len * 0.035, evaW.len * 0.015, evaW.len * 0.03));
+        const cutPt = pCenter.clone().add(V((i - 1) * evaW.len * 0.045, evaW.len * 0.02, evaW.len * 0.032));
         const airlock = ownP.clone().add(V(Lown * 0.12, Lown * 0.03, Lown * 0.02));
         if (eva.phase === 'cutting') {
           const suitP = cutPt.clone().add(V(Math.sin(ph) * 8, 12 + Math.cos(ph * 1.3) * 4, 24));
           e.suit.position.copy(suitP);
+          e.suit.scale.setScalar(3.3);
           e.suit.lookAt(cutPt);
           e.spark.position.copy(cutPt);
-          e.spark.scale.setScalar(20 * (0.45 + 0.55 * Math.abs(Math.sin(ph * 9.0 + i))));
+          e.spark.scale.setScalar(34 * (0.55 + 0.45 * Math.abs(Math.sin(ph * 9.0 + i))));
           this._updateLine(e.beam, suitP, cutPt);
         } else {
           const u = eva.phase === 'carrying' ? eva.progress : 1 - eva.progress * 0.85;
           const suitP = cutPt.clone().lerp(airlock, clamp(u, 0.05, 0.95));
           e.suit.position.copy(suitP);
+          e.suit.scale.setScalar(2.8);
           e.suit.lookAt(airlock);
           e.crate.position.copy(suitP).add(V(0, -10, 6));
           e.crate.rotation.y += d * 0.7;
@@ -568,7 +575,7 @@ export class AftermathStage {
       }
 
       // Incoming visitor warning flare
-      if (this.visitorObj) {
+      if (this.visitorObj?.light) {
         this.visitorObj.root.visible = !!this.af.visitor;
         if (this.af.visitor) {
           const w0 = this.wreckObjs[0]?.root.position || V();
@@ -581,13 +588,11 @@ export class AftermathStage {
       this.ejectTime = (this.ejectTime || 0) + d;
       const t = this.ejectTime;
       const L = this.ownObj.len || 420;
-      // Keep both broken halves near matching depth so scale reads naturally
       if (this.ownObj.pieces[1]) {
         this.ownObj.pieces[1].position.set(L * (0.14 + Math.min(0.20, t * 0.02)), L * 0.02, 0);
       }
       this.ownObj.root.rotation.y += d * 0.02;
       this.ownObj.root.rotation.x += d * 0.01;
-      // Escape pod drifts clearly foreground-left so metallic capsule & window read crisply
       const dist = Math.min(L * 0.58, t * 24 + 28);
       this.podObj.g.position.set(
         L * 0.05 - dist * 0.55,
@@ -597,15 +602,14 @@ export class AftermathStage {
       this.podObj.g.rotation.y = 2.45 + Math.sin(t * 0.35) * 0.06;
       this.podObj.beacon.scale.setScalar(12 + 8 * Math.max(0, Math.sin(t * 5.2)));
       this.podObj.flame.scale.set(18 + 9 * Math.sin(t * 17), 7, 1);
-      if (this.visitorObj) {
-        this.visitorObj.root.visible = true;
-        const appr = Math.max(0.6, 1.0 - t * 0.03);
+      if (this.visitorObj?.inst) {
+        const appr = Math.max(0.72, 1.0 - t * 0.03);
         this.visitorObj.root.position.set(
-          (this.ejectOutcome === 'rescued' ? -L * 0.85 : L * 0.92) * appr,
-          L * 0.30,
-          -L * 1.15 * appr,
+          (this.ejectOutcome === 'rescued' ? -L * 0.42 : L * 0.56) * appr,
+          L * 0.34,
+          -L * 0.58 * appr,
         );
-        this.visitorObj.light.scale.setScalar(115 * (0.78 + 0.22 * Math.sin(t * 4.4)));
+        this.visitorObj.inst.burn?.(0.28, this.clock);
       }
     }
 

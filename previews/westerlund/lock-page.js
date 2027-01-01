@@ -21,7 +21,7 @@ function fits() { if (!modelOf(set.fleet, set.ship)) set.ship = 'small'; if (!FL
 const LAD = window.LADDER || null; if (LAD) set = { ...set, mode: 'quick', settled: false, ...LAD.set, how: { ...HOW } };
 const KEPT_RUN = 'nmb-lock-run';
 let _savedRun = null; try { _savedRun = JSON.parse(localStorage.getItem(KEPT_RUN)); } catch { /* none */ }
-const S = { f: null, stage: null, hud: null, cur: { x: innerWidth / 2, y: innerHeight / 2 }, weave: false, last: 0, held: null, paused: false, over: false, made: -1, tally: null, lesson: null, ears, hand: new Hand(), menu: null, menuKind: null, aftermath: null, afStage: null, afAskLeave: false, eject: null, afLast: 0, run: _savedRun ? CombatRun.fromJSON(_savedRun) : new CombatRun({ seed: 1 + Math.floor(Math.random() * 99999), ownModel: set.custom?.own?.model || 'exuPship2' }), runEnc: null }; window.lock = S;
+const S = { f: null, stage: null, hud: null, cur: { x: innerWidth / 2, y: innerHeight / 2 }, weave: false, last: 0, held: null, paused: false, over: false, made: -1, tally: null, lesson: null, ears, hand: new Hand(), menu: null, menuKind: null, aftermath: null, afStage: null, afAskLeave: false, afAskAction: null, afFromRun: false, afUiKey: '', afLoading: 0, oneOffFight: null, eject: null, afLast: 0, run: _savedRun ? CombatRun.fromJSON(_savedRun) : new CombatRun({ seed: 1 + Math.floor(Math.random() * 99999), ownModel: set.custom?.own?.model || 'exuPship2' }), runEnc: null }; window.lock = S;
 const keepRun = () => { if (!LAD) try { localStorage.setItem(KEPT_RUN, JSON.stringify(S.run.toJSON())); } catch { /* not kept */ } };
 // the digits of the HUD wait for no letter on the page: without this the first ones stand in another font
 for (const w of [400, 500, 600]) document.fonts?.load?.(`${w} 30px "Saira Condensed"`, 'Aa0123456789.')?.catch?.(() => {});
@@ -157,6 +157,11 @@ function fightFor(seed, practice = false) {
     const runSet = { ...set, mode: 'custom', custom: enc.custom, terrain: enc.terrain, scenario: enc.goal || 'standard', hullCarry: S.run.hullFrac };
     return new Fight(buildFightSpec(runSet, { seed, practice, urlOver: URL_OVER }));
   }
+  if (S.oneOffFight && !practice) {
+    const spec = S.oneOffFight;
+    S.oneOffFight = null;
+    return new Fight(buildFightSpec(spec, { seed, practice: false, urlOver: URL_OVER }));
+  }
   return new Fight(buildFightSpec(set, { seed, practice, urlOver: URL_OVER }));
 }
 async function begin(seed = +(q.get('seed') || 0) || 1 + Math.floor(Math.random() * 9999), bench = false) {
@@ -198,7 +203,7 @@ function toEar(e) { if (e.adrift && (e.kind === 'beaten' || e.kind === 'mate')) 
 function passing() { if (!S.passes?.length) return; S.passes = S.passes.filter((q) => { if (q.f !== S.f) return false; if (S.f.t < q.e.go) return true; ears.hear(q.e); return false; }); }
 function count(e) { const T = S.tally; if (['mark', 'primed', 'unmarked', 'spun', 'trust', 'call', 'mate'].includes(e.kind)) keysOf(); if (e.kind === 'fire' && e.great) { S.done.great = true; keysOf(); } if (e.kind === 'fire' && e.n) { T.strikes++; if (e.perfect) T.perfect++; S.done.fire = true; } if (e.kind === 'perfect') T.dodges++; if (e.kind === 'good') T.close++; if (e.kind === 'beaten' && e.adrift && !e.by) T.taken = (T.taken || 0) + 1; if (['perfect', 'good'].includes(e.kind)) S.done.dodge = (S.done.dodge || 0) + 1; if (e.kind === 'struck') { if (e.share === 1) T.struck++; keysOf(); } if (e.kind === 'face') { if (!e.self) S.done.face = true; keysOf(); } if (e.kind === 'range') S.done.range = true; if (e.kind === 'chain') { S.take?.link(); S.tally.chains++; for (const o of S.stage.run1?.guns || []) ears.hear({ kind: 'shot', what: o.what, gun: o.id, j: 0 }); } if (e.kind === 'chained') { S.take?.unlink(e.dies); S.done.chained = true; } if (e.kind === 'dying') { if (still) { S.stage.take = null; S.stage.zoom = 0; S.f.resume(); } else { S.take = S.stage.take; S.xDown = S.held != null; S.held = S.tap = null; $('keys').style.opacity = 0; } } if (e.kind === 'aim') { S.take = S.stage.take; S.xDown = S.held != null; S.held = S.tap = null; S.spot = null; $('keys').style.opacity = 0; } if (e.kind === 'close') S.brush = { from: performance.now(), way: [], down: false }; if (e.kind === 'missiles' || e.kind === 'burn') { S.done[e.kind] = true; keysOf(); } }
 function loop(now) {
-  requestAnimationFrame(loop); const began = Date.now(), c00 = performance.now(); ears.step(S); if (S.afStage && !document.hidden) { const adt = Math.min(.1, Math.max(0, (now - (S.afLast || now)) / 1000)); S.afLast = now; if (S.aftermath && !S.aftermath.ended && !S.afAskLeave) { const evs = S.aftermath.advance(adt); if (evs.length || (Math.floor(now / 250) !== Math.floor((now - adt * 1000) / 250))) renderAftermath(); } S.afStage.render(adt); return; } const { f, stage, hud } = S; if (!f || !stage || document.hidden) return; until(now); if (S.tabLater && !f.frozen && !S.paused) { S.tabLater = false; fixes(); } passing(); if (S.finished) { S.finished = false; return real(true); } const ms = now - (S.drawn || now), dt = S.bench?.beat || Math.min(.1, ms / 1000); S.drawn = now; if (ms > 2 && ms < 60) S.beat = (S.beat ?? ms / 1000) * .95 + .05 * ms / 1000; /* s from one picture to the next. What he sees is about two of them old */ if (S.brush && S.paused) for (const k of ['from', 'pressed', 'done']) { if (S.brush[k]) S.brush[k] += ms; } else if (S.brush) brushing(now); if (S.take && !S.paused) taking(dt); if (S.paused) whys(); else if ((f.t >= KEYS || f.over) && !$('keys').hidden) keysOf(); S.bench?.step(dt); /* what a picture costs, for the numbers of his run: the script before it, the space, the marks, and for each sixth picture the graphics card */ const c0 = performance.now(), card = LAD && !S.bench && (S.pics = (S.pics || 0) + 1) % 6 === 0 ? (stage.card ??= new Card(stage.R)) : null; card?.begin(); stage.frame(f, dt, now); card?.end(); if (card && !card.x) (S.fence ??= new Fence(stage.R.getContext())).ask(); /* this browser hides the timer of the card */ if (S.halves && !S.halves.step(ms)) { LAD?.card?.(S.halves.data); S.halves = null; } const c1 = performance.now(); if (S.bench) { const gl = stage.R.getContext(), px = S.px ??= new Uint8Array(4); if (gl.isContextLost?.()) { S.made = null; setup(); return say('The graphics card stopped. Try again.'); } gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); /* waits for the graphics card */ S.bench.cost(Date.now() - began, ms); say(`Measuring, ${S.bench.left} s. Esc stops it`); const f1 = S.bench.turn?.(); if (f1) bare(f1); if (S.bench.over) measured(); return; }
+  requestAnimationFrame(loop); const began = Date.now(), c00 = performance.now(); ears.step(S); if (S.afStage && !document.hidden) { const adt = Math.min(.1, Math.max(0, (now - (S.afLast || now)) / 1000)); S.afLast = now; if (S.aftermath && !S.aftermath.ended && !S.afAskLeave) { const evs = S.aftermath.advance(adt); if (evs.some((e) => e.kind === 'visitor_forced')) { engageVisitor(true); return; } if (evs.length || (Math.floor(now / 250) !== Math.floor((now - adt * 1000) / 250))) renderAftermath(); } S.afStage.render(adt); return; } const { f, stage, hud } = S; if (!f || !stage || document.hidden) return; until(now); if (S.tabLater && !f.frozen && !S.paused) { S.tabLater = false; fixes(); } passing(); if (S.finished) { S.finished = false; return real(true); } const ms = now - (S.drawn || now), dt = S.bench?.beat || Math.min(.1, ms / 1000); S.drawn = now; if (ms > 2 && ms < 60) S.beat = (S.beat ?? ms / 1000) * .95 + .05 * ms / 1000; /* s from one picture to the next. What he sees is about two of them old */ if (S.brush && S.paused) for (const k of ['from', 'pressed', 'done']) { if (S.brush[k]) S.brush[k] += ms; } else if (S.brush) brushing(now); if (S.take && !S.paused) taking(dt); if (S.paused) whys(); else if ((f.t >= KEYS || f.over) && !$('keys').hidden) keysOf(); S.bench?.step(dt); /* what a picture costs, for the numbers of his run: the script before it, the space, the marks, and for each sixth picture the graphics card */ const c0 = performance.now(), card = LAD && !S.bench && (S.pics = (S.pics || 0) + 1) % 6 === 0 ? (stage.card ??= new Card(stage.R)) : null; card?.begin(); stage.frame(f, dt, now); card?.end(); if (card && !card.x) (S.fence ??= new Fence(stage.R.getContext())).ask(); /* this browser hides the timer of the card */ if (S.halves && !S.halves.step(ms)) { LAD?.card?.(S.halves.data); S.halves = null; } const c1 = performance.now(); if (S.bench) { const gl = stage.R.getContext(), px = S.px ??= new Uint8Array(4); if (gl.isContextLost?.()) { S.made = null; setup(); return say('The graphics card stopped. Try again.'); } gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); /* waits for the graphics card */ S.bench.cost(Date.now() - began, ms); say(`Measuring, ${S.bench.left} s. Esc stops it`); const f1 = S.bench.turn?.(); if (f1) bare(f1); if (S.bench.over) measured(); return; }
   const r = Math.min(2, devicePixelRatio || 1), W = innerWidth, H = innerHeight; if (marks.width !== Math.round(W * r) || marks.height !== Math.round(H * r)) { marks.width = Math.round(W * r); marks.height = Math.round(H * r); } g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, W, H); if (S.menu || S.hand.ghost) { S.hand.rides(held(), dt); S.cur = S.hand.at; } /* the ghost stays with the ship that he holds */ if (now - (S.boxed ?? -1e9) > 120) { S.boxed = now; hud.page = boxes(); } $('keys').style.visibility = hud.alerts?.now && !S.paused ? 'hidden' : ''; hud.draw(g, f, { W, H, see: (p) => stage.see(p), px: (m, p) => stage.px(m, p), cur: S.over ? null : S.cur, ghost: S.menu ? null : S.hand.ghost, menu: menuNow(), work: atWork(), dt, still, hint: hint(), hull: stage.outline(), plain: stage.zoom > .3 || !!S.take?.great }); stage.ghosts(S.hud.behind || 0, dt); LAD?.sees?.(S.hud, dt, stage.pace, S.cost); S.cost = { script: c0 - c00, space: c1 - c0, marks: performance.now() - c1, card: stage.card?.x ? stage.card.ms : S.fence?.ms ?? null, last: stage.card?.x ? stage.card.ms : S.fence?.l.at(-1) ?? null /* of the newest picture alone */ }; marks.style.opacity = S.take?.great && S.take.phase !== 'home' ? (['turn', 'gather'].includes(S.take.phase) ? Math.max(0, 1 - S.take.age * 4) : S.take.phase === 'hit' ? Math.min(1, S.take.t * 3) : 0) : ''; if (S.brush) reticle(now, H / 810); if (S.take) aiming(dt); if (S.lesson) { teach(); hud.tags(g, S.lesson.tags, { W, H }); $('acts').classList.toggle('low', !!S.take); }
   const p = f.pass, near = f.line.length && p.mid - f.u < .02 && p.mid - f.u > -.1, key = `${p.u0} ${p.at4 ?? ''}`; if (near && S.ticked !== key) { S.ticked = key; ears.tick(p.all); } if (f.over && !S.over && (f.t > f.over.t + 5 + waits(f) || !S.take && !f.painting && stage.gone(f) > waits(f))) finish(); /* the words wait until the last ship has burnt out */ if (S.held && !S.paused && now - S.held > 300) { S.held = null; press('burn'); } if (S.wAt && !S.paused && now - S.wAt > 220) { S.wAt = null; if (f.wings) f.steers('push'); else ranges(-1); } /* W held: straight at them */ if (f.few) { if (f.few.held > f.t) S.off = true; else if (S.off) { S.off = false; if (S.steer && !S.wAt && f.wings && !S.paused) f.steers(S.steer === 'KeyS' || S.steer === 'ArrowDown' ? 'away' : 'push'); } } /* his key stayed down while their Disruptor held him: it counts again */ if (S.menu && !f.choosing) menu(null); /* a scene or the end has closed it */
 }
@@ -246,14 +251,16 @@ function finish() {
     const casTxt = cas.events.length ? ` · Crew: ${cas.events.filter((e) => e.kind === 'dead').length} dead, ${cas.events.filter((e) => e.kind === 'wounded').length} wounded` : '';
     runNote = `<p>Combat Efficiency: <b>${rec.eff}%</b> · Commander Renown: <b>${rec.renown}</b> · Bounties: <b>${rec.bounty} cr</b>${mercyBounty ? ` (+${mercyBounty} mercy)` : ''}${casTxt}${rec.atPort ? ' · Port open for refit.' : ''}</p>`;
   } else {
-    const cas = applyBattleCasualties(S.run.crew, { hullFrac: Math.max(0, f.me.hull / Math.max(1, f.me.full)), struck: T.struck, won: !!f.over.won, shipLost, seed: S.seed || 1, fleet: f.me.fleet });
+    const cas = applyBattleCasualties(S.lastBattleCrew || null, { hullFrac: Math.max(0, f.me.hull / Math.max(1, f.me.full)), struck: T.struck, won: !!f.over.won, shipLost, seed: S.seed || 1, fleet: f.me.fleet });
+    S.lastBattleCrew = cas.crew;
     S.lastCasualties = cas.events;
   }
   const hasWrecks = f.over.won && f.s.some((s) => s.k && s.gone && !s.absent && !s.escaped);
   const n = (x, a, b) => `${x} ${x === 1 ? a : b}`;
-  const aftermathBtn = hasWrecks ? '<button class="main" data-act="aftermath">Survey wrecks</button>' : '';
-  const ejectBtn = shipLost ? '<button class="main" data-act="eject">Eject pod</button>' : '';
-  $('end').innerHTML = `<p class="big">${title}</p><p>${sub}</p>${runNote}<p>${n(T.strikes, 'strike', 'strikes')}, ${T.perfect} perfect.${T.chains ? ` ${n(T.chains, W.chain, `${W.chain}s`)}.` : ''} ${n(T.dodges, 'perfect dodge', 'perfect dodges')}, ${T.close} close. ${n(T.struck, 'hit', 'hits')} taken.${T.taken ? ` ${n(T.taken, 'ship', 'ships')} disabled for salvage.` : ''}</p><div>${aftermathBtn}${ejectBtn}<button class="main" data-act="${set.mode === 'run' ? 'setup' : 'again'}">${set.mode === 'run' ? (S.run.atPort ? 'Enter port' : 'Continue run') : 'Again'}</button>${set.mode !== 'run' && f.over.won && FIGHTS[set.fight + 1] && !FIGHTS[set.fight + 1].soon ? '<button class="main" data-act="next">Next fight</button>' : ''}<button class="main" data-act="setup">Change the setup</button></div>`;
+  const endBtns = shipLost
+    ? '<button class="main" data-act="eject">Eject pod</button>'
+    : `${hasWrecks ? '<button class="main" data-act="aftermath">Survey wrecks</button>' : ''}<button class="main" data-act="${set.mode === 'run' ? 'setup' : 'again'}">${set.mode === 'run' ? (S.run.atPort ? 'Enter port' : 'Continue run') : 'Again'}</button>${set.mode !== 'run' && f.over.won && FIGHTS[set.fight + 1] && !FIGHTS[set.fight + 1].soon ? '<button class="main" data-act="next">Next fight</button>' : ''}<button class="main" data-act="setup">Change the setup</button>`;
+  $('end').innerHTML = `<p class="big">${title}</p><p>${sub}</p>${runNote}<p>${n(T.strikes, 'strike', 'strikes')}, ${T.perfect} perfect.${T.chains ? ` ${n(T.chains, W.chain, `${W.chain}s`)}.` : ''} ${n(T.dodges, 'perfect dodge', 'perfect dodges')}, ${T.close} close. ${n(T.struck, 'hit', 'hits')} taken.${T.taken ? ` ${n(T.taken, 'ship', 'ships')} disabled for salvage.` : ''}</p><div>${endBtns}</div>`;
   $('end').className = f.over.won ? '' : 'lost'; $('end').hidden = false; $('end').querySelector('button').focus({ preventScroll: true });
 }
 // ---------- the perfect shot: the clock of the scene, and what the hand sees while it picks
@@ -332,7 +339,7 @@ addEventListener('mouseup', (e) => { if (e.button === 0) strokeOff(); if (e.butt
 function onward(skip) { if (!S.lesson) return; if (skip) return real(false); S.take?.skip(); if (S.f?.painting) S.f.resume(); if (S.f) S.f.later = []; S.lesson.ask(); }
 $('acts').addEventListener('click', (e) => { const a = e.target.closest('[data-act]')?.dataset.act; if (a) { e.target.closest('button').blur(); onward(a === 'skip'); } });
 const KEY = { KeyA: 'port', ArrowLeft: 'port', KeyD: 'star', ArrowRight: 'star', KeyW: 'bow', ArrowUp: 'bow' }, FAR = { KeyS: 1, ArrowDown: 1 }; /* Q and E carry no distance any more: "Yes, drop Q and E" (the Maintainer, 2026-12-30). W held on closes in, S moves away */ function ranges(d) { const l = ['near', 'mid', 'far']; until(performance.now()); S.f.stand(l[Math.max(0, Math.min(2, l.indexOf(S.f.range) + d))]); }
-addEventListener('keydown', (e) => { if (S.aftermath && !S.aftermath.ended && e.code === 'KeyM' && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); requestMoveOn(); return; } const stops = e.code === 'Escape' || e.code === 'KeyP'; if (e.target?.closest?.('.sound') && !stops) return; /* the volume has the keys, but never the pause */ if (S.bench && e.code === 'Escape') return setup(); if (e.code === 'Tab' && S.f && !S.over && !S.paused && !e.ctrlKey && !e.altKey && !e.metaKey) { e.preventDefault(); ears.wake(); if (!e.repeat) fixes(); return; } const bankN = e.altKey && !e.ctrlKey && !e.metaKey && !e.repeat && S.f && !S.over && !S.paused && /^(Digit|Numpad)([1-8])$/.exec(e.code); if (bankN && S.f.me?.real) { e.preventDefault(); S.f.toggleChoice(+bankN[2] - 1); return; } if (e.repeat || !S.f || S.over || e.ctrlKey || e.metaKey || e.altKey) return; ears.wake(); if (S.f.over && !S.f.over.won && !S.paused && !stops && !['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) { e.preventDefault(); return press('fire'); } /* his ship is gone: any key goes on */ if (stops) { e.preventDefault(); return pause(!S.paused); } if (S.paused && (e.code === 'Enter' || e.code === 'Space')) return; /* the button has them */ if (e.code === 'Space') { e.preventDefault(); return S.f.frozen ? (S.f.painting.great ? tapped(clock(e)) : void (S.space = true) /* the third mark comes with this hit: she fires when the eye is back */) : S.brush ? undefined : press('great', clock(e)); } const N = /^(Digit|Numpad)([1-9])$/.exec(e.code); if (N && S.f.few) { const m = STRONG[N[2] - 1]; if (!m || S.f.frozen || S.paused || S.menu) return; e.preventDefault(); until(clock(e)); S.f.few.fires(m.id); return news(); } /* one press, one missile, and always the same key for the same kind */ if (N && MISSILES[N[2] - 1]) return void S.f.pick(MISSILES[N[2] - 1].id); if (e.code === 'KeyR') return rDown(clock(e)); if (e.code === 'KeyC') return S.f.frozen ? undefined : press('chaff', clock(e)); if (e.code === 'KeyE') return void menu(true, 'e'); if (e.code === 'KeyQ' && S.f.plan && !S.lesson && !S.paused && !S.f.over) return void menu(true, 'q'); if (e.code === 'KeyB' && S.f.plan && !S.lesson && !S.paused && !S.f.over && !S.f.frozen) { until(clock(e)); const res = S.f.board(S.f.cur); S.hud.word(res.ok ? `Boarding pod away (${res.left} left)` : res.why === 'forbidden' ? 'Cannot board Congress, ASI, or Reach' : res.why === 'empty' ? 'No boarding pods left' : res.why === 'cooldown' ? 'Boarding bay reloading' : res.why === 'inflight' ? 'Boarding pod already in flight' : 'Drop shield to board', res.ok ? [159, 214, 255] : [255, 170, 120], 'own'); return news(); } if (!S.paused && !S.f.over && S.f.plan?.mercy?.hail && ['KeyY', 'KeyG', 'KeyN'].includes(e.code)) { const map = { KeyY: 'accept', KeyG: 'offer', KeyN: 'refuse' }; const r = S.f.mercy(map[e.code]); if (r) S.hud.word(r.choice === 'offer' ? `Offer taken (+${r.bounty} cr)` : r.choice === 'accept' ? 'Mercy accepted' : 'Mercy refused', [255, 226, 160], 'own'); return news(); } if (e.key === 'Shift') S.shift = true; if (e.code === 'KeyX') S.xDown = true; if (S.lesson && (e.code === 'KeyT' || e.code === 'Enter')) { e.preventDefault(); if (!S.paused) onward(e.code === 'KeyT'); return; } if (e.code === 'KeyV' && S.f.duels) { until(performance.now()); return void S.f.toggleSpread(); } if (e.code === 'KeyF') { until(performance.now()); return void (S.f.duels ? S.f.lead(S.stage.W ? meant() : S.f.cur) : S.f.toggleSpread()); } if (S.f.frozen) return; if (e.key === 'Shift') return press('dodge', clock(e)); if (e.code === 'KeyX') { S.held = performance.now(); return; } if (S.f.wings && (e.code === 'KeyS' || e.code === 'ArrowDown')) { e.preventDefault(); until(performance.now()); S.steer = e.code; S.f.steers('away'); return; } if (FAR[e.code]) { e.preventDefault(); return ranges(1); } if (e.code === 'KeyW' || e.code === 'ArrowUp') { if (S.f.plan?.prompt?.key === 'W') S.f.plan.counter('cover'); S.steer = e.code; S.wAt = performance.now(); if (S.lesson && S.f.holds('face') && !S.f.holds('range')) return; /* the step about the distance: W only closes in */ } if (KEY[e.code]) { e.preventDefault(); press(KEY[e.code], clock(e)); } });
+addEventListener('keydown', (e) => { if (S.aftermath && !S.aftermath.ended && e.code === 'KeyM' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); requestMoveOn(); return; } const stops = e.code === 'Escape' || e.code === 'KeyP'; if (e.target?.closest?.('.sound') && !stops) return; /* the volume has the keys, but never the pause */ if (S.bench && e.code === 'Escape') return setup(); if (e.code === 'Tab' && S.f && !S.over && !S.paused && !e.ctrlKey && !e.altKey && !e.metaKey) { e.preventDefault(); ears.wake(); if (!e.repeat) fixes(); return; } const bankN = e.altKey && !e.ctrlKey && !e.metaKey && !e.repeat && S.f && !S.over && !S.paused && /^(Digit|Numpad)([1-8])$/.exec(e.code); if (bankN && S.f.me?.real) { e.preventDefault(); S.f.toggleChoice(+bankN[2] - 1); return; } if (e.repeat || !S.f || S.over || e.ctrlKey || e.metaKey || e.altKey) return; ears.wake(); if (S.f.over && !S.f.over.won && !S.paused && !stops && !['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) { e.preventDefault(); return press('fire'); } /* his ship is gone: any key goes on */ if (stops) { e.preventDefault(); return pause(!S.paused); } if (S.paused && (e.code === 'Enter' || e.code === 'Space')) return; /* the button has them */ if (e.code === 'Space') { e.preventDefault(); return S.f.frozen ? (S.f.painting.great ? tapped(clock(e)) : void (S.space = true) /* the third mark comes with this hit: she fires when the eye is back */) : S.brush ? undefined : press('great', clock(e)); } const N = /^(Digit|Numpad)([1-9])$/.exec(e.code); if (N && S.f.few) { const m = STRONG[N[2] - 1]; if (!m || S.f.frozen || S.paused || S.menu) return; e.preventDefault(); until(clock(e)); S.f.few.fires(m.id); return news(); } /* one press, one missile, and always the same key for the same kind */ if (N && MISSILES[N[2] - 1]) return void S.f.pick(MISSILES[N[2] - 1].id); if (e.code === 'KeyR') return rDown(clock(e)); if (e.code === 'KeyC') return S.f.frozen ? undefined : press('chaff', clock(e)); if (e.code === 'KeyE') return void menu(true, 'e'); if (e.code === 'KeyQ' && S.f.plan && !S.lesson && !S.paused && !S.f.over) return void menu(true, 'q'); if (e.code === 'KeyB' && S.f.plan && !S.lesson && !S.paused && !S.f.over && !S.f.frozen) { until(clock(e)); const res = S.f.board(S.f.cur); S.hud.word(res.ok ? `Boarding pod away (${res.left} left)` : res.why === 'forbidden' ? 'Cannot board Congress, ASI, or Reach' : res.why === 'empty' ? 'No boarding pods left' : res.why === 'cooldown' ? 'Boarding bay reloading' : res.why === 'inflight' ? 'Boarding pod already in flight' : 'Drop shield to board', res.ok ? [159, 214, 255] : [255, 170, 120], 'own'); return news(); } if (!S.paused && !S.f.over && S.f.plan?.mercy?.hail && ['KeyY', 'KeyG', 'KeyN'].includes(e.code)) { const map = { KeyY: 'accept', KeyG: 'offer', KeyN: 'refuse' }; const r = S.f.mercy(map[e.code]); if (r) S.hud.word(r.choice === 'offer' ? `Offer taken (+${r.bounty} cr)` : r.choice === 'accept' ? 'Mercy accepted' : 'Mercy refused', [255, 226, 160], 'own'); return news(); } if (e.key === 'Shift') S.shift = true; if (e.code === 'KeyX') S.xDown = true; if (S.lesson && (e.code === 'KeyT' || e.code === 'Enter')) { e.preventDefault(); if (!S.paused) onward(e.code === 'KeyT'); return; } if (e.code === 'KeyV' && S.f.duels) { until(performance.now()); return void S.f.toggleSpread(); } if (e.code === 'KeyF') { until(performance.now()); return void (S.f.duels ? S.f.lead(S.stage.W ? meant() : S.f.cur) : S.f.toggleSpread()); } if (S.f.frozen) return; if (e.key === 'Shift') return press('dodge', clock(e)); if (e.code === 'KeyX') { S.held = performance.now(); return; } if (S.f.wings && (e.code === 'KeyS' || e.code === 'ArrowDown')) { e.preventDefault(); until(performance.now()); S.steer = e.code; S.f.steers('away'); return; } if (FAR[e.code]) { e.preventDefault(); return ranges(1); } if (e.code === 'KeyW' || e.code === 'ArrowUp') { if (S.f.plan?.prompt?.key === 'W') S.f.plan.counter('cover'); S.steer = e.code; S.wAt = performance.now(); if (S.lesson && S.f.holds('face') && !S.f.holds('range')) return; /* the step about the distance: W only closes in */ } if (KEY[e.code]) { e.preventDefault(); press(KEY[e.code], clock(e)); } });
 addEventListener('keyup', (e) => { if (e.code === S.steer) { S.steer = S.wAt = null; if (S.f) { until(performance.now()); S.f.steers(null); } } if (e.code === 'Tab') S.tabAt = null; if (e.code === 'KeyX') S.xDown = false; if (e.key === 'Shift') { S.shift = false; if (S.weave && S.done) S.done.weave = true; S.weave = false; } if (e.code === 'KeyX') S.held = null; if (e.code === 'KeyR') S.tube = false; if (e.code === 'KeyE' && S.menuKind === 'e') menu(false); if (e.code === 'KeyQ' && S.menuKind === 'q') menu(false); });
 // the page never scrolls under a fight
 marks.addEventListener('wheel', (e) => e.preventDefault(), { passive: false });
@@ -348,11 +355,15 @@ function whys() {
 }
 // ---------- Job 17: Aftermath & Eject (real 3D drifting wrecks, EVA salvage, part-gated time-lapse repairs, escape pod)
 function closeAftermath() {
+  S.afLoading++;
   S.afStage?.free?.();
   S.afStage = null;
   S.aftermath = null;
   S.eject = null;
   S.afAskLeave = false;
+  S.afAskAction = null;
+  S.afFromRun = false;
+  S.afUiKey = '';
   $('aftermath').hidden = true;
   $('eject').hidden = true;
   $('aftermath').innerHTML = '';
@@ -370,15 +381,19 @@ function resetCanvas() {
 }
 async function openAftermath(opts = null) {
   const f = S.f;
+  const isDemo = !!opts?.demo;
+  const fromRun = !isDemo && set.mode === 'run';
   const seed = opts?.seed || S.seed || 7;
   const ownModel = opts?.ownModel || f?.me?.model || (set.mode === 'custom' ? set.custom?.own?.model : null) || 'exuPship2';
   const ownMeta = rosterOf(ownModel);
   const hullFrac = opts?.hullFrac ?? (f ? Math.max(0.12, f.me.hull / Math.max(1, f.me.full)) : 0.52);
-  const wrecks = opts?.wrecks || (f ? buildWrecksFromFight(f, { seed }) : defaultDemoWrecks(seed));
+  const runTag = fromRun ? `f${S.run.fightNo}-${seed}` : `d${seed}`;
+  const wrecks = opts?.wrecks || (f ? buildWrecksFromFight(f, { seed, runTag }) : defaultDemoWrecks(seed));
   const useWrecks = wrecks.length ? wrecks : defaultDemoWrecks(seed);
-  const crew = opts?.crew || S.run.crew;
-  const inv = opts?.inv || S.run.inv;
-  const bounty = opts?.bounty ?? Math.max(420, S.run.bounty || 420);
+  const crew = opts?.crew || (fromRun ? S.run.crew : S.lastBattleCrew || null);
+  const inv = opts?.inv || (fromRun ? S.run.inv : null);
+  // Real balance in run mode (never invent free 420 credits!); default 420 only for ?aftermath=1 demo
+  const bounty = opts?.bounty ?? (isDemo ? 420 : fromRun ? S.run.bounty : 420);
   const af = new AftermathState({
     seed,
     ownModel,
@@ -395,10 +410,13 @@ async function openAftermath(opts = null) {
   S.f = null;
   S.over = true;
   S.paused = false;
-  S.aftermath = af;
+  S.aftermath = null; // keep null during load so loop() & KeyM cannot advance/race before scene is ready
   S.afAskLeave = false;
+  S.afAskAction = null;
+  S.afFromRun = fromRun;
+  S.afUiKey = '';
   S.eject = null;
-  S.afLast = performance.now();
+  const loadId = ++S.afLoading;
   $('start').hidden = $('end').hidden = $('wait').hidden = $('keys').hidden = $('teach').hidden = $('acts').hidden = true;
   marks.classList.remove('live');
   g.clearRect(0, 0, marks.width, marks.height);
@@ -407,21 +425,90 @@ async function openAftermath(opts = null) {
   try {
     const c = resetCanvas();
     const stage = new AftermathStage(c, { mode: 'aftermath', soft: !q.has('fine') && weak() });
-    S.afStage = stage;
     await stage.loadAftermath(af);
+    if (S.afLoading !== loadId) { stage.free?.(); return; }
+    S.afStage = stage;
+    S.aftermath = af;
+    S.afLast = performance.now();
     say('');
     $('aftermath').hidden = false;
-    renderAftermath();
+    renderAftermath(true);
   } catch (e) {
+    if (S.afLoading !== loadId) return;
     console.error(e);
     closeAftermath();
     setup();
     fault('Could not load aftermath scene.');
   }
 }
-function renderAftermath() {
+function afStructKey(af) {
+  const modsKey = af.wrecks.map((q) => `${q.id}:${q.stripped ? 1 : 0}:${q.modules.map((m) => (m.taken ? 1 : 0)).join('')}:${q.survivors.filter((s) => !s.rescued).length}`).join('|');
+  return [
+    af.selectedId,
+    af.eva ? `eva-${af.eva.phase}` : 'noeva',
+    af.repair ? 'rep' : 'norep',
+    af.help ? `help-${af.help.kind}` : 'nohelp',
+    af.visitor ? `vis-${af.visitor.kind}` : 'novis',
+    af.canRepair().ok ? 'canrep' : 'norepbtn',
+    S.afAskLeave ? 'ask' : 'noask',
+    S.afAskAction || '',
+    af.bounty >= AFTERMATH_CFG.help.faction.cost ? 'hf' : 'nhf',
+    af.bounty >= AFTERMATH_CFG.help.nearby.cost ? 'hn' : 'nhn',
+    af.fitCrew.length,
+    af.woundedCrew.length,
+    af.deadCrew.length,
+    af.inv.modules.length,
+    af.log.length,
+    af.log.at(-1)?.text || '',
+    modsKey,
+  ].join('::');
+}
+function patchAftermathLive(af) {
+  const root = $('aftermath');
+  if (!root || root.hidden) return;
+  const setTxt = (id, v) => { const el = root.querySelector(`[data-live="${id}"]`); if (el) el.textContent = v; };
+  const riskPct = Math.round(af.risk * 100);
+  const hullPct = Math.round(af.hullFrac * 100);
+  setTxt('hull', `${hullPct}%`);
+  setTxt('own-hull', `${hullPct}%`);
+  setTxt('plate', `${af.inv.plate}`);
+  setTxt('parts', `${af.inv.parts}`);
+  setTxt('time', `${Math.round(af.minutes)}m`);
+  setTxt('risk', `${riskPct}%`);
+  const riskSpan = root.querySelector('[data-live="risk-wrap"]');
+  if (riskSpan) riskSpan.className = riskPct >= 65 ? 'af-risk-high' : riskPct >= 35 ? 'af-risk-mid' : '';
+  if (af.eva) {
+    const pct = `${Math.round(af.eva.progress * 100)}%`;
+    setTxt('eva-pct', pct);
+    const bar = root.querySelector('[data-live="eva-bar"]');
+    if (bar) bar.style.width = pct;
+  }
+  if (af.repair) {
+    const pct = `${Math.round(af.repair.progress * 100)}%`;
+    setTxt('rep-pct', pct);
+    const bar = root.querySelector('[data-live="rep-bar"]');
+    if (bar) bar.style.width = pct;
+  }
+  if (af.help) {
+    const pct = `${Math.round(af.help.progress * 100)}%`;
+    setTxt('help-pct', pct);
+    const bar = root.querySelector('[data-live="help-bar"]');
+    if (bar) bar.style.width = pct;
+  }
+  if (af.visitor) {
+    setTxt('vis-eta', `${Math.max(0, Math.ceil(af.visitor.etaMin ?? 0))}m`);
+  }
+}
+function renderAftermath(force = false) {
   const af = S.aftermath;
   if (!af) return;
+  const key = afStructKey(af);
+  // Only rebuild innerHTML when buttons/structure change — NEVER drop live button clicks during 250ms updates!
+  if (!force && key === S.afUiKey) {
+    patchAftermathLive(af);
+    return;
+  }
+  S.afUiKey = key;
   const riskPct = Math.round(af.risk * 100);
   const riskCls = riskPct >= 65 ? 'af-risk-high' : riskPct >= 35 ? 'af-risk-mid' : '';
   const hullPct = Math.round(af.hullFrac * 100);
@@ -434,67 +521,69 @@ function renderAftermath() {
       const tag = surv ? `<span class="af-dot">${surv} alive</span>` : openMods ? `<small>${openMods} mod</small>` : `<small>${q.stripped ? 'stripped' : 'hull'}</small>`;
       return `<button data-af="fly" data-id="${q.id}" aria-pressed="${af.selectedId === q.id}"><span>${q.name}</span>${tag}</button>`;
     }),
-    `<button data-af="fly" data-id="own" aria-pressed="${af.selectedId === 'own'}"><span>${af.ownName}</span><small>${hullPct}%</small></button>`,
+    `<button data-af="fly" data-id="own" aria-pressed="${af.selectedId === 'own'}"><span>${af.ownName}</span><small data-live="own-hull">${hullPct}%</small></button>`,
   ].join('');
 
   let workHtml = '';
   if (af.visitor) {
-    workHtml += `<div class="af-alert"><span>${af.visitor.label} closing fast</span><button data-af="engage">Engage</button></div>`;
+    const eta = Math.max(0, Math.ceil(af.visitor.etaMin ?? 0));
+    workHtml += `<div class="af-alert"><span>${af.visitor.label} closing in (<b data-live="vis-eta">${eta}m</b>)</span><button data-af="engage">Engage</button></div>`;
   }
   if (af.eva) {
     const label = af.eva.phase === 'cutting' ? `EVA cutting: ${af.eva.label}` : af.eva.phase === 'carrying' ? `Carrying aboard: ${af.eva.label}` : 'EVA returning';
-    workHtml += `<div class="af-work"><span>${label}</span><div class="af-bar"><i style="width:${Math.round(af.eva.progress * 100)}%"></i></div><span>${Math.round(af.eva.progress * 100)}%</span>${af.eva.phase !== 'returning' ? '<button data-af="recall">Recall</button>' : ''}</div>`;
+    workHtml += `<div class="af-work"><span>${label}</span><div class="af-bar"><i data-live="eva-bar" style="width:${Math.round(af.eva.progress * 100)}%"></i></div><span data-live="eva-pct">${Math.round(af.eva.progress * 100)}%</span>${af.eva.phase !== 'returning' ? '<button data-af="recall">Recall</button>' : ''}</div>`;
   }
   if (af.repair) {
-    workHtml += `<div class="af-work"><span>Time-lapse repair (${hullPct}%)</span><div class="af-bar"><i style="width:${Math.round(af.repair.progress * 100)}%"></i></div><span>${Math.round(af.repair.progress * 100)}%</span></div>`;
+    workHtml += `<div class="af-work"><span>Repairing hull</span><div class="af-bar"><i data-live="rep-bar" style="width:${Math.round(af.repair.progress * 100)}%"></i></div><span data-live="rep-pct">${Math.round(af.repair.progress * 100)}%</span></div>`;
   }
   if (af.help) {
-    workHtml += `<div class="af-work"><span>${af.help.label} inbound</span><div class="af-bar"><i style="width:${Math.round(af.help.progress * 100)}%"></i></div><span>${Math.round(af.help.progress * 100)}%</span></div>`;
+    workHtml += `<div class="af-work"><span>${af.help.label} inbound</span><div class="af-bar"><i data-live="help-bar" style="width:${Math.round(af.help.progress * 100)}%"></i></div><span data-live="help-pct">${Math.round(af.help.progress * 100)}%</span></div>`;
   }
 
   let panelHtml = '';
   const chk = af.canRepair();
   const need = repairCost(af.hullFrac, af.ownLen);
+  const blockedByVis = !!af.visitor;
   if (w) {
     const openSurv = w.survivors.filter((s) => !s.rescued).length;
-    const modRows = w.modules.map((m) => `<div class="af-mod-row"><span><b>${m.name}</b> <small>+${m.plate} plate, +${m.parts} parts</small></span><button data-af="cut" data-id="${w.id}" data-mod="${m.id}"${m.taken || af.eva || af.repair ? ' disabled' : ''}>${m.taken ? 'Cut' : 'EVA cut'}</button></div>`).join('');
-    const repLabel = af.hullFrac >= 0.995 ? 'Hull intact' : chk.ok ? `Repair (${need.plate} plate, ${need.parts} parts)` : `Repair needs ${need.plate} plate, ${need.parts} parts`;
+    const modRows = w.modules.map((m) => `<div class="af-mod-row"><span><b>${m.name}</b> <small>+${m.plate} plate, +${m.parts} parts</small></span><button data-af="cut" data-id="${w.id}" data-mod="${m.id}"${blockedByVis || m.taken || af.eva || af.repair ? ' disabled' : ''}>${m.taken ? 'Cut' : 'EVA cut'}</button></div>`).join('');
+    const repLabel = blockedByVis ? 'Engage or move on' : af.hullFrac >= 0.995 ? 'Hull intact' : chk.ok ? `Repair (${need.plate} plate, ${need.parts} parts)` : `Repair needs ${need.plate} plate, ${need.parts} parts`;
     panelHtml = `<h2>${w.name} · ${FLEETS[w.fleet]?.short || w.fleet.toUpperCase()} ${w.disabled ? 'disabled hulk' : 'wreck'}</h2>
 <div class="af-mods">${modRows}</div>
 <div class="af-acts">
-  <button data-af="strip" data-id="${w.id}"${w.stripped || af.eva || af.repair ? ' disabled' : ''}>Strip hull (+${Math.min(w.plateKg, AFTERMATH_CFG.stripKg.plate)} plate, +${Math.min(w.partsKg, AFTERMATH_CFG.stripKg.parts)} parts)</button>
-  ${openSurv ? `<button class="af-rescue" data-af="rescue" data-id="${w.id}">Rescue ${openSurv} survivor${openSurv > 1 ? 's' : ''}</button>` : ''}
-  <button class="af-repair" data-af="repair"${!chk.ok || af.eva || af.repair ? ' disabled' : ''}>${repLabel}</button>
+  <button data-af="strip" data-id="${w.id}"${blockedByVis || w.stripped || af.eva || af.repair ? ' disabled' : ''}>Strip hull (+${Math.min(w.plateKg, AFTERMATH_CFG.stripKg.plate)} plate, +${Math.min(w.partsKg, AFTERMATH_CFG.stripKg.parts)} parts)</button>
+  ${openSurv ? `<button class="af-rescue" data-af="rescue" data-id="${w.id}"${blockedByVis ? ' disabled' : ''}>Rescue ${openSurv} survivor${openSurv > 1 ? 's' : ''}</button>` : ''}
+  <button class="af-repair" data-af="repair"${blockedByVis || !chk.ok || af.eva || af.repair ? ' disabled' : ''}>${repLabel}</button>
 </div>
 <div class="af-acts">
-  <button data-af="help" data-kind="faction"${af.help || af.bounty < AFTERMATH_CFG.help.faction.cost ? ' disabled' : ''}>Call faction (${AFTERMATH_CFG.help.faction.cost} cr)</button>
-  <button data-af="help" data-kind="nearby"${af.help || af.bounty < AFTERMATH_CFG.help.nearby.cost ? ' disabled' : ''}>Nearby ship (${AFTERMATH_CFG.help.nearby.cost} cr)</button>
+  <button data-af="help" data-kind="faction"${blockedByVis || af.help || af.bounty < AFTERMATH_CFG.help.faction.cost ? ' disabled' : ''}>Call faction (${AFTERMATH_CFG.help.faction.cost} cr)</button>
+  <button data-af="help" data-kind="nearby"${blockedByVis || af.help || af.bounty < AFTERMATH_CFG.help.nearby.cost ? ' disabled' : ''}>Nearby ship (${AFTERMATH_CFG.help.nearby.cost} cr)</button>
 </div>`;
   } else {
-    const whyRep = af.repair ? 'Crew working on hull in time-lapse.' : chk.ok ? `Ready: +${Math.round(need.gain * 100)}% hull in time-lapse.` : chk.why === 'full' ? 'Hull is intact.' : `Need ${need.plate} plate and ${need.parts} parts (have ${af.inv.plate}/${af.inv.parts}). Cut nearby wrecks or call for supply.`;
+    const whyRep = blockedByVis ? 'Incoming contact — engage or move on.' : af.repair ? 'Crew working on hull in time-lapse.' : chk.ok ? `Ready: +${Math.round(need.gain * 100)}% hull in time-lapse.` : chk.why === 'full' ? 'Hull is intact.' : `Need ${need.plate} plate and ${need.parts} parts (have ${af.inv.plate}/${af.inv.parts}). Cut nearby wrecks or call for supply.`;
     panelHtml = `<h2>${af.ownName} · Field repairs</h2>
 <p class="af-crew">${whyRep}</p>
 <div class="af-acts">
-  <button class="af-repair" data-af="repair"${!chk.ok || af.eva || af.repair ? ' disabled' : ''}>${af.repair ? 'Repairing...' : chk.ok ? `Start repair (${need.plate} plate, ${need.parts} parts)` : 'Repair needs parts'}</button>
-  <button data-af="help" data-kind="faction"${af.help || af.bounty < AFTERMATH_CFG.help.faction.cost ? ' disabled' : ''}>Call faction (${AFTERMATH_CFG.help.faction.cost} cr)</button>
-  <button data-af="help" data-kind="nearby"${af.help || af.bounty < AFTERMATH_CFG.help.nearby.cost ? ' disabled' : ''}>Nearby ship (${AFTERMATH_CFG.help.nearby.cost} cr)</button>
+  <button class="af-repair" data-af="repair"${blockedByVis || !chk.ok || af.eva || af.repair ? ' disabled' : ''}>${af.repair ? 'Repairing...' : chk.ok ? `Start repair (${need.plate} plate, ${need.parts} parts)` : 'Repair needs parts'}</button>
+  <button data-af="help" data-kind="faction"${blockedByVis || af.help || af.bounty < AFTERMATH_CFG.help.faction.cost ? ' disabled' : ''}>Call faction (${AFTERMATH_CFG.help.faction.cost} cr)</button>
+  <button data-af="help" data-kind="nearby"${blockedByVis || af.help || af.bounty < AFTERMATH_CFG.help.nearby.cost ? ' disabled' : ''}>Nearby ship (${AFTERMATH_CFG.help.nearby.cost} cr)</button>
 </div>`;
   }
   const lastLog = af.visitor ? '' : (af.log.at(-1)?.text || '');
   const confirmHtml = S.afAskLeave
-    ? `<div class="af-confirm"><div class="af-confirm-box"><p>Crew are still outside on EVA. Recall them first or depart without them?</p><div><button data-af="cancel-leave">Recall & stay</button><button class="warn" data-af="force-leave">Leave them & move on</button></div></div></div>`
+    ? `<div class="af-confirm"><div class="af-confirm-box"><p>Crew are still outside on EVA. Recall them first or ${S.afAskAction === 'engage' ? 'engage without them' : 'depart without them'}?</p><div><button data-af="cancel-leave">Recall & stay</button><button class="warn" data-af="force-leave">${S.afAskAction === 'engage' ? 'Leave them & engage' : 'Leave them & move on'}</button></div></div></div>`
     : '';
   $('aftermath').innerHTML = `<div class="af-top">
   <div class="af-stats">
     <h1>After the fight</h1>
     <div class="af-nums">
-      <span>Hull <b>${hullPct}%</b></span>
-      <span>Plate <b>${af.inv.plate}</b></span>
-      <span>Parts <b>${af.inv.parts}</b></span>
+      <span>Hull <b data-live="hull">${hullPct}%</b></span>
+      <span>Plate <b data-live="plate">${af.inv.plate}</b></span>
+      <span>Parts <b data-live="parts">${af.inv.parts}</b></span>
       <span>Modules <b>${af.inv.modules.length}</b></span>
       <span>Credits <b>${af.bounty}</b></span>
-      <span>Time <b>${Math.round(af.minutes)}m</b></span>
-      <span class="${riskCls}">Discovery <b>${riskPct}%</b></span>
+      <span>Time <b data-live="time">${Math.round(af.minutes)}m</b></span>
+      <span data-live="risk-wrap" class="${riskCls}">Discovery <b data-live="risk">${riskPct}%</b></span>
     </div>
   </div>
   <button class="af-move" data-af="move-on">Move on <i>M</i></button>
@@ -505,30 +594,72 @@ function renderAftermath() {
   <div class="af-panel">${panelHtml}<div class="af-crew">Crew: <b>${fit} fit</b>${wounded ? ` · <span class="af-hurt">${wounded} wounded</span>` : ''}${dead ? ` · <span class="af-dead">${dead} dead</span>` : ''}${missing ? ` · <span class="af-dead">${missing} missing</span>` : ''}</div>${lastLog ? `<div class="af-log">${lastLog}</div>` : ''}</div>
 </div>${confirmHtml}`;
 }
-function finishAftermath(leaveCrew = false) {
-  const af = S.aftermath;
-  if (!af) return;
-  const out = af.moveOn({ leaveCrew });
+function persistAftermathToRun(out) {
+  if (!S.afFromRun) return;
   S.run.hullFrac = out.hullFrac;
   S.run.bounty = out.bounty;
   S.run.inv = out.inv;
   S.run.crew = out.crew;
   keepRun();
+}
+function finishAftermath(leaveCrew = false) {
+  const af = S.aftermath;
+  if (!af) return;
+  const out = af.moveOn({ leaveCrew });
+  persistAftermathToRun(out);
   closeAftermath();
   setup();
+}
+function engageVisitor(leaveCrew = false) {
+  const af = S.aftermath;
+  if (!af || !af.visitor) return;
+  if (af.crewOutside && !leaveCrew) {
+    S.afAskLeave = true;
+    S.afAskAction = 'engage';
+    renderAftermath(true);
+    return;
+  }
+  const v = af.visitor;
+  const ownModel = af.ownModel;
+  const out = af.moveOn({ leaveCrew });
+  persistAftermathToRun(out);
+  if (S.afFromRun) {
+    // Keep player inside the Run so finish() records hull, casualties, and bounty properly!
+    S.runEnc = {
+      fightNo: S.run.fightNo + 1,
+      port: false,
+      terrain: 'open',
+      goal: null,
+      reward: 180,
+      isElite: false,
+      rival: null,
+      custom: { own: { model: ownModel, level: 5, great: 'auto' }, escorts: [], foes: v.foes },
+    };
+  } else {
+    // Non-run visitor fight: use a one-off fight spec without mutating set.mode or set.custom!
+    S.lastBattleCrew = out.crew;
+    S.oneOffFight = { ...set, mode: 'custom', custom: { own: { model: ownModel, level: 5, great: 'auto' }, escorts: [], foes: v.foes }, hullCarry: out.hullFrac };
+  }
+  closeAftermath();
+  return void begin();
 }
 function requestMoveOn() {
   const af = S.aftermath;
   if (!af) return;
-  if (af.crewOutside && !S.afAskLeave) {
+  // Never bypass an open confirm dialog with a second M press!
+  if (S.afAskLeave) return;
+  if (af.crewOutside) {
     S.afAskLeave = true;
-    renderAftermath();
+    S.afAskAction = 'move-on';
+    renderAftermath(true);
     return;
   }
   finishAftermath(false);
 }
 async function openEject(opts = null) {
   const f = S.f;
+  const isDemo = !!opts?.demo;
+  const fromRun = !isDemo && set.mode === 'run';
   const ownModel = opts?.ownModel || f?.me?.model || (set.mode === 'custom' ? set.custom?.own?.model : null) || 'exuPship2';
   const ownMeta = rosterOf(ownModel);
   const foeModel = opts?.foeModel || f?.foes?.[0]?.model || 'gfdAship2';
@@ -537,13 +668,15 @@ async function openEject(opts = null) {
   const foePresent = opts?.foePresent ?? (f ? Math.max(1, f.foes.length) : 1);
   const seed = opts?.seed || S.seed || 7;
   const forced = opts?.outcome || null;
+  const realBounty = isDemo ? 420 : fromRun ? S.run.bounty : 0;
+  const crewIn = fromRun ? S.run.crew : (S.lastBattleCrew || S.run.crew);
   let ej = resolveEject({
     ownFleet: ownMeta.fleet || 'exu',
     foeFleet,
     alliesPresent,
     foePresent,
-    bounty: S.run.bounty || 420,
-    crew: S.run.crew,
+    bounty: realBounty,
+    crew: crewIn,
     seed,
   });
   if (forced && (forced === 'rescued' || forced === 'captured')) {
@@ -557,7 +690,7 @@ async function openEject(opts = null) {
         : `${FLEETS[foeFleet]?.name || 'Hostile'} patrol secured your drifting escape pod.`,
     };
   }
-  if (set.mode === 'run') {
+  if (fromRun) {
     S.run.bounty = Math.max(0, S.run.bounty - ej.penaltyCredits);
     S.run.crew = ej.crew;
     S.run.hullFrac = 1.0;
@@ -570,6 +703,7 @@ async function openEject(opts = null) {
   S.aftermath = null;
   S.eject = ej;
   S.afLast = performance.now();
+  const loadId = ++S.afLoading;
   $('start').hidden = $('end').hidden = $('wait').hidden = $('keys').hidden = $('teach').hidden = $('acts').hidden = $('aftermath').hidden = true;
   marks.classList.remove('live');
   g.clearRect(0, 0, marks.width, marks.height);
@@ -577,8 +711,9 @@ async function openEject(opts = null) {
   try {
     const c = resetCanvas();
     const stage = new AftermathStage(c, { mode: 'eject', soft: !q.has('fine') && weak() });
-    S.afStage = stage;
     await stage.loadEject({ ownModel, ownFleet: ownMeta.fleet || 'exu', outcome: ej.outcome, byFleet: ej.byFleet, seed });
+    if (S.afLoading !== loadId) { stage.free?.(); return; }
+    S.afStage = stage;
     say('');
     const fit = ej.crew.filter((m) => m.status === 'fit').length;
     const hurt = ej.crew.filter((m) => m.status === 'wounded').length;
@@ -593,6 +728,7 @@ async function openEject(opts = null) {
     $('eject').hidden = false;
     $('eject').querySelector('button')?.focus?.({ preventScroll: true });
   } catch (e) {
+    if (S.afLoading !== loadId) return;
     console.error(e);
     closeAftermath();
     setup();
@@ -604,28 +740,16 @@ $('aftermath').addEventListener('click', (e) => {
   if (!b || !S.aftermath) return;
   const act = b.dataset.af;
   if (act === 'move-on') return requestMoveOn();
-  if (act === 'cancel-leave') { S.afAskLeave = false; S.aftermath.evaRecall(); return renderAftermath(); }
-  if (act === 'force-leave') return finishAftermath(true);
-  if (act === 'fly') { const r = S.aftermath.flyTo(b.dataset.id); if (r.ok) S.afStage?.focus(b.dataset.id); return renderAftermath(); }
-  if (act === 'cut') { S.aftermath.evaStart(b.dataset.id, b.dataset.mod); return renderAftermath(); }
-  if (act === 'strip') { S.aftermath.evaStart(b.dataset.id, 'strip'); return renderAftermath(); }
-  if (act === 'recall') { S.aftermath.evaRecall(); return renderAftermath(); }
-  if (act === 'rescue') { S.aftermath.rescueSurvivors(b.dataset.id); return renderAftermath(); }
-  if (act === 'repair') { const r = S.aftermath.startRepair(); if (r.ok) S.afStage?.focus('own'); return renderAftermath(); }
-  if (act === 'help') { S.aftermath.callHelp(b.dataset.kind); return renderAftermath(); }
-  if (act === 'engage') {
-    const v = S.aftermath.visitor;
-    const out = S.aftermath.moveOn({ leaveCrew: false });
-    S.run.hullFrac = out.hullFrac; S.run.inv = out.inv; S.run.crew = out.crew; S.run.bounty = out.bounty;
-    keepRun();
-    if (v?.foes?.length) {
-      set.mode = 'custom';
-      set.custom = { own: { model: out.crew.length ? (set.custom?.own?.model || 'exuPship2') : 'exuPship2', level: 5, great: 'auto' }, escorts: [], foes: v.foes };
-      set.hullCarry = out.hullFrac;
-    }
-    closeAftermath();
-    return void begin();
-  }
+  if (act === 'cancel-leave') { S.afAskLeave = false; S.afAskAction = null; S.aftermath.evaRecall(); return renderAftermath(true); }
+  if (act === 'force-leave') return S.afAskAction === 'engage' ? engageVisitor(true) : finishAftermath(true);
+  if (act === 'fly') { const r = S.aftermath.flyTo(b.dataset.id); if (r.ok) S.afStage?.focus(b.dataset.id); return renderAftermath(true); }
+  if (act === 'cut') { S.aftermath.evaStart(b.dataset.id, b.dataset.mod); return renderAftermath(true); }
+  if (act === 'strip') { S.aftermath.evaStart(b.dataset.id, 'strip'); return renderAftermath(true); }
+  if (act === 'recall') { S.aftermath.evaRecall(); return renderAftermath(true); }
+  if (act === 'rescue') { S.aftermath.rescueSurvivors(b.dataset.id); return renderAftermath(true); }
+  if (act === 'repair') { const r = S.aftermath.startRepair(); if (r.ok) S.afStage?.focus('own'); return renderAftermath(true); }
+  if (act === 'help') { S.aftermath.callHelp(b.dataset.kind); return renderAftermath(true); }
+  if (act === 'engage') return engageVisitor(false);
 });
 $('eject').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-ej]');
@@ -641,4 +765,4 @@ addEventListener('pointerup', () => { _afDrag = null; });
 addEventListener('wheel', (e) => { if (S.afStage) S.afStage.zoom(e.deltaY); }, { passive: true });
 if (!q.has('go')) addEventListener('blur', () => pause(true)); document.addEventListener('visibilitychange', () => { if (document.hidden) pause(true); });
 for (const id of ['end', 'wait']) $(id).addEventListener('click', (e) => { const a = e.target.closest('[data-act]')?.dataset.act; if (a === 'aftermath') return void openAftermath(); else if (a === 'eject') return void openEject(); else if (a === 'again') begin(); else if (a === 'measure') measure(); else if (a === 'next') { set.fight++; keep(); begin(); } else if (a === 'setup') { if (LAD) LAD.stops(); else setup(); } else if (a === 'on') pause(false); const x = e.target.closest('[data-set="picture"]'); if (x) { S.stage?.smoother(!!x.dataset.to); whys(); } const p = e.target.closest('[data-set="prefer"]')?.dataset.to; if (p && S.f) { set.prefer = S.f.prefer = p; keep(); whys(); } });
-S.press = press; S.tapped = tapped; S.onward = onward; S.real = real; S.strokeOn = strokeOn; S.ends = ends; S.openAftermath = openAftermath; S.openEject = openEject; S.requestMoveOn = requestMoveOn; requestAnimationFrame(loop); LAD?.ready({ S, begin, setup, ears, say, keysOf }); if (q.has('aftermath')) openAftermath(); else if (q.has('eject')) openEject({ outcome: q.get('eject') === 'captured' ? 'captured' : q.get('eject') === 'rescued' ? 'rescued' : null }); else if (q.has('measure')) measure(); else if (q.has('go')) begin(); else setup();
+S.press = press; S.tapped = tapped; S.onward = onward; S.real = real; S.strokeOn = strokeOn; S.ends = ends; S.openAftermath = openAftermath; S.openEject = openEject; S.requestMoveOn = requestMoveOn; requestAnimationFrame(loop); LAD?.ready({ S, begin, setup, ears, say, keysOf }); if (q.has('aftermath')) openAftermath({ demo: true }); else if (q.has('eject')) openEject({ demo: true, outcome: q.get('eject') === 'captured' ? 'captured' : q.get('eject') === 'rescued' ? 'rescued' : null }); else if (q.has('measure')) measure(); else if (q.has('go')) begin(); else setup();
