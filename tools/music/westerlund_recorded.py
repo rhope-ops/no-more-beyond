@@ -215,25 +215,29 @@ def no_second_warning():
 
 # ================================================================ ASI
 def count(p, notes, db=-16.0, auto=None):
-    """The count on two sides: cellos with bassoon and piano on the left, violas with trombones and piano on the right. Seven short strokes and a stop."""
+    """The count on two sides: dark low bows, trombones, bassoon, and warm low-passed piano body — exact as a machine, with zero high pings or beeps."""
     left, right, mid = notes('left'), notes('right'), notes('mid')
     hard = lambda x: [(b, min(d, .45), m, min(1, v)) for b, d, m, v in x]
-    p.bows('count left', 'cellos', db, hard(left), -.55, 'room', -12, players=3, ring=.06, auto=auto)
-    p.bows('count right', 'violas', db, hard([(b, d, m + 12 * (m < 48), v) for b, d, m, v in right]), .55, 'room', -12, players=3, ring=.06, auto=auto)
-    p.bows('count brass', 'trombones', db - 4, hard(right + left), .15, 'room', -13, players=1, ring=.05, auto=auto)
+    low_only = lambda x: [(b, d, m - 12 if m >= 55 else m, v) for b, d, m, v in hard(x)]
+    p.bows('count left', 'cellos', db, low_only(left), -.55, 'room', -12, players=3, ring=.06, auto=auto)
+    p.bows('count right', 'violas', db - .5, hard([(b, d, m + 12 * (m < 48), v) for b, d, m, v in right]), .55, 'room', -12, players=3, ring=.06, auto=auto, eq=[('lp', 2800)])
+    p.bows('count brass', 'trombones', db - 3.5, low_only(right + left), .15, 'room', -13, players=1, ring=.05, auto=auto, eq=SILK)
+    p.bows('count wood', 'bassoon', db - 4.0, low_only(left), -.25, 'room', -13, players=1, ring=.05, auto=auto)
     if mid:
         p.bows('count middle', 'basses', db - 1, hard([(b, d, near(m % 12, 40), v) for b, d, m, v in mid]), 0, 'room', -12, players=2, ring=.06, auto=auto, eq=[('ls', 85, 3)])
-    p.track('hammers', db - 1, piano(3800, .10), 0, 'cabin', -16, auto=auto, loose=0)
-    p.play('hammers', hard(left + right + mid) + [(b, d, m - 12, v * .8) for b, d, m, v in hard(left + right) if m >= 48])
-    strict(p, 'count left', 'count right', 'count brass', 'hammers', *(['count middle'] if mid else []))
+    p.track('hammers', db - 2.5, piano(1350, .10), 0, 'cabin', -16, auto=auto, loose=0)
+    p.play('hammers', [(b, d, near(m % 12, 40), v * .85) for b, d, m, v in hard(left + right + mid)])
+    strict(p, 'count left', 'count right', 'count brass', 'count wood', 'hammers', *(['count middle'] if mid else []))
 
 
-def engine(p, notes, db=0.0, taps=-27.0):
-    """The drums and the floor of the machine. The snare is the only thing that stands still."""
+def engine(p, notes, db=0.0, taps=-31.0):
+    """The drums and the floor of the machine. No high-pitched razor ticks or beeps: muted skin percussion and low bows keep the exact grid."""
     p.struck('foot', 'foot', -13.5 + db, notes('kick'), 0, 'room', -14, length=.7, eq=[('ls', 75, 5)], loose=0)
-    p.struck('snare', 'backbeat', -14 + db, [(b, d, m, v * .84) for b, d, m, v in notes('snare')], .05, 'room', -11, length=.6, loose=0, eq=[('hs', 6000, -2)])
-    p.struck('taps', 'snare2', taps, [(b, d, m, v * .6) for b, d, m, v in notes('razor')], .3, 'cabin', -14, length=.12, loose=0, eq=[('hp', 250), ('hs', 6000, -3)])
-    p.struck('taps far', 'snare1', taps - 2, notes('ghost'), -.3, 'room', -12, length=.2, loose=0)
+    p.struck('snare', 'backbeat', -14 + db, [(b, d, m, v * .84) for b, d, m, v in notes('snare')], .05, 'room', -11, length=.6, loose=0, eq=[('hs', 5200, -3)])
+    # downsampled muffled low-skin ticks on strong steps only — zero computer-beep tick trains
+    razor_down = [(b, d, m, v * .48) for b, d, m, v in notes('razor') if v >= .95]
+    p.struck('taps', 'low_tom', taps + 4, razor_down, .25, 'cabin', -14, length=.16, loose=0, eq=[('lp', 1400)])
+    p.struck('taps far', 'snare1', taps - 2, notes('ghost'), -.3, 'room', -12, length=.18, loose=0, eq=[('lp', 2200)])
     low = notes('sub')
     p.sing('bottom', 'basses', -15.5 + db, [(b, d, near(m % 12, 33), v * .9) for b, d, m, v in low], 0, 'room', -12, bite=0, least=.15, curve=FIRM, eq=[('ls', 85, 4)])
     p.bows('tuba', 'tuba', -19 + db, [(b, d, near(m % 12, 40), v) for b, d, m, v in low], 0, 'room', -12, players=1)

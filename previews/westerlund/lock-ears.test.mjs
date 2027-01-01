@@ -79,3 +79,10 @@ test('off stays off, and the volume is kept', () => { const e = new Ears(); asse
 test('the wall: nothing over .89, and a quiet sound passes unchanged', async () => {
   let W; globalThis.sampleRate = 48000; globalThis.AudioWorkletProcessor = class {}; globalThis.registerProcessor = (n, c) => { W = c; }; await import('./lock-ears-wall.js'); const go = (v) => { const w = new W(), out = []; for (let i = 0; i < 200; i++) { const x = Float32Array.from({ length: 128 }, (_, k) => v * (i === 90 && k > 60 ? 3 : 1) * Math.sin((i * 128 + k) / 9)), o = [new Float32Array(128), new Float32Array(128)]; w.process([[x, x]], [o]); out.push(...o[0]); } return out; }; assert.ok(Math.max(...go(1.4).map(Math.abs)) <= .8901); const q = go(.2); assert.ok(Math.abs(q[5000] - .2 * Math.sin((5000 - 191) / 9)) < 1e-4);
 });
+test('victory call plays by faction and Combat Efficiency grade, ducks music, and falls back to neutral', async () => {
+  const { e } = await ready(); const played = []; e.won = (x) => played.push(x.cue);
+  const c1 = await e.victory('exu', 92); assert.equal(c1.file, 'victory-union-3-excellent'); assert.equal(played.at(-1).file, 'victory-union-3-excellent');
+  const c2 = await e.victory('jsn', 72); assert.equal(c2.file, 'victory-navy-2-good');
+  gone = new Set(['sounds/victory-nmb-1-low.mp3']); const c3 = await e.victory('nmb', 40); assert.equal(c3.file, 'victory-nmb-1-low'); assert.ok(asked.includes('sounds/victory-neutral-1-low.mp3')); gone = new Set();
+});
+

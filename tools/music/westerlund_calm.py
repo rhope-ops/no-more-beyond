@@ -116,7 +116,7 @@ def take(f, midi):
             q = (fr > h * V.hz(midi - .6)) & (fr < h * V.hz(midi + .6))
             near = q & (z > .1 * z[q].max())
             cents.append(1200 * np.log2((fr[near] * z[near]).sum() / z[near].sum() / (h * V.hz(midi))))
-        MEMORY[f] = (x / np.sqrt((x[:, int(.2 * SR):int(1.4 * SR)] ** 2).mean() + 1e-12) * .25).astype(F32), end, float(np.median(cents))
+        MEMORY[f] = (V.fade((x / np.sqrt((x[:, int(.2 * SR):int(1.4 * SR)] ** 2).mean() + 1e-12) * .25).astype(F32), .002, .004), end, float(np.median(cents)))
     return MEMORY[f]
 
 
@@ -154,31 +154,46 @@ def recorded(folder, players=1, soft=0.0, join=.085):
                 x, end, off = take(f, root)
                 ratio = 2 ** ((m - root - off / 100 + r.normal(0, .03) * (players > 1)) / 12)
                 n = c.n - int(t * SR) if last else int((d + join) * SR)
+                if n <= 0:
+                    continue
                 lag = int(r.uniform(0, .022) * SR) if players > 1 else 0
                 y = stretch(x, ratio, int(.10 * SR) if touch else 0, n)
                 have = int((end - .15 * SR) / ratio)
-                if n > have:  # the recording is too short: its middle goes on, cross-faded
-                    w, a = int(.35 * SR), int(.45 * have)
+                if n > have and have > int(.2 * SR):  # the recording is too short: its middle goes on, cross-faded
+                    a = int(.45 * have)
+                    w = min(int(.35 * SR), max(1, (have - a) // 2))
                     part = y[:, a:have].copy()
-                    fade = np.linspace(0, 1, w, dtype=F32)
-                    at = have - w
-                    while at + w < n:
-                        m_ = min(part.shape[1], n - at)
-                        new = part[:, :m_].copy()
-                        new[:, :w] = new[:, :w] * fade ** .5 + y[:, at:at + w] * (1 - fade) ** .5
-                        y[:, at:at + m_] = new
-                        if m_ < part.shape[1]:
-                            break
-                        at += part.shape[1] - w
+                    if part.shape[1] > w:
+                        fade = np.linspace(0, 1, w, dtype=F32)
+                        at = have - w
+                        while at < n:
+                            m_ = min(part.shape[1], n - at)
+                            if m_ <= 0:
+                                break
+                            new = part[:, :m_].copy()
+                            fw = min(w, m_)
+                            f_ = fade[:fw] if fw == w else np.linspace(0, 1, fw, dtype=F32)
+                            new[:, :fw] = new[:, :fw] * f_ ** .5 + y[:, at:at + fw] * (1 - f_) ** .5
+                            y[:, at:at + m_] = new
+                            if m_ < part.shape[1]:
+                                break
+                            at += part.shape[1] - w
                 if touch:
                     w = min(n, int(join * SR))
+                    y[:, :w] *= np.sin(np.linspace(0, np.pi / 2, w)).astype(F32)
+                else:
+                    w = min(n, int(.0025 * SR))
                     y[:, :w] *= np.sin(np.linspace(0, np.pi / 2, w)).astype(F32)
                 if not last:
                     w = min(n, int(join * SR))
                     y[:, -w:] *= np.cos(np.linspace(0, np.pi / 2, w)).astype(F32)
+                else:
+                    w = min(n, int(.005 * SR))
+                    y[:, -w:] *= np.cos(np.linspace(0, np.pi / 2, w)).astype(F32)
                 a = min(int(t * SR) + lag, c.n)
                 b = min(c.n, a + n)
-                out[:, a:b] += y[:, :b - a] / players ** .5
+                if b > a:
+                    out[:, a:b] += y[:, :b - a] / players ** .5
         return out * c.a.astype(F32)
     play.line = True
     return play

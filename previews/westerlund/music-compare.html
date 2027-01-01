@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Westerlund Music — Compare &amp; Audit</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Barlow:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="./music-compare.css">
+</head>
+<body>
+  <header class="top">
+    <div>
+      <h1>Westerlund Music</h1>
+      <p class="sub">All recorded pieces, side by side with the old version. Mark Yes, Maybe, or No and leave a note. Picks stay in this browser and export cleanly.</p>
+    </div>
+    <div class="controls">
+      <label class="btn pick-dir" title="Point to a local folder of rendered MP3s if not using the local server">
+        Load Audio Folder
+        <input id="dirPicker" type="file" webkitdirectory directory multiple hidden>
+      </label>
+      <button id="exportBtn" type="button" class="btn accent">Export Notes</button>
+    </div>
+  </header>
+
+  <section class="bar-wrap">
+    <nav id="tabs" class="tabs" role="tablist" aria-label="Music categories"></nav>
+    <div class="summary-bar">
+      <button id="stopBtn" type="button" class="btn compact">Stop</button>
+      <label class="vol">Vol <input id="volSlider" type="range" min="0" max="100" value="70" aria-label="Volume"></label>
+      <span id="audioStatus" class="status-pill">Checking local audio…</span>
+      <span id="verdictCounts" class="counts">0 Yes · 0 Maybe · 0 No</span>
+    </div>
+  </section>
+
+  <main class="layout">
+    <section id="victoryDemo" class="panel victory-panel" aria-label="Victory sound and Combat Efficiency demo">
+      <div class="panel-head">
+        <div>
+          <h2>Victory Call &amp; Combat Efficiency</h2>
+          <p class="muted">Combat Efficiency = Hull 40% + Perfect Hits 30% + Perfect Dodges 30%. Default grades at 60 and 85. Five lines step in on each note of the call.</p>
+        </div>
+        <button id="playVictoryBtn" type="button" class="btn accent">Play Victory &amp; Step Lines</button>
+      </div>
+      <div class="victory-grid">
+        <div class="victory-controls">
+          <label>Faction
+            <select id="vFaction">
+              <option value="neutral">Any faction (Neutral — New)</option>
+              <option value="nmb">No More Beyond (New)</option>
+              <option value="spacers">Spacers Guild (Swapped)</option>
+              <option value="union">Extrasolar Union</option>
+              <option value="navy">Jovian Systems Navy</option>
+              <option value="reach">Perdition's Reach</option>
+              <option value="uic">Ultramarine Interstellar Combine</option>
+            </select>
+          </label>
+          <label>Hull intact <strong id="vHullOut">85%</strong>
+            <input id="vHull" type="range" min="0" max="100" value="85">
+          </label>
+          <label>Perfect hits <strong id="vHitsOut">80%</strong>
+            <input id="vHits" type="range" min="0" max="100" value="80">
+          </label>
+          <label>Perfect dodges <strong id="vDodgesOut">90%</strong>
+            <input id="vDodges" type="range" min="0" max="100" value="90">
+          </label>
+        </div>
+        <div class="victory-stage">
+          <div class="victory-meta">
+            <span id="vCueFile" class="mono"></span>
+            <span id="vNotesAt" class="mono muted"></span>
+          </div>
+          <ul id="vReadout" class="v-readout" aria-live="polite"></ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="cards" class="cards" aria-label="Music comparison list"></section>
+  </main>
+
+  <dialog id="exportDialog" class="export-dialog">
+    <div class="dialog-head">
+      <h3>Verdicts &amp; Notes</h3>
+      <button id="closeDialog" type="button" class="btn">Close</button>
+    </div>
+    <textarea id="exportText" rows="16" readonly></textarea>
+    <div class="dialog-actions">
+      <button id="copyExport" type="button" class="btn accent">Copy Text</button>
+      <button id="downloadExport" type="button" class="btn">Download JSON</button>
+    </div>
+  </dialog>
+
+  <script type="module" src="./music-compare.js"></script>
+</body>
+</html>

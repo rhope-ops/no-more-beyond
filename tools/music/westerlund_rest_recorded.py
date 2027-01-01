@@ -177,9 +177,9 @@ def theme_xenoform_first():
         t = f'swarm {i}'
         p.track(t, -26, P.gliding(w, 1), 1.4 * (((i * .618) % 1) - .5), 'nave', -7, loose=0, bend=dict(attack=14, release=.03, glide=25, dip=0, swell=.5), eq=[('hp', 60), ('hs', 5000, -4)])
         p.parts(t, [[(85, 1, 44 + 10 * q + float(rng.uniform(-.4, .4)) + 12 * (i >= 6), .7), (86, 25.9, 50 + 33 * q + float(rng.uniform(-.5, .5)), .9)]])
-    # it has gone past. A thin tone stays in the ear, and one player tries the chord alone
-    p.track('ear', -31, held('glass', 1), .3, 'hall', -8, loose=0, bend=dict(attack=.05, release=6, glide=.01, dip=0, swell=0))
-    p.play('ear', [(112.6, 7, 93, .7)])
+    # it has gone past. A soft low glass tone stays in the ear (no piercing high pitch), and one player tries the chord alone
+    p.track('ear', -34, held('glass', 1), .3, 'hall', -8, loose=0, bend=dict(attack=.15, release=6, glide=.01, dip=0, swell=0), eq=[('lp', 2200)])
+    p.play('ear', [(112.6, 7, 81, .55)])
     p.track('alone', -15, held('violas', 1), .1, 'void', -4, melody=True, loose=.02, bend=dict(attack=.5, release=1.4, glide=.02, dip=.1, swell=.4), eq=[('hp', 115), ('hs', 3000, -5)])
     p.play('alone', [(119.5, 2.4, 62, .6), (122.6, 2.2, 65, .6), (125.6, 3.4, 57, .6)])
     p.track('beside you', -15, P.gliding('fiddle', 1), .8, 'cabin', -16, loose=0, bend=dict(attack=.3, release=.5, glide=1.2, dip=0, swell=.4), eq=[('hp', 180), ('hs', 2600, -7)])
@@ -343,8 +343,8 @@ def battle_asi():
     p.bows('right', 'violas', -17, shifted(talk, 12), .45, 'room', -11, players=3, ring=.05)
     p.bows('brass', 'trombones', -18, talk, .15, 'room', -12, players=2, ring=.05)
     p.bows('under', 'basses', -16, [(b, d, P.tone(m, 34), v) for b, d, m, v in talk], 0, 'room', -12, players=3, ring=.06, eq=[('ls', 85, 4)])
-    p.track('hammers', -19, R.piano(2600, .08), 0, 'cabin', -16, loose=0)
-    p.play('hammers', talk)
+    p.track('hammers', -20.5, R.piano(1400, .08), 0, 'cabin', -16, loose=0)
+    p.play('hammers', [(b, d, P.tone(m, 40), v * .85) for b, d, m, v in talk])
     low = notes('sub')
     p.bows('floor', 'basses', -15.5, [(b, d, P.tone(m, 33), v) for b, d, m, v in low], 0, 'room', -12, players=3, ring=.12, eq=[('ls', 85, 4)])
     p.bows('tuba', 'tuba', -18, [(b, d, P.tone(m, 40), v) for b, d, m, v in low], 0, 'room', -12, players=1, ring=.1)
@@ -352,19 +352,19 @@ def battle_asi():
     p.play('kettledrums', [(b, .4, P.tone(m, 43), .8) for b, d, m, _ in low])
     grid, here = notes('grid'), [(0, 4), (8, 0), (56, 4), (72, 0), (100, 4)]
     for i, (who, pan) in enumerate((('violins', -.6), ('violas', .6))):  # a dry tone from a machine stood here; plucked strings now
-        p.track(f'grid {who}', -23, short(O.PLUCK[who], 2, .12), pan, 'room', -12, auto=here, loose=0, eq=[('hp', FLOOR[who]), ('hs', 5000, -5)])
+        p.track(f'grid {who}', -23, short(O.PLUCK[who], 2, .12), pan, 'room', -12, auto=here, loose=0, eq=[('hp', FLOOR[who]), ('hs', 4200, -6)])
         p.play(f'grid {who}', O.fit(who, [(b, d, m - 12 * i, v) for k, (b, d, m, v) in enumerate(grid) if k % 2 == i]))
     stab = notes('stab')
     p.bows('stab horns', 'horns', -18, stab, -.30, 'hall', -11, players=2, ring=.08)
-    p.bows('stab trombones', 'trombones', -19, shifted([n for n in stab if n[2] <= 70], 0), .35, 'hall', -11, players=2, ring=.08)
+    p.bows('stab trombones', 'trombones', -19, shifted([n for n in stab if n[2] <= 70], 0), .35, 'hall', -11, players=2, ring=.08, eq=SILK)
     for i, (ln, who) in enumerate(zip(lines('pad'), ('cellos', 'violas', 'violas', 'violins'))):
-        p.track(f'pad {i}', -20.5, held(O.TREM[who], 2), (.3, .45, -.2, -.45)[i], 'hall', -9, loose=0, bend=STILL, eq=[('hp', FLOOR[who]), ('hs', 5000, -4)])
+        p.track(f'pad {i}', -20.5, held(O.TREM[who], 2), (.3, .45, -.2, -.45)[i], 'hall', -9, loose=0, bend=STILL, eq=[('hp', FLOOR[who]), *SILK])
         p.parts(f'pad {i}', [O.fit(who, ln)])
     p.track('organ', -22, held('pedal', 1), 0, 'nave', -9, loose=0, bend=STILL)
     p.play('organ', [(b, d, P.tone(r, 33), .8) for b, d, r, *_ in p.harm if 224 <= b < 288])
     p.struck('foot', 'foot', -13, notes('kick'), 0, 'room', -14, length=.6, eq=[('ls', 75, 5)], loose=0)
-    p.struck('snare', 'backbeat', -14, [(b, d, m, v * .85) for b, d, m, v in notes('snare')], .05, 'room', -11, length=.5, loose=0, eq=[('hs', 6000, -2)])
-    p.struck('taps', 'snare2', -26, [(b, d, m, v * .6) for b, d, m, v in notes('hats')], .3, 'cabin', -14, length=.12, loose=0, eq=[('hp', 250), ('hs', 6000, -3)])
+    p.struck('snare', 'backbeat', -14, [(b, d, m, v * .85) for b, d, m, v in notes('snare')], .05, 'room', -11, length=.5, loose=0, eq=[('hs', 5500, -3)])
+    p.struck('taps', 'low_tom', -27, [(b, d, m, v * .45) for b, d, m, v in notes('hats') if v >= .6], .3, 'cabin', -14, length=.14, loose=0, eq=[('lp', 1600)])
     # the throw: everybody slides up five octaves in six beats, one group hands the tone to the next, and it stops
     climb = (('basses', 0, 2.6, 34, 48), ('cellos', 1.0, 3.6, 41, 63), ('violas', 2.2, 4.8, 53, 77), ('violins', 3.4, 5.75, 65, 91), ('fiddle', 3.9, 5.75, 72, 93))
     for who, a, z, m0, m1 in climb:

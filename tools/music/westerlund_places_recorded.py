@@ -169,23 +169,31 @@ def hides(only=None):
         p.track('low', -20, held('basses', 2), 0, 'nave', -11, auto=near_, loose=.01, bend=dict(attack=1, release=1.5, glide=.02, dip=0, swell=.1), eq=[('hp', 34), ('lp', 900)])
         p.play('low', O.fit('basses', notes('low')))
     if only in (None, 'seen'):
-        seen = tell([(0, -60), (15, -60), (17, -8), (24, 0), (27.6, 4), (28, -60), (36, -60)])
-        wire = lines('wire')
-        thin = dict(attack=2.5, release=1.0, glide=.4, dip=0, swell=.5)
-        p.track('wire', -20, P.gliding('violins', 3), -.35, 'hall', -7, auto=seen, loose=0, bend=thin, eq=[('hp', 400), ('hs', 5000, -4)])
-        p.parts('wire', wire)
-        p.track('wire shakes', -24, held(O.TREM['violins'], 2), .40, 'hall', -7, auto=seen, loose=.01, bend=thin, eq=[('hp', 400), ('hs', 5000, -5)])
-        p.parts('wire shakes', wire[:2])
-        p.track('wire glass', -25, held('glass', 1), .1, 'void', -5, auto=seen, loose=0, bend=thin)
-        p.parts('wire glass', wire)
-        eye = notes('eye')  # a tone that swept over you; now dry wood and one plucked string, which look for you
-        p.struck('eye', 'claves', -24, [(b, d, m, v * .8) for b, d, m, v in eye], .2, 'hall', -6, length=.5, auto=seen, loose=0, eq=[('hs', 5000, -6)])
-        p.track('eye string', -24, short(O.PLUCK['violins'], 1, .2), -.2, 'hall', -6, (.75, -8), auto=seen, loose=0, eq=[('hp', 170), ('hs', 4000, -6)])
-        p.play('eye string', [(b, d, 80, v) for b, d, m, v in eye if b % 2 == 0])
-        turn = dict(attack=1.6, release=.8, glide=.02, dip=0, swell=.8)
-        for who, up, db, pan in (('horns', 0, -18, -.25), ('trombones', 0, -17, .25), ('basses', 0, -18, 0), ('horns', 12, -22, -.4)):
-            p.track(f'horn {who} {up}', db, held(who, 2), pan, 'nave', -7, auto=seen, loose=.01, bend=turn, eq=[('hp', FLOOR[who]), ('hs', 4000, -3)])
-            p.play(f'horn {who} {up}', shifted(notes('horn'), up))
+        seen = tell([(0, -60), (15, -60), (16.2, -3), (17.5, 0), (24, 1.5), (27.6, 4.5), (28, -60), (36, -60)])
+        # Busted! Sudden gut-drop low-brass + gong + great-drum shock stabs every 16 beats
+        stabs = [(b, 1.2, 37, .96) for b in range(0, 144, 16)]
+        p.struck('busted drum', 'great', -11.5, stabs, 0, 'hall', -10, players=3, length=2.4, auto=seen, loose=0, eq=[('lp', 1000), ('ls', 70, 5)])
+        p.struck('busted door', 'tenors', -15.0, [(b, .8, 40, .92) for b in range(0, 144, 16)], -.15, 'hall', -9, players=3, length=1.2, auto=seen, loose=0)
+        p.struck('busted gong', 'gong', -18.5, [(b, 4.0, 42, .85) for b in range(0, 144, 32)], .20, 'void', -6, length=6.5, auto=seen, loose=0, eq=[('lp', 1800)])
+        # Urgent double-time panic heartbeat + tight dry lock-on percussion (no beeps)
+        panic = [(b + o, .4, m, v) for b in range(0, 144, 2) for o, m, v in ((0, 38, .92), (.35, 35, .68), (1.0, 38, .85), (1.35, 35, .62))]
+        p.struck('panic heart', 'great', -13.0, panic, 0, 'room', -13, length=.55, auto=seen, loose=0, eq=[('lp', 420), ('ls', 70, 5)])
+        p.struck('lock rim', 'snare3', -20.0, [(b + o, .15, 52, v) for b in range(0, 144, 4) for o, v in ((0, .82), (.75, .58), (1.5, .75), (2.25, .62), (3.0, .88), (3.5, .72))], .25, 'room', -11, length=.22, auto=seen, loose=0, eq=[('lp', 2800)])
+        # Terrifying dissonant minor-2nd bowed cluster that tightens upward like a searchlight lock
+        tight = dict(attack=.55, release=.45, glide=3.5, dip=0, swell=.75)
+        for i, (who, m0, m1, pan) in enumerate((('cellos', 49, 55, .35), ('violas', 56, 63, -.35), ('violas', 57, 64, .45), ('violins', 68, 74, -.45))):
+            t = f'vise {i}'
+            p.track(t, -18.5 - (who == 'violins') * 2.5, P.gliding(who, 3), pan, 'hall', -7, auto=seen, loose=0, bend=tight, eq=[('hp', FLOOR[who]), *SILK])
+            p.parts(t, [[(b, 2.0, m0, .75), (b + 2.0, 13.5, m1, .95)] for b in range(0, 144, 16)])
+        p.track('vise shakes', -20.5, held(O.TREM['violas'], 2), .30, 'hall', -7, auto=seen, loose=.008, bend=tight, eq=[('hp', 115), *SILK])
+        p.parts('vise shakes', [[(b, 15.2, 61, .85) for b in range(0, 144, 16)], [(b, 15.2, 62, .85) for b in range(0, 144, 16)]])
+        # Aggressive low-brass alarm swells (tuba + trombones + horns leaning into minor 2nd)
+        alarm = dict(attack=.35, release=.6, glide=.04, dip=0, swell=.85)
+        hits = [(b + o, d, m, v) for b in range(0, 144, 16) for o, d, m, v in ((0, 3.2, 37, .95), (4.0, 3.5, 38, .98), (8.0, 3.2, 37, .95), (11.5, 3.8, 38, 1.0))]
+        p.sing('alarm tuba', 'tuba', -15.5, hits, 0, 'nave', -8, players=1, bite=-1, auto=seen, curve=alarm)
+        p.sing('alarm bones', 'trombones', -15.0, shifted(hits, 12, .88), .28, 'nave', -8, players=2, soft=.12, bite=-1, auto=seen, curve=alarm, eq=SILK)
+        p.sing('alarm horns', 'horns', -14.5, shifted(hits, 12, .92), -.28, 'nave', -8, players=3, bite=-1, auto=seen, curve=alarm)
+        p.bows('alarm cellos', 'cellos', -15.5, [(b + k * .5, .28, 37 + (k % 4 == 3), .9 if k % 2 == 0 else .68) for b in range(0, 144, 4) for k in range(8)], -.20, 'room', -11, players=3, ring=.08, auto=seen)
     return p
 
 

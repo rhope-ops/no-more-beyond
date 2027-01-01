@@ -1,0 +1,896 @@
+{
+  "theme-spacers-recorded": {
+    "after": {
+      "seconds": 146.94,
+      "lufs": -17.04,
+      "rms_db": -20.58,
+      "tp_db": -2.41,
+      "clicks": 0,
+      "dc": 6e-06,
+      "harsh_db": -11.66,
+      "peak_hf_db": -28.53,
+      "beep_db": 38.14,
+      "seam": 0.11
+    },
+    "before": {
+      "seconds": 139.32,
+      "lufs": -16.54,
+      "rms_db": -19.2,
+      "tp_db": -2.19,
+      "clicks": 1,
+      "dc": 4e-06,
+      "harsh_db": -14.26,
+      "peak_hf_db": -26.8,
+      "beep_db": 37.09,
+      "seam": 0.019
+    },
+    "likeness": 99.9
+  },
+  "theme-corporation-recorded": {
+    "after": {
+      "seconds": 132.24,
+      "lufs": -16.55,
+      "rms_db": -18.99,
+      "tp_db": -2.05,
+      "clicks": 0,
+      "dc": 5e-06,
+      "harsh_db": -22.88,
+      "peak_hf_db": -33.31,
+      "beep_db": 28.68,
+      "seam": 0.054
+    },
+    "before": {
+      "seconds": 146.94,
+      "lufs": -17.03,
+      "rms_db": -20.61,
+      "tp_db": -2.38,
+      "clicks": 0,
+      "dc": 1.1e-05,
+      "harsh_db": -11.73,
+      "peak_hf_db": -28.93,
+      "beep_db": 38.03,
+      "seam": 0.034
+    }
+  },
+  "theme-reach-recorded": {
+    "after": {
+      "seconds": 160.5,
+      "lufs": -16.54,
+      "rms_db": -19.59,
+      "tp_db": -2.07,
+      "clicks": 0,
+      "dc": 9e-06,
+      "harsh_db": -24.51,
+      "peak_hf_db": -33.66,
+      "beep_db": 27.17,
+      "seam": 0.339
+    },
+    "before": {
+      "seconds": 160.5,
+      "lufs": -17.04,
+      "rms_db": -20.02,
+      "tp_db": -3.09,
+      "clicks": 0,
+      "dc": 5e-06,
+      "harsh_db": -24.64,
+      "peak_hf_db": -33.68,
+      "beep_db": 27.19,
+      "seam": 0.386
+    }
+  },
+  "black-doors-recorded": {
+    "after": {
+      "seconds": 89.16,
+      "lufs": -15.54,
+      "rms_db": -18.29,
+      "tp_db": -2.01,
+      "clicks": 0,
+      "dc": 3e-06,
+      "harsh_db": -23.31,
+      "peak_hf_db": -34.48,
+      "beep_db": 25.01,
+      "seam": 0.193
+    },
+    "before": {
+      "seconds": 52.24,
+      "lufs": -16.06,
+      "rms_db": -18.43,
+      "tp_db": -2.22,
+      "clicks": 0,
+      "dc": 2.4e-05,
+      "harsh_db": -23.39,
+      "peak_hf_db": -33.66,
+      "beep_db": 23.12,
+      "seam": 0.094
+    }
+  },
+  "the-weight-comes-down-recorded": {
+    "after": {
+      "seconds": 81.63,
+      "lufs": -16.05,
+      "rms_db": -18.77,
+      "tp_db": -2.23,
+      "clicks": 0,
+      "dc": 1.1e-05,
+      "harsh_db": -21.18,
+      "peak_hf_db": -34.6,
+      "beep_db": 27.49,
+      "seam": 0.24
+    },
+    "before": {
+      "seconds": 81.63,
+      "lufs": -16.04,
+      "rms_db": -18.79,
+      "tp_db": -2.25,
+      "clicks": 0,
+      "dc": 4e-06,
+      "harsh_db": -20.87,
+      "peak_hf_db": -34.58,
+      "beep_db": 28.66,
+      "seam": 0.258
+    },
+    "likeness": 100.0
+  },
+  "nothing-between-us-recorded": {
+    "after": {
+      "seconds": 40.12,
+      "lufs": -16.07,
+      "rms_db": -18.8,
+      "tp_db": -2.06,
+      "clicks": 0,
+      "dc": 8e-06,
+      "harsh_db": -21.54,
+      "peak_hf_db": -32.38,
+      "beep_db": 21.17,
+      "seam": 0.214
+    },
+    "before": {
+      "seconds": 40.12,
+      "lufs": -16.05,
+      "rms_db": -18.8,
+      "tp_db": -2.14,
+      "clicks": 0,
+      "dc": 8e-06,
+      "harsh_db": -21.17,
+      "peak_hf_db": -32.41,
+      "beep_db": 21.64,
+      "seam": 0.227
+    },
+    "likeness": 100.0
+  },
+  "knife-range-recorded": {
+    "after": {
+      "seconds": 69.66,
+      "lufs": -16.03,
+      "rms_db": -19.05,
+      "tp_db": -2.28,
+      "clicks": 0,
+      "dc": 8e-06,
+      "harsh_db": -18.41,
+      "peak_hf_db": -31.56,
+      "beep_db": 23.53,
+      "seam": 0.072
+    },
+    "before": {
+      "seconds": 145.12,
+      "lufs": -16.0,
+      "rms_db": -17.82,
+      "tp_db": -2.96,
+      "clicks": 0,
+      "dc": 2e-06,
+      "harsh_db": -9.69,
+      "peak_hf_db": -24.87,
+      "beep_db": 34.7,
+      "seam": 0.013
+    }
+  },
+  "scene-hiding-seen-recorded": {
+    "after": {
+      "seconds": 144.61,
+      "lufs": -18.04,
+      "rms_db": -20.37,
+      "tp_db": -3.23,
+      "clicks": 0,
+      "dc": 8e-06,
+      "harsh_db": -23.55,
+      "peak_hf_db": -42.0,
+      "beep_db": 22.43,
+      "seam": 1.226
+    },
+    "before": {
+      "seconds": 144.61,
+      "lufs": -18.03,
+      "rms_db": -20.82,
+      "tp_db": -2.81,
+      "clicks": 0,
+      "dc": 8e-06,
+      "harsh_db": -15.71,
+      "peak_hf_db": -34.23,
+      "beep_db": 30.34,
+      "seam": 0.25
+    }
+  },
+  "scene-hiding-recorded": {
+    "after": {
+      "seconds": 144.61,
+      "lufs": -16.09,
+      "rms_db": -18.58,
+      "tp_db": -2.09,
+      "clicks": 0,
+      "dc": 5e-06,
+      "harsh_db": -25.55,
+      "peak_hf_db": -37.99,
+      "beep_db": 37.42,
+      "seam": 0.051
+    },
+    "before": {
+      "seconds": 144.61,
+      "lufs": -16.05,
+      "rms_db": -18.32,
+      "tp_db": -2.33,
+      "clicks": 0,
+      "dc": 8e-06,
+      "harsh_db": -22.64,
+      "peak_hf_db": -33.96,
+      "beep_db": 37.23,
+      "seam": 0.05
+    }
+  },
+  "their-side-of-the-line": {
+    "after": {
+      "seconds": 112.85,
+      "lufs": -19.04,
+      "rms_db": -21.91,
+      "tp_db": -3.62,
+      "clicks": 0,
+      "dc": 8e-06,
+      "harsh_db": -18.33,
+      "peak_hf_db": -33.68,
+      "beep_db": 28.52,
+      "seam": 0.109
+    },
+    "before": {
+      "seconds": 84.64,
+      "lufs": -19.53,
+      "rms_db": -22.61,
+      "tp_db": -4.74,
+      "clicks": 0,
+      "dc": 6e-06,
+      "harsh_db": -21.77,
+      "peak_hf_db": -35.55,
+      "beep_db": 35.69,
+      "seam": 0.146
+    }
+  },
+  "someone-kept-the-lights-on": {
+    "after": {
+      "seconds": 86.1,
+      "lufs": -18.53,
+      "rms_db": -21.62,
+      "tp_db": -5.82,
+      "clicks": 0,
+      "dc": 4e-06,
+      "harsh_db": -18.98,
+      "peak_hf_db": -33.29,
+      "beep_db": 35.8,
+      "seam": 0.171
+    },
+    "before": {
+      "seconds": 86.1,
+      "lufs": -18.53,
+      "rms_db": -21.62,
+      "tp_db": -5.82,
+      "clicks": 0,
+      "dc": 5e-06,
+      "harsh_db": -18.98,
+      "peak_hf_db": -33.25,
+      "beep_db": 35.62,
+      "seam": 0.171
+    },
+    "likeness": 100.0
+  },
+  "residual-recorded": {
+    "after": {
+      "seconds": 66.87,
+      "lufs": -16.02,
+      "rms_db": -18.58,
+      "tp_db": -2.25,
+      "clicks": 0,
+      "dc": 6e-06,
+      "harsh_db": -15.44,
+      "peak_hf_db": -30.1,
+      "beep_db": 25.22,
+      "seam": 0.021
+    },
+    "before": {
+      "seconds": 66.87,
+      "lufs": -16.05,
+      "rms_db": -18.6,
+      "tp_db": -2.18,
+      "clicks": 0,
+      "dc": 8e-06,
+      "harsh_db": -14.92,
+      "peak_hf_db": -29.83,
+      "beep_db": 25.57,
+      "seam": 0.012
+    },
+    "likeness": 100.0
+  },
+  "sample-size-recorded": {
+    "after": {
+      "seconds": 44.29,
+      "lufs": -16.59,
+      "rms_db": -19.1,
+      "tp_db": -2.22,
+      "clicks": 0,
+      "dc": 5e-06,
+      "harsh_db": -20.65,
+      "peak_hf_db": -31.32,
+      "beep_db": 32.8,
+      "seam": 0.087
+    },
+    "before": {
+      "seconds": 44.29,
+      "lufs": -16.61,
+      "rms_db": -19.17,
+      "tp_db": -2.22,
+      "clicks": 0,
+      "dc": 1.2e-05,
+      "harsh_db": -18.87,
+      "peak_hf_db": -30.36,
+      "beep_db": 30.37,
+      "seam": 0.161
+    },
+    "likeness": 99.9
+  },
+  "recalculating-recorded": {
+    "after": {
+      "seconds": 66.87,
+      "lufs": -16.04,
+      "rms_db": -18.57,
+      "tp_db": -2.25,
+      "clicks": 0,
+      "dc": 1.2e-05,
+      "harsh_db": -16.97,
+      "peak_hf_db": -30.8,
+      "beep_db": 22.65,
+      "seam": 0.038
+    },
+    "before": {
+      "seconds": 66.87,
+      "lufs": -16.02,
+      "rms_db": -18.6,
+      "tp_db": -2.17,
+      "clicks": 0,
+      "dc": 1.4e-05,
+      "harsh_db": -15.98,
+      "peak_hf_db": -30.5,
+      "beep_db": 22.19,
+      "seam": 0.057
+    },
+    "likeness": 100.0
+  },
+  "theme-union-recorded": {
+    "after": {
+      "seconds": 139.32,
+      "lufs": -16.54,
+      "rms_db": -19.72,
+      "tp_db": -2.4,
+      "clicks": 0,
+      "dc": 4e-06,
+      "harsh_db": -18.75,
+      "peak_hf_db": -31.53,
+      "beep_db": 29.96,
+      "seam": 0.146
+    },
+    "before": {
+      "seconds": 139.32,
+      "lufs": -16.54,
+      "rms_db": -19.74,
+      "tp_db": -2.26,
+      "clicks": 0,
+      "dc": 8e-06,
+      "harsh_db": -18.31,
+      "peak_hf_db": -31.05,
+      "beep_db": 30.46,
+      "seam": 0.053
+    },
+    "likeness": 96.9
+  },
+  "theme-congress-recorded": {
+    "after": {
+      "seconds": 176.33,
+      "lufs": -17.04,
+      "rms_db": -19.71,
+      "tp_db": -2.43,
+      "clicks": 0,
+      "dc": 8e-06,
+      "harsh_db": -17.0,
+      "peak_hf_db": -31.59,
+      "beep_db": 33.0,
+      "seam": 0.076
+    },
+    "before": {
+      "seconds": 176.33,
+      "lufs": -17.04,
+      "rms_db": -19.71,
+      "tp_db": -2.45,
+      "clicks": 0,
+      "dc": 7e-06,
+      "harsh_db": -17.0,
+      "peak_hf_db": -31.59,
+      "beep_db": 32.99,
+      "seam": 0.074
+    },
+    "likeness": 100.0
+  },
+  "theme-xenoform-first-recorded": {
+    "after": {
+      "seconds": 156.73,
+      "lufs": -17.03,
+      "rms_db": -20.37,
+      "tp_db": -2.04,
+      "clicks": 0,
+      "dc": 1.5e-05,
+      "harsh_db": -21.06,
+      "peak_hf_db": -35.06,
+      "beep_db": 34.09,
+      "seam": 0.059
+    },
+    "before": {
+      "seconds": 156.73,
+      "lufs": -17.04,
+      "rms_db": -20.37,
+      "tp_db": -2.04,
+      "clicks": 0,
+      "dc": 1.4e-05,
+      "harsh_db": -21.06,
+      "peak_hf_db": -35.06,
+      "beep_db": 34.03,
+      "seam": 0.059
+    },
+    "likeness": 100.0
+  },
+  "exploration-drift-recorded": {
+    "after": {
+      "seconds": 96.41,
+      "lufs": -19.04,
+      "rms_db": -21.53,
+      "tp_db": -4.38,
+      "clicks": 0,
+      "dc": 2e-06,
+      "harsh_db": -22.68,
+      "peak_hf_db": -31.43,
+      "beep_db": 25.62,
+      "seam": 0.375
+    },
+    "before": {
+      "seconds": 96.41,
+      "lufs": -19.04,
+      "rms_db": -21.53,
+      "tp_db": -4.38,
+      "clicks": 0,
+      "dc": 1e-06,
+      "harsh_db": -22.68,
+      "peak_hf_db": -31.43,
+      "beep_db": 25.65,
+      "seam": 0.375
+    },
+    "likeness": 100.0
+  },
+  "exploration-convoy-recorded": {
+    "after": {
+      "seconds": 101.56,
+      "lufs": -17.04,
+      "rms_db": -19.51,
+      "tp_db": -4.16,
+      "clicks": 0,
+      "dc": 1.2e-05,
+      "harsh_db": -22.12,
+      "peak_hf_db": -34.45,
+      "beep_db": 28.68,
+      "seam": 0.113
+    },
+    "before": {
+      "seconds": 101.56,
+      "lufs": -17.04,
+      "rms_db": -19.52,
+      "tp_db": -4.25,
+      "clicks": 0,
+      "dc": 8e-06,
+      "harsh_db": -21.66,
+      "peak_hf_db": -34.13,
+      "beep_db": 28.71,
+      "seam": 0.205
+    },
+    "likeness": 100.0
+  },
+  "exploration-mirror-recorded": {
+    "after": {
+      "seconds": 96.41,
+      "lufs": -19.04,
+      "rms_db": -21.52,
+      "tp_db": -6.75,
+      "clicks": 0,
+      "dc": 3e-06,
+      "harsh_db": -28.96,
+      "peak_hf_db": -42.26,
+      "beep_db": 29.57,
+      "seam": 0.3
+    },
+    "before": {
+      "seconds": 96.41,
+      "lufs": -19.04,
+      "rms_db": -21.52,
+      "tp_db": -6.75,
+      "clicks": 0,
+      "dc": 4e-06,
+      "harsh_db": -28.96,
+      "peak_hf_db": -42.29,
+      "beep_db": 29.61,
+      "seam": 0.297
+    },
+    "likeness": 100.0
+  },
+  "every-engine-lit-recorded": {
+    "after": {
+      "seconds": 146.94,
+      "lufs": -16.04,
+      "rms_db": -18.68,
+      "tp_db": -1.94,
+      "clicks": 0,
+      "dc": 8e-06,
+      "harsh_db": -16.44,
+      "peak_hf_db": -28.72,
+      "beep_db": 27.83,
+      "seam": 0.111
+    },
+    "before": {
+      "seconds": 146.94,
+      "lufs": -16.04,
+      "rms_db": -18.69,
+      "tp_db": -1.99,
+      "clicks": 0,
+      "dc": 9e-06,
+      "harsh_db": -16.18,
+      "peak_hf_db": -28.61,
+      "beep_db": 28.05,
+      "seam": 0.11
+    },
+    "likeness": 100.0
+  },
+  "battle-asi-recorded": {
+    "after": {
+      "seconds": 142.66,
+      "lufs": -16.04,
+      "rms_db": -19.1,
+      "tp_db": -2.11,
+      "clicks": 0,
+      "dc": 5e-06,
+      "harsh_db": -15.11,
+      "peak_hf_db": -29.37,
+      "beep_db": 28.2,
+      "seam": 0.05
+    },
+    "before": {
+      "seconds": 142.66,
+      "lufs": -16.03,
+      "rms_db": -19.14,
+      "tp_db": -2.12,
+      "clicks": 0,
+      "dc": 5e-06,
+      "harsh_db": -14.43,
+      "peak_hf_db": -29.06,
+      "beep_db": 28.06,
+      "seam": 0.064
+    },
+    "likeness": 100.0
+  },
+  "boarding-recorded": {
+    "after": {
+      "seconds": 91.84,
+      "lufs": -16.03,
+      "rms_db": -19.04,
+      "tp_db": -2.3,
+      "clicks": 0,
+      "dc": 3e-06,
+      "harsh_db": -16.19,
+      "peak_hf_db": -30.62,
+      "beep_db": 26.33,
+      "seam": 0.099
+    },
+    "before": {
+      "seconds": 91.84,
+      "lufs": -16.03,
+      "rms_db": -19.04,
+      "tp_db": -2.23,
+      "clicks": 0,
+      "dc": 5e-06,
+      "harsh_db": -15.94,
+      "peak_hf_db": -30.47,
+      "beep_db": 26.32,
+      "seam": 0.104
+    },
+    "likeness": 100.0
+  },
+  "port-berth-recorded": {
+    "after": {
+      "seconds": 78.37,
+      "lufs": -19.06,
+      "rms_db": -21.49,
+      "tp_db": -5.66,
+      "clicks": 0,
+      "dc": 8e-06,
+      "harsh_db": -23.81,
+      "peak_hf_db": -41.12,
+      "beep_db": 30.68,
+      "seam": 0.241
+    }
+  },
+  "ship-hub-recorded": {
+    "after": {
+      "seconds": 70.53,
+      "lufs": -19.04,
+      "rms_db": -21.85,
+      "tp_db": -5.96,
+      "clicks": 0,
+      "dc": 5e-06,
+      "harsh_db": -23.1,
+      "peak_hf_db": -40.85,
+      "beep_db": 38.97,
+      "seam": 0.385
+    }
+  },
+  "war-map-recorded": {
+    "after": {
+      "seconds": 73.47,
+      "lufs": -18.54,
+      "rms_db": -21.05,
+      "tp_db": -5.4,
+      "clicks": 0,
+      "dc": 4e-06,
+      "harsh_db": -22.54,
+      "peak_hf_db": -35.21,
+      "beep_db": 37.22,
+      "seam": 0.161
+    }
+  },
+  "wreck-aftermath-recorded": {
+    "after": {
+      "seconds": 95.11,
+      "lufs": -19.55,
+      "rms_db": -22.41,
+      "tp_db": -6.88,
+      "clicks": 0,
+      "dc": 2e-06,
+      "harsh_db": -23.93,
+      "peak_hf_db": -41.57,
+      "beep_db": 31.23,
+      "seam": 0.078
+    }
+  },
+  "folder-chase-recorded": {
+    "after": {
+      "seconds": 48.98,
+      "lufs": -16.05,
+      "rms_db": -18.34,
+      "tp_db": -2.31,
+      "clicks": 0,
+      "dc": 5e-06,
+      "harsh_db": -17.8,
+      "peak_hf_db": -30.86,
+      "beep_db": 24.06,
+      "seam": 0.04
+    }
+  },
+  "parley-hail-recorded": {
+    "after": {
+      "seconds": 80.25,
+      "lufs": -19.03,
+      "rms_db": -21.37,
+      "tp_db": -7.07,
+      "clicks": 0,
+      "dc": 5e-06,
+      "harsh_db": -23.07,
+      "peak_hf_db": -35.78,
+      "beep_db": 30.73,
+      "seam": 0.209
+    }
+  },
+  "defeat-adrift-recorded": {
+    "after": {
+      "seconds": 26.75,
+      "lufs": -18.55,
+      "rms_db": -21.41,
+      "tp_db": -6.13,
+      "clicks": 0,
+      "dc": 1.1e-05,
+      "harsh_db": -28.15,
+      "peak_hf_db": -46.97,
+      "beep_db": 26.27,
+      "seam": 0.477
+    }
+  },
+  "victory-neutral": {
+    "after": {
+      "seconds": 15.0,
+      "lufs": -19.8,
+      "rms_db": -23.27,
+      "tp_db": -3.48,
+      "clicks": 0,
+      "dc": 1.5e-05,
+      "harsh_db": -19.58,
+      "peak_hf_db": -35.81,
+      "beep_db": 26.38,
+      "seam": 0.329
+    },
+    "before": {
+      "seconds": 15.0,
+      "lufs": -19.91,
+      "rms_db": -23.35,
+      "tp_db": -2.33,
+      "clicks": 0,
+      "dc": 7e-06,
+      "harsh_db": -17.66,
+      "peak_hf_db": -35.65,
+      "beep_db": 30.94,
+      "seam": 1.073
+    }
+  },
+  "victory-union": {
+    "after": {
+      "seconds": 15.0,
+      "lufs": -20.55,
+      "rms_db": -24.01,
+      "tp_db": -3.31,
+      "clicks": 0,
+      "dc": 2.4e-05,
+      "harsh_db": -17.94,
+      "peak_hf_db": -35.86,
+      "beep_db": 30.67,
+      "seam": 0.982
+    },
+    "before": {
+      "seconds": 15.0,
+      "lufs": -20.55,
+      "rms_db": -24.02,
+      "tp_db": -3.55,
+      "clicks": 0,
+      "dc": 1.5e-05,
+      "harsh_db": -17.8,
+      "peak_hf_db": -35.57,
+      "beep_db": 31.04,
+      "seam": 0.98
+    }
+  },
+  "victory-navy": {
+    "after": {
+      "seconds": 15.0,
+      "lufs": -20.64,
+      "rms_db": -24.11,
+      "tp_db": -3.27,
+      "clicks": 0,
+      "dc": 1.3e-05,
+      "harsh_db": -19.3,
+      "peak_hf_db": -35.49,
+      "beep_db": 28.7,
+      "seam": 1.516
+    },
+    "before": {
+      "seconds": 15.0,
+      "lufs": -20.64,
+      "rms_db": -24.12,
+      "tp_db": -3.43,
+      "clicks": 0,
+      "dc": 9e-06,
+      "harsh_db": -19.19,
+      "peak_hf_db": -35.4,
+      "beep_db": 28.56,
+      "seam": 1.521
+    }
+  },
+  "victory-nmb": {
+    "after": {
+      "seconds": 15.0,
+      "lufs": -19.79,
+      "rms_db": -23.34,
+      "tp_db": -2.08,
+      "clicks": 0,
+      "dc": 1.4e-05,
+      "harsh_db": -17.68,
+      "peak_hf_db": -34.08,
+      "beep_db": 28.71,
+      "seam": 0.309
+    },
+    "before": {
+      "seconds": 15.0,
+      "lufs": -20.3,
+      "rms_db": -24.09,
+      "tp_db": -3.9,
+      "clicks": 0,
+      "dc": 1.4e-05,
+      "harsh_db": -15.57,
+      "peak_hf_db": -34.23,
+      "beep_db": 31.69,
+      "seam": 0.838
+    }
+  },
+  "victory-spacers": {
+    "after": {
+      "seconds": 15.0,
+      "lufs": -20.08,
+      "rms_db": -23.96,
+      "tp_db": -4.78,
+      "clicks": 0,
+      "dc": 4e-06,
+      "harsh_db": -14.1,
+      "peak_hf_db": -33.95,
+      "beep_db": 34.67,
+      "seam": 0.33
+    },
+    "before": {
+      "seconds": 15.0,
+      "lufs": -20.83,
+      "rms_db": -24.69,
+      "tp_db": -4.56,
+      "clicks": 0,
+      "dc": 1e-05,
+      "harsh_db": -16.12,
+      "peak_hf_db": -34.89,
+      "beep_db": 35.26,
+      "seam": 0.304
+    }
+  },
+  "victory-reach": {
+    "after": {
+      "seconds": 15.0,
+      "lufs": -19.82,
+      "rms_db": -23.19,
+      "tp_db": -3.26,
+      "clicks": 0,
+      "dc": 1.1e-05,
+      "harsh_db": -18.89,
+      "peak_hf_db": -35.78,
+      "beep_db": 26.8,
+      "seam": 1.646
+    },
+    "before": {
+      "seconds": 15.0,
+      "lufs": -19.82,
+      "rms_db": -23.2,
+      "tp_db": -3.28,
+      "clicks": 0,
+      "dc": 7e-06,
+      "harsh_db": -18.83,
+      "peak_hf_db": -35.63,
+      "beep_db": 26.84,
+      "seam": 1.648
+    }
+  },
+  "victory-uic": {
+    "after": {
+      "seconds": 15.0,
+      "lufs": -19.94,
+      "rms_db": -23.54,
+      "tp_db": -2.13,
+      "clicks": 0,
+      "dc": 3e-06,
+      "harsh_db": -17.28,
+      "peak_hf_db": -35.05,
+      "beep_db": 33.57,
+      "seam": 0.816
+    },
+    "before": {
+      "seconds": 15.0,
+      "lufs": -19.94,
+      "rms_db": -23.54,
+      "tp_db": -2.13,
+      "clicks": 0,
+      "dc": 2e-06,
+      "harsh_db": -17.28,
+      "peak_hf_db": -35.05,
+      "beep_db": 33.45,
+      "seam": 0.815
+    }
+  }
+}

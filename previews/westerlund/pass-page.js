@@ -1,11 +1,12 @@
 // The page of the fight. Two orders for the ship, then the helm flies, and three times in a turn a window opens: time almost stands still, and the player strikes or dodges when the lines stand in the gate. The rules: pass.js, gate.js, foes.js, flight.js, volley.js. The words: pass-words.js. The space: pass-stage.js. The ring: pass-hud.js. Which ships: pass-set.js
 import { Pass, PARTS, WARM, FOLDS, advise, deals, expects, weapons } from './pass.js'; import { CREW, GUNNERS } from './volley.js'; import { PASS, PASSES, REST, red, sum } from './gate.js'; import { SECS } from './duel-law.js'; import { PassStage } from './pass-stage.js'; import { RATE } from './duel-reel.js'; import { hud } from './pass-hud.js'; import { DuelSound } from './duel-sound.js'; import { setOf } from './pass-set.js'; import { result } from './duel-ships.js'; import { unpack } from './own-ship.js';
 import { TEACH, DURING, FACE, GIST, RANGE, WHY, best, does, ending, guess, hitWord, lesson, news, saveWord } from './pass-words.js';
+import { computeEfficiency, victoryLines, scheduleVictoryLines } from './victory-stats.js';
 const $ = (id) => document.getElementById(id), esc = (s) => String(s).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`), from = unpack('hex', location.hash), small = matchMedia('(max-width:900px)').matches || matchMedia('(pointer:coarse)').matches, still = matchMedia('(prefers-reduced-motion:reduce)').matches;
-let b = null, set = null, o = null, stage = null, marks = null, ears = null, seed = 1, nth = 0, busy = false, ready = false, auto = false, win = null, hit = null, film = null, rows = [], open = null, tried = 0, tone = null, asks = null, fresh = null, arms = false, before = null; const told = new Set();
+let b = null, set = null, o = null, stage = null, marks = null, ears = null, seed = 1, nth = 0, busy = false, ready = false, auto = false, win = null, hit = null, film = null, rows = [], open = null, tried = 0, tone = null, asks = null, fresh = null, arms = false, before = null, perf = null, stopStats = null; const told = new Set();
 const weak = () => { const g = document.createElement('canvas').getContext('webgl2'), x = g?.getExtension('WEBGL_debug_renderer_info'), n = String(g?.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER)); g?.getExtension('WEBGL_lose_context')?.loseContext(); return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(n); }; let soft = null;
 async function begin(q = from?.seed ?? 1 + Math.floor(Math.random() * 9999)) {
-  const my = ++tried; ready = busy = auto = false; seed = q; rows = []; win = hit = film = open = before = null; arms = false; for (const id of ['orders', 'start', 'end', 'coach']) $(id).hidden = true; tell(); if (stage) { stage.free(); const c = $('gl'), n = c.cloneNode(); c.replaceWith(n); stage = null; }
+  const my = ++tried; ready = busy = auto = false; seed = q; rows = []; win = hit = film = open = before = null; arms = false; perf = { perfectHits: 0, totalHits: 0, perfectDodges: 0, totalDodges: 0 }; stopStats?.(); stopStats = null; for (const id of ['orders', 'start', 'end', 'coach']) $(id).hidden = true; tell(); if (stage) { stage.free(); const c = $('gl'), n = c.cloneNode(); c.replaceWith(n); stage = null; }
   set = setOf(from, nth, seed); b = new Pass(set.ships.map((s, k) => (k ? s : { ...s, brave: true })), { seed, at: set.at }); if (set.spool) b.s[0].spool = set.spool; if (set.stay) for (const w of weapons(b.s[0])) b.set(w.id, { hold: true }); /* nobody fires first at a thing that only looks */ o = { face: 'bow', range: 'gun', match: 1, ...(from?.how === 'flee' && b.mod(b.s[0], 'folder') && { fold: b.s[0].spool >= FOLDS ? 'away' : 'charge', range: 'off' }) }; fresh = { ...b.s[0].armor }; soft ??= weak(); const say = (t) => { if (my === tried) { $('where').textContent = t; $('where').was = ''; } }; say('Stand by');
   const made = await PassStage.open($('gl'), { b, cast: set.cast, small, soft, say, closed: () => my !== tried }); if (!made) return; stage = made; stage.calm = still; stage.to = 1; marks = hud($('marks'), { still }); stage.origin = [0, 1, 2].map((i) => (b.s[0].p[i] + b.s[1].p[i]) / 2); stage.reel.turn(sheet(b.plan(o))); stage.t = 0; stage.jump = true; stage.over = null; await stage.warm(() => say('Clearing for action')); if (my !== tried) return; stage.over = paint; $('where').was = null; hush(); ready = true; const loop = (t) => { if (stage !== made) return; requestAnimationFrame(loop); made.step(t); }; requestAnimationFrame(loop); if (from?.how === 'auto') { auto = true; $('stop').hidden = false; return orders(); } intro();
 }
@@ -80,7 +81,7 @@ function brace(at = performance.now()) { if (!win || win.save || at < win.lock) 
 // the trigger, for the strike and for the defense. at: ms on the clock of the page. none: nobody pressed
 function press(at = performance.now(), none = false) {
   if (!win || !none && at < win.lock) return; const { w, g, save } = win, T = Math.max(0, (at - win.from) / 1000), t = stage.t; if (T < .15 && !none) return; const q = sum(g, T, save ? undefined : w.harm); if (!none && !q.n) { win.lock = at + REST * PASS * 1000; hit = { word: save ? 'Not yet' : 'Nothing lined up', line: '', good: 0, save }; return; }
-  let got, r = null; if (save) got = none ? CREW : q.full ? 1.35 : .25 + .75 * q.share; else if (none) got = LATE; else { r = b.strike(w, T, t); got = r.share; }
+  let got, r = null; if (save) { got = none ? CREW : q.full ? 1.35 : .25 + .75 * q.share; if (perf) { perf.totalDodges++; if (!none && q.full) perf.perfectDodges++; } } else if (none) { got = LATE; if (perf) perf.totalHits++; } else { r = b.strike(w, T, t); got = r.share; if (perf) { perf.totalHits++; if (r.full) perf.perfectHits++; } }
   hum(false); win = null; stage.slow = false; stage.win = null; const [word, line] = save ? saveWord(none ? null : q, g.n, w.kind === 'salvo') : hitWord(r, g.n); hit = { word, line: r?.broke ? r.broke.kind === 'broke' ? 'This one breaks their shield' : 'This one tears something off' : line, good: none ? .3 : q.full ? 1 : q.share, save, by: w.k };
   if (r) { w.done = true; film.strikes.push({ got, n: r.n, of: g.n, d: Math.round(b.flight.d(t)) }); film.mine = { got, d: Math.round(b.flight.d(t)), face: o.face, word, n: r.n, pass: r.pass }; const l = r.shots; if (r.broke) l[0]?.news.push({ ...r.broke, t: Math.min(...l.map((x) => x.t1)) }); send(l); } else { settle(w, got, t); if (!save) Object.assign(film.mine, { word }); }
 }
@@ -90,8 +91,21 @@ function done() {
   if (set.stay && !b.over && b.turns >= set.stay) b.finish(null, 'went', 1); if (o.fold) o.fold = b.s[0].spool ? o.fold === 'charge' && b.s[0].spool >= FOLDS ? 'away' : o.fold : null; if (b.over) return finish(); orders(); for (const n of late) tell(n.text, n.good ? 'good' : 'bad', 2);
 }
 function finish() {
-  auto = false; $('stop').hidden = true; const e = ending(b, set); $('coach').hidden = true; tell(); $('end').className = e.won ? 'good' : e.won === false ? 'bad' : ''; ears?.say(e.won === false ? 'defeat' : 'victory', .6);
-  $('end').innerHTML = `<h2>${esc(e.title)}</h2><p>${esc(e.text)}</p><p>${esc(best(rows))}</p><div class="bar">${set.hex ? '<button class="main" data-act="leave">Continue</button>' : `<button class="main" data-act="next">Next fight</button><button data-act="same">Run it again</button>`}</div>`; $('end').hidden = false; fit(); $('end').querySelector('button').focus({ preventScroll: true }); head(); if (set.hex) leave(true);
+  auto = false; $('stop').hidden = true; const e = ending(b, set); $('coach').hidden = true; tell(); $('end').className = e.won ? 'good' : e.won === false ? 'bad' : '';
+  stopStats?.(); stopStats = null;
+  let statsHtml = '', vLines = null;
+  if (e.won) {
+    const eff = computeEfficiency({ hull: Math.max(0, b.s[0].hull), hullMax: b.s[0].spec.hull, ...(perf || {}) });
+    const faction = set.cast?.[0]?.f || 'neutral';
+    vLines = victoryLines(eff, faction);
+    if (ears?.victory) ears.victory(faction, eff.efficiency); else ears?.say('victory', .6);
+    statsHtml = `<ul class="vstats" aria-label="Combat Efficiency">${vLines.map((l, i) => `<li data-vi="${i}" class="${l.emphasis ? 'emph' : ''}${l.grade ? ` g-${l.grade}` : ''}"><span>${esc(l.label)}</span><b>${esc(l.value)}</b></li>`).join('')}</ul>`;
+  } else {
+    ears?.say(e.won === false ? 'defeat' : 'victory', .6);
+  }
+  $('end').innerHTML = `<h2>${esc(e.title)}</h2><p>${esc(e.text)}</p>${statsHtml}<p>${esc(best(rows))}</p><div class="bar">${set.hex ? '<button class="main" data-act="leave">Continue</button>' : `<button class="main" data-act="next">Next fight</button><button data-act="same">Run it again</button>`}</div>`; $('end').hidden = false; fit(); $('end').querySelector('button').focus({ preventScroll: true }); head();
+  if (vLines) stopStats = scheduleVictoryLines(vLines, (_, i) => { $('end').querySelector(`[data-vi="${i}"]`)?.classList.add('on'); }, { immediate: still });
+  if (set.hex) leave(true);
 }
 const leave = (over) => parent.postMessage({ over, fight: result(b) }, '*');
 // ---------- the bars at the top

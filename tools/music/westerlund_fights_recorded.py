@@ -176,108 +176,196 @@ def teeth():
 
 @fight
 def black_doors():
-    """Slow and heavy. A foot falls, a wall answers. Eight horns speak from behind it; low bows grow under them until the doors are open."""
-    p, notes, lines, old = R.song('black-doors', 'Heavy Advance', 'Slow and heavy. Something very large walks, and brass answers from behind a wall.')
-    song = notes('brass')
-    p.shape = [(0, -4), (1.7, -3), (2, -2.5), (6, -1.5), (9.7, -.5), (10, .8), (15.9, 1), (16, -2), (20, -5)]
-    p.sing('horns', 'horns', -11.5, song, -.20, 'nave', -6, players=4, melody=True, bite=-2, curve=BROAD)
-    p.sing('trombones', 'trombones', -14.5, [(b, d, m, v * .9) for b, d, m, v in late(song, 10)], .30, 'nave', -7, players=2, melody=True, soft=.1, bite=-3, curve=BROAD)
-    p.sing('trumpets far', 'trumpets', -21, shifted(late(song, 10), 12, .7), .10, 'void', -4, players=2, bite=None, curve=BROAD, eq=SILK)
-    men(p, lines('men'), -18.5, [(0, -6), (10, 1), (16, -3), (20, -6)], 'void', -5)
-    doors = notes('doors')
-    p.sing('doors', 'cellos', -15, doors, .35, 'hall', -10, players=3, bite=0, curve=dict(attack=.05, release=.25, glide=.02, dip=.15, swell=.35), auto=[(0, -4), (2, -2), (10, 1.5), (16, -2), (20, -4)])
-    p.sing('doors low', 'basses', -15, shifted(doors, -12), .10, 'hall', -11, players=3, bite=0, curve=dict(attack=.05, release=.25, glide=.02, dip=.15, swell=.35), eq=[('ls', 85, 4)], auto=[(0, -2), (10, 1), (20, -2)])
-    p.sing('doors brass', 'trombones', -20, [n for n in doors if 40 <= n[0] < 64], .45, 'hall', -11, bite=-1, curve=FIRM)
-    P.low(p, notes('sub'))
-    p.track('pedal', -21, held('soft_pedal', 1), 0, 'nave', -9, loose=0, bend=dict(attack=.3, release=.6, glide=.01, dip=0, swell=0))
-    p.play('pedal', [(b, d, P.tone(m, 30), v) for b, d, m, v in notes('sub') if d >= 1])
-    p.struck('foot', 'great', -11, notes('foot'), 0, 'nave', -9, players=3, length=2.6, eq=[('ls', 70, 5)])
-    p.struck('foot skin', 'low_tom', -17, notes('foot'), 0, 'nave', -10, players=2, length=1.2)
-    p.struck('wall', 'tenors', -14.5, notes('wall'), -.15, 'void', -7, players=4, length=1.6)
-    p.struck('wall rim', 'backbeat', -21, notes('wall'), -.15, 'void', -4, length=.8, eq=[('hs', 5000, -5)])
-    p.struck('hands', 'high_tom', -23, notes('hands'), .35, 'hall', -10, players=2, length=.5)
-    P.kettle(p, [n for n in notes('sub') if n[0] % 4 == 0], -16.5)
-    p.track('bell', -21, P.tolls(2600, 6.0), .2, 'void', -4, loose=0)
-    p.play('bell', [(b, 5, P.tone(m, 54), v) for b, d, m, v in notes('bell')])
-    p.struck('gong', 'gong', -19, notes('bell'), .25, 'void', -6, length=7)
-    p.struck('floor', 'great', -14, notes('floor'), 0, 'void', -8, players=3, length=3.5)
-    crash(p, ((10, .8),), ((2, 1, .6), (10, 1, .9)), -25)
+    """Heavy Advance (written new): a fight against one very large ship. 108 BPM, C# Phrygian/minor, 40 bars. Massive 5+3 dreadnought gait, steel-door hull impacts,
+    monumental low horn/trombone melody, churning string ostinato, a spinal-charge pressure drop (bars 20-24) with rising glissandi and timpani roll, and a towering climax."""
+    R.shelf()
+    P.shelf()
+    p = O.Band('black-doors', 'Heavy Advance, recorded', 108, 40, 'C-sharp Phrygian', [(0, 'C#', 'phrygian')],
+               'One colossal ship turns its broadside toward you. Heavy asymmetric gait, steel impacts, dark brass, a spinal-charge drop, and full-weight climax.', True, target=-15.5, air=2.5)
+    p.name = 'black-doors-recorded'
+    H0 = p.harmony('C#m:8 | D/C#:8', 0)
+    H1 = p.harmony('C#m:8 | D/C#:4 Bm/C#:4 | A:8 | G#sus4:4 G#:4', 4)
+    H2 = p.harmony('C#m:8 | F#m:8 | D:8 | G#sus4:4 G#:4', 12)
+    HD = p.harmony('C#5:16', 20)
+    H3 = p.harmony('C#m:8 | D:8 | A:8 | G#:8 | F#m:8 | D:8 | G#sus4:4 G#:4 | C#m:8', 24)
+    H = H0 + H1 + H2 + HD + H3
+    p.stops = [(3.75, 3.98), (23.72, 23.98)]
+    p.shape = [(0, -4), (3.6, -2), (4, -1.5), (12, 0), (19.8, .5), (20, -6), (23.6, 0), (24, .8), (32, 1.4), (39, 1.0), (40, -3)]
+    # Monumental dreadnought brass theme (100% original)
+    m1 = O.W.tune('C#4:2.5 D4:.5 C#4:1 | G#3:3 r:1 | A3:2.5 F#3:.5 A3:1 | G#3:3 r:1 | C#4:2.5 E4:.5 D4:1 | B3:2 A3:2 | G#3:2 F#3:2 | G#3:3 r:1', 4, .92)
+    m2 = O.W.tune('E4:2.5 F#4:.5 E4:1 | C#4:3 A3:1 | D4:2.5 A3:.5 F#4:1 | G#4:3 r:1 | E4:2.5 G#4:.5 F#4:1 | D4:2 A3:2 | B3:2 G#3:2 | C#4:3 r:1', 12, .96)
+    m3 = O.W.tune('C#5:2.5 D5:.5 C#5:1 | G#4:3 E4:1 | F#4:2.5 A4:.5 G#4:1 | E4:3 r:1 | A4:2.5 F#4:.5 D4:1 | E4:2 C#4:2 | G#4:2 D4:2 | C#4:3 r:1', 24, 1.0)
+    m4 = O.W.tune('F#4:2.5 A4:.5 G#4:1 | D4:3 A3:1 | G#4:2.5 F#4:.5 E4:1 | C#4:3 r:1', 32, 1.0)
+    mel = m1 + m2 + m3 + m4
+    p.sing('horns', 'horns', -11.0, mel, -.20, 'nave', -7, players=4, melody=True, bite=-2, curve=BROAD)
+    p.sing('trombones lead', 'trombones', -14.5, shifted(m2 + m3 + m4, -12, .88), .28, 'nave', -8, players=2, soft=.12, melody=True, bite=-3, curve=BROAD, eq=SILK)
+    p.sing('trumpets', 'trumpets', -16.0, [(b, d, m, v * .84) for b, d, m, v in m3 + m4], .12, 'nave', -8, players=2, melody=True, bite=-4, curve=BROAD, eq=SILK)
+    p.sing('violins', 'violins', -16.5, m3 + m4, -.45, 'hall', -8, players=3, melody=True, bite=-4, curve=BROAD, eq=SILK)
+    # Asymmetric 5+3 dreadnought bow ostinato (cellos + basses + violas)
+    gait = ((0, 0, 1.0), (.5, 0, .65), (1.0, 1, .85), (1.5, 0, .60), (2.0, 0, .75), (2.5, 3, .95), (3.0, 1, .75), (3.5, 0, .70))
+    ost = [(b + q + o, .28, near(r, 37) + k, v) for b, d, r, *_ in H1 + H2 + H3 for q in range(0, int(d), 4) for o, k, v in gait]
+    p.bows('gait cellos', 'cellos', -14.0, ost, .35, 'room', -10, players=3, ring=.09)
+    p.bows('gait basses', 'basses', -14.5, shifted([n for n in ost if n[3] >= .75], -12), .10, 'room', -11, players=3, ring=.12, eq=[('ls', 85, 5)])
+    turns(p, 'gait high', shifted([n for n in ost if n[0] >= 48], 12), -18.5, ('violas', 'violins'), .60, ring=.07)
+    # Spinal-charge pressure drop (bars 20-24): rising glissandi + timpani crescendo
+    p.track('charge cellos', -17.5, P.gliding('cellos', 3), .25, 'nave', -6, loose=0, bend=dict(attack=1.8, release=.15, glide=6.0, dip=0, swell=.8), eq=[('hp', 58)])
+    p.parts('charge cellos', [[(80, .5, 37, .7), (80.5, 14.3, 49, 1.0)]])
+    p.track('charge violas', -18.5, P.gliding('violas', 3), -.30, 'nave', -6, loose=0, bend=dict(attack=2.0, release=.15, glide=6.0, dip=0, swell=.8), eq=[('hp', 115), *SILK])
+    p.parts('charge violas', [[(80, .5, 49, .7), (80.5, 14.3, 62, 1.0)]])
+    # Heavy brass & low strings floor
+    sub = [(b, min(d, 4), near(r, 32), .9) for b, d, r, *_ in H]
+    P.low(p, sub, db=0.5)
+    p.track('pedal', -20.0, held('soft_pedal', 1), 0, 'nave', -8, loose=0, bend=dict(attack=.3, release=.6, glide=.01, dip=0, swell=0))
+    p.play('pedal', [(b, d, P.tone(m, 30), v) for b, d, m, v in sub])
+    men(p, beside(voices(H2 + H3, 45, 62, 3, mel), mel), -19.0, [(12, -4), (20, -20), (24, 1), (36, 1.5)], 'nave', -6)
+    # Colossal hull/door percussion + heavy 5+3 drums
+    on = [*range(4, 20), *range(24, 40)]
+    p.track('door', -11.5, R.door, 0, 'hall', -10, drum=True, loose=0)
+    p.play('door', [(b * 4, .5, 38, .92) for b in (0, 2, 4, 12, 24, 32, 36)])
+    p.struck('foot', 'great', -11.5, [], 0, 'nave', -9, players=3, length=2.2, eq=[('ls', 70, 5)])
+    p.steps('foot', on, ('X.........X.....', 'X.....x...X.....'), 34, .95)
+    p.struck('wall', 'tenors', -14.0, [], -.15, 'hall', -8, players=4, length=1.4)
+    p.steps('wall', on, '....X.......X...', 40, .92)
+    p.struck('toms', 'low_tom', -17.5, [], .30, 'hall', -9, players=2, length=.7)
+    p.steps('toms', range(8, 40), '..o...o...o.x.x.', 42, .75)
+    P.kettle(p, [(b, 1.0, near(r, 43), .9) for b, d, r, *_ in H1 + H2 + H3] + [(84 + k * .5, .4, 37 + (k // 8), .35 + .03 * k) for k in range(20)], -16.0)
+    p.struck('gong', 'gong', -19.0, [(b * 4, 5, 40, .82) for b in (0, 4, 12, 24, 32)], .25, 'void', -6, length=7.0)
+    crash(p, ((4, .75), (12, .85), (24, .95), (32, .95)), ((4, 2, .7), (24, 3, 1.0)), -23.5)
+    return p
+
+
+@fight
+def knife_range():
+    """Close Range Duel (more serious, recorded): F# Phrygian/minor, 166 BPM, 48 bars. Two opposing orchestral voices (focused horns/violas vs snarling low trombones/bassoon/cellos)
+    trade tightening 4-bar, 2-bar, and 1-bar exchanges until both lock in contrary motion. Zero bright synth leads, zero thin high tones."""
+    R.shelf()
+    P.shelf()
+    p = O.Band('knife-range', 'Close Range Duel, recorded', 166, 48, 'F-sharp Phrygian', [(0, 'F#', 'phrygian')],
+               'Two ships trading broadsides at knife range. Focused horns and tight low strings against snarling trombones and basses, closing bar by bar.', True, target=-16.0, air=2.0)
+    p.name = 'knife-range-recorded'
+    H0 = p.harmony('F#m:16', 0)
+    H1 = p.harmony('F#m:8 | G/F#:8 | Em/F#:8 | C#5:8', 4)
+    H2 = p.harmony('F#m:8 | D:8 | Bm:8 | C#5:8', 12)
+    H3 = p.harmony('D:8 | Bm:8 | G:8 | C#5:8', 20)
+    H4 = p.harmony('F#m:8 | G/F#:8 | D:8 | C#5:8 | Bm:8 | D:8 | G:8 | C#5:8', 28)
+    H5 = p.harmony('F#m:16', 44)
+    H = H0 + H1 + H2 + H3 + H4 + H5
+    p.stops = [(3.75, 3.98), (27.72, 27.98)]
+    p.shape = [(0, -4), (4, -2), (12, -1), (20, 0), (27.6, 0), (28, .8), (36, 1.3), (44, -2), (48, -5)]
+    # Two serious opposing duel voices: player (horns/violas) vs foe (trombones/cellos/bassoon)
+    you = (O.W.tune('F#4:1.5 G4:.5 A4:2 | F#4:2 C#4:2 | E4:1.5 D4:.5 C#4:2 | C#4:3 r:1', 4, .92) +
+           O.W.tune('A4:1.5 G4:.5 F#4:2 | D4:2 B3:2 | E4:1.5 F#4:.5 G4:2 | C#4:3 r:1', 12, .95) +
+           O.W.tune('F#4:1.5 A4:.5 G4:2 | C#4:3 r:1', 20, .95) +
+           O.W.tune('B4:1.5 G4:.5 A4:2 | D4:3 r:1', 24, .95) +
+           O.W.tune('F#4:1.5 C#5:.5 A4:2 | G4:2 E4:2 | D4:1.5 F#4:.5 A4:2 | G#4:2 C#4:2 | B4:1.5 G4:.5 F#4:2 | D4:2 A4:2 | G4:2 E4:2 | F#4:3 r:1', 28, 1.0))
+    foe = (O.W.tune('C#3:1.5 D3:.5 C#3:2 | A2:2 F#2:2 | G2:1.5 A2:.5 B2:2 | G#2:3 r:1', 8, .92) +
+           O.W.tune('F#3:1.5 D3:.5 B2:2 | A2:2 G2:2 | B2:1.5 A2:.5 G2:2 | G#2:3 r:1', 16, .95) +
+           O.W.tune('D3:1.5 B2:.5 A2:2 | G#2:3 r:1', 22, .95) +
+           O.W.tune('G3:1.5 E3:.5 D3:2 | C#3:3 r:1', 26, .95) +
+           O.W.tune('F#3:1.5 D3:.5 C#3:2 | B2:2 G2:2 | A2:1.5 D3:.5 C#3:2 | G#2:2 C#3:2 | D3:1.5 B2:.5 A2:2 | F#2:2 D3:2 | B2:2 G2:2 | C#3:3 r:1', 28, .98))
+    mel = you + foe
+    p.sing('you horns', 'horns', -11.5, you, -.25, 'hall', -8, players=3, melody=True, bite=-2, curve=FIRM)
+    p.sing('you violas', 'violas', -15.5, you, -.45, 'hall', -8, players=2, melody=True, bite=-4, curve=FIRM, eq=SILK)
+    p.sing('foe bones', 'trombones', -12.5, shifted(foe, 12, .9), .30, 'hall', -8, players=2, soft=.12, melody=True, bite=-2, curve=FIRM, eq=SILK)
+    p.sing('foe cellos', 'cellos', -14.5, shifted(foe, 12, .9), .45, 'hall', -8, players=3, melody=True, bite=-2, curve=FIRM)
+    p.sing('foe bassoon', 'bassoon', -17.5, shifted(foe, 12, .85), .15, 'room', -9, players=1, bite=-3, curve=FIRM)
+    p.sing('climax violins', 'violins', -16.5, [(b, d, m, v * .88) for b, d, m, v in you if b >= 112], -.50, 'hall', -8, players=3, melody=True, bite=-4, curve=FIRM, eq=SILK)
+    # Taut relentless low bow motor
+    motor = [(b + k * .5, .28, near(r, 42) + (0, 0, 1, 0, 0, 3, 0, 1)[k % 8], .92 if k % 4 == 0 else .62) for b, d, r, *_ in H1 + H2 + H3 + H4 for k in range(int(d * 2))]
+    p.bows('motor cellos', 'cellos', -14.5, motor, .25, 'room', -11, players=3, ring=.07)
+    p.bows('motor basses', 'basses', -15.0, shifted([n for n in motor if round(n[0] * 2) % 2 == 0], -12), -.10, 'room', -12, players=3, ring=.10, eq=[('ls', 85, 4)])
+    turns(p, 'motor high', shifted([n for n in motor if n[0] >= 48], 12), -19.5, ('violas', 'violins'), .60, ring=.06)
+    P.low(p, [(b, min(d, 4), near(r, 30), .9) for b, d, r, *_ in H], db=-0.5)
+    P.kettle(p, [(b, .6, near(r, 42), .85) for b, d, r, *_ in H1 + H2 + H3 + H4], -17.0)
+    # Serious tight combat percussion (no bright rattle)
+    on = list(range(4, 44))
+    p.struck('foot', 'foot', -12.5, [], 0, 'room', -13, length=.8, eq=[('ls', 75, 5)])
+    p.steps('foot', on, ('X.....x...X.....', 'X..x......X..x..'), 36, .92)
+    p.struck('snare', 'backbeat', -13.5, [], .05, 'room', -9, length=.7, eq=[('hs', 5500, -3)])
+    p.steps('snare', on, '....X.......X...', 38, .88)
+    p.struck('toms', 'low_tom', -17.5, [], -.30, 'hall', -10, players=2, length=.7)
+    p.steps('toms', range(12, 44), '..o...o...o.x.x.', 42, .80)
+    p.struck('great', 'great', -14.0, [(b * 4, 1.0, 36, .92) for b in (0, 4, 12, 20, 28, 36, 44)], 0, 'nave', -9, players=3, length=2.0, eq=[('lp', 1300), ('ls', 70, 4)])
+    crash(p, ((4, .75), (20, .85), (28, .95), (36, .95)), ((4, 2, .7), (28, 3, .95)), -23.5)
     return p
 
 
 @fight
 def nothing_between_us():
-    """A machine breathes. Drums as large as rooms walk in half time under torn low brass. Four low horns say one theme of seven notes. Then one held note, and the last blow."""
-    p, notes, lines, old = R.song('nothing-between-us', 'Nothing Between Us', 'Drums as large as rooms, torn low brass, four low horns with one theme. Then nearly nothing, and the last blow.')
+    """Nothing Between Us (revised): heavier industrial low-brass + didgeridoo grit, cleaner horn authority, sharper half-time drums, and wider bar-20 stillness before bar-24 shockwave."""
+    p, notes, lines, old = R.song('nothing-between-us', 'Nothing Between Us', 'Drums as large as rooms, low brass and wooden throat grit, four horns with one theme. Then near silence, and the last blow.')
     song, throat = notes('horns'), notes('throat')
-    p.shape = [(0, -5), (4, -2), (11.7, -1), (12, .3), (19.8, 1), (20, -8), (23.6, -4), (24, 1.5), (28, 1.5)]
-    p.sing('horns', 'horns', -11.5, song, -.25, 'nave', -8, players=4, melody=True, bite=-1, curve=BROAD)
-    p.sing('tuba horns', 'tuba', -17, song, .10, 'nave', -9, players=1, melody=True, bite=-3, curve=BROAD)
-    p.sing('trombones above', 'trombones', -16.5, shifted(song, 12, .9), .35, 'nave', -8, soft=.05, bite=-3, curve=BROAD, melody=True)
-    p.sing('throat', 'trombones', -16.5, [(b, d, m, v) for b, d, m, v in throat], .45, 'hall', -12, players=2, bite=0, curve=dict(attack=.03, release=.12, glide=.02, dip=.2, swell=.4))
-    p.track('throat falls', -21, slide('cellos', 7, .6), .3, 'hall', -10, drum=True, loose=0, eq=[('hp', 45)])
+    p.shape = [(0, -5), (4, -2), (11.7, -1), (12, .4), (19.8, 1.2), (20, -9.5), (23.6, -5), (24, 1.8), (28, 1.5)]
+    p.sing('horns', 'horns', -11.0, song, -.25, 'nave', -8, players=4, melody=True, bite=-1, curve=BROAD)
+    p.sing('tuba horns', 'tuba', -16.5, song, .10, 'nave', -9, players=1, melody=True, bite=-3, curve=BROAD)
+    p.sing('trombones above', 'trombones', -16.0, shifted(song, 12, .86), .35, 'nave', -8, soft=.12, bite=-3, curve=BROAD, melody=True, eq=SILK)
+    # Layered industrial throat: didgeridoo + dark low trombones + tuba (stronger than thin trombone alone)
+    p.track('throat wood', -15.0, P.breather(), -.15, 'hall', -10, loose=.004, eq=[('hp', 34), ('lp', 1400)])
+    p.play('throat wood', throat)
+    p.sing('throat', 'trombones', -16.5, [(b, d, m, v * .86) for b, d, m, v in throat], .42, 'hall', -12, players=2, soft=.12, bite=-1, curve=dict(attack=.03, release=.12, glide=.02, dip=.2, swell=.4), eq=SILK)
+    p.track('throat falls', -20.5, slide('cellos', 7, .6), .3, 'hall', -10, drum=True, loose=0, eq=[('hp', 45)])
     p.play('throat falls', [(b, d, m + 12, v) for b, d, m, v in throat if v >= 1])
-    grow = [(0, -3), (4, 0), (20, -20), (23.9, -10), (24, 1), (28, 1)]
+    grow = [(0, -3), (4, 0), (20, -24), (23.9, -12), (24, 1.5), (28, 1.5)]
     engine = notes('engine')
-    p.sing('engine', 'cellos', -15.5, engine, .35, 'room', -11, players=3, bite=1.5, auto=grow, curve=FIRM, least=.3)
-    p.bows('engine low', 'basses', -15.5, shifted(engine, -12), .10, 'room', -12, players=3, ring=.14, auto=grow, eq=[('ls', 85, 4)])
+    p.sing('engine', 'cellos', -15.0, engine, .35, 'room', -11, players=3, bite=1.5, auto=grow, curve=FIRM, least=.3)
+    p.bows('engine low', 'basses', -15.0, shifted(engine, -12), .10, 'room', -12, players=3, ring=.14, auto=grow, eq=[('ls', 85, 5)])
     P.low(p, notes('sub'))
-    men(p, lines('men')[:3], -18.5, [(4, -8), (12, 0), (20, -30), (24, 1), (28, 1)], 'void', -6)
+    men(p, lines('men')[:3], -18.5, [(4, -8), (12, 0), (20, -30), (24, 1.5), (28, 1.5)], 'void', -6)
     wires = notes('wires')
-    p.bows('wires', 'violas', -20.5, wires, -.55, 'room', -11, ring=.10, auto=[(4, -6), (8, 0), (12, 1), (20, -30), (24, 1)])
-    p.bows('wires high', 'violins', -22.5, shifted([n for n in wires if n[0] >= 48], 12), .55, 'room', -11, ring=.09, auto=[(12, 0), (20, -30), (24, 1)], eq=SILK)
-    p.sing('one', 'cellos', -20, notes('one'), 0, 'void', -5, players=1, bite=None, curve=dict(attack=1.2, release=1.2, glide=.02, dip=.1, swell=.6))
-    p.struck('foot', 'great', -12, notes('kick'), 0, 'hall', -12, players=3, length=1.6, eq=[('ls', 70, 5)])
-    p.struck('wall', 'tenors', -12.5, notes('wall'), 0, 'nave', -8, players=4, length=1.6)
-    p.struck('wall low', 'great', -14, notes('wall'), 0, 'nave', -9, players=2, length=2.0)
-    p.struck('wall rim', 'backbeat', -18, notes('wall'), .05, 'nave', -7, length=.9, eq=[('hs', 6000, -3)])
+    p.bows('wires', 'violas', -20.5, wires, -.55, 'room', -11, ring=.10, auto=[(4, -6), (8, 0), (12, 1), (20, -30), (24, 1.5)])
+    p.bows('wires high', 'violins', -23.0, shifted([n for n in wires if n[0] >= 48], 12), .55, 'room', -11, ring=.09, auto=[(12, 0), (20, -30), (24, 1.5)], eq=SILK)
+    p.sing('one', 'cellos', -19.0, notes('one'), 0, 'void', -5, players=1, bite=None, curve=dict(attack=1.2, release=1.2, glide=.02, dip=.1, swell=.6))
+    p.struck('foot', 'great', -11.5, notes('kick'), 0, 'hall', -12, players=3, length=1.6, eq=[('ls', 70, 5)])
+    p.struck('wall', 'tenors', -12.0, notes('wall'), 0, 'nave', -8, players=4, length=1.6)
+    p.struck('wall low', 'great', -13.5, notes('wall'), 0, 'nave', -9, players=2, length=2.0)
+    p.struck('wall rim', 'backbeat', -17.5, notes('wall'), .05, 'nave', -7, length=.9, eq=[('hs', 5500, -4)])
     small = notes('small')
     p.struck('small high', 'high_tom', -20, small[::2], -.4, 'hall', -10, players=2, length=.5)
     p.struck('small low', 'low_tom', -20, small[1::2], .4, 'hall', -10, players=2, length=.6)
-    P.kettle(p, [n for n in notes('sub') if n[1] > 1], -16.5)
-    fall(p, notes('floor'), -14)
-    p.struck('steel', 'gong', -21, notes('steel'), -.2, 'void', -6, length=6)
-    crash(p, ((12, .8), (24, .95)), ((12, 2, .8), (24, 2, 1)))
+    P.kettle(p, [n for n in notes('sub') if n[1] > 1], -16.0)
+    fall(p, notes('floor'), -13.5)
+    p.struck('steel', 'gong', -20.5, notes('steel'), -.2, 'void', -6, length=6)
+    crash(p, ((12, .8), (24, .95)), ((12, 2, .8), (24, 2, 1)), -23.5)
     return p
 
 
 @fight
 def the_weight_comes_down():
-    """One blow and near silence. Then a gallop as heavy as a hull, and a theme that comes from the top down, over one low D that does not move while the chords turn against it."""
+    """Bombardment (revised): tighter low-mid clarity between tuba/basses/bones/kick, sharper triplet hull gallop, stronger horn/trombone descending theme, and silked brass/strings."""
     p, notes, lines, old = R.song('the-weight-comes-down', 'Bombardment', 'Something enormous falls on them: one blow, near silence, then a gallop as heavy as a hull.')
     song = notes('horns')
     main = [n for n in song if n[0] >= 24]
-    p.sing('horns', 'horns', -12, song, -.20, 'nave', -8, players=4, melody=True, bite=-2, curve=BROAD)
-    p.sing('tear', 'trombones', -14, notes('tear'), .30, 'nave', -8, players=2, melody=True, bite=-2, curve=BROAD)
-    p.sing('trumpets', 'trumpets', -16, [(b, d, m, v * .85) for b, d, m, v in main if b >= 56 and m >= 60], .10, 'nave', -8, players=2, melody=True, bite=-4, curve=BROAD, eq=SILK)
-    p.sing('violins', 'violins', -18, [n for n in main if n[0] >= 56], -.50, 'hall', -8, players=3, bite=None, curve=BROAD, eq=SILK)
+    p.sing('horns', 'horns', -11.5, song, -.20, 'nave', -8, players=4, melody=True, bite=-2, curve=BROAD)
+    p.sing('tear', 'trombones', -14.0, [(b, d, m, v * .88) for b, d, m, v in notes('tear')], .30, 'nave', -8, players=2, soft=.12, melody=True, bite=-2, curve=BROAD, eq=SILK)
+    p.sing('trumpets', 'trumpets', -16.5, [(b, d, m, v * .84) for b, d, m, v in main if b >= 56 and m >= 60], .10, 'nave', -8, players=2, melody=True, bite=-4, curve=BROAD, eq=SILK)
+    p.sing('violins', 'violins', -18.5, [n for n in main if n[0] >= 56], -.50, 'hall', -8, players=3, bite=None, curve=BROAD, eq=SILK)
     if notes('trumpets'):
-        p.sing('calls', 'trumpets', -17, notes('trumpets'), .25, 'nave', -9, bite=-2, eq=SILK)
-    p.bows('cellos', 'cellos', -13.5, notes('cellos'), .30, 'room', -10, players=3, ring=.10)
+        p.sing('calls', 'trumpets', -17.5, notes('trumpets'), .25, 'nave', -9, bite=-2, eq=SILK)
+    p.bows('cellos', 'cellos', -13.0, notes('cellos'), .30, 'room', -10, players=3, ring=.09, eq=[('peak', 210, -2.5, .8)])
     p.bows('violas', 'violas', -17.5, shifted([n for n in notes('cellos') if n[0] >= 24], 12), -.35, 'room', -10, players=3, ring=.08)
-    p.bows('basses', 'basses', -14, notes('basses'), .10, 'room', -11, players=3, ring=.14, eq=[('ls', 85, 5)])
+    p.bows('basses', 'basses', -14.0, notes('basses'), .10, 'room', -11, players=3, ring=.12, eq=[('ls', 80, 4), ('peak', 200, -2.5, .8)])
     if notes('violas'):
-        p.bows('violas two', 'violas', -18, notes('violas'), -.5, 'room', -11, players=3, ring=.08)
-    p.sing('engine', 'basses', -20, notes('engine'), 0, 'hall', -10, bite=None, curve=BROAD)
+        p.bows('violas two', 'violas', -18.5, notes('violas'), -.5, 'room', -11, players=3, ring=.08)
+    p.sing('engine', 'basses', -20.5, notes('engine'), 0, 'hall', -10, bite=None, curve=BROAD)
     p.track('air', -23, held('soft_pedal', 1), 0, 'nave', -7, loose=0, bend=dict(attack=1.0, release=1.5, glide=.01, dip=0, swell=.2))
     p.play('air', notes('air'))
     blow = dict(attack=.02, release=.20, glide=.01, dip=.35, swell=0)
-    p.sing('bones', 'trombones', -15, notes('bones'), .45, 'hall', -10, players=2, bite=1, curve=blow)
-    p.sing('bones horns', 'horns', -18, notes('bones'), -.45, 'hall', -10, players=2, bite=0, curve=blow)
-    p.sing('tuba', 'tuba', -15, [(b, d, m, v) for b, d, m, v in notes('tuba')], .05, 'hall', -11, players=1, bite=0, curve=blow)
-    p.sing('tuba low', 'basses', -17, [(b, d, m - 12 * (m >= 40), v) for b, d, m, v in notes('tuba')], .1, 'hall', -11, bite=0, curve=BROAD, eq=[('ls', 85, 4)])
+    p.sing('bones', 'trombones', -15.5, [(b, d, m, v * .88) for b, d, m, v in notes('bones')], .45, 'hall', -10, players=2, soft=.12, bite=0, curve=blow, eq=[('peak', 220, -2.5, .8), *SILK])
+    p.sing('bones horns', 'horns', -18.0, notes('bones'), -.45, 'hall', -10, players=2, bite=0, curve=blow)
+    p.sing('tuba', 'tuba', -15.5, [(b, d, m, v) for b, d, m, v in notes('tuba')], .05, 'hall', -11, players=1, bite=0, curve=blow, eq=[('peak', 190, -2.5, .8)])
+    p.sing('tuba low', 'basses', -17.5, [(b, d, m - 12 * (m >= 40), v) for b, d, m, v in notes('tuba')], .1, 'hall', -11, bite=0, curve=BROAD, eq=[('ls', 80, 4)])
     choir = beside(lines('choir'), song) if lines('choir') else []
-    men(p, choir[:3], -18, None, 'nave', -7)
-    p.struck('kick', 'great', -11.5, notes('kick'), 0, 'hall', -11, players=3, length=1.8, eq=[('ls', 70, 5)])
+    men(p, choir[:3], -18.5, None, 'nave', -7)
+    p.struck('kick', 'great', -11.0, notes('kick'), 0, 'hall', -11, players=3, length=1.8, eq=[('ls', 70, 5), ('peak', 220, -2.5, .8)])
     three, small = notes('three'), notes('small')
-    p.struck('three', 'low_tom', -15.5, three, -.15, 'hall', -11, players=3, length=.7)
-    p.struck('three skin', 'tenors', -18, three, .15, 'hall', -11, players=2, length=.7)
-    p.struck('small', 'snare3', -24, small, .30, 'room', -10, players=2, length=.3, eq=[('hs', 6000, -3)])
-    p.track('hull', -13, R.door, 0, 'hall', -10, drum=True, loose=0)
+    p.struck('three', 'low_tom', -15.0, three, -.15, 'hall', -11, players=3, length=.7)
+    p.struck('three skin', 'tenors', -17.5, three, .15, 'hall', -11, players=2, length=.7)
+    p.struck('small', 'snare3', -24, small, .30, 'room', -10, players=2, length=.3, eq=[('hs', 5500, -4)])
+    p.track('hull', -12.5, R.door, 0, 'hall', -10, drum=True, loose=0)
     p.play('hull', [(b, d, m, v) for b, d, m, v in notes('hull')])
-    P.kettle(p, [n for n in notes('basses') if n[0] % 2 == 0] + notes('tuba'), -16.5)
-    fall(p, notes('floor'), -14.5, -19.5)
-    crash(p, ((14, .9), (23, .95), (29, .95)), ((14, 1, .8), (23, 1, 1), (29, 1, .9)), -23)
+    P.kettle(p, [n for n in notes('basses') if n[0] % 2 == 0] + notes('tuba'), -16.0)
+    fall(p, notes('floor'), -14.0, -19.0)
+    crash(p, ((14, .9), (23, .95), (29, .95)), ((14, 1, .8), (23, 1, 1), (29, 1, .9)), -23.5)
     return p
 
 

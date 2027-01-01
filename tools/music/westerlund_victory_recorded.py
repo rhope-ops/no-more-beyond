@@ -68,11 +68,15 @@ def cue(who, g):
         lie('east', 'horns', -20.5 + g, k[2:], .6)
         if g == 2:
             say('trumpets', 'trumpets', -16.5, up(12 if who == 'neutral' else 0, .92), .15, players=3, bite=-5, eq=SILK)
-    if who == 'neutral' and g:
-        say('violins', 'violins', -16.5, up(12), -.45, bite=None, curve=WIDE)
-        lie('strings', 'violas', -21 + g, chord(56, 74, 3), .3)
+    if who == 'neutral':
+        # serious, weighted, triumphant: broad horns, dark trombones, cellos, and low brass cadence (no bright/silly bounce)
+        say('cellos', 'cellos', -16.5, up(-12), .35, bite=-4, curve=WIDE)
+        if g:
+            lie('strings', 'violas', -20 + g, chord(50, 69, 3), .3)
+            lie('cellos bed', 'cellos', -20 + g, chord(45, 62, 2), -.3)
         if g == 2:
-            lie('organ', 'organ', -23, chord(48, 72, 4), eq=[('hs', 5000, -3)])
+            say('violins', 'violins', -17.5, up(12, .85), -.45, bite=None, curve=WIDE, eq=SILK)
+            lie('organ', 'organ', -22, chord(48, 72, 4), eq=[('hs', 4500, -4)])
     if who == 'union':
         if g:
             say('cellos', 'cellos', -18, up(-12), .4, bite=-4, curve=WIDE)
@@ -103,39 +107,31 @@ def cue(who, g):
             p.track('harp', -20, Q.harp(), .5, 'nave', -7, loose=.004)
             p.play('harp', [(leap - .4 + .05 * i, 1.5, m, .5 + .05 * i) for i, m in enumerate((50, 54, 57, 62, 66, 69, 74, 78))])
     if who == 'nmb':
-        # one voice over a low wall: a trumpet with nobody beside it, and under it bows that shake and trombones held back
-        say('voice', 'trumpets', -13.5, [(b, d, m, v * .72) for b, d, m, v in song], 0, room='hall', players=1, bite=-6)
-        wall = [(b, d, near(m % 12, 44), v) for b, d, m, v in notes('wall')]
-        say('wall', 'trombones', -20 + 1.5 * g, wall, .3, melody=False, soft=.1, bite=-3)
-        lie('wall shakes', 'cellos', -21 + 1.5 * g, [wall], -.3, trem=True)
+        # elite human faction with peerless technology: sovereign horns, architectural organ, disciplined strings, clean brass precision
+        say('horns', 'horns', -13.0, song, -.15, players=2 + g, bite=-3)
+        say('cellos', 'cellos', -16.5, up(-12), .30, bite=-4, curve=WIDE)
+        lie('organ', 'organ', -22.5 + g, chord(48, 70, 3), eq=[('lp', 3400)])
         if g:
-            lie('glass', 'violins', -21 + g, chord(62, 78, 3), -.4, trem=True, eq=SILK)
-            lie('glass low', 'violas', -20 + g, chord(54, 68, 2), .4)
-            p.track('suck', -20, swell(NEW + 'susCymb1-cresc-Short_v1'), 0, 'hall', -10, drum=True, loose=0, eq=[('hs', 6000, -3)])
-            p.play('suck', [(0, end, 60, 1)])
+            lie('west', 'trombones', -19.5 + g, chord(45, 62, 2), -.5)
+            lie('east', 'violas', -19.5 + g, chord(54, 72, 3), .45)
+            p.track('suck', -21, swell(NEW + 'susCymb1-cresc-Short_v1'), 0, 'hall', -10, drum=True, loose=0, eq=[('hs', 5500, -4)])
+            p.play('suck', [(0, end, 60, .9)])
         if g == 2:
-            say('high', 'horns', -14.5, song, -.25, players=3, bite=-2)
-            say('high trumpets', 'trumpets', -17, up(12, .85), .2, players=2, bite=-5, eq=SILK)
-            say('violins', 'violins', -18, up(12), -.5, bite=None, curve=WIDE)
+            say('trumpets', 'trumpets', -16.0, up(12, .85), .15, players=2, bite=-5, eq=SILK)
+            say('violins', 'violins', -17.0, up(12, .9), -.45, bite=None, curve=WIDE, eq=SILK)
     if who == 'spacers':
-        say('fiddle', 'fiddle', -14.5, song, .2, room='room', wet=-8, players=1, bite=-5, eq=[('hs', 5000, -2)])
-        p.track('gut', -17, short(O.PLUCK['violas'], 2, .9), -.25, 'room', -9, loose=.006, eq=[('hp', 115)])
-        p.track('gut low', -18, short(O.PLUCK['cellos'], 2, .9), .25, 'room', -9, loose=.006, eq=[('hp', 58)])
-        gut = notes('gut')
-        p.play('gut', [n for n in gut if n[2] >= 55])
-        p.play('gut low', [n for n in gut if n[2] < 55])
-        if g:  # the deck: what can be carried in one hand
-            say('clarinet', 'clarinet', -17 + g, up(-12), .1, room='room', wet=-8, players=1, bite=-5)
-            say('bassoon', 'bassoon', -18 + g, up(-24), -.15, room='room', wet=-8, players=1, bite=-5)
-            say('horn', 'horns', -18 + g, up(-12), -.3, room='room', wet=-8, players=1 + (g > 1), bite=-3)
-            beat = [(b, .1, 62, v) for b, _, _, v in notes('hands')][::2]
-            p.struck('hands', 'hands', -19, beat, .15, 'room', -8, length=.5)
-            p.struck('tambourine', 'tambourine', -25, beat, -.25, 'room', -8, length=.5, eq=[('hs', 7000, -3)])
+        # matches the moved Spacers Guild theme (cool noir muted trumpet, clarinet, plucked low bass, warm strings; old corny fiddle call gone)
+        say('muted', 'muted', -12.5, [(b, d, m, v * .80) for b, d, m, v in song], .08, room='hall', players=1, bite=None, eq=[('peak', 1000, 2, .8), ('hs', 2400, -6)])
+        say('clarinet', 'clarinet', -16.5, up(-12), -.20, room='hall', players=1, bite=None)
+        p.track('plucked', -15.5, short(O.PLUCK['basses'], 2, 1.0), 0, 'room', -11, loose=.005, eq=[('hp', 34)])
+        p.play('plucked', low)
+        if g:
+            lie('violas', 'violas', -19.5 + g, chord(54, 71, 3), .35)
+            lie('trombones', 'trombones', -20 + g, chord(44, 62, 2), -.35)
+            p.struck('hands', 'hands', -20, [(end, .4, 60, .85), (end + .4, .4, 60, .65)], .15, 'room', -8, length=.5)
         if g == 2:
-            say('flute', 'flute', -17, up(12 if max(m for _, _, m, _ in song) < 80 else 0), -.1, room='hall', players=1, bite=None)
-            say('violins', 'violins', -16, song, -.45, room='hall', bite=-4)
-            lie('low', 'violas', -19, chord(50, 66, 3), .35)
-            say('trumpet', 'trumpets', -18, [(b, d, m, v * .75) for b, d, m, v in song], .3, room='hall', players=1, bite=-5, eq=SILK)
+            say('horns', 'horns', -14.5, song, -.25, players=3, bite=-3)
+            say('violins', 'violins', -17.5, up(12, .88), -.45, room='hall', bite=None, curve=WIDE, eq=SILK)
     if who == 'reach':
         # a throat made of what is lowest and bends: cellos and basses that slide into the note, a horn with a hand in it
         bent = [(b, d, m - 12, v) for b, d, m, v in song]

@@ -26,11 +26,11 @@ TAIL = (1.0, 1.0, 1.5)     # of which the room alone
 LOUD = (-19.0, -17.0, -15.0)  # loudest 400 ms
 #        the three notes, their lengths, then ground, third, fifth and octave; the chords under the call and under the end (bass, notes)
 CALLS = {
-    'neutral': ((50, 46, 55), (.44, .22, .44), (58, 62, 65, 70), (('G', 'm'), ('Eb', ''), ('F', '')), ('Bb', '')),
+    'neutral': ((50, 57, 60), (.46, .24, .46), (62, 66, 69, 74), (('D', 'm'), ('C', ''), ('Bb', 'maj7')), ('D', '')),
     'union': ((53, 58, 61), (.48, .16, .48), (61, 65, 68, 73), (('Bb', 'm'), ('Gb', ''), ('Ab', '')), ('Db', '')),
     'navy': ((60, 59, 62), (.48, .16, .50), (60, 64, 67, 72), (('F', ''), ('F', '#11'), ('G', '')), ('C', '')),
-    'nmb': ((63, 59, 58), (.32, .32, .60), (59, 63, 66, 71), (('G#', 'm'), ('E', ''), ('F#', '')), ('B', 'add9')),
-    'spacers': ((64, 69, 71), (.42, .14, .30), (69, 73, 76, 81), (('A', ''), ('D', ''), ('G', '')), ('A', '')),
+    'nmb': ((54, 61, 63), (.44, .28, .52), (66, 70, 73, 78), (('D#', 'm'), ('B', ''), ('C#', '')), ('F#', '')),
+    'spacers': ((63, 59, 58), (.32, .32, .60), (59, 63, 66, 71), (('G#', 'm'), ('E', ''), ('F#', '')), ('B', 'add9')),
     'reach': ((50, 51, 50), (.60, .42, .18), (50, 53, 57, 62), (('D', '5'), ('Eb', ''), ('D', '5')), ('D', 'm')),
     'uic': ((54, 52, 57), (.48, .16, .48), (62, 66, 69, 74), (('G', ''), ('A', ''), ('A', '')), ('D', '')),
 }
@@ -42,6 +42,13 @@ WIDE = dict(attack=.05, release=.7, glide=.03, dip=.3, swell=.15, vib_wait=.5)
 def moments(who):
     """Seconds of the last note and of the leap (only in the best grade)."""
     end = sum(CALLS[who][1]); return end, end + .62
+
+
+def note_times(who):
+    """All five note timestamps (seconds) aligned to the five Combat Efficiency readout lines."""
+    lens = CALLS[who][1]
+    end, leap = moments(who)
+    return [0.0, round(lens[0], 2), round(lens[0] + lens[1], 2), round(end, 2), round(leap, 2)]
 
 
 def cue(who, g):
@@ -113,7 +120,7 @@ def main():
         three = []
         for g, name in enumerate(GRADES):
             p = cue(who, g); p.fixed = 0; x = finish(p.render(), g, moments(who)[0]); W.encode(x, out / f'{who}-{g + 1}-{name}.mp3', f'{NAMES[who]}, {name}'); three += [x, np.zeros((2, int(.9 * SR)), np.float32)]
-        W.encode(np.concatenate(three[:-1], 1), out / f'{who}.mp3', f'{NAMES[who]}: low, good, excellent'); end, leap = moments(who); rows[who] = dict(name=NAMES[who], last=round(end, 2), leap=round(leap, 2), seconds=LONG); print(who, flush=True)
+        W.encode(np.concatenate(three[:-1], 1), out / f'{who}.mp3', f'{NAMES[who]}: low, good, excellent'); end, leap = moments(who); rows[who] = dict(name=NAMES[who], last=round(end, 2), leap=round(leap, 2), notes=note_times(who), seconds=LONG); print(who, flush=True)
     f = out / f'at-{"-".join(rows)}.json' if a.only else out / 'victory.json'; f.write_text(json.dumps(rows, indent=1) + '\n')
 
 

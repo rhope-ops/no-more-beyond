@@ -148,19 +148,22 @@ def gliding(who, players=1, soft=0.0):
         for k in range(players):
             root, f = C.pick(HELD.get(who, who), middle, .55 - soft, k, int(r.integers(8)))
             x, end, off = C.take(f, root)
-            a, b, w = int(.25 * SR), int(end - .2 * SR), int(.3 * SR)
-            body = x[:, a:b]
+            a, b = int(.25 * SR), max(int(.35 * SR), int(end - .2 * SR))
+            body = x[:, a:min(b, x.shape[1])]
+            w = min(int(.3 * SR), max(1, body.shape[1] // 3))
             speed = c.f / V.hz(root + off / 100) * 2 ** (r.normal(0, 4) * (players > 1) / 1200)
             t = np.cumsum(speed) + r.uniform(0, .5) * SR
-            loop, fade = body.shape[1] - w, np.linspace(0, 1, w, dtype=F32)
+            loop = max(1, body.shape[1] - w)
+            fade = np.linspace(0, 1, w, dtype=F32)
             ring = body[:, :loop].copy()
-            ring[:, :w] = body[:, :w] * fade ** .5 + body[:, loop:loop + w] * (1 - fade) ** .5
+            if loop >= w:
+                ring[:, :w] = body[:, :w] * fade ** .5 + body[:, loop:loop + w] * (1 - fade) ** .5
             q = t % loop
             i = q.astype(int)
             g = (q - i).astype(F32)
             y = ring[:, i] * (1 - g) + ring[:, (i + 1) % loop] * g
             pan = .5 * (k / max(1, players - 1) - .5) * 2 if players > 1 else 0
             out += y * np.array([[1 - max(0, pan)], [1 + min(0, pan)]], F32) / players ** .5
-        return out * c.a.astype(F32)
+        return V.fade(out * c.a.astype(F32), .0025, .004)
     play.line = True
     return play

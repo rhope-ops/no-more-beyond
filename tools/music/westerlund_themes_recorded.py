@@ -10,6 +10,7 @@ import westerlund_orchestra as O
 import westerlund_players as P
 import westerlund_quiet as Q
 import westerlund_recorded as R
+import westerlund_score as W
 from westerlund_fights_recorded import BROAD, FIRM, crash, fall, men, turns
 from westerlund_flight_recorded import CALM, STILL, TIDE, far, space
 from westerlund_orchestra import FLOOR, SILK, beside, held, shifted, short, slide
@@ -75,10 +76,59 @@ def theme_navy():
 
 @theme
 def theme_corporation():
-    """Cold luxury. A trumpet with a straight mute says a tune that never hurries and never asks. A vibraphone and a grand piano hold the chords, plucked basses say little. In the third
-    part the walls lean in: the same groove, twice the weight."""
-    p, notes, lines, old = R.song('theme-corporation', 'No More Beyond Corporation', 'A quiet room with no windows, very good glass, and a contract on the table. Nobody raises a voice, because nobody needs to.', target=-17.0)
+    """No More Beyond: elite human faction with peerless technology. Architectural, sovereign, and disciplined. Opens on F#3-C#4-D#4 (matching the new NMB victory call), with
+    broad horns and low brass over crisp string ostinati, organ pedal, and a restrained glass/vibraphone harmonic halo. Zero thin high tones, zero computer beeps."""
+    R.shelf()
+    P.shelf()
+    p = O.Band('theme-corporation', 'No More Beyond, recorded', 88, 48, 'D-sharp minor to F-sharp major', [(0, 'D#', 'minor'), (24, 'F#', 'dorian'), (36, 'F#', 'major')],
+               'Peerless engineering, cold confidence, and architectural weight. Broad sovereign brass over disciplined strings, organ, and restrained glass light.', False, target=-16.5, air=2.0)
     p.name = 'theme-corporation-recorded'
+    H0 = p.harmony('D#m9:8 | Bmaj7:8 | C#sus4:4 C#:4 | D#m9:8', 0)
+    H1 = p.harmony('D#m9:8 | Bmaj7:8 | G#m9:8 | A#m7:4 C#:4', 8)
+    H2 = p.harmony('D#m9:8 | F#/A#:8 | Bmaj7:8 | C#sus4:4 C#:4', 16)
+    H3 = p.harmony('F#maj7:8 | C#/F:8 | D#m9:8 | Bmaj7:8', 24)
+    H4 = p.harmony('G#m9:8 | D#m9/F#:8 | Bmaj7:8 | C#sus4:4 C#:4', 32)
+    H5 = p.harmony('F#add9:8 | Bmaj7:8 | F#add9:16', 40)
+    H = H0 + H1 + H2 + H3 + H4 + H5
+    # Opens on F#3-C#4-D#4 (the exact 3-note call of victory-nmb), 100% original melody
+    call_a = W.tune('F#3:1.5 C#4:1 D#4:1.5 | A#3:3 F#4:1 | D#4:2 C#4:2 | A#3:3 r:1 | B3:1.5 F#4:1 D#4:1.5 | G#4:3 C#4:1 | F#4:2 D#4:2 | A#3:3 r:1', 8, .85)
+    call_b = W.tune('F#4:1.5 C#5:1 D#5:1.5 | B4:3 G#4:1 | A#4:2 F#4:2 | C#5:3 r:1 | D#5:1.5 B4:1 A#4:1.5 | F#4:3 G#4:1 | B4:2 A#4:2 | F#4:3 r:1', 24, .95)
+    call_c = W.tune('F#4:2 C#5:2 | D#5:3 B4:1 | A#4:2 F#4:2 | F#4:4 | r:4', 40, .75)
+    mel = call_a + call_b + call_c
+    p.shape = [(0, -4), (8, -2), (16, -1), (24, .5), (32, 1.2), (40, .5), (44, -3), (48, -6)]
+    # Sovereign brass & strings melody
+    p.sing('horns', 'horns', -11.5, call_a + call_b + call_c, -.18, 'nave', -8, players=4, melody=True, bite=-2, curve=BROAD)
+    p.sing('trombones lead', 'trombones', -15.5, shifted(call_b, -12, .88), .28, 'nave', -9, players=2, soft=.12, bite=-3, curve=BROAD, eq=SILK)
+    p.sing('trumpets', 'trumpets', -16.5, [(b, d, m, v * .84) for b, d, m, v in call_b if b >= 112], .12, 'nave', -9, players=2, melody=True, bite=-4, curve=BROAD, eq=SILK)
+    p.sing('violins', 'violins', -15.0, call_b + call_c, -.42, 'hall', -8, players=3, melody=True, bite=-5, curve=BROAD, eq=SILK)
+    p.sing('cello counter', 'cellos', -15.5, shifted(call_a, -12, .9), .25, 'hall', -8, players=2, melody=True, bite=None, curve=CALM)
+    # Disciplined 8th-note architectural pulse in cellos/violas (bars 4-40)
+    grid = [(b + k * .5, .36, near(r, 42) + (0, 7, 12, 7, 0, 7, 10, 7)[k % 8], .85 if k % 4 == 0 else .52) for b, d, r, *_ in H0[2:] + H1 + H2 + H3 + H4 for k in range(int(d * 2))]
+    p.bows('pulse cellos', 'cellos', -16.5, [(b, d, m if m >= 38 else m + 12, v) for b, d, m, v in grid], .35, 'room', -10, players=3, ring=.10)
+    p.bows('pulse violas', 'violas', -20.5, [(b, d, m + 12, v * .8) for b, d, m, v in grid if b >= 64], -.40, 'room', -10, players=2, ring=.08, eq=[('lp', 3000)])
+    # Architectural organ + warm strings + restrained bowed vibraphone/glass halo
+    rows = beside(voices(H, 48, 69, 4, mel), mel)
+    here = [(0, -6), (8, -2), (16, 0), (24, 1.5), (36, 1), (42, -4), (48, -10)]
+    far(p, 'pipes', 'soft_organ', -20.5, rows, 0, here, STILL, wet=-6, eq=[('lp', 2400)])
+    far(p, 'organ full', 'organ', -24.0, rows[:3], 0, [(0, -30), (23, -12), (24, 0), (38, 1), (42, -14), (48, -20)], STILL, wet=-6, eq=[('lp', 3200)])
+    far(p, 'violas pad', 'violas', -21.0, rows[1:3], .35, here, wet=-7, eq=[('hs', 3200, -4)])
+    far(p, 'bowed halo', 'bowed', -27.5, [rows[-1]], -.20, [(0, -4), (8, -2), (24, 0), (40, -2), (48, -8)], STILL, wet=-4, eq=[('lp', 3200)])
+    # Deep floor + disciplined low drums
+    space(p, H, -16.0)
+    p.sing('tuba', 'tuba', -18.5, [(b, d, near(r, 40), .85) for b, d, r, *_ in H2 + H3 + H4], 0, 'hall', -10, players=1, bite=-3, curve=BROAD)
+    P.kettle(p, [(b, 1.0, near(r, 43), .85) for b, d, r, *_ in H1 + H2 + H3 + H4], -17.0)
+    p.struck('great', 'great', -14.5, [(b, 1.5, 36, .88) for b, d, r, *_ in H1 + H2 + H3 + H4 if b % 8 == 0], 0, 'nave', -9, players=2, length=2.2, eq=[('lp', 1200), ('ls', 70, 4)])
+    p.struck('toms', 'low_tom', -19.5, [(b + o, .5, 42, v) for b in range(32, 160, 4) for o, v in ((0, .75), (1.5, .45), (3.0, .60))], -.25, 'hall', -10, players=2, length=.8)
+    crash(p, ((24, .75), (32, .85)), ((24, 2, .75), (32, 2, .85)), -24.5)
+    return p
+
+
+@theme
+def theme_spacers():
+    """Spacers Guild: formerly the No More Beyond theme (moved here; old corny fiddle/claps Guild theme retired). Cool, lived-in noir groove: muted trumpet, clarinet,
+    vibraphone, grand piano, and plucked bass over steady brushes and room drums."""
+    p, notes, lines, old = R.song('theme-corporation', 'Spacers Guild', 'A lived-in station bar with good glass and quiet deals. Muted trumpet, vibraphone, grand piano, and plucked bass.', target=-17.0)
+    p.name = 'theme-spacers-recorded'
     song, keys = notes('lead'), notes('keys')
     p.shape = [(0, -1), (8, -1), (24, 0), (31.5, .5), (32, 1.2), (47.9, 1.2), (48, -2), (56, -3)]
     sly = dict(attack=.05, release=.4, glide=.03, dip=.10, swell=.25)
@@ -86,9 +136,9 @@ def theme_corporation():
     p.play('muted', song)
     p.track('clarinet', -16, held('clarinet', 1, .2), -.20, 'hall', -8, melody=True, loose=.015, bend=sly, eq=[('hp', 125), ('hs', 3500, -5)])
     p.play('clarinet', O.fit('clarinet', shifted(song, -12)))
-    p.track('vibraphone', -19.5, P.vibes(4500, 1.2), -.35, 'hall', -8, loose=.006)
+    p.track('vibraphone', -19.5, P.vibes(3800, 1.2), -.35, 'hall', -8, loose=.006)
     p.play('vibraphone', keys)
-    p.track('grand', -21, P.grand(2600, .8, 1), .25, 'hall', -10, loose=.006)
+    p.track('grand', -21, P.grand(2400, .8, 1), .25, 'hall', -10, loose=.006)
     p.play('grand', keys)
     pad = lines('pad')
     here = [(16, -4), (24, 0), (40, 2), (48, -3), (56, -8)]
@@ -98,15 +148,15 @@ def theme_corporation():
     p.track('plucked', -13.5, short(O.PLUCK['basses'], 2, .8), 0, 'room', -13, loose=.004, eq=[('hp', 34), ('ls', 90, 4)])
     p.play('plucked', O.fit('basses', sub))
     p.sing('bowed low', 'basses', -18, [n for n in sub if n[1] > 1], .1, 'room', -12, bite=None, curve=FIRM, eq=[('ls', 85, 4)], auto=[(8, -4), (32, 1), (48, 0)])
-    p.track('chimes', -27, P.chimes(3500, 3.0), .45, 'nave', -5, (.75, -10), loose=.01)
-    p.play('chimes', [(b, d, m - 12, v) for b, d, m, v in notes('glass')])
+    p.track('chimes', -28, P.chimes(3200, 2.8), .45, 'nave', -5, (.75, -10), loose=.01)
+    p.play('chimes', [(b, d, m - 12, v * .8) for b, d, m, v in notes('glass')])
     weight = notes('weight')
     p.sing('weight', 'cellos', -17, weight, .35, 'hall', -11, players=3, bite=0, curve=BROAD)
     p.sing('weight brass', 'trombones', -20, weight, -.35, 'hall', -11, players=2, bite=-2, soft=.2, curve=BROAD)
     p.struck('foot', 'foot', -15, notes('kick'), 0, 'room', -14, length=.8, eq=[('ls', 75, 5)])
-    p.struck('snare', 'snare1', -18, [(b, d, m, min(.99, v * .8)) for b, d, m, v in notes('snare')], .05, 'room', -11, length=.5, eq=[('hs', 6000, -3)])
+    p.struck('snare', 'snare1', -18, [(b, d, m, min(.99, v * .8)) for b, d, m, v in notes('snare')], .05, 'room', -11, length=.5, eq=[('hs', 5500, -3)])
     p.struck('ghost', 'snare2', -29, notes('ghost'), .2, 'room', -11, length=.3)
-    p.struck('hats', 'hat', -29, notes('hats'), .25, 'room', -13, length=.25, eq=[('hp', 500), ('hs', 9000, -3)])
+    p.struck('hats', 'hat', -29, notes('hats'), .25, 'room', -13, length=.25, eq=[('hp', 500), ('hs', 8000, -4)])
     p.struck('door', 'great', -14.5, notes('door'), 0, 'nave', -8, players=2, length=2.2, eq=[('lp', 1600), ('ls', 70, 4)])
     p.struck('plate', 'gong', -26, [(b, d, m, .35) for b, d, m, v in notes('door') if v >= 1], .2, 'void', -6, length=6)
     p.struck('cymbals', 'cymbals', -29, [(b, 1, 60, .3) for b, *_ in notes('crash')], -.25, 'hall', -9, length=3)
@@ -114,87 +164,52 @@ def theme_corporation():
 
 
 @theme
-def theme_spacers():
-    """A road song of people who never had a road. A strumstick and one fiddle; then a harmonica, a clarinet and a horn sit down, and at the end the whole deck plays and claps. What the
-    deck sang, it plays now: neither library has a choir."""
-    p, notes, lines, old = R.song('theme-spacers', 'Spacers Guild', 'A road song of people who never had a road. One string and one fiddle in a greenhouse; then the whole deck joins with what it can carry.', target=-16.5)
-    p.name = 'theme-spacers-recorded'
-    fiddle, deck, low = notes('fiddle'), notes('voices'), notes('low8')
-    jig = dict(attack=.03, release=.22, glide=.015, dip=.18, swell=.2)
-    p.track('fiddle', -13, held('fiddle', 1), .15, 'room', -8, melody=True, loose=.008, bend=jig, eq=[('hp', 180), ('hs', 4500, -4)])
-    p.play('fiddle', fiddle)
-    p.track('fiddle bow', -18, short('fiddle', 1, .12), .15, 'room', -8, melody=True, loose=.008, eq=[('hp', 180), ('hs', 4500, -4)])
-    p.play('fiddle bow', O.fit('fiddle', fiddle))
-    first, last = [n for n in deck if n[0] < 168 or n[0] >= 192], [n for n in deck if 168 <= n[0] < 192]
-    p.track('harmonica', -16, held('harmonica', 1), -.25, 'room', -7, melody=True, loose=.012, bend=jig, eq=[('hp', 200), ('peak', 2600, -3, .7), ('hs', 5000, -5)])
-    p.play('harmonica', O.fit('harmonica', first) + [n for n in O.fit('harmonica', last) if n[2] >= 69])
-    p.sing('horns', 'horns', -14.5, O.shifted(first, 0) + [n for n in last if n[2] < 74], -.40, 'room', -8, players=2, melody=True, bite=-3, curve=jig)
-    p.sing('clarinet', 'clarinet', -16, first, .35, 'room', -8, players=1, melody=True, bite=-4, curve=jig)
-    p.sing('violins', 'violins', -17, [n for n in last if n[2] >= 69] + [n for n in first if n[0] >= 192], -.55, 'room', -8, players=2, bite=-4, melody=True, curve=jig, eq=SILK)
-    p.sing('flute', 'flute', -19, shifted([n for n in last if n[2] >= 69], 0), .05, 'room', -7, players=1, bite=None, curve=jig)
-    p.sing('low deck', 'bassoon', -17, low, .20, 'room', -8, players=1, bite=-3, curve=jig)
-    p.sing('low deck cellos', 'cellos', -18, low, .45, 'room', -8, players=2, bite=None, curve=jig)
-    gut = notes('gut')
-    p.track('strum', -15, P.strum(5500, .9), -.25, 'room', -9, loose=.007)
-    p.play('strum', [n for n in gut if n[2] >= 50])
-    p.track('strum low', -16, short(O.PLUCK['cellos'], 2, 1.0), -.10, 'room', -9, loose=.007, eq=[('hp', 58)])
-    p.play('strum low', [n for n in gut if n[2] < 50])
-    p.track('second strum', -21, P.strum(7000, .6), .45, 'room', -9, loose=.007)
-    p.play('second strum', [n for n in notes('gut2') if n[2] <= 81])
-    p.track('harp', -23, Q.harp(), .60, 'room', -9, loose=.007)
-    p.play('harp', [n for n in notes('gut2') if n[2] > 69][::2])
-    p.track('bass', -14.5, short(O.PLUCK['basses'], 2, .7), 0, 'room', -13, loose=.005, eq=[('hp', 34), ('ls', 90, 3)])
-    p.play('bass', O.fit('basses', notes('bass')))
-    rows = lines('strings')
-    here = [(24, -4), (40, 0), (56, 2), (72, -6), (80, -8)]
-    p.track('violas', -21.5, held('violas', 2), .30, 'hall', -8, auto=here, loose=.01, bend=BROAD, eq=[('hp', 115), ('hs', 4000, -4)])
-    p.parts('violas', [O.fit('violas', ln) for ln in rows])
-    p.struck('frame', 'frame', -17, notes('frame'), 0, 'room', -9, length=1.0, loose=.006)
-    p.struck('hands', 'claps', -23, notes('hands'), .10, 'room', -7, length=.4, loose=.010)
-    p.struck('hands far', 'claps', -26, notes('hands'), -.50, 'room', -5, length=.4, loose=.016, tune_=-2)
-    p.struck('tambourine', 'tambourine', -29, notes('hands'), -.30, 'room', -8, length=.4, loose=.008, eq=[('hs', 7000, -4)])
-    return p
-
-
-@theme
 def theme_reach():
-    """Dread, and few parts. A heart, a hull, and one voice that knows two notes: a cello and a horn with a hand in it, whose pitch slides like a throat. The heart beats twice as fast each
-    time you look. Then the voice is a crowd of low brass and strings. It stops dead; one heart starts again."""
-    p, notes, lines, old = R.song('theme-reach', "Perdition's Reach", 'A slow heart in the dark, and one voice that was human once. The heart beats twice as fast each time you look. Then the voice is not alone.', target=-17.0)
+    """Perdition's Reach (revised from bland): organic dread with real movement and terror. Accelerating heartbeat, bone knocks, didgeridoo throat resonance,
+    a haunting bending cello + muted horn Phrygian lament that fractures into a dissonant low-brass and tremolo-string swarm, then cuts to dead silence and a lone heart."""
+    p, notes, lines, old = R.song('theme-reach', "Perdition's Reach", 'An accelerating heart, cracking wood and bone, a throat that bends into a swarm of low brass and trembling strings, then dead silence.', target=-16.5)
     p.name = 'theme-reach-recorded'
     voice, crowd = notes('voice'), lines('crowd')
-    p.shape = [(0, 0), (16, 0), (31.4, 1.5), (32, 0), (36, 0)]
-    throat = dict(attack=.35, release=1.1, glide=.4, dip=.12, swell=.35, scoop=1.2, fall=1.5)
-    here = [(0, 4), (8, 3), (16, 0), (24, -3), (31.9, -3), (32, 3), (36, 3)]
-    p.track('throat', -12.5, P.gliding('cellos', 1), .05, 'nave', -7, melody=True, bend=throat, auto=here, loose=0, eq=[('hp', 58), ('hs', 3500, -3)])
+    p.shape = [(0, -2), (8, -1), (16, 0), (24, .8), (31.4, 2.0), (32, -2), (36, -3)]
+    throat = dict(attack=.28, release=1.0, glide=.38, dip=.12, swell=.42, scoop=1.4, fall=1.6)
+    here = [(0, 3), (8, 2), (16, 0), (24, -2), (31.9, -2), (32, 3), (36, 3)]
+    p.track('throat', -12.0, P.gliding('cellos', 1), .05, 'nave', -7, melody=True, bend=throat, auto=here, loose=0, eq=[('hp', 58), ('hs', 3200, -3)])
     p.play('throat', voice)
-    p.track('throat horn', -16, P.gliding('mutedhorn', 1), -.10, 'nave', -6, melody=True, bend=throat, auto=here, loose=0, eq=[('hp', 70)])
+    p.track('throat horn', -15.5, P.gliding('mutedhorn', 1), -.12, 'nave', -6, melody=True, bend=throat, auto=here, loose=0, eq=[('hp', 70)])
     p.play('throat horn', voice)
-    p.track('throat breath', -20, P.gliding('basses', 1), .15, 'nave', -7, melody=True, bend=throat, auto=here, loose=0, eq=[('hp', 34)])
-    p.play('throat breath', shifted(voice, -12))
-    many = dict(attack=.4, release=.9, glide=.3, dip=.15, swell=.3)
-    grow = [(16, -5), (22, 0), (24, 2), (31, 4), (36, 4)]
-    for name, who, db, ln, pan in (('crowd bones', 'trombones', -17, crowd[0], .35), ('crowd low', 'cellos', -17.5, crowd[1], .50), ('crowd horns', 'horns', -16.5, crowd[2], -.35), ('crowd bones two', 'trombones', -18, crowd[3], .20),
-                                   ('crowd violas', 'violas', -18, crowd[2], -.55)):
+    p.track('throat wood', -17.5, P.breather(), .12, 'nave', -7, loose=0, eq=[('hp', 34), ('lp', 1400)], auto=[(0, -4), (8, 0), (24, 2), (31.5, 3), (32, -6), (36, -6)])
+    p.play('throat wood', [(b, max(d, 1.5), m - 12 if m >= 48 else m, v * .85) for b, d, m, v in voice if d >= 2])
+    # Ritual rhythmic pulse that tightens as the piece builds: bone knocks + frame drum in 3s
+    bones_ev = [(b + o, .25, 50, v) for b in range(16, 124, 4) for o, v in ((0, .75), (1.5, .52), (2.75, .68)) if b >= 32 or o == 0]
+    p.struck('bones', 'bones', -21.0, bones_ev, -.35, 'hall', -8, length=.35, loose=.008, eq=[('lp', 3600)])
+    p.struck('frame', 'frame', -17.5, [(b + o, .4, 42, v) for b in range(32, 124, 4) for o, v in ((0, .82), (1.5, .55), (3.0, .72))], .30, 'hall', -9, length=.9, loose=.006)
+    # Rising predatory cello/viola ostinato (bars 16-31)
+    stalk = [(b + o, .32, m, v) for b in range(64, 124, 4) for o, m, v in ((0, 38, .9), (1.0, 39, .75), (1.5, 38, .65), (2.5, 44, .88), (3.0, 43, .80))]
+    p.bows('stalk cellos', 'cellos', -15.5, stalk, .40, 'room', -10, players=3, ring=.09)
+    p.bows('stalk basses', 'basses', -16.0, shifted([n for n in stalk if n[3] >= .8], -12), .10, 'room', -11, players=2, ring=.12, eq=[('ls', 85, 4)])
+    many = dict(attack=.35, release=.9, glide=.32, dip=.15, swell=.35)
+    grow = [(16, -4), (22, 0), (24, 2), (31, 4.5), (36, 4.5)]
+    for name, who, db, ln, pan in (('crowd bones', 'trombones', -16.5, crowd[0], .35), ('crowd low', 'cellos', -17.0, crowd[1], .50), ('crowd horns', 'horns', -16.0, crowd[2], -.35), ('crowd bones two', 'trombones', -17.5, crowd[3], .20),
+                                   ('crowd violas', 'violas', -17.5, crowd[2], -.55)):
         p.track(name, db, P.gliding(who, 3), pan, 'nave', -7, melody=True, bend=many, auto=grow, loose=.012, eq=[('hp', FLOOR[who]), *SILK])
         p.play(name, O.fit(who, ln))
     rows = lines('men')
-    p.track('men', -22, held(O.TREM['violas'], 2), .30, 'nave', -7, auto=[(16, -3), (24, 1), (31, 3), (36, 3)], bend=BROAD, eq=[('hp', 115), *SILK])
+    p.track('men', -21.5, held(O.TREM['violas'], 2), .30, 'nave', -7, auto=[(16, -3), (24, 1.5), (31, 3.5), (36, 3.5)], bend=BROAD, eq=[('hp', 115), *SILK])
     p.parts('men', [O.fit('violas', ln) for ln in rows])
-    p.track('men low', -21, held(O.TREM['cellos'], 2), -.20, 'nave', -7, auto=[(16, -3), (24, 1), (31, 3), (36, 3)], bend=BROAD, eq=[('hp', 58)])
+    p.track('men low', -20.5, held(O.TREM['cellos'], 2), -.20, 'nave', -7, auto=[(16, -3), (24, 1.5), (31, 3.5), (36, 3.5)], bend=BROAD, eq=[('hp', 58)])
     p.parts('men low', [O.fit('cellos', ln) for ln in rows[:2]])
     low, deep = notes('low'), notes('deep')
-    p.sing('low horns', 'tuba', -15.5, low, .05, 'nave', -9, players=1, bite=-2, auto=[(24, -4), (30, 2), (36, 2)])
-    p.sing('low bones', 'trombones', -17, low, -.15, 'nave', -9, players=2, bite=-1, auto=[(24, -4), (30, 2), (36, 2)])
-    p.sing('deep', 'basses', -15.5, [(b, d, P.tone(m, 33), v) for b, d, m, v in deep], .10, 'hall', -10, players=3, bite=None, curve=BROAD, eq=[('ls', 85, 4)])
+    p.sing('low horns', 'tuba', -15.0, low, .05, 'nave', -9, players=1, bite=-2, auto=[(24, -3), (30, 2.5), (36, 2.5)])
+    p.sing('low bones', 'trombones', -16.5, low, -.15, 'nave', -9, players=2, bite=-2, soft=.1, auto=[(24, -3), (30, 2.5), (36, 2.5)], eq=SILK)
+    p.sing('deep', 'basses', -15.0, [(b, d, P.tone(m, 33), v) for b, d, m, v in deep], .10, 'hall', -10, players=3, bite=None, curve=BROAD, eq=[('ls', 85, 4)])
     p.track('hull', -19.5, held('soft_pedal', 1), 0, 'void', -8, loose=0, bend=STILL, auto=[(0, -2), (8, 0), (24, -3), (36, -3)])
     p.play('hull', notes('hull'))
-    p.track('hull rub', -23, held(O.TREM['basses'], 2), .10, 'void', -7, loose=0, bend=STILL, auto=[(0, -6), (8, 0), (24, 2), (31, 3), (32, -8), (36, -10)], eq=[('hp', 34), ('lp', 900)])
+    p.track('hull rub', -22.5, held(O.TREM['basses'], 2), .10, 'void', -7, loose=0, bend=STILL, auto=[(0, -6), (8, 0), (24, 2), (31, 3.5), (32, -8), (36, -10)], eq=[('hp', 34), ('lp', 900)])
     p.play('hull rub', [(b, d, 38, v) for b, d, m, v in notes('hull')])
     heart = notes('heart')
-    p.struck('heart', 'great', -11.5, [(b, d, m, v * .72) for b, d, m, v in heart], 0, 'hall', -13, length=1.4, loose=0, eq=[('lp', 700), ('ls', 70, 5)], auto=[(0, 4), (8, 3), (16, 1), (24, 0), (31.9, 0), (32, 4), (36, 4)])
-    p.struck('plate', 'gong', -18.5, notes('plate'), .20, 'void', -4, length=8)
-    p.struck('blow', 'great', -14, [n for n in notes('plate') if n[3] >= .9], 0, 'void', -7, players=3, length=3)
+    p.struck('heart', 'great', -11.0, [(b, d, m, v * .76) for b, d, m, v in heart], 0, 'hall', -13, length=1.4, loose=0, eq=[('lp', 700), ('ls', 70, 5)], auto=[(0, 4), (8, 3), (16, 1), (24, 0), (31.9, 0), (32, 4), (36, 4)])
+    p.struck('plate', 'gong', -18.0, notes('plate'), .20, 'void', -4, length=8)
+    p.struck('blow', 'great', -13.5, [n for n in notes('plate') if n[3] >= .9], 0, 'void', -7, players=3, length=3)
     return p
 
 

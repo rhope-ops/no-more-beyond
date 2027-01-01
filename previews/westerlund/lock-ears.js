@@ -17,9 +17,15 @@ export const CAST = { battery: 'slug-exu', echo: 'roll-exu', hull: 'bite', patte
 // every other weapon: <weapon>-<maker>-<S|M|L>. The maker is the first three letters of the ship's model (exuPship2), the size is that of the ship. Some have a name of their own
 export const MAKERS = ['std', 'exu', 'jsn', 'spc', 'nmb', 'uic', 'gfd', 'mma', 'cng', 'asi', 'xft'], NAMED = { 'beam-exu-M': 'beam-exu', 'beam-exu-L': 'great-exu', 'beam-cng-S': 'beam-cng', 'beam-cng-M': 'heavy-cng', 'rail-exu-M': 'slug-exu', 'rail-exu-L': 'siege-exu', 'missiles-exu-M': 'missile-exu' };
 export const TUNES = { battle: ['nothing-between-us', 'no-quarter', 'every-gun', 'blackout-run', 'black-doors', 'teeth'] /* a new one for each fight */, flight: ['through-the-dust', 'twilight-lane', 'the-long-way-down', 'hull-song', 'gold-and-dust', 'far-from-every-star'] /* the lesson and the end */ };
+import { victoryCue } from './victory-stats.js';
 // three songs for each enemy (tools/music/westerlund_factions.py): while you stalk each other, the full fight, the end. "3 total for each faction that play when fighting against them" (the Maintainer, 2026-12-28)
 // The one who has the most hull on the other side gives the songs. A maker who is not here, or a file that is not there: a piece of TUNES.battle
-export const SONGS = { cng: ['quorum', 'the-ayes-have-it', 'motion-to-adjourn'] };
+export const SONGS = {
+  cng: ['quorum', 'the-ayes-have-it', 'motion-to-adjourn'],
+  asi: ['sample-size', 'recalculating', 'residual'],
+  jsn: ['bulkhead', 'blast-doors', 'no-second-warning'],
+  exu: ['four-abreast', 'by-right', 'the-line-advances'],
+};
 export const TURNS = { stalk: 30 /* s without a hit, and the fight song comes anyway */, end: .35 /* of all their hull is left */, stay: 8 /* bars that a song plays at least */, four: 960 / 174 /* s: they are all 174 beats a minute, and the next one comes in where four bars end */ };
 // takes, how loud (loudest 400 ms in LUFS, at the ear, for a thing that is close), how many at once, and how much one differs from the next (pitch)
 export const SOUNDS = {
@@ -177,6 +183,24 @@ export class Ears {
   }
   // a shield takes a hit. A slug: the storm wall. Light rounds: cracks in ice. A beam: the field hums, higher when less of it is left. A maker with a shield of its own has that one for all three
   guard1(k, what, s, o) { const own = this.its('shield', k); if (own) { this.play(own, { ...o, rate: what === 'light' ? 1.08 : what === 'beam' ? 1 + .22 * (1 - clamp((s?.sh ?? 1) / (s?.top || 1))) : 1 }); return; } const n = this.blow('shield', k, what === 'beam' ? 'field' : what === 'light' ? 'ice' : 'wall'); (this.skin ??= {})[k] = n; this.play(n, n === 'field' ? { ...o, rate: 1 + .5 * (1 - clamp((s?.sh ?? 1) / (s?.top || 1))) } : o); }
+  // play the graded victory call (tools/music/westerlund_victory_recorded.py) after a won fight, ducking music underneath
+  async victory(faction, efficiency) {
+    const cue = victoryCue(faction, efficiency);
+    if (!this.c || !this.on) return cue;
+    this.duck(-14, cue.duration + 0.4, 1.4);
+    let b = await this.load(cue.file);
+    if (!b && cue.fallback !== cue.file) b = await this.load(cue.fallback);
+    if (!b || !this.c || !this.on) return cue;
+    const { c } = this, t = c.currentTime, s = c.createBufferSource(), g = c.createGain();
+    s.buffer = b;
+    g.gain.value = db([-19, -17, -15][cue.grade.index] - (this.has?.[cue.file]?.[0] ?? -17));
+    s.connect(g).connect(this.front);
+    s.start(t);
+    this.vict = { cue, s, g, t };
+    s.onended = () => { if (this.vict?.s === s) this.vict = null; };
+    this.won?.({ cue, t });
+    return cue;
+  }
   // the guns speak: the breath stops at once
   hush1() { if (this.breath) { this.end(this.breath, .012); this.breath = null; } }
   tick(full) { this.play(full ? 'tock' : 'tick', { front: true }); }
