@@ -9,7 +9,7 @@ export const ALERTS = [{ id: 'great', word: 'EVADE', tips: ['spine'] }, { id: 'm
 export const OURS = new Set(ALERTS.flatMap((a) => a.tips)), short = (key) => (key === 'Right click twice' ? '2× right click' : key.replace(/^Hold/, 'hold'));
 export const beyond = (f) => !f.over && !f.painting && !f.choosing && !f.practice && !f.s[f.cur].gone && !!f.wings?.beyond(f.s[f.cur]);
 export function alarm(f) {
-  const D = danger(f), tip = f.tip, has = { great: D?.great, missiles: D && !D.great && !f.mix?.air?.chaff /* the chaff is out: this one is answered */, moment: !!f.few?.tip && !f.choosing && !f.paused, range: beyond(f) }, rank = ALERTS.findIndex((a) => has[a.id] || a.tips.includes(tip?.id)), a = ALERTS[rank]; if (!a) return null;
+  const D = danger(f), tip = f.tip, has = { great: D?.great, missiles: D && !D.great && !f.mix?.air?.chaff /* the chaff is out: this one is answered */, moment: !!f.few?.tip && !f.choosing && !f.paused, range: beyond(f) }, rank = ALERTS.findIndex((a) => has[a.id] || a.tips.includes(tip?.id)), a = ALERTS[rank]; if (!a) return f.mix?.pass ? { clear: true } : null;
   const m = has.moment && (a.id === 'moment' || a.id === 'great' && f.few.tip.great && f.mix?.siege?.hit == null /* the spinal gun still charges: a Pulse stops it, an evade is lost on it */) ? f.few.tip : null; if (m) return { id: a.id, rank, word: m.word, calm: false, own: true, quick: a.id === 'moment', key: m.key, dim: false };
   return { id: a.id, rank, own: false, word: a.id === 'missiles' && f.few ? 'MISSILE' : a.word, calm: !!a.calm, key: a.tips.includes(tip?.id) ? short(tip.key) : '', dim: a.id === 'great' && f.mix?.comes?.what === 'great' && f.mix.siege?.hit == null && tip?.id !== 'spine' /* the gun still charges, and an evade is lost on it: not yet */ };
 }
@@ -36,6 +36,7 @@ export class Notes {
 export class Stay {
   constructor() { this.now = null; }
   step(q, dt) {
+    if (q?.clear) { if (this.now?.id === 'great') this.now = null; q = null; }
     let n = this.now; const go = (a, to) => (to > a ? Math.min(to, a + dt / .1) : Math.max(to, a - dt * (a > DIM ? 1 / .15 : DIM / FADE))) /* first dim, and that fast, then slowly out */;
     if (n?.quick && q?.id !== n.id) n.age = n.keyAge = STAY; /* its moment is over */ if (q && (!n || q.id !== n.id && (q.rank < n.rank || n.age >= STAY || q.quick && n.live === false))) n = this.now = { ...q, age: 0, on: n?.on > .5 ? .5 : 0, keyOn: 0, keyAge: 0 }; if (!n) return null; const live = q?.id === n.id; n.age += dt; if (live && !q.own !== !n.own) n.key = '', n.keyOn = 0; /* the key of the other word is wrong beside this one */ if (live) Object.assign(n, { word: q.word, why: q.why, calm: q.calm, dim: q.dim, own: q.own });
     const key = live && q.key; if (key) { if (key !== n.key || !n.keyLive && n.keyOn <= 0) n.keyAge = 0; n.key = key; } n.keyLive = !!key; n.keyAge += dt; n.live = live;

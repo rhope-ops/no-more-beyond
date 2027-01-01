@@ -23,6 +23,13 @@ export function boneHit(s, raw, zone = 'bow', what = 'slug') {
   const z = SIDES.includes(zone) ? zone : 'bow';
   if (what === 'chain') return { damage: raw, event: null, zone: z, state: s.bone[z] };
   const st = s.bone[z] ?? 0;
+  // railgun (flat 170) and torpedo finishers deal their exact unscaled damage while still opening bone
+  if (what === 'railgun' || what === 'torpedo') {
+    const opened = st < 2;
+    s.bone[z] = 2;
+    if (opened) s.boneHits.push({ zone: z, state: 2, what });
+    return { damage: raw, event: opened ? 'boneopen' : null, ...(opened && st === 0 && { cracked: true }), zone: z, state: 2 };
+  }
   if (st === 0) {
     if (raw >= BONE.heavyOpen) {
       s.bone[z] = 2;

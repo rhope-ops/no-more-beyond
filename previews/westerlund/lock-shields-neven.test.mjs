@@ -300,3 +300,44 @@ test('7: player Reach bone armor, modular cruiser flank bypass, and player Neven
   assert.equal(fMeLance.turns(fMeLance.spine.g, 1), false);
 });
 
+test('8: railgun stays flat 170 on Reach bone, Torpedo finishes Reach ships, perfect shot respects modular sector, outer-break sets kept', () => {
+  // Railgun deals flat 170 against intact, cracked, AND opened Reach bone
+  for (const state of [0, 1, 2]) {
+    const f = new Fight({ fight: 0, fleet: 'exu', ship: 'own', foe: 'mma', size: 'capital', how: { tough: 'swift' } });
+    const r = f.s[1];
+    r.sh = 0; r.bone.bow = state;
+    const h0 = r.hull;
+    f.spine.n = f.needs; f.spine.k = 1;
+    f.great(); f.land();
+    assert.equal(h0 - r.hull, 170, `railgun stays flat 170 against Reach bone state=${state}`);
+  }
+
+  // Torpedo finishes a Reach cruiser on BOTH intact and open bone
+  for (const state of [0, 2]) {
+    const f = new Fight({ fight: 0, fleet: 'exu', ship: 'own', foe: 'mma', size: 'cruiser', how: { few: true, load: ['torpedo', 'torpedo', 'torpedo', 'torpedo'] } });
+    const r = f.s[1];
+    r.sh = 0; r.bone.bow = state;
+    f.few.does('torpedo', r, true);
+    assert.equal(r.gone, true, `Torpedo finishes Reach cruiser at bone state=${state}`);
+  }
+
+  // Perfect shot hitting a modular cruiser's flank leaves its bow shield untouched
+  const fFlank = new Fight({ fight: 0, fleet: 'exu', ship: 'own', foe: 'exu', size: 'cruiser', seed: 13 });
+  const c = fFlank.s[1];
+  const d = [-fFlank.to(1)[0], -fFlank.to(1)[1], -fFlank.to(1)[2]], l = Math.hypot(d[0], d[2]) || 1;
+  c.helm.n = [-d[2] / l, 0, d[0] / l]; c.helm.up = [0, 1, 0]; // expose flank!
+  const sh0 = c.sh, h0 = c.hull;
+  fFlank.painting = { k: 1, aim: true, harm: 40, shots: 1, guns: [], age: 0, landed: false, opens: false, brief: false, part: 'engines' };
+  fFlank.land('engines');
+  assert.equal(c.sh, sh0, 'perfect shot on modular cruiser flank does not touch bow shield');
+  assert.ok(c.hull < h0, 'perfect shot on modular cruiser flank damages hull directly');
+
+  // Ordinary shot breaking a weak 5-HP outer layer emits kept: true (no hull hole)
+  const f2 = new Fight({ fight: 0, fleet: 'exu', ship: 'own', foe: 'uic', size: 'capital', seed: 14 });
+  f2.s[1].outer = 5;
+  f2.hurt(1, 50, 'slug');
+  const hitEv = f2.take().find((e) => e.kind === 'hit' && e.k === 1);
+  assert.equal(hitEv.kept, true, 'breaking weak outer layer sets kept: true so no hull hole is drawn');
+});
+
+
