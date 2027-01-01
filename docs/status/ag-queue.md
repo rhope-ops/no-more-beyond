@@ -1,6 +1,6 @@
 # Antigravity Queue — No More Beyond (Westerlund)
 
-Running API cost: `$9.67` / `$60.00` cap (tracked in `../nmb-review/cost-log.jsonl`).
+Running API cost: `$14.44` / `$60.00` cap (tracked in `../nmb-review/cost-log.jsonl`).
 
 | Job | State | Branch | Head | How to open | Not proved |
 |---|---|---|---|---|---|
@@ -15,7 +15,7 @@ Running API cost: `$9.67` / `$60.00` cap (tracked in `../nmb-review/cost-log.jso
 | 8. Logistics, factions, XFTs | queued (waits on 6) | `ag/war-minds` | — | `http://localhost:8000/previews/westerlund/index.html` | Not started |
 | 9. Start screen | in_progress | `ag/new-game` | `a5d1c04c` | `http://localhost:8000/previews/westerlund/new-game.html` | Worker finishing visual polish and code review |
 | 10. Opening mission | queued (waits on 6, 9) | `ag/opening` | — | `http://localhost:8000/previews/westerlund/index.html` | Not started |
-| 11. Ships | in_progress | `ag/ships` | `4f39443a` | `http://localhost:8000/previews/westerlund/shipyard.html` | Worker finishing remaining ships items and code review |
+| 11. Ships | done (`test: none (Westerlund 97/97 ship/solid/cooling/gun-list/fleet-count tests)`) | `ag/ships` | `d6f3bd2e` | `http://localhost:8000/previews/westerlund/shipyard.html` | Real-GPU ms, human aesthetic sign-off, 3rd code review pass, full GH browser workflow, non-Navy gunboat/gunship pairs |
 | 12. Films and shipyard | done (`test: none (Westerlund fx-surge/names-yard/hulls/shipyard tests)`) | `ag/films` | `9fe8272f` | `http://localhost:8000/previews/westerlund/shipyard.html` | Pre-existing model/film visual minors outside Job 12 scope noted in report |
 | 13. Names and text | done (`test: none (Westerlund names/tags/game/battle tests)`) | `ag/names` | `4e0c9a74` | `http://localhost:8000/previews/westerlund/shipyard.html` | Browser load not manually opened; all 400+ node tests + Review 2 (0 MAJOR) pass |
 | 14. Music, victory, stats | done (`test: none (Westerlund victory-stats/lock-ears/music-catalog + 37-render DSP)`) | `ag/music` | `d8186871` | `http://localhost:8000/previews/westerlund/music-compare.html` | Human musical ear review, hardware WebAudio playback, 3rd code review pass, owner confirmation of 60/85 cutoffs |
