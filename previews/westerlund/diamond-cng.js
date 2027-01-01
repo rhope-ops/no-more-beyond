@@ -85,7 +85,7 @@ export const models = { O: {
         gun(innerAt(C, .38, 220), innerAt(C, .38, 420), 6.5, 36, 'Blade gun', { n: 6, mirrorY: 1 }),
         { kind: 'cell', w: 4.5, deep: 22, mirrorY: 1, row: row(4, (i) => [innerAt(C, .52, 495 + i * 52), innerAt(C, .52, 530 + i * 52)]) },
         pd(innerAt(C, .70, 190), innerAt(C, .70, 130), 3.0, 16, 2, { mirrorY: 1 }),
-        pd(innerAt(C, .70, 40), innerAt(C, .70, -20), 3.0, 16, 2, { mirrorY: 1 }),
+        pd(innerAt(C, .70, 82), innerAt(C, .70, 26), 3.0, 16, 2, { mirrorY: 1 }),
         ...t.jets,
       ],
       back: [

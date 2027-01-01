@@ -571,7 +571,8 @@ function emitCanyonRibs(k, C, rb, allSlits = []) {
       const y = y0 + (y1 - y0) * i / count;
       const lipZ = C.lip ? C.lip(y) : 0;
       if (lipZ < rb.thick * 1.4) continue;
-      const rz = lipZ * (rb.wFrac ?? .94);
+      const dFrac = min(.86, rb.depth ?? .32);
+      const rz = lipZ * min(.98, dFrac * 1.04);
       const margin = rb.thick * .8;
       // Skip rib if it overlaps any slit cutout polygon on this face
       let blocked = false;
@@ -586,10 +587,8 @@ function emitCanyonRibs(k, C, rb, allSlits = []) {
       const xLip = C.spineX ? C.spineX(y) : C.X(y, lipZ);
       const d = xLip - xFloor;
       if (d < rb.thick * .6) continue;
-      const rx = xFloor + min(d * (rb.depth ?? .32), d - rb.thick * .6);
+      const rx = xFloor + min(d * dFrac, d - rb.thick * .6);
       k.strut([sx * rx, y, -rz], [sx * rx, y, rz], rb.thick * .5, 'cer', CER, 4);
-      k.strut([sx * rx, y, rz], [sx * (xFloor + d * .78), y, lipZ * .98], rb.thick * .38, 'cer2', CER, 4);
-      k.strut([sx * rx, y, -rz], [sx * (xFloor + d * .78), y, -lipZ * .98], rb.thick * .38, 'cer2', CER, 4);
     }
   }
 }
