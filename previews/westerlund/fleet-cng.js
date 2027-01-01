@@ -97,11 +97,6 @@ export const plenarySword = (k) => {
     { kind: 'jet', w: 10, deep: 30, a: [-2260, 42], b: [-2380, 22] },
   ];
   hull(k, C, 4.2, { front, back });
-  // Internal glowing structural core ribs visible deep inside Plenary's central axial fuller
-  for (let y = -1560; y <= 1040; y += 260) {
-    const xF = C.X(y, 0) + 10;
-    k.strut([xF, y, -16], [xF, y, 16], 3.2, 'cop', COP, 4);
-  }
   put(k, [['bridge', 'Mind core', 110, 720, 150], ['bridge', 'Second mind core', 110, 40, 140], ['reactor', 'Reactor', -120, 560, 165]]);
 };
 

@@ -169,6 +169,26 @@ export function faceted(H, W, D, rawStations, o = {}) {
     pushTri(a0, b1, a1, tag, qn);
   };
 
+  // Precompute welded tapered diamond wing-fins and give interior root stations REAL positive thickness
+  // BEFORE emitting core strips, so core chamfers and wing faces share the exact same thick welded edge (zero knife-edge pinch!).
+  const wingRidges = [];
+  const wingBands = [];
+  for (const w of wings) {
+    const idx = [];
+    for (let i = 0; i < pts.length; i++) if (pts[i].yf <= w.yTop + 1e-4 && pts[i].yf >= w.yBot - 1e-4) idx.push(i);
+    if (idx.length < 2) continue;
+    const midPt = pts.find((p) => abs(p.yf - w.yMid) <= 1e-4) || pts[idx[idx.length >> 1]];
+    for (let k = 1; k + 1 < idx.length; k++) {
+      const p = pts[idx[k]];
+      const t = p.yf >= midPt.yf
+        ? (abs(pts[idx[0]].yf - midPt.yf) < EPS ? 1 : (pts[idx[0]].yf - p.yf) / (pts[idx[0]].yf - midPt.yf))
+        : (abs(midPt.yf - pts[idx.at(-1)].yf) < EPS ? 1 : (p.yf - pts[idx.at(-1)].yf) / (midPt.yf - pts[idx.at(-1)].yf));
+      const rootX = max(0, min(p.bPt[0] * .76, w.xRoot * D * .78 * max(.25, t)));
+      if (rootX > p.ePt[0]) p.ePt = [rootX, p.ePt[1], p.ePt[2]];
+    }
+    wingBands.push({ i0: idx[0], i1: idx.at(-1), tip: [w.yTip * H, w.zTip * W], idx, w, midPt });
+  }
+
   for (let i = 1; i < pts.length; i++) {
     const A = pts[i - 1], B = pts[i];
     if (A.zf > EPS || B.zf > EPS) pushStrip(A.fPt, A.lPt, B.fPt, B.lPt, 'fuller');
@@ -176,15 +196,9 @@ export function faceted(H, W, D, rawStations, o = {}) {
     pushStrip(A.bPt, A.ePt, B.bPt, B.ePt, 'chamfer');
   }
 
-  // Welded tapered diamond wing-fins strictly outside the core edge E (disjoint in y-z, 100% watertight)
-  const wingRidges = [];
-  const wingBands = [];
-  for (const w of wings) {
-    const idx = [];
-    for (let i = 0; i < pts.length; i++) if (pts[i].yf <= w.yTop + 1e-4 && pts[i].yf >= w.yBot - 1e-4) idx.push(i);
-    if (idx.length < 2) continue;
+  for (const wb of wingBands) {
+    const { idx, w, midPt } = wb;
     const topE = pts[idx[0]].ePt, botE = pts[idx.at(-1)].ePt;
-    const midPt = pts.find((p) => abs(p.yf - w.yMid) <= 1e-4) || pts[idx[idx.length >> 1]];
     const zMid = midPt.ePt[2], zTip = w.zTip * W, yTip = w.yTip * H;
     const zR = zMid + (zTip - zMid) * (w.ridgeFrac ?? .18);
     const R = [w.xRoot * D, midPt.y, zR];
@@ -195,7 +209,6 @@ export function faceted(H, W, D, rawStations, o = {}) {
     pushTri(topE, T, R, 'inner');
     pushTri(R, T, botE, 'chamfer');
     wingRidges.push([[midPt.y, zMid], [R[1], R[2]], [T[1], T[2]]]);
-    wingBands.push({ i0: idx[0], i1: idx.at(-1), tip: [yTip, zTip] });
   }
 
   // Build silhouette outline Q (following wing tips where wings attach)
@@ -359,14 +372,26 @@ export function hull(k, C, r, o = {}) {
       }
     }
     for (const q of L) slit(k, C, q, s, r);
-    // Subtle recessed glowing spine line deep inside the axial fuller (amber forward, cool blue-white aft)
+    // Subtle recessed glowing spine line deep inside the axial fuller (clipped cleanly against on-axis slits so it never bridges open guns)
     if (C.fullerGlow && r) {
-      const { yTop, yBot } = C.fullerGlow;
-      const steps = 18;
-      for (let i = 0; i < steps; i++) {
-        const ya = yTop + (yBot - yTop) * i / steps, yb = yTop + (yBot - yTop) * (i + 1) / steps;
-        const xa = s * (C.X(ya, 0) + r * .35), xb = s * (C.X(yb, 0) + r * .35);
-        k.strut([xa, ya, 0], [xb, yb, 0], r * (s > 0 ? .58 : .42), s > 0 ? 'fold' : 'engine', M.glow, 4);
+      const lo = min(C.fullerGlow.yTop, C.fullerGlow.yBot), hi = max(C.fullerGlow.yTop, C.fullerGlow.yBot);
+      const cuts = L.filter((q) => abs(q.a[1]) < q.w * 1.5 && abs(q.b[1]) < q.w * 1.5)
+        .map((q) => [min(q.a[0], q.b[0]), max(q.a[0], q.b[0])])
+        .filter(([a, b]) => b > lo && a < hi)
+        .map(([a, b]) => [max(lo, a), min(hi, b)])
+        .sort((x, y) => x[0] - y[0]);
+      const span = max(1, hi - lo);
+      let from = lo;
+      for (const [c0, c1] of [...cuts, [hi, hi]]) {
+        if (c0 - from > span * .01) {
+          const nSeg = max(1, Math.round((c0 - from) / (span / 18)));
+          for (let i = 0; i < nSeg; i++) {
+            const ya = from + (c0 - from) * i / nSeg, yb = from + (c0 - from) * (i + 1) / nSeg;
+            const xa = s * (C.X(ya, 0) + r * .35), xb = s * (C.X(yb, 0) + r * .35);
+            k.strut([xa, ya, 0], [xb, yb, 0], r * (s > 0 ? .58 : .42), s > 0 ? 'fold' : 'engine', M.glow, 4);
+          }
+        }
+        from = max(from, c1);
       }
     }
     // Crisp architectural ridges, clipped wherever a slit opens
@@ -561,9 +586,9 @@ export const mini = (k, H, W, D, c = [.2, .24], col = 'hull3') => {
   }
 };
 
-// the real Congress fighter (Proxy) in a carrier gallery: sculpted twin-kunai silhouetted crisply against the lit gallery back wall
-export const proxy = (k, H = 13.5, W = 5.4, D = 3.6) => {
-  const C = kunai(H, W, D, { at: .46, mid: .44, dmid: .58, fuller: false });
+// the real Congress fighter (Proxy) in a carrier gallery: exact fighter1 dimensions (16 m tall: H=8, W=2.6, D=1.8), silhouetted against lit gallery back wall
+export const proxy = (k, H = 8, W = 2.6, D = 1.8) => {
+  const C = kunai(H, W, D, { at: .44, mid: .54, dmid: .64, fuller: false });
   for (const s of [1, -1]) for (const f of C.faces) for (const [e, g] of [[1, 1], [1, -1]]) {
     const vs = f.P.map(([y, z]) => V(k, s * max(0, f.x0 + f.gy * y + f.gz * z), y * e, z * g));
     const n = V(k, s, -f.gy * e, -f.gz * g).normalize();
@@ -571,7 +596,7 @@ export const proxy = (k, H = 13.5, W = 5.4, D = 3.6) => {
     const col = f.tag === 'chamfer' ? 'cer' : 'dark';
     for (let i = 2; i < vs.length; i++) upN ? k.tri(vs[0], vs[i - 1], vs[i], k.c(col), BD, n, n, n) : k.tri(vs[0], vs[i], vs[i - 1], k.c(col), BD, n, n, n);
   }
-  k.strut([C.X(0, 0) + .22, -H * .58, 0], [C.X(0, 0) + .22, H * .58, 0], .38, 'fold', M.glow, 4);
+  k.strut([C.X(0, 0) + .14, -H * .56, 0], [C.X(0, 0) + .14, H * .56, 0], .22, 'fold', M.glow, 4);
 };
 
 export const engine = (a, b, w, deep, jet, more) => ({ kind: 'drive', a, b, w, deep, jet, ...more }), row = (n, f) => Array.from({ length: n }, (_, i) => f(i));

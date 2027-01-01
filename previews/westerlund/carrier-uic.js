@@ -134,14 +134,14 @@ export function fieldSeason(k) {
 
   // 3. TWIN FAIRED SPONSONS & RECESSED AXIAL LAUNCH/RECOVERY FLIGHT CORRIDORS (BOTH PORT & STARBOARD)
   k.mir((q) => {
-    // Lower pressurized hangar vault & streamlined belly fairing blending central keel into outer sponson
+    // Lower pressurized hangar vault & streamlined belly fairing staying cleanly BELOW the open launch deck (max top y = 14.0 vs deck bottom 15.75)
     const BELLY = [
-      [-335, 34, 24, -18, 92],
-      [-230, 56, 36, -16, 104],
-      [0, 60, 40, -16, 106],
-      [280, 56, 38, -16, 104],
-      [410, 48, 32, -14, 98],
-      [500, 36, 22, -6, 86],
+      [-335, 34, 19, -20, 92],
+      [-230, 56, 29, -18, 104],
+      [0, 60, 32, -18, 106],
+      [280, 56, 30, -18, 104],
+      [410, 48, 25, -16, 98],
+      [500, 36, 18, -10, 86],
     ];
     q.loft(BELLY, SUPER, 'hull', CER);
 
@@ -161,9 +161,16 @@ export function fieldSeason(k) {
       q.strut([a[0], a[3] - 4, a[4] + a[1] * .98], [b[0], b[3] - 4, b[4] + b[1] * .98], 2.2, 'trim', M.plain, 4);
       q.strut([a[0], a[3] + 24, a[4] + a[1] * .78], [b[0], b[3] + 24, b[4] + b[1] * .78], 1.5, 'trim', M.plain, 4);
     }
-    // Illuminated lab/operations window ribbons on lower sponson flank
-    ribbon(q, -240, 240, -10, 152, 5.2);
-    ribbon(q, -220, 220, -26, 144, 4.4);
+    // Illuminated lab/operations window ribbons seated cleanly on the visible outer BELLY skin (superellipse p=2.5)
+    const bellyZ = (x, y) => {
+      const st = cut(BELLY, x), ny = Math.min(.98, Math.abs(y - st[3]) / st[2]);
+      return st[4] + st[1] * Math.pow(Math.max(0, 1 - Math.pow(ny, 2.5)), 1 / 2.5);
+    };
+    for (const [x0, x1] of [[-210, -110], [-95, 0], [15, 115], [130, 230]]) {
+      const xm = (x0 + x1) * .5;
+      ribbon(q, x0, x1, -10, bellyZ(xm, -10) + .6, 5.2);
+      ribbon(q, x0, x1, -24, bellyZ(xm, -24) + .6, 4.4);
+    }
 
     // OPEN RECESSED FLIGHT DECK CORRIDOR (x = -330 .. +300, z = 56 .. 114)
     q.box(-15, 18, 74, 634, 4.5, 34, 'dark', CARB, { bevel: .8 });
