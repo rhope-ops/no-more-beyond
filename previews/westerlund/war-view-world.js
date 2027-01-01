@@ -206,7 +206,17 @@ export function world() {
       };
     }
 
-    return { pack: dayStep(g, sys, { all: showAll, includeZero: false, seenMeta, onDayStart: saveCheckpoint }) };
+    if (cmd === 'system') {
+      const { system: nextSys } = msg;
+      if (!g.w.systems[nextSys]) return { ok: false, why: 'Unknown system.' };
+      sys = nextSys;
+      seenMeta.clear();
+      const init = systemInfo(g.w, sys);
+      const pack = dayStep(g, sys, { all: showAll, includeZero: true, seenMeta, onDayStart: saveCheckpoint });
+      return { ok: true, init, pack };
+    }
+
+    return { pack: dayStep(g, sys, { all: showAll, includeZero: false, seenMeta, onDayStart: saveCheckpoint }), food: systemInfo(g.w, sys).food };
   };
 }
 

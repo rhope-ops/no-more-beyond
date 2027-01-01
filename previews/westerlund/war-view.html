@@ -27,11 +27,14 @@ button[aria-pressed=true]{color:#fff;box-shadow:inset 0 -2px #fff}
 button:focus-visible{outline:2px solid #fff;outline-offset:-2px}
 #play{min-width:62px;text-align:left}
 #meta{margin:4px 0 0;font:400 13px/1.2 Barlow,system-ui,sans-serif;color:#97a8b4;font-variant-numeric:tabular-nums;text-shadow:0 1px 6px #000c;display:flex;align-items:center;gap:12px}
+#supply{margin:3px 0 0;font:400 12px/1.2 Barlow,system-ui,sans-serif;color:#b8c7d1;font-variant-numeric:tabular-nums;text-shadow:0 1px 6px #000c}
+#supply .warn{color:#ffd58a}
 #battle-btn{height:24px;padding:0 8px;font-size:13px;color:#ff8d7d;border:1px solid #ff6f6166;border-radius:2px;background:#1a0a0ab0}
 #battle-btn:hover{color:#fff;border-color:#ff8d7d;background:#3a1212cc}
 #right-tools{position:fixed;right:22px;top:18px;z-index:3;display:flex;gap:8px;user-select:none}
-#whole{padding:0 12px;height:32px;border:1px solid #ffffff29;border-radius:2px;background:#0a1016d4;color:#d6dfe4}
-#whole:hover{border-color:#ffffff77;color:#fff}
+#whole,#sys-pick{padding:0 12px;height:32px;border:1px solid #ffffff29;border-radius:2px;background:#0a1016d4;color:#d6dfe4;font:500 14px/1 "Barlow Semi Condensed",Barlow,system-ui,sans-serif}
+#sys-pick{padding:0 8px;cursor:pointer}
+#whole:hover,#sys-pick:hover{border-color:#ffffff77;color:#fff}
 #card{position:fixed;right:22px;top:62px;z-index:4;width:316px;max-width:calc(100vw - 44px);padding:16px 18px 18px;background:linear-gradient(160deg,#0c1218fa,#06090df7 62%);box-shadow:inset 0 1px 0 #ffffff33,inset 1px 0 0 #ffffff14,0 16px 44px #000d;border-radius:3px;user-select:text}
 #card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
 #card h2{margin:0;font:600 24px/1.08 "Barlow Semi Condensed",Barlow,system-ui,sans-serif;color:#fff}
@@ -75,8 +78,9 @@ button:focus-visible{outline:2px solid #fff;outline-offset:-2px}
     <button data-x="10" aria-pressed="false">10×</button>
   </div>
   <div id="meta" hidden><span id="ship-count"></span><button id="battle-btn" hidden></button></div>
+  <p id="supply" hidden></p>
 </div>
-<div id="right-tools"><button id="whole" hidden>Reset view</button></div>
+<div id="right-tools"><select id="sys-pick" hidden aria-label="Star system"></select><button id="whole" hidden>Reset view</button></div>
 <aside id="card" hidden aria-live="polite">
   <div id="card-head"><div><h2 id="card-title"></h2><p id="card-sub" class="sub"></p></div><button id="card-close" aria-label="Close details">×</button></div>
   <div id="card-body" class="grid"></div>

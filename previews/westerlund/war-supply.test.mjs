@@ -116,7 +116,9 @@ test('self-growing for Guild and large stations, hunger slows mining/repair, and
   const gFlip = create({ seed: 2 });
   const xF = gFlip.x('test');
   const exuCap = gFlip.w.sys.trade.home.exu;
-  const starvStation = Object.keys(gFlip.w.places).find((p) => gFlip.w.places[p].name === 'Vane');
+  const exuFw = gFlip.ask('trade', 'foodWorld', { f: 'exu' });
+  const starvStation = Object.keys(gFlip.w.places).find((p) => gFlip.w.places[p].own === 'exu' && p !== exuCap && p !== exuFw && gFlip.w.places[p].kind !== 'gate');
+  assert.ok(starvStation, 'exu must have a non-capital, non-food-world station to test starvation flip');
   // Stop exu food freighters and keep Vane & exuCap near empty for 65 days
   gFlip.w.sys.trade.food.ships.exu = [];
   gFlip.w.sys.trade.food.next.exu = 9999;

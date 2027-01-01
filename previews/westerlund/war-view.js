@@ -10,6 +10,7 @@ import { GROUND, radius as bodyRadius } from './game-stars.js';
 const params = new URLSearchParams(location.search);
 const SEED = Number(params.get('seed')) || 7;
 const SKIP = params.has('skip') ? Math.max(0, Number(params.get('skip')) || 0) : 5;
+const INIT_SYS = params.get('system') || 'y1';
 const INIT_SPEED = [1, 2, 5, 10].includes(Number(params.get('speed'))) ? Number(params.get('speed')) : 1;
 const DAY_SEC = 10; // seconds per game day at 1x speed
 const SYS_R = 960;  // Three.js scene units for system outer edge (EDGE)
@@ -1367,16 +1368,32 @@ function ingestPack(pack) {
   for (const h of pack.hours) hourQueue.push(h);
 }
 
+function renderFoodSummary(food) {
+  const el = $('supply');
+  if (!el || !food) return;
+  const parts = [];
+  if (food.hungry > 0) parts.push(`${food.hungry} hungry`);
+  if (food.inWay > 0) parts.push(`${food.inWay} food convoy${food.inWay === 1 ? '' : 's'}`);
+  if (food.lost > 0) parts.push(`${food.lost} lost`);
+  if (food.flipped > 0) parts.push(`${food.flipped} flip${food.flipped === 1 ? '' : 's'}`);
+  if (food.refugees > 0) parts.push(`${Math.round(food.refugees).toLocaleString('en-US')} refugees`);
+  if (food.xenoSigns > 0) parts.push(`${food.xenoSigns} sign${food.xenoSigns === 1 ? '' : 's'}`);
+  if (food.xenoLive > 0) parts.push(`${food.xenoLive} unknown contact${food.xenoLive === 1 ? '' : 's'}`);
+  el.textContent = parts.join(' · ');
+  el.hidden = !parts.length;
+}
+
 function prefetchDays() {
   if (workerFailures >= 2 || activeBattle) return;
   const myEpoch = packEpoch;
   while (hourQueue.length - Math.floor(clockH) + askedPacks * HOURS < 48) {
     askedPacks++;
-    callWorker({}).then(({ pack }) => {
+    callWorker({}).then(({ pack, food }) => {
       askedPacks--;
       if (myEpoch !== packEpoch) return;
       workerFailures = 0;
       ingestPack(pack);
+      if (food) renderFoodSummary(food);
     }).catch((err) => {
       askedPacks--;
       if (myEpoch !== packEpoch) return;
@@ -1512,8 +1529,8 @@ const labelPool = [];
 function updateLabels() {
   const boxes = [];
   // Reserve HUD chrome
-  boxes.push([0, 0, 290, 128]);
-  boxes.push([viewW - 140, 0, 140, 56]);
+  boxes.push([0, 0, 310, 150]);
+  boxes.push([viewW - 310, 0, 310, 56]);
   boxes.push([0, viewH - 42, viewW, 42]);
   if (!$('card').hidden) boxes.push([viewW - 344, 54, 344, 320]);
 
@@ -2028,6 +2045,11 @@ function renderInspector(curTraffic) {
         ['Where', humanLoc(p.hex)],
         ['Docked', docked.length ? `${wars} warship${wars === 1 ? '' : 's'}, ${docked.length - wars} other` : 'No docked ships'],
       ];
+      if (p.foodDays != null) rows.push(['Food', `${p.foodDays.toFixed(1)}d${p.hungry ? ` · relief ~${p.spotMult}×` : ''}${p.selfGrow ? ' · grows 50%' : ''}`, !!p.hungry]);
+      if (p.refugees > 0) rows.push(['Refugees', `${Math.round(p.refugees).toLocaleString('en-US')} crowding docks`, true]);
+      if (p.blow > .02) rows.push(['Strain', `Recent blows (${Math.round(p.blow * 100)}%)`, true]);
+      if (p.xenoHere) rows.push(['Contact', 'Unknown contact present', true]);
+      else if (p.xenoSignAge != null) rows.push(['Sign', `Quiet anomaly (${p.xenoSignAge < 1 ? 'today' : `${p.xenoSignAge}d ago`})`, true]);
       if (bHere) rows.push(['Battle', `${facName(bHere.factions[0])} (${bHere.sides[0]}) vs ${facName(bHere.factions[1])} (${bHere.sides[1]})`, true]);
       const sig = `P|${p.name}|${p.own}|${bHere?.id || ''}|${chosenSide}|${rows.map((r) => r.join(':')).join('|')}`;
       if (sig !== lastCardSig) {
@@ -2826,12 +2848,31 @@ function frame(now) {
 
 // ---- Boot
 callWorker = await createHost();
-const boot = await callWorker({ seed: SEED, skip: SKIP, system: 'y1', all: true });
+const boot = await callWorker({ seed: SEED, skip: SKIP, system: INIT_SYS, all: true });
 sysInfo = boot.init;
 layout = buildSystemLayout(sysInfo);
 layoutWorld = { systems: sysInfo.systems, places: sysInfo.places };
 placesNow = sysInfo.places;
-$('sys').textContent = sysInfo.name;
+const sysRole = sysInfo.coreDepth >= .85 ? 'Core' : sysInfo.rim ? 'Rim' : 'Mid';
+$('sys').textContent = `${sysInfo.name} · ${sysRole}`;
+const sysPick = $('sys-pick');
+if (sysPick && Array.isArray(sysInfo.region) && sysInfo.region.length > 1) {
+  sysPick.replaceChildren(...sysInfo.region.map((r) => {
+    const opt = document.createElement('option');
+    opt.value = r.id;
+    const tag = r.coreDepth >= .85 ? 'Core' : r.rim ? `Rim${r.homeOf ? ` · ${facName(r.homeOf)}` : ''}` : 'Mid';
+    opt.textContent = `${r.name} (${tag})`;
+    opt.selected = r.id === sysInfo.system;
+    return opt;
+  }));
+  sysPick.onchange = () => {
+    const next = new URLSearchParams(location.search);
+    next.set('system', sysPick.value);
+    location.search = next.toString();
+  };
+  sysPick.hidden = false;
+}
+renderFoodSummary(sysInfo.food);
 
 buildStaticScene(sysInfo);
 ingestPack(boot.pack);

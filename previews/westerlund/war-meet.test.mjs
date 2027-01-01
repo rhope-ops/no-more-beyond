@@ -64,7 +64,7 @@ test('lone freighter caught on the way stands for 1 hour; fleets stand 2..6 hour
   x.stand(fA, fB, -200, 'test war');
   g.drain();
   const hA = my.home[fA], hB = my.home[fB];
-  const dest = Object.keys(w.places).find((p) => w.places[p].system === 'y1' && p !== hA && p !== hB);
+  const dest = Object.keys(w.places).find((p) => w.places[p].system === w.places[hA].system && p !== hA && p !== hB);
   // Create a lone freighter of fB and a warship fleet of fA heading across the same hex
   const tr = x.ship({ hull: hullOf(fB, 1), own: fB, at: hA, crew: 12, name: 'Test Freighter', tags: ['role:trader', 'can:carry'], hold: { food: 5e5 } });
   const ws = [
@@ -89,7 +89,7 @@ test('lone freighter caught on the way stands for 1 hour; fleets stand 2..6 hour
   // Fleet-vs-fleet with a passing reinforcement within 1 hex
   const g2 = create({ seed: 4 }), w2 = g2.w, x2 = g2.x('test'), my2 = w2.sys.war;
   x2.stand('exu', 'gfd', -200, 'test'); g2.drain();
-  const p0 = my2.home.exu, p1 = Object.keys(w2.places).find((p) => w2.places[p].system === 'y1' && fieldOf(w2.places[p].hex) === fieldOf(w2.places[p0].hex) && p !== p0) || Object.keys(w2.places).find((p) => w2.places[p].system === 'y1' && p !== p0);
+  const p0 = my2.home.exu, s0 = w2.places[p0].system, p1 = Object.keys(w2.places).find((p) => w2.places[p].system === s0 && fieldOf(w2.places[p].hex) === fieldOf(w2.places[p0].hex) && p !== p0) || Object.keys(w2.places).find((p) => w2.places[p].system === s0 && p !== p0);
   const mkFleet = (f, hulls, task) => {
     const ships = hulls.map((hull) => x2.ship({ hull, own: f, at: p0, crew: 20, tags: ['can:fight'] }));
     const id = `f${++my2.n}`;

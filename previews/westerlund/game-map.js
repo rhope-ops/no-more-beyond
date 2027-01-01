@@ -2,7 +2,7 @@
 //   way(w, ship, to)      { stops, hops, days, kg, danger } or { no: why }. A stop: { at, hex, pos, near, day, what: 'fly' | 'hop' }
 //   range(ship), burn(ship), pace(ship)   m of one Folder hop, kg of nevenite for it, hexes in a day inside a field
 // Every number is a sample, if the line does not say who decided it
-import { SITES, HULLS, HOPDAYS } from './intel-data.js';
+import { SITES, REGION, HULLS, HOPDAYS } from './intel-data.js';
 import { NEV } from './play-choice.js';
 import { starSystem, radius, nature, hexes, CLASS, share } from './game-stars.js';
 import { sight, facts } from './game-sight.js';
@@ -60,22 +60,116 @@ function local(w, s, to) {
 export function whereabouts(w, s) { return hexAt(w, s); }
 
 // ---- the part of the map in the world: it makes the systems and their places. They have no other home
+const REGION_R = 3.2e16;
 export default {
   id: 'map', v: 1, every: 0, up: {},
   start(w, x) {
-    const S = starSystem(`${w.seed}.0`, { rank: w.options.rank || 'rich', name: 'Westerlund' }), y = x.system({ ...S, pos: [0, 0, 0] }), fs = w.options.factions || ['gfd', 'exu', 'jsn', 'nmb', 'spc', 'mma', 'cng', 'uic', 'asi'], seen = new Set(), F = Object.keys(S.bodies).map((b) => ({ f: `${y}.${b}`, B: S.bodies[b], at: sun(S.bodies[b]), own: [] })), most = Math.max(2, Math.ceil(SITES.length / F.length) + 1);
-    // the places of the war (SITES) go to the body that is nearest to where they were, a small body takes fewer. Two capitals are at one body only when there is no other way
-    const list = SITES.map((q, site) => ({ q, site, own: fs.includes(q[3]) ? q[3] : null })).map((q) => { const seat = q.own && !seen.has(q.own); if (seat) seen.add(q.own); return { ...q, seat }; }).sort((a, b) => b.seat - a.seat || a.site - b.site);
-    for (const { q: [name, X, Y, , metal, nev, , dust], site, own, seat } of list) { const T = [X * EDGE, 0, Y * EDGE], score = (o) => far(o.at, T) / EDGE + o.own.length * .25 + (seat && o.own.some((v) => v.seat) ? 1.2 : 0) + (o.own.length >= Math.min(most, 1 + o.B.class) ? 9 : 0) + (o.own.some((v) => v.own && v.own === own) ? -.3 : 0), o = F.reduce((a, b) => (score(b) < score(a) ? b : a)); o.own.push({ own, seat }); const R = radius(o.B), a = 6.283 * share(`${S.seed}/${name}/a`), d = R * (.3 + .4 * share(`${S.seed}/${name}/d`)); let hex = outside(w, round(o.f, Math.cos(a) * d, Math.sin(a) * d)); const near = (k) => Object.values(w.places).some((p) => apart(p.hex, k) < 3); for (let i = 1; i < 60 && near(hex); i++) hex = outside(w, round(o.f, Math.cos(a + i) * d, Math.sin(a + i) * d)); if (placesAt(w, hex).length) hex = free(w, hex);
-      const p = x.place({ name, hex, kind: !own ? 'field' : seat ? 'capital' : 'station', own, dust, site, metal: metal || 6, nev: nev || .1, tags: ['kind:place', `body:${{ sea: 'ocean', gas: 'gas', ice: 'ice', lava: 'lava' }[o.B.kind] || 'rock'}`, ...(o.B.moons ? ['body:moon'] : []), ...(o.B.ring ? ['body:ringed'] : []), ...(dust > .25 ? ['hide:place'] : [])], rock: { ore: (metal || 6) * ROCK.ore * (.7 + .6 * x.r()), ice: ROCK.ice * (.6 + .8 * x.r()), nevenite: (nev || .1) * ROCK.nevenite * (.4 + 1.2 * x.r()) } }); if (!p) throw new Error(`No room for ${name} at ${o.f}`); if (own) x.make(p, 'plate', seat ? 1.5e8 : 2e7, 'first stock'); }
-    // the gates stand at the edge of a field, away from each other
-    const gate = (o, y, name, i) => x.place({ name, hex: free(w, edge(w, o.f, [o.at[0] * 2 + i, 0, o.at[2] * 2])) || free(w, outside(w, `${o.f}:0,0`)), kind: 'gate', dust: 0, own: null, tags: ['kind:gate', 'state:shut'] }), put = (o, S2, n) => { const R = radius(o.B), a = 6.283 * share(`${S2.seed}/${n}/a`), d = R * (.35 + .4 * share(`${S2.seed}/${n}/d`)), h = outside(w, round(o.f, Math.cos(a) * d, Math.sin(a) * d)); return placesAt(w, h).length ? free(w, h) : h; }, port = (o, S2, name) => x.place({ name, hex: put(o, S2, name), kind: 'port', own: 'free', dust: .2, tags: ['kind:place', 'body:rock', 'hide:place'] });
-    const G = [...F].sort((a, b) => b.B.orbit - a.B.orbit), mine = GATES.map((name, i) => gate(G[Math.floor(i * G.length / GATES.length)], y, name, i)); port([...F].sort((a, b) => a.own.length - b.own.length || b.B.class - a.B.class)[0], S, 'Loose End');
-    // the second star: small and poor or fair, and nobody holds it yet. Its places have the numbers of their bodies. All 24 come later
-    const S2 = starSystem(`${w.seed}.1`, { rank: x.r() < .5 ? 'poor' : 'fair' }), z = x.system({ ...S2, pos: [3e16, 0, 1e16] }), F2 = Object.keys(S2.bodies).map((b) => ({ f: `${z}.${b}`, B: S2.bodies[b], at: sun(S2.bodies[b]) })), rich = [...F2].sort((a, b) => b.B.metal + b.B.nev * 3 - a.B.metal - a.B.nev * 3); NEW.slice(0, Math.min(4, F2.length)).forEach((n, i) => { const o = rich[i], metal = Math.round(8 + 14 * o.B.metal), nev = Math.round((.1 + o.B.nev * .4) * 100) / 100; x.place({ name: n, hex: put(o, S2, n), kind: 'field', own: null, dust: .2, site: SITES.length + i, metal, nev, tags: ['kind:place', 'body:rock'], rock: { ore: metal * ROCK.ore, ice: ROCK.ice * (.5 + o.B.ice), nevenite: nev * ROCK.nevenite * (.4 + 1.2 * x.r()) } }); });
-    port(rich.at(-1), S2, 'Last Light'); const far2 = [0, 1].map((i) => gate(F2[i ? F2.length - 1 : 0], z, `${S2.name} ${['Near', 'Far'][i]} Gate`, i)); x.link(mine[0], far2[0]); x.link(mine[1], far2[1]);
-    // who lives nearest holds a gate at the start. On the far side nobody does
-    for (const g of mine.slice(0, 2)) { const P = w.places[g], l = Object.values(w.places).filter((p) => p.own && p.own !== 'free' && p.system === y).sort((a, b) => far(a.pos, P.pos) - far(b.pos, P.pos)); x.give(g, l.find((p) => !mine.some((q) => w.places[q].own === p.own)).own); } return {};
+    const fs = w.options.factions || ['gfd', 'exu', 'jsn', 'nmb', 'spc', 'mma', 'cng', 'uic', 'asi'];
+    const sysByKey = {}, bodyLists = {}, sysObj = {};
+    const makeSys = (key, seedTag, opts) => {
+      const S = starSystem(`${w.seed}.${seedTag}`, { rank: opts.rank, name: opts.name });
+      const y = x.system({ ...S, pos: opts.pos, coreDepth: opts.coreDepth, rim: !!opts.rim, ...(opts.homeOf && { homeOf: opts.homeOf }) });
+      const F = Object.keys(S.bodies).map((b) => ({ f: `${y}.${b}`, B: S.bodies[b], at: sun(S.bodies[b]), own: [] }));
+      sysByKey[key] = y;
+      sysObj[y] = S;
+      bodyLists[y] = F;
+      return y;
+    };
+    const putPlace = (o, S2, name, opts = {}) => {
+      const R = radius(o.B), a = 6.283 * share(`${S2.seed}/${name}/a`), d = R * (.3 + .42 * share(`${S2.seed}/${name}/d`));
+      let hex = outside(w, round(o.f, Math.cos(a) * d, Math.sin(a) * d));
+      const sysId = fieldOf(hex).split('.')[0];
+      const near = (k) => Object.values(w.places).some((p) => p.system === sysId && apart(p.hex, k) < 3);
+      for (let i = 1; i < 60 && near(hex); i++) hex = outside(w, round(o.f, Math.cos(a + i * .7) * d, Math.sin(a + i * .7) * d));
+      if (placesAt(w, hex).length) hex = free(w, hex);
+      const p = x.place({ name, hex, ...opts });
+      if (!p) throw new Error(`No room for ${name} at ${o.f}`);
+      return p;
+    };
+    const gate = (y, o, name, i) => x.place({ name, hex: free(w, edge(w, o.f, [o.at[0] * 2 + i, 0, o.at[2] * 2])) || free(w, outside(w, `${o.f}:0,0`)), kind: 'gate', dust: 0, own: null, tags: ['kind:gate', 'state:shut'] });
+    const pickBody = (F, prefer = () => 0) => [...F].sort((a, b) => a.own.length - b.own.length || prefer(b) - prefer(a) || b.B.class - a.B.class)[0];
+
+    // 1. Core system (y1: Westerlund) — richest Nevenite & XFT density, unclaimed contested core
+    const coreSpec = REGION.core[0];
+    const yCore = makeSys('core', '0', { name: coreSpec.name, rank: coreSpec.rank, coreDepth: coreSpec.coreDepth, rim: false, pos: coreSpec.pos });
+    // 2. Mid-ring bridge hubs (y2: Cairn, y3: Harrow)
+    const midIds = [];
+    REGION.mid.forEach((m, i) => {
+      midIds.push(makeSys(m.key, `${i + 1}`, { name: m.name, rank: m.rank, coreDepth: m.coreDepth, rim: false, pos: m.pos }));
+    });
+    // 3. One rim home system per active faction — uneven radial spacing on the outer edge
+    const seenCap = new Set();
+    fs.forEach((f, idx) => {
+      const h = REGION.homes[f] || { name: `Rim ${idx + 1}`, angle: idx * 6.283 / Math.max(1, fs.length), radius: .93, hub: 'mid_w', rank: 'fair' };
+      const jitA = (share(`${w.seed}/rim/${f}/a`) - .5) * .2;
+      const rDist = REGION_R * (h.radius + (share(`${w.seed}/rim/${f}/r`) - .5) * .08);
+      const pos = [Math.round(Math.cos(h.angle + jitA) * rDist), 0, Math.round(Math.sin(h.angle + jitA) * rDist)];
+      const coreDepth = Math.round((.1 + share(`${w.seed}/rim/${f}/d`) * .1) * 100) / 100;
+      const y = makeSys(`home_${f}`, `h_${f}`, { name: h.name, rank: h.rank, coreDepth, rim: true, homeOf: f, pos });
+      const F = bodyLists[y], S = sysObj[y];
+      const mineSites = SITES.map((q, site) => ({ q, site })).filter(({ q }) => q[3] === f);
+      mineSites.forEach(({ q: [name, , , own, metal, nev, , dust], site }) => {
+        const seat = !seenCap.has(own);
+        if (seat) seenCap.add(own);
+        const o = pickBody(F, (b) => (seat && b.B.kind === 'sea' ? 2 : b.B.metal));
+        o.own.push({ own, seat });
+        const tags = ['kind:place', `body:${{ sea: 'ocean', gas: 'gas', ice: 'ice', lava: 'lava' }[o.B.kind] || 'rock'}`, ...(o.B.moons ? ['body:moon'] : []), ...(o.B.ring ? ['body:ringed'] : []), ...(dust > .25 ? ['hide:place'] : [])];
+        const p = putPlace(o, S, name, {
+          kind: seat ? 'capital' : 'station', own, dust, site, metal: metal || 6, nev: nev || .1, tags,
+          rock: { ore: (metal || 6) * ROCK.ore * (.7 + .6 * x.r()), ice: ROCK.ice * (.6 + .8 * x.r()), nevenite: (nev || .1) * ROCK.nevenite * (.4 + 1.2 * x.r()) },
+        });
+        if (own) x.make(p, 'plate', seat ? 1.5e8 : 2e7, 'first stock');
+      });
+    });
+
+    // 4. Unclaimed rich contested sites in the core and mid-ring (denser Nevenite & metal toward center)
+    const narrowsIdx = SITES.findIndex((s) => s[0] === 'The Narrows');
+    REGION.coreSites.forEach((cs, i) => {
+      const y = sysByKey[cs.sys] || yCore;
+      const F = bodyLists[y], S = sysObj[y];
+      const depth = w.systems[y].coreDepth || .6;
+      const o = pickBody(F, (b) => b.B.nev * 3 + b.B.metal);
+      o.own.push({ own: null, seat: false });
+      const siteIdx = cs.name === 'The Narrows' && narrowsIdx >= 0 ? narrowsIdx : SITES.length + i;
+      const nev = Math.round(cs.nev * (.85 + .35 * depth) * 100) / 100;
+      const metal = Math.round(cs.metal * (.85 + .3 * depth));
+      putPlace(o, S, cs.name, {
+        kind: 'field', own: null, dust: cs.dust, site: siteIdx, metal, nev,
+        tags: ['kind:place', `body:${{ sea: 'ocean', gas: 'gas', ice: 'ice', lava: 'lava' }[o.B.kind] || 'rock'}`, ...(o.B.moons ? ['body:moon'] : []), ...(o.B.ring ? ['body:ringed'] : []), ...(cs.dust > .25 ? ['hide:place'] : []), ...(depth >= .9 ? ['zone:core'] : ['zone:mid'])],
+        rock: { ore: metal * ROCK.ore * (.7 + .6 * x.r()), ice: ROCK.ice * (.6 + .8 * x.r()), nevenite: nev * ROCK.nevenite * (.6 + 1.2 * x.r()) },
+      });
+    });
+
+    // 5. Free ports in Core (Loose End) and Western Mid-Ring (Last Light)
+    const freePort = (y, name) => putPlace(pickBody(bodyLists[y]), sysObj[y], name, { kind: 'port', own: 'free', dust: .2, tags: ['kind:place', 'body:rock', 'hide:place'] });
+    freePort(yCore, 'Loose End');
+    if (midIds[0]) freePort(midIds[0], 'Last Light');
+
+    // 6. Link gates: every rim home links inward to its mid hub (owned by the rim faction on its home end);
+    // mid hubs link to Core and to each other so factions push inward and fight over choke gates.
+    const linkSystems = (yA, yB, nameA, nameB, ownA = null, ownB = null, idx = 0) => {
+      const FA = [...bodyLists[yA]].sort((a, b) => b.B.orbit - a.B.orbit);
+      const FB = [...bodyLists[yB]].sort((a, b) => b.B.orbit - a.B.orbit);
+      const gA = gate(yA, FA[idx % FA.length], nameA, idx);
+      const gB = gate(yB, FB[(idx + 1) % FB.length], nameB, idx + 1);
+      x.link(gA, gB);
+      if (ownA) x.give(gA, ownA);
+      if (ownB) x.give(gB, ownB);
+    };
+    if (midIds.length >= 2) {
+      linkSystems(yCore, midIds[0], 'West Core Gate', `${w.systems[midIds[0]].name} Core Gate`, null, null, 0);
+      linkSystems(yCore, midIds[1], 'East Core Gate', `${w.systems[midIds[1]].name} Core Gate`, null, null, 1);
+    } else if (midIds.length === 1) {
+      linkSystems(yCore, midIds[0], 'Core Gate', `${w.systems[midIds[0]].name} Core Gate`, null, null, 0);
+    }
+    fs.forEach((f, idx) => {
+      const h = REGION.homes[f];
+      const yHome = sysByKey[`home_${f}`];
+      const yHub = sysByKey[h?.hub] || midIds[0] || yCore;
+      if (!yHome || !yHub || yHome === yHub) return;
+      linkSystems(yHome, yHub, `${w.systems[yHome].name} Outward Gate`, `${w.systems[yHome].name} Approach Gate`, f, null, idx);
+    });
+    return {};
   },
   // the screen asks for one hex, one way, or one field at a time
   asks: { hex: (w, my, { key }) => { const q = seenAs(w, key, hexAt(w, w.me.ship) ?? hexAt(w, w.me.at) ?? null), open = parse(key).b === 'o', P = seen(w, key); return { key, known: q.n, kind: q.kind, name: q.kind === 'unknown' ? 'Nobody knows' : q.kind === 'something' ? 'Something is there' : P.length ? w.places[P[0]].name : q.kind === 'body' ? bodyOf(w, key).name : open ? 'Open space' : WORD[q.kind], places: P, scene: q.n === 2 && !open ? scene(w, key, q.kind) : null }; },
@@ -85,8 +179,9 @@ export default {
     // the same, with how all of it looks (sky-of.js). looks: of each body of one star system
     sky: (w, my, { key }) => skyAt(w, key, { from: hexAt(w, w.me.ship) ?? hexAt(w, w.me.at) ?? null }), looks: (w, my, { y }) => looksOf(w, y),
     system: (w, my, { y }) => (w.systems[y] ? look(w, y) : null),
+    region: (w) => Object.entries(w.systems).map(([id, S]) => ({ id, name: S.name, rank: S.rank, worth: nature(S), coreDepth: S.coreDepth ?? .5, rim: !!S.rim, homeOf: S.homeOf || null, pos: S.pos || [0, 0, 0], near: [...(S.near || [])], held: Object.values(w.places).filter((p) => p.system === id && p.own && p.own !== 'free').reduce((o, p) => { o[p.own] = (o[p.own] || 0) + 1; return o; }, {}) })),
     field: (w, my, { f }) => { const B = bodyOf(w, `${f}:0,0`); return { f, ...B, radius: radius(B), sky: { ...skyOf(w, `${f}:${radius(B)},0`), sight: null } /* the facts of that hex are not for the player */, hexes: chart(w, f, hexAt(w, w.me.ship) ?? hexAt(w, w.me.at)) }; } },
   view: (w) => look(w, parse(hexAt(w, w.me.ship) ?? hexAt(w, w.me.at) ?? `${Object.keys(w.systems)[0]}.o:0,0`).y),
 };
 // one star system for the screen. Its bodies and places everybody can read on a chart
-function look(w, y) { const S = w.systems[y]; return { system: S.name, id: y, star: S.star, rank: S.rank, worth: nature(S), bodies: Object.fromEntries(Object.entries(S.bodies).map(([b, B]) => [`${y}.${b}`, { name: B.name, kind: B.kind, word: CLASS[B.class], class: B.class, moons: B.moons, ring: !!B.ring, tone: facts(S, B, `${y}.${b}`).tone, metal: B.metal, ice: B.ice, nev: B.nev, hexes: hexes(B), pos: sun(B), danger: danger(w, `${y}.${b}`) }])), places: Object.fromEntries(Object.entries(w.places).filter(([, p]) => p.system === y && !p.tags.includes('state:hidden')).map(([id, p]) => [id, { name: p.name, kind: p.kind, pos: p.pos, own: p.own, dust: p.dust, front: id in (w.sys.war?.front || {}), hex: p.hex, field: fieldOf(p.hex), ...(p.link && { link: p.link, leads: w.systems[w.places[p.link].system].name, star: w.places[p.link].system, far: w.places[p.link].own }) }])) }; }
+function look(w, y) { const S = w.systems[y]; return { system: S.name, id: y, star: S.star, rank: S.rank, worth: nature(S), coreDepth: S.coreDepth ?? .5, rim: !!S.rim, homeOf: S.homeOf || null, bodies: Object.fromEntries(Object.entries(S.bodies).map(([b, B]) => [`${y}.${b}`, { name: B.name, kind: B.kind, word: CLASS[B.class], class: B.class, moons: B.moons, ring: !!B.ring, tone: facts(S, B, `${y}.${b}`).tone, metal: B.metal, ice: B.ice, nev: B.nev, hexes: hexes(B), pos: sun(B), danger: danger(w, `${y}.${b}`) }])), places: Object.fromEntries(Object.entries(w.places).filter(([, p]) => p.system === y && !p.tags.includes('state:hidden')).map(([id, p]) => [id, { name: p.name, kind: p.kind, pos: p.pos, own: p.own, dust: p.dust, front: id in (w.sys.war?.front || {}), hex: p.hex, field: fieldOf(p.hex), ...(p.link && { link: p.link, leads: w.systems[w.places[p.link].system].name, star: w.places[p.link].system, far: w.places[p.link].own }) }])) }; }

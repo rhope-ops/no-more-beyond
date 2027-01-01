@@ -116,10 +116,32 @@ const blocked = (w, my, x, p, f) => !!x.ask('war', 'siege', { at: p }) || (x.ask
 const jumps = (w, my, x, a, b) => (my.hops[`${a}|${b}`] ??= Math.max(1, Math.ceil((x.ask('map', 'days', { from: a, to: b }) ?? 4) / 2)));
 
 // the gates on the way (the far side of each) and what they take. A gate costs no fuel (the Administrator), but who holds it may ask for a toll. null: an enemy holds one, so no goods go there
-function doors(w, my, x, a, b, who) {
-  const A = w.places[a].system, B = w.places[b].system; if (A === B) return { n: 0, pay: [], sum: 0 }; const ask = ([g, h]) => { const q = pass(w, x, g, h, who); return q.ok ? [q.by && q.by !== who && w.money[q.by] != null ? Math.round(q.toll || 0) : 0, q.by] : null; };
+const GATE_CACHE = new WeakMap();
+function gateSeq(w, a, b) {
+  const A = w.places[a].system, B = w.places[b].system;
+  if (A === B) return [];
+  let sig = '';
+  for (const p in w.places) { const P = w.places[p]; if (P.link) sig += `${p}:${P.link};`; }
+  let c = GATE_CACHE.get(w);
+  if (!c || c.sig !== sig) { c = { sig, map: new Map() }; GATE_CACHE.set(w, c); }
+  const k = `${a}|${b}`;
+  if (c.map.has(k)) return c.map.get(k);
+  const l = way(w, { hull: Object.keys(HULLS).find((h) => HULLS[h].cls === 1), at: a, wear: 0, hold: {}, state: 'fit' }, b).gates || null;
+  c.map.set(k, l);
+  return l;
+}
+function doors(w, my, x, a, b, who, memo = null) {
+  const A = w.places[a].system, B = w.places[b].system; if (A === B) return { n: 0, pay: [], sum: 0 };
+  const ask = ([g, h]) => {
+    const mk = memo ? `${g}|${h}|${who}` : null;
+    if (mk && memo.has(mk)) return memo.get(mk);
+    const q = pass(w, x, g, h, who);
+    const res = q.ok ? [q.by && q.by !== who && w.money[q.by] != null ? Math.round(q.toll || 0) : 0, q.by] : null;
+    if (mk) memo.set(mk, res);
+    return res;
+  };
   const near = Object.keys(w.places).filter((g) => w.places[g].system === A && w.places[g].link && w.places[w.places[g].link]?.system === B).map((g) => ask([g, w.places[g].link])).filter(Boolean).sort((p, q) => p[0] - q[0]); if (near.length) return { n: 1, pay: near[0][0] ? [[near[0][1], near[0][0]]] : [], sum: near[0][0] }; // the cheapest gate that is open
-  const l = way(w, { hull: Object.keys(HULLS).find((h) => HULLS[h].cls === 1), at: a, wear: 0, hold: {}, state: 'fit' }, b).gates; if (!l?.length) return null; const q = l.map(ask); return q.every(Boolean) ? { n: l.length, pay: q.filter((k) => k[0]).map(([c, by]) => [by, c]), sum: sum(q, (k) => k[0]) } : null;
+  const l = gateSeq(w, a, b); if (!l?.length) return null; const q = l.map(ask); return q.every(Boolean) ? { n: l.length, pay: q.filter((k) => k[0]).map(([c, by]) => [by, c]), sum: sum(q, (k) => k[0]) } : null;
 }
 const tolls = (x, f, D) => { for (const [by, c] of D.pay) x.pay(f, by, c, 'gate toll'); };
 
@@ -129,7 +151,9 @@ function trade(w, my, x) {
   const free = Object.fromEntries(fs.map((f) => [f, my.convoys[f].filter((s) => w.ships[s]?.at === my.home[f] && w.ships[s].state === 'fit' && w.ships[s].own === f && !my.way.some((q) => q.s === s))])), shut = Object.fromEntries(fs.map((f) => [f, blocked(w, my, x, my.home[f], f)])), l = [], few = (b, g) => stock(w, my, my.home[b], g) < my.need[b][g] * URGENT,
     // who is cold to a faction sells it nothing, but does not let it starve: food and gas, when it has less than URGENT days of them, and for all that they are worth to the hungry one. An enemy sells nothing
     mercy = (a, b, g) => a !== b && (g === 'food' || g === 'gas') && rel(w, a, b) === 'cold' && few(b, g);
-  for (const g of GOODS) { if (g === 'ore' || g === 'ice') continue; const bid = Object.fromEntries(fs.map((f) => [f, price(w, my, my.home[f], g, purse)])); for (const a of fs) { if (!free[a].length || shut[a] || has(w, my.home[a], g) < want(w, my, my.home[a], g) * .3) continue; for (const b of fs) { if (shut[b] || !deals(w, a, b) && !mercy(a, b, g) || (purse(w, my, b) < .25 && g !== 'food' && g !== 'gas')) continue; /* the poor buy only what they live on */ const n = jumps(w, my, x, my.home[a], my.home[b]), D = doors(w, my, x, my.home[a], my.home[b], a); if (!D) continue; const win = bid[b] - bid[a] - (n - D.n) * 8e-4; if (win > bid[a] * .1) l.push([win * Math.min(CONVOY.kg, want(w, my, my.home[b], g) * .3) - D.sum, a, b, g, n, D]); } } }
+  const doorMemo = new Map(), passMemo = new Map();
+  const getDoors = (a, b) => { const k = `${a}|${b}`; if (doorMemo.has(k)) return doorMemo.get(k); const d = doors(w, my, x, my.home[a], my.home[b], a, passMemo); doorMemo.set(k, d); return d; };
+  for (const g of GOODS) { if (g === 'ore' || g === 'ice') continue; const bid = Object.fromEntries(fs.map((f) => [f, price(w, my, my.home[f], g, purse)])); for (const a of fs) { if (!free[a].length || shut[a] || has(w, my.home[a], g) < want(w, my, my.home[a], g) * .3) continue; for (const b of fs) { if (shut[b] || !deals(w, a, b) && !mercy(a, b, g) || (purse(w, my, b) < .25 && g !== 'food' && g !== 'gas')) continue; /* the poor buy only what they live on */ const n = jumps(w, my, x, my.home[a], my.home[b]), D = getDoors(a, b); if (!D) continue; const win = bid[b] - bid[a] - (n - D.n) * 8e-4; if (win > bid[a] * .1) l.push([win * Math.min(CONVOY.kg, want(w, my, my.home[b], g) * .3) - D.sum, a, b, g, n, D]); } } }
   // what people live on goes first, before what pays best: food, gas, and the supplies of a farm, for who has less than URGENT days of it
   const farms = new Set(my.src.filter((q) => q.farm && my.home[w.places[q.p]?.own] === q.p).map((q) => w.places[q.p].own)), urgent = Object.fromEntries(fs.map((b) => [b, ['food', 'gas', 'supplies'].filter((g) => (g !== 'supplies' || farms.has(b)) && few(b, g))])), first = (q) => +urgent[q[2]].includes(q[3]);
   l.sort((p, q) => first(q) - first(p) || q[0] - p[0] || (p[1] + p[2] + p[3] < q[1] + q[2] + q[3] ? -1 : 1)); const done = new Set();
@@ -202,12 +226,47 @@ const ECO = {
     for (const y in w.systems) my.src.push(...sources(w, x, y)); count(w, my); for (const f of fs) { const H = my.home[f], n = my.need[f]; my.core[f] = Object.fromEntries(Object.entries(CORE).map(([g, k]) => [g, n[g] * k])); my.state[f] = { fed: 1, lit: 1, spare: 1, study: 0 }; for (const g of NEW) { const kg = Math.max(n[g] * 30 * (.6 + .8 * x.r()), g === 'food' ? MARKET.floor / BASE.food / 2 : 0); /* machines keep some for guests */ if (kg > LINE) x.make(H, g, kg, 'first stock'); } my.next[f] = 0; my.convoys[f] = Array.from({ length: CONVOY.each }, () => build(w, x, f, H)); }
     initFood(w, my, x); count(w, my); hear(w, my, x); return my;
   },
-  step(w, my, x) { seats(w, my, x); my.fee = fee(x); if (w.day % SHIP === 0) count(w, my); credit(w, my, x); calm(my); smuggle(w, x); plant(w, my, x); dig(w, my, x); live(w, my, x); stepFood(w, my, x, { blocked, doors }); convoys(w, my, x); if (w.day % 2 === 0) trade(w, my, x); great(w, my, x); hear(w, my, x); },
+  step(w, my, x) {
+    seats(w, my, x); my.fee = fee(x); if (w.day % SHIP === 0) count(w, my); credit(w, my, x); calm(my); smuggle(w, x); plant(w, my, x); dig(w, my, x); live(w, my, x); stepFood(w, my, x, { blocked, doors }); convoys(w, my, x); if (w.day % 2 === 0) trade(w, my, x); great(w, my, x); hear(w, my, x);
+    // Track newly hungry ports in bounded dock news (once per port per 20 days)
+    my.foodNews ??= [];
+    if (w.day % 3 === 0) {
+      for (const p in w.places) {
+        const P = w.places[p];
+        if (!P.own || !my.need[P.own] || P.kind === 'gate') continue;
+        const pf = placeFoodInfo(w, my, p, x);
+        if (pf?.hungry && !my.foodNews.some((n) => n.kind === 'hungry' && n.place === p && w.day - n.day < 20)) {
+          my.foodNews.push({ day: w.day, kind: 'hungry', place: p, own: P.own, text: `${P.name} is low on food (${pf.days.toFixed(1)}d left).` });
+        }
+      }
+      if (my.foodNews.length > 14) my.foodNews.splice(0, my.foodNews.length - 14);
+    }
+  },
   on: {
     arrive(w, my, x, e) { onFoodArrive(w, my, x, e); const i = my.way.findIndex((q) => q.s === e.ship); if (i < 0 || e.at !== my.way[i].to) return; const q = my.way[i], S = w.ships[q.s], P = w.places[e.at]; my.way.splice(i, 1); if (q.great ? !site(w, S.own, e.at) : !P.own) return; /* a great load for a place that somebody else took goes home again */
       const f = q.great ? S.own : P.own, foe = (x.ask('war', 'fleets', { at: e.at }) || []).find((m) => m.f !== 'xft' && rel(w, m.f, f) === 'war' && m.ships.some((s) => w.ships[s])); for (const g of Object.keys(S.hold)) { if (foe) stow(w, x, q.s, foe.ships, g, S.hold[g] * .5); /* a blockade: up to half goes to the enemy, as far as it has room */ if (S.hold[g]) x.move(q.s, e.at, g, S.hold[g]); } if (foe) x.harm(q.s, .3); },
     // a wreck teaches: whoever holds the nearest place takes it apart
-    'ship.lost'(w, my, x, e) { onFoodShipLost(w, my, e); const i = my.way.findIndex((q) => q.s === e.ship); if (i >= 0) my.way.splice(i, 1); const T = HULLS[e.hull]; if (!T) return; const p = w.places[e.at]?.own ? e.at : x.near(e.at, 'place', (q) => !!q.own); if (!p) return; const kg = e.own === 'xft' ? STUDY.xft : T.tonnes * 1000 * STUDY.wreck * (STRENGTH[e.own]?.worth || 1), q = my.src.find((k) => k.wreck && k.p === p); if (q) { q.left += kg; q.rate = Math.max(20, q.left / 20); } else my.src.push({ p, g: 'salvage', rate: Math.max(20, kg / 20), left: kg, wreck: true }); },
+    'ship.lost'(w, my, x, e) {
+      const S = w.ships[e.ship];
+      if (S?.tags?.includes('role:food')) {
+        my.foodNews ??= [];
+        const atName = w.places[e.at]?.name || 'deep space';
+        my.foodNews.push({ day: w.day, kind: 'convoy.lost', place: w.places[e.at] ? e.at : null, own: e.own, text: `Food freighter lost near ${atName}.` });
+        if (my.foodNews.length > 14) my.foodNews.splice(0, my.foodNews.length - 14);
+      }
+      onFoodShipLost(w, my, e);
+      const i = my.way.findIndex((q) => q.s === e.ship); if (i >= 0) my.way.splice(i, 1); const T = HULLS[e.hull]; if (!T) return; const p = w.places[e.at]?.own ? e.at : x.near(e.at, 'place', (q) => !!q.own); if (!p) return; const kg = e.own === 'xft' ? STUDY.xft : T.tonnes * 1000 * STUDY.wreck * (STRENGTH[e.own]?.worth || 1), q = my.src.find((k) => k.wreck && k.p === p); if (q) { q.left += kg; q.rate = Math.max(20, q.left / 20); } else my.src.push({ p, g: 'salvage', rate: Math.max(20, kg / 20), left: kg, wreck: true });
+    },
+    'place.starved'(w, my, x, e) {
+      my.foodNews ??= [];
+      my.foodNews.push({ day: w.day, kind: 'place.starved', place: e.place, own: e.to, text: `${w.places[e.place]?.name || e.place} ran out of food and joined ${e.to}.` });
+      if (my.foodNews.length > 14) my.foodNews.splice(0, my.foodNews.length - 14);
+    },
+    'refugees.arrived'(w, my, x, e) {
+      my.foodNews ??= [];
+      my.foodNews.push({ day: w.day, kind: 'refugees', place: e.place, own: w.places[e.place]?.own || null, text: `${Math.round(e.people || 0).toLocaleString('en-US')} refugees reached ${w.places[e.place]?.name || e.place}.` });
+      if (my.foodNews.length > 14) my.foodNews.splice(0, my.foodNews.length - 14);
+    },
     // raiders take the new goods as they take plate
     raid(w, my, x, e) { const m = (x.ask('war', 'fleets', { at: e.place }) || []).find((q) => q.f === e.by && q.ships.some((s) => w.ships[s])); if (!m || !w.places[e.place]) return; for (const g of NEW) { const kg = has(w, e.place, g) * .15; if (kg > 1) stow(w, x, e.place, m.ships, g, kg); } },
     'ship.taken'(w, my, x, e) { onFoodShipTaken(w, my, e); my.way = my.way.filter((q) => q.s !== e.ship); }, // the new owner decides about the load
@@ -233,7 +292,47 @@ const ECO = {
     saved: (w, my, { f }) => { const S = my.save?.[f]; if (!S) return null; const m = missing(w, my, f), all = Object.keys(S.goods); return { place: S.p, missing: m, share: sum(all, (g) => 1 - (m[g] || 0) / S.goods[g]) / all.length }; },
     left: (w, my, { at }) => my.src.filter((q) => q.p === at).map((q) => ({ good: q.g, rate: q.rate, days: q.left == null ? null : Math.round(q.left / q.rate) })),
   },
-  view(w, my) { const x = { ask: (id, what, q) => (w.sys[id]?.lent || []).includes(q.ship) }, at = mine(w)?.at, own = w.places[at]?.own, ok = own && market(w, my, at) && welcome(w, at) && !w.sys.war?.sieges?.[at]; return { goods: ok ? GOODS.map((g) => ({ id: g, name: NAMES[g], price: price(w, my, at, g) * 1000, usual: BASE[g] * 1000, stock: has(w, at, g), ...(port(w, at) && { pays: BASE[g] * FREE.pays * bad(deep(w, at, g)) * 1000 }) })) : null, ships: at == null || w.sys.me?.meet ? [] : Object.keys(w.ships).filter((s) => w.ships[s].at != null && (w.ships[s].own === 'me' || w.ships[s].state === 'wreck')).map((s) => ({ ship: s, name: w.ships[s].name, ...used(w, my, x, s) })).filter((q) => q.ok).map(({ ship, name, credits, pieces, f, spot, flies }) => ({ ship, name, credits, pieces, to: f, spot, flies })), contact: ok ? my.friends.includes(at) : null, news: Object.fromEntries(Object.entries(my.news).map(([p, n]) => [p, { age: w.day - n.day, how: n.how, price: Object.fromEntries(Object.entries(n.p).map(([g, v]) => [g, v * 1000])) }])) }; },
+  view(w, my) {
+    const x = { ask: (id, what, q) => (w.sys[id]?.lent || []).includes(q.ship) }, at = mine(w)?.at, own = w.places[at]?.own, ok = own && market(w, my, at) && welcome(w, at) && !w.sys.war?.sieges?.[at];
+    const meF = w.me.faction;
+    const hereFood = at && w.places[at]?.own && my.need[w.places[at].own] ? {
+      ...placeFoodInfo(w, my, at, x),
+      spotMult: Number(foodSpotMult(w, my, at, x).toFixed(2)),
+      lot50Mult: Number(foodSaleMult(w, my, at, 5e4, x).toFixed(2)),
+      lot200Mult: Number(foodSaleMult(w, my, at, 2e5, x).toFixed(2)),
+      reserve: Math.round(foodReserve(w, my, at, x)),
+    } : null;
+    const knownFood = {};
+    for (const p in w.places) {
+      const P = w.places[p];
+      if (!P.own || !my.need[P.own] || P.kind === 'gate') continue;
+      const n = my.news[p];
+      if (p !== at && P.own !== meF && !n) continue;
+      const pf = placeFoodInfo(w, my, p, x);
+      if (!pf) continue;
+      const day = p === at || P.own === meF ? w.day : (n?.day ?? w.day);
+      knownFood[p] = {
+        name: P.name, own: P.own, days: pf.days, hungry: pf.hungry, emptyDays: pf.emptyDays,
+        refugees: pf.refugees, selfGrow: pf.selfGrow,
+        spotMult: Number(foodSpotMult(w, my, p, x).toFixed(2)),
+        day, age: Math.max(0, w.day - day), how: p === at ? 'visit' : P.own === meF ? 'faction' : (n?.how || 'contact'),
+      };
+    }
+    const foodNews = (my.foodNews || [])
+      .filter((n) => !n.own || n.own === meF || n.place === at || n.place in knownFood || n.kind === 'place.starved')
+      .slice(-8)
+      .reverse()
+      .map((n) => ({ day: n.day, age: Math.max(0, w.day - n.day), kind: n.kind, place: n.place, text: n.text }));
+    return {
+      goods: ok ? GOODS.map((g) => ({ id: g, name: NAMES[g], price: price(w, my, at, g) * 1000, usual: BASE[g] * 1000, stock: has(w, at, g), ...(port(w, at) && { pays: BASE[g] * FREE.pays * bad(deep(w, at, g)) * 1000 }) })) : null,
+      ships: at == null || w.sys.me?.meet ? [] : Object.keys(w.ships).filter((s) => w.ships[s].at != null && (w.ships[s].own === 'me' || w.ships[s].state === 'wreck')).map((s) => ({ ship: s, name: w.ships[s].name, ...used(w, my, x, s) })).filter((q) => q.ok).map(({ ship, name, credits, pieces, f, spot, flies }) => ({ ship, name, credits, pieces, to: f, spot, flies })),
+      contact: ok ? my.friends.includes(at) : null,
+      news: Object.fromEntries(Object.entries(my.news).map(([p, n]) => [p, { age: w.day - n.day, how: n.how, price: Object.fromEntries(Object.entries(n.p).map(([g, v]) => [g, v * 1000])) }])),
+      food: hereFood,
+      knownFood,
+      foodNews,
+    };
+  },
 };
 // an old save has an empty part: start it at the first step or act. Until then nobody gets an answer
 const awake = (w, my, x) => { if (!my.fs) Object.assign(my, ECO.start(w, x)); }, wake = (f) => (w, my, x, o) => { awake(w, my, x); return f(w, my, x, o); }, each = (o, f) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, f(v)]));

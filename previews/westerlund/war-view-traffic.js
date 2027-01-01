@@ -52,12 +52,24 @@ export function shipCard(w, id, y = 'y1') {
   };
 }
 
+import { placeFoodInfo, foodSpotMult } from './war-supply.js';
+import { placeBlowLoad } from './war-minds.js';
+import { nature } from './game-stars.js';
+
 export function placesOf(w, y) {
   const front = w.sys?.war?.front || {};
+  const tr = w.sys?.trade;
+  const war = w.sys?.war;
+  const signs = war?.xeno?.signs || [];
+  const xHere = new Set(Object.values(war?.fleets || {}).filter((m) => m.f === 'xft' && m.at && m.ships.length).map((m) => m.at));
   const out = {};
   for (const id in w.places) {
     const p = w.places[id];
     if (p.system !== y || p.tags?.includes('state:hidden')) continue;
+    const pf = tr?.need?.[p.own] ? placeFoodInfo(w, tr, id) : null;
+    const mult = pf?.hungry ? Number(foodSpotMult(w, tr, id).toFixed(2)) : 1;
+    const sign = signs.findLast((s) => s.place === id && w.day - s.day <= 12);
+    const blow = war ? placeBlowLoad(war, w.day, id) : 0;
     out[id] = {
       name: p.name,
       kind: p.kind,
@@ -65,10 +77,57 @@ export function placesOf(w, y) {
       hex: p.hex,
       pos: [Math.round(p.pos[0]), 0, Math.round(p.pos[2])],
       front: id in front,
+      ...(pf && { foodDays: pf.days, hungry: pf.hungry, spotMult: mult, refugees: pf.refugees, selfGrow: pf.selfGrow }),
+      ...(blow > .02 && { blow: Math.round(blow * 100) / 100 }),
+      ...(sign && { xenoSignAge: Math.max(0, w.day - sign.day), xenoSignText: sign.text }),
+      ...(xHere.has(id) && { xenoHere: true }),
       ...(p.link && w.places[p.link] ? { link: p.link, leads: w.systems[w.places[p.link].system]?.name || null } : {}),
     };
   }
   return out;
+}
+
+export function regionList(w) {
+  return Object.entries(w.systems).map(([id, S]) => {
+    const places = Object.values(w.places).filter((p) => p.system === id && p.kind !== 'gate' && p.own !== 'free');
+    const owners = [...new Set(places.map((p) => p.own).filter(Boolean))];
+    return {
+      id,
+      name: S.name,
+      rank: S.rank,
+      worth: nature(S),
+      coreDepth: S.coreDepth ?? .5,
+      rim: !!S.rim,
+      homeOf: S.homeOf || null,
+      owners,
+    };
+  });
+}
+
+export function foodSummary(w) {
+  const tr = w.sys?.trade;
+  const war = w.sys?.war;
+  if (!tr) return null;
+  let hungry = 0, refugees = 0;
+  for (const p in w.places) {
+    const P = w.places[p];
+    if (!P.own || !tr.need?.[P.own] || P.kind === 'gate') continue;
+    const pf = placeFoodInfo(w, tr, p);
+    if (pf?.hungry) hungry++;
+    refugees += pf?.refugees || 0;
+  }
+  const st = tr.food?.stats || {};
+  const xenoSigns = (war?.xeno?.signs || []).filter((s) => w.day - s.day <= 12).length;
+  const xenoLive = Object.values(war?.fleets || {}).filter((m) => m.f === 'xft' && m.at && m.ships.length).length;
+  return {
+    hungry,
+    lost: st.lost || 0,
+    flipped: st.flipped || 0,
+    refugees,
+    inWay: tr.food?.way?.length || 0,
+    xenoSigns,
+    xenoLive,
+  };
 }
 
 export function systemInfo(w, y = 'y1') {
@@ -87,8 +146,13 @@ export function systemInfo(w, y = 'y1') {
     name: S.name,
     star: S.star,
     rank: S.rank,
+    coreDepth: S.coreDepth ?? .5,
+    rim: !!S.rim,
+    homeOf: S.homeOf || null,
     systems: { [y]: S },
     places: placesOf(w, y),
+    region: regionList(w),
+    food: foodSummary(w),
     looks: looksOf(w, y),
     lies,
   };

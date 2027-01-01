@@ -46,8 +46,38 @@ export const COST = { ship: 60, arms: 8.3, nev: 1 / 60000, hop: 8, refit: .25, b
 export const HOPDAYS = 2;                        // days for one hop, the time that the Folder engine cools at a stop (the system map uses the same)
 export const LOOK = { near: 25000, warm: 3e8, drones: 6 }; // m at which a watcher can tell weapons apart. W of heat for which the range in parts.js holds
 // the places of the sample war: name, x, y (1 = the outer edge), owner, metal and nevenite for each day, rocks and dust that a watcher has in its way, station: sensor of the owner
+// Capitals sit around the rim (r ~ 0.78..0.95); richer Nevenite and contested sites lie closer to the core.
 export const SITES = [
-  ['Calder', .06, .12, 'exu', 14, .2, 1, 0], ['Meridian', -.2, -.16, 'exu', 20, .3, 0, .1], ['Vane', .34, .1, 'exu', 9, 0, 2, 0], ['North Shoal', .44, -.18, 'spc', 28, .5, 9, .3], ['South Shoal', -.46, .1, 'nmb', 14, 1, 8, .3], ['Ostrava', -.1, -.6, 'gfd', 24, .5, 1, .2], ['Tern', .12, -.72, 'jsn', 12, .3, 1, 0], ['Sable', -.32, -.74, 'gfd', 14, .2, 2, 0], ['Corrie', -.16, .8, 'jsn', 16, .6, 1, .1], ['Lantern', .93, .1, 'mma', 38, .6, 4, .5], ['Quiet Reach', .6, .58, 'cng', 16, .8, 3, .2], ['The Narrows', .2, .46, null, 0, 0, 7, .6], ['West Drift', -.72, -.3, 'uic', 18, .8, 5, .4], ['Cold Lane', .62, -.5, 'asi', 38, .6, 3, .2],
+  ['Calder', -.78, .36, 'exu', 14, .2, 1, 0], ['Meridian', -.62, .24, 'exu', 20, .3, 0, .1], ['Vane', -.56, .42, 'exu', 9, 0, 2, 0], ['North Shoal', .42, -.76, 'spc', 28, .4, 9, .3], ['South Shoal', -.48, -.74, 'nmb', 14, .9, 8, .3], ['Ostrava', -.82, -.34, 'gfd', 24, .35, 1, .2], ['Tern', .06, -.88, 'jsn', 12, .25, 1, 0], ['Sable', -.68, -.52, 'gfd', 14, .2, 2, 0], ['Corrie', .22, -.72, 'jsn', 16, .4, 1, .1], ['Lantern', .92, .12, 'mma', 38, .6, 4, .5], ['Quiet Reach', .68, .62, 'cng', 16, .5, 3, .2], ['The Narrows', .06, .08, null, 24, 1.15, 7, .6], ['West Drift', -.14, .88, 'uic', 18, .45, 5, .4], ['Cold Lane', .74, -.52, 'asi', 38, .55, 3, .2],
 ];
+// Region topology: rim home systems (one per faction, on the outer edge) pushing inward through mid-ring hubs into the dense Nevenite & XFT core.
+export const REGION = {
+  core: [
+    { key: 'core', name: 'Westerlund', rank: 'great', coreDepth: 1, pos: [0, 0, 0] },
+  ],
+  mid: [
+    { key: 'mid_w', name: 'Cairn', rank: 'rich', coreDepth: .62, pos: [-1.4e16, 0, .6e16] },
+    { key: 'mid_e', name: 'Harrow', rank: 'rich', coreDepth: .62, pos: [1.5e16, 0, -.5e16] },
+  ],
+  homes: {
+    exu: { name: 'Tarn', angle: 2.71, radius: .92, hub: 'mid_w', rank: 'fair' },
+    gfd: { name: 'Marl', angle: 3.52, radius: .95, hub: 'mid_w', rank: 'fair' },
+    nmb: { name: 'Nadir', angle: 4.12, radius: .94, hub: 'mid_w', rank: 'fair' },
+    jsn: { name: 'Orrery', angle: 4.78, radius: .91, hub: 'mid_e', rank: 'fair' },
+    spc: { name: 'Keel', angle: 5.24, radius: .9, hub: 'mid_e', rank: 'fair' },
+    asi: { name: 'Quill', angle: 5.76, radius: .96, hub: 'mid_e', rank: 'fair' },
+    mma: { name: 'Rime', angle: .13, radius: .96, hub: 'mid_e', rank: 'fair' },
+    cng: { name: 'Vigil', angle: .74, radius: .92, hub: 'mid_e', rank: 'fair' },
+    uic: { name: 'Umber', angle: 1.73, radius: .92, hub: 'mid_w', rank: 'fair' },
+  },
+  coreSites: [
+    { name: 'The Narrows', metal: 28, nev: 1.25, dust: .55, sys: 'core' },
+    { name: 'Deep Lode', metal: 34, nev: 1.4, dust: .4, sys: 'core' },
+    { name: 'Inner Drift', metal: 24, nev: 1.05, dust: .35, sys: 'core' },
+    { name: 'Crown Belt', metal: 22, nev: .9, dust: .25, sys: 'core' },
+    { name: 'Red Seam', metal: 26, nev: .85, dust: .3, sys: 'mid_w' },
+    { name: 'Broken Spur', metal: 22, nev: .78, dust: .3, sys: 'mid_e' },
+  ],
+};
 export const WAR = [['gfd', 'exu'], ['mma', 'gfd'], ['mma', 'exu'], ['mma', 'jsn'], ['mma', 'spc'], ['mma', 'nmb'], ['mma', 'cng'], ['mma', 'uic'], ['asi', 'mma']];
 export const PROVOKED = 30, TURN = 15; // days that a peaceful faction remembers an attack; days between two decisions of a fickle one // who always fights whom. The seed adds more
