@@ -111,6 +111,17 @@ test('2: buildFightSpec produces settled difficulty-test combat with custom own 
   assert.equal(fLv.foes[0].has.crew, 'green');
   assert.equal(fLv.foes[1].has.crew, 'veteran');
   assert.ok(fLv.foes[1].x.grow > fLv.foes[0].x.grow, 'Lv 10 foe solves faster than Lv 1 foe');
+  // Ace faction (NMB) also honors explicit custom Lv 1 vs Lv 10 crew levels
+  const fAce = new Fight(buildFightSpec({
+    mode: 'custom', settled: true,
+    custom: {
+      own: { model: 'exuPship2', level: 5 }, escorts: [],
+      foes: [{ model: 'nmbPship2', level: 1 }, { model: 'nmbPship2', level: 10 }],
+    },
+  }, { seed: 4, practice: false }));
+  assert.equal(fAce.foes[0].has.crew, 'green');
+  assert.equal(fAce.foes[1].has.crew, 'veteran');
+  assert.ok(fAce.foes[1].x.grow > fAce.foes[0].x.grow, 'ace faction Lv 10 solves faster than Lv 1');
   // Class-4+ Congress beam ship and UIC Dreadnought escort keep their Nevenium greatGun
   assert.equal(fLv.mates[0].greatGun, 'nevenium_cannon');
   const cng4 = ROSTER.find((r) => r.fleet === 'cng' && r.cls === 4 && r.greatGun === 'nevenium_lance');

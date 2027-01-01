@@ -149,7 +149,7 @@ export class Hud {
       const liveBar = nonPd.filter((x) => x.hurt < 2).reduce((a, x) => a + x.barrels, 0);
       const broken = nonPd.filter((x) => x.hurt === 2).length;
       const mode = R.spread ? 'SPREAD' : 'FOCUS', key = f.duels ? 'V' : 'F';
-      const text = `${mode} [${key}] · ${R.choices.length} BANKS (Alt+1–${R.choices.length}) · ${bearBar}/${liveBar} BARRELS${extras.length ? ` · +${extras.length} AUTO` : ''}${broken ? ` · ${broken} LOST` : ''}`;
+      const text = `${mode} [${key}] · ${bearBar}/${liveBar} BARRELS${extras.length ? ` · +${extras.length} AUTO` : ''}${broken ? ` · ${broken} LOST` : ''}`;
       const hfs = Math.max(13, Math.round(14 * U));
       g.save(); g.font = `600 ${hfs}px ${FONT}`; g.textAlign = 'left'; g.textBaseline = 'middle';
       const w = tw(text, hfs) + 20 * U, h = Math.max(26, 26 * U), x0 = 20 * U, y0 = 20 * U;
@@ -159,7 +159,7 @@ export class Hud {
       let cx = x0; const cy = y0 + h + 6 * U, ch = Math.max(22, 22 * U), cfs = Math.max(12, Math.round(12 * U));
       g.font = `600 ${cfs}px ${FONT}`;
       for (let i = 0; i < R.choices.length; i++) {
-        const c = R.choices[i], chip = `${i + 1} ${c.kind.toUpperCase()}×${c.barrels}`;
+        const c = R.choices[i], chip = `Alt+${i + 1} ${c.kind.toUpperCase()}×${c.barrels}`;
         const cw = tw(chip, cfs) + 14 * U;
         g.fillStyle = c.on ? 'rgba(10,18,28,.82)' : 'rgba(20,10,12,.74)'; g.fillRect(cx, cy, cw, ch);
         stroke(g, c.on ? BLUE : RED, c.on ? .65 : .45, 1 * U); g.strokeRect(cx, cy, cw, ch);

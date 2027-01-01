@@ -39,7 +39,7 @@ test('only gun-list, fleet-count, and live real-guns modules load gun-list.js', 
   const allowed = new Set([
     'gun-list.js', 'gun-list.mjs', 'gun-list.test.mjs',
     'fleet-rules.js', 'fleet-fight.js', 'fleet-count.mjs', 'fleet-count.test.mjs',
-    'lock-real.js', 'lock-real.test.mjs', 'lock-roster.js', 'lock-roster.test.mjs', 'lock.js',
+    'lock-real.js', 'lock-real.test.mjs', 'lock-roster.js', 'lock-roster.test.mjs',
   ]);
   const hits = [];
   for (const name of readdirSync(HERE)) {
