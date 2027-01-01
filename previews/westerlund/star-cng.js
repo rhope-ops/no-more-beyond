@@ -29,7 +29,7 @@ export function kunai(H, W, D, o = {}) {
     [[d, g, 0], [D, s, 0], [0, s, W], [0, g, m]],
     [[d, 0, 0], [d, g, 0], [0, g, m], [0, 0, m]],
   ];
-  return { ...form(H, W, D, Q, F, [[[0, 0], [g, 0], [s, 0], [H, 0]], [[s, 0], [s, W]]]), belt: s };
+  return { ...form(H, W, D, Q, F, [[[0, 0], [g, 0], [s, 0], [H, 0]]]), belt: s };
 }
 // a massive sword pointed tip down: seamless faceted crystal, exact left/right and front/back symmetry, pommel at +H, crossguard at +guard*H, long tapering blade down to -H
 export function sword(H, W, D, o = {}) {

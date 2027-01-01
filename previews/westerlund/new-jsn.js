@@ -21,14 +21,41 @@ const slit = (k, x, w, h) => { k.box(x + h * .4, 0, 0, h * 1.4, h * 1.7, w * 1.0
 // Lights of a true size, on the side of a slab: a hatch of 2 m is a thin cold frame, a lamp of .4 m stands beside it, and a deck is 3 m high. A small ship has a few, a large ship has hundreds. n: decks
 const pins = (k, x, y, z, l, n) => { const p = (a, b, w, h, c, m) => k.quad(new k.V(a - w / 2, b - h / 2, z + .06), new k.V(a + w / 2, b - h / 2, z + .06), new k.V(a + w / 2, b + h / 2, z + .06), new k.V(a - w / 2, b + h / 2, z + .06), k.c(c), m), c = Math.max(2, Math.min(40, Math.round(l / 14))); let q = Math.round(l * 7 + x * x) % 9973 + 1; const r = () => (q = (q * 16807 + 11) % 2147483647) / 2147483647;
   for (let j = 0; j < n; j++) for (let i = 0; i < c; i++) { const a = x + (i + .5 - c / 2) * l / c + r() * 4, b = y - j * 3, d = r(); if (d < .35) { for (const e of [-1, 1]) { p(a + e * .6, b, .1, 2.1, 'fold', [1, 0, .7, 0]); p(a, b + e, 1.3, .1, 'fold', [1, 0, .7, 0]); } p(a + 1.4, b + .8, .4, .4, 'fold', M.glow); } else if (d < .75) for (let e = 0; e < 3; e++) p(a + e * 2.2, b, .8, .5, 'window', [.2, 0, .8, 0]); } };
-// The slab. Its edges carry a thin strip of polished metal: the outline that you see against black space
-const slab = (k, l, h, w) => { const b = h * .035; k.box(0, 0, 0, l, h, w, 'hull', B, { bevel: b }); for (const y of [-1, 1]) { for (const z of [-1, 1]) k.box(0, y * (h / 2 - b * .55), z * (w / 2 - b * .55), l - b * 2, b * .8, b * .8, '#6a7480', EDGE, { bevel: b * .2 }); for (const x of [-1, 1]) k.box(x * (l / 2 - b * .55), y * (h / 2 - b * .55), 0, b * .8, b * .8, w - b * 2, '#6a7480', EDGE, { bevel: b * .2 }); } for (const z of [-1, 1]) for (const x of [-1, 1]) k.box(x * (l / 2 - b * .55), 0, z * (w / 2 - b * .55), b * .8, h - b * 2, b * .8, '#6a7480', EDGE, { bevel: b * .2 }); };
+// The slab. Heavy stepped 3D armor plates, shadow-casting flank trenches, recessed bow sensor bays and subtle chamfered seams convey massive capital scale
+const slab = (k, l, h, w) => {
+  const b = Math.max(.4, h * .045), COLD = [1, 0, .85, 0], M2 = [.32, .52, 0, 1], DARK = [.36, .42, 0, 1];
+  k.box(0, 0, 0, l, h, w, 'hull', B, { bevel: b });
+  // thick 3D stepped dorsal & ventral armor bastions casting real shadow across each slab roof (clamped clear of gun doors)
+  const nSeg = Math.max(3, Math.min(7, Math.round(l / 240)));
+  for (let i = 0; i < nSeg; i++) {
+    const sx = (i + .5 - nSeg / 2) * (l * .88 / nSeg), sl = (l * .88 / nSeg) * .80, sh = Math.min(3.4, h * (i % 2 ? .06 : .04));
+    for (const y of [-1, 1]) k.box(sx, y * (h / 2 + sh * .35), 0, sl, sh, w * (i % 2 ? .72 : .64), i % 2 ? '#232a36' : '#1b212b', M2, { bevel: b * .3 });
+  }
+  // deep shadow-casting side armor trenches, raised bulkhead buttresses, and cold blue seam lines (clamped clear of side hatches)
+  for (const z of [-1, 1]) {
+    const dOut = Math.min(2.2, h * .025);
+    k.box(0, 0, z * (w / 2 + dOut * .5), l * .92, h * .24, dOut, '#19202b', M2, { bevel: b * .2 });
+    k.box(0, 0, z * (w / 2 + dOut), l * .88, h * .07, .8, '#0c1017', M.dark, { bevel: .15 });
+    k.box(0, 0, z * (w / 2 + dOut + .5), l * .86, Math.max(.4, h * .018), .22, 'fold', COLD, { bevel: .02 });
+    for (let i = 1; i < nSeg; i++) {
+      const rx = (i - nSeg / 2) * (l * .88 / nSeg);
+      k.box(rx, 0, z * (w / 2 + dOut * .6), Math.max(2.2, l * .012), h * .84, dOut * 1.1, '#2e3746', DARK, { bevel: b * .2 });
+    }
+  }
+  // recessed bow face armor collar and fine horizontal sensor louver strips
+  for (const sz of [-.34, .34]) {
+    k.box(l / 2 + b * .15, 0, sz * w, b * .7, h * .44, w * .18, '#161b24', M.dark, { bevel: b * .15 });
+    for (const ly of [-.12, 0, .12]) k.box(l / 2 + b * .52, ly * h, sz * w, b * .12, Math.max(.5, h * .022), w * .12, 'fold', COLD, { bevel: .02 });
+  }
+  // subtle dark-steel corner ribs (localized, never a bright toy wireframe box)
+  for (const y of [-1, 1]) for (const z of [-1, 1]) k.box(0, y * (h / 2 - b * .55), z * (w / 2 - b * .55), l - b * 2, b * .55, b * .55, '#3b4454', DARK, { bevel: b * .15 });
+};
 // Keel and slabs. o.at: slabs from the top down, [name, x of the middle, y, thickness, way that it moves in a fight, length]. w: width, core: half the side of the keel.
 // arm(q, i, h, l): what slab i carries, in its own frame
 const stack = (k, o, arm) => { const A = o.at, n = A.length, y0 = A[0][2], y1 = A[n - 1][2]; k.box(0, (y0 + y1) / 2, 0, o.core * 2, y0 - y1, o.core * 2, 'hull2', B); k.marks.folder = [0, A[o.fold ?? 0][2], 0];
   for (let i = 0; i + 1 < n; i++) { const [, xa, ya, ha, , la] = A[i], [, xb, yb, hb, , lb] = A[i + 1], f = Math.max(xa - la / 2, xb - lb / 2), e = Math.min(xa + la / 2, xb + lb / 2), top = ya - ha / 2, bot = yb + hb / 2, y = (top + bot) / 2, H = top - bot + o.sink * 2, m = H * .5 + 4;
-    { const a = f + m, b = e - m; k.box((a + b) / 2, y, 0, b - a, H, o.w * .42, 'dark', M.dark, { bevel: 1 }); const c = Math.max(2, Math.round((b - a) / (o.w * .11))); for (let j = 0; j < c; j++) k.box(a + (b - a) * (j + .5) / c, y, 0, (b - a) / c * .34, H, o.w * .84, 'hull2', B, { bevel: .3 }); } } // cold plates: they stand across the groove and carry the slabs
-  A.forEach(([name, x, y, h, up, l], i) => k.sec(name, [0, y, 0], [.1, Math.sign(y) || .2, .1], (q) => q.open({ slide: [0, up, 0], from: 0, to: .35 }, (g) => g.at(x, y, 0, (p) => { slab(p, l, h, o.w); p.mir((v) => { for (const e of [-1, 1]) pins(v, e * l * .02, h * (e > 0 ? .44 : -.4), o.w / 2, l * .86, Math.max(1, Math.round(h / 60))); }); arm(p, i, h, l); })), { dist: o.dist })); };
+    { const a = f + m, b = e - m; k.box((a + b) / 2, y, 0, b - a, H, o.w * .46, 'dark', M.dark, { bevel: 1 }); const c = Math.max(3, Math.round((b - a) / (o.w * .11))); for (let j = 0; j < c; j++) k.box(a + (b - a) * (j + .5) / c, y, 0, (b - a) / c * .4, H, o.w * .88, '#38404d', EDGE, { bevel: .4 }); } } // heavy cold plates and structural struts carrying the slabs
+  A.forEach(([name, x, y, h, up, l], i) => k.sec(name, [0, y, 0], [.1, Math.sign(y) || .2, .1], (q) => q.open({ slide: [0, up, 0], from: 0, to: .35 }, (g) => g.at(x, y, 0, (p) => { slab(p, l, h, o.w); p.mir((v) => { for (const e of [-1, 1]) pins(v, e * l * .02, h * (e > 0 ? .38 : -.34), o.w / 2, l * .86, Math.max(2, Math.round(h / 36))); }); arm(p, i, h, l); })), { dist: o.dist })); };
 // sides of a slab: one weapon on port and one on starboard
 const side = (k, w, x, l, h, d, fn, from, reach) => k.mir((q) => hatch(q, x, 0, w / 2, l, h, d, G(fn), { rx: U / 4, from, reach }));
 const rail = (s) => (v) => v.rail(-s, 0, 0, s, { wait: 1 }), laser = (s) => (v) => v.laser(-s * .9, 0, 0, s, { wait: 1 }), guard = (s) => (v) => v.guard(0, 0, 0, s, { wait: 1 });

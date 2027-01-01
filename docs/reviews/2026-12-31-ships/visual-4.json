@@ -1,0 +1,151 @@
+{
+  "mode": "visual",
+  "images": 6,
+  "model": "claude-opus-5-6",
+  "effort": "medium",
+  "usage": {
+    "input_tokens": 19562,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 6059,
+    "output_tokens_details": {
+      "thinking_tokens": 1566
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "usd": 0.1994,
+  "totalUsd": 9.5546,
+  "description": "SHEET 1 (four grey-green faceted hulls on flat navy). Plenary: a downward-pointing sword or dagger with a pommel, a wide faceted crossguard and a tapering blade, with thin dark slits and small orange-tan inserts. Point of Order: two four-sided spearheads joined by a plain square shaft, almost without surface detail. Casting Vote: a closed octahedral diamond with dark elongated slits and a ladder-like opening on one edge in the close-up. Delegation: a tall thin spindle through a wide faceted gem, with grids of small orange-tan pegs on the front faces in the close-up. No drive glow is visible on any of the four. SHEET 2. Tungsten: a teal and purple scaled arrowhead with orange edge lines, a long tail spike, swept lower fins and a blue-white plume. Quiet Sun: a long, flat grey armoured hull with overlapping plates, ribbed flank galleries, turrets and an orange plume. Divide and Conquer: near-black thin blades splaying from one end, with rows of small pale-amber dashes. Field Season: an off-white ship with a rectangular three-tier open rack amidships, round collars, a blunt octagonal bow with a dark opening and a blue plume. SHEET 3. Almost Perfect: a sand-coloured, organically plated hull with side galleries, black turrets and an orange plume. Hegemone: four dark blue rectangular slabs stacked as a diagonal stair, joined by ribbed blocks, with white rectangles on the front faces. Pax Iovis: five similar slabs in a chevron-like offset stack. Writ of Entry: a tall blue wedge with gold edges, a gold nose, rows of grey panels and three orange plumes. SHEET 4. Bread and Iron: a grey segmented armoured cruiser with flank ribs and turrets. Thebe: a long blue rectangular box with collars, a split bow, white light strips and three plumes. By Appointment: a blue and gold segmented dagger hull with missile-like clusters, and an open gap with rods in profile. Without Replacement: a black needle-like hull with pale framed bays and long pale rails. SHEET 5. Callisto: a dark blue two-pronged slab ship with a vertical ring. Great Red: stacked rectangular blocks fore and aft of a double ring. Veil: a flat hull with a ring and many upright rectangular slabs of stepped height. Ganymede: a single long slab with a rectangular well holding a horizontal ring. SHEET 6 (concept pictures). Five grey modular ships in rising size; six unfinished truss-framed hulls in a dock gantry; a Milky Way band with dust lanes; red and teal nebula filaments with a small spiral galaxy; a dark ringed planet with a lit right limb, a small sun and a horizontal glow. The sixth cell is empty.",
+  "findings": [
+    {
+      "severity": "MAJOR",
+      "place": "Sheet 3, rows 2 and 3, Hegemone and Pax Iovis, all three views",
+      "problem": "Both ships read as stacked rectangular bricks. The plates, trenches and ribs are too shallow to break up the box silhouettes, and the large blank white rectangles on the bow faces look like untextured placeholders. The two ships also look like 4-slab and 5-slab versions of one kit.",
+      "repair": "Vary slab thickness, length and end profile, cut deep chamfers and real trenches into the outline, and replace the white rectangles with recessed, subdivided windows or bays at a believable scale."
+    },
+    {
+      "severity": "MAJOR",
+      "place": "Sheet 4, row 2, Thebe, 3/4 and profile views",
+      "problem": "The hull is essentially one long rectangular box with a slot in the bow. Collars and panel relief barely register, so it looks like a shipping container or toy block.",
+      "repair": "Step the cross-section between modules, deepen the collar gaps, taper or angle the bow and stern, and add medium-scale structure that is visible in silhouette."
+    },
+    {
+      "severity": "MAJOR",
+      "place": "Sheet 5, row 3, Veil, upright slabs along the forward hull in all views",
+      "problem": "The ASI-style spikes are gone, but the replacement fins are plain upright boxes of varying height. They read as a bar chart, city skyline or building blocks rather than ship equipment.",
+      "repair": "Use fewer, thinner fins with bevelled edges, root fairings, visible supports and emitter detail, and give them one clear functional arrangement."
+    },
+    {
+      "severity": "MAJOR",
+      "place": "Sheet 5, rows 1, 2 and 4, Callisto, Great Red and Ganymede",
+      "problem": "The layouts are distinguishable, but all three are still assembled from plain cuboids with large flat faces. Great Red's citadels look like boxes placed on a deck, and Ganymede is a near-plain slab at 3/4 view.",
+      "repair": "Blend the blocks into the hull with sloped armour and bevelled transitions, and add layered relief that remains visible at 3/4 distance."
+    },
+    {
+      "severity": "MAJOR",
+      "place": "Sheet 1, row 2, Point of Order, all views",
+      "problem": "The ship is two bare pyramidal heads on a plain square shaft. The large faces are almost empty, there is no scale cue for a 320 m vessel, and it looks like an untextured primitive model.",
+      "repair": "Keep the kunai silhouette, but add fine facet breaks, a proper head-to-handle transition, subtle seams and small scale-giving lights or slits."
+    },
+    {
+      "severity": "MAJOR",
+      "place": "Sheet 2, row 3, Divide and Conquer, 3/4 and profile views",
+      "problem": "The near-black hull almost disappears into the dark navy background. The shape is hard to read and the 3/4 view is mostly a few dark slivers.",
+      "repair": "Add a controlled cool rim light and slightly stronger specular response on the carbon surfaces, keeping the dark identity while making the outline readable."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Sheet 2, row 3, Divide and Conquer, around the blades in all three views, e.g. right of the upper blade and below the spine in the close-up",
+      "problem": "Small specks appear separated from the hull with no visible connection. They could be escorts or drones, but they read as stray geometry.",
+      "repair": "Remove them if they are strays, attach them if they are hull parts, or make them large and lit enough to read as separate craft."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Sheet 2, row 3, Divide and Conquer, close-up, amber dashes along the spine",
+      "problem": "The berths appear only as small pale dashes. No blade-fighter shape can be recognised, and 60 berths cannot be confirmed from this view.",
+      "repair": "Supply a tighter berth close-up and give each berth a visible recess, cradle and fighter silhouette."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Sheet 1, row 4, Delegation, close-up, peg grids above and below the central edge",
+      "problem": "The claimed Proxy fighters read as identical orange-tan pegs or studs on the surface. Neither a fighter shape nor a launch bay depth is clear.",
+      "repair": "Recess the bays, add dark interiors and frames, and make the fighter silhouettes distinct from the hull inserts."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Sheet 1, row 3, Casting Vote, profile, upper-left face",
+      "problem": "The slits cross or merge into a messy N or Z shape, unlike the clean parallel slits on the upper-right face. It looks like overlapping cuts or a shadow error.",
+      "repair": "Check the cuts and shadows on this face, and restore clean, separated parallel slits."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Sheet 1, all rows, hull surfaces",
+      "problem": "The material reads as matte grey-green stone or metal, not obsidian. Broad faces look flat, and the recessed aft drives cannot be identified in the supplied angles.",
+      "repair": "Use a darker glassy material with sharper reflections, and add an aft view with the drives lit."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Sheet 3, row 4, Writ of Entry, close-up, gold ring below the lower hull edge",
+      "problem": "The gold ring appears to float clear of the hull with no visible mount. It is also visible under the hull in the 3/4 view.",
+      "repair": "Add a visible bracket or move the ring into contact with the hull."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Sheet 5, row 1, Callisto, profile, above the aft deck just left of the ring",
+      "problem": "A thin horizontal piece sits above the deck with little or no visible support, so it looks detached.",
+      "repair": "Add a readable pylon or seat the piece on the deck."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Sheet 2, row 4, Field Season, close-up, junction between the forward collar and bow module",
+      "problem": "A large black void separates the collar from the bow section, and no connecting structure is visible. The bow looks loosely inserted into the ring.",
+      "repair": "Show a lit bearing, spokes or a structural neck inside the gap."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Sheet 4, row 4, Without Replacement, all views",
+      "problem": "Black hull areas lose their form while the pale rails and frames stand out strongly, so the ship reads as disconnected strips. No drive glow is visible in profile.",
+      "repair": "Add soft rim light to the black hull, reduce the rail contrast slightly, and confirm whether the drive is meant to be dark."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Sheets 3, 4 and 5, profile views of the Navy ships",
+      "problem": "The side faces are almost black, hiding the panel relief and trenches that the redesign is meant to show. Mostly the light strips remain visible.",
+      "repair": "Add modest side fill light or raise the hull's mid-tones so the relief can be judged."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Sheets 1 to 5, hull outlines and thin lines, most visible on Sheet 1 and on the ASI ships",
+      "problem": "Edges show jagged, broken bright pixels and thin lines break up.",
+      "repair": "Improve anti-aliasing and fade or widen sub-pixel edge highlights with distance."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Sheets 2 and 3, row captions versus the supplied brief",
+      "problem": "Hull lengths disagree: Divide and Conquer is captioned 1136 m against 1,139 m, Hegemone 1258 m against 1,218 m, and Pax Iovis 3069 m against 2,992 m.",
+      "repair": "Regenerate the captions or correct the brief so both use the same measured length."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Sheet 6, top-left, Customizable hulls",
+      "problem": "The four larger ships look like scaled versions of nearly the same design, so class differences and interchangeable hardpoints are not clear.",
+      "repair": "Give each class distinct proportions and show empty and fitted hardpoints at a consistent module size."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Sheet 6, bottom-left, Sky Proposal C",
+      "problem": "The broad glow is brightest near the planet's right limb instead of around the visible sun, so the light source looks inconsistent.",
+      "repair": "Centre the zodiacal glow on the sun and let it fade evenly along the band."
+    }
+  ],
+  "toy_or_impossible": "Yes. Hegemone, Pax Iovis, Thebe, Callisto, Great Red and Ganymede look built from blocks, with Hegemone, Pax Iovis and Thebe the strongest cases. Veil's upright slabs resemble a bar chart or toy skyline. Point of Order looks like a bare primitive model, and Casting Vote is also very simple, though its slits help. Possible physical faults are the unattached-looking gold ring on Writ of Entry, the thin piece above Callisto's aft deck, the specks around Divide and Conquer and the unsupported-looking bow junction on Field Season. Quiet Sun, Bread and Iron, Almost Perfect, Tungsten and By Appointment do not look like toys; their plating and layered detail are the most convincing of the set.",
+  "occlusions": "No incoming attacks are shown, so attack visibility cannot be judged. No ship or effect covers any caption, and the captions are small but readable. Several close-ups crop the ship at the frame edge, including Tungsten's bow, but this hides no text.",
+  "people": "No people are visible in any picture, so there are no jobs or hand-held items to report.",
+  "likeness": "These are general resemblances, not evident copies. Casting Vote recalls the octahedral angel Ramiel from Evangelion. Quiet Sun and Bread and Iron, with their ribbed flanks and grey armour, recall Battlestar Galactica. Divide and Conquer's black splayed blades loosely recall the Shadow vessels of Babylon 5. The Navy slabs loosely recall the monolith of 2001: A Space Odyssey, and the ring ships recall rotating-habitat designs common in science fiction. Writ of Entry's wedge has a slight Star Destroyer feel, though its vertical stance and blue and gold colours set it apart. The customizable hulls recall the industrial warships of Homeworld or Halo's UNSC. Sky Proposal C strongly resembles Saturn. No brand logos are visible."
+}

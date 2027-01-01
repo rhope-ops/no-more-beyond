@@ -5,11 +5,11 @@ const { PI, cos, sin } = Math, { unit } = vec, roll = (k, a, fn) => k.at(0, 0, 0
 import { stationsA } from './station-asi.js';
 import { withHeads } from './draft-heads.js';
 export { dress };
-export const pal = { arms: 'cng', hull: '#040506', cut: '#0a0c10', pit: '#060709', edge: '#30363e', dark: '#050506', mach: '#3a3f47', mach2: '#1d2025', mach3: '#6a717b', mind: '#0a0b0f', spark: '#eaf2ff', hull2: '#15171b', trim: '#24272c', rad: '#0c0d10', tank: '#15171b', truss: '#22252a', window: '#1a1c20', engine: '#8d9cb4', fold: '#aab4c4', beacon: '#1a1c20', lens: '#0a0b0f', hot: '#1a1614', ore: '#2b2826' };
+export const pal = { arms: 'cng', hull: '#11151d', cut: '#181e29', pit: '#090b0f', edge: '#566478', dark: '#0a0d12', mach: '#464e5a', mach2: '#252a33', mach3: '#7a8494', mind: '#10141c', spark: '#eaf2ff', hull2: '#1d222c', trim: '#2e3540', rad: '#12151c', tank: '#1b2029', truss: '#2b323d', window: '#222833', engine: '#9ab0cc', fold: '#b6c4d8', beacon: '#222833', lens: '#10141c', hot: '#221c18', ore: '#342f2c' };
 export const look = { wear: 0, haz: '#15171b', iri: '#05060a', plume: '#6f86b8' };
 export const langs = { A: ['Slivers', 'Closed shards that give back almost no light. In a fight the slivers part, and what was between them kills.'] };
 // the fighter. small: parked on a carrier, with fewer parts
-export const blade = (k, small) => { const S = hone(sliver(-6.4, 7.6, 1.5, 2.5, .8, .55, { tip: [-.1, .3], at: [.36, .24, .4, .5], st: .3 }), .2, 4), r = .008; if (small) return draw(k, sliver(-6.4, 7.6, 1.5, 2.5, .8, .55, { tip: [-.1, .3], at: [.36, .24, .4, .5], st: .3 }), .012), k;
+export const blade = (k, small) => { const S = hone(sliver(-6.4, 7.6, 1.5, 2.5, .8, .55, { tip: [-.1, .3], at: [.36, .24, .4, .5], st: .3 }), .2, 4), r = .008; if (small) { draw(k, sliver(-6.4, 7.6, 1.5, 2.5, .8, .55, { tip: [-.1, .3], at: [.36, .24, .4, .5], st: .3 }), .012); rod(k, [-5.6, .6, .2], [6.4, .5, .2], .32, .52, 'mach3'); return k; }
   const N = unit([.05, .35, 1]), [P, Q] = cut(S, N, .3, .02), H = [-4.6, 0, .5]; k.sec('Left half', [-1, 0, -.8], [0, 0, -1], (q) => { draw(q, hollow([Q], prism(-3.4, 1.6, rect(.42, .46, 0, .3))), r); trap(q, -.6, 0, .3, .4); q.mouth('tube', 1.2, 0, .3, .1, { in: 0 }); });
   graser(k, 5.2, -.02, .3, .15, 3, { n: 7 }); mind(k, -2.6, 0, .3, .24); heart(k, -3.3, 0, .3, .2); slit(k, -6.42, [.12, -.2], [0, .5], .06, .7); rod(k, [-4.8, 0, .3], [2.6, 0, .3], .05, .12, 'mach2');
   k.sec('Right half', [-1, 0, 1], [0, 0, 1], (q) => q.open({ at: H, axis: [0, 1, 0], ang: -.3, from: 0, to: .7 }, (g) => { draw(g, hollow([P], prism(-3.4, 5.4, rect(.42, .46, 0, .3), rect(.18, .18, 0, .3))), r); rod(g, [-4.7, 0, .7], [-4.3, 0, .2], .07, .12, 'mach2'); })); return k; };
@@ -57,7 +57,7 @@ export const models = { A: {
     ]) graser(k, x, y, z, s, s * 10, { kind: 'laser', n: 9 });
     // 40 point-defense graser emitters distributed over all 4 flanks, hull spine, and stern (clear of hull & flanks)
     for (let i = 0; i < 40; i++) {
-      const a = i * 2.39996, x = -2300 + i * 95, rad = x > 600 ? 315 : x < -1400 ? 340 : 445;
+      const a = i * 2.39996, x = -2300 + i * 95, rad = x > 600 ? 360 : x < -1400 ? 340 : 445;
       graser(k, x, 12 + cos(a) * rad, 80 + sin(a) * rad, 5.4, 34, { name: 'Point defence', kind: 'guard', n: 5 });
     }
     splinters(k, B, [0, 40], Array.from({ length: 22 }, (_, i) => [-2150 + (i * 677) % 1500, i * 2.399, 520 + (i * 311) % 900, 20 + (i * 13) % 26]), r, { lift: 130 }); })],
@@ -67,7 +67,7 @@ export const models = { A: {
   carrier1: ['Divide and Conquer', 'Carrier: 60 fighters hold on to one 1,200 m spine. When they leave, the ship is almost gone', (k) => roll(k, .3, (k) => {
     const S = hone(sliver(-610, 620, 22, 30, 24, 18, { tip: [6, 9], at: [.5, .3, .4, .5], st: .5 }), 7, 6), r = .26, G = line, [F, B] = cut(S, unit([1, .2, .4]), 250, .6); split(k, B, [[unit([1, .1, .3]), -290], [unit([1, -.3, -.1]), -30]], r, { pit: [prism(-540, 260, rect(6.5, 6.5, ...G))] }); mind(k, -470, ...G, 4.6); mind(k, -360, ...G, 3.6, { name: 'Second mind' }); heart(k, -415, ...G, 4.8); slit(k, -610.6, [6, -6], [-2, 10], 1.4, 18);
     lance(k, -180, 440, ...G, 6, 3, { n: 42 }); jaw(k, F, G, [-1.7, .4, 2.3], r, { turn: [.12, .2, .09], pit: prism(140, 490, rect(6.8, 6.8, ...G), rect(3.2, 3.2, ...G)), tips: [130, 0, 60] });
-    for (let i = 0; i < 60; i++) { const a = i * 2.39996, x = -500 + i * 11.4, d = depth(S, [x, ...G], [0, cos(a), sin(a)]) + .35; k.mod('hangar', 'Blade berths', x, G[0] + cos(a) * d, G[1] + sin(a) * d, 5); k.at(x, G[0] + cos(a) * d, G[1] + sin(a) * d, (p) => { p.box(0, .1, 0, 11, .35, 1.4, '#c89c52', [0, 0, .9, 0]); p.berth('fighter1', [0, 1, 0], (b) => blade(b, true)); }, a); }
+    for (let i = 0; i < 60; i++) { const a = i * 2.39996, x = -500 + i * 11.4, d = depth(S, [x, ...G], [0, cos(a), sin(a)]) + .35; k.mod('hangar', 'Blade berths', x, G[0] + cos(a) * d, G[1] + sin(a) * d, 5); k.at(x, G[0] + cos(a) * d, G[1] + sin(a) * d, (p) => { p.box(0, .25, 0, 14, .75, 2.6, '#d9a452', [0, 0, .95, 0]); p.berth('fighter1', [0, 1, 0], (b) => blade(b, true)); }, a); }
     for (const [x, y, z] of [[240, 32, 34], [240, -30, -28], [-120, 36, -32], [-120, -34, 38]]) graser(k, x, y, z, 5, 42, { kind: 'laser', n: 7 });
     for (const [x, y, z] of [[360, 26, 28], [360, -24, -22], [110, 34, -30], [110, -32, 34], [-160, 34, 34], [-160, -32, -30], [-420, 42, 42], [-420, -40, -40], [20, 36, 32], [20, -34, -28], [-290, 32, -32], [-290, -30, 34]]) graser(k, x, y, z, 2.2, 14, { name: 'Point defence', kind: 'guard', n: 5 });
     grow(k, [-560, 3, 6], .5, 760, 30, 12, .11, .13, 3, r, { name: 'Outer sliver' }); grow(k, [-540, 0, 4], 2.6, 940, 34, 14, .09, .11, 4, r, { name: 'Outer sliver' }); grow(k, [-570, 0, 0], 4.6, 660, 28, 12, .13, .15, 5, r, { name: 'Outer sliver' }); })],

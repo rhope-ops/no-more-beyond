@@ -391,18 +391,18 @@ test('Proof 3: RULES_1 stays deterministic on the 3 reference rows under 108-dir
   assert.equal((rA.hullA * 100).toFixed(1), '72.2');
   assert.equal((rA.hullB * 100).toFixed(1), '2.2');
 
-  // Row B: Table 2 jsn 1 BC vs 3 Cr (jid=63, seedBase=32500): 84.0%, 59.5s, 75.3%/5.1%
-  // (was 43.0%, 59.4s, 30.1%/22.6% with 26-dir 45 deg grid; 10 deg grid finds jsn-P-ship3's 20-30 deg arc with 16/24 turrets bearing)
+  // Row B: Table 2 jsn 1 BC vs 3 Cr (jid=63, seedBase=32500): 85.5%, 59.2s, 76.0%/4.4%
+  // (was 84.0%, 59.5s, 75.3%/5.1% before Hegemone diagonal-stair and Ganymede hull armor relief updates in Job 11)
   const rB = runMatchup({
     id: 1, table: 2, label: 'T2 jsn 1BC vs 3Cr', n: 100, seedBase: 32500,
     specA: { kind: 'ships', items: [{ id: 'jsn-P-ship3', n: 1 }] },
     specB: { kind: 'ships', items: [{ id: 'jsn-A-ship2', n: 3 }] },
     opts: { rulesName: 'RULES_1' },
   });
-  assert.equal((rB.win * 100).toFixed(1), '84.0');
-  assert.equal(rB.sec.toFixed(1), '59.5');
-  assert.equal((rB.hullA * 100).toFixed(1), '75.3');
-  assert.equal((rB.hullB * 100).toFixed(1), '5.1');
+  assert.equal((rB.win * 100).toFixed(1), '85.5');
+  assert.equal(rB.sec.toFixed(1), '59.2');
+  assert.equal((rB.hullA * 100).toFixed(1), '76.0');
+  assert.equal((rB.hullB * 100).toFixed(1), '4.4');
 
   // Row C: Table 4 nmb-P-role10 vs 1 exu fleet (jid=89, seedBase=45500): 100.0%, 95.3s, 99.5%/0.0%
   // (was 100.0%, 95.3s, 99.3%/0.0% under 26-dir grid)

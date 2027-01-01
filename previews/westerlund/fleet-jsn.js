@@ -46,10 +46,11 @@ export const models = {
       f.sec('Forward slab', [6, 0, 0], [1, .1, .3], (q) => { q.torn(8, 14, 6, -1); cut(q, 46, 0, 0, 76, 16, 36); q.marks.bridge = [70, 0, 0]; hatch(q, 40, 8, 0, 26, 13, 7, G((p) => p.rail(-3, 0, 0, 3.6, { wait: 1 }))); hatch(q, 62, 8, 0, 9, 9, 5, G((p) => p.guard(0, 0, 0, 2.6, { wait: 1 })), { from: .1 }); }, { weak: 1, dist: 46 });
       f.sec('Drive slab', [-6, 0, 0], [-1, 0, -.3], (q) => { q.torn(-8, 14, 6); cut(q, -40, 0, 0, 64, 16, 36); q.marks.reactor = [-46, 0, 0]; slit(q, -72.5, 0, 0, 30, 4); hatch(q, -34, 8, 0, 18, 13, 4, G((p) => p.cells(0, 0, 0, 5, 3, 3)), { from: .15 }); q.mir((p) => hatch(p, -50, 0, 18, 16, 9, 5, G((w) => w.laser(0, 0, 0, 3, { wait: 1 })), { rx: U / 4, from: .1 })); }, { weak: 1, dist: 46 }); }],
     ship2: ['Ganymede', 'Guard cruiser: two plates closed over one gun', (f) => {
-      f.mir((q) => slab(q, 0, 0, 59, 200, 42, 14)); well(f, 44, 6, .35, 21); f.marks.folder = [0, 0, 0];
-      f.sec('Bow slab', [94, 0, 0], [1, .06, .15], (q) => { q.torn(96, 60, 18, -1); slab(q, 113, 0, 0, 36, 42, 132); q.marks.bridge = [112, 0, 40]; G((g) => g.spine(142, 0, 0, 113, 9))(q); for (const [x, z] of [[165, -46], [165, 46], [235, -46], [235, 46]]) q.box(x, 0, z, 26, 39, 16, 'hull2', B);
-        q.mirY((p) => p.open({ slide: [0, 15, 0], from: 0, to: .4 }, (g) => { slab(g, 195, 10.6, 0, 127, 21, 132); hatch(g, 176, 21, -40, 66, 28, 18, G((w) => w.rail(-8, 0, 0, 9, { wait: 1 })), { from: .3 }); hatch(g, 176, 21, 40, 66, 28, 18, G((w) => w.rail(-8, 0, 0, 9, { wait: 1 })), { from: .36 }); hatch(g, 232, 21, 0, 26, 24, 14, G((w) => w.laser(0, 0, 0, 7.5, { wait: 1 })), { from: .4 }); })); }, { dist: 80 });
-      f.sec('Stern slab', [-94, 0, 0], [-1, 0, -.15], (q) => { q.torn(-96, 60, 18); slab(q, -170, 0, 0, 152, 42, 132); q.marks.reactor = [-190, 0, 0]; slit(q, -247, 0, 0, 112, 9); hatch(q, -150, 21, 0, 74, 44, 6, G((p) => p.cells(0, 0, 0, 10, 6, 6.6)), { from: .15 }); q.mir((p) => { hatch(p, -160, 0, 66, 60, 24, 15, G((w) => w.shield(0, 0, 0, 10)), { rx: U / 4, from: .15 }); hatch(p, -214, 21, 40, 15, 15, 9, G((w) => w.guard(0, 0, 0, 5, { wait: 1 })), { from: .1 }); }); }, { dist: 80 }); }],
+      const COLD = [1, 0, .85, 0], WIN = [.2, 0, .85, 0];
+      f.mir((q) => { cut(q, 0, 0, 59, 200, 42, 14, { n: 4, d: 1.8, t: 3 }); q.box(0, 0, 66.5, 190, 2.2, .8, 'fold', COLD); for (let i = -3; i <= 3; i++) q.box(i * 24, 12, 66.5, 6, 1.8, .6, 'window', WIN); }); well(f, 44, 6, .35, 21); f.marks.folder = [0, 0, 0];
+      f.sec('Bow slab', [94, 0, 0], [1, .06, .15], (q) => { q.torn(96, 60, 18, -1); cut(q, 113, 0, 0, 36, 42, 132, { n: 2, d: 2, t: 3 }); q.marks.bridge = [112, 0, 40]; G((g) => g.spine(142, 0, 0, 113, 9))(q); for (const [x, z] of [[165, -46], [165, 46], [235, -46], [235, 46]]) q.box(x, 0, z, 26, 39, 16, 'hull2', B);
+        q.mirY((p) => p.open({ slide: [0, 15, 0], from: 0, to: .4 }, (g) => { cut(g, 195, 10.6, 0, 127, 21, 132, { n: 3, d: 2, t: 3 }); g.box(196, 22.2, 0, 88, 3.6, 98, '#232b37', B, { bevel: 1.2 }); hatch(g, 176, 21, -40, 66, 28, 18, G((w) => w.rail(-8, 0, 0, 9, { wait: 1 })), { from: .3 }); hatch(g, 176, 21, 40, 66, 28, 18, G((w) => w.rail(-8, 0, 0, 9, { wait: 1 })), { from: .36 }); hatch(g, 232, 21, 0, 26, 24, 14, G((w) => w.laser(0, 0, 0, 7.5, { wait: 1 })), { from: .4 }); })); }, { dist: 80 });
+      f.sec('Stern slab', [-94, 0, 0], [-1, 0, -.15], (q) => { q.torn(-96, 60, 18); cut(q, -170, 0, 0, 152, 46, 132, { n: 4, d: 2.2, t: 3.5 }); q.mirY((y) => y.box(-176, 24.5, 0, 110, 5, 92, '#222a36', B, { bevel: 1.4 })); q.mir((p) => { p.box(-170, 0, 66.6, 142, 2.2, .8, 'fold', COLD); for (let i = -2; i <= 2; i++) p.box(-170 + i * 24, 14, 66.6, 6, 1.8, .6, 'window', WIN); }); q.marks.reactor = [-190, 0, 0]; slit(q, -247, 0, 0, 112, 9); hatch(q, -150, 23, 0, 74, 44, 6, G((p) => p.cells(0, 0, 0, 10, 6, 6.6)), { from: .15 }); q.mir((p) => { hatch(p, -160, 0, 66, 60, 24, 15, G((w) => w.shield(0, 0, 0, 10)), { rx: U / 4, from: .15 }); hatch(p, -214, 23, 40, 15, 15, 9, G((w) => w.guard(0, 0, 0, 5, { wait: 1 })), { from: .1 }); }); }, { dist: 80 }); }],
     ship3: ['Jupiter Ascending', 'Capital ship: four slabs fused round one railgun', (k) => {
       const T = 72, D = 172, one = (q, x0, x1) => slab(q, (x0 + x1) / 2, D / 2 - 4, 0, x1 - x0, D, T); k.box(0, 0, 0, 150, 84, 84, 'hull2', B); well(k, 116, 15, .6, 40, 1, 'x', { bars: 0, axle: 0 }); k.cyl(-38, 38, 58, 58, 0, 0, 'hull2', B); k.marks.folder = [0, 0, 0];
       k.sec('Bow slabs', [46, 0, 0], [1, .05, .12], (q) => { q.torn(50, 90, 90, -1); q.radial(4, (p) => one(p, 46, 170)); q.marks.bridge = [110, 120, 0]; G((g) => g.spine(180, 0, 0, 440, 24))(q);
@@ -95,39 +96,40 @@ export const models = {
       k.sec('Forward hulls', [30, 0, 0], [1, .06, .15], (q) => { q.torn(32, 44, 24, -1); slab(q, 62, 0, 0, 54, 30, 136); q.spine(78, 0, 0, 210, 7.5, { beam: 1 }); q.marks.bridge = [72, 18, 0];
         q.mir((p) => p.open({ slide: [0, 0, 14], from: 0, to: .4 }, (g) => { slab(g, 194, 0, 42, 212, 30, 52); slab(g, 240, 0, 74, 116, 20, 18); g.mirY((y) => { hatch(y, 140, 15, 42, 62, 26, 16, G((w) => w.rail(-8, 0, 0, 8.2, { wait: 1 })), { from: .3 }); hatch(y, 226, 15, 42, 30, 24, 14, G((w) => w.laser(0, 0, 0, 7, { wait: 1 })), { from: .36 }); }); hatch(g, 176, 0, 68, 16, 15, 9, G((w) => w.guard(0, 0, 0, 4.6, { wait: 1 })), { rx: U / 4, from: .25 }); })); }, { dist: 80 });
       k.sec('Drive hull', [-30, 0, 0], [-1, 0, -.15], (q) => { q.torn(-32, 44, 24); slab(q, -124, 0, 0, 180, 34, 136); q.mir((p) => slab(p, -156, 0, 82, 108, 22, 32)); q.marks.reactor = [-124, 0, 0]; slit(q, -215, 0, 0, 112, 10); q.mir((p) => { hatch(p, -110, 17, 42, 52, 32, 6, G((g) => g.cells(0, 0, 0, 7, 4, 6)), { from: .12 }); hatch(p, -110, -17, 42, 46, 24, 14, G((g) => g.shield(0, 0, 0, 9.5)), { rx: Math.PI, from: .15 }); hatch(p, -172, 17, 42, 15, 15, 9, G((g) => g.guard(0, 0, 0, 4.6, { wait: 1 })), { from: .1 }); }); }, { dist: 80 }); }],
-    // Capital dreadnought (1,367 m): massive stepped triple-deck Navy citadel monolith with twin recessed rings, heavy armored broadside bastions, 16 rail + 4 laser + 1 spine + 10 PD (20 barrels)
-    ship3: ['Great Red', 'Dreadnought: a massive stepped three-deck black citadel with twin rings and twenty-one heavy guns', (k) => {
+    // Capital dreadnought (1,367 m): towering double-deck citadel fortress with deeply paneled wing bastions and twin rings — unmistakable from Callisto
+    ship3: ['Great Red', 'Dreadnought: a towering double-deck black citadel with broad wing bastions and twenty-one heavy guns', (k) => {
       k.cyl(-110, 110, 34, 34, 0, 0, 'dark', M.bare, 'box'); for (const [x, w] of [[-46, -1], [46, 1]]) k.spin(x, 148, .7, (q) => { q.ring(x, 148, 17, 32, 'hull', S, { n: 120 }); q.ring(x, 131, 1.4, 22, 'hull2', M.win, { n: 120 }); q.radial(4, (p) => p.at(x, 0, 0, (v) => v.box(78, 0, 0, 106, 9, 24, 'hull2', B), 0, 0, U / 4)); }, w); k.marks.folder = [0, 0, 0];
+      const COLD = [1, 0, .85, 0], WIN = [.2, 0, .85, 0];
       k.sec('Citadel bow', [94, 0, 0], [1, .05, .12], (q) => { q.torn(98, 130, 86, -1);
-        // broad armored lower terrace + stepped mid citadel + upper armored bridge deck
-        slab(q, 390, 0, 0, 590, 104, 330); slab(q, 330, 0, 0, 450, 164, 210); q.mir((p) => slab(p, 520, 0, 126, 360, 74, 88));
-        q.spine(190, 0, 0, 560, 22); q.marks.bridge = [220, 96, 0];
-        // upper & lower dorsal/ventral heavy railgun + laser + PD decks
+        // paneled core + stepped dorsal/ventral citadel towers + wide outer broadside wing bastions with recessed trenches and viewports
+        cut(q, 380, 0, 0, 560, 112, 240, { n: 6, d: 4.5, t: 8 });
+        q.mirY((y) => { cut(y, 300, 106, 0, 360, 104, 156, { n: 5, d: 4, t: 7 }); y.box(290, 162, 0, 260, 12, 122, '#222a36', B, { bevel: 3 }); y.mir((w) => { w.box(300, 106, 78.6, 330, 3.2, 1.2, 'fold', COLD); for (let i = -4; i <= 4; i++) w.box(300 + i * 32, 134, 78.6, 9, 2.6, .8, 'window', WIN); }); });
+        q.mir((p) => { cut(p, 410, 0, 186, 440, 86, 128, { n: 5, d: 3.8, t: 6 }); cut(p, 560, 0, 116, 220, 62, 74, { n: 3, d: 3, t: 5 }); p.box(410, 0, 250.6, 400, 3.4, 1.2, 'fold', COLD); for (let i = -4; i <= 4; i++) p.box(410 + i * 40, 22, 250.6, 10, 2.4, .8, 'window', WIN); });
+        q.spine(190, 0, 0, 560, 22); q.marks.bridge = [220, 116, 0];
         q.mirY((y) => {
           y.mir((w) => {
-            for (const x of [190, 340, 490]) hatch(w, x, 82, 54, 118, 52, 34, G((g) => g.rail(-16, 0, 0, 17, { wait: 1 })), { from: .22 });
-            hatch(w, 610, 52, 112, 56, 46, 26, G((g) => g.laser(0, 0, 0, 15, { wait: 1 })), { from: .3 });
-            for (const x of [240, 520]) hatch(w, x, 52, 136, 36, 34, 20, G((g) => g.guard(0, 0, 0, 11, { wait: 1 })), { from: .18 });
+            for (const x of [175, 295, 415]) hatch(w, x, 158, 42, 108, 52, 34, G((g) => g.rail(-16, 0, 0, 17, { wait: 1 })), { from: .22 });
+            hatch(w, 575, 43, 186, 56, 46, 26, G((g) => g.laser(0, 0, 0, 15, { wait: 1 })), { from: .3 });
+            for (const x of [240, 490]) hatch(w, x, 43, 186, 36, 34, 20, G((g) => g.guard(0, 0, 0, 11, { wait: 1 })), { from: .18 });
           });
         });
-        // broadside heavy railgun bastions
         q.mir((w) => {
-          hatch(w, 290, 0, 165, 124, 54, 36, G((g) => g.rail(-18, 0, 0, 18, { wait: 1 })), { rx: U / 4, from: .25 });
-          hatch(w, 450, 0, 165, 124, 54, 36, G((g) => g.rail(-18, 0, 0, 18, { wait: 1 })), { rx: U / 4, from: .28 });
+          hatch(w, 290, 0, 250, 124, 54, 36, G((g) => g.rail(-18, 0, 0, 18, { wait: 1 })), { rx: U / 4, from: .25 });
+          hatch(w, 460, 0, 250, 124, 54, 36, G((g) => g.rail(-18, 0, 0, 18, { wait: 1 })), { rx: U / 4, from: .28 });
         }); }, { dist: 180 });
       k.sec('Drive citadel', [-94, 0, 0], [-1, 0, -.12], (q) => { q.torn(-98, 130, 86);
-        slab(q, -340, 0, 0, 492, 112, 340); slab(q, -310, 0, 0, 410, 172, 210);
-        q.marks.reactor = [-340, 0, 0]; for (const z of [-104, 0, 104]) slit(q, -588, 0, z, 86, 28);
+        cut(q, -340, 0, 0, 492, 118, 250, { n: 5, d: 4.5, t: 8 }); q.mirY((y) => { cut(y, -300, 108, 0, 340, 98, 160, { n: 4, d: 4, t: 7 }); y.mir((w) => { w.box(-300, 108, 80.6, 300, 3.2, 1.2, 'fold', COLD); }); }); q.mir((p) => { cut(p, -360, 0, 186, 380, 92, 124, { n: 4, d: 3.8, t: 6 }); p.box(-360, 0, 248.6, 340, 3.4, 1.2, 'fold', COLD); });
+        q.marks.reactor = [-340, 0, 0]; for (const z of [-186, 0, 186]) slit(q, -588, 0, z, 96, 30);
         q.mirY((y) => {
           y.mir((w) => {
-            hatch(w, -230, 86, 54, 120, 74, 14, G((g) => g.cells(0, 0, 0, 9, 5, 12.5)), { from: .12 });
-            hatch(w, -410, 86, 54, 118, 52, 34, G((g) => g.rail(-16, 0, 0, 17, { wait: 1 })), { from: .16 });
-            hatch(w, -510, 56, 134, 36, 34, 20, G((g) => g.guard(0, 0, 0, 11, { wait: 1 })), { from: .08 });
+            hatch(w, -210, 157, 42, 110, 68, 14, G((g) => g.cells(0, 0, 0, 9, 5, 12.5)), { from: .12 });
+            hatch(w, -380, 157, 42, 110, 52, 34, G((g) => g.rail(-16, 0, 0, 17, { wait: 1 })), { from: .16 });
+            hatch(w, -510, 46, 186, 36, 34, 20, G((g) => g.guard(0, 0, 0, 11, { wait: 1 })), { from: .08 });
           });
         });
         q.mir((w) => {
-          hatch(w, -240, 0, 170, 104, 60, 26, G((g) => g.shield(0, 0, 0, 24)), { rx: U / 4, from: .15 });
-          hatch(w, -420, 0, 170, 120, 74, 14, G((g) => g.cells(0, 0, 0, 9, 5, 12.5)), { rx: U / 4, from: .15 });
+          hatch(w, -250, 0, 248, 104, 60, 26, G((g) => g.shield(0, 0, 0, 24)), { rx: U / 4, from: .15 });
+          hatch(w, -430, 0, 248, 120, 74, 14, G((g) => g.cells(0, 0, 0, 9, 5, 12.5)), { rx: U / 4, from: .15 });
         }); }, { dist: 180 }); }],
     // Sovereign (3,129 m): four heavy square stepped monolith arms round one giant gun (rectilinear Navy architecture, zero ASI slivers) + 20 PD mounts (40 barrels)
     ship4: ['Cronus', 'Sovereign: four massive stepped square monolith arms round one gun', (k) => {
