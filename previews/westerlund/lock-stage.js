@@ -57,7 +57,7 @@ export class LockStage extends PassStage {
   }
   // ---------- one picture. dt: seconds of the player
   // every ship as new
-  whole() { this.flesh?.clear(); this.fresh = 3; /* pictures in which the shields stand or are gone at once, without the flash of a shield that breaks */ this.wrecks = {}; this.ruins = {}; this.adrift = {}; this.pops = {}; this.broken = {}; this.planes = {}; this.cells = {}; this.lost = {}; this.bits = []; this.last = {}; this.bad = {}; this.burns = {}; this.blows = []; this.volleys = []; this.rain = null; this.shots = []; this.wear.forEach((w, k) => { w.mend(); this.plain(k, false); }); this.reel.kin.s.forEach((S) => { S.tips0 ??= S.tips; S.jets0 ??= S.jets; S.tips = S.tips0; S.jets = S.jets0; S.veil.c0 ??= [S.veil.u.uC.value.clone(), S.veil.u.uD.value.clone()]; for (const p of S.plumes) p.m.visible = true; }); this.reel.ships.forEach((A) => { A.hits = []; A.g.visible = true; }); }
+  whole() { this.flesh?.clear(); this.fresh = 3; /* pictures in which the shields stand or are gone at once, without the flash of a shield that breaks */ this.wrecks = {}; this.ruins = {}; this.adrift = {}; this.pops = {}; this.broken = {}; this.planes = {}; this.cells = {}; this.lost = {}; this.bits = []; this.last = {}; this.bad = {}; this.burns = {}; this.blows = []; this.volleys = []; this.rain = null; this.shots = []; this.modWounds = {}; this.reactorFlashes = []; this.wear.forEach((w, k) => { w.mend(); this.plain(k, false); }); this.reel.kin.s.forEach((S) => { S.tips0 ??= S.tips; S.jets0 ??= S.jets; S.tips = S.tips0; S.jets = S.jets0; S.veil.c0 ??= [S.veil.u.uC.value.clone(), S.veil.u.uD.value.clone()]; for (const p of S.plumes) p.m.visible = true; }); this.reel.ships.forEach((A) => { A.hits = []; A.g.visible = true; }); }
   frame(f, dt, now) { this.dt = Math.min(.1, dt); if (this.was) this.tune(now - this.was); this.was = now; this.f = f; this.now = now / 1000; const K = this.take; if (!f.paused) { this.sec += this.dt; this.heavy *= Math.exp(-this.dt * 3.2); } if (f.paused) { /* the scene waits too */ } else if (K) { this.extra += this.dt * .03; this.zoom = K.zoom; if (['shot', 'hit', 'home', 'chain', 'go', 'watch'].includes(K.phase) && f.painting && !f.painting.speed /* then the fight's own clock runs, and it moves the wreck too */) this.late += this.dt * (K.phase === 'chain' ? TAKE.chain.slow : K.grand ? TAKE.slow : 1); /* fire and wrecks go on while the fight stands still. This clock moves no ship */ } else if (this.paint) { this.extra += this.dt * .03; this.zoom = Math.min(1, this.zoom + this.dt / .5); } else { this.extra = Math.max(0, this.extra - Math.min(this.extra * (1 - Math.exp(-this.dt * 5)), .8 * Math.max(0, f.t - this.ft))); /* the clock of the picture never runs back */ this.zoom = Math.max(0, this.zoom - this.dt / .45); } this.ft = f.t; this.draw(); }
   look(from, at) {
     const f = this.f; if (!f) { from.set(0, 200, 900); at.set(0, 0, 0); return; } const dt = this.dt || .016, me = f.at(0), foes = f.foes.map((s) => ({ p: f.at(s.k), w: s.k === f.cur ? 2.4 : s.phase === 'off' ? .5 : 1 })), a = f.push(0).a; this.scene2(f); this.quake = (this.quake || 0) * Math.exp(-dt * 6); this.api.shake = this.quake * Math.sin((this.now || 0) * 53); const F1 = this.fire1 = f.wings && !f.over && !f.painting ? f.wings.fire : (this.fire1 || 0) * Math.exp(-dt * 5);
@@ -83,7 +83,7 @@ export class LockStage extends PassStage {
       const b = f.push(k), flick = lost || numb ? 0 : dead || lame ? (Math.sin(tl * 47 + k) * Math.sin(tl * 19) > .4 ? .3 : 0) : step === 3 ? (fails(tl, k) ? .12 : .8) : bad > .7 ? .6 + .4 * Math.sign(Math.sin(tl * 31 + k) + .5) : 1, innerSh = s.walls ? s.walls[s.facing] : s.layers === 2 ? s.inner : s.sh, innerTop = s.walls ? s.each : s.layers === 2 ? s.innerTop : s.top, outerQ = s.layers === 2 && !out ? { sh: s.outer, top: s.outerTop, down: (s.outerDown || 0) > f.t, four: s.outerWalls ? { load: SIDES.map((x) => sat(1 - s.outerWalls[x] / Math.max(1, s.outerEach))), up: SIDES.map((x) => +(s.outerWalls[x] > .5 && !(s.outerDowns[x] > f.t))) } : null } : null, go = kin.ship(k, { q: { sh: out ? 0 : innerSh, top: innerTop, four: s.walls && !out ? { load: SIDES.map((x) => sat(1 - s.walls[x] / Math.max(1, s.each))), up: SIDES.map((x) => +(s.walls[x] > .5 && !(s.downs[x] > f.t))) } : null, outer: outerQ, down: out || (s.down || 0) > f.t }, burn: { a: b.a.map((x) => x / KM / RATE / RATE), w: b.w.map((x) => x / RATE) }, dead: out, gone: !A.g.visible || !!this.broken[k] || lost }); if (!k && f.wings && !out) this.thrusts(tl); this.shield(k, s, tl); A.open = this.door(k, s, tl, dl); if (!out && this.arms?.[k]) this.arms[k].slew(s.real, dl); A.step(tl, flick * (.35 + 1.5 * go) * (1 - drunk)); if (A.g.visible && !(age > DIES.fires) && !(dead && endOf(s.burns || fleetOf(s.model)).quiet)) this.fires(k, bad, tl, step); this.vents(k, tl); if (step > 1 && !out && A.g.visible) this.leaks(k, step, tl); if (s.flare && !out) this.loads(k, s, t);
     } this.smoke.end(tl, this.sun ? D.copy(this.sun.position).sub(this.sun.target.position) : null);
     if (this.ghost > .01 && this.zoom < .05) for (const V1 of [kin.s[0].veil, kin.s[0].veil2].filter(Boolean)) { V1.u.uK.value *= 1 - this.ghost; if (V1.w && this.ghost > .5) V1.w.visible = false; } /* its shield steps aside with its hull */
-    if (this.fresh > 0) this.fresh--; for (const b of this.bits) this.drifts(b, tl, dl); this.stepTurretBits(tl, dl); this.flesh.step(tl, dl); for (const q of Object.values(this.kicks)) this.kick(q.k, q, t); if (this.great.burn) this.swings(0, this.great.burn);
+    if (this.fresh > 0) this.fresh--; for (const b of this.bits) this.drifts(b, tl, dl); this.stepTurretBits(tl, dl); this.stepModuleWounds(tl); this.flesh.step(tl, dl); for (const q of Object.values(this.kicks)) this.kick(q.k, q, t); if (this.great.burn) this.swings(0, this.great.burn);
     const K = this.take; if (K && this.spot1) { const fade = K.great ? +['gather', 'hush'].includes(K.phase) : K.phase === 'hit' ? sat(1 - K.t / .16) : ['home', 'chain', 'go', 'watch'].includes(K.phase) ? 0 : 1; for (const W1 of [kin.s[this.spot1].veil, kin.s[this.spot1].veil2].filter(Boolean)) { W1.u.uK.value *= mix(1, .09 + .07 * K.q, this.zoom) * fade; if (W1.w) W1.w.visible = false; } /* thin, so that the hull can be picked, and gone with the hit: nothing hides the wound */ if (!fade) this.bare = this.spot1; }
     else if (this.bare) { const vs = [kin.s[this.bare].veil, kin.s[this.bare].veil2].filter(Boolean); let any = false; for (const W1 of vs) if (W1.torn > 0) { W1.u.uK.value = 0; any = true; } if (!any) this.bare = null; } if (!K && this.zoom > .2 && this.spot1 && !this.took) for (const W1 of [kin.s[this.spot1].veil, kin.s[this.spot1].veil2].filter(Boolean)) { W1.m.visible = false; if (W1.w) W1.w.visible = false; } /* its shield is torn or burns away: from so near it would hide the hull that is painted */ kin.end(); if (this.sun) { const c = this.zoom > .5 && this.spot1 ? ships[this.spot1].g.position : ships[0].g.position; this.sun.position.copy(this.sun0).add(c); this.sun.target.position.copy(c); this.sun.target.updateMatrixWorld(); }
     this.wakes(t); this.pack.begin(); if (!(K && this.zoom > .12)) this.siege?.draw(t); for (const s of this.shots) { if (K && this.zoom > .12 || this.zoom > .2 && s.to === this.spot1 && t > s.land) continue; /* so close by, the fire of the last strike would stand still before the eye */ this.shot(s, t); } this.pack.end(); this.shots = this.shots.filter((s) => t < s.land + 4.5); if (this.paint) this.painting(); this.aimed(tl); this.great.draw(); if (this.R && this.lit0) this.R.toneMappingExposure = this.lit0 * (this.calm2 ? 1 : this.great.light); this.motes(f);
@@ -249,6 +249,10 @@ export class LockStage extends PassStage {
     if (e.kind === 'shot') { const s = { ...e, id: this.nth = (this.nth || 0) + 1 }; if (e.k && !this.f.s[e.k].mate) { if (this.cast[e.k].hides) this.doors[e.k] = { x: 1, till: e.go + 1.6 }; const slow = e.what === 'slug' ? .14 : 0 /* s that a slug is seen on its way */; this.fires1(e.k).slice(0, e.small ? 2 : 9).forEach((o, i) => this.ready({ ...s, ...o, go: e.go + i * .05, land: e.land + slow + i * .05, loud: !i })); } else this.ready(s); }
     if (e.kind === 'realshot') { const what = e.gunKind === 'beam' || e.gunKind === 'laser' ? 'beam' : 'slug'; this.ready({ k: e.k, to: e.to, gun: e.tier >= 2 ? 'port' : 'light', what, j: e.idx || 0, realIdx: e.idx, go: e.go, land: e.land, off: [0, 0], id: this.nth = (this.nth || 0) + 1 }); }
     if (e.kind === 'turretoff') this.popTurret(e.k, e.p || [0, 0, 0], e.idx || 0);
+    if (e.kind === 'armorbreach') this.popArmorBreach(e.k, e.p || [0, 0, 0], e.dir || [1, 0, 0], e.side);
+    if (e.kind === 'modhurt') this.markModuleWound(e.k, e.p || [0, 0, 0], e.role, false);
+    if (e.kind === 'modoff') this.popModuleDebris(e.k, e.p || [0, 0, 0], e.dir || [1, 0, 0], e.role, e.modId || 0);
+    if (e.kind === 'reactorkill') this.flashReactorKill(e.k, e.p || [0, 0, 0]);
     if (e.kind === 'hit') { const s = !e.by && this.shots.find((q) => !q.k && q.to === e.k && !q.miss && !q.res && Math.abs(q.land - e.t) < .06); if (s) s.res = e; } if (e.kind === 'beaten' || e.kind === 'mate') ((this.last ??= {})[e.k] = this.blow(e.k, e.t), e.adrift ? this.adrift : this.wrecks)[e.k] = Math.max(e.t + this.late, this.f.frozen ? this.now2 || 0 : 0); if (e.kind === 'part') this.lose(e.k, e.part); if (e.kind === 'heavy') { this.heavy = 1; this.quake = e.k ? .008 : .022; } if (e.kind === 'chain') { if (this.run1) this.run1.chained = true; this.volley({ i: -1, ...e }); this.rain = new Rain(this, e); } if (e.kind === 'strike') { this.rain?.hit(e, this.sec); if (e.hits > 3) this.plain(e.k, true); } if (e.kind === 'slip') this.rain?.slip(this.sec); if (e.kind === 'dying') this.fall(e); if (['perfect', 'good', 'early', 'burn', 'jink', 'leaves', 'weaves', 'evades'].includes(e.kind) && e.dir) { const k = ['jink', 'leaves', 'weaves', 'evades'].includes(e.kind) ? e.k : 0; if (this.f.s[k].len >= HEAVY && e.kind !== 'burn' && e.kind !== 'weaves') this.push2(k, e.dir, e.t, { good: .7, early: .5 }[e.kind] || 1); else this.kicks[k] = { k, dir: V(...e.dir), t: e.t, secs: k ? .5 : e.kind === 'burn' ? 1 : .6, hard: k ? .7 : e.kind === 'early' ? .6 : 1 }; }
     if (e.kind === 'close') { this.took = false; this.spot1 = e.k; const A = this.reel.ships[e.k]; A.hits = A.hits.map((h) => Object.assign([h[0], h[1], h[2] - 5, h[3]], { n: h.n, keep: h.keep, bone: h.bone, crack: h.crack })); /* what glows there is cold by now */ } if (e.kind === 'lost') { this.wrecks[0] = e.t + this.late; this.quake = .02; } if (e.kind === 'aim') this.aim(e);
   }
@@ -329,6 +333,131 @@ export class LockStage extends PassStage {
         fx.sparks(b.pos0, b.norm, a, { n: 28, v: b.S * 12, w: b.S * .06, life: 1.4, wide: .85, seed: b.seed });
       }
       if (a < 2.4 && b.kind !== 'barrel') fx.gas(b.mesh.position, b.norm, a % .9, { n: 2, v: b.S * 1.6, s: b.S * .35, grow: b.S * .8, life: 1.1, seed: b.seed, gain: .25 * (1 - a / 2.4) });
+    }
+  }
+  // Side-armor breach: cuts a permanent glowing scar on that hull face and sprays hot armor shards along the hit force
+  popArmorBreach(k, localP, localDir, side) {
+    const A = this.reel?.ships?.[k]; if (!A || !A.g.visible) return;
+    const E = this.reel.size[k] || 1, tl = this.now2 || 0;
+    const pLoc = this.skin(k, V(...localP), 8 * E);
+    const outLoc = V(-localDir[0], -localDir[1], -localDir[2]); if (outLoc.lengthSq() < 1e-4) outLoc.set(0, 1, 0); outLoc.normalize();
+    const outWorld = outLoc.clone().applyQuaternion(A.g.quaternion).normalize();
+    const r = Math.max(9 * E, Math.min(20 * E, A.len * .045));
+    this.hole(A, pLoc, r, tl - .15, true, outWorld);
+    const pWorld = pLoc.clone().applyMatrix4(A.g.matrixWorld);
+    const { fx } = this.api;
+    if (fx) {
+      fx.glow(pWorld, r * 2.2, [2.8, 1.2, .32], 1.8);
+      fx.plates(pWorld, outWorld, .05, { n: 14, v: Math.max(60, A.len * .22), s: 3.2 * E, wide: .75, seed: (k + 1) * 41 + (side?.charCodeAt(0) || 7), hot: true });
+      fx.sparks(pWorld, outWorld, .05, { n: 32, v: Math.max(90, A.len * .32), w: .26 * E, life: 1.2, wide: .85, seed: (k + 1) * 53 });
+    }
+  }
+  // Damaged or destroyed real module leaves a persistent sparking/smoking wound right at its hull position
+  markModuleWound(k, localP, role, dead) {
+    const A = this.reel?.ships?.[k]; if (!A || !A.g.visible) return;
+    const E = this.reel.size[k] || 1, tl = this.now2 || 0;
+    const pLoc = this.skin(k, V(...localP), 6 * E);
+    const r = Math.max(7 * E, Math.min((dead ? 17 : 12) * E, A.len * (dead ? .042 : .030)));
+    this.hole(A, pLoc, r, tl - .2, true);
+    const list = (this.modWounds ??= {})[k] ??= [];
+    const existing = list.find((w) => w.p.distanceTo(pLoc) < r * .8);
+    if (existing) { existing.dead = existing.dead || dead; existing.t0 = tl; }
+    else list.push({ p: pLoc.clone(), r, role, dead, t0: tl, seed: k * 29 + list.length * 17 + 7 });
+    if (list.length > 8) list.shift();
+  }
+  // Destroyed real module ejects hull-matched tumbling debris pieces with the hit impulse + permanent dark sparking wound
+  popModuleDebris(k, localP, localDir, role, modId = 0) {
+    this.markModuleWound(k, localP, role, true);
+    const A = this.reel?.ships?.[k]; if (!A || !A.g.visible) return;
+    const E = this.reel.size[k] || 1, S = Math.max(7, Math.min(18 * E, A.len * .022));
+    const pLoc = this.skin(k, V(...localP), 6 * E);
+    const pos = pLoc.clone().applyMatrix4(A.g.matrixWorld);
+    const norm = V(-localDir[0], -localDir[1], -localDir[2]); if (norm.lengthSq() < 1e-4) norm.set(0, 1, 0);
+    norm.applyQuaternion(A.g.quaternion).normalize();
+    const hit = this.blow(k);
+    const pushDir = hit?.dir ? hit.dir.clone().normalize().multiplyScalar(.55).addScaledVector(norm, .82).normalize() : norm.clone();
+    const tang1 = V(1, 0, 0).cross(norm); if (tang1.lengthSq() < 1e-4) tang1.set(0, 0, 1).cross(norm); tang1.normalize();
+    const tang2 = V().crossVectors(norm, tang1).normalize();
+    const sh = this._turShared ??= (() => {
+      const mkShard = (pts, depth) => {
+        const s = new THREE.Shape();
+        pts.forEach(([x, y], i) => (i ? s.lineTo(x, y) : s.moveTo(x, y)));
+        s.closePath();
+        return new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: true, bevelThickness: .025, bevelSize: .02, bevelSegments: 1 });
+      };
+      return {
+        bGeo: new THREE.CylinderGeometry(.065, .085, 1.85, 8),
+        collarGeo: new THREE.BoxGeometry(.22, .36, .22),
+        pGeo: mkShard([[-.42, -.28], [.12, -.34], [.44, -.06], [.26, .31], [-.18, .24], [-.46, .04]], .09),
+        hGeo: mkShard([[-.48, -.32], [.34, -.26], [.50, .14], [.06, .38], [-.38, .22]], .22),
+        rGeo: new THREE.TorusGeometry(.56, .095, 8, 18, Math.PI * 1.35),
+        cGeo: new THREE.CylinderGeometry(.52, .62, .08, 10),
+        bMat: new THREE.MeshStandardMaterial({ color: 0x262b33, metalness: .82, roughness: .36 }),
+        pMat: new THREE.MeshStandardMaterial({ color: 0x7b838f, metalness: .52, roughness: .54, emissive: 0x2a0c03, emissiveIntensity: .26 }),
+        rMat: new THREE.MeshStandardMaterial({ color: 0x454d58, metalness: .84, roughness: .34, emissive: 0x240902, emissiveIntensity: .22 }),
+        cMat: new THREE.MeshStandardMaterial({ color: 0x151618, metalness: .4, roughness: .92, emissive: 0x521804, emissiveIntensity: .48 }),
+      };
+    })();
+    const list = this.turretDebris ??= [];
+    const seed = (modId + 1) * 43 + k * 19 + 11;
+    const spawn = (obj, kind, velScale, spinScale, ang, rad, lift, sOff) => {
+      obj.scale.setScalar(S);
+      const radial = tang1.clone().multiplyScalar(Math.cos(ang)).addScaledVector(tang2, Math.sin(ang));
+      obj.position.copy(pos).addScaledVector(norm, S * lift).addScaledVector(radial, S * rad);
+      obj.rotation.set(rnd(seed + sOff) * 6, rnd(seed + sOff + 1) * 6, rnd(seed + sOff + 2) * 6);
+      this.api.scene.add(obj);
+      const v = pushDir.clone().multiplyScalar(.76).addScaledVector(radial, .64).normalize().multiplyScalar(S * velScale);
+      const w = V(rnd(seed + sOff + 6) - .5, rnd(seed + sOff + 7) - .5, rnd(seed + sOff + 8) - .5).normalize().multiplyScalar(spinScale);
+      list.push({ mesh: obj, kind, v, w, t0: this.now2 || 0, pos0: pos.clone(), norm: norm.clone(), S, seed: seed + sOff });
+    };
+    spawn(new THREE.Mesh(sh.hGeo, sh.pMat), 'plate', 4.2, 3.1, .6, .4, .45, 5);
+    spawn(new THREE.Mesh(sh.pGeo, sh.pMat), 'plate', 4.9, 3.8, 2.3, .55, .38, 15);
+    spawn(new THREE.Mesh(sh.rGeo, sh.rMat), 'ring', 3.1, 2.5, 4.1, .35, .35, 25);
+    if (role === 'guns' || role === 'radiators' || role === 'engines') {
+      spawn(new THREE.Mesh(sh.bGeo, sh.bMat), 'barrel', 5.2, 3.4, 5.4, .5, .42, 35);
+    }
+  }
+  flashReactorKill(k, localP) {
+    const A = this.reel?.ships?.[k]; if (!A) return;
+    (this.reactorFlashes ??= []).push({ k, p: V(...localP), t0: this.now2 || 0, L: A.len || 400 });
+  }
+  stepModuleWounds(t) {
+    const { fx } = this.api; if (!fx) return;
+    if (this.modWounds) {
+      for (const [ks, list] of Object.entries(this.modWounds)) {
+        const k = +ks, A = this.reel?.ships?.[k];
+        if (!A || !A.g.visible || this.wrecks[k] != null) continue;
+        const m = A.g.matrixWorld, S = this.reel.kin.s[k], wDir = Y.copy(S.wind || V(-1, 0, 0));
+        if (wDir.lengthSq() < 1e-6) wDir.set(-1, 0, 0); wDir.normalize();
+        for (const w of list) {
+          if (this.cutOff(k, w.p)) continue;
+          const pw = X.copy(w.p).applyMatrix4(m);
+          const cyc = (t * (w.dead ? 2.4 : 1.3) + w.seed * .13) % 1;
+          // Destroyed module: dark smoking crater with periodic blue-amber electrical shorts; damaged: warm flicker
+          if (w.dead) {
+            if (cyc < .26) {
+              const a = cyc / .26;
+              fx.glow(pw, w.r * 1.4, [1.4, 1.8, 2.8], (1 - a) * .9);
+              fx.sparks(pw, wDir, a * .45, { n: 10, v: w.r * 5, w: w.r * .045, life: .45, wide: .95, seed: w.seed + Math.floor(t * 2.4) });
+            }
+            this.smoke.put(pw, D.copy(wDir).multiplyScalar(w.r * 3.4), w.r * .45, { hot: .18, k: .85, seed: w.seed });
+          } else {
+            if (cyc < .18) fx.glow(pw, w.r * 1.1, [2.6, 1.1, .28], (1 - cyc / .18) * .65);
+            this.smoke.put(pw, D.copy(wDir).multiplyScalar(w.r * 2.2), w.r * .32, { hot: .45, k: .48, seed: w.seed });
+          }
+        }
+      }
+    }
+    if (this.reactorFlashes?.length) {
+      for (let i = this.reactorFlashes.length - 1; i >= 0; i--) {
+        const f = this.reactorFlashes[i], a = t - f.t0;
+        if (a > 1.4) { this.reactorFlashes.splice(i, 1); continue; }
+        const A = this.reel?.ships?.[f.k]; if (!A) continue;
+        const pw = X.copy(f.p).applyMatrix4(A.g.matrixWorld);
+        const k1 = Math.exp(-a * 3.5);
+        fx.glow(pw, f.L * (.14 + .28 * a), [.7, 1.4, 2.8], 3.2 * k1);
+        fx.glow(pw, f.L * .07, WHITE, 7.5 * Math.exp(-a * 8));
+      }
     }
   }
   // 'all': what an enemy fires with. A star that is ours fires from its points too, a broadside from the one at that side

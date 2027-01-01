@@ -1,7 +1,7 @@
 // The lines of the firing solution, drawn on a flat canvas over the space. One picture for both sides: a line runs, and it counts at the moment when it stands in the lock or meets the circle. Blue and gold are yours, red is theirs. Numbers stand only beside the own ship, and only the ones that count now. No panels.
 // Each line belongs to a mark with a name: mark(name, where, draw). The lesson (lock-lesson.js) explains the names, and a test draws every state and fails when something has no name or no explanation. show: only these names are drawn
 //   const h = new Hud()   h.draw(g, f, { W, H, see, px, cur: { x, y }, dt, still })   see(p) → { x, y, front }   px(metres, p) → px   h.hear(e): an event of lock.js
-import { SIDES } from './lock-walls.js'; import { CORE, lineAt, FLARE, HEAT, ringOf } from './lock.js'; import { MISSILES, SPINE, TERMS } from './lock-ships.js'; import { onIt } from './lock-captains.js'; import { needs } from './lock-holds.js'; import { choices } from './lock-cursor.js'; import { PARTS as SCARS, GAUGE, NOTES, Notes, OURS, RAIL, Stay, alarm, states } from './lock-alerts.js'; import { kindOf, outline } from './lock-shapes.js'; import { strong } from './lock-few.js';
+import { SIDES } from './lock-walls.js'; import { CORE, lineAt, FLARE, HEAT, ringOf } from './lock.js'; import { MISSILES, SPINE, TERMS } from './lock-ships.js'; import { onIt } from './lock-captains.js'; import { needs } from './lock-holds.js'; import { choices } from './lock-cursor.js'; import { PARTS as SCARS, GAUGE, NOTES, Notes, OURS, RAIL, Stay, alarm, states } from './lock-alerts.js'; import { kindOf, outline } from './lock-shapes.js'; import { strong } from './lock-few.js'; import { ROLE_LABELS, ROLE_NAMES, ROLES } from './lock-modules.js';
 export const MARK = 38 /* px at a height of 810: half of the mark, where the cursor counts */, FONT = '"Saira Condensed","Barlow Semi Condensed",sans-serif';
 const WHITE = [238, 240, 241] /* facts, and a solution that stands */, BLUE = [112, 188, 255] /* yours */, GOLD = [255, 206, 104] /* the perfect moment, and nothing else */, RED = [255, 104, 84] /* danger */, MINT = [190, 255, 232] /* dodge here */, KILL = [244, 84, 170] /* the window of the kill chain: "an angry cancerous color", then "more vibrant", then "match the hues/tones of everything else in the lock ring" (the Maintainer, 2026-12-30): as light and as strong as the red of danger. The old one, 255 0 144, was twice as strong as the blue, the gold and the teal beside it */, SPARE = [72, 226, 208] /* the window that disables: "teal, for mercy". A full, strong colour on the ring: the place of the dodge is thin, pale and outside it */, WARM = [255, 150, 56] /* heat, and nothing else: it is no enemy's shot */, HOT = [255, 176, 156] /* the middle of a swell in a red line */, GRAY = [150, 156, 162], THIN = 1.2, THICK = 2.6 /* the two widths */, PALE = [214, 226, 240] /* an alert that is no danger, and the keys under an alert */, SMALL = 19, LARGE = 32 /* the two sizes of type */, TAU = Math.PI * 2, sat = (x) => Math.max(0, Math.min(1, x)), ease = (x) => { x = sat(x); return x * x * (3 - 2 * x); }, rgb = (c, a) => `rgba(${c.join()},${sat(a).toFixed(3)})`, mix = (a, b, k) => a.map((x, i) => Math.round(x + (b[i] - x) * k));
 // a blade: an arc that tapers to a hair at both ends, in one outline. r: its inner edge, that is what touches the ring. point: so long is the point that grows out of its middle, toward the ring, with curved sides
@@ -13,7 +13,7 @@ const shape = (g, l) => { g.beginPath(); l.forEach(([x, y], i) => g[i ? 'lineTo'
 const stroke = (g, c, a, w) => { g.strokeStyle = rgb(c, a); g.lineWidth = w; }, arc = (g, x, y, r, a, b) => { g.beginPath(); g.arc(x, y, Math.max(.1, r), a, b); g.stroke(); }, line = (g, x0, y0, x1, y1) => { g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); };
 // a line that fades toward its start
 const fade = (g, x0, y0, x1, y1, c, a0, a1, w) => { const q = g.createLinearGradient(x0, y0, x1, y1); q.addColorStop(0, rgb(c, a0)); q.addColorStop(1, rgb(c, a1)); g.strokeStyle = q; g.lineWidth = w; line(g, x0, y0, x1, y1); };
-const WORDS = { perfect: ['Perfect', MINT], holds: ['One more for a counter-shot', WHITE], good: ['Grazed', WHITE], early: ['Too early', WHITE],  hot: ['Overheated, guns locked', WHITE], broke: ['Shield broken', WHITE], beaten: ['Destroyed', WHITE], burn: ['All locks broken', WHITE], jam: ['Jammed', MINT], spoiled: ['Repair lost', RED] }, MENDED = { guns: 'Guns repaired', engines: 'Engines repaired', shield: 'Shield restored' }, NO = { all: () => 'No missiles left', none: (n) => `No ${n.toLowerCase()} left. Hold E for another`, lock: () => 'Their solution is not complete', range: () => 'Out of range', way: () => 'A missile is already in flight', shield: () => 'Break their shield first', proof: () => 'No effect again so soon' }, AWAY = { salvo: (p) => `Salvo at their ${p}`, torpedo: () => 'Torpedo launched', pulse: () => 'Pulse launched', disruptor: () => 'Disruptor launched' }, SPUN = { none: () => 'This ship has no spinal gun', marks: (n, e) => `${n}: ${e.of - e.n} more perfect hits or dodges`, hit: () => 'Primed. Land a perfect hit first', dry: (n) => `${n}: empty`, loading: (n) => `${n} is still loading`, hot: () => 'Too hot to fire' };
+const WORDS = { perfect: ['Perfect', MINT], holds: ['One more for a counter-shot', WHITE], good: ['Grazed', WHITE], early: ['Too early', WHITE],  hot: ['Overheated, guns locked', WHITE], broke: ['Shield broken', WHITE], beaten: ['Destroyed', WHITE], burn: ['All locks broken', WHITE], jam: ['Jammed', MINT], spoiled: ['Repair lost', RED] }, MENDED = { guns: 'Guns repaired', engines: 'Engines repaired', shield: 'Shield restored' }, NO = { all: () => 'No missiles left', none: (n) => `No ${n.toLowerCase()} left. Hold E for another`, lock: () => 'Their solution is not complete', range: () => 'Out of range', way: () => 'A missile is already in flight', shield: () => 'Break their shield first', proof: () => 'No effect again so soon', offline: () => 'Missile bays destroyed' }, AWAY = { salvo: (p) => `Salvo at their ${p}`, torpedo: () => 'Torpedo launched', pulse: () => 'Pulse launched', disruptor: () => 'Disruptor launched' }, SPUN = { none: () => 'This ship has no spinal gun', marks: (n, e) => `${n}: ${e.of - e.n} more perfect hits or dodges`, hit: () => 'Primed. Land a perfect hit first', dry: (n) => `${n}: empty`, loading: (n) => `${n} is still loading`, hot: () => 'Too hot to fire' };
 // a strong missile that did nothing: why, in as few words as it takes. And what one of theirs did to him, where no notice says it
 const NOFIT = { breaker: 'No shield to take', torpedo: 'They evaded it', pulse: 'No gun was charging', disruptor: 'Their shield stopped it' }, STRUCK = { pulse: 'Aim lost' };
 const SIDE_R = 205; // px at a height of 810: how far the two crescents stand from the own ship. Their red moon starts inside of that
@@ -37,7 +37,7 @@ const DART = { apart: .15 /* rad */, long: 17, half: 6.5, gone: .2 /* of the lig
 // a slim shape is drawn longer than a wide one, so that all of them weigh the same to the eye
 const HEFT = {}, heft = (model) => HEFT[model] ??= (() => { const l = outline(model), a = Math.abs(l.reduce((n, [x, y], i) => { const [u, v] = l[(i + 1) % l.length]; return n + x * v - u * y; }, 0)) / 2; return Math.max(.95, Math.min(1.25, (.27 / Math.max(.05, a)) ** .35)); })();
 export class Hud {
-  constructor() { this.show = null; this.now = null; this.at = {}; this.pulse = []; this.words = []; this.bursts = []; this.shards = []; this.size = {}; this.shake = 0; this.ring = null; this.boxes = []; this.page = []; this.spot = {}; this.taught = false; this.grips = {}; this.shots = []; /* their shots as they were drawn last: where, angle, distance */ this.aways = {}; }
+  constructor() { this.show = null; this.now = null; this.at = {}; this.pulse = []; this.words = []; this.bursts = []; this.shards = []; this.size = {}; this.shake = 0; this.ring = null; this.boxes = []; this.page = []; this.spot = {}; this.taught = false; this.grips = {}; this.shots = []; /* their shots as they were drawn last: where, angle, distance */ this.aways = {}; this.showModules = true; }
   // everything that is drawn goes through here. where: the place that a name tag of the lesson points at
   mark(name, where, draw) { if (this.show && !this.show.has(name)) return; const was = this.now; this.now = name; if (where) this.at[name] = where; draw(); this.now = was; }
   // every word goes through here and leaves its box, so that the next one finds a free place
@@ -66,6 +66,9 @@ export class Hud {
   hear(e) {
     if (this.taught && ['heldback', 'empty', 'nocall', 'nospine'].includes(e.kind)) return; /* the lesson says it, once */
     if (e.by && ['broke', 'part'].includes(e.kind)) return; /* between two others: the picture shows it */
+    if (e.kind === 'armorbreach') { if (!e.k) this.word(`${(e.side || 'hull').toUpperCase()} armor breached`, RED, 'own'); return; }
+    if (e.kind === 'modoff') { if (!e.k) this.word(`${ROLE_NAMES[e.role] || e.role} silent`, RED, 'own'); return; }
+    if (e.kind === 'reactorkill') { this.word(e.k ? 'Reactor destroyed' : 'Reactor breached', e.k ? GOLD : RED, e.k ? 'foe' : 'own', e.k || 0); return; }
     if (e.kind === 'shut') { this.word(e.hot ? 'Too hot to fire' : 'Guns are resetting', WHITE, 'mark'); return; } if (e.kind === 'strike' || e.kind === 'slip') { this.pulse.push({ age: 0, hit: e.kind === 'strike', last: e.last }); return; } if (e.kind === 'chained') return; /* the number stood there */
     if (e.kind === 'range') { this.going = e.closed ? { text: 'They closed the distance', age: 0 } : e.self ? { text: 'Moving to the middle distance', age: 0 } : null; return; } if (e.kind === 'tired') { this.word('Too soon to move away again', WHITE, 'own'); return; } if (e.kind === 'dry') { this.word(`${e.tag}: empty`, WHITE, 'own'); return; }
     if (e.kind === 'landed') { if (e.aimed) { if (e.kept) this.word('Stopped by their shield', BLUE, 'foe', e.k); return; } if (e.tried) { this.word(!e.hits && e.slipped ? 'They dodged your shots' : e.slipped ? `They dodged, ${e.hits} of ${e.shots} hit` : 'They dodged too late', WHITE, 'foe', e.k); return; } if (!e.hits) this.word('All shots missed', WHITE, 'foe', e.k); else if (e.loose) this.word(e.hits === e.shots ? 'Still a hit' : `${e.hits} of ${e.shots} still hit`, WHITE, 'foe', e.k); else if (e.hits < e.shots * .6) this.word(`${e.hits} of ${e.shots} hit`, WHITE, 'foe', e.k); return; }
@@ -101,7 +104,7 @@ export class Hud {
     if (hint && live) this.mark('hint', null, () => { g.font = `500 ${Math.round(SMALL * U)}px ${FONT}`; g.fillStyle = rgb(WHITE, .96); const at = (i) => [.5, .27, .73][i] * W, ok = (i) => { const b = this.box(g, hint, at(i), 50 * U); return b.x0 > 12 && b.x1 < W - 12 && !this.hits(b) && !this.onNote(b); }; this.ask?.(); if (this.hintAt == null || !ok(this.hintAt)) this.hintAt = [0, 1, 2].find(ok) ?? this.hintAt ?? 0; this.ink(g, hint, at(this.hintAt), 50 * U); }); else this.hintAt = null; /* the same quiet place, and beside it only while a ship stands there */ g.shadowBlur = 0;
     if (live && !plain && this.notes) { this.says(g, f, own, Ro, this.spots[f.cur]?.m, this.size[f.cur] || r, U, dt); this.misses(g, f, U, dt); } else this.noted = null;
     if (live && !plain && (f.wings || f.mix)) { this.named(g, f, f.s[f.cur], see, px, U); this.away(g, f, own, see, U, dt, still); }
-    if (live && !plain) this.works(g, f, work || own, U); if (live && !plain) this.menu(g, f, f.choosing ? menu || this.plainMenu(f) : null, dt, W, H); if (live && !plain && f.how.realGuns && !f.practice) this.autoLocks(g, f, U); if (live && cur && !plain && !f.choosing) { this.mark('cursor', cur, () => {}); /* the browser draws it (lock.css) */ if (ghost) this.mark('ghost', ghost, () => this.ghost(g, ghost, U, .8)); } g.restore();
+    if (live && !plain) this.works(g, f, work || own, U); if (live && !plain) this.menu(g, f, f.choosing ? menu || this.plainMenu(f) : null, dt, W, H); if (live && !plain && f.how.realGuns && !f.practice) this.autoLocks(g, f, U); if (live && !plain && f.how.realModules && !f.practice) this.moduleStrip(g, f, W, H, U); if (live && cur && !plain && !f.choosing) { this.mark('cursor', cur, () => {}); /* the browser draws it (lock.css) */ if (ghost) this.mark('ghost', ghost, () => this.ghost(g, ghost, U, .8)); } g.restore();
   }
   // Extra auto-lock markers around secondary locked ships (collision-avoided dark-backed AUTO pill) + Focus/Spread & <= 8 bank choices
   autoLocks(g, f, U) {
@@ -166,6 +169,126 @@ export class Hud {
         g.fillStyle = rgb(c.on ? WHITE : RED, c.on ? .94 : .65); g.fillText(chip, cx + 7 * U, cy + ch * .5);
         cx += cw + 6 * U;
       }
+      g.restore();
+    });
+  }
+  // Minimal, toggleable [M] bottom-left tactical readout: 6-side armor + real modules + target breaches + Ace module aim telegraph
+  moduleStrip(g, f, W, H, U) {
+    const M = f.me; if (!M?.modSys) return;
+    this.mark('hint', null, () => {
+      const tw = (t, fs) => g.measureText?.(t)?.width ?? t.length * fs * .56;
+      const incomingAim = (f.incoming || []).find((q) => q.aimMod && !q.lost)?.aimMod || null;
+      const pad = 10 * U, x0 = 20 * U;
+      const roles = ROLES.filter((r) => M.modOut?.roles?.[r]);
+      const T = f.s[f.cur], tArmor = T && !T.gone ? T.modSys?.armor : null;
+      const tBreaches = tArmor ? Object.entries(tArmor).filter(([, a]) => a.breached).map(([k]) => k.toUpperCase()) : [];
+      const tMods = T && !T.gone && T.modOut?.roles
+        ? ROLES.filter((r) => T.modOut.roles[r]?.state > 0).map((r) => `${ROLE_LABELS[r]} ${T.modOut.roles[r].state === 2 ? 'OFF' : 'DMG'}`)
+        : [];
+      const hasTargetRow = tBreaches.length > 0 || tMods.length > 0;
+      const tfs = Math.max(11, Math.round(11 * U)), hfs = Math.max(11, Math.round(11 * U));
+      const boxH = this.showModules ? (hasTargetRow ? 74 : 56) * U : 0;
+      const yBottom = H - 20 * U;
+      const yTop = yBottom - boxH;
+
+      g.save();
+      g.textBaseline = 'middle';
+
+      // Ace module targeting telegraph: concise red warning strictly above the bottom-left strip (zero center clutter)
+      if (incomingAim) {
+        const tag = incomingAim.exposed
+          ? `ACE AIM · ${incomingAim.name.toUpperCase()} EXPOSED`
+          : `ACE AIM · ${incomingAim.name.toUpperCase()} (${incomingAim.side.toUpperCase()})`;
+        const afs = Math.max(12, Math.round(12.5 * U));
+        g.font = `600 ${afs}px ${FONT}`; g.textAlign = 'left';
+        const aw = tw(tag, afs) + 18 * U, ah = Math.max(24, 24 * U);
+        const ay = (boxH > 0 ? yTop - ah - 6 * U : yBottom - ah);
+        const pulse = incomingAim.exposed ? (.72 + .28 * Math.sin(this.time * 14)) : .88;
+        g.fillStyle = 'rgba(26,7,10,.86)'; g.fillRect(x0, ay, aw, ah);
+        stroke(g, RED, pulse, (incomingAim.exposed ? 1.8 : 1.2) * U); g.strokeRect(x0, ay, aw, ah);
+        g.fillStyle = rgb(incomingAim.exposed ? WHITE : RED, .98);
+        g.fillText(tag, x0 + 9 * U, ay + ah * .5);
+      }
+
+      if (!this.showModules) { g.restore(); return; }
+
+      // Measure width of compact own-module codes row
+      g.font = `600 ${tfs}px ${FONT}`;
+      const chipGap = 6 * U, chipH = Math.max(18, 18 * U);
+      let rowW = 0;
+      const chips = roles.map((r) => {
+        const st = M.modOut.roles[r].state;
+        const lbl = ROLE_LABELS[r];
+        const cw = tw(lbl, tfs) + 10 * U;
+        rowW += cw + chipGap;
+        return { r, lbl, st, cw };
+      });
+      const diagW = 46 * U;
+      const hdrText = M.modSys.shifting ? 'ARMOR · SHIFTING · MODULES [M]' : 'ARMOR · MODULES [M]';
+      g.font = `600 ${hfs}px ${FONT}`;
+      const hdrW = tw(hdrText, hfs);
+      const tLine = hasTargetRow
+        ? `TGT ${tBreaches.length ? `${tBreaches.join('/')} BREACH` : ''}${tBreaches.length && tMods.length ? ' · ' : ''}${tMods.slice(0, 4).join(' · ')}`
+        : '';
+      const tLineW = hasTargetRow ? tw(tLine, hfs) : 0;
+      const boxW = Math.min(W * .42, Math.max(diagW + rowW + pad * 2.2, diagW + hdrW + pad * 2.6, tLineW + pad * 2.4));
+
+      g.fillStyle = 'rgba(6,10,16,.78)'; g.fillRect(x0, yTop, boxW, boxH);
+      stroke(g, BLUE, .45, 1 * U); g.strokeRect(x0, yTop, boxW, boxH);
+
+      // Left: ultra-thin geometric 6-side armor diagram (Bow top, Stern bottom, Port left, Star right + D/V ticks)
+      const cx = x0 + 26 * U, cy = yTop + (hasTargetRow ? 28 : 28) * U, rad = 14 * U;
+      const armCol = (a) => (!a || a.breached || a.hp <= 0 ? RED : a.hp < a.max * .5 ? WARM : BLUE);
+      const drawArcSide = (side, a0, a1) => {
+        const a = M.modSys.armor[side], c = armCol(a), brk = !a || a.breached || a.hp <= 0;
+        g.save();
+        if (brk) g.setLineDash?.([2.5 * U, 2.5 * U]);
+        stroke(g, c, brk ? .95 : .88, (brk ? 1.8 : 2.1) * U);
+        arc(g, cx, cy, rad, a0, a1);
+        g.restore();
+      };
+      drawArcSide('bow', -Math.PI * .78, -Math.PI * .22);
+      drawArcSide('star', -Math.PI * .18, Math.PI * .18);
+      drawArcSide('stern', Math.PI * .22, Math.PI * .78);
+      drawArcSide('port', Math.PI * .82, Math.PI * 1.18);
+      // Inner thin ship diamond + Dorsal (top dot) / Ventral (bottom dot) armor indicators
+      stroke(g, WHITE, .32, 1 * U);
+      g.beginPath(); g.moveTo(cx, cy - 7 * U); g.lineTo(cx + 4.5 * U, cy + 5 * U); g.lineTo(cx, cy + 2.5 * U); g.lineTo(cx - 4.5 * U, cy + 5 * U); g.closePath(); g.stroke();
+      for (const [side, dy] of [['dorsal', -2.5 * U], ['ventral', 2.5 * U]]) {
+        const a = M.modSys.armor[side];
+        g.fillStyle = rgb(armCol(a), .92);
+        g.beginPath(); g.arc(cx, cy + dy, 1.8 * U, 0, TAU); g.fill();
+      }
+
+      // Header + Own real module chips
+      const rx = x0 + diagW + 6 * U;
+      g.textAlign = 'left'; g.font = `600 ${hfs}px ${FONT}`;
+      g.fillStyle = rgb(PALE, .72); g.fillText(hdrText, rx, yTop + 13 * U);
+
+      let mx = rx; const my = yTop + 34 * U;
+      g.font = `600 ${tfs}px ${FONT}`;
+      for (const ch of chips) {
+        const c = ch.st === 2 ? RED : ch.st === 1 ? WARM : WHITE;
+        g.fillStyle = ch.st === 2 ? 'rgba(34,10,12,.82)' : ch.st === 1 ? 'rgba(34,22,8,.76)' : 'rgba(12,18,26,.65)';
+        g.fillRect(mx, my - chipH * .5, ch.cw, chipH);
+        stroke(g, c, ch.st === 0 ? .32 : .85, 1 * U);
+        g.strokeRect(mx, my - chipH * .5, ch.cw, chipH);
+        g.fillStyle = rgb(c, ch.st === 0 ? .76 : .98);
+        g.fillText(ch.lbl, mx + 5 * U, my);
+        if (ch.st === 2) {
+          stroke(g, RED, .95, 1.5 * U);
+          line(g, mx + 2 * U, my, mx + ch.cw - 2 * U, my);
+        }
+        mx += ch.cw + chipGap;
+      }
+
+      // Optional target breach / module damage line (only when target has a breach or hurt/silent module)
+      if (hasTargetRow) {
+        g.font = `600 ${hfs}px ${FONT}`; g.textAlign = 'left';
+        g.fillStyle = rgb(tBreaches.length ? GOLD : WARM, .92);
+        g.fillText(tLine, x0 + pad, yTop + 61 * U);
+      }
+
       g.restore();
     });
   }

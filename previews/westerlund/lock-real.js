@@ -254,8 +254,10 @@ export function gunAimDir(g) {
 export function assignRealLocks(ship, primaryK, candidates, distTo, dirTo, cache = null) {
   const R = ship.real; if (!R) return [];
   const alive = candidates.filter((k) => k != null);
-  const extras = alive.filter((k) => k !== primaryK).sort((a, b) => distTo(a) - distTo(b)).slice(0, R.extraLocks);
-  R.locks = primaryK != null && alive.includes(primaryK) ? [primaryK, ...extras] : extras.slice(0, R.extraLocks + 1);
+  const sensOut = ship.modOut?.sensors ?? 1;
+  const effExtra = sensOut <= 0 ? 0 : Math.ceil(R.extraLocks * sensOut);
+  const extras = alive.filter((k) => k !== primaryK).sort((a, b) => distTo(a) - distTo(b)).slice(0, effExtra);
+  R.locks = primaryK != null && alive.includes(primaryK) ? [primaryK, ...extras] : extras.slice(0, effExtra + 1);
   if (!R.locks.length) { for (const g of R.guns) g.target = -1; return R.locks; }
 
   const choiceOn = (g) => g.choiceId < 0 || R.choices[g.choiceId]?.on !== false;
@@ -300,10 +302,12 @@ export function assignRealLocks(ship, primaryK, candidates, distTo, dirTo, cache
 // Step smooth mount-plane turret turning and autonomous 100% full-damage firing for all real guns on a ship
 export function stepRealGuns(ship, dt, primaryK, candidates, dirTo, distTo, opts = {}) {
   const R = ship.real; if (!R || ship.gone) return [];
-  const fire = opts.fire !== false && R.auto && !ship.dead?.includes('guns') && !(ship.stun > (opts.t || 0));
+  const modGuns = ship.modOut ? ship.modOut.guns : 1;
+  const modLoad = ship.modOut ? ship.modOut.loadMult : 1;
+  const fire = opts.fire !== false && R.auto && modGuns > 0 && !ship.dead?.includes('guns') && !(ship.stun > (opts.t || 0));
   const canFireAt = opts.canFireAt || (() => true);
   const crewQ = extraLockQuality(ship);
-  const loadMult = (ship.x?.load || 1) * (ship.hurt?.includes('guns') ? .5 : 1);
+  const loadMult = (ship.x?.load || 1) * (ship.hurt?.includes('guns') ? .5 : 1) * Math.max(0, modLoad);
   const cache = new Map();
   assignRealLocks(ship, primaryK, candidates, distTo, dirTo, cache);
 

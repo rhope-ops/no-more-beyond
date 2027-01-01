@@ -13,7 +13,7 @@ export const SETTLED_HOW = {
   each: true, cross: true, falls: true, holds: 'normal',
   flies: true, soft: true, crews: true,
   tough: 'swift', tricks: false, scars: true, few: true,
-  realGuns: true,
+  realGuns: true, realModules: true,
 };
 
 // Map gun-list hyphenated id ('exu-P-ship5') to LockStage camelCase model ('exuPship5')
@@ -120,6 +120,18 @@ export const CUSTOM_PRESETS = {
       foes: [
         { model: 'gfdRrole8', level: 5, does: 'attack' },
         { model: 'mmaPship3', level: 5, does: 'runs' },
+      ],
+    }),
+  },
+  modules: {
+    name: 'Modules & Ace',
+    says: 'Union Cruiser vs NMB Ace Cruiser and high-level flanker aiming at your real modules.',
+    spec: () => ({
+      own: { model: 'exuPship2', level: 6, great: 'auto' },
+      escorts: [],
+      foes: [
+        { model: 'nmbPship2', level: 9, does: 'attack' },
+        { model: 'gfdRrole2', level: 8, does: 'flanks' },
       ],
     }),
   },

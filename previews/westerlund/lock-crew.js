@@ -3,6 +3,7 @@
 // A full hit loses the work, a new order takes the place of the old one. The work itself asks for nothing: no window, no second key
 import { factors } from './lock-ships.js';
 import { canRepairInBattle, repairRealTurret } from './lock-real.js';
+import { moduleSummary, repairShipModule } from './lock-modules.js';
 export const ORDERS = [
   { id: 'guns', name: 'Repair guns', secs: 8, says: '8 s. Slow turns and no break with A or D meanwhile' },
   { id: 'engines', name: 'Repair engines', secs: 8, says: '8 s. Guns load at half speed meanwhile' },
@@ -13,8 +14,9 @@ export class Crew {
   // does this order have anything to do? Only Battlecruisers and larger repair in battle
   needs(id) {
     const M = this.f.me; if (!canRepairInBattle(M)) return false;
-    if (id === 'guns') return M.hurt.includes('guns') || !!M.real?.guns?.some((g) => g.hurt === 1);
-    return id !== 'shield' ? M.hurt.includes(id) : M.walls ? Object.values(M.walls).some((x) => x < M.top * .95) : M.sh < M.top * .95;
+    const modDmg = !!M.modSys?.mods?.some((m) => m.role === id && m.state === 1);
+    if (id === 'guns') return M.hurt.includes('guns') || modDmg || !!M.real?.guns?.some((g) => g.hurt === 1);
+    return id !== 'shield' ? (M.hurt.includes(id) || modDmg) : (modDmg || (M.walls ? Object.values(M.walls).some((x) => x < M.top * .95) : M.sh < M.top * .95));
   }
   get rack() { return ORDERS.map((o) => ({ ...o, good: this.needs(o.id), on: this.now?.id === o.id })); }
   order(id) { const { f } = this, o = ORDERS.find((q) => q.id === id); if (!o || f.over || f.painting || !this.needs(id) || this.now?.id === id) return false; this.now = { id, left: o.secs, secs: o.secs }; f.say('order', { id }); return true; }
@@ -25,7 +27,7 @@ export class Crew {
   get waits() { return this.rests > 0; }
   step(dt, w = 0) {
     const N = this.now, { f } = this; if (w) this.rests = Math.max(this.rests, .15); else this.rests = Math.max(0, this.rests - dt); if (!N) return; if (!this.needs(N.id)) { this.now = null; return; } /* the shield is whole again without them */ if (this.waits) return; N.left -= dt; if (N.left > 0) return;
-    const M = f.me; this.now = null; this.did[N.id]++; if (N.id === 'shield') { M.gap = 0; if (M.walls) for (const q of Object.keys(M.walls)) M.walls[q] = Math.min(M.top, M.walls[q] + CREW.back * M.top); else M.sh = Math.min(M.top, Math.max(0, M.sh) + CREW.back * M.top); } else { M.hurt = M.hurt.filter((p) => p !== N.id); delete M.since[N.id]; M.x = factors({ ...M.has, hurt: M.hurt }); if (N.id === 'guns') repairRealTurret(M); } f.say('mended', { id: N.id });
+    const M = f.me; this.now = null; this.did[N.id]++; if (N.id === 'shield') { M.gap = 0; repairShipModule(M, 'shield'); if (M.modSys) M.modOut = moduleSummary(M); if (M.walls) for (const q of Object.keys(M.walls)) M.walls[q] = Math.min(M.top, M.walls[q] + CREW.back * M.top); else M.sh = Math.min(M.top, Math.max(0, M.sh) + CREW.back * M.top); } else { repairShipModule(M, N.id); if (M.modSys) M.modOut = moduleSummary(M); M.hurt = M.hurt.filter((p) => p !== N.id); delete M.since[N.id]; M.x = factors({ ...M.has, hurt: M.hurt, dead: M.dead }); if (N.id === 'guns') repairRealTurret(M); } f.say('mended', { id: N.id });
   }
 }
 // What a spectacular end does for his crew: for some seconds they solve and reload faster (the Maintainer, 2026-12-31: a boost to crew morale for such a kill, "starting only with 3 hits (low boost)", moderate with 6, huge with 8 or 9, and a disabled ship gives a low one). Samples, all in this one table. hits: from so many hits of the kill chain on. x: so much faster. secs: s of the player. They never add up: the stronger one counts
