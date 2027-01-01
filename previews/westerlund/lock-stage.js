@@ -57,7 +57,7 @@ export class LockStage extends PassStage {
   }
   // ---------- one picture. dt: seconds of the player
   // every ship as new
-  whole() { this.flesh?.clear(); this.fresh = 3; /* pictures in which the shields stand or are gone at once, without the flash of a shield that breaks */ this.wrecks = {}; this.ruins = {}; this.adrift = {}; this.pops = {}; this.broken = {}; this.planes = {}; this.cells = {}; this.lost = {}; this.bits = []; this.last = {}; this.bad = {}; this.burns = {}; this.blows = []; this.volleys = []; this.rain = null; this.shots = []; this.modWounds = {}; this.reactorFlashes = []; this.wear.forEach((w, k) => { w.mend(); this.plain(k, false); }); this.reel.kin.s.forEach((S) => { S.tips0 ??= S.tips; S.jets0 ??= S.jets; S.tips = S.tips0; S.jets = S.jets0; S.veil.c0 ??= [S.veil.u.uC.value.clone(), S.veil.u.uD.value.clone()]; for (const p of S.plumes) p.m.visible = true; }); this.reel.ships.forEach((A) => { A.hits = []; A.g.visible = true; }); }
+  whole() { this.flesh?.clear(); this.fresh = 3; /* pictures in which the shields stand or are gone at once, without the flash of a shield that breaks */ this.wrecks = {}; this.ruins = {}; this.adrift = {}; this.pops = {}; this.broken = {}; this.planes = {}; this.cells = {}; this.lost = {}; this.bits = []; this.last = {}; this.bad = {}; this.burns = {}; this.blows = []; this.volleys = []; this.rain = null; this.shots = []; this.modWounds = {}; this.breaches = []; this.reactorFlashes = []; this.wear.forEach((w, k) => { w.mend(); this.plain(k, false); }); this.reel.kin.s.forEach((S) => { S.tips0 ??= S.tips; S.jets0 ??= S.jets; S.tips = S.tips0; S.jets = S.jets0; S.veil.c0 ??= [S.veil.u.uC.value.clone(), S.veil.u.uD.value.clone()]; for (const p of S.plumes) p.m.visible = true; }); this.reel.ships.forEach((A) => { A.hits = []; A.g.visible = true; }); }
   frame(f, dt, now) { this.dt = Math.min(.1, dt); if (this.was) this.tune(now - this.was); this.was = now; this.f = f; this.now = now / 1000; const K = this.take; if (!f.paused) { this.sec += this.dt; this.heavy *= Math.exp(-this.dt * 3.2); } if (f.paused) { /* the scene waits too */ } else if (K) { this.extra += this.dt * .03; this.zoom = K.zoom; if (['shot', 'hit', 'home', 'chain', 'go', 'watch'].includes(K.phase) && f.painting && !f.painting.speed /* then the fight's own clock runs, and it moves the wreck too */) this.late += this.dt * (K.phase === 'chain' ? TAKE.chain.slow : K.grand ? TAKE.slow : 1); /* fire and wrecks go on while the fight stands still. This clock moves no ship */ } else if (this.paint) { this.extra += this.dt * .03; this.zoom = Math.min(1, this.zoom + this.dt / .5); } else { this.extra = Math.max(0, this.extra - Math.min(this.extra * (1 - Math.exp(-this.dt * 5)), .8 * Math.max(0, f.t - this.ft))); /* the clock of the picture never runs back */ this.zoom = Math.max(0, this.zoom - this.dt / .45); } this.ft = f.t; this.draw(); }
   look(from, at) {
     const f = this.f; if (!f) { from.set(0, 200, 900); at.set(0, 0, 0); return; } const dt = this.dt || .016, me = f.at(0), foes = f.foes.map((s) => ({ p: f.at(s.k), w: s.k === f.cur ? 2.4 : s.phase === 'off' ? .5 : 1 })), a = f.push(0).a; this.scene2(f); this.quake = (this.quake || 0) * Math.exp(-dt * 6); this.api.shake = this.quake * Math.sin((this.now || 0) * 53); const F1 = this.fire1 = f.wings && !f.over && !f.painting ? f.wings.fire : (this.fire1 || 0) * Math.exp(-dt * 5);
@@ -81,9 +81,9 @@ export class LockStage extends PassStage {
       const A = ships[k], s = f.s[k], p = f.at(k, t), L = s.helm.lie(t); A.g.position.set(...p); if (!k) this.great.back(A.g.position); A.g.quaternion.copy(quat(V(...L.n), V(...L.up))); const step = this.steps4(k, s, dl), ill = this.ill[k] || 0, lean = this.leans(k, t, dl) + (ill > .01 && !this.wrecks[k] ? ill * STEPS.roll * Math.sin(tl * .55 + k * 2) : 0); if (lean) A.g.quaternion.multiply(quat2.setFromAxisAngle(Z.set(1, 0, 0), lean)); if (!k) this.great.lines(A); const W = this.wrecks[k], age = W == null ? -1 : tl - W, dead = W != null, lost = this.adrift[k] != null /* dark, and in one piece */, out = dead || lost; A.g.visible = !(dead && f.s[k].absent); if (dead && A.g.visible) this.dies(k, age, dl); A.g.updateMatrixWorld(true);
       if (this.fresh > 0) kin.jump = true; const numb = !out && s.stun > f.t, bad = this.bad[k] = (this.bad[k] || 0) + ((step != null && !dead ? STEPS.bad[step] : sat((WORN.from - (dead ? 0 : s.hull / s.full)) / (WORN.from - WORN.to))) - (this.bad[k] || 0)) * (1 - Math.exp(-Math.max(dl, (this.dt || 0) * .2) * 3)); this.wear[k].soot = bad < .02 ? 0 : bad; this.wear[k].age(dl); this.wear[k].dead += ((out ? 1 : numb ? .9 : step === 3 ? (fails(tl, k) ? STEPS.dark : 0) : step === 2 ? (fails(tl * .6, k) ? .4 * STEPS.dark : 0) : 0) - this.wear[k].dead) * (1 - Math.exp(-dl * (lost ? 1.6 : numb || step > 1 ? 14 : 5))); const drunk = k ? 0 : this.great.drink; if (drunk) this.wear[0].dead = Math.max(this.wear[0].dead, .92 * drunk); else if (!k && this.drunk && !out && !numb) this.wear[0].dead = 0; if (!k) this.drunk = drunk; if (numb && A.g.visible) this.numb(k, s, tl); const lame = s.hurt.includes('engines');
       const b = f.push(k), flick = lost || numb ? 0 : dead || lame ? (Math.sin(tl * 47 + k) * Math.sin(tl * 19) > .4 ? .3 : 0) : step === 3 ? (fails(tl, k) ? .12 : .8) : bad > .7 ? .6 + .4 * Math.sign(Math.sin(tl * 31 + k) + .5) : 1, innerSh = s.walls ? s.walls[s.facing] : s.layers === 2 ? s.inner : s.sh, innerTop = s.walls ? s.each : s.layers === 2 ? s.innerTop : s.top, outerQ = s.layers === 2 && !out ? { sh: s.outer, top: s.outerTop, down: (s.outerDown || 0) > f.t, four: s.outerWalls ? { load: SIDES.map((x) => sat(1 - s.outerWalls[x] / Math.max(1, s.outerEach))), up: SIDES.map((x) => +(s.outerWalls[x] > .5 && !(s.outerDowns[x] > f.t))) } : null } : null, go = kin.ship(k, { q: { sh: out ? 0 : innerSh, top: innerTop, four: s.walls && !out ? { load: SIDES.map((x) => sat(1 - s.walls[x] / Math.max(1, s.each))), up: SIDES.map((x) => +(s.walls[x] > .5 && !(s.downs[x] > f.t))) } : null, outer: outerQ, down: out || (s.down || 0) > f.t }, burn: { a: b.a.map((x) => x / KM / RATE / RATE), w: b.w.map((x) => x / RATE) }, dead: out, gone: !A.g.visible || !!this.broken[k] || lost }); if (!k && f.wings && !out) this.thrusts(tl); this.shield(k, s, tl); A.open = this.door(k, s, tl, dl); if (!out && this.arms?.[k]) this.arms[k].slew(s.real, dl); A.step(tl, flick * (.35 + 1.5 * go) * (1 - drunk)); if (A.g.visible && !(age > DIES.fires) && !(dead && endOf(s.burns || fleetOf(s.model)).quiet)) this.fires(k, bad, tl, step); this.vents(k, tl); if (step > 1 && !out && A.g.visible) this.leaks(k, step, tl); if (s.flare && !out) this.loads(k, s, t);
-    } this.smoke.end(tl, this.sun ? D.copy(this.sun.position).sub(this.sun.target.position) : null);
+    } this.stepModuleWounds(tl); this.smoke.end(tl, this.sun ? D.copy(this.sun.position).sub(this.sun.target.position) : null);
     if (this.ghost > .01 && this.zoom < .05) for (const V1 of [kin.s[0].veil, kin.s[0].veil2].filter(Boolean)) { V1.u.uK.value *= 1 - this.ghost; if (V1.w && this.ghost > .5) V1.w.visible = false; } /* its shield steps aside with its hull */
-    if (this.fresh > 0) this.fresh--; for (const b of this.bits) this.drifts(b, tl, dl); this.stepTurretBits(tl, dl); this.stepModuleWounds(tl); this.flesh.step(tl, dl); for (const q of Object.values(this.kicks)) this.kick(q.k, q, t); if (this.great.burn) this.swings(0, this.great.burn);
+    if (this.fresh > 0) this.fresh--; for (const b of this.bits) this.drifts(b, tl, dl); this.stepTurretBits(tl, dl); this.flesh.step(tl, dl); for (const q of Object.values(this.kicks)) this.kick(q.k, q, t); if (this.great.burn) this.swings(0, this.great.burn);
     const K = this.take; if (K && this.spot1) { const fade = K.great ? +['gather', 'hush'].includes(K.phase) : K.phase === 'hit' ? sat(1 - K.t / .16) : ['home', 'chain', 'go', 'watch'].includes(K.phase) ? 0 : 1; for (const W1 of [kin.s[this.spot1].veil, kin.s[this.spot1].veil2].filter(Boolean)) { W1.u.uK.value *= mix(1, .09 + .07 * K.q, this.zoom) * fade; if (W1.w) W1.w.visible = false; } /* thin, so that the hull can be picked, and gone with the hit: nothing hides the wound */ if (!fade) this.bare = this.spot1; }
     else if (this.bare) { const vs = [kin.s[this.bare].veil, kin.s[this.bare].veil2].filter(Boolean); let any = false; for (const W1 of vs) if (W1.torn > 0) { W1.u.uK.value = 0; any = true; } if (!any) this.bare = null; } if (!K && this.zoom > .2 && this.spot1 && !this.took) for (const W1 of [kin.s[this.spot1].veil, kin.s[this.spot1].veil2].filter(Boolean)) { W1.m.visible = false; if (W1.w) W1.w.visible = false; } /* its shield is torn or burns away: from so near it would hide the hull that is painted */ kin.end(); if (this.sun) { const c = this.zoom > .5 && this.spot1 ? ships[this.spot1].g.position : ships[0].g.position; this.sun.position.copy(this.sun0).add(c); this.sun.target.position.copy(c); this.sun.target.updateMatrixWorld(); }
     this.wakes(t); this.pack.begin(); if (!(K && this.zoom > .12)) this.siege?.draw(t); for (const s of this.shots) { if (K && this.zoom > .12 || this.zoom > .2 && s.to === this.spot1 && t > s.land) continue; /* so close by, the fire of the last strike would stand still before the eye */ this.shot(s, t); } this.pack.end(); this.shots = this.shots.filter((s) => t < s.land + 4.5); if (this.paint) this.painting(); this.aimed(tl); this.great.draw(); if (this.R && this.lit0) this.R.toneMappingExposure = this.lit0 * (this.calm2 ? 1 : this.great.light); this.motes(f);
@@ -96,13 +96,16 @@ export class LockStage extends PassStage {
   // the shield: thin and cool when it is fresh. With each hit it gets redder, brighter and more restless, until it tears
   shield(k, s, t) {
     const KS = this.reel.kin.s[k], now = this.reel.kin.now, foe = k > 0 && !s.mate, two = !!KS.veil2;
+    const empty = s.walls ? Object.values(s.walls).every((v) => v <= .5) && !(s.outerWalls && Object.values(s.outerWalls).some((v) => v > .5)) : (s.layers === 2 ? (s.inner <= .5 && s.outer <= .5) : s.sh <= .5);
     for (const [V1, hits, boost, isOuter] of [[KS.veil, KS.hits, two ? .75 : 1, false], ...(KS.veil2 ? [[KS.veil2, KS.hits2, .95, true]] : [])]) {
       const { u } = V1, [c, d] = V1.c0, load = V1.load, r = sat(load) ** 1.25, fresh = Math.max(0, ...hits.map((h) => (h.at > now ? 0 : Math.exp(-(now - h.at) * 1.3))));
       const up = V1.torn > 0 || V1.rise < 1.3 ? 1 : 0;
+      if (empty) { u.uK.value = 0; if (V1.m) V1.m.visible = false; if (V1.w) V1.w.visible = false; continue; }
+      if (V1.m) V1.m.visible = true;
       if (V1.sides) { u.uThin.value = foe ? Math.max(CLEAN.foe * (two ? (isOuter ? .42 : .28) : 1), Math.max(.45 * fresh, up * .55)) : CLEAN.veil + (1 - CLEAN.veil) * Math.max(.65 * fresh, up); continue; }
-      u.uC.value.copy(c).lerp(RED, r); u.uD.value.copy(d).lerp(DEEP, r);
-      const angry = r * (.72 + .28 * Math.sin(t * (4 + 11 * load) + k) * Math.sin(t * 7.3 + k)), all = Math.max(up, .85 * angry), most = CLEAN.veil + (1 - CLEAN.veil) * Math.max(fresh, all);
-      u.uK.value *= most * boost; u.uRest.value = foe ? Math.max(CLEAN.foe * boost, all) / most : 1;
+      u.uC.value.copy(c).lerp(RED, r * .65); u.uD.value.copy(d).lerp(DEEP, r * .65);
+      const angry = r * (.72 + .28 * Math.sin(t * (4 + 11 * load) + k) * Math.sin(t * 7.3 + k)), all = Math.max(up, .65 * angry), most = CLEAN.veil + (1 - CLEAN.veil) * Math.max(fresh, all);
+      u.uK.value *= most * boost * .45; u.uRest.value = foe ? Math.max(CLEAN.foe * boost, all) / most : 1;
     }
   }
   // a disruptor hit: its lights and its engines are out, and discharges crawl over the hull, a new set about eleven times a second. They get fewer as the ship comes back
@@ -335,22 +338,16 @@ export class LockStage extends PassStage {
       if (a < 2.4 && b.kind !== 'barrel') fx.gas(b.mesh.position, b.norm, a % .9, { n: 2, v: b.S * 1.6, s: b.S * .35, grow: b.S * .8, life: 1.1, seed: b.seed, gain: .25 * (1 - a / 2.4) });
     }
   }
-  // Side-armor breach: cuts a permanent glowing scar on that hull face and sprays hot armor shards along the hit force
+  // Side-armor breach: cuts a permanent glowing scar on that hull face and animates hot armor shards along the hit force
   popArmorBreach(k, localP, localDir, side) {
     const A = this.reel?.ships?.[k]; if (!A || !A.g.visible) return;
     const E = this.reel.size[k] || 1, tl = this.now2 || 0;
     const pLoc = this.skin(k, V(...localP), 8 * E);
     const outLoc = V(-localDir[0], -localDir[1], -localDir[2]); if (outLoc.lengthSq() < 1e-4) outLoc.set(0, 1, 0); outLoc.normalize();
-    const outWorld = outLoc.clone().applyQuaternion(A.g.quaternion).normalize();
     const r = Math.max(9 * E, Math.min(20 * E, A.len * .045));
-    this.hole(A, pLoc, r, tl - .15, true, outWorld);
-    const pWorld = pLoc.clone().applyMatrix4(A.g.matrixWorld);
-    const { fx } = this.api;
-    if (fx) {
-      fx.glow(pWorld, r * 2.2, [2.8, 1.2, .32], 1.8);
-      fx.plates(pWorld, outWorld, .05, { n: 14, v: Math.max(60, A.len * .22), s: 3.2 * E, wide: .75, seed: (k + 1) * 41 + (side?.charCodeAt(0) || 7), hot: true });
-      fx.sparks(pWorld, outWorld, .05, { n: 32, v: Math.max(90, A.len * .32), w: .26 * E, life: 1.2, wide: .85, seed: (k + 1) * 53 });
-    }
+    this.hole(A, pLoc, r, tl - .15, true, outLoc.clone().applyQuaternion(A.g.quaternion).normalize());
+    (this.breaches ??= []).push({ k, pLoc, outLoc, r, E, t0: tl, seed: (k + 1) * 41 + (side?.charCodeAt(0) || 7) });
+    if (this.breaches.length > 12) this.breaches.shift();
   }
   // Damaged or destroyed real module leaves a persistent sparking/smoking wound right at its hull position
   markModuleWound(k, localP, role, dead) {
@@ -423,6 +420,19 @@ export class LockStage extends PassStage {
   }
   stepModuleWounds(t) {
     const { fx } = this.api; if (!fx) return;
+    if (this.breaches?.length) {
+      for (let i = this.breaches.length - 1; i >= 0; i--) {
+        const b = this.breaches[i], a = t - b.t0;
+        if (a > 1.6) { this.breaches.splice(i, 1); continue; }
+        const A = this.reel?.ships?.[b.k]; if (!A || !A.g.visible) continue;
+        const pw = X.copy(b.pLoc).applyMatrix4(A.g.matrixWorld);
+        const ow = D.copy(b.outLoc).applyQuaternion(A.g.quaternion).normalize();
+        const k1 = Math.exp(-a * 2.4);
+        fx.glow(pw, b.r * (1.8 + .5 * a), [2.6, 1.15, .3], 1.6 * k1);
+        fx.plates(pw, ow, a, { n: 14, v: Math.max(60, A.len * .22), s: 3.2 * b.E, wide: .75, seed: b.seed, hot: true });
+        fx.sparks(pw, ow, a, { n: 28, v: Math.max(90, A.len * .30), w: .24 * b.E, life: 1.2, wide: .85, seed: b.seed + 12 });
+      }
+    }
     if (this.modWounds) {
       for (const [ks, list] of Object.entries(this.modWounds)) {
         const k = +ks, A = this.reel?.ships?.[k];
@@ -433,7 +443,6 @@ export class LockStage extends PassStage {
           if (this.cutOff(k, w.p)) continue;
           const pw = X.copy(w.p).applyMatrix4(m);
           const cyc = (t * (w.dead ? 2.4 : 1.3) + w.seed * .13) % 1;
-          // Destroyed module: dark smoking crater with periodic blue-amber electrical shorts; damaged: warm flicker
           if (w.dead) {
             if (cyc < .26) {
               const a = cyc / .26;
@@ -444,6 +453,24 @@ export class LockStage extends PassStage {
           } else {
             if (cyc < .18) fx.glow(pw, w.r * 1.1, [2.6, 1.1, .28], (1 - cyc / .18) * .65);
             this.smoke.put(pw, D.copy(wDir).multiplyScalar(w.r * 2.2), w.r * .32, { hot: .45, k: .48, seed: w.seed });
+          }
+        }
+      }
+    }
+    // Show glowing blue-white reactor cavity on any ship whose shield is down and side armor is breached
+    if (this.f?.s) {
+      for (let k = 0; k < this.f.s.length; k++) {
+        const s = this.f.s[k], A = this.reel?.ships?.[k];
+        if (!s || s.gone || !A || !A.g.visible || !s.modSys || this.wrecks[k] != null) continue;
+        const breached = Object.values(s.modSys.armor || {}).some((a) => a.breached);
+        const shDown = s.walls ? Object.values(s.walls).some((v) => v <= .5) : (s.layers === 2 ? (s.inner <= .5 && s.outer <= .5) : s.sh <= .5);
+        if (breached && shDown) {
+          const rct = s.modSys.mods.find((m) => m.role === 'reactor');
+          if (rct) {
+            const pLoc = this.skin(k, V(...rct.p), 8 * (this.reel.size[k] || 1));
+            const pw = X.copy(pLoc).applyMatrix4(A.g.matrixWorld);
+            const pulse = .65 + .35 * Math.sin(t * 9 + k);
+            fx.glow(pw, Math.max(12, A.len * .045), [.75, 1.55, 2.8], .95 * pulse);
           }
         }
       }

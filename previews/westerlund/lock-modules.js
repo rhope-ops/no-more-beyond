@@ -419,7 +419,7 @@ export function applyModuleRayHit(ship, rayInfo, shieldState, damageAfterShield,
 
   // Stage 3: Real 3D modules along the line through the hull
   // STRICT RULE: Reactor can kill ONLY when BOTH shield AND armor of that side were already gone!
-  const canKillReactor = shieldBefore <= 0 && armorBefore <= 0;
+  const canKillReactor = !opts.noReactorKill && shieldBefore <= 0 && armorBefore <= 0;
   const modulesHit = [];
   let reactorKill = false;
 
@@ -436,6 +436,17 @@ export function applyModuleRayHit(ship, rayInfo, shieldState, damageAfterShield,
       }
       // Reactor is strictly protected from destruction whenever shield or side armor was up
       if (m.role === 'reactor' && !canKillReactor) {
+        if (opts.noReactorKill) {
+          const dealt0 = Math.min(rem * 0.85, Math.max(0, m.hp - 1));
+          if (dealt0 > 0) {
+            m.hp = Math.max(1, m.hp - dealt0);
+            m.hitCount++;
+            if (m.state === 0 && m.hp <= m.maxHp * 0.5) {
+              m.state = 1;
+              events.push({ kind: 'modhurt', modId: m.id, role: m.role, modKind: m.kind, side, p: m.p, dir: rayInfo.dir });
+            }
+          }
+        }
         rem *= 0.5;
         continue;
       }
@@ -520,7 +531,8 @@ export function stepArmorShift(ship, dt) {
   if (flow <= 0.01) return false;
   donor.hp -= flow;
   need.hp = Math.min(need.max, need.hp + flow);
-  if (need.breached && need.hp >= need.max * 0.20) need.breached = false;
+  // Keep HUD BREACH state strictly unified with armorBefore > 0 reactor protection
+  if (need.breached && need.hp > 0) need.breached = false;
   return true;
 }
 

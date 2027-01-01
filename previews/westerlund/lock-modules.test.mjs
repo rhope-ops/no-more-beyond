@@ -377,7 +377,77 @@ test('8: defaults enabled on lock/ladder and Hud.moduleStrip renders cleanly wit
 
   // Hear events without throwing
   hud.hear({ kind: 'armorbreach', k: 0, side: 'bow' });
-  hud.hear({ kind: 'modoff', k: 0, role: 'engines' });
+  hud.hear({ kind: 'modoff', k: 0, role: 'engines', roleState: 2 });
   hud.hear({ kind: 'reactorkill', k: 1 });
   assert.ok(shieldStandingOnSide(f.me, 'bow', SIDE_DIR.bow, f.t) >= 0);
+});
+
+test('9: R1 repairs — Crew refuses dead roles, enemy missile bays silence salvos, noReactorKill guards spare/practice, shifting clears breach, modoff wording', () => {
+  // (a) Crew.needs() & Crew.step() refuse to repair destroyed (state 2) engines and never strip hurt penalty
+  const f = new Fight({
+    fight: 0, fleet: 'exu', ship: 'capital', foe: 'exu', size: 'cruiser', seed: 31,
+    how: { realModules: true, realGuns: false, crews: true },
+  });
+  const M = f.me;
+  for (const m of M.modSys.mods.filter((x) => x.role === 'engines')) { m.state = 2; m.hp = 0; }
+  f.syncModuleEffects(M);
+  assert.ok(M.dead.includes('engines') && M.hurt.includes('engines'));
+  assert.equal(f.crew.needs('engines'), false, 'Crew cannot repair destroyed (state 2) engines');
+  assert.equal(f.crew.order('engines'), false, 'Crew.order refuses destroyed engines');
+  assert.ok(M.hurt.includes('engines'), 'dead role stays hurt');
+
+  // (b) Enemy missile ship with all missile bays destroyed launches nothing and stops reloading
+  const fm = new Fight({
+    fight: 2, fleet: 'exu', ship: 'own', foe: 'gfd', seed: 32,
+    list: [['cruiser', 'Ordnance', { model: 'gfdRrole4', len: 573, type: 'missile', hull: 150, harm: 16 }]],
+    how: { realModules: true, realGuns: false, few: false },
+  });
+  const ms = fm.s[1];
+  if (!ms.modSys.mods.some((x) => x.role === 'missiles')) {
+    ms.modSys.mods.push({ id: 999, kind: 'missiles', role: 'missiles', size: 'M', look: '-', p: [0, 0, 0], r: 10, modIdx: -1, hp: 0, maxHp: 20, state: 2, deep: false, hitCount: 0, gunIndices: [] });
+  } else {
+    for (const m of ms.modSys.mods.filter((x) => x.role === 'missiles')) { m.state = 2; m.hp = 0; }
+  }
+  ms.modOut = moduleSummary(ms);
+  ms.loads = 0; ms.T = 1;
+  assert.equal(ms.modOut.missiles, 0);
+  assert.equal(fm.mix.takes(ms), false, 'enemy missile ship with destroyed bays cannot launch salvo');
+  ms.loads = 5;
+  fm.mix.before(1.0);
+  assert.equal(ms.loads, 5, 'enemy missile ship with destroyed bays does not reload');
+
+  // (c) noReactorKill (practice or spare) keeps reactor >= 1 HP and emits no modoff/reactorkill
+  const fs = new Fight({
+    fight: 0, fleet: 'exu', ship: 'own', foe: 'exu', size: 'cruiser', seed: 33,
+    how: { realModules: true, realGuns: false },
+  });
+  const ss = fs.s[1], rct = ss.modSys.mods.find((m) => m.role === 'reactor');
+  ss.sh = 0; ss.down = 99; ss.armor.port.hp = 0; ss.armor.port.breached = true;
+  fs.spare = 1;
+  fs.hurt(1, 5000, 'aimed', null, 'port', { p: rct.p, dir: SIDE_DIR.port, role: 'reactor' });
+  const evs = fs.take();
+  fs.spare = null;
+  assert.ok(rct.hp >= 1 && rct.state < 2, 'spared ship reactor stays alive (>= 1 HP)');
+  assert.ok(!evs.some((e) => e.kind === 'reactorkill'), 'no bogus reactorkill emitted while spared');
+  assert.ok(!evs.some((e) => e.kind === 'modoff' && e.role === 'reactor'), 'no bogus reactor modoff emitted while spared');
+
+  // (d) Shifting armor clears breached immediately when plates return (hp > 0)
+  const fn = new Fight({
+    fight: 2, fleet: 'exu', ship: 'own', foe: 'nmb', seed: 34,
+    list: [['cruiser', 'Ruthenium', { model: 'nmbPship2', len: 472 }]],
+  });
+  const nm = fn.s[1];
+  nm.armor.bow.hp = 0; nm.armor.bow.breached = true;
+  stepArmorShift(nm, 0.2);
+  assert.ok(nm.armor.bow.hp > 0);
+  assert.equal(nm.armor.bow.breached, false, 'breached flag cleared as soon as armor plates return');
+
+  // (e) HUD modoff wording distinguishes single module loss from full role silence and ignores aux
+  const hud = new Hud();
+  hud.hear({ kind: 'modoff', k: 0, role: 'aux', roleState: 2 });
+  assert.equal(hud.words.length, 0, 'aux modoff ignored');
+  hud.hear({ kind: 'modoff', k: 0, role: 'guns', roleState: 1 });
+  assert.equal(hud.words.at(-1)?.text, 'Weapons module lost');
+  hud.hear({ kind: 'modoff', k: 0, role: 'guns', roleState: 2 });
+  assert.equal(hud.words.at(-1)?.text, 'Weapons silent');
 });

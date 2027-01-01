@@ -343,10 +343,14 @@ export class Fight {
       targetPoint,
       aimOffset: opts.aimOffset || detOff,
     });
-    const res = applyModuleRayHit(s, ray, { shieldBefore, shieldHeld }, afterShield, { boneBefore: opts.boneBefore });
-    for (const ev of res.events) this.say(ev.kind, { k, ...ev });
+    const noKill = !!this.practice || this.spare === k;
+    const res = applyModuleRayHit(s, ray, { shieldBefore, shieldHeld }, afterShield, { boneBefore: opts.boneBefore, noReactorKill: noKill });
     if (res.modulesHit.length) this.syncModuleEffects(s);
-    if (res.reactorKill && !this.practice && this.spare !== k) {
+    for (const ev of res.events) {
+      const roleState = ev.role ? (s.modOut?.roles?.[ev.role]?.state ?? 0) : 0;
+      this.say(ev.kind, { k, ...ev, ...(ev.role && { roleState }) });
+    }
+    if (res.reactorKill && !noKill) {
       if (!k) { this.me.hull = 0; this.dead('reactor'); }
       else { s.hull = 0; this.ends(s, 'reactor'); }
     }

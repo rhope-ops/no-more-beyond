@@ -67,7 +67,7 @@ export class Hud {
     if (this.taught && ['heldback', 'empty', 'nocall', 'nospine'].includes(e.kind)) return; /* the lesson says it, once */
     if (e.by && ['broke', 'part'].includes(e.kind)) return; /* between two others: the picture shows it */
     if (e.kind === 'armorbreach') { if (!e.k) this.word(`${(e.side || 'hull').toUpperCase()} armor breached`, RED, 'own'); return; }
-    if (e.kind === 'modoff') { if (!e.k) this.word(`${ROLE_NAMES[e.role] || e.role} silent`, RED, 'own'); return; }
+    if (e.kind === 'modoff') { if (!e.k && e.role && e.role !== 'aux') this.word(`${ROLE_NAMES[e.role] || e.role} ${e.roleState === 2 ? 'silent' : 'module lost'}`, RED, 'own'); return; }
     if (e.kind === 'reactorkill') { this.word(e.k ? 'Reactor destroyed' : 'Reactor breached', e.k ? GOLD : RED, e.k ? 'foe' : 'own', e.k || 0); return; }
     if (e.kind === 'shut') { this.word(e.hot ? 'Too hot to fire' : 'Guns are resetting', WHITE, 'mark'); return; } if (e.kind === 'strike' || e.kind === 'slip') { this.pulse.push({ age: 0, hit: e.kind === 'strike', last: e.last }); return; } if (e.kind === 'chained') return; /* the number stood there */
     if (e.kind === 'range') { this.going = e.closed ? { text: 'They closed the distance', age: 0 } : e.self ? { text: 'Moving to the middle distance', age: 0 } : null; return; } if (e.kind === 'tired') { this.word('Too soon to move away again', WHITE, 'own'); return; } if (e.kind === 'dry') { this.word(`${e.tag}: empty`, WHITE, 'own'); return; }
@@ -92,6 +92,10 @@ export class Hud {
     this.W = W; this.H = H; this.step = dt; this.lines = !!f.law?.lines && !f.practice; this.few = !!f.few; const U = this.U = H / 810, r = MARK * U * f.me.x.mark, T = this.time = (this.time || 0) + dt, soft = 1 - Math.exp(-dt * 12); g.save(); g.lineCap = 'round'; g.textAlign = 'center'; g.textBaseline = 'middle'; const own = see(f.at(0)), Ro0 = Math.max(H * .12, Math.min(H * .175, px(f.me.len * .5, f.at(0)) * .92)); this.Ro = this.Ro ? this.Ro + (Ro0 - this.Ro) * soft : Ro0; const Ro = this.Ro, threat = f.threat, live = !f.over && !f.painting; this.own = own; this.at = {}; this.shots = []; this.held = []; this.were = this.boxes; this.boxes = []; this.red = []; this.redOf = []; this.solid = null; this.lost = []; this.leads = []; this.ask = () => (this.solid ??= this.solids(f, see, px)); this.spine = f.spine?.g.name; this.filled = Math.max(0, (this.filled || 0) - dt * 2.2);
     this.spots = {}; for (const s of f.s) if (s.k && !s.mate) { const p = see(f.at(s.k)), m = see(f.mark(s.k)); this.spots[s.k] = { p, m, r: Math.max(10 * U, px(s.len * .5, f.at(s.k))) }; }
     if (!f.practice && f.wings) this.notes ??= new Notes(); this.moved = this.stands(f, U, dt); this.hulls = this.moved ? this.bodies(f, see, px) : []; this.curAt = cur; this.ownAt = own; this.clears(f, own, Ro, r, U, hull, dt);
+    this.topLeftRight = 0;
+    // Draw fixed corner panels first so all world labels, WPN tags, and hints strictly avoid their bounding boxes
+    if (live && !plain && f.how.realGuns && !f.practice) this.autoLocks(g, f, U);
+    if (live && !plain && f.how.realModules && !f.practice) this.moduleStrip(g, f, W, H, U);
     // what is his own gives way while the target stands in it, and the target lies on top of everything
     if (live && !plain) { this.over(g, f, r, U, still); this.enemies(g, f, own, Ro, W, H, U, still); g.globalAlpha = 1 - .78 * this.give; this.self(g, f, own, Ro, see, U); g.globalAlpha = 1; this.wing(g, f, see, px, U); g.globalAlpha = 1 - .78 * this.give; this.sides(g, f, own, U, dt, still); g.globalAlpha = 1; if (hull && this.behind > .02) { stroke(g, GRAY, .5 * this.behind, 1 * U); g.beginPath(); hull.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](x, y)); g.closePath(); g.stroke(); } for (const s of f.foes) if (s.k !== f.cur) this.target(g, f, s, r, U, threat, own, still); if (f.s[f.cur]?.k && !f.s[f.cur].gone) this.target(g, f, f.s[f.cur], r, U, threat, own, still); if (this.moved) this.gauges(g, f, r, U, dt, still); this.pays(g, f, r, U, dt); }
     // what just happened: rings that open, and a red line that breaks
@@ -101,10 +105,10 @@ export class Hud {
     g.shadowColor = '#000'; g.shadowBlur = 8; for (const w of this.words) { if (plain && w.where !== 'foe' || f.painting?.chain && w.where !== 'own') { w.age = 9; continue; } /* in the close-up only what happens to that ship */ const m = this.spots[f.cur]?.m, q = w.where === 'own' ? { x: own.x, y: own.y - Ro - 20 * U } : w.where === 'foe' ? this.spots[w.k] && { x: this.spots[w.k].p.x, y: this.spots[w.k].p.y - this.spots[w.k].r - 24 * U } : m && { x: m.x, y: m.y + r + (34 + (f.rail === 'space' && !this.moved ? 40 : 0)) * U /* under the word Space */ }; if (!q || this.show && !this.show.has('word')) { w.age += dt; continue; } const x = Math.max(110, Math.min(W - 110, q.x)), y = Math.max(84 * U /* below the line of the hint */, Math.min(H - 26, q.y)); this.mark('word', null, () => { g.font = `500 ${Math.round(SMALL * U)}px ${FONT}`; /* the ring that he clicks and dodges on is no place for a word. How far that reaches: the lock, and while a shot comes also its red moon and the green place. The words of the own ship keep off the same marks there */
       const shots = !!f.incoming?.length && !f.painting, rings = f.painting ? [] : [w.where === 'mark' ? null : m?.front && [m.x, m.y, m.x, m.y, (this.size[f.cur] || r) + (shots ? 74 : 32) * U], w.where !== 'mark' && shots && [own.x, own.y, own.x, own.y, Ro + 28 * U], w.where === 'mark' && shots && m && [m.x, m.y, m.x, m.y, (this.size[f.cur] || r) + 60 * U], ...(shots ? this.shots.map((z) => { const o = z.lock ? m : own, R0 = (z.lock ? this.size[f.cur] || r : Ro) + z.out, a = o && [o.x + Math.cos(z.a) * R0, o.y + Math.sin(z.a) * R0]; return a && [...a, ...a, 26 * U]; }) : [])].filter(Boolean), waits = shots && w.where === 'foe' && w.k !== f.cur /* news of another ship can wait until he has dodged */, good = (n, loose) => { const b = this.box(g, w.text, x, y + n * 27 * U); return !waits && b.y1 < H - 8 * U && this.free(b) && !this.onNote(b, 5 * U) && !this.hits(b, rings) && (loose === true || w.where !== 'own' || !this.hits(b, reds)); }, reds = (this.red || []).map((q) => [...q, 9 * U]), low = (2 * Ro + 62 * U) / (27 * U), rows = w.where === 'own' ? [0, -1, -2, low, low + 1, low + 2] /* over the ring, or under it: never across the red lines of the enemies */ : [];
       if (w.up == null || w.age < .1 && !good(w.up, w.lax)) { const all = [0, -1, 1, -2, 2, -3, 3, -4, 4, -5, 5], q = rows.find((n) => good(n)) ?? all.find((n) => good(n)); w.lax = q == null; w.up = q ?? all.find((n) => good(n, true)); } if (w.up == null || w.age < .75 && !good(w.up, true)) { /* no free place, or a shot came after it did: it steps back until he has dodged, and what is too old is not said any more */ w.late = (w.late || 0) + dt; w.up = null; w.age = w.late > 1.6 ? 9 : 0; return; } w.age += dt; if (w.age > 1.15) return; const on = ease(w.age / .08) * (1 - ease((w.age - .75) / .4)), at = y + (w.up * 27 - 8 * ease(w.age / 1.1)) * U, b = this.box(g, w.text, x, at); if (this.hits(b, (this.red || []).map((q) => [...q, 3 * U]))) { /* a red line moved behind it: it is dark there, so that the word stays clear */ g.save(); g.shadowBlur = 12 * U; g.fillStyle = `rgba(4,7,11,${.72 * on})`; g.fillRect(b.x0 - 3 * U, b.y0, b.x1 - b.x0 + 6 * U, b.y1 - b.y0); g.restore(); } g.fillStyle = rgb(w.c, on); this.ink(g, w.text, x, y + (w.up * 27 - 8 * ease(w.age / 1.1)) * U); }); } this.words = this.words.filter((w) => w.age < 1.15);
-    if (hint && live) this.mark('hint', null, () => { g.font = `500 ${Math.round(SMALL * U)}px ${FONT}`; g.fillStyle = rgb(WHITE, .96); const at = (i) => [.5, .27, .73][i] * W, ok = (i) => { const b = this.box(g, hint, at(i), 50 * U); return b.x0 > 12 && b.x1 < W - 12 && !this.hits(b) && !this.onNote(b); }; this.ask?.(); if (this.hintAt == null || !ok(this.hintAt)) this.hintAt = [0, 1, 2].find(ok) ?? this.hintAt ?? 0; this.ink(g, hint, at(this.hintAt), 50 * U); }); else this.hintAt = null; /* the same quiet place, and beside it only while a ship stands there */ g.shadowBlur = 0;
+    if (hint && live) this.mark('hint', null, () => { g.font = `500 ${Math.round(SMALL * U)}px ${FONT}`; const yH = 34 * U, hw = (g.measureText?.(hint)?.width || hint.length * 8 * U), minX = Math.max(12 * U, (this.topLeftRight || 0) + 18 * U) + hw * .5, maxX = W - 12 * U - hw * .5, cx = Math.max(minX, Math.min(maxX, W * .5)), b = this.box(g, hint, cx, yH); g.save(); g.shadowBlur = 0; g.fillStyle = 'rgba(4,7,11,.76)'; g.fillRect(b.x0 - 10 * U, b.y0 - 4 * U, b.x1 - b.x0 + 20 * U, b.y1 - b.y0 + 8 * U); g.restore(); g.fillStyle = rgb(WHITE, .96); this.ink(g, hint, cx, yH); }); else this.hintAt = null; g.shadowBlur = 0;
     if (live && !plain && this.notes) { this.says(g, f, own, Ro, this.spots[f.cur]?.m, this.size[f.cur] || r, U, dt); this.misses(g, f, U, dt); } else this.noted = null;
     if (live && !plain && (f.wings || f.mix)) { this.named(g, f, f.s[f.cur], see, px, U); this.away(g, f, own, see, U, dt, still); }
-    if (live && !plain) this.works(g, f, work || own, U); if (live && !plain) this.menu(g, f, f.choosing ? menu || this.plainMenu(f) : null, dt, W, H); if (live && !plain && f.how.realGuns && !f.practice) this.autoLocks(g, f, U); if (live && !plain && f.how.realModules && !f.practice) this.moduleStrip(g, f, W, H, U); if (live && cur && !plain && !f.choosing) { this.mark('cursor', cur, () => {}); /* the browser draws it (lock.css) */ if (ghost) this.mark('ghost', ghost, () => this.ghost(g, ghost, U, .8)); } g.restore();
+    if (live && !plain) this.works(g, f, work || own, U); if (live && !plain) this.menu(g, f, f.choosing ? menu || this.plainMenu(f) : null, dt, W, H); if (live && cur && !plain && !f.choosing) { this.mark('cursor', cur, () => {}); /* the browser draws it (lock.css) */ if (ghost) this.mark('ghost', ghost, () => this.ghost(g, ghost, U, .8)); } g.restore();
   }
   // Extra auto-lock markers around secondary locked ships (collision-avoided dark-backed AUTO pill) + Focus/Spread & <= 8 bank choices
   autoLocks(g, f, U) {
@@ -156,7 +160,7 @@ export class Hud {
       const hfs = Math.max(13, Math.round(14 * U));
       g.save(); g.font = `600 ${hfs}px ${FONT}`; g.textAlign = 'left'; g.textBaseline = 'middle';
       const w = tw(text, hfs) + 20 * U, h = Math.max(26, 26 * U), x0 = 20 * U, y0 = 20 * U;
-      g.fillStyle = 'rgba(6,10,16,.8)'; g.fillRect(x0, y0, w, h);
+      g.fillStyle = 'rgba(6,10,16,.86)'; g.fillRect(x0, y0, w, h);
       stroke(g, col, .75, 1.2 * U); g.strokeRect(x0, y0, w, h);
       g.fillStyle = rgb(R.spread ? GOLD : WHITE, .96); g.fillText(text, x0 + 10 * U, y0 + h * .5);
       let cx = x0; const cy = y0 + h + 6 * U, ch = Math.max(22, 22 * U), cfs = Math.max(12, Math.round(12 * U));
@@ -164,54 +168,59 @@ export class Hud {
       for (let i = 0; i < R.choices.length; i++) {
         const c = R.choices[i], chip = `Alt+${i + 1} ${c.kind.toUpperCase()}×${c.barrels}`;
         const cw = tw(chip, cfs) + 14 * U;
-        g.fillStyle = c.on ? 'rgba(10,18,28,.82)' : 'rgba(20,10,12,.74)'; g.fillRect(cx, cy, cw, ch);
+        g.fillStyle = c.on ? 'rgba(10,18,28,.86)' : 'rgba(20,10,12,.82)'; g.fillRect(cx, cy, cw, ch);
         stroke(g, c.on ? BLUE : RED, c.on ? .65 : .45, 1 * U); g.strokeRect(cx, cy, cw, ch);
         g.fillStyle = rgb(c.on ? WHITE : RED, c.on ? .94 : .65); g.fillText(chip, cx + 7 * U, cy + ch * .5);
         cx += cw + 6 * U;
       }
+      const rightEdge = Math.max(x0 + w, cx - 6 * U), bottomEdge = R.choices.length ? cy + ch : y0 + h;
+      this.topLeftRight = Math.max(this.topLeftRight || 0, rightEdge);
+      this.boxes.push({ x0: x0 - 4 * U, x1: rightEdge + 6 * U, y0: y0 - 4 * U, y1: bottomEdge + 8 * U, text: '', name: 'auto' });
       g.restore();
     });
   }
   // Minimal, toggleable [M] bottom-left tactical readout: 6-side armor + real modules + target breaches + Ace module aim telegraph
   moduleStrip(g, f, W, H, U) {
     const M = f.me; if (!M?.modSys) return;
-    this.mark('hint', null, () => {
-      const tw = (t, fs) => g.measureText?.(t)?.width ?? t.length * fs * .56;
-      const incomingAim = (f.incoming || []).find((q) => q.aimMod && !q.lost)?.aimMod || null;
-      const pad = 10 * U, x0 = 20 * U;
-      const roles = ROLES.filter((r) => M.modOut?.roles?.[r]);
-      const T = f.s[f.cur], tArmor = T && !T.gone ? T.modSys?.armor : null;
-      const tBreaches = tArmor ? Object.entries(tArmor).filter(([, a]) => a.breached).map(([k]) => k.toUpperCase()) : [];
-      const tMods = T && !T.gone && T.modOut?.roles
-        ? ROLES.filter((r) => T.modOut.roles[r]?.state > 0).map((r) => `${ROLE_LABELS[r]} ${T.modOut.roles[r].state === 2 ? 'OFF' : 'DMG'}`)
-        : [];
-      const hasTargetRow = tBreaches.length > 0 || tMods.length > 0;
-      const tfs = Math.max(11, Math.round(11 * U)), hfs = Math.max(11, Math.round(11 * U));
-      const boxH = this.showModules ? (hasTargetRow ? 74 : 56) * U : 0;
-      const yBottom = H - 20 * U;
-      const yTop = yBottom - boxH;
+    const tw = (t, fs) => g.measureText?.(t)?.width ?? t.length * fs * .56;
+    const incomingAim = (f.incoming || []).find((q) => q.aimMod && !q.lost)?.aimMod || null;
+    const pad = 10 * U, x0 = 20 * U;
+    const roles = ROLES.filter((r) => M.modOut?.roles?.[r]);
+    const T = f.s[f.cur], tArmor = T && !T.gone ? T.modSys?.armor : null;
+    const tBreaches = tArmor ? Object.entries(tArmor).filter(([, a]) => a.breached).map(([k]) => k.toUpperCase()) : [];
+    const tMods = T && !T.gone && T.modOut?.roles
+      ? ROLES.filter((r) => T.modOut.roles[r]?.state > 0).map((r) => `${ROLE_LABELS[r]} ${T.modOut.roles[r].state === 2 ? 'OFF' : 'DMG'}`)
+      : [];
+    const hasTargetRow = tBreaches.length > 0 || tMods.length > 0;
+    const tfs = Math.max(11, Math.round(11 * U)), hfs = Math.max(11, Math.round(11 * U));
+    const boxH = this.showModules ? (hasTargetRow ? 74 : 56) * U : 0;
+    const yBottom = H - 20 * U;
+    const yTop = yBottom - boxH;
 
-      g.save();
-      g.textBaseline = 'middle';
-
-      // Ace module targeting telegraph: concise red warning strictly above the bottom-left strip (zero center clutter)
-      if (incomingAim) {
+    // Ace module targeting telegraph: concise red warning strictly above the bottom-left strip (zero center clutter)
+    if (incomingAim) {
+      this.mark('aceaim', null, () => {
         const tag = incomingAim.exposed
           ? `ACE AIM · ${incomingAim.name.toUpperCase()} EXPOSED`
           : `ACE AIM · ${incomingAim.name.toUpperCase()} (${incomingAim.side.toUpperCase()})`;
         const afs = Math.max(12, Math.round(12.5 * U));
-        g.font = `600 ${afs}px ${FONT}`; g.textAlign = 'left';
+        g.save(); g.textBaseline = 'middle'; g.font = `600 ${afs}px ${FONT}`; g.textAlign = 'left';
         const aw = tw(tag, afs) + 18 * U, ah = Math.max(24, 24 * U);
         const ay = (boxH > 0 ? yTop - ah - 6 * U : yBottom - ah);
         const pulse = incomingAim.exposed ? (.72 + .28 * Math.sin(this.time * 14)) : .88;
-        g.fillStyle = 'rgba(26,7,10,.86)'; g.fillRect(x0, ay, aw, ah);
+        g.fillStyle = 'rgba(26,7,10,.92)'; g.fillRect(x0, ay, aw, ah);
         stroke(g, RED, pulse, (incomingAim.exposed ? 1.8 : 1.2) * U); g.strokeRect(x0, ay, aw, ah);
         g.fillStyle = rgb(incomingAim.exposed ? WHITE : RED, .98);
         g.fillText(tag, x0 + 9 * U, ay + ah * .5);
-      }
+        this.boxes.push({ x0: x0 - 4 * U, x1: x0 + aw + 6 * U, y0: ay - 4 * U, y1: ay + ah + 4 * U, text: tag, name: 'aceaim' });
+        g.restore();
+      });
+    }
 
-      if (!this.showModules) { g.restore(); return; }
+    if (!this.showModules) return;
 
+    this.mark('modules', null, () => {
+      g.save(); g.textBaseline = 'middle';
       // Measure width of compact own-module codes row
       g.font = `600 ${tfs}px ${FONT}`;
       const chipGap = 6 * U, chipH = Math.max(18, 18 * U);
@@ -233,11 +242,12 @@ export class Hud {
       const tLineW = hasTargetRow ? tw(tLine, hfs) : 0;
       const boxW = Math.min(W * .42, Math.max(diagW + rowW + pad * 2.2, diagW + hdrW + pad * 2.6, tLineW + pad * 2.4));
 
-      g.fillStyle = 'rgba(6,10,16,.78)'; g.fillRect(x0, yTop, boxW, boxH);
-      stroke(g, BLUE, .45, 1 * U); g.strokeRect(x0, yTop, boxW, boxH);
+      g.fillStyle = 'rgba(6,10,16,.9)'; g.fillRect(x0, yTop, boxW, boxH);
+      stroke(g, BLUE, .48, 1 * U); g.strokeRect(x0, yTop, boxW, boxH);
+      this.boxes.push({ x0: x0 - 4 * U, x1: x0 + boxW + 6 * U, y0: yTop - 6 * U, y1: yTop + boxH + 4 * U, text: '', name: 'modules' });
 
       // Left: ultra-thin geometric 6-side armor diagram (Bow top, Stern bottom, Port left, Star right + D/V ticks)
-      const cx = x0 + 26 * U, cy = yTop + (hasTargetRow ? 28 : 28) * U, rad = 14 * U;
+      const cx = x0 + 26 * U, cy = yTop + 28 * U, rad = 14 * U;
       const armCol = (a) => (!a || a.breached || a.hp <= 0 ? RED : a.hp < a.max * .5 ? WARM : BLUE);
       const drawArcSide = (side, a0, a1) => {
         const a = M.modSys.armor[side], c = armCol(a), brk = !a || a.breached || a.hp <= 0;
@@ -263,13 +273,13 @@ export class Hud {
       // Header + Own real module chips
       const rx = x0 + diagW + 6 * U;
       g.textAlign = 'left'; g.font = `600 ${hfs}px ${FONT}`;
-      g.fillStyle = rgb(PALE, .72); g.fillText(hdrText, rx, yTop + 13 * U);
+      g.fillStyle = rgb(PALE, .76); g.fillText(hdrText, rx, yTop + 13 * U);
 
       let mx = rx; const my = yTop + 34 * U;
       g.font = `600 ${tfs}px ${FONT}`;
       for (const ch of chips) {
         const c = ch.st === 2 ? RED : ch.st === 1 ? WARM : WHITE;
-        g.fillStyle = ch.st === 2 ? 'rgba(34,10,12,.82)' : ch.st === 1 ? 'rgba(34,22,8,.76)' : 'rgba(12,18,26,.65)';
+        g.fillStyle = ch.st === 2 ? 'rgba(34,10,12,.88)' : ch.st === 1 ? 'rgba(34,22,8,.82)' : 'rgba(12,18,26,.72)';
         g.fillRect(mx, my - chipH * .5, ch.cw, chipH);
         stroke(g, c, ch.st === 0 ? .32 : .85, 1 * U);
         g.strokeRect(mx, my - chipH * .5, ch.cw, chipH);
@@ -285,7 +295,7 @@ export class Hud {
       // Optional target breach / module damage line (only when target has a breach or hurt/silent module)
       if (hasTargetRow) {
         g.font = `600 ${hfs}px ${FONT}`; g.textAlign = 'left';
-        g.fillStyle = rgb(tBreaches.length ? GOLD : WARM, .92);
+        g.fillStyle = rgb(tBreaches.length ? GOLD : WARM, .94);
         g.fillText(tLine, x0 + pad, yTop + 61 * U);
       }
 
@@ -436,7 +446,10 @@ export class Hud {
   under(w, h, page = this.page) { const { U, own } = this, free = (p) => p.y + h < this.H && ![...this.boxes, ...page].some((b) => b.x0 < p.x + w * .6 && b.x1 > p.x - w * .6 && b.y0 < p.y + h && b.y1 > p.y - h), x = Math.max(w, Math.min(this.W - w, own.x)), y = Math.min(own.y + this.Ro + 48 * U, this.H - h - 2 * U); return [{ x, y }, { x, y: y + 40 * U }, { x: Math.max(w, x - 330 * U), y }, { x: Math.min(this.W - w, x + 330 * U), y }].map((p) => ({ ...p, ok: () => free(p) })); }
   // under his ship, always there and never in the way: the data of the railgun, 3/6, and WPN: RDY when it fires (the Maintainer, 2026-12-31: "appropriately serious and minimal"). Below it, for as long as it lasts, what a spectacular kill did for his crew
   weapon(g, f, x, y, U, still) {
-    const N = f.spine, m = f.morale, font = (px, w) => { g.font = `${w} ${Math.round(px * U)}px ${FONT}`; }; g.save(); g.globalAlpha = Math.max(.8, g.globalAlpha); /* also while his target stands over his ship */ g.textAlign = 'center'; g.shadowColor = '#000'; g.shadowBlur = 5; if (N) this.mark('marks', { x, y, r: 26 * U, dx: -1, dy: -.1 }, () => {
+    const N = f.spine, m = f.morale, font = (px, w) => { g.font = `${w} ${Math.round(px * U)}px ${FONT}`; };
+    const wb = { x0: x - 48 * U, x1: x + 48 * U, y0: y - 14 * U, y1: y + 14 * U };
+    if (this.boxes.some((b) => b.name && b.name !== 'away' && wb.x0 < b.x1 && wb.x1 > b.x0 && wb.y0 < b.y1 && wb.y1 > b.y0)) return;
+    g.save(); g.globalAlpha = Math.max(.8, g.globalAlpha); /* also while his target stands over his ship */ g.textAlign = 'center'; g.shadowColor = '#000'; g.shadowBlur = 5; if (N) this.mark('marks', { x, y, r: 26 * U, dx: -1, dy: -.1 }, () => {
       const ready = !!f.spun, out = f.stock(N.g) <= 0, text = ready ? 'WPN: RDY' : out ? 'WPN: OUT' : `WPN ${Math.min(N.n, f.needs)}/${f.needs}`; font(ready ? 17 : 15, 600); const w = g.measureText(text)?.width || 70 * U; g.fillStyle = 'rgba(4,7,11,.55)'; g.fillRect(x - w / 2 - 7 * U, y - 11 * U, w + 14 * U, 22 * U); if (ready) { stroke(g, WHITE, still ? .9 : .65 + .3 * Math.sin(this.time * 6), 1.4 * U); g.strokeRect?.(x - w / 2 - 7 * U, y - 11 * U, w + 14 * U, 22 * U); } g.fillStyle = rgb(ready ? WHITE : BLUE, out ? .5 : ready ? 1 : .8 + .2 * (this.filled || 0)); this.ink(g, text, x, y);
       const how = ready ? RAIL[f.rail] : !out && N.n >= f.needs && 'perfect hit'; if (how) { font(13, 500); g.fillStyle = rgb(PALE, .95); this.ink(g, how, x, y + 20 * U); }
     }); if (m) this.mark('morale', { x, y: y + 38 * U, r: 14 * U, dx: 1, dy: .5 }, () => { const t = `CREW +${Math.round(100 * m.x)} %`, y1 = y + 37 * U; font(12, 500); g.fillStyle = rgb(MINT, .85); this.ink(g, t, x, y1); const w = 26 * U; stroke(g, MINT, .6, THIN * U); line(g, x - w, y1 + 10 * U, x - w + 2 * w * sat(m.left / m.secs), y1 + 10 * U); }); g.restore();
@@ -451,7 +464,7 @@ export class Hud {
     const M = f.me, s = f.s[f.cur], l = f.arms, R = SIDE_R * U, W = this.W, H = this.H, C = this.home ??= { x: own.x, y: own.y }, k1 = 1 - Math.exp(-dt * 9), to = own.front ? { x: Math.max(R + 130 * U, Math.min(W - R - 250 * U, own.x)), y: Math.max(R * .6, Math.min(H - R * .95, own.y)) } : C; C.x += (to.x - C.x) * k1; C.y += (to.y - C.y) * k1; const { x: X, y: Y } = C, k = f.quiet ? .4 : 1, at = (z, r) => ({ x: X + Math.cos(z) * r, y: Y + Math.sin(z) * r }), A = Math.PI / 6, L0 = Math.PI - A, font = (px, w = 500) => { g.font = `${w} ${Math.round(px * U)}px ${FONT}`; }, say = (t, x, y, c, a) => { g.fillStyle = rgb(c, a); this.ink(g, t, x, y); return g.measureText(t)?.width || 0; }, pair = (name, n, x, y, big, small, c, c2, a) => { g.textAlign = 'right'; font(big, 600); const w = say(String(n), x, y, c, a); font(small); say(name, x - w - 11 * U, y + (big - small) * .16 * U, c2, a); };
     g.save(); g.shadowColor = '#000'; g.shadowBlur = 7;
     // a soft dark ground under the numbers: a ship may fly behind them
-    const ground = (x, w, h) => { const q = g.createRadialGradient(0, 0, 0, 0, 0, 1); if (!q?.addColorStop) return; q.addColorStop(0, 'rgba(3,6,10,.72)'); q.addColorStop(.55, 'rgba(3,6,10,.5)'); q.addColorStop(1, 'rgba(3,6,10,0)'); g.save(); g.shadowBlur = 0; g.translate(x, Y); g.scale(w * U, h * U); g.fillStyle = q; g.beginPath(); g.arc(0, 0, 1, 0, TAU); g.fill(); g.restore(); }; if (this.seen0('here')) ground(X + R + 92 * U, 122, 66); const moved = this.moved; if (!moved && (this.seen0('gun') || this.seen0('rack'))) ground(X - R - 60 * U, 92, 62);
+    const ground = (x, w, h) => { const q = g.createRadialGradient(0, 0, 0, 0, 0, 1); if (!q?.addColorStop) return; q.addColorStop(0, 'rgba(3,6,10,.72)'); q.addColorStop(.55, 'rgba(3,6,10,.5)'); q.addColorStop(1, 'rgba(3,6,10,0)'); g.save(); g.shadowBlur = 0; g.translate(x, Y); g.scale(w * U, h * U); g.fillStyle = q; g.beginPath(); g.arc(0, 0, 1, 0, TAU); g.fill(); g.restore(); }; const dodgeActive = (f.incoming || []).some((q) => !q.lost); if (this.seen0('here') && !dodgeActive) ground(X + R + 92 * U, 122, 66); const moved = this.moved; if (!moved && (this.seen0('gun') || this.seen0('rack'))) ground(X - R - 60 * U, 92, 62);
     // left: the hull is the crescent, the shield the thin line inside it. Both empty from the top
     const hull = sat(M.hull / M.full), sh = M.top ? sat(M.sh / M.top) : 0; if (!moved) this.mark('hull', { ...at(Math.PI + A * .7, R), r: 4 * U, dx: -.8, dy: -.7 }, () => { stroke(g, WHITE, .2, THIN * U); arc(g, X, Y, R, L0, L0 + 2 * A); if (hull > .01) { stroke(g, hull < .35 ? RED : WHITE, .95, THICK * U); arc(g, X, Y, R, L0, L0 + 2 * A * hull); } });
     if (moved) { /* it stands at the ring of the target (gauges) */ } else if (M.walls) this.mark('walls', { ...at(Math.PI - A * .75, R - 8 * U), r: 4 * U, dx: .5, dy: .8 }, () => { const n = SIDES.length, gap = .035, w = (2 * A - gap * (n - 1)) / n; ['bow', 'port', 'star', 'stern'].forEach((q, i) => { const v = sat(M.walls[q] / M.top), b = L0 + 2 * A - i * (w + gap), a = b - w, on = q === M.facing; /* the bow is on top */ stroke(g, v > .02 ? BLUE : RED, v > .02 ? .2 : .5, THIN * U); arc(g, X, Y, R - 8 * U, a, b); if (v > .02) { stroke(g, mix(RED, BLUE, sat(v * 1.4 - .2)), on ? 1 : .75, (on ? THICK : THIN) * U); arc(g, X, Y, R - 8 * U, a, a + w * v); } }); });
@@ -463,8 +476,8 @@ export class Hud {
     if (this.sort !== kind.id) { if (this.sort) this.fresh = 1; this.sort = kind.id; } this.fresh = Math.max(0, (this.fresh || 0) - dt * 2); if (!moved) this.mark('rack', { x: x - 40 * U, y: Y + 32 * U, r: 6 * U, dx: -.3, dy: 1 }, () => pair(kind.name, had, x, Y + 18 * U, LARGE, SMALL, had < 1 ? RED : WHITE, had < 1 ? RED : WHITE, k));
     // runs low, or just fired: two at most, low ones first
     this.seen ??= {}; for (const q of l) { const z = this.seen[q.tag] ??= { left: q.left, age: 9 }; if (z.left !== q.left) { z.age = q.left < z.left ? 0 : 9; z.left = q.left; } z.age += dt; } const rest = l.filter((q) => q.tag !== main?.tag && q.left != null && (low(q.left, q.full) ? q.left > 0 || this.seen[q.tag].age < 4 : this.seen[q.tag].age < 1.6)).sort((a, b) => low(b.left, b.full) - low(a.left, a.full) || a.left / a.full - b.left / b.full).slice(0, 2); if (rest.length && !moved) this.mark('low', { x: x - 60 * U, y: Y + 58 * U, r: 8 * U, dx: -1, dy: .4 }, () => { rest.forEach((q, i) => { const red = low(q.left, q.full), y = Y + (56 + 24 * i) * U; pair(q.tag, q.left, X - Math.sqrt(Math.max(0, R * R - (y - Y) ** 2)) - 20 * U, y, SMALL, SMALL, red ? RED : WHITE, red ? RED : WHITE, (red ? 1 : .8 * sat((1.6 - this.seen[q.tag].age) * 3)) * k); }); });
-    // right: close at the bottom, far on top. Filled from far away down to them. A tick where each weapon starts to hit
-    const shows = this.shows(X + R, Y, U, dt), right = (name, where, draw) => { if (shows > .04) this.mark(name, where, () => { const a = g.globalAlpha; g.globalAlpha = a * shows; draw(); g.globalAlpha = a; }); }; const D0 = 1, D1 = 9, z = (d) => A - 2 * A * sat((d - D0) / (D1 - D0)), here = z(s.far), { bound } = f; right('range', { ...at(-A * .8, R), r: 4 * U, dx: .7, dy: -.8 }, () => { stroke(g, WHITE, .2, THIN * U); arc(g, X, Y, R, -A, A); stroke(g, WHITE, .95, THICK * U); arc(g, X, Y, R, -A, Math.max(-A + .01, here)); for (const q of l) { if (q.spine || q.left == null) continue; const c = z(q.reach); stroke(g, WHITE, q.good && q.left !== 0 ? 1 : .5, THIN * U); line(g, X + Math.cos(c) * (R - 5 * U), Y + Math.sin(c) * (R - 5 * U), X + Math.cos(c) * (R + 5 * U), Y + Math.sin(c) * (R + 5 * U)); } });
+    // right: close at the bottom, far on top. Fade cleanly during an active dodge cue so the red crescent/green arc are unobstructed
+    const shows = this.shows(X + R, Y, U, dt) * (dodgeActive ? .12 : 1), right = (name, where, draw) => { if (shows > .04) this.mark(name, where, () => { const a = g.globalAlpha; g.globalAlpha = a * shows; draw(); g.globalAlpha = a; }); }; const D0 = 1, D1 = 9, z = (d) => A - 2 * A * sat((d - D0) / (D1 - D0)), here = z(s.far), { bound } = f; right('range', { ...at(-A * .8, R), r: 4 * U, dx: .7, dy: -.8 }, () => { stroke(g, WHITE, .2, THIN * U); arc(g, X, Y, R, -A, A); stroke(g, WHITE, .95, THICK * U); arc(g, X, Y, R, -A, Math.max(-A + .01, here)); for (const q of l) { if (q.spine || q.left == null) continue; const c = z(q.reach); stroke(g, WHITE, q.good && q.left !== 0 ? 1 : .5, THIN * U); line(g, X + Math.cos(c) * (R - 5 * U), Y + Math.sin(c) * (R - 5 * U), X + Math.cos(c) * (R + 5 * U), Y + Math.sin(c) * (R + 5 * U)); } });
     // it moves by itself: who does it, in a few words, for a moment
     const V = this.near ??= { k: s.k, l: [], t: f.t }; if (V.k !== s.k || bound != null) { V.k = s.k; V.l = []; } else if (!V.l.length || f.t - V.l[V.l.length - 1][0] > .2) { V.l.push([f.t, s.far]); while (f.t - V.l[0][0] > 5) V.l.shift(); const d = V.l.map((q) => q[1]), in0 = Math.max(...d) - s.far, out = s.far - Math.min(...d), far = Math.max(.8, s.far * .2); if (Math.max(in0, out) > far && f.t - (V.said ?? -99) > 11) { V.said = f.t; this.going = { text: in0 > out ? 'Enemy closing in' : 'Enemy moving away', age: 0, to: null }; V.l = []; } } if (this.going && (this.going.age += dt) > 2.4) this.going = null;
     const x1 = X + R + 20 * U; g.textAlign = 'left'; right('here', { x: x1 + 40 * U, y: Y - 38 * U, r: 4 * U, dx: .6, dy: -.8 }, () => { font(LARGE, 600); const w = say(s.far.toFixed(f.wings?.order === 'push' ? 2 /* he sees it fall */ : 1), x1, Y - 20 * U, WHITE, 1); font(SMALL); say('km', x1 + w + 7 * U, Y - 14 * U, WHITE, .6); });
