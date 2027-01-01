@@ -278,12 +278,14 @@ export class Hud {
       let mx = rx; const my = yTop + 34 * U;
       g.font = `600 ${tfs}px ${FONT}`;
       for (const ch of chips) {
-        const c = ch.st === 2 ? RED : ch.st === 1 ? WARM : WHITE;
-        g.fillStyle = ch.st === 2 ? 'rgba(34,10,12,.88)' : ch.st === 1 ? 'rgba(34,22,8,.82)' : 'rgba(12,18,26,.72)';
+        const threatened = incomingAim?.role === ch.r;
+        const c = threatened ? RED : ch.st === 2 ? RED : ch.st === 1 ? WARM : WHITE;
+        const pulse = threatened ? (.68 + .32 * Math.sin(this.time * 14)) : (ch.st === 0 ? .32 : .85);
+        g.fillStyle = threatened ? 'rgba(42,10,12,.92)' : ch.st === 2 ? 'rgba(34,10,12,.88)' : ch.st === 1 ? 'rgba(34,22,8,.82)' : 'rgba(12,18,26,.72)';
         g.fillRect(mx, my - chipH * .5, ch.cw, chipH);
-        stroke(g, c, ch.st === 0 ? .32 : .85, 1 * U);
+        stroke(g, c, pulse, (threatened ? 1.8 : 1) * U);
         g.strokeRect(mx, my - chipH * .5, ch.cw, chipH);
-        g.fillStyle = rgb(c, ch.st === 0 ? .76 : .98);
+        g.fillStyle = rgb(threatened ? WHITE : c, ch.st === 0 && !threatened ? .76 : .98);
         g.fillText(ch.lbl, mx + 5 * U, my);
         if (ch.st === 2) {
           stroke(g, RED, .95, 1.5 * U);

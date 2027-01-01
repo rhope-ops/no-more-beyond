@@ -1,0 +1,114 @@
+{
+  "mode": "visual",
+  "images": 6,
+  "effort": "medium",
+  "usage": {
+    "input_tokens": 13672,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 4327,
+    "output_tokens_details": {
+      "thinking_tokens": 828
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "usd": 0.1412,
+  "totalUsd": 28.284,
+  "description": "1) 1366x768: A grey, plated cruiser with orange stripes and four lit engines sits lower centre inside a thin grey ring, with a translucent dome over its bow. A white-blue beam runs from its hull to a tiny dark ship inside a blue ring. Around that ship are a solid gold wedge, a red crescent, a green arc, and the numbers 100 and 100 with a red missile 0. A red line runs between the two ships. A second small ship at right is bracketed and tagged AUTO. An Earth-like planet fills the lower left. HUD: FOCUS box and four Alt chips top left, two instruction sentences top centre, a red ACE AIM \u00b7 SHIELD GEN (BOW) tag and an eight-chip module strip (GUN orange) bottom left, key hints bottom right. 2) 1707x960: Similar framing. The target is inside a small pink-magenta bubble with a bright flash. Red lines come from the target and from the AUTO ship. WPN 0/7 sits over the cruiser's engines. No hull breach is visible on either ship. 3) 1707x960: A huge pink, cracked-cell ellipsoid fills most of the frame, covered in orange fire blotches and blown out to white at its left end. Inside are long, smeared streaks and thin plates that do not read as a ship. SHIELD DOWN, a faded SENSORS DAMAGED, 'A turn to restore shield', 3.4 km, 'Beam, light guns' and Frigate are all printed over it. The top instructions are cut off or collide with the FOCUS box. ENG, SNS and GUN are orange, with TGT GUN DMG below. 4) 1920x1080 as supplied: The cruiser is angled to the upper right with a pink dome on its bow. The target is a small magenta ball. SHIELD DOWN, a red 0, 'A turn to restore shield' and ACE AIM \u00b7 REACTOR EXPOSED are shown. RAD is orange and RCT is grey. The hull looks intact. 5) 1366x768: Nearly the same as picture 1, but with two beams, a pink flash on the target and no module strip. The ACE AIM tag has moved down to the bottom-left corner. 6) 1707x960: The cruiser is at lower centre, with a dark winged ship with lit engines in a thin ring at upper right. Text reads RANGE / hold W, Battle 1 of 12: A chase, 4.7 km and Beam, missiles. All module chips are grey and there is no fire.",
+  "findings": [
+    {
+      "severity": "MAJOR",
+      "place": "Picture 3, top left to top centre, about x 314-865, y 0-55",
+      "problem": "The instruction 'Right click when the red crescent touches the green' is drawn over the FOCUS box and hides the word AUTO. 'Only a perfect hit gets through that shield' is cut off by the top edge of the screen.",
+      "repair": "Clamp instruction text to a safe area that excludes the top-left HUD and the screen edges. Show only one instruction at a time."
+    },
+    {
+      "severity": "MAJOR",
+      "place": "Picture 3, whole centre, about x 240-1707, y 215-860",
+      "problem": "The pink shield shell, fire blotches and white bloom fill most of the frame. The picture is meant to show a destroyed module with debris and a hull wound, but no identifiable module, wound or broken-off part can be seen.",
+      "repair": "Fade the shell quickly after impact, or show only a local patch at the hit point. Cut the bloom and frame the hull so the wound and the debris leaving it are clear."
+    },
+    {
+      "severity": "MAJOR",
+      "place": "Picture 3, inside the shell, about x 440-1520, y 280-620",
+      "problem": "The ship appears as long, stretched streaks and loose thin plates. It does not read as a solid hull and looks like broken geometry or an extreme camera or motion-smear fault.",
+      "repair": "Check the camera distance, near clipping, motion blur and any vertex stretching in this shot. The hull must stay solid and recognisable at close range."
+    },
+    {
+      "severity": "MAJOR",
+      "place": "Picture 3, centre, about x 600-990, y 340-785",
+      "problem": "SENSORS DAMAGED, SHIELD DOWN, the gauges, the turn prompt, range, weapon text and the Frigate label are stacked over a bright, busy shell. SENSORS DAMAGED is almost unreadable, and the pale text has weak contrast.",
+      "repair": "Show one alert at a time. Hide the range block and ship label in close shots, or move them to clear space."
+    },
+    {
+      "severity": "MAJOR",
+      "place": "Picture 2, player cruiser and target",
+      "problem": "The picture is meant to show a side-armour breach on both ships, but the cruiser's hull looks clean and the target is hidden by a pink bubble. The only sign of armour damage is the small coloured icon at bottom left, which breaks the rule that damage is seen on the hull, not on a bar.",
+      "repair": "Add visible torn plating, scorching and exposed structure on the breached side, large enough to read at this camera distance."
+    },
+    {
+      "severity": "MAJOR",
+      "place": "Picture 4, cruiser at about x 675-905, y 670-925, and ACE AIM tag at bottom left",
+      "problem": "REACTOR EXPOSED appears only as text. The cruiser shows no opening, glow or missing armour, and the module strip highlights RAD while RCT stays grey, so the threat is unclear.",
+      "repair": "Show a real breach over the reactor on the exposed side, and mark RCT as the threatened module while the ace is aiming at it."
+    },
+    {
+      "severity": "MAJOR",
+      "place": "Pictures 3 and 4, shield shells against the SHIELD DOWN alert",
+      "problem": "SHIELD DOWN and a red 0 are shown while shells are still drawn: a full one in picture 3, and a bow dome on the cruiser plus a ball around the target in picture 4. The player cannot tell whose shield is down or which side is open.",
+      "repair": "Remove or visibly collapse the shell on the side that is down. Name the owner and side briefly, for example 'Your port shield is down'."
+    },
+    {
+      "severity": "MAJOR",
+      "place": "Picture 2, target at about x 740, y 290",
+      "problem": "The target has a pink-magenta bubble while its readout is 100 and 100 and the text says only a perfect hit gets through. This does not look like a kill window, and magenta is reserved for kill windows.",
+      "repair": "Use a neutral or pale blue shield impact colour, and keep magenta strictly for the kill window."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Picture 2, WPN 0/7 at about x 613-703, y 823-850",
+      "problem": "The label and its dark backing cover the cruiser's left engines and the start of their exhaust.",
+      "repair": "Anchor the label outside the ring and clear of the hull at every ship angle, as in picture 6."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Picture 4, 'A turn to restore shield' at about x 930-1206, y 490-530",
+      "problem": "The red incoming-attack line runs through the prompt, between the 'A' and 'turn'. Both stay readable, but they compete at a critical moment.",
+      "repair": "Move the prompt to the side of the attack line."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Pictures 1, 2 and 5, gold wedge above the target",
+      "problem": "The solid gold wedge is already lit while the red crescent is still clearly short of the green arc. If it is not marking a perfect moment, it breaks the gold rule. Stills cannot confirm its timing.",
+      "repair": "Keep the wedge as a thin neutral outline and fill it gold only during the perfect moment."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Pictures 1, 2, 3 and 5, ring around the target",
+      "problem": "The ring is a strong blue, while the owner's rule calls for a white ring.",
+      "repair": "Make the ring white and keep blue for the player's own shield and status marks."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Pictures 1-4, bottom-left module strip and top-left chips",
+      "problem": "Eight abbreviated module chips, an armour icon, the ACE AIM tag, FOCUS and four Alt chips add up to a busy HUD. Codes such as FLD, SHD and TGT GUN DMG are hard to understand at a glance.",
+      "repair": "Show only damaged or targeted modules by default, use plain words, and open the full list with M."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Pictures 1, 2 and 5, top centre",
+      "problem": "Two instruction sentences sit at different heights and with different centres. In picture 2 the lower one almost touches the red crescent.",
+      "repair": "Use one fixed, centred line with clear space above the target gauges."
+    }
+  ],
+  "toy_or_impossible": "Yes, mainly picture 3. The shell looks like pink stained glass or plastic tiles with flat, hard-edged cells, and the fire blotches look pasted onto its surface. The ship inside is stretched into streaks and loose slabs, which is not physically believable. In pictures 2 and 4 the small magenta ball around the target looks like a glass marble, and the pink dome in picture 4 looks like a plastic cap. The player cruiser does not look like a toy or lego: its plating, weathering and scale are believable. The planet and asteroids also look realistic.",
+  "occlusions": "Yes. Text: in picture 3 the right-click instruction covers part of the FOCUS box, the second instruction is cut off by the top edge, and the shell and fire weaken the central text. Attacks: in picture 3 the white bloom and shell swallow the red attack line where it meets the shield. In picture 4 the red attack line runs through the turn prompt but stays visible. In pictures 1 and 5 the player's bright beams run beside or across the red attack line and compete with it, though it can still be followed. Ship: in picture 2 WPN 0/7 covers part of the cruiser's engines. Picture 6 shows no overlap and no incoming attack. Switching the strip off in picture 5 frees the bottom-left corner cleanly.",
+  "people": "No people are visible in any of the six pictures, so there are no jobs or hand-held items to report.",
+  "likeness": "The player cruiser, with its long grey plated hull, tapered bow and side pods, mildly recalls the Battlestar Galactica. The cruiser's industrial look and the thin tactical lines also loosely recall The Expanse. These are general resemblances, not copies. No real brand, logo or recognisable character is visible."
+}
