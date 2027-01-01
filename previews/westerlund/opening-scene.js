@@ -515,6 +515,7 @@ export class OpeningScene {
     this.disposed = false;
     this.gateLoaded = false;
     this.foldLoaded = false;
+    this._owned = [];
     this.resize();
     this.onResize = () => this.resize();
     addEventListener('resize', this.onResize);
@@ -562,20 +563,24 @@ export class OpeningScene {
       const [f, l, k, pos, sc, plumeCol] = specs[i];
       try {
         const s = await loadShip(f, l, k);
+        if (this.disposed) return;
         const g = s.g;
         g.scale.setScalar(sc);
         g.position.copy(pos);
         g.lookAt(this.gate.position);
         g.rotateY(-Math.PI / 2);
-        addPlume(g, plumeCol, 150, 16);
+        const plume = addPlume(g, plumeCol, 150, 16);
+        this._owned.push(plume.geometry, plume.material);
         this.gateGroup.add(g);
-        this.fleet.push({ g, base: pos.clone(), sc, tFold: 1.4 + i * 0.55 });
+        this.fleet.push({ g, base: pos.clone(), sc, tFold: 0.55 + i * 0.25 });
       } catch { /* skip missing model gracefully */ }
     }
     try {
       const p = await loadShip('exu', 'P', 'ship2');
+      if (this.disposed) return;
       p.g.scale.setScalar(0.55);
-      addPlume(p.g, 0x80d0ff, 120, 14);
+      const plume = addPlume(p.g, 0x80d0ff, 120, 14);
+      this._owned.push(plume.geometry, plume.material);
       this.gateGroup.add(p.g);
       this.playerCraft = p.g;
     } catch { /* optional */ }
@@ -586,17 +591,22 @@ export class OpeningScene {
     this.foldLoaded = true;
     try {
       const x = await loadShip('xft', 'A', 'ship4');
+      if (this.disposed) return;
       x.g.scale.setScalar(1.0);
       x.g.position.set(140, 50, -3200);
       x.g.rotation.set(0.08, -0.52, 0.14);
       this.foldGroup.add(x.g);
       this.xft = x.g;
     } catch {
+      if (this.disposed) return;
       const fallback = new THREE.Group();
       const mat = new THREE.MeshStandardMaterial({ color: 0x3b3642, metalness: 0.72, roughness: 0.34 });
+      this._owned.push(mat);
       for (let i = 0; i < 12; i++) {
         const r = 180 + i * 24;
-        const m = new THREE.Mesh(new THREE.TorusGeometry(r, 26, 6, 4), mat);
+        const geo = new THREE.TorusGeometry(r, 26, 6, 4);
+        this._owned.push(geo);
+        const m = new THREE.Mesh(geo, mat);
         m.position.x = (i - 6) * 210;
         m.rotation.z = i * 0.25;
         fallback.add(m);
@@ -641,7 +651,8 @@ export class OpeningScene {
       this.gate.userData.apMat.uniforms.uOpen.value = 0.72 + 0.28 * Math.sin(totalTime * 1.4);
 
       for (const s of this.fleet) {
-        const u = clamp((phaseTime - s.tFold) / 1.4);
+        if (mode === 'arrive') { s.g.visible = false; continue; }
+        const u = clamp((phaseTime - s.tFold) / 1.1);
         const pull = u * u * u;
         s.g.position.lerpVectors(s.base, this.gate.position, pull);
         s.g.scale.set(s.sc * (1 + pull * 1.8), s.sc * (1 - pull * 0.65), s.sc * (1 - pull * 0.65));
@@ -649,7 +660,8 @@ export class OpeningScene {
       }
 
       if (this.playerCraft) {
-        const late = smooth(0.55, 0.98, p);
+        this.playerCraft.visible = mode === 'gate';
+        const late = smooth(0.62, 0.98, p);
         this.playerCraft.position.set(
           mix(-220, this.gate.position.x, late),
           mix(-120, this.gate.position.y, late),
@@ -717,7 +729,18 @@ export class OpeningScene {
     if (this.disposed) return;
     this.disposed = true;
     removeEventListener('resize', this.onResize);
+    for (const r of this._owned || []) r?.dispose?.();
+    this._owned = [];
+    // Dispose scene-owned primitives (Mercury, gate, stars, debris, wake quad) without disturbing cached models
+    for (const grp of [this.mercury, this.gate, this.stars, this.debris, this.wakeMesh]) {
+      grp?.traverse?.((o) => {
+        o.geometry?.dispose?.();
+        if (Array.isArray(o.material)) o.material.forEach((m) => m?.dispose?.());
+        else o.material?.dispose?.();
+      });
+    }
     this.renderer.dispose();
+    this.renderer.forceContextLoss?.();
     this.canvas.remove();
   }
 }

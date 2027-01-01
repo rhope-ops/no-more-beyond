@@ -46,10 +46,17 @@ class Page {
   async save() { if (!store.set(SAVE, await this.host.call('save')) && !this.full) { this.full = true; this.news.unshift('This browser cannot save the game. It is lost when you close the page.'); } }
   async do_new(fromStart) {
     this.opening?.dispose?.(); this.opening = null; hud.hidden = false;
-    const targetFaction = (fromStart && typeof fromStart === 'object' ? fromStart.faction : null) || this.openingFaction || 'exu';
+    const pickedFac = (fromStart && typeof fromStart === 'object' ? fromStart.faction : null) || this.openingFaction || 'exu';
     const seed = +this.sheet.querySelector('.seed')?.value || 1 + Math.floor(Math.random() * 99999);
-    const chosenBg = fromStart && typeof fromStart === 'object' ? (fromStart.bg || (fromStart.life === 'volunteer' || fromStart.life === 'custom' ? 'exu.volunteer' : defaultBgForFaction(targetFaction))) : (this.sheet.querySelector('select[name="bg"]')?.value ?? this.ui.form.bg ?? '');
+    let chosenBg;
+    if (fromStart && typeof fromStart === 'object') {
+      chosenBg = fromStart.bg || ((fromStart.life === 'volunteer' || fromStart.life === 'custom') && pickedFac === 'exu' ? 'exu.volunteer' : defaultBgForFaction(pickedFac));
+    } else {
+      const formBg = this.sheet.querySelector('select[name="bg"]')?.value ?? this.ui.form.bg ?? '';
+      chosenBg = formBg || (this.openingResult ? defaultBgForFaction(pickedFac) : '');
+    }
     const hasBg = Object.hasOwn(BACKGROUNDS, chosenBg), B = hasBg ? BACKGROUNDS[chosenBg] : null;
+    const targetFaction = (hasBg && B.faction) ? B.faction : pickedFac;
     const rawFam = (fromStart && typeof fromStart === 'object' ? fromStart.family : null) || this.sheet.querySelector('select[name="family"]')?.value || this.ui.form.family || (B?.families ? Object.keys(B.families)[0] : '');
     const hasFam = hasBg && Object.hasOwn(B.families || {}, rawFam);
     const old = store.get(SAVE); if (old) store.set(`${SAVE}-old`, old);
@@ -59,7 +66,7 @@ class Page {
     this.says = r.a && !r.a.ok ? (r.a.why || 'Could not start that background.') : fromStart?.captain ? `Welcome aboard${fromStart.ship?.name ? ` ${fromStart.ship.name}` : ''}, Captain ${fromStart.captain}.${B ? ` ${B.name}.` : ''}` : hasBg ? `${B.name}. ${B.who}` : 'You start with an old ship and a small sum of money. Buy goods here, or open the map and choose a place.';
     await this.save(); await this.see();
   }
-  async do_load() { this.opening?.dispose?.(); this.opening = null; hud.hidden = false; try { this.take(await this.host.call('load', { text: store.get(SAVE) })); this.recordedEnd = !!this.v?.run?.ended; } catch (x) { console.error(x); this.says = 'This saved game does not open. Start a new game.'; this.draw(); return; } this.says = ''; await (this.v.fight ? this.fight() : this.see()); }
+  async do_load() { this.opening?.dispose?.(); this.opening = null; hud.hidden = false; try { this.take(await this.host.call('load', { text: store.get(SAVE) })); this.recordedEnd = !!this.v?.run?.ended; } catch (x) { console.error(x); this.says = 'This saved game does not open. Start a new game.'; this.mode = 'start'; this.draw(); return; } this.says = ''; await (this.v.fight ? this.fight() : this.see()); }
   do_start() { this.battle?.dispose?.(); this.battle = null; this.opening?.dispose?.(); this.opening = null; hud.hidden = false; this.mode = 'opening'; this.says = ''; this.stage.drop(); face.replaceChildren(); this.draw(); }
   async act(id, name, o) { const was = this.v, a = this.take(await this.host.call('act', { id, name, o })); this.says = a.said || (a.ok ? '' : a.why || ''); this.ears.told(id, name, a, was, this.v); await this.recordEnd(was); await this.save(); return a; }
 

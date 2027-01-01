@@ -387,16 +387,18 @@ export class OpeningMission {
   }
 
   // Advance timed phases (never skips player's initial faction choice or final wake handoff).
-  step(dt) {
+  step(dt, { fightReady = true } = {}) {
     const d = Math.max(0, Number(dt) || 0);
     this.phaseTime += d;
     if (this.phase === 'gate' && this.phaseTime >= TIMING.gate) this.setPhase('arrive');
     else if (this.phase === 'arrive' && this.phaseTime >= TIMING.arrive) this.setPhase('fight');
     else if (this.phase === 'fight') {
-      this.orderTime += d;
-      if (this.orderIdx < OPENING_ORDERS.length - 1 && this.orderTime >= TIMING.orderMinSec) {
-        this.orderIdx++;
-        this.orderTime = 0;
+      if (fightReady) {
+        this.orderTime += d;
+        if (this.orderIdx < OPENING_ORDERS.length - 1 && this.orderTime >= TIMING.orderMinSec) {
+          this.orderIdx++;
+          this.orderTime = 0;
+        }
       }
     } else if (this.phase === 'crippled' && this.phaseTime >= TIMING.crippled) this.setPhase('fold');
     else if (this.phase === 'fold' && this.phaseTime >= TIMING.fold) this.setPhase('glimpse');

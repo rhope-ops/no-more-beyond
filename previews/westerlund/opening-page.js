@@ -269,17 +269,19 @@ export function openOpening(container, {
     if (fightStarting || fightStarted || disposed) return;
     fightStarting = true;
     fightSec = 0;
-    disposeCine();
 
+    let myFightCanvas = null;
+    let myMarks = null;
     try {
       const { config } = buildOpeningFightConfig({ faction: mission.faction, joint: mission.joint });
       const f = new Fight(config);
       ears.needs(f);
 
-      fightCanvas = el('canvas', 'op-fight-gl');
+      disposeCine();
+      myFightCanvas = fightCanvas = el('canvas', 'op-fight-gl');
       fightCanvas.setAttribute('role', 'img');
       fightCanvas.setAttribute('aria-label', 'Opening engagement');
-      marks = el('canvas', 'op-marks');
+      myMarks = marks = el('canvas', 'op-marks');
       marks.classList.add('live');
       marks.setAttribute('aria-hidden', 'true');
       ctx2d = marks.getContext('2d');
@@ -309,9 +311,20 @@ export function openOpening(container, {
         soft,
         look: { sky: soft ? SKY : FINER, world: WORLD },
         say: () => {},
-        closed: () => disposed || mission.phase !== 'fight' && mission.phase !== 'crippled',
+        closed: () => disposed || !['arrive', 'fight', 'crippled'].includes(mission.phase),
       });
-      if (!s || disposed) { s?.free(); return; }
+      if (!s || disposed) {
+        s?.free();
+        myFightCanvas?.remove();
+        myMarks?.remove();
+        if (fightCanvas === myFightCanvas) fightCanvas = null;
+        if (marks === myMarks) { marks = null; ctx2d = null; }
+        if (!disposed && (mission.phase === 'arrive' || mission.phase === 'fight')) {
+          mission.setPhase('crippled');
+          syncPhase();
+        }
+        return;
+      }
       stage = s;
       stage.start(f);
       if (soft) {
@@ -333,9 +346,14 @@ export function openOpening(container, {
       lastNow = performance.now();
     } catch (e) {
       console.error('opening fight failed to open:', e);
-      // Graceful fallback directly to fold sequence if WebGL combat stage fails
-      mission.setPhase('crippled');
-      syncPhase();
+      myFightCanvas?.remove();
+      myMarks?.remove();
+      if (fightCanvas === myFightCanvas) fightCanvas = null;
+      if (marks === myMarks) { marks = null; ctx2d = null; }
+      if (!disposed) {
+        mission.setPhase('crippled');
+        syncPhase();
+      }
     } finally {
       fightStarting = false;
     }
@@ -376,7 +394,6 @@ export function openOpening(container, {
       capEl.hidden = false;
       capEl.replaceChildren(el('b', '', 'Fold exit'), document.createTextNode(' — Late arrival. Contact ahead.'));
       ensureCine().setMode('arrive');
-      void startFight();
     } else if (p === 'fight') {
       capEl.hidden = true;
       disposeCine();
@@ -470,7 +487,7 @@ export function openOpening(container, {
     lastNow = now;
     totalT += dt;
 
-    mission.step(dt);
+    mission.step(dt, { fightReady: fightStarted });
     syncPhase();
 
     if (cine && ['gate', 'arrive', 'fold', 'glimpse', 'blackout'].includes(mission.phase)) {
@@ -530,7 +547,14 @@ export function openOpening(container, {
     cancelAnimationFrame(rafId);
     ac.abort();
     tearDownFight();
-    if (cine) { cine.dispose(); cine = null; }
+    disposeCine();
+    try {
+      ears.bufs?.clear?.();
+      ears.wait?.clear?.();
+      ears.lost?.clear?.();
+      ears.c?.close?.()?.catch?.(() => {});
+      ears.c = null;
+    } catch { /* ignore */ }
     root.remove();
     if (window.openingMission === api) delete window.openingMission;
   }

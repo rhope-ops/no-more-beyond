@@ -72,6 +72,11 @@ test('fleet orders teach one control at a time with short, serious, plain senten
   assert.equal(m.currentOrder.control, 'dodge');
   assert.equal(m.recordControl('dodge'), true);
   assert.equal(m.currentOrder.control, 'face');
+  // orderTime must not advance while fight stage is still loading
+  m.step(10, { fightReady: false });
+  assert.equal(m.currentOrder.control, 'face');
+  m.step(TIMING.orderMinSec + 0.1, { fightReady: true });
+  assert.equal(m.currentOrder.control, 'burn');
 });
 
 test('colossal XFT cannot be destroyed and player cannot die (crippled transition) in real Fight engine', () => {
