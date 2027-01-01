@@ -16,22 +16,22 @@ export class Great {
   get hush() { const K = this.st.take; return this.on && this.at == null && K?.phase === 'hush'; }
   get drink() { if (this.at != null) { const x = this.age; return x > 1.5 ? 0 : x < .55 ? 1 : (1 - S3((x - .55) / .8)) * (Math.sin(x * 61) * Math.sin(x * 23) > -.2 ? 1 : .35); } return S3(this.gather * 1.25); }
   get light() { const x = this.age; if (x >= 0) return x > 1.5 ? 1 : 1 + .9 * Math.exp(-x * 13) - .36 * S3(x / .1) * (1 - S3((x - .2) / 1.2)); const g = this.gather; return 1 - .38 * S3(g) - (this.hush ? .26 : 0); }
-  start(e) { this.on = true; this.at = null; this.dq = null; this.burn = null; this.secs = null; this.k = e.k; this.gun = e.guns[0]?.id || 'lance'; [this.hot, this.pale, this.scar] = e.guns[0]?.what === 'beam' ? tint(this.st.beamColor(0)) : [HOT, PALE, SCAR]; this.seed = (this.seed || 3) + 7; }
+  start(e) { this.on = true; this.at = null; this.dq = null; this.burn = null; this.secs = null; this.k = e.k; this.gun = e.guns[0]?.id || 'lance'; this.weapon = e.weapon || e.guns[0]?.weapon || 'railgun'; [this.hot, this.pale, this.scar] = this.weapon === 'nevenium_lance' || this.weapon === 'nevenium_cannon' ? tint([.42, 1.35, 2.6]) : e.guns[0]?.what === 'beam' ? tint(this.st.beamColor(0)) : [HOT, PALE, SCAR]; this.seed = (this.seed || 3) + 7; }
   mouth() { return this.st.mouth({ k: 0, to: this.k, gun: this.gun }); }
   // the shot: from now on everything counts from here. Its line stays where it was fired, also when the ships fly on
   fired() {
     const { st } = this, m = this.mouth(), F = st.reel.ships[this.k], L = Math.max(F.len, F.box.max.y - F.box.min.y), hit = V().copy(st.run1?.spot?.p || V()).applyMatrix4(F.g.matrixWorld), base = st.base(P).clone(), d = hit.clone().sub(m.muzzle).normalize(); this.at = st.sec; this.at2 = st.now2 || 0; this.d = d; this.L = L; this.a = m.muzzle.clone().sub(base); this.b = hit.clone().sub(base); this.out = this.b.clone().addScaledVector(d, L * .24); this.far = this.b.clone().addScaledVector(d, 26000); this.r = V().crossVectors(d, Math.abs(d.y) > .9 ? V(1, 0, 0) : V(0, 1, 0)).normalize(); this.u = V().crossVectors(this.r, d);
     if (!st.calm2) st.quake = Math.max(st.quake || 0, KICK.shake);
   }
-  // how long the turn into the line takes, from how it lies now. → s that the charge starts later
-  turns(A) { const l = this.line(A); this.secs = l ? turnFor(l.far) : 0; return waits(this.secs, T.gather); }
+  // how long the turn into the line takes, from how it lies now. → s that the charge starts later. A Nevenium Lance turret turns independently so the hull does not swing bow-on
+  turns(A) { if (this.weapon === 'nevenium_lance') { this.secs = 0; return 0; } const l = this.line(A); this.secs = l ? turnFor(l.far) : 0; return waits(this.secs, T.gather); }
   line(A) {
     const { st } = this, g = A.g, q0 = g.quaternion, spot = st.run1?.spot, F = st.reel.ships[this.k]; if (!spot || !F) return null; g.updateMatrixWorld(true); const m = this.mouth(), inv = QA.copy(q0).invert(), axis = (m.pick?.g.node ? D.set(1, 0, 0) /* a gun on a mount finds the target by itself, so its barrel says nothing: the bow has to come round */ : m.all || !m.d ? D.copy(m.dir).applyQuaternion(inv) : D.copy(m.d)).normalize(), at = P.copy(m.muzzle).sub(g.position).applyQuaternion(inv), to = Q.copy(spot.p).applyMatrix4(F.g.matrixWorld);
     this.dq = new THREE.Quaternion(...linedUp(q0.toArray(), g.position.toArray(), axis.toArray(), at.toArray(), to.toArray())).multiply(inv); if (this.dq.w < 0) this.dq.set(-this.dq.x, -this.dq.y, -this.dq.z, -this.dq.w); return { far: 2 * Math.acos(Math.min(1, this.dq.w)) };
   }
   // until it fires the ship swings round, after that it holds the line. It gives the turn back when the eye is home again
   lines(A) {
-    this.burn = null; if (!this.on) return; const { st } = this, K = st.take, x = this.age, g = A.g, q0 = g.quaternion; if (x < 0) {
+    this.burn = null; if (!this.on || this.weapon === 'nevenium_lance') return; const { st } = this, K = st.take, x = this.age, g = A.g, q0 = g.quaternion; if (x < 0) {
       const l = this.line(A); if (!l) return; const { k, push } = round(K && ['turn', 'gather'].includes(K.phase) ? K.age : 1e9, this.secs ??= turnFor(l.far)); if (push && l.far > LINE.least) this.burn = { ax: V(this.dq.x, this.dq.y, this.dq.z).normalize().multiplyScalar(Math.sign(push)), on: Math.abs(push) * (.55 + .45 * sat(l.far / LINE.full)) }; q0.premultiply(QA.identity().slerp(this.dq, k));
     } else if (this.dq) q0.premultiply(QA.identity().slerp(this.dq, 1 - S3((x - 2.4) / 2) /* as slowly as it came */));
   }

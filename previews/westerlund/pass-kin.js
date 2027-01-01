@@ -25,11 +25,14 @@ export class Kin {
       const f = cast[k].f, star = f === 'cng', H = this.hull[k], e = H.ends, L = s.len, tall = Math.max(L, s.box.max.y - s.box.min.y, s.box.max.z - s.box.min.z), jets = [], jet = (p, d, w = 1) => jets.push({ p: p.clone(), d: V(...d), r: p.clone().divideScalar(tall / 2), on: 0, w });
       if (star) for (const [n, y, z] of [['up', 1, 0], ['down', -1, 0], ['right', 0, 1], ['left', 0, -1]]) { const p = e[n].p.clone().multiplyScalar(.93); jet(p, [1, 0, 0]); jet(p, [-1, 0, 0], 1.3); jet(p, [0, z, y], .9); jet(p, [0, -z, -y], .9); jet(p, [0, y, z], .9); /* the edges of each point */ const q = p.clone().multiplyScalar(.55); jet(q, [0, z, y], .7); jet(q, [0, -z, -y], .7); } else { for (const x of [e.bow.p.x - L * .13, e.stern.p.x + L * .16]) for (const [y, z] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) jet(H.edge(x, L * .06, y, z), [0, y, z]); for (const z of [1, -1]) jet(H.edge(e.bow.p.x - L * .06, L * .05, 0, z), [1, 0, z * .25], .9); for (const j of jets) j.d.normalize(); }
       const plumes = []; s.g.traverse((o) => { if (o.isMesh && o.material?.uniforms?.uG) plumes.push({ m: o, y: o.scale.y }); }); const tips = (star ? ['up', 'down', 'right', 'left'] : ['right', 'left', 'stern']).map((n) => ({ p: e[n].p.clone().multiplyScalar(n === 'stern' ? 1 : .985), drive: n === 'stern', row: rows.push(n === 'stern' ? [1.15, .85, .62] : cast[k].smoke || SMOKE[f] || SMOKE.exu) - 1 }));
-      const veil = api.keep(new Veil(s, { kind: OF[f] || 'store', pad: 16 * size[k], arc: cast[k].arc ? Math.cos(SHIELD.arc.half * Math.PI / 180) : -2, sides: !!cast[k].four, sky: api.scene.background })); return { star, tall, jets, plumes, tips, veil, go: .2, was: null, at: null, wind: V(), tau: V(), hits: [] };
+      const arc = cast[k].arc ? Math.cos(SHIELD.arc.half * Math.PI / 180) : -2, veil = api.keep(new Veil(s, { kind: OF[f] || 'store', pad: 15 * size[k], arc, sides: !!cast[k].four, sky: api.scene.background }));
+      const veil2 = cast[k].layers === 2 ? api.keep(new Veil(s, { kind: OF[f] || 'store', pad: 27 * size[k], arc, sides: !!cast[k].four, sky: api.scene.background })) : null;
+      if (veil2) { veil2.u.uC.value.multiplyScalar(1.05); veil2.u.uD.value.multiplyScalar(1.05); veil2.c0 = [veil2.u.uC.value.clone(), veil2.u.uD.value.clone()]; }
+      return { star, tall, jets, plumes, tips, veil, veil2, go: .2, was: null, at: null, wind: V(), tau: V(), hits: [], hits2: [] };
     }); this.trails = api.keep(new Trails(api.scene, { n: rows.length, tint: rows }));
   }
   // a new picture. film: seconds of the film, real: seconds of the player since the last one, still: the ships wait for orders
-  begin(film, real, still) { const go = this.film == null || film < this.film - 1e-6 || film - this.film > 1 ? 0 : film - this.film; this.jump = this.film == null || film < this.film - 1e-6 || film - this.film > 1; this.film = film; this.dt = still ? 0 : go; this.idle = still; this.now += still ? real * .6 : go + (go < real ? (real - go) * .22 : 0) /* also while time hardly moves, shields shimmer and smoke spreads a little */; this.real = real; if (this.jump) this.trails.clear(); const P = this.fx.vfx?.pane; if (P && !this.bent) { this.bent = true; for (const s of this.s) s.veil.bend(P); } }
+  begin(film, real, still) { const go = this.film == null || film < this.film - 1e-6 || film - this.film > 1 ? 0 : film - this.film; this.jump = this.film == null || film < this.film - 1e-6 || film - this.film > 1; this.film = film; this.dt = still ? 0 : go; this.idle = still; this.now += still ? real * .6 : go + (go < real ? (real - go) * .22 : 0) /* also while time hardly moves, shields shimmer and smoke spreads a little */; this.real = real; if (this.jump) this.trails.clear(); const P = this.fx.vfx?.pane; if (P && !this.bent) { this.bent = true; for (const s of this.s) { s.veil.bend(P); s.veil2?.bend(P); } } }
   // q: what the ship shows (duel-reel.js). burn: { a, w } of flight.js. gone: it is not in the picture
   ship(k, { q, burn, dead, gone }) {
     const S = this.s[k], ship = this.ships[k], fx = this.fx, T = this.now, inv = Q.copy(ship.g.quaternion).invert(), f = F.set(...burn.a).applyQuaternion(inv), hard = Math.hypot(...burn.a), spin = Math.hypot(...burn.w), J = this.cast[k].jet || JET[this.cast[k].f] || JET.exu; W.set(...burn.w).applyQuaternion(inv);
@@ -45,12 +48,20 @@ export class Kin {
     // a ship of machines has no stern: each of its points is a drive, and the flame leans away from the way it goes
     if (S.star && !gone && S.go > .1) for (const t of S.tips) { const p = A.copy(t.p).applyMatrix4(ship.g.matrixWorld), d = F.copy(S.wind).normalize(), g = S.go * (.88 + .12 * Math.sin(T * 53 + t.row)), l = S.tall * .26 * g, w = S.tall * .030 * (.5 + g); fx.line(p.x + d.x * l, p.y + d.y * l, p.z + d.z * l, p.x, p.y, p.z, w * .3, w, J[0] * .7 * g, J[1] * .6 * g, J[2] * .5 * g, 0, 1); fx.line(p.x + d.x * l * .5, p.y + d.y * l * .5, p.z + d.z * l * .5, p.x, p.y, p.z, w * .1, w * .4, J[0] * 3 * g, J[1] * 2.7 * g, J[2] * 2.2 * g, 0, 1); fx.puff(p.x, p.y, p.z, w * 1.8, J[0] * 1.2 * g, J[1] * g, J[2] * .8 * g); }
     const st = strength(hard, spin * (S.star ? 1 : 2.2)) * (dead ? .4 : 1); if (gone) for (const t of S.tips) this.trails.wipe(t.row); else for (const t of S.tips) this.trails.add(t.row, A.copy(t.p).applyMatrix4(ship.g.matrixWorld), t.drive ? .12 + .6 * S.go : st, this.now, S.tall * (t.drive ? .02 : S.star ? .0135 : .013), t.drive ? C.copy(nose).multiplyScalar(S.tall * .8) : S.wind);
-    // the shield
-    const full = q.four ? 1 - Math.min(...q.four.load) : q.sh / Math.max(1, q.top ?? 45), up = !dead && !gone && (q.four ? q.four.up.some((x) => x) : !q.down && q.sh > (S.veil.on ? .5 : 2 + .04 * (q.top ?? 45))); S.hits = S.hits.filter((h) => this.now - h.at < 3.6); S.veil.step(this.now, this.dt + this.real * (this.idle ? 1 : .15), { up, load: 1 - sat(full), quick: this.jump, four: q.four, hits: S.hits.slice(-10).map((h) => [h.e, this.now - h.at, h.s]) }); if (gone) S.veil.m.visible = false; return S.go;
+    // the shield (inner layer + optional concentric outer layer on 2-layer largest ships)
+    const stepDt = this.dt + this.real * (this.idle ? 1 : .15);
+    const full = q.four ? 1 - Math.min(...q.four.load) : q.sh / Math.max(1, q.top ?? 45), up = !dead && !gone && (q.four ? q.four.up.some((x) => x) : !q.down && q.sh > (S.veil.on ? .5 : 2 + .04 * (q.top ?? 45))); S.hits = S.hits.filter((h) => this.now - h.at < 3.6); S.veil.step(this.now, stepDt, { up, load: 1 - sat(full), quick: this.jump, four: q.four, hits: S.hits.slice(-10).map((h) => [h.e, this.now - h.at, h.s]) }); if (gone) S.veil.m.visible = false;
+    if (S.veil2) {
+      const o = q.outer, oFull = o ? (o.four ? 1 - Math.min(...o.four.load) : o.sh / Math.max(1, o.top ?? 45)) : 0, oUp = !dead && !gone && !!o && (o.four ? o.four.up.some((x) => x) : !o.down && o.sh > (S.veil2.on ? .5 : 2 + .04 * (o.top ?? 45)));
+      S.hits2 = S.hits2.filter((h) => this.now - h.at < 3.6);
+      S.veil2.step(this.now, stepDt, { up: oUp, load: 1 - sat(oFull), quick: this.jump, four: o?.four || null, hits: S.hits2.slice(-10).map((h) => [h.e, this.now - h.at, h.s]) });
+      if (gone) S.veil2.m.visible = false;
+    }
+    return S.go;
   }
-  // a shot has reached the shield of ship k at the place e
-  struck(k, e, s, long = false) { const S = this.s[k]; S.hits.push({ e, s: Math.min(1.5, s), at: this.now }); if (long) for (const x of [.35, .7, 1.05]) S.hits.push({ e, s: s * .6, at: this.now + x }); }
+  // a shot has reached the shield of ship k at the place e (routes to outer shell while outer layer is up)
+  struck(k, e, s, long = false, outer = null) { const S = this.s[k], list = (outer ?? !!S.veil2?.on) && S.veil2 ? S.hits2 : S.hits; list.push({ e, s: Math.min(1.5, s), at: this.now }); if (long) for (const x of [.35, .7, 1.05]) list.push({ e, s: s * .6, at: this.now + x }); }
   end() { this.trails.send(this.now); }
-  forget() { this.trails.clear(); this.film = null; for (const s of this.s) { s.hits = []; s.was = null; s.at = null; s.tau.set(0, 0, 0); } }
+  forget() { this.trails.clear(); this.film = null; for (const s of this.s) { s.hits = []; s.hits2 = []; s.was = null; s.at = null; s.tau.set(0, 0, 0); } }
 }
 

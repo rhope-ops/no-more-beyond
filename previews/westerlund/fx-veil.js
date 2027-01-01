@@ -15,7 +15,7 @@ const VERT = `${WAVES}varying vec3 vE,vN,vW;varying float vH;uniform float uHigh
 const CELLS = 'vec3 h3(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.xxy+p.yxx)*p.zyx);}vec2 vo(vec3 p,out vec3 id){vec3 i=floor(p-.5);float a=9.,b=9.;for(int k=0;k<8;k++){vec3 g=i+vec3(k&1,(k>>1)&1,k>>2),r=g+.12+.76*h3(g)-p;float d=dot(r,r);if(d<a){b=a;a=d;id=g;}else if(d<b)b=d;}return sqrt(vec2(a,b));}';
 // each look: q place in metres, w the waves, f the rim, N a normal that the waves tilt, V the way to the eye. It adds light to c and cover to k
 const LOOK = {
-  store: 'float n=T(q/uSize*.10+vec3(uT*.02,0.,uT*.03)).r,m=T(q/uSize*.31-vec3(uT*.05)).a;float sh=smoothstep(.55,.9,n*.55+m*.5);c=uC*(.05+.10*sh+.34*pow(f,3.)+w.y*.5+w.w*.12*sh);',
+  store: 'float n=T(q/uSize*.14+vec3(uT*.02,0.,uT*.03)).r,m=T(q/uSize*.42-vec3(uT*.05)).a;float sh=smoothstep(.62,.94,n*.52+m*.52);c=uC*(.012+.07*sh+.42*pow(f,3.8)+w.y*.75+w.w*.22*sh);',
   // threads along the lines of a magnet: long in the way of the hull, and they lean to the hits
   iron: `vec3 u=q/uSize;float a1=T(vec3(u.x*.05-uT*.05,u.yz*.42)+w.x*.02).a,a2=T(vec3(u.x*.11-uT*.09,u.yz*.95+.3)).a,a3=T(vec3(u.x*.02+uT*.03,u.yz*.17)).r;float need=mix(.60,.18,clamp(w.w*1.3+w.y*.5,0.,1.))-.10*uLoad,m=a1*.50+a2*.34+a3*.24;float sheet=smoothstep(need-.04,need+.30,m),edge=smoothstep(need-.02,need+.02,m)*smoothstep(need+.09,need+.02,m);
    vec3 R=reflect(-V,normalize(N+(vec3(a1,a2,a3)-.5)*.9));vec3 sky=min(textureLod(uSky,vec3(-R.x,R.yz),1.5).rgb*2.6,vec3(1.3));float g=pow(max(0.,dot(R,normalize(vec3(-.5,.52,.69)))),24.);c=sheet*(sky*(.30+.5*f)+vec3(.05,.06,.075)+vec3(1.,.96,.9)*g*1.6)+uC*edge*(.22+.5*f)+uC*.03+uC*.22*pow(f,4.)+uC*max(0.,w.y)*(.30+.45*sheet);k=sheet*(.30+.42*clamp(w.w,0.,1.));`,

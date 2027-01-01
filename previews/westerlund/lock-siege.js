@@ -1,35 +1,80 @@
 // Draws what only a battle of several types has (lock-mix.js): the great gun of a siege ship that charges, its shot, missiles on their way and the decoys that draw them off
 //   const s = new Siege(stage)   s.start(f)   s.hear(e): true: the stage draws nothing of its own for this   s.draw(t) once for each picture, between pack.begin() and pack.end()
 // Red is what comes at the player, whoever fires it. The charge looks like that of his own great gun (lock-great.js): light runs together at the mouth. A line goes from there to his ship: thin while it charges, bright and restless when the aim stands
-import { V, WHITE, bang, rnd, sat } from './duel-fx.js'; import { flame, way } from './show-weapons-kit.js'; import { MIX, SHOT as FLY, wayOf, strayed, strays } from './lock-mix.js';
-const RED = [2.1, .5, .28], HOT = [2.4, 1.15, .5], FLARE = [2.2, 1.6, .9], P = V(), Q = V(), D = V(), A = V(), B = V(), U = V(), S3 = (x) => ((x = sat(x)), x * x * (3 - 2 * x)), TAU = Math.PI * 2;
+import { V, WHITE, bang, rnd, sat } from './duel-fx.js'; import { flame, way } from './show-weapons-kit.js'; import { MIX, SHOT as FLY, wayOf, strayed, strays } from './lock-mix.js'; import { isNeven } from './lock-neven.js';
+const RED = [2.1, .5, .28], HOT = [2.4, 1.15, .5], FLARE = [2.2, 1.6, .9], NEV = [.42, 1.35, 2.6], NEV_HOT = [1.5, 2.2, 3.0], NEV_DEEP = [.22, .68, 1.9], P = V(), Q = V(), D = V(), A = V(), B = V(), U = V(), S3 = (x) => ((x = sat(x)), x * x * (3 - 2 * x)), TAU = Math.PI * 2;
 export const SHOT = { ...FLY, beside: 90 /* m before it is level with him when time stops */, trail: .9, wide: 0 /* m between a shot that misses and his hull */ };
 export class Siege {
-  constructor(stage) { this.st = stage; this.f = null; this.g = 0; this.l = []; this.shots = []; }
-  start(f) { this.f = f; this.g = 0; this.l = []; this.shots = []; }
-  mouth(k) { return this.st.mouth({ k, to: 0, gun: 'lance' }); }
+  constructor(stage) { this.st = stage; this.f = null; this.g = 0; this.l = []; this.shots = []; this.pops = []; }
+  start(f) { this.f = f; this.g = 0; this.l = []; this.shots = []; this.pops = []; }
+  mouth(k, weapon = 'railgun') {
+    if (weapon === 'nevenium_lance') {
+      const c = this.st.reel.ships[k], p = V(0, c.box.max.y * .94, 0).applyMatrix4(c.g.matrixWorld);
+      const y = (this.f?.s[k]?.mount?.yaw || 0) * Math.PI / 180;
+      const dir = V(Math.cos(y), 0, Math.sin(y)).transformDirection(c.g.matrixWorld).normalize();
+      return { muzzle: p, dir };
+    }
+    return this.st.mouth({ k, to: 0, gun: 'lance' });
+  }
   // four tubes that lie far from each other
   tubes(k) { const a = this.st.arms?.[k]; if (a?.cells.length) return [0, 1, 2, 3].map((j) => a.tube(j, this.st.reel.ships[0].g.position)); const c = this.st.reel.ships[k], l = (c.u.mouths || []).filter((m) => m.kind === 'cell'); return [0, 1, 2, 3].map((j) => { const m = l[Math.floor((j + .5) / 4 * l.length)]; return m ? { p: m.p.clone(), d: m.d.clone() } : { p: V(0, c.box.max.y, 0), d: V(0, 1, 0) }; }); }
   hear(e) {
     const { f, st } = this; if (!f?.mix) return false; if (e.kind === 'salvo') this.l.push({ A: f.mix.air, k: e.k, m: this.tubes(e.k), was: [], end: null }); if (e.kind === 'strays') { const q = this.l.findLast((x) => x.end == null); if (q) { q.free = { t: e.t, l: Object.fromEntries(e.l.map((o) => [o.j, { ...o }])) }; q.end = Math.max(e.t, ...e.l.map((o) => o.at + MIX.stray.past)); } } if (e.kind === 'stray') { if (e.hit) st.quake = .012; return true; }
     if (e.kind === 'salvoends') { const q = this.l.findLast((x) => x.end == null); if (q) q.end = e.t; if (e.left) st.quake = .02; }
-    if (e.kind === 'passes') { const q = this.shots.at(-1); if (q) q.level = e.t; } if (e.kind !== 'shot') return false; if (e.by4 === 'salvo' || e.by4 === 'torpedo') return true; if (e.gun !== 'siege' && e.by4 !== 'siege') return false;
-    this.shots.push({ k: e.k, go: e.go, miss: !!e.miss, was: e.was, level: null }); if (!e.miss) st.quake = .03; return !!e.miss;
+    if (e.kind === 'mountoff') { this.pops.push({ k: e.k, at: e.t }); st.quake = Math.max(st.quake || 0, .018); return false; }
+    if (e.kind === 'passes') { const q = this.shots.at(-1); if (q) q.level = e.t; } if (e.kind !== 'shot') return false; if (e.by4 === 'salvo' || e.by4 === 'torpedo') return true;
+    const weapon = isNeven(e.gun) ? e.gun : isNeven(e.by4) ? e.by4 : (e.gun === 'siege' || e.by4 === 'siege') ? 'railgun' : null;
+    if (!weapon) return false;
+    this.shots.push({ k: e.k, weapon, go: e.go, miss: !!e.miss, was: e.was, level: null }); if (!e.miss) st.quake = .03; return !!e.miss || isNeven(weapon);
   }
   draw(t) {
-    const { f, st } = this; if (!f?.mix) return; const { fx, cam } = { fx: st.api.fx, cam: st.cam.position }, me = st.reel.ships[0].g.position, thick = (p) => p.distanceTo(cam) * .0011; const C = f.mix.siege, k = C?.k ?? this.k, want = C ? (C.hit == null ? .7 * sat(f.s[C.k].T) : .7 + .3 * sat(1 - (C.hit - f.t) / MIX.siege.aim)) : 0, dt = Math.min(.1, st.dt || 0); if (C) this.k = C.k; this.g += (want - this.g) * (1 - Math.exp(-dt * (want < this.g ? 9 : 5)));
-    if (k && this.g > .01 && !st.wrecks[k]) { const { muzzle: p } = this.mouth(k), L = st.reel.ships[k].len, g = this.g, s = st.sec, aimed = C?.hit != null, beat = aimed ? .78 + .22 * Math.sin(s * 34) : 1, w = Math.max(1, p.distanceTo(cam) / 2600); P.copy(p);
-      for (let i = 0; i < 30; i++) { const u = (s * (.9 + 1.6 * g) + i / 30 + rnd(i) * .2) % 1, q = (1 - u) ** 1.6, a = rnd(i * 3 + 1) * TAU, h = rnd(i * 3 + 2) * 2 - 1, r = L * (.1 + .16 * rnd(i * 3)) * q, z = Math.sqrt(1 - h * h); D.set(Math.cos(a) * z, h, Math.sin(a) * z); A.copy(P).addScaledVector(D, r); B.copy(P).addScaledVector(D, r + L * .035 * (.3 + q)); const n = 1.4 * g * u; fx.line(B.x, B.y, B.z, A.x, A.y, A.z, .8 * w, 2.4 * w, HOT[0] * n, HOT[1] * n, HOT[2] * n, 0, 0); }
-      fx.glow(P, (50 + 150 * g) * w, RED, .75 * g * beat); fx.glow(P, (14 + 40 * g) * w, HOT, 2.2 * g * beat); fx.glow(P, (3 + 9 * g) * w, WHITE, 5 * g * g * beat, 3);
-      const n = aimed ? 1.15 * beat : .1 + .3 * g, m = aimed ? 2.3 : 1, a = thick(P) * m, b = thick(me) * m; fx.line(P.x, P.y, P.z, me.x, me.y, me.z, a, b, RED[0] * n, RED[1] * n, RED[2] * n, .1 * n, 0); if (aimed) fx.line(P.x, P.y, P.z, me.x, me.y, me.z, a * .35, b * .35, 1.6 * n, 1.2 * n, 1 * n, 0, 0);
+    const { f, st } = this; if (!f?.mix) return; const { fx, cam } = { fx: st.api.fx, cam: st.cam.position }, me = st.reel.ships[0].g.position, thick = (p) => p.distanceTo(cam) * .0011; const C = f.mix.siege, k = C?.k ?? this.k, weapon = C?.weapon ?? this.weapon ?? 'railgun', want = C ? (C.hit == null ? .7 * sat(f.s[C.k].T) : .7 + .3 * sat(1 - (C.hit - f.t) / MIX.siege.aim)) : 0, dt = Math.min(.1, st.dt || 0); if (C) { this.k = C.k; this.weapon = C.weapon; } this.g += (want - this.g) * (1 - Math.exp(-dt * (want < this.g ? 9 : 5)));
+    if (k && this.g > .01 && !st.wrecks[k]) {
+      const nev = isNeven(weapon), { muzzle: p, dir } = this.mouth(k, weapon), L = st.reel.ships[k].len, g = this.g, s = st.sec, aimed = C?.hit != null, beat = aimed ? .78 + .22 * Math.sin(s * 34) : 1, w = Math.max(1, p.distanceTo(cam) / 2600), col = nev ? NEV : RED, hot = nev ? NEV_HOT : HOT; P.copy(p);
+      for (let i = 0; i < 30; i++) { const u = (s * (.9 + 1.6 * g) + i / 30 + rnd(i) * .2) % 1, q = (1 - u) ** 1.6, a = rnd(i * 3 + 1) * TAU, h = rnd(i * 3 + 2) * 2 - 1, r = L * (.1 + .16 * rnd(i * 3)) * q, z = Math.sqrt(1 - h * h); D.set(Math.cos(a) * z, h, Math.sin(a) * z); A.copy(P).addScaledVector(D, r); B.copy(P).addScaledVector(D, r + L * .035 * (.3 + q)); const n = 1.4 * g * u; fx.line(B.x, B.y, B.z, A.x, A.y, A.z, .8 * w, 2.4 * w, hot[0] * n, hot[1] * n, hot[2] * n, 0, 0); }
+      fx.glow(P, (50 + 150 * g) * w, col, .75 * g * beat); fx.glow(P, (14 + 40 * g) * w, hot, 2.2 * g * beat); fx.glow(P, (3 + 9 * g) * w, WHITE, 5 * g * g * beat, 3);
+      // for a Nevenium Lance turret, show the slewing beam direction until locked; when aimed or spinal, lock onto the player
+      const end = weapon === 'nevenium_lance' && !aimed ? Q.copy(P).addScaledVector(dir, P.distanceTo(me)) : Q.copy(me);
+      const n = aimed ? 1.15 * beat : .14 + .32 * g, m = aimed ? 2.3 : 1.1, a = thick(P) * m, b = thick(end) * m;
+      fx.line(P.x, P.y, P.z, end.x, end.y, end.z, a, b, col[0] * n, col[1] * n, col[2] * n, .1 * n, 0);
+      if (aimed) fx.line(P.x, P.y, P.z, end.x, end.y, end.z, a * .38, b * .38, (nev ? 1.4 : 1.6) * n, (nev ? 1.9 : 1.2) * n, (nev ? 2.4 : 1) * n, 0, 0);
     }
-    for (const s of this.shots) this.shot(s, t, fx, thick); this.shots = this.shots.filter((s) => t < s.go + SHOT.fly + SHOT.trail + 1); for (const q of this.l) this.salvo(q, t, fx, me); this.l = this.l.filter((q) => q.end == null || t < q.end + 3);
+    // shot-off Lance turret capacitor bursts
+    for (const q of this.pops) { const a = t - q.at; if (a < 0 || a > 2.2) continue; const { muzzle: p } = this.mouth(q.k, 'nevenium_lance'); bang(fx, p, D.set(0, 1, 0), a, 1.9, 131 + q.k); fx.glow(p, 110 * Math.exp(-a * 2.5), NEV, 2.6 * Math.exp(-a * 3)); }
+    this.pops = this.pops.filter((q) => t - q.at < 2.4);
+    for (const s of this.shots) this.shot(s, t, fx, thick); this.shots = this.shots.filter((s) => t < s.go + SHOT.fly + SHOT.trail + 1.4); for (const q of this.l) this.salvo(q, t, fx, me); this.l = this.l.filter((q) => q.end == null || t < q.end + 3);
   }
   // a shot that misses goes clear of the hull, on the side where he was: the box of the ship says how far out that is
   clears(s) { const c = this.st.reel.ships[0], me = c.g.position, d = D.copy(s.d).normalize(), e = V().copy(s.b).sub(me); e.addScaledVector(d, -e.dot(d)); if (e.lengthSq() < 1) e.set(0, 1, 0).addScaledVector(d, -d.y); e.normalize(); const h = c.box.getSize(A), m = c.box.getCenter(B).applyMatrix4(c.g.matrixWorld).sub(me).dot(e); let out = m; ['x', 'y', 'z'].forEach((k, i) => { out += .5 * h[k] * Math.abs(U.setFromMatrixColumn(c.g.matrixWorld, i).dot(e)); }); s.b.copy(me).addScaledVector(e, Math.max(out + SHOT.wide, 60)); }
-  // the shot: its trail stays for a moment. While time stands, the slug hangs beside him and creeps on
+  // the shot: railgun fires a super-heated kinetic slug; Nevenium Lance/Cannon fires a sustained cyan-violet focused beam with compressed-light rings
   shot(s, t, fx, thick) {
-    const a = t - s.go, { st } = this; if (a < 0) return; if (!s.a) { s.a = this.mouth(s.k).muzzle.clone(); s.b = s.miss ? st.base(V()).add(V(...s.was)) : st.reel.ships[0].g.position.clone(); s.d = s.b.clone().sub(s.a); if (s.miss) { this.clears(s); s.d.copy(s.b).sub(s.a); } s.far = s.d.length(); s.d.divideScalar(s.far || 1); } const v = s.far / SHOT.fly, x = s.level != null ? s.far - SHOT.beside + v * (t - s.level) : Math.min(a * v, s.miss ? s.far - SHOT.beside : s.far), go = s.miss ? Math.min(x, s.far + 9000) : Math.min(x, s.far), old = Math.exp(-Math.max(0, a - .1) * 4.5), H = P.copy(s.a).addScaledVector(s.d, go);
+    const a = t - s.go, { st } = this; if (a < 0) return;
+    if (!s.a) { s.a = this.mouth(s.k, s.weapon).muzzle.clone(); s.b = s.miss ? st.base(V()).add(V(...s.was)) : st.reel.ships[0].g.position.clone(); s.d = s.b.clone().sub(s.a); if (s.miss) { this.clears(s); s.d.copy(s.b).sub(s.a); } s.far = s.d.length(); s.d.divideScalar(s.far || 1); }
+    if (isNeven(s.weapon)) {
+      const life = s.weapon === 'nevenium_cannon' ? 1.15 : .95, fade = sat(a * 16) * (1 - sat((a - life * .65) / (life * .45)));
+      if (fade <= .01) return;
+      const reach = s.miss ? s.far + 9000 : s.far, H = P.copy(s.a).addScaledVector(s.d, reach), scale = s.weapon === 'nevenium_cannon' ? 1.35 : 1.0, beat = .88 + .12 * Math.sin(st.sec * 48);
+      fx.glow(s.a, 340 * scale, NEV, 2.8 * fade * beat); fx.glow(s.a, 95 * scale, WHITE, 5.5 * fade, 3);
+      // outer cyan-violet plasma sheath, mid incandescent beam, razor white core
+      fx.line(s.a.x, s.a.y, s.a.z, H.x, H.y, H.z, thick(s.a) * 5.2 * scale, thick(H) * 5.8 * scale, NEV_DEEP[0] * .45 * fade, NEV_DEEP[1] * .45 * fade, NEV_DEEP[2] * .45 * fade, 0, 0);
+      fx.line(s.a.x, s.a.y, s.a.z, H.x, H.y, H.z, thick(s.a) * 2.2 * scale, thick(H) * 2.4 * scale, NEV[0] * 1.45 * fade * beat, NEV[1] * 1.45 * fade * beat, NEV[2] * 1.45 * fade * beat, 0, 0);
+      fx.line(s.a.x, s.a.y, s.a.z, H.x, H.y, H.z, thick(s.a) * .72 * scale, thick(H) * .78 * scale, 2.8 * fade, 3.1 * fade, 3.4 * fade, 0, 0);
+      // travelling rings of compressed Nevenium light walking down the beam
+      A.set(s.d.y, -s.d.x, .3).cross(s.d).normalize(); B.crossVectors(s.d, A);
+      for (let i = 0; i < 8; i++) {
+        const u = ((a * 1.8 + i / 8) % 1), dist = u * Math.min(reach, s.far + 1400), rad = (24 + 26 * Math.sin(u * Math.PI)) * scale;
+        Q.copy(s.a).addScaledVector(s.d, dist);
+        let prev = null;
+        for (let j = 0; j <= 10; j++) {
+          const ang = j / 10 * TAU, px = Q.x + (A.x * Math.cos(ang) + B.x * Math.sin(ang)) * rad, py = Q.y + (A.y * Math.cos(ang) + B.y * Math.sin(ang)) * rad, pz = Q.z + (A.z * Math.cos(ang) + B.z * Math.sin(ang)) * rad;
+          if (prev) fx.line(prev[0], prev[1], prev[2], px, py, pz, 2.2 * scale, 2.2 * scale, NEV_HOT[0] * fade * .9, NEV_HOT[1] * fade * .9, NEV_HOT[2] * fade * .9, 0, 0);
+          prev = [px, py, pz];
+        }
+      }
+      if (!s.miss && a < 1.3) { fx.glow(s.b, 140 * scale, NEV, 2.4 * fade); bang(fx, s.b, A.copy(s.d).negate(), a, 2.4 * scale, 89); }
+      return;
+    }
+    const v = s.far / SHOT.fly, x = s.level != null ? s.far - SHOT.beside + v * (t - s.level) : Math.min(a * v, s.miss ? s.far - SHOT.beside : s.far), go = s.miss ? Math.min(x, s.far + 9000) : Math.min(x, s.far), old = Math.exp(-Math.max(0, a - .1) * 4.5), H = P.copy(s.a).addScaledVector(s.d, go);
     fx.glow(s.a, 420, HOT, 2.6 * Math.exp(-a * 6)); fx.glow(s.a, 130, WHITE, 5 * Math.exp(-a * 9), 3); if (old > .01) { fx.line(s.a.x, s.a.y, s.a.z, H.x, H.y, H.z, thick(s.a) * 3, thick(H) * 3.4, HOT[0] * .55 * old, HOT[1] * .5 * old, HOT[2] * .5 * old, 0, 0); fx.line(s.a.x, s.a.y, s.a.z, H.x, H.y, H.z, thick(s.a), thick(H) * 1.1, 2.4 * old, 2 * old, 1.6 * old, 0, 0); }
     if (s.miss && go < s.far + 8900) { /* the slug itself: white at the tip, red hot behind it, with the light that it tears out of its way */ const T = Q.copy(H).addScaledVector(s.d, -210); fx.line(T.x, T.y, T.z, H.x, H.y, H.z, 2, 13, 2.6, 1.3, .6, 0, 0); fx.line(T.x, T.y, T.z, H.x, H.y, H.z, .6, 5, 3.4, 3, 2.7, 0, 0); fx.glow(H, 52, HOT, 1.5); fx.glow(H, 15, WHITE, 5, 3); A.set(s.d.y, -s.d.x, .3).cross(s.d).normalize(); B.crossVectors(s.d, A); for (let i = 0; i < 9; i++) { const w = i / 9 * TAU + .3 * rnd(i), r = 10 + 34 * rnd(i + 5); U.copy(A).multiplyScalar(Math.cos(w)).addScaledVector(B, Math.sin(w)); D.copy(H).addScaledVector(s.d, -30 - 150 * rnd(i + 9)).addScaledVector(U, r); fx.line(D.x - s.d.x * 70, D.y - s.d.y * 70, D.z - s.d.z * 70, D.x, D.y, D.z, .4, 1.5, 1.2, .8, .5, 0, 0); } }
     if (!s.miss && a > SHOT.fly && a < 1.6) bang(fx, s.b, A.copy(s.d).negate(), a - SHOT.fly, 3.4, 77);
