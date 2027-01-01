@@ -314,9 +314,9 @@ else {
     const steps = [];
     Object.assign(s, {
       gives: 1, held: false, ms: [], wait: 0, fleets: [], sun: { castShadow: true, shadow: { intensity: 1 } },
-      soft: false, m: { free: false }, war: { over: null },
+      soft: false, m: { roam: false }, war: { over: null },
       fit() {},
-      step(i, quiet) { steps.push([this.gives, i, s.m.free, !!s.war.over]); BigStage.prototype.step.call(this, i, true); this.wait = 0; void quiet; },
+      step(i, quiet) { steps.push([this.gives, i, s.m.roam, !!s.war.over]); BigStage.prototype.step.call(this, i, true); this.wait = 0; void quiet; },
     });
     const feed = (ms, windows = 1) => { for (let w = 0; w < windows; w++) for (let i = 0; i < 45; i++) s.govern(ms); };
 
@@ -327,21 +327,21 @@ else {
     feed(40, 5);
     assert.equal(s.gives, 2, 'no second step down during the same fight');
     // When ship flies free: deferred step (2+2=4 after sustained >34ms) runs right away
-    s.m.free = true;
+    s.m.roam = true;
     s.govern(16);
     assert.equal(s.gives, 4, 'deferred step runs when ship flies free');
 
     // Deferred step down is cancelled if pictures become fast again before fight ends
-    s.m.free = false; s.gives = 1; s.fell = null; s.cap = 0; s.slow = null; s.want = null;
+    s.m.roam = false; s.gives = 1; s.fell = null; s.cap = 0; s.slow = null; s.want = null;
     feed(40, 1); // steps 1->2, queues want = 3
     assert.equal(s.gives, 2);
     feed(16, 1); // fast again -> cancels waiting step down
-    s.m.free = true;
+    s.m.roam = true;
     s.govern(16);
     assert.equal(s.gives, 2, 'deferred step down cancelled when frames turn fast');
 
     // Enter a new fight at gives=4; fast frames for 20 windows must NEVER step up during the fight
-    s.m.free = false; s.gives = 4; s.slow = null; s.fell = null; s.cap = 0; s.want = null;
+    s.m.roam = false; s.gives = 4; s.slow = null; s.fell = null; s.cap = 0; s.want = null;
     feed(10, 20);
     assert.equal(s.gives, 4, 'never a step up during a fight');
     // Battle ends: deferred step up (4->3) runs right away
@@ -350,34 +350,34 @@ else {
     assert.equal(s.gives, 3, 'deferred step up runs when battle is over');
 
     // Bounce-back (fell.n >= 2 && m < 36) must NEVER step up during a fight
-    s.war.over = null; s.m.free = true; s.gives = 1; s.fell = null; s.cap = 0; s.slow = null; s.want = null;
+    s.war.over = null; s.m.roam = true; s.gives = 1; s.fell = null; s.cap = 0; s.slow = null; s.want = null;
     feed(33, 1); // free: steps 1->2, fell={ms:33, from:1, n:0, at:1}
     assert.equal(s.gives, 2);
-    s.m.free = false;
+    s.m.roam = false;
     feed(33, 1); // in fight: fell.n=1, steps 2->3 (one step down allowed)
     assert.equal(s.gives, 3);
     feed(33, 3); // in fight: fell.n=2 && m<36 wants to bounce back to 1 -> must NOT step up in fight
     assert.equal(s.gives, 3, 'bounce-back must wait until fight ends');
-    s.m.free = true;
+    s.m.roam = true;
     s.govern(16);
     assert.equal(s.gives, 1, 'deferred bounce-back runs when free');
 
     // Bounce-back still works from the second-to-last step (step 5 -> 6 -> back to 5) in free flight
-    s.m.free = true; s.gives = GIVES.length - 2; s.fell = null; s.cap = 0; s.slow = null; s.want = null;
+    s.m.roam = true; s.gives = GIVES.length - 2; s.fell = null; s.cap = 0; s.slow = null; s.want = null;
     feed(25, 1); // steps 5->6
     assert.equal(s.gives, GIVES.length - 1);
     feed(25, 2); // two slow windows at last step -> bounces back to 5
     assert.equal(s.gives, GIVES.length - 2, 'bounce-back works at the last gives step in free flight');
 
     // Stale deferred step-up is cancelled if frames turn slow even at max gives
-    s.m.free = false; s.gives = GIVES.length - 1; s.slow = null; s.cap = 0; s.fell = null; s.want = null;
+    s.m.roam = false; s.gives = GIVES.length - 1; s.slow = null; s.cap = 0; s.fell = null; s.want = null;
     feed(10, 16); // queues want = GIVES.length - 2
     assert.equal(s.gives, GIVES.length - 1);
     feed(30, 1); // turns slow at max gives -> cancels deferred step-up
-    s.m.free = true;
+    s.m.roam = true;
     s.govern(16);
     assert.equal(s.gives, GIVES.length - 1, 'stale step-up cancelled after slow frames');
-    assert.ok(steps.every(([from, to, free, over]) => free || over || to > from), 'no step up while in a fight');
+    assert.ok(steps.every(([from, to, roam, over]) => roam || over || to > from), 'no step up while in a fight');
   });
 
   test('same seed gives the same battle and Fleet state with and without warm-up (no RNG or table drift)', async () => {

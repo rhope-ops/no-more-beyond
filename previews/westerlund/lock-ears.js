@@ -49,14 +49,15 @@ const maker = (s, or) => { const w = String(s?.model || '').slice(0, 3); return 
 export const weapon = (what, who, z) => { const n = `${CAT[what] || 'rail'}-${who}-${z}`; return NAMED[n] || n; };
 // the names of the sounds that a fight needs. f: the fight. A ship of another maker brings its own. s.arms: what it fires besides beams, if it does
 // whom you fight: the maker with the most hull. How far the fight is: 0 before the first hit, 1, 2 when little of them is left
-export function foe(f) { const n = {}; for (const s of f.s || f.foes) { const m = s !== f.me && s.k !== 0 && !s.mate ? maker(s) : null; if (m) n[m] = (n[m] || 0) + (s.full || 1); } return Object.keys(n).sort((a, b) => n[b] - n[a])[0] || null; }
+export function foe(f) { const n = {}; for (const s of f.allShips || f.s || f.foes) { const m = s !== f.me && s !== f.own && s.k !== 0 && !s.mate && (s.side == null || s.side === 1) ? maker(s) : null; if (m) n[m] = (n[m] || 0) + (s.full || 1); } return Object.keys(n).sort((a, b) => n[b] - n[a])[0] || null; }
 export function stage(f, blood) { let all = 0, left = 0; for (const s of f.s) if (s.k && !s.mate) { all += s.full || 0; left += s.gone ? 0 : s.hull || 0; } return blood && all && left < all * TURNS.end ? 2 : blood || f.t > TURNS.stalk ? 1 : 0; }
 export function needs(f) {
   const big = f.big > 1, W = WAYS, l = new Set(), put = (...n) => { for (const x of n) l.add(x); }, w = maker(f.me, 'exu'), small = f.me.len < 300;
+  const allFoes = f.allShips ? f.allShips.filter((s) => s.side === 1) : f.foes;
   if (w === 'exu') { put(...W.light, 'growl', CAST.echo, CAST.battery, ...(big ? W.siege : small ? [] : W.lance), ...(big ? W.great : W.beam), ...W.missile); if (!small) for (const n of big ? W.siege : W.lance) put(LOADS[n]); } else put(weapon('light', w, 'S'), weapon('slug', w, size(f.me)), weapon('slug', w, small ? 'M' : 'L'), weapon('beam', w, size(f.me)), weapon('missile', w, 'M'));
-  put(...Object.values(CAST), ...W.shield, ...W.broken, ...W.own, ...W.death, 'breath', 'boost', 'burn', 'tick', 'tock', 'solved', 'dry', 'flare', 'slows', 'snap'); for (const s of f.foes) for (const a of s.arms || ['beam']) put(weapon(a, maker(s, 'cng'), size(s))); for (const s of f.mates || []) put(weapon('light', maker(s, 'exu'), size(s)));
-  for (const s of [...f.foes, ...(f.mates || [])]) { const m = maker(s); if (m && m !== 'std') put(...['shield', 'broken', 'hull', 'death'].map((k) => `${k}-${m}`)); if (m === 'mma') put('cry', `scream-${size(s).toLowerCase()}`); }
-  if (f.mix) put('lock', 'gathers', 'cannon', 'seeks', 'nears', 'spools', 'bears', ...f.foes.filter((s) => s.type === 'missile').map((s) => weapon('missile', maker(s, 'cng'), 'M')));
+  put(...Object.values(CAST), ...W.shield, ...W.broken, ...W.own, ...W.death, 'breath', 'boost', 'burn', 'tick', 'tock', 'solved', 'dry', 'flare', 'slows', 'snap'); for (const s of allFoes) for (const a of s.arms || ['beam']) put(weapon(a, maker(s, 'cng'), size(s))); for (const s of f.mates || []) put(weapon('light', maker(s, 'exu'), size(s)));
+  for (const s of [...allFoes, ...(f.mates || [])]) { const m = maker(s); if (m && m !== 'std') put(...['shield', 'broken', 'hull', 'death'].map((k) => `${k}-${m}`)); if (m === 'mma') put('cry', `scream-${size(s).toLowerCase()}`); }
+  if (f.mix) put('lock', 'gathers', 'cannon', 'seeks', 'nears', 'spools', 'bears', ...allFoes.filter((s) => s.type === 'missile').map((s) => weapon('missile', maker(s, 'cng'), 'M')));
   if (f.spine) put('lock', 'slip', 'gathers', 'cannon', 'cleaves'); if (f.how.chain) put('opens', 'lock', 'strain', 'slip'); if (f.how.paint === 'key') put('cut', 'opens'); return [...l];
 }
 const s0 = (f, k) => f?.s?.[k];
