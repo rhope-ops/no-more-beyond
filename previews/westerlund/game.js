@@ -12,6 +12,8 @@ import { fresh as freshRun, read as readRun, write as writeRun } from './runsave
 import { TABS, GOOD, WHO, pod, contact, tug, gate, ESCORT, revolt, hush, talk, gang, summary, asked, around, data, redo, said } from './game-panels.js';
 import { onPage } from './radar-page.js';
 import { shipOn } from './radar.js';
+import { openOpening } from './opening-page.js';
+import { WAKE_AT_FACTION_PORT, defaultBgForFaction } from './opening.js';
 const $ = (s) => document.querySelector(s), face = $('#face'), hud = $('#hud'), esc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 const el = (tag, o = {}, ...kids) => { const { attr, ...p } = o, e = Object.assign(document.createElement(tag), p); for (const k in attr) e.setAttribute(k, attr[k]); e.append(...kids.filter((k) => k != null)); return e; };
 const SAVE = 'westerlund-game', RUNSAVE = 'westerlund-run', LOOK = 'westerlund-look', store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); return true; } catch { return false; } } };
@@ -25,9 +27,9 @@ class Stage extends Show {
 }
 
 class Page {
-  constructor() { this.host = new Host(); this.stage = new Stage(); this.v = null; this.mode = 'start'; this.tab = 'trade'; this.news = []; this.says = ''; this.sheet = sheet('hud'); this.ears = this.stage.sound; hud.append(this.sheet, this.ears.panel()); this.radar = onPage(this, hud); this.busy = false; this.frames = []; this.ui = { form: {} }; this.desk = false;
+  constructor() { this.host = new Host(); this.stage = new Stage(); this.v = null; this.mode = 'opening'; this.opening = null; this.openingFaction = 'exu'; this.openingResult = null; this.tab = 'trade'; this.news = []; this.says = ''; this.sheet = sheet('hud'); this.ears = this.stage.sound; hud.append(this.sheet, this.ears.panel()); this.radar = onPage(this, hud); this.busy = false; this.frames = []; this.ui = { form: {} }; this.desk = false;
     this.sheet.addEventListener('input', (q) => { if (q.target.name) this.ui.form[q.target.name] = q.target.value; }); this.sheet.addEventListener('change', (q) => { if (q.target.tagName === 'SELECT') { if (q.target.name) { this.ui.form[q.target.name] = q.target.value; if (/^(built|use)/.test(q.target.name)) this.ui.cost = null; } this.draw(); } });
-    this.sheet.addEventListener('click', (q) => { const b = q.target.closest('[data-do]'); if (b && !b.disabled) this.order(...b.dataset.do.split('|')); }); addEventListener('keydown', (q) => { if (q.target.matches('input,select,summary')) return; if (this.mode === 'fight') return; if (this.mode === 'hub') { if (this.stage.view?.key?.(q.key)) q.preventDefault(); else if (q.key === 'Escape') { q.preventDefault(); this.order('here'); } return; } if (q.key === 'm' && this.v && this.v.me.ship && !this.v.me.meet) this.order(this.mode === 'map' ? 'here' : 'map', 'field'); if (q.key === 'Escape' && this.mode === 'map') this.order(this.field ? 'map' : 'here'); });
+    this.sheet.addEventListener('click', (q) => { const b = q.target.closest('[data-do]'); if (b && !b.disabled) this.order(...b.dataset.do.split('|')); }); addEventListener('keydown', (q) => { if (q.target.matches('input,select,summary')) return; if (this.mode === 'fight' || this.mode === 'opening') return; if (this.mode === 'hub') { if (this.stage.view?.key?.(q.key)) q.preventDefault(); else if (q.key === 'Escape') { q.preventDefault(); this.order('here'); } return; } if (q.key === 'm' && this.v && this.v.me.ship && !this.v.me.meet) this.order(this.mode === 'map' ? 'here' : 'map', 'field'); if (q.key === 'Escape' && this.mode === 'map') this.order(this.field ? 'map' : 'here'); });
     let hold = null; face.addEventListener('pointerdown', (q) => { if (q.target.closest('button,input,select,summary,.pan,a,[data-live]')) return; hold = [q.clientX, q.clientY]; }); addEventListener('pointermove', (q) => { if (!hold || !q.buttons) { hold = null; return; } this.stage.view?.drag?.((q.clientX - hold[0]) / face.clientWidth, (q.clientY - hold[1]) / face.clientHeight); hold = [q.clientX, q.clientY]; this.stage.dirty = true; }); face.addEventListener('wheel', (q) => { if (!this.stage.view?.zoom) return; q.preventDefault(); this.stage.view.zoom(Math.exp(q.deltaY * .001)); this.stage.dirty = true; }, { passive: false });
     addEventListener('message', (e) => { const f = face.querySelector('.start-live'); if (!f || e.source !== f.contentWindow || (location.origin !== 'null' && e.origin !== location.origin) || !e.data?.start?.ok || this.mode !== 'start') return; this.order('new', e.data.start); });
     this.stage.broke = (x) => { if (this.mode === 'fight') { this.mode = 'broken'; hud.hidden = false; this.draw(); return; } this.says = `This view stopped: ${x.message}`; this.mode = 'map'; this.draw(); }; const size = () => { const k = Math.min(innerWidth / 1920, innerHeight / 1080); hud.style.transform = `translate(${(innerWidth - 1920 * k) / 2}px,${(innerHeight - 1080 * k) / 2}px) scale(${k})`; }; size(); addEventListener('resize', size);
@@ -43,20 +45,22 @@ class Page {
   async recordEnd(was = null) { if (!this.v?.run?.ended || was?.run?.ended || this.recordedEnd) return; this.recordedEnd = true; const next = await this.host.call('ask', { id: 'story', what: 'runSave', q: { save: this.runMeta() } }); if (next) store.set(RUNSAVE, writeRun(next)); }
   async save() { if (!store.set(SAVE, await this.host.call('save')) && !this.full) { this.full = true; this.news.unshift('This browser cannot save the game. It is lost when you close the page.'); } }
   async do_new(fromStart) {
+    this.opening?.dispose?.(); this.opening = null; hud.hidden = false;
+    const targetFaction = (fromStart && typeof fromStart === 'object' ? fromStart.faction : null) || this.openingFaction || 'exu';
     const seed = +this.sheet.querySelector('.seed')?.value || 1 + Math.floor(Math.random() * 99999);
-    const chosenBg = fromStart && typeof fromStart === 'object' ? (fromStart.bg || (fromStart.life === 'volunteer' || fromStart.life === 'custom' ? 'exu.volunteer' : 'exu.officer')) : (this.sheet.querySelector('select[name="bg"]')?.value ?? this.ui.form.bg ?? '');
+    const chosenBg = fromStart && typeof fromStart === 'object' ? (fromStart.bg || (fromStart.life === 'volunteer' || fromStart.life === 'custom' ? 'exu.volunteer' : defaultBgForFaction(targetFaction))) : (this.sheet.querySelector('select[name="bg"]')?.value ?? this.ui.form.bg ?? '');
     const hasBg = Object.hasOwn(BACKGROUNDS, chosenBg), B = hasBg ? BACKGROUNDS[chosenBg] : null;
     const rawFam = (fromStart && typeof fromStart === 'object' ? fromStart.family : null) || this.sheet.querySelector('select[name="family"]')?.value || this.ui.form.family || (B?.families ? Object.keys(B.families)[0] : '');
     const hasFam = hasBg && Object.hasOwn(B.families || {}, rawFam);
     const old = store.get(SAVE); if (old) store.set(`${SAVE}-old`, old);
     this.news = []; this.recordedEnd = false; this.startChoice = fromStart && typeof fromStart === 'object' ? fromStart : null;
-    const r = await this.host.call('new', { seed, ...(hasBg && { bg: chosenBg }), ...(hasFam && { family: rawFam }), sandbox: true, save: this.runMeta() });
+    const r = await this.host.call('new', { seed, ...(hasBg && { bg: chosenBg }), ...(hasFam && { family: rawFam }), faction: targetFaction, wakeAtFactionPort: WAKE_AT_FACTION_PORT, sandbox: true, save: this.runMeta() });
     this.take(r);
     this.says = r.a && !r.a.ok ? (r.a.why || 'Could not start that background.') : fromStart?.captain ? `Welcome aboard${fromStart.ship?.name ? ` ${fromStart.ship.name}` : ''}, Captain ${fromStart.captain}.${B ? ` ${B.name}.` : ''}` : hasBg ? `${B.name}. ${B.who}` : 'You start with an old ship and a small sum of money. Buy goods here, or open the map and choose a place.';
     await this.save(); await this.see();
   }
-  async do_load() { try { this.take(await this.host.call('load', { text: store.get(SAVE) })); this.recordedEnd = !!this.v?.run?.ended; } catch (x) { console.error(x); this.says = 'This saved game does not open. Start a new game.'; this.draw(); return; } this.says = ''; await (this.v.fight ? this.fight() : this.see()); }
-  do_start() { this.battle?.dispose?.(); this.battle = null; hud.hidden = false; this.mode = 'start'; this.says = ''; this.stage.drop(); face.replaceChildren(); this.draw(); }
+  async do_load() { this.opening?.dispose?.(); this.opening = null; hud.hidden = false; try { this.take(await this.host.call('load', { text: store.get(SAVE) })); this.recordedEnd = !!this.v?.run?.ended; } catch (x) { console.error(x); this.says = 'This saved game does not open. Start a new game.'; this.draw(); return; } this.says = ''; await (this.v.fight ? this.fight() : this.see()); }
+  do_start() { this.battle?.dispose?.(); this.battle = null; this.opening?.dispose?.(); this.opening = null; hud.hidden = false; this.mode = 'opening'; this.says = ''; this.stage.drop(); face.replaceChildren(); this.draw(); }
   async act(id, name, o) { const was = this.v, a = this.take(await this.host.call('act', { id, name, o })); this.says = a.said || (a.ok ? '' : a.why || ''); this.ears.told(id, name, a, was, this.v); await this.recordEnd(was); await this.save(); return a; }
 
   // the maps: the star system, or the field of one body (f: its id; 'field': the one where you are). star: another star system, that a gate leads to
@@ -122,8 +126,32 @@ class Page {
   // ---------- what stands on the screen
   draw() {
     const v = this.v;
+    if (this.mode === 'opening') {
+      hud.hidden = true;
+      face.querySelector('.start-live')?.remove();
+      if (!this.opening) {
+        this.opening = openOpening(face, {
+          initialFaction: this.openingFaction,
+          hasSave: !!store.get(SAVE),
+          onContinue: () => { this.opening = null; hud.hidden = false; this.order('load'); },
+          onDone: (snap) => {
+            this.opening = null;
+            this.openingFaction = snap.faction || this.openingFaction;
+            this.openingResult = snap;
+            this.mode = 'start';
+            hud.hidden = false;
+            this.draw();
+          },
+        });
+      }
+      this.ears.look(this);
+      put(this.sheet, '');
+      this.radar?.look();
+      return;
+    }
+    if (this.opening) { this.opening.dispose(); this.opening = null; }
     if (this.mode === 'start' && !face.querySelector('.start-live')) {
-      const f = el('iframe', { className: 'start-live', title: 'New game', src: './new-game.html' });
+      const f = el('iframe', { className: 'start-live', title: 'New game', src: `./new-game.html?faction=${encodeURIComponent(this.openingFaction || 'exu')}&lock=1` });
       face.replaceChildren(f);
     } else if (this.mode !== 'start') {
       face.querySelector('.start-live')?.remove();
@@ -132,7 +160,7 @@ class Page {
     put(this.sheet, this.mode === 'start' ? this.first() : this.mode === 'fight' ? '' : this.mode === 'hub' ? '<div class="bar"><span class="end"><button data-do="here">Close the ship</button></span></div>' : this.mode === 'broken' ? '<div class="pan"><h3>The fight does not open</h3><p>Try it again, or let your crew fight without pictures.</p><div class="acts"><button class="go" data-do="fight">Try again</button><button class="two" data-do="auto">Let the crew fight</button></div></div>' : `${this.bar(v)}${this.mode === 'map' ? this.card(v) : this.mode === 'here' ? this.here(v) : ''}<p class="say" aria-live="polite">${esc(this.mode === 'fly' ? 'You are on your way.' : this.says)}</p><div class="news">${this.news.slice(0, 3).map((l) => `<p>${esc(l)}</p>`).join('')}</div>`);
     this.radar?.look();
   }
-  first() { const old = store.get(SAVE), meta = this.runMeta(), bg = Object.hasOwn(BACKGROUNDS, this.ui.form.bg || '') ? this.ui.form.bg : '', B = bg ? BACKGROUNDS[bg] : null, fams = B?.families ? Object.keys(B.families) : null, fam = fams ? (fams.includes(this.ui.form.family) ? this.ui.form.family : fams[0]) : '', opts = [['', 'Standard sandbox (Second Shift)'], ...Object.entries(BACKGROUNDS).map(([k, q]) => [k, `${q.faction ? WHO[q.faction] : 'Independent'} — ${q.name}`])]; return `<div class="start quick"><div class="acts">${old ? '<button class="go" data-do="load">Continue</button>' : ''}<button class="two" data-do="new">Quick start</button></div><label>World seed<input class="seed" inputmode="numeric" placeholder="any" value="${esc(this.ui.form.seed ?? '')}" name="seed"></label><details><summary>Independent / Family</summary><label>Background <select name="bg">${opts.map(([k, label]) => `<option value="${esc(k)}"${k === bg ? ' selected' : ''}>${esc(label)}</option>`).join('')}</select></label>${fams ? `<label>Family <select name="family">${fams.map((k) => `<option value="${esc(k)}"${k === fam ? ' selected' : ''}>${esc(k[0].toUpperCase() + k.slice(1))} (${esc(B.families[k].trade)})</option>`).join('')}</select></label>` : ''}</details>${meta.run > 1 ? `<p>New Game+ (run ${meta.run})</p>` : ''}${this.says ? `<p role="alert">${esc(this.says)}</p>` : ''}</div>`; }
+  first() { const old = store.get(SAVE), meta = this.runMeta(), bg = Object.hasOwn(BACKGROUNDS, this.ui.form.bg || '') ? this.ui.form.bg : '', B = bg ? BACKGROUNDS[bg] : null, fams = B?.families ? Object.keys(B.families) : null, fam = fams ? (fams.includes(this.ui.form.family) ? this.ui.form.family : fams[0]) : '', notes = bg ? promises(bg) : [], opts = [['', 'Standard sandbox (Second Shift)'], ...Object.entries(BACKGROUNDS).map(([k, q]) => [k, `${q.faction ? WHO[q.faction] : 'Independent'} — ${q.name}`])]; return `<div class="start quick"><div class="acts">${old ? '<button class="go" data-do="load">Continue</button>' : ''}<button class="two" data-do="new">Quick start</button></div><label>World seed<input class="seed" inputmode="numeric" placeholder="any" value="${esc(this.ui.form.seed ?? '')}" name="seed"></label><details><summary>Independent / Family</summary><label>Background <select name="bg">${opts.map(([k, label]) => `<option value="${esc(k)}"${k === bg ? ' selected' : ''}>${esc(label)}</option>`).join('')}</select></label>${fams ? `<label>Family <select name="family">${fams.map((k) => `<option value="${esc(k)}"${k === fam ? ' selected' : ''}>${esc(k[0].toUpperCase() + k.slice(1))} (${esc(B.families[k].trade)})</option>`).join('')}</select></label>` : ''}${notes.map((q) => `<p>${esc(q.name)}: ${esc(q.text)}</p>`).join('')}</details>${meta.run > 1 ? `<p>New Game+ (run ${meta.run})</p>` : ''}${this.says ? `<p role="alert">${esc(this.says)}</p>` : ''}</div>`; }
   bar(v) { const s = v.me.ship, y = 2447 + Math.floor(v.day / 365), d = v.day % 365 + 1; return `<div class="bar"><span><b>Year ${y}, day ${d}</b></span><span><b>${num(v.me.credits)}</b> credits</span>${s ? `<span><b>${num(s.hold.nevenite || 0)} kg</b> nevenite</span><span${s.wear > .3 ? ' class="warn"' : ''}>Hull <b>${Math.round(100 * (1 - s.wear))}%</b></span><span>Free space <b>${t(s.room)} t</b></span>${v.supply?.stores?.length ? ((n) => `<span${n < 10 ? ' class="warn"' : ''}>Stores <b>${many(n, 'day')}</b></span>`)(Math.min(...v.supply.stores.map((q) => q.days))) : ''}` : ''}${v.rescue.debt + v.me.owe + (v.story?.debt || 0) ? `<span>Debt <b>${num(v.rescue.debt + v.me.owe + (v.story?.debt || 0))}</b></span>` : ''}<span class="end">${this.mode === 'map' && v.me.at ? '<button data-do="here">Close the map</button>' : this.mode === 'here' && !v.me.meet && s ? '<button data-do="hub">Go through the ship</button><button data-do="map|field">Hexes</button><button data-do="map">Star system</button>' : ''}${this.mode === 'here' && s && !v.me.meet && !v.me.here?.welcome ? `<button data-do="desk" aria-pressed="${this.desk}">Desk</button>` : ''}<button data-do="start">Menu</button></span></div>`; }
   who(f) { return f ? `<p class="o" style="color:${tint(f)}">${esc(WHO[f] || f)}</p>` : '<p class="o">Nobody owns it</p>'; }
   card(v) {

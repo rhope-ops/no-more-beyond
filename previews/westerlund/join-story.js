@@ -140,10 +140,11 @@ export default {
     'ship.lost'(w, my, x, e) { lost(w, my, x, e.ship); }, 'person.gone'(w, my, x, e) { lost(w, my, x, e.person); } },
   acts: {
     begin(w, my, x, q) {
-      const { bg, family, save, sandbox = false } = q || {};
+      const { bg, family, save, sandbox = false, faction = null, wakeAtFactionPort = false } = q || {};
       if (my.state) return { ok: false, why: 'This game has begun already.' }; if (w.sys.me?.trip || !w.me.at) return { ok: false, why: 'Finish your trip first.' }; if (!Object.hasOwn(BACKGROUNDS, bg ?? '')) return { ok: false, why: 'Choose a background.' }; if (family && !Object.hasOwn(BACKGROUNDS[bg].families || {}, family)) return { ok: false, why: 'Choose one of the four families.' }; const old = save == null ? null : readSave(JSON.stringify(save)); if (old && !old.ok) return { ok: false, why: old.why };
       const s = my.state = begin({ bg, family, save: old?.save, seed: w.seed }); if (sandbox) { s.mode = 'sandbox'; s.at = null; }
-      const at = Object.keys(w.places).find((p) => w.places[p].kind === 'capital' && w.places[p].own === s.own) || w.me.at || Object.keys(w.places)[0], had = w.money.me ?? 0;
+      const portFac = wakeAtFactionPort && faction ? faction : s.own;
+      const at = Object.keys(w.places).find((p) => w.places[p].kind === 'capital' && w.places[p].own === portFac) || Object.keys(w.places).find((p) => w.places[p].own === portFac) || Object.keys(w.places).find((p) => w.places[p].kind === 'capital' && w.places[p].own === s.own) || w.me.at || Object.keys(w.places)[0], had = w.money.me ?? 0;
       x.set('me', { faction: s.own }); my.lender = fresh0(w, bg); newShip(w, my, x, s, at, true); if (s.money !== had) must(s.money > had ? x.pay(null, 'me', s.money - had, 'start') : x.pay('me', null, had - s.money, 'start'), 'your first money');
       for (const f of F) { const d = w.sys.leaders?.C ? s.standing[f] * TEN : s.standing[f] * TEN - stands(w, f); if (d) x.stand(f, 'me', d, 'start'); } x.say('story.begin', { bg, faction: s.own, body: s.body, leaders: s.leaders, maker: s.ship.includes('/') ? s.ship.slice(0, 3) : null }); cast(w, my, x); provide(w, my, x); return { ok: true };
     },
