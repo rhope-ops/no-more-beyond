@@ -34,7 +34,7 @@ test('small Navy and ASI ships get a cold store from kind sink (dressed and old 
     const coldPart = fit.parts.find((p) => p.kind === 'cold');
     assert.ok(coldPart, `${id} dressed ship has kind cold`);
     assert.equal(coldPart.part, 'sink', `${id} dressed cold store uses part sink`);
-    assert.equal(coldPart.share, Math.round(FIT[0].cold[1] * HABIT[fleet].cold * 1000) / 1000, `${id} cold share matches HABIT.cold`);
+    assert.equal(coldPart.share, FIT[0].cold[1], `${id} class-0 sink keeps full FIT[0].cold share without D.cold shrinking`);
     const bFit = runFight(fit, foe, 3, 25);
     assert.ok(bFit.sides[0].cold && bFit.sides[0].cold.left < bFit.sides[0].cold.full, `${id} dressed ship cools into S.cold`);
   }

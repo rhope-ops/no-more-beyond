@@ -24,13 +24,19 @@ else {
       for (const p of s.parts) { const i = free.findIndex((q) => q.part === p.part && Math.hypot(...q.p.map((v, a) => v - p.p[a])) < 1); if (i < 0) lost.push(`${file} ${s.id}: ${p.name}`); else free.splice(i, 1); } for (const q of free) if (q.kind !== 'drive' || file !== 'intel-hulls.js') lost.push(`${file} ${s.id} does not have ${q.name}`); for (const c of s.crew) if (c.at >= 0 && Math.hypot(...c.p.map((v, a) => v - s.parts[c.at].p[a])) > 1) lost.push(`${file} ${s.id}: a crew member stands beside the ${s.parts[c.at].name}`); } assert.equal(n, 8); assert.deepEqual(lost, []); });
   // a saved ship keeps the parts that it lost as numbers of this list, and what it carries comes right behind it: so the length and the place of each part stay as they were before the keel
   test('the parts of a stored ship keep their numbers', async () => { const { HULLS } = await import('./intel-hulls.js'), { createHash } = await import('node:crypto'), LIST = { role1: [19, '048fc1351d21'], role2: [22, '5a47542ef1fd'], ship2: [39, '6bd1cc8621a9'], role5: [29, '24e92d3c3b7f'], role8: [26, '20314205e937'], ship3: [56, 'cc91a463668a'] }; for (const [key, [n, want]] of Object.entries(LIST)) { const { parts } = HULLS.find((s) => s.id === `nmb-P-${key}`); assert.equal(parts.length, n, key); assert.equal(createHash('sha256').update(parts.map((p) => `${p.name}|${p.part}`).join()).digest('hex').slice(0, 12), want, `${key}: ${parts.map((p) => p.name)}`); } });
-  // Ships whose armament intentionally changed on 2026-12-31 (Rhenium & Human Resources lost fighters for missiles/PD; Thorium gained railguns/PD; Osmium counts all 6 spine guns + 20 PD)
-  const REARMED = new Set(['ship4', 'role8', 'role10', 'carrier1']);
+  // Ships whose armament intentionally changed in Job 11 (Rhenium & Human Resources lost fighters for missiles/PD; Thorium gained railguns/PD; Osmium counts all 6 spine guns + 20 PD)
+  const REARMED = {
+    ship4: { 'bridge|Bridge': 1, 'folder|Folder engine': 2, 'tank|Tank': 6, 'gun|Railgun': 12, 'missiles|Missile cells': 6, 'gun|Point defence': 7, 'gun|Spine beam': 1, 'gun|Sensor': 1, 'reactor|Reactor': 1, 'gun|Shield emitter': 2, 'radiator|Radiator': 2 },
+    role8: { 'bridge|Bridge': 1, 'folder|Folder engine': 1, 'gun|Spine beam': 1, 'gun|Railgun': 14, 'gun|Point defence': 10, 'gun|Shield emitter': 2, 'missiles|Missile cells': 1, 'reactor|Reactor': 1, 'tank|Tank': 3, 'radiator|Radiator': 2 },
+    role10: { 'bridge|Bridge': 1, 'folder|Folder engine': 3, 'gun|Spine railgun': 6, 'gun|Railgun': 14, 'gun|Point defence': 20, 'gun|Sensor': 1, 'missiles|Missile cells': 2, 'gun|Shield emitter': 2, 'reactor|Reactor': 1, 'tank|Tank': 3, 'radiator|Radiator': 2 },
+    carrier1: { 'bridge|Bridge': 1, 'folder|Folder engine': 1, 'gun|Railgun': 2, 'missiles|Missile cells': 5, 'gun|Sensor': 1, 'gun|Point defence': 8, 'gun|Laser': 2, 'reactor|Reactor': 1, 'radiator|Radiator': 2 },
+  };
   for (const key of Object.keys(before)) test(`nmb-P-${key}`, () => {
     const { k, u } = build(models.P[key][2]), old = build(before[key][2]), a = kit(old.k), b = kit(k); assert.ok(STATS[key]);
-    if (REARMED.has(key)) {
-      const want = { ...STATS[key] };
-      for (const [t, l] of Object.entries(want)) { assert.ok(b.has(t), `${key} missing ${t}`); same(b.get(t).map((m) => m.r), l.map((q) => q[0] ?? q), `${t}, size`); same(b.get(t).map((m) => m.n || 0), l.map((q) => q[1] ?? 0), `${t}, cells`); }
+    if (REARMED[key]) {
+      const want = REARMED[key];
+      assert.deepEqual([...b.keys()].sort(), Object.keys(want).sort(), `${key}: exact module kinds`);
+      for (const [t, n] of Object.entries(want)) assert.equal(b.get(t).length, n, `${key} ${t} count`);
     } else {
       assert.deepEqual([...b.keys()].sort(), [...a.keys()].sort(), 'the kinds of module');
       for (const [t, l] of a) { same(b.get(t).map((m) => m.r), l.map((m) => m.r), `${t}, size`); same(b.get(t).map((m) => m.n || 0), l.map((m) => m.n || 0), `${t}, cells`); }

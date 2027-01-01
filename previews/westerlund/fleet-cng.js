@@ -54,9 +54,9 @@ export const plenarySword = (k) => {
     gun([1120, 420], [1120, 820], 18, 130, 'Upper blade', { n: 6 }),
     // pommel crown blade gun (1 gun -> 12 total main blades + 1 more on grip = 13)
     gun([1940, 0], [2380, 0], 22, 140, 'Upper blade', { n: 6 }),
-    // missile cells along the crossguard shoulders
-    { kind: 'cell', w: 14, deep: 76, row: row(6, (i) => [[860, 320 + i * 115], [920, 320 + i * 115]]) },
-    // 10 paired front PD slits (20 slits x 2 barrels? wait: asym mirrors left/right -> 10 entries at z>0 = 20 slits; let's use 10 paired front + 2 back = 24 PD slits = 48 barrels? Wait: single barrel per slit or 2 -> 10 paired x 2 = 20 slits x 2 = 40 barrels!)
+    // missile cells strictly inside the wide crossguard shoulders (half width at y=1020 is ~1,380 m; max z=695 m)
+    { kind: 'cell', w: 14, deep: 76, row: row(6, (i) => [[1005, 220 + i * 95], [1055, 220 + i * 95]]) },
+    // 10 paired front/back PD slits -> 20 slits x 2 = 40 PD barrels
     pd([2180, 120], [2280, 120], 7, 36, 2),
     pd([1560, 85], [1660, 85], 7, 36, 2),
     pd([1060, 1140], [1060, 1240], 7, 36, 2),
@@ -65,9 +65,9 @@ export const plenarySword = (k) => {
     pd([-280, 310], [-180, 310], 7, 36, 2),
     pd([-1060, 240], [-960, 240], 7, 36, 2),
     pd([-1760, 125], [-1660, 125], 7, 36, 2),
-    // fine-scale luminous facet ribs conveying 5.2 km scale along crossguard and blade
-    { kind: 'pane', a: [1090, 280], b: [1090, 1140], w: 6, t: 10, n: 12 },
-    { kind: 'pane', a: [560, 220], b: [-1460, 110], w: 6, t: 10, n: 16 },
+    // fine-scale luminous facet ribs clear of all gun, cell, and PD slits
+    { kind: 'pane', a: [1190, 280], b: [1190, 920], w: 6, t: 10, n: 10 },
+    { kind: 'pane', a: [620, 115], b: [-1440, 72], w: 5.5, t: 9, n: 16 },
     { kind: 'jet', w: 11, deep: 33, a: [2420, 60], b: [2500, 30] },
     { kind: 'jet', w: 11, deep: 33, a: [-2380, 45], b: [-2280, 75] },
     { kind: 'jet', w: 11, deep: 33, a: [1040, 1320], b: [1040, 1410] },

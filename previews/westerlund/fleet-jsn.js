@@ -103,7 +103,7 @@ export const models = {
       k.sec('Citadel bow', [94, 0, 0], [1, .05, .12], (q) => { q.torn(98, 130, 86, -1);
         // paneled core + stepped dorsal/ventral citadel towers + wide outer broadside wing bastions with recessed trenches and viewports
         cut(q, 380, 0, 0, 560, 112, 240, { n: 6, d: 4.5, t: 8 });
-        q.mirY((y) => { cut(y, 300, 106, 0, 360, 104, 156, { n: 5, d: 4, t: 7 }); y.box(290, 162, 0, 260, 12, 122, '#222a36', B, { bevel: 3 }); y.mir((w) => { w.box(300, 106, 78.6, 330, 3.2, 1.2, 'fold', COLD); for (let i = -4; i <= 4; i++) w.box(300 + i * 32, 134, 78.6, 9, 2.6, .8, 'window', WIN); }); });
+        q.mirY((y) => { cut(y, 300, 106, 0, 360, 104, 156, { n: 5, d: 4, t: 7 }); y.box(290, 162, 0, 260, 10, 36, '#222a36', B, { bevel: 2.5 }); y.mir((w) => { w.box(300, 106, 78.6, 330, 3.2, 1.2, 'fold', COLD); for (let i = -4; i <= 4; i++) w.box(300 + i * 32, 134, 78.6, 9, 2.6, .8, 'window', WIN); }); });
         q.mir((p) => { cut(p, 410, 0, 186, 440, 86, 128, { n: 5, d: 3.8, t: 6 }); cut(p, 560, 0, 116, 220, 62, 74, { n: 3, d: 3, t: 5 }); p.box(410, 0, 250.6, 400, 3.4, 1.2, 'fold', COLD); for (let i = -4; i <= 4; i++) p.box(410 + i * 40, 22, 250.6, 10, 2.4, .8, 'window', WIN); });
         q.spine(190, 0, 0, 560, 22); q.marks.bridge = [220, 116, 0];
         q.mirY((y) => {

@@ -123,8 +123,20 @@ export function hull(k, C, r, o = {}) {
           const pts = R.map(([y, z]) => [y * e, z * g]), id = pts.map((p) => p.map((v) => Math.round(v)).join()).join('/');
           if (seen.has(id)) continue; seen.add(id);
           for (let i = 1; i < pts.length; i++) {
-            const a = pts[i - 1], b = pts[i];
-            lines.push([[s * C.X(a[0], a[1]), a[0], a[1]], [s * C.X(b[0], b[1]), b[0], b[1]], r * .7]);
+            const a = pts[i - 1], b = pts[i], dy = b[0] - a[0], dz = b[1] - a[1], segL = hypot(dy, dz);
+            if (segL < EPS) continue;
+            const uy = dy / segL, uz = dz / segL;
+            const onSeg = (c) => abs((c[0] - a[0]) * uz - (c[1] - a[1]) * uy) < max(2, segL * .005);
+            const proj = (c) => (c[0] - a[0]) * uy + (c[1] - a[1]) * uz;
+            const cut = L.filter((q) => onSeg(q.a) && onSeg(q.b)).map((q) => [proj(q.a), proj(q.b)].sort((x, y) => x - y)).filter((q) => q[1] > 0 && q[0] < segL).map(([x, y]) => [max(0, x), min(segL, y)]).sort((x, y) => x[0] - y[0]);
+            let from = 0;
+            for (const [t0, t1] of [...cut, [segL, segL]]) {
+              if (t0 - from > segL * .004) {
+                const p0 = [a[0] + uy * from, a[1] + uz * from], p1 = [a[0] + uy * t0, a[1] + uz * t0];
+                lines.push([[s * C.X(p0[0], p0[1]), p0[0], p0[1]], [s * C.X(p1[0], p1[1]), p1[0], p1[1]], r * .7]);
+              }
+              from = max(from, t1);
+            }
           }
         }
         continue;
