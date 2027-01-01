@@ -93,15 +93,23 @@ export function fieldSeason(k) {
   // Continuous armored ceramic bridge collar across stern engineering section so stern never reads as gapped
   k.loft([[-402, 55, 62, -4], [-338, 56, 65, -5]], SUPER, 'hull', CER);
 
-  // Flush dorsal runway spine deck plates + ultramarine center guide accents
-  k.box(85, 62.5, 0, 720, 3.5, 86, 'hull', CER, { bevel: 1.6 });
+  const coreTop = (x) => { const s = cut(CORE, x); return s[3] + s[2]; };
+  const coreZ = (x, y) => {
+    const s = cut(CORE, x), ny = Math.min(.98, Math.abs(y - s[3]) / s[2]);
+    return s[1] * Math.pow(Math.max(0, 1 - Math.pow(ny, 2.5)), 1 / 2.5);
+  };
+
+  // Flush dorsal runway spine deck plate only over the flat mid-body (x = -275..240) + ultramarine edge trim
+  k.box(-17.5, 61.2, 0, 515, 3.2, 62, 'hull', CER, { bevel: 1.4 });
   k.mir((q) => {
-    bar(q, 85, 64.4, 43.2, 710, 1.4, 1.4, 'trim', M.plain);
-    bar(q, 495, 32, 48, 120, 2.0, 1.4, 'trim', M.plain);
+    bar(q, -17.5, 63.0, 31.2, 505, 1.4, 1.4, 'trim', M.plain);
+    // Surface-hugging ultramarine bow taper trim following exact CORE hull cross-section
+    const bowPts = [430, 470, 515, 550].map((x) => { const y = 26; return [x, y, coreZ(x, y) + .4]; });
+    for (let i = 1; i < bowPts.length; i++) q.strut(bowPts[i - 1], bowPts[i], 1.3, 'trim', M.plain, 4);
   });
-  // Flush 32-cell defensive missile block on forward dorsal spine (x = 326..374)
-  k.cells(350, 63.8, 0, 8, 4, 7.6);
-  k.hold(190, 64.0, 2, 7.2);
+  // Flush 32-cell defensive missile block seated cleanly on the real forward dorsal hull surface (x = 350)
+  k.cells(350, coreTop(350) + .2, 0, 8, 4, 7.6);
+  k.hold(190, 62.6, 2, 7.2);
 
   // 2. INTEGRATED DORSAL FLIGHT-CONTROL OVERLOOK BLISTER & SWEPT TELEMETRY MAST (NOT a bolted cab!)
   const BLISTER = [
@@ -252,9 +260,9 @@ export function fieldSeason(k) {
   }, { dist: 140 });
 
   // 5. UNOBSTRUCTED DEFENSIVE ARMAMENT (8 rail turrets, 6 flank laser turrets, 10 PD mounts = 24 guns, 0 blind!)
-  // Thick solidly seated armored barbettes extending deep into the hull so zero mounts ever appear to hover in profile
-  for (const [rx, ry, ang] of [[440, 58, 0], [250, 64, 0], [-175, 64, Math.PI], [-360, 62, Math.PI]]) {
-    k.box(rx, ry - 5.5, 0, 30, 12, 24, 'hull', CER, { bevel: 1.4 });
+  // Thick solidly seated armored barbettes extending deep into the exact lofted hull surface so zero mounts float or overhang
+  for (const [rx, ry, ang] of [[440, 50.5, 0], [250, 62.5, 0], [-175, 63.0, Math.PI], [-360, 61.0, Math.PI]]) {
+    k.box(rx, ry - 6.0, 0, 30, 13, 24, 'hull', CER, { bevel: 1.4 });
     k.rail(rx, ry + .5, 0, 12.5, { ry: ang });
   }
   k.at(0, 0, 0, (q) => {

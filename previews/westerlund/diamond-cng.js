@@ -96,8 +96,8 @@ export const models = { O: {
         { kind: 'cell', w: 3.6, deep: 22, row: row(3, (i) => [innerAt(C, .54, -150 - i * 44), innerAt(C, .54, -180 - i * 44)]) },
         pd(innerAt(C, .68, 118), innerAt(C, .68, 78), 2.8, 16, 2),
         pd(innerAt(C, .68, -78), innerAt(C, .68, -118), 2.8, 16, 2),
-        pd(innerAt(C, .66, 260), innerAt(C, .66, 224), 2.8, 16, 1),
-        pd(innerAt(C, .66, -224), innerAt(C, .66, -260), 2.8, 16, 1),
+        pd(innerAt(C, .74, 260), innerAt(C, .74, 224), 2.8, 16, 1),
+        pd(innerAt(C, .74, -224), innerAt(C, .74, -260), 2.8, 16, 1),
         ...t.jets,
       ],
       back: [
@@ -113,7 +113,7 @@ export const models = { O: {
   // Sculpted twin-kunai fighter (16 m)
   fighter1: ['Proxy', 'Fighter: one body of one mind. Sculpted twin kunai with a chamfered waist', (k) => {
     const C = kunai(8, 2.6, 1.8, { at: .44, grip: .14, mid: .54, dmid: .64, fuller: { yTop: .56, yBot: -.56, w: .12, d: .18, taper: .10, glow: true } }), t = trim(C, .05);
-    hull(k, C, .022, { front: [gun(-4.4, 4.4, .16, .7, 'Blade gun', { n: 4 }), t.jets[0]], back: [engine(innerAt(C, .45, 4.8), innerAt(C, .45, 1.0), .13, .45, 4.6), engine(innerAt(C, .45, -1.0), innerAt(C, .45, -4.8), .13, .45, 4.6)] });
+    hull(k, C, .022, { front: [gun(-4.4, 4.4, .16, .7, 'Blade gun', { n: 4 }), ...t.jets], back: [engine(innerAt(C, .45, 4.8), innerAt(C, .45, 1.0), .13, .45, 4.6), engine(innerAt(C, .45, -1.0), innerAt(C, .45, -4.8), .13, .45, 4.6), ...t.jets] });
     put(k, [['bridge', 'Mind core', .3, 1.2, .5], ['reactor', 'Reactor', -.4, -1.2, .5]]);
   }],
 

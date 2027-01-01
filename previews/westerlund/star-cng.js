@@ -372,17 +372,23 @@ export function hull(k, C, r, o = {}) {
       }
     }
     for (const q of L) slit(k, C, q, s, r);
-    // Subtle recessed glowing spine line deep inside the axial fuller (clipped cleanly against on-axis slits so it never bridges open guns)
+    // Subtle recessed glowing spine line deep inside the axial fuller (clipped cleanly against on-axis AND z=0 crossing slits)
     if (C.fullerGlow && r) {
       const lo = min(C.fullerGlow.yTop, C.fullerGlow.yBot), hi = max(C.fullerGlow.yTop, C.fullerGlow.yBot);
-      const cuts = L.filter((q) => abs(q.a[1]) < q.w * 1.5 && abs(q.b[1]) < q.w * 1.5)
-        .map((q) => [min(q.a[0], q.b[0]), max(q.a[0], q.b[0])])
-        .filter(([a, b]) => b > lo && a < hi)
-        .map(([a, b]) => [max(lo, a), min(hi, b)])
-        .sort((x, y) => x[0] - y[0]);
+      const cuts = [];
+      for (const q of L) {
+        if (abs(q.a[1]) < q.w * 1.5 && abs(q.b[1]) < q.w * 1.5) {
+          cuts.push([min(q.a[0], q.b[0]), max(q.a[0], q.b[0])]);
+        } else if (q.a[1] * q.b[1] <= 0 && abs(q.b[1] - q.a[1]) > EPS) {
+          const t = -q.a[1] / (q.b[1] - q.a[1]);
+          const yc = q.a[0] + (q.b[0] - q.a[0]) * t;
+          cuts.push([yc - q.w * 1.4, yc + q.w * 1.4]);
+        }
+      }
+      const clipped = cuts.filter(([a, b]) => b > lo && a < hi).map(([a, b]) => [max(lo, a), min(hi, b)]).sort((x, y) => x[0] - y[0]);
       const span = max(1, hi - lo);
       let from = lo;
-      for (const [c0, c1] of [...cuts, [hi, hi]]) {
+      for (const [c0, c1] of [...clipped, [hi, hi]]) {
         if (c0 - from > span * .01) {
           const nSeg = max(1, Math.round((c0 - from) / (span / 18)));
           for (let i = 0; i < nSeg; i++) {
@@ -596,7 +602,10 @@ export const proxy = (k, H = 8, W = 2.6, D = 1.8) => {
     const col = f.tag === 'chamfer' ? 'cer' : 'dark';
     for (let i = 2; i < vs.length; i++) upN ? k.tri(vs[0], vs[i - 1], vs[i], k.c(col), BD, n, n, n) : k.tri(vs[0], vs[i], vs[i - 1], k.c(col), BD, n, n, n);
   }
-  k.strut([C.X(0, 0) + .14, -H * .56, 0], [C.X(0, 0) + .14, H * .56, 0], .22, 'fold', M.glow, 4);
+  const ys = [-H * .60, -H * .44, -H * .22, 0, H * .22, H * .44, H * .60];
+  for (let i = 1; i < ys.length; i++) {
+    k.strut([C.X(ys[i - 1], 0) + .08, ys[i - 1], 0], [C.X(ys[i], 0) + .08, ys[i], 0], .18, 'fold', M.glow, 4);
+  }
 };
 
 export const engine = (a, b, w, deep, jet, more) => ({ kind: 'drive', a, b, w, deep, jet, ...more }), row = (n, f) => Array.from({ length: n }, (_, i) => f(i));

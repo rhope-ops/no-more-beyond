@@ -1,0 +1,64 @@
+{
+  "mode": "code",
+  "head": "2b6b9752f2c0abfdcd65d6f36b6c7582aac9c879",
+  "base": "d6f3bd2e",
+  "model": "claude-opus-5-6",
+  "effort": "medium",
+  "usage": {
+    "input_tokens": 99277,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 12556,
+    "output_tokens_details": {
+      "thinking_tokens": 10616
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "usd": 0.6482,
+  "totalUsd": 23.4768,
+  "summary": "The shared builders (`faceted`, `radiantStar`, `gallery`) look sound. I found no missing exports in the diff, no AI model names and no weakened tests. The main faults are in placement. On Field Season the dorsal deck plate overhangs the tapering bow and cuts through the forward rail turret, and two long trim bars float free of the hull. On Second Reading, point-defense slits cut into missile cells. Three smaller visual faults follow. This is from reading the diff and working out coordinates by hand; nothing was run or rendered.",
+  "findings": [
+    {
+      "severity": "MAJOR",
+      "place": "previews/westerlund/carrier-uic.js, fieldSeason() section 1, `k.box(85, 62.5, 0, 720, 3.5, 86, ...)`, and section 5, rail mount `[440, 58, 0]`",
+      "problem": "The dorsal deck plate spans x = -275..445 at y = 60.75..64.25. The CORE top falls from y = 62 at x = 240 to y = 52 at x = 430. From about x = 264 forward the plate has no hull under it, and the gap reaches about 11 m at the front. The rail turret at x = 440 is seated at y = 58.5, below the plate's underside, so the plate (z ±43) slices through the turret. The plate's side edges also hang about 15 m above the curved hull along its whole length, so it is not flush.",
+      "repair": "End the plate near x = 250, or loft it along the CORE top profile with a width that follows the superellipse. Keep it clear of the x = 440 turret, and re-seat the missile cells at x = 350 on the real surface."
+    },
+    {
+      "severity": "MAJOR",
+      "place": "previews/westerlund/carrier-uic.js, fieldSeason() section 1, `bar(q, 495, 32, 48, 120, 2.0, 1.4, 'trim', M.plain)`",
+      "problem": "This mirrored 120 m trim bar runs straight at y = 32, z = ±48 from x = 435 to 555, while the bow tapers away beneath it. At x = 515 the hull skin at y = 32 is only about z = 31, so the bar floats about 17 m off. At x = 555 the whole hull top is near y = 23, below the bar. It also misses the tunnel's inner wall (z = 53..57). The result is two visibly detached blue sticks beside the bow.",
+      "repair": "Replace the bar with struts whose endpoints are computed from `cut(CORE, x)` and the superellipse, as the sponson sheer stripe does from WALL. Otherwise remove it."
+    },
+    {
+      "severity": "MAJOR",
+      "place": "previews/westerlund/fleet-cng.js, models.C.ship1 (Second Reading), front `cell` row and `pd([34, 146], [34, 186], ...)`",
+      "problem": "The third missile cell runs from side(C, .46, 162) to side(C, .46, 192), which is about [37.4, 162] to [31.1, 192], with half width 3.6. The PD slit lies at y = 34 from z = 146 to 186 with half width 2.8. Their centerlines cross near z = 178, so the two slits cut through each other in all four quarters, with overlapping walls, lids and barrels. Set O's Second Reading (diamond-cng.js, ship5) has a milder case: the third cells at innerAt .54 and the PD slits at innerAt .66 are about 5.9 m apart near y = ±248 but need 6.4 m.",
+      "repair": "On the C ship, move the PD slit clear of the cell row, for example to a lower y or beyond z = 200, or shorten the row to two cells. On O ship5, move the outer PD slits to about innerAt .74 or shift them in y."
+    },
+    {
+      "severity": "MINOR",
+      "place": "previews/westerlund/star-cng.js, hull(), fullerGlow `cuts` filter; visible on previews/westerlund/roles-cng.js craft2 (Line Item)",
+      "problem": "The glow line is cut only for slits whose two ends both lie near z = 0. Line Item's cutting blade is a horizontal slit from [0, -46] to [0, 46], so it is filtered out. Its fuller has `glow: true`, so the glowing spine strut runs straight across the open cutting-blade slit. The comment says this never happens.",
+      "repair": "Also cut the glow where a slit crosses z = 0: when a[1] and b[1] have opposite signs, find the crossing y and remove that y plus or minus the slit's half width."
+    },
+    {
+      "severity": "MINOR",
+      "place": "previews/westerlund/diamond-cng.js fighter1 and previews/westerlund/fleet-cng.js models.C.fighter1, `t.jets[0]`",
+      "problem": "The new kunai is an `asym` hull, so `spread()` mirrors slits only left and right. For faceted hulls `trim()` now returns the upper jets as jets[0] and the lower jets as jets[1]. Both Proxy definitions still pass only `t.jets[0]`, so the fighter has lost the turning jets at its lower point and is no longer symmetrical top to bottom.",
+      "repair": "Use `...t.jets` in both fighter1 definitions."
+    },
+    {
+      "severity": "MINOR",
+      "place": "previews/westerlund/star-cng.js, proxy(), final `k.strut([C.X(0, 0) + .14, -H * .56, 0], ...)`",
+      "problem": "The glow line is one straight strut placed at the depth of the thin waist (x about 1.29, radius .22). The hull swells to x = 1.8 at the shoulders (y = ±.44 H). Most of the line is therefore buried in the two blades, and mainly a short piece at the waist shows on the docked fighters.",
+      "repair": "Draw the line in segments that follow `C.X(y, 0) + .08` through the waist, shoulder and end heights."
+    }
+  ]
+}

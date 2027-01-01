@@ -164,7 +164,7 @@ export const models = { A: {
         gun([0, 98], [0, 260], 5.6, 40, 'Blade gun', { n: 6 }),
         { kind: 'cell', w: 3.6, deep: 22, row: row(3, (i) => [side(C, .46, 74 + i * 44), side(C, .46, 104 + i * 44)]) },
         pd([126, 40], [166, 40], 2.8, 16, 2),
-        pd([34, 146], [34, 186], 2.8, 16, 1),
+        pd([28, 212], [28, 248], 2.8, 16, 1),
         ...t.jets,
       ],
       back: [
@@ -178,7 +178,7 @@ export const models = { A: {
   // Sculpted twin-kunai fighter (16 m)
   fighter1: ['Proxy', 'Fighter: one body of one mind. Sculpted twin kunai with a chamfered waist', (k) => {
     const C = kunai(8, 2.6, 1.8, { at: .44, grip: .14, mid: .54, dmid: .64, fuller: { yTop: .56, yBot: -.56, w: .12, d: .18, taper: .10, glow: true } }), t = trim(C, .05);
-    hull(k, C, .022, { front: [gun(-4.4, 4.4, .16, .7, 'Blade gun', { n: 4 }), t.jets[0]], back: [engine(innerAt(C, .45, 4.8), innerAt(C, .45, 1.0), .13, .45, 4.6), engine(innerAt(C, .45, -1.0), innerAt(C, .45, -4.8), .13, .45, 4.6)] });
+    hull(k, C, .022, { front: [gun(-4.4, 4.4, .16, .7, 'Blade gun', { n: 4 }), ...t.jets], back: [engine(innerAt(C, .45, 4.8), innerAt(C, .45, 1.0), .13, .45, 4.6), engine(innerAt(C, .45, -1.0), innerAt(C, .45, -4.8), .13, .45, 4.6), ...t.jets] });
     put(k, [['bridge', 'Mind core', .3, 1.2, .5], ['reactor', 'Reactor', -.4, -1.2, .5]]);
   }],
   // Broad faceted diamond-wing carrier with 12 horizontal lit launch galleries (6 front + 6 back x 7 = 84 visible Proxy fighters)
