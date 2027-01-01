@@ -26,19 +26,19 @@ const CSS = `
 .lp-keys{position:fixed;right:calc(20*var(--lp));bottom:calc(14*var(--lp));z-index:3;margin:0;padding:calc(4*var(--lp)) calc(12*var(--lp));border-radius:calc(5*var(--lp));background:rgba(5,8,14,.72);color:#dfe6e9;font-size:calc(16*var(--lp));text-shadow:0 0 4px #000;pointer-events:none;display:flex;flex-wrap:wrap;gap:calc(16*var(--lp))}
 .lp-keys span{color:rgba(223,230,233,.8)}.lp-keys b{font-weight:500;color:#fff}.lp-keys i{font-style:normal}.lp-keys .torn b{color:#ff6854}.lp-keys .on b{border-bottom:2px solid #fff}
 .lp-panel{position:fixed;inset:0;z-index:5;overflow:auto;padding:min(6vh,calc(56*var(--lp))) max(calc(28*var(--lp)),8vw);background:linear-gradient(95deg,#04070bf5 0,#04070be0 58%,#04070b88 100%);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:calc(14*var(--lp));user-select:text;text-align:left}
-.lp-panel>*{width:min(100%,calc(780*var(--lp)))}
+.lp-panel>*{width:min(100%,calc(780*var(--lp)));max-width:none}
 .lp-panel h1{margin:0;font-size:calc(44*var(--lp));font-weight:500;line-height:1.04;color:#fff}
 .lp-panel h2{margin:calc(10*var(--lp)) 0 calc(2*var(--lp));font-size:calc(20*var(--lp));font-weight:500;color:#fff}
-.lp-panel p{margin:0;max-width:calc(680*var(--lp));font-size:calc(19*var(--lp));color:#c3ccd2}
+.lp-panel p{margin:0;font-size:calc(19*var(--lp));color:#c3ccd2}
 .lp-panel .lp-dim{color:#97a3ab;font-size:calc(17*var(--lp))}
-.lp-forces{display:grid;grid-template-columns:repeat(2,minmax(calc(220*var(--lp)),calc(340*var(--lp))));gap:calc(12*var(--lp)) calc(28*var(--lp));max-width:100%}
+.lp-forces{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(12*var(--lp)) calc(24*var(--lp));max-width:100%}
 .lp-col{padding:calc(10*var(--lp)) calc(14*var(--lp));background:#0a1018d4;border-left:2px solid #38b6ff}
 .lp-col.foe{border-left-color:#ff6854}
 .lp-col b{display:block;font-size:calc(16*var(--lp));letter-spacing:.04em;text-transform:uppercase;color:#9fd6ff;margin-bottom:calc(4*var(--lp))}
 .lp-col.foe b{color:#ff8d7d}
 .lp-col ul{margin:0;padding:0;list-style:none;display:grid;gap:calc(3*var(--lp));font-size:calc(17*var(--lp));color:#e6ecef}
 .lp-col li span{color:#97a3ab;font-size:calc(15*var(--lp));margin-left:calc(6*var(--lp))}
-.lp-kit{display:grid;gap:calc(8*var(--lp));max-width:calc(740*var(--lp))}
+.lp-kit{display:grid;gap:calc(8*var(--lp))}
 .lp-four{display:flex;flex-wrap:wrap;align-items:center;gap:calc(8*var(--lp));font-size:calc(17*var(--lp));color:#97a3ab}
 .lp-four b{color:#ffe2a0;font-weight:500;padding:calc(2*var(--lp)) calc(8*var(--lp));background:#ffffff12;border-radius:2px}
 .lp-kinds{display:grid;grid-template-columns:repeat(4,minmax(calc(150*var(--lp)),1fr));gap:calc(10*var(--lp))}
@@ -647,9 +647,13 @@ export function openLockPlay(container, opts) {
       ? 'Leaving now decides the rest of the battle from every ship’s current damage and losses.'
       : 'Breaking off ends the engagement and withdraws your ship from the hex.';
 
+    const foeWord = foesTotal === 1
+      ? `${foesLeft} enemy ship left`
+      : `${foesLeft} of ${foesTotal} enemy ships left`;
+
     pauseEl.replaceChildren(
       el('h1', '', 'Paused'),
-      el('p', '', `${meta.ownSpec.name} at ${ownPct}% hull · ${foesLeft} of ${foesTotal} opposing ship${foesTotal === 1 ? '' : 's'} active.`),
+      el('p', '', `${meta.ownSpec.name} at ${ownPct}% hull · ${foeWord}.`),
       el('p', 'lp-dim', note),
       el('div', 'lp-acts', '', ...kids),
       (S.soundKnob ??= ears.knob()),

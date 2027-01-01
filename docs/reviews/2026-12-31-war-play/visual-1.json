@@ -1,0 +1,144 @@
+{
+  "mode": "visual",
+  "images": 6,
+  "effort": "medium",
+  "usage": {
+    "input_tokens": 13815,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 4692,
+    "output_tokens_details": {
+      "thinking_tokens": 950
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "usd": 0.1491,
+  "totalUsd": 23.8749,
+  "description": "1) Dark tactical star map: a tilted disc of small hexagons, an orange planet, a large glowing orange-white star at lower right, and flat outlined ship silhouettes in green, red and violet. White and red ellipses circle a cluster labelled 'Meridian \u00b7 Union 6 vs No More Beyond 1'. Clock and speed controls are top left, a faction legend runs along the bottom, and a 'Battle at Meridian' card on the right has two Join buttons and a yellow 'Fly in this battle (Union)' button. 2) Near-black briefing screen. The left half has the title, a 'Your side' list (Second Shift, Home Fleet, Syrtis Major, Baikonur, + 3 reserve ships), an 'Opposing force' list (Compound Interest, 60% hull), four missile chips, four missile cards, 'Take the bridge' and 'Back to map'. The right half is empty. 3) Space combat: a large grey plated warship with a glowing orange-rimmed hole at lower left, inside or in front of a translucent grey shell, with a blue cloudy planet behind it. A smaller dark triangular ship with teal, violet and orange edges and white engines is at lower centre-right. At upper right a pink-white burst sits under a blue ring with wedges, the numbers 88 and 0, and 'SHIELD DOWN'. A thin red line runs down from the burst. Other text reads 'Guns are resetting', 'Battle at Meridian', '4.1 km' and 'Enemy closing in'. 4) Heavily dimmed combat scene under a pause menu: 'Paused', hull status, Resume, 'Leave fight (resolve rest)' and a sound slider. Ghosted combat labels still show behind it. 5) The same star map, wider, without the battle rings or card. It shows 134 ships, labels for Meridian, Calder and Westerlund I, a pale ship near the star, and a toast 'Battle at Meridian: Union won \u00b7 1 lost.' 6) Space combat: a triangular ship inside a purple mosaic-like bubble fires a white beam to the upper right above a blue planet. At upper right a small, mostly hidden target sits beside a blue ring with a gold wedge, surrounded by numbers and short messages. An asteroid is at upper left and key hints are at the bottom.",
+  "findings": [
+    {
+      "severity": "MAJOR",
+      "place": "Image 1, bottom right, hint line over the star (about x 925-1115, y 744)",
+      "problem": "The words 'Solid: warship \u00b7 Outline: freighter' are washed out by the star's glow and cannot be read. This is the only key explaining the ship symbols.",
+      "repair": "Put a dark backing strip behind the hint line, or move it clear of the star, and raise its contrast."
+    },
+    {
+      "severity": "MAJOR",
+      "place": "Image 6, upper right, target and ring (about x 1185-1345, y 210-340)",
+      "problem": "The enemy is almost invisible. A white glow, the gold wedge, white tick lines and the ring cover it, so the player cannot read its shape, facing or hull damage.",
+      "repair": "Keep the target's silhouette clear: move wedges and ticks outside the ship's outline, cut the glow, and keep only the thin ring around it."
+    },
+    {
+      "severity": "MAJOR",
+      "place": "Image 3, upper right, target (about x 1115-1255, y 250-360)",
+      "problem": "A blown-out pink-white burst hides the whole enemy cruiser, with the ring drawn over it. Hull damage cannot be seen, and the red line starts inside the flare, so its source is hidden.",
+      "repair": "Lower the burst's brightness and opacity, shorten it, and keep the hull and the firing point visible through it."
+    },
+    {
+      "severity": "MAJOR",
+      "place": "Image 6, purple bubble around the player's ship (about x 605-885, y 620-895)",
+      "problem": "The shield is an opaque mosaic of flat polygon chips with a stair-stepped edge. It reads as a plastic or stained-glass egg, hides much of the ship, and breaks the photoreal rule.",
+      "repair": "Use a thin, mostly transparent shield visible at the rim and at impact points, with no flat chips and a smooth antialiased edge."
+    },
+    {
+      "severity": "MAJOR",
+      "place": "Images 3 and 6, text and gauges around the target ring and range arc",
+      "problem": "The HUD is too busy for the 'clean and minimal' rule. Image 6 stacks 'All shots missed', 'One of three guns', 'A broadside ready', 'Bow gun 10', 'Escort', two gauges, a missile count, a weapon list and a battle title at once.",
+      "repair": "Show one alert at a time, fade the battle title after a moment, and drop the weapon list unless its state changes."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Images 3 and 6, arcs beside the target ring (88 / 0 and 100 / 100)",
+      "problem": "Curved gauges with numbers appear to show hull and shield. This conflicts with the rule that damage is seen on the hull, not on a bar.",
+      "repair": "Remove the hull arc and number, or show them only briefly on a hit, and let visible hull damage carry the state."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Images 3 and 6, main ring around the target",
+      "problem": "The ring is blue, while the owner's rule asks for a white ring.",
+      "repair": "Draw the main ring in white and keep blue for his own ship's markers."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Image 3, 'Guns are resetting' (about x 1195-1340, y 346)",
+      "problem": "The start of the white text sits on the pink-white burst and loses contrast.",
+      "repair": "Move the alert below the effect or add a soft dark backing."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Image 3, purple glow at the player's bow (about x 1320-1435, y 595-705)",
+      "problem": "The glow sits behind the '4.1 km' readout and the range arc crosses the ship's nose, so ship, effect and text tangle together.",
+      "repair": "Shift the range arc and its text further right, clear of the bow and muzzle effects."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Images 3 and 6, ship edges and shield outlines",
+      "problem": "Ship and shield edges are visibly pixelated and stair-stepped beside crisp UI text, which weakens the photoreal look.",
+      "repair": "Raise the 3D render scale or improve antialiasing on ships and shields."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Image 3, player's ship (about x 1065-1340, y 680-825)",
+      "problem": "The ship joined to the Union side is a sleek triangle with iridescent teal and violet panels. That is closer to the No More Beyond description than to Union's flat grey welded steel, so sides are easy to confuse.",
+      "repair": "If this is meant to be a Union hull, use Union materials. If it is his own ship, mark it clearly with his blue."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Image 1 versus image 3, planet",
+      "problem": "The map shows an orange, cloudy planet near Meridian, but the battle takes place over a blue Earth-like planet. The fight does not look like the place he clicked.",
+      "repair": "Pass the map's planet type and star colour into the combat backdrop."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Image 2, missile row and cards (y 522-667)",
+      "problem": "The four missile names appear twice, first as chips and then as cards directly below.",
+      "repair": "Remove the chip row and keep the cards."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Image 2, right half of the screen",
+      "problem": "The right half is empty near-black, so the brief feels unfinished and shows none of the ships.",
+      "repair": "Show his ship or the opposing cruiser there as a quiet, dim render."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Image 4, 'Guns are resetting' (x 1148-1264, y 455), also 'Destroyed' and 'Battle at Lantern'",
+      "problem": "Combat labels stay visible behind the pause menu. 'Guns are resetting' is bright enough to look like part of the menu.",
+      "repair": "Hide all combat text while paused."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Images 1 and 5, edge of the star",
+      "problem": "The star's outline is visibly polygonal, and a pale offset crescent on its upper left looks like a second shell out of alignment.",
+      "repair": "Use more segments or a shader-drawn disc, and align the outer shell with the body."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Images 1 and 5, ships near Meridian",
+      "problem": "The red and violet ships overlap each other, and the large green ships pile into one shape, so individual ships cannot be told apart. In image 5 the 'Meridian' label also touches the green ship and the ring.",
+      "repair": "Spread or stack icons with spacing, and offset the label from ships and rings."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Image 5, toast at bottom left",
+      "problem": "'Union won \u00b7 1 lost' does not say which side lost the ship or what happened to his own ship.",
+      "repair": "Name the loss, for example: 'Union won. Compound Interest destroyed.'"
+    },
+    {
+      "severity": "MINOR",
+      "place": "Images 3 and 6, top left box",
+      "problem": "'1 BANKS (Alt+1\u20131)' is ungrammatical, gives a meaningless key range, and reads like debug text.",
+      "repair": "Hide the bank selector when there is only one bank, or show just 'Focus \u00b7 Rail \u00d72'."
+    }
+  ],
+  "toy_or_impossible": "Yes, in places. The worst is the purple shield in image 6, which looks like a plastic or stained-glass egg made of flat chips. The engines in the same image read as smooth white plastic tubes, and the pixelated ship edges add a slightly blocky look. The translucent grey shell around the large ship in image 3 looks like a glass dome. The star on the map has a faceted edge. The map ships are flat cut-out outlines, which is acceptable as tactical symbols. The large grey warship in image 3 is the most convincing object: plated, worn, with a believable glowing hull breach. I see no clearly impossible physics in these stills, but motion cannot be judged from them.",
+  "occlusions": "Yes. In image 3 the pink-white burst and ring cover the enemy and the origin of the red line, which may be an incoming attack; the rest of the line is visible. In image 6 the glow, gold wedge and ticks cover the enemy, while the red line at lower left of the target remains visible but thin and dim. For text: in image 1 the star's glow makes the symbol key unreadable; in image 3 the burst sits behind the start of 'Guns are resetting' and the purple glow touches the range readout; in image 4 leftover combat labels show through the pause screen; in image 5 the 'Meridian' label touches a ship and a ring.",
+  "people": "None. No people are visible in any of the six images.",
+  "likeness": "No direct copy of a known film, game or brand is visible. There are general resemblances only: the large grey wedge-like warship in image 3 loosely recalls Star Wars capital ships and the worn military look of Battlestar Galactica or The Expanse, and the hexagon star map recalls strategy games in general. The blue planet closely resembles Earth."
+}

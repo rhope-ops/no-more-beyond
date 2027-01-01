@@ -1870,7 +1870,10 @@ async function joinSelectedBattle(battleId, side = chosenSide, { skipBrief = fal
     const snap = joined.fight;
     const player = joined.player || null;
     const placeTitle = snap.field?.placeName ? `Battle at ${snap.field.placeName}` : 'En-Route Battle';
-    const sub = `${facName(snap.factions[0])} (${snap.sides[0].length}) vs ${facName(snap.factions[1])} (${snap.sides[1].length}) · Day ${joined.day}, ${String(joined.hour).padStart(2, '0')}:00`;
+    const inJoined = !!(player && (snap.sides[side] || []).some((s) => s.id === player.id));
+    const c0 = `${snap.sides[0].length}${player && side === 0 && !inJoined ? ' + you' : ''}`;
+    const c1 = `${snap.sides[1].length}${player && side === 1 && !inJoined ? ' + you' : ''}`;
+    const sub = `${facName(snap.factions[0])} (${c0}) vs ${facName(snap.factions[1])} (${c1}) · Day ${joined.day}, ${String(joined.hour).padStart(2, '0')}:00`;
     const battlePos = mapPoint3D(snap.hex, snap.field?.point || [0, 0, 0]);
 
     const handle = openLockPlay(overlay, {

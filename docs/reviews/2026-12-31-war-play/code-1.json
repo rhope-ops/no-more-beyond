@@ -1,0 +1,75 @@
+{
+  "mode": "code",
+  "head": "d24dfe4e5be8937a8199bfe33b40cba135fd20fb",
+  "base": "7f35609f",
+  "effort": "medium",
+  "usage": {
+    "input_tokens": 75596,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 7378,
+    "output_tokens_details": {
+      "thinking_tokens": 5137
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "usd": 0.4499,
+  "totalUsd": 24.1757,
+  "summary": "The core adapter and the normal join/resolve path look sound. There are real faults around the edges: late pause exits in the sandbox, auto-finish discarding the fight, the side selector on ship cards, worker/queue desync on failed joins, and sound left running after a battle. I reviewed only the diff, so where a point depends on a file I cannot see, I say so.",
+  "findings": [
+    {
+      "severity": "MAJOR",
+      "place": "previews/westerlund/lock-play.js setPaused()/renderPause() leaveBtn; previews/westerlund/war-play.js extractSandboxResult() meDead",
+      "problem": "The fight can still be paused after f.over is set, because setPaused checks only S.over and the end card waits several seconds. In the sandbox, 'Break off and flee' then sends fled:true. extractSandboxResult computes meDead as `!fled && (...)`, so a player whose ship was just destroyed can press Esc, flee, and keep the ship. In the same way, a player who has just won and leaves from the pause panel is recorded as fled with won:1.",
+      "repair": "If f.over is set, make setPaused and the leave button call finishBattle({ partial: false }). In extractSandboxResult, ignore `fled` when fight.over is set or me.hull <= 0."
+    },
+    {
+      "severity": "MAJOR",
+      "place": "previews/westerlund/lock-play.js renderPause() 'Let crew finish (auto)'; previews/westerlund/game.js fight() onAuto / do_auto()",
+      "problem": "The mid-fight auto button disposes the live Fight and calls onAuto() with no state. do_auto then runs host 'auto' on the original, untouched world fight. All damage, kills, captures and missiles used so far are thrown away and the battle is decided again from the start. This breaks the brief's rule that 'the rest is decided from that moment', and it lets a player erase a losing fight.",
+      "repair": "Extract the current state and resolve the rest from it, by passing a partial result to the host or by simulating the remaining Fight. Otherwise remove the auto button from the pause panel and offer it only in the pre-battle brief."
+    },
+    {
+      "severity": "MAJOR",
+      "place": "previews/westerlund/war-view.js renderInspector() ship branch (renderBattleActions(inBattle, shipSide)) with the side-btn onclick handlers",
+      "problem": "On a battle-ship card the side selector does not hold. Clicking the other side sets chosenSide and clears lastCardSig. The next inspector render sees a changed signature and calls renderBattleActions(inBattle, shipSide), which sets chosenSide back to the selected ship's side. The player cannot join the opposing side from a ship card.",
+      "repair": "Apply shipSide as the default only when the selected ship or battle changes. On later re-renders pass the current chosenSide."
+    },
+    {
+      "severity": "MAJOR",
+      "place": "previews/westerlund/war-view.js joinSelectedBattle() (!joined.ok branch, outer catch, and onDone when resolved.ok is false); previews/westerlund/war-view-world.js 'join'",
+      "problem": "The worker's 'join' rewinds g to the displayed hour, and packEpoch++ discards in-flight packs. If the join is refused, an import fails, or buildWarFight/openLockPlay throws, the page keeps its old hourQueue and calls prefetchDays(). The worker then steps from the rewound hour, so already queued days are appended again and the map clock jumps back. In the throw case the battle also stays joined in the worker, because no 'cancel' is sent. A resolve that returns ok:false has the same desync and shows no message, so the player's result disappears silently.",
+      "repair": "On every failure path after the join request, send 'cancel' (or a resync command) and rebuild hourQueue, clockH and baseAbsH from the returned pack, as onCancel does. Show resolved.why when resolve returns ok:false."
+    },
+    {
+      "severity": "MAJOR",
+      "place": "previews/westerlund/lock-play.js dispose() and sharedEars/getEars()",
+      "problem": "The Ears instance is a module singleton that outlives the battle, but dispose() only cancels the rAF loop that calls ears.step(S). Nothing stops or fades its music and looped sounds, and nothing suspends its audio context. Battle audio that is playing on exit therefore carries on over the war map or the sandbox screens, where GameSound starts its own bed and music.",
+      "repair": "In dispose(), stop or fade all Ears loops and music, clear its wanted fight, and suspend its context. Resume it through wake() at the next battle."
+    },
+    {
+      "severity": "MAJOR",
+      "place": "previews/westerlund/war-view-world.js 'resolve' (targetWear = Math.min(0.92, ...)); previews/westerlund/war-play.js extractWarResult() playerLost",
+      "problem": "When the player's own ship is not one of the battle's listed ships, its destruction is never applied. extractWarResult returns playerLost, but the page does not forward it and the worker only raises wear to at most 0.92. The end card says the ship is lost, yet it is still fit in the world and can join the next battle. The brief requires the result, including 'lost', to go back and the war to go on from it.",
+      "repair": "Send playerLost with the resolve command and wreck the player's ship through the normal world loss path when it is true. Use the wear clamp only for a ship that survived."
+    },
+    {
+      "severity": "MINOR",
+      "place": "previews/westerlund/war-play.js extractWarResult() `damaged[id] = s.hurt.map((part, idx) => [idx, ...])` (recordShip and the player branch)",
+      "problem": "The index written is the position in the hurt list, not the index of the damaged part. A ship whose only wound is 'engines' always reports part 0, and the subsystem name is lost. The sandbox path does this correctly with mapDamagedParts. If applyResult reads these as part indices (war-join.js is not in the diff), the wrong components are damaged in the world.",
+      "repair": "Carry each ship's parts list in the snapshot metadata and use mapDamagedParts here too, or send subsystem names and map them in the worker."
+    },
+    {
+      "severity": "MINOR",
+      "place": "previews/westerlund/lock-play.js keydown handler, S.mode === 'brief', `e.code === 'Enter'`",
+      "problem": "The window handler catches Enter for the whole brief, calls preventDefault() and starts the battle whatever has focus. A keyboard user who tabs to 'Back to map', 'Let crew fight (auto)' or a missile card and presses Enter is put into the live fight instead.",
+      "repair": "Skip the shortcut when e.target is a button, e.g. `if (e.target.closest?.('button')) return;`. The launch button is focused by default, so Enter still launches."
+    }
+  ]
+}

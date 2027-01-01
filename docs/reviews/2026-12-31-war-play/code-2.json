@@ -1,0 +1,63 @@
+{
+  "mode": "code",
+  "head": "f08ddfd10ce014df79b56012d7aab4c99e27b737",
+  "base": "7f35609f",
+  "effort": "medium",
+  "usage": {
+    "input_tokens": 78403,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 10202,
+    "output_tokens_details": {
+      "thinking_tokens": 8543
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "usd": 0.5177,
+  "totalUsd": 25.5981,
+  "summary": "The checkpoint, rewind and packEpoch flow and the loss/capture accounting look sound from the diff. The main problems are in the sandbox replacement: the player's own design and fittings no longer matter in the fight, late reinforcements are present from the first second, and the game's music is not stopped while the combat music plays. There are also three smaller faults: a test bug, a cleanup gap when opening a fight fails, and a small leak. lock.js internals, war-join.js and the music selector are only partly visible or not visible, so points that depend on them are marked as such.",
+  "findings": [
+    {
+      "severity": "MAJOR",
+      "place": "previews/westerlund/war-play.js: hullToSpec (yard/generic branch), buildSandboxFight, buildWarFight; previews/westerlund/game-fight.js (removed shown())",
+      "problem": "The brief says the player flies 'in his ship'. For a yard-built hull, hullToSpec returns a stock faction model with the base KIND hull, shield and guns. meShip.parts is used only to map damage after the fight, and the mods sent by playerSnapshot() are never read. The old path built the player's real design with screenOf()/raise(). Now the sandbox shows a stock ship, and fitted guns, shields, drives and already damaged parts have no effect on the fight.",
+      "repair": "Derive the player's hull, shield, guns, speed and starting subsystem damage from meShip.parts/mods, and pass them through how.* in both builders. Show the yard design, or at least choose the model from it. Add a test that two different fittings give different Fight configs."
+    },
+    {
+      "severity": "MAJOR",
+      "place": "previews/westerlund/war-play.js: buildSandboxFight, lateAllies/lateFoes merged into allyEntries/foeEntries",
+      "problem": "Ships in setup.late are reinforcements that should arrive during the fight; the old fightView passed q.come for this. The new code adds them to the active lists with no arrival time, so they are present and fighting from second zero. A fight that should start one on one can start outnumbered, and the player cannot win or break off before help arrives.",
+      "repair": "Keep the arrival time of each late ship and bring it into the Fight at that moment. If the engine cannot do that, leave late ships out of the active list and report them in `absent`."
+    },
+    {
+      "severity": "MAJOR",
+      "place": "previews/westerlund/game-sound.js: GameSound.frame; previews/westerlund/game.js: fight()",
+      "problem": "Only the ambient bed is silenced for page.mode === 'fight'. The next line still runs this.want()/this.score.to() and this.score.tick() on every update, and fight() calls only ears.still(.2) and ears.bed(null). lock-play.js meanwhile starts its own battle music through the separate Ears instance. Nothing in the diff stops the game score, so two music tracks play over each other during a sandbox battle.",
+      "repair": "Fade out and hold the GameSound score while page.mode === 'fight', skipping want/to/tick, and resume it in do_end, do_auto and the error path."
+    },
+    {
+      "severity": "MINOR",
+      "place": "previews/westerlund/lock-play.js: end of openLockPlay (renderBrief call); previews/westerlund/game.js: fight() catch",
+      "problem": "The root element, window listeners and rAF loop are set up before renderBrief() calls buildConfig(). If buildConfig throws (for example 'No enemy ships left in this battle.'), openLockPlay throws without calling dispose(), and the caller has no handle. The loop and the key/mouse listeners stay alive. In game.html the opaque fixed .lp-root at z-index 25 also stays on the page and can cover the 'broken' screen.",
+      "repair": "Wrap the final renderBrief()/startBattle() start in try/catch, call dispose() on error, then rethrow."
+    },
+    {
+      "severity": "MINOR",
+      "place": "previews/westerlund/war-play.test.mjs: 'war-view-world worker checkpoints rewind accurately\u2026', days.push(run({}))",
+      "problem": "run({}) returns { pack }, but the test pushes that wrapper next to boot.pack and then iterates pack.hours. For every entry after the first, pack.hours is undefined and the loop throws a TypeError. The test passes only when a battle stands on the first day, so the search of later prefetched days is never exercised.",
+      "repair": "Use days.push(run({}).pack)."
+    },
+    {
+      "severity": "MINOR",
+      "place": "previews/westerlund/lock-play.js: renderPause(), ears.knob()",
+      "problem": "Each pause builds a new sound control with ears.knob() on the shared singleton Ears. Ears.show() loops over this.knobs, so each control appears to be registered there, and neither renderPause() nor dispose() removes it. Detached buttons and sliders then build up with every pause and every battle, against the 'consecutive battles leak nothing' goal.",
+      "repair": "Create the knob once per session and reuse it in renderPause(), and remove its entry from ears.knobs in dispose()."
+    }
+  ]
+}
