@@ -101,71 +101,73 @@ export class Hud {
     if (hint && live) this.mark('hint', null, () => { g.font = `500 ${Math.round(SMALL * U)}px ${FONT}`; g.fillStyle = rgb(WHITE, .96); const at = (i) => [.5, .27, .73][i] * W, ok = (i) => { const b = this.box(g, hint, at(i), 50 * U); return b.x0 > 12 && b.x1 < W - 12 && !this.hits(b) && !this.onNote(b); }; this.ask?.(); if (this.hintAt == null || !ok(this.hintAt)) this.hintAt = [0, 1, 2].find(ok) ?? this.hintAt ?? 0; this.ink(g, hint, at(this.hintAt), 50 * U); }); else this.hintAt = null; /* the same quiet place, and beside it only while a ship stands there */ g.shadowBlur = 0;
     if (live && !plain && this.notes) { this.says(g, f, own, Ro, this.spots[f.cur]?.m, this.size[f.cur] || r, U, dt); this.misses(g, f, U, dt); } else this.noted = null;
     if (live && !plain && (f.wings || f.mix)) { this.named(g, f, f.s[f.cur], see, px, U); this.away(g, f, own, see, U, dt, still); }
-    if (live && !plain) this.works(g, f, work || own, U); if (live && !plain) this.menu(g, f, f.choosing ? menu || this.plainMenu(f) : null, dt, W, H); if (live && !plain && f.how.realGuns) this.autoLocks(g, f, U); if (live && cur && !plain && !f.choosing) { this.mark('cursor', cur, () => {}); /* the browser draws it (lock.css) */ if (ghost) this.mark('ghost', ghost, () => this.ghost(g, ghost, U, .8)); } g.restore();
+    if (live && !plain) this.works(g, f, work || own, U); if (live && !plain) this.menu(g, f, f.choosing ? menu || this.plainMenu(f) : null, dt, W, H); if (live && !plain && f.how.realGuns && !f.practice) this.autoLocks(g, f, U); if (live && cur && !plain && !f.choosing) { this.mark('cursor', cur, () => {}); /* the browser draws it (lock.css) */ if (ghost) this.mark('ghost', ghost, () => this.ghost(g, ghost, U, .8)); } g.restore();
   }
   // Extra auto-lock markers around secondary locked ships (collision-avoided dark-backed AUTO pill) + Focus/Spread & <= 8 bank choices
   autoLocks(g, f, U) {
     const R = f.me?.real; if (!R) return;
-    const extras = (R.locks || []).slice(1);
-    const curSp = this.spots[f.cur], avoid = [];
-    if (curSp?.p?.front) avoid.push({ x: curSp.p.x, y: curSp.p.y, r: Math.max(curSp.r, 56 * U) + 28 * U });
-    if (curSp?.m?.front) avoid.push({ x: curSp.m.x, y: curSp.m.y, r: (this.size[f.cur] || 48 * U) + 24 * U });
-    for (const s of f.foes) {
-      const sp = this.spots[s.k];
-      if (sp?.m?.front) avoid.push({ x: sp.m.x, y: sp.m.y, r: (this.size[s.k] || 28 * U) + 12 * U });
-    }
-    const col = R.spread ? GOLD : BLUE;
-    for (const k of extras) {
-      const sp = this.spots[k]; if (!sp?.p?.front) continue;
-      const r = Math.max(18 * U, sp.r + 6 * U), d = 6 * U, { x, y } = sp.p;
-      stroke(g, col, .88, 1.8 * U);
-      for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
-        g.beginPath(); g.moveTo(x + sx * r, y + sy * (r - d)); g.lineTo(x + sx * r, y + sy * r); g.lineTo(x + sx * (r - d), y + sy * r); g.stroke();
+    this.mark('hint', null, () => {
+      const tw = (t, fs) => g.measureText?.(t)?.width ?? t.length * fs * .56;
+      const extras = (R.locks || []).slice(1);
+      const curSp = this.spots[f.cur], avoid = [];
+      if (curSp?.p?.front) avoid.push({ x: curSp.p.x, y: curSp.p.y, r: Math.max(curSp.r, 56 * U) + 28 * U });
+      if (curSp?.m?.front) avoid.push({ x: curSp.m.x, y: curSp.m.y, r: (this.size[f.cur] || 48 * U) + 24 * U });
+      for (const s of f.foes) {
+        const sp = this.spots[s.k];
+        if (sp?.m?.front) avoid.push({ x: sp.m.x, y: sp.m.y, r: (this.size[s.k] || 28 * U) + 12 * U });
       }
-      // Pick the free side of the bracket farthest from primary circle/wedge and all enemy circles
-      const fs = Math.max(11, Math.round(11 * U)), padX = 5 * U, padY = 3 * U;
-      g.save(); g.font = `600 ${fs}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
-      const lw = g.measureText('AUTO').width + padX * 2, lh = fs + padY * 2;
-      const cands = [
-        { lx: x, ly: y + r + lh * .6 + 4 * U },
-        { lx: x, ly: y - r - lh * .6 - 4 * U },
-        { lx: x + r + lw * .6 + 4 * U, ly: y },
-        { lx: x - r - lw * .6 - 4 * U, ly: y },
-      ];
-      let best = cands[0], bestClear = -1e9;
-      for (const c of cands) {
-        let minD = 1e9;
-        for (const a of avoid) minD = Math.min(minD, Math.hypot(c.lx - a.x, c.ly - a.y) - a.r);
-        if (minD > bestClear) { bestClear = minD; best = c; }
+      const col = R.spread ? GOLD : BLUE;
+      for (const k of extras) {
+        const sp = this.spots[k]; if (!sp?.p?.front) continue;
+        const r = Math.max(18 * U, sp.r + 6 * U), d = 6 * U, { x, y } = sp.p;
+        stroke(g, col, .88, 1.8 * U);
+        for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+          g.beginPath(); g.moveTo(x + sx * r, y + sy * (r - d)); g.lineTo(x + sx * r, y + sy * r); g.lineTo(x + sx * (r - d), y + sy * r); g.stroke();
+        }
+        const fs = Math.max(11, Math.round(11 * U)), padX = 5 * U, padY = 3 * U;
+        g.save(); g.font = `600 ${fs}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+        const lw = tw('AUTO', fs) + padX * 2, lh = fs + padY * 2;
+        const cands = [
+          { lx: x, ly: y + r + lh * .6 + 4 * U },
+          { lx: x, ly: y - r - lh * .6 - 4 * U },
+          { lx: x + r + lw * .6 + 4 * U, ly: y },
+          { lx: x - r - lw * .6 - 4 * U, ly: y },
+        ];
+        let best = cands[0], bestClear = -1e9;
+        for (const c of cands) {
+          let minD = 1e9;
+          for (const a of avoid) minD = Math.min(minD, Math.hypot(c.lx - a.x, c.ly - a.y) - a.r);
+          if (minD > bestClear) { bestClear = minD; best = c; }
+        }
+        g.fillStyle = 'rgba(6,10,16,.84)'; g.fillRect(best.lx - lw * .5, best.ly - lh * .5, lw, lh);
+        stroke(g, col, .6, 1 * U); g.strokeRect(best.lx - lw * .5, best.ly - lh * .5, lw, lh);
+        g.fillStyle = rgb(col, .96); g.fillText('AUTO', best.lx, best.ly);
+        g.restore();
       }
-      g.fillStyle = 'rgba(6,10,16,.84)'; g.fillRect(best.lx - lw * .5, best.ly - lh * .5, lw, lh);
-      stroke(g, col, .6, 1 * U); g.strokeRect(best.lx - lw * .5, best.ly - lh * .5, lw, lh);
-      g.fillStyle = rgb(col, .96); g.fillText('AUTO', best.lx, best.ly);
+      const nonPd = R.guns.filter((x) => x.kind !== 'guard');
+      const bearBar = nonPd.filter((x) => x.hurt < 2 && x.bearing).reduce((a, x) => a + x.barrels, 0);
+      const liveBar = nonPd.filter((x) => x.hurt < 2).reduce((a, x) => a + x.barrels, 0);
+      const broken = nonPd.filter((x) => x.hurt === 2).length;
+      const mode = R.spread ? 'SPREAD' : 'FOCUS', key = f.duels ? 'V' : 'F';
+      const text = `${mode} [${key}] · ${R.choices.length} BANKS (Alt+1–${R.choices.length}) · ${bearBar}/${liveBar} BARRELS${extras.length ? ` · +${extras.length} AUTO` : ''}${broken ? ` · ${broken} LOST` : ''}`;
+      const hfs = Math.max(13, Math.round(14 * U));
+      g.save(); g.font = `600 ${hfs}px ${FONT}`; g.textAlign = 'left'; g.textBaseline = 'middle';
+      const w = tw(text, hfs) + 20 * U, h = Math.max(26, 26 * U), x0 = 20 * U, y0 = 20 * U;
+      g.fillStyle = 'rgba(6,10,16,.8)'; g.fillRect(x0, y0, w, h);
+      stroke(g, col, .75, 1.2 * U); g.strokeRect(x0, y0, w, h);
+      g.fillStyle = rgb(R.spread ? GOLD : WHITE, .96); g.fillText(text, x0 + 10 * U, y0 + h * .5);
+      let cx = x0; const cy = y0 + h + 6 * U, ch = Math.max(22, 22 * U), cfs = Math.max(12, Math.round(12 * U));
+      g.font = `600 ${cfs}px ${FONT}`;
+      for (let i = 0; i < R.choices.length; i++) {
+        const c = R.choices[i], chip = `${i + 1} ${c.kind.toUpperCase()}×${c.barrels}`;
+        const cw = tw(chip, cfs) + 14 * U;
+        g.fillStyle = c.on ? 'rgba(10,18,28,.82)' : 'rgba(20,10,12,.74)'; g.fillRect(cx, cy, cw, ch);
+        stroke(g, c.on ? BLUE : RED, c.on ? .65 : .45, 1 * U); g.strokeRect(cx, cy, cw, ch);
+        g.fillStyle = rgb(c.on ? WHITE : RED, c.on ? .94 : .65); g.fillText(chip, cx + 7 * U, cy + ch * .5);
+        cx += cw + 6 * U;
+      }
       g.restore();
-    }
-    const nonPd = R.guns.filter((x) => x.kind !== 'guard');
-    const bearBar = nonPd.filter((x) => x.hurt < 2 && x.bearing).reduce((a, x) => a + x.barrels, 0);
-    const liveBar = nonPd.filter((x) => x.hurt < 2).reduce((a, x) => a + x.barrels, 0);
-    const broken = nonPd.filter((x) => x.hurt === 2).length;
-    const mode = R.spread ? 'SPREAD' : 'FOCUS', key = f.duels ? 'V' : 'F';
-    const text = `${mode} [${key}] · ${R.choices.length} BANKS (Alt+1–${R.choices.length}) · ${bearBar}/${liveBar} BARRELS${extras.length ? ` · +${extras.length} AUTO` : ''}${broken ? ` · ${broken} LOST` : ''}`;
-    g.save(); g.font = `600 ${Math.max(13, Math.round(14 * U))}px ${FONT}`; g.textAlign = 'left'; g.textBaseline = 'middle';
-    const w = g.measureText(text).width + 20 * U, h = Math.max(26, 26 * U), x0 = 20 * U, y0 = 20 * U;
-    g.fillStyle = 'rgba(6,10,16,.8)'; g.fillRect(x0, y0, w, h);
-    stroke(g, col, .75, 1.2 * U); g.strokeRect(x0, y0, w, h);
-    g.fillStyle = rgb(R.spread ? GOLD : WHITE, .96); g.fillText(text, x0 + 10 * U, y0 + h * .5);
-    // Compact row of <= 8 toggleable bank choices (Alt+1..8), >= 12px legible font
-    let cx = x0; const cy = y0 + h + 6 * U, ch = Math.max(22, 22 * U), cfs = Math.max(12, Math.round(12 * U));
-    g.font = `600 ${cfs}px ${FONT}`;
-    for (let i = 0; i < R.choices.length; i++) {
-      const c = R.choices[i], chip = `${i + 1} ${c.kind.toUpperCase()}×${c.barrels}`;
-      const cw = g.measureText(chip).width + 14 * U;
-      g.fillStyle = c.on ? 'rgba(10,18,28,.82)' : 'rgba(20,10,12,.74)'; g.fillRect(cx, cy, cw, ch);
-      stroke(g, c.on ? BLUE : RED, c.on ? .65 : .45, 1 * U); g.strokeRect(cx, cy, cw, ch);
-      g.fillStyle = rgb(c.on ? WHITE : RED, c.on ? .94 : .65); g.fillText(chip, cx + 7 * U, cy + ch * .5);
-      cx += cw + 6 * U;
-    }
-    g.restore();
+    });
   }
   // does the target stand in what is his own: hull, own ring, the two crescents? give: so far they step back. behind: so far the hull is only an outline, because a ship or its circle is behind it
   clears(f, own, Ro, r, U, hull, dt) {

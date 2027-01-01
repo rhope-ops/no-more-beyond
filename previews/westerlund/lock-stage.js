@@ -28,7 +28,7 @@ const fails = (t, k) => Math.sin(t * 5.3 + k * 1.7) * Math.sin(t * 2.1 + k) > .1
 const quat2 = new THREE.Quaternion();
 // a slow turn round an axis that belongs to the seed
 const quat1 = (seed, a) => new THREE.Quaternion().setFromAxisAngle(V(rnd(seed) - .5, rnd(seed + 1) - .5, rnd(seed + 2) - .5).normalize(), a);
-export const castOf = (f) => f.s.map((s) => { const fleet = fleetOf(s.model), { light, hides } = FLEETS[fleet]; return { f: fleet, model: s.model, arc: !s.walls && !s.round, four: !!s.walls, layers: s.layers || 1, jet: light.jet, smoke: light.smoke, hides: hides && s.k && !s.mate }; });
+export const castOf = (f) => f.s.map((s) => { const fleet = FLEETS[fleetOf(s.model)] ? fleetOf(s.model) : 'exu', { light, hides } = FLEETS[fleet]; return { f: fleet, model: s.model, arc: !s.walls && !s.round, four: !!s.walls, layers: s.layers || 1, jet: light.jet, smoke: light.smoke, hides: hides && s.k && !s.mate }; });
 // the ships wear the paint of the shipyard: without it a Navy ship is three plain slabs. A fault in the paint never stops a fight. big: two ships at most get the large picture, the own one and the first of theirs
 const PAINTED = ['exu', 'gfd', 'jsn', 'nmb', 'spc', 'uic'], DIM = { jsn: .35 } /* the edge light of a black hull lies on whole faces that are seen flat, and they turned blue */;
 async function painted(f, l, k) { try { const g = await model(f, l, k), { u } = g.userData.parts?.find((p) => p.mat)?.mat?.userData || {}; if (DIM[f] && u?.uRim && !g.userData.dim) { g.userData.dim = true; u.uRim.value.multiplyScalar(DIM[f]); } if (PAINTED.includes(f)) await paintShip(g, { fleet: f, set: l, key: k, seed: 1, big: k !== 'ship1' }); } catch (e) { console.warn('No paint for', f, l, k, e.message); } return ship(f, l, k); }
