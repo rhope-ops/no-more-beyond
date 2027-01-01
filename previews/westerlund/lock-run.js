@@ -3,6 +3,7 @@
 // rare elites) + Terrain (cover & ambush in rocks and gas) + Fights with a goal (convoy, courier, holdout).
 // Pure rules (no DOM, no Three.js).
 import { ROSTER, randomCustom } from './lock-roster.js';
+import { createDefaultCrew } from './lock-aftermath.js';
 import { FLEETS } from './lock-fleets.js';
 import { classOfLen } from './lock-real.js';
 const _COURIER_SPOOL = [18, 22, 30, 40, 52, 65, 78];
@@ -139,6 +140,9 @@ export class CombatRun {
     this.rivals = []; // 1-2 persistent rivals after paths have crossed
     this.atPort = false;
     this.portsVisited = 0;
+    this.crew = createDefaultCrew(String(ownModel || 'exu').slice(0, 3), seed);
+    this.inv = { plate: 0, parts: 0, modules: [] };
+    this.lastEject = null;
   }
 
   toJSON() {
@@ -146,6 +150,7 @@ export class CombatRun {
       seed: this.seed, z: this.z, ownModel: this.ownModel, fightNo: this.fightNo,
       hullFrac: this.hullFrac, bounty: this.bounty, renownIdx: this.renownIdx,
       history: this.history, rivals: this.rivals, atPort: this.atPort, portsVisited: this.portsVisited,
+      crew: this.crew, inv: this.inv, lastEject: this.lastEject,
     };
   }
 
@@ -161,6 +166,15 @@ export class CombatRun {
       r.rivals = Array.isArray(raw.rivals) ? raw.rivals : [];
       r.atPort = !!raw.atPort;
       r.portsVisited = Number(raw.portsVisited) || 0;
+      if (Array.isArray(raw.crew) && raw.crew.length) r.crew = raw.crew;
+      if (raw.inv && typeof raw.inv === 'object') {
+        r.inv = {
+          plate: Number(raw.inv.plate) || 0,
+          parts: Number(raw.inv.parts) || 0,
+          modules: Array.isArray(raw.inv.modules) ? raw.inv.modules : [],
+        };
+      }
+      if (raw.lastEject && typeof raw.lastEject === 'object') r.lastEject = raw.lastEject;
     }
     return r;
   }
