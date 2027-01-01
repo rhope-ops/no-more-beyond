@@ -2,17 +2,9 @@
 # Cloud sessions: make tools/smoke.py and the other browser checks runnable even when the session did not
 # start in the "NMB" environment (whose setup script, tools/cloud-setup.sh, already does this).
 set -euo pipefail
-# Git hooks for every agent (the kit's scripts/git-hooks/pre-push blocks force-pushes; the Administrator 2026-11-11; kit
-# conversion 2026-11-19). When no hooks path is set, or it is the old tools/git-hooks, point it at the kit's folder (the
-# same absolute path scripts/session_checkin.sh sets). The old folder counts in any form: relative or absolute, with or
-# without a trailing slash. Another hooks path is kept.
+# The push hook (scripts/git-hooks/pre-push), unless this clone already has hooks of its own.
 hp=$(git -C "${CLAUDE_PROJECT_DIR:-.}" config --get core.hooksPath || true)
-case "${hp%/}" in ''|tools/git-hooks|*/tools/git-hooks) old=1 ;; *) old=0 ;; esac
-if [ "$old" = 1 ]; then
-  git -C "${CLAUDE_PROJECT_DIR:-.}" config core.hooksPath "$(cd "${CLAUDE_PROJECT_DIR:-.}" && pwd -P)/scripts/git-hooks" || true
-fi
-# Personal-data guard: list source, entry count, fingerprint (compare it between places) and tier; never the names.
-if [ -f "${CLAUDE_PROJECT_DIR:-.}/.check" ]; then (cd "${CLAUDE_PROJECT_DIR:-.}" && bash scripts/check.sh --status) || true; fi
+case "${hp%/}" in ''|tools/git-hooks|*/tools/git-hooks) git -C "${CLAUDE_PROJECT_DIR:-.}" config core.hooksPath "$(cd "${CLAUDE_PROJECT_DIR:-.}" && pwd -P)/scripts/git-hooks" || true ;; esac
 if [ "${CLAUDE_CODE_REMOTE:-}" != "true" ]; then exit 0; fi
 cd "${CLAUDE_PROJECT_DIR:-.}"
 

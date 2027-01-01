@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Westerlund sounds, round 11: the heavy set. Guns, blasts and hits with weight, made in separate layers.
 
-Order of the Maintainer (2026-12-22): guns scream and roar with thudding presence; every effect has weight and power. Example: the game Bodycam.
+Order of the Administrator (2026-12-22): guns scream and roar with thudding presence; every effect has weight and power. Example: the game Bodycam.
 Each sound is a sum of layers that start on the same sample:
   attack   1 to 5 ms, broadband, over the limit of the microphone     body     80 to 400 Hz, driven hard
   drop     a deep tone that falls from 80 to 25 Hz                    roar     noise and a rough throat through moving formants, 0.4 to 4 kHz

@@ -1,4 +1,4 @@
-# Plan: content tags and quests (ordered by the Maintainer, 2026-12-22)
+# Plan: content tags and quests (ordered by the Administrator, 2026-12-22)
 
 **Outcome.** Every ship, station, colony, place and phenomenon carries tags. A hand-made quest and a generated quest find their cast with the same search. Done: the tests below pass, and a page panel shows the tags of the model in view.
 

@@ -4,7 +4,7 @@
 import { hullLine, hash, rng, canvas } from './livery-gfd-art.js';
 export const finish = { rough: [.9, .86], metal: 0, wear: .3 };
 export const sides = 'own';
-// Warpaint is earned (the Maintainer, 2026-12-22): a body with no confirmed kill in combat stays bare. 1 to 4 kills: one sweep of the hand. From 5 kills on: the full warpaint of the pilot. Always: one ring round the body for each kill
+// Warpaint is earned (the Administrator, 2026-12-22): a body with no confirmed kill in combat stays bare. 1 to 4 kills: one sweep of the hand. From 5 kills on: the full warpaint of the pilot. Always: one ring round the body for each kill
 export const earned = true;
 const PI = Math.PI, SOOT = ['#0b0a0a', '#1d1a18', '#040404'], IRON = ['#3f2417', '#5c3a27', '#24130c'], OCHRE = ['#8c6429', '#ab8446', '#5b3e17'], ASH = ['#b8b2a2', '#d3cdbf', '#857f72'], COLD = ['#4d7a81', '#7fa9ae', '#2c474c'], PIG = { SOOT, IRON, OCHRE, ASH, COLD };
 

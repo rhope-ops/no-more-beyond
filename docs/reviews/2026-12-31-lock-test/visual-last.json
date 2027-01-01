@@ -1,0 +1,103 @@
+{
+  "mode": "visual",
+  "images": 5,
+  "model": "claude-opus-5-6",
+  "effort": "medium",
+  "usage": {
+    "input_tokens": 12859,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 4296,
+    "output_tokens_details": {
+      "thinking_tokens": 1210
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "usd": 0.1374,
+  "totalUsd": 20.4385,
+  "description": "Image 1 (1366x768): A near-black setup screen titled 'Firing solution'. The left column 'You' has a 'Writ of Sol' card, a row of dropdowns and two escort rows (UIC, Congress). The right column 'Enemies (3/8)' has three rows (Federation, Reach, NMB) with level, role, trait chip and grey stats. Below are a gold 'Take the bridge' button, 'Tutorial: on', 'Random mix', 'Measure my PC', a sound slider and two collapsed sections. '+ Add escort' is gold-outlined and the NMB 'Lv 8' dropdown has a white focus outline. No text is cut off or overlapping. Image 2 (shown at 1920x1080): The same screen and roster, larger, with all text readable. The area below the collapsed sections is empty, and '+ Add escort' now has a plain outline. Image 3 (1707x960): A space scene with a blue planet at lower left and a grey armoured ship seen from behind and above, with a translucent dome over its front half. A tiny escort is to its left. An enemy inside a tan, cell-patterned ellipsoid shield is at top centre, and a pale, bone-like ship with a dark blue shield is at right. A white ring carries a blue wedge labelled 'the lock' and a blue line with two dots labelled 'your guns'. A two-line instruction is at the top, with '2 of 17', Next and Skip at top right. Image 4 (1707x960): The same grey ship fires two blue-white beams into the tan-shielded enemy, which is lit by a large warm flash. Red and green arcs surround both the target and the player ship. Thin red lines run from both enemies towards the player. The HUD shows weapon-bank chips, two '100' gauges, a red missile icon with '0', '6.1 km Beam', 'WPN 0/7', an 'AUTO' bracket and a row of control hints. Image 5 (shown at 1920x1080): A large, mottled, arrowhead-shaped ship with white-blue engine plumes sits inside a double purple shield with a cracked-plate pattern. Ahead are two explosions, one near the word 'Destroyed', three glowing white projectiles, a faint cross-shaped target in a ring and a second, almost invisible target marked 'AUTO'. Six bank chips are at top left and a hint line is at upper right of centre.",
+  "findings": [
+    {
+      "severity": "MINOR",
+      "place": "Image 4, main target at about (850,310)",
+      "problem": "The impact flash hides the enemy hull completely. The blue ring, blue gun line, gold and white wedges, green and red arcs and both '100' gauges all crowd the same small area. The thin blue line and ring lose contrast against the glow, so the aiming state is hard to read at the moment of firing.",
+      "repair": "Reduce the flash brightness and bloom over the target, add a thin dark outline to the aiming lines, and move the defence arcs further out or dim them while the player is aiming."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Image 4, between the two beams from about (820,390) to (760,550)",
+      "problem": "The red enemy firing-solution line runs between the player's two bright beams. It is still visible but much weaker than the clear red line from the enemy on the right, so the threat from the main target is easy to miss.",
+      "repair": "Draw threat lines above the player's beams with a dark edge, or offset them sideways when they coincide with outgoing fire."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Image 5, hint text at about (960-1516, 65)",
+      "problem": "'Keep the cursor on their circle until they're solved' starts exactly at the screen's horizontal centre instead of being centred on it. It looks like a positioning error, and it has no backing panel, unlike the instruction in image 3.",
+      "repair": "Centre the text block on the screen and give it the same dark backing panel as the tutorial instruction."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Image 5, targets at about (1140,458) and (1138,583)",
+      "problem": "The selected target is a faint grey cross and the lower AUTO target is a barely visible speck. Without their rings and brackets, neither would be recognisable as a ship against the black background.",
+      "repair": "Add rim light, running lights or engine glow to distant ships, and enforce a minimum brightness or on-screen size."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Image 5, player ship at about (530-940, 675-935)",
+      "problem": "The hull reads as a thin, flat arrowhead covered in blurry multicoloured noise. Few panels, turrets or structures are visible, so the scale is unclear and it looks much less finished than the grey ship in images 3 and 4.",
+      "repair": "Add visible thickness, layered plating and readable gun mounts, and replace the noise with a controlled material that has clear panel detail."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Image 5, bottom centre, 'WPN 0/6' at about (779,997) and the lower shield edge",
+      "problem": "The weapon counter sits directly over the engine plumes and shield pattern, and the bottom of the shield is cut off by the screen edge. The label is still readable, but the area is cluttered.",
+      "repair": "Move the counter clear of the plumes, for example beside the range readout, and pull the camera back slightly for very large ships."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Image 3, instruction at top centre and label at about (920,338)",
+      "problem": "The instruction tells the player to use 'the thick arc', but the picture shows a translucent blue wedge labelled 'the lock'. The most prominent thick curve is the white ring, so a new player could look at the wrong element.",
+      "repair": "Use one term in both places, such as 'Left click when the lines are inside the lock', and make the wedge brighter than the ring."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Image 3, top edge at about (530,12)",
+      "problem": "An asteroid sits behind the top-left corner of the instruction panel and shows through it. It does not cover the text, but it makes the panel edge look untidy.",
+      "repair": "Make the panel more opaque or keep asteroids out of the instruction area."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Image 3, tan shield edge at about (860,180) and bone ship at about (1305,338); image 4, bone ship at about (1380,490)",
+      "problem": "The shield rim has a jagged, stair-stepped edge, and the bone ship has rough, speckled outlines that look like aliasing or noise.",
+      "repair": "Smooth the shield rim with a soft fade and improve anti-aliasing or texture filtering on distant hulls."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Images 1 and 2, grey stat lines under each escort and enemy row, and the × buttons",
+      "problem": "The stat text is small, dim grey on near-black, especially at 1366x768. It is readable but weak for information used to choose ships.",
+      "repair": "Lighten the grey and increase the stat text by 1-2 px at the smallest resolution."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Images 1 and 2, 'The controls' and 'Orders, sensors, and combat rules'",
+      "problem": "The two collapsed headings sit at the same level but use different text sizes and triangle sizes, which looks accidental.",
+      "repair": "Use the same font size, marker size and spacing for both headings."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Image 2, lower part of the screen below about y=840",
+      "problem": "Roughly the bottom fifth of the screen is empty while the rows above stay compact, so the layout looks top-heavy at this size.",
+      "repair": "Scale the content up a little more, centre it vertically, or use the space for a preview of the selected ship."
+    }
+  ],
+  "toy_or_impossible": "Nothing looks like lego or building blocks. The grey ship in images 3 and 4 has convincing plating, engines and scale. The weakest model is the arrowhead ship in image 5, which looks like a flat folded sheet with a noisy texture, though not clearly plastic. The asteroid at about (1105,603) in image 3 is rather smooth and clay-like. I see no clearly impossible physics in these stills. The visible beams, glowing trails and shields are stylised science fiction.",
+  "occlusions": "No text is covered to the point of being unreadable. In image 4, the red threat line from the main target is partly lost between the player's two bright beams, and the impact flash hides the target hull. In image 5, 'WPN 0/6' overlaps the engine plumes but stays legible. In image 3, an asteroid shows behind the corner of the instruction panel without touching the words. The three white projectiles in image 5 are unobstructed, but a still image does not show whether they are incoming or outgoing.",
+  "people": "No people are visible in any of the five images, so there are no jobs or hand-held items to describe.",
+  "likeness": "There is no recognisable logo, character or direct copy of a known ship. The arrowhead ship in image 5 loosely recalls a stealth bomber or the wedge-shaped warships common in science fiction such as Star Wars, but its swept wing tips and mottled purple-green surface make it distinct. The grey ship in images 3 and 4 has a generic armoured-warship look, with a mild resemblance to Battlestar Galactica in its ribbed plating and side pods. These are general genre similarities."
+}

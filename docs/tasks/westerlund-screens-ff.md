@@ -1,10 +1,10 @@
 # Westerlund: every screen in the manner of Falling Frontier
 
-Order of the Maintainer, 2026-12-24, about 8:44 PM, to the question if the Falling Frontier pictures are the direction for the game interface: "sort of--i really like some of your current designs. show me the FF version of every single screen in the game."
+Order of the Administrator, 2026-12-24, about 8:44 PM, to the question if the Falling Frontier pictures are the direction for the game interface: "sort of--i really like some of your current designs. show me the FF version of every single screen in the game."
 
-**So:** a second version of each screen beside the present one. Nothing in the game changes and no present design goes away. The Maintainer then chooses for each screen: now, new, or a mix. The learned method: `docs/tasks/westerlund-look.md`, row 6. No copy of a layout, mark, name or text of that game.
+**So:** a second version of each screen beside the present one. Nothing in the game changes and no present design goes away. The Administrator then chooses for each screen: now, new, or a mix. The learned method: `docs/tasks/westerlund-look.md`, row 6. No copy of a layout, mark, name or text of that game.
 
-**Second version, free** (the Maintainer, same evening, verbatim): "have a 2nd one: the FF design with no prior constraints." So each screen has three states: Now, FF (our rules, below) and FF free. For the free one no earlier rule on interface, layout, colour, type, text or screen order holds, and its designer does not look at the present screens. It may join, split or drop screens, if each job of the list can still be done. What stays: true names and facts of the game, no copy of another game, and a person can read and use it.
+**Second version, free** (the Administrator, same evening, verbatim): "have a 2nd one: the FF design with no prior constraints." So each screen has three states: Now, FF (our rules, below) and FF free. For the free one no earlier rule on interface, layout, colour, type, text or screen order holds, and its designer does not look at the present screens. It may join, split or drop screens, if each job of the list can still be done. What stays: true names and facts of the game, no copy of another game, and a person can read and use it.
 
 **The screens** (from `game.js`, `game-panels.js`, `one-look.js`, `hub-page.js`; the builder adds what is missing here)
 

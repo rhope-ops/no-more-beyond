@@ -1,12 +1,16 @@
 // The two hex maps, without any drawing: how large a hex is, how a Xenoform bends the grid, how a ship finds its way, and what the map says about it.
 // One unit = 1,000 km. The world of both maps is the same; only the hexes differ. Every number is a sample.
 // The body stands at [0, 0]. Its ring and all hexes lie in the plane y = 0.
+import { SPACE } from './union-space.js';
 export const BODY = { r: 60, ring: [90, 150], keep: 74 };          // radius, ring from and to, and how near a way may come to the middle
 export const MAPS = {
   // wide: from one flat side to the other. n: hexes from the middle to the edge. well: how deep, how wide and how twisted the grid is at a Xenoform. pinch: how much more space there is than an eye sees
   fine: { wide: 8, n: 35, well: { deep: 28, r: 25, twist: 1.5, pinch: .6 }, reach: 10, side: 4 },
+  union: { wide: 8, n: SPACE.n, well: { deep: 28, r: 25, twist: 1.5, pinch: .6 }, reach: 10, side: 4 }, // the first order of the Union: the same hexes, much more space
   huge: { wide: 60, n: 5, well: { deep: 46, r: 46, twist: 1.0, pinch: .45 } },
 };
+// how much of the star a place sees past the body: 1 all of it, 0 none. sun: the direction to the star. The edge of the shadow gets wider behind the body
+export function shade(p, sun) { const t = p[0] * sun[0] + p[1] * sun[1] + p[2] * sun[2]; if (t >= 0) return 1; const off = Math.hypot(p[0] - sun[0] * t, p[1] - sun[1] * t, p[2] - sun[2] * t), w = 1.5 - t * .035; return ease((off - BODY.r + w) / (2 * w)); }
 export const S3 = Math.sqrt(3), DIRS = [[1, 0], [0, 1], [-1, 1], [-1, 0], [0, -1], [1, -1]];
 export const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), mix = (a, b, t) => a + (b - a) * t, ease = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
 export const dist = (a, b) => (Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[0] + a[1] - b[0] - b[1])) / 2;

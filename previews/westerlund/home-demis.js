@@ -1,4 +1,4 @@
-// Drafts for the home world of the Demiurges, one picture each: a shell of leaves and a chain. Not on the page: the Maintainer chose the ring (ring-demis.js).
+// Drafts for the home world of the Demiurges, one picture each: a shell of leaves and a chain. Not on the page: the Administrator chose the ring (ring-demis.js).
 // The world is alive and nobody is there. Unit in the shaders: the radius of the world.
 import { THREE, V, orbit } from './show-sky-kit.js';
 import { DARK, film, set } from './show-sky-gate-kit.js';

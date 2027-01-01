@@ -1,4 +1,4 @@
-// Four directions for the look of the Demiurges, one hero picture each. Not on the page: the Maintainer chooses first. Run them with tools of the session or import HEROES in a film.
+// Four directions for the look of the Demiurges, one hero picture each. Not on the page: the Administrator chooses first. Run them with tools of the session or import HEROES in a film.
 // Each one is matter and light that the graphics card works out for each pixel, with true depth, so ships and people of the game can stand in it.
 import { THREE, V, col, orbit, planet, rnd, rocks, rockGeo, rockAt, stone, volume, NOISE } from './show-sky-kit.js';
 import { DARK, film, set } from './show-sky-gate-kit.js';

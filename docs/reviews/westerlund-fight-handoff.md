@@ -1,6 +1,6 @@
 # Handoff: the eight points of 2026-12-27 (Westerlund fight and sandbox)
 
-Branch `claude/loving-turing-ahimfn`, PR 157 (open, not merged; the merge waits for the Maintainer's yes, and so does PR 158). His words, word for word: `docs/specs/westerlund-decisions.md`, section "Eight points after playing the guided sandbox" and the parts after it. Updated at each larger step; the newest commit counts more than this file.
+On `main` since pull request 157. What is settled: `docs/westerlund/README.md` (read this first). His words, word for word: `docs/specs/westerlund-decisions.md`, section "Eight points after playing the guided sandbox" and the parts after it. Updated at each larger step; the newest commit counts more than this file.
 
 ## State of the points
 
@@ -29,14 +29,28 @@ Branch `claude/loving-turing-ahimfn`, PR 157 (open, not merged; the merge waits 
 
 1. Not proven: how smooth the map and the fight run on a laptop. The pictures come from a computer without a graphics card.
 2. Not built: the second mission of the sandbox, modules that need a person strapped in, and ships that turn by aimed rear engines. The flying keeps room for them (`voyage.js`, `slide`).
-3. The firing solution (`docs/specs/westerlund-decisions.md`, 2026-12-28) is a test of its own on another branch. The fight here changes only after the Maintainer has played it.
+3. The firing solution (`docs/specs/westerlund-decisions.md`, 2026-12-28) is a test of its own on another branch. The fight here changes only after the Administrator has played it.
 4. Rivals, elite pilots and elite ships: his words are in the decisions file, and `docs/tasks/westerlund-rivals.md` is to be reworked.
 
-## How to update the two private pages
+## Pages, branches and what not to do
 
-Both pages are private artifacts of the Maintainer: the sandbox (entry `far-union.html`) and the fight alone (entry `duel.html`, served as `index.html`). Collect the entry pages with every file that they load, compare with the files on the page (`list_files`), and send the changed and new files with `publish_files`, mode `patch`, with the live version as `base_version`. The pages stay private.
+- Private pages, only he can open them: sandbox https://claude.ai/artifact/VaEWxECZNXGLxKDecdK584 (slug `e763c1b5-a279-44f1-a3e6-059346108959`, `far-union.html` as `index.html`), fight https://claude.ai/artifact/9yha9j3egBg8RuMM2b2pgY (slug `48b3c375-7ef9-4038-8eef-2a6f3bece579`, `duel.html` as `index.html`), shipyard https://claude.ai/artifact/YQ7gRfi49n4fMDaLiV5sGo. In both `index.html` the body has `data-sound`.
+- The fight page lacks one small repair in `pass-page.js` (an error in the log when no window is left): send that file with its next update.
+- Branches of other threads, never merged by us: `claude/nmb-firing-solution` (playable test of the lock, his private page https://claude.ai/artifact/XpZ3EX37UPgYLu1GPZydjH, kept by that thread), `claude/nmb-my-ships`, `claude/nmb-big-battle`, `claude/nmb-ff-screens` (the screens in the FF look), `claude/nmb-shipyard-pictures`, `claude/nmb-hex-map-views-d0afwi`.
+- In game text: nothing on a human ship is "automatic", the UIC's secret is never told as a fact, people use contractions. No new pictures of crew or rooms without an order. No interviews.
+- Old tests of this branch that follow the new product, so that he knows: `union-mission.test.mjs`, `union-robot.test.mjs`, `union-map.test.mjs` (the clicks of the flat map are gone), `rooms.test.mjs`, the tests on words, `tests/westerlund_union_visual_e2e.py`.
 
-## What waits for the Maintainer
+## How to push, look at pictures and publish a page
 
-- His yes to merge PR 157 and PR 158.
+- The content check needs the private name list. The Administrator keeps it in his Google Drive (`pii-guard-denylist.txt`). Search it by title without snippets, the Drive download tool saves it to a file by itself: move that file to the path (mode 600), leave no copy. Put it at a temporary path outside the repo and outside the project files, `export PII_GUARD_DENYLIST_FILE=<path>`, never open, print or quote it, and delete it when the work ends. Nothing needs an install.
+- Other threads can't push. They leave a git bundle and a `PUSH*.md` in `/mnt/project-files/<their folder>/` (`nmb-firing-solution`, `nmb-my-ships`, `nmb-big-battle`, `nmb-map-view`). Check that it goes only forward and holds only their files, push it, start its browser run if they ask, put the job log and pictures into the folder that their note names, and tell the coordinator the run number. A thread can't message another thread.
+- Copies of the small tools (push, film, fetch pictures, collect a page) with a README: `/mnt/project-files/nmb-handoff/tools/`. On a new computer: clone the whole history, run `git config core.hooksPath scripts/git-hooks` once (it sets the push check), and make the link `/home/claude/no-more-beyond` to the clone; then most tools run as they are.
+- GitHub access: the session needs `add_repo` with push access, or every `gh api` call is refused.
+- GitHub stops the browser job after 20 minutes, and its computers differ in speed. The laptop round of the sandbox test therefore uses a window of 900 by 550 with the light picture; the full laptop picture passed on 4d6ee8c6 in every step but the one error that is repaired.
+- Why the map loads slowly there (run 942: 92 s in the laptop window, 17 s in the phone window, same computer): the page paints its own sky and worlds before it opens (`World` in `hex-maps-world.js`). In a window of 500,000 points or more the sky has four times the points (1024 against 512 a side), and the giant has larger pictures with more steps. A computer without a graphics card does this in software. With the small window of run 943 it took 14 s, and the whole job 16 of its 20 minutes. On a real laptop the time is not measured.
+- No browser runs on this computer. Pictures come from GitHub: a manual run of the `browser` workflow (`tests/aa_*_visual_e2e.py` draws and ends red on purpose; take such a file off the branch at the end). `tests/westerlund_union_visual_e2e.py` plays the whole sandbox, `tests/westerlund_shields_visual_e2e.py` draws every shield.
+- A page is an artifact with many files: collect the entry with all it loads, compare with `list_files`, send only changed files with `publish_files`, mode `patch`, with the live version as `base_version`. The pages stay private. He may be playing: replace a page only when there is a reason, and say so.
+
+## What waits for the Administrator
+
 - To know: the fight's own tests follow the new rules, and `rooms.test.mjs` was adapted when the ASI got its new name.

@@ -1,4 +1,4 @@
-// Timed abilities in a fight: something that works for a short time and then needs time again (the Maintainer, 2026-12-23: "combat (weaponry, movement, heat, timed abilities)"). Data only: battle.js and field-battle.js read it when their branches are merged.
+// Timed abilities in a fight: something that works for a short time and then needs time again (the Administrator, 2026-12-23: "combat (weaponry, movement, heat, timed abilities)"). Data only: battle.js and field-battle.js read it when their branches are merged.
 // The orders that exist stay open to all: overcharge, barrage, decoy, sand, dodge, vent.
 // do: the order. secs: how long it works. rest: s until it can be used again, 0 = one time in a fight. A turn is 10 s. all: every ship can do it. Else who brings it: dept with rank (the leader has at least this rank and skill 4), or line and need of the player (a free point, like a perk)
 // cause: why it works in this world. price: what it costs, in words of the fight. does: what a rule has to change; the words are those of battle.js where it has one. Every number is a sample

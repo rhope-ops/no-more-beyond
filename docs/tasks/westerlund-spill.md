@@ -1,6 +1,6 @@
 # Westerlund: people who go out of an opened ship, and the Reach that hunts them (2026-12-23)
 
-**Status:** built and measured. The code had two fresh reviews (7 MAJOR, then 1; all worked in; the last repairs had only a self-review and tests). Words of the Maintainer (2026-12-23): "when ships are broken open and modules cracked I want to see crew spill out into space"; "some factions can capture crew lost that way, for instance. I want the Reach to enjoy ripping open ships to pull out crew for consumption."; "Other factions would shoot to kill spilled crew, like the Federation"; and then: "depends."
+**Status:** built and measured. The code had two fresh reviews (7 MAJOR, then 1; all worked in; the last repairs had only a self-review and tests). Words of the Administrator (2026-12-23): "when ships are broken open and modules cracked I want to see crew spill out into space"; "some factions can capture crew lost that way, for instance. I want the Reach to enjoy ripping open ships to pull out crew for consumption."; "Other factions would shoot to kill spilled crew, like the Federation"; and then: "depends."
 
 **Problem.** `wound()` marks people in a destroyed part as dead or hurt. Nobody goes out, nobody can be saved, and the Reach takes people only through a boarding.
 

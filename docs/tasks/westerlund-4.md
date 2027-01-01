@@ -17,7 +17,7 @@ Status: plan reviewed and corrected, port steps 1 to 4 built, step 5 is next, 20
 6. Goods: containers use the rack rules everywhere. Water and fuel go in a separate tank on every ship.
 7. Gear: each faction has its own docking arms, crane and deck in `port-gear.js`. The rules do not know about looks.
 
-**Then.** 8. Redesign the items marked No, and only those. 9. New: shipyards (4 sizes), defences, for each faction. 10. Construction: the damage cells in reverse, fed by resources, for everything except capital colonies. 11. Clipping (`clip.mjs`, 65 of 246 models) on ships not marked No: waits for the Maintainer's answer.
+**Then.** 8. Redesign the items marked No, and only those. 9. New: shipyards (4 sizes), defences, for each faction. 10. Construction: the damage cells in reverse, fed by resources, for everything except capital colonies. 11. Clipping (`clip.mjs`, 65 of 246 models) on ships not marked No: waits for the Administrator's answer.
 
 **What can go wrong.** Larger decks do not fit between berths (count berths before and after). A roll puts a wheel or fin into the deck (width is measured after the roll). A bay cuts through a thin hull (depth is limited by the hull below). Goods lost or stalls (port tests). Approved ships look different (closed doors stay where they are; compare pictures). Slow opening (time the survey).
 

@@ -3,7 +3,7 @@
 //   seats(ship, crew, list)                      the same for a fight: Map person -> times, 1 for the crew with which the ship is tuned. list: [[i, { at }]]
 //   feeling(crew)(i)                             steps of mood for person i, from the whole ship
 //   causes(home, kind, G)                        what is in the number, each as a share: for the words of crew-read.js
-// The Maintainer, 2026-12-24: "within a module not only is there the idea that efficiency scales based on crew type but also crew diversity matters across the module and entire ship", "the more of a ship and module's crew is machine, the more efficient it becomes, at the cost of human crew becoming worse from distrust"
+// The Administrator, 2026-12-24: "within a module not only is there the idea that efficiency scales based on crew type but also crew diversity matters across the module and entire ship", "the more of a ship and module's crew is machine, the more efficient it becomes, at the cost of human crew becoming worse from distrust"
 // Only the crew of the player has all this: the crews of others are average ones, so the ranks of the factions stay as they are measured (strength.js)
 import { KINDS } from './crew.js'; import { KIND, HOME } from './people.js'; import { cohesion } from './crew-bonds.js'; import { hands, unease } from './neven-mind.js';
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));

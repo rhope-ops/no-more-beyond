@@ -56,7 +56,7 @@ const without = (P, N) => { const lo = [0, 1].map((i) => min(...N.map((p) => p[i
 // one strip of flat pieces between two lines of points. n: the side that it looks to
 const strip = (k, A, B, n, col, mat) => { const c = k.c(col); for (let i = 1; i < A.length; i++) for (const [p, q, r] of [[A[i - 1], A[i], B[i]], [A[i - 1], B[i], B[i - 1]]]) { const g = q.clone().sub(p).cross(r.clone().sub(p)); if (g.lengthSq() < 1e-12) continue; g.dot(typeof n === 'function' ? n(p) : n) > 0 ? k.tri(p, q, r, c, mat) : k.tri(p, r, q, c, mat); } };
 
-// o.front, o.back: slits { a, b, w, deep, taper, kind, name, ... } for one quarter. row: [[a, b], ...] many slits of one module. kind: drive (light and exhaust), jet (small, for turns), gun (two leaves and a blade), cell (missile), bay (load draws what is in it, hold: it is a fighter), ray (X-ray tube), pane (a dark window, no leaf)
+// o.front, o.back: slits { a, b, w, deep, taper, kind, name, ... } for one quarter. row: [[a, b], ...] many slits of one module. kind: drive (light and exhaust), jet (small, for turns), gun (two leaves and a blade), cell (missile), bay (load draws what is in it, hold: it is a fighter, bare: it has no leaf), ray (X-ray tube), pane (a dark window, no leaf)
 // r: thickness of the lines of light on the edges. The joints of the cast are in the skin (fleet-cng.js), not here. o.bands: number of cuts from top to bottom, so that a broken hull breaks in small pieces
 export function hull(k, C, r, o = {}) {
   const lines = [], all = [[1, o.front || []], [-1, o.back || []]].map(([s, L]) => [s, L.flatMap(spread).map((q) => ({ ...q, n: needle(q, q.n, C) }))]);
@@ -99,6 +99,7 @@ function slit(k, C, q, s, r) {
   if (q.kind === 'cell') { k.strut([X, y, z], [X + s * deep * .5, y, z], w * .5, 'body', BD, 5); k.strut([X + s * deep * .5, y, z], [X + s * deep * .58, y, z], w * .28, 'cop', COP, 5); }
   else if (q.kind === 'ray') { k.strut([X, y, z], [X + s * deep * .3, y, z], w * .5, 'cop', COP, 5); k.strut([X + s * deep * .3, ...a], [X + s * deep * .3, ...b], w * .45, 'cer', CER, 5); k.strut([X + s * (deep * .3 + w * .4), ...a], [X + s * (deep * .3 + w * .4), ...b], w * .13, 'fold', M.glow, 4); }
   else if (q.load) k.at(X + s * deep * .4, y, z, (g) => { if (q.hold) k.info.fighters = (k.info.fighters || 0) + 1; q.hold && g.berth ? g.berth('fighter1', [1, 0, 0], (c) => q.load(c, q)) : q.load(g, q); });
+  if (q.bare) return; // a bay with no leaf: what lies in it is always to be seen
   const lid = leaf(-go, go); k.mouth({ cell: 'cell', ray: 'laser', bay: 'bay' }[q.kind], q.kind === 'ray' ? X + s * (deep * .3 + w * .6) : x0, y, z, w * .6, { in: q.kind === 'ray' ? 0 : deep * .4, d: dir, lid });
 }
 // a small closed star with no slits, for what stands in a bay

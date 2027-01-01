@@ -4,24 +4,24 @@ Updated: 2026-12-26, night, Central, by the session that built the Union plan. Y
 
 ## Goal
 
-A sandbox that the Maintainer can play from new game to first reward, as the Extrasolar Union. It is an experiment in `previews/westerlund/`; the live game does not change.
+A sandbox that the Administrator can play from new game to first reward, as the Extrasolar Union. It is an experiment in `previews/westerlund/`; the live game does not change.
 
 ## Read, in this order
 
 1. `AGENTS.md`, then `.claude/skills/nmb-rules/SKILL.md`.
-2. `docs/specs/westerlund-decisions.md`, from the section "The sandbox, from new game to wreck" to the end. It holds the Maintainer's own words and wins over all older plans.
+2. `docs/specs/westerlund-decisions.md`, from the section "The sandbox, from new game to wreck" to the end. It holds the Administrator's own words and wins over all older plans.
 3. `docs/tasks/westerlund-union.md`: approved 2026-12-25. This is the work.
 4. `docs/tasks/westerlund-ports.md`: answered with changes 2026-12-25 and treated as approved. It starts after step 2 of the Union plan.
 5. `docs/tasks/westerlund-world.md`: the contract of the one world, before you touch a `join-*.js` file.
 
 ## State
 
-- Branch: `claude/loving-turing-ahimfn`. Pull request: https://github.com/rhope-ops/no-more-beyond/pull/157 (open; #156 is merged; lane C: merge only with the Maintainer's own yes, with a merge commit).
-- The two checks that were red on it are repaired: model tags written again (ac6bdfaf), and the pirate test judges 8 worlds (9f937107, with the Maintainer's yes).
+- Branch: `claude/loving-turing-ahimfn`. Pull request: https://github.com/rhope-ops/no-more-beyond/pull/157 (open; #156 is merged; lane C: merge only with the Administrator's own yes, with a merge commit).
+- The two checks that were red on it are repaired: model tags written again (ac6bdfaf), and the pirate test judges 8 worlds (9f937107, with the Administrator's yes).
 - Interviews are finished: do not ask those questions again.
 - Private pages (only the account that owns them can update them): shipyard https://claude.ai/artifact/YQ7gRfi49n4fMDaLiV5sGo, screens https://claude.ai/artifact/BsRT1m3sbw6JzB2CGgvSQ7, game https://claude.ai/artifact/AXnMxaaCugbPHxWQK6x8s7. They show the state before the new direction. The two pages of the new direction, with sounds: the fight https://claude.ai/artifact/9yha9j3egBg8RuMM2b2pgY, the sandbox https://claude.ai/artifact/VaEWxECZNXGLxKDecdK584. Each is a copy of the files that its page needs, with `index.html` = `duel.html` or `far-union.html`. A page takes 256 files at most; the sandbox has 251.
 
-## The fight: what the Maintainer said
+## The fight: what the Administrator said
 
 1. 2026-12-25, 5:17 PM: they refused the flat page of the first fight. Point 5 of the order asks for the photoreal 3D space of that place. The decisions win over any plan.
 2. 5:42 PM: "make the UI not totally dense And incomprehensibly complex for this, please. it doesn't need to look fancy but it does need to be relatively straightforward".
@@ -30,7 +30,7 @@ A sandbox that the Maintainer can play from new game to first reward, as the Ext
 
 The fight of today: plan, laws, table of results and what is not proved: `docs/tasks/westerlund-movement.md`. The six steps of the night of 2026-12-26 stand there and in the text of pull request 157.
 
-**Where the pages still differ from the Maintainer's words**
+**Where the pages still differ from the Administrator's words**
 
 | Words | Now |
 |---|---|
@@ -72,25 +72,25 @@ Known limits:
 
 ## Next, in this order
 
-1. The Maintainer plays the fight and the sandbox; their words come first.
+1. The Administrator plays the fight and the sandbox; their words come first.
 2. What a person finds and the test captains did not: `docs/tasks/westerlund-movement.md`, "What is not proved".
 3. The next order as a second mission.
 4. The ports plan, `docs/tasks/westerlund-ports.md`, steps 1 to 6.
 
-## Needs the Maintainer
+## Needs the Administrator
 
 - Their own play of the sandbox, and a yes before pull request 157 is merged (lane C, merge commit).
 - The form of the Innumerable Vanguard, before: Pathos (six directions were refused) and their true name: later, not now.
 
 ## Do not
 
-- Do not ask for approval of pictures or sounds. The Maintainer asked for that to stop; write each such question in `docs/tasks/westerlund-waiting.md` (next row 75).
+- Do not ask for approval of pictures or sounds. The Administrator asked for that to stop; write each such question in `docs/tasks/westerlund-waiting.md` (next row 75).
 - Do not build new rules or screens before the plan of that step says so: that drift stopped the old work on 2026-12-25.
 - Do not write where the Innumerable Vanguard comes from. Do not solve the mystery of the Demiurges and the Xenoforms.
-- Do not continue the paused work (paint, weapon marks, limits 1 to 5, gun heads, the 32 screens, the tour) without the Maintainer's word.
-- Do not change a test to make it green without the Maintainer's yes. Do not change `.check`.
-- Do not judge your own work: the tests, a fresh reviewer and the Maintainer's play are the proof.
+- Do not continue the paused work (paint, weapon marks, limits 1 to 5, gun heads, the 32 screens, the tour) without the Administrator's word.
+- Do not change a test to make it green without the Administrator's yes. Do not change `.check`.
+- Do not judge your own work: the tests, a fresh reviewer and the Administrator's play are the proof.
 
-## How the Maintainer wants to be answered
+## How the Administrator wants to be answered
 
 Short, in plain English, answer first. Questions in numbered batches with lettered options, the recommended one first. Times in Central. Say what is not done.

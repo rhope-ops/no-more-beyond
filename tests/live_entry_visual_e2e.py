@@ -6,12 +6,12 @@ Usage:
 
 Serves the repo on a free local port, opens it in headless Chromium (tools/browser.py launch()) and checks:
   1. the site root "/" lands on v2.html (index.html redirects; truth audit finding 5);
-  2. a fresh v2 game (empty localStorage) runs with M2.5 on (GAME.m25Live true, the Maintainer 2026-12-12), and a
+  2. a fresh v2 game (empty localStorage) runs with M2.5 on (GAME.m25Live true, the Administrator 2026-12-12), and a
      save with M2.5 on loads as it is, with no backup (decision 2A; truth audit finding 1);
   3. an old flag-off save (config without m25) still loads flag-off;
   4. /index.html by name still loads the old twin-stick game, which its tools use;
   5. a save from 10 hours ago reloads at most GAME.memory.maxOfflineWindows windows later with at most 1 queued
-     draft (the Maintainer, 2026-12-12: an old save had reloaded at window 61 with 5 drafts);
+     draft (the Administrator, 2026-12-12: an old save had reloaded at window 61 with 5 drafts);
   6. a tab hidden for 10 minutes does not advance the game when it is shown again (the sim pauses while hidden);
   7. a save from an older build with 4 queued drafts loads with at most 1 (the drafts had opened one after another);
   8. the same save from 10 hours ago: the catch-up can add a draft, but at most 1 draft (open or queued) waits.

@@ -1,61 +1,82 @@
 // What comes out of an open ship of Perdition's Reach: its hull is alive. Blood, gut, organs, strips of muscle and bone. It is the body of the ship and of nobody else: no human part is ever in it.
-// Three draw calls. All motion is in the shaders from one time value, so a picture costs a few lines of script. Only the torn ends that still hang on the hull are placed for each picture.
+// Three draw calls, and a fourth for the mist of blood (only with a pane, see Gore). All motion is in the shaders from one time value, so a picture costs a few lines of script. Only the torn ends that still hang on the hull are placed for each picture.
 //   const G = new Gore(scene, sun);  G.open(a, sim, w) after each step of the damage model (sim.changed);  each picture: G.step(w);  G.clear();  G.free()
 //   a: { G: group of the ship }. sun: the directional light of the scene
-import { THREE, V, NOISE, SAFE, volume } from './fx-core.js';
-export const MOST = { lump: 420, gut: 170, drop: 2600 }, HANG = 26, HOLES = 10; // the most pieces of each kind, torn ends on the hull, new wounds in one step
+import { THREE, V, NOISE, OVER, SAFE, volume } from './fx-core.js'; import { DEPTH } from './fx-pane.js';
+export const SHIPS = 10, MOST = { lump: 420, gut: 170, drop: 2600, mist: 520 }, HANG = 26, HOLES = 10; // the most pieces of each kind, torn ends on the hull, new wounds in one step
 export const alive = (sim) => sim?.spec?.fleet === 'mma';
 const rnd = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }, A = V(), B = V(), C = V(), D = V(), E = V(), O3 = [0, 0, 0];
+// a3.w from 2 on: the piece flies with ship (a3.w − 2), and its place is told from there (uShip): in a fight in which everything moves, lock-flesh.js
 // a0: place, second of birth. a1: speed, size in metres. a2: axis of the turn, rad/s. a3: seed, kind of tissue, length or stretch, 1: it hangs on the hull with its first end
-const HEAD = `attribute vec4 a0,a1,a2,a3;uniform float uW;varying vec3 vO,vN,vP;varying vec4 vK;
+const HEAD = `attribute vec4 a0,a1,a2,a3;uniform float uW;uniform vec3 uShip[${SHIPS}];varying vec3 vO,vN,vP;varying vec4 vK;
+#define HUNG (a3.w>.5&&a3.w<1.5)
 vec3 tw(vec3 p,vec3 k,float a){return p*cos(a)+cross(k,p)*sin(a)+k*dot(k,p)*(1.-cos(a));}
-vec3 way(float a){return a0.xyz+a1.xyz*a;}
+// a piece right in front of the eye would show its corners and hide the fight: it is gone before that
+float clear1(vec3 p,float r){return smoothstep(2.,6.,distance(p,cameraPosition)/max(r,1e-3));}
+vec3 way(float a){vec3 p=a0.xyz+a1.xyz*a;int i=int(a3.w+.5)-2;return i<0?p:p+uShip[i];}
 void done(vec3 p,vec3 n){vP=p;vN=n;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`;
-// an organ: a ball that is pushed out of shape. Kind 0 to .25 muscle, to .5 dark organ, to .75 pale lung or fat, to 1 bone
+// an organ: a ball that is pushed out of shape. Kind 0 to .25 muscle, to .5 dark organ, to .75 pale lung or fat, to 1 a splinter of bone: one end broken off, the other a long point
 const LUMP = `${HEAD}
 vec3 form(vec3 p){float s=a3.x*17.;vec3 q=p*vec3(1.+a3.z,.62+.3*sin(s),.8);float l=sin(p.x*2.6+s)*sin(p.y*3.1+s*1.7)*sin(p.z*2.3+s*.6),f=sin(p.x*7.+s)*sin(p.y*6.+s*2.)*sin(p.z*8.+s*.3);
- if(a3.y>.75){q=p*vec3(2.6,.20+.12*abs(p.x),.34);q.y+=.5*p.x*p.x;q+=normalize(p)*(.10*f+.12*step(.72,abs(p.x))*sin(atan(p.z,p.y)*5.+s));return q;}
- if(a3.y<.25){q=p*vec3(2.1,.5,.24);q.z+=.35*sin(p.x*2.2+s);q.x+=.35*sin(p.y*9.+s)*smoothstep(.4,1.,abs(p.x))*sign(p.x);return q+normalize(p)*.05*f;}
+ if(a3.y>.75){float z=smoothstep(.1,1.,p.x);q=p*vec3(3.1,.17+.10*abs(p.x),.33);q.yz*=1.-.86*z;q.y+=.4*p.x*p.x;q+=normalize(p)*(1.-z)*(.09*sign(f)*sqrt(abs(f))+.16*step(p.x,-.66)*sin(atan(p.z,p.y)*5.+s));return q;}
+ if(a3.y<.25){q=p*vec3(2.1,.5,.24);q.y*=.55+.75*abs(sin(p.x*2.7+s*1.3));q.z+=.45*sin(p.x*2.2+s)+.22*sin(p.y*5.+p.x*4.+s);q.x+=(.40*sin(p.y*9.+s)+.25*sin(p.y*23.+s*3.))*smoothstep(.35,1.,abs(p.x))*sign(p.x);return q+normalize(p)*(.07*f+.10*l);}
  return q+normalize(p)*(.34*l+.07*f+.05*sin(uW*3.+s));}
 void main(){float a=uW-a0.w;if(a<0.||a1.w<=0.){gl_Position=vec4(0.,0.,9.,1.);return;}vec3 p=normalize(position),t=normalize(cross(p,vec3(.31,.9,.27))),b=cross(p,t);vec3 o=form(p),u=form(normalize(p+t*.05))-o,v=form(normalize(p+b*.05))-o,n=normalize(cross(u,v));if(dot(n,p)<0.)n=-n;
- float g=a1.w*smoothstep(0.,.25,a);vec3 k=normalize(a2.xyz+vec3(.001));float r=a2.w*a+a3.x*40.;vO=o*(3.+a1.w*.35);vK=vec4(a3.x,a3.y,0.,a);done(way(a)+tw(o,k,r)*g,tw(n,k,r));}`;
+ vec3 at=way(a);float g=a1.w*smoothstep(0.,.25,a)*clear1(at,a1.w*3.);if(g<=0.){gl_Position=vec4(0.,0.,9.,1.);return;}vec3 k=normalize(a2.xyz+vec3(.001));float r=a2.w*a+a3.x*40.;vO=o*(3.+a1.w*.35);vK=vec4(a3.x,a3.y,0.,a);done(at+tw(o,k,r)*g,tw(n,k,r));}`;
 // gut and vessels: a tube along a line that winds. It comes out coiled and gets longer
 const GUT = `${HEAD}
-vec3 line(float s,float a){float q=a3.x*31.,L=a3.z*(1.-.75*exp(-a*1.1)),e=mix(1.,smoothstep(0.,.35,s),a3.w),x=s*L*.62,m=L*(a3.y<0.?.045:.20)*e;float w=uW*.55;return vec3(x+m*.5*sin(s*23.+q+w),m*(sin(s*13.+q+w)+.55*sin(s*29.+q*2.-w*.7)),m*(cos(s*11.+q*1.7-w*.8)+.5*sin(s*31.+q)));}
-void main(){float a=uW-a0.w;if(a<0.||a1.w<=0.){gl_Position=vec4(0.,0.,9.,1.);return;}float s=position.x;vec3 c=line(s,a),t=normalize(line(s+.006,a)-line(s-.006,a)),u=normalize(cross(t,vec3(.21,.13,.97))),v=cross(t,u);
- float r=a1.w*(.78+.22*sin(s*a3.z*1.6+a3.x*9.)*step(.35,a3.y)+.35*smoothstep(.3,1.,sin(s*17.+a3.x*50.)))*smoothstep(1.02,.93,s)*(a3.w>.5?1.+1.4*exp(-s*22.):smoothstep(-.02,.06,s));if(a3.y<0.){float z=.5+.5*sin(s*a3.z*.55+a3.x*70.)*sin(s*a3.z*.21+a3.x*31.);r=a1.w*(.25+1.1*z*z)*smoothstep(1.02,.8,s)*smoothstep(-.02,.1,s)*smoothstep(0.,.25,z+.42-a*.085);}vec3 n=u*position.y+v*position.z,k=normalize(a2.xyz+vec3(.001));
- if(a3.w>.5){vec3 X=k,Y=normalize(cross(X,vec3(.13,.94,.31))),Z=cross(X,Y);mat3 m=mat3(X,Y,Z);c=m*c;n=m*n;}else{float z=a2.w*a+a3.x*40.;c=tw(c-vec3(a3.z*.3,0.,0.),k,z);n=tw(n,k,z);}
- vO=vec3(s*a3.z/a1.w,position.yz)*(1.5+.3*a1.w);vK=vec4(a3.x,a3.y,1.,a);done((a3.w>.5?a0.xyz:way(a))+c+n*r*smoothstep(0.,.3,a),n);}`;
+// it winds round its own axis, now faster, now slower, now back: slack loops, each of another size. e1: the way out from that axis. It is never along the tube, so the skin of the tube does not twist (that looked like a bent pipe)
+vec3 line(float s,float a,out vec3 e1){float q=a3.x*31.,L=a3.z*(1.-.75*exp(-a*1.1)),e=mix(1.,smoothstep(0.,.30,s),HUNG?1.:0.),w=uW*.30,f=q+s*(5.+4.*sin(q*1.7))+1.5*sin(s*5.3+q*2.3+w)+.6*sin(s*9.1+q-w*.7),m=L*e*(a3.y<0.?.05+.05*sin(s*4.+q):.07+.10*pow(.5+.5*sin(s*6.1+q*.7+w*.6),1.5));e1=vec3(0.,sin(f),cos(f));return vec3(L*(.50*s+.10*sin(s*7.7+q*1.3)*e),0.,0.)+e1*m;}
+void main(){float a=uW-a0.w;if(a<0.||a1.w<=0.){gl_Position=vec4(0.,0.,9.,1.);return;}float s=position.x;vec3 e1,e2,c=line(s,a,e1),t=normalize(line(s+.006,a,e2)-line(s-.006,a,e2)),v=normalize(cross(t,e1)),u=cross(v,t);bool skin=a3.y>.8;/* a sheet of skin, not a tube */
+ float sw=sin(s*19.+a3.x*9.)*sin(s*7.3+a3.x*23.),torn=.5+.5*sin(atan(position.z,position.y)*3.+a3.x*40.)*sin(atan(position.z,position.y)*2.+a3.x*17.);float an=atan(position.z,position.y),r=a1.w*(.62+.60*sw+.55*smoothstep(.35,1.,sin(s*9.+a3.x*50.)))*(1.-.45*smoothstep(.2,1.,s))*mix(1.,.45+1.2*torn,smoothstep(.80,.95,s))*(1.+.16*sin(s*61.+a3.x*90.)*sin(an*2.+s*17.))*smoothstep(1.02,.985,s)*(HUNG?1.+1.4*exp(-s*22.):smoothstep(-.02,.06,s));if(a3.y<0.){float z=.5+.5*sin(s*a3.z*.55+a3.x*70.)*sin(s*a3.z*.21+a3.x*31.);r=a1.w*(.25+1.1*z*z)*smoothstep(1.02,.8,s)*smoothstep(-.02,.1,s)*smoothstep(0.,.25,z+.42-a*.085);}if(!(a3.y<0.))c+=t*r*(2.6*torn*torn+.5*sin(an*5.+a3.x*60.))*smoothstep(.90,1.,s);/* the torn end: long shreds, no flat cut */
+ vec3 n=u*position.y+v*position.z,rim=n;if(skin){float sd=sign(position.z)*2.1+a3.x*33.,wd=3.3*(.30+.80*abs(sin(s*8.+sd)))*(.62+.55*abs(sin(s*21.+sd*3.))+.40*abs(sin(s*53.+sd*7.)));rim=u*position.y*.10+v*position.z*wd;n=normalize(u*position.y+v*position.z*.12+t*.25*sin(s*31.+position.z*3.));}else{float fl=.70+.30*sin(s*13.+a3.x*41.);rim=u*position.y*fl+v*position.z/fl;}vec3 k=normalize(a2.xyz+vec3(.001));
+ if(HUNG){vec3 X=k,Y=normalize(cross(X,vec3(.13,.94,.31))),Z=cross(X,Y);mat3 m=mat3(X,Y,Z);c=m*c;n=m*n;rim=m*rim;}else{float z=a2.w*a+a3.x*40.;c=tw(c-vec3(a3.z*.3,0.,0.),k,z);n=tw(n,k,z);rim=tw(rim,k,z);}
+ vO=vec3(s*a3.z*2.6/a1.w /* it winds: the way along it is about so much longer */,position.yz)*(.8+.2*a1.w);vK=vec4(a3.x,a3.y,1.,a);vec3 at=(HUNG?a0.xyz:way(a))+c;done(at+rim*r*smoothstep(0.,.3,a)*clear1(at,a1.w*3.),n);}`;
 // blood: it leaves the wound as a thread, breaks into beads, and the beads are round and dark
-const DROP = `${HEAD}
+const DROP = `${HEAD}uniform float uIce;
 void main(){float a=uW-a0.w;if(a<0.||a1.w<=0.){gl_Position=vec4(0.,0.,9.,1.);return;}vec3 d=a1.xyz-a2.xyz;float l=length(d);d=l>.01?d/l:vec3(1.,0.,0.);vec3 u=normalize(cross(d,vec3(.13,.94,.31))),v=cross(d,u),p=normalize(position);
- float e=exp(-a*.55),w=sin(uW*(4.+5.*a3.x)+a3.x*50.)*(.12+.2*e),k=1.+a3.z*e+w;vec3 q=vec3(p.x*k,p.y/sqrt(k)*(1.-.35*w),p.z/sqrt(k)),n=normalize(vec3(p.x/k,p.y*sqrt(k),p.z*sqrt(k)));float lump=.12*sin(p.x*4.+a3.x*60.)*sin(p.y*5.+a3.x*30.);
- vO=q*3.;vK=vec4(a3.x,0.,2.,a);done(way(a)+(d*q.x+u*q.y+v*q.z)*(1.+lump)*a1.w*smoothstep(0.,.08,a),d*n.x+u*n.y+v*n.z);}`;
-const WET = `varying vec3 vO,vN,vP;varying vec4 vK;uniform vec3 uSunD,uSunC;uniform float uSky;${NOISE}
-void main(){vec3 n=normalize(gl_FrontFacing?vN:-vN),e=normalize(cameraPosition-vP);float s=vK.x*13.,a=T(vO*.09+s).r,b=T(vO*.31+s).g,c=T(vO*1.1+s).b,ro=.30;vec3 k;
+ float e=exp(-a*.55),w=sin(uW*(4.+5.*a3.x)+a3.x*50.)*(.12+.2*e)*(1.-uIce*smoothstep(1.5,4.,a)),k=1.+a3.z*mix(e,.35+.65*e,uIce)+w;vec3 q=vec3(p.x*k,p.y/sqrt(k)*(1.-.35*w),p.z/sqrt(k)),n=normalize(vec3(p.x/k,p.y*sqrt(k),p.z*sqrt(k)));float lump=.12*sin(p.x*4.+a3.x*60.)*sin(p.y*5.+a3.x*30.)+uIce*.30*sin(p.x*3.+a3.x*80.)*sin(p.z*3.7+a3.x*50.);vec3 at=way(a);
+ vO=q*3.;vK=vec4(a3.x,0.,2.,a);done(at+(d*q.x+u*q.y+v*q.z)*(1.+lump)*a1.w*smoothstep(0.,.08,a)*clear1(at,a1.w*8.),d*n.x+u*n.y+v*n.z);}`;
+const WET = `varying vec3 vO,vN,vP;varying vec4 vK;uniform vec3 uSunD,uSunC;uniform float uSky,uIce;${NOISE}
+void main(){vec3 n=normalize(gl_FrontFacing?vN:-vN),e=normalize(cameraPosition-vP);float s=vK.x*13.,a=T(vO*.09+s).r,b=T(vO*.31+s).g;if(vK.z>.5&&vK.z<1.5&&vK.y>.8&&a+.45*(b-.5)<.44)discard;/* a sheet of skin is torn into holes */float c=T(vO*1.1+s).b,ro=.30;vec3 k;
  if(vK.z>1.5||vK.y<0.)k=vec3(.085,.0025,.002)*(.6+.8*b);
- else if(vK.z>.5){float g=smoothstep(.55,.7,T(vO*vec3(.35,.8,.8)+s).a);k=mix(mix(vec3(.155,.030,.024),vec3(.20,.092,.062),smoothstep(.4,.7,vK.y)),vec3(.13,.008,.008),max(g,smoothstep(.45,.75,a)*.8));}
+ else if(vK.z>.5){float g=smoothstep(.55,.7,T(vO*vec3(.62,.44,.44)+s).a);k=mix(mix(vec3(.155,.030,.024),vec3(.20,.092,.062),smoothstep(.4,.7,vK.y)),vec3(.13,.008,.008),max(g,smoothstep(.45,.75,a)*.8));float fold=abs(sin(vO.x*.8+a*3.+s));k*=mix(1.,.34,smoothstep(.86,.99,fold));k=mix(k,vec3(.30,.17,.12),smoothstep(.64,.76,b)*.45);k=mix(k,vec3(.045,.002,.006),smoothstep(.030,.008,abs(c-.47))*.8);if(vK.y>.8)k=mix(vec3(.24,.075,.055),vec3(.10,.008,.009),smoothstep(.40,.62,a+.4*(b-.5))); /* folds, fat, dark veins */}
  else if(vK.y<.25){float f=.5+.5*sin(vO.y*9.+b*6.);k=mix(vec3(.07,.004,.004),vec3(.24,.028,.02),f*(.4+.8*a));k=mix(k,vec3(.36,.25,.16),smoothstep(.62,.72,b)*.5);}
  else if(vK.y<.5){k=mix(vec3(.055,.008,.012),vec3(.16,.018,.016),a);k=mix(k,vec3(.02,.002,.004),smoothstep(.52,.62,b));}
  else if(vK.y<.75){k=mix(vec3(.30,.13,.10),vec3(.33,.22,.12),smoothstep(.4,.6,a));k=mix(k,vec3(.14,.006,.006),smoothstep(.5,.62,b));}
  else{k=mix(vec3(.38,.33,.24),vec3(.16,.012,.01),smoothstep(.36,.62,a+.25*(c-.5)));ro=.55;}
- float fw=max(length(fwidth(vO)),1e-4);n=normalize(n+(vec3(a,b,c)-.5)*(vK.z>1.5?.2:.8)/(1.+fw*fw*1.4)); /* far away the small bumps would glitter */float d=dot(n,uSunD),w=max(0.,(d+.22)/1.22),fr=pow(1.-max(0.,dot(n,e)),4.);vec3 h=normalize(uSunD+e);float nh=max(0.,dot(n,h)),q=(vK.z>1.5||vK.y<0.?120.:ro>.5?18.:70.)/(1.+fw*2.);
+ float ice=vK.z>1.5||vK.y<0.?uIce*smoothstep(1.5,4.5,vK.w):0.;k=mix(k,vec3(.12,.018,.016)*(.6+.8*c),ice*.75); /* blood in space freezes: dull, with a skin of frost */
+ float fw=max(length(fwidth(vO)),1e-4);n=normalize(n+(vec3(a,b,c)-.5)*(vK.z>1.5?.2:.8)/(1.+fw*fw*1.4)); /* far away the small bumps would glitter */float d=dot(n,uSunD),w=max(0.,(d+.22)/1.22),fr=pow(1.-max(0.,dot(n,e)),4.);vec3 h=normalize(uSunD+e);float nh=max(0.,dot(n,h)),q=(vK.z>1.5||vK.y<0.?mix(120.,14.,ice):ro>.5?18.:mix(16.,80.,b))/(1.+fw*2.);
  vec3 l=uSunC*(k*(.9*max(0.,d)+vec3(.5,.10,.07)*w*w*.6)+pow(nh,q)*(ro>.5?.10:.34)*(.35+.9*b)/(1.+fw*1.5)*step(0.,d));l+=uSky*(k*.55+fr*vec3(.05,.045,.05));l*=.45+.55*smoothstep(.25,.6,b);gl_FragColor=vec4(l,1.);${SAFE}}`;
+// the mist of blood. Torn shreds that turn to the eye and lie along their way. No light of its own: the sun lights it, and what is thick is nearly black. Drawn in the pane (fx-pane.js) at half size, so it ends softly at the hull. Close to the eye it is gone, so it never hides a wound
+// a0: place, second of birth. a1: speed, half width. a2: the speed that stays, how fast the first one is lost. a3: seed, growth for the square root of a second, seconds of life, ship
+const MIST_V = `attribute vec4 a0,a1,a2,a3;uniform float uW,uTall;uniform vec3 uShip[${SHIPS}],uSunD,uEye;varying vec3 vR,vL;varying vec4 vQ;varying vec3 vA;
+void main(){float a=uW-a0.w,t=a/a3.z;gl_Position=vec4(0.,0.,9.,1.);vR=vL=vA=vec3(0.);vQ=vec4(0.);if(a<=0.||t>=1.||a1.w<=0.)return;float e=exp(-a*a2.w);vec3 p=a0.xyz+a1.xyz*(1.-e)/max(a2.w,1e-3)+a2.xyz*a,d=a1.xyz*e+a2.xyz;int i=int(a3.w+.5)-2;if(i>=0)p+=uShip[i];
+ vec4 q=viewMatrix*vec4(p,1.);float z=-q.z,w=a1.w+a3.y*sqrt(a),big=w*projectionMatrix[1][1]/max(z,.1),near1=1.-smoothstep(.07,.22,big);if(z<1.||near1<.01)return;
+ vec3 f=normalize(q.xyz),g=(viewMatrix*vec4(d,0.)).xyz,s=g-f*dot(g,f);float l=length(s);s=l>1e-3?s/l:normalize(cross(f,vec3(.3,1.,.1)));vec3 u=cross(s,f);float m=1.3*z/(projectionMatrix[1][1]*uTall*.5),k=max(w,m),lo=k*(1.5+min(3.2,l*.55/w));
+ q.xyz+=s*position.x*lo+u*position.y*k;gl_Position=projectionMatrix*q;vR=(inverse(viewMatrix)*vec4(q.xyz,0.)).xyz;vec3 S=(viewMatrix*vec4(uSunD,0.)).xyz;vL=vec3(dot(S,s),dot(S,u),dot(S,-f));vQ=vec4(position.xy,lo/k,k);vA=vec3(a3.x,t,near1*smoothstep(0.,.10,a)*sqrt(w/k)*min(1.,1.5*(1.-t)));}`;
+const MIST_F = `varying vec3 vR,vL;varying vec4 vQ;varying vec3 vA;uniform vec3 uSunC;uniform float uSky;${DEPTH}${NOISE}
+void main(){if(vA.z<=.004)discard;vec2 q=vQ.xy;float r=dot(q,q);if(r>=1.)discard;vec3 P=vec3(q.x*.16*sqrt(vQ.z),q.y*.21,vA.x*7.3+vA.y*.16);float a=T(P).r,b=T(P*2.7+.31).g,c=T(P*6.1+.7).b,h=(1.-r)*1.05+(a-.5)*2.4+(b-.5)*1.3+(c-.5)*.7,cut=.24+.80*vA.y,o=smoothstep(cut,cut+.55,h)*smoothstep(1.,.80,r)*vA.z;
+ float dist=length(vR),W=wall(vR/dist);o*=smoothstep(0.,vQ.w*.8,W-dist);if(o<.004)discard;float up=sqrt(1.-r),thick=smoothstep(cut+.1,cut+1.1,h),l=clamp(q.x*vL.x*.6+q.y*vL.y+up*vL.z+(T(P*2.7+.31+vec3(vL.xy*.05,0.)).g-b)*-2.2,-1.,1.);
+ vec3 k=mix(vec3(.205,.0105,.0085),vec3(.055,.0022,.0020),thick*.8),e=uSunC*k*(max(0.,(l+.35)/1.35)*1.15+.07)+uSky*k*.22;gl_FragColor=vec4(e*o,o*.94);${SAFE}}`;
 const tube = (n, m) => { const P = [], I = []; for (let i = 0; i <= n; i++) for (let j = 0; j < m; j++) { const w = j / m * Math.PI * 2; P.push(i / n, Math.cos(w), Math.sin(w)); } for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const a = i * m + j, b = i * m + (j + 1) % m; I.push(a, b, a + m, b, b + m, a + m); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); return g; };
 // a ball in which the triangles share their corners: a sixth of the work for the vertex shader
 const round = (n) => { const g = new THREE.IcosahedronGeometry(1, n), p = g.attributes.position, at = new Map(), P = [], I = []; for (let i = 0; i < p.count; i++) { const v = [p.getX(i), p.getY(i), p.getZ(i)], k = v.map((x) => Math.round(x * 1e4)).join(); let j = at.get(k); if (j == null) { at.set(k, j = P.length / 3); P.push(...v); } I.push(j); } g.dispose(); const o = new THREE.BufferGeometry(); o.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); o.setIndex(I); return o; };
 const NAMES = ['a0', 'a1', 'a2', 'a3'];
 export class Gore {
-  constructor(scene, sun, { lite = false, air = null } = {}) {
+  constructor(scene, sun, { lite = false, air = null, pane = null /* with it the ship also has a mist of blood (this.red) */ } = {}) {
     this.air = air;
-    this.sun = sun; this.done = new WeakMap(); this.hang = []; this.ways = new Map(); this.n = 0; const u = this.u = { uW: { value: 0 }, uSunD: { value: V(0, 1, 0) }, uSunC: { value: V(1, 1, 1) }, uSky: { value: .5 }, uN: { value: volume() } }; this.scene = scene; this.part = lite ? .4 : 1;
+    this.sun = sun; this.done = new WeakMap(); this.hang = []; this.ways = new Map(); this.n = 0; const u = this.u = { uW: { value: 0 }, uSunD: { value: V(0, 1, 0) }, uSunC: { value: V(1, 1, 1) }, uSky: { value: .5 }, uIce: { value: 0 }, uShip: { value: Array.from({ length: SHIPS }, () => V()) }, uN: { value: volume() } }; this.scene = scene; this.part = lite ? .4 : 1;
     const make = (base, vert, n) => { const g = new THREE.InstancedBufferGeometry(); g.index = base.index; g.setAttribute('position', base.attributes.position); for (const k of NAMES) g.setAttribute(k, new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4).setUsage(THREE.DynamicDrawUsage)); g.instanceCount = 0; const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: u, vertexShader: vert, fragmentShader: WET })); m.frustumCulled = false; m.visible = false; scene.add(m); return { m, g, n, i: HANG * (vert === GUT), had: 0, from: 1e9, to: -1 }; };
     this.lump = make(round(lite ? 2 : 4), LUMP, MOST.lump); this.gut = make(tube(lite ? 40 : 76, lite ? 5 : 7), GUT, MOST.gut); this.drop = make(round(1), DROP, MOST.drop); this.all = [this.lump, this.gut, this.drop];
+    if (pane) { const L = this.red = make(new THREE.PlaneGeometry(2, 2), LUMP, MOST.mist), size = { value: 500 }; L.m.material.dispose(); L.m.material = new THREE.ShaderMaterial({ ...OVER, depthTest: false, side: THREE.DoubleSide, uniforms: { ...pane.share, ...u, uTall: size }, vertexShader: MIST_V, fragmentShader: MIST_F }); L.m.renderOrder = 9; L.m.onBeforeRender = (R) => { size.value = R.getRenderTarget()?.height || 500; }; L.m.removeFromParent(); pane.gas.add(L.m); this.all.push(L); }
   }
   // one piece. The oldest goes when the list is full; the first HANG places of the gut list belong to the torn ends
-  put(L, p, t, v, size, axis, rate, seed, kind, long, held = -1) {
-    const at = L.g.attributes, low = L === this.gut ? HANG : 0, i = held >= 0 ? held : L.i; if (held < 0) L.i = L.i + 1 >= L.n ? low : L.i + 1; at.a0.setXYZW(i, p.x, p.y, p.z, t); at.a1.setXYZW(i, v.x, v.y, v.z, size); at.a2.setXYZW(i, axis.x, axis.y, axis.z, rate); at.a3.setXYZW(i, seed, kind, long, held >= 0 ? 1 : 0); L.had = Math.max(L.had, i + 1); L.from = Math.min(L.from, i); L.to = Math.max(L.to, i); return i;
+  put(L, p, t, v, size, axis, rate, seed, kind, long, held = -1, ship = 0 /* 1 …: the piece flies with ship − 1 */) {
+    const at = L.g.attributes, low = L === this.gut ? HANG : 0, i = held >= 0 ? held : L.i; if (held < 0) L.i = L.i + 1 >= L.n ? low : L.i + 1; at.a0.setXYZW(i, p.x, p.y, p.z, t); at.a1.setXYZW(i, v.x, v.y, v.z, size); at.a2.setXYZW(i, axis.x, axis.y, axis.z, rate); at.a3.setXYZW(i, seed, kind, long, held >= 0 ? 1 : ship ? ship + 1 : 0); L.had = Math.max(L.had, i + 1); L.from = Math.min(L.from, i); L.to = Math.max(L.to, i); return i;
   }
+  // one shred of mist. v: its first speed, which it loses at the rate `drag`. stay: the speed that it keeps. r, grow: half width, and growth for the square root of a second
+  mistOf(p, t, v, r, stay, drag, seed, grow, life, ship = 0) { const L = this.red, at = L.g.attributes, i = L.i; L.i = (i + 1) % L.n; at.a0.setXYZW(i, p.x, p.y, p.z, t); at.a1.setXYZW(i, v.x, v.y, v.z, r); at.a2.setXYZW(i, stay.x, stay.y, stay.z, drag); at.a3.setXYZW(i, seed, grow, life, ship ? ship + 1 : 0); L.had = Math.max(L.had, i + 1); L.from = Math.min(L.from, i); L.to = Math.max(L.to, i); }
   // the wounds that are new in this step: a cell of the hull that lost a neighbour opens once. A few of them bleed for all
   open(a, sim, w) {
     if (!alive(sim)) return 0; let set = this.done.get(sim); if (!set) this.done.set(sim, set = new Map(sim.units.map((u) => [u.id, new Uint8Array(u.n)]))); const l = [];

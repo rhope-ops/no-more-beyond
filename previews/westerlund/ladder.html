@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Difficulty test</title>
+<meta name="claude:search" content="A difficulty test for the space fights of No More Beyond. One run of twelve battles, each for one thing, with numbers for every battle. For a computer with a mouse.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600&family=Saira+Condensed:wght@400;500;600&display=swap"><link rel="stylesheet" href="./lock.css"><link rel="stylesheet" href="./ladder.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script></head>
+<body class="ladder">
+<canvas id="gl" role="img" aria-label="The space of the fight"></canvas><canvas id="marks" aria-hidden="true"></canvas>
+<p id="where" role="status">Loading</p><p id="keys" hidden></p><section id="teach" hidden><div id="says"></div><p id="note" class="note"></p></section><p id="acts" hidden><span id="count"></span><button id="onward" data-act="step">Next</button><button data-act="skip">Skip</button></p>
+<p id="early" hidden>The enemy is beaten. Press <b>N</b> to go on</p>
+<main id="start" hidden></main><section id="end" hidden></section><section id="wait" hidden><h1>Paused</h1><p class="acts"><button class="main" data-act="on">Resume <i>Esc</i></button><button data-act="setup">Stop and show the results</button></p><div id="why"></div></section>
+<noscript>This page needs JavaScript.</noscript>
+<script type="module" src="./ladder-page.js"></script></body></html>

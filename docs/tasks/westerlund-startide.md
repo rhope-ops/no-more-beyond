@@ -1,10 +1,10 @@
 # The Startide (limit 3), plan
 
-The Maintainer, 2026-12-24, 4:48 PM Central: "1-5 sounds good. let's make the Startide a little understood phenomena believed to be an artifact of the Demis on this region of the galaxy. The XFTs intuitively ride it, some factions like the ASI try to solve it through pure computation but machines can't sense it like humans. others have charts trying to predict it to varying degrees of success. stations might sell their information on it. the Reach seems to understand it the best. NMB, some how, seems to have perfect foreknowledge of it."
+The Administrator, 2026-12-24, 4:48 PM Central: "1-5 sounds good. let's make the Startide a little understood phenomena believed to be an artifact of the Demis on this region of the galaxy. The XFTs intuitively ride it, some factions like the ASI try to solve it through pure computation but machines can't sense it like humans. others have charts trying to predict it to varying degrees of success. stations might sell their information on it. the Reach seems to understand it the best. NMB, some how, seems to have perfect foreknowledge of it."
 
 **Decided, 2026-12-24, 8:30 PM Central:** the tide is strong, 4 days for a jump against it. The first test (168 worlds of 730 days) and its numbers: the text below. The changes of this evening have had no fresh review yet.
 
-**Problem.** Distance is only a price today. A tide with dates that everybody knows would be a timetable. The Maintainer wants a thing that people half understand, so the choice is also: whom do I believe?
+**Problem.** Distance is only a price today. A tide with dates that everybody knows would be a timetable. The Administrator wants a thing that people half understand, so the choice is also: whom do I believe?
 
 **Designs.** 1: one true tide and one forecast with an error for each source (simplest). 2: a tide on each way between two places. 3: a field that flows through the hexes. **Choice: 1.** It gives the choice with one number for each star; 2 and 3 need a map that the player must study.
 
@@ -46,6 +46,6 @@ The proposal is written behind a study switch and has not been run. The test pla
 | Ports within 15 % | Held (Spacers Guild +15, The Congress +13, Navy -10, No More Beyond +1), with fleets of No More Beyond on usual days. With the best-day habit: not run. It makes 25 % of their fleets wait, 6 days on average (13,125 ways) |
 | Quiet days 28 or fewer | **Failed: 47.** With the proposal: not run |
 
-A failure goes back to the Maintainer with numbers.
+A failure goes back to the Administrator with numbers.
 
 **Order of all five:** 1 Give up and prizes; 3 Startide; 4 Star side or dark side; 2 Blockade; 5 Old orders. Code starts on the joined round-3 repairs, not before. Fresh review of the first text, 2026-12-24: 5 MAJOR, all repaired; it did not see the changes of 8:30 PM.

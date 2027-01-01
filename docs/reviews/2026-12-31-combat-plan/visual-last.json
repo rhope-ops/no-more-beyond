@@ -1,0 +1,97 @@
+{
+  "mode": "visual",
+  "images": 4,
+  "model": "claude-opus-5-6",
+  "effort": "medium",
+  "usage": {
+    "input_tokens": 10044,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 3636,
+    "output_tokens_details": {
+      "thinking_tokens": 1097
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "usd": 0.1129,
+  "totalUsd": 23.5897,
+  "description": "Image 1: A dark menu screen titled 'Firing solution' with 'The Run' tab selected. Left column: 'Standing Order', hull 54%, bounties 2420 cr, 3 fights completed; a renown row F E D C B A S with B highlighted; a Slugs dropdown set to Flak; a dim 'New run' button; two rivals on separate lines. Right column: a 'Port stop (after fight 3)' panel with a gold 'Repair hull & leave port' button and an outlined 'Leave without repair' button, then three recent fights with efficiency, renown and hull. Below are the tutorial toggle, 'Measure my PC', sound slider and two collapsed sections. The bottom third is empty. Image 2: A dimmed space combat view with a six-option radial menu: Hold (gold) at top, Press and Break off at the upper sides, Focus my target and Screen me at the lower sides, Flank at the bottom. The radial's centre shows part of an enemy ship and the lock gauge. A grey ship with a translucent dome is at lower centre, with a smaller ship behind it, a planet at lower left, a glowing oval target at right, two dimmed red lines, and a dashed cursor at far left. Image 3: The same scene undimmed, with a gold-framed hail from 'Long Parade' offering sector codes, +300 cr and a truce, with Y/G/N choices and '(8s)'. The central enemy is a dark twin-lobed ship in a faint sphere, with readouts of 100 and 100. The right-hand target is a bright orange-white glow. Image 4: A similar scene with Sabot slugs and 'GAS NEBULA' in the status strip. A target labelled 'Dreadnought' appears as a glowing, blotchy oval with bright streaks at its left. A red line with a dot and arc carries the label 'REACH TETHER [Right]', with a green arc below it near a small ship. Another blotchy ship over a dark oval sits at right inside blue brackets.",
+  "findings": [
+    {
+      "severity": "MAJOR",
+      "place": "Image 4, Dreadnought at about (920,350) and bracketed ship at about (1383,765)",
+      "problem": "The enemy ships do not read as ships. They are hard-edged cream and dark blotches merged with flat, mottled ovals, so hull shape, bow and weapons cannot be made out. It looks like a broken texture or a shield effect drawn over the hull.",
+      "repair": "Make the shield effect much more transparent and limit it to a thin rim or local impact area. Reduce the high-contrast blotches so the hull silhouette and surface detail stay visible."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Image 4, range readout '5.4 km' at about (1092-1195,765) and AUTO chip at about (1253,760)",
+      "problem": "The red line to the right-hand target runs behind the range text and the AUTO chip. The text stays readable, but the line clutters it.",
+      "repair": "Break the line around the readout and chip, or move the range block clear of the line."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Image 4, 'REACH TETHER [Right]' label at about (1003,475)",
+      "problem": "The label box covers part of the red threat arc, which disappears behind it and re-emerges below.",
+      "repair": "Offset the label beyond the end of the arc and join it to the dot with a short leader line."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Image 4, 'Dreadnought' label at about (795,348)",
+      "problem": "The end of the label touches the bright glow and edge of the ship, and the engine streaks run directly beneath it.",
+      "repair": "Move the label above or further left of the ship, with a clear margin from the glow."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Image 4, whole background",
+      "problem": "The status strip says 'GAS NEBULA', but no gas is visible. The background is black space with stars, much like the asteroid scene.",
+      "repair": "Add faint but visible gas layers with some depth, keeping them dark behind the HUD."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Image 2, radial centre at about (821,302)",
+      "problem": "The enemy ship, lock wedge, blue ring and radial ring are stacked in one small circle, and the ship is cut off at the circle's left edge. The centre is cluttered and gives no information about the order being chosen.",
+      "repair": "Fill the centre with an opaque dark disc showing the highlighted order, or hide the lock gauge while the menu is open."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Image 2, hint text at about (1078,74)",
+      "problem": "'Left click when your guns are inside the lock' stays on screen as low-contrast grey, with the word 'Left' darker than the rest. It is also irrelevant while the radial menu is open.",
+      "repair": "Hide the firing hint while the radial menu is open."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Image 3, right-hand target at about (1318,570)",
+      "problem": "The glow is blown out to near white and hides the ship completely, so the target cannot be identified.",
+      "repair": "Lower the peak brightness and bloom so the hull outline stays visible through the effect."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Image 3, hail banner at about (853,127) and central target at about (787,303)",
+      "problem": "The banner names 'Long Parade', but no ship in view carries that name. The central target also shows 100 and 100, so if it is the sender, an offer of truce looks unmotivated.",
+      "repair": "Mark the hailing ship with its name or a gold bracket, and show the reason for the offer if its hull is undamaged."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Image 1, port panel buttons at about (842,217) and (1057,217)",
+      "problem": "The repair button shows neither a cost nor how much hull is restored, so the player cannot weigh it against the 2420 cr shown.",
+      "repair": "Add the price and result to the button or directly beneath it, or state that the repair is free."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Image 1, Slugs row at about (55-656,267)",
+      "problem": "The 'Slugs' label sits almost against the dropdown's focus outline, and the 'New run' text is dim enough to look disabled.",
+      "repair": "Add about 8 px between label and dropdown, and raise the 'New run' text contrast if the button is active."
+    }
+  ],
+  "toy_or_impossible": "Nothing looks like lego or building blocks. The grey player ship has believable panel detail and engines, and the planet and asteroids look natural. The weak point is Image 4, where the enemy ships look like blotchy cut-outs on flat ovals rather than solid vessels. The hard-edged dome around the front of the player ship looks slightly like a glass or plastic bubble, but it reads as a shield. I see no clear physical impossibility in these still images.",
+  "occlusions": "No text is fully hidden. In Image 4, the 'REACH TETHER [Right]' box covers part of the red threat arc, though the red dot and main line stay visible, and a red line passes behind '5.4 km' and the AUTO chip. In Image 2, the open radial dims both red lines, and the upper end of the central one fades out near the menu, so a threat there would be harder to notice. The six radial labels do not overlap each other. In Image 3, the hail banner covers no other text or visible attack line.",
+  "people": "No people are visible in any of the four images, so there are no jobs or hand-held items to report.",
+  "likeness": "There is no recognisable logo, brand or direct copy. The grey armoured player ship with long side pods loosely recalls Battlestar Galactica, and the restrained HUD with railgun combat loosely recalls The Expanse. Both are general genre resemblances."
+}

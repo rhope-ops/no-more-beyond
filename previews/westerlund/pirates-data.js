@@ -1,5 +1,5 @@
 // Numbers and words for pirates.js. Data only. Every number is a sample, if the line does not say who decided it.
-// Decided by the Maintainer: no faction yet; mostly deserters; a handful of ships at most (2026-12-23). Any faction's ship can turn up stolen, with a repaint and added guns (2026-12-21).
+// Decided by the Administrator: no faction yet; mostly deserters; a handful of ships at most (2026-12-23). Any faction's ship can turn up stolen, with a repaint and added guns (2026-12-21).
 // THE SWITCH for a firm pirate faction. null: every group stands alone. Later: { f: 'fre', name: 'The Name' }. Then groups join three times as easily, leave the loads of f alone, and each stolen ship carries f and the name (pirateThings). Leaders, a home and a law of their own come with that order: LAW in law-data.js takes one more line, and guilt works on names as it does today
 export const FIRM = null;
 export const MOST = 5;                                   // ships in one group, the ships of the player counted

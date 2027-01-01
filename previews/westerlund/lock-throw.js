@@ -1,0 +1,20 @@
+// What a hit does to a piece that breaks off (the Maintainer, 2026-12-29: "the separated part doesn't seem to inherit the physics of the explosion/damage; instead of being blown away at force in the proper direction it seems to just lazily detach"). Pure: no picture. All vectors are [x, y, z] in the space of the fight, metres and seconds.
+//   const T = thrown({ dir, n, what, hit, mid, L, share })   dir: the way of the shot. n: the way out of the ship, at the cut. what: a name of PUSH. hit: where it struck, or null. mid: the middle of the piece. L: length of the ship. share: the piece as a part of the ship → { v: its speed on top of the speed of the ship, axis, spin (rad/s) }
+//   const w = new Loose(T, at, v0)   at: from the ship to the piece when it broke. v0: the speed of the ship then   w.step(dt, dtf, move) → the place of the piece, seen from the ship   dt: s of the picture, dtf: s of the fight (it may all but stand), move: the way of the ship since the last step
+// Nothing slows down in space: what flies keeps its speed and its spin. A push is an impulse, so a heavier piece gets less of it: a point of a small ship is gone at once, a slab of a capital ship moves off like a building
+import { add, cross, dot, len, mul, sub, unit } from './duel-law.js';
+// the speed (m/s) of a point of a ship of 260 m. along: so much of it goes the way of the shot, the rest goes straight out of the cut. blast: it burst there, so the piece goes away from that place
+export const PUSH = { great: { v: 210, along: .85 }, chain: { v: 135, along: .7 }, lance: { v: 120, along: .8 }, slug: { v: 86, along: .7 }, torpedo: { v: 125, along: .35, blast: true }, salvo: { v: 64, along: .3, blast: true }, light: { v: 28, along: .4 }, beam: { v: 15, along: .15 } }, POINT = .14 /* share of a ship that a point of a star is */, SPIN = [.05, 2.2];
+export function thrown({ dir, n, what, hit = null, mid, L, share = POINT }) {
+  const P = PUSH[what] || PUSH.slug, d = unit(dir, [1, 0, 0]), o = unit(n, [0, 1, 0]), away = P.blast && hit ? unit(sub(mid, hit), o) : o; let w = unit(add(mul(d, P.along), mul(away, 1 - P.along)), o); const out = dot(w, o); if (out < .3) w = unit(add(w, mul(o, .3 - out + .05)), o); /* never back through the ship */
+  const speed = P.v * Math.sqrt(L / 260) * Math.min(1.25, Math.sqrt(POINT / share)), v = mul(w, speed), R = L * Math.sqrt(share) * .5, arm = hit ? sub(hit, mid) : mul(o, -R * .6) /* nobody knows where: it tears at the cut */, x = cross(arm, v), k = len(x) / (R * R) * .8;
+  return { v, speed, axis: unit(x, cross(o, Math.abs(o[1]) < .9 ? [0, 1, 0] : [1, 0, 0])), spin: Math.max(SPIN[0], Math.min(SPIN[1], k)) };
+}
+// The way of a piece. A ship in this fight goes round its enemy in arcs that no engine flies, and it would overtake its own piece at the next turn: then the piece seems to fall back through the ship. So the piece goes with the ship at first, and is on its own after some seconds, when it is far away. It never comes nearer. Measured on a Congress cruiser: 770 m/s one way when the point broke, 1500 m/s the other way a second later
+export const APART = { from: 2, to: 6 /* s: from here to there it lets go of the ship */, least: .5 /* of its speed: so fast it leaves the ship at least */ };
+export class Loose {
+  constructor(T, at, v0 = [0, 0, 0]) { this.T = T; this.at = [...at]; this.v0 = v0; this.way = unit(T.v, [0, 1, 0]); this.a = 0; this.gone = dot(this.at, this.way); this.far = len(this.at); }
+  step(dt, dtf = dt, move = [0, 0, 0]) {
+    const { T, way } = this; this.a += dt; const x = Math.max(0, Math.min(1, (this.a - APART.from) / (APART.to - APART.from))), own = x * x * (3 - 2 * x), drift = sub(mul(this.v0, dtf), move); this.at = add(add(this.at, T.v, dt), drift, own); this.gone += T.speed * APART.least * dt; const d = dot(this.at, way); if (d < this.gone) this.at = add(this.at, way, this.gone - d); else this.gone = d; this.far += T.speed * APART.least * .4 * dt; const l = len(this.at); if (l < this.far) this.at = mul(this.at, this.far / (l || 1)); else this.far = l; this.gone = Math.max(this.gone, dot(this.at, way)); return this.at;
+  }
+}

@@ -21,7 +21,7 @@ The limits in `fight-groups.test.mjs` are wider than these goals, because the sa
 
 ## The balance pass
 
-The new combat rules had moved the strength of some ships away from the ranks of the Maintainer. Goal: 50 % for groups of the same value (3 Union ships for 1 of No More Beyond; 4 ships of one size for 1 of the next). 240 fights for each number if no other number is given, `node strength.mjs check`.
+The new combat rules had moved the strength of some ships away from the ranks of the Administrator. Goal: 50 % for groups of the same value (3 Union ships for 1 of No More Beyond; 4 ships of one size for 1 of the next). 240 fights for each number if no other number is given, `node strength.mjs check`.
 
 | What | Before | Now |
 |---|---|---|
@@ -39,7 +39,7 @@ Measured, **not in the code yet**: Golden Federation small 59, large 63, Soverei
 - The table of the odds and the news film were made again. The film uses other wars (127 and 15), because the old ones have no such story now.
 - The odds of the start ship did not move: 60, 48, 31 % against Deserters and 48, 31, 23 % against pirates (port, border, deep).
 
-## Decisions of the builder (the Maintainer may change each)
+## Decisions of the builder (the Administrator may change each)
 
 - A tow is one flight: it pays a toll that the player has the money for, and asks only at a shut gate or with too little money.
 - Haul: the ship flies when the load is worth 2 times the tolls there and back, when the hold is full, or when one place is short of something that the other has.
@@ -47,7 +47,7 @@ Measured, **not in the code yet**: Golden Federation small 59, large 63, Soverei
 - A new salvager costs a faction 4,000 t of plate and 3,600 credits. A den pays 60 % for goods. A ransom ends on day 12. Thanks for a carried person: 4.
 - Hide or fly on: with a real find behind the fight, "fly on" is almost never the best choice. The goal of 20 % is missed there.
 
-## The 14 red test files (repaired 2026-12-24, with the yes of the Maintainer: "yes, change the red tests")
+## The 14 red test files (repaired 2026-12-24, with the yes of the Administrator: "yes, change the red tests")
 
 | Test | What was wrong | What changed |
 |---|---|---|
@@ -61,7 +61,7 @@ Measured, **not in the code yet**: Golden Federation small 59, large 63, Soverei
 | fix-w2-salvagers 1 | The count did not know salvage ships that pirates took | Ships that were taken are left out |
 | fix-w4-station 2 | The one pirate ship of the test was gone early | A new pirate ship comes |
 
-## Tests that are green but can turn red with other worlds (not changed; the Maintainer decides)
+## Tests that are green but can turn red with other worlds (not changed; the Administrator decides)
 
 | Test | Why | Recommendation |
 |---|---|---|
