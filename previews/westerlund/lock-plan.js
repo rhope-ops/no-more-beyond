@@ -94,11 +94,11 @@ export class FighterSwarm {
   hitSingle(dps, dt, { flak = false } = {}) {
     const target = this.alive[0];
     if (!target) return null;
-    const mul = flak ? 2.4 : 1.0;
+    const mul = flak ? slugOf('flak').fighter : 1.0;
     const eff = dps * mul;
     if (target.shield > 0) {
-      // Fighter shield holds ~3.0 s under nominal point-defense fire (scaled by flak)
-      const drain = dt * (flak ? 1.55 : 1.0) * Math.max(0.4, Math.min(2.0, eff / 18));
+      // Fighter shield holds ~3.0 s under nominal point-defense fire (flak strips faster, never double-multiplied)
+      const drain = dt * Math.max(0.5, Math.min(1.4, eff / 18));
       target.shield = Math.max(0, target.shield - drain);
       return { id: target.id, shield: target.shield, killed: false };
     }
@@ -124,11 +124,10 @@ export class FighterSwarm {
       }
       return;
     }
-    // Own guns / escorts screening / flak passively engage single fighters
-    const slug = slugOf(plan.slug);
-    const flak = slug.id === 'flak';
+    // Own guns / escorts screening / flak passively engage single fighters (flak multiplier applied strictly once inside hitSingle)
+    const flak = slugOf(plan.slug).id === 'flak';
     const screenBonus = plan.order === 'screen' && f.mates.some((m) => !m.gone) ? 1.6 : 1.0;
-    const pdDps = (f.me.real ? Math.max(12, f.me.real.guns.filter((g) => g.hurt < 2).length * 2.5) : 14) * screenBonus * slug.fighter;
+    const pdDps = (f.me.real ? Math.max(12, f.me.real.guns.filter((g) => g.hurt < 2).length * 1.4) : 14) * screenBonus;
     if (this.alive.length) this.hitSingle(pdDps, dt, { flak });
 
     // Two fighter groups stage alternating attack passes through the single-prompt queue
@@ -137,7 +136,7 @@ export class FighterSwarm {
       if (!live.length) continue;
       for (const c of live) c.dist = Math.max(320, c.dist - dt * 160);
       grp.nextPass -= dt;
-      if (grp.nextPass <= 0 && !plan.prompt) {
+      if (grp.nextPass <= 0 && !plan.busyPrompt) {
         grp.nextPass = FIGHTER_CFG.passTime + grp.id * 1.4;
         const n = live.length;
         plan.enqueue({
@@ -180,27 +179,31 @@ export class MercySystem {
     this.offersTaken = [];
   }
 
-  step(dt) {
+  step(dt, plan) {
+    void dt;
     const f = this.f;
     if (f.practice || f.over) return;
+    if (this.hail && f.s[this.hail.k]?.gone) this.hail = null;
     for (const s of f.foes) {
       if (s.gone || this.handled.has(s.k) || s.fleet === 'asi' || s.fleet === 'cng' || s.fleet === 'mma') continue;
       const ratio = s.hull / Math.max(1, s.full);
       if (ratio > 0.28) continue;
-      this.handled.add(s.k);
       // Losing enemy either flees or hails for mercy with an offer
       const flees = (s.k + Math.floor(f.t * 10)) % 3 === 0 && f.foes.length > 1;
       if (flees) {
+        this.handled.add(s.k);
         this.fleeing.add(s.k);
         s.does = 'runs';
         f.say('foeflees', { k: s.k, name: s.name });
-      } else if (!this.hail) {
+      } else if (!this.hail && !plan?.prompt) {
+        // Strictly one prompt at a time: hold the hail until no incoming-object prompt is active,
+        // and only mark the foe handled once it actually hails.
+        this.handled.add(s.k);
         const offer = MERCY_OFFERS[s.k % MERCY_OFFERS.length];
         this.hail = { k: s.k, name: s.name, fleet: s.fleet, offer, t: f.t };
         f.say('mercyhail', { k: s.k, name: s.name, offer });
       }
     }
-    if (this.hail && f.s[this.hail.k]?.gone) this.hail = null;
   }
 
   // Player picks: 'accept' (spare), 'refuse' (fight on), or 'offer' (take the offer & disengage)
@@ -211,15 +214,17 @@ export class MercySystem {
     this.hail = null;
     if (!s || s.gone) return null;
     if (choice === 'accept') {
-      s.gone = true; s.adrift = true; s.spared = true;
+      s.spared = true;
       this.spared.push({ k: s.k, name: s.name, fleet: s.fleet });
+      if (f.ends) f.ends(s, 'adrift'); else { s.gone = true; s.adrift = true; }
       f.say('mercy', { choice: 'accept', k: s.k, name: s.name });
       return { choice: 'accept', k: s.k, bounty: 0 };
     }
     if (choice === 'offer') {
-      s.gone = true; s.adrift = true; s.spared = true;
+      s.spared = true;
       if (h.offer.heal > 0) f.me.hull = Math.min(f.me.full, f.me.hull + Math.round(f.me.full * h.offer.heal));
       this.offersTaken.push({ k: s.k, name: s.name, offer: h.offer });
+      if (f.ends) f.ends(s, 'adrift'); else { s.gone = true; s.adrift = true; }
       f.say('mercy', { choice: 'offer', k: s.k, name: s.name, bounty: h.offer.bounty });
       return { choice: 'offer', k: s.k, bounty: h.offer.bounty, heal: h.offer.heal };
     }

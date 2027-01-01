@@ -1,5 +1,5 @@
 {
- "version": 27,
+ "version": 28,
  "marks": {
   "arms": "text",
   "bound": "line 238.240.241 1",
@@ -12,7 +12,7 @@
   "chain-line": "line 112.188.255 1; line 112.188.255 3; line 238.240.241 1; line 238.240.241 3",
   "chain-lock": "fill 244.84.170; line 244.84.170 1",
   "chain-slip": "line 238.240.241 1",
-  "choice": "fill 112.188.255; fill 3.5.9; line 112.188.255 3; line 238.240.241 1; line 238.240.241 2; text",
+  "choice": "fill 112.188.255; fill 3.5.9; fillRect 10.20.34; fillRect 6.10.16; line 112.188.255 3; line 238.240.241 1; line 238.240.241 2; strokeRect 10.20.34; strokeRect 6.10.16; text",
   "circle": "line 112.188.255 1; line 112.188.255 3",
   "circle-away": "line 112.188.255 1; line 112.188.255 3",
   "crescent": "line 112.188.255 1; line 238.240.241 1; line 238.240.241 3; line 244.111.98 1; line 255.104.84 3",

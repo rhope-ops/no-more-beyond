@@ -26,10 +26,10 @@ export class ChaseSystem {
     this.spool = 0;
     this.folded = false;
     this.hazards = [
-      { kind: 'mine', at: 5.5, label: 'MINE', key: 'Right', done: false },
-      { kind: 'trap', at: 12.0, label: 'SNARE TRAP', key: 'Right', done: false },
-      { kind: 'wreck', at: 18.0, label: 'WRECK COVER', key: 'W', done: false },
-      { kind: 'ambush', at: 24.0, label: 'AMBUSH', key: 'Right', done: false },
+      { kind: 'mine', at: this.spoolTotal * 0.20, label: 'MINE', key: 'Right', done: false },
+      { kind: 'trap', at: this.spoolTotal * 0.42, label: 'SNARE TRAP', key: 'Right', done: false },
+      { kind: 'wreck', at: this.spoolTotal * 0.64, label: 'WRECK COVER', key: 'W', done: false },
+      { kind: 'ambush', at: this.spoolTotal * 0.84, label: 'AMBUSH', key: 'Right', done: false },
     ];
     this.canShoot = true;
     this.hazardsCleared = 0;
@@ -47,7 +47,7 @@ export class ChaseSystem {
 
     for (const h of this.hazards) {
       if (h.done || this.spool < h.at) continue;
-      if (plan.prompt) continue; // strictly one prompt at a time
+      if (plan.busyPrompt) continue; // strictly one prompt at a time (including mercy hails)
       h.done = true;
       plan.enqueue({
         kind: h.kind,
@@ -62,7 +62,6 @@ export class ChaseSystem {
           if (h.kind === 'mine') plan.chipPlayer(18, 'mine');
           else if (h.kind === 'trap') { f.me.heat = Math.min(92, f.me.heat + 22); plan.chipPlayer(8, 'trap'); }
           else if (h.kind === 'ambush') plan.chipPlayer(14, 'ambush');
-          // wreck miss just grazes shields
           else plan.chipPlayer(6, 'wreck');
         },
       });
@@ -88,11 +87,13 @@ export class BoardingSystem {
     this.f = f;
     this.nextEnemyPod = 6.5;
     this.playerPods = [];
+    this.podsLeft = 3;
+    this.podReadyAt = 0;
     this.enemyBoardedCount = 0;
     this.captured = [];
   }
 
-  // Player launches a boarding pod at target ship s (blocked on CNG, ASI, MMA!)
+  // Player launches a boarding pod at target ship s (blocked on CNG, ASI, MMA; 1 in flight, cooldown, limited supply!)
   launchPlayerPod(k) {
     const f = this.f, s = f.s[k];
     if (!s || s.gone || s.mate) return { ok: false, why: 'target' };
@@ -104,10 +105,24 @@ export class BoardingSystem {
       f.say('noboard', { k, fleet: s.fleet, why: 'shield' });
       return { ok: false, why: 'shield' };
     }
+    if (this.podsLeft <= 0) {
+      f.say('noboard', { k, fleet: s.fleet, why: 'empty' });
+      return { ok: false, why: 'empty' };
+    }
+    if (this.playerPods.some((p) => !p.done)) {
+      f.say('noboard', { k, fleet: s.fleet, why: 'inflight' });
+      return { ok: false, why: 'inflight' };
+    }
+    if (f.t < this.podReadyAt) {
+      f.say('noboard', { k, fleet: s.fleet, why: 'cooldown' });
+      return { ok: false, why: 'cooldown' };
+    }
+    this.podsLeft--;
+    this.podReadyAt = f.t + 5.0;
     const pod = { k, land: f.t + 2.2, done: false };
     this.playerPods.push(pod);
-    f.say('boardlaunch', { by: 0, to: k });
-    return { ok: true, land: pod.land };
+    f.say('boardlaunch', { by: 0, to: k, left: this.podsLeft });
+    return { ok: true, land: pod.land, left: this.podsLeft };
   }
 
   step(dt, plan) {
@@ -121,12 +136,15 @@ export class BoardingSystem {
       if (!s || s.gone) continue;
       s.boarded = (s.boarded || 0) + 1;
       s.T = 0; s.flare = null;
-      if (s.boarded >= 2 || s.hull < s.full * 0.55) {
-        s.gone = true; s.adrift = true; s.captured = true;
+      const weakened = s.hull < s.full * 0.60;
+      const crewHurt = s.hurt.includes('crew');
+      if (weakened && (s.boarded >= 1 && crewHurt || s.hull < s.full * 0.50 || s.boarded >= 2)) {
+        s.captured = true;
         this.captured.push(s.k);
+        if (f.ends) f.ends(s, 'adrift'); else { s.gone = true; s.adrift = true; }
         f.say('captured', { k: s.k, name: s.name });
       } else {
-        s.hurt.push('crew');
+        if (f.wreck) f.wreck(s, 'crew'); else if (!s.hurt.includes('crew')) s.hurt.push('crew');
         f.say('boardhit', { by: 0, to: s.k });
       }
     }
@@ -135,7 +153,7 @@ export class BoardingSystem {
     const boarder = f.foes.find((s) => !s.gone && canBoardFleet(s.fleet) && tacticOf(s.fleet).boards);
     if (!boarder) return;
     this.nextEnemyPod -= dt;
-    if (this.nextEnemyPod <= 0 && !plan.prompt) {
+    if (this.nextEnemyPod <= 0 && !plan.busyPrompt) {
       this.nextEnemyPod = 11.0;
       plan.enqueue({
         kind: 'boarding',
@@ -145,9 +163,10 @@ export class BoardingSystem {
         dur: 1.9,
         onCounter: () => { f.say('poddown', { from: boarder.k }); },
         onMiss: () => {
-          // Miss changes the fight (marine fight slows reload/aim briefly + heat), NEVER ends it
+          // Miss changes the fight (marine fight damages crew/heat via f.wreck), NEVER ends it
           this.enemyBoardedCount++;
           f.me.heat = Math.min(90, f.me.heat + 16);
+          if (f.wreck && !f.me.hurt.includes('crew')) f.wreck(f.me, 'crew');
           plan.chipPlayer(10, 'boarding');
           f.say('boarded', { from: boarder.k, count: this.enemyBoardedCount });
         },
@@ -201,7 +220,7 @@ export class ReachGrabSystem {
     }
 
     this.nextAttempt -= dt;
-    if (this.nextAttempt <= 0 && !plan.prompt) {
+    if (this.nextAttempt <= 0 && !plan.busyPrompt) {
       this.nextAttempt = 9.0;
       plan.enqueue({
         kind: 'reachgrab',
@@ -240,7 +259,7 @@ export class GuildCutterSystem {
     if (!crippledPlayer && !crippledOther) return;
 
     this.nextRun -= dt;
-    if (this.nextRun <= 0 && !plan.prompt) {
+    if (this.nextRun <= 0 && !plan.busyPrompt) {
       this.nextRun = 8.5;
       if (crippledPlayer) {
         plan.enqueue({
@@ -253,7 +272,8 @@ export class GuildCutterSystem {
           onMiss: () => {
             const pool = ['sensors', 'engines', 'guns'].filter((p) => !f.me.hurt.includes(p));
             const part = pool[0] || 'plating';
-            if (part !== 'plating') f.me.hurt.push(part);
+            // Route through f.wreck() so s.x factors genuinely degrade!
+            if (part !== 'plating') { if (f.wreck) f.wreck(f.me, part); else f.me.hurt.push(part); }
             this.partsTaken.push({ k: 0, part, by: guild.k });
             plan.chipPlayer(9, 'cutters');
             f.say('partcut', { k: 0, part, by: guild.k });
@@ -261,7 +281,7 @@ export class GuildCutterSystem {
         });
       } else if (crippledOther) {
         const part = ['engines', 'guns', 'sensors'].find((p) => !crippledOther.hurt.includes(p)) || 'plating';
-        if (part !== 'plating') crippledOther.hurt.push(part);
+        if (part !== 'plating') { if (f.wreck) f.wreck(crippledOther, part); else crippledOther.hurt.push(part); }
         this.partsTaken.push({ k: crippledOther.k, part, by: guild.k });
         f.say('partcut', { k: crippledOther.k, part, by: guild.k });
       }
@@ -278,6 +298,15 @@ export class CombatPlan {
     this.prompt = null; // strictly ONE active prompt at a time (real approaching object)
     this.promptsHandled = 0;
     this.promptsMissed = 0;
+
+    // Step 9: Apply distinctive faction tactics on enemy ships (flanks & preferred engagement role)
+    for (const s of f.foes) {
+      const tac = tacticOf(s.fleet);
+      s.tactic = tac.style;
+      if (tac.flanks && !s.does) s.does = 'flanks';
+      s.solveMul = tac.solveMul;
+      s.rangePref = tac.rangePref;
+    }
 
     // Step 1: Fighters & carriers
     const carrierIdx = opts.carrierIdx ?? f.foes.findIndex((s) => s.len >= 900 || opts.fighters);
@@ -307,9 +336,11 @@ export class CombatPlan {
     this.goal = goalKind ? new GoalSystem(f, goalKind) : null;
   }
 
-  // Strictly one prompt at a time — real moving object approaching the ship
+  get busyPrompt() { return !!this.prompt || !!this.mercy.hail; }
+
+  // Strictly one prompt at a time — real moving object approaching the ship (waits if mercy hail is open too)
   enqueue(p) {
-    if (this.prompt) return false;
+    if (this.busyPrompt) return false;
     const t0 = this.f.t;
     this.prompt = {
       ...p,
@@ -322,20 +353,34 @@ export class CombatPlan {
     return true;
   }
 
-  // Player counters the active prompt (dodge/roll/flak/burn)
+  // Player counters the active prompt (dodge/roll/flak/burn/cover W)
   counter(via = 'dodge') {
     const p = this.prompt;
     if (p && !p.resolved) {
-      p.resolved = true;
-      this.prompt = null;
-      this.promptsHandled++;
-      p.onCounter?.(via);
-      this.f.say('promptclear', { kind: p.kind, via });
-      return true;
+      const keyOk = (p.key === 'W' && via === 'cover') || (p.key !== 'W' && via !== 'cover');
+      if (keyOk) {
+        p.resolved = true;
+        this.prompt = null;
+        this.promptsHandled++;
+        p.onCounter?.(via);
+        this.f.say('promptclear', { kind: p.kind, via });
+        return true;
+      }
     }
     // Also break free from an active Reach grab on dodge/burn
-    if (this.reach.state !== 'idle') return this.reach.breakFree();
+    if (via !== 'cover' && this.reach.state !== 'idle') return this.reach.breakFree();
     return false;
+  }
+
+  // Incoming damage multiplier from terrain rock cover
+  coverMul() { return this.terrain?.inCover ? this.terrain.cfg.coverMul : 1.0; }
+
+  // Enemy firing-solution speed multiplier from faction tactics + gas/rocks terrain
+  enemySolveMul(s) {
+    const fMul = s?.solveMul ?? tacticOf(s?.fleet).solveMul;
+    const tMul = this.terrain?.cfg?.lockMul ?? 1.0;
+    const pressMul = this.order === 'press' ? 1.08 : this.order === 'break' ? 0.92 : 1.0;
+    return fMul * tMul * pressMul;
   }
 
   // A missed prompt changes the fight (chips shields/hull) and NEVER ends it (hull floor >= 1)
@@ -351,7 +396,7 @@ export class CombatPlan {
     this.f.say('promptmiss', { why, hull: m.hull });
   }
 
-  // Step 2: Issue a radial Q escort/squadron order
+  // Step 2: Issue a radial Q escort/squadron order (all 6 have real gameplay effects!)
   setOrder(id) {
     const valid = [...Q_TOP, ...Q_BOTTOM].some((o) => o.id === id);
     if (!valid) return false;
@@ -359,18 +404,28 @@ export class CombatPlan {
     const f = this.f;
     for (const m of f.mates) {
       if (m.gone) continue;
+      m.flanking = id === 'flank';
       if (id === 'focus') m.target = f.cur;
-      else if (id === 'break') { m.recover = f.t + 5; m.sh = Math.min(m.top, m.sh + m.top * 0.15); }
-      else if (id === 'press') m.gun = Math.min(m.gun || 3, 1.2);
+      else if (id === 'flank') {
+        m.target = f.cur;
+        // Swing escort azimuth wide for flank angle
+        m.way?.slide?.([Math.cos(m.k) * 280, 0, Math.sin(m.k) * 280], f.t, 1.4, 3);
+      } else if (id === 'break') {
+        m.recover = f.t + 5;
+        m.sh = Math.min(m.top, m.sh + m.top * 0.15);
+      } else if (id === 'press') {
+        m.gun = Math.min(m.gun || 3, 1.2);
+      }
     }
     f.say('qorder', { id });
     return true;
   }
 
-  // Damage multiplier from pre-battle slug choice + carrier weak point + terrain ambush
-  slugMultiplier(target, hitShield) {
+  // Damage multiplier from pre-battle slug choice + escort flank bonus + carrier weak point + terrain ambush
+  slugMultiplier(target, hitShield, fromMate = false) {
     const s = slugOf(this.slug);
     let mul = hitShield ? s.shield : s.hull;
+    if (fromMate && this.order === 'flank') mul *= 1.35;
     if (target?.isCarrier) mul *= 1.25;
     if (this.terrain?.ambushReady) mul *= 1.3;
     return mul;
@@ -397,7 +452,7 @@ export class CombatPlan {
     // Step all subsystems
     this.terrain.step(dt);
     this.fighters?.step(dt, this);
-    this.mercy.step(dt);
+    this.mercy.step(dt, this);
     this.chase?.step(dt, this);
     this.boarding.step(dt, this);
     this.reach.step(dt, this);

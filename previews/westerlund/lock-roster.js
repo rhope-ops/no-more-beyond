@@ -152,11 +152,11 @@ export const PLAN_SCENARIOS = {
 export function buildFightSpec(set, { seed = 1, practice = false, urlOver = {} } = {}) {
   const settled = set.settled !== false;
   const custom = set.custom || defaultCustom();
-  const scen = PLAN_SCENARIOS[set.scenario] || PLAN_SCENARIOS.standard;
+  const scen = set.mode === 'quick' ? PLAN_SCENARIOS.standard : (PLAN_SCENARIOS[set.scenario] || PLAN_SCENARIOS.standard);
   const planHow = practice ? {} : {
     plan: true,
     slug: set.slug || 'standard',
-    terrain: set.terrain || 'open',
+    terrain: set.mode === 'quick' ? 'open' : (set.terrain || 'open'),
     ...scen.flags,
     ...(set.hullCarry > 0 && set.hullCarry < 1 ? { hull: set.hullCarry } : {}),
   };

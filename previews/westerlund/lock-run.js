@@ -160,13 +160,19 @@ export class CombatRun {
     const eliteName = isElite ? ELITE_NAMES[n % ELITE_NAMES.length] : null;
     if (isElite && custom.foes[0]) custom.foes[0].level = Math.min(10, (custom.foes[0].level || 5) + 3);
 
-    // 1-2 Rivals return after paths have crossed (from fight 3 onward)
+    // 1-2 Rivals return after paths have crossed (from fight 3 onward); put in slot 1 if slot 0 is elite so neither overwrites the other
     let rival = null;
     const activeRival = this.rivals.find((rv) => rv.alive && rv.lastSeen < n - 1);
     if (activeRival && n >= 3 && this.rng() < 0.55) {
       rival = activeRival;
       rival.lastSeen = n;
-      custom.foes[0] = { model: rival.model, level: Math.min(10, rival.level + 1), does: 'attack' };
+      const rSlot = isElite && custom.foes.length > 1 ? 1 : 0;
+      if (rSlot === 0 && isElite) {
+        // Only mark elite if it actually remains in the fight
+        custom.foes.push({ model: rival.model, level: Math.min(10, rival.level + 1), does: 'attack' });
+      } else {
+        custom.foes[rSlot] = { model: rival.model, level: Math.min(10, rival.level + 1), does: 'attack' };
+      }
     }
 
     const reward = 250 + custom.foes.length * 110 + (isElite ? 450 : 0) + (rival ? 350 : 0);
@@ -177,17 +183,19 @@ export class CombatRun {
     };
   }
 
-  // Record fight outcome, update hull carry-over, bounties, Efficiency %, Renown F..S, rivals, and port-after-3
-  record(encounter, { won = true, hullFrac = 0.8, perfect = 2, strikes = 4, dodges = 2, struck = 1, escapedFoe = null } = {}) {
+  // Record fight outcome, update hull carry-over (never free-heal on goal failure!), bounties (including mercy offers), Efficiency %, Renown F..S, rivals, and port-after-3
+  record(encounter, { won = true, hullFrac = 0.8, perfect = 2, strikes = 4, dodges = 2, struck = 0, mercyBounty = 0, shipLost = false, escapedFoe = null } = {}) {
     this.fightNo++;
     const eff = combatEfficiency({ hullFrac, perfect, strikes, dodges, struck });
-    this.hullFrac = won ? Math.max(0.05, Math.min(1, hullFrac)) : 1.0;
+    // Keep real remaining hull even when a goal fails (courier escaped / convoy lost); only replace hull on actual ship destruction
+    this.hullFrac = shipLost ? 1.0 : Math.max(0.05, Math.min(1, hullFrac));
 
     if (won) {
-      this.bounty += encounter.reward || 300;
+      this.bounty += (encounter.reward || 300) + Math.max(0, mercyBounty);
       if (eff >= 75 || encounter.isElite || encounter.rival) this.renownIdx = Math.min(RENOWN_RANKS.length - 1, this.renownIdx + 1);
       if (encounter.rival) encounter.rival.alive = false;
     } else {
+      this.bounty += Math.max(0, mercyBounty);
       this.renownIdx = Math.max(0, this.renownIdx - 1);
     }
 
