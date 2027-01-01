@@ -142,14 +142,16 @@ export function buildFightSpec(set, { seed = 1, practice = false, urlOver = {} }
   const baseHow = { ...(set.how || {}), ...(settled ? SETTLED_HOW : {}), ...(urlOver || {}) };
 
   if (set.mode !== 'custom') {
-    const foesN = set.fight === 0 ? 1 : set.fight === 1 ? 3 : 4;
+    const isAce = !!FLEETS[set.foe]?.ace;
+    const foesN = set.fight === 0 ? 1 : isAce ? 2 : set.fight === 1 ? 3 : 4;
     const how = practice
       ? { ...baseHow, flies: false, few: false, crews: false }
       : { ...baseHow, ...(settled && foesN > 3 ? { tough: 'crowd' } : {}) };
     return { ...set, seed, practice, how };
   }
 
-  const ownR = rosterOf(custom.own?.model || 'exuPship2');
+  const ownModel = urlOver?.model || custom.own?.model || 'exuPship2';
+  const ownR = rosterOf(ownModel);
   const ownLv = Math.max(1, Math.min(10, Math.round(+(custom.own?.level ?? 5))));
   const great = custom.own?.great && custom.own.great !== 'auto' ? custom.own.great : ownR.greatGun;
 
@@ -162,15 +164,16 @@ export function buildFightSpec(set, { seed = 1, practice = false, urlOver = {} }
     const gData = gunDataOf(r.model);
     const dps = gData ? gData.guns.reduce((a, g) => a + (g.kind === 'guard' ? 0 : g.barrels * 1.4), 0) : 14;
     const harm = Math.max(10, Math.min(48, Math.round(10 + Math.sqrt(dps) * 2.2)));
-    const isSiege = r.cls >= 5 && (r.greatGun === 'nevenium_cannon' || r.greatGun === 'nevenium_lance');
+    const hasNeven = r.greatGun !== 'railgun';
     return [r.kind, r.name, {
       model: r.model, fleet: r.fleet, len: r.len,
       hull: r.hull, shield: r.shield, harm, speed: r.speed,
       arms: [FLEETS[r.fleet]?.arms || 'slug'],
-      level: lv, does: entry.does || (r.cls <= 2 ? 'flanks' : 'attack'),
+      level: lv, crewLevel: lv, crew: levelToCrew(lv),
+      does: entry.does || (r.cls <= 2 ? 'flanks' : 'attack'),
       sort: r.clsName,
       ...(r.shieldKind === 'encompassing' && { round: true }),
-      ...(isSiege && { type: r.greatGun === 'nevenium_lance' ? 'lance' : 'siege', greatGun: r.greatGun }),
+      ...(hasNeven && { type: r.greatGun === 'nevenium_lance' ? 'lance' : 'siege', greatGun: r.greatGun }),
       ...(idx === 0 && r.cls >= 5 && { leads: true }),
     }];
   });
@@ -181,8 +184,10 @@ export function buildFightSpec(set, { seed = 1, practice = false, urlOver = {} }
     const az = (i % 2 ? 1 : -1) * (34 + Math.floor(i / 2) * 18);
     return {
       model: r.model, name: r.name, fleet: r.fleet, kind: r.kind,
-      len: r.len, level: lv, hull: r.hull, shield: r.shield,
-      arms: [FLEETS[r.fleet]?.arms || 'slug'], az,
+      len: r.len, level: lv, crewLevel: lv, crew: levelToCrew(lv),
+      hull: r.hull, shield: r.shield,
+      arms: [FLEETS[r.fleet]?.arms || 'slug'],
+      greatGun: r.greatGun, az,
     };
   });
 
@@ -213,6 +218,8 @@ export function buildFightSpec(set, { seed = 1, practice = false, urlOver = {} }
     sensors: set.sensors || 'fair',
     counter: set.counter || 'some',
     jets: set.jets || 'some',
+    eyes: set.eyes || null,
+    jam: set.jam || null,
     prefer: set.prefer || 'guns',
     great,
     list,
