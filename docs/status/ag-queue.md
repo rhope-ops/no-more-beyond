@@ -1,6 +1,6 @@
 # Antigravity Queue — No More Beyond (Westerlund)
 
-Running API cost: `$7.77` / `$60.00` cap (tracked in `../nmb-review/cost-log.jsonl`).
+Running API cost: `$9.67` / `$60.00` cap (tracked in `../nmb-review/cost-log.jsonl`).
 
 | Job | State | Branch | Head | How to open | Not proved |
 |---|---|---|---|---|---|
@@ -13,13 +13,13 @@ Running API cost: `$7.77` / `$60.00` cap (tracked in `../nmb-review/cost-log.jso
 | 6. Fly into the war | queued (waits on 2, 5) | `ag/war-play` | — | `http://localhost:8000/previews/westerlund/war-view.html` | Not started |
 | 7. Firing solution test | queued (waits on 5) | `ag/combat` | — | `http://localhost:8000/previews/westerlund/lock.html` | Not started |
 | 8. Logistics, factions, XFTs | queued (waits on 6) | `ag/war-minds` | — | `http://localhost:8000/previews/westerlund/index.html` | Not started |
-| 9. Start screen | in_progress | `ag/new-game` | `3719ffd5` | `http://localhost:8000/previews/westerlund/new-game.html` | Worker running |
+| 9. Start screen | in_progress | `ag/new-game` | `a5d1c04c` | `http://localhost:8000/previews/westerlund/new-game.html` | Worker finishing visual polish and code review |
 | 10. Opening mission | queued (waits on 6, 9) | `ag/opening` | — | `http://localhost:8000/previews/westerlund/index.html` | Not started |
-| 11. Ships | in_progress | `ag/ships` | `c0955c73` | `http://localhost:8000/previews/westerlund/shipyard.html` | Worker running |
+| 11. Ships | in_progress | `ag/ships` | `4f39443a` | `http://localhost:8000/previews/westerlund/shipyard.html` | Worker finishing remaining ships items and code review |
 | 12. Films and shipyard | done (`test: none (Westerlund fx-surge/names-yard/hulls/shipyard tests)`) | `ag/films` | `9fe8272f` | `http://localhost:8000/previews/westerlund/shipyard.html` | Pre-existing model/film visual minors outside Job 12 scope noted in report |
 | 13. Names and text | done (`test: none (Westerlund names/tags/game/battle tests)`) | `ag/names` | `4e0c9a74` | `http://localhost:8000/previews/westerlund/shipyard.html` | Browser load not manually opened; all 400+ node tests + Review 2 (0 MAJOR) pass |
-| 14. Music, victory, stats | in_progress | `ag/music` | `origin/claude/nmb-recorded` | `http://localhost:8000/previews/westerlund/music-compare.html` | Worker running |
-| 15. Bridges | queued | `ag/bridges` | — | `docs/reviews/2026-12-31-bridges/` | Not started |
+| 14. Music, victory, stats | done (`test: none (Westerlund victory-stats/lock-ears/music-catalog + 37-render DSP)`) | `ag/music` | `d8186871` | `http://localhost:8000/previews/westerlund/music-compare.html` | Human musical ear review, hardware WebAudio playback, 3rd code review pass, owner confirmation of 60/85 cutoffs |
+| 15. Bridges | in_progress | `ag/bridges` | `origin/claude/nmb-bridges` | `docs/reviews/2026-12-31-bridges/` | Worker starting |
 | 16. Rest of combat plan | queued (waits on 7) | `ag/combat` (+`ag/modules`) | — | `http://localhost:8000/previews/westerlund/lock.html` | Not started |
 | 17. After the fight | queued (waits on 16) | `ag/aftermath` | — | `http://localhost:8000/previews/westerlund/lock.html` | Not started |
 | 18. System battle | queued (waits on 16) | `ag/big-battle` | — | `http://localhost:8000/previews/westerlund/big.html` | Not started |
