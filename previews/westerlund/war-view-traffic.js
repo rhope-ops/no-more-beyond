@@ -69,7 +69,7 @@ export function placesOf(w, y) {
     const pf = tr?.need?.[p.own] ? placeFoodInfo(w, tr, id) : null;
     const mult = pf?.hungry ? Number(foodSpotMult(w, tr, id).toFixed(2)) : 1;
     const sign = signs.findLast((s) => s.place === id && w.day - s.day <= 12);
-    const blow = war ? placeBlowLoad(war, w.day, id) : 0;
+    const blow = war && p.own ? placeBlowLoad(war, w.day, id, p.own) : 0;
     out[id] = {
       name: p.name,
       kind: p.kind,

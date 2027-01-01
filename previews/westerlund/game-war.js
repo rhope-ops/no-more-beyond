@@ -13,7 +13,7 @@ import { stow } from './space.js';
 import { gather } from './play-world.js';
 import { where, swept } from './war-way.js';
 import { FOOD } from './war-supply.js';
-import { MINDS, carelessOf, spotLines, assignEscorts, distressCalls, chooseAction, recordBlow, blowLoad, placeBlowLoad, supportCap, slipFactor, throttled, inTruce, systemWorth, prioritySystem } from './war-minds.js';
+import { MINDS, carelessOf, spotLines, assignEscorts, distressCalls, chooseAction, evacuateSigned, recordBlow, blowLoad, placeBlowLoad, supportCap, slipFactor, throttled, inTruce, systemWorth, prioritySystem } from './war-minds.js';
 import { exportFight, resolveJoinedBattle } from './war-join.js';
 // every number is a sample. KG: kg of plate for one unit of metal of intel-data.js: a ship of 60,000 t costs 60 units, so 60,000 t. NEVKG: kg of nevenite for one unit of a hop there (2.4 kg for 1,000 t, parts.js, and one unit for 60,000 t)
 export const KG = 1e6, NEVKG = 144, SHARE = { plate: .85, parts: .1, supplies: .05 };
@@ -1120,6 +1120,7 @@ class Staff { // what one step needs. It lives for one day and is never saved
         return;
       }
     }
+    evacuateSigned(this, f);
     const m = this.idle(f)[0];
     if (m && w.day >= my.rest[f] && m.ships.length >= Math.min(2, S.fleet[0])) {
       my.rest[f] = w.day + 7 + Math.floor(r() * 7);
@@ -1156,13 +1157,13 @@ class Staff { // what one step needs. It lives for one day and is never saved
       const nA = w.systems[homeSys[a]]?.near || [], nB = w.systems[homeSys[b]]?.near || [];
       for (const s of sysData) {
         const hasA = s.owners.has(a), hasB = s.owners.has(b);
-        const bothNear = s.depth >= .55 && nA.includes(s.y) && nB.includes(s.y);
-        if ((hasA && hasB) || bothNear) shared = Math.max(shared, s.worth);
-        else if (s.depth >= .85 && (hasA || hasB)) shared = Math.max(shared, s.worth * .65);
+        const bothNear = s.depth >= .85 && nA.includes(s.y) && nB.includes(s.y);
+        if (hasA && hasB) shared = Math.max(shared, s.worth * 1.15);
+        else if (bothNear) shared = Math.max(shared, s.worth * .85);
       }
       if (shared > bestVal) { bestVal = shared; bestPair = [a, b]; }
     }
-    if (bestPair && bestVal >= 42) {
+    if (bestPair && bestVal >= 72 && r() < Math.min(.45, (bestVal - 55) / 140)) {
       const [a, b] = bestPair;
       x.stand(a, b, -65 - (w.standing[pair(a, b)] || 0) * .5, 'competing for rich system');
     }
@@ -1259,7 +1260,8 @@ export default {
       if (my.fs.includes(e.own)) {
         const isFood = !!S?.tags?.includes('role:food');
         const amt = isFood ? MINDS.blowFreighter : (HULLS[e.hull]?.cls === 3 ? MINDS.blowStation * 1.4 : MINDS.blowShip * (1 + (HULLS[e.hull]?.cls || 0) * .25));
-        recordBlow(my, w.day, e.own, amt, isFood ? 'freighter' : 'ship', w.places[e.at] ? e.at : null);
+        const atOwn = w.places[e.at]?.own === e.own ? e.at : null;
+        recordBlow(my, w.day, e.own, amt, isFood ? 'freighter' : 'ship', atOwn);
       }
       if (HULLS[e.hull]?.cls === 3 && my.fs.includes(e.own)) { (my.sov ??= {})[e.own] = { state: 'lost', day: w.day }; } if (HULLS[e.hull]?.cls === 3 && my.fs.includes(e.own)) x.say('sovereign.lost', { f: e.own, ship: e.ship, at: e.at, by: e.by ?? null });
     },
@@ -1301,7 +1303,7 @@ export default {
     seenLines: (w, my, { f } = {}) => (f ? my.seenLines?.[f] || [] : my.seenLines || {}),
     priority: (w, my, { f = w.me.faction } = {}, x) => prioritySystem(new Staff(w, my, x), f),
     systemWorth: (w, my, { y, f = null } = {}) => systemWorth(w, my, y, f),
-    blow: (w, my, { f = null, place = null } = {}) => (place ? placeBlowLoad(my, w.day, place) : blowLoad(my, w.day, f || w.me.faction)),
+    blow: (w, my, { f = null, place = null } = {}) => (place ? placeBlowLoad(my, w.day, place, f || w.places[place]?.own || null) : blowLoad(my, w.day, f || w.me.faction)),
     xenoStats: (w, my) => xenoStat.get(my) || { ms: 0, steps: 0 },
   },
   // the player knows who holds what, where fights were, who fights whom, seen XFT signs/traces (with age), and faction priority system.

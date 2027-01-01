@@ -182,10 +182,17 @@ const build = (w, x, f, at, more = []) => x.ship({ hull: Object.keys(HULLS).filt
 
 // ---------- what the player has heard. A letter needs the days of its way
 const sheet = (w, my, p) => Object.fromEntries(GOODS.map((g) => [g, Number(price(w, my, p, g).toPrecision(5))]));
+const foodSnap = (w, my, p) => {
+  const P = w.places[p];
+  if (!P?.own || !my.need[P.own] || P.kind === 'gate') return null;
+  const pf = placeFoodInfo(w, my, p);
+  if (!pf) return null;
+  return { name: P.name, own: P.own, days: pf.days, hungry: pf.hungry, emptyDays: pf.emptyDays, refugees: pf.refugees, selfGrow: pf.selfGrow, spotMult: Number(foodSpotMult(w, my, p).toFixed(2)) };
+};
 function hear(w, my, x) {
-  const at = w.me.at, here = market(w, my, at) && welcome(w, at); if (here) my.news[at] = { day: w.day, how: 'visit', p: sheet(w, my, at) };
-  for (const p of my.friends) { const P = w.places[p]; if (P?.own && my.need[P.own] && welcome(w, p) && !blocked(w, my, x, p, P.own) && w.day % 3 === 0) my.mail.push({ p, day: w.day, due: w.day + Math.max(1, (w.places[at] && w.places[at].site != null && P.site != null ? jumps(w, my, x, p, at) : 2) * 2), l: sheet(w, my, p) }); } if (my.mail.length > 60) my.mail.splice(0, my.mail.length - 60);
-  for (const m of my.mail.filter((q) => q.due <= w.day)) if (!(my.news[m.p]?.day >= m.day)) my.news[m.p] = { day: m.day, how: 'contact', p: m.l }; my.mail = my.mail.filter((q) => q.due > w.day);
+  const at = w.me.at, here = market(w, my, at) && welcome(w, at); if (here) my.news[at] = { day: w.day, how: 'visit', p: sheet(w, my, at), f: foodSnap(w, my, at) };
+  for (const p of my.friends) { const P = w.places[p]; if (P?.own && my.need[P.own] && welcome(w, p) && !blocked(w, my, x, p, P.own) && w.day % 3 === 0) my.mail.push({ p, day: w.day, due: w.day + Math.max(1, (w.places[at] && w.places[at].site != null && P.site != null ? jumps(w, my, x, p, at) : 2) * 2), l: sheet(w, my, p), f: foodSnap(w, my, p) }); } if (my.mail.length > 60) my.mail.splice(0, my.mail.length - 60);
+  for (const m of my.mail.filter((q) => q.due <= w.day)) if (!(my.news[m.p]?.day >= m.day)) my.news[m.p] = { day: m.day, how: 'contact', p: m.l, f: m.f ?? null }; my.mail = my.mail.filter((q) => q.due > w.day);
 }
 export const short = (w, my, f) => { const S = my.home[f] && my.state[f], few = (g) => clip(1 - stock(w, my, my.home[f], g) / (my.need[f][g] * 8 + LINE), 0, 1); return S ? { gas: clip((1 - S.lit) * 1.2, 0, 1), arms: Math.max(few('electronics'), few('rare') * .6), food: 1 - S.fed } : null; };
 const mine = (w) => w.ships[w.me.ship], no = (why) => ({ ok: false, why });
@@ -306,17 +313,23 @@ const ECO = {
     for (const p in w.places) {
       const P = w.places[p];
       if (!P.own || !my.need[P.own] || P.kind === 'gate') continue;
-      const n = my.news[p];
-      if (p !== at && P.own !== meF && !n) continue;
-      const pf = placeFoodInfo(w, my, p, x);
-      if (!pf) continue;
-      const day = p === at || P.own === meF ? w.day : (n?.day ?? w.day);
-      knownFood[p] = {
-        name: P.name, own: P.own, days: pf.days, hungry: pf.hungry, emptyDays: pf.emptyDays,
-        refugees: pf.refugees, selfGrow: pf.selfGrow,
-        spotMult: Number(foodSpotMult(w, my, p, x).toFixed(2)),
-        day, age: Math.max(0, w.day - day), how: p === at ? 'visit' : P.own === meF ? 'faction' : (n?.how || 'contact'),
-      };
+      if (p === at || P.own === meF) {
+        const pf = placeFoodInfo(w, my, p, x);
+        if (!pf) continue;
+        knownFood[p] = {
+          name: P.name, own: P.own, days: pf.days, hungry: pf.hungry, emptyDays: pf.emptyDays,
+          refugees: pf.refugees, selfGrow: pf.selfGrow,
+          spotMult: Number(foodSpotMult(w, my, p, x).toFixed(2)),
+          day: w.day, age: 0, how: p === at ? 'visit' : 'faction',
+        };
+      } else {
+        const n = my.news[p];
+        if (!n?.f) continue;
+        knownFood[p] = {
+          ...n.f,
+          day: n.day, age: Math.max(0, w.day - n.day), how: n.how || 'contact',
+        };
+      }
     }
     const foodNews = (my.foodNews || [])
       .filter((n) => !n.own || n.own === meF || n.place === at || n.place in knownFood || n.kind === 'place.starved')

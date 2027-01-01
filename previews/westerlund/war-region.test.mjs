@@ -149,3 +149,31 @@ test('8-choice table effects (dig_less, truce, dock food news, and knownFood age
   assert.equal(g.save(), h.save());
   assert.ok(g.balance() < 1e-9);
 });
+
+test('review regressions: foreign knownFood uses news snapshot (no live leak) and attacker loss never strains defender yard', () => {
+  const g = create({ seed: 6 }), w = g.w, x = g.x('test'), war = w.sys.war;
+  const f = w.me.faction;
+  const foreign = Object.keys(w.places).find((p) => w.places[p].own && w.places[p].own !== 'free' && w.places[p].own !== f && w.places[p].kind !== 'gate' && w.sys.trade.need[w.places[p].own]);
+  assert.ok(foreign);
+  const fOwn = w.places[foreign].own;
+  // Seed a stale food snapshot in my.news[foreign]
+  w.sys.trade.news[foreign] = { day: w.day, how: 'contact', p: {}, f: { name: w.places[foreign].name, own: fOwn, days: 12.5, hungry: false, emptyDays: 0, refugees: 0, selfGrow: false, spotMult: 1 } };
+  // Drain live foreign food store to zero and advance 3 days
+  x.use(foreign, 'food', w.places[foreign].store.food || 0, 'test');
+  w.sys.trade.food.ships[fOwn] = [];
+  w.sys.trade.food.next[fOwn] = 9999;
+  days(g, 3);
+  const kf = g.view().trade.knownFood[foreign];
+  assert.ok(kf, 'foreign port with food snapshot must appear in knownFood');
+  assert.equal(kf.days, 12.5, 'foreign knownFood must show snapshot days, not live 0 days');
+  assert.ok(kf.age >= 3, `expected news age >= 3, got ${kf.age}`);
+
+  // Destroying an attacker at defender's capital must NOT add a place blow to defender's yard
+  const H = war.home[f];
+  const before = placeBlowLoad(war, w.day, H, f);
+  const atk = x.ship({ hull: 'mma-B-ship1', own: 'mma', at: H, crew: 20, tags: ['can:fight'] });
+  x.lose(atk, 'defence', { by: f, pods: false });
+  g.drain();
+  assert.equal(placeBlowLoad(war, w.day, H, f), before, 'attacker dying at defender home must not strain defender yard');
+});
+

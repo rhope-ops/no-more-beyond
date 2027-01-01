@@ -3,7 +3,7 @@
 import { create, open } from './game-systems.js';
 import { HULLS } from './intel-data.js';
 import { joinBattle, applyResult } from './war-join.js';
-import { systemInfo, dayStep, hoursFrom, placesOf, HOURS } from './war-view-traffic.js';
+import { systemInfo, foodSummary, dayStep, hoursFrom, placesOf, HOURS } from './war-view-traffic.js';
 
 const MAX_CHECKPOINTS = 14;
 
@@ -80,11 +80,11 @@ export function world() {
     const { cmd, seed, skip = 0, system = 'y1', all = true } = msg;
 
     if (seed != null && !cmd) {
-      sys = system;
       showAll = all;
       seenMeta.clear();
       checkpoints.clear();
       g = create({ seed });
+      sys = g.w.systems[system] ? system : 'y1';
       for (let i = 0; i < skip; i++) {
         g.days(1);
         if (g.w.fight) g.auto();
@@ -216,7 +216,7 @@ export function world() {
       return { ok: true, init, pack };
     }
 
-    return { pack: dayStep(g, sys, { all: showAll, includeZero: false, seenMeta, onDayStart: saveCheckpoint }), food: systemInfo(g.w, sys).food };
+    return { pack: dayStep(g, sys, { all: showAll, includeZero: false, seenMeta, onDayStart: saveCheckpoint }), food: foodSummary(g.w) };
   };
 }
 

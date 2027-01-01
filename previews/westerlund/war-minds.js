@@ -126,12 +126,13 @@ export function blowLoad(my, day, f) {
   return round3(sum);
 }
 
-export function placeBlowLoad(my, day, place) {
+export function placeBlowLoad(my, day, place, f = null) {
   const list = my?.placeBlows?.[place];
   if (!list?.length) return 0;
   let sum = 0;
   for (let i = 0; i < list.length; i++) {
     const b = list[i];
+    if (f && b.f && b.f !== f) continue;
     const age = day - b.day;
     if (age < 0 || age >= MINDS.blowDays) continue;
     sum += b.amount * (1 - age / MINDS.blowDays);
@@ -154,7 +155,7 @@ export function supportCap(S, f) {
 }
 
 export function slipFactor(my, day, f, homePlace) {
-  const load = blowLoad(my, day, f) * .6 + (homePlace ? placeBlowLoad(my, day, homePlace) : 0);
+  const load = blowLoad(my, day, f) * .6 + (homePlace ? placeBlowLoad(my, day, homePlace, f) : 0);
   return Math.max(MINDS.blowSlipFloor, 1 / (1 + load * MINDS.blowSlipSlope));
 }
 
@@ -711,10 +712,14 @@ export function chooseAction(S, f, m) {
     return best;
   }
   if (best.effect === 'lure_rival') {
+    if (!S.send(m, best.target, 'patrol', { rounds: 0, stayDays: 3 })) {
+      logChoice(w, my, x, { f, act: 'hold', target: H, why: `lure aborted: no route to ${best.target}`, vs: `${second.act} (${round3(second.score)})`, price: 'none', score: holdScore });
+      return { act: 'hold', target: H, score: holdScore };
+    }
     my.xeno.lure ??= {};
     my.xeno.lure[best.target] = w.day + MINDS.lureDays;
     if (best.foe) x.stand(f, best.foe, MINDS.lureStandingCost, 'suspected decoy');
-    logChoice(w, my, x, { f, act: best.act, target: best.target, why: `shift contact risk toward ${best.foe}`, vs: `${second.act} (${round3(second.score)})`, price: best.price, score: best.score });
+    logChoice(w, my, x, { f, act: best.act, target: best.target, why: `feint patrol shifts contact risk toward ${best.foe}`, vs: `${second.act} (${round3(second.score)})`, price: best.price, score: best.score });
     return best;
   }
   if (best.effect === 'truce') {
@@ -755,6 +760,34 @@ export function chooseAction(S, f, m) {
     score: holdScore,
   });
   return { act: 'hold', target: H, score: holdScore };
+}
+
+// Evaluate `leave` for non-idle fleets (patrol, guard_line, hold, hunt_line) sitting at a signed or live-contact place.
+export function evacuateSigned(S, f) {
+  const { w, x, my } = S;
+  const care = carelessOf(w, f);
+  if (care.xft) return 0;
+  const H = S.home(f);
+  if (!H) return 0;
+  const signs = urgentSignsFor(S, f);
+  const liveXeno = Object.values(my.fleets).filter((q) => q.f === 'xft' && q.at && q.ships.length);
+  if (!signs.length && !liveXeno.length) return 0;
+  const signedPlaces = new Set([...signs.map((q) => q.place), ...liveXeno.map((q) => q.at)]);
+  const W = leaderWeights(S.style(f));
+  let moved = 0;
+  for (const m of S.of(f)) {
+    if (m.sov || !m.at || m.at === H || S.inBattle(m.id) || m.camp) continue;
+    if (!['patrol', 'guard_line', 'hold', 'hunt_line'].includes(m.task)) continue;
+    if (!signedPlaces.has(m.at)) continue;
+    const score = (1.15 - MINDS.leavePrice) * W.leave;
+    if (score < MINDS.holdFloor * W.hold) continue;
+    const from = m.at;
+    if (S.send(m, H, 'back', {})) {
+      moved++;
+      logChoice(w, my, x, { f, act: 'leave', target: from, why: `pull back on unexplained sign/contact`, vs: 'hold', price: 'lost holding days (even if sign is false)', score });
+    }
+  }
+  return moved;
 }
 
 // Find an escort fleet flying alongside freighter ship s within 1 hex (same field)

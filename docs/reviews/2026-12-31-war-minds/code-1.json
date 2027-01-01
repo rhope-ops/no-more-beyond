@@ -1,0 +1,76 @@
+{
+  "mode": "code",
+  "head": "e77fbfde6a32ace32d92529280166c7c1c1ce6ea",
+  "base": "0827acdd",
+  "model": "claude-opus-5-6",
+  "effort": "medium",
+  "usage": {
+    "input_tokens": 91411,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 8011,
+    "output_tokens_details": {
+      "thinking_tokens": 6040
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "usd": 0.5259,
+  "totalUsd": 28.9274,
+  "summary": "The region layout, save handling and view() filtering of the forbidden fields look sound. Two faults reach the player: live food data is shown as old news, and a faction's yards slow down when enemy ships die at its home. Several smaller problems affect the choice table, mood() and the war view. I read only the diff and ran no tests.",
+  "findings": [
+    {
+      "severity": "MAJOR",
+      "place": "previews/westerlund/join-economy.js, ECO.view(), knownFood loop",
+      "problem": "For a foreign port known only through old news, `days`, `hungry`, `emptyDays`, `refugees` and `spotMult` come from live state via placeFoodInfo(w, my, p, x) and foodSpotMult(). Only `day` and `age` come from my.news[p]. The player therefore sees current food levels at distant ports labelled as, for example, '12 days old'. This leaks live hidden state, makes the age label false, and removes the need to refresh news. The map, the place card and the 'Known port food' table all show it.",
+      "repair": "Store a food snapshot (days, hungry, refugees, spotMult) in my.news[p] when the news is recorded, and show that snapshot for ports that are neither docked at nor owned by the player's faction. Omit the food entry if the news has no snapshot."
+    },
+    {
+      "severity": "MAJOR",
+      "place": "previews/westerlund/game-war.js 'ship.lost' handler, with slipFactor()/placeBlowLoad() in war-minds.js",
+      "problem": "The handler calls recordBlow(..., e.own, ..., e.at), which adds a place blow wherever the ship died, whoever owned it. slipFactor() then adds the full placeBlowLoad(home) without checking the victim's faction. When a defender destroys attackers at its own capital, the attackers' losses cut the defender's yard slips and repair rate for up to a year. A successful defence is punished like a defeat, and the war view shows it as 'Strain' on the defender's port.",
+      "repair": "Record a place blow for a lost ship only when the place belongs to the ship's owner (w.places[e.at]?.own === e.own). Alternatively, have placeBlowLoad() take a faction and count only entries whose stored `f` matches it."
+    },
+    {
+      "severity": "MINOR",
+      "place": "previews/westerlund/game-war.js, Staff.mood(), `if (bestPair && bestVal >= 42)`",
+      "problem": "The worth threshold does almost no filtering. At the start, Cairn (mid_w) already scores about 80 in systemWorth(): 10 + 21.7 for depth + about 16 nevenite + about 16 metal + 6 free + 10 links. Every pair of homes linked to the same hub meets `bothNear`. The old 12% monthly roll is also gone, so every 30 days the best eligible pair takes a hit of about -65, as long as any pair is not at war, bound, firm or in truce. Conflicts then start on a fixed monthly schedule rather than from real competition.",
+      "repair": "Raise the threshold well above the starting worth of a mid hub, or require actual shared holdings. Also add a seeded chance scaled by worth, or a cooldown per pair."
+    },
+    {
+      "severity": "MINOR",
+      "place": "previews/westerlund/war-minds.js, chooseAction(), option 5a `leave`",
+      "problem": "`leave` requires `m.at !== H`, but chooseAction() is for idle fleets, and Staff.idle() returns only fleets with task 'home', which are normally berthed at H. Fleets on patrol, guard or hold at a signed place are never evaluated. One of the eight promised choices is effectively unreachable.",
+      "repair": "Evaluate `leave` for fleets with task patrol, guard_line, hold or hunt_line that sit at a place with a seen sign or visible contact, for example in a separate pass in staff()."
+    },
+    {
+      "severity": "MINOR",
+      "place": "previews/westerlund/war-minds.js, chooseAction(), `best.effect === 'lure_rival'`",
+      "problem": "The option is priced as 'fuel + standing' and its score is divided by the distance to the rival station. The effect branch only sets my.xeno.lure and changes standing. No fleet is sent and no fuel is used, so the lure works at once from home and the logged price is false.",
+      "repair": "Send the fleet to the target with S.send() and set the lure on arrival, or charge the fuel explicitly. Otherwise remove fuel and distance from the price and score."
+    },
+    {
+      "severity": "MINOR",
+      "place": "previews/westerlund/war-view-world.js, final return: `food: systemInfo(g.w, sys).food`",
+      "problem": "Each prefetched day pack builds the whole systemInfo(), including looksOf(), placesOf(), regionList() and lies, and then keeps only the food summary. This adds avoidable work for every simulated day, most noticeably at 10x speed.",
+      "repair": "Import foodSummary from war-view-traffic.js and return `food: foodSummary(g.w)`."
+    },
+    {
+      "severity": "MINOR",
+      "place": "previews/westerlund/war-view.js, INIT_SYS and the boot call",
+      "problem": "The new `?system=` parameter goes to the worker unchecked. An unknown id makes systemInfo() read properties of an undefined system (`S.name`), so the page fails to boot. Only the separate 'system' command validates the id.",
+      "repair": "In the worker's boot path, fall back to 'y1' when g.w.systems[system] does not exist."
+    },
+    {
+      "severity": "MINOR",
+      "place": "previews/westerlund/game.js, card(), `xSign = (v.war?.xenoSigns || []).find(...)`",
+      "problem": "Signs are stored oldest first, so `find` returns the oldest sign inside the 12-day window. If a place has a sign from 11 days ago and one from today, the card says '11 days ago' and hides the fresh warning.",
+      "repair": "Use findLast() so the card shows the newest sign, as war-view-traffic.js already does."
+    }
+  ]
+}
