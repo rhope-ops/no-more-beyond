@@ -1,6 +1,6 @@
 # Antigravity Queue — No More Beyond (Westerlund)
 
-Running API cost: `$27.58` / `$60.00` cap (tracked in `../nmb-review/cost-log.jsonl`).
+Running API cost: `$28.28` / `$60.00` cap (tracked in `../nmb-review/cost-log.jsonl`).
 
 | Job | State | Branch | Head | How to open | Not proved |
 |---|---|---|---|---|---|
@@ -14,12 +14,12 @@ Running API cost: `$27.58` / `$60.00` cap (tracked in `../nmb-review/cost-log.js
 | 7. Firing solution test | done (`test: none (Westerlund lock-roster/real/crew/shields/lesson tests + Chrome E2E)`) | `ag/combat` | `aa1b919f` | `http://localhost:8000/previews/westerlund/lock.html` | Real-GPU FPS, optional untracked sounds/*.mp3, 3rd code review pass on aa1b919f, full GH browser workflow |
 | 8. Logistics, factions, XFTs | in_progress | `ag/war-minds` | `0827acdd` | `http://localhost:8000/previews/westerlund/game.html` | Worker running |
 | 9. Start screen | done (`test: none (Westerlund 60/60 new-game E2E + 43/43 node tests)`) | `ag/new-game` | `7491e9fe` | `http://localhost:8000/previews/westerlund/new-game.html` | Real-GPU ms, human listening to Deep Transit MP3, 3rd code review pass, full 8-part sim & GH browser workflow |
-| 10. Opening mission | in_progress | `ag/opening` | `0827acdd` | `http://localhost:8000/previews/westerlund/game.html` | Worker starting |
+| 10. Opening mission | in_progress | `ag/opening` | `0827acdd` | `http://localhost:8000/previews/westerlund/game.html` | Worker running |
 | 11. Ships | done (`test: none (Westerlund 113/113 ship/solid/cooling/gun-list/fleet-count tests + Congress/Field Season redesign)`) | `ag/ships` | `be93c345` | `http://localhost:8000/previews/westerlund/shipyard.html` | Real-GPU ms, 3rd code pass on be93c345, 5th visual check after R2 geometry tweaks, pre-existing field-stage nmb-P-role8 |
 | 12. Films and shipyard | done (`test: none (Westerlund fx-surge/names-yard/hulls/shipyard tests)`) | `ag/films` | `9fe8272f` | `http://localhost:8000/previews/westerlund/shipyard.html` | Pre-existing model/film visual minors outside Job 12 scope noted in report |
 | 13. Names and text | done (`test: none (Westerlund names/tags/game/battle tests)`) | `ag/names` | `4e0c9a74` | `http://localhost:8000/previews/westerlund/shipyard.html` | Browser load not manually opened; all 400+ node tests + Review 2 (0 MAJOR) pass |
 | 14. Music, victory, stats | done (`test: none (Westerlund victory-stats/lock-ears/music-catalog + 37-render DSP)`) | `ag/music` | `d8186871` | `http://localhost:8000/previews/westerlund/music-compare.html` | Human musical ear review, hardware WebAudio playback, 3rd code review pass, owner confirmation of 60/85 cutoffs |
 | 15. Bridges | done (`test: none (Westerlund 56/56 guild tests + 6/6 bar Chromium + 9 Blender bridges)`) | `ag/bridges` | `246b8044` | `http://localhost:8000/previews/westerlund/guild.html?bar` | Real-GPU `guild.html?work`, full 3-viewport guild e2e, human sign-off on `?bar` default; 3 pre-existing R4 visual items noted |
-| 16. Rest of combat plan | in_progress (steps 1-7,9-11 at `79701463`; step 8 running on `ag/modules`) | `ag/combat` (+`ag/modules`) | `79701463` | `http://localhost:8000/previews/westerlund/lock.html` | Step 8 `ag/modules` worker running; steps 1-7,9-11 pushed (real-GPU FPS, 3rd code pass, 3D prompt meshes not proved) |
-| 17. After the fight | in_progress | `ag/aftermath` | `79701463` | `http://localhost:8000/previews/westerlund/lock.html` | Worker running |
+| 16. Rest of combat plan | done (`test: none (Westerlund lock-plan/modules/roster/real/shields/ladder tests + Chrome E2E)`) | `ag/combat` + `ag/modules` | `79701463` / `4807caa8` | `http://localhost:8000/previews/westerlund/lock.html` | Real-GPU FPS, optional sounds/*.mp3, 3rd code passes, 3D prompt meshes on combat, pre-existing lock-few 5/39 on modules |
+| 17. After the fight | done (`test: none (Westerlund 51/51 aftermath/plan/roster/real/shields/crew/ruin + Chrome E2E)`) | `ag/aftermath` | `ffcd1ad7` | `http://localhost:8000/previews/westerlund/lock.html?aftermath=1` | Real-GPU WebGL, 3rd code pass on ffcd1ad7, 4th live visual check, live hologram widget (pictures only pending sign-off) |
 | 18. System battle | done (`test: none (Westerlund big-shared/distance/warm/log/lock-ears + Chrome 0-shader fleet)`) | `ag/big-battle` | `e3047a8b` | `http://localhost:8000/previews/westerlund/big.html` | Full 18-battle big.test play() robot, live .mp3 audio, re-screenshot after 2 UI tweaks, real-GPU FPS, GH browser CI |
