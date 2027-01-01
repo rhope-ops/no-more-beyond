@@ -199,7 +199,7 @@ export const RULES_2 = {
     { name: 'Cruiser',       hp: 500,   armor: 3.0, speed: 165, turn: 12,  maxTurret: 1, spinalTier: 1, extraTargets: 2, spreadPenalty: 0.30 },
     { name: 'Battlecruiser', hp: 1200,  armor: 5.0, speed: 140, turn: 6,   maxTurret: 2, spinalTier: 2, extraTargets: 3, spreadPenalty: 0.22 },
     { name: 'Dreadnought',   hp: 9000,  armor: 7.5, speed: 120, turn: 3,   maxTurret: 2, spinalTier: 2, extraTargets: 5, spreadPenalty: 0.14 },
-    { name: 'Sovereign',     hp: 90000, armor: 14,  speed: 80,  turn: 1.5, maxTurret: 3, spinalTier: 3, extraTargets: 8, spreadPenalty: 0.08 },
+    { name: 'Sovereign',     hp: 90000, armor: 14,  speed: 105, turn: 1.5, maxTurret: 3, spinalTier: 3, extraTargets: 8, spreadPenalty: 0.08 },
   ],
   SHIELD: {
     ratio: 0.40,
@@ -215,7 +215,7 @@ export const RULES_2 = {
     { name: 'great',  maxBore: Infinity, dmg: 160, reload: 4.0,  depth: 14,  reach: 12000, turn: 5 },
   ],
   SPINAL_GUNS: [
-    { name: 'small',  maxBore: 1.6,      dmg: 50,   reload: 8,  depth: 3.0, reach: 17000 },
+    { name: 'small',  maxBore: 1.6,      dmg: 25,   reload: 8,  depth: 3.0, reach: 17000 },
     { name: 'medium', maxBore: 3.6,      dmg: 90,   reload: 13, depth: 6.5, reach: 17000 },
     { name: 'large',  maxBore: 10.0,     dmg: 600,  reload: 17, depth: 15,  reach: 17000 },
     { name: 'giant',  maxBore: Infinity, dmg: 3500, reload: 30, depth: 26,  reach: 17000 },
@@ -252,7 +252,7 @@ export const RULES_2 = {
   CREW: {
     enabled: true,
     defaultCrew: 5,
-    hitBase: 0.40,       // hit multiplier = 0.4 + 0.05 * crew
+    hitBase: 0.55,       // hit multiplier = 0.55 + 0.05 * crew
     hitPerLevel: 0.05,
     rangeLossAtFull: 0.50, // at full reach half of hits are left, straight line between
     hullFireBase: 0.40,  // shoots with 0.4 + 0.6 * hullShare

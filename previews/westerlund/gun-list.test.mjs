@@ -35,10 +35,11 @@ function pushBox(arr, tags, x0, x1, y0, y1, z0, z1, tag = -1) {
   quad([x0, y0, z1], [x0, y1, z1], [x1, y1, z1], [x1, y0, z1]); // +z
 }
 
-test('no page and no fight loads gun-list.js yet', () => {
+test('only gun-list, fleet-count, and live real-guns modules load gun-list.js', () => {
   const allowed = new Set([
     'gun-list.js', 'gun-list.mjs', 'gun-list.test.mjs',
     'fleet-rules.js', 'fleet-fight.js', 'fleet-count.mjs', 'fleet-count.test.mjs',
+    'lock-real.js', 'lock-real.test.mjs',
   ]);
   const hits = [];
   for (const name of readdirSync(HERE)) {

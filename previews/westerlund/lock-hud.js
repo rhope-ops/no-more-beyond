@@ -101,7 +101,33 @@ export class Hud {
     if (hint && live) this.mark('hint', null, () => { g.font = `500 ${Math.round(SMALL * U)}px ${FONT}`; g.fillStyle = rgb(WHITE, .96); const at = (i) => [.5, .27, .73][i] * W, ok = (i) => { const b = this.box(g, hint, at(i), 50 * U); return b.x0 > 12 && b.x1 < W - 12 && !this.hits(b) && !this.onNote(b); }; this.ask?.(); if (this.hintAt == null || !ok(this.hintAt)) this.hintAt = [0, 1, 2].find(ok) ?? this.hintAt ?? 0; this.ink(g, hint, at(this.hintAt), 50 * U); }); else this.hintAt = null; /* the same quiet place, and beside it only while a ship stands there */ g.shadowBlur = 0;
     if (live && !plain && this.notes) { this.says(g, f, own, Ro, this.spots[f.cur]?.m, this.size[f.cur] || r, U, dt); this.misses(g, f, U, dt); } else this.noted = null;
     if (live && !plain && (f.wings || f.mix)) { this.named(g, f, f.s[f.cur], see, px, U); this.away(g, f, own, see, U, dt, still); }
-    if (live && !plain) this.works(g, f, work || own, U); if (live && !plain) this.menu(g, f, f.choosing ? menu || this.plainMenu(f) : null, dt, W, H); if (live && cur && !plain && !f.choosing) { this.mark('cursor', cur, () => {}); /* the browser draws it (lock.css) */ if (ghost) this.mark('ghost', ghost, () => this.ghost(g, ghost, U, .8)); } g.restore();
+    if (live && !plain) this.works(g, f, work || own, U); if (live && !plain) this.menu(g, f, f.choosing ? menu || this.plainMenu(f) : null, dt, W, H); if (live && !plain && f.how.realGuns) this.autoLocks(g, f, U); if (live && cur && !plain && !f.choosing) { this.mark('cursor', cur, () => {}); /* the browser draws it (lock.css) */ if (ghost) this.mark('ghost', ghost, () => this.ghost(g, ghost, U, .8)); } g.restore();
+  }
+  // Extra auto-lock markers around secondary locked ships + compact Focus/Spread and bank count badge (<= 8 choices)
+  autoLocks(g, f, U) {
+    const R = f.me?.real; if (!R) return;
+    const extras = (R.locks || []).slice(1);
+    for (const k of extras) {
+      const sp = this.spots[k]; if (!sp?.p?.front) continue;
+      const r = Math.max(18 * U, sp.r + 6 * U), d = 6 * U, { x, y } = sp.p;
+      stroke(g, R.spread ? GOLD : BLUE, .85, 1.8 * U);
+      for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+        g.beginPath(); g.moveTo(x + sx * r, y + sy * (r - d)); g.lineTo(x + sx * r, y + sy * r); g.lineTo(x + sx * (r - d), y + sy * r); g.stroke();
+      }
+      g.font = `600 ${Math.round(11 * U)}px ${FONT}`; g.fillStyle = rgb(R.spread ? GOLD : BLUE, .9);
+      g.fillText('AUTO', x, y - r - 8 * U);
+    }
+    const bear = R.guns.filter((x) => x.kind !== 'guard' && x.hurt < 2 && x.bearing).length;
+    const live = R.guns.filter((x) => x.kind !== 'guard' && x.hurt < 2).length;
+    const broken = R.guns.filter((x) => x.kind !== 'guard' && x.hurt === 2).length;
+    const mode = R.spread ? 'SPREAD' : 'FOCUS';
+    const text = `${mode} [F] · ${R.choices.length} BANKS · ${bear}/${live} BEAR${extras.length ? ` · +${extras.length} AUTO` : ''}${broken ? ` · ${broken} LOST` : ''}`;
+    g.save(); g.font = `600 ${Math.round(14 * U)}px ${FONT}`; g.textAlign = 'left'; g.textBaseline = 'middle';
+    const w = g.measureText(text).width + 20 * U, h = 26 * U, x0 = 20 * U, y0 = 20 * U;
+    g.fillStyle = 'rgba(6,10,16,.72)'; g.fillRect(x0, y0, w, h);
+    stroke(g, R.spread ? GOLD : BLUE, .7, 1.2 * U); g.strokeRect(x0, y0, w, h);
+    g.fillStyle = rgb(R.spread ? GOLD : WHITE, .95); g.fillText(text, x0 + 10 * U, y0 + h * .5);
+    g.restore();
   }
   // does the target stand in what is his own: hull, own ring, the two crescents? give: so far they step back. behind: so far the hull is only an outline, because a ship or its circle is behind it
   clears(f, own, Ro, r, U, hull, dt) {

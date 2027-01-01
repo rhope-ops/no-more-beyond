@@ -53,6 +53,57 @@ export class Arms {
   }
   aims(p, to) { const l = this.local(to); this.turns(p.g, p.m, l); const o = p.g, W = this.x.g.matrixWorld, muzzle = B.clone().applyMatrix4(W), dir = o.l[p.m % o.l.length].d.clone().applyQuaternion(Q).transformDirection(W); if (o.node) { /* the same turn in the frame of the mount */ Q1.setFromRotationMatrix(o.up); const q = Q1.clone().invert().multiply(Q).multiply(Q1), t = o.t.at; o.node.matrix = N.compose(t, q, ONE).multiply(M.makeTranslation(-t.x, -t.y, -t.z)).clone(); o.node.matrixWorldNeedsUpdate = true; o.node.updateWorldMatrix(true, true); } return { muzzle, dir }; }
   roll(sets, to, from = 0) { const l = this.local(to), y = l.y, z = l.z, test = (r) => { r += from; l.y = y * Math.cos(r) + z * Math.sin(r); l.z = z * Math.cos(r) - y * Math.sin(r); return sets.every((kinds) => kinds.some((k) => this.guns[k]?.some((g) => this.free(g, 0, l).free))); }; if (test(0)) return 0; for (let i = 1; i <= ARMS.steps; i++) for (const s of [1, -1]) if (test(s * i * Math.PI / ARMS.steps)) return s * i * Math.PI / ARMS.steps; return null; }
+  // bind each 3D turning mount to its matching real gun in real.guns (once) and slew smoothly every frame
+  bindReal(real) {
+    if (this._bound === real || !real?.guns?.length) return;
+    this._bound = real;
+    const all = Object.values(this.guns).flat().filter((o) => o.node);
+    const used = new Set();
+    for (const o of all) {
+      let best = -1, bestD = Infinity;
+      for (const g of real.guns) {
+        if (!g.turn || used.has(g.idx)) continue;
+        const d = (o.at.x - g.p[0]) ** 2 + (o.at.y - g.p[1]) ** 2 + (o.at.z - g.p[2]) ** 2;
+        if (d < bestD) { bestD = d; best = g.idx; }
+      }
+      if (best >= 0) { used.add(best); o.realIdx = best; o.curYaw = real.guns[best].yaw; o.curPitch = real.guns[best].pitchNow; }
+    }
+  }
+  slew(real, dt = 0) {
+    if (!real?.guns?.length) return;
+    this.bindReal(real);
+    const all = Object.values(this.guns).flat();
+    for (const o of all) {
+      if (!o.node || o.realIdx == null) continue;
+      const g = real.guns[o.realIdx]; if (!g) continue;
+      if (g.hurt >= 2) { o.node.visible = false; continue; }
+      o.node.visible = true;
+      const yawRad = g.yaw * Math.PI / 180, pitchRad = Math.max(ARMS.low, Math.min(ARMS.high, g.pitchNow * Math.PI / 180));
+      o.curYaw = g.yaw; o.curPitch = g.pitchNow;
+      const c = o.c, d = o.l[0].d;
+      X.copy(d).addScaledVector(c, -d.dot(c)); if (X.lengthSq() < 1e-6) X.set(1, 0, 0); else X.normalize();
+      C.crossVectors(X, c).normalize();
+      Q.setFromAxisAngle(c, yawRad).multiply(Q1.setFromAxisAngle(C, pitchRad));
+      Q1.setFromRotationMatrix(o.up);
+      const q = Q1.clone().invert().multiply(Q).multiply(Q1), t = o.t.at;
+      o.node.matrix = N.compose(t, q, ONE).multiply(M.makeTranslation(-t.x, -t.y, -t.z)).clone();
+      o.node.matrixWorldNeedsUpdate = true;
+    }
+  }
+  pop(localP) {
+    const W = this.x.g.matrixWorld, pL = V(localP[0], localP[1], localP[2]);
+    let best = null, bestD = Infinity;
+    for (const o of Object.values(this.guns).flat()) {
+      if (!o.node || !o.node.visible) continue;
+      const d = o.at.distanceToSquared(pL);
+      if (d < bestD) { bestD = d; best = o; }
+    }
+    if (best) best.node.visible = false;
+    const pos = (best ? best.at.clone() : pL.clone()).applyMatrix4(W);
+    const norm = (best ? best.c.clone() : V(0, 1, 0)).transformDirection(W).normalize();
+    const scale = best?.l?.[0]?.r ? Math.max(3, best.l[0].r * 6) : Math.max(6, this.x.len * .018);
+    return { pos, norm, scale, barrels: best?.l?.length || 2 };
+  }
   // cells do not turn. Those that open towards the target come first, and neighbours of a salvo lie far apart
   tube(j, to) { if (!this.cells.length) return null; const l = this.local(to).normalize(), best = Math.max(...this.cells.map((c) => c.d.dot(l))), ok = this.cells.filter((c) => c.d.dot(l) > best - .1), c = ok[Math.floor(((j * .382) % 1) * ok.length)]; return { p: c.p.clone(), d: c.d.clone() }; }
   cell(j, to) { const c = this.tube(j, to), W = this.x.g.matrixWorld; if (c) { c.p.applyMatrix4(W); c.d.transformDirection(W); } return c; }

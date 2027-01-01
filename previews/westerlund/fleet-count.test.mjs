@@ -261,7 +261,7 @@ test('RULES_2 mechanics: shield break/delay, destructible turrets, crews/range/s
   const bsBp = shipBlueprint(broadsideSpinal, { rules: RULES_2 });
   assert.ok(Math.abs(bsBp.bestBearing) > 0.5, 'test hull must have broadside bestBearing');
   const rHR = fight([bsBp], [unarmedStd('Sovereign')], {
-    rules: RULES_2, seed: 1, startDist: 16000, plan: ['hitAndRun', 'hold'], maxSeconds: 140, recordPositions: true,
+    rules: RULES_2, seed: 1, startDist: 16000, plan: ['hitAndRun', 'hold'], maxSeconds: 220, recordPositions: true,
   });
   assert.ok(rHR.sides[0].shots > 0, 'broadside-heavy ship on hitAndRun must turn bow spinal onto target and fire');
   const pA = rHR.sides[0].positions[0], pB = rHR.sides[1].positions[0];
