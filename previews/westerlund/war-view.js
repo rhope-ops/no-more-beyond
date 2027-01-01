@@ -1357,21 +1357,29 @@ let renderedShips = [];
 let renderedBattles = [];
 
 let workerFailures = 0;
+let packEpoch = 0;
+let activeBattle = null;
+let chosenSide = 0;
+let lastAftermath = null;
+let aftermathTimer = 0;
 
 function ingestPack(pack) {
   for (const h of pack.hours) hourQueue.push(h);
 }
 
 function prefetchDays() {
-  if (workerFailures >= 2) return;
+  if (workerFailures >= 2 || activeBattle) return;
+  const myEpoch = packEpoch;
   while (hourQueue.length - Math.floor(clockH) + askedPacks * HOURS < 48) {
     askedPacks++;
     callWorker({}).then(({ pack }) => {
       askedPacks--;
+      if (myEpoch !== packEpoch) return;
       workerFailures = 0;
       ingestPack(pack);
     }).catch((err) => {
       askedPacks--;
+      if (myEpoch !== packEpoch) return;
       workerFailures++;
       console.error('world step failed:', err);
       if (workerFailures >= 2) {
@@ -1727,6 +1735,192 @@ function updateRouteLine(shipRec) {
   routeMat.color.set(facCol(shipRec.s.owner));
 }
 
+function showAftermathToast(text) {
+  const el = $('aftermath');
+  if (!el) return;
+  clearTimeout(aftermathTimer);
+  el.textContent = text;
+  el.hidden = !text;
+  if (text) {
+    aftermathTimer = setTimeout(() => { el.hidden = true; }, 8000);
+  }
+}
+
+function renderBattleActions(b, defaultSide = chosenSide) {
+  const box = $('card-actions');
+  if (!box) return;
+  if (!b) { box.hidden = true; box.replaceChildren(); return; }
+  if (defaultSide === 0 || defaultSide === 1) chosenSide = defaultSide;
+  const f0 = facName(b.factions[0]);
+  const f1 = facName(b.factions[1]);
+  const sidesRow = document.createElement('div');
+  sidesRow.className = 'sides';
+  const b0 = document.createElement('button');
+  b0.type = 'button';
+  b0.className = 'side-btn';
+  b0.textContent = `Join ${f0}`;
+  b0.setAttribute('aria-pressed', String(chosenSide === 0));
+  b0.onclick = () => { chosenSide = 0; lastCardSig = ''; renderBattleActions(b, 0); };
+  const b1 = document.createElement('button');
+  b1.type = 'button';
+  b1.className = 'side-btn';
+  b1.textContent = `Join ${f1}`;
+  b1.setAttribute('aria-pressed', String(chosenSide === 1));
+  b1.onclick = () => { chosenSide = 1; lastCardSig = ''; renderBattleActions(b, 1); };
+  sidesRow.append(b0, b1);
+
+  const flyBtn = document.createElement('button');
+  flyBtn.type = 'button';
+  flyBtn.id = 'fly-battle-btn';
+  flyBtn.className = 'fly-btn';
+  flyBtn.textContent = `Fly in this battle (${chosenSide === 0 ? f0 : f1})`;
+  flyBtn.disabled = !!activeBattle;
+  flyBtn.onclick = () => void joinSelectedBattle(b.id, chosenSide);
+
+  box.replaceChildren(sidesRow, flyBtn);
+  box.hidden = false;
+}
+
+async function joinSelectedBattle(battleId, side = chosenSide, { skipBrief = false } = {}) {
+  if (activeBattle) return false;
+  const idx = Math.floor(clockH);
+  const cur = hourQueue[idx];
+  if (!cur) return false;
+
+  const wasRunning = running;
+  setPaused(true);
+  packEpoch++;
+  activeBattle = { battleId, side, opening: true };
+  lastCardSig = '';
+  const overlay = $('battle-overlay');
+  overlay.hidden = false;
+  $('hover-tip').hidden = true;
+
+  try {
+    const [joined, { buildWarFight }, { openLockPlay }] = await Promise.all([
+      callWorker({ cmd: 'join', battleId, day: cur.day, hour: cur.hour }),
+      import('./war-play.js'),
+      import('./lock-play.js'),
+    ]);
+
+    if (!joined?.ok || !joined.fight) {
+      activeBattle = null;
+      overlay.hidden = true;
+      showAftermathToast(joined?.why || 'That battle has already ended.');
+      if (wasRunning) setPaused(false);
+      prefetchDays();
+      return false;
+    }
+
+    const snap = joined.fight;
+    const player = joined.player || null;
+    const placeTitle = snap.field?.placeName ? `Battle at ${snap.field.placeName}` : 'En-Route Battle';
+    const sub = `${facName(snap.factions[0])} (${snap.sides[0].length}) vs ${facName(snap.factions[1])} (${snap.sides[1].length}) · Day ${joined.day}, ${String(joined.hour).padStart(2, '0')}:00`;
+    const battlePos = mapPoint3D(snap.hex, snap.field?.point || [0, 0, 0]);
+
+    const handle = openLockPlay(overlay, {
+      title: placeTitle,
+      subtitle: sub,
+      leaveLabel: 'Leave fight (resolve rest)',
+      returnLabel: 'Return to map',
+      skipBrief,
+      buildConfig: (kit) => buildWarFight(snap, { side, player, load: kit }),
+      onCancel: async () => {
+        try {
+          packEpoch++;
+          const restored = await callWorker({ cmd: 'cancel', battleId });
+          if (restored?.ok && restored.pack?.hours?.length) {
+            hourQueue.length = 0;
+            ingestPack(restored.pack);
+            clockH = 0;
+            baseAbsH = hourQueue[0].day * HOURS + hourQueue[0].hour;
+            lastAppliedAbsH = -1;
+            applyHourSideEffects(hourQueue[0]);
+          }
+        } finally {
+          activeBattle = null;
+          overlay.hidden = true;
+          lastCardSig = '';
+          if (wasRunning) setPaused(false);
+          prefetchDays();
+        }
+      },
+      onDone: async (res, meta) => {
+        try {
+          packEpoch++;
+          const resolved = await callWorker({
+            cmd: 'resolve',
+            battleId,
+            res,
+            playerWear: res.playerWear,
+            battleShipIds: meta.allBattleIds,
+          });
+          if (resolved?.ok && resolved.pack?.hours?.length) {
+            hourQueue.length = 0;
+            ingestPack(resolved.pack);
+            clockH = 0;
+            baseAbsH = hourQueue[0].day * HOURS + hourQueue[0].hour;
+            lastAppliedAbsH = -1;
+            shipMeta.clear();
+            applyHourSideEffects(hourQueue[0]);
+            if (resolved.places) {
+              placesNow = resolved.places;
+              if (layoutWorld) layoutWorld.places = placesNow;
+              syncPlaceColors(placesNow);
+            }
+            // Spawn visible bursts on the battle hex for every destroyed ship
+            for (const deadId of resolved.applied?.lost || []) {
+              const info = resolved.shipsAfter?.[deadId];
+              const prev = smoothShip.get(deadId);
+              const bx = prev ? prev.x : battlePos[0];
+              const bz = prev ? prev.z : battlePos[1];
+              if (burstList.length >= MAX_BURSTS) burstList.shift();
+              burstList.push({ id: deadId, x: bx, z: bz, col: facCol(info?.own), age: 0, dur: 0.95 });
+            }
+            lastAftermath = {
+              battleId,
+              day: joined.day,
+              hour: joined.hour,
+              side,
+              res,
+              applied: resolved.applied,
+              shipsAfter: resolved.shipsAfter,
+              player: resolved.player,
+              balance: resolved.balance,
+            };
+            const lostN = resolved.applied?.lost?.length || 0;
+            const takenN = resolved.applied?.taken?.length || 0;
+            const winFac = resolved.applied?.won != null ? facName(snap.factions[resolved.applied.won]) : 'Draw';
+            const tag = res.partial ? 'Settled after exit' : `${winFac} won`;
+            showAftermathToast(`${placeTitle}: ${tag} · ${lostN} lost${takenN ? `, ${takenN} taken` : ''}.`);
+          }
+        } catch (err) {
+          console.error('battle resolve failed:', err);
+          showAftermathToast(`Could not record battle result: ${err?.message || err}`);
+        } finally {
+          selected = null;
+          lastCardSig = '';
+          $('card').hidden = true;
+          activeBattle = null;
+          overlay.hidden = true;
+          if (wasRunning) setPaused(false);
+          prefetchDays();
+        }
+      },
+    });
+    activeBattle = { battleId, side, handle };
+    return true;
+  } catch (err) {
+    console.error('join battle failed:', err);
+    activeBattle = null;
+    overlay.hidden = true;
+    showAftermathToast(`Could not enter battle: ${err?.message || err}`);
+    if (wasRunning) setPaused(false);
+    prefetchDays();
+    return false;
+  }
+}
+
 function renderInspector(curTraffic) {
   const card = $('card');
   const tip = $('hover-tip');
@@ -1739,7 +1933,7 @@ function renderInspector(curTraffic) {
   updateRouteLine(selShip);
 
   if (!selected) {
-    if (!card.hidden) { card.hidden = true; lastCardSig = ''; }
+    if (!card.hidden) { card.hidden = true; lastCardSig = ''; renderBattleActions(null); }
   } else if (selected.kind === 'ship' && selShip) {
     const { s, meta, inBattle } = selShip;
     const rows = [
@@ -1754,7 +1948,7 @@ function renderInspector(curTraffic) {
     }
     const title = meta?.name || s.id;
     const sub = `${facName(s.owner)} · ${meta?.job === 'freighter' ? 'Freighter' : meta?.job === 'salvage' ? 'Salvage ship' : 'Warship'}`;
-    const sig = `${title}|${sub}|${rows.map((r) => r.join(':')).join('|')}`;
+    const sig = `${title}|${sub}|${inBattle?.id || ''}|${chosenSide}|${rows.map((r) => r.join(':')).join('|')}`;
     if (sig !== lastCardSig) {
       lastCardSig = sig;
       $('card-title').textContent = title;
@@ -1767,13 +1961,15 @@ function renderInspector(curTraffic) {
         row.append(ke, ve);
         return row;
       }));
+      const shipSide = inBattle ? (inBattle.shipIds?.[1]?.includes(s.id) ? 1 : 0) : null;
+      renderBattleActions(inBattle, shipSide);
       card.hidden = false;
     }
     pushDynRing(selShip.x, 4.6, selShip.z, Math.max(selShip.len * 0.78, 7), '#ffffff', 1.0);
   } else if (selected.kind === 'place') {
     const p = placesNow[selected.id], v = placeIndex.get(selected.id);
     if (!p || !v) {
-      selected = null; card.hidden = true;
+      selected = null; card.hidden = true; renderBattleActions(null);
     } else {
       const docked = curTraffic.ships.filter((q) => !q.moving && q.hex === p.hex);
       const wars = docked.filter((q) => shipMeta.get(q.id)?.job === 'warship').length;
@@ -1785,7 +1981,7 @@ function renderInspector(curTraffic) {
         ['Docked', docked.length ? `${wars} warship${wars === 1 ? '' : 's'}, ${docked.length - wars} other` : 'No docked ships'],
       ];
       if (bHere) rows.push(['Battle', `${facName(bHere.factions[0])} (${bHere.sides[0]}) vs ${facName(bHere.factions[1])} (${bHere.sides[1]})`, true]);
-      const sig = `P|${p.name}|${p.own}|${rows.map((r) => r.join(':')).join('|')}`;
+      const sig = `P|${p.name}|${p.own}|${bHere?.id || ''}|${chosenSide}|${rows.map((r) => r.join(':')).join('|')}`;
       if (sig !== lastCardSig) {
         lastCardSig = sig;
         $('card-title').textContent = p.name;
@@ -1798,6 +1994,7 @@ function renderInspector(curTraffic) {
           row.append(ke, ve);
           return row;
         }));
+        renderBattleActions(bHere || null);
         card.hidden = false;
       }
       pushDynRing(v.x, 1.4, v.z, (v.u || layout.U) * 1.15, '#ffffff', 1.0);
@@ -1805,7 +2002,7 @@ function renderInspector(curTraffic) {
   } else if (selected.kind === 'battle') {
     const rb = renderedBattles.find((q) => q.b.id === selected.id);
     if (!rb) {
-      selected = null; card.hidden = true;
+      selected = null; card.hidden = true; renderBattleActions(null);
     } else {
       const b = rb.b;
       const nowAbs = curTraffic.day * HOURS + curTraffic.hour;
@@ -1824,7 +2021,7 @@ function renderInspector(curTraffic) {
         ['Odds', fav],
         ['Duration', `~${leftH} hour${leftH === 1 ? '' : 's'} remaining`],
       ];
-      const sig = `B|${b.id}|${rows.map((r) => r.join(':')).join('|')}`;
+      const sig = `B|${b.id}|${chosenSide}|${rows.map((r) => r.join(':')).join('|')}`;
       if (sig !== lastCardSig) {
         lastCardSig = sig;
         $('card-title').textContent = b.place && placesNow[b.place]?.name ? `Battle at ${placesNow[b.place].name}` : 'En-Route Battle';
@@ -1837,6 +2034,7 @@ function renderInspector(curTraffic) {
           row.append(ke, ve);
           return row;
         }));
+        renderBattleActions(b);
         card.hidden = false;
       }
       pushDynRing(rb.x, 1.8, rb.z, rb.r * 1.06, '#ffffff', 0.85);
@@ -2403,6 +2601,7 @@ function bindControls() {
   }, { passive: false });
 
   addEventListener('keydown', (e) => {
+    if (activeBattle) return;
     if (e.target.matches('input,select,textarea')) return;
     if (e.code === 'Space' && !e.repeat) { e.preventDefault(); document.activeElement?.blur?.(); setPaused(running); }
     else if (e.key === '1') setSpeed(1);
@@ -2411,7 +2610,7 @@ function bindControls() {
     else if (e.key === '4') setSpeed(10);
     else if (e.key === 'r' || e.key === 'R') resetView();
     else if (e.key === 'b' || e.key === 'B') $('battle-btn').click();
-    else if (e.key === 'Escape') { selected = null; lastCardSig = ''; $('card').hidden = true; }
+    else if (e.key === 'Escape') { selected = null; lastCardSig = ''; $('card').hidden = true; renderBattleActions(null); }
   });
 
   addEventListener('resize', () => {
@@ -2430,6 +2629,16 @@ let prevT = 0;
 let fxTime = 0;
 
 function frame(now) {
+  if (activeBattle) {
+    prevT = now;
+    if (window.war) {
+      window.war.inBattle = true;
+      window.war.lastAftermath = lastAftermath;
+    }
+    requestAnimationFrame(frame);
+    return;
+  }
+
   const t0 = performance.now();
   const rawDt = prevT ? Math.max(0, (now - prevT) / 1000) : 0;
   const dt = Math.min(0.05, rawDt);
@@ -2490,6 +2699,8 @@ function frame(now) {
     time: tr ? tr.day + tr.hour / HOURS : 0,
     speed,
     paused: !running,
+    inBattle: !!activeBattle,
+    lastAftermath,
     traffic: tr,
     ships: renderedShips,
     battles: renderedBattles,
@@ -2535,14 +2746,28 @@ function frame(now) {
       return true;
     },
     selectShip: (id) => { selected = id ? { kind: 'ship', id } : null; lastCardSig = ''; if (tr) renderInspector(tr); },
+    joinBattle: (battleId, side = 0, opts = {}) => joinSelectedBattle(battleId, side, opts),
+    inspectWorld: (ids = []) => callWorker({ cmd: 'inspect', ids, day: tr?.day, hour: tr?.hour }),
     resetView: () => { resetView(); Object.assign(camNow, camTarget); },
     stepSim: (sec) => {
-      if (!hourQueue.length) return;
+      if (!hourQueue.length) return { day: 0, hour: 0, battles: [], bufferedHours: 0 };
       const prevIdx = Math.floor(clockH);
       clockH = Math.min(hourQueue.length - 1, clockH + sec * speed * (HOURS / DAY_SEC));
       const curIdx = Math.floor(clockH);
       for (let i = prevIdx + 1; i <= curIdx; i++) applyHourSideEffects(hourQueue[i]);
+      while (clockH >= 24 && hourQueue.length > 36) {
+        hourQueue.splice(0, 24);
+        clockH -= 24;
+        baseAbsH += 24;
+      }
       prefetchDays();
+      const curF = hourQueue[Math.floor(clockH)];
+      return {
+        day: curF?.day ?? 0,
+        hour: curF?.hour ?? 0,
+        battles: curF?.traffic?.battles || [],
+        bufferedHours: Math.max(0, hourQueue.length - Math.floor(clockH)),
+      };
     },
     setSpeed,
     setPaused,

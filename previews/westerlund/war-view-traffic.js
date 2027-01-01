@@ -124,18 +124,13 @@ export function hourFrame(w, y, tr, events = []) {
   };
 }
 
-// Step one full game day (24 consecutive real hours) using g.hour() and asks.traffic.
-// includeZero=true captures the current world hour (hour 0 after init/skip) first, then steps 23 hours;
-// includeZero=false steps 24 consecutive hours (starting at next hour 0).
-export function dayStep(g, y = 'y1', { all = true, includeZero = false, seenMeta = null } = {}) {
-  const hours = [];
+function makeCapture(g, y, all, seenMeta) {
   let hourEvents = [];
   const prevHear = g.hear;
   g.hear = (e) => {
     hourEvents.push(e);
     if (prevHear) prevHear(e);
   };
-
   const capture = () => {
     const tr = g.ask('war', 'traffic', { system: y, all });
     const hMeta = {};
@@ -159,32 +154,69 @@ export function dayStep(g, y = 'y1', { all = true, includeZero = false, seenMeta
     }
     const f = hourFrame(g.w, y, tr, hourEvents);
     if (hasMeta) f.meta = hMeta;
-    hours.push(f);
     hourEvents = [];
+    return f;
   };
+  return { capture, restore: () => { g.hear = prevHear; } };
+}
+
+// Step one full game day (24 consecutive real hours) using g.hour() and asks.traffic.
+// includeZero=true captures the current world hour (hour 0 after init/skip) first, then steps 23 hours;
+// includeZero=false steps 24 consecutive hours (starting at next hour 0).
+export function dayStep(g, y = 'y1', { all = true, includeZero = false, seenMeta = null, onDayStart = null } = {}) {
+  const hours = [];
+  const { capture, restore } = makeCapture(g, y, all, seenMeta);
 
   try {
     if (includeZero) {
-      capture();
+      if ((g.w.hour || 0) === 0 && onDayStart) onDayStart(g);
+      hours.push(capture());
       for (let i = 1; i < HOURS; i++) {
         g.hour();
         if (g.w.fight) g.auto();
-        capture();
+        if ((g.w.hour || 0) === 0 && onDayStart) onDayStart(g);
+        hours.push(capture());
       }
     } else {
       for (let i = 0; i < HOURS; i++) {
         g.hour();
         if (g.w.fight) g.auto();
-        capture();
+        if ((g.w.hour || 0) === 0 && onDayStart) onDayStart(g);
+        hours.push(capture());
       }
     }
   } finally {
-    g.hear = prevHear;
+    restore();
   }
 
   // Attach end-of-day places snapshot to the last hour so prefetched packs never reveal future ownership early
   hours[hours.length - 1].places = placesOf(g.w, y);
 
+  return {
+    day: hours[0].day,
+    hours,
+  };
+}
+
+// Capture `count` consecutive hours starting AT the current world hour (index 0 = now, after a joined battle resolves).
+export function hoursFrom(g, y = 'y1', count = HOURS, { all = true, seenMeta = null, onDayStart = null } = {}) {
+  const n = Math.max(1, count);
+  const hours = [];
+  const { capture, restore } = makeCapture(g, y, all, seenMeta);
+  try {
+    const first = capture();
+    first.places = placesOf(g.w, y);
+    hours.push(first);
+    for (let i = 1; i < n; i++) {
+      g.hour();
+      if (g.w.fight) g.auto();
+      if ((g.w.hour || 0) === 0 && onDayStart) onDayStart(g);
+      hours.push(capture());
+    }
+  } finally {
+    restore();
+  }
+  hours[hours.length - 1].places = placesOf(g.w, y);
   return {
     day: hours[0].day,
     hours,

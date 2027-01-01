@@ -1,26 +1,46 @@
-// The fight of the world on the page: two ships of the world go into the playable fight (open() in show-field.js), in the field of their hex (arena() in game-arena.js), and its result comes back as plain data for fight.end. The ships are finished when they come (fighter() in play-world.js)
-import { open } from './show-field.js';
-import { result as baseResult, share } from './game-arena.js';
+// The fight of the sandbox world on the page: real ships of the world enter the one settled
+// ag/combat engine (lock.js / lock-stage.js / lock-hud.js via war-play.js + lock-play.js),
+// and return plain data for game-core.js fight.end.
+import { result as baseResult } from './game-arena.js';
 import { aftermath } from './adrift.js';
-import { loadKit } from './show-panels-build.js';
-import { raise } from './yard-ship.js';
-import { screenOf, isOurs, HULL, FIRST } from './join-yard.js';
-import { fleet } from './game-models.js';
-import { ready, told } from './play-world.js';
+import { buildSandboxFight } from './war-play.js';
+import { openLockPlay } from './lock-play.js';
+
 export function result(b, setup, was) {
   aftermath(b, b.choice || [], { me: 0 });
   return baseResult(b, setup, was);
 }
-// the picture of a ship: a design of the yard is built from its line of text, a hull of a faction has its model
-async function shown(ship) {
-  if (ship.hull && !isOurs(ship)) { const [f, l] = ship.hull.split('-'); await fleet(f, l); return { ship }; }
-  const D = screenOf(ship) ?? screenOf({ hull: HULL, mods: [FIRST] }) /* a ship without its design: until join-yard.js leaves the ship of fighter() alone */, m = raise(D, await loadKit());
-  return { G: m.G, ship: { ...ship, parts: ship.parts.map((p, i) => { const sim = m.where.get(D.list[i]?.uid); return sim ? { ...p, sim } : p; }) } }; // the parts of the design and of the model have the same order here
+
+export function openSandboxFight(container, setup, { onEnd, onAuto = null, skipBrief = false } = {}) {
+  const foes = setup.sides?.[1] || [];
+  const ownName = setup.sides?.[0]?.[0]?.ship?.name || 'Your ship';
+  const foeSummary = foes.length === 1
+    ? `${foes[0].ship?.name || foes[0].id}`
+    : `${foes.length} opposing ships`;
+  const placeName = setup.field?.content?.name || setup.place || 'Sector';
+
+  return openLockPlay(container, {
+    title: `Engagement · ${foeSummary}`,
+    subtitle: `${ownName} at ${placeName}. Pick four missiles or let your crew fight.`,
+    leaveLabel: 'Break off and flee',
+    returnLabel: 'Continue',
+    autoLabel: 'Let crew fight (auto)',
+    skipBrief,
+    buildConfig: (kit) => buildSandboxFight(setup, { load: kit }),
+    onDone: (res) => onEnd(res),
+    ...(onAuto && { onAuto }),
+  });
 }
-export async function fightView(ctx, setup, done, systems = []) {
-  const q = ready(setup); let was = [0, 0];
-  const opts = q.all?.length > 2
-    ? { place: q.place, own: await shown(q.own), foe: await shown(q.foe), all: await Promise.all(q.all.map(shown)), teams: q.teams, ...(q.come && { come: q.come }), done: (b) => done(told(b, setup, was, systems)) }
-    : { place: q.place, own: await shown(q.own), foe: await shown(q.foe), done: (b) => done(told(b, setup, was, systems)) };
-  const v = await open(ctx, opts); was = v.fight.b.sides.map(share); return v;
+
+export async function fightView(ctx, setup, done) {
+  void ctx;
+  const host = document.createElement('div');
+  const handle = openSandboxFight(host, setup, { onEnd: done });
+  return {
+    scene: null,
+    el: host,
+    isLockFight: true,
+    step() {},
+    dispose() { handle.dispose(); },
+  };
 }

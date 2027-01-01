@@ -17,19 +17,21 @@ export const FLEETS = {
 // the size of a kind of ship (KIND in lock-ships.js)
 export const SIZE = { own: 'cruiser', small: 'small', watch: 'small', escort: 'small', cruiser: 'cruiser', capital: 'capital', flag: 'capital' };
 export const fleetOf = (model) => String(model || '').slice(0, 3);
+export const XFT_LOOK = { name: 'Xenoforms', short: 'Xenoform', shield: { kind: 'encompassing', x: 1.4, round: true, layers: 2, layerFrom: 'capital' }, arms: 'beam', wing: ['Vessel A', 'Vessel B'], light: { jet: [.75, .52, 1.45], smoke: [.42, .28, .68], beam: [1.35, .55, 1.95], shade: [.9, .45, 1.8] } };
+export const fleetInfo = (fleet) => FLEETS[fleet] || (fleet === 'xft' ? XFT_LOOK : FLEETS.exu);
 // faction shield profile for one ship (always per-ship, never shared between ships)
 export const shieldOf = (fleet, kind, len = 0) => {
-  const q = FLEETS[fleet]?.shield || { kind: 'modular', x: 1, layers: 1 };
+  const q = (FLEETS[fleet] || (fleet === 'xft' ? XFT_LOOK : null))?.shield || { kind: 'modular', x: 1, layers: 1 };
   const big = SIZE[kind] === 'capital' || len >= 1100;
   return { kind: q.kind, x: q.x ?? 1, round: q.kind === 'encompassing' || !!q.round, one: !!q.one, layers: q.layers > 1 && big ? 2 : 1, shared: false };
 };
 // the model of a faction for this kind of ship, or null: it builds none of that size
 export const modelOf = (fleet, kind) => FLEETS[fleet]?.[SIZE[kind]]?.[0] || null;
 // name number i of a ship of this size
-export const nameOf = (fleet, kind, i = 0) => { const l = FLEETS[fleet][SIZE[kind]]; return l[1 + i % (l.length - 1)]; };
+export const nameOf = (fleet, kind, i = 0) => { const l = FLEETS[fleet]?.[SIZE[kind]]; return l ? l[1 + i % (l.length - 1)] : (fleet === 'xft' ? `Xenoform ${i + 1}` : `Ship ${i + 1}`); };
 // the ships of a fight in the hands of a faction: the names, and what comes where it builds no cruiser. foes: [[kind, name, more]] of FIGHTS
 const STAND = { hull: .62, shield: 1, harm: .8 }; // a small ship in the place of a cruiser gets so much of the numbers of that cruiser: the fight stays about as long
-export function foesOf(foes, fleet, KIND) { const n = {}; return foes.map(([kind, , more = {}]) => { let K = kind, m = more; if (!modelOf(fleet, kind)) { const c = { ...KIND[kind], ...more }; K = 'escort'; m = { ...more, hull: Math.round(c.hull * STAND.hull), shield: Math.round(c.shield * STAND.shield), harm: Math.round(c.harm * STAND.harm), speed: KIND.escort.speed, sound: 'small' }; } const s = SIZE[K]; n[s] = (n[s] ?? -1) + 1; return [K, nameOf(fleet, K, n[s]), { ...m, model: more.model /* a ship with a type has a hull of its own (lock-mix.js) */ || modelOf(fleet, K), fleet, arms: [FLEETS[fleet].arms] }]; }); }
+export function foesOf(foes, fleet, KIND) { const n = {}; return foes.map(([kind, , more = {}]) => { const fl = more.fleet || fleet, info = fleetInfo(fl); let K = kind, m = more; if (!more.model && !modelOf(fl, kind)) { const c = { ...KIND[kind], ...more }; K = 'escort'; m = { ...more, hull: Math.round(c.hull * STAND.hull), shield: Math.round(c.shield * STAND.shield), harm: Math.round(c.harm * STAND.harm), speed: KIND.escort.speed, sound: 'small' }; } const s = SIZE[K]; n[s] = (n[s] ?? -1) + 1; return [K, nameOf(fl, K, n[s]), { ...m, model: more.model /* a ship with a type has a hull of its own (lock-mix.js) */ || modelOf(fl, K) || modelOf('exu', K), fleet: fl, arms: [info.arms] }]; }); }
 // so many ships a side has. A faction of aces never sends more than two
 export const few = (l, fleet) => (FLEETS[fleet]?.ace && l.length > 2 ? l.slice(0, 2) : l);
 // two factions and two sizes out of the hat, never one that it does not build. r: () → 0 … 1

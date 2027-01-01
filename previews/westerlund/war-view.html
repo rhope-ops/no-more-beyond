@@ -5,7 +5,7 @@
 <title>Westerlund, the war</title>
 <meta name="description" content="A live 3D angled tactical map of one star system from the space game Westerlund. Real warships, freighters, escorts, and raiders fly hex by hex in formation, dock at stations, and fight standing hex battles. Pause, change speed, pan, orbit, zoom, and click any ship to inspect what it is, carries, and wants.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600&family=Barlow:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600&family=Barlow:wght@400;500&family=Saira+Condensed:wght@400;500;600&display=swap">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
 <style>
 *{box-sizing:border-box}
@@ -32,7 +32,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:-2px}
 #right-tools{position:fixed;right:22px;top:18px;z-index:3;display:flex;gap:8px;user-select:none}
 #whole{padding:0 12px;height:32px;border:1px solid #ffffff29;border-radius:2px;background:#0a1016d4;color:#d6dfe4}
 #whole:hover{border-color:#ffffff77;color:#fff}
-#card{position:fixed;right:22px;top:62px;z-index:4;width:308px;max-width:calc(100vw - 44px);padding:16px 18px 18px;background:linear-gradient(160deg,#0c1218fa,#06090df7 62%);box-shadow:inset 0 1px 0 #ffffff33,inset 1px 0 0 #ffffff14,0 16px 44px #000d;border-radius:3px;user-select:text}
+#card{position:fixed;right:22px;top:62px;z-index:4;width:316px;max-width:calc(100vw - 44px);padding:16px 18px 18px;background:linear-gradient(160deg,#0c1218fa,#06090df7 62%);box-shadow:inset 0 1px 0 #ffffff33,inset 1px 0 0 #ffffff14,0 16px 44px #000d;border-radius:3px;user-select:text}
 #card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
 #card h2{margin:0;font:600 24px/1.08 "Barlow Semi Condensed",Barlow,system-ui,sans-serif;color:#fff}
 #card-close{height:26px;width:26px;padding:0;font-size:18px;line-height:1;color:#97a8b4;flex-shrink:0}
@@ -43,6 +43,15 @@ button:focus-visible{outline:2px solid #fff;outline-offset:-2px}
 #card .k{font:500 12px/1.2 "Barlow Semi Condensed",Barlow,system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#82939e}
 #card .v{color:#e6ecef;word-break:break-word}
 #card .v.warn{color:#ff8d7d;font-weight:500}
+#card-actions{margin-top:14px;padding-top:12px;border-top:1px solid #ffffff1c;display:grid;gap:8px;user-select:none}
+#card-actions .sides{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#card-actions .side-btn{height:30px;padding:0 8px;font-size:13px;border:1px solid #ffffff26;border-radius:2px;background:#0a1016c8;color:#b8c4cb;text-shadow:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#card-actions .side-btn[aria-pressed=true]{border-color:#ffe2a0;color:#fff;background:#1d1910e6;box-shadow:none}
+#card-actions .fly-btn{height:38px;padding:0 14px;font:600 16px/1 "Barlow Semi Condensed",Barlow,system-ui,sans-serif;letter-spacing:.02em;background:#ffe2a0;color:#0a0d10;border:0;border-radius:2px;text-shadow:none}
+#card-actions .fly-btn:hover{background:#fff;color:#0a0d10}
+#card-actions .fly-btn:disabled{opacity:.45;cursor:default}
+#aftermath{position:fixed;left:24px;bottom:48px;z-index:4;max-width:460px;margin:0;padding:8px 14px;font-size:14px;color:#e9ecee;background:#0c1218f0;border-left:2px solid #ffe2a0;box-shadow:0 8px 24px #000b;border-radius:2px;pointer-events:none}
+#battle-overlay{position:fixed;inset:0;z-index:25;background:#04070b}
 #hover-tip{position:fixed;left:0;top:0;z-index:3;max-width:250px;padding:7px 11px;background:#0a1016e6;box-shadow:inset 0 1px 0 #ffffff24,0 8px 24px #000a;border-radius:2px;font-size:13px;pointer-events:none}
 #hover-tip b{display:block;font-weight:500;font-size:14px;color:#fff}
 #hover-tip span{display:block;color:#b8c4cb;margin-top:1px}
@@ -71,7 +80,10 @@ button:focus-visible{outline:2px solid #fff;outline-offset:-2px}
 <aside id="card" hidden aria-live="polite">
   <div id="card-head"><div><h2 id="card-title"></h2><p id="card-sub" class="sub"></p></div><button id="card-close" aria-label="Close details">×</button></div>
   <div id="card-body" class="grid"></div>
+  <div id="card-actions" hidden></div>
 </aside>
+<p id="aftermath" hidden role="status"></p>
+<div id="battle-overlay" hidden></div>
 <div id="hover-tip" hidden></div>
 <p id="who"></p>
 <p id="say" role="status">The war is starting.</p>
