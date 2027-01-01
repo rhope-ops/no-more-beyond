@@ -1,6 +1,6 @@
 # Antigravity Queue — No More Beyond (Westerlund)
 
-Running API cost: `$20.44` / `$60.00` cap (tracked in `../nmb-review/cost-log.jsonl`).
+Running API cost: `$23.59` / `$60.00` cap (tracked in `../nmb-review/cost-log.jsonl`).
 
 | Job | State | Branch | Head | How to open | Not proved |
 |---|---|---|---|---|---|
@@ -20,6 +20,6 @@ Running API cost: `$20.44` / `$60.00` cap (tracked in `../nmb-review/cost-log.js
 | 13. Names and text | done (`test: none (Westerlund names/tags/game/battle tests)`) | `ag/names` | `4e0c9a74` | `http://localhost:8000/previews/westerlund/shipyard.html` | Browser load not manually opened; all 400+ node tests + Review 2 (0 MAJOR) pass |
 | 14. Music, victory, stats | done (`test: none (Westerlund victory-stats/lock-ears/music-catalog + 37-render DSP)`) | `ag/music` | `d8186871` | `http://localhost:8000/previews/westerlund/music-compare.html` | Human musical ear review, hardware WebAudio playback, 3rd code review pass, owner confirmation of 60/85 cutoffs |
 | 15. Bridges | done (`test: none (Westerlund 56/56 guild tests + 6/6 bar Chromium + 9 Blender bridges)`) | `ag/bridges` | `246b8044` | `http://localhost:8000/previews/westerlund/guild.html?bar` | Real-GPU `guild.html?work`, full 3-viewport guild e2e, human sign-off on `?bar` default; 3 pre-existing R4 visual items noted |
-| 16. Rest of combat plan | in_progress | `ag/combat` (+`ag/modules`) | `aa1b919f` | `http://localhost:8000/previews/westerlund/lock.html` | Workers starting (1-7,9-11 on `ag/combat`; step 8 on `ag/modules`) |
-| 17. After the fight | queued (waits on 16) | `ag/aftermath` | — | `http://localhost:8000/previews/westerlund/lock.html` | Not started |
-| 18. System battle | queued (waits on 16) | `ag/big-battle` | — | `http://localhost:8000/previews/westerlund/big.html` | Not started |
+| 16. Rest of combat plan | in_progress (steps 1-7,9-11 at `79701463`; step 8 running on `ag/modules`) | `ag/combat` (+`ag/modules`) | `79701463` | `http://localhost:8000/previews/westerlund/lock.html` | Step 8 `ag/modules` worker running; steps 1-7,9-11 pushed (real-GPU FPS, 3rd code pass, 3D prompt meshes not proved) |
+| 17. After the fight | in_progress | `ag/aftermath` | `79701463` | `http://localhost:8000/previews/westerlund/lock.html` | Worker starting |
+| 18. System battle | queued (ready; waits for slot) | `ag/big-battle` | — | `http://localhost:8000/previews/westerlund/big.html` | Not started |
