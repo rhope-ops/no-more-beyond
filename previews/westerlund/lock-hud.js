@@ -106,66 +106,67 @@ export class Hud {
   // Job 16 Combat Plan HUD: single approaching prompt object in the look of the ring + clean compact status & mercy hail
   planHud(g, f, own, Ro, W, H, U) {
     const P = f.plan; if (!P) return;
-    this.mark('hint', null, () => {
-      const tw = (t, fs) => g.measureText?.(t)?.width ?? t.length * fs * .56;
-      const parts = [];
-      if (P.slug && P.slug !== 'standard') parts.push(`SLUGS ${P.slug.toUpperCase()}`);
-      if (f.mates.length) parts.push(`ESCORTS ${P.order.toUpperCase()} [Q]`);
-      if (P.fighters) parts.push(P.fighters.carrierLost ? 'CARRIER DOWN · FIGHTERS SCATTERED' : `FIGHTERS ${P.fighters.alive.length} (${P.fighters.aliveGroups.length} GRPS)`);
-      if (P.chase) parts.push(`${P.chase.mode === 'flee' ? 'OWN' : 'TARGET'} FOLDER ${Math.round(P.chase.progress * 100)}% (${Math.max(0, Math.ceil(P.chase.spoolTotal - P.chase.spool))}s)`);
-      if (P.goal) {
-        const left = Math.max(0, Math.ceil(P.goal.cfg.targetTime - P.goal.elapsed));
-        if (P.goal.kind === 'convoy') parts.push(`CONVOY ${P.goal.convoy.filter((c) => c.alive).length}/${P.goal.convoy.length} · ${left}s`);
-        else if (P.goal.kind === 'courier') parts.push(`COURIER FOLD ${left}s`);
-        else parts.push(`HOLD OUT ${left}s`);
-      }
-      if (P.terrain.kind !== 'open') parts.push(P.terrain.inCover ? 'ROCKS COVER' : P.terrain.inGas ? 'GAS NEBULA' : 'ASTEROID BELT');
-      if (P.reach.state !== 'idle') parts.push(`REACH ${P.reach.state.toUpperCase()} · DODGE/BURN TO BREAK`);
-      if (parts.length) {
-        const fs = Math.max(12, Math.round(13 * U)), txt = parts.join('  ·  ');
-        g.save(); g.font = `600 ${fs}px ${FONT}`; g.textAlign = 'right'; g.textBaseline = 'middle';
-        const w = tw(txt, fs) + 20 * U, h = Math.max(24, 24 * U), x0 = W - 20 * U - w, y0 = 20 * U;
-        g.fillStyle = 'rgba(6,10,16,.8)'; g.fillRect(x0, y0, w, h);
-        stroke(g, P.reach.state !== 'idle' ? RED : BLUE, .7, 1.2 * U); g.strokeRect(x0, y0, w, h);
-        g.fillStyle = rgb(P.reach.state !== 'idle' ? RED : WHITE, .95); g.fillText(txt, x0 + w - 10 * U, y0 + h * .5);
-        g.restore();
-      }
-      // Strictly ONE active prompt object at a time, moving along an incoming vector toward own ring in the look of the ring
-      if (P.prompt && own?.front) {
-        const pr = P.prompt, prog = pr.progress, rad = Math.max(58 * U, (Ro || 70 * U) + 18 * U);
-        const startR = rad + 150 * U, curR = startR + (rad - startR) * prog, ang = -Math.PI * 0.25;
-        const ox = own.x + Math.cos(ang) * curR, oy = own.y + Math.sin(ang) * curR;
-        const tx = own.x + Math.cos(ang) * rad, ty = own.y + Math.sin(ang) * rad;
-        g.save();
-        stroke(g, GOLD, .85, 1.6 * U);
-        g.beginPath(); g.moveTo(ox, oy); g.lineTo(tx, ty); g.stroke();
-        // Approaching physical object dot + ring crescent closing onto the own-ship ring
-        g.fillStyle = rgb(pr.kind === 'reachgrab' || pr.kind === 'boarding' ? RED : GOLD, .96);
-        g.beginPath(); g.arc(ox, oy, 5.5 * U, 0, Math.PI * 2); g.fill();
-        stroke(g, pr.kind === 'reachgrab' || pr.kind === 'boarding' ? RED : GOLD, .92, 2.2 * U);
-        g.beginPath(); g.arc(own.x, own.y, curR, ang - .22, ang + .22); g.stroke();
-        // Green counter arc on the own ring
-        stroke(g, [142, 240, 200], .92, 2.6 * U);
-        g.beginPath(); g.arc(own.x, own.y, rad, ang - .24, ang + .24); g.stroke();
-        const lfs = Math.max(12, Math.round(13 * U)), lbl = `${pr.label} [${pr.key}]`;
-        g.font = `600 ${lfs}px ${FONT}`; g.textAlign = 'left'; g.textBaseline = 'middle';
-        const lw = tw(lbl, lfs) + 14 * U, lh = lfs + 8 * U;
-        g.fillStyle = 'rgba(6,10,16,.86)'; g.fillRect(ox + 10 * U, oy - lh * .5, lw, lh);
-        stroke(g, GOLD, .7, 1 * U); g.strokeRect(ox + 10 * U, oy - lh * .5, lw, lh);
-        g.fillStyle = rgb(WHITE, .96); g.fillText(lbl, ox + 17 * U, oy);
-        g.restore();
-      }
-      // Step 3: Mercy hail banner (Accept [Y] · Take offer [G] · Refuse [N]) — placed clearly below top-left bank strip & top-right status strip
-      if (P.mercy.hail) {
-        const h = P.mercy.hail, fs = Math.max(13, Math.round(14 * U));
-        const txt = `HAIL FROM ${h.name.toUpperCase()}: "${h.offer.label}"   [Y] Accept   [G] Take offer   [N] Refuse`;
-        g.save(); g.font = `600 ${fs}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
-        const bw = Math.min(W - 40 * U, tw(txt, fs) + 28 * U), bh = Math.max(30, 30 * U), bx = W * .5 - bw * .5, by = 92 * U;
-        g.fillStyle = 'rgba(8,14,22,.92)'; g.fillRect(bx, by, bw, bh);
-        stroke(g, GOLD, .88, 1.4 * U); g.strokeRect(bx, by, bw, bh);
-        g.fillStyle = rgb(GOLD, .98); g.fillText(txt, W * .5, by + bh * .5);
-        g.restore();
-      }
+    const tw = (t, fs) => g.measureText?.(t)?.width ?? t.length * fs * .56;
+    const parts = [];
+    if (P.slug && P.slug !== 'standard') parts.push(`SLUGS ${P.slug.toUpperCase()}`);
+    if (f.mates.length) parts.push(`ESCORTS ${P.order.toUpperCase()} [Q]`);
+    if (P.fighters) parts.push(P.fighters.carrierLost ? 'CARRIER DOWN · FIGHTERS SCATTERED' : `FIGHTERS ${P.fighters.alive.length} (${P.fighters.aliveGroups.length} GRPS)`);
+    if (P.chase) parts.push(`${P.chase.mode === 'flee' ? 'OWN' : 'TARGET'} FOLDER ${Math.round(P.chase.progress * 100)}% (${Math.max(0, Math.ceil(P.chase.spoolTotal - P.chase.spool))}s)`);
+    if (P.goal) {
+      const left = Math.max(0, Math.ceil(P.goal.targetTime - P.goal.elapsed));
+      if (P.goal.kind === 'convoy') parts.push(`CONVOY ${P.goal.convoy.filter((c) => c.alive).length}/${P.goal.convoy.length} · ${left}s`);
+      else if (P.goal.kind === 'courier') parts.push(`COURIER FOLD ${left}s`);
+      else parts.push(`HOLD OUT ${left}s`);
+    }
+    if (P.terrain.kind !== 'open') parts.push(P.terrain.inCover ? 'ROCKS COVER' : P.terrain.inGas ? 'GAS NEBULA' : 'ASTEROID BELT');
+    if (P.reach.state !== 'idle') parts.push(`REACH ${P.reach.state.toUpperCase()} · DODGE/BURN TO BREAK`);
+    if (parts.length) this.mark('hint', null, () => {
+      const fs = Math.max(12, Math.round(13 * U)), txt = parts.join('  ·  ');
+      g.save(); g.font = `600 ${fs}px ${FONT}`; g.textAlign = 'right'; g.textBaseline = 'middle';
+      const w = tw(txt, fs) + 20 * U, h = Math.max(24, 24 * U), x0 = W - 20 * U - w, y0 = 20 * U;
+      g.fillStyle = 'rgba(6,10,16,.8)'; g.fillRect(x0, y0, w, h);
+      stroke(g, P.reach.state !== 'idle' ? RED : BLUE, .7, 1.2 * U); g.strokeRect(x0, y0, w, h);
+      g.fillStyle = rgb(P.reach.state !== 'idle' ? RED : WHITE, .95); g.fillText(txt, x0 + w - 10 * U, y0 + h * .5);
+      g.restore();
+    });
+    // Strictly ONE active prompt object at a time, moving from its source ship (or hazard bearing) toward own ring in the look of the ring
+    if (P.prompt && !f.choosing && own?.front) this.mark('hint', null, () => {
+      const pr = P.prompt, prog = pr.progress, rad = Math.max(58 * U, (Ro || 70 * U) + 18 * U);
+      const src = pr.from != null ? this.spots[pr.from]?.p : null;
+      const ang = src?.front ? Math.atan2(src.y - own.y, src.x - own.x) : -Math.PI * 0.25;
+      const dist = src?.front ? Math.min(260 * U, Math.max(rad + 90 * U, Math.hypot(src.x - own.x, src.y - own.x))) : rad + 150 * U;
+      const curR = dist + (rad - dist) * prog;
+      const ox = own.x + Math.cos(ang) * curR, oy = own.y + Math.sin(ang) * curR;
+      const tx = own.x + Math.cos(ang) * rad, ty = own.y + Math.sin(ang) * rad;
+      const col = pr.kind === 'reachgrab' || pr.kind === 'boarding' ? RED : GOLD;
+      g.save();
+      stroke(g, col, .85, 1.6 * U);
+      g.beginPath(); g.moveTo(ox, oy); g.lineTo(tx, ty); g.stroke();
+      g.fillStyle = rgb(col, .96);
+      g.beginPath(); g.arc(ox, oy, 5.5 * U, 0, Math.PI * 2); g.fill();
+      stroke(g, col, .92, 2.2 * U);
+      g.beginPath(); g.arc(own.x, own.y, curR, ang - .22, ang + .22); g.stroke();
+      stroke(g, pr.key === 'W' ? BLUE : [142, 240, 200], .92, 2.6 * U);
+      g.beginPath(); g.arc(own.x, own.y, rad, ang - .24, ang + .24); g.stroke();
+      const lfs = Math.max(12, Math.round(13 * U)), lbl = `${pr.label} [${pr.key}]`;
+      g.font = `600 ${lfs}px ${FONT}`; g.textAlign = ox > W * 0.72 ? 'right' : 'left'; g.textBaseline = 'middle';
+      const lw = tw(lbl, lfs) + 14 * U, lh = lfs + 8 * U;
+      const lx = ox > W * 0.72 ? ox - 10 * U - lw : ox + 10 * U;
+      g.fillStyle = 'rgba(6,10,16,.86)'; g.fillRect(lx, oy - lh * .5, lw, lh);
+      stroke(g, col, .7, 1 * U); g.strokeRect(lx, oy - lh * .5, lw, lh);
+      g.fillStyle = rgb(WHITE, .96); g.fillText(lbl, lx + 7 * U, oy);
+      g.restore();
+    });
+    // Step 3: Mercy hail banner — clear distinct actions: [Y] Spare (+Renown), [G] Take offer, [N] Refuse
+    if (P.mercy.hail) this.mark('hint', null, () => {
+      const h = P.mercy.hail, fs = Math.max(13, Math.round(14 * U)), left = Math.max(0, Math.ceil((h.deadline || f.t) - f.t));
+      const txt = `HAIL FROM ${h.name.toUpperCase()}: "${h.offer.label}"   [Y] Spare (+Renown)   [G] Take offer   [N] Refuse   (${left}s)`;
+      g.save(); g.font = `600 ${fs}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+      const bw = Math.min(W - 40 * U, tw(txt, fs) + 28 * U), bh = Math.max(30, 30 * U), bx = W * .5 - bw * .5, by = 92 * U;
+      g.fillStyle = 'rgba(8,14,22,.92)'; g.fillRect(bx, by, bw, bh);
+      stroke(g, GOLD, .88, 1.4 * U); g.strokeRect(bx, by, bw, bh);
+      g.fillStyle = rgb(GOLD, .98); g.fillText(txt, W * .5, by + bh * .5);
+      g.restore();
     });
   }
   // Extra auto-lock markers around secondary locked ships (collision-avoided dark-backed AUTO pill) + Focus/Spread & <= 8 bank choices
@@ -447,11 +448,11 @@ export class Hud {
   // the menu on E, round the place where the cursor was: missiles all round, or in the upper half with the orders to the crew below, on a ship that repairs in a battle. The fight steps back, the ring in the middle stays bright. M: { l: choices(f), hot: the one that the mouse points at, at: its middle, ghost: where he was before }. Look: the picture radial-e-own-ship.jpg that the Maintainer said yes to (2026-12-30)
   menu(g, f, M, dt, W, H) {
     const open = !!M && f.choosing; this.open = Math.max(0, Math.min(1, (this.open || 0) + (open ? dt / .09 : -dt / .14))); if (open) this.was4 = M; const k = this.open, Q = this.was4; if (k <= .01 || !Q) { this.sayAt = null; return; }
-    const U = this.U, { x: X, y: Y } = Q.at, R0 = 60 * U, R1 = 128 * U * (.92 + .08 * k), hot = Q.l.find((o) => o.id === Q.hot), C = Q.ghost || Q.at; this.mark('choice', { x: X, y: Y - 104 * U, r: 14 * U, dx: 1, dy: -.4 }, () => {
-      g.save(); g.globalAlpha = k; g.shadowBlur = 0; g.fillStyle = 'rgba(3,5,9,.42)'; g.beginPath(); g.rect(0, 0, W, H); g.arc(X, Y, 46 * U, 0, TAU, true); g.fill(); const q0 = g.createRadialGradient(X, Y, 46 * U, X, Y, 190 * U); if (q0?.addColorStop) { q0.addColorStop(0, 'rgba(4,7,11,.86)'); q0.addColorStop(.7, 'rgba(4,7,11,.8)'); q0.addColorStop(1, 'rgba(4,7,11,0)'); g.fillStyle = q0; g.beginPath(); g.arc(X, Y, 190 * U, 0, TAU); g.arc(X, Y, 46 * U, 0, TAU, true); g.fill(); }
-      g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineCap = 'butt'; for (const o of Q.l) { const on = o === hot, c = on ? BLUE : WHITE, a0 = o.a0 + .03, a1 = o.a1 - .03, a = (a0 + a1) / 2, dim = o.good ? 1 : .38; stroke(g, c, on ? 1 : o.on ? .85 : .42, (on || o.on ? THICK : THIN) * U); arc(g, X, Y, R0, a0, a1); if (on) { g.fillStyle = rgb(BLUE, .18); g.beginPath(); g.arc(X, Y, 158 * U, a0, a1); g.arc(X, Y, R0, a1, a0, true); g.fill(); }
-        const x = X + Math.cos(a) * R1 * (o.name.length > 9 ? 1.08 : 1.04), y = Y + Math.sin(a) * R1 * .98; g.font = `${on ? 600 : 500} ${Math.round(SMALL * U)}px ${FONT}`; const tw = (g.measureText?.(o.name)?.width ?? o.name.length * 10 * U) + 18 * U, th = (o.n != null ? 46 : 30) * U; g.fillStyle = on ? 'rgba(10,20,34,.92)' : 'rgba(6,10,16,.84)'; g.fillRect(x - tw / 2, y - th / 2, tw, th); stroke(g, on ? BLUE : o.on ? GOLD : WHITE, on ? .9 : o.on ? .75 : .28, 1.1 * U); g.strokeRect(x - tw / 2, y - th / 2, tw, th); g.shadowColor = '#000'; g.shadowBlur = 4; g.fillStyle = rgb(on ? WHITE : o.on ? GOLD : WHITE, on ? 1 : .95 * dim); this.ink(g, o.name, x, o.n != null ? y - 11 * U : y); if (o.n != null) { g.font = `500 ${Math.round(SMALL * U)}px ${FONT}`; if (!o.n) g.fillStyle = rgb(RED, .9); this.ink(g, o.n ? String(o.n) : 'none left', x, y + 13 * U); } g.shadowBlur = 0; }
-      if (hot?.says) { g.font = `500 ${Math.round(SMALL * U)}px ${FONT}`; g.fillStyle = rgb(WHITE, 1); g.shadowColor = '#000'; g.shadowBlur = 9; const w = this.box(g, hot.says, 0, 0).x1 + 14 * U, x = Math.max(w, Math.min(W - w, X)), fits = (y) => Y + y * U > 16 * U && Y + y * U < H - 16 * U && this.free(this.box(g, hot.says, x, Y + y * U)); if (this.sayAt == null || !fits(this.sayAt)) this.sayAt = [192, -196, 222, -226, 252, -256].find(fits) ?? 192; this.ink(g, hot.says, x, Y + this.sayAt * U); g.shadowBlur = 0; }
+    const U = this.U, { x: X, y: Y } = Q.at, R0 = 64 * U, R1 = 156 * U * (.94 + .06 * k), hot = Q.l.find((o) => o.id === Q.hot), C = Q.ghost || Q.at; this.mark('choice', { x: X, y: Y - 104 * U, r: 14 * U, dx: 1, dy: -.4 }, () => {
+      g.save(); g.globalAlpha = Math.max(.92, k); g.shadowBlur = 0; g.fillStyle = 'rgba(3,5,9,.58)'; g.beginPath(); g.rect(0, 0, W, H); g.arc(X, Y, 52 * U, 0, TAU, true); g.fill(); const q0 = g.createRadialGradient(X, Y, 52 * U, X, Y, 215 * U); if (q0?.addColorStop) { q0.addColorStop(0, 'rgba(4,7,11,.92)'); q0.addColorStop(.72, 'rgba(4,7,11,.84)'); q0.addColorStop(1, 'rgba(4,7,11,0)'); g.fillStyle = q0; g.beginPath(); g.arc(X, Y, 215 * U, 0, TAU); g.arc(X, Y, 52 * U, 0, TAU, true); g.fill(); }
+      g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineCap = 'butt'; for (const o of Q.l) { const on = o === hot, c = on ? BLUE : WHITE, a0 = o.a0 + .03, a1 = o.a1 - .03, a = (a0 + a1) / 2, dim = o.good ? 1 : .38; stroke(g, c, on ? 1 : o.on ? .9 : .48, (on || o.on ? THICK : THIN) * U); arc(g, X, Y, R0, a0, a1); if (on) { g.fillStyle = rgb(BLUE, .22); g.beginPath(); g.arc(X, Y, 178 * U, a0, a1); g.arc(X, Y, R0, a1, a0, true); g.fill(); }
+        const x = X + Math.cos(a) * R1 * (o.name.length > 9 ? 1.08 : 1.02), y = Y + Math.sin(a) * R1 * .96; g.font = `${on ? 600 : 500} ${Math.round(SMALL * U)}px ${FONT}`; const tw = (g.measureText?.(o.name)?.width ?? o.name.length * 10 * U) + 20 * U, th = (o.n != null ? 46 : 32) * U; g.fillStyle = on ? 'rgba(12,26,44,.96)' : 'rgba(5,9,15,.94)'; g.fillRect(x - tw / 2, y - th / 2, tw, th); stroke(g, on ? BLUE : o.on ? GOLD : WHITE, on ? 1 : o.on ? .85 : .42, 1.3 * U); g.strokeRect(x - tw / 2, y - th / 2, tw, th); g.shadowColor = '#000'; g.shadowBlur = 4; g.fillStyle = rgb(on ? WHITE : o.on ? GOLD : WHITE, on ? 1 : .98 * dim); this.ink(g, o.name, x, o.n != null ? y - 11 * U : y); if (o.n != null) { g.font = `500 ${Math.round(SMALL * U)}px ${FONT}`; if (!o.n) g.fillStyle = rgb(RED, .9); this.ink(g, o.n ? String(o.n) : 'none left', x, y + 13 * U); } g.shadowBlur = 0; }
+      if (hot?.says) { g.font = `500 ${Math.round(SMALL * U)}px ${FONT}`; g.fillStyle = rgb(WHITE, 1); g.shadowColor = '#000'; g.shadowBlur = 9; const w = this.box(g, hot.says, 0, 0).x1 + 14 * U, x = Math.max(w, Math.min(W - w, X)), fits = (y) => Y + y * U > 16 * U && Y + y * U < H - 16 * U && this.free(this.box(g, hot.says, x, Y + y * U)); if (this.sayAt == null || !fits(this.sayAt)) this.sayAt = [208, -212, 238, -242].find(fits) ?? 208; this.ink(g, hot.says, x, Y + this.sayAt * U); g.shadowBlur = 0; }
       this.ghost(g, C, U, k); g.restore();
     });
   }
@@ -459,7 +460,7 @@ export class Hud {
   works(g, f, at, U) { const N = f.crew?.now; if (!N || !at?.front) return; const k = f.crew.waits ? .45 : 1; this.mark('works', at, () => { g.shadowColor = '#000'; g.shadowBlur = 6; g.fillStyle = `rgba(4,7,11,${.6 * k})`; g.beginPath(); g.arc(at.x, at.y, 11.5 * U, 0, TAU); g.fill(); /* dark behind it, so that it shows on grey steel from its first moment */ stroke(g, WHITE, .55 * k, 1.4 * U); arc(g, at.x, at.y, 9 * U, 0, TAU); stroke(g, WHITE, .95 * k, 2.4 * U); arc(g, at.x, at.y, 9 * U, -Math.PI / 2, -Math.PI / 2 + TAU * Math.max(.06, 1 - N.left / N.secs)); g.shadowBlur = 0; }); }
   // the own ships of the group: a name, and under it the hull and the shield as two thin lines
   wing(g, f, see, px, U) {
-    if (f.choosing) return; /* the wheel of the missiles has the picture */
+    if (f.choosing || f.plan?.prompt) return; /* keep clear during radial wheel and active incoming prompts */
     for (const s of f.mates || []) { const p = see(f.at(s.k)); if (s.gone || !p.front || !inside(p, this.W, this.H)) continue; const y = p.y + Math.max(14 * U, px(s.len * .5, f.at(s.k)) * .8) + 16 * U, w = 26 * U, h = sat(s.hull / s.full), v = s.top ? sat(s.sh / s.top) : 0, C = this.home; if (C && Math.hypot(p.x - C.x, y - C.y) < 170 * U) continue; /* it is right before the own ship: neither its name nor its bars belong there */ if (C && Math.abs(y - C.y) < 72 * U && (Math.abs(p.x - C.x - 330 * U) < 160 * U || Math.abs(p.x - C.x + 300 * U) < 130 * U)) continue; /* never on the words of the own ship */ this.mark('wing', { x: p.x, y, r: 16 * U, dx: -.6, dy: 1 }, () => { g.shadowColor = '#000'; g.shadowBlur = 6; g.textAlign = 'center'; g.font = `500 ${Math.round(13 * U)}px ${FONT}`; g.fillStyle = rgb(WHITE, .8); const on = f.duels ? onIt(f, s.k).length : 0, more = on > 1 ? `  ${on} on it` : '', w0 = more && (g.measureText(more)?.width || 0) / 2; this.ink(g, s.name, p.x - w0, y); if (more) { const w1 = (g.measureText(s.name)?.width || 0) / 2; g.fillStyle = rgb(RED, 1); this.ink(g, more, p.x + w1, y); } /* they gang up on it: he can see who needs help */ g.shadowBlur = 0; stroke(g, WHITE, .2, 1.6 * U); line(g, p.x - w, y + 11 * U, p.x + w, y + 11 * U); if (h > .01) { stroke(g, h < .4 ? RED : WHITE, .9, 1.6 * U); line(g, p.x - w, y + 11 * U, p.x - w + 2 * w * h, y + 11 * U); } if (v > .02) { stroke(g, BLUE, .9, 1.3 * U); line(g, p.x - w, y + 14.5 * U, p.x - w + 2 * w * v, y + 14.5 * U); } }); }
   }
   // ---------- the close-up. The player picks a place: names stand on the hull, the one under the cursor is bright. l: the names, spot: { x, y, part }, left: 1 … 0 of the time

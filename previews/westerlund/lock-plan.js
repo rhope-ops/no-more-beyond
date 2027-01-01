@@ -141,6 +141,7 @@ export class FighterSwarm {
         const n = live.length;
         plan.enqueue({
           kind: 'fighters',
+          from: this.carrierIdx,
           group: grp.id,
           count: n,
           label: `FIGHTERS ×${n}`,
@@ -168,45 +169,64 @@ export const MERCY_OFFERS = [
   { id: 'parts', label: 'Jettison repair plates (+12% hull)', bounty: 200, heal: 0.12 },
   { id: 'intel', label: 'Broadcast sector codes (+300 cr, truce)', bounty: 300, heal: 0 },
 ];
+export const MERCY_TIMEOUT = 8.0; // s before an unanswered hail expires as a refusal so the queue never freezes
 
 export class MercySystem {
   constructor(f) {
     this.f = f;
-    this.hail = null; // { k, name, fleet, offer, t }
+    this.hail = null; // { k, name, fleet, offer, t, deadline }
+    this.decided = new Map(); // k -> 'flee' | 'hail' (decided once on crossing 28% hull)
     this.handled = new Set();
-    this.fleeing = new Set();
+    this.fleeing = new Map(); // k -> { spool, total }
     this.spared = [];
     this.offersTaken = [];
   }
 
-  step(dt, plan) {
-    void dt;
+  step(dt, plan, folderTimeFn = null) {
     const f = this.f;
     if (f.practice || f.over) return;
-    if (this.hail && f.s[this.hail.k]?.gone) this.hail = null;
+    // Expire unanswered hail after MERCY_TIMEOUT seconds as a refusal so queue resumes cleanly
+    if (this.hail) {
+      if (f.s[this.hail.k]?.gone) this.hail = null;
+      else if (f.t >= this.hail.deadline) this.decide('refuse');
+    }
+    // Advance folder timers for fleeing foes so losing enemies actually fold out of the battle
+    for (const [k, fl] of [...this.fleeing.entries()]) {
+      const s = f.s[k];
+      if (!s || s.gone) { this.fleeing.delete(k); continue; }
+      fl.spool += dt;
+      if (fl.spool >= fl.total) {
+        this.fleeing.delete(k);
+        if (f.ends) f.ends(s, 'adrift'); else { s.gone = true; s.adrift = true; }
+        f.say('foefled', { k, name: s.name });
+      }
+    }
     for (const s of f.foes) {
       if (s.gone || this.handled.has(s.k) || s.fleet === 'asi' || s.fleet === 'cng' || s.fleet === 'mma') continue;
       const ratio = s.hull / Math.max(1, s.full);
       if (ratio > 0.28) continue;
-      // Losing enemy either flees or hails for mercy with an offer
-      const flees = (s.k + Math.floor(f.t * 10)) % 3 === 0 && f.foes.length > 1;
-      if (flees) {
+      // Decide flee vs hail ONCE per foe when it crosses 28% hull
+      if (!this.decided.has(s.k)) {
+        const flees = (s.k % 3 === 0) && f.foes.length > 1;
+        this.decided.set(s.k, flees ? 'flee' : 'hail');
+      }
+      if (this.decided.get(s.k) === 'flee') {
         this.handled.add(s.k);
-        this.fleeing.add(s.k);
+        const total = folderTimeFn ? folderTimeFn(s) : 24;
+        this.fleeing.set(s.k, { spool: 0, total });
         s.does = 'runs';
-        f.say('foeflees', { k: s.k, name: s.name });
-      } else if (!this.hail && !plan?.prompt) {
-        // Strictly one prompt at a time: hold the hail until no incoming-object prompt is active,
-        // and only mark the foe handled once it actually hails.
+        f.say('foeflees', { k: s.k, name: s.name, total });
+      } else if (!this.hail && !plan?.busyPrompt) {
+        // Strictly one prompt at a time: hold the hail until no object prompt / Reach grab is active
         this.handled.add(s.k);
         const offer = MERCY_OFFERS[s.k % MERCY_OFFERS.length];
-        this.hail = { k: s.k, name: s.name, fleet: s.fleet, offer, t: f.t };
+        this.hail = { k: s.k, name: s.name, fleet: s.fleet, offer, t: f.t, deadline: f.t + MERCY_TIMEOUT };
         f.say('mercyhail', { k: s.k, name: s.name, offer });
       }
     }
   }
 
-  // Player picks: 'accept' (spare), 'refuse' (fight on), or 'offer' (take the offer & disengage)
+  // Player picks: 'accept' (spare + honor renown bonus), 'refuse' (desperate buff), or 'offer' (credits/hull)
   decide(choice) {
     const h = this.hail;
     if (!h) return null;
@@ -215,10 +235,10 @@ export class MercySystem {
     if (!s || s.gone) return null;
     if (choice === 'accept') {
       s.spared = true;
-      this.spared.push({ k: s.k, name: s.name, fleet: s.fleet });
+      this.spared.push({ k: s.k, name: s.name, fleet: s.fleet, honor: true });
       if (f.ends) f.ends(s, 'adrift'); else { s.gone = true; s.adrift = true; }
-      f.say('mercy', { choice: 'accept', k: s.k, name: s.name });
-      return { choice: 'accept', k: s.k, bounty: 0 };
+      f.say('mercy', { choice: 'accept', k: s.k, name: s.name, honor: true });
+      return { choice: 'accept', k: s.k, bounty: 0, honor: true };
     }
     if (choice === 'offer') {
       s.spared = true;
@@ -228,8 +248,9 @@ export class MercySystem {
       f.say('mercy', { choice: 'offer', k: s.k, name: s.name, bounty: h.offer.bounty });
       return { choice: 'offer', k: s.k, bounty: h.offer.bounty, heal: h.offer.heal };
     }
-    // refuse: enemy fights desperately
+    // refuse: enemy fights desperately with faster lock & harder shots
     s.desperate = true;
+    s.harm = Math.round((s.harm || 18) * 1.15);
     f.say('mercy', { choice: 'refuse', k: s.k, name: s.name });
     return { choice: 'refuse', k: s.k, bounty: 0 };
   }

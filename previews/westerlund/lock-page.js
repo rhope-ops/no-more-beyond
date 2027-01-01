@@ -17,7 +17,10 @@ const URL_OVER = { ...(q.has('realguns') && { realGuns: true }), ...(q.get('mode
 function fits() { if (!modelOf(set.fleet, set.ship)) set.ship = 'small'; if (!FLEETS[set.foe][set.size]) set.size = 'small'; }
 // the difficulty test (ladder-page.js) plays the same fights in its own order: it stands before this file and takes the place of the setup, the tutorial and the end
 const LAD = window.LADDER || null; if (LAD) set = { ...set, mode: 'quick', settled: false, ...LAD.set, how: { ...HOW } };
-const S = { f: null, stage: null, hud: null, cur: { x: innerWidth / 2, y: innerHeight / 2 }, weave: false, last: 0, held: null, paused: false, over: false, made: -1, tally: null, lesson: null, ears, hand: new Hand(), menu: null, menuKind: null, run: new CombatRun({ seed: 7, ownModel: set.custom?.own?.model || 'exuPship2' }), runEnc: null }; window.lock = S;
+const KEPT_RUN = 'nmb-lock-run';
+let _savedRun = null; try { _savedRun = JSON.parse(localStorage.getItem(KEPT_RUN)); } catch { /* none */ }
+const S = { f: null, stage: null, hud: null, cur: { x: innerWidth / 2, y: innerHeight / 2 }, weave: false, last: 0, held: null, paused: false, over: false, made: -1, tally: null, lesson: null, ears, hand: new Hand(), menu: null, menuKind: null, run: _savedRun ? CombatRun.fromJSON(_savedRun) : new CombatRun({ seed: 1 + Math.floor(Math.random() * 99999), ownModel: set.custom?.own?.model || 'exuPship2' }), runEnc: null }; window.lock = S;
+const keepRun = () => { if (!LAD) try { localStorage.setItem(KEPT_RUN, JSON.stringify(S.run.toJSON())); } catch { /* not kept */ } };
 // the digits of the HUD wait for no letter on the page: without this the first ones stand in another font
 for (const w of [400, 500, 600]) document.fonts?.load?.(`${w} 30px "Saira Condensed"`, 'Aa0123456789.')?.catch?.(() => {});
 const keep = () => { if (!LAD) try { localStorage.setItem(KEPT, JSON.stringify(set)); } catch { /* not kept */ } }, say = (t) => { $('where').textContent = t; $('where').hidden = !t; }, fault = (t) => { say(''); const p = document.createElement('p'); p.className = 'fault'; p.role = 'alert'; p.textContent = t; $('start').prepend(p); $('start').scrollTop = 0; }; // on the first screen, on top: a word under it nobody would see
@@ -70,16 +73,16 @@ function runBoard() {
   if (!S.runEnc || S.runEnc.port !== R.atPort) S.runEnc = R.nextFight();
   const enc = S.runEnc, ownR = rosterOf(R.ownModel);
   const rankBar = RENOWN_RANKS.map((rk) => `<span class="rank${rk === R.renown ? ' on' : ''}">${rk}</span>`).join('');
-  const rivalsHtml = R.rivals.length ? R.rivals.map((rv) => `<span class="tag">${rv.name} · ${rosterOf(rv.model).name} (${rv.alive ? 'active' : 'defeated'})</span>`).join(' ') : '<span class="empty-note">No rivals yet — paths cross during the run.</span>';
+  const rivalsHtml = R.rivals.length ? R.rivals.map((rv) => `<div class="rival-line"><span class="tag">${rv.name}</span><span>${rosterOf(rv.model).name} (${rv.alive ? 'active' : 'defeated'})</span></div>`).join('') : '<span class="empty-note">No rivals yet — paths cross during the run.</span>';
   const body = R.atPort
     ? `<div class="own-card"><b>Port stop (after fight ${R.fightNo})</b><div class="meta">Hull: ${Math.round(R.hullFrac * 100)}% · Bounties: ${R.bounty} cr · Every ${PORT_EVERY} fights opens port refit.</div><div class="row port-btns"><button class="port-cta" data-act="port-repair">Repair hull & leave port</button><button class="port-sec" data-act="port-leave">Leave without repair</button></div></div>`
     : `<div class="own-card"><b>Fight ${enc.fightNo}${enc.isElite ? ` · ELITE: ${enc.eliteName}` : ''}${enc.rival ? ` · RIVAL: ${enc.rival.name}` : ''}</b><div class="meta">Terrain: ${TERRAINS[enc.terrain].name} · Goal: ${enc.goal ? GOAL_KINDS[enc.goal].name : 'Destroy enemies'} · Bounty: ${enc.reward} cr · Enemies: ${enc.custom.foes.map((x) => rosterOf(x.model).name).join(', ')}</div></div>`;
   return `<section class="side"><h2>Commander & Ship</h2>
 <div class="own-card"><b>${ownR.name}</b><div class="meta">Hull carried over: ${Math.round(R.hullFrac * 100)}% · Bounties: ${R.bounty} cr · Fights completed: ${R.fightNo}</div></div>
 <div class="run-ranks"><span>Commander Renown</span>${rankBar}</div>
-<div class="roster-row"><div class="roster-top"><label>Slugs <select aria-label="Run slug type" data-c="slug">${slugOpts(set.slug || 'standard')}</select></label><button data-act="run-reset">New run</button></div></div>
-<div class="subhead"><h3>Rivals (${R.rivals.length}/2)</h3></div><div class="row-meta">${rivalsHtml}</div></section>
-<section class="side"><h2>Next encounter</h2>${body}
+<div class="roster-row"><div class="roster-top run-tools"><label>Slugs <select aria-label="Run slug type" data-c="slug">${slugOpts(set.slug || 'standard')}</select></label><button class="del" data-act="run-reset">New run</button></div></div>
+<div class="subhead"><h3>Rivals (${R.rivals.length}/2)</h3></div><div class="rival-list">${rivalsHtml}</div></section>
+<section class="side"><h2>${R.atPort ? 'Port' : 'Next encounter'}</h2>${body}
 ${R.history.length ? `<div class="subhead"><h3>Recent fights</h3></div><div class="roster-list">${R.history.slice(-3).reverse().map((h) => `<div class="row-meta">Fight ${h.fightNo}: ${h.won ? 'Won' : 'Lost'} · Efficiency ${h.eff}% · Renown ${h.renown} · Hull ${Math.round(h.hullFrac * 100)}%</div>`).join('')}</div>` : ''}</section>`;
 }
 function setup() {
@@ -127,9 +130,9 @@ $('start').addEventListener('click', (e) => {
   const act = b.dataset.act, at = $('start').scrollTop;
   if (act === 'go') return void begin();
   if (act === 'measure') return void measure();
-  if (act === 'port-repair') { S.run.visitPort({ repair: true }); S.runEnc = S.run.nextFight(); setup(); return; }
-  if (act === 'port-leave') { S.run.visitPort({ repair: false }); S.runEnc = S.run.nextFight(); setup(); return; }
-  if (act === 'run-reset') { S.run = new CombatRun({ seed: 1 + Math.floor(Math.random() * 9999), ownModel: set.custom?.own?.model || 'exuPship2' }); S.runEnc = null; setup(); return; }
+  if (act === 'port-repair') { S.run.visitPort({ repair: true }); keepRun(); S.runEnc = S.run.nextFight(); setup(); return; }
+  if (act === 'port-leave') { S.run.visitPort({ repair: false }); keepRun(); S.runEnc = S.run.nextFight(); setup(); return; }
+  if (act === 'run-reset') { S.run = new CombatRun({ seed: 1 + Math.floor(Math.random() * 99999), ownModel: set.custom?.own?.model || 'exuPship2' }); keepRun(); S.runEnc = null; setup(); return; }
   if (act === 'toggle-skip') { set.skipLesson = !set.skipLesson; keep(); setup(); return refocus('[data-act="toggle-skip"]', at); }
   if (act === 'toggle-settled') { set.settled = set.settled === false; keep(); setup(); return refocus('[data-act="toggle-settled"]', at); }
   if (act === 'preset') { const p = CUSTOM_PRESETS[b.dataset.to]; if (p) { set.mode = 'custom'; set.scenario = 'standard'; set.custom = p.spec(); keep(); setup(); refocus(`[data-act="preset"][data-to="${b.dataset.to}"]`, at); } return; }
@@ -228,7 +231,9 @@ function finish() {
   let runNote = '';
   if (set.mode === 'run' && S.runEnc && !S.runEnc.port) {
     const mercyBounty = (f.plan?.mercy?.offersTaken || []).reduce((a, x) => a + (x.offer?.bounty || 0), 0);
-    const rec = S.run.record(S.runEnc, { won: !!f.over.won, hullFrac: Math.max(0, f.me.hull / Math.max(1, f.me.full)), perfect: T.perfect, strikes: T.strikes, dodges: T.dodges, struck: T.struck, mercyBounty, shipLost });
+    const mercyHonor = (f.plan?.mercy?.spared || []).filter((x) => x.honor).length;
+    const rec = S.run.record(S.runEnc, { won: !!f.over.won, hullFrac: Math.max(0, f.me.hull / Math.max(1, f.me.full)), perfect: T.perfect, strikes: T.strikes, dodges: T.dodges, struck: T.struck, mercyBounty, mercyHonor, shipLost });
+    keepRun();
     S.runEnc = S.run.nextFight();
     runNote = `<p>Combat Efficiency: <b>${rec.eff}%</b> · Commander Renown: <b>${rec.renown}</b> · Bounties: <b>${rec.bounty} cr</b>${mercyBounty ? ` (+${mercyBounty} mercy)` : ''}${rec.atPort ? ' · Port open for refit.' : ''}</p>`;
   }

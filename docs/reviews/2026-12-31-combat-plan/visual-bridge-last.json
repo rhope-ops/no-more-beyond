@@ -1,0 +1,79 @@
+{
+  "mode": "visual",
+  "images": 3,
+  "model": "claude-opus-5-6",
+  "effort": "medium",
+  "usage": {
+    "input_tokens": 5671,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 3706,
+    "output_tokens_details": {
+      "thinking_tokens": 1155
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "usd": 0.0968,
+  "totalUsd": 22.7183,
+  "description": "Only three pictures reached me, and all three are bridge views. They match your Images 5, 6 and 7. Images 1-4 (run/port screen, Q radial combat, Mercy hail, Reach gas) were not in what I received, so I have not checked them and nothing here passes or fails them. IMAGE 5 (Union bridge): A dark, worn grey bridge with a large angular window above a wraparound console of switches, amber buttons and small screens. Outside are a cloudy blue planet and a grey wedge-shaped warship inside a broken amber honeycomb shield. White streaks with trails run from lower left to upper right, with two impact flashes on the left end of the ship. The HUD has a white ticked ring on the ship, a segmented teal arc to its right, a larger thin ring at window centre with a green/red arc at its bottom, and a blue line with two dots. Three uniformed crew sit at consoles, seen through the side openings. IMAGE 6 (No More Beyond bridge): A smooth, near-black bridge with curved ribs and a wide window. Outside are the top of the own ship's dark bow, a faint violet shield dome, a planet at right, a pale ship under the central reticle and a second pale ship at upper right in corner brackets. A red line runs from the upper-right ship down to the central ship, crossed by a short green arc. Tall white/blue arcs stand left and right of the reticle. No people are visible. IMAGE 7 (asteroid/carrier/fighters): A worn industrial bridge with handrails, knobs and switches. Outside are many grey asteroids, dust, small explosions, two groups of three fighters with trails, and a large grey ship in a pale blue ring labelled 'TRGT: CARRIER' and 'RNG: 48.2 KM'. An amber scale arc is at right. A tilted translucent wheel at bottom centre reads FIRE CTRL, SHIELD, TACTICAL, SYS. No people are visible.",
+  "findings": [
+    {
+      "severity": "MAJOR",
+      "place": "Images 1-4 (01-run-port-1366, 02-fighters-q-radial-1707, 03-mercy-boarding-1707, 04-reach-gas-2560)",
+      "problem": "These four pictures were not received. This is a gap in the review, not a rendering fault. The live UI checks (overlap, clipping, contrast, Q radial, hail banner, tether prompt) could not be done.",
+      "repair": "Resend the four screenshots and do not count this review as a pass for them."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Image 6, red line from the upper-right ship (about x 935, y 240) to the central ship (about x 715, y 352)",
+      "problem": "The line ends at the central ship's stern, not at the viewer's bow. It reads as one ship firing on another, or as a link between them, so the threat to the player is unclear.",
+      "repair": "Bring the threat line toward the viewer's own bow and shield, growing in width with proximity, and place the green counter arc in front of the own ship."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Image 5, centre window, large thin ring (centre about x 672, y 378) and target ring (centre about x 819, y 301)",
+      "problem": "The two rings overlap and compete. The large ring, blue dotted line and green/red arc have no clear meaning, and the green/red arc sits on the bright planet, where it is easy to miss.",
+      "repair": "Keep one dominant target ring, separate the dodge arc from it, and give the arc a dark backing or stronger stroke."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Image 5, white streaks at left and centre of the window",
+      "problem": "The streaks travel away from the viewer's side toward the enemy, so they read as outgoing fire. No incoming attack is visible, so the dodge arc has nothing to respond to.",
+      "repair": "Add one clearly incoming projectile tied to the dodge arc, in a different colour from own fire."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Image 5, side openings at left and right",
+      "problem": "The crew appear beyond thick window-like frames, with space visible behind them. It is unclear whether they are in the same room, in side compartments or in a reflection.",
+      "repair": "Seat the crew clearly inside the same bridge, or make the side openings read as internal doorways."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Image 7, radial wheel at bottom centre (about x 745, y 547)",
+      "problem": "The labels are readable, but the wheel is tilted, translucent and low in the window, and it touches the asteroid at its left edge. No segment is clearly selected. Its four labels also differ from the six squadron commands described for the Q menu in Image 2.",
+      "repair": "Face the wheel to the viewer, darken its backing, highlight the selected segment, and use the real squadron commands if it represents the Q menu."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Image 7, fighter groups at upper left (about x 520, y 257) and right of centre (about x 855, y 408)",
+      "problem": "The two groups look nearly identical and have no friend/foe markers or threat cue. An ambush is not readable.",
+      "repair": "Add distinct friendly and hostile markers, and one clear approach cue for the hostile group."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Image 6, tiny marks beside the left and right arcs (about x 391, y 377 and x 951, y 377); Image 5, tiny marks beside the teal arc (about x 940, y 190 and x 986, y 301)",
+      "problem": "The micro-text is too small to read and works only as noise.",
+      "repair": "Remove it or replace it with short labels at a readable size."
+    }
+  ],
+  "toy_or_impossible": "Nothing looks like a toy, lego, blocks or plastic. Ships, asteroids and bridge interiors have convincing metal and rock surfaces. Some physical points are doubtful: in Image 7 the asteroid field is extremely dense, and the carrier looks very large for a stated 48.2 km unless the view is magnified or the ship is enormous. Smoke-like trails in vacuum (Images 5 and 7) are a stylistic choice. The side compartments in Image 5 are spatially confusing but not clearly impossible.",
+  "occlusions": "No major occlusion in the three pictures received. Image 5: the target ring's left edge crosses the impact flashes, and the large ring crosses the streaks, but both stay visible. Image 6: the right-hand HUD arc crosses the red line near x 890-915, y 250-262, a small interruption. The green arc also crosses the line, apparently on purpose. Image 7: no incoming attack is identifiable, and the target text and wheel labels are uncovered and readable. Images 1-4 could not be checked.",
+  "people": "Only Image 5 shows people, three in total. Exact jobs are not labelled, so the roles are inferred from their seats. (1) Far left, woman with dark tied-back hair: seated console operator; her visible hand is at the console and holds no visible object, and the other hand is not clearly visible. (2) Left, man with short dark hair: seated console operator; both hands are on the controls, with nothing visible in either. (3) Right, person with short dark hair: seated console operator; both hands are at the controls, with nothing visible in either. Images 6 and 7 show no people.",
+  "likeness": "No logo, brand name or exact copy of a known design is visible. There are only general genre echoes: the grey wedge-shaped warship in Image 5 loosely recalls Star Wars capital ships, and the worn switch-filled bridge in Image 7 loosely recalls the industrial look of Alien. The pale, detailed ships in Image 6 are generic film-style science fiction. I see no specific likeness that requires a change."
+}

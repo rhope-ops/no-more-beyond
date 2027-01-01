@@ -336,9 +336,9 @@ export class CombatPlan {
     this.goal = goalKind ? new GoalSystem(f, goalKind) : null;
   }
 
-  get busyPrompt() { return !!this.prompt || !!this.mercy.hail; }
+  get busyPrompt() { return !!this.prompt || !!this.mercy.hail || this.reach.state !== 'idle'; }
 
-  // Strictly one prompt at a time — real moving object approaching the ship (waits if mercy hail is open too)
+  // Strictly one prompt at a time — real moving object approaching the ship (waits if mercy hail or Reach grab is active)
   enqueue(p) {
     if (this.busyPrompt) return false;
     const t0 = this.f.t;
@@ -349,7 +349,7 @@ export class CombatPlan {
       progress: 0,
       resolved: false,
     };
-    this.f.say('prompt', { kind: p.kind, label: p.label, key: p.key, hit: this.prompt.hit });
+    this.f.say('prompt', { kind: p.kind, label: p.label, key: p.key, from: p.from ?? null, hit: this.prompt.hit });
     return true;
   }
 
@@ -372,15 +372,16 @@ export class CombatPlan {
     return false;
   }
 
-  // Incoming damage multiplier from terrain rock cover
-  coverMul() { return this.terrain?.inCover ? this.terrain.cfg.coverMul : 1.0; }
+  // Incoming damage multiplier from terrain cover (rocks OR gas nebula)
+  coverMul() { return (this.terrain?.inCover || this.terrain?.inGas) ? this.terrain.cfg.coverMul : 1.0; }
 
-  // Enemy firing-solution speed multiplier from faction tactics + gas/rocks terrain
+  // Enemy firing-solution speed multiplier from faction tactics + desperate mercy refusal + gas/rocks terrain + press order
   enemySolveMul(s) {
     const fMul = s?.solveMul ?? tacticOf(s?.fleet).solveMul;
     const tMul = this.terrain?.cfg?.lockMul ?? 1.0;
     const pressMul = this.order === 'press' ? 1.08 : this.order === 'break' ? 0.92 : 1.0;
-    return fMul * tMul * pressMul;
+    const despMul = s?.desperate ? 1.18 : 1.0;
+    return fMul * tMul * pressMul * despMul;
   }
 
   // A missed prompt changes the fight (chips shields/hull) and NEVER ends it (hull floor >= 1)
@@ -408,7 +409,6 @@ export class CombatPlan {
       if (id === 'focus') m.target = f.cur;
       else if (id === 'flank') {
         m.target = f.cur;
-        // Swing escort azimuth wide for flank angle
         m.way?.slide?.([Math.cos(m.k) * 280, 0, Math.sin(m.k) * 280], f.t, 1.4, 3);
       } else if (id === 'break') {
         m.recover = f.t + 5;
@@ -421,11 +421,12 @@ export class CombatPlan {
     return true;
   }
 
-  // Damage multiplier from pre-battle slug choice + escort flank bonus + carrier weak point + terrain ambush
+  // Damage multiplier from pre-battle slug choice + continuous escort press/flank bonus + carrier weak point + terrain ambush
   slugMultiplier(target, hitShield, fromMate = false) {
     const s = slugOf(this.slug);
     let mul = hitShield ? s.shield : s.hull;
     if (fromMate && this.order === 'flank') mul *= 1.35;
+    if (fromMate && this.order === 'press') mul *= 1.22;
     if (target?.isCarrier) mul *= 1.25;
     if (this.terrain?.ambushReady) mul *= 1.3;
     return mul;
@@ -445,14 +446,16 @@ export class CombatPlan {
         p.onMiss?.();
       }
     }
-    // Apply escort Q-order continuous effects
+    // Apply continuous escort Q-order effects
     if (this.order === 'break') {
       for (const m of f.mates) if (!m.gone) m.sh = Math.min(m.top, m.sh + m.top * 0.06 * dt);
+    } else if (this.order === 'press') {
+      for (const m of f.mates) if (!m.gone && m.gun > 0) m.gun = Math.max(0, m.gun - dt * 0.25);
     }
     // Step all subsystems
     this.terrain.step(dt);
     this.fighters?.step(dt, this);
-    this.mercy.step(dt, this);
+    this.mercy.step(dt, this, folderTimeOf);
     this.chase?.step(dt, this);
     this.boarding.step(dt, this);
     this.reach.step(dt, this);

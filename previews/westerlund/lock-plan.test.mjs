@@ -294,3 +294,71 @@ test('Step 11: The Run (port after 3, hull carryover even on goal loss, mercy bo
   assert.equal(fHold.over?.won, true);
   assert.equal(fHold.over?.why, 'held_out');
 });
+
+test('R2 locks: mercy timeout/honor/desperate, Reach busyPrompt, fleeing exit, press bonus, courier engine timer, gas coverMul, Run persistence & repair economy', () => {
+  // 1) Mercy hail timeout (8 s -> auto-refuse -> desperate buff -> queue resumes!)
+  const fM = new Fight(buildFightSpec({
+    mode: 'custom', settled: true,
+    custom: { own: { model: 'exuPship2', level: 6 }, escorts: [], foes: [{ model: 'gfdAship2', level: 5, does: 'attack' }, { model: 'gfdAship2', level: 5, does: 'attack' }] },
+  }, { seed: 31 }));
+  const harm0 = fM.s[1].harm, mul0 = fM.plan.enemySolveMul(fM.s[1]);
+  fM.s[1].hull = fM.s[1].full * 0.2;
+  fM.plan.mercy.step(DT, fM.plan);
+  assert.ok(fM.plan.mercy.hail, 'hail opens');
+  assert.equal(fM.plan.enqueue({ kind: 'mine', label: 'MINE', key: 'Right', dur: 1.5 }), false, 'blocked during hail');
+  fM.t += 8.5;
+  fM.plan.mercy.step(DT, fM.plan);
+  assert.equal(fM.plan.mercy.hail, null, 'unanswered hail expires after timeout');
+  assert.equal(fM.s[1].desperate, true, 'expired hail auto-refuses into desperate');
+  assert.ok(fM.s[1].harm > harm0, 'desperate increases enemy harm');
+  assert.ok(fM.plan.enemySolveMul(fM.s[1]) > mul0, 'desperate speeds enemy lock');
+  assert.equal(fM.plan.enqueue({ kind: 'mine', label: 'MINE', key: 'Right', dur: 1.5 }), true, 'prompt queue resumes after expiry');
+
+  // 2) Active Reach grab blocks all other prompts (grabbed & pulling)
+  const fR = new Fight(buildFightSpec({ mode: 'custom', settled: true, scenario: 'reach', custom: PLAN_SCENARIOS.reach.preset() }, { seed: 32 }));
+  fR.plan.reach.state = 'grabbed';
+  assert.equal(fR.plan.busyPrompt, true, 'grabbed state blocks other prompts');
+  assert.equal(fR.plan.enqueue({ kind: 'mine', label: 'MINE', key: 'Right', dur: 1.5 }), false);
+  fR.plan.reach.state = 'pulling';
+  assert.equal(fR.plan.busyPrompt, true, 'pulling state blocks other prompts');
+  assert.equal(fR.plan.enqueue({ kind: 'boarding', label: 'POD', key: 'Right', dur: 1.5 }), false);
+
+  // 3) Press order gives continuous escort fire bonus
+  assert.equal(fR.qOrder('press'), true);
+  assert.ok(fR.plan.slugMultiplier(fR.s[1], false, true) > fR.plan.slugMultiplier(fR.s[1], false, false), 'press order boosts escort hit damage');
+
+  // 4) Fleeing foe actually folds out after its folder timer
+  const fFl = new Fight(buildFightSpec({
+    mode: 'custom', settled: true,
+    custom: { own: { model: 'exuPship2', level: 6 }, escorts: [], foes: [{ model: 'gfdAship2', level: 5 }, { model: 'gfdAship2', level: 5 }, { model: 'gfdAship2', level: 5 }] },
+  }, { seed: 33 }));
+  fFl.s[3].hull = fFl.s[3].full * 0.2;
+  fFl.plan.mercy.step(DT, fFl.plan, () => 2.0);
+  assert.ok(fFl.plan.mercy.fleeing.has(3), 'foe 3 decides to flee once');
+  for (let i = 0; i < 60 * 2.5; i++) fFl.plan.mercy.step(DT, fFl.plan, () => 2.0);
+  assert.equal(fFl.s[3].gone, true, 'fleeing foe exits battle once folder finishes');
+
+  // 5) Courier targetTime follows engine size strictly & gas coverMul is 0.85
+  const fSmallC = new Fight(buildFightSpec({ mode: 'custom', settled: true, terrain: 'gas', scenario: 'courier', custom: { own: { model: 'exuPship2', level: 5 }, escorts: [], foes: [{ model: 'jsnPship1', level: 5 }] } }, { seed: 34 }));
+  const fBigC = new Fight(buildFightSpec({ mode: 'custom', settled: true, terrain: 'gas', scenario: 'courier', custom: { own: { model: 'exuPship2', level: 5 }, escorts: [], foes: [{ model: 'gfdRrole8', level: 5 }] } }, { seed: 35 }));
+  assert.ok(fSmallC.plan.goal.targetTime < fBigC.plan.goal.targetTime, 'small courier folds faster than capital');
+  assert.equal(fSmallC.plan.coverMul(), 0.85, 'gas nebula coverMul applies');
+
+  // 6) CombatRun JSON round-trip, affordable-only port repair, shipLost fee, and mercyHonor promotion
+  const r0 = new CombatRun({ seed: 42, ownModel: 'exuPship2' });
+  r0.record(r0.nextFight(), { won: true, hullFrac: 0.5, perfect: 0, strikes: 5, dodges: 0, struck: 3, mercyHonor: 1 });
+  assert.equal(r0.renown, 'C', 'mercy honor promotes Renown D -> C even on low efficiency');
+  const rRestored = CombatRun.fromJSON(r0.toJSON());
+  assert.equal(rRestored.z, r0.z);
+  assert.equal(rRestored.bounty, r0.bounty);
+  assert.equal(rRestored.hullFrac, r0.hullFrac);
+  assert.equal(rRestored.renown, r0.renown);
+  const bBeforeLoss = rRestored.bounty;
+  rRestored.record(rRestored.nextFight(), { won: false, hullFrac: 0, shipLost: true });
+  assert.ok(rRestored.bounty < bBeforeLoss, 'shipLost charges replacement fee from bounties');
+  rRestored.bounty = 0;
+  rRestored.hullFrac = 0.4;
+  rRestored.atPort = true;
+  rRestored.visitPort({ repair: true });
+  assert.equal(rRestored.hullFrac, 0.4, '0 credits buys 0 hull repair at port');
+});

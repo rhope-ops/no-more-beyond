@@ -4,6 +4,9 @@
 // Pure rules (no DOM, no Three.js).
 import { ROSTER, randomCustom } from './lock-roster.js';
 import { FLEETS } from './lock-fleets.js';
+import { classOfLen } from './lock-real.js';
+const _COURIER_SPOOL = [18, 22, 30, 40, 52, 65, 78];
+const _folderOf = (ship) => _COURIER_SPOOL[Math.max(0, Math.min(_COURIER_SPOOL.length - 1, classOfLen(ship?.len || 400)))];
 
 // ---------- Terrain: Cover & Ambush in Rocks and Gas
 export const TERRAINS = {
@@ -62,11 +65,12 @@ export class GoalSystem {
     this.convoy = this.kind === 'convoy'
       ? [{ name: 'Freighter I', hull: 120, full: 120, alive: true }, { name: 'Freighter II', hull: 120, full: 120, alive: true }]
       : [];
-    // Courier: fast small enemy ship spooling its fixed folder drive
+    // Courier: fast enemy ship spooling its fixed folder drive based strictly on its engine/ship size
     this.courierIdx = this.kind === 'courier' ? (f.foes[0]?.k ?? 1) : null;
+    this.targetTime = this.kind === 'courier' ? _folderOf(f.s[this.courierIdx]) : this.cfg.targetTime;
   }
 
-  get progress() { return Math.min(1, this.elapsed / Math.max(1, this.cfg.targetTime)); }
+  get progress() { return Math.min(1, this.elapsed / Math.max(1, this.targetTime)); }
 
   step(dt) {
     const f = this.f;
@@ -86,7 +90,7 @@ export class GoalSystem {
       if (!this.convoy.some((c) => c.alive)) {
         this.done = true; this.won = false;
         f.over = { won: false, why: 'convoy_lost', t: f.t };
-      } else if (this.elapsed >= this.cfg.targetTime || aliveFoes === 0) {
+      } else if (this.elapsed >= this.targetTime || aliveFoes === 0) {
         this.done = true; this.won = true;
         f.over = { won: true, why: 'convoy_saved', t: f.t };
       }
@@ -95,12 +99,12 @@ export class GoalSystem {
       if (!c || c.gone) {
         this.done = true; this.won = true;
         f.over = { won: true, why: 'courier_stopped', t: f.t };
-      } else if (this.elapsed >= this.cfg.targetTime) {
+      } else if (this.elapsed >= this.targetTime) {
         this.done = true; this.won = false;
         f.over = { won: false, why: 'courier_escaped', t: f.t };
       }
     } else if (this.kind === 'holdout') {
-      if (this.elapsed >= this.cfg.targetTime || !f.foes.some((s) => !s.gone)) {
+      if (this.elapsed >= this.targetTime || !f.foes.some((s) => !s.gone)) {
         this.done = true; this.won = true;
         f.over = { won: true, why: 'held_out', t: f.t };
       }
@@ -137,6 +141,30 @@ export class CombatRun {
     this.portsVisited = 0;
   }
 
+  toJSON() {
+    return {
+      seed: this.seed, z: this.z, ownModel: this.ownModel, fightNo: this.fightNo,
+      hullFrac: this.hullFrac, bounty: this.bounty, renownIdx: this.renownIdx,
+      history: this.history, rivals: this.rivals, atPort: this.atPort, portsVisited: this.portsVisited,
+    };
+  }
+
+  static fromJSON(raw) {
+    const r = new CombatRun({ seed: raw?.seed || 1, ownModel: raw?.ownModel || 'exuPship2' });
+    if (raw && typeof raw === 'object') {
+      r.z = Number(raw.z) || r.z;
+      r.fightNo = Number(raw.fightNo) || 0;
+      r.hullFrac = typeof raw.hullFrac === 'number' ? raw.hullFrac : 1.0;
+      r.bounty = Number(raw.bounty) || 0;
+      r.renownIdx = typeof raw.renownIdx === 'number' ? Math.max(0, Math.min(RENOWN_RANKS.length - 1, raw.renownIdx)) : r.renownIdx;
+      r.history = Array.isArray(raw.history) ? raw.history : [];
+      r.rivals = Array.isArray(raw.rivals) ? raw.rivals : [];
+      r.atPort = !!raw.atPort;
+      r.portsVisited = Number(raw.portsVisited) || 0;
+    }
+    return r;
+  }
+
   rng() { this.z = (this.z * 16807) % 2147483647; return this.z / 2147483647; }
   get renown() { return RENOWN_RANKS[this.renownIdx]; }
 
@@ -154,6 +182,11 @@ export class CombatRun {
     // Goal roll (~50% of run fights have an objective: convoy / courier / holdout)
     const rG = this.rng();
     const goal = rG < 0.18 ? 'convoy' : rG < 0.36 ? 'courier' : rG < 0.52 ? 'holdout' : null;
+    if (goal === 'courier' && custom.foes[0]) {
+      // Put a fast corvette/frigate hull in the courier slot so its engine-size folder spool is genuinely swift
+      const small = ROSTER.filter((x) => x.cls <= 2);
+      if (small.length) custom.foes[0] = { model: small[Math.floor(this.rng() * small.length)].model, level: Math.max(4, Math.min(8, Math.round(custom.foes[0].level || 5))), does: 'runs' };
+    }
 
     // Rare elite (~18% chance after fight 2)
     const isElite = n >= 3 && this.rng() < 0.18;
@@ -168,7 +201,6 @@ export class CombatRun {
       rival.lastSeen = n;
       const rSlot = isElite && custom.foes.length > 1 ? 1 : 0;
       if (rSlot === 0 && isElite) {
-        // Only mark elite if it actually remains in the fight
         custom.foes.push({ model: rival.model, level: Math.min(10, rival.level + 1), does: 'attack' });
       } else {
         custom.foes[rSlot] = { model: rival.model, level: Math.min(10, rival.level + 1), does: 'attack' };
@@ -183,16 +215,22 @@ export class CombatRun {
     };
   }
 
-  // Record fight outcome, update hull carry-over (never free-heal on goal failure!), bounties (including mercy offers), Efficiency %, Renown F..S, rivals, and port-after-3
-  record(encounter, { won = true, hullFrac = 0.8, perfect = 2, strikes = 4, dodges = 2, struck = 0, mercyBounty = 0, shipLost = false, escapedFoe = null } = {}) {
+  // Record fight outcome, update hull carry-over (never free-heal on goal failure!), bounties (including mercy offers & replacement fee), Efficiency %, Renown F..S, rivals, and port-after-3
+  record(encounter, { won = true, hullFrac = 0.8, perfect = 2, strikes = 4, dodges = 2, struck = 0, mercyBounty = 0, mercyHonor = 0, shipLost = false, escapedFoe = null } = {}) {
     this.fightNo++;
     const eff = combatEfficiency({ hullFrac, perfect, strikes, dodges, struck });
-    // Keep real remaining hull even when a goal fails (courier escaped / convoy lost); only replace hull on actual ship destruction
-    this.hullFrac = shipLost ? 1.0 : Math.max(0.05, Math.min(1, hullFrac));
+    // Keep real remaining hull even when a goal fails; on true ship loss, deduct a replacement fee (50% bounty) + renown drop
+    if (shipLost) {
+      const fee = Math.round(this.bounty * 0.5);
+      this.bounty = Math.max(0, this.bounty - fee);
+      this.hullFrac = 1.0;
+    } else {
+      this.hullFrac = Math.max(0.05, Math.min(1, hullFrac));
+    }
 
     if (won) {
       this.bounty += (encounter.reward || 300) + Math.max(0, mercyBounty);
-      if (eff >= 75 || encounter.isElite || encounter.rival) this.renownIdx = Math.min(RENOWN_RANKS.length - 1, this.renownIdx + 1);
+      if (eff >= 75 || encounter.isElite || encounter.rival || mercyHonor > 0) this.renownIdx = Math.min(RENOWN_RANKS.length - 1, this.renownIdx + 1);
       if (encounter.rival) encounter.rival.alive = false;
     } else {
       this.bounty += Math.max(0, mercyBounty);
@@ -222,15 +260,17 @@ export class CombatRun {
     return entry;
   }
 
-  // Visit port after every 3 fights: repair hull for credits and resume run
+  // Visit port after every 3 fights: repair ONLY the share of hull the player can pay for
   visitPort({ repair = true } = {}) {
     if (!this.atPort) return { ok: false };
     let spent = 0;
-    if (repair && this.hullFrac < 1) {
-      const cost = Math.min(this.bounty, Math.round((1 - this.hullFrac) * 400));
-      this.bounty -= cost;
-      spent = cost;
-      this.hullFrac = 1.0;
+    if (repair && this.hullFrac < 1 && this.bounty > 0) {
+      const fullCost = Math.round((1 - this.hullFrac) * 400);
+      const spend = Math.min(this.bounty, fullCost);
+      const gain = fullCost > 0 ? (1 - this.hullFrac) * (spend / fullCost) : 0;
+      this.bounty -= spend;
+      spent = spend;
+      this.hullFrac = Math.min(1.0, this.hullFrac + gain);
     }
     this.portsVisited++;
     this.atPort = false;
