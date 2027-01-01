@@ -68,6 +68,8 @@ function fmtTime(s) {
 }
 
 function stopAudio() {
+  stopVictoryTimers?.();
+  stopVictoryTimers = null;
   if (current) {
     cancelAnimationFrame(current.raf);
     current.audio.pause();
@@ -124,7 +126,9 @@ function playTrack(url, key, deckEl, btnEl, barEl, timeEl) {
 
 function metricDetails(m, likeness, item) {
   if (!m) return '<span class="muted">Not measured yet</span>';
-  const ok = m.clicks === 0 && m.tp_db <= -1.0;
+  const hfOk = m.peak_hf_db <= -14.0;
+  const beepOk = (m.beep_db ?? 0) <= 45.0;
+  const ok = m.clicks === 0 && m.tp_db <= -1.0 && hfOk && beepOk;
   const sumCls = ok ? 'metric-ok' : 'metric-bad';
   const sumText = ok
     ? `DSP: PASS · ${m.lufs.toFixed(1)} LUFS · 0 clicks`
@@ -134,16 +138,20 @@ function metricDetails(m, likeness, item) {
     : '';
   const clickCls = m.clicks === 0 ? 'metric-ok' : 'metric-bad';
   const tpCls = m.tp_db <= -1.0 ? 'metric-ok' : 'metric-bad';
-  const hfCls = m.peak_hf_db <= -14 ? 'metric-ok' : 'metric-bad';
+  const hfCls = hfOk ? 'metric-ok' : 'metric-bad';
+  const beepCls = beepOk ? 'metric-ok' : 'metric-bad';
   return `<details class="dsp-details">
     <summary><span class="${sumCls}">${sumText}</span>${likeHtml ? ` · ${likeHtml}` : ''} <span class="muted">(Details)</span></summary>
     <div class="metrics-row">
       <span>LUFS <b>${m.lufs.toFixed(1)}</b></span>
+      <span>RMS <b>${(m.rms_db ?? 0).toFixed(1)}</b> dB</span>
       <span class="${tpCls}">TP <b>${m.tp_db.toFixed(1)}</b> dB</span>
       <span class="${clickCls}">Clicks <b>${m.clicks}</b></span>
       <span>DC <b>${m.dc.toFixed(4)}</b></span>
+      <span>Seam <b>${(m.seam ?? 0).toFixed(3)}</b></span>
       <span class="${hfCls}">HFpk <b>${m.peak_hf_db.toFixed(1)}</b> dB</span>
       <span>Harsh <b>${m.harsh_db >= 0 ? '+' : ''}${m.harsh_db.toFixed(1)}</b> dB</span>
+      <span class="${beepCls}">Beep <b>${(m.beep_db ?? 0).toFixed(1)}</b></span>
       ${likeHtml}
     </div>
   </details>`;
@@ -371,16 +379,19 @@ function openExport() {
 }
 
 async function init() {
+  let metricsLoaded = false;
   try {
     const r = await fetch('./music-metrics.json');
-    if (r.ok) metrics = await r.json();
+    if (r.ok) { metrics = await r.json(); metricsLoaded = Object.keys(metrics).length > 0; }
   } catch { /* metrics optional */ }
 
   if (audioBase) {
-    $('audioStatus').textContent = `Audio source: ${audioBase}`;
-    $('audioStatus').className = 'status-pill ok';
+    $('audioStatus').textContent = metricsLoaded ? `Audio source: ${audioBase}` : `Audio source: ${audioBase} · DSP metrics missing`;
+    $('audioStatus').className = metricsLoaded ? 'status-pill ok' : 'status-pill warn';
   } else {
-    $('audioStatus').textContent = 'DSP metrics loaded · Load Audio Folder or pass ?audio=URL to play MP3s';
+    $('audioStatus').textContent = metricsLoaded
+      ? 'DSP metrics loaded · Load Audio Folder or pass ?audio=URL to play MP3s'
+      : 'DSP metrics missing · Load Audio Folder or pass ?audio=URL to play MP3s';
     $('audioStatus').className = 'status-pill warn';
   }
 

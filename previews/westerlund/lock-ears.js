@@ -183,23 +183,40 @@ export class Ears {
   }
   // a shield takes a hit. A slug: the storm wall. Light rounds: cracks in ice. A beam: the field hums, higher when less of it is left. A maker with a shield of its own has that one for all three
   guard1(k, what, s, o) { const own = this.its('shield', k); if (own) { this.play(own, { ...o, rate: what === 'light' ? 1.08 : what === 'beam' ? 1 + .22 * (1 - clamp((s?.sh ?? 1) / (s?.top || 1))) : 1 }); return; } const n = this.blow('shield', k, what === 'beam' ? 'field' : what === 'light' ? 'ice' : 'wall'); (this.skin ??= {})[k] = n; this.play(n, n === 'field' ? { ...o, rate: 1 + .5 * (1 - clamp((s?.sh ?? 1) / (s?.top || 1))) } : o); }
+  // stop any playing or pending victory call cleanly (e.g., when starting a new fight)
+  stopVictory() {
+    this._vt = (this._vt || 0) + 1;
+    if (this.vict && this.c) {
+      const { s, g } = this.vict, t = this.c.currentTime;
+      try { g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + .05); s.stop(t + .06); } catch { /* ended */ }
+    }
+    this.vict = null;
+  }
   // play the graded victory call (tools/music/westerlund_victory_recorded.py) after a won fight, ducking music underneath
-  async victory(faction, efficiency) {
+  async victory(faction, efficiency, onStart) {
+    this.stopVictory();
+    const tok = this._vt;
     const cue = victoryCue(faction, efficiency);
-    if (!this.c || !this.on) return cue;
-    this.duck(-14, cue.duration + 0.4, 1.4);
+    if (!this.c || !this.on) { onStart?.(cue); return cue; }
+    let played = cue;
     let b = await this.load(cue.file);
-    if (!b && cue.fallback !== cue.file) b = await this.load(cue.fallback);
-    if (!b || !this.c || !this.on) return cue;
+    if (!b && cue.fallback !== cue.file) {
+      b = await this.load(cue.fallback);
+      if (b) played = victoryCue('neutral', efficiency);
+    }
+    if (tok !== this._vt) return played;
+    if (!b || !this.c || !this.on) { onStart?.(played); return played; }
+    this.duck(-14, played.duration + 0.4, 1.4);
     const { c } = this, t = c.currentTime, s = c.createBufferSource(), g = c.createGain();
     s.buffer = b;
-    g.gain.value = db([-19, -17, -15][cue.grade.index] - (this.has?.[cue.file]?.[0] ?? -17));
+    g.gain.value = db([-19, -17, -15][played.grade.index] - (this.has?.[played.file]?.[0] ?? -17));
     s.connect(g).connect(this.front);
     s.start(t);
-    this.vict = { cue, s, g, t };
+    this.vict = { cue: played, s, g, t };
     s.onended = () => { if (this.vict?.s === s) this.vict = null; };
-    this.won?.({ cue, t });
-    return cue;
+    onStart?.(played);
+    this.won?.({ cue: played, t });
+    return played;
   }
   // the guns speak: the breath stops at once
   hush1() { if (this.breath) { this.end(this.breath, .012); this.breath = null; } }

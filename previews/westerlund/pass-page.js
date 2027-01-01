@@ -6,7 +6,7 @@ const $ = (id) => document.getElementById(id), esc = (s) => String(s).replace(/[
 let b = null, set = null, o = null, stage = null, marks = null, ears = null, seed = 1, nth = 0, busy = false, ready = false, auto = false, win = null, hit = null, film = null, rows = [], open = null, tried = 0, tone = null, asks = null, fresh = null, arms = false, before = null, perf = null, stopStats = null; const told = new Set();
 const weak = () => { const g = document.createElement('canvas').getContext('webgl2'), x = g?.getExtension('WEBGL_debug_renderer_info'), n = String(g?.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER)); g?.getExtension('WEBGL_lose_context')?.loseContext(); return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(n); }; let soft = null;
 async function begin(q = from?.seed ?? 1 + Math.floor(Math.random() * 9999)) {
-  const my = ++tried; ready = busy = auto = false; seed = q; rows = []; win = hit = film = open = before = null; arms = false; perf = { perfectHits: 0, totalHits: 0, perfectDodges: 0, totalDodges: 0 }; stopStats?.(); stopStats = null; for (const id of ['orders', 'start', 'end', 'coach']) $(id).hidden = true; tell(); if (stage) { stage.free(); const c = $('gl'), n = c.cloneNode(); c.replaceWith(n); stage = null; }
+  const my = ++tried; ready = busy = auto = false; seed = q; rows = []; win = hit = film = open = before = null; arms = false; perf = { perfectHits: 0, totalHits: 0, perfectDodges: 0, totalDodges: 0 }; stopStats?.(); stopStats = null; ears?.stopVictory?.(); for (const id of ['orders', 'start', 'end', 'coach']) $(id).hidden = true; tell(); if (stage) { stage.free(); const c = $('gl'), n = c.cloneNode(); c.replaceWith(n); stage = null; }
   set = setOf(from, nth, seed); b = new Pass(set.ships.map((s, k) => (k ? s : { ...s, brave: true })), { seed, at: set.at }); if (set.spool) b.s[0].spool = set.spool; if (set.stay) for (const w of weapons(b.s[0])) b.set(w.id, { hold: true }); /* nobody fires first at a thing that only looks */ o = { face: 'bow', range: 'gun', match: 1, ...(from?.how === 'flee' && b.mod(b.s[0], 'folder') && { fold: b.s[0].spool >= FOLDS ? 'away' : 'charge', range: 'off' }) }; fresh = { ...b.s[0].armor }; soft ??= weak(); const say = (t) => { if (my === tried) { $('where').textContent = t; $('where').was = ''; } }; say('Stand by');
   const made = await PassStage.open($('gl'), { b, cast: set.cast, small, soft, say, closed: () => my !== tried }); if (!made) return; stage = made; stage.calm = still; stage.to = 1; marks = hud($('marks'), { still }); stage.origin = [0, 1, 2].map((i) => (b.s[0].p[i] + b.s[1].p[i]) / 2); stage.reel.turn(sheet(b.plan(o))); stage.t = 0; stage.jump = true; stage.over = null; await stage.warm(() => say('Clearing for action')); if (my !== tried) return; stage.over = paint; $('where').was = null; hush(); ready = true; const loop = (t) => { if (stage !== made) return; requestAnimationFrame(loop); made.step(t); }; requestAnimationFrame(loop); if (from?.how === 'auto') { auto = true; $('stop').hidden = false; return orders(); } intro();
 }
@@ -93,18 +93,35 @@ function done() {
 function finish() {
   auto = false; $('stop').hidden = true; const e = ending(b, set); $('coach').hidden = true; tell(); $('end').className = e.won ? 'good' : e.won === false ? 'bad' : '';
   stopStats?.(); stopStats = null;
-  let statsHtml = '', vLines = null;
+  const my = tried;
+  let statsHtml = '', eff = null, faction = 'neutral';
   if (e.won) {
-    const eff = computeEfficiency({ hull: Math.max(0, b.s[0].hull), hullMax: b.s[0].spec.hull, ...(perf || {}) });
-    const faction = set.cast?.[0]?.f || 'neutral';
-    vLines = victoryLines(eff, faction);
-    if (ears?.victory) ears.victory(faction, eff.efficiency); else ears?.say('victory', .6);
+    eff = computeEfficiency({ hull: Math.max(0, b.s[0].hull), hullMax: b.s[0].spec.hull, ...(perf || {}) });
+    faction = set.cast?.[0]?.f || 'neutral';
+    const vLines = victoryLines(eff, faction);
     statsHtml = `<ul class="vstats" aria-label="Combat Efficiency">${vLines.map((l, i) => `<li data-vi="${i}" class="${l.emphasis ? 'emph' : ''}${l.grade ? ` g-${l.grade}` : ''}"><span>${esc(l.label)}</span><b>${esc(l.value)}</b></li>`).join('')}</ul>`;
   } else {
     ears?.say(e.won === false ? 'defeat' : 'victory', .6);
   }
   $('end').innerHTML = `<h2>${esc(e.title)}</h2><p>${esc(e.text)}</p>${statsHtml}<p>${esc(best(rows))}</p><div class="bar">${set.hex ? '<button class="main" data-act="leave">Continue</button>' : `<button class="main" data-act="next">Next fight</button><button data-act="same">Run it again</button>`}</div>`; $('end').hidden = false; fit(); $('end').querySelector('button').focus({ preventScroll: true }); head();
-  if (vLines) stopStats = scheduleVictoryLines(vLines, (_, i) => { $('end').querySelector(`[data-vi="${i}"]`)?.classList.add('on'); }, { immediate: still });
+  if (eff) {
+    let kicked = false, guard = null;
+    const kick = (played) => {
+      if (kicked || my !== tried) return;
+      kicked = true;
+      if (guard) { clearTimeout(guard); guard = null; }
+      const timed = victoryLines(eff, played?.who || faction);
+      stopStats = scheduleVictoryLines(timed, (_, i) => { $('end').querySelector(`[data-vi="${i}"]`)?.classList.add('on'); }, { immediate: still });
+    };
+    if (ears?.victory) {
+      guard = setTimeout(() => kick(null), 500);
+      stopStats = () => { kicked = true; if (guard) { clearTimeout(guard); guard = null; } };
+      void ears.victory(faction, eff.efficiency, kick);
+    } else {
+      ears?.say('victory', .6);
+      kick(null);
+    }
+  }
   if (set.hex) leave(true);
 }
 const leave = (over) => parent.postMessage({ over, fight: result(b) }, '*');

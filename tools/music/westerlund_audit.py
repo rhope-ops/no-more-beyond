@@ -79,13 +79,23 @@ def analyze(y):
     tp_db = float(20.0 * np.log10(max(tp, 1e-12)))
     dc = float(np.abs(y.astype(np.float64).mean(1)).max())
 
-    # Click detection: isolated sharp single-sample derivative impulses
-    d = np.abs(np.diff(y, axis=1)).max(0)
+    # Click detection: isolated step jumps AND single-sample impulses (opposite-sign adjacent derivative pair)
+    sd = np.diff(y, axis=1)
+    d = np.abs(sd).max(0)
     step999 = float(np.percentile(d, 99.9)) + 1e-9
     base = median_filter(d, size=min(441, max(3, (len(d) // 2) * 2 + 1)))
     prev_d = np.concatenate([[0.0], d[:-1]])
     next_d = np.concatenate([d[1:], [0.0]])
-    iso_clicks = int(((d > 12.0 * base + 0.025) & (prev_d < 0.25 * d) & (next_d < 0.25 * d)).sum())
+    step_clicks = int(((d > 12.0 * base + 0.025) & (prev_d < 0.25 * d) & (next_d < 0.25 * d)).sum())
+    # single-sample spike creates a sharp second-difference peak (2x impulse height vs tiny smooth curvature)
+    imp_clicks = 0
+    if y.shape[1] >= 5:
+        d2 = np.abs(np.diff(y, n=2, axis=1)).max(0)
+        b2 = median_filter(d2, size=min(441, max(3, (len(d2) // 2) * 2 + 1)))
+        p2 = np.concatenate([[0.0], d2[:-1]])
+        n2 = np.concatenate([d2[1:], [0.0]])
+        imp_clicks = int(((d2 > 24.0 * b2 + 0.05) & (p2 < 0.65 * d2) & (n2 < 0.65 * d2)).sum())
+    iso_clicks = step_clicks + imp_clicks
 
     # Also detect sharp splice discontinuities (step > 0.14 with low surrounding slope)
     splice_clicks = int(((d > 0.14) & (d > 18.0 * base) & (prev_d < 0.35 * d)).sum())
@@ -194,13 +204,15 @@ def main():
             m_new, y_new = measure_file(f)
             row = {'after': m_new}
             if old_dir:
-                cand = old_dir / f.name
-                if not cand.exists() and f.stem.endswith('-recorded'):
-                    cand = old_dir / (f.stem[:-9] + f.suffix)
-                if cand.exists():
+                base = f.stem[:-9] if f.stem.endswith('-recorded') else f.stem
+                cands = [old_dir / f.name, old_dir / f'{base}{f.suffix}', old_dir / f'{base}-old{f.suffix}', old_dir / f'{base}-before{f.suffix}', old_dir / f'{f.stem}-old{f.suffix}', old_dir / f'{f.stem}-before{f.suffix}']
+                cand = next((p for p in cands if p.exists()), None)
+                if cand:
                     m_old, y_old = measure_file(cand)
                     row['before'] = m_old
                     row['likeness'] = likeness(y_old, y_new)
+                else:
+                    print(f'WARN no before match for {f.stem}', file=sys.stderr)
             out[f.stem] = row
             print(f"{f.stem:34} LUFS {m_new['lufs']:6.2f}  TP {m_new['tp_db']:6.2f}  clicks {m_new['clicks']:3d}  harsh {m_new['harsh_db']:+6.2f}  pkHF {m_new['peak_hf_db']:6.2f}  beep {m_new['beep_db']:5.1f}" + (f"  like {row['likeness']:5.1f}%" if 'likeness' in row else ''), flush=True)
     else:
