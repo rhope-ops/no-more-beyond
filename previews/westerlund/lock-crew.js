@@ -15,15 +15,13 @@ export class Crew {
   needs(id) {
     const M = this.f.me; if (!canRepairInBattle(M)) return false;
     const modDmg = !!M.modSys?.mods?.some((m) => m.role === id && m.state === 1);
+    const roleOut = M.modOut?.roles?.[id]?.output ?? 1;
+    const clearableHurt = M.hurt.includes(id) && (!this.f.how.realModules || (!M.dead?.includes(id) && roleOut > .65));
     if (id === 'guns') {
       const gunTurDmg = !!M.real?.guns?.some((g) => g.hurt === 1);
-      if (this.f.how.realModules && M.dead?.includes('guns')) return modDmg || gunTurDmg;
-      return M.hurt.includes('guns') || modDmg || gunTurDmg;
+      return modDmg || gunTurDmg || clearableHurt;
     }
-    if (id !== 'shield') {
-      if (this.f.how.realModules && M.dead?.includes(id)) return modDmg;
-      return M.hurt.includes(id) || modDmg;
-    }
+    if (id !== 'shield') return modDmg || clearableHurt;
     return modDmg || (M.walls ? Object.values(M.walls).some((x) => x < M.top * .95) : M.sh < M.top * .95);
   }
   get rack() { return ORDERS.map((o) => ({ ...o, good: this.needs(o.id), on: this.now?.id === o.id })); }
@@ -35,24 +33,26 @@ export class Crew {
   get waits() { return this.rests > 0; }
   step(dt, w = 0) {
     const N = this.now, { f } = this; if (w) this.rests = Math.max(this.rests, .15); else this.rests = Math.max(0, this.rests - dt); if (!N) return; if (!this.needs(N.id)) { this.now = null; return; } /* the shield is whole again without them */ if (this.waits) return; N.left -= dt; if (N.left > 0) return;
-    const M = f.me; this.now = null; this.did[N.id]++;
+    const M = f.me; this.now = null; let didFix = false;
     if (N.id === 'shield') {
-      M.gap = 0; repairShipModule(M, 'shield'); if (M.modSys) M.modOut = moduleSummary(M);
-      if (M.walls) for (const q of Object.keys(M.walls)) M.walls[q] = Math.min(M.top, M.walls[q] + CREW.back * M.top);
-      else M.sh = Math.min(M.top, Math.max(0, M.sh) + CREW.back * M.top);
+      M.gap = 0; const rMod = repairShipModule(M, 'shield'); if (M.modSys) M.modOut = moduleSummary(M);
+      if (M.walls) for (const q of Object.keys(M.walls)) { if (M.walls[q] < M.top) didFix = true; M.walls[q] = Math.min(M.top, M.walls[q] + CREW.back * M.top); }
+      else { if (M.sh < M.top) didFix = true; M.sh = Math.min(M.top, Math.max(0, M.sh) + CREW.back * M.top); }
+      if (rMod) didFix = true;
     } else {
-      repairShipModule(M, N.id);
-      if (N.id === 'guns') repairRealTurret(M);
+      if (repairShipModule(M, N.id)) didFix = true;
+      if (N.id === 'guns' && repairRealTurret(M)) didFix = true;
       if (M.modSys) M.modOut = moduleSummary(M);
       const roleOut = M.modOut?.roles?.[N.id]?.output ?? 1;
       const stillDead = !!M.dead?.includes(N.id);
-      if (!stillDead && (!f.how.realModules || roleOut > .65)) {
+      if (!stillDead && (!f.how.realModules || roleOut > .65) && M.hurt.includes(N.id)) {
         M.hurt = M.hurt.filter((p) => p !== N.id);
         delete M.since[N.id];
+        didFix = true;
       }
       M.x = factors({ ...M.has, hurt: M.hurt, dead: M.dead });
     }
-    f.say('mended', { id: N.id });
+    if (didFix) { this.did[N.id]++; f.say('mended', { id: N.id }); }
   }
 }
 // What a spectacular end does for his crew: for some seconds they solve and reload faster (the Maintainer, 2026-12-31: a boost to crew morale for such a kill, "starting only with 3 hits (low boost)", moderate with 6, huge with 8 or 9, and a disabled ship gives a low one). Samples, all in this one table. hits: from so many hits of the kill chain on. x: so much faster. secs: s of the player. They never add up: the stronger one counts

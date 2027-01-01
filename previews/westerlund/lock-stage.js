@@ -1,7 +1,7 @@
 // The picture of the firing solution: real ships, engines, shields and shots in the space of the fight (duel-stage.js, pass-kin.js). It draws what lock.js says and holds no rules.
 //   const s = await LockStage.open(canvas, { b: {}, cast, small, soft, say })   s.start(f)   s.frame(f, dt, now)   s.hear(e): an event of lock.js   s.see(p) → { x, y, front }   s.px(m, p)
 //   s.brush(x, y) → the place on the hull of the target under the cursor while a shot is painted, or null   s.paint: { k, way: [places], on, how }
-import { THREE, V, quat, rnd, sat, mix, WHITE, bang } from './duel-fx.js'; import { RATE, KM } from './duel-reel.js'; import { PassStage } from './pass-stage.js'; import { burst, flame, Swarm } from './show-weapons-kit.js'; import { endOf } from './lock-ends.js'; import { Eye, looks, sways, tailed, threatens } from './lock-eye.js'; import { Near } from './lock-swarm.js'; import { torque } from './lock-line.js'; import { round } from './lock-hud.js'; import { HEAVY, ease, heave } from './lock-fly.js'; import { Sharp } from './lock-pace.js'; import { LEVEL } from './fx-core.js'; import { Siege } from './lock-siege.js'; import { armsOf } from './lock-guns.js'; import { Take, TAKE, flown, sitesOf, partOf } from './lock-shot.js'; import { SIDES } from './lock-walls.js'; import { model, ship } from './game-models.js'; import { paintShip } from './livery.js'; import { Rain } from './lock-rain.js'; import { FLEETS, fleetOf } from './lock-fleets.js'; import { clear } from './lock-clear.js'; import { Wear } from './lock-wear.js'; import { Smoke } from './lock-smoke.js'; import { gather } from './fx-gather.js'; import { CHAIN } from './lock.js'; import { Loose, thrown } from './lock-throw.js'; import { Flesh, living } from './lock-flesh.js'; import { Great, KICK } from './lock-great.js'; import { RUIN, Ruin, middle, planes, split as breaksAt } from './lock-ruin.js';
+import { THREE, V, quat, rnd, sat, mix, WHITE, bang } from './duel-fx.js'; import { RATE, KM } from './duel-reel.js'; import { PassStage } from './pass-stage.js'; import { burst, flame, Swarm } from './show-weapons-kit.js'; import { endOf } from './lock-ends.js'; import { Eye, looks, sways, tailed, threatens } from './lock-eye.js'; import { Near } from './lock-swarm.js'; import { torque } from './lock-line.js'; import { round } from './lock-hud.js'; import { HEAVY, ease, heave } from './lock-fly.js'; import { Sharp } from './lock-pace.js'; import { LEVEL } from './fx-core.js'; import { Siege } from './lock-siege.js'; import { armsOf } from './lock-guns.js'; import { Take, TAKE, flown, sitesOf, partOf } from './lock-shot.js'; import { SIDES } from './lock-walls.js'; import { model, ship } from './game-models.js'; import { paintShip } from './livery.js'; import { Rain } from './lock-rain.js'; import { FLEETS, fleetOf } from './lock-fleets.js'; import { clear } from './lock-clear.js'; import { Wear } from './lock-wear.js'; import { Smoke } from './lock-smoke.js'; import { gather } from './fx-gather.js'; import { CHAIN } from './lock.js'; import { Loose, thrown } from './lock-throw.js'; import { Flesh, living } from './lock-flesh.js'; import { Great, KICK } from './lock-great.js'; import { RUIN, Ruin, middle, planes, split as breaksAt } from './lock-ruin.js'; import { ARMOR_SIDES, SIDE_DIR, shieldStandingOnSide } from './lock-modules.js';
 // a missile of each type: how large it is drawn, and the light of its flame
 const KINDS = { breaker: [5, [.9, 1.2, 1.9]], salvo: [2.4, [1.5, 1.15, .8]], torpedo: [6.2, [1.7, .95, .5]], pulse: [3, [.7, 1.1, 1.9]], disruptor: [3.6, [1.05, .8, 2.3]] };
 const GUN = { lance: 'slug1', bow: 'slug2', port: 'slug2', star: 'slug3', beam: 'light1', light: 'light2' }, WIDE = { lance: 1.7, bow: 1, port: 1, star: 1 }, THEIRS = [1.9, .75, .5] /* what comes at the player is red, as its line on the screen, whoever fires */;
@@ -100,12 +100,12 @@ export class LockStage extends PassStage {
     for (const [V1, hits, boost, isOuter] of [[KS.veil, KS.hits, two ? .75 : 1, false], ...(KS.veil2 ? [[KS.veil2, KS.hits2, .95, true]] : [])]) {
       const { u } = V1, [c, d] = V1.c0, load = V1.load, r = sat(load) ** 1.25, fresh = Math.max(0, ...hits.map((h) => (h.at > now ? 0 : Math.exp(-(now - h.at) * 1.3))));
       const up = V1.torn > 0 || V1.rise < 1.3 ? 1 : 0;
-      if (empty) { u.uK.value = 0; if (V1.m) V1.m.visible = false; if (V1.w) V1.w.visible = false; continue; }
+      if (empty && !(V1.torn > 0)) { u.uK.value = 0; if (V1.m) V1.m.visible = false; if (V1.w) V1.w.visible = false; continue; }
       if (V1.m) V1.m.visible = true;
       if (V1.sides) { u.uThin.value = foe ? Math.max(CLEAN.foe * (two ? (isOuter ? .42 : .28) : 1), Math.max(.45 * fresh, up * .55)) : CLEAN.veil + (1 - CLEAN.veil) * Math.max(.65 * fresh, up); continue; }
-      u.uC.value.copy(c).lerp(RED, r * .65); u.uD.value.copy(d).lerp(DEEP, r * .65);
-      const angry = r * (.72 + .28 * Math.sin(t * (4 + 11 * load) + k) * Math.sin(t * 7.3 + k)), all = Math.max(up, .65 * angry), most = CLEAN.veil + (1 - CLEAN.veil) * Math.max(fresh, all);
-      u.uK.value *= most * boost * .45; u.uRest.value = foe ? Math.max(CLEAN.foe * boost, all) / most : 1;
+      u.uC.value.copy(c).lerp(RED, r); u.uD.value.copy(d).lerp(DEEP, r);
+      const angry = r * (.72 + .28 * Math.sin(t * (4 + 11 * load) + k) * Math.sin(t * 7.3 + k)), all = Math.max(up, .85 * angry), most = CLEAN.veil + (1 - CLEAN.veil) * Math.max(fresh, all);
+      u.uK.value *= most * boost; u.uRest.value = foe ? Math.max(CLEAN.foe * boost, all) / most : 1;
     }
   }
   // a disruptor hit: its lights and its engines are out, and discharges crawl over the hull, a new set about eleven times a second. They get fewer as the ship comes back
@@ -457,14 +457,13 @@ export class LockStage extends PassStage {
         }
       }
     }
-    // Show glowing blue-white reactor cavity on any ship whose shield is down and side armor is breached
+    // Show glowing blue-white reactor cavity only when BOTH shield is down AND armor is breached on the SAME side
     if (this.f?.s) {
       for (let k = 0; k < this.f.s.length; k++) {
         const s = this.f.s[k], A = this.reel?.ships?.[k];
         if (!s || s.gone || !A || !A.g.visible || !s.modSys || this.wrecks[k] != null) continue;
-        const breached = Object.values(s.modSys.armor || {}).some((a) => a.breached);
-        const shDown = s.walls ? Object.values(s.walls).some((v) => v <= .5) : (s.layers === 2 ? (s.inner <= .5 && s.outer <= .5) : s.sh <= .5);
-        if (breached && shDown) {
+        const exposed = ARMOR_SIDES.some((side) => s.modSys.armor?.[side]?.breached && shieldStandingOnSide(s, side, SIDE_DIR[side], this.f.t) <= .5);
+        if (exposed) {
           const rct = s.modSys.mods.find((m) => m.role === 'reactor');
           if (rct) {
             const pLoc = this.skin(k, V(...rct.p), 8 * (this.reel.size[k] || 1));

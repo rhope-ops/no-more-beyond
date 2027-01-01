@@ -451,3 +451,40 @@ test('9: R1 repairs — Crew refuses dead roles, enemy missile bays silence salv
   hud.hear({ kind: 'modoff', k: 0, role: 'guns', roleState: 2 });
   assert.equal(hud.words.at(-1)?.text, 'Weapons silent');
 });
+
+test('10: R2 repairs — partly destroyed role rejects no-op repair, strikes() cannot bypass intact armor via dice, ladder RULES bumped', async () => {
+  const { readFileSync } = await import('node:fs');
+  // (a) Partly destroyed engines (1 state 2, 1 state 0 -> output 0.5, no state 1): Crew.needs is false
+  const f = new Fight({
+    fight: 0, fleet: 'exu', ship: 'capital', foe: 'exu', size: 'cruiser', seed: 41,
+    how: { realModules: true, realGuns: false, crews: true },
+  });
+  const M = f.me;
+  const engs = M.modSys.mods.filter((x) => x.role === 'engines');
+  assert.ok(engs.length >= 2, 'capital has >= 2 engine modules');
+  for (let i = 0; i < Math.ceil(engs.length / 2); i++) { engs[i].state = 2; engs[i].hp = 0; }
+  f.syncModuleEffects(M);
+  assert.ok(M.modOut.engines > 0 && M.modOut.engines <= 0.65, `got ${M.modOut.engines}`);
+  assert.ok(M.hurt.includes('engines') && !M.dead.includes('engines'));
+  assert.equal(f.crew.needs('engines'), false, 'partly destroyed role with no state-1 module cannot loop repair');
+  assert.equal(f.crew.order('engines'), false);
+
+  // (b) strikes() hit stopped by intact side armor does NOT break modules via legacy dice
+  const f2 = new Fight({
+    fight: 0, fleet: 'exu', ship: 'own', foe: 'exu', size: 'cruiser', seed: 42,
+    how: { realModules: true, realGuns: false, tough: 'swift' },
+  });
+  const M2 = f2.me, s1 = f2.s[1];
+  M2.sh = 0; M2.down = 99; M2.round = true;
+  M2.armor.bow.max = M2.armor.bow.hp = 500;
+  s1.flare = { from: 0, hit: 0, u: [1, 0, 0] };
+  f2.strikes(s1, 1);
+  assert.equal(M2.modSys.lastHit.stage, 'armor', 'intact side armor stopped the hit before modules');
+  assert.equal(M2.modSys.lastHit.modulesHit.length, 0);
+  assert.equal(M2.hurt.length, 0, 'legacy dice wreck() did not bypass intact side armor');
+
+  // (c) ladder-page.js RULES bumped beyond 41 for realModules
+  const lp = readFileSync(new URL('./ladder-page.js', import.meta.url), 'utf8');
+  const m = /RULES\s*=\s*'(\d+)'/.exec(lp);
+  assert.ok(m && +m[1] >= 42, `expected RULES >= 42, got ${m?.[1]}`);
+});
