@@ -1,6 +1,6 @@
 # Antigravity Queue — No More Beyond (Westerlund)
 
-Running API cost: `$16.21` / `$60.00` cap (tracked in `../nmb-review/cost-log.jsonl`).
+Running API cost: `$17.19` / `$60.00` cap (tracked in `../nmb-review/cost-log.jsonl`).
 
 | Job | State | Branch | Head | How to open | Not proved |
 |---|---|---|---|---|---|
@@ -9,9 +9,9 @@ Running API cost: `$16.21` / `$60.00` cap (tracked in `../nmb-review/cost-log.js
 | 2. War view | done (`test: none (Westerlund war-view/war-traffic/war-way tests + 30d Chrome)`) | `ag/war-view` | `b4eea31d` | `http://localhost:8000/previews/westerlund/war-view.html` | Hardware GPU raster ms not measured (SwiftShader VM; JS CPU 2.1-3.7 ms, 77 draws) |
 | 3. One combat base | done (`test: none (Westerlund ladder-run/lock-*/fx-tiles tests + 12-battle Chrome)`) | `ag/combat` | `8cc0030e` | `http://localhost:8000/previews/westerlund/ladder.html` | Real-GPU ms, human feel, audio, full GH browser workflow; pre-existing UIC cloud half-res pop edge |
 | 4. Shields, bone, Nevenium | done (`test: none (Westerlund lock-shields-neven/mix/few/warn/ladder-run tests)`) | `ag/combat` | `cc844b2d` | `http://localhost:8000/previews/westerlund/ladder.html` | Real-GPU ms, 3rd code review pass, 4th visual check after #keys strip, full GH browser workflow, human sign-off |
-| 5. Real guns | in_progress | `ag/combat` | `cc844b2d` | `http://localhost:8000/previews/westerlund/ladder.html` | Worker running |
-| 6. Fly into the war | queued (waits on 2, 5) | `ag/war-play` | — | `http://localhost:8000/previews/westerlund/war-view.html` | Not started |
-| 7. Firing solution test | queued (waits on 5) | `ag/combat` | — | `http://localhost:8000/previews/westerlund/lock.html` | Not started |
+| 5. Real guns | done (`test: none (Westerlund lock-real/crew/shields/mix/gun-list/fleet-count tests)`) | `ag/combat` | `032fcd9d` | `http://localhost:8000/previews/westerlund/ladder.html` | Real-GPU FPS (JS 1.04-1.48 ms/f), 3rd code/visual pass on 032fcd9d, full GH browser workflow, human Alt+1..8 feel |
+| 6. Fly into the war | in_progress | `ag/war-play` | `b4eea31d` | `http://localhost:8000/previews/westerlund/war-view.html` | Worker starting |
+| 7. Firing solution test | in_progress | `ag/combat` | `032fcd9d` | `http://localhost:8000/previews/westerlund/lock.html` | Worker starting |
 | 8. Logistics, factions, XFTs | queued (waits on 6) | `ag/war-minds` | — | `http://localhost:8000/previews/westerlund/index.html` | Not started |
 | 9. Start screen | done (`test: none (Westerlund 60/60 new-game E2E + 43/43 node tests)`) | `ag/new-game` | `7491e9fe` | `http://localhost:8000/previews/westerlund/new-game.html` | Real-GPU ms, human listening to Deep Transit MP3, 3rd code review pass, full 8-part sim & GH browser workflow |
 | 10. Opening mission | queued (waits on 6, 9) | `ag/opening` | — | `http://localhost:8000/previews/westerlund/index.html` | Not started |
