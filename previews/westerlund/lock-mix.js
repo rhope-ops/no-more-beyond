@@ -11,7 +11,7 @@ export const TYPES = {
   gunship: { name: 'Gunship', kind: 'escort', model: 'gfdRrole2', names: ['Bailiff', 'Emissary', 'Legionary'], len: 168, hull: 85, shield: 24, harm: 13 },
   cruiser: { name: 'Cruiser', kind: 'cruiser', model: 'gfdAship2', names: ['Praetorian', 'Lord Justice'], len: 599 },
   missile: { name: 'Missile ship', kind: 'cruiser', model: 'gfdRrole4', names: ['Master of Ordnance', 'Quaestor'], len: 573, hull: 150, harm: 16 },
-  siege: { name: 'Siege ship', kind: 'flag', round: true /* one shield all round (the Maintainer, 2026-12-31) */, thin: .8 /* of a shield of that kind: so its battle stays as long as it was with four sides */, model: 'gfdRrole8', names: ['Ultimatum', 'Strategos'], len: 1394, hull: 260, harm: 44, speed: .16 },
+  siege: { name: 'Siege ship', kind: 'flag', round: true /* one shield all round (the Maintainer, 2026-12-31) */, thin: .8 /* of a shield of that kind: so its battle stays as long as it was with four sides */, model: 'gfdRrole8', names: ['Ultimatum', 'Strategos'], len: 1394, hull: 260, speed: .16 },
   lance: { name: 'Lance ship', kind: 'flag', model: 'gfdRrole8', names: ['Ultimatum', 'Censor'], len: 1394, hull: 260, harm: 18, speed: .16, greatGun: 'nevenium_lance' },
 };
 // how far a salvo has come at s, 0 to 1: chaff in time gives it more time, from the place where it is then

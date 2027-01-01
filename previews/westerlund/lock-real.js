@@ -253,16 +253,18 @@ export function assignRealLocks(ship, primaryK, candidates, distTo, dirTo, cache
       g.target = alt ?? R.locks[0];
     }
   } else {
-    // Spread mode: distribute banks across all locked targets (bank 0 stays on primary ring target)
+    // Spread mode: distribute live bearing banks across locked targets so primaryK always gets an active bearing bank
+    let slot = 0;
     for (let bi = 0; bi < R.banks.length; bi++) {
       const bank = R.banks[bi];
-      const prefK = R.locks[bi % R.locks.length];
-      for (const gi of bank.guns) {
-        const g = R.guns[gi];
-        if (g.hurt >= 2 || !choiceOn(g)) { g.target = -1; continue; }
+      const liveGuns = bank.guns.map((gi) => R.guns[gi]).filter((g) => g.hurt < 2 && choiceOn(g));
+      const anyCanSee = liveGuns.some((g) => R.locks.some((k) => canSee(g, k)));
+      const prefK = anyCanSee ? R.locks[slot++ % R.locks.length] : R.locks[0];
+      for (const g of liveGuns) {
         if (canSee(g, prefK)) g.target = prefK;
         else g.target = R.locks.find((k) => canSee(g, k)) ?? prefK;
       }
+      for (const gi of bank.guns) { const g = R.guns[gi]; if (g.hurt >= 2 || !choiceOn(g)) g.target = -1; }
     }
   }
   return R.locks;
@@ -292,9 +294,15 @@ export function stepRealGuns(ship, dt, primaryK, candidates, dirTo, distTo, opts
       const rate = g.turnRate * (g.hurt === 1 ? .5 : 1) * dt;
       const dy = wrapDeg(wantYaw - g.yaw);
       g.yaw = wrapDeg(g.yaw + Math.max(-rate, Math.min(rate, dy)));
-      const dp = wantPitch - g.pitchNow;
-      g.pitchNow = Math.max(g.pitch[0] / DEG, Math.min(g.pitch[1] / DEG, g.pitchNow + Math.max(-rate, Math.min(rate, dp))));
-      g.bearing = clear && Math.abs(wrapDeg(wantYaw - g.yaw)) <= 15 && dist <= g.reach;
+      // Compute pitch in the mount's own frame using g.axis (so keel/side turrets elevate relative to their deck normal!)
+      const axDot = Math.max(-1, Math.min(1, dot(info.ld, g.axis)));
+      const mountPitch = Math.asin(axDot) / DEG;
+      g.wantPitch = mountPitch;
+      const dp = mountPitch - g.pitchNow;
+      const pLo = g.pitch[0] / DEG, pHi = g.pitch[1] / DEG;
+      g.pitchNow = Math.max(pLo, Math.min(pHi, g.pitchNow + Math.max(-rate, Math.min(rate, dp))));
+      const pitchOk = Math.abs(mountPitch - g.pitchNow) <= 15 && mountPitch >= pLo - 5 && mountPitch <= pHi + 5;
+      g.bearing = clear && Math.abs(wrapDeg(wantYaw - g.yaw)) <= 15 && pitchOk && dist <= g.reach;
     } else {
       // Fixed / spinal gun: must point within narrow forward cone and clear own hull
       const cone = g.kind === 'beam' ? 18 : 12;
@@ -316,7 +324,7 @@ export function stepRealGuns(ship, dt, primaryK, candidates, dirTo, distTo, opts
   return shots;
 }
 
-// Apply damage to an exposed real turret: first break -> half strength (hurt=1), second break -> destroyed (hurt=2)
+// Apply damage to an exposed real turret: strictly 2-stage — first break -> half strength (hurt=1), second break -> destroyed (hurt=2)
 export function hitRealTurret(ship, dmg, localDir = [1, 0, 0], targetIdx = null) {
   const R = ship.real; if (!R || dmg <= 0) return null;
   let g = targetIdx != null ? R.guns[targetIdx] : null;
@@ -330,14 +338,19 @@ export function hitRealTurret(ship, dmg, localDir = [1, 0, 0], targetIdx = null)
   }
   const pen = g.armor > 0 ? Math.min(1, Math.max(.2, dmg / (g.armor * 6))) : 1;
   const dealt = dmg * pen;
+  if (g.hurt === 0) {
+    g.hp -= dealt;
+    if (g.hp <= g.maxHp * .5) {
+      g.hurt = 1;
+      g.hp = Math.max(1, Math.min(g.hp, g.maxHp * .5));
+      return { event: 'turrethurt', idx: g.idx, gun: g };
+    }
+    return { event: null, idx: g.idx, gun: g };
+  }
   g.hp = Math.max(0, g.hp - dealt);
   if (g.hp <= 0) {
     g.hurt = 2;
     return { event: 'turretoff', idx: g.idx, gun: g, parts: ['barrels', 'plates', 'ring'] };
-  }
-  if (g.hurt === 0 && g.hp <= g.maxHp * .5) {
-    g.hurt = 1;
-    return { event: 'turrethurt', idx: g.idx, gun: g };
   }
   return { event: null, idx: g.idx, gun: g };
 }
@@ -353,10 +366,11 @@ export function repairRealTurret(ship) {
 
 // Exact counted real DPS of all currently bearing live guns on a ship (no hidden gun, no damage pool)
 export function bearingSummary(ship) {
-  const R = ship.real; if (!R) return { guns: 0, barrels: 0, dps: 0, live: 0, broken: 0, hurt: 0 };
-  let guns = 0, barrels = 0, dps = 0, live = 0, broken = 0, hurt = 0;
+  const R = ship.real; if (!R) return { guns: 0, barrels: 0, dps: 0, maxDps: 0, live: 0, broken: 0, hurt: 0 };
+  let guns = 0, barrels = 0, dps = 0, maxDps = 0, live = 0, broken = 0, hurt = 0;
   for (const g of R.guns) {
     if (g.kind === 'guard') continue;
+    maxDps += g.dmg / g.reload;
     if (g.hurt === 2) { broken++; continue; }
     live++;
     if (g.hurt === 1) hurt++;
@@ -365,5 +379,19 @@ export function bearingSummary(ship) {
       dps += (g.dmg * (g.hurt === 1 ? .5 : 1)) / g.reload;
     }
   }
-  return { guns, barrels, dps, live, broken, hurt };
+  return { guns, barrels, dps, maxDps, live, broken, hurt };
+}
+
+// Fraction of a ship's real non-PD turret DPS still operational (used so breaking/destroying enemy turrets lowers enemy fire)
+export function realLiveRatio(ship) {
+  const R = ship.real; if (!R) return 1;
+  let total = 0, active = 0;
+  for (const g of R.guns) {
+    if (g.kind === 'guard') continue;
+    const base = g.dmg / g.reload;
+    total += base;
+    if (g.hurt === 0) active += base;
+    else if (g.hurt === 1) active += base * .5;
+  }
+  return total > 0 ? active / total : 1;
 }

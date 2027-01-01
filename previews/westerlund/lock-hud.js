@@ -103,7 +103,7 @@ export class Hud {
     if (live && !plain && (f.wings || f.mix)) { this.named(g, f, f.s[f.cur], see, px, U); this.away(g, f, own, see, U, dt, still); }
     if (live && !plain) this.works(g, f, work || own, U); if (live && !plain) this.menu(g, f, f.choosing ? menu || this.plainMenu(f) : null, dt, W, H); if (live && !plain && f.how.realGuns) this.autoLocks(g, f, U); if (live && cur && !plain && !f.choosing) { this.mark('cursor', cur, () => {}); /* the browser draws it (lock.css) */ if (ghost) this.mark('ghost', ghost, () => this.ghost(g, ghost, U, .8)); } g.restore();
   }
-  // Extra auto-lock markers around secondary locked ships + compact Focus/Spread and bank count badge (<= 8 choices)
+  // Extra auto-lock markers around secondary locked ships + compact Focus/Spread and <= 8 bank choices (Shift+1..8)
   autoLocks(g, f, U) {
     const R = f.me?.real; if (!R) return;
     const extras = (R.locks || []).slice(1);
@@ -124,9 +124,20 @@ export class Hud {
     const text = `${mode} [F] · ${R.choices.length} BANKS · ${bear}/${live} BEAR${extras.length ? ` · +${extras.length} AUTO` : ''}${broken ? ` · ${broken} LOST` : ''}`;
     g.save(); g.font = `600 ${Math.round(14 * U)}px ${FONT}`; g.textAlign = 'left'; g.textBaseline = 'middle';
     const w = g.measureText(text).width + 20 * U, h = 26 * U, x0 = 20 * U, y0 = 20 * U;
-    g.fillStyle = 'rgba(6,10,16,.72)'; g.fillRect(x0, y0, w, h);
-    stroke(g, R.spread ? GOLD : BLUE, .7, 1.2 * U); g.strokeRect(x0, y0, w, h);
+    g.fillStyle = 'rgba(6,10,16,.76)'; g.fillRect(x0, y0, w, h);
+    stroke(g, R.spread ? GOLD : BLUE, .75, 1.2 * U); g.strokeRect(x0, y0, w, h);
     g.fillStyle = rgb(R.spread ? GOLD : WHITE, .95); g.fillText(text, x0 + 10 * U, y0 + h * .5);
+    // Compact row of <= 8 toggleable bank choices (Shift+1..8)
+    let cx = x0; const cy = y0 + h + 6 * U, ch = 20 * U;
+    g.font = `500 ${Math.round(11 * U)}px ${FONT}`;
+    for (let i = 0; i < R.choices.length; i++) {
+      const c = R.choices[i], chip = `${i + 1} ${c.kind.toUpperCase()}×${c.barrels}`;
+      const cw = g.measureText(chip).width + 12 * U;
+      g.fillStyle = c.on ? 'rgba(10,18,28,.76)' : 'rgba(20,10,12,.68)'; g.fillRect(cx, cy, cw, ch);
+      stroke(g, c.on ? BLUE : RED, c.on ? .65 : .45, 1 * U); g.strokeRect(cx, cy, cw, ch);
+      g.fillStyle = rgb(c.on ? WHITE : RED, c.on ? .9 : .6); g.fillText(chip, cx + 6 * U, cy + ch * .5);
+      cx += cw + 5 * U;
+    }
     g.restore();
   }
   // does the target stand in what is his own: hull, own ring, the two crescents? give: so far they step back. behind: so far the hull is only an outline, because a ship or its circle is behind it

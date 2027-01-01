@@ -46,7 +46,8 @@ export class LockStage extends PassStage {
     if (glow && !glow.whole) { glow.whole = glow.setSize.bind(glow); glow.setSize = (w, h) => glow.whole(w * this.pace.now.glow, h * this.pace.now.glow); } for (const w of this.wear || []) w.deep = q.deep; this.fine = null; /* the next picture takes the new sizes */
   }
   rest() { this.dirty = true; } // no turn of duel.js runs here
-  start(f) { this.f = f; for (const c of this.cast) endOf(c.f); /* the fires of these makers are asked for in each fight, not at the first death */ (this.siege ??= new Siege(this)).start(f); if (!this.wear) { /* once for each stage. The models live on when a stage goes */ for (const A of this.reel.ships) this.noise = clear(A.g, this.noise); this.wear = this.reel.ships.map((A, k) => this.api.keep(new Wear(A, this.api.scene, living(this.cast[k].f)))); this.wear.forEach((w, k) => { const X = endOf(this.cast[k].f); w.burns(X.ember, X.fire); w.u.uPlain.value = this.cast[k].f === 'cng' ? 1 : 0; }); this.flesh = new Flesh(this); this.smoke = this.api.keep(new Smoke(this.api.scene, this.noise)); for (const w of this.wear) w.deep = this.pace ? this.pace.now.deep : !this.soft; this.view.scene.userData.pane.both = true; } this.eye1 = new Eye(); this.great = new Great(this); if (this.R) this.R.toneMappingExposure = this.lit0 ??= this.R.toneMappingExposure; this.shots = []; this.kicks = {}; this.sec = 0; this.heavy = 0; this.whole(); f.s.forEach((s, k) => { if (s.absent) this.wrecks[k] = -1e3; }); /* it is not in this fight: gone long ago */ this.film = 0; this.extra = 0; this.zoom = 0; this.late = 0; this.take = this.bare = this.run1 = null; this.paint = null; this.scars = []; this.live = null; /* the picture may take the last step to a cheaper one at any time */ this.ft = 0; this.k = 1; this.jump1 = true; this.pack ??= this.api.keep(new Swarm(this.api.scene, 32, 'slim', { hull: '#c9c2b0', hull2: '#7a2f22', trim: '#a2402c' }, { panel: 1 })); this.sun ??= this.api.scene.userData.lamps?.sun; this.sun0 ??= this.sun?.position.clone(); const T = this.reel.kin.trails; if (!T.thin) { T.thin = T.add.bind(T); T.add = (k, p, s, now, w, wind) => T.thin(k, p, s * CLEAN.thick, now, w * CLEAN.wide, wind); } this.reel.kin.forget(); this.reel.ships.forEach((A) => { A.hits = []; A.g.visible = true; }); this.fit(f); }
+  start(f) { this.clearTurretBits(false); this.f = f; for (const c of this.cast) endOf(c.f); /* the fires of these makers are asked for in each fight, not at the first death */ (this.siege ??= new Siege(this)).start(f); if (!this.wear) { /* once for each stage. The models live on when a stage goes */ for (const A of this.reel.ships) this.noise = clear(A.g, this.noise); this.wear = this.reel.ships.map((A, k) => this.api.keep(new Wear(A, this.api.scene, living(this.cast[k].f)))); this.wear.forEach((w, k) => { const X = endOf(this.cast[k].f); w.burns(X.ember, X.fire); w.u.uPlain.value = this.cast[k].f === 'cng' ? 1 : 0; }); this.flesh = new Flesh(this); this.smoke = this.api.keep(new Smoke(this.api.scene, this.noise)); for (const w of this.wear) w.deep = this.pace ? this.pace.now.deep : !this.soft; this.view.scene.userData.pane.both = true; } this.eye1 = new Eye(); this.great = new Great(this); if (this.R) this.R.toneMappingExposure = this.lit0 ??= this.R.toneMappingExposure; this.shots = []; this.kicks = {}; this.sec = 0; this.heavy = 0; this.whole(); f.s.forEach((s, k) => { if (s.absent) this.wrecks[k] = -1e3; }); /* it is not in this fight: gone long ago */ this.film = 0; this.extra = 0; this.zoom = 0; this.late = 0; this.take = this.bare = this.run1 = null; this.paint = null; this.scars = []; this.live = null; /* the picture may take the last step to a cheaper one at any time */ this.ft = 0; this.k = 1; this.jump1 = true; this.pack ??= this.api.keep(new Swarm(this.api.scene, 32, 'slim', { hull: '#c9c2b0', hull2: '#7a2f22', trim: '#a2402c' }, { panel: 1 })); this.sun ??= this.api.scene.userData.lamps?.sun; this.sun0 ??= this.sun?.position.clone(); const T = this.reel.kin.trails; if (!T.thin) { T.thin = T.add.bind(T); T.add = (k, p, s, now, w, wind) => T.thin(k, p, s * CLEAN.thick, now, w * CLEAN.wide, wind); } this.reel.kin.forget(); this.reel.ships.forEach((A) => { A.hits = []; A.g.visible = true; }); this.fit(f); }
+  free() { this.clearTurretBits(true); super.free(); }
   // what depends on the hull: its true length (the rules go by the size only), its parts, and the guns that our weapons fire from
   fit(f) { this.doors = {}; this.reel.ships.forEach((A, k) => { f.s[k].long = A.len; const c = this.cast[k], has = new Set((A.u.mouths || []).map((m) => m.kind)); if (c.f !== 'cng' && has.size) c.guns ??= Object.fromEntries(Object.entries(FROM).map(([id, l]) => [id, [l.find((x) => has.has(x)) || 'rail', 0]])); A.sites ??= sitesOf(A, this.reel.kin.s[k].star); }); this.arms = this.reel.ships.map((A, k) => (this.reel.kin.s[k].star ? null : armsOf(A))); this.held = this.arms.map(() => ({})); this.rolls = this.arms.map(() => ({ r: 0, to: 0, look: 0, level: 0 })); }
   // ship k rolls until its guns have a free line to the ship that they shoot at. Only the picture: the rules know nothing of it
@@ -251,17 +252,24 @@ export class LockStage extends PassStage {
     if (e.kind === 'hit') { const s = !e.by && this.shots.find((q) => !q.k && q.to === e.k && !q.miss && !q.res && Math.abs(q.land - e.t) < .06); if (s) s.res = e; } if (e.kind === 'beaten' || e.kind === 'mate') ((this.last ??= {})[e.k] = this.blow(e.k, e.t), e.adrift ? this.adrift : this.wrecks)[e.k] = Math.max(e.t + this.late, this.f.frozen ? this.now2 || 0 : 0); if (e.kind === 'part') this.lose(e.k, e.part); if (e.kind === 'heavy') { this.heavy = 1; this.quake = e.k ? .008 : .022; } if (e.kind === 'chain') { if (this.run1) this.run1.chained = true; this.volley({ i: -1, ...e }); this.rain = new Rain(this, e); } if (e.kind === 'strike') { this.rain?.hit(e, this.sec); if (e.hits > 3) this.plain(e.k, true); } if (e.kind === 'slip') this.rain?.slip(this.sec); if (e.kind === 'dying') this.fall(e); if (['perfect', 'good', 'early', 'burn', 'jink', 'leaves', 'weaves', 'evades'].includes(e.kind) && e.dir) { const k = ['jink', 'leaves', 'weaves', 'evades'].includes(e.kind) ? e.k : 0; if (this.f.s[k].len >= HEAVY && e.kind !== 'burn' && e.kind !== 'weaves') this.push2(k, e.dir, e.t, { good: .7, early: .5 }[e.kind] || 1); else this.kicks[k] = { k, dir: V(...e.dir), t: e.t, secs: k ? .5 : e.kind === 'burn' ? 1 : .6, hard: k ? .7 : e.kind === 'early' ? .6 : 1 }; }
     if (e.kind === 'close') { this.took = false; this.spot1 = e.k; const A = this.reel.ships[e.k]; A.hits = A.hits.map((h) => Object.assign([h[0], h[1], h[2] - 5, h[3]], { n: h.n, keep: h.keep, bone: h.bone, crack: h.crack })); /* what glows there is cold by now */ } if (e.kind === 'lost') { this.wrecks[0] = e.t + this.late; this.quake = .02; } if (e.kind === 'aim') this.aim(e);
   }
-  // Shot-off turret breaks apart into physical tumbling barrels, armor plates, and base ring propelled by hit force
+  // Shot-off turret breaks apart into physical tumbling barrels, armor plates, and base ring propelled by hit force (shared geometries/materials, 8s lifetime)
   popTurret(k, localP, idx = 0) {
     const A = this.reel?.ships?.[k]; if (!A) return;
     const hit = this.blow(k), info = this.arms?.[k]?.pop(localP) || { pos: V(...localP).applyMatrix4(A.g.matrixWorld), norm: V(0, 1, 0).transformDirection(A.g.matrixWorld).normalize(), scale: Math.max(8, A.len * .022), barrels: 2 };
     const { pos, norm, scale: S, barrels } = info, seed = idx * 37 + k * 11 + 19;
     const pushDir = hit?.dir ? hit.dir.clone().normalize().multiplyScalar(.65).addScaledVector(norm, .75).normalize() : norm.clone();
-    const darkMat = new THREE.MeshStandardMaterial({ color: 0x3b424d, metalness: .72, roughness: .42 });
-    const plateMat = new THREE.MeshStandardMaterial({ color: 0x8d95a0, metalness: .55, roughness: .48, emissive: 0x551806, emissiveIntensity: .6 });
-    const ringMat = new THREE.MeshStandardMaterial({ color: 0x626b78, metalness: .8, roughness: .35, emissive: 0x441204, emissiveIntensity: .4 });
+    const sh = this._turShared ??= {
+      bGeo: new THREE.CylinderGeometry(.09, .11, 1.45, 8),
+      pGeo: new THREE.BoxGeometry(.72, .14, .55),
+      rGeo: new THREE.TorusGeometry(.52, .11, 8, 18, Math.PI * 1.65),
+      bMat: new THREE.MeshStandardMaterial({ color: 0x3b424d, metalness: .72, roughness: .42 }),
+      pMat: new THREE.MeshStandardMaterial({ color: 0x8d95a0, metalness: .55, roughness: .48, emissive: 0x551806, emissiveIntensity: .6 }),
+      rMat: new THREE.MeshStandardMaterial({ color: 0x626b78, metalness: .8, roughness: .35, emissive: 0x441204, emissiveIntensity: .4 }),
+    };
     const list = this.turretDebris ??= [];
-    const spawn = (mesh, kind, velScale, spinScale, sOff) => {
+    const spawn = (geo, mat, kind, velScale, spinScale, sOff) => {
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.scale.setScalar(S);
       mesh.position.copy(pos).addScaledVector(norm, S * .25);
       mesh.rotation.set(rnd(seed + sOff) * 6, rnd(seed + sOff + 1) * 6, rnd(seed + sOff + 2) * 6);
       this.api.scene.add(mesh);
@@ -270,22 +278,23 @@ export class LockStage extends PassStage {
       const w = V(rnd(seed + sOff + 6) - .5, rnd(seed + sOff + 7) - .5, rnd(seed + sOff + 8) - .5).normalize().multiplyScalar(spinScale);
       list.push({ mesh, kind, v, w, t0: this.now2 || 0, pos0: pos.clone(), norm: norm.clone(), S, seed: seed + sOff });
     };
-    // 1. Barrels (individual snapped gun barrels)
-    for (let i = 0; i < Math.min(3, Math.max(2, barrels)); i++) {
-      spawn(new THREE.Mesh(new THREE.CylinderGeometry(S * .09, S * .11, S * 1.45, 8), darkMat), 'barrel', 5.2 + i * 1.4, 3.8 + i, i * 10);
+    for (let i = 0; i < Math.min(3, Math.max(2, barrels)); i++) spawn(sh.bGeo, sh.bMat, 'barrel', 5.2 + i * 1.4, 3.8 + i, i * 10);
+    for (let i = 0; i < 3; i++) spawn(sh.pGeo, sh.pMat, 'plate', 4.0 + i * 1.3, 4.4 + i, 40 + i * 10);
+    spawn(sh.rGeo, sh.rMat, 'ring', 2.8, 2.6, 80);
+  }
+  clearTurretBits(disposeShared = false) {
+    if (this.turretDebris) { for (const b of this.turretDebris) this.api?.scene?.remove(b.mesh); this.turretDebris = []; }
+    if (disposeShared && this._turShared) {
+      for (const x of Object.values(this._turShared)) x.dispose?.();
+      this._turShared = null;
     }
-    // 2. Armor plates (turret housing cowling shards)
-    for (let i = 0; i < 3; i++) {
-      spawn(new THREE.Mesh(new THREE.BoxGeometry(S * .72, S * .14, S * .55), plateMat), 'plate', 4.0 + i * 1.3, 4.4 + i, 40 + i * 10);
-    }
-    // 3. Base turret ring (broken barbette collar)
-    spawn(new THREE.Mesh(new THREE.TorusGeometry(S * .52, S * .11, 8, 18, Math.PI * 1.65), ringMat), 'ring', 2.8, 2.6, 80);
   }
   stepTurretBits(t, dt) {
     const list = this.turretDebris; if (!list?.length) return;
     const { fx } = this.api;
-    for (const b of list) {
-      const a = t - b.t0;
+    for (let i = list.length - 1; i >= 0; i--) {
+      const b = list[i], a = t - b.t0;
+      if (a > 8 || list.length > 48 && i < list.length - 48) { this.api.scene.remove(b.mesh); list.splice(i, 1); continue; }
       b.mesh.position.addScaledVector(b.v, dt);
       b.mesh.rotation.x += b.w.x * dt; b.mesh.rotation.y += b.w.y * dt; b.mesh.rotation.z += b.w.z * dt;
       if (b.kind === 'ring' && a < 1.8) {
@@ -294,7 +303,6 @@ export class LockStage extends PassStage {
       }
       if (a < 2.4 && b.kind !== 'barrel') fx.gas(b.mesh.position, b.norm, a % .9, { n: 2, v: b.S * 1.6, s: b.S * .35, grow: b.S * .8, life: 1.1, seed: b.seed, gain: .25 * (1 - a / 2.4) });
     }
-    while (list.length > 48) { const old = list.shift(); this.api.scene.remove(old.mesh); }
   }
   // 'all': what an enemy fires with. A star that is ours fires from its points too, a broadside from the one at that side
   mouth(s) {

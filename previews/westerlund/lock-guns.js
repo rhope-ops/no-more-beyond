@@ -72,18 +72,22 @@ export class Arms {
   slew(real, dt = 0) {
     if (!real?.guns?.length) return;
     this.bindReal(real);
-    const all = Object.values(this.guns).flat();
+    const all = Object.values(this.guns).flat(), L = V();
     for (const o of all) {
       if (!o.node || o.realIdx == null) continue;
       const g = real.guns[o.realIdx]; if (!g) continue;
       if (g.hurt >= 2) { o.node.visible = false; continue; }
       o.node.visible = true;
-      const yawRad = g.yaw * Math.PI / 180, pitchRad = Math.max(ARMS.low, Math.min(ARMS.high, g.pitchNow * Math.PI / 180));
+      const yawRad = g.yaw * Math.PI / 180, elevRad = g.pitchNow * Math.PI / 180;
       o.curYaw = g.yaw; o.curPitch = g.pitchNow;
-      const c = o.c, d = o.l[0].d;
-      X.copy(d).addScaledVector(c, -d.dot(c)); if (X.lengthSq() < 1e-6) X.set(1, 0, 0); else X.normalize();
-      C.crossVectors(X, c).normalize();
-      Q.setFromAxisAngle(c, yawRad).multiply(Q1.setFromAxisAngle(C, pitchRad));
+      // Construct exact ship-local direction (+x bow, +z starboard, elevated along mount axis o.c) and reuse Arms.turns()
+      const c = o.c, cosE = Math.cos(elevRad), sinE = Math.sin(elevRad);
+      const hx = Math.cos(yawRad), hz = Math.sin(yawRad);
+      // Project horizontal heading onto the plane perpendicular to mount axis o.c, then lift along o.c
+      L.set(hx, 0, hz).addScaledVector(c, -(hx * c.x + hz * c.z));
+      if (L.lengthSq() < 1e-6) L.set(1, 0, 0); else L.normalize();
+      L.multiplyScalar(cosE).addScaledVector(c, sinE).multiplyScalar(1000).add(o.at);
+      this.turns(o, 0, L);
       Q1.setFromRotationMatrix(o.up);
       const q = Q1.clone().invert().multiply(Q).multiply(Q1), t = o.t.at;
       o.node.matrix = N.compose(t, q, ONE).multiply(M.makeTranslation(-t.x, -t.y, -t.z)).clone();
