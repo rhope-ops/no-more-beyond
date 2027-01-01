@@ -109,8 +109,11 @@ export class GameSound extends Sound {
   foe(f) { return this.ear.foe ??= f.b.sides.filter((S, k) => k && (S.team ?? k) !== (f.b.sides[0].team ?? 0) && this.ear.sees(k)).map((S) => FOES[S.ship.fleet]).find(Boolean); } // only one that the player has seen; then its piece stays
   want(page, f, m) {
     if (page.mode === 'fight') { if (!f?.b) return []; const foe = this.foe(f); if (m === 'done') return ['map', f.b.over?.winner === 0 ? 'last-beacon' : 'no-carrier']; return [m === 'film' || foe === 'xeno' ? foe || 'fight' : 'plan']; }
-    const d = this.dread, v = page.v; return [d && v && v.day < d.until && v.me.hex && fieldOf(v.me.hex) === d.field ? 'xeno' : 'map'];
+    if (page.mode === 'start') return typeof document !== 'undefined' && document.querySelector?.('#face .start-live') ? [] : ['menu']; const d = this.dread, v = page.v; return [v && this.ruin(v) ? 'demi' : d && v && v.day < d.until && v.me.hex && fieldOf(v.me.hex) === d.field ? 'xeno' : 'map'];
   }
+
+  // a ruin that was just found from here, or the ship lies at one
+  ruin(v) { const R = v.demis?.ruins || [], at = v.me.at; if (R.length > (this.ruins ?? R.length)) this.near = at; this.ruins = R.length; if (this.near !== at) this.near = null; return this.near != null || at != null && R.some((q) => q.place === at); }
 
   // ---------- what the world says. news: the list of the page. A visit of Xenoforms lasts two days (game-war.js); in the field of the player it is heard
   news(l, v) { for (const e of l || []) if (e.kind === 'visit') { const p = v.map.places[e.place], field = p?.field ?? (p?.hex && fieldOf(p.hex)); if (field && v.me.hex && fieldOf(v.me.hex) === field && v.day < (e.day ?? v.day) + 2) { this.dread = { field, until: (e.day ?? v.day) + 2 }; this.ui('dark', .9, 20); } } }
@@ -120,7 +123,7 @@ export class GameSound extends Sound {
     if (now.meet && now.meet !== w.meet) { this.ui('in-sight', .7); if (v.me.meet.foe) this.ui('warn', .55, 5); } else if (now.dock && now.dock !== w.dock) this.ui('clamp', .6); if (now.low && !w.low && now.ship === w.ship) this.ui('warn', .5, 5);
   }
   // an order of the player, and what came of it
-  order(k, a) { if (k === 'new' || k === 'load') this.dread = null; /* another world */ const n = { new: 'ack', load: 'ack', hub: 'tap-crew', map: 'tap-fleet' }[k] || (k === 'tab' ? { yard: 'tap-build', lab: 'tap-research' }[a] : null) || (/^(tab|pick|star|here|desk|power|talk|part|start|look)$/.test(k) ? 'select' : null); if (n) this.ui(n, .45); }
+  order(k, a) { if (k === 'new' || k === 'load') this.dread = this.near = this.ruins = null; /* another world */ const n = { new: 'ack', load: 'ack', hub: 'tap-crew', map: 'tap-fleet' }[k] || (k === 'tab' ? { yard: 'tap-build', lab: 'tap-research' }[a] : null) || (/^(tab|pick|star|here|desk|power|talk|part|start|look)$/.test(k) ? 'select' : null); if (n) this.ui(n, .45); }
   told(id, name, a, was, now) { if (name === 'price' || name === 'parts') return; if (!a.ok) this.ui('cannot', .45); else if (id === 'me' && name === 'gate') { const g = now?.me.gate, on = now?.me.at !== was?.me.gate?.from || (!g && !now?.me.meet && !!now?.me.trip); if (on) { this.ui('gateopen', .6); this.ui('pass', .6); } else this.ui(g?.ok ? 'ack' : 'cannot', .45); } /* through, let in, or sent back */ else if (id !== 'me' || !/^(go|on)$/.test(name)) this.ui(name === 'refit' || name === 'build' || name === 'repair' ? 'fitted' : 'ack', .45); }
   leaves(jumps, docked) { if (docked) this.ui('clampoff', .5); this.ui(jumps ? 'foldup' : 'push', .5); if (jumps) setTimeout(() => this.ui('jump', .6), 900); }
 

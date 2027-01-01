@@ -95,3 +95,5 @@ test('a lance has weight: it roars, bites when it cuts a part off, and its metal
   t = 20; ear.log({ kind: 'lost', side: 1, cause: '0:9' }); assert.deepEqual(names(), ['snap']);
   t = 30; ear.log({ kind: 'beam', on: true, side: 0, gun: 4, arm: 'laser' }, 'uic'); assert.ok(!names().some((n) => n.startsWith('surge')));
 });
+test('one piece belongs to the menu and to a ruin of the Demiurges', async () => { const s = open(); await settle(); const v = { day: 1, me: { hex: 'a:1', at: 'p' }, map: { places: {} }, demis: { ruins: [] } }, role = () => s.want({ mode: 'map', v }, null)[0]; assert.equal(s.want({ mode: 'start' }, null)[0], 'menu'); assert.equal(role(), 'map'); v.demis.ruins.push({ place: 'r' }); assert.equal(role(), 'demi', 'found'); assert.equal(role(), 'demi'); v.me.at = 'q'; assert.equal(role(), 'map'); v.me.at = 'r'; assert.equal(role(), 'demi', 'at the ruin'); v.me.at = 'p'; assert.equal(role(), 'map'); s.order('load'); assert.equal(role(), 'map', 'a loaded game with known ruins'); assert.deepEqual(ROLES.menu, ROLES.demi); });
+

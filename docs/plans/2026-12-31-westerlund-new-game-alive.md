@@ -1,0 +1,29 @@
+# New game, alive: one real place and one camera
+
+**Problem.** The page shows still pictures, and ships turn in front of them. It has to be a real place: a turning Earth, a capital with traffic, a flight to the place of each job, docked ships that can be clicked, and words that stand still.
+**Done.** Step b: a film of 45 s from the running page (Earth, capital, breakers' yard, inside of the cylinder, one ship close). Step c: six places, a fresh review, browser runs at three sizes, then the private page. The sandbox does not change.
+
+**Ways**
+1. Layers of the present pictures with depth, and a camera that moves a little. Cheap. No flight and no true dock, so it stays a picture. No.
+2. The scene code of the fight (three.js, stage.js). It has cranes, crews and a hull shader, and it can take light pictures too. Against it: 700 KB from another host that this work cannot reach, so nothing could be tried before it is live, and a cost of each frame that we do not control.
+3. **Chosen.** A small renderer of our own (WebGL2, as turn.js has now; about 1,500 lines with its shaders) that shows models of the game with light that is worked out before. The path tracer in tools/lives/ gets a new mode for points on a surface and gives each place its true light (lamps, bounce, soft shadow) in a light picture. The page adds the sun with its shadow, reflections, plates and wear near the eye, sparks, haze and everything that moves. This gives the light of the present pictures, from all sides.
+
+**The place** (Two Rivers, true size, metres, one space). The colony model is only the far view: two cylinders of 32 km that turn against each other. Close, it has nothing to show, so **each place is new building work in metres**: piers, clamps, rails, ladders, cables, lamps. All six stand within 3 km of the end hub of one cylinder, so a flight is short and has things to pass.
+- Name: Earth large at the night edge, turns, clouds drift apart from it, city lights, ships rise. Traits: the camera climbs, and the capital comes round the edge; both cylinders turn, lanes of ships, tugs, docking.
+- Job: `path(from, to)` is a curve through points of the capital: out of the present place, along the outside or through the axis tunnel, into the next. 3 to 5 s, slower only through the axis tunnel. A new click bends the curve from where the camera is, with the same speed. The words of the job change at the click; arrow keys start a flight after 250 ms. Officer: war dock. Volunteer: freight pier. Surveyor: survey hangar. Tow captain: breakers' yard. Delegate: the harbour inside the cylinder on its axis; it does not turn, so 12 million people turn slowly round it. Someone else: arrivals hall in the axis.
+- Ships: both ready ships lie in berths of that place, held by clamps, with gangway, hoses and crew. A click on a ship moves the camera along its hull to four points; at each, a line of text points at the real part. "Take command" lights the berth and lets go of the clamps, 2 s, then the page goes on. Ships are real buttons too. Esc leaves the ship first, then the step. "Someone else" flies to its hall first; the questions come over it.
+- Skills: the chosen ship stays in its berth behind the numbers. Rules, saved captain and keys stay as they are (start-self.js).
+
+**Traits, three ways that stand still.** A: a sentence that fills in, "I'm ___ and ___", over six words in two rows, each with its effect under it. B: six words in one column, the effect of the one you point at beside it. C: three pairs of opposites, one pick from two pairs. Choice: A. All effects can be read at once, and nothing hides behind a pointer. C would forbid pairs that the rules allow. A third pick replaces the older one in its place; nothing goes on by itself: a button does.
+
+**Frame** at 2560 x 1440, goal 6 ms on a good card, 4 x MSAA: Earth and air 1.5, place 2.5 (up to 900,000 triangles, 60 draws), ships and people 1.0, shadow 1.0 (2048, moving things each frame, the rest once), inside of the cylinder 1.5, glow and film step 1.0. The governor reads the timer of the card, or, without one, frames that come later than the screen's own rate; it lowers: size of the picture (1, .8, .65), then shadow each second frame, then far traffic. Hidden page: stops. Reduced motion: no flight (a short fade), no drift, slow turns stay off.
+**Download.** First picture 4 MB (Earth, capital), over the present still until it is there. Each place 1.5 to 2.5 MB, the next one loads while the player reads. All six: under 16 MB. Now: 6 MB.
+
+**What can go wrong**
+- Not measured on a real card here: only software. So the film is made frame by frame, the budget is counted (triangles, draws, pixels), and the page shows its frame time with `?ms`.
+- Toy look: small parts at the size of a hand, wear, few lamps with dark between them, slow heavy motion, traffic that goes somewhere, thin parts that fade with distance. Light pictures only for the large surfaces of a place; ships and small parts have light at each corner, baked for the pair of their berth.
+- Click in flight, Back in flight, a slow download: the camera waits at the last point before the place, in the capital, never on black. A place that fails to load falls back to the present picture.
+- No WebGL2 or lost card: the present stills stay as the fallback.
+- People that look like dolls: suits and bodies of the game with recorded steps; in space, suits only.
+**Files.** alive.js (renderer), alive-place.js (places, paths), alive-shade.js (shaders), new-game.js (rules and words), tools/lives/place.py and trace.c (light pictures), test as now plus: a click in flight, Back in flight, each ship can be clicked, and the words never move.
+**Test.** `new-game` rules test, browser test at three sizes, a run that clicks all jobs in fast order, contrast of all words at 12 camera points.

@@ -1,0 +1,65 @@
+{
+  "mode": "visual",
+  "images": 6,
+  "description": "Picture 1: A character screen, 'Define yourself, Mara Voss.', with two blanks and six traits (Bold to Kind) on the left and a muted Continue button. On the right, two long grey cylinders with ribbed end caps, window strips and long mirror panels are joined by trusses above a cloudy blue planet with orange city lights on its night side. Picture 2: 'How do you serve the Extrasolar Union?' with Watch officer selected, a green benefit line and an orange drawback line. On the right is an open orbital dockyard with grey and blue lattice cranes. A dark pronged ship is labelled Hellas Planitia and a wide, flat, layered grey-blue ship is labelled Mare Imbrium. The planet is behind them, and two small craft with blue-white exhaust trails are at lower right. Picture 3: The same menu with Delegate selected, now inside a huge cylinder. A thick axle runs into the distance with ring frames, trusses, green and brown land, a pale gridded window strip, dark window strips and a concentric-ringed end cap. Mare Imbrium is behind the axle rails on the left, and Ranger 16, a tapering ship with a dark ring, is docked on the right. Picture 4: A close-up of Mare Imbrium at an oblique angle. It shows a very broad polygonal deck of pale grey plates with blue rectangles, a layered edge, long dark boxes, a small turret and a low bridge at the back. Four callouts name the Railgun, Second railgun, Bridge and Folder engine. 'Take this ship' is on the left and a bright white structure fills the right edge. Picture 5: The cylinder interior with Someone else selected. Ranger 16, Patrol 21 and Hauler 40 are docked around the axle, and 'An empty hull' labels an open lattice frame with small lights. Picture 6: 'How do you work for the Spacers Guild?' with Born aboard selected. Two modular ships, Not Today and Fair Share, with gold tanks, rings and lit windows, float against stars. A very dark, patchwork curved structure fills the left side behind the menu, with modules, a pale box and thin masts extending from it.",
+  "findings": [
+    {
+      "severity": "MAJOR",
+      "place": "Picture 4, Mare Imbrium main deck and front edge, about x 180-1150, y 340-760",
+      "problem": "The ship still reads mostly as a broad flat slab. The lower angle shows the turret, bridge and layered edge, but the deck is a few huge, nearly featureless planes with plain blue rectangles. The surface is matte and mottled like concrete or painted card, with almost no metallic highlights, so it does not look like gleaming machined gunmetal. This breaks the 'metallic 3D patrol ship, not a flat slab' rule.",
+      "repair": "Break up the deck silhouette with real height changes: a raised spine, sloped armour, recessed bays and bevelled plate edges. Replace the mottled texture with a metal material that has clear specular highlights and varied roughness, add fine panel detail, and make the blue areas look like worn paint on armour."
+    },
+    {
+      "severity": "MAJOR",
+      "place": "Picture 6, Guild station on the left, about x 0-580, y 0-760",
+      "problem": "The station does not read as a solid, connected spoked wheel. Only a dark curved section of mismatched flat panels is visible, with no clear hub, spokes or complete rim. Small pieces near x 545-575, y 270-335 and around the mast at x 485-530, y 75-185 appear detached. The claimed repair cannot be confirmed from this picture.",
+      "repair": "Move the camera or station so the hub, at least two spokes and a continuous rim arc are visible to the right of the menu. Add soft rim and fill light, and visibly attach or remove the small outlying pieces."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Picture 4, callouts around x 750-1085, y 208-320",
+      "problem": "Three callouts are crowded together. The Bridge leader runs down to a dot at about x 829, y 288, which lands on the 'Second railgun' title, so the bridge marker touches another label's text. The words remain readable.",
+      "repair": "Move the 'Second railgun' callout left or lower, and keep every leader and anchor dot clear of other labels."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Picture 4, right edge, about x 1260-1366, y 210-700",
+      "problem": "The axle structure is a large, nearly blown-out white plane with little surface detail. It is the brightest thing in the frame and pulls attention from the ship.",
+      "repair": "Lower the exposure or light on that surface, add panel detail, or shift the camera to crop it out."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Picture 4, above the deck at about x 835 y 512, x 1057 y 416 and x 1038 y 322",
+      "problem": "Small plain cream or white blocks sit on or hover over the hull with no clear purpose or contact. They look like stray placeholder objects.",
+      "repair": "Remove them, or model them as recognisable cargo, drones or fittings with clear attachment or thrusters."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Picture 3, Mare Imbrium at about x 425-750, y 310-475",
+      "problem": "The axle rails cut across the near side of this selectable ship, and its left part fades into shadow. Its shape is much harder to read than Ranger 16.",
+      "repair": "Raise or shift the camera, or move the berth outward, so the full ship outline clears the rails, and add some light on its left side."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Picture 5, 'An empty hull' label at about x 1057, y 205-245",
+      "problem": "The marker ends in empty space between the two sides of the lattice frame, so it is not immediately clear what it names.",
+      "repair": "Anchor the marker to a visible beam of the frame, and make the frame slightly brighter."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Pictures 3 and 5, truss ends at about x 785 y 175 and x 740 y 248",
+      "problem": "Long trusses stop abruptly in mid-air with no visible joint or end fitting, so they look unfinished.",
+      "repair": "Connect them to a ring frame or the wall, or add a believable end structure."
+    },
+    {
+      "severity": "MINOR",
+      "place": "Picture 2, planet surface at about x 590, y 490",
+      "problem": "A soft brownish smudge sits over the ocean. It looks like a blur or lighting artefact rather than land or cloud.",
+      "repair": "Remove the smudge, or replace it with a recognisable surface or atmospheric feature."
+    }
+  ],
+  "toy_or_impossible": "Yes, in part. Mare Imbrium in picture 4 looks like a model built from stacked flat boards, with simple box shapes on top and plain cream blocks around it. The Guild station in picture 6 looks like loosely assembled flat panels, and some outlying pieces appear unsupported. The trusses that end in mid-air in pictures 3 and 5 also look structurally unfinished. Hauler 40 in picture 5 is chunky but has enough detail to pass. The large cylinders, the dockyard and the two Guild ships are broadly believable, and nothing looks like literal lego.",
+  "occlusions": "No incoming attack is shown in any picture, so none is covered. No text is unreadable. The closest problem is in picture 4, where the Bridge leader and dot touch the 'Second railgun' title. In pictures 3 and 5 trusses pass behind the menu text, and in picture 6 the dark station sits behind it, but the words stay legible. In picture 3 the axle rails cover part of Mare Imbrium, which is a ship rather than text or an attack.",
+  "people": "Picture 4 shows what appear to be two tiny white-suited figures, one floating at about x 635, y 262 and one near the dark box at about x 1057, y 303. They could be dock workers or crew on a spacewalk, but their job cannot be confirmed. They are too small to tell what, if anything, is in either hand. No other person is clearly identifiable in the pictures. Mara Voss is named in picture 1 but not shown.",
+  "likeness": "The paired cylinders with long mirrors and the land-and-window interior strongly recall the classic O'Neill cylinder concept art, and more loosely the habitat at the end of Interstellar. The name 'Ranger 16' also echoes the Ranger craft in Interstellar and NASA's Ranger probes. The industrial dockyard and modular ships have a general feel of The Expanse. These are genre resemblances, and I see no direct copy of a specific ship, logo or brand."
+}

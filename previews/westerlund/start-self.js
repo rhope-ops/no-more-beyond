@@ -3,7 +3,7 @@
 //   person(c) -> the same thing that person() of start-union.js gives, and `captain`, the name. So every scene of the sandbox can take it
 //   A job brings its skills. Only 'custom' (Someone else) sets them: past(c, id), point(c, skill, n)
 import { SKILLS, PERSON, GOOD, BAD, POINTS, DESIGNS, PEOPLE, STIPEND, LIVES as OLD, opposite, design, priceOf, shop, add, take } from './start-union.js';
-import { PARTS } from './parts.js'; import { check, save, sheet } from './ship-rules.js';
+import { PARTS } from './parts.js'; import { SEATS, check, save, sheet } from './ship-rules.js';
 export { SKILLS, PERSON, POINTS, STIPEND, PARTS, opposite, design, priceOf, shop, add, take, sheet };
 
 // ---------- who asks. to: whom you tell your name. serve: how this faction asks for your job. Only the Union has jobs so far
@@ -20,7 +20,7 @@ export const LIVES = {
   surveyor: { name: 'Surveyor', gives: 'The Union pays you 2,500 credits for each new chart, up to eight.', takes: 'Somebody on the pay committee can’t stand you. Every order pays 5% less.', good: 'surveyor', bad: 'enemy', ships: ['explore', 'ilmenite'], points: [2, 1, 2, 0, 3, 0] },
   tow: { name: 'Tow captain', gives: 'Beat a ship and you keep one of its modules.', takes: 'Your back can’t take a hard burn, so it’s harder to keep your distance in a fight.', good: 'prize', bad: 'wound', ships: ['haul', 'tranquility'], points: [2, 1, 4, 1, 0, 0] },
   delegate: { name: 'Delegate', gives: 'You’ve still got friends in the assembly. You can swap one order you don’t like.', takes: 'Your crew didn’t volunteer. On payday, each of them decides if they stay.', good: 'assembly', bad: 'pressed', ships: ['watch', 'explore'], points: [2, 1, 0, 1, 1, 3] },
-  custom: { name: 'Someone else', good: null, bad: null, ships: ['fight', 'haul', 'explore', 'blank'], points: [2, 2, 1, 1, 1, 1] },
+  custom: { name: 'Someone else', good: null, bad: null, ships: ['fight', 'haul', 'explore', 'blank'], points: [0, 0, 0, 0, 0, 0] /* the player gives them out */ },
 };
 export const LIFE = Object.keys(LIVES);
 
@@ -80,13 +80,12 @@ export const bonus = (c, k) => [...c.good, c.bad].reduce((n, id) => n + (ALL[id]
 export const room = (c, k) => Math.min(POINTS.one, POINTS.most - Math.max(0, bonus(c, k)));
 export const left = (c) => POINTS.all - sum(c.points);
 export const skills = (c) => dict(SKILLS.map((k) => Math.max(0, Math.min(POINTS.most, c.points[k] + bonus(c, k)))));
-// n points in one skill. When none are left, they come out of the skill that has the most
-export function point(c, k, n) {
-  const p = { ...c.points }, b = bonus(c, k); if (!SKILLS.includes(k) || c.life !== 'custom') return c; p[k] = Math.max(0, Math.min(room(c, k), Math.round(n) || 0)); if (p[k] && p[k] + b <= 0) p[k] = p[k] > c.points[k] ? 1 - b : 0; /* a burden eats the first point, so the first step is two */ if (p[k] === c.points[k]) return c;
-  while (sum(p) > POINTS.all) p[SKILLS.filter((q) => q !== k).sort((a, z) => p[z] - p[a])[0]]--; return keep(fit({ ...c, points: p }, k));
-}
-// after a change: points that a skill cannot take, or that a burden eats whole, go to the skill that has the least. keep: the skill that the player just set
-function fit(c, keep) { const p = { ...c.points }, give = (k) => { p[k]--; const q = SKILLS.filter((x) => x !== k && x !== keep && p[x] < room(c, x) && p[x] + 1 + bonus(c, x) > 0).sort((a, b) => p[a] - p[b])[0]; if (q) p[q]++; }; for (const k of SKILLS) { while (p[k] > room(c, k)) give(k); if (p[k] + bonus(c, k) <= 0) while (p[k] > 0) give(k); } return { ...c, points: p }; }
+// n points in one skill. It takes only from the points that are still free: no other skill ever gives one up
+export function point(c, k, n) { if (!SKILLS.includes(k) || c.life !== 'custom') return c; const v = Math.max(0, Math.min(room(c, k), c.points[k] + left(c), Math.round(n) || 0)); return v === c.points[k] ? c : keep({ ...c, points: { ...c.points, [k]: v } }); }
+// what the chart shows for a skill: the points and the past. −1: a burden takes one, and the first point only makes up for it
+export const shown = (c, k) => Math.min(POINTS.most, c.points[k] + bonus(c, k));
+// after a change of the past: points that a skill cannot take any more are free again
+function fit(c) { return { ...c, points: dict(SKILLS.map((k) => Math.min(c.points[k], room(c, k)))) }; }
 // the past of "Someone else": two strengths and one burden. A press on what is on takes it off, and the third strength pushes out the oldest
 export function past(c, id) { if (c.life !== 'custom') return c; const on = c.good.includes(id); if (STRONG.includes(id)) return keep(fit({ ...c, good: on ? c.good.filter((x) => x !== id) : [...c.good.slice(-1), id] })); return WEAK.includes(id) ? keep(fit({ ...c, bad: c.bad === id ? null : id })) : c; }
 export const sail = (c, id) => (LIVES[c.life]?.ships.includes(id) ? { ...c, ship: id, design: id === 'blank' ? c.design || design('blank') : c.design } : c);
@@ -117,5 +116,5 @@ export function mend(o) {
   let c = fresh(); if (!o || typeof o !== 'object') return c; const some = (l, n, T) => (Array.isArray(l) ? [...new Set(l)].filter((x) => T.includes(x)).slice(0, n) : []), pts = (p) => (p && SKILLS.every((k) => Number.isInteger(p[k]) && p[k] >= 0 && p[k] <= POINTS.one) && sum(p) <= POINTS.all ? dict(list(p)) : null);
   if (typeof o.captain === 'string') c = called(c, o.captain); for (const id of some(o.person, 2, Object.keys(LIKE))) c = trait(c, id); const m = o.mine; if (m && typeof m === 'object') c.mine = { good: some(m.good, 2, STRONG), bad: WEAK.includes(m.bad) ? m.bad : null, points: pts(m.points) || dict(LIVES.custom.points) };
   if (typeof o.life === 'string') c = live(c, o.life); if (Object.hasOwn(JOBS, String(o.job))) c.job = o.job; if (c.life && LIVES[c.life].ships.includes(o.ship)) c.ship = o.ship;
-  if (Array.isArray(o.design?.parts)) try { const d = { ...design('blank'), parts: o.design.parts.map(([id, x, t]) => [id, x, t]) }; if (d.parts.every(([id, x, t]) => shop(c).includes(id) && Number.isInteger(x) && Number.isInteger(t))) { sheet(d); c.design = d; } } catch { /* a new hull */ } return c;
+  if (Array.isArray(o.design?.parts)) try { const d = { ...design('blank'), parts: o.design.parts.map(([id, x, t]) => [id, x, t]) }; if (d.parts.every(([id, x, t]) => shop(c).includes(id) && Number.isInteger(x) && x >= 0 && x + SEATS[id].len <= d.n && Number.isInteger(t) && t >= 0 && t < 4)) { sheet(d); c.design = d; } } catch { /* a new hull */ } return c;
 }

@@ -1,5 +1,5 @@
 // One ship that turns slowly in 3D, for the new game page: small, no three.js. The models: turn-<ship>.js (tools/lives/models.py). A hull of the player's own: lines, with a block for each part
-//   const t = new Turn(canvas); await t.show('role1'); t.hull(design); t.tint = [r, g, b] the light of the window; t.side = 1 the window is to the right, -1 to the left; t.hot = 0 to 1; t.fine = share of the points on a slow computer; t.draw(seconds)
+//   const t = new Turn(canvas); await t.show('role1'); t.hull(design); t.tint = [r, g, b] the light of the window; t.side = 1 the window is to the right, -1 to the left; t.hot = 0 to 1; t.angle, t.high in radians; t.fine = share of the points on a slow computer; t.draw(calm)
 import { SEATS } from './ship-rules.js'; import { PARTS } from './parts.js';
 const FILES = { role1: () => import('./turn-role1.js'), ship1: () => import('./turn-ship1.js'), role3: () => import('./turn-role3.js'), craft2: () => import('./turn-craft2.js') }, kept = {};
 async function model(id) {
@@ -42,7 +42,8 @@ function yardHull(d) {
 
 export class Turn {
   constructor(canvas) {
-    this.canvas = canvas; this.tint = [.5, .7, .9]; this.hot = 0; this.angle = 0;
+    this.canvas = canvas; this.tint = [.5, .7, .9]; this.hot = 0; this.angle = 0; this.high = .21; // the eye is a little over the ship: 12 degrees
+   
     canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.g = null; }); canvas.addEventListener('webglcontextrestored', () => { this.vao = null; this.start(); if (this.m) this.set(this.m, this.id); }); this.start();
   }
   start() { try { this.setup(); } catch { this.g = null; /* no 3D here: the name and the words of the ship stay */ } }
@@ -58,7 +59,7 @@ export class Turn {
   // calm: nothing turns, so it is drawn again only when something else is new
   draw(calm = false) {
     const g = this.g, c = this.canvas; if (!g || !this.id || (this.busy && g.getSyncParameter(this.busy, g.SYNC_STATUS) === g.UNSIGNALED)) return; /* the last picture is not finished: more of them would only wait in a line */ const now = `${this.tint}${this.hot.toFixed(2)}${c.clientWidth}`; if (calm && !this.new && now === this.was) return; this.was = now; this.new = false; const k = Math.min(2, devicePixelRatio || 1) * (this.fine || 1), w = Math.round(c.clientWidth * k), h = Math.round(c.clientHeight * k); if (!w || !h) return; if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
-    const a = this.angle, R = new Float32Array([Math.cos(a), 0, -Math.sin(a), 0, 1, 0, Math.sin(a), 0, Math.cos(a)]), K = unit([-.35, .82, .55]), L = mul(box(1.06, 1.06, 0), look(K.map((x) => x * 3))), eye = [0, 2.1, 6.05], V = mul(lens(.1735 * h / w * Math.max(1, .42 * w / h), w / h), look(eye)); g.bindVertexArray(this.vao);
+    const a = this.angle, R = new Float32Array([Math.cos(a), 0, -Math.sin(a), 0, 1, 0, Math.sin(a), 0, Math.cos(a)]), K = unit([-.35, .82, .55]), L = mul(box(1.06, 1.06, 0), look(K.map((x) => x * 3))), eye = [0, 6.4 * Math.sin(this.high), 6.4 * Math.cos(this.high)], V = mul(lens(.1735 * h / w * Math.max(1, .42 * w / h), w / h), look(eye)); g.bindVertexArray(this.vao);
     if (this.n) { g.bindFramebuffer(g.FRAMEBUFFER, this.fb); g.viewport(0, 0, 1024, 1024); g.clear(g.DEPTH_BUFFER_BIT); g.useProgram(this.dark.p); g.uniformMatrix4fv(this.dark.u('L'), false, L); g.uniformMatrix3fv(this.dark.u('R'), false, R); g.drawElements(g.TRIANGLES, this.n, g.UNSIGNED_INT, 0); }
     g.bindFramebuffer(g.FRAMEBUFFER, null); g.viewport(0, 0, w, h); g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT | g.DEPTH_BUFFER_BIT); const { p, u } = this.main; g.useProgram(p); g.uniformMatrix4fv(u('V'), false, V); g.uniformMatrix4fv(u('L'), false, L); g.uniformMatrix3fv(u('R'), false, R); g.uniform3fv(u('E'), eye); g.uniform3fv(u('T'), this.tint); g.uniform3fv(u('K'), K); g.uniform1f(u('hot'), this.hot); g.uniform1f(u('side'), this.side || 1); g.uniform1f(u('flat_'), 0); g.bindTexture(g.TEXTURE_2D, this.map); if (this.n) g.drawElements(g.TRIANGLES, this.n, g.UNSIGNED_INT, 0);
     if (this.lines) { g.uniform1f(u('flat_'), .55 + .4 * this.hot); g.drawElements(g.LINES, this.lines, g.UNSIGNED_INT, this.n * 4); }
