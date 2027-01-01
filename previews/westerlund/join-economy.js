@@ -332,7 +332,12 @@ const ECO = {
       }
     }
     const foodNews = (my.foodNews || [])
-      .filter((n) => !n.own || n.own === meF || n.place === at || n.place in knownFood || n.kind === 'place.starved')
+      .filter((n) => {
+        if (n.kind === 'hungry' && n.place !== at && w.places[n.place]?.own !== meF) {
+          return (my.news[n.place]?.day ?? -1) >= n.day;
+        }
+        return !n.own || n.own === meF || n.place === at || n.place in knownFood || n.kind === 'place.starved';
+      })
       .slice(-8)
       .reverse()
       .map((n) => ({ day: n.day, age: Math.max(0, w.day - n.day), kind: n.kind, place: n.place, text: n.text }));

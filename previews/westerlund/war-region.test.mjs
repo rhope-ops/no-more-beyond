@@ -77,9 +77,10 @@ test('lasting 1-year blows decay over 365 days and reduce fleet capacity and yar
 test('mood() generates worth-driven strategic conflicts instead of random quarrels', () => {
   const g = create({ seed: 4 });
   const reasons = [];
-  g.hear = (e) => { if (e.kind === 'deed' && e.why) reasons.push(e.why); };
+  g.hear = (e) => { if (e.kind === 'standing' && e.why) reasons.push(e.why); };
   days(g, 365);
   assert.ok(!reasons.includes('a quarrel'), 'mood() must never use random "a quarrel"');
+  assert.ok(reasons.includes('competing for rich system'), 'mood() must generate worth-driven "competing for rich system" conflicts');
   assert.ok(g.balance() < 1e-9);
 });
 
@@ -167,6 +168,9 @@ test('review regressions: foreign knownFood uses news snapshot (no live leak) an
   assert.ok(kf, 'foreign port with food snapshot must appear in knownFood');
   assert.equal(kf.days, 12.5, 'foreign knownFood must show snapshot days, not live 0 days');
   assert.ok(kf.age >= 3, `expected news age >= 3, got ${kf.age}`);
+  // Stale foreign hungry foodNews must NOT leak past the older news snapshot day
+  const fNews = g.view().trade.foodNews;
+  assert.ok(!fNews.some((n) => n.kind === 'hungry' && n.place === foreign), 'fresh hungry foodNews must not bypass older foreign news snapshot');
 
   // Destroying an attacker at defender's capital must NOT add a place blow to defender's yard
   const H = war.home[f];
@@ -176,4 +180,28 @@ test('review regressions: foreign knownFood uses news snapshot (no live leak) an
   g.drain();
   assert.equal(placeBlowLoad(war, w.day, H, f), before, 'attacker dying at defender home must not strain defender yard');
 });
+
+test('review regressions R2: faction observers track XFT signs without player sight, and 2-hop mood() triggers rich-system rivalry', () => {
+  const g = create({ seed: 1 });
+  const w = g.w, war = w.sys.war;
+  const fOther = war.fs.find((q) => q !== w.me.faction && q !== 'mma');
+  const hOther = war.home[fOther];
+  assert.ok(hOther);
+  const s = g.x('war').ask('war', 'systemWorth', { y: 'y1', f: fOther });
+  assert.ok(s >= 72, `expected rich core worth >= 72, got ${s}`);
+  // Verify XFT signs carry internal `by` observers for factions even when unseen by player, and view() never leaks `by`
+  let sawUnseenByFaction = false, sawCompete = false;
+  const prevHear = g.hear;
+  g.hear = (e) => { if (prevHear) prevHear(e); if (e.kind === 'standing' && e.why === 'competing for rich system') sawCompete = true; };
+  for (let d = 0; d < 240; d++) {
+    days(g, 1);
+    for (const q of war.xeno?.signs || []) {
+      if (q.seen == null && Array.isArray(q.by) && q.by.length > 0) sawUnseenByFaction = true;
+    }
+  }
+  assert.ok(sawUnseenByFaction, 'expected factions to observe signs at their own stations even when unseen by player');
+  assert.ok(sawCompete, 'expected worth-driven "competing for rich system" deed via 2-hop reach into core');
+  assert.ok(!JSON.stringify(g.view().war).includes('"by"'), 'view().war must never leak internal observer list "by"');
+});
+
 

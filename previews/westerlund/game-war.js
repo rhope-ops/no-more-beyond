@@ -165,6 +165,19 @@ class Staff { // what one step needs. It lives for one day and is never saved
     if (!this.mineAt) { this.mineAt = new Set(); for (const s in w.ships) if (w.ships[s].own === 'me' && w.ships[s].state !== 'wreck') this.mineAt.add(w.ships[s].at); }
     return this.mineAt.has(p);
   }
+  observersAt(p) {
+    const { w, my } = this, P = w.places[p], out = new Set();
+    if (!P) return [];
+    if (P.own && my.fs.includes(P.own)) out.add(P.own);
+    const fKey = P.hex ? fieldOf(P.hex) : null;
+    for (const pr of my.probes || []) if (pr.site === p && my.fs.includes(pr.f)) out.add(pr.f);
+    for (const fm of Object.values(my.fleets || {})) {
+      if (!fm.ships.length || fm.f === 'xft' || !my.fs.includes(fm.f)) continue;
+      if (fm.at === p) { out.add(fm.f); continue; }
+      if (fKey) { const h = hexAt(w, fm.ships[0]); if (h && fieldOf(h) === fKey) out.add(fm.f); }
+    }
+    return [...out].sort();
+  }
   findTraces() { for (const t of this.my.xeno.traces) if (t.seen == null && this.sees(t.place)) t.seen = this.w.day; }
   isPassiveXeno(m) { return m.f === 'xft' && m.intent === 'watch' && !m.provoked; }
   block(p, f) { const F = this.my.fleets; for (const id in F) { const m = F[id]; if (m.at === p && this.enemy(m.f, f) && !this.isPassiveXeno(m)) return true; } return false; }
@@ -245,6 +258,17 @@ class Staff { // what one step needs. It lives for one day and is never saved
         x.say('visit', { place: m.at });
         return;
       }
+      if (m.fetch && m.at === m.goal && m.ships.length) {
+        delete m.fetch;
+        for (const ws of Object.keys(w.ships)) {
+          const W = w.ships[ws];
+          if (W.state !== 'wreck' || W.at !== m.at) continue;
+          for (const g of ['xenotech', 'salvage']) {
+            const avail = W.hold?.[g] || 0;
+            if (avail > 0) { stow(w, x, ws, m.ships, g, avail); break; }
+          }
+        }
+      }
       m.until = w.day + HOPDAYS - 1;
       const a = r() * 6.283, d = 5000 + r() * 65000; m.spot = [Math.round(Math.cos(a) * d), Math.round(Math.sin(a) * d)];
       return;
@@ -304,7 +328,7 @@ class Staff { // what one step needs. It lives for one day and is never saved
       X.sealed[p] = w.day + (quiet ? Math.round(XENO.sealDays * .5) : XENO.sealDays);
       const wr = Object.keys(w.ships).find((s) => w.ships[s].state === 'wreck' && w.ships[s].at === p && !(w.ships[s].hold?.xenotech > 0));
       if (wr && r('xeno/tech') < XENO.traceTech) x.make(wr, 'xenotech', 1000, 'xeno trace');
-      X.traces.push({ day: w.day, place: p, what: 'sealed', text: XENO_TRACE.sealed(P.name), ...(this.sees(p) && { seen: w.day }) });
+      X.traces.push({ day: w.day, place: p, what: 'sealed', by: this.observersAt(p), text: XENO_TRACE.sealed(P.name), ...(this.sees(p) && { seen: w.day }) });
       if (X.traces.length > XENO.maxTraces) X.traces.shift();
     } else if ((m.intent === 'strike' || m.provoked) && !m.acted) {
       m.acted = true;
@@ -314,7 +338,7 @@ class Staff { // what one step needs. It lives for one day and is never saved
       const blowAmt = quiet ? MINDS.blowXeno * .45 : MINDS.blowXeno;
       if (W && P.kind !== 'capital' && P.kind !== 'gate' && P.own && P.own !== 'me' && p !== this.home(P.own)) { W.hp = Math.max(.35, W.hp - dmg); W.last = w.day; recordBlow(my, w.day, P.own, blowAmt, 'xeno', p); }
       else if (W && P.kind === 'capital' && P.own !== 'me') { if (!quiet) { if (W.fort > 1) W.fort--; else if (W.miners > 1) W.miners--; } W.last = w.day; recordBlow(my, w.day, P.own, blowAmt, 'xeno', p); } // a capital loses one fort or one miner, never the last one
-      X.traces.push({ day: w.day, place: p, what: 'scar', text: XENO_TRACE.scar(P.name), ...(this.sees(p) && { seen: w.day }) });
+      X.traces.push({ day: w.day, place: p, what: 'scar', by: this.observersAt(p), text: XENO_TRACE.scar(P.name), ...(this.sees(p) && { seen: w.day }) });
       if (X.traces.length > XENO.maxTraces) X.traces.shift();
     }
     addXenoMs(my, performance.now() - t0);
@@ -322,7 +346,7 @@ class Staff { // what one step needs. It lives for one day and is never saved
   xenoLeave(m) {
     const t0 = performance.now(), { w, x, my, r } = this, X = ensureXeno(w, my, r), p = m.at, P = p && w.places[p];
     if (!m.acted && P) {
-      X.traces.push({ day: w.day, place: p, what: 'wake', text: XENO_TRACE.wake(P.name), ...(this.sees(p) && { seen: w.day }) });
+      X.traces.push({ day: w.day, place: p, what: 'wake', by: this.observersAt(p), text: XENO_TRACE.wake(P.name), ...(this.sees(p) && { seen: w.day }) });
       if (X.traces.length > XENO.maxTraces) X.traces.shift();
     }
     // Roam neighbor-to-neighbor before vanishing (biased toward core richness, Nevenite, ships, and lures)
@@ -339,7 +363,7 @@ class Staff { // what one step needs. It lives for one day and is never saved
         });
         let pick = r(`xeno/hop/${m.id}/${m.hopsLeft}`) * wts.reduce((a, b) => a + b, 0), dest = safePool[0];
         for (let i = 0; i < safePool.length; i++) { pick -= wts[i]; if (pick <= 0) { dest = safePool[i]; break; } }
-        X.signs.push({ day: w.day, place: dest, what: 'dropout', text: XENO_SIGN.dropout(w.places[dest].name), ...(this.sees(dest) && { seen: w.day }) });
+        X.signs.push({ day: w.day, place: dest, what: 'dropout', by: this.observersAt(dest), text: XENO_SIGN.dropout(w.places[dest].name), ...(this.sees(dest) && { seen: w.day }) });
         if (X.signs.length > XENO.maxSigns) X.signs.shift();
         m.hopsLeft--; m.next = dest; m.at = null; m.acted = false; delete X.spotted[m.id];
         for (const s of m.ships) x.go(s, dest, 1);
@@ -982,7 +1006,7 @@ class Staff { // what one step needs. It lives for one day and is never saved
           const fakeP = fakePool[Math.floor(xr('fpick') * fakePool.length)];
           if (fakeP && w.places[fakeP]) {
             const fw = signsAll[Math.floor(xr('fwhat') * 3)];
-            X.signs.push({ day: w.day, place: fakeP, what: fw, real: false, text: (XENO_SIGN[fw] || XENO_SIGN.dropout)(w.places[fakeP].name), ...(this.sees(fakeP) && { seen: w.day }) });
+            X.signs.push({ day: w.day, place: fakeP, what: fw, real: false, by: this.observersAt(fakeP), text: (XENO_SIGN[fw] || XENO_SIGN.dropout)(w.places[fakeP].name), ...(this.sees(fakeP) && { seen: w.day }) });
             if (X.signs.length > XENO.maxSigns) X.signs.shift();
           }
         }
@@ -996,7 +1020,7 @@ class Staff { // what one step needs. It lives for one day and is never saved
       if (q.signed || w.day < q.signDay) continue;
       q.signed = true;
       const P = w.places[q.place]; if (!P) continue;
-      X.signs.push({ day: w.day, place: q.place, what: q.signWhat, text: (XENO_SIGN[q.signWhat] || XENO_SIGN.dropout)(P.name), ...(this.sees(q.place) && { seen: w.day }) });
+      X.signs.push({ day: w.day, place: q.place, what: q.signWhat, by: this.observersAt(q.place), text: (XENO_SIGN[q.signWhat] || XENO_SIGN.dropout)(P.name), ...(this.sees(q.place) && { seen: w.day }) });
       if (X.signs.length > XENO.maxSigns) X.signs.shift();
       const pi = my.probes.findIndex((pr) => pr.site === q.place);
       if (pi >= 0) my.probes.splice(pi, 1);
@@ -1148,16 +1172,20 @@ class Staff { // what one step needs. It lives for one day and is never saved
       for (const p in w.places) { const P = w.places[p]; if (P.system === y && P.kind !== 'gate' && P.own) owners.add(P.own); }
       return { y, depth: sys.coreDepth || 0, worth: systemWorth(w, my, y), owners };
     });
+    const reaches = (fromY, toY) => {
+      const n1 = w.systems[fromY]?.near || [];
+      if (n1.includes(toY)) return true;
+      return n1.some((mid) => (w.systems[mid]?.near || []).includes(toY));
+    };
     const homeSys = Object.fromEntries(calm.map((f) => [f, this.home(f) ? w.places[this.home(f)]?.system : '']));
     let bestPair = null, bestVal = 0;
     for (let i = 0; i < calm.length; i++) for (let j = i + 1; j < calm.length; j++) {
       const a = calm[i], b = calm[j];
       if (rel(w, a, b) === 'war' || this.bound(a, b) || this.firm(a, b) || inTruce(my, w.day, a, b)) continue;
       let shared = 0;
-      const nA = w.systems[homeSys[a]]?.near || [], nB = w.systems[homeSys[b]]?.near || [];
       for (const s of sysData) {
         const hasA = s.owners.has(a), hasB = s.owners.has(b);
-        const bothNear = s.depth >= .85 && nA.includes(s.y) && nB.includes(s.y);
+        const bothNear = s.depth >= .85 && reaches(homeSys[a], s.y) && reaches(homeSys[b], s.y);
         if (hasA && hasB) shared = Math.max(shared, s.worth * 1.15);
         else if (bothNear) shared = Math.max(shared, s.worth * .85);
       }

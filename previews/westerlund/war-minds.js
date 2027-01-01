@@ -184,7 +184,7 @@ export function systemWorth(w, my, y, f = null) {
     else if (f && P.own !== f) rival++;
   }
   const base = 10 + depth * 35 + nev * 18 + metal * .6 + free * 6 + rival * 3 + (sys.near?.length || 0) * 2;
-  const xenoRisk = (my?.xeno?.signs || []).some((q) => q.seen != null && w.day - q.day <= MINDS.xftSignWindow && w.places[q.place]?.system === y) ? .88 : 1;
+  const xenoRisk = (my?.xeno?.signs || []).some((q) => (f ? q.by?.includes(f) : q.seen != null) && w.day - q.day <= MINDS.xftSignWindow && w.places[q.place]?.system === y) ? .88 : 1;
   return Math.round(base * (places ? xenoRisk : .5) * 10) / 10;
 }
 
@@ -214,7 +214,7 @@ export function prioritySystem(S, f) {
     const W = my.works?.[p];
     if (W && W.hp < .8) needs.push({ kind: 'repair', place: p, name: P.name, system: P.system, good: 'plate', kg: 5e5, urgent: W.hp < .5, text: `${P.name} needs plate for repairs (${Math.round(W.hp * 100)}% hull).` });
   }
-  const hasSign = (my.xeno?.signs || []).some((q) => q.seen != null && w.day - q.day <= MINDS.xftSignWindow && w.places[q.place]?.system === best.y);
+  const hasSign = (my.xeno?.signs || []).some((q) => q.by?.includes(f) && w.day - q.day <= MINDS.xftSignWindow && w.places[q.place]?.system === best.y);
   const reason = best.sys.coreDepth >= .85
     ? 'High nevenite density in the core.'
     : best.foeHere
@@ -505,7 +505,7 @@ function urgentSignsFor(S, f) {
   const { w, my } = S;
   const heldSet = new Set(S.held(f));
   return (my.xeno?.signs || []).filter((q) => {
-    if (q.seen == null || w.day - q.day > MINDS.xftSignWindow) return false;
+    if (!q.by?.includes(f) || w.day - q.day > MINDS.xftSignWindow) return false;
     const P = w.places[q.place];
     if (!P) return false;
     if (heldSet.has(q.place)) return true;
@@ -659,14 +659,14 @@ export function chooseAction(S, f, m) {
       const score = (.95 + (w.places[sigOwn.place]?.nev || 0) * .25) * W.dig_less;
       options.push({ act: 'dig_less', target: sigOwn.place, score, worth: 1.0, odds: .85, way: 1, price: `-${Math.round((1 - MINDS.throttleCut) * 100)}% output for ${MINDS.throttleDays}d`, effect: 'dig_less' });
     }
-    // 5c. fetch_piece: sortie toward a seen trace or wake wreck to recover salvage/xenotech
-    const trace = (my.xeno?.traces || []).filter((t) => t.seen != null && w.day - t.day <= 20 && t.place !== m.at).at(-1);
+    // 5c. fetch_piece: sortie toward a faction-observed unfetched trace/wreck to recover salvage/xenotech
+    const trace = (my.xeno?.traces || []).filter((t) => t.by?.includes(f) && !t.fetched && w.day - t.day <= 20 && t.place !== m.at).at(-1);
     if (trace) {
       const way = Math.max(1, S.hops(m.at, trace.place));
       const busyX = liveXeno.some((q) => q.at === trace.place);
       if (Number.isFinite(way) && way <= 4 && !busyX) {
         const score = (MINDS.fetchWorth / way) * W.fetch_piece * .72;
-        options.push({ act: 'fetch_piece', target: trace.place, score, worth: MINDS.fetchWorth, odds: .75, way, price: 'fuel + lingering hazard', task: 'patrol', extra: { rounds: 0, stayDays: 3 } });
+        options.push({ act: 'fetch_piece', target: trace.place, score, worth: MINDS.fetchWorth, odds: .75, way, price: 'fuel + lingering hazard', task: 'patrol', extra: { rounds: 0, stayDays: 3, fetch: true }, trace });
       }
     }
     // 5d. lure_rival: draw attention near a rival holding when an XFT sign/contact is nearby
@@ -738,6 +738,7 @@ export function chooseAction(S, f, m) {
   if (best.task) {
     const sent = S.send(m, best.target, best.task, best.extra || {});
     if (sent) {
+      if (best.trace) best.trace.fetched = true;
       logChoice(w, my, x, {
         f,
         act: best.act,
