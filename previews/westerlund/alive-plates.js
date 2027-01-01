@@ -5,8 +5,8 @@ export function platePicture(big = 0) {
   const cell = (x, y) => (y & W) * N + (x & W), box = (x0, y0, x1, y1, fn) => { for (let y = Math.ceil(y0); y < y1; y++) for (let x = Math.ceil(x0); x < x1; x++) fn(cell(x, y), Math.min(x - x0, x1 - 1 - x, y - y0, y1 - 1 - y), x, y); };
   const dot = (x, y, R, h) => { for (let j = -Math.ceil(R); j <= R; j++) for (let i = -Math.ceil(R); i <= R; i++) { const d = Math.hypot(i, j) / R; if (d < 1) H[cell(Math.round(x) + i, Math.round(y) + j)] += h * (1 - d * d); } };
   const lim = (v, half, a, b) => Math.max(a + half + 6, Math.min(b - half - 6, v)); const groove = (x0, y0, x1, y1, w, h) => box(x0, y0, x1, y1, (i, e) => { if (e < w) { H[i] -= h; D[i] *= .35; } });
-  const plate = (x0, y0, x1, y1) => { const w = x1 - x0, h = y1 - y0, low = Math.min(w, h), tone = .5 + (r() - .5) * (r() < .16 ? .95 : .42), up = r() * 1.5, soft = big ? .9 : 1.1 + r() * 1.3, k = r();
-    box(x0, y0, x1, y1, (i, e) => { const t = Math.min(1, Math.max(0, (e - .6) / soft)); H[i] += up * t - (1 - t) * 1.5; D[i] = e < 1 ? .2 : .74 + .26 * Math.min(1, (e - 1) / 5); T[i] = tone; });
+  const plate = (x0, y0, x1, y1) => { const w = x1 - x0, h = y1 - y0, low = Math.min(w, h), tone = .5 + (r() - .5) * (r() < .16 ? .30 : .14), up = r() * 1.1, soft = big ? .9 : 1.1 + r() * 1.3, k = r();
+    box(x0, y0, x1, y1, (i, e) => { const t = Math.min(1, Math.max(0, (e - .6) / soft)); H[i] += up * t - (1 - t) * 1.2; D[i] = e < 1 ? .36 : .82 + .18 * Math.min(1, (e - 1) / 5); T[i] = tone; });
     if (big) return;
     if (low > 46 && r() < .62) { const p = 9 + Math.floor(r() * 3) * 4, q = 5; for (let x = x0 + q; x <= x1 - q; x += p) { dot(x, y0 + q, 1.7, .9); dot(x, y1 - q - 1, 1.7, .9); } for (let y = y0 + q + p; y < y1 - q - p * .5; y += p) { dot(x0 + q, y, 1.7, .9); dot(x1 - q - 1, y, 1.7, .9); } } // fasteners
     if (low < 44 || k > .50) return; let cx = x0 + w * (.2 + .6 * r()), cy = y0 + h * (.2 + .6 * r()); const fit = (a, b) => { if (w < a * 2 + 12 || h < b * 2 + 12) return false; cx = lim(cx, a, x0, x1); cy = lim(cy, b, y0, y1); return true; };

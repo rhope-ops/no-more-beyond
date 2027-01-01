@@ -399,7 +399,7 @@ const DO = {
   start: () => {
     const q = V.jobs ? person(c) : facStartPayload();
     if (!q.ok) return;
-    if (globalThis.parent !== globalThis) parent.postMessage({ start: q }, '*');
+    if (globalThis.parent !== globalThis) parent.postMessage({ start: q }, location.origin === 'null' ? '*' : location.origin);
     go('gone');
     try { localStorage.removeItem(KEY); } catch { /* as above */ }
   },

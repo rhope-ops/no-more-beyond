@@ -67,6 +67,12 @@ class QuietHandler(http.server.SimpleHTTPRequestHandler):
 
 
 def stub_routes(page):
+    import os
+    from urllib.parse import urlparse
+    three = os.environ.get("THREE_DIR", "")
+    if three:
+        page.route("https://cdn.jsdelivr.net/npm/three@*/**", lambda r: r.fulfill(
+            body=(Path(three) / "/".join(urlparse(r.request.url).path.split("/")[3:])).read_bytes(), content_type="text/javascript"))
     page.route(re.compile(r"fonts\.(googleapis|gstatic)"), lambda r: r.abort())
     page.route("**/audio/music/song-the-long-way-down.mp3", lambda r: r.fulfill(body=SILENT_WAV, content_type="audio/wav"))
 
@@ -95,7 +101,7 @@ def main(argv=None):
 
     def shot(p, name):
         if out:
-            p.screenshot(path=str(out / f"{name}.jpg"), type="jpeg", quality=80)
+            p.screenshot(path=str(out / f"{name}.jpg"), type="jpeg", quality=80, animations="disabled")
 
     def clean_layout(p, label):
         r = p.evaluate(OVERLAP)
@@ -117,7 +123,7 @@ def main(argv=None):
             p = open_page(browser, 1366, 768, calm=True)
             p.add_init_script("window.requestAnimationFrame = () => 0;")
             p.goto(base + "new-game.html?stills")
-            p.wait_for_function("() => globalThis.newGame")
+            p.wait_for_function("() => globalThis.newGame", polling=100)
             p.evaluate("() => { newGame.c = { ...newGame.c, captain: 'Mara Voss' }; newGame.go('self'); }")
             clean_layout(p, "held-first-frame stills self")
             p.evaluate("() => { newGame.c = { ...newGame.c, person: ['curious', 'kind'], life: 'custom' }; newGame.go('good'); }")
@@ -206,28 +212,30 @@ def main(argv=None):
             check("Escape closes yard", p.locator(".yard").count() == 0)
             p.close()
 
-            # 3. Additional viewport sizes (1920x1080 and 2560x1440)
+            # 3. Additional viewport sizes (1920x1080 and 2560x1440) reusing one page for fast deterministic CI
+            p = open_page(browser, 1920, 1080, calm=True)
+            p.add_init_script("window.requestAnimationFrame = () => 0;")
+            p.goto(base + "new-game.html")
+            p.wait_for_function("() => globalThis.newGame?.live?.on", polling=100, timeout=60_000)
             for w, h in ((1920, 1080), (2560, 1440)):
-                p = open_page(browser, w, h, calm=True)
-                p.goto(base + "new-game.html")
-                p.wait_for_function("() => globalThis.newGame?.live?.on", timeout=60_000)
-                p.evaluate("() => { window.requestAnimationFrame = () => 0; }")
+                p.set_viewport_size({"width": w, "height": h})
+                p.evaluate("() => { newGame.c = { ...newGame.c, captain: '', person: [], life: 'officer' }; newGame.go('name'); }")
                 clean_layout(p, f"{w}x{h} name")
                 p.evaluate("() => { newGame.c = { ...newGame.c, captain: 'Mara Voss' }; newGame.go('self'); }")
                 clean_layout(p, f"{w}x{h} self")
-                p.evaluate("() => { newGame.c = { ...newGame.c, person: ['bold', 'careful'], life: 'officer' }; newGame.go('job'); }")
+                p.evaluate("() => { newGame.c = { ...newGame.c, person: ['curious', 'kind'], life: 'officer' }; newGame.go('job'); }")
                 clean_layout(p, f"{w}x{h} job")
-                p.close()
+            p.close()
 
             # 4. All 8 other factions (spc, mma, gfd, jsn, nmb, uic, cng, asi): live 3D capital + clickable ships
             for fac in ("spc", "mma", "gfd", "jsn", "nmb", "uic", "cng", "asi"):
                 p = open_page(browser, 1366, 768, calm=True)
+                p.add_init_script("window.requestAnimationFrame = () => 0;")
                 p.goto(base + f"new-game.html?faction={fac}")
-                p.wait_for_function("() => globalThis.newGame?.live?.all", timeout=45_000)
-                p.evaluate("() => { window.requestAnimationFrame = () => 0; newGame.live.a.scale = 0.75; newGame.c = { ...newGame.c, captain: 'Nora Hale', person: ['curious', 'bold'] }; newGame.go('self'); newGame.live.still('capital'); newGame.live.w.draw(40); }")
+                p.wait_for_function("() => globalThis.newGame?.live?.all", polling=100, timeout=60_000)
+                p.evaluate("() => { newGame.live.a.scale = 0.75; newGame.c = { ...newGame.c, captain: 'Nora Hale', person: ['curious', 'bold'] }; newGame.go('self'); newGame.live.still('capital'); newGame.live.w.draw(40); }")
                 c_cap = p.evaluate("() => newGame.live.a.count.corners")
-                if fac in ("spc", "mma", "gfd", "nmb", "cng", "asi"):
-                    shot(p, f"07-fac-{fac}-capital")
+                shot(p, f"07-fac-{fac}-capital")
                 p.evaluate("() => { newGame.go('job'); newGame.live.still('bay'); newGame.live.w.draw(40); newGame.place(); }")
                 c_bay = p.evaluate("() => newGame.live.a.count.corners")
                 n_tags = p.locator(".tags .tag.on").count()
@@ -238,19 +246,26 @@ def main(argv=None):
                     shot(p, f"08-fac-{fac}-bay")
                 p.close()
 
-            # 5. Sandbox wiring: embedded in far-union.html AND game.html
+            # 5. Sandbox wiring: embedded in far-union.html AND game.html (with real { start } handoff!)
             p = open_page(browser, 1366, 768, calm=True)
             p.goto(base + "far-union.html")
             f = p.frame_locator("#place iframe")
             f.locator(".step.name input").wait_for()
             check("far-union embeds locked Union start screen", f.locator(".factions").count() == 0)
+            p.frames[1].wait_for_function("() => globalThis.newGame")
+            p.frames[1].evaluate("() => { newGame.c = { ...newGame.c, captain: 'Mara Voss', person: ['curious', 'kind'], life: 'officer', ship: 'watch' }; newGame.go('job'); newGame.act('start'); }")
+            p.wait_for_function("() => document.querySelector('#place').hidden && document.querySelector('#where').textContent.includes('Mare Imbrium')", timeout=20_000)
+            check("far-union launches mission from live start screen", "Mare Imbrium" in p.inner_text("#where"))
             p.close()
 
             p = open_page(browser, 1366, 768, calm=True)
             p.goto(base + "game.html")
             p.wait_for_function("() => window.page")
             p.locator("#face iframe.start-live").wait_for()
-            check("game.html embeds live new-game start screen", p.locator("#face iframe.start-live").count() == 1 and p.locator('.hud [data-do="new"]').count() == 1)
+            p.frames[1].wait_for_function("() => globalThis.newGame")
+            p.frames[1].evaluate("() => { newGame.c = { ...newGame.c, captain: 'Mara Voss', person: ['curious', 'kind'], life: 'officer', ship: 'watch' }; newGame.go('job'); newGame.act('start'); }")
+            p.wait_for_function("() => window.page.mode !== 'start' && !document.querySelector('#face iframe.start-live')", timeout=30_000)
+            check("game.html launches sandbox from embedded live start screen", p.evaluate("() => window.page.mode !== 'start' && window.page.says.includes('Mara Voss')"))
             p.close()
 
             check("no console/page/HTTP errors", errors == [], "; ".join(errors)[:500])

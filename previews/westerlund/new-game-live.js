@@ -37,7 +37,7 @@ export class Live {
     if (new URLSearchParams(location.search).has('ms')) { this.hud = document.createElement('p'); this.hud.className = 'ms-hud'; this.hud.setAttribute('aria-hidden', 'true'); root.append(this.hud); }
   }
   async start(ready) {
-    const w = this.w; await w.pictures(); this.on = true; ready?.();
+    const w = this.w; if (this.faction === 'exu') await w.pictures(); this.on = true; ready?.();
     await w.city(); this.city = true;
     if (this.faction !== 'exu') { this.all = true; return; }
     // Load the primary job places in the background; any clicked job loads immediately on demand via ensure()

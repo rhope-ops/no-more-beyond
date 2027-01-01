@@ -29,14 +29,14 @@ export const PLACES = {
 // a ship from near: the eye goes along `ways` to `eye`. points: real parts of the ship, in its own space, for the words (new-game.js)
 export const NEAR = {
   'dock:jackal': { eye: [14, 30, 102], aim: [-56, 4, 8], fov: 54, ways: [[44, 36, 152]], points: [[72, 4, 0], [10, 14, 0], [-18, 12, 18], [-48, 10, 0]] },
-  'dock:watch': { eye: [-8, 34, 108], aim: [62, 5, 2], fov: 54, ways: [[12, 28, 154]], points: [[96, 1, 0], [40, 14, 0], [6, 16, 0], [-22, 10, 0]] },
+  'dock:watch': { eye: [-8, 30, 112], aim: [62, 6, 2], fov: 52, ways: [[12, 26, 156]], points: [[101, 5.6, 4.4], [46, 14, 0], [10, 18.5, 0], [-24, 12, 0]] },
   'pier:calm': { eye: [14, 30, 102], aim: [-58, 5, 8], fov: 54, ways: [[42, 34, 152]], points: [[96, 1, 0], [4, 12, 0], [-22, 12, 0], [-62, 4, -24]] },
   'pier:mine': { eye: [-10, 32, 104], aim: [62, 4, 10], fov: 54, ways: [[16, 26, 150]], points: [[50, 9, 21], [25, 19, 0], [-16, 19, 0], [-53, 15, 0]] },
   'survey:look': { eye: [14, 30, 104], aim: [-58, 5, 8], fov: 54, ways: [[42, 34, 152]], points: [[60, 5, 0], [4, 12, 0], [-22, 12, 0], [-80, 11, 0]] },
   'survey:mine': { eye: [-10, 32, 104], aim: [60, 4, 10], fov: 54, ways: [[16, 26, 150]], points: [[50, 9, 21], [25, 19, 0], [-16, 19, 0], [-53, 15, 0]] },
   'yard:haul': { eye: [20, 31, 98], aim: [-46, 2, 6], fov: 54, ways: [[52, 40, 150]], points: [[50, 9, 21], [25, 19, 0], [-16, 19, 0], [-53, 15, 0]] },
   'yard:calm': { eye: [10, 29, 100], aim: [52, 4, 14], fov: 54, ways: [[20, 12, 140]], points: [[97, 1, 0], [4, 12, 0], [-22, 12, 0], [-62, 4, -25]] },
-  'harbour:watch': { eye: [-10, 34, 112], aim: [-58, -14, 10], fov: 56, ways: [[0, 26, 160]], points: [[98, 0, 0], [40, 14, 0], [6, 16, 0], [-22, 10, 0]] },
+  'harbour:watch': { eye: [-12, 12, 116], aim: [-58, -11, 8], fov: 52, ways: [[0, 22, 160]], points: [[101, 5.6, 4.4], [46, 14, 0], [10, 18.5, 0], [-24, 12, 0]] },
   'harbour:look': { eye: [16, 28, 112], aim: [58, -12, 12], fov: 56, ways: [[26, 26, 160]], points: [[60, 5, 0], [4, 12, 0], [-22, 12, 0], [-80, 11, 0]] },
   'arrivals:fight': { eye: [10, 28, 102], aim: [-64, -12, -8], fov: 56, ways: [[22, 26, 154]], points: [[72, 4, 0], [10, 14, 0], [-18, 12, 18], [-48, 10, 0]] },
   'arrivals:haul': { eye: [-8, 30, 116], aim: [64, -12, 18], fov: 56, ways: [[10, 26, 164]], points: [[50, 9, 21], [25, 19, 0], [-16, 19, 0], [-53, 15, 0]] },
@@ -50,7 +50,7 @@ for (const p of Object.values(PLACES)) { p.to = (v) => V.add(p.at, go(p.turn, v)
 // ---------- All 9 factions: sky mode, sun/ambient palette, and capital camera framing for non-Union live 3D views
 export const FACTIONS = {
   exu: { skyMode: 0, sunc: [3.4, 3.25, 3.0], air: [.004, .005, .007], ec: [.17, .24, .34], beacon: [1, .76, .42] },
-  spc: { skyMode: 1, sunc: [3.6, 3.0, 2.2], air: [.014, .010, .006], ec: [.30, .22, .12], beacon: [1, .76, .34], capEye: [-1750, 920, 3850], capAim: [-280, -40, 0], shipAt: [[1135, -42, 1980], [1305, 42, 1925]], bayEye: [1155, 76, 2240], bayAim: [1215, 0, 1950] },
+  spc: { skyMode: 1, sunc: [3.6, 3.0, 2.2], air: [.014, .010, .006], ec: [.30, .22, .12], beacon: [1, .76, .34], capEye: [-1750, 920, 3850], capAim: [-280, -40, 0], shipAt: [[1135, -36, 1980], [1295, 36, 1930]], bayEye: [1085, 68, 2225], bayAim: [1205, 0, 1955] },
   mma: { skyMode: 2, sunc: [3.3, 2.0, 1.5], air: [.016, .006, .005], ec: [.32, .10, .07], beacon: [1, .36, .18], capEye: [-1680, 740, 3700], capAim: [-260, -40, 0], shipAt: [[1130, -40, 1980], [1298, 40, 1925]], bayEye: [1150, 72, 2235], bayAim: [1210, 0, 1950] },
   gfd: { skyMode: 3, sunc: [3.6, 3.1, 2.3], air: [.012, .009, .006], ec: [.30, .24, .12], beacon: [1, .82, .38], capEye: [-2050, 1180, 4450], capAim: [-320, -40, 0], shipAt: [[1135, -42, 2020], [1305, 40, 1960]], bayEye: [1155, 76, 2275], bayAim: [1218, 0, 1990] },
   jsn: { skyMode: 4, sunc: [3.1, 3.3, 3.7], air: [.007, .010, .016], ec: [.16, .22, .34], beacon: [.55, .82, 1.], capEye: [-1850, 960, 3900], capAim: [-280, -40, 0], shipAt: [[1135, -42, 1980], [1305, 40, 1925]], bayEye: [1155, 74, 2240], bayAim: [1215, 0, 1950] },
@@ -220,7 +220,16 @@ export class World {
       if (n === 'yard' && this.things.yard.marks?.cuts) for (const [i, p] of this.things.yard.marks.cuts.entries()) this.sparks(P.to(p), t + i * 7.7, 46, 24, .07, up, streak, light, 9); }
     for (const c of [...Object.values(this.stock), ...Object.values(this.crew)]) if (c.n) c.set(); lamp.fresh = jet.fresh = true;
   }
-  berth(n, have, P, t) { const l = []; for (const [k, q] of Object.entries(have.ships)) { const id = `${n}:${k}`, w = this.wake[id] ||= { v: 0, to: 0, t }, dt = clamp(t - w.t, 0, .1); w.t = t; w.v += clamp(w.to - w.v, -dt * 1.4, dt * .9); if (w.v <= .001) continue; const side = V.mul(P.turn[1], 26); for (const [i, x] of [-62, 44].entries()) { const a = smooth(i * .3, i * .3 + .7, w.v); l.push({ at: V.add(V.add(q.world, q.R[0], x), V.add(side, P.turn[2], 26)), r: 95, c: V.mul([1, .93, .82], a * (P.inside ? .24 : .36)) }); } } return l.slice(0, 4); }
+  berth(n, have, P, t) {
+    const l = [];
+    if (P.inside) {
+      for (const [k, q] of Object.entries(have.ships)) {
+        if (k === 'watch' || k === 'fight') l.push({ at: V.add(V.add(q.world, q.R[0], 56), V.add(V.mul(P.turn[1], 36), P.turn[2], 64)), r: 240, c: [.62, .86, 1.18] });
+      }
+    }
+    for (const [k, q] of Object.entries(have.ships)) { const id = `${n}:${k}`, w = this.wake[id] ||= { v: 0, to: 0, t }, dt = clamp(t - w.t, 0, .1); w.t = t; w.v += clamp(w.to - w.v, -dt * 1.4, dt * .9); if (w.v <= .001) continue; const side = V.mul(P.turn[1], 26); for (const [i, x] of [-62, 44].entries()) { const a = smooth(i * .3, i * .3 + .7, w.v); l.push({ at: V.add(V.add(q.world, q.R[0], x), V.add(side, P.turn[2], 26)), r: 95, c: V.mul([.88, .96, 1.08], a * (P.inside ? .32 : .38)) }); } }
+    return l.slice(0, 4);
+  }
   risers(t) {
     const L = this.lamps, J = this.jets; L.n = J.n = 0; this.rise ||= (() => { const r = dice(311), e = V.unit(V.sub(HOME.eye, EARTH)), R0 = HOME.turn, o = []; for (let i = 0; i < 26; i++) { const a = r() * TAU, b = .12 + .62 * Math.sqrt(r()), p = V.unit(V.add(V.add(e, R0[0], Math.cos(a) * b * 1.15), R0[1], Math.sin(a) * b)), w = r() * TAU, x = V.unit(V.cross(p, R0[1])), y = V.cross(p, x); o.push({ p, d: V.add(V.mul(x, Math.cos(w)), y, Math.sin(w)), u: r(), T: 34 + 30 * r(), down: i % 3 === 2, k: .5 + r() * .8, way: .14 + .16 * r() }); } return o; })();
     const bc = this.cfg.beacon;

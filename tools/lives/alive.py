@@ -211,7 +211,7 @@ def main(work, out, names):
         write(out, 'ships', things, 'Ships of the Union, near and far')
     if 'factions' in names:
         FACS = {
-            'spc': ('spc-K-colony1', [('s0', 'spc-P-ship1'), ('s1', 'spc-R-role1'), ('s2', 'spc-B-ship1'), ('s3', 'spc-A-craft3')]),
+            'spc': ('spc-K-colony2', [('s0', 'spc-P-ship1'), ('s1', 'spc-R-role1'), ('s2', 'spc-B-ship1'), ('s3', 'spc-A-craft3')]),
             'mma': ('mma-K-colony1', [('s0', 'mma-P-ship1'), ('s1', 'mma-P-ship5')]),
             'gfd': ('gfd-K-colony1', [('s0', 'gfd-A-ship1'), ('s1', 'gfd-A-craft3')]),
             'jsn': ('jsn-K-colony1', [('s0', 'jsn-P-ship1'), ('s1', 'jsn-A-craft3')]),
