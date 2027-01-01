@@ -179,9 +179,18 @@ export class World {
   go(to, sec = 4.5, now = this.t) {
     const A = { eye: this.eye, q: this.q, fov: this.fov, side: this.side }, B = this.stand(to), name = typeof to === 'string' ? to.split(':')[0] : this.here, from = this.here, v0 = this.v; let path; const far = V.len(V.sub(A.eye, B.eye));
     if (this.faction !== 'exu') {
-      if (from === 'home' && name === 'capital') { const mid = V.add(B.eye, [-2800, 1400, 5200]); const c = curve([V.add(B.eye, [-8000, 4200, 14000]), mid, B.eye]); path = (s) => c.by(ease(s)); }
-      else if (from === 'capital' && name === 'home') { path = (s) => V.mix(A.eye, B.eye, ease(s)); }
-      else { const c = curve([A.eye, ...(B.ways || [V.mix(A.eye, B.eye, .5)]), B.eye]); path = (s) => c.by(ease(s)); }
+      if ((from === 'home' && name === 'capital') || (from === 'capital' && name === 'home')) {
+        const H0 = HOME.eye, C0 = this.cfg.capEye, D0 = V.sub(H0, C0), dir = from === 'home';
+        const approach = (s) => {
+          const e = ease(s), k = Math.pow(1e-4, e);
+          const off = V.mul(D0, k);
+          return V.add(C0, [off[0], off[1] + Math.sin(e * Math.PI) * 1400, off[2]]);
+        };
+        path = (s) => (dir ? (s <= 0 ? A.eye : approach(s)) : (s <= 0 ? A.eye : approach(1 - s)));
+      } else {
+        const c = curve([A.eye, ...(B.ways || [V.mix(A.eye, B.eye, .5)]), B.eye]);
+        path = (s) => c.by(ease(s));
+      }
       this.fly = { path, A, B, t0: now, sec: Math.min(sec, 4.5), v0, from, far: Math.min(far, 12000), look: null }; this.here = name; this.near = B.ways ? B : null; return sec;
     }
     if (from === 'home' && name === 'capital') path = (s) => orbit(s); else if (from === 'capital' && name === 'home') path = (s) => orbit(1 - s);

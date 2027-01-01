@@ -76,7 +76,7 @@ void main(){
   // Planetary rings for Golden Federation (mode 3)
   vec3 ringCol = vec3(0.); float ringA = 0., ringT = 1e9;
   if (m == 3.) {
-    vec3 rn = normalize(turn * vec3(0., 1., 0.)); float dn = dot(d, rn);
+    vec3 rn = normalize(vec3(0., 1., 0.) * turn); float dn = dot(d, rn);
     if (abs(dn) > 1e-4) {
       float rt = -dot(e, rn) / dn;
       if (rt > 0. && (!hit || rt < s.x)) {
@@ -128,7 +128,7 @@ void main(){
       vec3 colC = m == 3. ? vec3(.24, .18, .10) : vec3(.14, .16, .20);
       vec3 g = mix(mix(colA, colB, b1), colC, smoothstep(.55, .88, b2) * .55);
       float ringSh = 1.;
-      if (m == 3.) { vec3 rn = normalize(turn * vec3(0., 1., 0.)); float sn = dot(sun, rn); if (abs(sn) > 1e-4) { float rt = -dot(p, rn) / sn; if (rt > 0.) { float rr = length(p + sun * rt); if (rr > 1.28 && rr < 2.25) ringSh = 1. - .68 * smoothstep(.02, .05, abs(rr - 1.78)); } } }
+      if (m == 3.) { vec3 rn = normalize(vec3(0., 1., 0.) * turn); float sn = dot(sun, rn); if (abs(sn) > 1e-4) { float rt = -dot(p, rn) / sn; if (rt > 0.) { float rr = length(p + sun * rt); if (rr > 1.28 && rr < 2.25) ringSh = 1. - .68 * smoothstep(.02, .05, abs(rr - 1.78)); } } }
       c = g * max(mu, 0.) * 1.45 * ringSh + g * .018;
     } else if (m == 6.) { // UIC serene ocean & polar-ice world
       float cl = smoothstep(.32, .85, fb(w * 4.5 + vec3(drift * 10., 0., 0.)));

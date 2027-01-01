@@ -109,10 +109,10 @@ html,body{margin:0;height:100%;background:#000}/* in a window under 1280 x 720 t
 .ng .tag:hover b,.ng .tag[aria-checked=true] b{color:var(--own);border-color:var(--own)}.ng .tag[aria-checked=true] b{font-weight:600}.ng .tag:hover i,.ng .tag[aria-checked=true] i{background:var(--own)}
 /* clean minimal close-up ship callouts (>=16px with subtle dark legibility backing) */
 .ng .call{position:absolute;left:0;top:0;opacity:0;transition:opacity .5s}.ng .call.on{opacity:1}
-.ng .call::before{content:"";position:absolute;left:0;bottom:0;width:1px;height:calc((58px + var(--up,0px))*var(--u));background:#dcebeab8}
+.ng .call::before{content:"";position:absolute;left:0;bottom:0;width:1px;height:calc(48px + (14px + var(--up,0px))*var(--u));background:#dcebeab8}
 .ng .call::after{content:"";position:absolute;left:-2.5px;bottom:-2.5px;width:5px;height:5px;border-radius:50%;background:var(--own)}
 .ng .call :is(b,span){position:absolute;left:calc(10px*var(--u));white-space:nowrap;padding:1px 8px 2px 6px;background:linear-gradient(90deg,#05080cb8 0,#05080c88 80%,#05080c00 100%)}
-.ng .call b{bottom:calc((36px + var(--up,0px))*var(--u));font-size:max(17px,calc(23px*var(--u)));font-weight:600;line-height:1.18}
+.ng .call b{bottom:calc(28px + (14px + var(--up,0px))*var(--u));font-size:max(17px,calc(23px*var(--u)));font-weight:600;line-height:1.18}
 .ng .call span{bottom:calc((12px + var(--up,0px))*var(--u));font-size:max(16px,calc(20px*var(--u)));line-height:1.18;color:#e6f0ef}
 .ng .step.job .card{display:none;position:absolute;top:calc(320px*var(--u))}.ng .step.close>*:not(.card){visibility:hidden}.ng .step.close .card{display:block}.ng .card p{font-size:max(17px,var(--m));margin:calc(16px*var(--u)) 0 calc(34px*var(--u));width:calc(430px*var(--u))}.ng .card .link{display:block;margin-top:calc(22px*var(--u));font-size:max(17px,calc(24px*var(--u)))}
 .ng.live .step{animation-delay:.28s;animation-duration:.45s}.ng.live .step.job{animation-delay:.28s}

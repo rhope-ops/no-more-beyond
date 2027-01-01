@@ -107,7 +107,7 @@ export class GameSound extends Sound {
   foe(f) { return this.ear.foe ??= f.b.sides.filter((S, k) => k && (S.team ?? k) !== (f.b.sides[0].team ?? 0) && this.ear.sees(k)).map((S) => FOES[S.ship.fleet]).find(Boolean); } // only one that the player has seen; then its piece stays
   want(page, f, m) {
     if (page.mode === 'fight') { if (!f?.b) return []; const foe = this.foe(f); if (m === 'done') return ['map', f.b.over?.winner === 0 ? 'last-beacon' : 'no-carrier']; return [m === 'film' || foe === 'xeno' ? foe || 'fight' : 'plan']; }
-    if (page.mode === 'start') return ['menu']; const d = this.dread, v = page.v; return [v && this.ruin(v) ? 'demi' : d && v && v.day < d.until && v.me.hex && fieldOf(v.me.hex) === d.field ? 'xeno' : 'map'];
+    if (page.mode === 'start') return typeof document !== 'undefined' && document.querySelector?.('#face .start-live') ? [] : ['menu']; const d = this.dread, v = page.v; return [v && this.ruin(v) ? 'demi' : d && v && v.day < d.until && v.me.hex && fieldOf(v.me.hex) === d.field ? 'xeno' : 'map'];
   }
 
   // a ruin that was just found from here, or the ship lies at one

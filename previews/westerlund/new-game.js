@@ -148,7 +148,8 @@ function drawJob() {
     put('.jobs', FAC_BGS.map(([id, b]) => `<button role="radio" aria-checked="${facBg === id}" tabindex="${facBg === id ? 0 : -1}" data-do="facbg|${id}">${esc(b.name)}</button>`).join(''));
     put('.gives', B ? `<p>${esc(B.strength.name)}: ${esc(B.strength.text)}</p>` : '');
     put('.takes', B ? `<p>${esc(B.burden.name)}: ${esc(B.burden.text)}</p>` : '');
-    put('.foot', !B ? '' : !facShip ? '<p class="now">Pick a ship from the bay.</p>' : '<button class="act" data-do="start">Take command</button>');
+    const ships = !scene && V.ships ? `<div class="fac-ships" role="radiogroup" aria-label="Your ship">${V.ships.map(([id, name]) => `<button class="link" role="radio" aria-checked="${facShip === id}" data-do="take|${id}">${esc(name)}</button>`).join(' &ensp; ')}</div>` : '';
+    put('.foot', !B ? '' : `${ships}${!facShip ? '<p class="now">Pick a ship from the bay.</p>' : '<button class="act" data-do="start">Take command</button>'}`);
     return;
   }
   const L = LIVES[c.life], own = c.life === 'custom', q = person(c), f = q.faults[0], build1 = c.ship === 'blank' && f?.step === 'ship';
@@ -313,7 +314,7 @@ function place() {
   // Gently separate any two ship tags that project close together on screen
   placedTags.sort((a, b) => (a.q?.[0] ?? 0) - (b.q?.[0] ?? 0));
   for (let i = 0; i < placedTags.length; i++) {
-    const a = placedTags[i]; if (!a.q) continue;
+    const a = placedTags[i]; if (!a.q) { a.e.classList.toggle('on', false); continue; }
     for (let j = 0; j < i; j++) {
       const b = placedTags[j]; if (!b.q) continue;
       if (Math.abs(a.q[0] - b.q[0]) * W < (a.w + b.w) * .55 && Math.abs(a.q[1] - b.q[1]) * H < 44 * u) {
@@ -325,13 +326,16 @@ function place() {
   const l = [...root.querySelectorAll('.call')];
   if (l.length) {
     const q = scene.parts(c.life, close);
-    const o = l.map((e, i) => ({ e, q: q[i], w: e.w ||= Math.max(...[...e.children].map((x) => x.offsetWidth)) + 26 * u })).filter((x) => x.q).sort((a, b) => b.q[0] - a.q[0]);
+    const all = l.map((e, i) => ({ e, q: q[i], w: e.w ||= Math.max(...[...e.children].map((x) => x.offsetWidth)) + 26 * u }));
+    for (const x of all) if (!x.q) x.e.classList.toggle('on', false);
+    const o = all.filter((x) => x.q).sort((a, b) => b.q[0] - a.q[0]);
     o.forEach((x, i) => {
       let y = Math.max(96 * u, Math.min(H - 28 * u, x.q[1] * H));
       const xPx = Math.min(W - x.w - 16, Math.max(540 * u, x.q[0] * W));
       x.px = xPx;
+      const minGap = Math.max(68, 80 * u);
       for (const z of o.slice(0, i)) {
-        if (xPx + x.w > z.px && xPx < z.px + z.w && Math.abs(y - z.y) < 62 * u) y = Math.max(88 * u, z.y - 64 * u);
+        if (xPx + x.w > z.px && xPx < z.px + z.w && Math.abs(y - z.y) < minGap) y = Math.max(88 * u, z.y - minGap - 4);
       }
       x.y = y;
       x.e.style.setProperty('--up', `${Math.max(0, (x.q[1] * H - y) / u).toFixed(1)}px`);
@@ -447,7 +451,7 @@ document.addEventListener('keydown', (e) => {
 });
 new ResizeObserver(() => { fit(); draw(); lay(performance.now() / 1000); }).observe(root);
 fit(); go(step); requestAnimationFrame(tick);
-scene?.start(() => root.classList.add('ready')).catch((e) => { console.error(e); location.search = '?stills'; });
+scene?.start(() => root.classList.add('ready')).catch((e) => { console.error(e); const q = new URLSearchParams(location.search); q.set('stills', ''); location.search = `?${q}`; });
 if (V.jobs && !scene) setTimeout(() => { for (const id of LIFE) { const i = new Image(); i.sizes = '58vw'; i.srcset = [1280, 1920].map((x) => `${PIC}job-${id}-${x}.webp ${x}w`).join(); } }, 1200);
 if (V.jobs && !scene) setTimeout(() => { for (const id of ['role1', 'role3', 'craft2', 'ship1']) ready(id).catch(() => {}); }, 1500);
 globalThis.newGame = { get c() { return c; }, set c(v) { c = mend(v); draw(); }, get step() { return step; }, get faction() { return FACTION; }, go, person: () => (V.jobs ? person(c) : facStartPayload()), act, turns, get live() { return scene; }, audio, place };

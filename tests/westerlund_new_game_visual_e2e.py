@@ -32,7 +32,7 @@ SILENT_WAV = (
 )
 
 OVERLAP = """() => {
-  const b = [...document.querySelectorAll('.step:not(.off) button, .step:not(.off) input, .step:not(.off) h1, .step:not(.off) p, .step:not(.off) .skill, .tags .tag.on b, .calls .call.on b')]
+  const b = [...document.querySelectorAll('.step:not(.off) button, .step:not(.off) input, .step:not(.off) h1, .step:not(.off) p, .step:not(.off) .skill, .tags .tag.on b, .calls .call.on b, .calls .call.on span')]
     .filter((e) => {
       const s = getComputedStyle(e);
       if (s.visibility === 'hidden' || +s.opacity < 0.05) return false;
@@ -56,7 +56,7 @@ OVERLAP = """() => {
   const small = [...document.querySelectorAll('.step:not(.off) :is(h1,h2,p,button,input,span,b), .tags .tag.on b, .calls .call.on :is(b,span)')]
     .filter((e) => { const s = getComputedStyle(e); const r = e.getBoundingClientRect(); return s.visibility !== 'hidden' && +s.opacity > 0.05 && r.width > 2 && r.height > 2 && e.textContent.trim(); })
     .map((e) => [e.textContent.trim().slice(0, 18), parseFloat(getComputedStyle(e).fontSize)])
-    .filter(([, s]) => s < 14.5);
+    .filter(([, s]) => s < 14.95);
   return { hit, small, wide: document.documentElement.scrollWidth - innerWidth };
 }"""
 
@@ -119,7 +119,7 @@ def main(argv=None):
     with sync_playwright() as pw:
         browser = launch(pw.chromium, headless=True)
         try:
-            # 1. Held first frame test (stills floating words + live mode): words must never overlap before frame 1
+            # 1. Held first frame + stills reload/skills/keyboard + non-Union stills completion
             p = open_page(browser, 1366, 768, calm=True)
             p.add_init_script("window.requestAnimationFrame = () => 0;")
             p.goto(base + "new-game.html?stills")
@@ -128,8 +128,23 @@ def main(argv=None):
             clean_layout(p, "held-first-frame stills self")
             p.evaluate("() => { newGame.c = { ...newGame.c, person: ['curious', 'kind'], life: 'custom' }; newGame.go('good'); }")
             clean_layout(p, "held-first-frame stills good")
-            p.evaluate("() => { newGame.go('bad'); }")
+            p.evaluate("() => { newGame.act('past|intel'); newGame.act('past|freight'); newGame.go('bad'); }")
             clean_layout(p, "held-first-frame stills bad")
+            # Skills +/- single-step, reload persistence, and Back preserving own past
+            p.evaluate("() => { newGame.act('past|papers'); newGame.go('skills'); newGame.act('more|gunnery'); newGame.act('more|gunnery'); newGame.act('less|gunnery'); }")
+            pts_before = p.evaluate("() => ({ ...newGame.c.points })")
+            check("stills skills +/- moves exactly one point", pts_before["gunnery"] == 1 and sum(pts_before.values()) == 1, str(pts_before))
+            p.reload()
+            p.wait_for_function("() => globalThis.newGame", polling=100)
+            reloaded = p.evaluate("() => ({ cap: newGame.c.captain, step: newGame.step, gun: newGame.c.points.gunnery })")
+            check("reload keeps captain, step, and half-finished skills", reloaded["cap"] == "Mara Voss" and reloaded["step"] == "skills" and reloaded["gun"] == 1, str(reloaded))
+            # Non-Union stills flow completes cleanly (selectable ship buttons in stills mode)
+            p.goto(base + "new-game.html?faction=spc&stills")
+            p.wait_for_function("() => globalThis.newGame", polling=100)
+            p.evaluate("() => { newGame.c = { ...newGame.c, captain: 'Nora Hale', person: ['curious', 'bold'] }; newGame.go('job'); }")
+            p.wait_for_timeout(1050)
+            p.locator(".step.job .fac-ships button").first.click()
+            check("non-Union stills mode lets player pick a ship and Take command", p.locator('.step.job [data-do="start"]').is_enabled())
             p.close()
 
             # 2. Full Union live walkthrough: all 6 job places, clickable ships, 4 callouts, corner budget <= 3M, Deep Transit audio fade
@@ -152,6 +167,7 @@ def main(argv=None):
             clean_layout(p, "1366 live self")
             shot(p, "02-exu-capital")
 
+            p.wait_for_timeout(1050)
             p.click('.step:not(.off) [data-id="curious"]', force=True)
             p.click('.step:not(.off) [data-id="kind"]', force=True)
             p.click('.step:not(.off) [data-do="next"]', force=True)
@@ -212,27 +228,30 @@ def main(argv=None):
             check("Escape closes yard", p.locator(".yard").count() == 0)
             p.close()
 
-            # 3. Additional viewport sizes (1920x1080 and 2560x1440) reusing one page for fast deterministic CI
-            p = open_page(browser, 1920, 1080, calm=True)
+            # 3. Live held-first-frame + additional viewport sizes (1280x720, 1920x1080, 2560x1440) reusing one page
+            p = open_page(browser, 1280, 720, calm=True)
             p.add_init_script("window.requestAnimationFrame = () => 0;")
             p.goto(base + "new-game.html")
             p.wait_for_function("() => globalThis.newGame?.live?.on", polling=100, timeout=60_000)
-            for w, h in ((1920, 1080), (2560, 1440)):
+            for w, h in ((1280, 720), (1920, 1080), (2560, 1440)):
                 p.set_viewport_size({"width": w, "height": h})
                 p.evaluate("() => { newGame.c = { ...newGame.c, captain: '', person: [], life: 'officer' }; newGame.go('name'); }")
-                clean_layout(p, f"{w}x{h} name")
+                clean_layout(p, f"{w}x{h} held-live name")
                 p.evaluate("() => { newGame.c = { ...newGame.c, captain: 'Mara Voss' }; newGame.go('self'); }")
-                clean_layout(p, f"{w}x{h} self")
+                clean_layout(p, f"{w}x{h} held-live self")
                 p.evaluate("() => { newGame.c = { ...newGame.c, person: ['curious', 'kind'], life: 'officer' }; newGame.go('job'); }")
-                clean_layout(p, f"{w}x{h} job")
+                clean_layout(p, f"{w}x{h} held-live job")
             p.close()
 
-            # 4. All 8 other factions (spc, mma, gfd, jsn, nmb, uic, cng, asi): live 3D capital + clickable ships
+            # 4. All 8 other factions (spc, mma, gfd, jsn, nmb, uic, cng, asi): live 3D capital, continuous flight, & clickable ships
             for fac in ("spc", "mma", "gfd", "jsn", "nmb", "uic", "cng", "asi"):
                 p = open_page(browser, 1366, 768, calm=True)
                 p.add_init_script("window.requestAnimationFrame = () => 0;")
                 p.goto(base + f"new-game.html?faction={fac}")
                 p.wait_for_function("() => globalThis.newGame?.live?.all", polling=100, timeout=60_000)
+                if fac == "spc":
+                    jump = p.evaluate("() => { const w = newGame.live.w; const a = [...w.eye]; w.go('capital', 4.5, 10); const p0 = w.fly.path(0); return Math.hypot(p0[0]-a[0], p0[1]-a[1], p0[2]-a[2]); }")
+                    check("non-Union home->capital flight starts continuously at A.eye (no cut)", jump < 1e-3, f"delta={jump}")
                 p.evaluate("() => { newGame.live.a.scale = 0.75; newGame.c = { ...newGame.c, captain: 'Nora Hale', person: ['curious', 'bold'] }; newGame.go('self'); newGame.live.still('capital'); newGame.live.w.draw(40); }")
                 c_cap = p.evaluate("() => newGame.live.a.count.corners")
                 shot(p, f"07-fac-{fac}-capital")
@@ -246,7 +265,7 @@ def main(argv=None):
                     shot(p, f"08-fac-{fac}-bay")
                 p.close()
 
-            # 5. Sandbox wiring: embedded in far-union.html AND game.html (with real { start } handoff!)
+            # 5. Sandbox wiring: embedded in far-union.html AND game.html (with real { start } handoff + single menu audio owner!)
             p = open_page(browser, 1366, 768, calm=True)
             p.goto(base + "far-union.html")
             f = p.frame_locator("#place iframe")
@@ -262,10 +281,13 @@ def main(argv=None):
             p.goto(base + "game.html")
             p.wait_for_function("() => window.page")
             p.locator("#face iframe.start-live").wait_for()
+            parent_menu = p.evaluate("() => window.page.ears.want(window.page, null, null)")
+            check("game.html yields menu music to live start iframe (no double track)", parent_menu == [], str(parent_menu))
             p.frames[1].wait_for_function("() => globalThis.newGame")
             p.frames[1].evaluate("() => { newGame.c = { ...newGame.c, captain: 'Mara Voss', person: ['curious', 'kind'], life: 'officer', ship: 'watch' }; newGame.go('job'); newGame.act('start'); }")
             p.wait_for_function("() => window.page.mode !== 'start' && !document.querySelector('#face iframe.start-live')", timeout=30_000)
-            check("game.html launches sandbox from embedded live start screen", p.evaluate("() => window.page.mode !== 'start' && window.page.says.includes('Mara Voss')"))
+            launched = p.evaluate("() => ({ mode: window.page.mode, says: window.page.says, bg: window.page.v?.story?.bg })")
+            check("game.html launches sandbox with chosen background from live start screen", launched["mode"] != "start" and "Mara Voss" in launched["says"] and launched["bg"] == "exu.officer", str(launched))
             p.close()
 
             check("no console/page/HTTP errors", errors == [], "; ".join(errors)[:500])
