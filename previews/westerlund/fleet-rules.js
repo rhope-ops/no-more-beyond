@@ -38,11 +38,16 @@ export const CARRIERS = {
   fallbackFighter: 'exu-P-fighter1',
   counts: {
     'exu-P-role7': 48,
+    'exu-P-carrier1': 42,
     'jsn-R-role7': 30,
-    'gfd-B-carrier1': 36,
+    'gfd-B-carrier1': 40,
     'spc-R-role7': 40,
     'cng-O-carrier1': 84,
+    'cng-C-carrier1': 84,
     'mma-P-carrier1': 60,
+    'nmb-P-carrier2': 36,
+    'asi-A-carrier1': 60,
+    'uic-R-role7': 28,
     'std-carrier': 40,
   },
 };

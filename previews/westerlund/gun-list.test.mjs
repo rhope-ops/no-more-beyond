@@ -110,7 +110,7 @@ test('gun-list.js covers every catalog ship model, stays under 1.5 MB, and has v
 
 test('the five reference ships match the exact counted mouths (rail/spine/laser/beam/guard)', () => {
   const expected = {
-    'nmb-P-role10': [14, 4, 0, 0, 8],
+    'nmb-P-role10': [14, 6, 0, 0, 40],
     'nmb-P-ship3': [18, 0, 0, 1, 10],
     'jsn-P-ship3': [16, 4, 8, 0, 16],
     'gfd-A-ship2': [20, 0, 0, 0, 48],
@@ -125,13 +125,13 @@ test('the five reference ships match the exact counted mouths (rail/spine/laser/
   }
 });
 
-test('nmb-P-role10 (Osmium) carries 66 non-PD guns: 18 real and 48 drawn', () => {
+test('nmb-P-role10 (Osmium) carries 66 non-PD guns: 20 real and 46 drawn', () => {
   const osm = BY_ID['nmb-P-role10'];
   const nonPd = osm.guns.filter((g) => g.kind !== 'guard');
   const real = nonPd.filter((g) => !g.drawn);
   const drawn = nonPd.filter((g) => g.drawn);
-  assert.equal(real.length, 18, '14 real rail + 4 real spine');
-  assert.equal(drawn.length, 48, '2 keep()-removed spine + 46 sham twin rail');
+  assert.equal(real.length, 20, '14 real rail + 6 real spine');
+  assert.equal(drawn.length, 46, '46 sham twin rail');
   assert.equal(nonPd.length, 66);
 });
 

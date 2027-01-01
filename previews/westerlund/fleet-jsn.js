@@ -84,26 +84,79 @@ export const models = {
     mod: ['Jovian modules, doors open', 'The Navy’s own weapons. In flight, all of this is hidden', (k) => { k.engine = function (x, y, z, r) { slit(this, x, y, z, r * 2.4, r * .5); }; G(guide)(k); }],
   },
   B: {
-    ship1: ['Amalthea', 'Escort', (k) => {
-      k.cyl(-8, 8, 3, 3, 0, 0, 'dark', M.bare, 'oct'); k.folder(0, 0, 0, 9); 
-      k.sec('Forward blade', [5, 0, 0], [1, .1, .3], (q) => { q.torn(6.5, 13, 9, -1); facet(q, [[6, 19, 11], [24, 20, 11.5], [96, .4, .3]]); q.marks.bridge = [30, 0, 0]; q.mirY((p) => p.at(28, 5.6, 8.6, (w) => hatch(w, 0, 0, 0, 22, 9, 5, G((v) => v.rail(-3, 0, 0, 2.8, { wait: 1 })), { rx: .54, rz: -.1 }))); }, { weak: 1, dist: 46 });
-      k.sec('Drive blade', [-5, 0, 0], [-1, 0, -.3], (q) => { q.torn(-6.5, 13, 9); facet(q, [[-66, 9, 5.4], [-24, 20, 11.5], [-6, 19, 11]]); q.marks.reactor = [-36, 0, 0]; slit(q, -66.4, 0, 0, 12, 3.4); q.at(-26, 5.7, -9.4, (p) => hatch(p, 0, 0, 0, 13, 9, 3, G((w) => w.cells(0, 0, 0, 4, 3, 2.6)), { rx: -.52, from: .15 })); }, { weak: 1, dist: 46 }); }],
-    ship2: ['Callisto', 'Line cruiser', (k) => {
-      k.cyl(-40, 40, 11, 11, 0, 0, 'dark', M.bare, 'oct'); k.spin(0, 58, .4, (q) => { q.ring(0, 58, 7, 15, 'hull', S, { n: 96 }); q.ring(0, 51, .7, 9, 'hull2', M.win, { n: 96 }); q.radial(3, (p) => p.at(0, 0, 0, (v) => v.box(31, 0, 0, 40, 4, 9, 'hull2', B), 0, 0, U / 4)); }); k.marks.folder = [0, 0, 0];
-      k.sec('Forward blade', [22, 0, 0], [1, .06, .15], (q) => { q.torn(24, 44, 27, -1); q.cyl(20, 60, 11, 11, 0, 0, 'hull2', B, 'oct'); q.spine(58, 0, 0, 190, 7, { beam: 1 }); q.marks.bridge = [40, 20, 0]; for (const x of [44, 120]) q.box(x, 0, 0, 14, 44 - x * .2, 8, 'hull2', B); q.mirY((h) => h.open({ slide: [0, 10, 0], from: 0, to: .4 }, (g) => half(g, [[23, 60, 36], [70, 64, 38], [300, 1, .6]]))); q.mirY((y) => y.open({ slide: [0, 10, 0], from: 0, to: .4 }, (u) => u.mir((w) => w.at(96, 16.8, 28, (v) => hatch(v, 0, 0, 0, 62, 24, 15, G((g) => g.rail(-8, 0, 0, 8, { wait: 1 })), { rx: .53, rz: -.1, from: .3 }))))); }, { dist: 80 });
-      k.sec('Drive blade', [-22, 0, 0], [-1, 0, -.15], (q) => { q.torn(-24, 44, 27); facet(q, [[-210, 26, 15], [-70, 64, 38], [-23, 60, 36]]); q.marks.reactor = [-120, 0, 0]; slit(q, -211, 0, 0, 34, 9); q.mir((p) => { p.at(-88, 17, 29, (v) => hatch(v, 0, 0, 0, 46, 28, 6, G((g) => g.cells(0, 0, 0, 7, 4, 6)), { rx: .53, rz: .12, from: .12 })); p.at(-88, -17, 29, (v) => hatch(v, 0, 0, 0, 26, 22, 13, G((g) => g.laser(0, 0, 0, 7, { wait: 1 })), { rx: Math.PI - .53, rz: -.12, from: .05 })); p.at(-140, 13, 22, (v) => hatch(v, 0, 0, 0, 14, 13, 8, G((g) => g.guard(0, 0, 0, 4.4, { wait: 1 })), { rx: .53, rz: .12, from: .1 })); }); }, { dist: 80 }); }],
-    ship3: ['Great Red', 'Capital blade', (k) => {
-      k.cyl(-110, 110, 28, 28, 0, 0, 'dark', M.bare, 'oct'); for (const [x, w] of [[-44, -1], [44, 1]]) k.spin(x, 150, .7, (q) => { q.ring(x, 150, 17, 34, 'hull', S, { n: 120 }); q.ring(x, 133, 1.4, 22, 'hull2', M.win, { n: 120 }); q.radial(3, (p) => p.at(x, 0, 0, (v) => v.box(78, 0, 0, 106, 9, 24, 'hull2', B), 0, 0, U / 4)); }, w); k.marks.folder = [0, 0, 0];
-      k.sec('Forward blade', [92, 0, 0], [1, .05, .12], (q) => { q.torn(96, 110, 68, -1); q.cyl(88, 160, 28, 28, 0, 0, 'hull2', B, 'oct'); q.spine(170, 0, 0, 540, 19); q.marks.bridge = [150, 40, 0]; for (const x of [150, 330]) q.box(x, 0, 0, 34, 132 - x * .2, 22, 'hull2', B); q.mirY((y) => y.open({ slide: [0, 32, 0], from: 0, to: .4 }, (u) => { half(u, [[94, 156, 94], [190, 164, 98], [800, 2, 1.2]]); u.mir((w) => { w.at(240, 45, 74, (v) => hatch(v, 0, 0, 0, 140, 54, 38, G((g) => g.rail(-18, 0, 0, 19, { wait: 1 })), { rx: .54, rz: -.09, from: .3 })); w.at(410, 31, 52, (v) => hatch(v, 0, 0, 0, 56, 44, 28, G((g) => g.laser(0, 0, 0, 15, { wait: 1 })), { rx: .54, rz: -.09, from: .36 })); }); })); }, { dist: 180 });
-      k.sec('Drive blade', [-92, 0, 0], [-1, 0, -.12], (q) => { q.torn(-96, 110, 68); facet(q, [[-560, 74, 44], [-190, 164, 98], [-94, 156, 94]]); q.marks.reactor = [-330, 0, 0]; for (const y of [-12, 12]) slit(q, -562, y, 0, 74, 14); q.mir((p) => { p.at(-250, 45, 72, (v) => hatch(v, 0, 0, 0, 120, 74, 13, G((g) => g.cells(0, 0, 0, 9, 5, 12.5)), { rx: .54, rz: .13, from: .12 })); p.at(-250, -45, 72, (v) => hatch(v, 0, 0, 0, 100, 60, 18, G((g) => g.shield(0, 0, 0, 24)), { rx: Math.PI - .54, rz: -.13, from: .15 })); p.at(-400, 34, 56, (v) => hatch(v, 0, 0, 0, 34, 34, 20, G((g) => g.guard(0, 0, 0, 11, { wait: 1 })), { rx: .54, rz: .13, from: .08 })); }); }, { dist: 180 }); }],
-    ship4: ['Cronus', 'Sovereign: four blades round one gun', (k) => {
-      k.cyl(-240, 240, 66, 66, 0, 0, 'dark', M.bare, 'oct'); for (const [x, w] of [[-110, -1], [0, 1], [110, -1]]) k.spin(x, 390, .8, (q) => { q.ring(x, 390, 34, 52, 'hull', S, { n: 150 }); q.ring(x, 355, 3, 34, 'hull2', M.win, { n: 150 }); q.radial(4, (p) => p.at(x, 0, 0, (v) => v.box(210, 0, 0, 300, 18, 46, 'hull2', B), 0, 0, U / 4)); }, w); k.marks.folder = [0, 0, 0];
-      k.sec('Forward blades', [220, 0, 0], [1, .04, .08], (q) => { q.torn(226, 220, 220, -1); q.ball(236, 0, 0, 150, 'hull', B, .4, 18); q.marks.bridge = [330, 0, 0]; G((g) => g.spine(260, 0, 0, 1190, 34))(q); q.radial(4, (p) => { for (const x of [330, 620]) p.box(x, 150, 0, 60, 230, 40, 'hull2', B); });
-        q.radial(4, (p, i) => p.open({ slide: [0, 130, 0], from: 0, to: .6 }, (g) => { g.at(0, 176, 0, (v) => facet(v, [[250, 118, 128], [520, 128, 134], [1780 - (i % 2) * 260, 2, 2]])); g.box(865, 47, 0, 1240, 6, 100, 'hull', B, { bevel: 1 }); g.box(1490, 24, 0, 10, 48, 50, 'hull', B, { bevel: 1 }); g.mir((v) => { v.at(430, 243, 60, (h) => hatch(h, 0, 0, 0, 190, 84, 44, G((w) => w.rail(-26, 0, 0, 27, { wait: 1 })), { rx: .8, from: .3 })); v.at(660, 236, 52, (h) => hatch(h, 0, 0, 0, 76, 70, 40, G((w) => w.laser(0, 0, 0, 24, { wait: 1 })), { rx: .8, rz: -.08, from: .38 })); }); })); }, { dist: 400 });
-      k.sec('Drive blades', [-220, 0, 0], [-1, 0, -.08], (q) => { q.torn(-226, 220, 220); q.marks.reactor = [-620, 0, 0]; facet(q, [[-1150, 90, 90], [-520, 200, 200], [-226, 190, 190]]); slit(q, -1152, 0, 0, 90, 60); q.radial(4, (p) => { p.at(0, 250, 0, (v) => { facet(v, [[-1330, 60, 62], [-620, 122, 130], [-230, 96, 100]]); slit(v, -1332, 0, 0, 70, 46); }); p.mir((v) => { v.at(-560, 318, 60, (h) => hatch(h, 0, 0, 0, 170, 84, 16, G((w) => w.cells(0, 0, 0, 8, 3, 18)), { rx: .8, rz: -.05, from: .12 })); v.at(-840, 303, 50, (h) => hatch(h, 0, 0, 0, 62, 56, 32, G((w) => w.guard(0, 0, 0, 18, { wait: 1 })), { rx: .8, rz: .1, from: .05 })); }); }); }, { dist: 400 }); }],
-    craft1: ['Sliver', 'Crew shuttle: twelve seats behind one edge', (k) => {
-      facet(k, [[-5, 2.9, 1.9], [0, 3.2, 2.1], [10, .1, .06]]); k.marks.bridge = [4, 0, 0]; k.mir((q) => { q.strut([-1, 1.05, 1.62], [5.4, .56, .84], .05, 'dark', M.bare, 4); }); k.at(-1.8, 1.1, 1.4, (q) => hatch(q, 0, 0, 0, 2.6, 1.4, .8, G((p) => p.guard(0, 0, 0, .5, { wait: 1 })), { rx: .58 }));
-      k.sec('Drive wedge', [-5.2, 0, 0], [-1, 0, .2], (q) => { q.torn(-5.4, 2, 1.3); q.box(-5.2, 0, 0, 1.6, 1.6, 2.6, 'hull2', B); facet(q, [[-10, 1.4, .9], [-5.4, 2.9, 1.9]]); q.marks.reactor = [-7, 0, 0]; slit(q, -10.1, 0, 0, 1.9, .7); }, { weak: 1, dist: 12 }); }],
+    // Escort: compact stepped dual-slab gun-escort (rectilinear Navy monolith, never ASI sliver)
+    ship1: ['Amalthea', 'Escort: stepped upper bow slab over a recessed armoured keel', (k) => {
+      k.cyl(-10, 10, 4, 4, 0, 0, 'dark', M.bare, 'box'); k.folder(0, 0, 0, 9); k.marks.folder = [0, 0, 0];
+      k.sec('Forward step', [6, 0, 0], [1, .1, .3], (q) => { q.torn(8, 13, 9, -1); cut(q, 52, 4, 0, 86, 12, 26); slab(q, 38, -7, 0, 56, 10, 18); q.marks.bridge = [72, 6, 0]; hatch(q, 34, 10, 0, 26, 13, 7, G((v) => v.rail(-3, 0, 0, 3.2, { wait: 1 }))); q.mir((p) => hatch(p, 52, 4, 13, 14, 9, 5, G((v) => v.laser(0, 0, 0, 2.8, { wait: 1 })), { rx: U / 4, from: .12 })); }, { weak: 1, dist: 46 });
+      k.sec('Drive step', [-6, 0, 0], [-1, 0, -.3], (q) => { q.torn(-8, 13, 9); cut(q, -36, 0, 0, 62, 18, 30); q.marks.reactor = [-40, 0, 0]; slit(q, -67.5, 0, 0, 24, 5); hatch(q, -32, 9, 0, 18, 13, 4, G((w) => w.cells(0, 0, 0, 5, 3, 3)), { from: .15 }); q.at(0, 0, 0, (p) => hatch(p, -34, 9, 0, 10, 10, 5, G((w) => w.guard(0, 0, 0, 2.6, { wait: 1 })), { from: .1 }), Math.PI); }, { weak: 1, dist: 46 }); }],
+    // Line cruiser (514 m): twin horizontal armored side-hulls flanking a recessed central grav-ring and split forward beam gallery (distinct from Ganymede and totally distinct from Great Red)
+    ship2: ['Callisto', 'Line cruiser: twin horizontal armoured hulls flanking a central gravity wheel and recessed bow beam', (k) => {
+      k.cyl(-44, 44, 12, 12, 0, 0, 'dark', M.bare, 'box'); k.spin(0, 62, .4, (q) => { q.ring(0, 62, 7, 16, 'hull', S, { n: 96 }); q.ring(0, 54, .7, 10, 'hull2', M.win, { n: 96 }); q.radial(3, (p) => p.at(0, 0, 0, (v) => v.box(33, 0, 0, 42, 4, 10, 'hull2', B), 0, 0, U / 4)); }); k.marks.folder = [0, 0, 0];
+      k.sec('Forward hulls', [30, 0, 0], [1, .06, .15], (q) => { q.torn(32, 44, 24, -1); slab(q, 62, 0, 0, 54, 30, 136); q.spine(78, 0, 0, 210, 7.5, { beam: 1 }); q.marks.bridge = [72, 18, 0];
+        q.mir((p) => p.open({ slide: [0, 0, 14], from: 0, to: .4 }, (g) => { slab(g, 194, 0, 42, 212, 30, 52); slab(g, 240, 0, 74, 116, 20, 18); g.mirY((y) => { hatch(y, 140, 15, 42, 62, 26, 16, G((w) => w.rail(-8, 0, 0, 8.2, { wait: 1 })), { from: .3 }); hatch(y, 226, 15, 42, 30, 24, 14, G((w) => w.laser(0, 0, 0, 7, { wait: 1 })), { from: .36 }); }); hatch(g, 176, 0, 68, 16, 15, 9, G((w) => w.guard(0, 0, 0, 4.6, { wait: 1 })), { rx: U / 4, from: .25 }); })); }, { dist: 80 });
+      k.sec('Drive hull', [-30, 0, 0], [-1, 0, -.15], (q) => { q.torn(-32, 44, 24); slab(q, -124, 0, 0, 180, 34, 136); q.mir((p) => slab(p, -156, 0, 82, 108, 22, 32)); q.marks.reactor = [-124, 0, 0]; slit(q, -215, 0, 0, 112, 10); q.mir((p) => { hatch(p, -110, 17, 42, 52, 32, 6, G((g) => g.cells(0, 0, 0, 7, 4, 6)), { from: .12 }); hatch(p, -110, -17, 42, 46, 24, 14, G((g) => g.shield(0, 0, 0, 9.5)), { rx: Math.PI, from: .15 }); hatch(p, -172, 17, 42, 15, 15, 9, G((g) => g.guard(0, 0, 0, 4.6, { wait: 1 })), { from: .1 }); }); }, { dist: 80 }); }],
+    // Capital dreadnought (1,367 m): massive stepped triple-deck Navy citadel monolith with twin recessed rings, heavy armored broadside bastions, 16 rail + 4 laser + 1 spine + 10 PD (20 barrels)
+    ship3: ['Great Red', 'Dreadnought: a massive stepped three-deck black citadel with twin rings and twenty-one heavy guns', (k) => {
+      k.cyl(-110, 110, 34, 34, 0, 0, 'dark', M.bare, 'box'); for (const [x, w] of [[-46, -1], [46, 1]]) k.spin(x, 148, .7, (q) => { q.ring(x, 148, 17, 32, 'hull', S, { n: 120 }); q.ring(x, 131, 1.4, 22, 'hull2', M.win, { n: 120 }); q.radial(4, (p) => p.at(x, 0, 0, (v) => v.box(78, 0, 0, 106, 9, 24, 'hull2', B), 0, 0, U / 4)); }, w); k.marks.folder = [0, 0, 0];
+      k.sec('Citadel bow', [94, 0, 0], [1, .05, .12], (q) => { q.torn(98, 130, 86, -1);
+        // broad armored lower terrace + stepped mid citadel + upper armored bridge deck
+        slab(q, 390, 0, 0, 590, 104, 330); slab(q, 330, 0, 0, 450, 164, 210); q.mir((p) => slab(p, 520, 0, 126, 360, 74, 88));
+        q.spine(190, 0, 0, 560, 22); q.marks.bridge = [220, 96, 0];
+        // upper & lower dorsal/ventral heavy railgun + laser + PD decks
+        q.mirY((y) => {
+          y.mir((w) => {
+            for (const x of [190, 340, 490]) hatch(w, x, 82, 54, 118, 52, 34, G((g) => g.rail(-16, 0, 0, 17, { wait: 1 })), { from: .22 });
+            hatch(w, 610, 52, 112, 56, 46, 26, G((g) => g.laser(0, 0, 0, 15, { wait: 1 })), { from: .3 });
+            for (const x of [240, 520]) hatch(w, x, 52, 136, 36, 34, 20, G((g) => g.guard(0, 0, 0, 11, { wait: 1 })), { from: .18 });
+          });
+        });
+        // broadside heavy railgun bastions
+        q.mir((w) => {
+          hatch(w, 290, 0, 165, 124, 54, 36, G((g) => g.rail(-18, 0, 0, 18, { wait: 1 })), { rx: U / 4, from: .25 });
+          hatch(w, 450, 0, 165, 124, 54, 36, G((g) => g.rail(-18, 0, 0, 18, { wait: 1 })), { rx: U / 4, from: .28 });
+        }); }, { dist: 180 });
+      k.sec('Drive citadel', [-94, 0, 0], [-1, 0, -.12], (q) => { q.torn(-98, 130, 86);
+        slab(q, -340, 0, 0, 492, 112, 340); slab(q, -310, 0, 0, 410, 172, 210);
+        q.marks.reactor = [-340, 0, 0]; for (const z of [-104, 0, 104]) slit(q, -588, 0, z, 86, 28);
+        q.mirY((y) => {
+          y.mir((w) => {
+            hatch(w, -230, 86, 54, 120, 74, 14, G((g) => g.cells(0, 0, 0, 9, 5, 12.5)), { from: .12 });
+            hatch(w, -410, 86, 54, 118, 52, 34, G((g) => g.rail(-16, 0, 0, 17, { wait: 1 })), { from: .16 });
+            hatch(w, -510, 56, 134, 36, 34, 20, G((g) => g.guard(0, 0, 0, 11, { wait: 1 })), { from: .08 });
+          });
+        });
+        q.mir((w) => {
+          hatch(w, -240, 0, 170, 104, 60, 26, G((g) => g.shield(0, 0, 0, 24)), { rx: U / 4, from: .15 });
+          hatch(w, -420, 0, 170, 120, 74, 14, G((g) => g.cells(0, 0, 0, 9, 5, 12.5)), { rx: U / 4, from: .15 });
+        }); }, { dist: 180 }); }],
+    // Sovereign (3,129 m): four heavy square stepped monolith arms round one giant gun (rectilinear Navy architecture, zero ASI slivers) + 20 PD mounts (40 barrels)
+    ship4: ['Cronus', 'Sovereign: four massive stepped square monolith arms round one gun', (k) => {
+      k.cyl(-240, 240, 68, 68, 0, 0, 'dark', M.bare, 'box'); for (const [x, w] of [[-110, -1], [0, 1], [110, -1]]) k.spin(x, 390, .8, (q) => { q.ring(x, 390, 34, 52, 'hull', S, { n: 150 }); q.ring(x, 355, 3, 34, 'hull2', M.win, { n: 150 }); q.radial(4, (p) => p.at(x, 0, 0, (v) => v.box(210, 0, 0, 300, 18, 46, 'hull2', B), 0, 0, U / 4)); }, w); k.marks.folder = [0, 0, 0];
+      k.sec('Forward monoliths', [220, 0, 0], [1, .04, .08], (q) => { q.torn(226, 220, 220, -1); slab(q, 280, 0, 0, 140, 260, 260); q.marks.bridge = [330, 0, 0]; G((g) => g.spine(260, 0, 0, 1240, 34))(q); q.radial(4, (p) => { for (const x of [340, 680]) p.box(x, 150, 0, 60, 230, 44, 'hull2', B); });
+        q.radial(4, (p, i) => p.open({ slide: [0, 120, 0], from: 0, to: .6 }, (g) => {
+          const L = i % 2 ? 1240 : 1440;
+          slab(g, 250 + L / 2, 220, 0, L, 170, 168); slab(g, 250 + L * .36, 326, 0, L * .66, 62, 118);
+          g.mir((v) => {
+            hatch(v, 440, 230, 84, 190, 84, 44, G((w) => w.rail(-26, 0, 0, 27, { wait: 1 })), { rx: U / 4, from: .3 });
+            hatch(v, 760, 230, 84, 190, 84, 44, G((w) => w.rail(-26, 0, 0, 27, { wait: 1 })), { rx: U / 4, from: .34 });
+            hatch(v, 1060, 230, 84, 76, 70, 40, G((w) => w.laser(0, 0, 0, 24, { wait: 1 })), { rx: U / 4, from: .38 });
+          });
+          for (const x of [520, 920]) hatch(g, x, 357, 0, 66, 62, 34, G((w) => w.guard(0, 0, 0, 20, { wait: 1 })), { from: .25 });
+          hatch(g, 1280, 305, 0, 66, 62, 34, G((w) => w.guard(0, 0, 0, 20, { wait: 1 })), { from: .25 });
+        })); }, { dist: 400 });
+      k.sec('Drive monoliths', [-220, 0, 0], [-1, 0, -.08], (q) => { q.torn(-226, 220, 220); q.marks.reactor = [-620, 0, 0]; slab(q, -680, 0, 0, 910, 310, 310); slit(q, -1138, 0, 0, 200, 60);
+        q.radial(4, (p) => {
+          slab(p, -760, 250, 0, 1060, 180, 176); slit(p, -1293, 250, 0, 130, 48);
+          p.mir((v) => {
+            hatch(v, -540, 250, 88, 170, 84, 16, G((w) => w.cells(0, 0, 0, 8, 3, 18)), { rx: U / 4, from: .12 });
+            hatch(v, -880, 250, 88, 66, 62, 34, G((w) => w.guard(0, 0, 0, 20, { wait: 1 })), { rx: U / 4, from: .05 });
+          });
+          hatch(p, -680, 340, 0, 190, 96, 48, G((w) => w.shield(0, 0, 0, 38)), { from: .15 });
+        }); }, { dist: 400 }); }],
+    // Courier shuttle (20 m): sleek wide flat twin-prow Navy catamaran (distinct from Pebble brick and Pilot Fish clamp tug)
+    craft1: ['Sliver', 'Crew shuttle: twelve seats in a wide twin-prow black catamaran', (k) => {
+      slab(k, 1, 0, 0, 11, 2.6, 5.2); k.mir((q) => slab(q, 2.2, 0, 3.3, 14, 2.2, 2.1)); k.marks.bridge = [4.5, 0, 0]; k.box(6.6, .6, 0, .06, .1, 3.2, 'window', M.glow, { bevel: .01 }); hatch(k, -1.5, 1.3, 0, 2.6, 2.2, 1.2, G((p) => p.guard(0, 0, 0, .6, { wait: 1 })));
+      k.sec('Drive block', [-5.4, 0, 0], [-1, 0, .2], (q) => { q.torn(-5.5, 2.4, 1.5); slab(q, -7.8, 0, 0, 4.6, 2.6, 6.2); q.marks.reactor = [-7.8, 0, 0]; slit(q, -10.2, 0, 0, 5.2, .9); }, { weak: 1, dist: 12 }); }],
     craft2: ['Riptide', 'Mining ship: one shut black blade. Four lasers rise and cut the rock ahead, and small pieces go through two doors in the belly into a closed hold', (k) => blade2(k, { slit, hatch, G })],
     craft3: ['Pilot Fish', 'Tug: one sharp black blade that splits. The two halves lie flat on two sides of a rock and push together. One pilot sits in the upper half', (k) => blades(k, { slit })],
     station1: ['Buoy Zero', 'Mooring and early warning', (k) => {

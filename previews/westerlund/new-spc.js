@@ -59,13 +59,15 @@ const carrier = (k) => { const { W, H, L } = bayBox(RACK), S = 15, B = S / 2 + 2
   k.sec('Bow cabin', [132, 0, 0], [1, .1, .2], (q) => { q.collar(133, 10); q.cyl(132, 146, 7, 7, 0, 0, 'hull2', M.bare, 'oct'); can(q, 161, 36, 11, 'hull'); lookout(q, 175, 10.4, 14, { col: 'hull', end: .5 }); q.dock(189, 0, 0, 4); q.mir((p) => p.at(158, 0, 11, (w) => { w.at(4, 0, 0, (v) => gallery(v, 18, 2), U / 4); w.at(-10, 0, .1, lock, U / 4); })); q.at(160, 11.2, 0, (p) => walk(p, 20)); q.shield(150, 11, 0, 5); q.sensor(170, 11, 0, 9); q.at(0, 0, 0, (p) => p.laser(158, 11.4, 0, 5), U / 2); }, { weak: 1, dist: 90 });
   k.sec('Drive block', [-74, 0, 0], [-1, .05, -.2], (q) => { const x = -76, d = 12; q.collar(-74, 10); q.truss(x - d * 4.6, x, d * .8); q.drum(x - d * 4.4, d, d * 1.5); q.radial(4, (p, i) => p.capsule(x - d * 1.6, d * 1.3, 0, d * .74, d * 1.4, i % 2 ? 'foil' : 'rust', i % 2 ? M.foil : M.hull), .4); q.mir((p) => p.heat(x - d * 3.6, 0, d * .8, d * 2, d * 3.6)); q.box(x - d * 5.4, 0, 0, d * .5, d * 2.2, d * 2.2, 'hull2', M.bare); q.radial(4, (p, i) => p.coil(x - d * 6.1, d * 1.02, 0, d * (i % 3 === 1 ? .6 : .72)), .5); }, { weak: 1, dist: 130 }); };
 
+import { spcFlex } from './flex-spc.js';
 export const craft = CRAFT;
 export const langs = { P: lang };
 export const models = { P: {
   ...hulls, ...roles, ...small,
   fighter1: ['Side Hustle', 'Fighter: a dock tug with one seat, one gun out of a wreck, and four rockets in a fruit crate', fighter],
   carrier1: ['Full House', 'Carrier: a hauler with racks for twenty-two tugs, a ring for the families, and still some cargo', carrier],
+  flex1: ['Mend and Carry', 'Modular cruiser: a truss spine that swaps weapon, cargo and yard modules between runs', spcFlex],
 } };
 gunFits('spc', models);
 // the length of each model in metres: details too small to see at that size cost no triangles (lean.js)
-lean(models, { Pship1: 157, Pship2: 573, Pship3: 1677, Pship4: 3275, Prole1: 172, Prole3: 201, Prole4: 585, Prole5: 575, Prole6: 1599, Prole2: 178, Prole7: 1551, Prole8: 1573, Prole9: 553, Prole10: 2870, Prole13: 5, Pcraft1: 16, Pcraft3: 15, Pcraft4: 31, Pfighter1: 16, Pcarrier1: 364 });
+lean(models, { Pship1: 157, Pship2: 573, Pship3: 1677, Pship4: 3275, Prole1: 172, Prole3: 201, Prole4: 585, Prole5: 575, Prole6: 1599, Prole2: 178, Prole7: 1551, Prole8: 1573, Prole9: 553, Prole10: 2870, Prole13: 5, Pcraft1: 16, Pcraft3: 15, Pcraft4: 31, Pfighter1: 16, Pcarrier1: 364, Pflex1: 682 });

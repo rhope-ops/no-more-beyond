@@ -36,11 +36,11 @@ const rail = (s) => (v) => v.rail(-s, 0, 0, s, { wait: 1 }), laser = (s) => (v) 
 // A side door is a little wider than its weapon and no more: open, its leaves still lie inside the edges of the slab
 const deck = (q, h, turn, fn) => q.at(0, 0, 0, (p) => fn(p, h / 2), turn);
 
-// two slabs, one step
-const scout = (k) => stack(k, { w: 30, core: 5, sink: 4.5, dist: 46, at: [['Upper slab', 21, 8.6, 12, 2.6, 100], ['Lower slab', -21, -8.6, 12, -2.6, 100]] }, (q, i, h, l) => {
-  nose(q, l / 2, 52, 2.4, 9, { from: .3 }); slit(q, -l / 2 - .4, 19, 2.6); side(q, 30, i ? 12 : -16, 15, 5, 5, laser(3), .35);
-  if (i) { q.marks.reactor = [-46, -8.6, 0]; deck(q, h, U / 2, (p, y) => { hatch(p, -10, y, 0, 18, 13, 4, G((v) => v.cells(0, 0, 0, 5, 3, 3)), { from: .35 }); hatch(p, 32, y, 0, 9, 9, 5, G(guard(2.6)), { from: .3 }); }); }
-  else { q.marks.bridge = [56, 8.6, 0]; deck(q, h, 0, (p, y) => { hatch(p, 14, y, 0, 26, 13, 5.6, G(rail(3.6)), { from: .3 }); hatch(p, 38, y, 0, 9, 9, 5, G(guard(2.6)), { from: .35 }); p.hold(-28, y, 2, 2.8); }); } });
+// two slabs, steep vertical step (clearly distinct from flat single-slab Io)
+const scout = (k) => stack(k, { w: 28, core: 5, sink: 5.5, dist: 46, at: [['Upper slab', 28, 12, 11, 3.2, 96], ['Lower slab', -28, -12, 11, -3.2, 96]] }, (q, i, h, l) => {
+  nose(q, l / 2, 52, 2.4, 9, { from: .3 }); slit(q, -l / 2 - .4, 19, 2.6); side(q, 28, i ? 12 : -16, 15, 5, 5, laser(3), .35);
+  if (i) { q.marks.reactor = [-46, -12, 0]; deck(q, h, U / 2, (p, y) => { hatch(p, -10, y, 0, 18, 13, 4, G((v) => v.cells(0, 0, 0, 5, 3, 3)), { from: .35 }); hatch(p, 32, y, 0, 9, 9, 5, G(guard(2.6)), { from: .3 }); }); }
+  else { q.marks.bridge = [56, 12, 0]; deck(q, h, 0, (p, y) => { hatch(p, 14, y, 0, 26, 13, 5.6, G(rail(3.6)), { from: .3 }); hatch(p, 38, y, 0, 9, 9, 5, G(guard(2.6)), { from: .35 }); p.hold(-28, y, 2, 2.8); }); } });
 
 // three slabs on edge, a stair to one side
 const cruiser = (k) => k.at(0, 0, 0, (f) => stack(f, { w: 130, core: 15, sink: 14, fold: 1, dist: 80, at: [['Starboard slab', -76, 50, 34, 11, 250], ['Middle slab', 0, 0, 34, 0, 250], ['Port slab', 76, -50, 34, -11, 250]] }, (q, i, h, l) => {
@@ -48,33 +48,35 @@ const cruiser = (k) => k.at(0, 0, 0, (f) => stack(f, { w: 130, core: 15, sink: 1
   side(q, 130, 58, 60, 15.4, 18, rail(9), .32 + i * .04); side(q, 130, 106, 29, 15, 14, laser(7.5), .4); i === 1 ? side(q, 130, -6, 42, 15.4, 15, (v) => v.shield(0, 0, 0, 10), .36) : side(q, 130, -8, 56, 15.4, 6, (v) => v.cells(0, 0, 0, 8, 2, 6.6), .36);
   if (i === 1) q.at(0, 0, 0, (p) => p.hold(-78, 65, 2, 5.6), -U / 4); else deck(q, h, i ? U / 2 : 0, (p, y) => { hatch(p, 0, y, 0, 74, 44, 6, G((v) => v.cells(0, 0, 0, 10, 6, 6.6)), { from: .36 }); hatch(p, 76, y, 0, 60, 26, 18, G(rail(9)), { from: .32 }); for (const z of [-44, 44]) hatch(p, -76, y, z, 15, 15, 9, G(guard(5)), { from: .3 }); }); }), U / 4);
 
-// four slabs, a leaning stair
-const capital = (k) => { const W = 340, Y = [130, 44, -44, -130], X = [255, 85, -85, -255];
-  stack(k, { w: W, core: 50, sink: 26, fold: 1, dist: 180, at: ['Top slab', 'Second slab', 'Third slab', 'Lowest slab'].map((n, i) => [n, X[i], Y[i], 66, [26, 12, -12, -26][i], 720]) }, (q, i, h, l) => {
+// four slabs, bold diagonal stair with varied slab thicknesses (clearly distinct from Jupiter Ascending's radial + cross, Class 4 Battlecruiser < 1,300 m)
+const capital = (k) => { const W = 320, Y = [165, 55, -55, -165], X = [276, 92, -92, -276], H = [56, 68, 68, 56];
+  stack(k, { w: W, core: 50, sink: 32, fold: 1, dist: 180, at: ['Top slab', 'Second slab', 'Third slab', 'Lowest slab'].map((n, i) => [n, X[i], Y[i], H[i], [30, 12, -12, -30][i], 660]) }, (q, i, h, l) => {
     if (i === 1) q.marks.bridge = [X[1] + 60, Y[1], 0]; if (i === 2) q.marks.reactor = [X[2] - 190, Y[2], 0]; nose(q, l / 2, 300, 15, 44, { from: .3 + i * .03 }); slit(q, -l / 2 - 1, 210, 12);
-    side(q, W, 205, 124, 30, 38, rail(18), .3 + i * .03); side(q, W, -215, 124, 30, 38, rail(18), .34 + i * .03); side(q, W, 315, 56, 29, 30, laser(15), .4); i % 2 ? side(q, W, -60, 90, 30, 32, (v) => v.shield(0, 0, 0, 20), .36) : side(q, W, -40, 150, 30, 13, (v) => v.cells(0, 0, 0, 11, 2, 12.6), .36);
-    if (i % 3 === 0) deck(q, h, i ? U / 2 : 0, (p, y) => { hatch(p, 60, y, 0, 160, 120, 13, G((v) => v.cells(0, 0, 0, 12, 8, 12)), { from: .36 }); for (const x of [-300, 300]) for (const z of [-120, 120]) hatch(p, x, y, z, 38, 36, 22, G(guard(12)), { from: .3 }); if (!i) p.hold(-150, y, 3, 8.4); }); }); };
+    side(q, W, 205, 124, 30, 38, rail(18), .3 + i * .03); side(q, W, -215, 124, 30, 38, rail(18), .34 + i * .03); side(q, W, 300, 56, 29, 30, laser(15), .4); i % 2 ? side(q, W, -60, 90, 30, 32, (v) => v.shield(0, 0, 0, 20), .36) : side(q, W, -40, 150, 30, 13, (v) => v.cells(0, 0, 0, 11, 2, 12.6), .36);
+    if (i % 3 === 0) deck(q, h, i ? U / 2 : 0, (p, y) => { hatch(p, 60, y, 0, 160, 120, 13, G((v) => v.cells(0, 0, 0, 12, 8, 12)), { from: .36 }); for (const x of [-270, 270]) for (const z of [-110, 110]) hatch(p, x, y, z, 38, 36, 22, G(guard(12)), { from: .3 }); if (!i) p.hold(-150, y, 3, 8.4); }); }); };
 
-// Five slabs. The outer pairs lead, and the beam fires from the middle slab, deep in the square canyon between them: the armour stands ahead of the one part that must not break
-const sovereign = (k) => { const W = 700;
-  stack(k, { w: W, core: 125, sink: 72, fold: 2, dist: 400, at: [['Top slab', 440, 374, 130, 80, 2000], ['Upper slab', 0, 200, 130, 34, 2000], ['Beam slab', -440, 0, 150, 0, 2000], ['Lower slab', 0, -200, 130, -34, 2000], ['Lowest slab', 440, -374, 130, -80, 2000]] }, (q, i, h, l) => {
+// Five slabs in a deep canyon profile with tiered heights & lengths (distinct from Zeus's 6-way star and Ouranos's broad hull), with 20 PD mounts (40 barrels)
+const sovereign = (k) => { const W = 680;
+  stack(k, { w: W, core: 125, sink: 84, fold: 2, dist: 400, at: [['Top slab', 520, 424, 108, 86, 2040], ['Upper slab', 40, 220, 126, 36, 1980], ['Beam slab', -480, 0, 162, 0, 1920], ['Lower slab', 40, -220, 126, -36, 1980], ['Lowest slab', 520, -424, 108, -86, 2040]] }, (q, i, h, l) => {
     const e = Math.abs(i - 2), s = i < 2 ? 0 : U / 2; for (const z of [-160, 160]) q.at(0, 0, z, (p) => slit(p, -l / 2 - 2, 250, 24));
     if (!e) { q.marks.bridge = [-100, 0, 0]; q.marks.reactor = [-1000, 0, 0]; nose(q, l / 2, 900, 44, 110, { beam: 1, from: .3 }); } else nose(q, l / 2, 640, 28, 84, { from: .3 + e * .06 });
     side(q, W, 690, 250, 60, 50, rail(36), .32 + e * .04); side(q, W, 900, 130, 58, 52, laser(34), .4); side(q, W, 370, 300, 60, 26, (v) => v.cells(0, 0, 0, 11, 2, 25.5), .36); side(q, W, -560, 250, 60, 50, rail(36), .34 + e * .04); side(q, W, -860, 190, 60, 62, (v) => v.shield(0, 0, 0, 42), .36);
-    if (e === 2) { deck(q, h, s, (p, y) => { hatch(p, 160, y, 0, 320, 240, 26, G((v) => v.cells(0, 0, 0, 12, 9, 25)), { from: .4 }); for (const x of [620, -640]) for (const z of [-200, 200]) hatch(p, x, y, z, 270, 112, 50, G(rail(36)), { from: .36 }); for (const x of [880, -920]) for (const z of [-280, 280]) hatch(p, x, y, z, 72, 72, 40, G(guard(22)), { from: .32 }); if (!i) p.hold(-300, y, 4, 12); });
+    if (e === 2) { deck(q, h, s, (p, y) => { hatch(p, 160, y, 0, 320, 240, 26, G((v) => v.cells(0, 0, 0, 12, 9, 25)), { from: .4 }); for (const x of [620, -640]) for (const z of [-200, 200]) hatch(p, x, y, z, 270, 112, 50, G(rail(36)), { from: .36 }); for (const x of [880, 0, -900]) for (const z of [-260, 260]) hatch(p, x, y, z, 72, 72, 40, G(guard(22)), { from: .32 }); if (!i) p.hold(-300, y, 4, 12); });
       deck(q, h, s + U / 2, (p, y) => { for (const z of [-200, 200]) hatch(p, 860, y, z, 130, 110, 52, G(laser(34)), { from: .45 }); }); }
-    if (e === 1) deck(q, h, s + U / 2, (p, y) => { for (const z of [-260, 260]) hatch(p, 880, y, z, 72, 72, 40, G(guard(22)), { from: .45 }); }); }); };
+    if (e === 1) { deck(q, h, s + U / 2, (p, y) => { for (const z of [-250, 250]) hatch(p, 860, y, z, 72, 72, 40, G(guard(22)), { from: .45 }); }); side(q, W, -260, 72, 60, 40, guard(22), .36); } }); };
 
 export { slit, hatch }; // for the test ships in turn-jsn3.js
+import { jsnFlex } from './flex-jsn.js';
 export const langs = { P: ['Echelon', 'Square slabs, each a step from the next. Every slab has its own long gun, and the step gives it a free mouth.'] };
 export const models = { P: {
   ...wing,
-  carrier1: ['Kallichore', 'Carrier: twenty pilots behind four rows of closed doors. You see them when it is too late', (k) => carrier(k, { G, merged, hatch, nose, slit, stack, side, deck, rail, pins })],
-  ship1: ['Aitne', 'Scout: two slabs, one step', scout],
+  carrier1: ['Kallichore', 'Missile cruiser: four stepped slabs with recessed missile magazines and flush point defence', (k) => carrier(k, { G, merged, hatch, nose, slit, stack, side, deck, rail, pins })],
+  flex1: ['Thebe', 'Modular cruiser: a clean monolithic slab with four flush-closing swappable weapon and utility bays', jsnFlex],
+  ship1: ['Aitne', 'Scout: two slabs, steep step', scout],
   ship2: ['Eukelade', 'Guard cruiser: three slabs on edge', cruiser],
-  ship3: ['Hegemone', 'Capital ship: four slabs in a stair, and a long gun in each', capital],
-  ship4: ['Pax Iovis', 'Sovereign: four slabs stand ahead of one beam', sovereign],
+  ship3: ['Hegemone', 'Capital ship: four slabs in a steep diagonal stair, and a long gun in each', capital],
+  ship4: ['Pax Iovis', 'Sovereign: four outer slabs frame a deep central beam canyon', sovereign],
 } };
 gunFits('jsn', models);
 // the length of each model in metres: details too small to see at that size cost no triangles (lean.js)
-lean(models, { Pfighter1: 17, Pcarrier1: 567, Pship1: 144, Pship2: 406, Pship3: 1236, Pship4: 2892 });
+lean(models, { Pfighter1: 17, Pcarrier1: 567, Pflex1: 525, Pship1: 152, Pship2: 406, Pship3: 1212, Pship4: 3000 });

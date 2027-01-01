@@ -17,11 +17,11 @@ export const jsnFlex = (k) => {
     q.mir((p) => hatch(p, 176, -24, z2, 34, 22, 16, (w) => w.laser(-6, 0, 0, 7, { wait: 1 }), { rx: U / 4, from: .15 })); }, { dist: 80 });
   k.sec('Stern and keel', [-190, 0, 0], [-1, -.1, -.12], (q) => { slab(q, -270, -178, -h2, h2); slab(q, -182, 104, -h2, -y1, S * 2); for (const [a, b] of [[-178, -9], [45, 102]]) q.box((a + b) / 2, 0, 0, b - a, y1 * 2 + 2, 7, '#15181d', B, B0); q.marks.reactor = [-222, 0, 0]; q.mod('reactor', 'Reactor', -222, 0, 0, 19); q.mod('folder', 'Folder engine', -196, 0, 0, 18); for (const y of [-22, 0, 22]) q.at(-270, y, 0, (p) => slit(p, 0, 100, 8));
     q.mir((p) => { hatch(p, -226, 0, z2, 40, 22, 14, (w) => w.guard(0, 0, 0, 5, { wait: 1 }), { rx: U / 4, from: .1 }); groove(p, -270, -179, -y1, z2 + .1); groove(p, -270, -179, y1, z2 + .1); }); }, { dist: 80 });
-  // the modules, from bow to stern. The second place is empty: there you look through the ship, between the deck and the keel, and see the rails and the clamps that hold a module
+  // the modules, from bow to stern: every module closes completely flush with the monolith face
   const door = (l, w, d, fn) => (p, x, z) => hatch(p, x, 0, z, l, w, d, fn, { rx: U / 4, from: .2 }), lid = (dx, l, fn) => (w, x) => { for (const u of dx) hatch(w, x + u, h2 - .4, (S + G + z2) / 2, l, 26, 9, fn, { from: .15 }); };
   V(74.5, 46, 0, '#181b20', door(34, 24, 16, (p) => p.rail(-6, 0, 0, 8.4, { wait: 1 })));
-  k.sec('Empty place', [19, 0, 0], [0, 0, 1], (q) => { q.mir((p) => { for (const e of [-1, 1]) { for (const z of [8, 17]) bar(p, -7, 45, e * (y1 - 1), z, 2, 2.4, '#59616b'); for (const s of [-1, 1]) p.box(19 + s * 25, e * (y1 + 6), 26, 4, 7, 10, '#59616b', LEAF, B0); } }); for (const e of [-1, 1]) q.strut([19 + e * 22, -y1, 0], [19 + e * 22, y1, 0], 3.4, '#3a4048', M.bare, 4); }, { tear: 1, dist: 60 });
-  V(-58, 102, 2.4, '#14171b', null, lid([-25, 25], 42, (w) => w.cells(0, 0, 0, 6, 4, 5.6)));
-  V(-134, 43, 5, '#1b1f25', door(24, 24, 14, (p) => p.shield(0, 0, 0, 9)));
+  V(19, 50, 0, '#16191e', null);
+  V(-58, 102, 0, '#14171b', null, lid([-25, 25], 42, (w) => w.cells(0, 0, 0, 6, 4, 5.6)));
+  V(-134, 43, 0, '#1b1f25', door(24, 24, 14, (p) => p.shield(0, 0, 0, 9)));
   V(-166.8, 17, 0, '#121417', null);
 };

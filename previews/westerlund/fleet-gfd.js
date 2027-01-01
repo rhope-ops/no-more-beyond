@@ -323,14 +323,14 @@ export const models = {
     // Saturn was settled by machines first. The swarm is robots in ranks; one noble officer leads each rank. No Folder engine: they live in the bays of a carrier
     fighter1: ['First Salute', 'Command fighter: one officer, two guns, six missiles. Leads a rank of robots', (k) => { dart(k); }],
     fighter2: ['Rank and File', 'Robot fighter: no pilot, one long gun, four missiles', (k) => { rank(k); }],
-    carrier1: ['Thousand Swords', 'Fleet carrier: two broad wings in one great chevron. Robot fighters stand in ranks on both faces, and launch slots open along the front edges', (k) => {
+    carrier1: ['Thousand Swords', 'Fleet carrier: two broad wings in one great chevron. Forty fighters stand in eight ranks on both faces, and launch slots open along the front edges', (k) => {
       const t = .56, c = .5, S = [[-150, 84, 68], [180, 66, 58], [604, 13, 12]], W = [[8, -120, 484, 61], [640, -640, -384, 35]], T = [[-486, 60, 46], [-460, 84, 66], [-190, 84, 68]];
       W.b = .34; W.th = 1.8; neck(k, c, -189, -151, 80, 64, [-180, -160], 2.6, 2.6, 30); for (const x of [-180, -160]) k.folder(x, 0, 0, 50, { col: 'hull2' });
       k.sec('Great gun', [-150, 0, 0], [1, .05, .08], (q) => { q.torn(-152, 44, 50, -1); dirk(q, S, c, { th: 2.2, r: 4.6, n: 9 }); maw(q, S, 646, 8.37, 695); relief(q, S, c, 130, 540, 16, 10, 3.6);
         q.mir((p) => { plane(p, W, t, { th: 2.2, r: 2.6, ridge: 1.3, n: 9, b: W.b });
-          for (let i = 0; i < 9; i++) lead(p, W, 122 + i * 38, (g) => g.at(0, 0, -4.4, (v) => launch(v))); for (let i = 0; i < 6; i++) lead(p, W, 456 + i * 29, (g) => g.at(0, 0, 0, (v) => broad(v, 8, 30, 1)));
-          // ranks on both faces of the wing: eight in each, one officer before nine robots
-          for (const e of [0, Math.PI]) p.at(0, 0, 0, (w) => { w.at(0, 0, 0, (d) => { for (const z of [128, 188, 248, 308]) for (const u of [-.5, .44]) onto(d, W, t, z, u, (r) => { const X = -12; bx(r, 0, .3, 0, 92, 1.6, 40, 'gold2', G2); bx(r, 0, .5, 0, 90, 1.6, 38, 'hull2'); r.at(X + 34, 2.5, 0, (g) => g.berth('fighter1', [0, 1, 0], (b) => parked(b, 1))); for (let c = 0; c < 3; c++) for (let j = -1; j < 2; j++) r.at(X - 14 + c * 15, 2.2, j * 9, (g) => g.berth('fighter2', [0, 1, 0], (b) => parked(b))); });
+          for (let i = 0; i < 6; i++) lead(p, W, 130 + i * 52, (g) => g.at(0, 0, -4.4, (v) => launch(v))); for (let i = 0; i < 6; i++) lead(p, W, 456 + i * 29, (g) => g.at(0, 0, 0, (v) => broad(v, 8, 30, 1)));
+          // ranks on both faces of each wing: two pads per face, one officer before four robots = 40 fighters total
+          for (const e of [0, Math.PI]) p.at(0, 0, 0, (w) => { w.at(0, 0, 0, (d) => { for (const z of [165, 285]) onto(d, W, t, z, 0, (r) => { const X = -6; bx(r, 0, .3, 0, 88, 1.6, 44, 'gold2', G2); bx(r, 0, .5, 0, 86, 1.6, 42, 'hull2'); r.at(X + 26, 2.5, 0, (g) => g.berth('fighter1', [0, 1, 0], (b) => parked(b, 1))); for (const cx of [-22, -4]) for (const j of [-10, 10]) r.at(X + cx, 2.2, j, (g) => g.berth('fighter2', [0, 1, 0], (b) => parked(b))); });
             onto(d, W, t, 78, .3, (g) => foot(g, 18, 16, 2, (v) => v.guard(0, 0, 0, 7))); onto(d, W, t, 590, 0, (g) => foot(g, 18, 16, 2, (v) => v.guard(0, 0, 0, 7))); onto(d, W, t, 510, 0, (g) => foot(g, 38, 35, 2, (v) => v.rail(0, 0, 0, 13.5, { amp: .5 }))); if (!e) onto(d, W, t, 410, 0, (g) => foot(g, 67, 49, 2, (v) => v.cells(0, 0, 0, 7, 5, 9))); }, 0, 0, 0, [1, 1, e ? -1 : 1]); }, e); });
         atop(q, S, 60, 1, (p) => brow(p, 0, 2, 13)); atop(q, S, 80, -1, (p) => foot(p, 32, 30, 2, (v) => v.shield(0, 0, 0, 13))); atop(q, S, 190, -1, (p) => foot(p, 26, 24, 2, (v) => v.laser(0, 0, 0, 10))); atop(q, S, 330, 1, (p) => array(p, 24), 1.6); for (const e of [1, -1]) atop(q, S, 524, e, (p) => foot(p, 18, 15, 2, (v) => v.guard(0, 0, 0, 7))); }, { dist: 130 });
       k.sec('Flight group and drive', [-190, 0, 0], [-1, 0, -.1], (q) => { q.torn(-188, 44, 50); dirk(q, T, c, { th: 2.2, r: 4.6, n: 6 }); relief(q, T, c, -450, -210, 10, 10, 3.6); q.marks.reactor = [-410, 0, 0]; q.mod('reactor', 'Reactor', -410, 26, 0, 40.5);
@@ -371,7 +371,9 @@ fitOut(models, { Astation1: { n: 155, s: 2.21 }, Bstation1: { n: 155, s: 2.21 },
 fits('gfd', models);
 // shared with roles-gfd.js
 export { EDGE, G1, G2, G3, HEXA, KEEN, PLAN, RIDGE, TOPA, V, annulus, array, atop, back, blade, brim, broad, brow, bx, column, cutA, dirk, drum, fan, flange, foot, gilt, metal, mule, neck, onFlange, parked, ram, relief, seat, shell, slope, stow, trough, vent, wide };
+import { gfdFlex } from './flex-gfd.js';
+models.B.flex1 = ['By Appointment', 'Modular cruiser: a gilded frame with swappable mission modules', gfdFlex];
 // the length of each model in metres: details too small to see at that size cost no triangles (lean.js)
 lean(models, { Aship1: 180, Aship2: 599, Aship3: 1487, Aship4: 3107, Acraft1: 19, Acraft2: 196, Acraft3: 19, Astation1: 274, Astation2: 1356, Astation3: 3364,
-  Bship1: 180, Bship2: 604, Bship3: 1478, Bship4: 3321, Bfighter1: 17, Bfighter2: 12, Bcarrier1: 1288, Bcraft1: 15, Bcraft2: 193, Bcraft3: 19, Bstation1: 294, Bstation2: 1272, Bstation3: 3295 });
+  Bship1: 180, Bship2: 604, Bship3: 1478, Bship4: 3321, Bfighter1: 17, Bfighter2: 12, Bcarrier1: 1288, Bflex1: 613, Bcraft1: 15, Bcraft2: 193, Bcraft3: 19, Bstation1: 294, Bstation2: 1272, Bstation3: 3295 });
 export { plane, lead, onto, maw, gilt as gildLine }; // for the ships of the own list (own-gfd.js)

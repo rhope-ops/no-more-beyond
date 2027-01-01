@@ -34,15 +34,18 @@ const fighter = (k) => { stamp(k, fighterHull); k.info.eye = [2.4, .95, 0]; k.in
   k.mod('gun', 'Spine railgun', 1, GUN.y, 0, .8); k.mouth('spine', GUN.x + GUN.l + .02, GUN.y, 0, .1, { in: 3 }); k.mod('missiles', 'Missile tube', 5, .9, 0, .8); k.mods.at(-1).n = 2; for (const [x, y, z] of TUBE) k.mouth('tube', x + .32, y, z, .16, { in: 2.4 }); for (const y of [-.7, .9]) k.exhaust(-8.5, y, 0, .5, 1.2); };
 export const craft = CRAFT;
 
-// ---- the carrier: 560 m. Four slabs in a stair. The two in the middle are bays: from outside they are closed black faces like all the others
-const BAY = { craft: CRAFT, cols: 6, rows: 2, back: [2, 3], doors: 'jaw', hide: 1, lit: .5, store: 7, skin: { wall: 'hull', in: 'dark', rim: 'hull', rail: '#4a4f57', lamp: 'bay', mark: '#5a626c', back: '#9fb2c6', mat: B } };
-export const carrier = (k, { G, merged, hatch, nose, slit, stack, side, deck, rail, pins }) => { const { W, H, L } = bayBox(BAY), w = 140, h = 30, F = L + 1.5, l = 420;
-  const at = [['Gun slab', 72, 57, h, 10, l], ['Upper bay', 24 - F / 2, 19, h, 3, l - F], ['Lower bay', -24 - F / 2, -19, h, -3, l - F], ['Drive slab', -72, -57, h, -10, l]];
+// ---- Kallichore (567 m): four slabs in a stair. Below battlecruiser size it carries no fighters: the middle slabs hold heavy missile magazines and flush point defence behind closed doors
+export const carrier = (k, { G, merged, hatch, nose, slit, stack, side, deck, rail, pins }) => { const w = 140, h = 30, l = 420;
+  const at = [['Upper gun slab', 72, 57, h, 10, l], ['Upper missile slab', 24, 19, h, 3, l], ['Lower missile slab', -24, -19, h, -3, l], ['Drive slab', -72, -57, h, -10, l]];
   stack(k, { w, core: 17, sink: 10, fold: 0, dist: 90, at }, (q, i, _, len) => { const X = len / 2; slit(q, -X - .5, 96, 6); if (i === 0) q.marks.bridge = [X - 60, 0, 0]; if (i === 3) q.marks.reactor = [-X + 90, 0, 0];
 const f = .3 + i * .03, R = 24, up = (a, fn) => (v) => v.at(0, 0, 0, fn, 0, 0, a), long = up(.2, (v) => v.rail(-8.4, 0, 0, 8.4, { wait: 1, amp: .1 })); merged(q, () => { side(q, w, 60, 56, 14, 18, long, f, R); side(q, w, -90, 56, 14, 18, long, f, R); side(q, w, -20, 58, 14, 6, (v) => v.cells(0, 0, 0, 9, 2, 6), f, R); side(q, w, 110, 27, 14, 14, up(.35, (v) => v.laser(-6.3, 0, 0, 7, { wait: 1, amp: .35 })), f, R); side(q, w, -150, 40, 14, 15, (v) => v.shield(0, 0, 0, 9), f, R); });
-    if (i === 1 || i === 2) { // the front of the slab is a hollow box round the bay
-      const a = (h - H) / 2, b = (w - W) / 2, m = X + F / 2, E = (x, y, z, L1, h1, w1) => bar(q, x, y, z, L1, h1, w1, '#6a7480', EDGE), t = .8; for (const e of [-1, 1]) { q.box(m, e * (h / 2 - a / 2), 0, F, a, w, 'hull', B, { bevel: .3 }); q.box(m, 0, e * (w / 2 - b / 2), F, H, b, 'hull', B, { bevel: .1 }); for (const s of [-1, 1]) { E(m, e * (h / 2 - .4), s * (w / 2 - .4), F, t, t); E(X + F - .4, 0, 0, .1, .1, .1); } E(X + F - .35, e * (h / 2 - .4), 0, t, t, w); E(X + F - .35, 0, e * (w / 2 - .4), t, h, t); }
-      q.at(X + F - 1, 0, 0, (p) => carrierBay(p, { ...BAY, empty: i === 1 ? [7] : [4, 10] })); for (const e of [-1, 1]) q.at(X + F, 0, e * (W / 2 + b / 2), (p) => { bar(p, .02, 0, 0, .06, H * .8, .5, 'fold', COLD); });
-      q.mir((p) => pins(p, m, h * .3, w / 2, F * .8, 3)); return; }
+    if (i === 1 || i === 2) {
+      // former fighter bay faces converted to flush missile cells and point defence
+      merged(q, () => {
+        hatch(q, X, 0, 0, 24, 96, 10, G((v) => v.cells(0, 0, 0, 3, 10, 6.4)), { rz: -U / 4, from: .32, reach: 14 });
+        side(q, w, 155, 16, 14, 9, (v) => v.guard(0, 0, 0, 5, { wait: 1 }), .3, R);
+      });
+      for (const e of [-1, 1]) q.at(X + .2, 0, e * (w * .44), (p) => { bar(p, .02, 0, 0, .06, h * .76, .5, 'fold', COLD); });
+      q.mir((p) => pins(p, X - 40, h * .3, w / 2, 80, 2)); return; }
     nose(q, X, 150, 6.4, 22, { from: .3 }); const s = i ? U / 2 : 0; merged(q, () => deck(q, h, s, (p, y) => { hatch(p, -10, y, 0, 84, 60, 6, G((v) => v.cells(0, 0, 0, 12, 9, 6.4)), { from: .32, reach: 15.4 }); hatch(p, 90, y, 0, 42, 19, 15, G(rail(6)), { from: .32, reach: 15.4 }); for (const x of [-120, 150]) for (const z of [-46, 46]) hatch(p, x, y, z, 15, 15, 9, G((v) => v.at(0, 0, 0, (g) => g.guard(0, 0, 0, 5, { wait: 1, amp: 1.7 }), 0, 0, .025)), { from: .32, reach: 15.4 }); if (!i) p.hold(-160, y, 2, 5.6); })); }); };
 export const wing = { fighter1: ['Isonoe', 'Fighter: one pilot, wired into the pod. No glass, no robot, no second gun', fighter] };

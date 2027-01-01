@@ -16,9 +16,9 @@ test('the seats and the plate are those of the screen, and each part has a seat'
 });
 test('a ship of the screen is the same ship here: mass, crew, beds, time to turn', () => { for (const s of [START, LARGE, ...EXAMPLES]) { const T = Screen.totals(s), q = ofScreen(s); assert.equal(q.tonnes, T.mass[0]); assert.equal(q.crew, T.crew); assert.equal(q.beds, T.beds); assert.equal(swing(fromScreen(s)), T.turn); assert.deepEqual(check(sheet(fromScreen(s))).faults, []); } assert.ok(check(ofScreen(PRIZE)).faults.length); });
 // The hulls of the factions. This list is the report: who fails, and why
-test('the ships of the factions pass the same check, but for ten: small Union ships are too heavy for their Folder engine, the ASI has none, and small ships of the Navy and the ASI have heat sinks that the fight does not use', () => {
+test('the ships of the factions pass the same check, but for eight: small Union ships are too heavy for their Folder engine, and the ASI has none', () => {
   const bad = {}; for (const h of real) { const r = check(ofShip(dress(h.id))); if (!r.ok) bad[h.id] = keys(r).join(); }
-  assert.deepEqual(bad, { 'exu-P-role1': 'lift', 'exu-P-role3': 'lift', 'jsn-A-ship1': 'heat', 'jsn-R-role1': 'heat', 'asi-A-ship1': 'heat,lift', 'asi-R-role2': 'heat,lift', 'asi-A-ship2': 'lift', 'asi-R-role4': 'lift', 'asi-A-ship3': 'lift', 'asi-A-ship4': 'lift' });
+  assert.deepEqual(bad, { 'exu-P-role1': 'lift', 'exu-P-role3': 'lift', 'asi-A-ship1': 'lift', 'asi-R-role2': 'lift', 'asi-A-ship2': 'lift', 'asi-R-role4': 'lift', 'asi-A-ship3': 'lift', 'asi-A-ship4': 'lift' });
 });
 test('each fault alone gives its own sentence', () => {
   const without = (kind) => { const d = base(), at = d.parts.findIndex(([id]) => PARTS[id].kind === kind); d.parts.splice(at, 1); d.armor = []; return d; }, more = (d, id, n = 1, op) => { for (let i = 0; i < n; i++) { d = put(d, id, op); assert.ok(d, `a place for ${id}`); } return d; }, only = (d, key, say) => { const r = check(sheet(d)); assert.deepEqual(keys(r), [key], JSON.stringify(r.faults)); assert.match(r.faults[0].say, say); };
