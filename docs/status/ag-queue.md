@@ -1,14 +1,14 @@
 # Antigravity Queue — No More Beyond (Westerlund)
 
-Running API cost: `$6.19` / `$60.00` cap (tracked in `../nmb-review/cost-log.jsonl`).
+Running API cost: `$7.77` / `$60.00` cap (tracked in `../nmb-review/cost-log.jsonl`).
 
 | Job | State | Branch | Head | How to open | Not proved |
 |---|---|---|---|---|---|
 | 1A. War moves (Parts 1-7) | done (`test: none (Westerlund war-*.test.mjs)`) | `ag/war-moves` | `64474826` | `node previews/westerlund/war-film.mjs` | `cooling.test.mjs` & `join-economy.test.mjs:19` pre-existing red; Part 3/4 multi-year scripts measured pre-Review 2; `war-traffic` worker ms/d proved solo |
 | 1B. Gun arcs | done (`test: none (Westerlund gun-list.test.mjs, fleet-count.test.mjs)`) | `ag/gun-arcs` | `2b1ce2c1` | `node previews/westerlund/gun-list.mjs` | Zero open issues; changed older tests noted in report |
 | 2. War view | done (`test: none (Westerlund war-view/war-traffic/war-way tests + 30d Chrome)`) | `ag/war-view` | `b4eea31d` | `http://localhost:8000/previews/westerlund/war-view.html` | Hardware GPU raster ms not measured (SwiftShader VM; JS CPU 2.1-3.7 ms, 77 draws) |
-| 3. One combat base | in_progress | `ag/combat` | `a13b1001` | `http://localhost:8000/previews/westerlund/ladder.html` | Worker running (review 1 received) |
-| 4. Shields, bone, Nevenium | queued (waits on 3) | `ag/combat` | — | `http://localhost:8000/previews/westerlund/ladder.html` | Not started |
+| 3. One combat base | done (`test: none (Westerlund ladder-run/lock-*/fx-tiles tests + 12-battle Chrome)`) | `ag/combat` | `8cc0030e` | `http://localhost:8000/previews/westerlund/ladder.html` | Real-GPU ms, human feel, audio, full GH browser workflow; pre-existing UIC cloud half-res pop edge |
+| 4. Shields, bone, Nevenium | in_progress | `ag/combat` | `8cc0030e` | `http://localhost:8000/previews/westerlund/ladder.html` | Worker running |
 | 5. Real guns | queued (waits on 1B, 4) | `ag/combat` | — | `http://localhost:8000/previews/westerlund/ladder.html` | Not started |
 | 6. Fly into the war | queued (waits on 2, 5) | `ag/war-play` | — | `http://localhost:8000/previews/westerlund/war-view.html` | Not started |
 | 7. Firing solution test | queued (waits on 5) | `ag/combat` | — | `http://localhost:8000/previews/westerlund/lock.html` | Not started |
