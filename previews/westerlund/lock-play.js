@@ -652,7 +652,7 @@ export function openLockPlay(container, opts) {
       el('p', '', `${meta.ownSpec.name} at ${ownPct}% hull · ${foesLeft} of ${foesTotal} opposing ship${foesTotal === 1 ? '' : 's'} active.`),
       el('p', 'lp-dim', note),
       el('div', 'lp-acts', '', ...kids),
-      ears.knob(),
+      (S.soundKnob ??= ears.knob()),
     );
   }
 
@@ -890,6 +890,10 @@ export function openLockPlay(container, opts) {
     S.mode = 'disposed';
     if (S.rafId) cancelAnimationFrame(S.rafId);
     ac.abort();
+    if (S.soundKnob && Array.isArray(ears.knobs)) {
+      ears.knobs = ears.knobs.filter((q) => q.b?.closest?.('.row.sound') !== S.soundKnob);
+      S.soundKnob = null;
+    }
     silenceEars();
     S.stage?.free();
     S.stage = null;
@@ -917,9 +921,14 @@ export function openLockPlay(container, opts) {
   };
   window.warPlay = api;
 
-  S.rafId = requestAnimationFrame(loop);
-  if (opts.skipBrief) void startBattle();
-  else renderBrief();
+  try {
+    S.rafId = requestAnimationFrame(loop);
+    if (opts.skipBrief) void startBattle();
+    else renderBrief();
+  } catch (err) {
+    dispose();
+    throw err;
+  }
 
   return api;
 }

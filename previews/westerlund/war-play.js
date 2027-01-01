@@ -87,6 +87,91 @@ export function hullToSpec(hull, { own = 'exu', cls = null, name = null, forPlay
   };
 }
 
+// Parse real fitted parts (sandbox ship.parts) or yard design strings (ship.mods / ship.modules)
+// so a player's fitted guns, shields, drives, sensors, and damaged parts genuinely affect the Fight.
+export function deriveFittingMods(ship) {
+  let parts = [];
+  if (Array.isArray(ship?.parts) && ship.parts.length) {
+    parts = ship.parts.map((p) => ({
+      kind: p.kind || '',
+      part: String(p.part || p.key || ''),
+      share: p.share == null ? 1 : Number(p.share),
+    }));
+  } else {
+    const raw = (Array.isArray(ship?.mods) && ship.mods[0]) || (Array.isArray(ship?.modules) && ship.modules[0]) || '';
+    if (typeof raw === 'string' && raw.startsWith('W1;')) {
+      const seg = raw.split(';')[3] || '';
+      parts = seg.split(',').filter(Boolean).map((tok) => {
+        const name = tok.split('.')[0] || '';
+        const kind = /^drive/.test(name) ? 'drive'
+          : /^shield/.test(name) ? 'shield'
+          : /^sensor/.test(name) ? 'sensor'
+          : /^rad|^cold|^sink/.test(name) ? 'radiator'
+          : /^laser|^rail|^beam|^gun|^lance/.test(name) ? 'gun'
+          : /^missile|^cell|^tube/.test(name) ? 'missiles'
+          : /^reactor/.test(name) ? 'reactor'
+          : /^armor|^plate/.test(name) ? 'armor'
+          : name;
+        return { kind, part: name, share: 1 };
+      });
+    }
+  }
+  if (!parts.length) return null;
+
+  let shieldCount = 0;
+  let shieldTier = 0;
+  let shieldHurt = false;
+  let gunCount = 0;
+  let gunHurt = false;
+  let driveTier = 0;
+  let driveHurt = false;
+  let sensorTier = 0;
+  let sensorHurt = false;
+  let armorCount = 0;
+  let radHurt = false;
+
+  const tierOf = (name) => {
+    const m = /(\d+)$/.exec(name);
+    return m ? Number(m[1]) : 1;
+  };
+
+  for (const p of parts) {
+    const k = p.kind;
+    const t = tierOf(p.part);
+    const broken = p.share < 0.99;
+    const eff = clamp(p.share, 0, 1);
+    if (k === 'shield' || /^shield/.test(p.part)) {
+      shieldCount++;
+      shieldTier += (0.5 + 0.5 * Math.max(0, t)) * eff;
+      if (broken) shieldHurt = true;
+    } else if (k === 'gun' || k === 'missiles' || /^laser|^rail|^beam|^lance/.test(p.part)) {
+      gunCount += eff;
+      if (broken) gunHurt = true;
+    } else if (k === 'drive' || /^drive/.test(p.part)) {
+      driveTier = Math.max(driveTier, t * eff);
+      if (broken) driveHurt = true;
+    } else if (k === 'sensor' || k === 'relay' || /^sensor/.test(p.part)) {
+      sensorTier = Math.max(sensorTier, t * eff);
+      if (broken) sensorHurt = true;
+    } else if (k === 'armor' || /^armor|^plate/.test(p.part)) {
+      armorCount += eff;
+    } else if (k === 'radiator' || k === 'cold' || k === 'sink' || k === 'reactor') {
+      if (broken) radHurt = true;
+    }
+  }
+
+  const hullMul = clamp(0.85 + Math.min(0.45, armorCount * 0.15) + Math.min(0.2, parts.length * 0.015), 0.75, 1.5);
+  const shieldMul = shieldCount === 0
+    ? 0.25
+    : clamp(0.65 + shieldTier * 0.35, 0.35, 1.8);
+  const harmMul = clamp(0.75 + Math.min(0.6, gunCount * 0.15), 0.5, 1.6);
+  const sensors = sensorTier >= 2 ? 'good' : sensorTier >= 1 ? 'fair' : 'poor';
+  const jets = driveTier >= 2 ? 'many' : driveTier >= 1 ? 'some' : 'none';
+  const torn = driveHurt ? 'engines' : gunHurt ? 'guns' : sensorHurt ? 'sensors' : radHurt ? 'radiators' : null;
+  void shieldHurt;
+  return { hullMul, shieldMul, harmMul, sensors, jets, torn, partCount: parts.length };
+}
+
 function crewTier(level = 5, crewCount = null) {
   if (crewCount != null && crewCount <= 3) return 'green';
   if (level >= 7) return 'veteran';
@@ -146,6 +231,12 @@ export function buildWarFight(snap, { side = 0, player = null, load = null, seed
     name: ownSource?.name || 'Your Ship',
     forPlayer: true,
   });
+  const ownFit = deriveFittingMods(ownSource);
+  if (ownFit) {
+    ownSpec.hull = Math.round(ownSpec.hull * ownFit.hullMul);
+    ownSpec.shield = Math.round(ownSpec.shield * ownFit.shieldMul);
+    ownSpec.harm = Math.round(ownSpec.harm * ownFit.harmMul);
+  }
   const ownWear0 = clamp(ownSource?.wear || 0, 0, 0.95);
   const ownHullShare = clamp(1 - ownWear0, 0.05, 1);
 
@@ -224,9 +315,9 @@ export function buildWarFight(snap, { side = 0, player = null, load = null, seed
     ship: ownSpec.kind,
     foe: lockFoe,
     crew: crewTier(5, ownSource?.crew),
-    sensors: 'fair',
+    sensors: ownFit?.sensors || 'fair',
     counter: 'some',
-    jets: 'some',
+    jets: ownFit?.jets || 'some',
     theirs: 'steady',
     list,
     great,
@@ -249,6 +340,7 @@ export function buildWarFight(snap, { side = 0, player = null, load = null, seed
       ownName: ownSpec.name,
       ...(ownWorldId && { ownWorldId }),
       ownWear0,
+      ...(ownFit?.torn && { torn: ownFit.torn }),
       ...(ownHullShare < 1 && { hull: ownHullShare }),
       wing,
     },
@@ -420,13 +512,20 @@ export function buildSandboxFight(setup, { load = null } = {}) {
     name: meShip.name || 'Your Ship',
     forPlayer: true,
   });
+  const ownFit = deriveFittingMods(meShip);
+  if (ownFit) {
+    if (meShip.len > 0) ownSpec.len = meShip.len;
+    ownSpec.hull = Math.round(ownSpec.hull * ownFit.hullMul);
+    ownSpec.shield = Math.round(ownSpec.shield * ownFit.shieldMul);
+    ownSpec.harm = Math.round(ownSpec.harm * ownFit.harmMul);
+  }
   const ownWear0 = clamp(meShip.wear || 0, 0, 0.95);
   const ownHullShare = clamp(1 - ownWear0, 0.05, 1);
 
-  const lateAllies = (setup.late || []).filter((q) => (q.team ?? 0) === 0 && q.ship);
-  const lateFoes = (setup.late || []).filter((q) => (q.team ?? 0) !== 0 && q.ship);
-  const allyEntries = [...setup.sides[0].slice(1), ...lateAllies];
-  const foeEntries = [...setup.sides[1], ...lateFoes];
+  // Reinforcements in setup.late are not present at t=0: leave them out of the active fight and report them in absent.
+  const lateEntries = (setup.late || []).filter((q) => q?.ship && q.id);
+  const allyEntries = [...setup.sides[0].slice(1)];
+  const foeEntries = [...setup.sides[1]];
 
   const activeAllies = allyEntries.slice(0, MAX_MATES);
   const absentAllies = allyEntries.slice(MAX_MATES);
@@ -498,9 +597,9 @@ export function buildSandboxFight(setup, { load = null } = {}) {
     ship: ownSpec.kind,
     foe: FLEETS[firstFoeFleet] ? firstFoeFleet : 'gfd',
     crew: crewTier(meShip.level ?? 5, Array.isArray(meShip.crew) ? meShip.crew.length : null),
-    sensors: 'fair',
+    sensors: ownFit?.sensors || 'fair',
     counter: 'some',
-    jets: 'some',
+    jets: ownFit?.jets || 'some',
     theirs: 'steady',
     list,
     great: ownSpec.greatGun || 'railgun',
@@ -523,6 +622,7 @@ export function buildSandboxFight(setup, { load = null } = {}) {
       ownName: ownSpec.name,
       ownWorldId: meEntry.id,
       ownWear0,
+      ...(ownFit?.torn && { torn: ownFit.torn }),
       ...(ownHullShare < 1 && { hull: ownHullShare }),
       wing,
     },
@@ -537,7 +637,7 @@ export function buildSandboxFight(setup, { load = null } = {}) {
     ownCrew0: Array.isArray(meShip.crew) ? meShip.crew.length : 0,
     ownSpec,
     initialMissiles: kit.length,
-    absent: [...absentAllies.map((q) => q.id), ...absentFoes.map((q) => q.id)],
+    absent: [...absentAllies.map((q) => q.id), ...absentFoes.map((q) => q.id), ...lateEntries.map((q) => q.id)],
     placeName: setup.field?.content?.name || setup.place || 'Sector',
   };
 

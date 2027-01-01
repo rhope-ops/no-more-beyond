@@ -101,7 +101,9 @@ export class GameSound extends Sound {
   // ---------- on each picture. Ten times a second it looks at the fight, the bed and the music
   frame(page) {
     if (!this.ctx) return; const t = clock(), f = this.ear?.fight, m = f?.mode; if (f && m !== this.mode) { if (m === 'plan' && this.mode === 'film') { if (this.on) this.hulls(f); this.still(.5); } this.mode = m; } if (t - this.seenAt < .1) return; this.seenAt = t;
-    if (this.on) { if (f?.b) { if (m !== 'brief') this.hulls(f); /* with little motion a whole turn passes in one picture */ this.burn(f, m === 'film'); } const flies = m === 'film' || m === 'done'; this.bed(page.mode === 'start' || page.mode === 'fight' || flies ? null : f || page.mode === 'map' ? 'conc' : 'cabc~', f ? .3 : .22); }
+    if (page.mode === 'fight' && !f) { this.bed(null); if (!this.heldForFight) { this.heldForFight = true; this.score?.to?.(null); this.score?.hold?.(true); } return; }
+    if (this.heldForFight) { this.heldForFight = false; this.score?.hold?.(false); this.score?.again?.(); }
+    if (this.on) { if (f?.b) { if (m !== 'brief') this.hulls(f); /* with little motion a whole turn passes in one picture */ this.burn(f, m === 'film'); } const flies = m === 'film' || m === 'done'; this.bed(page.mode === 'start' || flies ? null : f || page.mode === 'map' ? 'conc' : 'cabc~', f ? .3 : .22); }
     if (this.music) { const [role, first] = this.want(page, f, m); if (role) this.score.to(role, first); } this.score.tick();
   }
   foe(f) { return this.ear.foe ??= f.b.sides.filter((S, k) => k && (S.team ?? k) !== (f.b.sides[0].team ?? 0) && this.ear.sees(k)).map((S) => FOES[S.ship.fleet]).find(Boolean); } // only one that the player has seen; then its piece stays

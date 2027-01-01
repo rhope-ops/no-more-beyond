@@ -147,7 +147,7 @@ test('war-view-world worker checkpoints rewind accurately past prefetched days, 
   const boot = run({ seed: 7, skip: 5, system: 'y1', all: true });
   const days = [boot.pack];
   // Prefetch 3 more days ahead so the worker clock is far past day 5
-  for (let i = 0; i < 3; i++) days.push(run({}));
+  for (let i = 0; i < 3; i++) days.push(run({}).pack);
 
   // Find a standing battle in an earlier prefetched day
   let found = null;
@@ -313,4 +313,44 @@ test('code-review R1 locks: flee ignored after over/death, playerLost wrecks pla
   assert.equal(res.shipsAfter[j.player.id]?.state, 'wreck', 'player ship must be wreck after playerLost');
   assert.ok(res.balance < 1e-9);
 });
+
+test('code-review R2 locks: fitted parts affect Fight config and setup.late ships stay absent at t=0', () => {
+  const g = create({ seed: 5, guard: true });
+  const me = g.w.me.ship;
+  const foe = Object.keys(g.w.ships).find((id) => g.w.ships[id].own === 'pir' && g.w.ships[id].state === 'fit');
+  assert.ok(g.x('test').fight({ sides: [[me], [foe]], place: g.w.me.at }));
+  const baseSetup = g.setup(fighter);
+
+  // Light stripped fitting (no shield, damaged drive) vs heavy upgraded fitting (shield2, armor, sensor2, drive3)
+  const lightSetup = structuredClone(baseSetup);
+  lightSetup.sides[0][0].ship.parts = [
+    { kind: 'drive', part: 'drive1', share: 0.5 },
+    { kind: 'gun', part: 'laser', share: 1 },
+  ];
+  const heavySetup = structuredClone(baseSetup);
+  heavySetup.sides[0][0].ship.parts = [
+    { kind: 'drive', part: 'drive3', share: 1 },
+    { kind: 'sensor', part: 'sensor2', share: 1 },
+    { kind: 'shield', part: 'shield2', share: 1 },
+    { kind: 'armor', part: 'armor2', share: 1 },
+    { kind: 'armor', part: 'armor2', share: 1 },
+    { kind: 'gun', part: 'rail1', share: 1 },
+    { kind: 'gun', part: 'laser1', share: 1 },
+  ];
+  const { config: cLight } = buildSandboxFight(lightSetup);
+  const { config: cHeavy } = buildSandboxFight(heavySetup);
+  assert.ok(cHeavy.how.ownHull > cLight.how.ownHull, 'heavier fitting must increase hull');
+  assert.ok(cHeavy.how.ownShield > cLight.how.ownShield, 'shield fitting must increase shield');
+  assert.equal(cLight.how.torn, 'engines', 'damaged drive must carry over as torn engines');
+  assert.equal(cHeavy.sensors, 'good');
+  assert.equal(cHeavy.jets, 'many');
+
+  // Reinforcements in setup.late stay out of active battle list and are reported in meta.absent
+  const lateSetup = structuredClone(baseSetup);
+  lateSetup.late = [{ id: 'late-foe-1', team: 1, come: { turn: 2 }, ship: structuredClone(baseSetup.sides[1][0].ship) }];
+  const { config: cLate, meta: mLate } = buildSandboxFight(lateSetup);
+  assert.equal(cLate.list.length, baseSetup.sides[1].length, 'late reinforcement must not enter at t=0');
+  assert.ok(mLate.absent.includes('late-foe-1'), 'late reinforcement must be reported in absent');
+});
+
 
