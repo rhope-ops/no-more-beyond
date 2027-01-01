@@ -34,12 +34,41 @@ export const line = {
   // small, with a broad head and a narrow waist. The bow is an edge, not a point: the plate takes a hit along its whole width, the gun looks out from under it, and the ship behind stands in its shadow
   ship1: ['Common Watch', 'Patrol ship: two shells of plate, and a crew of thirty between them', (k) => {
     const g = 1.7, F = up([[-14, 26, 8.6], [30, 43, 8.6], [62, 38, 5.74], [95, 21, 2.8], [100, 18.5, 2]], g), A = up([[-98, 24, 6.6], [-84, 33, 8.6], [-44, 31, 9.2], [-30, 26, 8.8]], g);
-    k.cyl(-34, -10, 5, 5, 0, 0, 'dark', M.bare, 'oct'); k.folder(-22, 0, 0, 9); louvre(k, -29.6, -14.4, 10.2, 12.6, 24.6, 6, 3); k.mir((q) => q.loft([[-32, 2.4, 3.4, 0, 22.6], [-12, 2.4, 3.4, 0, 22.6]], [[1, .5], [.4, 1], [-1, 1], [-1, -1], [.4, -1], [1, -.5]], 'hull', M.hull, { smooth: false }));
-    k.sec('Bow', [-12, 0, 0], [1, .05, .1], (q) => { q.torn(-13, 28, 7, -1); waist(q, F.map(([x, w]) => [x, w]), g, 8, 7.4, { lit: 5, free: [[74, 101]] }); bore(q, 2, 95, 0, 1.5); both(q, (p, s) => { shell(p, F, { t: .7, n: 5, r: 4, });
-        if (s > 0) nest(p, F, ROOF, 40, .5, 3.3, (w) => w.rail(0, 0, 0, 3.3, { amp: .5 })); for (const j of [1, 3]) { scales(p, F, j, 18, 88, 5, .12, .88, .9, { skip: [2] }); slab(p, F, j, -11, 6, .1, .9, .9, s > 0 && j < 2 ? 'earth' : 'hull'); } slab(p, F, ROOF, 56, 94, .06, .94, 1); slab(p, F, ROOF, 30, 54, .06, .3, .8, '#596064'); slab(p, F, ROOF, 30, 54, .7, .94, .8); for (const j of [1, 3]) { post(p, F, SH, j, 53, .5, (w) => w.guard(0, .9, 0, 1.9)); gear(p, F, j, 8, 17, .15, .85, 6, .8); gear(p, F, j, 48, 58, .15, .8, 4, .7); } gear(p, F, ROOF, -10, 28, .08, .2, 6, .8); gear(p, F, ROOF, -10, 28, .8, .92, 6, .8); });
-      citadel(q, 6, high(F, 6) - .3, 0, 5.4, { band: 'earth' }); eye(q, 24, high(F, 24), 2.3, -.03); under(q, (p) => { p.cells(14, high(F, 14) + .2, 0, 6, 4, 2.6); }); q.mir((p) => jets(p, 88, 6, 7, 1.4, .3)); }, { dist: 40 });
-    k.sec('Stern', [-32, 0, 0], [-1, 0, -.1], (q) => { q.torn(-31, 28, 7); waist(q, A.map(([x, w]) => [x, w]), g, 8, 7.4, { lit: 4, free: [[-76, -46]] }); q.marks.reactor = [-70, 0, 0]; q.mod('reactor', 'Reactor', -70, 6, 0, 8); both(q, (p, s) => { shell(p, A, { t: .7, n: 4, r: 3 }); scales(p, A, ROOF, -96, -58, 2, .08, .92, 1, { col: ['hull', '#596064'], skip: s > 0 ? [1] : [] }); if (s > 0) for (const v of [.06, .7]) slab(p, A, ROOF, -76, -58, v, v + .24, 1, '#596064'); for (const j of [1, 3]) { scales(p, A, j, -94, -60, 2, .12, .88, .9); post(p, A, SH, j, -48, .5, (w) => w.guard(0, .9, 0, 1.9)); gear(p, A, j, -58, -52, .2, .8, 3, .8); gear(p, A, j, -43, -34, .1, .9, 5, .8); } gear(p, A, ROOF, -56, -34, .08, .28, 5, .8); gear(p, A, ROOF, -56, -34, .72, .92, 5, .8); });
-      nest(q, A, ROOF, -46, .5, 3.3, (w) => w.rail(0, 0, 0, 3.3, { ry: Math.PI, amp: .5 })); q.hold(-65, high(A, -65) + .7, 1, 2.8, 0, 1); under(q, (p) => scales(p, A, ROOF, -56, -34, 1, .3, .7, 1)); drives(q, -100, 24, 6.2, 3, 9); q.mir((p, m) => { p.sec(m > 0 ? 'Starboard radiator' : 'Port radiator', [-61, 0, 36], [-.2, 0, 1], (w) => vane(w, -61, 0, 24, [-13, 13], [-10, 5], 26), { tear: 1, dist: 40, ang: 1.6 }); jets(p, -92, 7.4, 16, 1.6, .3); }); }, { dist: 40 }); }],
+    k.cyl(-34, -10, 5, 5, 0, 0, 'dark', M.bare, 'oct'); k.folder(-22, 0, 0, 9); louvre(k, -29.6, -14.4, 10.2, 12.6, 24.6, 6, 3); k.mir((q) => q.loft([[-32, 2.4, 3.4, 0, 22.6], [-12, 2.4, 3.4, 0, 22.6]], [[1, .5], [.4, 1], [-1, 1], [-1, -1], [.4, -1], [1, -.5]], 'hull2', M.hull, { smooth: false }));
+    k.sec('Bow', [-12, 0, 0], [1, .05, .1], (q) => { q.torn(-13, 28, 7, -1); waist(q, F.map(([x, w]) => [x, w]), g, 8, 7.4, { lit: 3, free: [[74, 101]] }); bore(q, 2, 95, 0, 1.5); both(q, (p, s) => { shell(p, F, { t: .7, n: 7, r: 5, band: 'earth', at: [1, 2] });
+        if (s > 0) nest(p, F, ROOF, 40, .5, 3.3, (w) => w.rail(0, 0, 0, 3.3, { amp: .5 }));
+        // sleek flush longitudinal armor strakes with crisp narrow seams & recessed dark channels (no clunky octagonal tiles)
+        for (const j of [1, 3]) {
+          scales(p, F, j, 16, 90, 6, .08, .92, .45, { skip: [2], cut: .3, col: ['#50585e', '#464e54', '#586066', '#434b51', 'earth', '#4f575d'] });
+          slab(p, F, j, -12, 6, .06, .94, .42, '#4a5258', { cut: .25 });
+          slab(p, F, j, 6.4, 13.5, .08, .92, .48, 'earth', { cut: .2 });
+          slab(p, F, j, 13.8, 15.6, .10, .90, .46, 'luna', { cut: .15 });
+        }
+        // foredeck flush plating, central dark recessed sensor/cooling spine, and crisp narrow Union identification band
+        for (const v0 of [.05, .67]) slab(p, F, ROOF, 56, 93, v0, v0 + .28, .42, '#4e565c', { cut: .25 });
+        slab(p, F, ROOF, 56, 91, .36, .64, .32, 'dark', { cut: .2 });
+        slab(p, F, ROOF, 78, 84, .06, .94, .48, 'earth', { cut: .18 });
+        slab(p, F, ROOF, 84.5, 86.5, .08, .92, .46, 'luna', { cut: .14 });
+        for (const v0 of [.05, .71]) slab(p, F, ROOF, 24, 54, v0, v0 + .24, .38, '#444c52', { cut: .22 });
+        for (const v0 of [.06, .74]) slab(p, F, ROOF, -10, 22, v0, v0 + .20, .38, '#4d555b', { cut: .22 });
+        // longitudinal armored cable ducts, cooling vents, hatches, and fine deck hardware
+        for (const vx of [.30, .70]) for (let xi = -6; xi < 86; xi += 11) {
+          seat(p, F, SH, ROOF, xi, vx, (w) => {
+            w.box(0, .28, 0, 9.2, .36, .95, 'hull2', M.bare, { bevel: 0 });
+            w.box(0, .48, 0, 7.6, .16, .48, 'dark', M.dark, { bevel: 0 });
+          });
+        }
+        for (let xi = 58; xi < 75; xi += 4.2) seat(p, F, SH, ROOF, xi, .5, (w) => w.box(0, .38, 0, 2.6, .35, 3.8, 'hull2', M.bare, { bevel: 0 }));
+        for (const j of [1, 3]) { post(p, F, SH, j, 53, .5, (w) => w.guard(0, .9, 0, 1.9)); gear(p, F, j, 16, 46, .12, .88, 12, .8); gear(p, F, j, 58, 86, .14, .86, 10, .72); }
+        gear(p, F, ROOF, -10, 28, .08, .26, 12, .75); gear(p, F, ROOF, -10, 28, .74, .92, 12, .75); gear(p, F, ROOF, 30, 54, .08, .26, 8, .72); gear(p, F, ROOF, 30, 54, .74, .92, 8, .72); gear(p, F, ROOF, 56, 76, .08, .28, 6, .68); gear(p, F, ROOF, 56, 76, .72, .92, 6, .68); });
+      citadel(q, 6, high(F, 6) - .3, 0, 5.4, { band: 'earth' }); eye(q, 24, high(F, 24), 2.5, -.03); under(q, (p) => { p.cells(14, high(F, 14) + .2, 0, 6, 4, 2.6); });
+      q.mir((p) => { jets(p, 88, 6, 7, 1.4, .3); p.box(46, high(F, 46) - 1.1, 36.2, 2.4, .6, .4, 'window', M.glow, { bevel: 0 }); p.box(14, high(F, 14) - .8, 33.4, 3.2, .5, .4, 'window', M.glow, { bevel: 0 }); p.box(74, high(F, 74) - .6, 26.8, 1.8, .4, .35, 'window', M.glow, { bevel: 0 }); }); }, { dist: 40 });
+    k.sec('Stern', [-32, 0, 0], [-1, 0, -.1], (q) => { q.torn(-31, 28, 7); waist(q, A.map(([x, w]) => [x, w]), g, 8, 7.4, { lit: 3, free: [[-76, -46]] }); q.marks.reactor = [-70, 0, 0]; q.mod('reactor', 'Reactor', -70, 6, 0, 8); both(q, (p, s) => { shell(p, A, { t: .7, n: 5, r: 4 });
+        scales(p, A, ROOF, -96, -58, 3, .06, .94, .42, { cut: .22, col: ['#495157', '#3f474d', '#545c62'], skip: s > 0 ? [1] : [] });
+        if (s > 0) for (const v of [.06, .7]) slab(p, A, ROOF, -78, -56, v, v + .24, .42, '#41494f', { cut: .2 });
+        for (const j of [1, 3]) { scales(p, A, j, -94, -58, 3, .10, .90, .42, { cut: .22, col: ['#4b5359', 'earth', '#444c52'] }); post(p, A, SH, j, -48, .5, (w) => w.guard(0, .9, 0, 1.9)); gear(p, A, j, -58, -52, .2, .8, 6, .8); gear(p, A, j, -43, -34, .1, .9, 8, .75); }
+        gear(p, A, ROOF, -56, -34, .08, .28, 10, .75); gear(p, A, ROOF, -56, -34, .72, .92, 10, .75); });
+      nest(q, A, ROOF, -46, .5, 3.3, (w) => w.rail(0, 0, 0, 3.3, { ry: Math.PI, amp: .5 })); q.hold(-65, high(A, -65) + .7, 1, 2.8, 0, 1); under(q, (p) => scales(p, A, ROOF, -56, -34, 1, .3, .7, .45, { cut: .22, col: ['#495157'] })); drives(q, -100, 24, 6.2, 3, 9); q.mir((p, m) => { p.sec(m > 0 ? 'Starboard radiator' : 'Port radiator', [-61, 0, 36], [-.2, 0, 1], (w) => vane(w, -61, 0, 24, [-13, 13], [-10, 5], 26), { tear: 1, dist: 40, ang: 1.6 }); jets(p, -92, 7.4, 16, 1.6, .3); }); }, { dist: 40 }); }],
   // a flat iron with a bow two hundred metres wide. A second deck of armour stands on the first one, and the guns stand on both, so the upper ones fire over the lower ones
   ship3: ['Writ of Sol', 'Flagship: a broad bow, two decks of guns, and an admiral with a staff of sixty', (k) => {
     const g = 13, F = up([[-60, 226, 42], [170, 236, 46], [560, 146, 25], [748, 102, 15], [768, 95, 11]], g), A = up([[-690, 150, 32], [-640, 194, 42], [-210, 232, 46], [-120, 226, 42]], g), T = [[-44, 88, 14], [0, 102, 27], [290, 92, 26], [410, 62, 9]].map(([x, w, h]) => [x, w, h, high(F, x) - 3]), B = [[-630, 66, 12], [-580, 82, 26], [-190, 98, 28], [-134, 88, 14]].map(([x, w, h]) => [x, w, h, high(A, x) - 3]);

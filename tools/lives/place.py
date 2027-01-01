@@ -180,20 +180,16 @@ class Place(Scene):
             self.box(c + R @ A(g.uniform(-.3, .3) * s[0], s[1] / 2 + .25 + z[1] / 2, g.uniform(-.3, .3) * s[2]), z, ('steel', 'white', 'grey')[i], .1, R=R)
 
     def crate(self, c, s=(6.1, 2.6, 2.44), m='blue', R=None, tone=1.):
-        """a cargo box with ribs, corners and doors"""
+        """a cargo box with frame corners and doors"""
         R = np.eye(3) if R is None else R
         c, s = np.asarray(c, float), np.asarray(s, float)
         self.box(c, s - .12, m, .03, R=R, tone=tone)
         for y in (-1, 1):
             for z in (-1, 1):
-                self.box(c + R @ (A(0, y, z) * s / 2), (s[0], .16, .16), m, .02, R=R, tone=tone * .8)
+                self.box(c + R @ (A(0, y, z) * s / 2), (s[0], .16, .16), m, 0, R=R, tone=tone * .8)
         for x in (-1, 1):
             for z in (-1, 1):
-                self.box(c + R @ (A(x, 0, z) * s / 2), (.18, s[1], .18), m, .02, R=R, tone=tone * .8)
-        n = int(s[0] / .75)
-        for i in range(1, n):
-            for z in (-1, 1):
-                self.box(c + R @ A(-s[0] / 2 + i * s[0] / n, 0, z * s[2] / 2), (.2, s[1] * .9, .1), m, 0, R=R, tone=tone * .92)
+                self.box(c + R @ (A(x, 0, z) * s / 2), (.18, s[1], .18), m, 0, R=R, tone=tone * .8)
 
     def tank(self, a, b, r, m='white', bands='steel'):
         a, b = np.asarray(a, float), np.asarray(b, float)
@@ -240,7 +236,7 @@ class Place(Scene):
         subprocess.run([alive.tool(self.work, 'trace'), d, '1', '1', str(spp), d / 'light.f32', '3', 'points', str(way)], check=True, stdout=subprocess.DEVNULL)
         return np.fromfile(d / 'light.f32', 'f4').reshape(-1, 4)
 
-    def finish(self, name, out, note, draft=False, least=1.2, most=20., far=0., extra=None):
+    def finish(self, name, out, note, draft=False, least=2.4, most=26., far=0., extra=None):
         d = self.work / f'place-{name}'
         self.cam = [0, 0, 50, 0, 0, 0, 0, 1, 0, 40, 0, 10]
         self.write(d)
@@ -259,12 +255,12 @@ class Place(Scene):
             p = p + (mid - p) * np.minimum(.03 / (np.linalg.norm(mid - p, axis=1, keepdims=True) + 1e-9), .2)  # a little to the inside, so a corner does not lie in its neighbour
             return self.trace(d, p[i], N.reshape(-1, 3)[i], spp, way)[j.ravel()].reshape(-1, 3, 4)
         # long triangles are cut where the light changes; both sides of an edge are cut the same way
-        for step in range(3 if draft else 7):
+        for step in range(3 if draft else 4):
             e = np.roll(P, -1, 1)
             l = np.linalg.norm(e - P, axis=2)
             want = l > most
             if step >= (1 if draft else 2):
-                big = (l.max(1) > least * 2) & (np.linalg.norm(np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]), axis=1) > .25 * l.max(1))
+                big = (l.max(1) > least * 2) & (np.linalg.norm(np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]), axis=1) > .35 * l.max(1))
                 q = np.where(big)[0]
                 if len(q):
                     La = light(P[q], N[q], 12, 0)[..., :3].max(2)
@@ -486,21 +482,21 @@ def hall(S, c, w, h, d, seed=0, shut=0., rgb=(1, .80, .52), k=1500.):
         S.box(c + [q, h - .9, 1.0], (3.4, .7, .12), 'room' if g.random() < .7 else 'dark', 0)
         if g.random() < .5:
             S.box(c + [q, h + 1.1, -d * g.uniform(.2, .8)], (g.uniform(2, 4), g.uniform(1.2, 3), g.uniform(2, 5)), ('steel', 'white', 'dark')[g.integers(3)], .1)
-    for i in range(int(d / 6)):  # inside: frames
+    for i in range(0, int(d / 6), 2):  # inside: frames
         q = -3 - i * 6.
         for e in (-1, 1):
-            S.box(c + [e * (w / 2 - .7), h / 2, q], (.7, h, .5), 'steel', .03)
-        S.truss(c + [-w / 2 + .5, h - 1.8, q], c + [w / 2 - .5, h - 1.8, q], .9, 1.8, 'steel', 2.6, .16)
+            S.box(c + [e * (w / 2 - .7), h / 2, q], (.7, h, .5), 'steel', 0)
+        S.truss(c + [-w / 2 + .5, h - 1.8, q], c + [w / 2 - .5, h - 1.8, q], .9, 1.8, 'steel', 4.5, .16)
     if shut:
         n = int(h * shut / 1.4)
         for i in range(n):
-            S.box(c + [0, h - 2.4 - i * 1.4, -.6], (w - 2.2, 1.32, .22), 'white', .05, tone=g.uniform(.7, .95))
+            S.box(c + [0, h - 2.4 - i * 1.4, -.6], (w - 2.2, 1.32, .22), 'white', 0, tone=g.uniform(.7, .95))
     if shut < .9:
-        for i in range(max(2, int(w / 13))):
-            q = -w / 2 + (i + .5) * w / max(2, int(w / 13))
-            S.flood(c + [q, h - 3.2, -5], c + [q * .9, 0, -d * .55], rgb, k, 120, .7)
-            S.flood(c + [q, h - 3.2, -d + 6], c + [q, 0, -d * .7], rgb, k * .8, 120, .7)
-        for i in range(int(w * d / 60)):  # what stands on its floor
+        for i in range(2):
+            q = -w / 2 + (i + .5) * w / 2
+            S.flood(c + [q, h - 3.2, -6], c + [q * .9, 0, -d * .55], rgb, k * 1.45, 125, .7)
+            S.flood(c + [q, h - 3.2, -d + 6], c + [q, 0, -d * .7], rgb, k * .9, 120, .7, real=False)
+        for i in range(max(2, int(w * d / 180))):  # what stands on its floor
             p = c + [g.uniform(-w / 2 + 3.5, w / 2 - 3.5), 0, -g.uniform(5, d - 3)]
             t = g.integers(4)
             if t == 0:
@@ -608,34 +604,34 @@ def yard(S):
     soot = np.clip(f3(c / 40, 4, 9) * 1.6 - .3, .12, 1)
     S.add(T[keep], 'dead', C=(C * soot[:, None])[keep], R=R, at=at)
     put = lambda *p: at + R @ A(*p)
-    for x in np.arange(-70, 214, 13.):  # ribs and decks
+    for x in np.arange(-70, 214, 16.):  # ribs and decks
         w = 1 - max(0, (x - 120) / 160) * .5
-        ring = [put(x, np.sin(t) * 36 * w, np.cos(t) * 66 * w) for t in np.linspace(0, 2 * np.pi, 19)]
+        ring = [put(x, np.sin(t) * 36 * w, np.cos(t) * 66 * w) for t in np.linspace(0, 2 * np.pi, 17)]
         for i, (p, q) in enumerate(zip(ring[:-1], ring[1:])):
             if g.random() < .86:
-                S.bar(p, q, 1.5, 'dead2', 2.6, .1, up=R[:, 0])
+                S.bar(p, q, 1.5, 'dead2', 2.6, 0, up=R[:, 0])
         for k, yy in enumerate((-22, -8, 6, 20)):
             ww = 58 * w * np.sqrt(max(0, 1 - (yy / 37) ** 2))
             if g.random() < .8:
-                n = 5
+                n = 4
                 for j in range(n):
                     if g.random() < .72:
-                        S.box(put(x + 6.5, yy, -ww + (j + .5) * 2 * ww / n), (12.6, .5, 2 * ww / n - .3), 'dead2', .05, R=R, tone=g.uniform(.5, 1.3))
-            for j in range(3):
+                        S.box(put(x + 8., yy, -ww + (j + .5) * 2 * ww / n), (15.4, .5, 2 * ww / n - .3), 'dead2', 0, R=R, tone=g.uniform(.5, 1.3))
+            for j in range(2):
                 if g.random() < .5:
-                    S.bar(put(x, yy, g.uniform(-ww, ww)), put(x, yy + 13.5, g.uniform(-ww, ww)), .8, 'dead2', bevel=.03)
+                    S.bar(put(x, yy, g.uniform(-ww, ww)), put(x, yy + 13.5, g.uniform(-ww, ww)), .8, 'dead2', bevel=0)
         if g.random() < .7:
-            S.pipe([put(x, -30, g.uniform(-30, 30)), put(x + 13, -30, g.uniform(-30, 30))], g.uniform(.6, 2), 'steel', 10)
+            S.pipe([put(x, -30, g.uniform(-30, 30)), put(x + 16, -30, g.uniform(-30, 30))], g.uniform(.6, 2), 'steel', 8)
     for x in (-150, -40, 90, 200):  # it is held by long arms from the spine
         b = put(x, -30, 60)
         S.truss((x * .9, y - 2, z - 14), b, 6, m='steel', t=.5)
         S.box(b, (12, 6, 5), 'ochre', .4, R=R)
-    for i in range(9):  # lamps on the work
-        x = -60 + i * 33
+    for i in range(6):  # lamps on the work
+        x = -60 + i * 50
         p = put(x, 52 if i % 2 else -48, 78)
         S.bar(p, put(x, 38 if i % 2 else -34, 60), .4, 'steel')
-        S.flood(p, put(x + 8, 0, 10), (1, .9, .74), 5200, 85, 1.6)
-        S.lamp(put(x + 14, g.uniform(-20, 24), g.uniform(-20, 30)), A(1, .62, .28) * 900, .5, seen='lampH')
+        S.flood(p, put(x + 8, 0, 10), (1, .9, .74), 7200, 88, 1.6)
+        S.lamp(put(x + 14, g.uniform(-20, 24), g.uniform(-20, 30)), A(1, .62, .28) * 1100, .5, seen='lampH')
     S.marks['cuts'] = [put(x, yy, zz) for x, yy, zz in ((196, 22, 40), (120, 36, 20), (60, 30, 46), (12, 37, 6), (150, 2, 60), (90, -20, 58))]
     # ---- plates that were cut off: stacks in frames, and some that still float at their lines
     for i in range(7):
@@ -805,7 +801,7 @@ def port(S):
             c = at((r0 + r1) / 2, a, z)
             S.box(c - [0, 0, 20], (w * 1.06, r1 - r0, 40), ('grey', 'steel', 'white')[(i + k) % 3], 1.5, R=R, tone=g.uniform(.7, 1))
             S.box(c + [0, 0, .5], (w * .8, (r1 - r0) * .7, 1.2), 'deck', .2, R=R)
-            for j in range(3 + k * 2):  # its houses and machines
+            for j in range(1 + k):  # its houses and machines
                 q = c + R @ A(g.uniform(-.38, .38) * w, g.uniform(-.38, .38) * (r1 - r0), 0)
                 s = A(g.uniform(8, 26), g.uniform(8, 26), g.uniform(5, 22) * (1.5 if k < 2 else 1))
                 if g.random() < .55:
@@ -841,10 +837,240 @@ def port(S):
     S.tag(at(1505, 0, 80), (1, .12, .05), 1.8, .35, 24)
 
 
-BUILD = {'yard': (yard, 'The breakers\' yard of the capital: two berths, and a dead ship that is taken apart'), 'harbour': (harbour, 'The harbour on the axis inside the capital: a cage of rings round a mast, with two berths'),
-         'tunnel': (tunnel, 'The way in to the capital: 120 m of its tunnel, which repeat'), 'port': (port, 'One twelfth of the port round the mouth of the hub')}
-SUN = {'yard': unit((-.78, .50, .30))}
-DAY = {'harbour': (A(.42, .50, .62) * .55, A(.42, .50, .62) * .55)}  # light from all round, inside
+def _berth_ties(S, P, c, sides, y, clamp_m='ochre'):
+    """clamps, gangway and hoses between piers and a docked hull"""
+    for x, e in sides:
+        for i, z in enumerate((-52, -10, 32)):
+            b = S.touch(P, (x, c[1] + (-2.5 if i % 2 else 3.5), z), (e, 0, 0))
+            if b is not None and abs(b[0] - x) < 46:
+                clamp(S, (x, y + 1.6, z), b, i, clamp_m if i % 2 else 'steel')
+        b = S.touch(P, (x, c[1] + 1, 8), (e, 0, 0))
+        if b is not None and abs(b[0] - x) < 44:
+            S.cabin((x - e * 1.2, y + 4.4, 8), (4.0, 8.4, 4.8), m='grey', rows=2, seed=int(abs(x) + 17))
+            gangway(S, (x + e * .6, b[1], 8), b, seed=int(abs(x)))
+        for k in range(2):
+            q = S.touch(P, (x, c[1] - 1.5 + k * 2.0, -28 + k * 3.0), (e, .04, 0))
+            if q is not None and abs(q[0] - x) < 44:
+                S.box((x - e * .8, y + 1.2, -28 + k * 3.0), (1.5, 2.0, 1.5), ('blue', 'white')[k], .1)
+                S.hose((x - e * .4, y + 2.0, -28 + k * 3.0), q, .18 + .04 * k, 'rubber' if k else 'foil', .15, seed=int(abs(x) + k * 7))
+
+
+def dock(S):
+    """War dock (Watch officer): armoured naval drydock slips, munitions cranes, comms mast, Hellas Planitia and Mare Imbrium"""
+    A1, B1 = A(-58, 4, 4), A(64, 5, -4)
+    N = nose_to((0, 0, 1))
+    Pa, Pb = S.berth('jackal', 'P-role1', A1, N), S.berth('watch', 'P-ship1', B1, N)
+    y = -12.
+    pier(S, -112, -124, 108, y, 14, seed=11, cabins=((.22, 2), (.74, 1)), crates=False)
+    pier(S, 0, -124, 114, y, 13, seed=12, cabins=((.18, 2), (.82, 1)), crates=False)
+    pier(S, 126, -124, 118, y, 14, seed=13, cabins=((.28, 1), (.72, 2)), crates=False)
+    _berth_ties(S, Pa, A1, ((-105, 1), (-6.5, -1)), y, 'blue')
+    _berth_ties(S, Pb, B1, ((6.5, 1), (119, -1)), y, 'blue')
+    # armoured naval spine and blast deflectors behind the slips
+    z = -138.
+    S.truss((-190, y - 5, z), (196, y - 5, z), 20, 14, 'steel', 18., .95)
+    S.box((4, y, z + 12), (380, .5, 16), 'deck', .05)
+    for cx in (-112, 0, 126):
+        S.box((cx, y + 14, z - 2), (42, 28, 4.5), 'dark', .4, R=rot((1, 0, 0), -14))
+        S.box((cx, y + 14, z + .4), (36, 22, .6), 'steel', .1, R=rot((1, 0, 0), -14))
+        S.cabin((cx, y + 8, z + 10), (14, 14, 9), m='grey', rows=3, seed=int(abs(cx) + 3))
+    for cx in (-58, 64):
+        S.box((cx, y + 11, z - 8), (64, 22, 5), 'steel', .5, R=rot((1, 0, 0), -18), tone=.75)
+        for j in range(5):
+            S.box((cx - 24 + j * 12, y + 11, z - 5.2), (1.4, 20, 1.8), 'dark', .08, R=rot((1, 0, 0), -18))
+        S.flood((cx, y + 26, z + 2), (cx, 6, 10), (.78, .90, 1.), 14000, 68, 1.4)
+    # overhead tactical gantry and radar tower
+    for x in (-112, 126):
+        S.truss((x, y, -70), (x, 54, -70), 4.6, m='steel', t=.38, up=(1, 0, 0))
+        S.truss((x, y, 48), (x, 54, 48), 4.6, m='steel', t=.38, up=(1, 0, 0))
+        S.truss((x, 52, -76), (x, 52, 54), 4.2, 4.5, 'steel', 10, .34)
+        S.tag((x, 58, 52), (1, .12, .05), .32, .45, 24)
+    S.truss((-116, 58, -22), (130, 58, -22), 4.6, 6.2, 'blue', 10, .42)
+    S.cabin((4, 52, -22), (11, 5.2, 7), m='grey', rows=1, seed=41)
+    # naval comms spire on the central pier
+    S.truss((0, y + 14, z + 10), (0, 64, z + 10), 3.4, m='steel', t=.24, up=(1, 0, 0))
+    S.pipe([(0, 48, z + 10), (0, 48, z + 14)], [5.2, .8], 'white', 18)
+    S.tag((0, 66, z + 10), (1, .12, .05), .36, .4, 28)
+    crane(S, (-112, y, 64), -22, 42, 26, 'steel')
+    crane(S, (126, y, 36), 162, 44, 28, 'blue')
+    # munitions magazines along the piers
+    for x in (-112, 0, 126):
+        for zz in (-48, 22, 76):
+            S.box((x, y + 2.2, zz), (5.4, 3.8, 12), 'dark', .18)
+            S.box((x, y + 4.3, zz), (4.6, .3, 10.6), 'haz', 0)
+    for x, zz, aims in ((-112, 98, ((-58, 2, 30), (-58, 6, -30))), (0, 104, ((-56, 4, 40), (62, 5, 40))), (126, 108, ((64, 4, 30), (64, 6, -40)))):
+        mast(S, (x, y, zz), 28, aims, 13000)
+
+
+def pier_place(S):
+    """Freight pier (Volunteer): commercial cargo trusses, container yards, fuel spheres, Tranquility and Sapper 12"""
+    g = S.rng
+    A1, B1 = A(-60, 5, 0), A(64, 4, 6)
+    N = nose_to((0, 0, 1))
+    Pa, Pb = S.berth('calm', 'P-role3', A1, N), S.berth('mine', 'P-craft2', B1, N)
+    y = -12.
+    pier(S, -116, -128, 114, y, 16, seed=21, cabins=((.18, 1), (.76, 2)), crates=True)
+    pier(S, 0, -128, 118, y, 14, seed=22, cabins=((.42, 1), (.88, 1)), crates=True)
+    pier(S, 126, -128, 118, y, 16, seed=23, cabins=((.25, 2), (.74, 1)), crates=True)
+    _berth_ties(S, Pa, A1, ((-108, 1), (-7, -1)), y, 'ochre')
+    _berth_ties(S, Pb, B1, ((7, 1), (118, -1)), y, 'ochre')
+    # commercial cargo apron and tank farm behind
+    z = -146.
+    S.truss((-210, y - 6, z), (214, y - 6, z), 24, 15, 'steel', 18., .95)
+    S.box((2, y, z + 14), (420, .5, 24), 'deck', .06)
+    for i in range(6):
+        tx = -160 + i * 64
+        S.tank((tx, y + 1, z - 6), (tx, y + 26, z - 6), 8.2, ('white', 'ochre', 'steel')[i % 3])
+        S.tank((tx + 22, y + 1, z - 4), (tx + 22, y + 19, z - 4), 5.6, ('ochre', 'white', 'blue')[i % 3])
+        S.tag((tx, y + 28, z - 6), (1, .65, .15), .26, .5, 16)
+    # deep stacks of shipping containers on the apron
+    cols = ('ochre', 'red', 'blue', 'green', 'white', 'grey')
+    for i in range(18):
+        cx = -175 + i * 20
+        for h in range(int(g.integers(2, 5))):
+            S.crate((cx, y + 1.5 + h * 2.7, z + 10 + (i % 2) * 7), m=cols[g.integers(6)], R=turn(0 if i % 3 else 90), tone=g.uniform(.55, .95))
+    # bright warm orange-white loading gantries
+    for x in (-116, 126):
+        S.truss((x, y, -54), (x, 56, -54), 4.8, m='ochre', t=.38, up=(1, 0, 0))
+        S.truss((x, y, 52), (x, 56, 52), 4.8, m='ochre', t=.38, up=(1, 0, 0))
+        S.truss((x, 54, -64), (x, 54, 62), 4.2, 4.8, 'ochre', 11, .34)
+    S.truss((-120, 60, -14), (130, 60, -14), 4.8, 6.4, 'ochre', 10, .42)
+    S.cabin((-16, 54, -14), (7, 4.5, 6), m='white', rows=1, seed=52)
+    crane(S, (0, y, -22), 34, 42, 28, 'ochre', load=10)
+    crane(S, (126, y, 30), 170, 48, 30, 'red', load=12)
+    crane(S, (-116, y, 66), -18, 44, 28, 'white')
+    for x, zz, aims in ((-116, 104, ((-60, 4, 30), (-60, 6, -30))), (0, 108, ((-58, 4, 40), (62, 4, 40))), (126, 108, ((64, 4, 30), (64, 6, -35)))):
+        mast(S, (x, y, zz), 28, aims, 14000)
+
+
+def survey(S):
+    """Survey hangar (Surveyor): open telemetry truss, parabolic dishes, tethered sample rock under work lights, Ranger 16 and Sapper 12"""
+    g = S.rng
+    A1, B1 = A(-60, 5, 0), A(62, 4, 4)
+    N = nose_to((0, 0, 1))
+    Pa, Pb = S.berth('look', 'P-role3', A1, N), S.berth('mine', 'P-craft2', B1, N)
+    y = -12.
+    pier(S, -114, -124, 108, y, 14, seed=31, cabins=((.25, 2), (.75, 1)), crates=False)
+    pier(S, 0, -124, 112, y, 13, seed=32, cabins=((.22, 1), (.82, 2)), crates=False)
+    pier(S, 122, -124, 112, y, 14, seed=33, cabins=((.30, 1), (.72, 2)), crates=False)
+    _berth_ties(S, Pa, A1, ((-107, 1), (-6.5, -1)), y, 'white')
+    _berth_ties(S, Pb, B1, ((6.5, 1), (115, -1)), y, 'white')
+    # lab spine & open telemetry arches behind
+    z = -142.
+    S.truss((-185, y - 5, z), (190, y - 5, z), 20, 13, 'white', 18., .85)
+    S.box((2, y, z + 11), (370, .4, 16), 'deck', .05)
+    for cx in (-108, 112):
+        S.cabin((cx, y + 7, z + 6), (26, 13, 12), m='white', rows=3, seed=int(abs(cx) + 7))
+        # parabolic sensor dish on a mast
+        S.truss((cx, y + 14, z + 4), (cx, y + 40, z + 4), 3.0, m='white', t=.22, up=(1, 0, 0))
+        S.pipe([(cx, y + 42, z + 4), (cx, y + 46, z + 16), (cx, y + 48, z + 21)], [2.0, 12.0, 15.0], 'white', 22, cap=False)
+        S.pipe([(cx, y + 42, z + 4), (cx, y + 49, z + 25)], .35, 'brass', 8)
+        S.tag((cx, y + 50, z + 25), (.2, 1, .65), .28, .5, 18)
+    # tethered asteroid sample rock floating in an illuminated survey cradle behind the central pier
+    rc = A(2, 24, z - 44)
+    S.mat('rock', (.24, .22, .20), 'cloth', .88, .05)
+    # faceted irregular rock made from icosahedron-like displaced wedges
+    phi = (1 + 5 ** .5) / 2
+    V0 = np.array([[-1, phi, 0], [1, phi, 0], [-1, -phi, 0], [1, -phi, 0],
+                   [0, -1, phi], [0, 1, phi], [0, -1, -phi], [0, 1, -phi],
+                   [phi, 0, -1], [phi, 0, 1], [-phi, 0, -1], [-phi, 0, 1]], float)
+    F0 = [(0, 11, 5), (0, 5, 1), (0, 1, 7), (0, 7, 10), (0, 10, 11), (1, 5, 9), (5, 11, 4), (11, 10, 2), (10, 7, 6), (7, 1, 8),
+          (3, 9, 4), (3, 4, 2), (3, 2, 6), (3, 6, 8), (3, 8, 9), (4, 9, 5), (2, 4, 11), (6, 2, 10), (8, 6, 7), (9, 8, 1)]
+    V0 /= np.linalg.norm(V0, axis=1, keepdims=True)
+    pts, faces = V0.tolist(), list(F0)
+    for _ in range(2):
+        mid_cache, nf = {}, []
+        for a, b, c in faces:
+            def mid(i, j):
+                key = (min(i, j), max(i, j))
+                if key not in mid_cache:
+                    p = (np.array(pts[i]) + np.array(pts[j])) * .5
+                    p /= np.linalg.norm(p)
+                    mid_cache[key] = len(pts)
+                    pts.append(p.tolist())
+                return mid_cache[key]
+            ab, bc, ca = mid(a, b), mid(b, c), mid(c, a)
+            nf += [(a, ab, ca), (b, bc, ab), (c, ca, bc), (ab, bc, ca)]
+        faces = nf
+    Vp = np.array(pts)
+    from kit import f3
+    rad = 36. + (f3(Vp * 2.2 + 4.1, 3, 19) - .5) * 20. + (f3(Vp * 5.4, 2, 7) - .5) * 7.
+    Vp = Vp * rad[:, None] * [1.35, .82, .95] + rc
+    RT = Vp[np.array(faces)]
+    S.add(RT, 'rock', C=np.full((len(RT), 3), .9))
+    for ex, ey in ((-1, -1), (1, -1), (-1, 1), (1, 1)):
+        anchor = A(ex * 56, y + (36 if ey > 0 else 2), z + 2)
+        S.truss((ex * 56, y, z + 2), anchor, 3.2, m='white', t=.22, up=(1, 0, 0))
+        S.pipe([anchor, rc + [ex * 28, ey * 14, 18]], .25, 'steel', 6)
+        S.flood(anchor + [0, 2, 4], rc, (.86, .95, 1.), 18000, 62, 1.5)
+    crane(S, (-114, y, 52), -20, 40, 26, 'white')
+    crane(S, (122, y, 42), 166, 44, 28, 'ochre')
+    for x, zz, aims in ((-114, 96, ((-60, 4, 30), (-60, 6, -30))), (0, 102, ((-58, 4, 40), (60, 4, 40))), (122, 102, ((62, 4, 30), (62, 6, -30)))):
+        mast(S, (x, y, zz), 26, aims, 13000)
+
+
+def arrivals(S):
+    """Arrivals hall & custom slipway (Someone else): inside the western cylinder near the mouth, with Patrol 21, Hauler 40, Ranger 16 and an open lit build cradle"""
+    Rg = 132.
+    N = nose_to((0, 0, 1))
+    # Three ready ships plus open custom berth cradle in the middle-right
+    A1, B1, C1 = A(-66, -12, -14), A(66, -12, 14), A(-66, 36, -54)
+    Pa = S.berth('fight', 'P-role1', A1, N)
+    Pb = S.berth('haul', 'P-craft2', B1, N)
+    Pc = S.berth('look', 'P-role3', C1, N)
+    for z in (140., 0., -140.):
+        ring(S, z, Rg, n=36, lamps=18)
+    for k in range(6):
+        a = np.radians(30 + 60 * k)
+        u = A(np.cos(a), np.sin(a), 0)
+        S.truss(u * (Rg + 1) + [0, 0, -260], u * (Rg + 1) + [0, 0, 260], 4.2, 4.2, 'white', 12, .32, up=u)
+    # central axis spine & transit lock
+    S.pipe([(0, 0, -320), (0, 0, 280)], 6.0, 'white', 24)
+    for z in np.arange(-280, 260, 48.):
+        S.pipe([(0, 0, z - 2.6), (0, 0, z + 2.6)], 8.8, 'white', 24)
+        S.pipe([(0, 0, z - .3), (0, 0, z + .3)], 9.0, 'brass', 24)
+    # open illuminated build slipway cradle (for 'blank' custom hull) on the upper-right axis side
+    cradle = A(62, 34, -46)
+    for i, zz in enumerate(np.linspace(-62, 62, 6)):
+        S.truss(cradle + [-20, -14, zz], cradle + [20, -14, zz], 2.2, 2.2, 'steel', 6, .18)
+        for e in (-1, 1):
+            S.truss(cradle + [e * 20, -14, zz], cradle + [e * 20, 12, zz], 2.0, 2.0, 'steel', 6, .16, up=(1, 0, 0))
+            S.tag(cradle + [e * 18.5, 11.5, zz], (.35, 1, .90), .32, 0, 18, base=False)
+            S.tag(cradle + [e * 18.5, -12.5, zz], (.35, 1, .90), .28, 0, 14, base=False)
+    for e in (-1, 1):
+        S.truss(cradle + [e * 20, -14, -64], cradle + [e * 20, -14, 64], 2.2, 2.2, 'ochre', 10, .18)
+        S.flood(cradle + [e * 22, 16, 0], cradle, (.70, .96, .95), 4200, 90, .8)
+    # ties to the three ready ships
+    for P, c, e in ((Pa, A1, -1), (Pb, B1, 1)):
+        for i, z in enumerate((-48, 12)):
+            b = S.touch(P, (e * 14, c[1] + 1, z), (e, 0, 0))
+            if b is not None:
+                if i == 0:
+                    clamp(S, A(e * 9, -4, z), b, i, 'white')
+                else:
+                    gangway(S, A(e * 14, -4, z), b, 2.8, seed=i + 40)
+    b3 = S.touch(Pc, (-14, C1[1], -54), (-1, 0, 0))
+    if b3 is not None:
+        clamp(S, A(-9, 10, -54), b3, 9, 'white')
+    for e in (-1, 1):
+        S.truss(A(e * (Rg - 12), -14, -140), A(e * (Rg - 12), -14, 140), 5.5, 4.5, 'white', 12, .34)
+        S.box(A(e * (Rg - 12), -11.4, 0), (6.5, .3, 280), 'deck', .04)
+        for i in range(4):
+            S.flood(A(e * (Rg - 16), -4, -90 + i * 60), A(e * 64, -12, -60 + i * 40), (1, .90, .74), 2600, 72, .7)
+
+
+BUILD = {
+    'yard': (yard, 'The breakers\' yard of the capital: two berths, and a dead ship that is taken apart'),
+    'harbour': (harbour, 'The harbour on the axis inside the capital: a cage of rings round a mast, with two berths'),
+    'dock': (dock, 'The war dock of the capital: armoured naval slips, blast shields and two warships'),
+    'pier': (pier_place, 'The freight pier of the capital: cargo stacks, fuel tanks and two berths'),
+    'survey': (survey, 'The survey hangar of the capital: telemetry dishes, a sample rock and two berths'),
+    'arrivals': (arrivals, 'The arrivals hall inside the capital: three ready ships and an open slipway'),
+    'tunnel': (tunnel, 'The way in to the capital: 120 m of its tunnel, which repeat'),
+    'port': (port, 'One twelfth of the port round the mouth of the hub'),
+}
+SUN = {'yard': unit((-.78, .50, .30)), 'dock': unit((-.72, .54, .42)), 'pier': unit((-.62, .48, .62)), 'survey': unit((-.80, .44, .40))}
+DAY = {'harbour': (A(.42, .50, .62) * .55, A(.42, .50, .62) * .55), 'arrivals': (A(.42, .50, .62) * .55, A(.42, .50, .62) * .55)}  # light from all round, inside
 SUNC = A(3.4, 3.25, 3.0) * np.pi
 if __name__ == '__main__':
     work, out = Path(sys.argv[1]), Path(sys.argv[2])
@@ -857,4 +1083,5 @@ if __name__ == '__main__':
             S.sun(-SUN[n], SUNC, .0047)
         if n in DAY:
             S.env = [*DAY[n][0], *DAY[n][1]]
-        S.finish(n, out, BUILD[n][1], '--draft' in sys.argv, **({'least': 5., 'most': 60.} if n in ('tunnel', 'port') else {}), far=14. if n == 'port' else 0.)
+        S.finish(n, out, BUILD[n][1], '--draft' in sys.argv, **({'least': 8., 'most': 80.} if n in ('tunnel', 'port') else {'least': 3.2, 'most': 30.} if n == 'yard' else {}), far=14. if n == 'port' else 2.4 if n == 'yard' else 0.)
+

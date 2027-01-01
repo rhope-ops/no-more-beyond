@@ -75,14 +75,23 @@ def main(argv=None):
         now = ".step:not(.off) "
         f.locator(now + "input").fill("Mara Voss")
         f.locator(now + "input").press("Enter")
-        p.wait_for_timeout(1300)  # a new step takes no press while it comes
+        f.locator(".step.self:not(.off)").wait_for()
+        p.wait_for_timeout(600)
         for v in ("curious", "kind"):
             f.locator(now + f'[data-id="{v}"]').dispatch_event("click")
-            p.wait_for_timeout(1300)
+            p.wait_for_timeout(200)
+        if f.locator(now + '[data-do="next"]').count():
+            f.locator(now + '[data-do="next"]').click()
         f.locator(".step.job:not(.off)").wait_for()
-        p.wait_for_timeout(1300)  # the hall comes a moment after the second trait, and it takes no press for its first second
+        p.wait_for_timeout(800)
         f.locator(now + '[data-do="life|officer"]').click()
-        f.locator('.berth[data-side="1"] .ship').click()
+        if f.locator('.berth[data-side="1"] .ship').count():
+            f.locator('.berth[data-side="1"] .ship').click()
+        else:
+            f.locator('.tags .tag').first.wait_for(state="attached")
+            f.locator('.tags .tag').first.dispatch_event("click")
+            f.locator(now + '[data-do^="take|"]').wait_for()
+            f.locator(now + '[data-do^="take|"]').click()
         go = f.locator(now + '[data-do="start"]')
         check(f"{name}: a captain is made", go.is_enabled())
         shot(p, f"{name}-captain")
@@ -212,6 +221,7 @@ def main(argv=None):
                     p.route("https://cdn.jsdelivr.net/npm/three@*/**", lambda r: r.fulfill(
                         body=(Path(three) / "/".join(urlparse(r.request.url).path.split("/")[3:])).read_bytes(), content_type="text/javascript"))
                 p.route(re.compile(r"fonts\.(googleapis|gstatic)"), lambda r: r.abort())
+                p.route("**/audio/music/song-the-long-way-down.mp3", lambda r: r.fulfill(status=200, body=b"", content_type="audio/mpeg"))
                 try:
                     play(p, name)
                 except Exception as e:  # what the player saw is worth more than the line of the test

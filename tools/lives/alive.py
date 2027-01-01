@@ -197,8 +197,8 @@ def main(work, out, names):
                 if not f.exists():
                     subprocess.run(['node', HERE / 'export.mjs', work, sys.argv[-1], 'suit', f'crew-{n}{i}:exu:suit:{pose}:{i / m}{o}'], check=True)
                 a = np.fromfile(f, 'f4').reshape(-1, 13)
-                b = fewer(a, .034)
-                things[f'{n}{i}'] = pack(b, sky(work, 'crew', b, 32))
+                b = fewer(a, .068)
+                things[f'{n}{i}'] = pack(b, sky(work, 'crew', b, 24))
         write(out, 'crew', things, 'Suits of the Union at work')
     if 'ships' in names:
         things = {}
@@ -209,7 +209,40 @@ def main(work, out, names):
             b = fewer(a, size / 46)
             things[n + '-far'] = pack(b, sky(work, n, b))
         write(out, 'ships', things, 'Ships of the Union, near and far')
+    if 'factions' in names:
+        FACS = {
+            'spc': ('spc-K-colony1', [('s0', 'spc-P-ship1'), ('s1', 'spc-R-role1'), ('s2', 'spc-B-ship1'), ('s3', 'spc-A-craft3')]),
+            'mma': ('mma-K-colony1', [('s0', 'mma-P-ship1'), ('s1', 'mma-P-ship5')]),
+            'gfd': ('gfd-K-colony1', [('s0', 'gfd-A-ship1'), ('s1', 'gfd-A-craft3')]),
+            'jsn': ('jsn-K-colony1', [('s0', 'jsn-P-ship1'), ('s1', 'jsn-A-craft3')]),
+            'nmb': ('nmb-K-colony1', [('s0', 'nmb-P-ship1'), ('s1', 'nmb-P-craft1')]),
+            'uic': ('uic-K-colony1', [('s0', 'uic-A-ship1'), ('s1', 'uic-A-ship2')]),
+            'cng': ('cng-K-colony1', [('s0', 'cng-O-fighter1'), ('s1', 'cng-A-ship1')]),
+            'asi': ('asi-A-station3', [('s0', 'asi-A-ship1'), ('s1', 'asi-R-role3')]),
+        }
+        for fac, (cap_file, ship_list) in FACS.items():
+            things = {}
+            a = np.fromfile(work / f'{cap_file}.f32', 'f4').reshape(-1, 13).astype('f8')
+            # Normalize capital scale to ~3600m span so every faction capital frames cleanly
+            span = np.ptp(a[:, :3], 0).max()
+            if len(a) // 3 > 52000:
+                cell = span / (260. if fac == 'spc' else 155.)
+                a = fewer(a, cell)
+            sc = 3200. / max(span, 1.)
+            a[:, :3] = (a[:, :3] - (a[:, :3].max(0) + a[:, :3].min(0)) * .5) * sc
+            things['cap'] = pack(a, sky(work, f'{fac}-cap', a, 24), scale=1.)
+            meta = {'capSpan': round(float(np.ptp(a[:, :3], 0).max()), 1), 'ships': {}}
+            for key, sf in ship_list:
+                b = np.fromfile(work / f'{sf}.f32', 'f4').reshape(-1, 13).astype('f8')
+                b_span = np.ptp(b[:, :3], 0).max()
+                if len(b) // 3 > 22000:
+                    b = fewer(b, b_span / 120.)
+                b[:, :3] -= (b[:, :3].max(0) + b[:, :3].min(0)) * .5
+                things[key] = pack(b, sky(work, f'{fac}-{key}', b, 24), scale=1.)
+                meta['ships'][key] = {'len': round(float(b_span), 1)}
+            write(out, f'f-{fac}', things, f'Capital and ships of {fac}', meta)
 
 
 if __name__ == '__main__':
     main(sys.argv[1], sys.argv[2], sys.argv[3:])
+
